@@ -1816,19 +1816,23 @@ test('a stock typed by hand beside the statement: its own row, and removing it l
   assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#mvTabs [data-mv]')].map(b=>b.textContent.replace(/\d+/g,'').trim())),['האחזקות','העלאת דוחות','ביצוע פעולות']);
   assert.equal(await pg.evaluate(()=>document.getElementById('addManT').getAttribute('aria-expanded')),'false');
   await pg.click('#mineAdd'); await pg.click('[data-mineadd="pick"]'); await pg.waitForTimeout(150);
-  assert.ok(await pg.evaluate(()=>{const b=document.getElementById('pickBox'), w=document.getElementById('typeBox'); return b.open&&b.offsetHeight>0&&w.offsetHeight>0}),'the three ways open in place');
+  // 29.11 (the owner): a page of its own, with its steps; nothing of the holdings on it
+  assert.ok(await pg.evaluate(()=>{const b=document.getElementById('pickBox'), w=document.getElementById('typeBox'); return b.open&&b.offsetHeight>0&&w.offsetHeight>0}),'the three ways on the add page');
+  assert.deepEqual(await pg.evaluate(()=>{const sec=document.querySelector('[data-pane="mine"] section'), vis=id=>{const e=document.getElementById(id); return !!(e&&e.offsetParent)}; return [sec.dataset.mvv,sec.dataset.addst,vis('addPg'),vis('heatSec'),vis('mvTabs'),vis('mineAns'),[...document.querySelectorAll('#addPgSt li')].map(l=>l.textContent.trim()),document.querySelector('#addPgSt [aria-current="step"]').dataset.st]}),['add','1',true,false,false,false,['1בחירת ניירות','2כמות ועלות','3שמירה'],'1']);
   await pg.click('#pickBox .pick[data-pick="MSFT"]'); await pg.fill('#pickBox .pick[data-pick="MSFT"] input','3'); await pg.click('#btnPickAdd'); await pg.waitForTimeout(300);
   const rows=()=>pg.evaluate(()=>[...document.querySelectorAll('#pfRows tr')].filter(tr=>tr.querySelector('[data-pf="sym"]')?.value==='MSFT').map(tr=>({acct:tr.querySelector('[data-pf="acct"]').value,qty:+tr.querySelector('[data-pf="qty"]').value,flag:(tr.querySelector('.flag.pick')||{}).textContent||'',del:+tr.querySelector('[data-pfdel]').dataset.pfdel})));
   let r=await rows();
   assert.deepEqual(r.map(x=>[x.acct,x.qty,x.flag]),[['exc',2,''],['exc',3,'נוסף ידנית, בנוסף לדוח']],'the statement\'s row untouched, the typed one beside it');
   assert.match(await pg.evaluate(()=>document.getElementById('pickState').textContent),/בלי לגעת בכמות מהדוח: MSFT \(2 מהדוח \+ 3 ידנית\)/);
   assert.ok(!(await pg.evaluate(()=>document.getElementById('dupBox')?.textContent||'')).includes('MSFT'),'not reported as the same security twice');
-  assert.equal(await pg.evaluate(()=>document.querySelector('[data-pane="mine"] section').dataset.mvv),'hold','the add shows the table');
-  assert.match(await pg.evaluate(()=>document.getElementById('mvMsg').textContent),/בדוק את הטבלה/);
+  // 29.11: the second step, on the same page: what the save will put in the portfolio, its quantity and its cost
+  {const v=await pg.evaluate(()=>{const sec=document.querySelector('[data-pane="mine"] section'), li=document.querySelector('#addRevL li[data-addrow="MSFT"]'); return {mvv:sec.dataset.mvv,st:sec.dataset.addst,rev:!!document.getElementById('addRev').offsetParent,pick:!!document.getElementById('pickBox').offsetParent,n:document.querySelectorAll('#addRevL li').length,txt:li?li.textContent:'',qty:li?li.querySelector('[data-pf="qty"]').value:'',note:document.getElementById('addRevNote').textContent}});
+    assert.deepEqual([v.mvv,v.st,v.rev,v.pick,v.n,v.qty],['add','2',true,false,1,'3'],JSON.stringify(v)); assert.match(v.txt,/נוסף ידנית, בנוסף לדוח/); assert.match(v.note,/בלי לגעת בכמות מהדוח/); assert.doesNotMatch(v.note,/בדוק את הטבלה/)}
   // typed again: the hand row is replaced, never doubled
-  assert.equal(await pg.evaluate(()=>document.getElementById('addManT').getAttribute('aria-expanded')),'false','the add closed to show the table');
-  await pg.click('#mineAdd'); await pg.click('[data-mineadd="pick"]'); await pg.waitForTimeout(150); await pg.click('#pickBox .pick[data-pick="MSFT"]'); await pg.fill('#pickBox .pick[data-pick="MSFT"] input','4'); await pg.click('#btnPickAdd'); await pg.waitForTimeout(300);
-  r=await rows(); assert.deepEqual(r.map(x=>x.qty),[2,4]);
+  await pg.click('#addRevMore'); await pg.waitForTimeout(150); assert.equal(await pg.evaluate(()=>document.querySelector('[data-pane="mine"] section').dataset.addst),'1','back to the securities'); assert.match(await pg.evaluate(()=>document.getElementById('addNextT').textContent),/נייר אחד מחכה לשמירה/); await pg.click('#pickBox .pick[data-pick="MSFT"]'); await pg.fill('#pickBox .pick[data-pick="MSFT"] input','4'); await pg.click('#btnPickAdd'); await pg.waitForTimeout(300);
+  r=await rows(); assert.deepEqual(r.map(x=>x.qty),[2,4]); assert.equal(await pg.evaluate(()=>document.querySelector('#addRevL li[data-addrow="MSFT"] [data-pf="qty"]').value),'4');
+  // back to the portfolio before the save: the rows wait in the table, as they always did
+  await pg.click('#addPgBack'); await pg.waitForTimeout(200); assert.equal(await pg.evaluate(()=>document.querySelector('[data-pane="mine"] section').dataset.mvv),'hold'); assert.match(await pg.evaluate(()=>document.getElementById('mvMsg').textContent),/מה שהוספת מחכה בטבלה/);
   // removing the hand row: the statement's 2 stay
   // on the phone: all the rows (the hand row is the 13th), and the row's ⋯ opens its buttons (17.11)
   await pg.evaluate(()=>{const b=document.getElementById('pfAllB'); if(b&&!b.hidden&&/להציג את כל/.test(b.textContent))b.click()}); await pg.click(`#pfRows [data-pfdots="${r[1].del}"]`);
@@ -5228,5 +5232,28 @@ test('29.11 the heat map in "התיק שלי": a square for every security held,
         assert.equal(q.small,0,'a square too small to press is not a control'); assert.equal(q.blank,0,'no square without data (the owner)'); assert.match(q.sub,/ממחיר העלות/); if(W<500)assert.ok(q.ratio>=0.7,'taller on a phone: '+q.ratio.toFixed(2))}
       await pg.click('#heatSec [data-heatk="fund"]'); const nf=await pg.locator('#heatMap .ht').count(); await pg.click('#heatSec [data-heatk="all"]'); assert.ok(nf<r.T.length,'the funds alone are fewer');
       const sym=await pg.evaluate(()=>{const t=document.querySelector('#heatMap .ht.secl'); return t&&t.dataset.sec}); await pg.click(`#heatMap .ht[data-sec="${sym}"]`); await pg.waitForFunction(s=>document.body.dataset.page==='search'&&document.title.includes(s),sym,{timeout:8000});
+      assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}
+});
+
+test('29.11 "חיפוש או בחירת נייר" is a page of its own with three steps: the securities, the quantity and the cost, the save, through the same draft as the table',T,async t=>{
+  if(skip())return t.skip('no browser');
+  for(const W of [390,1280]){const {ctx,pg}=await open(W);
+    try{await tab(pg,'mine'); await pg.waitForSelector('#heatSec:not([hidden]) .ht',{timeout:12000});
+      const st=()=>pg.evaluate(()=>{const sec=document.querySelector('[data-pane="mine"] section'); return [sec.dataset.mvv,sec.dataset.addst||'']});
+      await pg.evaluate(()=>document.getElementById('mineAdd').click()); await pg.evaluate(()=>document.querySelector('[data-mineadd="pick"]').click()); await pg.waitForTimeout(200);
+      assert.deepEqual(await st(),['add','1']); assert.equal(await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'no sideways scroll');
+      assert.equal(await pg.evaluate(()=>!!document.getElementById('addNext').offsetParent),false,'nothing waits yet');
+      // a security the portfolio does not hold: chosen, its quantity typed, on to the second step
+      const sym=await pg.evaluate(()=>{const held=new Set([...document.querySelectorAll('#pfRows [data-pf="sym"]')].map(i=>i.value)); const t=[...document.querySelectorAll('#pickBox .pick')].find(x=>!held.has(x.dataset.pick)); return t&&t.dataset.pick}); assert.ok(sym,'a security to add');
+      await pg.click(`#pickBox .pick[data-pick="${sym}"]`); await pg.fill(`#pickBox .pick[data-pick="${sym}"] input`,'2'); await pg.click('#btnPickAdd'); await pg.waitForTimeout(300);
+      assert.deepEqual(await st(),['add','2']); assert.equal(await pg.evaluate(()=>document.querySelectorAll('#addRevL li').length),1);
+      assert.equal(await pg.evaluate(()=>document.querySelector('#addPgSt [aria-current="step"]').dataset.st),'2'); assert.ok(await pg.evaluate(()=>document.querySelector('#addPgSt li[data-st="1"]').classList.contains('done')));
+      // the cost typed there is the draft's own cost; the save is the table's save, and the third step says so
+      await pg.fill(`#addRevL li[data-addrow="${sym}"] [data-pf="costIls"]`,'1000'); await pg.click('#addRevSave');
+      await pg.waitForFunction(()=>document.querySelector('[data-pane="mine"] section').dataset.addst==='3',null,{timeout:15000});
+      assert.match(await pg.evaluate(()=>document.getElementById('addDoneT').textContent),/נשמר/);
+      await pg.click('#addDoneGo'); await pg.waitForTimeout(400); assert.deepEqual((await st())[0],'hold');
+      assert.deepEqual(await pg.evaluate(k=>{const tr=[...document.querySelectorAll('#pfRows tr')].find(tr=>tr.querySelector('[data-pf="sym"]')?.value===k); return tr?[+tr.querySelector('[data-pf="qty"]').value,+tr.querySelector('[data-pf="costIls"]').value]:null},sym),[2,1000],'saved in the table with its quantity and its cost');
+      assert.match(await pg.evaluate(()=>document.getElementById('pfSaved').textContent),/נשמר/);
       assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}
 });

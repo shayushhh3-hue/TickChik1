@@ -145,12 +145,15 @@ h3{font-size:15px;font-weight:600;margin:0}
 .ht{position:absolute;box-sizing:border-box;border:1px solid var(--surface);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px;overflow:hidden;color:var(--ink);text-align:center;line-height:1.15}
 .ht>*,.ht .htx>*{flex:none}
 .ht.sm{padding:1px;gap:0;border-radius:4px}
-.ht .htx.ln{flex-direction:row;align-items:baseline;justify-content:center;gap:3px}
-.ht b{font-family:var(--display);font-weight:800;letter-spacing:.01em;max-width:100%;white-space:nowrap;line-height:1.14}
+.hin{display:flex;flex-direction:column;align-items:center;flex:none;transform-origin:50% 50%}
+.hin .hlgw{--s:34px}
+.hin.row{flex-direction:row;gap:7px}
+.hin.row .hlgw{margin:0}
+.ht b{font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.01em;white-space:nowrap;line-height:1.14}
 .ht b.w2{white-space:normal;overflow-wrap:break-word}
-.ht .n{font-family:var(--display);font-weight:600;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.2}
-.ht .htx{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
-.ht small{font-size:10.5px;opacity:.85}
+.ht .n{font-family:var(--display);font-weight:600;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.2}
+.ht .htx{display:flex;flex-direction:column;align-items:center}
+.ht small{font-size:10px;opacity:.85}
 .ht.dk{color:#fff}
 /* 29.11 (the owner: "עם לוגואים ואייקונים של החברות"): the company's logo on every square big enough to hold it */
 .hlgw{display:block;flex:none;margin-bottom:3px}
@@ -3111,6 +3114,37 @@ html[data-theme="dark"] .pl-nw.up{color:#7DD3FC}
    11.11 (the owner): adding by hand is inside the holdings ("הוספה ידנית" opens it there, data-add); the tabs are the
    holdings, "העלאת דוחות" and "ביצוע פעולות" */
 section[data-mvv="hold"] [data-mvp]:not([data-mvp="hold"]):not([data-mvp="type"]),section[data-mvv="hold"]:not([data-add="1"]) [data-mvp="type"],section[data-mvv="up"] [data-mvp]:not([data-mvp="up"]),section[data-mvv="type"] [data-mvp]:not([data-mvp="type"]),section[data-mvv="sell"] [data-mvp]:not([data-mvp="sell"]){display:none!important}
+/* 29.11 the add page ("חיפוש או בחירת נייר"): a view of its own: only its head, its step and nothing of the holdings */
+html body [data-pane="mine"] section:not([data-mvv="add"]) [data-mvp="add"]{display:none!important}
+html body [data-pane="mine"] section[data-mvv="add"] [data-mvp]:not([data-mvp="add"]):not([data-mvp="type"]),html body [data-pane="mine"] section[data-mvv="add"]>.row,html body [data-pane="mine"] section[data-mvv="add"]>#pfWho,html body [data-pane="mine"] section[data-mvv="add"]>#mvTabs,html body [data-pane="mine"] section[data-mvv="add"]>#mvMsg,html body [data-pane="mine"] section[data-mvv="add"]>.acts{display:none!important}
+html body [data-pane="mine"] section[data-mvv="add"]:not([data-addst="1"]) [data-mvp="type"],html body [data-pane="mine"] section[data-mvv="add"]:not([data-addst="1"]) #addNext,html body [data-pane="mine"] section[data-mvv="add"]:not([data-addst="2"]) #addRev,html body [data-pane="mine"] section[data-mvv="add"]:not([data-addst="3"]) #addDone{display:none!important}
+html body [data-pane="mine"] section[data-mvv="add"] #addNext[hidden]{display:none!important}
+section[data-mvv="add"] #pickBox>summary{display:none}
+.addpg{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+.addpg-t{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.addpg-t h3{margin:0;font-size:18px}
+.addpg-t .btn{min-height:40px}
+.addpg-st{list-style:none;display:flex;gap:6px;margin:0;padding:0}
+.addpg-st li{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--line);color:var(--ink2);font-size:13px;line-height:1.25}
+.addpg-st li b{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-ink);font-size:12px}
+.addpg-st li[aria-current="step"]{border-color:var(--accent);color:var(--ink);font-weight:600}
+.addpg-st li[aria-current="step"] b{background:var(--accent);color:#fff}
+.addpg-st li.done b{background:var(--gain);color:#fff}
+.addnext{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.addrev,.adddone{margin-bottom:12px}
+html body [data-pane="mine"] :is(.addrev,.adddone,.addnext){padding:14px!important}
+.ar-note{margin:6px 0 0;font-size:13.5px;color:var(--ink2);line-height:1.6}
+.ar-note:empty{display:none}
+.addrev-l{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.addrev-l li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.addrev-l .lg{width:32px;height:32px}
+.addrev-l .ar-n{display:flex;flex-direction:column;min-width:0;gap:1px}
+.addrev-l .ar-n b{font-size:16px}
+.addrev-l .ar-n span{font-size:12.5px;color:var(--ink2)}
+.addrev-l .ar-f{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.addrev-l label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink2);min-width:0}
+.addrev-l input{min-height:40px;font-size:16px;width:100%;box-sizing:border-box}
+.addrev-l .btn{min-height:36px}
 /* 6.11: a sale or a purchase written by hand */
 .sellp{display:flex;flex-direction:column;gap:12px}
 .sellp h3{margin:0}
@@ -5949,6 +5983,25 @@ html[data-theme="dark"] .wi-past{background:#422c06;color:#fde68a;border-color:#
             <li>אפשר להעלות כמה דוחות מתאריכים שונים יחד: האחזקות נלקחות מהדוח העדכני ביותר, והפעולות מכולם.</li>
           </ul>
         </details>
+      </div>
+      <!-- 29.11 (the owner: "תפתח דף חדש עם המניות והשלבים להשלמת תהליך כניסה של תיק חדש"): the add page. Its head and its three
+           steps; step 1 is the pick box and the typing box below, step 2 the review (quantity and cost), step 3 the end -->
+      <div class="addpg" id="addPg" data-mvp="add">
+        <div class="addpg-t"><button type="button" class="btn sm" id="addPgBack"><span aria-hidden="true">→</span> חזרה לתיק</button><h3 id="hAddPg">הוספת ניירות לתיק</h3></div>
+        <ol class="addpg-st" id="addPgSt" aria-label="שלבי ההוספה"><li data-st="1"><b>1</b><span>בחירת ניירות</span></li><li data-st="2"><b>2</b><span>כמות ועלות</span></li><li data-st="3"><b>3</b><span>שמירה</span></li></ol>
+      </div>
+      <div class="panel addnext" id="addNext" data-mvp="add" hidden><span id="addNextT" role="status"></span><button type="button" class="btn pri sm" id="addNextB">המשך לכמות ועלות</button></div>
+      <div class="panel addrev" id="addRev" data-mvp="add">
+        <h4 class="pickh" style="margin:0">מה ייכנס לתיק בשמירה</h4>
+        <p class="ar-note" id="addRevNote"></p>
+        <ul class="addrev-l" id="addRevL"></ul>
+        <p class="ar-note">עלות כוללת היא כל מה ששילמת על הנייר, בשקלים. לפיה הדף יודע אם אתה ברווח או בהפסד (למשל במפת החום). לא חובה: אפשר להשאיר ריק ולהשלים אחר כך בטבלה.</p>
+        <div class="acts" style="justify-content:flex-start;margin-top:12px"><button type="button" class="btn pri" id="addRevSave">שמור את התיק</button><button type="button" class="btn" id="addRevMore">הוספת ניירות נוספים</button><span class="saved" id="addRevSt" role="status" style="font-size:13px"></span></div>
+      </div>
+      <div class="panel adddone" id="addDone" data-mvp="add">
+        <h4 class="pickh" style="margin:0">התיק נשמר</h4>
+        <p class="ar-note" id="addDoneT"></p>
+        <div class="acts" style="justify-content:flex-start;margin-top:12px"><button type="button" class="btn pri" id="addDoneGo">לתיק שלי</button><button type="button" class="btn" id="addDoneMore">הוספת ניירות נוספים</button></div>
       </div>
       <details class="panel pickp" id="pickBox" data-mvp="type">
         <summary><h3 style="display:inline">בוא נבנה את התיק שלך</h3><span class="sub" id="pickSub">שלב 1 מתוך 3</span></summary>
@@ -26127,7 +26180,7 @@ let ADDMAN=false;
 function addManSet(on){ADDMAN=!!on; const sec=document.querySelector('[data-pane="mine"] section'); if(sec){if(ADDMAN)sec.dataset.add='1'; else delete sec.dataset.add}
   const t=$('addManT'); if(t)t.setAttribute('aria-expanded',String(ADDMAN)); if(ADDMAN){const pb=$('pickBox'); if(pb&&!pb.open)pb.open=true}}
 document.addEventListener('click',ev=>{if(!(ev.target.closest&&ev.target.closest('#addManT')))return; MV_SET=true; addManSet(!ADDMAN)});
-function mvSet(v,msg,auto){if(!auto)MV_SET=true; if(v==='type'){v='hold'; addManSet(true)} else addManSet(false); MVV=['hold','up','sell'].includes(v)?v:'hold'; if(MVV==='sell')try{renderSell()}catch(e){console.error(e)} const sec=document.querySelector('[data-pane="mine"] section'); if(sec)sec.dataset.mvv=MVV;
+function mvSet(v,msg,auto){if(!auto)MV_SET=true; if(v==='type'){v='hold'; addManSet(true)} else addManSet(false); MVV=['hold','up','sell','add'].includes(v)?v:'hold'; if(MVV==='sell')try{renderSell()}catch(e){console.error(e)} const sec=document.querySelector('[data-pane="mine"] section'); if(sec)sec.dataset.mvv=MVV;
   for(const b of document.querySelectorAll('#mvTabs [data-mv]')){const on=b.dataset.mv===MVV; b.setAttribute('aria-pressed',on); b.setAttribute('aria-selected',on)}
   const m=$('mvMsg'); if(m){m.textContent=msg||''; m.hidden=!msg}}
 function mvGo(v,msg,el){mvSet(v,msg); try{(el||document.querySelector('[data-pane="mine"] section')).scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}}
@@ -26272,36 +26325,17 @@ function heatLayout(items,x,y,w,h){const out=[]; let rest=items.slice();
 // to ±HEAT_CAP%. A holding with no cost is grey and says so
 const HEAT_CAP=25;
 const heatPl=p=>{const x=secPl(p); return x?x.pct:null};   // the security's own profit against its purchase price (secPl)
-// what a square shows is measured, not guessed (the owner, from his phone: "המילים נבלעות"): the logo, the name, the profit
-// and the share are laid at a first size, then reduced in this order until all of it is inside the square: the share
-// goes, the logo shrinks and goes, the name shrinks, a wide low square puts the name and the profit on one line, both
-// shrink to 6px, the profit goes; a square that cannot hold its name says its profit alone. Nothing is cut by an ellipsis
-// and nothing overlaps, and no square is left without data (the owner: "שלא יהיה ריבועים ללא נתונים... שיהיה קטן מספרית")
-function heatFit(box){const MIN=6;
-  for(const t of box.querySelectorAll('.ht')){const tx=t.querySelector('.htx'); if(!tx)continue;
-    const b=tx.querySelector('b'), pc=tx.querySelector('.hp'), sm=tx.querySelector('small'), lg=t.querySelector('.hlgw'), on=e=>!!e&&e.isConnected, wOf=e=>Math.max(e.scrollWidth,e.offsetWidth);
-    const pad=t.classList.contains('sm')?2:8, aw=t.clientWidth-pad, ah=t.clientHeight-pad, lgHtml=lg?lg.innerHTML:'', pct=pc.textContent, full=b.textContent, fs0=parseFloat(b.style.fontSize)||12;
-    let fs=fs0, ps=parseFloat(pc.style.fontSize)||11, ls=lg?parseFloat(lg.style.getPropertyValue('--s'))||24:0;
-    const name=()=>{b.style.fontSize=fs+'px'; ps=Math.max(MIN,Math.min(ps,15,Math.max(Math.round(fs*0.62),Math.min(fs-1,9)))); if(on(pc))pc.style.fontSize=ps+'px'};
-    const line=()=>tx.classList.contains('ln'), wide=()=>line()?(on(b)?wOf(b):0)+(on(pc)?wOf(pc)+3:0)>aw+0.5:[b,pc,sm].some(e=>on(e)&&wOf(e)>aw+0.5);
-    const tall=()=>tx.offsetHeight+(on(lg)?ls+4:0)>ah+0.5, three=()=>on(b)&&fs>MIN&&b.classList.contains('w2')&&b.offsetHeight>fs*1.14*2.4;   // a name on two lines at most, while it can shrink
-    const run=()=>{for(let i=0;i<160;i++){
-        if(on(sm)&&(tall()||wOf(sm)>aw+0.5)){sm.remove(); continue}
-        if(on(lg)&&(ls>aw||tall())){ls-=4; if(ls>=18)lg.style.setProperty('--s',ls+'px'); else lg.remove(); continue}
-        if(three()){fs--; name(); continue}
-        if(!wide()&&!tall())return true;
-        if(fs>11){fs--; name(); continue}
-        if(on(pc)&&!line()&&aw>ah*1.3){tx.classList.add('ln'); continue}   // a wide, low square: the name and the percent on one line
-        if(fs>MIN){fs--; name(); continue}
-        if(on(pc)&&/\.\d%$/.test(pc.textContent)){pc.textContent=pc.textContent.replace(/^([+−]?)(\d+\.\d)%$/,(m,sg,v)=>{const r=Math.round(+v); return (r?sg:'')+r+'%'}); fs=Math.min(fs0,11); ps=9; name(); continue}   // a small square: the percent without its decimal
-        if(on(pc)){pc.remove(); tx.classList.remove('ln'); fs=Math.min(fs0,11); name(); continue}
-        return false}
-      return false};
-    let ok=run();
-    if(!ok&&/\s/.test(full)){b.textContent=full.split(/\s+/)[0]; b.classList.remove('w2'); fs=Math.min(fs0,11); name(); ok=run()}   // a long name: its first word
-    if(!ok){   // not even the name: the percent alone (the owner: no square without data), then the logo alone
-      t.innerHTML=`<span class="n hp" dir="ltr" style="font-size:9px">${esc(pct)}</span>`; const p=t.firstChild, big=()=>wOf(p)>aw+0.5||p.offsetHeight>ah+0.5; let f=9; while(f>MIN&&big()){f--; p.style.fontSize=f+'px'}
-      if(big()){const m=Math.floor(Math.min(aw,ah,26)); t.innerHTML=t.dataset.lg==='1'&&m>=12&&lgHtml?`<span class="hlgw solo" style="--s:${m}px">${lgHtml}</span>`:''}}}}
+// what a square shows (the owner: "תגרום לזה שיופיע פשוט בקטן יותר מהריבועים הגדולים"): the same in every square, the logo,
+// the name and the percent of profit, laid out once at one size (.hin) and scaled to the square's room, so a small square
+// is the large one, smaller. The share of the portfolio is added only where everything fits at full size. A low, wide
+// square puts the logo beside the text when that is clearly larger. Nothing is cut and no square is left without data
+function heatFit(box){
+  for(const t of box.querySelectorAll('.ht')){const h=t.querySelector('.hin'); if(!h)continue;
+    const pad=t.classList.contains('sm')?2:8, aw=t.clientWidth-pad, ah=t.clientHeight-pad, sm=h.querySelector('small'); if(!(aw>0&&ah>0))continue;
+    const fit=()=>Math.min(aw/Math.max(1,h.offsetWidth),ah/Math.max(1,h.offsetHeight));
+    let k=fit(); if(sm&&k<1){sm.remove(); k=fit()}
+    if(k<1){h.classList.add('row'); const kr=fit(); if(kr>k*1.2)k=kr; else h.classList.remove('row')}
+    k=Math.min(1.2,k); if(Math.abs(k-1)>0.01)h.style.transform='scale('+k.toFixed(3)+')'}}
 function heatRender(){
   const sec=$('heatSec'), box=$('heatMap'); if(!sec||!box)return; let m=null; try{m=mAllNow()}catch(e){}
   const all=((m&&m.pos)||[]).filter(p=>p&&p.sym&&p.val>0.5), fund=p=>{try{return isFundLike(p.sym,p.name,p.group)}catch(e){return false}};
@@ -26326,19 +26360,51 @@ function heatRender(){
   box.innerHTML=T.map(({p,x,y,w,h})=>{const c=heatPl(p), k=c==null?0:Math.min(1,Math.abs(c)/HEAT_CAP), mix=Math.round(22+k*78), flat=c==null||Math.abs(c)<0.05, col=flat?'var(--heat-0)':`color-mix(in oklab, var(${c>0?'--gain':'--loss'}) ${mix}%, var(--surface))`;
     const sh=Math.round(p.val/tot*1000)/10, pct=c==null?'אין עלות':sg(c,1), name=lab(p.sym);
     const aria=`${p.name&&p.name!==p.sym?p.name+' ('+name+')':name}: ${sh}% מהתיק, ${c==null?'אין מחיר עלות':pct+' ממחיר העלות'}${p.dayPct==null?'':', היום '+sg(p.dayPct,2)}`;
-    // a first size by the square's room (a long name of several words may take two lines); heatFit() measures and corrects it.
+    // one size for every square (a long name of several words on two lines); heatFit() scales it to the square's room.
     // A square under 24px a side is not a control (too small to press); a small square has a thinner frame
     const words=name.split(/\s+/), two=name.length>9&&words.length>1, per=two?Math.min(...words.slice(1).map((_,i)=>Math.max(words.slice(0,i+1).join(' ').length,words.slice(i+1).join(' ').length))):name.length, tiny=w<24||h<24, link=SECKEY.test(p.sym)&&!tiny, slim=Math.min(w,h)<44;
-    const nf=Math.floor(Math.max(6,Math.min(26,(w-(slim?4:10))/(Math.max(2,per)*0.62),h/(two?4.4:2.6)))), pf=Math.max(6,Math.min(15,Math.max(Math.round(nf*0.62),Math.min(nf-1,9)))), ls=Math.round(Math.max(18,Math.min(44,Math.min(w,h)/3.1)));
     let has=false; try{has=!!(lgPos(p.sym)||(/^TLV:/.test(p.sym)&&lgPos(p.sym.slice(4))))}catch(e){}
-    const inner=`<span class="hlgw" style="--s:${ls}px">${logoHtml(p.sym)}</span><span class="htx"><b dir="auto"${two?' class="w2"':''} style="font-size:${nf}px">${esc(name)}</b><span class="n hp" dir="ltr" style="font-size:${pf}px">${esc(pct)}</span><small class="n" dir="ltr">${sh}%</small></span>`;
+    const inner=`<span class="hin"><span class="hlgw">${logoHtml(p.sym)}</span><span class="htx"><b dir="auto"${two?` class="w2" style="max-width:${(per*0.68).toFixed(1)}em"`:''}>${esc(name)}</b><span class="n hp" dir="ltr">${esc(pct)}</span><small class="n" dir="ltr">${sh}%</small></span></span>`;
     return `<div class="ht${slim?' sm':''}${mix>=55&&!flat?' dk':''}${link?' secl':''}" data-pl="${c==null?'none':flat?'flat':c>0?'up':'down'}"${has?' data-lg="1"':''} ${link?`data-sec="${esc(p.sym)}" role="link" tabindex="0"`:'role="img"'} aria-label="${esc(aria)}" title="${esc(aria)}" style="left:${(x/W*100).toFixed(3)}%;top:${(y/H*100).toFixed(3)}%;width:${(w/W*100).toFixed(3)}%;height:${(h/H*100).toFixed(3)}%;background:${col}">${inner}</div>`}).join('');
   try{heatFit(box)}catch(e){console.error(e)}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-heatk]'); if(!b)return; HEATK=b.dataset.heatk; heatRender()});
 {const hb=$('heatMap'), again=()=>{if(hb&&hb.clientWidth>0&&Math.abs(hb.clientWidth-HEATW)>8)try{heatRender()}catch(e){console.error(e)}};
   try{if(hb&&window.ResizeObserver)new ResizeObserver(again).observe(hb); else window.addEventListener('resize',again)}catch(e){window.addEventListener('resize',again)}}
+// 29.11 (the owner: "תפתח דף חדש עם המניות והשלבים להשלמת תהליך כניסה של תיק חדש"): the add page. A view of "התיק שלי"
+// (data-mvv="add") with three steps: 1 the securities (the pick box, the typing, the world search), 2 what the save will
+// put in the portfolio (every row of the draft that is not saved as it is: quantity and cost can be set, a row removed),
+// 3 saved. The rows are the draft's own rows (data-pf / data-pfdel write to it), and the save is the table's save
+let ADDST=1, ADDSIG='';
+const addSec=()=>document.querySelector('[data-pane="mine"] section');
+function addNewRows(){if(!DRAFT)return []; const saved=new Set(((P&&P.positions)||[]).map(p=>`${p.sym}|${p.acct}|${+p.qty}|${p.costIls==null?'':+p.costIls}`));
+  return DRAFT.positions.map((p,i)=>({p,i})).filter(({p})=>p.sym&&+p.qty>0&&!saved.has(`${p.sym}|${p.acct}|${+p.qty}|${p.costIls==null?'':+p.costIls}`))}
+function addPgStep(n){ADDST=n; const sec=addSec(); if(sec)sec.dataset.addst=String(n);
+  for(const li of document.querySelectorAll('#addPgSt li')){const k=+li.dataset.st; if(k===n)li.setAttribute('aria-current','step'); else li.removeAttribute('aria-current'); li.classList.toggle('done',k<n)}
+  ADDSIG='\u0000'; addPgFill(); try{sec.scrollIntoView({block:'start'})}catch(e){}}
+function addPgOpen(){if(!DRAFT)DRAFT=draftFromP(); mvSet('add'); const pb=$('pickBox'); if(pb)pb.open=true; addPgStep(1)}
+function addPgClose(msg){mvSet('hold',msg||''); try{renderMine(true)}catch(e){console.error(e)} try{addSec().scrollIntoView({block:'start'})}catch(e){}}
+// from a step that added rows (the pick, the typed list): on the add page to the review, elsewhere to the table as before
+function addGoReview(msg){if(MVV!=='add'){mvGo('hold',msg); return} const nt=$('addRevNote'); if(nt)nt.textContent=String(msg||'').replace(/^שלב 2 מתוך 3: /,'').replace(/[^.]*בדוק את הטבלה[^.]*\.\s*/g,'').trim(); addPgStep(2)}
+function addPgFill(){if(MVV!=='add')return; const rows=addNewRows();
+  if(ADDST===1){const nx=$('addNext'); if(nx){nx.hidden=!rows.length; $('addNextT').textContent=rows.length===1?'נייר אחד מחכה לשמירה':`${rows.length} ניירות מחכים לשמירה`} return}
+  if(ADDST!==2)return; const sig=rows.map(r=>r.i+':'+r.p.sym+':'+r.p.acct).join(','); if(sig===ADDSIG)return; ADDSIG=sig;
+  if(!rows.length){addPgStep(1); return}
+  const av=v=>v==null||v===''?'':esc(String(v)), dis=canWrite?'':' disabled';
+  $('addRevL').innerHTML=rows.map(({p,i})=>`<li data-addrow="${esc(p.sym)}"><span>${logoHtml(p.sym)}</span><div class="ar-n"><b dir="ltr">${esc(lab(p.sym))}</b><span>${esc((p.name&&p.name!==p.sym&&p.name!==lab(p.sym)?p.name+' · ':'')+acctName(p.acct))}${p.extra&&isManualRow(p)?' · נוסף ידנית, בנוסף לדוח':''}</span></div><button type="button" class="btn sm" data-pfdel="${i}" aria-label="הסרת ${esc(lab(p.sym))}"${dis}>הסר</button><div class="ar-f"><label>כמות<input type="number" inputmode="decimal" data-pf="qty" data-i="${i}" value="${av(p.qty)}" min="0" step="0.0001"${dis}></label><label>עלות כוללת ₪<input type="number" inputmode="decimal" data-pf="costIls" data-i="${i}" value="${av(p.costIls)}" min="0" step="0.01" placeholder="לא ידוע"${dis}></label></div></li>`).join('')}
+// the save ended well while the add page is open: its third step. Leaving "התיק שלי" from there closes the page
+function addPgSaved(){if(MVV!=='add')return; const t=$('addDoneT'); if(t)t.textContent=($('pfSaved').textContent||'נשמר')+'. הניירות בתיק, עם השווי, מפת החום והפיזור.'; addPgStep(3)}
+function addPgLeave(){if(MVV==='add'&&ADDST===3)mvSet('hold','',true)}
+document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest)return;
+  if(t.closest('#addPgBack')){addPgClose(ADDST<3&&addNewRows().length?'מה שהוספת מחכה בטבלה. בדוק ולחץ על "שמור את התיק".':''); return}
+  if(t.closest('#addNextB')){addPgStep(2); return}
+  if(t.closest('#addRevMore,#addDoneMore')){addPgStep(1); return}
+  if(t.closest('#addRevSave')){const b=$('btnPfSave'); if(b)b.click(); return}
+  if(t.closest('#addDoneGo')){addPgClose(); return}});
+// what the save says (saving, failed, a question) is shown beside the add page's own save button
+try{new MutationObserver(()=>{const a=$('addRevSt'); if(a)a.textContent=MVV==='add'&&ADDST===2?$('pfSaved').textContent:''}).observe($('pfSaved'),{childList:true,characterData:true,subtree:true})}catch(e){}
 function mineDeck(){
   try{heatRender()}catch(e){console.error(e)}
+  try{addPgFill()}catch(e){console.error(e)}
   const ans=$('mineAns'); if(!ans||!DRAFT)return; const P=(DRAFT.positions||[]).filter(p=>p.sym), n=P.length;
   // 24.11 (the owner: "שום מספר של החזקות לא מסונכרן עם השני"): a holding is a security in an account; the same security in two
   // accounts is two holdings and one security. Both counts are said together, so 33 and 28 are not read as a disagreement
@@ -26367,7 +26433,7 @@ document.addEventListener('click',ev=>{const t=ev.target; if(!t||!t.closest)retu
   const ce=t.closest('#cashEd'); if(ce){const p=$('cashP'), on=!p.classList.contains('open'); p.classList.toggle('open',on); ce.setAttribute('aria-expanded',String(on)); ce.textContent=on?'סגירה':'עריכה'; return}
   if(t.closest('#mineAdd')){if(!menu)return; const on=menu.hidden; menu.hidden=!on; btn.setAttribute('aria-expanded',String(on)); if(on){const f=menu.querySelector('button'); if(f)f.focus()} return}
   const mi=t.closest('[data-mineadd]'); if(mi){shut(); const k=mi.dataset.mineadd;
-    if(k==='pick'){MV_SET=true; mvSet('hold'); addManSet(true); setTimeout(()=>{try{$('pickBox').scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}},60)}
+    if(k==='pick')addPgOpen();   // 29.11 (the owner): a page of its own, with the steps
     else mvGo(k); return}
   if(!t.closest('#mineAddM'))shut()});
 document.addEventListener('keydown',ev=>{if(ev.key!=='Escape')return; const m=$('mineAddM'); if(m&&!m.hidden){m.hidden=true; const b=$('mineAdd'); if(b){b.setAttribute('aria-expanded','false'); b.focus()}}});
@@ -26581,7 +26647,7 @@ function pickAdd(){
   pickSub(); pfDirty(); renderMine(true);
   {const ps=$('pickSub'); if(ps)ps.textContent='שלב 2 מתוך 3'}
   st.textContent=`שלב 2 מתוך 3: בדוק את הטבלה ולחץ על "שמור את התיק". ${rows.length===1?'נוסף נייר אחד':'נוספו '+rows.length+' ניירות'} לטבלה של ${acctName(ac)}, מסומנים "סומן ידנית".`+(onTop.length?` בשורה נפרדת, בלי לגעת בכמות מהדוח: ${onTop.join(', ')}. "הסר" בשורה הידנית מסיר רק אותה.`:'')+(was.length?` הוחלפה הכמות הידנית של ${was.join(', ')} (לא נוספה פעמיים).`:'')+(noQty.length?` בלי כמות, ולכן לא נוספו: ${noQty.join(', ')}.`:'')+' בדוק את הטבלה ולחץ על "שמור את התיק".';
-  mvGo('hold',st.textContent);
+  addGoReview(st.textContent);
 }
 // the indices the person follows, on the home page: today's change, and for a US index also its future
 let IDX_EDIT=false;
@@ -26647,7 +26713,7 @@ function addList(){
   if(rows.length)(DRAFT.seen=DRAFT.seen||{})[ac]=ilDay();
   pfDirty(); renderMine(true); $('listText').value='';
   st.textContent=`נוספו ${rows.length} ניירות${(cash.ILS||cash.USD)?' ויתרת מזומן':''}. בדוק את הטבלה ולחץ על "שמור את התיק".`+(bad.length?` לא הובנו ${bad.length} שורות: ${bad.slice(0,3).join(' | ')}`:'');
-  if(rows.length||cash.ILS||cash.USD)mvGo('hold',st.textContent);
+  if(rows.length||cash.ILS||cash.USD)addGoReview(st.textContent);
 }
 const numOr=(v,d)=>{const n=typeof v==='string'?+v.replace(/,/g,''):+v;return v==null||v===''||!isFinite(n)?d:n};
 // an answer cut off in the middle (a long statement, or the length limit): its complete part, closed. The holdings come
@@ -27323,6 +27389,7 @@ async function savePf(){
         if(dDirty){FIRSTX=true;return} FIRSTX=false; try{if(document.body.dataset.page==='mine')showTab('overview',true); anaRun('explain',null,{first:true})}catch(e){}})}
     const miss=pos.filter(p=>!RAWQ||(RAWQ.prices||{})[p.sym]==null).map(p=>p.sym);
     if(miss.length)$('upState').textContent=`עדיין אין מחיר חי ל-${[...new Set(miss)].join(', ')}. עד שיתווסף, מוצג המחיר מהדוח.`;
+    try{addPgSaved()}catch(e){console.error(e)}   // 29.11: the add page's third step
   }catch(e){st.textContent='השמירה נכשלה, נסה שוב'+(e&&(e.code||e.message)?' ('+String(e.code==='not_granted'?'אין הרשאה':e.code==='invalid_argument'?'הנתונים לא התקבלו בשרת':e.message).slice(0,80)+')':''); console.error(e)}
   $('btnPfSave').disabled=!canWrite;
 }
@@ -30255,6 +30322,7 @@ function showTab(t,user){const y0=window.scrollY;
   {const hb=$('tab_'+navGroup(t));if(hb)hb.setAttribute('aria-selected','true')}
   try{bbSync(t)}catch(e){}
   for(const s of document.querySelectorAll('[data-pane]'))s.hidden=s.dataset.pane!==t;
+  if(t!=='mine')try{addPgLeave()}catch(e){}   // 29.11: the add page, once saved, closes when the screen is left
   try{subTabs(t)}catch(e){} try{if(PARTS[t])ptSet(t,PTV[t])}catch(e){}
   try{stickH()}catch(e){}
   try{localStorage.setItem('tab',t)}catch(e){}
