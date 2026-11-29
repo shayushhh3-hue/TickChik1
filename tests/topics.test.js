@@ -116,3 +116,19 @@ test('the relations\' order: the securities\' own events before the world\'s; a 
   // the same event of the securities' own news is examined on a factor in common, as before
   seen.length=0; await relTask(s,[E('ev:own-chips',{level:'imp',themes:['chips'],facs:[{k:'chips',move:'up',why:'x'}]})],{now:at,ask,dayCap:50}); assert.deepEqual(seen,['ev:own-chips']);
 });
+
+test('29.11 a channel in common alone sends a pair only when it is specific (a factor of the reading, a word of the article), four an event at most',async()=>{
+  const {candidatesOf}=await import('../server/impactrel.js');
+  const card=(sym,ch)=>[sym,{sym,kind:'stock',ch,peers:[],fund:null}];
+  const E=o=>({k:'ev:x',title:'t',he:'h',what:'w',level:'imp',cats:['macro'],themes:['consumer'],facs:[],named:[],listed:[],...o});
+  // the category and a general theme only: no pair
+  assert.deepEqual([...candidatesOf(E({}),new Map([card('WMT',['consumer'])])).keys()],[],'"consumer" from the category alone sends nothing');
+  // a factor the reading gave: a pair
+  assert.deepEqual([...candidatesOf(E({facs:[{k:'consumer',move:'down',why:'x'}]}),new Map([card('WMT',['consumer'])])).keys()],['WMT']);
+  // a word of the article that names a market: a pair
+  assert.deepEqual([...candidatesOf(E({title:'DRAM prices jump',cats:['chips'],themes:['chips']}),new Map([card('MU',['memory','chips']),card('AAPL',['chips'])])).keys()],['MU'],'"chips" from the category is not enough; "memory" from the headline is');
+  // at most four by a channel alone; a company the reading names is never cut
+  const many=new Map(['A','B','C','D','E','F'].map(s=>card(s,['oil'])).concat([card('XOM',['oil'])]));
+  const c=candidatesOf(E({cats:['energy'],facs:[{k:'oil',move:'up',why:'x'}],named:[{sym:'XOM',how:'direct',dir:'pos',why:'x'}]}),many);
+  assert.equal([...c.values()].filter(x=>x.sig.join()==='ch').length,4); assert.ok(c.has('XOM'),'the named company stays');
+});

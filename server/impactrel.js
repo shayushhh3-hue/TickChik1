@@ -97,6 +97,16 @@ export function candidatesOf(e,cards){
     if(c.fund){const hs=c.fund.top.filter(([s,w])=>+w>=1&&named.has(s)&&s!==sym); if(hs.length)put(sym,'holds',hs)}
     // a channel in common: only for an event that counts, and for a lesser one only through a factor the reading itself gave
     const ov=(c.ch||[]).filter(k=>evc.has(k)); if(ov.length&&lv>=1&&(lv>=2||ov.some(k=>facs.has(k))))put(sym,'ch',ov)}
+  // 29.11 (the live registry: 661 of 769 pairs examined were sent by a channel in common alone, and 574 of them, 87%, came
+  // back "no relation", while they used the whole day's cap by noon): a channel alone sends a pair only when it is a
+  // specific one: a factor the reading itself gave, or a word of the article that names a market (DRAM, cloud, data
+  // centers, drug prices...); a channel that only comes from the event's category or a general theme does not. And at
+  // most four such pairs an event, the ones with the most specific channels in common first
+  {const words=new Set(EV_WORDS.filter(([re])=>re.test(`${e.title||''} ${e.he||''} ${e.what||''}`)).map(([,k])=>k)), strong=k=>facs.has(k)||words.has(k);
+    const only=[...out.values()].filter(cd=>cd.sig.length===1&&cd.sig[0]==='ch');
+    for(const cd of only)if(!cd.ch.some(strong))out.delete(cd.sym);
+    const keep=only.filter(cd=>out.has(cd.sym)).sort((a,b)=>(b.ch.filter(strong).length-a.ch.filter(strong).length)||(b.ch.length-a.ch.length)||(a.sym<b.sym?-1:1));
+    for(const cd of keep.slice(4))out.delete(cd.sym)}
   // 25.11: an event of the world's news (server/worldnews.js) is a candidate for an asset only on a strong sign: the
   // reading names the asset, a competitor of the article's subject, a fund that holds a named company. A factor in common
   // alone ("oil", "rates") tied every one of hundreds of world events to every holding
