@@ -1024,6 +1024,8 @@ test('finding the way: "לאן להגיע?" by the words people type, "מה חד
     await pg.evaluate(()=>document.querySelector('#desk [data-uxgo="news"]').click()); await pg.waitForTimeout(300);
     const n=await pg.evaluate(()=>({on:!document.getElementById('newsDlg').hidden,items:document.querySelectorAll('#newsList li').length,fresh:document.querySelectorAll('#newsList li.nw').length}));
     assert.ok(n.on&&n.items>=6&&n.fresh>=6,JSON.stringify(n));
+    // 29.11 (the owner: "על כל עדכון מה העדכון ומה הוספת/תיקנת"): each recent update says its kind beside its title
+    {const k=await pg.evaluate(()=>[...document.querySelectorAll('#newsList li')].slice(0,6).map(li=>(li.querySelector('.nwk')||{}).textContent||'')); assert.ok(k.every(x=>['נוסף','תוקן','שונה'].includes(x)),'the kind of each recent update: '+k)}
     await pg.evaluate(()=>document.querySelector('#newsList [data-newsgo="cal"]').click()); await pg.waitForTimeout(600);
     assert.equal(await pg.evaluate(()=>document.body.dataset.page),'calendar'); assert.ok(await pg.evaluate(()=>document.getElementById('newsDlg').hidden));
     assert.ok(await pg.evaluate(()=>document.getElementById('sbNewsDot').hidden&&!window.__ux.todo().some(x=>x.cat==='מה חדש')),'seen');
