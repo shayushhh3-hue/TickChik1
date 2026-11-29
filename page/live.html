@@ -33940,6 +33940,8 @@ document.addEventListener('keydown',ev=>{if(ev.target&&ev.target.id==='goQ'&&ev.
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-goto]'); if(!b)return; goTo(GO.find(x=>x.id===b.dataset.goto))});
 
 // ---- "מה חדש": what changed lately, each with a way to it. Seen once it is opened (this browser) ----
+// 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
+// entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
   {v:'2026-11-29.9',at:'2026-11-29',k:'change',t:'מקורות הנתונים: מדדי תל אביב ומטבעות',d:'מדדי ת״א 35 ות״א 90 נקראים בסימולים ש-Yahoo מכיר, וכל מטבע מומר דרך הדולר. האתר שואל פחות שאלות שאין להן תשובה.'},
   {v:'2026-11-29.8',at:'2026-11-29',k:'add',t:'"פיזור": עוגה של הניירות',d:'במקום העמודה יש עוגה של הניירות שבתיק. לחיצה על פרוסה מביאה אותה קדימה עם החלק שלה בתיק.',go:'mine'},
