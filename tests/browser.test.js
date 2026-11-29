@@ -5208,3 +5208,19 @@ test('26.11 a purchase\'s price corrected in the month\'s card: quantity, a unit
     assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close(); for(const [p,d] of Object.entries(keep)){if(d.exists)store.setDoc(p,d.data,{silent:true}); else store.deleteDoc(p)}}
 });
+
+// 29.11 (the owner: "תוסיף בתוך התיק שלי את מפת החום, תצוגה במרובעים של חברות שאני מחזיק בהם")
+test('29.11 the heat map in "התיק שלי": a square for every security held, as big as its share and coloured by its day, a press opens its page',T,async t=>{
+  if(skip())return t.skip('no browser');
+  for(const W of [1280,390]){const {ctx,pg}=await open(W);
+    try{await tab(pg,'mine'); await pg.waitForSelector('#heatSec:not([hidden]) .ht',{timeout:12000});
+      const r=await pg.evaluate(()=>{const T=[...document.querySelectorAll('#heatMap .ht')].map(t=>{const b=t.getBoundingClientRect(); return {sym:t.dataset.sec||'',a:b.width*b.height,txt:t.innerText,bg:getComputedStyle(t).backgroundColor}}), box=document.getElementById('heatMap').getBoundingClientRect();
+        return {T,area:box.width*box.height,ox:document.documentElement.scrollWidth>innerWidth+1}});
+      const held=await pg.evaluate(()=>new Set(mAllNow().pos.filter(p=>p.val>0.5).map(p=>p.sym)).size).catch(()=>null);
+      assert.ok(r.T.length>=5,`a square a security (${W}px): ${r.T.length}`); if(held!=null)assert.equal(r.T.length,held);
+      const sum=r.T.reduce((s,x)=>s+x.a,0); assert.ok(sum>r.area*0.9&&sum<=r.area*1.01,'the squares fill the map');
+      const big=r.T.slice().sort((a,b)=>b.a-a.a)[0]; assert.ok(big.txt.includes('%'),'the largest says its move'); assert.ok(await pg.evaluate(()=>{const L=[...document.querySelectorAll('#heatMap .ht')].sort((x,y)=>y.getBoundingClientRect().width*y.getBoundingClientRect().height-x.getBoundingClientRect().width*x.getBoundingClientRect().height)[0]; return !!L.querySelector('.hlgw .lg')}),'the largest square carries the logo of its company'); assert.equal(r.ox,false,'no sideways scroll');
+      await pg.click('#heatSec [data-heatk="fund"]'); const nf=await pg.locator('#heatMap .ht').count(); await pg.click('#heatSec [data-heatk="all"]'); assert.ok(nf<r.T.length,'the funds alone are fewer');
+      const sym=await pg.evaluate(()=>{const t=document.querySelector('#heatMap .ht.secl'); return t&&t.dataset.sec}); await pg.click(`#heatMap .ht[data-sec="${sym}"]`); await pg.waitForFunction(s=>document.body.dataset.page==='search'&&document.title.includes(s),sym,{timeout:8000});
+      assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}
+});
