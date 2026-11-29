@@ -2668,3 +2668,29 @@ test('17.11 what the company does: the profile\'s description, the peers and the
   await A.aboutPass(st,['BAD'],{},{now:new Date(now.getTime()+864e5),watched:new Set(['BAD']),ask}); assert.equal(asked.length,n1,'and left for three days');
   await A.aboutPass(st,['BAD'],{},{now:new Date(now.getTime()+864e5),force:new Set(['BAD']),ask}); assert.equal(asked.length,n1+1,'asked about by name: tried again');
 });
+
+test('29.11 the data sources: TA-35 and TA-90 by the tickers Yahoo knows, a currency through the dollar, and Finnhub left alone after a 429',async()=>{
+  const {BENCH,PROXY,CCYS,CCY_NOPAIR,ccyRate,fetchAll,buildQuotesDoc}=await import('../shared/quotes.js');
+  // the two indices: Yahoo answers 404 to the caret form ("^TA35.TA"); only TA-125 carries one
+  assert.equal(BENCH.TA35.t,'TA35.TA'); assert.equal(BENCH.TA90.t,'TA90.TA'); assert.equal(PROXY.TA90.index,'TA90.TA'); assert.equal(BENCH.TA125.t,'^TA125.TA');
+  // a currency: the dollar in shekels over the dollar in that currency; the shekel pair only as the fallback, and never for the seven Yahoo lacks
+  const seen=[], usd={px:3.3,prev:3.2};
+  const chart=async t=>{seen.push(t); if(t==='NOK=X')return {px:10,prev:8,closeDate:'2026-11-27'}; if(t==='EURILS=X')return {px:3.9,prev:3.8,closeDate:'2026-11-26'}; throw new Error('HTTP 404')};
+  const nok=await ccyRate('NOK',usd,{chart}); assert.ok(Math.abs(nok.rate-0.33)<1e-9&&Math.abs(nok.prev-0.4)<1e-9&&nok.date==='2026-11-27','the krone through the dollar: '+JSON.stringify(nok));
+  assert.deepEqual(await ccyRate('EUR',usd,{chart}),{rate:3.9,prev:3.8,date:'2026-11-26'},'the dollar pair did not come: the shekel pair'); assert.deepEqual(seen,['NOK=X','EUR=X','EURILS=X']);
+  seen.length=0; assert.equal(await ccyRate('KRW',usd,{chart}),null,'no dollar pair and no shekel pair: no rate'); assert.deepEqual(seen,['KRW=X'],'the pair Yahoo does not have is not asked');
+  seen.length=0; assert.equal(await ccyRate('NOK',null,{chart}),null,'without the dollar there is nothing to go through'); assert.deepEqual(seen,[]);
+  assert.ok([...CCY_NOPAIR].every(c=>CCYS.includes(c)));
+  // a rate of a few agorot keeps six digits (four cut the won by a percent)
+  const doc=buildQuotesDoc({prev:{},fetched:{quotes:{},fx:{},rates:{KRW:{rate:0.00249234,prev:0.00246511,date:'2026-11-27'},EUR:{rate:3.63391234,prev:3.6331,date:'2026-11-27'}},errors:[]},symbols:[],positions:[],now:new Date('2026-11-29T10:00:00Z')});
+  assert.deepEqual(doc.rates.KRW,{rate:0.002492,prev:0.002465,date:'2026-11-27'}); assert.equal(doc.rates.EUR.rate,3.6339);
+  // Finnhub paces us: the first 429 of a run is the last question it is asked in it
+  const k0=process.env.FINNHUB_API_KEY, hits=[], logs=[];
+  const f=async u=>{u=String(u); hits.push(u); if(u.includes('finnhub.io'))return new Response('{}',{status:429});
+    const m=u.match(/\/chart\/([A-Z]+)\?/); if(m)return res(200,yahoo(m[1],{px:100,closes:[98,99,100]})); return new Response('{}',{status:404})};
+  try{process.env.FINNHUB_API_KEY='k1';
+    const r=await fetchAll(['AAA','BBB','CCC','DDD'],{fetch:f,concurrency:1,ctx:false,log:m=>logs.push(m)});
+    assert.equal(hits.filter(u=>u.includes('finnhub.io')).length,1,'one refusal, and Finnhub is not asked again in this run'); assert.deepEqual(Object.keys(r.quotes).sort(),['AAA','BBB','CCC','DDD']);
+    assert.ok(Object.values(r.quotes).every(q=>q.src==='yahoo')); assert.equal(logs.filter(m=>/429/.test(m)).length,1,'said once: '+logs.join(' | '));
+  }finally{if(k0==null)delete process.env.FINNHUB_API_KEY; else process.env.FINNHUB_API_KEY=k0}
+});

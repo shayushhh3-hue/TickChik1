@@ -11,6 +11,11 @@ import {ilParts} from '../../shared/market.js';
 export const YH_KIND={chart:'מחירים וסגירות',summary:'נתוני החברות',search:'חיפוש ניירות',news:'כתבות',options:'נתוני אופציות',session:'פתיחת חיבור (עוגייה ו-crumb)',other:'אחר'};
 const kindOf=u=>{const {p,h}=(()=>{try{const x=new URL(u); return {p:x.pathname,h:x.hostname}}catch(e){return {p:'',h:''}}})();
   return /\/finance\/chart\//.test(p)?'chart':/quoteSummary|\/v7\/finance\/quote/.test(p)?'summary':/\/finance\/search/.test(p)?'search':/news|rss/.test(p)?'news':/options/.test(p)?'options':/getcrumb/.test(p)||h==='fc.yahoo.com'||(h==='finance.yahoo.com'&&(p==='/'||p===''))?'session':'other'};
+// 29.11: what kind of ticker a price request was for, by its shape alone (an index or a future, a currency pair, Tel Aviv,
+// another exchange, a US ticker). A 404 is counted with it ("404 מדד"), so the screen says where the unknown symbols come
+// from; the ticker itself is still never kept
+export const shapeOf=u=>{let t=''; try{t=decodeURIComponent((new URL(u).pathname.match(/\/finance\/chart\/([^/?]+)/)||[])[1]||'')}catch(e){}
+  return !t?'':/^\^|=F$/.test(t)?'מדד':/=X$/.test(t)?'מטבע':/\.TA$/.test(t)?'תל אביב':/-USD$/.test(t)?'קריפטו':/\.[A-Z]{1,3}$/.test(t)?'בורסה זרה':'ארה״ב'};
 const isYahoo=u=>{try{return /(^|\.)yahoo\.com$|(^|\.)yahooapis\.com$|(^|\.)yimg\.com$/.test(new URL(u).hostname)}catch(e){return false}};
 
 // 9.11: the gate. Yahoo answered 429 to one request in six (116 times a week): the server asked in bursts (the indices, the
@@ -35,7 +40,7 @@ export function meterYahoo(store,{target=globalThis,now=Date.now,gate=true}={}){
     if(gate)await slot(now); const t0=now();
     try{const r=await real(u,o); const ok=r.ok||(k==='session'&&r.status>=300&&r.status<400);   // a redirect is the cookie step's answer
       if(r.status===429&&gate){GATE.pausedUntil=now()+GATE.pauseMs; GATE.pauses++; GATE.pauseMs=Math.min(GATE.pauseMs*2,15*60e3)} else if(ok&&gate)GATE.pauseMs=Math.max(60e3,Math.round(GATE.pauseMs/2));
-      note(k,ok,r.status,now()-t0); return r}
+      note(k,ok,r.status===404&&k==='chart'?('404 '+shapeOf(url)).trim():r.status,now()-t0); return r}
     catch(e){note(k,false,e&&e.name==='TimeoutError'?'timeout':'network',now()-t0); throw e}
     finally{if(gate)GATE.active=Math.max(0,GATE.active-1)}};
   wrapped.__yh=true; target.fetch=wrapped}

@@ -10,11 +10,13 @@ const UA='Mozilla/5.0 (compatible; tik-chik/1.0)';
 const YH=['https://query1.finance.yahoo.com','https://query2.finance.yahoo.com'];
 
 // the page's own symbols for index funds, priced from their index while no direct quote source is configured
-export const PROXY={TA125:{index:'^TA125.TA',label:'לפי מדד ת״א 125'},TA90:{index:'^TA90.TA',label:'לפי מדד ת״א 90'}};
+// 29.11: Yahoo's ticker for TA-90 (and TA-35 below) has no caret: "^TA90.TA" and "^TA35.TA" answer 404 (only TA-125 has
+// one). The two indices came empty to the page, and were asked in vain every quarter of an hour
+export const PROXY={TA125:{index:'^TA125.TA',label:'לפי מדד ת״א 125'},TA90:{index:'TA90.TA',label:'לפי מדד ת״א 90'}};
 // the indices a person can follow on the home page (and the two the crisis center compares with), from the same Yahoo
 // source. A US index also carries its front-month future (`fut`), which trades almost around the clock
 export const BENCH={SPX:{t:'^GSPC',name:'S&P 500',fut:'ES=F'},NDX:{t:'^NDX',name:'נאסד״ק 100',fut:'NQ=F'},DJI:{t:'^DJI',name:'דאו ג׳ונס',fut:'YM=F'},RUT:{t:'^RUT',name:'ראסל 2000',fut:'RTY=F'},
-  TA125:{t:'^TA125.TA',name:'ת״א 125'},TA35:{t:'^TA35.TA',name:'ת״א 35'},TA90:{t:'^TA90.TA',name:'ת״א 90'}};
+  TA125:{t:'^TA125.TA',name:'ת״א 125'},TA35:{t:'TA35.TA',name:'ת״א 35'},TA90:{t:'TA90.TA',name:'ת״א 90'}};
 // 30.10: the markets around the news ("חיבור למציאות"): oil, gold, bitcoin, the volatility index, the 10-year US yield, the
 // euro. Public market data, the same for everyone; a price and the close before it, never a forecast
 export const MKTS={BRENT:{t:'BZ=F',name:'נפט ברנט'},GOLD:{t:'GC=F',name:'זהב'},BTC:{t:'BTC-USD',name:'ביטקוין'},VIX:{t:'^VIX',name:'VIX (תנודתיות)'},TNX:{t:'^TNX',name:'אג״ח ארה״ב 10 שנים'},EUR:{t:'EURILS=X',name:'אירו/שקל'}};
@@ -29,8 +31,18 @@ export function tickerFor(sym,pos,map){
   if(/\.[A-Z]{2,3}$/.test(sym)||/\.[TLFV]$/.test(sym))return sym;
   return sym.replace(/\./g,'-');
 }
-// the currencies a page can hold besides the shekel and the dollar; each is fetched against the shekel when a quote uses it
+// the currencies a page can hold besides the shekel and the dollar; each is fetched when a quote of this run uses it
 export const CCYS=['EUR','GBP','JPY','CHF','CAD','AUD','HKD','SEK','NOK','DKK','SGD','INR','CNY','BRL','MXN','KRW','TWD'];
+// 29.11: a currency's rate in shekels goes through the dollar: the dollar in shekels over the dollar in that currency
+// ("NOK=X" is how many kroner a dollar buys). Yahoo's own shekel pairs are thin: seven do not exist ("NOKILS=X" answered
+// 404 on every run that met one), the price of a pair worth a few agorot is cut to four digits (the yen came 0.6% off),
+// and the close before can be days old (the euro showed a day of -1.7% when the dollar pairs said +0.02%; the Swedish
+// krona stood 1.4% off). The shekel pair is the fallback, where there is one
+export const CCY_NOPAIR=new Set(['NOK','DKK','SGD','INR','CNY','MXN','KRW']);
+export async function ccyRate(c,usd,{fetch:f=timedFetch,chart=yahooChart}={}){
+  if(usd&&usd.px>0){try{const q=await chart(c+'=X',{fetch:f}); if(q&&q.px>0)return {rate:usd.px/q.px,prev:usd.prev>0&&q.prev>0?usd.prev/q.prev:null,date:q.closeDate}}catch(e){}}
+  if(CCY_NOPAIR.has(c))return null;
+  const q=await chart(c+'ILS=X',{fetch:f}); return q&&q.px>0?{rate:q.px,prev:q.prev||null,date:q.closeDate}:null}
 
 const dayOf=(ts,off)=>{const d=new Date((ts+off)*1000);return d.toISOString().slice(0,10)};
 // a price quoted in a hundredth of its currency (Tel Aviv in agorot, London in pence, Johannesburg in cents)
@@ -266,14 +278,14 @@ export async function boiUsd({fetch:f=timedFetch}={}){
 // everything the quotes document needs: {quotes:{SYM:{px,prev,...}}, fx:{rate,boi,live}, errors:[]}
 export async function fetchAll(symbols,{positions=[],map={},fetch:f=timedFetch,concurrency=6,log=()=>{},ctx=true}={}){
   const posOf=Object.fromEntries(positions.map(p=>[p.sym,p]));
-  const out={}, errors=[], idx={};
+  const out={}, errors=[], idx={}; let fhSlow=false;   // 29.11: Finnhub answered 429 in this run (a burst beside the news' calls): the rest go straight to Yahoo
   const need=[...new Set(symbols)].filter(Boolean);
   const tasks=need.map(sym=>async()=>{
     const pr=PROXY[sym]&&!(map&&map[sym]);
     const t=pr?PROXY[sym].index:tickerFor(sym,posOf[sym],map);
     let mayaErr=null;
     if(isIlFund(sym)&&!(map&&map[sym])){try{out[sym]=await mayaFund(sym,{fetch:f});return}catch(e){mayaErr=e; log('fund price failed '+sym+' (maya): '+(e&&e.message||e))}}
-    if(!pr&&process.env.FINNHUB_API_KEY&&/^[A-Z][A-Z.\-]{0,6}$/.test(t)){try{out[sym]=await finnhubQuote(t,{fetch:f});return}catch(e){log('finnhub failed '+sym+': '+(e&&e.message||e))}}
+    if(!pr&&!fhSlow&&process.env.FINNHUB_API_KEY&&/^[A-Z][A-Z.\-]{0,6}$/.test(t)){try{out[sym]=await finnhubQuote(t,{fetch:f});return}catch(e){const m=String(e&&e.message||e); if(/429/.test(m)){if(!fhSlow)log('finnhub is pacing us (429): the rest of this run asks Yahoo'); fhSlow=true} else log('finnhub failed '+sym+': '+m)}}
     try{const q=await yahooChart(t,{fetch:f}); if(pr)idx[sym]=q; else out[sym]=q}
     catch(e){
       if(!pr&&!/\.TA$/.test(t)){try{out[sym]=await nasdaqQuote(t,{fetch:f});return}catch(e2){} try{out[sym]=await stooqDaily(t,{fetch:f});return}catch(e3){}}
@@ -291,7 +303,7 @@ export async function fetchAll(symbols,{positions=[],map={},fetch:f=timedFetch,c
   const [boi,live]=await Promise.all([boiUsd({fetch:f}).catch(()=>null),yahooChart('USDILS=X',{fetch:f}).catch(()=>null)]);
   // other currencies seen in this run's quotes, against the shekel
   const needCcy=[...new Set(Object.values(out).map(q=>q&&q.ccy).filter(c=>c&&CCYS.includes(c)))], rates={};
-  await Promise.all(needCcy.map(async c=>{try{const q=await yahooChart(c+'ILS=X',{fetch:f}); if(q&&q.px>0)rates[c]={rate:q.px,prev:q.prev||null,date:q.closeDate}}catch(e){}}));
+  await Promise.all(needCcy.map(async c=>{try{const r=await ccyRate(c,live,{fetch:f}); if(r)rates[c]=r}catch(e){}}));
   // 5.11: the indices, their futures and the markets (oil, gold, bitcoin, VIX, the bond) are the page's background, asked
   // every quarter of an hour (ctx) instead of every run; an index a held fund is carried by (its estimate needs the index and
   // its future now) is asked every run. Between, the page keeps the last values with their times
@@ -380,7 +392,7 @@ export function buildQuotesDoc({prev:old={},fetched,symbols,positions=[],now=new
   // the indices: this run's values, or the last ones with their dates when this run did not get them
   const bench={...(old.bench||{})}; for(const [k,v] of Object.entries(fetched.bench||{}))bench[k]={...v,name:(BENCH[k]||{}).name||k};
   const mkts={...(old.mkts||{})}; for(const [k,v] of Object.entries(fetched.mkts||{}))mkts[k]={...v,name:(MKTS[k]||{}).name||k};
-  const rates={...(old.rates||{})}; for(const [c,v] of Object.entries(fetched.rates||{}))if(v&&v.rate>0)rates[c]={rate:round(v.rate,4),prev:v.prev?round(v.prev,4):null,date:v.date||null};
+  const rates={...(old.rates||{})}; for(const [c,v] of Object.entries(fetched.rates||{}))if(v&&v.rate>0){const n=v.rate<0.1?6:4; rates[c]={rate:round(v.rate,n),prev:v.prev?round(v.prev,n):null,date:v.date||null}}   // 29.11: a won is a quarter of an agora: four digits cut it by a percent
   return {prices,prev:prevC,stale,meta,usdIls,fxPrev,bench,mkts,rates,fxLabel,priceLabel,prevLabel:prevDate?`סגירה ${dm(prevDate)}`:(old.prevLabel||''),boiUsd:fx.boi?round(fx.boi.rate,4):(old.boiUsd||null),
     source:(Object.values(fetched.quotes||{}).some(q=>q&&q.src==='finnhub')?'Finnhub, ':'')+'Yahoo Finance'+(Object.values(fetched.quotes||{}).some(q=>q&&q.src==='nasdaq')?', Nasdaq':'')+(Object.values(fetched.quotes||{}).some(q=>q&&q.src==='stooq')?', Stooq':'')+', מאיה (הבורסה) לקרנות נאמנות, בנק ישראל',
     // updatedAt = the last time prices actually arrived; a run that got nothing keeps the old time, so the page can say the prices are late

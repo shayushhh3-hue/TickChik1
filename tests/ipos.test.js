@@ -250,3 +250,15 @@ test('the page: a security of another exchange is priced in its own currency; on
   G.WSEC['ANT']={at:Date.now(),v:{px:87.64,prev:null,ccy:'USD',date:'2026-11-23'}}; G.itemOf=k=>k==='ANT'?{sym:'ANT',t:'S',ex:'Q',dyn:1}:null;
   assert.deepEqual([F.priceOf('ANT').px,F.priceOf('ANT').ccy,F.priceOf('ANT').chg],[87.64,'USD',null],'no previous close from the source: no day\'s change is made up');
 });
+
+test('29.11 a listing the price source does not know yet is asked on every run four times, then once a day; a failure that is not an answer does not count',async()=>{
+  const s=new Store(':memory:'), asked=[], H=36e5; let say='HTTP 404';
+  const ch=async t=>{asked.push(t); throw new Error(say)};
+  s.setDoc('research/ipos',{items:[{sym:'WAIT.OL',name:'Waiting ASA',far:true,kind:'list',date:'2026-11-23',at:NOW.toISOString(),src:['Euronext']}],syms:[],updatedAt:NOW.toISOString()});
+  const f=async u=>String(u).includes('api.nasdaq.com')?json(NQ([])):new Response('no',{status:503}), lines=[];
+  const run=h=>ipoTask(s,{fetch:f,now:new Date(NOW.getTime()+h*H),known:KNOWN,chart:ch,key:'',world:false,log:m=>lines.push(m)}), it=()=>s.getDoc('research/ipos').data.items.find(x=>x.sym==='WAIT.OL');
+  say='timeout'; await run(0); assert.equal(asked.length,1); assert.equal(it().miss,undefined,'no answer is not "unknown"');
+  say='HTTP 404'; for(const h of [7,14,21,28])await run(h); assert.equal(asked.length,5); assert.equal(it().miss,4); assert.match(lines.at(-1),/1 first-trade checks \(1 not known to the price source yet\)/);
+  await run(35); await run(42); assert.equal(asked.length,5,'after four misses: not on every run');
+  await run(52); assert.equal(asked.length,6,'a day later it is asked again'); assert.equal(it().miss,5);
+});

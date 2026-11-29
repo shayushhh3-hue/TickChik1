@@ -183,15 +183,16 @@ export async function ipoTask(store,{fetch:f=timedFetch,now=new Date(),log=()=>{
   // a ticker that only changed its name (FMP's list, research/symchg) is not a new security
   try{const C=(store.getDoc('research/symchg').data||{}).items||[]; for(const c of C){const it=by.get(String(c&&c.new||'')); if(it&&it.kind!=='ipo'){it.old=true; it.why='שינוי סימול'}}}catch(e){}
   // 5. the first day of trading, from the price source: asked for a listing that has none yet, a few a run, again after six hours
-  let checks=0;
-  const order=[...by.values()].filter(it=>!it.first&&!it.old&&!(Date.parse(it.checkedAt)>now.getTime()-6*36e5)).sort((a,b)=>((a.kind==='ipo'?0:1)-(b.kind==='ipo'?0:1))||(String(b.date||b.at)<String(a.date||a.at)?-1:1));
+  // 29.11: one the source said it does not know (404) four times running is asked once a day from then on, not on every run
+  let checks=0, unknown=0; const waitH=it=>(it.miss||0)>=4?23:6;
+  const order=[...by.values()].filter(it=>!it.first&&!it.old&&!(Date.parse(it.checkedAt)>now.getTime()-waitH(it)*36e5)).sort((a,b)=>((a.kind==='ipo'?0:1)-(b.kind==='ipo'?0:1))||(String(b.date||b.at)<String(a.date||a.at)?-1:1));
   for(const it of order){if(checks>=maxChecks)break; checks++; it.checkedAt=nowIso;
-    try{const q=await chart(it.il?it.sym.slice(4)+'.TA':it.far?it.sym:it.sym.replace(/\./g,'-'),{fetch:f}); if(q&&q.first){if(it.far){if(q.ccy)it.ccy=q.ccy; if(q.type==='ETF')it.t='E';
+    try{const q=await chart(it.il?it.sym.slice(4)+'.TA':it.far?it.sym:it.sym.replace(/\./g,'-'),{fetch:f}); if(it.miss)delete it.miss; if(q&&q.first){if(it.far){if(q.ccy)it.ccy=q.ccy; if(q.type==='ETF')it.t='E';
           // listed on this exchange long after it first traded there: a transfer or a second line, not a new security
           if(Date.parse(q.first)<Date.parse(it.date||String(it.at).slice(0,10))-30*DAY){it.first=q.first; it.old=true; it.why='נסחר מזמן'; continue}}it.first=q.first; if(q.xname&&!it.exch)it.exch=str(q.xname,40); if(q.name&&(!it.name||it.name===it.sym))it.name=str(q.name);
         // a symbol that traded long before it was seen here is an old security under a new ticker, not a new listing
         if(it.kind!=='ipo'&&Date.parse(it.first)<Date.parse(String(it.at).slice(0,10))-60*DAY){it.old=true; it.why='נסחר מזמן'}}}
-    catch(e){}}
+    catch(e){if(/404|no data|not found|delisted/i.test(String(e&&e.message||e))){it.miss=(it.miss||0)+1; unknown++}}}
   const items=[...by.values()].sort((a,b)=>String(b.first||b.date||b.at)<String(a.first||a.date||a.at)?-1:1).slice(0,300);
   const upc=new Map(); for(const u of upcoming)if(u.date>=today&&!upc.has(u.sym))upc.set(u.sym,{sym:u.sym,name:u.name,exch:u.exch,date:u.date,...(u.range?{range:u.range}:{}),...(u.price?{price:u.price}:{}),src:u.src,...(isSpac(u.name)?{spac:true}:{})});
   const wn=[src.jpx==='ok'?'טוקיו (JPX)':'',src.euronext==='ok'?'Euronext':'',src.tsx==='ok'||src.tsxv==='ok'?'טורונטו (TSX)':'',src.hkex==='ok'?'הונג קונג (HKEX)':'',src.tase==='ok'?'תל אביב (TASE)':''].filter(Boolean);
@@ -199,7 +200,7 @@ export async function ipoTask(store,{fetch:f=timedFetch,now=new Date(),log=()=>{
   const doc={items,upcoming:[...upc.values()].sort((a,b)=>a.date<b.date?-1:1).slice(0,40),syms,dir:seeded||(!!dir&&listOk),sources:src,errors:errors.slice(0,6),source:names.join(', '),updatedAt:nowIso,
     n:{ipo:items.filter(x=>x.kind==='ipo').length,etf:items.filter(x=>x.kind==='etf'&&!x.old).length,dyn:syms.length}};
   store.setDoc('research/ipos',doc);
-  log(`new listings: ${doc.n.ipo} offerings and ${doc.n.etf} new funds kept, ${fresh.length} new this run${fresh.length?' ('+fresh.slice(0,8).join(', ')+')':''}, ${syms.length} symbols beyond the page's list, ${checks} first-trade checks${errors.length?'; '+errors.join(' | '):''}`);
+  log(`new listings: ${doc.n.ipo} offerings and ${doc.n.etf} new funds kept, ${fresh.length} new this run${fresh.length?' ('+fresh.slice(0,8).join(', ')+')':''}, ${syms.length} symbols beyond the page's list, ${checks} first-trade checks${unknown?` (${unknown} not known to the price source yet)`:''}${errors.length?'; '+errors.join(' | '):''}`);
   return {ok:true,items:items.length,fresh,dyn:syms.length,checks,sources:src,errors};
 }
 // at a start, when the list is missing or a day old: one run, without waiting for the clock

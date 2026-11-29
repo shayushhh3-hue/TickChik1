@@ -622,3 +622,9 @@ test('9.11 the technical alerts: an incident opened and the same incident solved
   const L2=JSON.parse(s.getMeta('runLog')||'[]').filter(x=>x.kind==='incident'&&x.name==='smoke'&&x.state==='done'); assert.equal(L2.length,1); assert.match(L2[0].note,/נפתרה: .* · אחרי 40 דקות/);
   assert.ok(pushed.some(t=>/^נפתרה: /.test(t)),'the phones hear it is over: '+JSON.stringify(pushed));
 });
+
+test('29.11 a price request Yahoo does not know is counted by the kind of its ticker, never by the ticker',async()=>{
+  const {shapeOf}=await import('../server/admin/yahoo.js'), u=t=>'https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(t)+'?range=10d&interval=1d';
+  assert.deepEqual(['^TA35.TA','ES=F','NOKILS=X','TEVA.TA','BTC-USD','664A.T','HEDER.OL','MSFT','BRK-B'].map(t=>shapeOf(u(t))),['מדד','מדד','מטבע','תל אביב','קריפטו','בורסה זרה','בורסה זרה','ארה״ב','ארה״ב']);
+  assert.equal(shapeOf('https://query1.finance.yahoo.com/v1/finance/search?q=x'),'');
+});
