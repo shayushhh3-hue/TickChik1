@@ -1777,10 +1777,17 @@ test('the spread of the portfolio: a bar or a pie at a click on a computer, the 
   // the phone: the answer card, the groups' card off, the list on your groups first, the last two folded
   ({ctx,pg}=await open(390)); await tab(pg,'mix'); await pg.waitForTimeout(600);
   const a=await pg.evaluate(()=>{const b=document.getElementById('mixAns'), pn=document.querySelector('[data-pane="mix"] section[aria-labelledby="hPnl"]');
-    return {shown:!!(b&&b.offsetParent),v:b?b.querySelector('.ma-v').textContent:'',bar:b?b.querySelectorAll('.ma-bar i').length:0,home:!!document.getElementById('mixHome').offsetParent,
+    return {shown:!!(b&&b.offsetParent),v:b?b.querySelector('.ma-v').textContent:'',bar:b?b.querySelectorAll('.ma-bar i').length:0,pie:document.querySelectorAll('#hpieSvg .hp-s').length,home:!!document.getElementById('mixHome').offsetParent,
       on:(document.querySelector('#expBox [data-expv][aria-pressed="true"]')||{dataset:{}}).dataset.expv,tiles:getComputedStyle(document.querySelector('[data-pane="mix"] .mine3')).gridTemplateColumns.split(' ').length,
       folded:!!pn&&pn.classList.contains('fold1')&&!pn.querySelector('#pnl').offsetParent,ox:document.documentElement.scrollWidth>innerWidth+1}});
-  assert.equal(a.shown,true,'the answer card'); assert.match(a.v,/^טכנולוגיה \d/); assert.ok(a.bar>=3,'the bar of the groups'); assert.equal(a.home,false,'the groups\' card is the computer\'s');
+  assert.equal(a.shown,true,'the answer card'); assert.match(a.v,/^טכנולוגיה \d/); assert.equal(a.bar,0,'29.11: the bar gave way to the pie'); assert.ok(a.pie>=5,'the pie of the securities held: '+a.pie);
+  // 29.11 (the owner): a press on a name, or on a slice, brings the slice forward and writes the security and its share of the portfolio
+  {const nm=await pg.evaluate(()=>document.querySelector('#hpieL .hp-i .hp-n').textContent); await pg.click('#hpieL .hp-i');
+    let p=await pg.evaluate(()=>({on:[...document.querySelectorAll('#hpieSvg .hp-s.on')].map(x=>x.dataset.hpie),txt:[...document.querySelectorAll('#hpieSvg text')].map(t=>t.textContent),pressed:document.querySelector('#hpieL .hp-i').getAttribute('aria-pressed'),dim:getComputedStyle(document.querySelector('#hpieSvg .hp-s:not(.on)')).opacity,now:document.getElementById('hpieNow').textContent}));
+    assert.equal(p.on.length,1); assert.equal(p.txt[0],nm,'the security in the middle'); assert.match(p.txt[1],/^\d+\.\d%$/,'its share of the portfolio'); assert.equal(p.pressed,'true'); assert.ok(+p.dim<0.5,'the others step back'); assert.match(p.now,/מהתיק/);
+    const other=await pg.evaluate(()=>{const x=[...document.querySelectorAll('#hpieSvg .hp-s:not(.on)')][0]; x.dispatchEvent(new MouseEvent('click',{bubbles:true})); return x.dataset.hpie}); await pg.waitForTimeout(100);
+    assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#hpieSvg .hp-s.on')].map(x=>x.dataset.hpie)),[other],'a press on a slice chooses it');
+    await pg.evaluate(()=>document.querySelector('#hpieSvg .hp-s.on').dispatchEvent(new MouseEvent('click',{bubbles:true}))); await pg.waitForTimeout(100); assert.equal(await pg.evaluate(()=>document.querySelectorAll('#hpieSvg .hp-s.on').length),0,'a second press lets it go')} assert.equal(a.home,false,'the groups\' card is the computer\'s');
   assert.equal(a.on,'group','the one list opens on your groups'); assert.equal(a.tiles,2,'the tiles 2 by 2'); assert.equal(a.folded,true,'who earns and who loses folded'); assert.equal(a.ox,false);
   await pg.click('[data-pane="mix"] section[aria-labelledby="hPnl"]>.row'); await pg.waitForTimeout(150);
   assert.ok(await pg.evaluate(()=>!!document.getElementById('pnl').offsetParent),'it opens from its title');
