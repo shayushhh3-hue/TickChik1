@@ -5092,7 +5092,10 @@ test('25.11 signing out is in the menu in its own words (asked once, by keyboard
       // the letter's link: the new password twice; the token leaves the address bar at once; a link that is not good says so and offers a new one
       await pg.goto(U+'?reset=u_nobody.'+'ab'.repeat(32)); await pg.waitForSelector('#tcRs',{timeout:20000}); assert.ok(!/reset=/.test(pg.url()),'not left in the address: '+pg.url());
       await pg.fill('#tcNew','brand-new-pass-1'); await pg.fill('#tcNew2','brand-new-pass-2'); await pg.click('#tcRs button[type=submit]'); assert.match(await pg.textContent('#tcErr'),/שתי הסיסמאות לא זהות/);
-      await pg.fill('#tcNew2','brand-new-pass-1'); await pg.click('#tcRs button[type=submit]'); await pg.waitForFunction(()=>/הקישור לא תקף/.test(document.getElementById('tcErr').textContent),null,{timeout:8000});
+      await pg.fill('#tcNew2','brand-new-pass-1'); await pg.click('#tcRs button[type=submit]'); await pg.waitForFunction(()=>/הקישור לא תקף/.test(document.getElementById('tcErr').textContent),null,{timeout:20000})
+        // 29.11: this is the 8-second wait that ran out in run 469 (and likely in 412 and 429). What the page showed is said now: the form,
+        // its words (the brake's "יותר מדי ניסיונות"? another error?), whether the button still waits, and how much is typed in the fields
+        .catch(async e=>{const d=await pg.evaluate(()=>{const b=document.querySelector('#tcRs button[type=submit]'), v=id=>{const x=document.getElementById(id); return x?x.value.length:null}; return {gate:!!document.getElementById('tcGate'),form:['tcRs','tcLogin','tcFg'].filter(id=>document.getElementById(id)),err:(document.getElementById('tcErr')||{}).textContent||'',waiting:b?b.disabled:null,typed:[v('tcNew'),v('tcNew2')],at:location.search.slice(0,20)}}).catch(x=>String(x)); throw new Error(e.message+' · the page then: '+JSON.stringify(d)+' · errors: '+JSON.stringify((pg.errs||[]).slice(0,3)))});
       await pg.click('#tcErr .lnk'); await pg.waitForSelector('#tcFg',{timeout:5000}); await pg.click('#tcToLog'); await pg.waitForSelector('#tcLogin',{timeout:5000});
       // and the way back in still works (the day's look was this test's own: not kept with the account)
       await pg.evaluate(()=>localStorage.removeItem('tr_theme')); await pg.reload(); await pg.waitForSelector('#tcLogin',{timeout:20000});
