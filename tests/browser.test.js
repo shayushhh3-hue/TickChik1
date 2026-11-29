@@ -5196,6 +5196,15 @@ test('26.11 a purchase\'s price corrected in the month\'s card: quantity, a unit
     const D=store.getDoc('plan/main').data, x=[...(D.purchases||[]),...((D.idx&&D.idx.purchases)||[])].find(y=>y.id===id), fee=+(store.getDoc('settings/main').data.minFeeIls||0);
     assert.ok(x,'the purchase'); assert.equal(x.qty,2); assert.equal(x.px,10); if(usd){assert.equal(x.fx,3.5); assert.ok(x.fxDay)}
     assert.equal(x.paidIls,Math.round((2*10*(usd?3.5:1)+fee)*100)/100,'its shekels from the quantity, the price and the day\'s rate');
+    // 29.11 (the owner: "תשנה לי את התאריך… ל-29.10.2026"): the day of the purchase is set in the same form, shown with its year
+    const dIso=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem'}).format(new Date(Date.now()-20*864e5)), [yy,mm,dd]=dIso.split('-'), dShown=`${+dd}.${+mm}.${yy}`;
+    await pg.click(`#pmCard [data-pa="pmPx"][data-id="${id}"]`); await pg.waitForSelector('#pmPxD',{timeout:5000});
+    await pg.evaluate(v=>{const i=document.getElementById('pmPxD'); i.value=v; i.dispatchEvent(new Event('change',{bubbles:true}))},dIso);
+    if(usd)assert.ok((await pg.textContent('#pmPxRL')).includes(dShown),'the rate of the day chosen');
+    await pg.click(`#pmCard [data-pa="pmPxSave"][data-id="${id}"]`); await pg.waitForFunction(()=>!document.getElementById('pmPxQ'),null,{timeout:5000}); await pg.waitForTimeout(900);
+    const D2=store.getDoc('plan/main').data, x2=[...(D2.purchases||[]),...((D2.idx&&D2.idx.purchases)||[])].find(y=>y.id===id);
+    assert.equal(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem'}).format(new Date(x2.at)),dIso,'the purchase is dated the day chosen'); if(usd)assert.equal(x2.fxDay,dIso);
+    assert.ok(await pg.evaluate(t=>[...document.querySelectorAll('#pmCard li.pm-buy small')].some(e=>e.textContent.includes(t)),dShown),'shown with its year');
     assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close(); for(const [p,d] of Object.entries(keep)){if(d.exists)store.setDoc(p,d.data,{silent:true}); else store.deleteDoc(p)}}
 });
