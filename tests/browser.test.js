@@ -5210,7 +5210,7 @@ test('26.11 a purchase\'s price corrected in the month\'s card: quantity, a unit
 });
 
 // 29.11 (the owner: "תוסיף בתוך התיק שלי את מפת החום, תצוגה במרובעים של חברות שאני מחזיק בהם")
-test('29.11 the heat map in "התיק שלי": a square for every security held, as big as its share and coloured by its day, a press opens its page',T,async t=>{
+test('29.11 the heat map in "התיק שלי": a square for every security held, as big as its share and coloured by its profit or loss against its cost, nothing cut or overlapping in a square, taller on a phone, a press opens its page',T,async t=>{
   if(skip())return t.skip('no browser');
   for(const W of [1280,390]){const {ctx,pg}=await open(W);
     try{await tab(pg,'mine'); await pg.waitForSelector('#heatSec:not([hidden]) .ht',{timeout:12000});
@@ -5219,7 +5219,16 @@ test('29.11 the heat map in "התיק שלי": a square for every security held,
       const held=await pg.evaluate(()=>new Set(mAllNow().pos.filter(p=>p.val>0.5).map(p=>p.sym)).size).catch(()=>null);
       assert.ok(r.T.length>=5,`a square a security (${W}px): ${r.T.length}`); if(held!=null)assert.equal(r.T.length,held);
       const sum=r.T.reduce((s,x)=>s+x.a,0); assert.ok(sum>r.area*0.9&&sum<=r.area*1.01,'the squares fill the map');
-      const big=r.T.slice().sort((a,b)=>b.a-a.a)[0]; {const xs=await pg.evaluate(()=>{const T=[...document.querySelectorAll('#heatMap .ht')].map(t=>{const b=t.getBoundingClientRect(); return {a:b.width*b.height,x:b.left+b.width/2}}).sort((p,q)=>q.a-p.a); return [T[0].x,T[T.length-1].x]}); assert.ok(xs[0]<xs[1],'the largest on the left, the smallest on the right')} assert.ok(big.txt.includes('%'),'the largest says its move'); assert.ok(await pg.evaluate(()=>{const L=[...document.querySelectorAll('#heatMap .ht')].sort((x,y)=>y.getBoundingClientRect().width*y.getBoundingClientRect().height-x.getBoundingClientRect().width*x.getBoundingClientRect().height)[0]; return !!L.querySelector('.hlgw .lg')}),'the largest square carries the logo of its company'); assert.equal(r.ox,false,'no sideways scroll');
+      const big=r.T.slice().sort((a,b)=>b.a-a.a)[0]; {const xs=await pg.evaluate(()=>{const T=[...document.querySelectorAll('#heatMap .ht')].map(t=>{const b=t.getBoundingClientRect(); return {a:b.width*b.height,x:b.left+b.width/2}}).sort((p,q)=>q.a-p.a); return [T[0].x,T[T.length-1].x]}); assert.ok(xs[0]<xs[1],'the largest on the left, the smallest on the right')} assert.ok(big.txt.includes('%'),'the largest says its profit or loss'); assert.ok(await pg.evaluate(()=>{const L=[...document.querySelectorAll('#heatMap .ht')].sort((x,y)=>y.getBoundingClientRect().width*y.getBoundingClientRect().height-x.getBoundingClientRect().width*x.getBoundingClientRect().height)[0]; return !!L.querySelector('.hlgw .lg')}),'the largest square carries the logo of its company'); assert.equal(r.ox,false,'no sideways scroll');
+      // 29.11 (the owner: "המילים נבלעות", "הצבעים לפי מחירי עלות"): the colour by the cost, and every square holds what it shows
+      {const q=await pg.evaluate(()=>{const box=document.getElementById('heatMap'), T=[...box.querySelectorAll('.ht')], out=[], cut=[];
+          for(const t of T){const r=t.getBoundingClientRect(); for(const e of t.querySelectorAll('b,.n,.hlgw')){const c=e.getBoundingClientRect(); if(c.left<r.left-0.5||c.right>r.right+0.5||c.top<r.top-0.5||c.bottom>r.bottom+0.5)out.push(t.title)} for(const b of t.querySelectorAll('b'))if(b.scrollWidth>b.clientWidth+1)cut.push(t.title)}
+          const of=k=>T.filter(t=>t.dataset.pl===k), bg=t=>getComputedStyle(t).backgroundColor;
+          return {out,cut,up:of('up').map(t=>t.innerText),down:of('down').map(t=>t.innerText),same:of('up').some(u=>of('down').some(d=>bg(u)===bg(d))),small:T.filter(t=>t.getAttribute('role')==='link'&&(t.getBoundingClientRect().width<24||t.getBoundingClientRect().height<24)).length,
+            sub:document.getElementById('heatSub').textContent,ratio:box.clientHeight/box.clientWidth}});
+        assert.deepEqual(q.out,[],'nothing leaves its square'); assert.deepEqual(q.cut,[],'no name is cut');
+        assert.ok(q.up.length+q.down.length>0,'the holdings with a cost are coloured by it'); assert.ok(q.up.every(x=>!/%/.test(x)||x.includes('+')),'above the cost: a plus'); assert.ok(q.down.every(x=>!/%/.test(x)||x.includes('−')),'under the cost: a minus'); assert.equal(q.same,false,'a profit and a loss never share a colour');
+        assert.equal(q.small,0,'a square too small to press is not a control'); assert.match(q.sub,/ממחיר העלות/); if(W<500)assert.ok(q.ratio>=0.7,'taller on a phone: '+q.ratio.toFixed(2))}
       await pg.click('#heatSec [data-heatk="fund"]'); const nf=await pg.locator('#heatMap .ht').count(); await pg.click('#heatSec [data-heatk="all"]'); assert.ok(nf<r.T.length,'the funds alone are fewer');
       const sym=await pg.evaluate(()=>{const t=document.querySelector('#heatMap .ht.secl'); return t&&t.dataset.sec}); await pg.click(`#heatMap .ht[data-sec="${sym}"]`); await pg.waitForFunction(s=>document.body.dataset.page==='search'&&document.title.includes(s),sym,{timeout:8000});
       assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}

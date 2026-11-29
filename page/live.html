@@ -143,15 +143,16 @@ h3{font-size:15px;font-weight:600;margin:0}
 .heat-k{display:flex;gap:6px}
 .heat-m{position:relative;width:100%;border-radius:12px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
 .ht{position:absolute;box-sizing:border-box;border:1px solid var(--surface);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px;overflow:hidden;color:var(--ink);text-align:center;line-height:1.15}
-.ht b{font-family:var(--display);font-weight:800;letter-spacing:.01em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ht .n{font-family:var(--display);font-weight:600;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ht.row{flex-direction:row;gap:8px;padding-inline:8px}
-.ht.row .hlgw{margin:0}
+.ht>*,.ht .htx>*{flex:none}
+.ht b{font-family:var(--display);font-weight:800;letter-spacing:.01em;max-width:100%;white-space:nowrap;line-height:1.14}
+.ht b.w2{white-space:normal;overflow-wrap:break-word}
+.ht .n{font-family:var(--display);font-weight:600;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.2}
 .ht .htx{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
-.ht small{font-size:11px;opacity:.85}
+.ht small{font-size:10.5px;opacity:.85}
 .ht.dk{color:#fff}
 /* 29.11 (the owner: "עם לוגואים ואייקונים של החברות"): the company's logo on every square big enough to hold it */
 .hlgw{display:block;flex:none;margin-bottom:3px}
+.hlgw.solo{margin:0}
 .hlgw .lg{width:var(--s);height:var(--s);font-size:calc(var(--s) * .34);box-shadow:0 1px 3px rgb(0 0 0 / .25)}
 .ht.secl{cursor:pointer}
 .ht.secl:hover{filter:brightness(1.06)}
@@ -5831,7 +5832,7 @@ html[data-theme="dark"] .wi-past{background:#422c06;color:#fde68a;border-color:#
         <div class="heat-h"><h3 id="hHeat">מפת החום</h3><span class="heat-s" id="heatSub"></span>
           <div class="heat-k" role="group" aria-label="מה להציג במפה"><button type="button" class="chip" data-heatk="all" aria-pressed="true">הכל</button><button type="button" class="chip" data-heatk="stock" aria-pressed="false">מניות</button><button type="button" class="chip" data-heatk="fund" aria-pressed="false">קרנות</button></div></div>
         <div class="heat-m" id="heatMap" role="group" aria-label="האחזקות לפי גודל ושינוי"></div>
-        <div class="heat-l" aria-hidden="true"><span class="n">−3%</span><i class="heat-g"></i><span class="n">+3%</span></div>
+        <div class="heat-l" aria-hidden="true"><span class="n">−25%</span><i class="heat-g"></i><span class="n">+25%</span><span>רווח או הפסד ממחיר העלות</span></div>
       </section>
       <!-- 11.11 (the owner): adding by hand is part of the holdings, no longer a tab of its own: one bar that opens the
            three ways (a pick from a list, quick typing, a search of the world's exchanges) right above the table -->
@@ -26153,7 +26154,7 @@ function renderMine(force){
 // the first eight holdings of the filter and "show all", and the cash in one line. A computer keeps the full table
 let MINE_AF='all', MINE_ALL=false;
 // 29.11 the heat map of the holdings: a squarified layout (each square as near to a square as the row allows), the largest
-// on the left and the smallest on the right (29.11, the owner: "מצד שמאל שיהיו המניות הגדולות ומצד ימין הקטנות"); the colour is the price's own move of the day (dayPct), green up and red down, deeper to ±3%
+// on the left and the smallest on the right (29.11, the owner: "מצד שמאל שיהיו המניות הגדולות ומצד ימין הקטנות"); the colour is the holding's profit or loss against its cost (see heatPl)
 let HEATK='all', HEATW=0;
 function heatLayout(items,x,y,w,h){const out=[]; let rest=items.slice();
   const worst=(row,s)=>{const t=row.reduce((a,b)=>a+b.area,0), mx=Math.max(...row.map(r=>r.area)), mn=Math.min(...row.map(r=>r.area)); return Math.max(s*s*mx/(t*t),t*t/(s*s*mn))};
@@ -26164,30 +26165,57 @@ function heatLayout(items,x,y,w,h){const out=[]; let rest=items.slice();
     else{const rh=t/w; let xx=x; for(const a of row){const aw=a.area/rh; out.push({...a,x:xx,y,w:aw,h:rh}); xx+=aw} y+=rh; h-=rh}
     rest=rest.slice(row.length)}
   return out}
+// 29.11 (the owner: "אתה צריך להגדיר את הצבעים לפי מחירי עלות"): a square's colour is the holding's profit or loss against
+// its cost, the figure every other screen calls "מהעלות" ((value − cost) / cost); green above the cost, red under it, deeper
+// to ±HEAT_CAP%. A holding with no cost is grey and says so
+const HEAT_CAP=25;
+const heatPl=p=>p&&p.cost>0?(p.costVal-p.cost)/p.cost*100:null;
+// what a square shows is measured, not guessed (the owner, from his phone: "המילים נבלעות"): the logo, the name, the profit
+// and the share are laid at a first size, then reduced in this order until all of it is inside the square: the share
+// goes, the logo shrinks and goes, the name shrinks, the profit goes, the name shrinks to its smallest; a square that
+// cannot hold its name keeps its logo alone, or its colour alone. Nothing is cut by an ellipsis and nothing overlaps
+function heatFit(box){
+  for(const t of box.querySelectorAll('.ht')){const tx=t.querySelector('.htx'); if(!tx)continue;
+    const b=tx.querySelector('b'), pc=tx.querySelector('.hp'), sm=tx.querySelector('small'), lg=t.querySelector('.hlgw'), on=e=>!!e&&e.isConnected;
+    const aw=t.clientWidth-8, ah=t.clientHeight-8, wide=e=>on(e)&&Math.max(e.scrollWidth,e.offsetWidth)>aw+0.5, lgHtml=lg?lg.innerHTML:'';
+    let fs=parseFloat(b.style.fontSize)||12, ps=parseFloat(pc.style.fontSize)||11, ls=lg?parseFloat(lg.style.getPropertyValue('--s'))||24:0, ok=false;
+    const name=()=>{b.style.fontSize=fs+'px'; ps=Math.min(ps,Math.max(9,Math.round(fs*0.62))); if(on(pc))pc.style.fontSize=ps+'px'};
+    const tall=()=>tx.offsetHeight+(on(lg)?ls+4:0)>ah+0.5, three=()=>on(b)&&fs>9&&b.classList.contains('w2')&&b.offsetHeight>fs*1.14*2.4;   // a name on two lines at most, while it can shrink
+    for(let i=0;i<120&&!ok;i++){
+      if(on(sm)&&(wide(sm)||tall())){sm.remove(); continue}
+      if(on(lg)&&(ls>aw||tall())){ls-=4; if(ls>=18)lg.style.setProperty('--s',ls+'px'); else lg.remove(); continue}
+      if(on(pc)&&wide(pc)&&!wide(b)&&!tall()){if(ps>9){ps--; pc.style.fontSize=ps+'px'} else pc.remove(); continue}
+      if(three()){fs--; name(); continue}
+      if(wide(b)||wide(pc)||tall()){
+        if(fs>11){fs--; name(); continue}
+        if(on(pc)){pc.remove(); continue}
+        if(fs>9){fs--; name(); continue}
+        break}
+      ok=true}
+    if(!ok){const m=Math.floor(Math.min(aw,ah,26)); t.innerHTML=t.dataset.lg==='1'&&m>=16&&lgHtml?`<span class="hlgw solo" style="--s:${m}px">${lgHtml}</span>`:''}}}
 function heatRender(){
   const sec=$('heatSec'), box=$('heatMap'); if(!sec||!box)return; let m=null; try{m=mAllNow()}catch(e){}
   const all=((m&&m.pos)||[]).filter(p=>p&&p.sym&&p.val>0.5), fund=p=>{try{return isFundLike(p.sym,p.name,p.group)}catch(e){return false}};
   const L=all.filter(p=>HEATK==='all'||(HEATK==='fund')===fund(p));
   sec.hidden=!all.length; if(!all.length){box.innerHTML=''; return}
   for(const b of sec.querySelectorAll('[data-heatk]'))b.setAttribute('aria-pressed',String(b.dataset.heatk===HEATK));
-  const tot=L.reduce((t,p)=>t+p.val,0), W=Math.max(1,box.clientWidth||sec.clientWidth||600), H=Math.round(Math.max(240,Math.min(440,W*0.62))); box.style.height=H+'px'; HEATW=W;
-  const sub=$('heatSub'); if(sub)sub.textContent=`${L.length} ${L.length===1?'נייר':'ניירות'} · הגודל לפי השווי · הצבע לפי השינוי ${(()=>{try{return dayLab()}catch(e){return 'היום'}})()}`;
-  if(!L.length||!(tot>0)){box.innerHTML=`<p class="heat-e">אין ${HEATK==='fund'?'קרנות':'מניות'} בתיק.</p>`; return}
-  const T=heatLayout(L.slice().sort((a,b)=>b.val-a.val).map(p=>({p,area:p.val/tot*W*H})),0,0,W,H);
-  box.innerHTML=T.map(({p,x,y,w,h})=>{const d=p.dayPct, k=d==null?0:Math.min(1,Math.abs(d)/3), mix=Math.round(18+k*82), col=d==null||Math.abs(d)<0.005?'var(--heat-0)':`color-mix(in oklab, var(${d>0?'--gain':'--loss'}) ${mix}%, var(--surface))`;
-    const sh=Math.round(p.val/tot*1000)/10, pct=d==null?'אין מחיר':(d>0?'+':d<0?'−':'')+Math.abs(d).toFixed(2)+'%';
-    const name=lab(p.sym), aria=`${p.name&&p.name!==p.sym?p.name+' ('+name+')':name}: ${sh}% מהתיק, ${pct}`;
-    // 29.11: the room decides what is shown: the name, sized by the square's width (its letters) and its height; then the
-    // move, the logo and the share, each only if it still fits; a wide, low square has its logo beside the text
-    const fitName=(room,hh)=>Math.floor(Math.max(0,Math.min(26,(room-10)/(Math.max(2,name.length)*0.64),hh/2.6))), row=w>=h*1.9&&h<96&&w>=96;
-    let lg=0, body='', hl=h-8;
-    if(row){lg=h>=40?Math.round(Math.min(40,h-14)):0}
-    const nf=fitName(w-(row&&lg?lg+8:0),h); if(nf>=10&&w>=26){body+=`<b dir="ltr" style="font-size:${nf}px">${esc(name)}</b>`; hl-=nf*1.12;
-      if(hl>=15){body+=`<span class="n" dir="ltr">${esc(pct)}</span>`; hl-=16}
-      if(!row){const ls=Math.round(Math.max(0,Math.min(44,Math.min(w,h)/3.1,hl-4))); if(ls>=20){lg=ls; hl-=ls+3}}
-      if(hl>=14&&w>=46){body+=`<small class="n">${sh}%</small>`}}
-    const logo=lg?`<span class="hlgw" style="--s:${lg}px">${logoHtml(p.sym)}</span>`:'';
-    return `<div class="ht${row?' row':''}${mix>=55&&d!=null?' dk':''}${SECKEY.test(p.sym)?' secl':''}" ${SECKEY.test(p.sym)?`data-sec="${esc(p.sym)}" role="link" tabindex="0"`:'role="img"'} aria-label="${esc(aria)}" title="${esc(aria)}" style="left:${(x/W*100).toFixed(3)}%;top:${(y/H*100).toFixed(3)}%;width:${(w/W*100).toFixed(3)}%;height:${(h/H*100).toFixed(3)}%;background:${col}">${row?`${logo}<span class="htx">${body}</span>`:logo+body}</div>`}).join('')}
+  // 29.11 (the owner: "או שתאריך את זה ללמטה"): the map grows downward with the number of holdings, so that a square of one
+  // percent still holds its name; on a phone up to one and a half times its width
+  const n=L.length, tot=L.reduce((t,p)=>t+p.val,0), W=Math.max(1,box.clientWidth||sec.clientWidth||600), slim=W<520, H=Math.round(Math.max(slim?260:240,Math.min(slim?W*1.5:540,W*0.55+n*(slim?10:5)))); box.style.height=H+'px'; HEATW=W;
+  const sub=$('heatSub'); if(sub)sub.textContent=`${n} ${n===1?'נייר':'ניירות'} · הגודל לפי השווי · הצבע לפי הרווח או ההפסד ממחיר העלות`;
+  if(!n||!(tot>0)){box.innerHTML=`<p class="heat-e">אין ${HEATK==='fund'?'קרנות':'מניות'} בתיק.</p>`; return}
+  const T=heatLayout(L.slice().sort((a,b)=>b.val-a.val).map(p=>({p,area:p.val/tot*W*H})),0,0,W,H), sg=(v,dp)=>(v>0?'+':v<0?'−':'')+(Math.abs(v)>=100?String(Math.round(Math.abs(v))):Math.abs(v).toFixed(dp))+'%';
+  box.innerHTML=T.map(({p,x,y,w,h})=>{const c=heatPl(p), k=c==null?0:Math.min(1,Math.abs(c)/HEAT_CAP), mix=Math.round(22+k*78), flat=c==null||Math.abs(c)<0.05, col=flat?'var(--heat-0)':`color-mix(in oklab, var(${c>0?'--gain':'--loss'}) ${mix}%, var(--surface))`;
+    const sh=Math.round(p.val/tot*1000)/10, pct=c==null?'אין עלות':sg(c,1), name=lab(p.sym);
+    const aria=`${p.name&&p.name!==p.sym?p.name+' ('+name+')':name}: ${sh}% מהתיק, ${c==null?'אין מחיר עלות':pct+' ממחיר העלות'}${p.dayPct==null?'':', היום '+sg(p.dayPct,2)}`;
+    // a first size by the square's room (a long name of several words may take two lines); heatFit() measures and corrects it.
+    // A square under 24px a side is its colour alone, and is not a control (too small to press)
+    const words=name.split(/\s+/), two=name.length>9&&words.length>1, per=two?Math.min(...words.slice(1).map((_,i)=>Math.max(words.slice(0,i+1).join(' ').length,words.slice(i+1).join(' ').length))):name.length, tiny=w<24||h<24, link=SECKEY.test(p.sym)&&!tiny;
+    const nf=Math.floor(Math.max(9,Math.min(26,(w-10)/(Math.max(2,per)*0.62),h/(two?4.4:2.6)))), pf=Math.max(9,Math.min(15,Math.round(nf*0.62))), ls=Math.round(Math.max(18,Math.min(44,Math.min(w,h)/3.1)));
+    let has=false; try{has=!!(lgPos(p.sym)||(/^TLV:/.test(p.sym)&&lgPos(p.sym.slice(4))))}catch(e){}
+    const inner=tiny?'':`<span class="hlgw" style="--s:${ls}px">${logoHtml(p.sym)}</span><span class="htx"><b dir="auto"${two?' class="w2"':''} style="font-size:${nf}px">${esc(name)}</b><span class="n hp" dir="ltr" style="font-size:${pf}px">${esc(pct)}</span><small class="n" dir="ltr">${sh}%</small></span>`;
+    return `<div class="ht${mix>=55&&!flat?' dk':''}${link?' secl':''}" data-pl="${c==null?'none':flat?'flat':c>0?'up':'down'}"${has?' data-lg="1"':''} ${link?`data-sec="${esc(p.sym)}" role="link" tabindex="0"`:'role="img"'} aria-label="${esc(aria)}" title="${esc(aria)}" style="left:${(x/W*100).toFixed(3)}%;top:${(y/H*100).toFixed(3)}%;width:${(w/W*100).toFixed(3)}%;height:${(h/H*100).toFixed(3)}%;background:${col}">${inner}</div>`}).join('');
+  try{heatFit(box)}catch(e){console.error(e)}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-heatk]'); if(!b)return; HEATK=b.dataset.heatk; heatRender()});
 window.addEventListener('resize',()=>{const box=$('heatMap'); if(box&&!$('heatSec').hidden&&Math.abs((box.clientWidth||0)-HEATW)>8)try{heatRender()}catch(e){}});
 function mineDeck(){
