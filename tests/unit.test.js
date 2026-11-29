@@ -2711,3 +2711,29 @@ test('29.11 "מה החברה עושה": a model that thinks gets the room for it
     assert.equal(await aboutCompany(facts,{fetch:f,log:m=>logs.push(m)}),null); assert.deepEqual(logs,['about: the answer was cut by the token budget']);
   }finally{for(const [k,v] of [['ANTHROPIC_API_KEY',k0],['ABOUT_MODEL',m0],['REPORT_MODEL',r0]]){if(v==null)delete process.env[k]; else process.env[k]=v}}
 });
+
+// 29.11 (the owner: "להוריד עומס מיהו פיננס… אני רוצה חינמי"): the price run asks only what can have changed
+test('29.11 the price run asks less: a closed market\'s close is kept for six hours, a fund\'s price from Maya for an hour (six once the day\'s price is out)',async()=>{
+  const {refreshQuotes}=await import('../shared/pxjob.js');
+  const docs={'portfolio/main':{positions:[{sym:'MSFT',qty:1}]}}, fsx={getDoc:async p=>docs[p]?{exists:true,data:docs[p]}:{exists:false,data:null},setDoc:async(p,d)=>{docs[p]=d},listDocs:async()=>[]};
+  let asked=[]; const k0=process.env.FINNHUB_API_KEY; delete process.env.FINNHUB_API_KEY;
+  const f=async url=>{asked.push(url); if(url.includes('/chart/MSFT'))return res(200,yahoo('MSFT',{px:530.5,closes:[510,520,530.5]})); if(url.includes('/chart/USDILS'))return res(200,yahoo('USDILS=X',{px:3.081,closes:[3.07,3.08],ccy:'ILS'})); return res(404,{chart:{result:null,error:{description:'x'}}})};
+  const msft=()=>asked.filter(u=>u.includes('/chart/MSFT')).length, run=async iso=>{asked=[]; await refreshQuotes(fsx,{fetch:f,now:new Date(iso)}); return docs['quotes/latest']};
+  try{
+    // Saturday: New York closed since Friday, the close of 9.10 is the last session's
+    let d=await run('2026-10-10T10:00:00Z'); assert.equal(msft(),1,'asked the first time'); assert.ok(d.meta.MSFT.fin,'the close is marked as taken after the market settled'); assert.equal(d.prices.MSFT,530.5);
+    d=await run('2026-10-10T10:15:00Z'); assert.equal(msft(),0,'not asked a quarter of an hour later'); assert.equal(d.prices.MSFT,530.5); assert.equal(d.got,1,'still counted as held'); assert.equal(d.stale.MSFT,undefined,'and not marked as old'); assert.equal(d.usDate,'2026-10-09'); assert.ok(d.meta.MSFT.fin);
+    d=await run('2026-10-10T17:01:00Z'); assert.equal(msft(),1,'asked again after six hours');
+    // Monday, New York trading: asked on every run
+    d=await run('2026-10-12T15:00:00Z'); assert.equal(msft(),1); d=await run('2026-10-12T15:05:00Z'); assert.equal(msft(),1,'an open market is always asked');
+  }finally{if(k0!=null)process.env.FINNHUB_API_KEY=k0}
+  // a mutual fund: Maya's answer is used again
+  const r2=(status,body)=>({ok:status<400,status,json:async()=>body,text:async()=>JSON.stringify(body)}); let maya=0;
+  const fm=async u=>{if(/maya/.test(u)){maya++; return r2(200,{UnitValuePrice:987.6,RateDate:'2026-10-16T00:00:00',DailyYieldPercent:-0.5})} return r2(404,{})};
+  const mem={fund:new Map(),bars:new Map()}, t0=Date.parse('2026-10-18T15:00:00Z'), go=(t,want)=>fetchAll(['5117585'],{fetch:fm,ctx:false,mem,now:t,fundWant:want});
+  let a=await go(t0,'2026-10-18'); const n1=maya; assert.ok(n1>=1); assert.equal(a.quotes['5117585'].px,987.6);
+  a=await go(t0+20*60e3,'2026-10-18'); assert.equal(maya,n1,'not asked again within the hour'); assert.equal(a.quotes['5117585'].px,987.6,'the same answer');
+  a=await go(t0+61*60e3,'2026-10-18'); assert.ok(maya>n1,'the day\'s price is not out yet: asked again after an hour'); const n2=maya;
+  a=await go(t0+3*3600e3,'2026-10-16'); assert.equal(maya,n2,'the day\'s price is in hand: not asked for six hours');
+  a=await go(t0+8*3600e3,'2026-10-16'); assert.ok(maya>n2);
+});

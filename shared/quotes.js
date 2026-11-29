@@ -276,7 +276,11 @@ export async function boiUsd({fetch:f=timedFetch}={}){
 }
 
 // everything the quotes document needs: {quotes:{SYM:{px,prev,...}}, fx:{rate,boi,live}, errors:[]}
-export async function fetchAll(symbols,{positions=[],map={},fetch:f=timedFetch,concurrency=6,log=()=>{},ctx=true}={}){
+// 29.11: what the price runs keep between them, in the server's memory (lost at a restart, then asked once): an Israeli
+// fund's answer from Maya, and the daily bars an estimated fund is carried by
+export const PXMEM={fund:new Map(),bars:new Map()};
+export const FUND_TTL={wait:60*60e3,have:6*60*60e3}, BARS_TTL=60*60e3;
+export async function fetchAll(symbols,{positions=[],map={},fetch:f=timedFetch,concurrency=6,log=()=>{},ctx=true,mem=null,now=Date.now(),fundWant=''}={}){
   const posOf=Object.fromEntries(positions.map(p=>[p.sym,p]));
   const out={}, errors=[], idx={}; let fhSlow=false;   // 29.11: Finnhub answered 429 in this run (a burst beside the news' calls): the rest go straight to Yahoo
   const need=[...new Set(symbols)].filter(Boolean);
@@ -284,7 +288,10 @@ export async function fetchAll(symbols,{positions=[],map={},fetch:f=timedFetch,c
     const pr=PROXY[sym]&&!(map&&map[sym]);
     const t=pr?PROXY[sym].index:tickerFor(sym,posOf[sym],map);
     let mayaErr=null;
-    if(isIlFund(sym)&&!(map&&map[sym])){try{out[sym]=await mayaFund(sym,{fetch:f});return}catch(e){mayaErr=e; log('fund price failed '+sym+' (maya): '+(e&&e.message||e))}}
+    if(isIlFund(sym)&&!(map&&map[sym])){
+      // one price a day: Maya's last answer is used again for an hour while the last day's price is not out, for six once it is
+      const c=mem&&mem.fund.get(sym); if(c&&now-c.t<(fundWant&&c.q.closeDate&&c.q.closeDate>=fundWant?FUND_TTL.have:FUND_TTL.wait)){out[sym]={...c.q}; return}
+      try{const q=await mayaFund(sym,{fetch:f}); if(mem&&q&&q.px>0)mem.fund.set(sym,{q:{...q},t:now}); out[sym]=q;return}catch(e){mayaErr=e; log('fund price failed '+sym+' (maya): '+(e&&e.message||e))}}
     if(!pr&&!fhSlow&&process.env.FINNHUB_API_KEY&&/^[A-Z][A-Z.\-]{0,6}$/.test(t)){try{out[sym]=await finnhubQuote(t,{fetch:f});return}catch(e){const m=String(e&&e.message||e); if(/429/.test(m)){if(!fhSlow)log('finnhub is pacing us (429): the rest of this run asks Yahoo'); fhSlow=true} else log('finnhub failed '+sym+': '+m)}}
     try{const q=await yahooChart(t,{fetch:f}); if(pr)idx[sym]=q; else out[sym]=q}
     catch(e){
@@ -296,7 +303,7 @@ export async function fetchAll(symbols,{positions=[],map={},fetch:f=timedFetch,c
   // a fund that follows a US index: the index's close before the fund's price day (an Israeli fund prices on a day from the
   // US close before it) and the dollar on that day, so the value can be carried to now
   const fb=Object.entries(out).filter(([s,q])=>q&&q.src==='maya'&&q.closeDate&&trackOf(q.name));
-  if(fb.length){const bars={}, get=async t=>bars[t]=bars[t]||await yahooBars(t,{fetch:f}).catch(()=>[]);
+  if(fb.length){const bars={}, get=async t=>{if(bars[t])return bars[t]; const c=mem&&mem.bars.get(t); if(c&&now-c.t<BARS_TTL)return bars[t]=c.b; const b=await yahooBars(t,{fetch:f}).catch(()=>[]); if(mem&&b.length)mem.bars.set(t,{b,t:now}); return bars[t]=b};
     for(const [s,q] of fb){const k=trackOf(q.name), ib=await get(BENCH[k].t), xb=await get('USDILS=X');
       const i=ib.filter(b=>b.d<q.closeDate).at(-1), x=xb.filter(b=>b.d<=q.closeDate).at(-1);
       if(i&&x)q.base={k,idx:i.c,idxDate:i.d,fx:x.c}}}
@@ -315,14 +322,19 @@ export async function fetchAll(symbols,{positions=[],map={},fetch:f=timedFetch,c
 }
 
 // the next quotes/latest document, from the fetched prices and the stored one
-export function buildQuotesDoc({prev:old={},fetched,symbols,positions=[],now=new Date(),usOpen=false,ilOpen=false}){
+// 29.11: kept = the securities this run did not ask (Map symbol → 'us' | 'il': the market is closed and its close is in
+// hand); they stay as they are. settled = the markets closed for long enough that a close fetched now is the final one
+export function buildQuotesDoc({prev:old={},fetched,symbols,positions=[],now=new Date(),usOpen=false,ilOpen=false,kept=null,settled=null}){
   const prices={...(old.prices||{})}, prevC={...(old.prev||{})}, stale={}, meta={...(old.meta||{})};
   // 6.11: the splits found (shared/splits.js), kept for 400 days for the page to say
   const splits=Object.fromEntries(Object.entries(old.splits||{}).filter(([k,v])=>v&&v.d&&Date.parse(v.d)>now.getTime()-400*864e5));
   const posOf=Object.fromEntries(positions.map(p=>[p.sym,p]));
   let usDate='', prevDate='', ilDate='', got=0;
+  const wantS=settled?{il:lastSession('il',now),us:lastSession('us',now)}:null;
   for(const sym of symbols){
     const q=fetched.quotes[sym];
+    if(!q&&kept&&kept.has(sym)&&prices[sym]!=null){got++; const m=meta[sym]||{}, k=kept.get(sym); if(old.stale&&old.stale[sym])stale[sym]=old.stale[sym];
+      if(k==='us'&&m.date&&m.date>usDate)usDate=m.date; if(k==='il'&&m.date&&m.date>ilDate)ilDate=m.date; continue}
     if(q&&q.src==='maya'){ // Maya quotes funds in agorot or in shekels; the price we hold says which (a fund never moves a hundredfold)
       // 24.11: with no price of ours to compare, Maya's own scale: agorot (a mutual fund's price is published in agorot)
       const base=prices[sym]>0?prices[sym]:posOf[sym]&&+posOf[sym].px>0?+posOf[sym].px:0, k=base>0?q.px/base:100;
@@ -351,6 +363,8 @@ export function buildQuotesDoc({prev:old={},fetched,symbols,positions=[],now=new
       // delayed source: kept, with its stamp; the previous close and the day come from the source
       const om=(old.meta||{})[sym]||{}, live=!!(om.rt&&now.getTime()-Date.parse(om.rt)<3*60e3&&old.prices&&old.prices[sym]>0&&om.date&&om.date===q.closeDate&&!sp);
       got++; prices[sym]=live?old.prices[sym]:round(q.px); if(q.prev!=null&&q.prev>0)prevC[sym]=round(q.prev); else delete prevC[sym]; meta[sym]={src:q.src,date:q.closeDate,at:q.time,...(q.ccy&&q.ccy!=='USD'?{ccy:q.ccy}:{}),...(live?{rt:om.rt}:{})};
+      // the session's close, taken after the market settled: the next runs need not ask it again (shared/pxjob.js)
+      {const k0=q.ccy==='ILS'?'il':(!q.ccy||q.ccy==='USD')&&(q.src==='yahoo'||q.src==='finnhub'||q.src==='nasdaq')?'us':''; if(k0&&settled&&settled[k0]&&q.closeDate&&wantS[k0]&&q.closeDate>=wantS[k0])meta[sym].fin=now.toISOString()}
       if(q.ccy==='USD'&&q.closeDate>usDate){usDate=q.closeDate;prevDate=q.prevDate||prevDate}
       if(q.ccy==='ILS'&&q.closeDate>ilDate)ilDate=q.closeDate;
       if(q.src==='stooq')stale[sym]='סגירה '+dm(q.closeDate);
