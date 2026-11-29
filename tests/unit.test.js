@@ -2694,3 +2694,20 @@ test('29.11 the data sources: TA-35 and TA-90 by the tickers Yahoo knows, a curr
     assert.ok(Object.values(r.quotes).every(q=>q.src==='yahoo')); assert.equal(logs.filter(m=>/429/.test(m)).length,1,'said once: '+logs.join(' | '));
   }finally{if(k0==null)delete process.env.FINNHUB_API_KEY; else process.env.FINNHUB_API_KEY=k0}
 });
+
+test('29.11 "מה החברה עושה": a model that thinks gets the room for its thinking and a low effort; a cut answer is said, not dropped in silence',async()=>{
+  const {aboutCompany}=await import('../server/about.js');
+  const k0=process.env.ANTHROPIC_API_KEY, m0=process.env.ABOUT_MODEL, r0=process.env.REPORT_MODEL, bodies=[], logs=[];
+  const facts={sym:'KO',name:'Coca-Cola',desc:'Sells soft drinks around the world.'}, good={line:'מוכרת משקאות קלים בכל העולם',sells:['משקאות קלים'],buyers:['צרכנים'],money:[],moves:[]};
+  let answer={content:[{type:'thinking',thinking:''},{type:'text',text:JSON.stringify(good)}],stop_reason:'end_turn',usage:{input_tokens:10,output_tokens:20}};
+  const f=async(u,o)=>{bodies.push(JSON.parse(o.body)); return new Response(JSON.stringify(answer),{status:200})};
+  try{process.env.ANTHROPIC_API_KEY='k'; delete process.env.REPORT_MODEL;
+    process.env.ABOUT_MODEL='claude-sonnet-5-5'; const a=await aboutCompany(facts,{fetch:f,log:m=>logs.push(m)});
+    assert.equal(a.line,good.line); assert.equal(bodies[0].max_tokens,16000,'the thinking is counted in max_tokens: 700 cut the answer'); assert.deepEqual(bodies[0].output_config,{effort:'low'}); assert.equal(bodies[0].thinking,undefined,'adaptive by default: nothing sent');
+    // a model that does not think by default is asked as before
+    process.env.ABOUT_MODEL='claude-haiku-4-5'; await aboutCompany(facts,{fetch:f}); assert.equal(bodies[1].max_tokens,700); assert.equal(bodies[1].output_config,undefined);
+    // cut all the same: no text, null, and a line in the log
+    process.env.ABOUT_MODEL='claude-sonnet-5-5'; answer={content:[{type:'thinking',thinking:''}],stop_reason:'max_tokens',usage:{input_tokens:10,output_tokens:16000}};
+    assert.equal(await aboutCompany(facts,{fetch:f,log:m=>logs.push(m)}),null); assert.deepEqual(logs,['about: the answer was cut by the token budget']);
+  }finally{for(const [k,v] of [['ANTHROPIC_API_KEY',k0],['ABOUT_MODEL',m0],['REPORT_MODEL',r0]]){if(v==null)delete process.env[k]; else process.env[k]=v}}
+});

@@ -123,7 +123,8 @@ FACTS:
 ${JSON.stringify(facts)}`;
   const t0=Date.now(); try{const r=await f(url,{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json'},body:JSON.stringify({model,max_tokens:1500,messages:[{role:'user',content:prompt}]}),signal:AbortSignal.timeout(90000)});
     if(!r.ok){log('report explain failed: HTTP '+r.status); aiMeter({feature:'explain',model,ms:Date.now()-t0,ok:false,code:'HTTP '+r.status}); return null}
-    const j=await r.json(); aiMeter({feature:'explain',model:j.model||model,usage:j.usage,ms:Date.now()-t0,ok:true,addModel:true}); const t=((j.content||[]).find(x=>x.type==='text')||{}).text||'', m=t.match(/\{[\s\S]*\}/); if(!m)return null;
+    const j=await r.json(); aiMeter({feature:'explain',model:j.model||model,usage:j.usage,ms:Date.now()-t0,ok:true,addModel:true}); if(j.stop_reason==='max_tokens')log('report explain: the answer was cut by the token budget');   // 29.11: said, so its share can be measured
+    const t=((j.content||[]).find(x=>x.type==='text')||{}).text||'', m=t.match(/\{[\s\S]*\}/); if(!m)return null;
     let raw; try{raw=JSON.parse(m[0])}catch(e){return null}
     const c=cleanText(raw,facts); if(!c.findings.length&&!c.explain&&!c.guidance)return null;
     return {...c,model:j.model||model,at:new Date().toISOString(),headlines:facts.headlines.length};

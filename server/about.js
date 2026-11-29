@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {aiMeter} from './admin/counter.js';
+import {aiThinks, aiEffort} from './newsx.js';
 
 const str=(x,n)=>String(x==null?'':x).replace(/\s+/g,' ').trim().slice(0,n);
 const SYM=/^[A-Z][A-Z.\-]{0,6}$/;
@@ -79,12 +80,16 @@ ${JSON.stringify(facts)}`}
 
 const pickModel=()=>{const L=String(process.env.ALLOWED_MODELS||'claude-haiku-5-5,claude-sonnet-5-5').split(',').map(s=>s.trim()).filter(Boolean); return process.env.ABOUT_MODEL||process.env.REPORT_MODEL||L.find(m=>/sonnet/.test(m))||L[0]};
 // one company: צ׳יקו's wording of its description, cleaned; null when Claude is not set up, did not answer, or said nothing usable
+// 29.11: a model that thinks gets the whole room of a request (the thinking is counted in max_tokens: with 700, 15 of 28
+// descriptions came back cut and were dropped in silence) and a low effort, which a rewording of given facts needs no more
+// than; an answer that is cut all the same is said in the log
 export async function aboutCompany(facts,{fetch:f=globalThis.fetch,log=()=>{}}={}){
   const key=process.env.ANTHROPIC_API_KEY; if(!key)return null;
   const url=(process.env.ANTHROPIC_BASE_URL||'https://api.anthropic.com')+'/v1/messages', model=pickModel(), t0=Date.now();
-  try{const r=await f(url,{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json'},body:JSON.stringify({model,max_tokens:700,messages:[{role:'user',content:aboutPrompt(facts)}]}),signal:AbortSignal.timeout(60000)});
+  try{const r=await f(url,{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json'},body:JSON.stringify({model,max_tokens:aiThinks(model)?16000:700,...(aiEffort(model)?{output_config:{effort:'low'}}:{}),messages:[{role:'user',content:aboutPrompt(facts)}]}),signal:AbortSignal.timeout(aiThinks(model)?120000:60000)});
     if(!r.ok){log('about failed: HTTP '+r.status); aiMeter({feature:'about',model,ms:Date.now()-t0,ok:false,code:'HTTP '+r.status}); return null}
     const j=await r.json(); aiMeter({feature:'about',model:j.model||model,usage:j.usage,ms:Date.now()-t0,ok:true,addModel:true});
+    if(j.stop_reason==='max_tokens')log('about: the answer was cut by the token budget');
     const t=((j.content||[]).find(x=>x.type==='text')||{}).text||'', m=t.match(/\{[\s\S]*\}/); if(!m)return null; let raw; try{raw=JSON.parse(m[0])}catch(e){return null}
     const c=cleanAbout(raw,facts); return c?{...c,model:j.model||model,at:new Date().toISOString(),v:1}:null;
   }catch(e){log('about failed: '+(e&&e.message||e)); return null}}
