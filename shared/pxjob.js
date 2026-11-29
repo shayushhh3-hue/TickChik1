@@ -40,6 +40,6 @@ export async function refreshQuotes(fs,{fetch:f=timedFetch,now=new Date(),log=()
   try{const nw=Object.fromEntries(Object.entries(doc.splits||{}).filter(([k,v])=>!((old.splits||{})[k]&&old.splits[k].d===v.d)));
     if(Object.keys(nw).length){log(`split found: ${Object.entries(nw).map(([k,v])=>`${k} ${v.r} (${v.d})`).join(', ')}`); if(fs.pathsUnder||fs.getDoc)applySplits(fs,nw,{now,log})}}catch(e){log('split: '+(e&&e.message||e))}
   const got=Object.keys(fetched.quotes).length+Object.keys(fetched.index).length;
-  log(`wrote quotes/latest: ${got}/${symbols.length} fetched, ${fetched.errors.length} errors, usdIls ${doc.usdIls}, ${doc.priceLabel}`);
-  return {symbols:symbols.length,fetched:got,errors:fetched.errors,updatedAt:doc.updatedAt,usdIls:doc.usdIls,priceLabel:doc.priceLabel};
+  log(`wrote quotes/latest: ${got}/${ask.length} fetched${kept.size?`, ${kept.size} kept (market closed)`:''}, ${fetched.errors.length} errors, usdIls ${doc.usdIls}, ${doc.priceLabel}`);
+  return {symbols:symbols.length,fetched:got+kept.size,asked:ask.length,errors:fetched.errors,updatedAt:doc.updatedAt,usdIls:doc.usdIls,priceLabel:doc.priceLabel};
 }
