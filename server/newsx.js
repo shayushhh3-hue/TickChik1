@@ -285,6 +285,8 @@ export async function newsxTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=n
   // 29.10: every reading goes to the archive (the less important ones are not shown, but kept: with what the share did
   // after, they are the record a future model can learn from), then the shares' moves after the older ones
   let arc=null; try{arc=newsArchive(store,news.concat([...gen.values()]).filter(a=>by[a.id]).map(a=>({a,x:by[a.id]})),{now}); arcOutcomes(store,{now}); arc={...arc,...arcStats(store,{now})}; st.arc=arc}catch(e){st.first=st.first||'archive: '+e.message}
+  // 29.11: the model's record, for everyone (no securities in it); the last calls with their outcome for the owner alone
+  try{const sc=newsScore(store,{now}), {recent,...pub}=sc; store.setDoc(SCORE_DOC,pub); store.setDoc(SCORE_DOC+'_own',{at:sc.at,recent}); st.score={calls:sc.calls,hit5:(sc.h[5]||{}).hit??null}}catch(e){st.first=st.first||'score: '+e.message}
   // 30.10: a reading made meanwhile on someone's request (newsxReadNow) is kept, not written over by this run's older copy
   {const cur=store.getDoc(NEWSX_DOC).data||{}; for(const [k,v] of Object.entries(cur.by||{}))if(v&&!v.rules&&(!by[k]||by[k].rules))by[k]=v}
   // keep a week on the page: an analysis whose article is gone goes too
@@ -419,6 +421,37 @@ export function arcStats(store,{now=new Date(),minN=5}={}){
   const track={}; for(const [sym,t] of Object.entries(T))for(const dir of ['pos','neg']){const L=t[dir]; if(L.length<minN)continue; const avg=L.reduce((a,b)=>a+b,0)/L.length, hit=L.filter(v=>dir==='pos'?v>0:v<0).length;
     (track[sym]=track[sym]||{})[dir]={n:L.length,avg5:Math.round(avg*100)/100,hit5:Math.round(hit/L.length*100)}}
   return {n,months:months.size,done20,track};
+}
+
+// ---- 29.11 (the owner: "לוח ציונים פתוח"): the news model's record, in the open. Every reading that named a share with a
+// direction (pos / neg) is a call; the archive already keeps what the share did after it (arcOutcomes). Here the calls are
+// counted: how often the share moved the way that was said after one, five and twenty trading days; how much, on average,
+// in the direction said; against two plain yardsticks (a coin, and "it always goes up": the share of the same calls whose
+// share rose); against the market (the S&P 500 over the same days) when its closes are kept; by the kind of event, how
+// important, how sure, and how the share is touched. One event about one share on one day is one call, however many
+// articles told it. Readings by rules (headline words, when Claude did not read) are counted apart and not mixed in.
+// Facts about the past of the model, not a forecast: the page says so.
+export const SCORE_DOC='research/newsscore';
+const H3=[1,5,20], rk=h=>'r'+h;
+export function newsScore(store,{now=new Date(),mkt='SPY',minN=5}={}){
+  const M=(()=>{try{const d=store.getDoc('quotes/c_'+mkt); return d.exists&&d.data&&Array.isArray(d.data.d)?d.data:null}catch(e){return null}})();
+  const mktMove=(day,h)=>{if(!M)return null; const m=moveAfter(M,day); return m?m[rk(h)]:null};
+  const calls=[], seen=new Set(); let rules=0, items=0, first='';
+  for(const r of store.listDocs(ARC)){for(const it of ((r.data||{}).items||[])){items++; const day=String(it.at||'').slice(0,10); if(!/^\d{4}-\d\d-\d\d$/.test(day))continue; if(!first||day<first)first=day;
+    for(const z of (it.aff||[])){if(!z||!['pos','neg'].includes(z.dir))continue; const o=(it.out||{})[z.sym]; if(!o||o.giveUp||o.r1==null)continue;
+      if(it.rules){rules++; continue}
+      const k=(it.ev||it.id)+'|'+z.sym+'|'+day; if(seen.has(k))continue; seen.add(k);
+      calls.push({day,sym:z.sym,dir:z.dir,how:z.how||'direct',type:it.type||'other',level:it.level||'info',cert:it.cert||'est',he:String(it.he||'').slice(0,140),o,m:Object.fromEntries(H3.map(h=>[h,mktMove(day,h)]))})}}}
+  const sgn=c=>c.dir==='pos'?1:-1, r2=v=>Math.round(v*100)/100, pct=(a,b)=>b?Math.round(a/b*100):null;
+  const sum=(L,h)=>{const W=L.filter(c=>c.o[rk(h)]!=null); if(!W.length)return {n:0};
+    const hit=W.filter(c=>sgn(c)*c.o[rk(h)]>0).length, up=W.filter(c=>c.o[rk(h)]>0).length, mv=W.reduce((t,c)=>t+sgn(c)*c.o[rk(h)],0)/W.length;
+    const R=W.filter(c=>c.m[h]!=null), rel=R.filter(c=>sgn(c)*(c.o[rk(h)]-c.m[h])>0).length;
+    return {n:W.length,hit:pct(hit,W.length),up:pct(up,W.length),avg:r2(mv),...(R.length?{nRel:R.length,hitRel:pct(rel,R.length)}:{})}};
+  const by=k=>{const G={}; for(const c of calls)(G[c[k]]=G[c[k]]||[]).push(c); const out={}; for(const [g,L] of Object.entries(G)){const s=sum(L,5); if(s.n>=minN)out[g]=s} return out};
+  const recent=calls.filter(c=>c.o.r5!=null).sort((a,b)=>a.day<b.day?1:-1).slice(0,12).map(c=>({day:c.day,sym:c.sym,dir:c.dir,type:c.type,he:c.he,r5:c.o.r5,hit:sgn(c)*c.o.r5>0}));
+  const doc={at:now.toISOString(),since:first||null,items,calls:calls.length,rules,mkt:M?mkt:null,h:Object.fromEntries(H3.map(h=>[h,sum(calls,h)])),
+    by:{type:by('type'),level:by('level'),cert:by('cert'),how:by('how'),dir:by('dir')},recent,minN};
+  return doc;
 }
 
 // ---- 30.10: one event, one key. The reader is shown the events of the last days (KNOWN_EVENTS) and asked to reuse a key;

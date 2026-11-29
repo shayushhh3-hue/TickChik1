@@ -2782,3 +2782,24 @@ test('29.11 the market brief and the other calls with a fixed ceiling: a model t
     assert.deepEqual(bare,[],'each ceiling asks whether the model thinks');
   }finally{for(const [k,v] of [['ANTHROPIC_API_KEY',k0],['NEWS_MODEL',m0]]){if(v==null)delete process.env[k]; else process.env[k]=v}}
 });
+
+// 29.11 (the owner: "לוח ציונים פתוח"): the news model's record
+test('29.11 the news model\'s record: a call is a share named with a direction; counted after 1/5/20 days, against a coin and "always up", by kind; one event a share a day once; readings by rules apart',async()=>{
+  const {newsScore,ARC}=await import('../server/newsx.js');
+  const s=new Store(':memory:'), o=(r1,r5,r20)=>({d0:'x',p0:1,r1,r5,r20});
+  s.setDoc(ARC+'/2026-11',{items:[
+    {id:'a',at:'2026-11-02T10:00:00Z',type:'earnings',level:'imp',cert:'fact',ev:'nvda-beat',he:'NVDA beat',aff:[{sym:'NVDA',how:'direct',dir:'pos'},{sym:'AMD',how:'competitor',dir:'neg'}],out:{NVDA:o(2,3,5),AMD:o(1,2,null)}},
+    {id:'b',at:'2026-11-02T12:00:00Z',type:'earnings',level:'imp',cert:'fact',ev:'nvda-beat',he:'NVDA beat, again',aff:[{sym:'NVDA',how:'direct',dir:'pos'}],out:{NVDA:o(2,3,5)}},
+    {id:'c',at:'2026-11-03T10:00:00Z',type:'rating',level:'watch',cert:'interp',ev:'ko-cut',he:'KO cut',aff:[{sym:'KO',how:'direct',dir:'neg'}],out:{KO:o(-1,-2,null)}},
+    {id:'d',at:'2026-11-04T10:00:00Z',type:'rating',level:'info',cert:'est',ev:'v-up',he:'V up',aff:[{sym:'V',how:'direct',dir:'unclear'}],out:{V:o(1,1,1)}},
+    {id:'e',at:'2026-11-05T10:00:00Z',type:'market',rules:true,he:'rules',aff:[{sym:'MSFT',how:'direct',dir:'pos'}],out:{MSFT:o(1,1,1)}},
+    {id:'f',at:'2026-11-06T10:00:00Z',type:'earnings',level:'imp',cert:'fact',ev:'x',he:'not yet',aff:[{sym:'AAPL',how:'direct',dir:'pos'}],out:{}}]});
+  const D=newsScore(s,{now:new Date('2026-11-29T10:00:00Z'),minN:1});
+  assert.equal(D.calls,3,'NVDA once for its event, AMD, KO; not the unclear one, not the one without an outcome yet'); assert.equal(D.rules,1);
+  assert.deepEqual(D.h[5],{n:3,hit:67,up:67,avg:1},'NVDA +3 (right), AMD +2 against neg (wrong, -2), KO -2 neg (right, +2): 1 on average');
+  assert.equal(D.h[20].n,1); assert.equal(D.since,'2026-11-02'); assert.equal(D.mkt,null,'no market closes kept: no comparison');
+  assert.equal(D.by.type.earnings.n,2); assert.equal(D.by.type.rating.hit,100); assert.equal(D.recent[0].sym,'KO'); assert.equal(D.recent[0].hit,true);
+  // the market's closes, when kept: each call against the S&P 500 over the same days
+  s.setDoc('quotes/c_SPY',{d:['2026-10-30','2026-11-02','2026-11-03','2026-11-04','2026-11-05','2026-11-06','2026-11-09'],c:[100,101,102,103,104,105,106]});
+  const E=newsScore(s,{now:new Date('2026-11-29T10:00:00Z'),minN:1}); assert.equal(E.mkt,'SPY'); assert.ok(E.h[1].nRel>=1);
+});

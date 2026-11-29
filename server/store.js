@@ -115,7 +115,8 @@ export function access(user,p){
   if(seg[0]==='data'&&seg[1]==='users')return seg[2]===user.id?'rw':'';
   // each person's list of symbols is theirs alone; the price job reads them on the server, not through this matrix
   if(seg[0]==='watch')return seg[1]===user.id?'rw':'';
-  if(seg[0]==='research'&&seg[1]==='newsarc')return owner?'rw':'';   // the archive of the readings about everybody's securities: the owner's alone
+  if(seg[0]==='research'&&seg[1]==='newsarc')return owner?'rw':'';
+  if(seg[0]==='research'&&seg[1]==='newsscore_own')return isOwner(user)?'rw':'';   // 29.11: the model's last calls name the securities: the owner's alone   // the archive of the readings about everybody's securities: the owner's alone
   if(seg[0]==='research'&&/^pressure/.test(seg[1]||''))return isOwner(user)?'rw':'';   // 8.11: the pressure gauge and its record: the owner's alone until it is calibrated
   // 19.11 TikChik WORLD IMPACT: the global event graph, its daily snapshots and the admins' corrections are the management's;
   // read-only even for them through this API (a correction goes through /api/admin/impact/fix, which checks "edit" and is

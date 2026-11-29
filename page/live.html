@@ -2042,6 +2042,21 @@ html body .pstep .pc-un{min-height:44px!important;min-width:44px;padding:0 6px;b
 .pstep .pc-note{margin:8px 0 0;font-size:14px;color:var(--ink2);line-height:1.5}
 .pstep .pc-src{display:block;font-size:12.5px;font-weight:400;color:var(--ink2);line-height:1.35}
 .pstep .pc-sync{color:var(--ink)}
+/* 29.11: the news model's record, in the home's look */
+#nsSec .ns-hero{background:var(--accent-soft);border-radius:8px;padding:16px;margin:0 0 12px}
+#nsSec .ns-k{margin:0;font-size:15px;color:var(--ink2)} #nsSec .ns-v{margin:4px 0;font-size:15px;color:var(--ink2)} #nsSec .ns-v b{font-size:28px;font-weight:600;color:var(--ink);margin-inline-end:6px}
+#nsSec .ns-s{margin:0;font-size:13.5px;color:var(--ink2);line-height:1.5}
+#nsSec .ns-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 10px}
+#nsSec .ns-t{background:var(--accent-soft);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+#nsSec .ns-tk{font-size:13px;color:var(--ink2)} #nsSec .ns-t b{font-size:18px;font-weight:600;color:var(--ink)} #nsSec .ns-tn{font-size:12.5px;color:var(--ink2)}
+#nsSec .ns-cmp{margin:0 0 12px;font-size:13.5px;color:var(--ink2);line-height:1.5}
+#nsSec .ns-h{margin:14px 0 6px;font-size:15px;font-weight:600}
+#nsSec :is(.ns-by,.ns-rec){list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+#nsSec .ns-by li{display:grid;grid-template-columns:1fr auto 40px;align-items:center;gap:10px;min-height:44px;padding:0 14px;border-top:1px solid var(--line);font-size:14.5px} #nsSec .ns-by li:first-child{border-top:0} #nsSec .ns-by .ns-tn{text-align:end}
+#nsSec .ns-rec li{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line);font-size:14px} #nsSec .ns-rec li:first-child{border-top:0}
+#nsSec .ns-rec .ns-i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;background:var(--gain)} #nsSec .ns-rec li.no .ns-i{background:var(--loss)}
+#nsSec .ns-rec small{display:block;color:var(--ink2);font-size:12.5px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60vw}
+#nsSec .ns-note{margin:12px 0 0;font-size:12.5px;color:var(--ink2);line-height:1.5}
 /* 26.11: the month's deposit, an amount in ₪ or $ */
 .pm-dq{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
 .pm-dq .pm-dqa{width:104px;min-height:44px;padding:6px 10px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);direction:ltr;text-align:end}
@@ -5626,6 +5641,11 @@ html[data-theme="dark"] .wi-past{background:#422c06;color:#fde68a;border-color:#
         </details>
         </div>
       </div>
+    </section>
+    <!-- 29.11 (the owner: "לוח ציונים פתוח"): the news model's record: how often a share moved the way it said -->
+    <section aria-labelledby="hNs" id="nsSec" hidden>
+      <div class="row"><h2 id="hNs">לוח הציונים של המודל</h2></div>
+      <div id="nsBody"></div>
     </section>
   </div>
   <div class="pane" data-pane="compare" hidden>
@@ -30523,6 +30543,18 @@ const FX_MV=[new RegExp(`(${FX_SUBJ}\\s+${FX_VERB}(?:\\s+(?:היום|אתמול|
   new RegExp(`(${FX_SUBJ}\\s+(?:רשמה|רשם|רשמו|נרשמה|נרשמו)\\s+(?:ירידה|עלייה|זינוק|צניחה|נפילה|קפיצה)(?:\\s+חדה)?)\\s+(?:של\\s+)?${FX_NUM}(?![\\d.])`,'g')];
 const factFix=t=>FX_MV.reduce((x,re)=>x.replace(re,'$1'),FX_NAMES.reduce((x,[re,to])=>x.replace(re,to),heFix(t))).replace(/\s+([,.;:])/g,'$1').replace(/\s{2,}/g,' ').trim();
 let NXK=false;   // 1.11: the news state has arrived (nothing is written before)
+let NSC=null, NSO=null;
+function renderNs(){const sec=$('nsSec'), el=$('nsBody'); if(!sec||!el)return; const D=NSC; if(!D||!D.h){sec.hidden=true; return} sec.hidden=false;
+  const h5=D.h[5]||{}, n5=h5.n||0, min=20, P=v=>v==null?'—':v+'%', dd=s=>s?dmy(s):'', T=k=>NX_TYPE[k]||k;
+  if(n5<min){setH(el,`<div class="ns-hero"><p class="ns-k">עוד אין מספיק תוצאות</p><p class="ns-s">נאספו <b class="n">${n5}</b> קריאות שעברו עליהן 5 ימי מסחר${D.since?`, מאז ${dd(D.since)}`:''}. הציון יוצג מ-${min} קריאות, כדי שלא יהיה מקרי.</p></div>`); return}
+  const tile=(h,l)=>{const s=D.h[h]||{}; return `<div class="ns-t"><span class="ns-tk">${l}</span><b class="n">${s.n?P(s.hit):'—'}</b><span class="ns-tn">${s.n?s.n+' קריאות':'עוד אין'}</span></div>`};
+  const rows=Object.entries((D.by&&D.by.type)||{}).sort((x,y)=>y[1].n-x[1].n).slice(0,6).map(([k,s])=>`<li><span>${esc(T(k))}</span><b class="n">${P(s.hit)}</b><span class="ns-tn">${s.n}</span></li>`).join('');
+  const own=OWNER&&NSO&&Array.isArray(NSO.recent)&&NSO.recent.length?`<h3 class="ns-h">הקריאות האחרונות שנבדקו</h3><ul class="ns-rec">${NSO.recent.slice(0,8).map(c=>`<li class="${c.hit?'ok':'no'}"><span class="ns-i" aria-hidden="true">${c.hit?'✓':'✗'}</span><span class="ns-r"><b><bdi>${esc(lab(c.sym))}</bdi></b> · ${c.dir==='pos'?'חיובי':'שלילי'} · ${esc(dd(c.day))}<small>${esc(c.he||'')}</small></span><span class="n ${c.r5>=0?'up':'down'}" dir="ltr">${c.r5>=0?'+':''}${(+c.r5).toFixed(1)}%</span><span class="vh">${c.hit?'הכיוון התאים':'הכיוון לא התאים'}</span></li>`).join('')}</ul>`:'';
+  setH(el,`<div class="ns-hero"><p class="ns-k">אחרי 5 ימי מסחר, המניה זזה בכיוון שהמודל אמר</p><p class="ns-v"><b class="n">${P(h5.hit)}</b> מהפעמים</p><p class="ns-s">${n5} קריאות מאז ${dd(D.since)} · בממוצע <span class="n" dir="ltr">${h5.avg>=0?'+':''}${h5.avg}%</span> בכיוון שנאמר</p></div>
+    <div class="ns-tiles">${tile(1,'אחרי יום')}${tile(5,'אחרי 5 ימים')}${tile(20,'אחרי 20 ימים')}</div>
+    <p class="ns-cmp">לשם השוואה: הטלת מטבע 50% · "תמיד עולה" ${P(h5.up)}${h5.nRel?` · מול מדד S&P 500 באותם ימים: ${P(h5.hitRel)}`:''}</p>
+    ${rows?`<h3 class="ns-h">לפי סוג האירוע (5 ימים)</h3><ul class="ns-by">${rows}</ul>`:''}${own}
+    <p class="ns-note">אלה תוצאות עבר של המודל, לא תחזית ולא המלצה. קבוצה עם פחות מ-${D.minN||5} קריאות לא מוצגת. ${D.rules?`${D.rules} קריאות לפי מילים בכותרת לא נספרו.`:''}</p>`)}
 let NXD=null, XD=null, NEWSST=null, NXV='all', NXLV=new Set(['crit','imp']), NXT='', NXUN=false, NXPREV=null, NXT_SAVE=null, NXDIRTY=false;
 const NX_LV={crit:'קריטי',imp:'חשוב',watch:'למעקב',info:'מידע'};
 // 29.10: the screen shows the critical and the important by default; the rest is kept (and read) but behind the filter, which this browser remembers
@@ -33986,6 +34018,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-11-29.18',at:'2026-11-29',k:'add',t:'לוח הציונים של מודל החדשות',d:'בתחתית מסך החדשות: כמה פעמים המניה זזה בכיוון שהמודל אמר, אחרי יום, 5 ימים ו-20 ימי מסחר, לעומת הטלת מטבע ולעומת "תמיד עולה", ולפי סוג האירוע. אלה תוצאות עבר של המודל, לא תחזית.',go:'news'},
   {v:'2026-11-29.17',at:'2026-11-29',k:'fix',t:'הדף לא רחב יותר מהמסך בטלפון',d:'בטלפון, בעיצוב הכרטיס הנקי, השורה החדשה מתחת ל"רווח מול עלות" (כמה מהניירות וכמה משער הדולר) לא ירדה שורה, והדף נהיה רחב פי שניים מהמסך: הוא הוקטן, והתפריט ו"מה חדש" נראו לצידו. השורה יורדת עכשיו לשורה משלה, ושום דבר בדף לא יכול להרחיב אותו מעבר למסך.'},
   {v:'2026-11-29.16',at:'2026-11-29',k:'fix',t:'"רווח מול עלות" מופיע פעם אחת',d:'במחשב, בבית, הרווח מול העלות הופיע פעמיים: מתחת לשווי ושוב מתחת לריבועים. עכשיו הוא מופיע פעם אחת, מתחת לשווי, כמו בטלפון.',go:'ov'},
   {v:'2026-11-29.15',at:'2026-11-29',k:'add',t:'ה"+" גם במסלול הקרנות',d:'במסלול הקרנות עם סכום קבוע לכל קרן: בחודש שעבר ועוד לא ננעל, "+ להוסיף קנייה" בכרטיס החודש מציג את הקרנות שלא נקנו באותו חודש. לחיצה מסמנת קרן כנקנתה באותו חודש, בסכום הקבוע שלה, ו"בטל" מחזיר.',go:'plan'},
@@ -34251,6 +34284,9 @@ try{refreshBack()}catch(e){}
   if(OWNER){try{db.doc('research/pressure').onSnapshot(s=>{PRESS=s.exists?s.data():null; try{renderPress()}catch(e){console.error(e)}},()=>{})}catch(e){}
     try{db.doc('research/pressure_track').onSnapshot(s=>{PTRACK=s.exists?s.data():null; try{renderPress()}catch(e){}},()=>{})}catch(e){}}
   else try{renderPress()}catch(e){}   // a partner: the part is not offered
+  // 29.11: the news model's record (everyone), and its last calls (the owner)
+  try{db.doc('research/newsscore').onSnapshot(s=>{NSC=s.exists?s.data():null; try{renderNs()}catch(e){console.error(e)}},()=>{})}catch(e){}
+  if(OWNER)try{db.doc('research/newsscore_own').onSnapshot(s=>{NSO=s.exists?s.data():null; try{renderNs()}catch(e){}},()=>{})}catch(e){}
   db.doc('research/newsx').onSnapshot(s=>{NXD=s.exists?s.data():null; try{renderNewsChip()}catch(e){} try{for(const x of Object.values((NXD&&NXD.by)||{}))if(x){x.he=factFix(x.he); x.what=factFix(x.what); if(x.more)x.more=factFix(x.more)}}catch(e){} try{if(document.body.dataset.page==='news')renderNews()}catch(e){} try{renderLater()}catch(e){} try{newsCount()}catch(e){}},fail);
   $('repKind').value=RK;$('repKind').addEventListener('change',e=>{RK=e.target.value;RP='';try{localStorage.setItem('repKind',RK)}catch(x){};fillPeriods()});
   $('repPer').addEventListener('change',e=>{RP=e.target.value});
