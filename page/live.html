@@ -143,8 +143,11 @@ h3{font-size:15px;font-weight:600;margin:0}
 .heat-k{display:flex;gap:6px}
 .heat-m{position:relative;width:100%;border-radius:12px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
 .ht{position:absolute;box-sizing:border-box;border:1px solid var(--surface);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px;overflow:hidden;color:var(--ink);text-align:center;line-height:1.15}
-.ht b{font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ht .n{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ht b{font-family:var(--display);font-weight:800;letter-spacing:.01em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ht .n{font-family:var(--display);font-weight:600;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ht.row{flex-direction:row;gap:8px;padding-inline:8px}
+.ht.row .hlgw{margin:0}
+.ht .htx{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
 .ht small{font-size:11px;opacity:.85}
 .ht.dk{color:#fff}
 /* 29.11 (the owner: "עם לוגואים ואייקונים של החברות"): the company's logo on every square big enough to hold it */
@@ -26150,7 +26153,7 @@ function renderMine(force){
 // the first eight holdings of the filter and "show all", and the cash in one line. A computer keeps the full table
 let MINE_AF='all', MINE_ALL=false;
 // 29.11 the heat map of the holdings: a squarified layout (each square as near to a square as the row allows), the largest
-// at the start of the line; the colour is the price's own move of the day (dayPct), green up and red down, deeper to ±3%
+// on the left and the smallest on the right (29.11, the owner: "מצד שמאל שיהיו המניות הגדולות ומצד ימין הקטנות"); the colour is the price's own move of the day (dayPct), green up and red down, deeper to ±3%
 let HEATK='all', HEATW=0;
 function heatLayout(items,x,y,w,h){const out=[]; let rest=items.slice();
   const worst=(row,s)=>{const t=row.reduce((a,b)=>a+b.area,0), mx=Math.max(...row.map(r=>r.area)), mn=Math.min(...row.map(r=>r.area)); return Math.max(s*s*mx/(t*t),t*t/(s*s*mn))};
@@ -26172,9 +26175,19 @@ function heatRender(){
   if(!L.length||!(tot>0)){box.innerHTML=`<p class="heat-e">אין ${HEATK==='fund'?'קרנות':'מניות'} בתיק.</p>`; return}
   const T=heatLayout(L.slice().sort((a,b)=>b.val-a.val).map(p=>({p,area:p.val/tot*W*H})),0,0,W,H);
   box.innerHTML=T.map(({p,x,y,w,h})=>{const d=p.dayPct, k=d==null?0:Math.min(1,Math.abs(d)/3), mix=Math.round(18+k*82), col=d==null||Math.abs(d)<0.005?'var(--heat-0)':`color-mix(in oklab, var(${d>0?'--gain':'--loss'}) ${mix}%, var(--surface))`;
-    const sh=Math.round(p.val/tot*1000)/10, mn=Math.min(w,h), big=mn>=78, mid=mn>=40, pct=d==null?'אין מחיר':(d>0?'+':d<0?'−':'')+Math.abs(d).toFixed(2)+'%';
+    const sh=Math.round(p.val/tot*1000)/10, pct=d==null?'אין מחיר':(d>0?'+':d<0?'−':'')+Math.abs(d).toFixed(2)+'%';
     const name=lab(p.sym), aria=`${p.name&&p.name!==p.sym?p.name+' ('+name+')':name}: ${sh}% מהתיק, ${pct}`;
-    return `<div class="ht${mix>=55&&d!=null?' dk':''}${SECKEY.test(p.sym)?' secl':''}" ${SECKEY.test(p.sym)?`data-sec="${esc(p.sym)}" role="link" tabindex="0"`:'role="img"'} aria-label="${esc(aria)}" title="${esc(aria)}" style="inset-inline-start:${(x/W*100).toFixed(3)}%;top:${(y/H*100).toFixed(3)}%;width:${(w/W*100).toFixed(3)}%;height:${(h/H*100).toFixed(3)}%;background:${col}">${mn>=64?`<span class="hlgw" style="--s:${Math.round(Math.max(22,Math.min(46,mn/3.1)))}px">${logoHtml(p.sym)}</span>`:''}${mid?`<b dir="ltr" style="font-size:${Math.round(Math.max(11,Math.min(22,mn/4.2)))}px">${esc(name)}</b>${big||h>=56?`<span class="n" dir="ltr">${esc(pct)}</span>`:''}${big?`<small class="n">${sh}%</small>`:''}`:''}</div>`}).join('')}
+    // 29.11: the room decides what is shown: the name, sized by the square's width (its letters) and its height; then the
+    // move, the logo and the share, each only if it still fits; a wide, low square has its logo beside the text
+    const fitName=(room,hh)=>Math.floor(Math.max(0,Math.min(26,(room-10)/(Math.max(2,name.length)*0.64),hh/2.6))), row=w>=h*1.9&&h<96&&w>=96;
+    let lg=0, body='', hl=h-8;
+    if(row){lg=h>=40?Math.round(Math.min(40,h-14)):0}
+    const nf=fitName(w-(row&&lg?lg+8:0),h); if(nf>=10&&w>=26){body+=`<b dir="ltr" style="font-size:${nf}px">${esc(name)}</b>`; hl-=nf*1.12;
+      if(hl>=15){body+=`<span class="n" dir="ltr">${esc(pct)}</span>`; hl-=16}
+      if(!row){const ls=Math.round(Math.max(0,Math.min(44,Math.min(w,h)/3.1,hl-4))); if(ls>=20){lg=ls; hl-=ls+3}}
+      if(hl>=14&&w>=46){body+=`<small class="n">${sh}%</small>`}}
+    const logo=lg?`<span class="hlgw" style="--s:${lg}px">${logoHtml(p.sym)}</span>`:'';
+    return `<div class="ht${row?' row':''}${mix>=55&&d!=null?' dk':''}${SECKEY.test(p.sym)?' secl':''}" ${SECKEY.test(p.sym)?`data-sec="${esc(p.sym)}" role="link" tabindex="0"`:'role="img"'} aria-label="${esc(aria)}" title="${esc(aria)}" style="left:${(x/W*100).toFixed(3)}%;top:${(y/H*100).toFixed(3)}%;width:${(w/W*100).toFixed(3)}%;height:${(h/H*100).toFixed(3)}%;background:${col}">${row?`${logo}<span class="htx">${body}</span>`:logo+body}</div>`}).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-heatk]'); if(!b)return; HEATK=b.dataset.heatk; heatRender()});
 window.addEventListener('resize',()=>{const box=$('heatMap'); if(box&&!$('heatSec').hidden&&Math.abs((box.clientWidth||0)-HEATW)>8)try{heatRender()}catch(e){}});
 function mineDeck(){
