@@ -2803,3 +2803,21 @@ test('29.11 the news model\'s record: a call is a share named with a direction; 
   s.setDoc('quotes/c_SPY',{d:['2026-10-30','2026-11-02','2026-11-03','2026-11-04','2026-11-05','2026-11-06','2026-11-09'],c:[100,101,102,103,104,105,106]});
   const E=newsScore(s,{now:new Date('2026-11-29T10:00:00Z'),minN:1}); assert.equal(E.mkt,'SPY'); assert.ok(E.h[1].nRel>=1);
 });
+
+// 29.11 (the owner: "צריך לדייק אותו יותר ויותר"): a fair measure, the weak and strong groups, and the model told its record
+test('29.11 the record is fair (a market-wide call by its own move), names the weak groups, and the model reads with it',async()=>{
+  const {newsScore,newsPrompt,setNewsRecord,ARC}=await import('../server/newsx.js');
+  const s=new Store(':memory:'), o=(r1,r5)=>({d0:'x',p0:1,r1,r5,r20:null}), items=[];
+  // 20 product calls that went the other way, 20 legal ones that went the right way, a macro call that moved with the market
+  for(let i=0;i<20;i++)items.push({id:'p'+i,at:`2026-11-02T1${i%10}:00:00Z`,type:'product',level:'imp',cert:'interp',ev:'p'+i,aff:[{sym:'S'+i,how:'direct',dir:'pos'}],out:{['S'+i]:o(-1,-2)}});
+  for(let i=0;i<20;i++)items.push({id:'l'+i,at:`2026-11-03T1${i%10}:00:00Z`,type:'legal',level:'imp',cert:'fact',ev:'l'+i,aff:[{sym:'L'+i,how:'direct',dir:'neg'}],out:{['L'+i]:o(-1,-2)}});
+  items.push({id:'m',at:'2026-11-04T10:00:00Z',type:'macro_rates',level:'imp',cert:'fact',ev:'m',aff:[{sym:'JPM',how:'macro',dir:'pos'}],out:{JPM:o(2,2)}});
+  s.setDoc(ARC+'/2026-11',{items});
+  s.setDoc('quotes/c_SPY',{d:['2026-10-30','2026-11-02','2026-11-03','2026-11-04','2026-11-05','2026-11-06','2026-11-09','2026-11-10','2026-11-11','2026-11-12'],c:[100,103,106,109,112,115,118,121,124,127]});
+  const D=newsScore(s,{now:new Date('2026-11-29T10:00:00Z')});
+  assert.equal(D.by.how.macro,undefined,'one macro call: under the group\'s minimum'); assert.equal(D.weak.type.product,0); assert.equal(D.strong.type.legal,100); assert.equal(D.weak.cert.interp,0);
+  // the macro call rose 2% while the market rose more: by its own move it is right
+  const one=newsScore(s,{now:new Date('2026-11-29T10:00:00Z'),minN:1}); assert.equal(one.by.how.macro.hitRel,100,'judged by its own move, not against the market');
+  setNewsRecord(D); const p=newsPrompt([{title:'x',sum:'',syms:['NVDA']}]); assert.match(p,/22\. הרקורד שלך/); assert.match(p,/product \(0\/100\)/); assert.match(p,/dir: unclear/);
+  setNewsRecord(null); assert.doesNotMatch(newsPrompt([{title:'x',sum:'',syms:['NVDA']}]),/הרקורד שלך/);
+});

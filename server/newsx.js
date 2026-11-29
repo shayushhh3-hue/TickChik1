@@ -88,6 +88,13 @@ export async function articleText(link,{fetch:f=globalThis.fetch}={}){
     if(!r||!r.ok)return null; const ct=(r.headers&&r.headers.get&&r.headers.get('content-type'))||'text/html'; if(!/html/i.test(ct))return null;
     return articleTextOf(await r.text())}catch(e){return null}}
 const RULE6="6. aff: עד 8 חברות שהאירוע עשוי לגעת בהן, כל אחת {\"sym\":\"סימול בבורסה האמריקאית באותיות גדולות\",\"how\":\"direct|supplier|customer|competitor|sector|macro\",\"dir\":\"pos|neg|mixed|unclear\",\"why\":\"משפט אחד: מסלול ההשפעה האפשרי על החברה הזאת, ומה בעסק שלה חשוף\",\"said\":true}. direct = החברה שהכתבה עליה (נושא הכתבה), לא חברה שרק מוזכרת בה. said: true כשהחברה מוזכרת בשמה או בסימול שלה בכתבה עצמה, false כשהיא הסקה שלך. כתבה שמונה כמה מניות (\"שלוש מניות ש...\") מקבלת את כל המניות שהיא מונה, כל אחת עם ההסבר שלה. כלול ספקים, לקוחות ומתחרים רק כשהקשר העסקי ברור וידוע. חברה שמופיעה רק ב-listed_under, אינה נושא הכתבה ואין לה מסלול מסוים: אל תכלול אותה. אם אינך בטוח בסימול, השמט את החברה.", RULE6W="6. aff: עד 8 חברות ציבוריות שהאירוע עשוי לגעת בהן, מכל בורסה בעולם, כל אחת {\"sym\":\"הסימול\",\"name\":\"שם החברה באנגלית\",\"as\":\"שם החברה בדיוק כפי שהוא כתוב בכתבה, בשפת הכתבה; מחרוזת ריקה כשהיא לא מוזכרת בה\",\"how\":\"direct|supplier|customer|competitor|sector|macro\",\"dir\":\"pos|neg|mixed|unclear\",\"why\":\"משפט אחד: מסלול ההשפעה האפשרי על החברה הזאת, ומה בעסק שלה חשוף\",\"said\":true}. sym: לחברה שנסחרת בארה\"ב, גם כ-ADR, הסימול האמריקאי (TM, SONY, TSM, ASML, SAP, NVO, SHEL, BABA). לחברה שנסחרת רק בבורסה אחרת, הסימול בבורסת הבית עם הסיומת של Yahoo Finance: טוקיו T (7203.T), הונג קונג HK (0700.HK), שנגחאי SS, שנזן SZ, סיאול KS, טייוואן TW, לונדון L, פריז PA, פרנקפורט DE, אמסטרדם AS, מילאנו MI, מדריד MC, ציריך SW, סטוקהולם ST, קופנהגן CO, מומבאי NS, סידני AX, טורונטו TO, סאו פאולו SA, ריאד SR, סינגפור SI, יוהנסבורג JO, תל אביב TA. כתוב סימול רק כשאתה בטוח בו: האתר בודק כל סימול מול מקור המחירים ומשמיט סימול שלא אומת. כשאינך בטוח, או כשהחברה פרטית או ממשלתית ואינה נסחרת, השאר את sym ריק וכתוב רק את name. direct = החברה שהכתבה עליה (נושא הכתבה), לא חברה שרק מוזכרת בה. said: true כשהחברה מוזכרת בשמה או בסימול שלה בכתבה עצמה, false כשהיא הסקה שלך. כתבה שמונה כמה מניות מקבלת את כל המניות שהיא מונה, כל אחת עם ההסבר שלה. כלול ספקים, לקוחות ומתחרים רק כשהקשר העסקי ברור וידוע.";
+// 29.11: the model's own record (research/newsscore), said to it before it reads: where it was wrong more than right, it
+// prefers "unclear" unless the article carries a clear fact. Set by each run from the stored record
+let RECORD=null; export const setNewsRecord=d=>{RECORD=d&&d.h?d:null};
+const TYPE_EN=k=>k;
+export function recordRule(D=RECORD){if(!D||!D.weak)return ''; const W=D.weak, S=D.strong||{}, L=(o)=>Object.entries(o||{}).map(([k,v])=>`${k} (${v}/100)`).join(', ');
+  const w=[W.type&&'type: '+L(W.type),W.cert&&'cert: '+L(W.cert),W.level&&'level: '+L(W.level),W.how&&'how: '+L(W.how)].filter(Boolean), s=[S.type&&'type: '+L(S.type),S.how&&'how: '+L(S.how)].filter(Boolean);
+  if(!w.length)return ''; return `22. הרקורד שלך עד היום (כמה פעמים מניה הלכה לכיוון שכתבת ב-dir, אחרי 5 ימי מסחר, מול השוק): חלש ב- ${w.join('; ')}${s.length?`. חזק ב- ${s.join('; ')}`:''}. בקבוצה חלשה כתוב dir: unclear (גם ב-aff), אלא אם בכתבה יש עובדה ברורה שמראה כיוון לחברה עצמה (מספרים בדוח, שינוי תחזית של החברה, קנס או פסק דין, עסקה חתומה).`}
 export function newsPrompt(arts,known=[],{world=false}={}){
   return `אתה "צ׳יקו", עוזר התיק באתר "תיק צ׳יק". לפניך כותרות וקטעי כתבות על חברות ועל השוק, ממקורות חיצוניים (ARTICLES). לכל כתבה כתוב ניתוח קצר למשקיע פרטי, שיעזור לו להבין אם האירוע נוגע לחברות שבתיק שלו.
 כללים:
@@ -111,7 +118,7 @@ ${world?RULE6W:RULE6}
 18. cat: הקטגוריה העיקרית של האירוע, אחת מתוך ${CATS.join('|')} (geo = גיאופוליטיקה, war = מלחמה ועימות צבאי, rates = ריבית ובנקים מרכזיים, macro = נתוני מאקרו, trade = סחר, מכסים וסנקציות, commodities = סחורות ומתכות, ma = מיזוג ורכישה, earnings = דוחות וצפי, supply = שרשרת אספקה, disaster = אסון טבע, industry = תעשייה ועסקים שאינם באחת האחרות).
 19. cc: עד 4 מדינות שבהן האירוע קורה או שהוא נוגע להן ישירות, בקוד ISO של שתי אותיות (US, IL, CN, DE...). רק מה שכתוב בכתבה או ברור ממנה; אחרת מערך ריק.
 20. chg: מה השתנה בעולם בעקבות האירוע, משפט אחד קצר ועובדתי (החלטה שנכנסה לתוקף, מחיר שנקבע, היצע שנפגע, עסקה שנחתמה), רק מהכתבה; מחרוזת ריקה כשהכתבה לא אומרת.
-21. eco: למה זה חשוב מבחינה כלכלית, משפט אחד: על מה האירוע משפיע ובאיזה מנגנון. בלי תחזית מחיר ובלי המלצה.
+21. eco: למה זה חשוב מבחינה כלכלית, משפט אחד: על מה האירוע משפיע ובאיזה מנגנון. בלי תחזית מחיר ובלי המלצה.${(()=>{const r=recordRule(); return r?'\n'+r:''})()}
 החזר JSON בלבד: מערך באורך ${arts.length}, איבר לכל כתבה לפי הסדר, במבנה {"i":0,"he":"","what":"","type":"","level":"","dir":"","cert":"","kind":"news","aff":[],"sectors":[],"themes":[],"regions":[],"occ":null,"fac":[],"secx":[],"macro":false,"unknown":"","more":"","ev":"","st":"unknown","cat":"","cc":[],"chg":"","eco":""}
 
 ${known.length?`KNOWN_EVENTS: אירועים שכבר נקראו בימים האחרונים. אם כתבה עוסקת באחד מהם, השתמש באותו ev בדיוק, ואל תמציא מפתח חדש לאותו אירוע.
@@ -248,6 +255,7 @@ export async function analyzeBatch(arts,{fetch:f=globalThis.fetch,log=()=>{},ask
 // first, a few batches a run; the analyses kept by article id for a week ----
 export async function newsxTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=new Date(),budgetMs=5*60e3,perBatch=readBatch(),maxBatches=6,keep=7,ask=null,general=generalNews,fed=fedNews,market=MARKET,genMax=300}={}){
   const t0=Date.now(), iso=now.toISOString(), from=new Date(now.getTime()-keep*DAY).toISOString();
+  try{const R0=store.getDoc(SCORE_DOC); setNewsRecord(R0.exists?R0.data:null)}catch(e){}   // 29.11: the model reads with its own record
   const old=store.getDoc(NEWSX_DOC), D=old.exists&&old.data?old.data:{}, by={...(D.by||{})}, gen=new Map();
   for(const it of (D.gen||[]))if(it&&it.link&&(it.at||it.seen)>=from)gen.set(it.link,it);
   const st={at:iso,read:0,batches:0,gen:0,fail:0,first:null,stopped:null,ai:!!(process.env.ANTHROPIC_API_KEY||ask)};
@@ -432,7 +440,7 @@ export function arcStats(store,{now=new Date(),minN=5}={}){
 // articles told it. Readings by rules (headline words, when Claude did not read) are counted apart and not mixed in.
 // Facts about the past of the model, not a forecast: the page says so.
 export const SCORE_DOC='research/newsscore';
-const H3=[1,5,20], rk=h=>'r'+h;
+const H3=[1,5,20], rk=h=>'r'+h, WIDE=new Set(['macro','sector']);
 export function newsScore(store,{now=new Date(),mkt='SPY',minN=5}={}){
   const M=(()=>{try{const d=store.getDoc('quotes/c_'+mkt); return d.exists&&d.data&&Array.isArray(d.data.d)?d.data:null}catch(e){return null}})();
   const mktMove=(day,h)=>{if(!M)return null; const m=moveAfter(M,day); return m?m[rk(h)]:null};
@@ -445,12 +453,17 @@ export function newsScore(store,{now=new Date(),mkt='SPY',minN=5}={}){
   const sgn=c=>c.dir==='pos'?1:-1, r2=v=>Math.round(v*100)/100, pct=(a,b)=>b?Math.round(a/b*100):null;
   const sum=(L,h)=>{const W=L.filter(c=>c.o[rk(h)]!=null); if(!W.length)return {n:0};
     const hit=W.filter(c=>sgn(c)*c.o[rk(h)]>0).length, up=W.filter(c=>c.o[rk(h)]>0).length, mv=W.reduce((t,c)=>t+sgn(c)*c.o[rk(h)],0)/W.length;
-    const R=W.filter(c=>c.m[h]!=null), rel=R.filter(c=>sgn(c)*(c.o[rk(h)]-c.m[h])>0).length;
-    return {n:W.length,hit:pct(hit,W.length),up:pct(up,W.length),avg:r2(mv),...(R.length?{nRel:R.length,hitRel:pct(rel,R.length)}:{})}};
+    // the fair measure: a call about one company against the market over the same days; a market-wide or sector-wide one
+    // (its share moves with the market, against the market it is no test) by its own move
+    const fair=c=>c.m[h]!=null&&!WIDE.has(c.how)?c.o[rk(h)]-c.m[h]:c.o[rk(h)], rel=W.filter(c=>sgn(c)*fair(c)>0).length, anyM=W.some(c=>c.m[h]!=null);
+    return {n:W.length,hit:pct(hit,W.length),up:pct(up,W.length),avg:r2(mv),...(anyM?{nRel:W.length,hitRel:pct(rel,W.length)}:{})}};
   const by=k=>{const G={}; for(const c of calls)(G[c[k]]=G[c[k]]||[]).push(c); const out={}; for(const [g,L] of Object.entries(G)){const s=sum(L,5); if(s.n>=minN)out[g]=s} return out};
   const recent=calls.filter(c=>c.o.r5!=null).sort((a,b)=>a.day<b.day?1:-1).slice(0,12).map(c=>({day:c.day,sym:c.sym,dir:c.dir,type:c.type,he:c.he,r5:c.o.r5,hit:sgn(c)*c.o.r5>0}));
   const doc={at:now.toISOString(),since:first||null,items,calls:calls.length,rules,mkt:M?mkt:null,h:Object.fromEntries(H3.map(h=>[h,sum(calls,h)])),
     by:{type:by('type'),level:by('level'),cert:by('cert'),how:by('how'),dir:by('dir')},recent,minN};
+  // 29.11: a group of 20 calls or more right in fewer than 50 of 100 (fairly measured) is weak, from 55 strong
+  const fv=s=>s.nRel?s.hitRel:s.hit; doc.weak={}; doc.strong={};
+  for(const [k,G] of Object.entries(doc.by)){if(k==='dir')continue; for(const [g,s] of Object.entries(G)){if(!(s.n>=20))continue; const v=fv(s); if(v<50)(doc.weak[k]=doc.weak[k]||{})[g]=v; else if(v>=55)(doc.strong[k]=doc.strong[k]||{})[g]=v}}
   return doc;
 }
 

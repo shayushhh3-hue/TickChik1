@@ -30559,7 +30559,7 @@ let NSC=null, NSO=null;
 function renderNs(){const sec=$('nsSec'), el=$('nsBody'); if(!sec||!el)return; const D=NSC; if(!D||!D.h){sec.hidden=true; return} sec.hidden=false;
   const h5=D.h[5]||{}, n5=h5.n||0, min=20, dd=s=>s?dmy(s):'', T=k=>NX_TYPE[k]||k, fair=s=>s?(s.nRel?s.hitRel:s.hit):null, N=v=>Number(v).toLocaleString('en-US');
   if(n5<min){setH(el,`<div class="ns-hero"><p class="ns-say">עוד אין מספיק בדיקות כדי לדעת כמה המודל צודק.</p><p class="ns-s">נבדקו ${n5} ידיעות. התשובה תופיע כאן אחרי ${min}.</p></div>`); return}
-  const v=fair(h5), say=v>=57?'המודל צודק ברוב הפעמים.':v>=53?'המודל צודק קצת יותר ממטבע.':'המודל עוד לא צודק יותר ממטבע.';
+  const v=fair(h5), say=v>=57?'המודל צודק ברוב הפעמים.':v>=53?'המודל צודק קצת יותר מניחוש.':'המודל עוד לא צודק יותר מניחוש.';
   const vs=h5.nRel?'בהשוואה לשוק כולו באותם ימים':'';
   const G=Object.entries((D.by&&D.by.type)||{}).map(([k,s])=>({k,v:fair(s),n:s.n})).filter(x=>x.v!=null&&x.n>=min);
   const good=G.filter(x=>x.v>=55).sort((a,b)=>b.v-a.v).slice(0,4), bad=G.filter(x=>x.v<50).sort((a,b)=>a.v-b.v).slice(0,4);
@@ -30569,12 +30569,13 @@ function renderNs(){const sec=$('nsSec'), el=$('nsBody'); if(!sec||!el)return; c
   setH(el,`<div class="ns-hero">
       <p class="ns-say">${say}</p>
       <p class="ns-v"><b class="n">${v}</b> מכל 100 ידיעות</p>
-      <div class="ns-bar" role="img" aria-label="${v} מכל 100. מטבע היה מגיע ל-50."><i style="width:${Math.max(0,Math.min(100,v))}%"></i><span class="ns-mid" aria-hidden="true">מטבע: 50</span></div>
+      <div class="ns-bar" role="img" aria-label="${v} מכל 100. ניחוש היה מגיע ל-50."><i style="width:${Math.max(0,Math.min(100,v))}%"></i><span class="ns-mid" aria-hidden="true">ניחוש: 50</span></div>
       <p class="ns-s">כשהמודל אמר שידיעה טובה או רעה למניה, בדקנו מה קרה למניה 5 ימי מסחר אחרי${vs?', '+vs:''}. ${N(n5)} ידיעות מאז ${dd(D.since)}.</p>
     </div>
-    <p class="ns-so"><b>מה זה עושה באתר:</b> ליד כל ידיעה כתוב כמה המודל צודק בסוג הזה. בסוג שבו הוא צודק פחות מ-55 מכל 100, לא מוצג כיוון אלא רק "עשוי להשפיע".</p>
+    <p class="ns-so"><b>ניחוש</b> הוא 50 מכל 100: כמו לבחור עלייה או ירידה באקראי. מודל שימושי צריך להיות מעל הקו.</p>
+    <p class="ns-so"><b>מה זה עושה באתר:</b> ליד כל ידיעה כתוב כמה המודל צודק בסוג הזה. בסוג שבו הוא צודק פחות מ-55 מכל 100, ובידיעות מסוג שבו הוא חלש (למשל פרשנות במקום עובדה), לא מוצג כיוון אלא רק "עשוי להשפיע". והמודל עצמו מקבל את הציונים שלו לפני שהוא קורא, כדי לדייק.</p>
     ${good.length?`<h3 class="ns-h">איפה הוא צודק יותר</h3><ul class="ns-by">${good.map(li).join('')}</ul>`:''}
-    ${bad.length?`<h3 class="ns-h">איפה הוא טועה יותר ממטבע</h3><ul class="ns-by">${bad.map(li).join('')}</ul>`:''}
+    ${bad.length?`<h3 class="ns-h">איפה הוא טועה יותר מניחוש</h3><ul class="ns-by">${bad.map(li).join('')}</ul>`:''}
     ${own}
     <details class="ns-how"><summary>איך זה נבדק</summary>
       <p>כל ידיעה שבה המודל אמר "השפעה חיובית" או "השפעה שלילית" על מניה נבדקת אחרי יום, 5 ימים ו-20 ימי מסחר: האם המניה הלכה לכיוון שנאמר${h5.nRel?', יותר מהשוק (מדד S&P 500) באותם ימים':''}. כמה כתבות על אותו אירוע נספרות פעם אחת.</p>
@@ -30586,8 +30587,12 @@ function renderNs(){const sec=$('nsSec'), el=$('nsBody'); if(!sec||!el)return; c
 // where it was right in fewer than 55% of the calls shows no direction: "עשוי להשפיע" only, and says why
 const NS_MIN=20, NS_EDGE=55;
 function nsRec(type){const s=NSC&&NSC.by&&NSC.by.type&&NSC.by.type[type]; if(!s||!(s.n>=NS_MIN))return null; const v=s.nRel?s.hitRel:s.hit; return v==null?null:{v,n:s.n,weak:v<NS_EDGE}}
-function nsDir(type,dir){if(dir!=='pos'&&dir!=='neg')return dir; const r=nsRec(type); return r&&r.weak?'unclear':dir}
-function nsTagH(type,dir){const r=(dir==='pos'||dir==='neg')?nsRec(type):null, T=esc(NX_TYPE[type]||type);
+// 29.11: the weak groups of the other measures (how sure, how important): a direction there is hidden too
+const NS_W_HE={cert:{interp:'פרשנות',est:'הערכה',fact:'עובדה'},level:{info:'מידע כללי',watch:'למעקב',imp:'חשוב',crit:'קריטי'}};
+function nsWeakOf(x){const W=NSC&&NSC.weak; if(!W||!x)return null; for(const k of ['cert','level']){const v=W[k]&&x[k]!=null?W[k][x[k]]:null; if(v!=null)return {k,g:x[k],v}} return null}
+function nsDir(type,dir,x){if(dir!=='pos'&&dir!=='neg')return dir; const r=nsRec(type); return (r&&r.weak)||nsWeakOf(x)?'unclear':dir}
+function nsTagH(type,dir,x){const r=(dir==='pos'||dir==='neg')?nsRec(type):null, T=esc(NX_TYPE[type]||type), w=(dir==='pos'||dir==='neg')&&!(r&&r.weak)?nsWeakOf(x):null;
+  if(w)return `<span class="nx-tag">עשוי להשפיע</span><span class="nx-rec">בלי כיוון: בידיעות מסוג "${esc((NS_W_HE[w.k]||{})[w.g]||w.g)}" המודל צודק רק ${w.v} מכל 100</span>`;
   if(r&&r.weak)return `<span class="nx-tag">עשוי להשפיע</span><span class="nx-rec">בלי כיוון: בידיעות מסוג "${T}" המודל צודק רק ${r.v} מכל 100</span>`;
   return `<span class="nx-tag d-${dir}">${NX_DIR[dir]}</span>${r?`<span class="nx-rec">בסוג הזה המודל צודק ${r.v} מכל 100</span>`:''}`}
 let NXD=null, XD=null, NEWSST=null, NXV='all', NXLV=new Set(['crit','imp']), NXT='', NXUN=false, NXPREV=null, NXT_SAVE=null, NXDIRTY=false;
@@ -30887,7 +30892,7 @@ function nwCard(z,E,o={}){
   const actsB=x&&it.src!=='x'?`<button type="button" class="nw-b" data-imopen="ev:${esc(evk)}">מפת השפעה</button>${!x.rules&&!/^id:/.test(evk)?`<button type="button" class="nw-b nw-st" data-story="${esc(evk)}" aria-expanded="${STORY_OPEN.has(evk)}">${STORY_OPEN.has(evk)?'לסגור את הסיפור':'הסיפור מאחורי הכותרת'}</button>${evFolBtn(evk,it)}`:''}`:'';
   const more=`<details class="nx-more nw-more"><summary>עוד: מה ידוע, מקורות ומעקב</summary>
       ${actsB?`<div class="nw-acts2">${actsB}</div>`:''}<div class="nx-h">${kindH}</div>${entsT.trim()?`<div class="nw-ents">${entsT}</div>`:''}
-      ${x?`<div class="nx-h">${nsTagH(x.type,x.dir)}<span class="nx-tag c-${x.cert}">${NX_CERT[x.cert]}</span><span class="nx-tag">${esc(NX_TYPE[x.type]||x.type)}</span>${x.occ?`<span class="nx-tag">קרה ב-${dmy(x.occ)}</span>`:''}</div>`:''}
+      ${x?`<div class="nx-h">${nsTagH(x.type,x.dir,x)}<span class="nx-tag c-${x.cert}">${NX_CERT[x.cert]}</span><span class="nx-tag">${esc(NX_TYPE[x.type]||x.type)}</span>${x.occ?`<span class="nx-tag">קרה ב-${dmy(x.occ)}</span>`:''}</div>`:''}
       ${NX_KIND_NOTE[kind]?`<p class="nx-row"><b>סוג התוכן:</b> ${esc(NX_KIND_NOTE[kind])}.</p>`:''}
       ${imp?`<p class="nx-row"><b>לתיק שלך:</b> ${imp}</p>`:''}${z.rel?nxTrackH(it,z.rel)+nxWhatIfH(it,z.rel):''}
       ${x&&(x.fac||[]).length?`<p class="nx-row"><b>גורמים כלכליים:</b> ${x.fac.map(f=>`${esc(NX_THEME[f.k]||f.k)} ${f.move==='up'?'↑':f.move==='down'?'↓':''}${f.why?' ('+esc(f.why)+')':''}`).join('; ')}</p>`:''}
@@ -31382,7 +31387,7 @@ function nxDotH(sym){try{const L=plItems().filter(a=>(a.lv==='crit'||a.lv==='imp
 let NX_HOLD=[];
 // the alerts on the home's list: the personal alerts (critical, important) not yet read, one per event, at most three
 function nxAlerts(m){const out=[]; try{for(const a of plItems().filter(a=>(a.lv==='crit'||a.lv==='imp')&&a.kind!=='mkt'&&plUnread(a)).sort(plSort).slice(0,3)){const who=(a.holds||[]).filter(h=>h.link==='direct').map(h=>h.sym);
-    const x=[a.lv==='crit'?'crit':'warn','חדשות',`${who.length?who.join(', ')+': ':''}${a.title}. ${a.dir&&nsDir(a.type,a.dir)!=='unclear'?NX_DIR[a.dir]+'; ':''}${a.relWhy||''}.`,(a.holds||[]).map(h=>h.sym)];
+    const x=[a.lv==='crit'?'crit':'warn','חדשות',`${who.length?who.join(', ')+': ':''}${a.title}. ${a.dir&&nsDir(a.type,a.dir,a)!=='unclear'?NX_DIR[a.dir]+'; ':''}${a.relWhy||''}.`,(a.holds||[]).map(h=>h.sym)];
     x.each=[{key:'news:'+(a.ev||a.k),text:x[2]}]; x.pl=a.k; x.nx=((a.arts||[])[0]||{}).id||null; out.push(x)}}catch(e){} return out}
 // for the security's page: the readings about it, compact
 // 17.11 (the owner: "build it like that"): in plain words, as the mock-up he approved. The articles about the security,
@@ -34053,6 +34058,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-11-29.20',at:'2026-11-29',k:'change',t:'מודל החדשות מתדייק לפי הציונים שלו',d:'המודל מקבל את לוח הציונים שלו לפני שהוא קורא ידיעות, ובסוגים שבהם טעה יותר משצדק הוא נותן כיוון רק כשיש בידיעה עובדה ברורה. ידיעה על השוק כולו נבדקת לפי מה שהמניה עצמה עשתה, לא מול השוק. ובלוח הציונים "מטבע" נקרא עכשיו "ניחוש", עם הסבר.',go:'news'},
   {v:'2026-11-29.19',at:'2026-11-29',k:'change',t:'חדשות: הכיוון מוצג רק כשהמודל הוכיח את עצמו',d:'ליד כל ידיעה כתוב כמה פעמים המודל צדק בסוג האירוע הזה. בסוג שבו הוא צדק בפחות מ-55% מהפעמים (מול המדד, אחרי 5 ימי מסחר), הכיוון לא מוצג: כתוב רק "עשוי להשפיע", ולמה.',go:'news'},
   {v:'2026-11-29.18',at:'2026-11-29',k:'add',t:'לוח הציונים של מודל החדשות',d:'בתחתית מסך החדשות: כמה פעמים המניה זזה בכיוון שהמודל אמר, אחרי יום, 5 ימים ו-20 ימי מסחר, לעומת הטלת מטבע ולעומת "תמיד עולה", ולפי סוג האירוע. אלה תוצאות עבר של המודל, לא תחזית.',go:'news'},
   {v:'2026-11-29.17',at:'2026-11-29',k:'fix',t:'הדף לא רחב יותר מהמסך בטלפון',d:'בטלפון, בעיצוב הכרטיס הנקי, השורה החדשה מתחת ל"רווח מול עלות" (כמה מהניירות וכמה משער הדולר) לא ירדה שורה, והדף נהיה רחב פי שניים מהמסך: הוא הוקטן, והתפריט ו"מה חדש" נראו לצידו. השורה יורדת עכשיו לשורה משלה, ושום דבר בדף לא יכול להרחיב אותו מעבר למסך.'},
