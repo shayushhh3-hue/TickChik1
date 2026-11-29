@@ -73,6 +73,13 @@ const DETECT=[
   {kind:'prices',run:store=>{const H=healthCheck(store,{save:false}), p=(H.items||[]).find(i=>i.key==='prices'); if(!p||p.state==='ok'||p.state==='off')return [];
     return [{key:'prices',title:'עיכוב בעדכון נתוני השוק',sev:p.state==='bad'?'bad':'warn',verified:1,scope:p.note||'המחירים לא התעדכנו בזמן',affected:'כל המסכים שמציגים מחיר ושווי',source:'בדיקת התקינות (מחירי המניות)',
       cause:'אפשרי: מקור המחירים חוסם או איטי, או שהשוק סגור והסגירה טרם פורסמה. לא אומת.',action:'לבדוק במסך התקינות; להריץ עדכון מחירים',data:{state:p.state}}]}},
+  // 29.11 (the owner: "התראות במערכת ניהול שדברים לא עובדים"): every source of the health check that stopped working (the
+  // prices have their own finding above); Maya's funds already when they are late (warn), the rest when they are bad
+  {kind:'health',run:store=>{const H=healthCheck(store,{save:false}), ago=iso=>{if(!iso)return 'אף פעם'; const h=(Date.now()-new Date(iso))/36e5; return h<48?`לפני ${Math.round(h)} שעות`:`לפני ${Math.round(h/24)} ימים`};
+    return (H.items||[]).filter(i=>i.key!=='prices'&&(i.state==='bad'||(i.key==='maya'&&i.state==='warn'))).map(i=>({key:'health:'+i.key,title:`לא עובד: ${i.name}`,sev:i.state==='bad'?'bad':'warn',verified:1,
+      scope:`${i.note||'אין פרטים'} · עבד לאחרונה ${ago(i.okAt)}`,affected:i.key==='maya'?'שווי הקרנות הישראליות בכל התיקים':'המסכים שמשתמשים במקור הזה',source:'בדיקת התקינות',
+      cause:i.key==='maya'?'אפשרי: מאיה חוסמת את השרת (כמו ב-22.10), או שמנהל הקרן לא פרסם מחיר. לא אומת.':'לפי ההערה שליד המקור. לא אומת.',
+      action:i.key==='maya'?'לבדוק ביומן השרת את השורות fund price failed; לפתוח את עמוד הקרן במאיה בדפדפן':'לבדוק במסך התקינות וביומן השרת',data:{state:i.state,okAt:i.okAt}}))}},
   // the notifications that do not arrive
   {kind:'push',run:store=>{const t=today(), R=countersSince(store,'push',addD(t,-1),t), ok=sum(R.filter(r=>r.key==='sent')), f=sum(R.filter(r=>r.key==='fail')); if(ok+f<5||f/(ok+f)<0.3)return [];
     return [{key:'push',title:'עלייה בהתראות שנכשלו',sev:f/(ok+f)>=0.6?'bad':'warn',verified:1,scope:`${f} מתוך ${ok+f} התראות לטלפון לא הגיעו ביממה האחרונה`,affected:'משתמשים שהפעילו התראות לטלפון',source:'מונה השליחות',

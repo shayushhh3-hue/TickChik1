@@ -5,6 +5,7 @@
 // failed: a single failure is "warn" until the next run. The price watch (server/pxwatch.js) mails the bad ones to the
 // owner, once in 12 hours each. Facts about the site only: nothing about any portfolio.
 import {pxProblems} from './pxwatch.js';
+import {lastSession} from '../shared/market.js';
 import {fmpKey} from './fmp.js';
 import {mailReady, mailAllowed, MAIL_KINDS, mailAllowedFor, mailFromOwnDomain, kindsOf} from './mail.js';
 
@@ -21,6 +22,12 @@ export function sources(store,{env=process.env,now=new Date()}={}){
   {const probs=Q?pxProblems(Q,now):[];
     out.push({key:'prices',name:'מחירי המניות',max:30,ran:Q&&Q.updatedAt,ok:!!(Q&&Q.updatedAt)&&!probs.some(p=>p.key==='late'||p.key==='errors'),
       note:probs.length?probs.map(p=>p.text).join(' '):Q?`${Object.keys(Q.prices||{}).length} ניירות`:'עוד לא הגיעו מחירים'});
+    // 29.11 (the owner: Maya may shut us out again, as on 22.10): the Israeli funds' prices. Bad when Maya stopped answering,
+    // or when a held fund's official price is three trading days old (on 22.10 every fund stood still for a month, unnoticed)
+    {const M=Q&&Q.maya, F=Object.entries((Q&&Q.meta)||{}).filter(([s,m])=>/^5\d{6}$/.test(s)&&m&&m.src==='maya'), back=(d,n)=>{let x=d; for(let i=0;i<n&&x;i++)x=lastSession('il',new Date(Date.parse(x+'T12:00:00Z')-864e5)); return x};
+      const cut=back(lastSession('il',now),3), old=cut?F.filter(([s,m])=>m.date&&m.date<cut):[], dd=iso=>String(iso).split('-').reverse().slice(0,2).map(Number).join('.');
+      out.push({key:'maya',name:'מחירי הקרנות הישראליות (מאיה)',max:24,off:!F.length&&!M,ran:M&&M.at,okAt:M&&M.okAt||undefined,ok:!!M&&(M.ok>0||M.cached>0)&&!old.length,
+        note:!M?(F.length?'עוד לא נשאלה מאז העדכון':'אין קרנות נאמנות בתיקים'):[`${M.ok} קרנות נענו${M.cached?`, ${M.cached} מהשעה האחרונה`:''}${M.fail?`, ${M.fail} נכשלו${M.err?': '+M.err:''}`:''}`,old.length?`${old.length} מתוך ${F.length} קרנות עם מחיר רשמי ישן: ${old.slice(0,4).map(([s,m])=>`${s} (${dd(m.date)})`).join(', ')}`:''].filter(Boolean).join(' · ')})}
     out.push({key:'fx',name:'שער הדולר',max:30,ran:Q&&Q.updatedAt,ok:!!(Q&&+Q.usdIls>0),note:Q&&+Q.usdIls>0?`${(+Q.usdIls).toFixed(3)} ₪`:'אין שער'})}
   // 8.11: the live price stream (server/rt.js): on during the New York session, off outside it; no key, no stream
   {const RT=meta(store,'rtStatus'), off=!env.FINNHUB_API_KEY, openNow=RT&&RT.open;

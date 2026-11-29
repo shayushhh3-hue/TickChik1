@@ -286,7 +286,7 @@ export const PXMEM={fund:new Map(),bars:new Map()};
 export const FUND_TTL={wait:60*60e3,have:6*60*60e3}, BARS_TTL=60*60e3;
 export async function fetchAll(symbols,{positions=[],map={},fetch:f=timedFetch,concurrency=6,log=()=>{},ctx=true,mem=null,now=Date.now(),fundWant=''}={}){
   const posOf=Object.fromEntries(positions.map(p=>[p.sym,p]));
-  const out={}, errors=[], idx={}; let fhSlow=false;   // 29.11: Finnhub answered 429 in this run (a burst beside the news' calls): the rest go straight to Yahoo
+  const out={}, errors=[], idx={}, maya={asked:0,ok:0,fail:0,cached:0,err:''}; let fhSlow=false;   // 29.11: Finnhub answered 429 in this run (a burst beside the news' calls): the rest go straight to Yahoo
   const need=[...new Set(symbols)].filter(Boolean);
   const tasks=need.map(sym=>async()=>{
     const pr=PROXY[sym]&&!(map&&map[sym]);
@@ -294,8 +294,9 @@ export async function fetchAll(symbols,{positions=[],map={},fetch:f=timedFetch,c
     let mayaErr=null;
     if(isIlFund(sym)&&!(map&&map[sym])){
       // one price a day: Maya's last answer is used again for an hour while the last day's price is not out, for six once it is
-      const c=mem&&mem.fund.get(sym); if(c&&now-c.t<(fundWant&&c.q.closeDate&&c.q.closeDate>=fundWant?FUND_TTL.have:FUND_TTL.wait)){out[sym]={...c.q}; return}
-      try{const q=await mayaFund(sym,{fetch:f,want:fundWant}); if(mem&&q&&q.px>0)mem.fund.set(sym,{q:{...q},t:now}); out[sym]=q;return}catch(e){mayaErr=e; log('fund price failed '+sym+' (maya): '+(e&&e.message||e))}}
+      const c=mem&&mem.fund.get(sym); if(c&&now-c.t<(fundWant&&c.q.closeDate&&c.q.closeDate>=fundWant?FUND_TTL.have:FUND_TTL.wait)){out[sym]={...c.q}; maya.cached++; return}
+      maya.asked++;
+      try{const q=await mayaFund(sym,{fetch:f,want:fundWant}); if(mem&&q&&q.px>0)mem.fund.set(sym,{q:{...q},t:now}); out[sym]=q; maya.ok++; return}catch(e){maya.fail++; if(!maya.err)maya.err=String(e&&e.message||e).slice(0,120);mayaErr=e; log('fund price failed '+sym+' (maya): '+(e&&e.message||e))}}
     if(!pr&&!fhSlow&&process.env.FINNHUB_API_KEY&&/^[A-Z][A-Z.\-]{0,6}$/.test(t)){try{out[sym]=await finnhubQuote(t,{fetch:f});return}catch(e){const m=String(e&&e.message||e); if(/429/.test(m)){if(!fhSlow)log('finnhub is pacing us (429): the rest of this run asks Yahoo'); fhSlow=true} else log('finnhub failed '+sym+': '+m)}}
     try{const q=await yahooChart(t,{fetch:f}); if(pr)idx[sym]=q; else out[sym]=q}
     catch(e){
@@ -322,7 +323,7 @@ export async function fetchAll(symbols,{positions=[],map={},fetch:f=timedFetch,c
   const bench={}; await Promise.all(Object.entries(BENCH).filter(([k])=>ctx||needK.has(k)||(k==='TA125'&&idx.TA125)).map(async([k,b])=>{try{const q=idx.TA125&&k==='TA125'?idx.TA125:await yahooChart(b.t,{fetch:f}); if(q&&q.px>0&&q.prev>0)bench[k]={px:q.px,prev:q.prev,date:q.closeDate,prevDate:q.prevDate||null,at:q.time}}catch(e){}
     if(b.fut){try{const q=await yahooChart(b.fut,{fetch:f}); if(q&&q.px>0&&q.prev>0&&bench[k])bench[k].fut={px:q.px,prev:q.prev,date:q.closeDate,at:q.time}}catch(e){}}}));
   const mkts={}; if(ctx)await Promise.all(Object.entries(MKTS).map(async([k,b])=>{try{const q=await yahooChart(b.t,{fetch:f}); if(q&&q.px>0&&q.prev>0)mkts[k]={px:q.px,prev:q.prev,date:q.closeDate,at:q.time}}catch(e){}}));
-  return {quotes:out,index:idx,fx:{boi,live},bench,mkts,rates,errors};
+  return {quotes:out,index:idx,fx:{boi,live},bench,mkts,rates,errors,maya};
 }
 
 // the next quotes/latest document, from the fetched prices and the stored one
@@ -417,7 +418,9 @@ export function buildQuotesDoc({prev:old={},fetched,symbols,positions=[],now=new
     updatedAt:failed?(old.updatedAt||null):now.toISOString(), attemptAt:now.toISOString(), got, of:symbols.length,
     mktsAt:Object.keys(fetched.mkts||{}).length?now.toISOString():(old.mktsAt||null),
     usDate:usD, ilDate:ilD, lastTradeDay:[usD,ilD].sort().at(-1)||'', live:usLive||ilLive, lag, splits,
-    errors:(fetched.errors||[]).slice(0,40)};
+    errors:(fetched.errors||[]).slice(0,40),
+    // 29.11: what Maya did in the last run that asked it (server/health.js watches it), and the last time it answered
+    maya:(()=>{const m=fetched.maya, o=old.maya||null; if(!m||!(m.asked||m.cached))return o; return {...m,at:now.toISOString(),okAt:m.ok>0?now.toISOString():(o&&o.okAt)||null,failSince:m.ok>0||!m.fail?null:(o&&o.failSince)||now.toISOString()}})()};
 }
 const round=(x,n=2)=>{const k=Math.pow(10,n);return Math.round(x*k)/k};
 

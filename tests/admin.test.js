@@ -628,3 +628,20 @@ test('29.11 a price request Yahoo does not know is counted by the kind of its ti
   assert.deepEqual(['^TA35.TA','ES=F','NOKILS=X','TEVA.TA','BTC-USD','664A.T','HEDER.OL','MSFT','BRK-B'].map(t=>shapeOf(u(t))),['מדד','מדד','מטבע','תל אביב','קריפטו','בורסה זרה','בורסה זרה','ארה״ב','ארה״ב']);
   assert.equal(shapeOf('https://query1.finance.yahoo.com/v1/finance/search?q=x'),'');
 });
+
+// 29.11 (the owner: "התראות במערכת ניהול שדברים לא עובדים"): Maya is watched, and a source that stopped is a Radar finding
+test('29.11 the Israeli funds\' prices are watched (Maya answering, a price three trading days old), and the Radar opens a finding for a source that stopped',async()=>{
+  const {healthCheck}=await import('../server/health.js');
+  const s=mk(); users(s); intelSchema(s); const now=new Date(), iso=now.toISOString(), old='2026-01-05';
+  // Maya answered and every fund is current: ok, no finding
+  s.setDoc('quotes/latest',{updatedAt:iso,usdIls:3.3,prices:{'5129283':351},meta:{'5129283':{src:'maya',ccy:'ILS',date:new Date(Date.now()-864e5).toISOString().slice(0,10)}},maya:{asked:1,ok:1,fail:0,cached:0,at:iso,okAt:iso}});
+  let H=healthCheck(s,{save:false}), m=H.items.find(i=>i.key==='maya'); assert.equal(m.state,'ok',JSON.stringify(m)); assert.match(m.note,/1 קרנות נענו/);
+  assert.ok(!radarScan(s,{}).some(x=>x.key==='health:maya'));
+  // a month later Maya refuses and the fund stands still: a finding, said plainly
+  s.setDoc('quotes/latest',{updatedAt:iso,usdIls:3.3,prices:{'5129283':351},meta:{'5129283':{src:'maya',ccy:'ILS',date:old}},maya:{asked:1,ok:0,fail:1,cached:0,err:'HTTP 403',at:iso,okAt:new Date(Date.now()-40*36e5).toISOString()}});
+  H=healthCheck(s,{save:false}); m=H.items.find(i=>i.key==='maya'); assert.notEqual(m.state,'ok'); assert.match(m.note,/נכשלו: HTTP 403/); assert.match(m.note,/מחיר רשמי ישן: 5129283 \(5\.1\)/);
+  const o=radarScan(s,{}), f=o.find(x=>x.key==='health:maya'); assert.ok(f,'a finding: '+JSON.stringify(o.map(x=>x.key))); assert.match(f.title,/לא עובד: מחירי הקרנות הישראליות/); assert.match(f.cause,/מאיה חוסמת/);
+  // no funds held: nothing is expected of Maya
+  s.setDoc('quotes/latest',{updatedAt:iso,usdIls:3.3,prices:{MSFT:400},meta:{MSFT:{src:'yahoo',date:'2026-11-27'}}});
+  assert.equal(healthCheck(s,{save:false}).items.find(i=>i.key==='maya').state,'off');
+});
