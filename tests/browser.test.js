@@ -1962,6 +1962,10 @@ test('the holdings in shekels, in dollars, or both: the chips, the rows, the her
       ox:document.documentElement.scrollWidth>innerWidth+1,saved:localStorage.getItem('tr_holdccy')}});
     for(const k in o)if(typeof o[k]==='string')o[k]=o[k].replace(/\u200E/g,''); return o};   // the marks that keep a sign on the left of its number
   let s=await read(); assert.deepEqual(s.on,['ils']); assert.ok(/^₪/.test(s.total)&&/^₪/.test(s.val)&&!/\$/.test(s.row),'shekels to begin with: '+JSON.stringify(s));
+  // 29.11 (the owner, of META: a loss in dollars shown as a profit in shekels): a security's profit is against its purchase
+  // price, the same percent in both views; and its day's amount has the sign of its day's percent
+  const pcOf=x=>(String(x).match(/\(([+−]?[\d.]+)%\)/)||[])[1], ilsRow=s.row, oneSign=x=>/−[^(]*\(/.test(String(x))===/\(−/.test(String(x));
+  assert.equal(pcOf(ilsRow),'+7.4','MSFT in shekels: the profit against the purchase price, as in dollars: '+ilsRow); assert.ok(/\+₪/.test(ilsRow),ilsRow); assert.ok(oneSign(s.dayRow),'the day: one sign for the amount and the percent: '+s.dayRow);
   // dollars: the big numbers in dollars, the shekels on the line beneath; MSFT's profit is 2 × (505 − 470), the dollar's move left out
   await pg.click('.hccy [data-hc="usd"]'); await pg.waitForTimeout(300); s=await read();
   assert.deepEqual(s.on,['usd']); assert.equal(s.saved,'usd'); assert.ok(/^\$/.test(s.total)&&/^₪/.test(s.totalD),'the total in dollars, the shekels beneath: '+s.total+' / '+s.totalD);
