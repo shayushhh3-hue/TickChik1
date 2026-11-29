@@ -4884,7 +4884,7 @@ test('25.11 a security taken out of the plan has two ways out, always shown: "ל
     await out(); await pg.click('#planRows [data-pa="unskip"]'); await pg.waitForFunction(()=>!document.querySelector('#planRows tr.sec.gone'),null,{timeout:8000});
     assert.ok(await wait(()=>D().items[ix0].sym===s0&&D().items[ix0].status==='todo'),'back in its place: '+syms());
     // "למחוק לגמרי": asked once more in place, "לא" keeps it
-    await out(); await pg.focus('#planRows [data-pa="delAsk"]'); await pg.keyboard.press('Enter'); await pg.waitForSelector('#planRows .pl-sure',{timeout:5000});
+    await out(); await pg.focus('#planRows [data-pa="delAsk"]'); await pg.keyboard.press('Enter'); await pg.waitForSelector('#planRows .pl-sure',{timeout:5000}); await pg.waitForFunction(()=>document.activeElement&&document.activeElement.dataset.pa==='delNo',null,{timeout:5000});   // 29.11: the page moves the focus a moment after it draws the question (30ms): reading it at once failed now and then (runs 429, 455)
     const q=await pg.evaluate(()=>({t:document.querySelector('#planRows .pl-sure').innerText.replace(/\s+/g,' '),f:document.activeElement&&document.activeElement.dataset.pa,g:document.querySelector('#planRows .pl-sure').getAttribute('role')}));
     assert.match(q.t,/מהתוכנית לגמרי\?.*האחזקה בתיק ומה שכבר נקנה לא משתנים.*לא, להשאיר.*כן, למחוק לגמרי/); assert.equal(q.f,'delNo','the focus on the way that changes nothing'); assert.equal(q.g,'group');
     await pg.keyboard.press('Enter'); await pg.waitForFunction(()=>!document.querySelector('#planRows .pl-sure')&&document.activeElement&&document.activeElement.dataset.pa==='delAsk',null,{timeout:5000});
@@ -5057,7 +5057,10 @@ test('25.11 signing out is in the menu in its own words (asked once, by keyboard
       await pg.click('#tcForgot'); await pg.waitForSelector('#tcFg',{timeout:5000});
       assert.match(await pg.evaluate(()=>document.querySelector('#tcGate .card').innerText.replace(/\s+/g,' ')),/שכחת את הסיסמה\? נשלח קישור למייל שלך.*המייל של החשבון.*לשלוח לי קישור.*חזרה לכניסה/);
       await pg.click('#tcFg button[type=submit]'); assert.match(await pg.textContent('#tcErr'),/כתוב את כתובת המייל/);
-      await pg.fill('#tcEmail','owner@example.com'); await pg.keyboard.press('Enter'); await pg.waitForFunction(()=>/\S/.test(document.getElementById('tcErr').textContent+document.getElementById('tcOkm').textContent),null,{timeout:8000});
+      await pg.fill('#tcEmail','owner@example.com'); await pg.keyboard.press('Enter'); await pg.waitForFunction(()=>/\S/.test(document.getElementById('tcErr').textContent+document.getElementById('tcOkm').textContent),null,{timeout:20000})
+        // 29.11: this wait ran out at 8 seconds now and then on GitHub (runs 412, 429): the form was sent and no answer was written. The cause is
+        // not known yet; a failure now says what the page showed (the form still there? its button still waiting?)
+        .catch(async e=>{const d=await pg.evaluate(()=>{const b=document.querySelector('#tcFg button[type=submit]'); return {gate:!!document.getElementById('tcGate'),form:!!document.getElementById('tcFg'),waiting:b?b.disabled:null,err:(document.getElementById('tcErr')||{}).textContent,ok:(document.getElementById('tcOkm')||{}).textContent}}).catch(x=>String(x)); throw new Error(e.message+' · the page then: '+JSON.stringify(d))});
       const fg=await pg.evaluate(()=>({err:document.getElementById('tcErr').textContent,ok:document.getElementById('tcOkm').textContent,role:document.getElementById('tcErr').getAttribute('role'),h:[...document.querySelectorAll('#tcGate input,#tcGate button')].map(x=>Math.round(x.getBoundingClientRect().height))}));
       assert.ok(/לא מוגדר לשליחת מיילים/.test(fg.err)||/אם הכתובת רשומה באתר, נשלח אליה עכשיו מייל/.test(fg.ok),'an answer in words: '+JSON.stringify(fg)); assert.equal(fg.role,'alert'); assert.ok(fg.h.every(h=>h>=44),'a finger each: '+fg.h);
       if(process.env.SHOT)await pg.screenshot({path:`${process.env.SHOT}/gate-forgot-${W}.png`});
