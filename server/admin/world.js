@@ -6,7 +6,7 @@
 // calendar ahead and what to watch around it, and how good the sources are. Nothing here is about anybody's holdings.
 // "What may come" is the calendar and the topics around it, never a price forecast; a scenario is marked as possible.
 import {ilParts} from '../../shared/market.js';
-import {newsId} from '../newsx.js';
+import {newsId, aiThinks} from '../newsx.js';
 import {aiMeter} from './counter.js';
 import {audit} from './core.js';
 
@@ -93,7 +93,7 @@ export async function worldBrief(store,user,{days=3,ask=null,force=false,env=pro
   const text=JSON.stringify(facts), L=String(env.ALLOWED_MODELS||'claude-haiku-5-5,claude-sonnet-5-5').split(',').map(s=>s.trim()).filter(Boolean), model=env.WORLD_MODEL||L.find(m=>/sonnet/.test(m))||L[0];
   let out='', t0=Date.now();
   if(ask)out=await ask({system:SYS,prompt:'MODEL:\n'+text,model});
-  else{let r; try{r=await fetch((env.ANTHROPIC_BASE_URL||'https://api.anthropic.com')+'/v1/messages',{method:'POST',headers:{'x-api-key':env.ANTHROPIC_API_KEY,'anthropic-version':'2023-06-01','content-type':'application/json'},body:JSON.stringify({model,max_tokens:4000,system:SYS,messages:[{role:'user',content:'MODEL:\n'+text}]}),signal:AbortSignal.timeout(150000)})}
+  else{let r; try{r=await fetch((env.ANTHROPIC_BASE_URL||'https://api.anthropic.com')+'/v1/messages',{method:'POST',headers:{'x-api-key':env.ANTHROPIC_API_KEY,'anthropic-version':'2023-06-01','content-type':'application/json'},body:JSON.stringify({model,max_tokens:aiThinks(model)?16000:4000,system:SYS,messages:[{role:'user',content:'MODEL:\n'+text}]}),signal:AbortSignal.timeout(aiThinks(model)?240000:150000)})}
       catch(e){aiMeter({feature:'world',model,ms:Date.now()-t0,ok:false,code:e&&e.name==='TimeoutError'?'timeout':'network'}); throw new Error('upstream')}
     if(!r.ok){aiMeter({feature:'world',model,ms:Date.now()-t0,ok:false,code:'HTTP '+r.status}); log('world brief failed: HTTP '+r.status); throw new Error('upstream')}
     const j=await r.json(); aiMeter({feature:'world',model:j.model||model,usage:j.usage,ms:Date.now()-t0,ok:true,addModel:true}); out=((j.content||[]).find(x=>x.type==='text')||{}).text||''}

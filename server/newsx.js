@@ -363,8 +363,8 @@ export async function marketBrief(store,{now=new Date(),by,gen,old=null,ask=null
 ${input}`;
   let text='';
   try{if(ask)text=await ask(prompt);
-    else{const t0=Date.now(), M=pickModel(); const r=await f((process.env.ANTHROPIC_BASE_URL||'https://api.anthropic.com')+'/v1/messages',{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json'},body:JSON.stringify({model:M,max_tokens:2500,messages:[{role:'user',content:prompt}]}),signal:AbortSignal.timeout(90000)});
-      if(!r.ok){log('brief failed: HTTP '+r.status); aiMeter({feature:'brief',model:M,ms:Date.now()-t0,ok:false,code:'HTTP '+r.status}); return null} const j=await r.json(); aiMeter({feature:'brief',model:j.model||M,usage:j.usage,ms:Date.now()-t0,ok:true,addModel:true}); text=((j.content||[]).find(x=>x.type==='text')||{}).text||''}}
+    else{const t0=Date.now(), M=pickModel(); const r=await f((process.env.ANTHROPIC_BASE_URL||'https://api.anthropic.com')+'/v1/messages',{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json'},body:JSON.stringify({model:M,max_tokens:aiThinks(M)?16000:2500,messages:[{role:'user',content:prompt}]}),signal:AbortSignal.timeout(90000)});
+      if(!r.ok){log('brief failed: HTTP '+r.status); aiMeter({feature:'brief',model:M,ms:Date.now()-t0,ok:false,code:'HTTP '+r.status}); return null} const j=await r.json(); aiMeter({feature:'brief',model:j.model||M,usage:j.usage,ms:Date.now()-t0,ok:true,addModel:true}); if(j.stop_reason==='max_tokens')log('brief: the answer was cut by the token budget'); text=((j.content||[]).find(x=>x.type==='text')||{}).text||''}}
   catch(e){log('brief failed: '+(e&&e.message||e)); return null}
   const m=text.match(/\{[\s\S]*\}/); if(!m)return null; let raw; try{raw=JSON.parse(m[0])}catch(e){return null}
   const c=cleanBrief(raw,events,input); if(!c){log('brief: no usable answer'); return null}

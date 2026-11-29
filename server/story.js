@@ -6,7 +6,7 @@
 // (and at most once in two hours); without a key, a story by rules from the readings, said to be so. Nothing here is a
 // forecast or advice, and a story never says one thing caused another only because they happened together.
 import {aiMeter} from './admin/counter.js';
-import {newsId, heFix, STAGE_HE, TYPE_HE} from './newsx.js';
+import {newsId, heFix, STAGE_HE, TYPE_HE, aiThinks} from './newsx.js';
 
 export const STORIES_DOC='research/stories';
 const DAY=864e5;
@@ -80,7 +80,7 @@ export function rulesStory(ev,L){
 }
 async function askClaude(prompt,{fetch:f=globalThis.fetch,log=()=>{}}){
   const key=process.env.ANTHROPIC_API_KEY, model=pickModel();
-  const t0=Date.now(); const r=await f((process.env.ANTHROPIC_BASE_URL||'https://api.anthropic.com')+'/v1/messages',{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json'},body:JSON.stringify({model,max_tokens:6000,messages:[{role:'user',content:prompt}]}),signal:AbortSignal.timeout(120000)});
+  const t0=Date.now(); const r=await f((process.env.ANTHROPIC_BASE_URL||'https://api.anthropic.com')+'/v1/messages',{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json'},body:JSON.stringify({model,max_tokens:aiThinks(model)?16000:6000,messages:[{role:'user',content:prompt}]}),signal:AbortSignal.timeout(aiThinks(model)?240000:120000)});
   if(!r.ok){log('story failed: HTTP '+r.status); aiMeter({feature:'story',model,ms:Date.now()-t0,ok:false,code:'HTTP '+r.status}); return {text:'',model}}
   const j=await r.json(); aiMeter({feature:'story',model:j.model||model,usage:j.usage,ms:Date.now()-t0,ok:true,addModel:true}); if(j.stop_reason==='max_tokens')log('story: the answer was cut by the token budget');   // 29.11: said, so its share can be measured
   return {text:((j.content||[]).find(x=>x.type==='text')||{}).text||'',model};

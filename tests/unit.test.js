@@ -2761,3 +2761,24 @@ test('29.11 a fund\'s price in the price run: one request to Maya when its page 
   hits=[]; q=await mayaFund('5129283',{fetch:f,want:'2026-10-19'}); assert.ok(hits.length>=3,'a later day is expected: the other addresses are asked too ('+hits.length+')'); assert.equal(q.px,1234.56);
   hits=[]; q=await mayaFund('5129283',{fetch:f}); assert.ok(hits.length>=3,'outside the price run: as it was');
 });
+
+test('29.11 the market brief and the other calls with a fixed ceiling: a model that thinks gets the room for its thinking; a cut brief is said in the log',async()=>{
+  const {marketBrief,aiThinks}=await import('../server/newsx.js'); const {Store}=await import('../server/store.js');
+  const k0=process.env.ANTHROPIC_API_KEY, m0=process.env.NEWS_MODEL, bodies=[], logs=[], st=new Store(':memory:'), now=new Date('2026-11-27T12:00:00Z');
+  const gen=[1,2,3].map(i=>({id:'a'+i,at:new Date(now.getTime()-i*36e5).toISOString(),pub:'Reuters'})), by=Object.fromEntries(gen.map((a,i)=>[a.id,{level:'imp',he:'כותרת '+(i+1),what:'מה קרה '+(i+1),ev:'e'+i}]));
+  let answer={content:[{type:'text',text:JSON.stringify({lines:[{t:'לפי Reuters, קרה דבר ראשון.',ev:[0]},{t:'לפי Reuters, קרה דבר שני.',ev:[1]}],mkt:''})}],stop_reason:'end_turn',usage:{input_tokens:5,output_tokens:9}};
+  const f=async(u,o)=>{bodies.push(JSON.parse(o.body)); return new Response(JSON.stringify(answer),{status:200})};
+  try{process.env.ANTHROPIC_API_KEY='k';
+    process.env.NEWS_MODEL='claude-haiku-5-5'; const b=await marketBrief(st,{now,by,gen,fetch:f,force:true,log:m=>logs.push(m)});
+    assert.equal(bodies[0].max_tokens,16000,'the thinking is counted in max_tokens'); assert.equal(b.lines.length,2);
+    process.env.NEWS_MODEL='claude-haiku-4-5'; await marketBrief(st,{now,by,gen,fetch:f,force:true}); assert.equal(bodies[1].max_tokens,2500,'a model that does not think is asked as before');
+    process.env.NEWS_MODEL='claude-haiku-5-5'; answer={content:[{type:'thinking',thinking:''}],stop_reason:'max_tokens',usage:{input_tokens:5,output_tokens:16000}};
+    assert.equal(await marketBrief(st,{now,by,gen,fetch:f,force:true,log:m=>logs.push(m)}),null); assert.deepEqual(logs,['brief: the answer was cut by the token budget']);
+    assert.ok(aiThinks('claude-sonnet-5-5')&&aiThinks('claude-fable-5-1')&&!aiThinks('claude-haiku-4-5')&&!aiThinks('claude-sonnet-4-6'));
+    // no call to Claude in the server is left with a bare ceiling under the room of a request
+    const fsx=await import('node:fs'), bare=[];
+    for(const p of ['server/about.js','server/explain.js','server/story.js','server/topicnews.js','server/newsx.js','server/impactrel.js','server/admin/intel.js','server/admin/world.js'])
+      for(const m of fsx.readFileSync(new URL('../'+p,import.meta.url),'utf8').matchAll(/max_tokens:(?! )([^,}]+)/g))if(!/aiThinks\(/.test(m[1]))bare.push(p+': '+m[1]);
+    assert.deepEqual(bare,[],'each ceiling asks whether the model thinks');
+  }finally{for(const [k,v] of [['ANTHROPIC_API_KEY',k0],['NEWS_MODEL',m0]]){if(v==null)delete process.env[k]; else process.env[k]=v}}
+});

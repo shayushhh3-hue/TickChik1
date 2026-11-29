@@ -17,6 +17,7 @@ import {executive, product, rangeOf, K_ANON, aiCost} from './metrics.js';
 import {incidents, newsOps, aiOps, FEAT_HE} from './ops.js';
 import {supportStats, ticketsList, TOPIC_HE, roadmapList, business} from './biz.js';
 import {healthCheck} from '../health.js';
+import {aiThinks} from '../newsx.js';
 
 const DAY=864e5, now=()=>new Date().toISOString(), today=()=>ilParts(new Date()).iso;
 const addD=(d,n)=>ilParts(new Date(Date.parse(d+'T12:00:00Z')+n*DAY)).iso;
@@ -182,7 +183,7 @@ export async function intelAsk(store,user,question,{ask=null,q={},log=()=>{},env
   let text='', t0=Date.now();
   if(ask)text=await ask({system:SYS,prompt,model});
   else{let r; try{r=await fetch((env.ANTHROPIC_BASE_URL||'https://api.anthropic.com')+'/v1/messages',{method:'POST',headers:{'x-api-key':env.ANTHROPIC_API_KEY,'anthropic-version':'2023-06-01','content-type':'application/json'},
-        body:JSON.stringify({model,max_tokens:2500,system:SYS,messages:[{role:'user',content:prompt}]}),signal:AbortSignal.timeout(120000)})}
+        body:JSON.stringify({model,max_tokens:aiThinks(model)?16000:2500,system:SYS,messages:[{role:'user',content:prompt}]}),signal:AbortSignal.timeout(aiThinks(model)?240000:120000)})}
       catch(e){aiMeter({feature:'intel',model,ms:Date.now()-t0,ok:false,code:e&&e.name==='TimeoutError'?'timeout':'network'}); throw new Error('upstream')}
     if(!r.ok){aiMeter({feature:'intel',model,ms:Date.now()-t0,ok:false,code:'HTTP '+r.status}); log('intel failed: HTTP '+r.status); throw new Error('upstream')}
     const j=await r.json(); aiMeter({feature:'intel',model:j.model||model,usage:j.usage,ms:Date.now()-t0,ok:true,addModel:true}); text=((j.content||[]).find(x=>x.type==='text')||{}).text||''}
