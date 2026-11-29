@@ -147,20 +147,24 @@ export async function mayaFundSeries(id,{fetch:f=timedFetch,now=new Date(),pageS
     if(rows.length<per)break}
   const d=[...by.keys()].sort(); return {d,c:d.map(x=>by.get(x))};
 }
-export async function mayaFund(id,{fetch:f=timedFetch,now=Date.now}={}){
+export async function mayaFund(id,{fetch:f=timedFetch,now=Date.now,want=''}={}){
   const H={...MAYA_H,'cache-control':'no-cache',pragma:'no-cache'}, errs=[];
-  const got=(await Promise.all(MAYA_URLS(id).map(async u=>{
+  const one=async u=>{
     try{const r=await f(u,{headers:H,cache:'no-store'}); if(!r.ok){errs.push(new Error('HTTP '+r.status));return null}
       const j=await r.json(), q=mayaParse(j); if(q)return {q,host:new URL(u).host};
       errs.push(new Error('no price field; keys: '+Object.keys(flat(j)).slice(0,40).join(',')))}
     catch(e){errs.push(e)}
-    return null}).concat([(async()=>{
+    return null}, hist=async()=>{
       // the history comes last: a details answer of the same day is kept for its name and yields
       try{const r=await f(MAYA_HIST(id),{method:'POST',headers:{...H,'content-type':'application/json'},body:JSON.stringify({pageSize:10,pageNumber:1,period:0}),cache:'no-store'});
         if(!r.ok){errs.push(new Error('history HTTP '+r.status));return null}
         const q=mayaHistParse(await r.json()); if(q)return {q,host:'maya.tase.co.il/history'}; errs.push(new Error('history: no rows'))}
       catch(e){errs.push(e)}
-      return null})()]))).filter(Boolean);
+      return null};
+  // with the day that is expected (the price run): one request when the fund's own page already has it, the rest only if not
+  const U=MAYA_URLS(id); let got=[];
+  if(want){const g=await one(U[0]); if(g&&g.q.name&&g.q.closeDate&&g.q.closeDate>=want)return g.q; if(g)got.push(g); got=got.concat((await Promise.all(U.slice(1).map(one).concat([hist()]))).filter(Boolean))}
+  else got=(await Promise.all(U.map(one).concat([hist()]))).filter(Boolean);
   if(!got.length)throw errs.find(e=>/no price field/.test(e.message))||errs.at(-1)||new Error('maya failed');
   // the newest date wins; on the same date the first interface (the fund page's own) is kept
   const best=got.reduce((a,b)=>(b.q.closeDate||'')>(a.q.closeDate||'')?b:a);
@@ -291,7 +295,7 @@ export async function fetchAll(symbols,{positions=[],map={},fetch:f=timedFetch,c
     if(isIlFund(sym)&&!(map&&map[sym])){
       // one price a day: Maya's last answer is used again for an hour while the last day's price is not out, for six once it is
       const c=mem&&mem.fund.get(sym); if(c&&now-c.t<(fundWant&&c.q.closeDate&&c.q.closeDate>=fundWant?FUND_TTL.have:FUND_TTL.wait)){out[sym]={...c.q}; return}
-      try{const q=await mayaFund(sym,{fetch:f}); if(mem&&q&&q.px>0)mem.fund.set(sym,{q:{...q},t:now}); out[sym]=q;return}catch(e){mayaErr=e; log('fund price failed '+sym+' (maya): '+(e&&e.message||e))}}
+      try{const q=await mayaFund(sym,{fetch:f,want:fundWant}); if(mem&&q&&q.px>0)mem.fund.set(sym,{q:{...q},t:now}); out[sym]=q;return}catch(e){mayaErr=e; log('fund price failed '+sym+' (maya): '+(e&&e.message||e))}}
     if(!pr&&!fhSlow&&process.env.FINNHUB_API_KEY&&/^[A-Z][A-Z.\-]{0,6}$/.test(t)){try{out[sym]=await finnhubQuote(t,{fetch:f});return}catch(e){const m=String(e&&e.message||e); if(/429/.test(m)){if(!fhSlow)log('finnhub is pacing us (429): the rest of this run asks Yahoo'); fhSlow=true} else log('finnhub failed '+sym+': '+m)}}
     try{const q=await yahooChart(t,{fetch:f}); if(pr)idx[sym]=q; else out[sym]=q}
     catch(e){

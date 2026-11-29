@@ -2752,3 +2752,12 @@ test('29.11 the explanation of a report: a model that thinks gets the room for i
     assert.equal(await explainReport(facts,{fetch:f,log:m=>logs.push(m)}),null); assert.deepEqual(logs,['report explain: the answer was cut by the token budget']);
   }finally{for(const [k,v] of [['ANTHROPIC_API_KEY',k0],['REPORT_MODEL',r0]]){if(v==null)delete process.env[k]; else process.env[k]=v}}
 });
+
+// 29.11 (the owner: "לדעתי מאיה יוציאו אותנו כמו פעם שעברה"): one request to Maya when the fund's own page has the day's price
+test('29.11 a fund\'s price in the price run: one request to Maya when its page has the expected day, the other addresses only when it does not',async()=>{
+  const r2=(status,body)=>({ok:status<400,status,json:async()=>body,text:async()=>JSON.stringify(body)}); let hits=[];
+  const f=async u=>{hits.push(u); return r2(200,{FundDetails:{FundId:5129283,FundName:'הראל מחקה NASDAQ 100',RedemptionPrice:'1,234.56',DayYield:1.25,LastUpdateDate:'16/10/2026'}})};
+  let q=await mayaFund('5129283',{fetch:f,want:'2026-10-16'}); assert.equal(hits.length,1,'the day is there: one request'); assert.equal(q.px,1234.56); assert.equal(q.name,'הראל מחקה NASDAQ 100'); assert.equal(q.closeDate,'2026-10-16');
+  hits=[]; q=await mayaFund('5129283',{fetch:f,want:'2026-10-19'}); assert.ok(hits.length>=3,'a later day is expected: the other addresses are asked too ('+hits.length+')'); assert.equal(q.px,1234.56);
+  hits=[]; q=await mayaFund('5129283',{fetch:f}); assert.ok(hits.length>=3,'outside the price run: as it was');
+});
