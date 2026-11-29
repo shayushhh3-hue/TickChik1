@@ -22359,6 +22359,7 @@ function renderKinds(m,both){
 // page already shows (the result against the cost, against the deposits, since the start of the year), so the card is full
 // and says something at a glance
 function kPnlLine(){const el=$('kPnlL'), v=$('kPnl'); if(!el||!v)return; const t=v.textContent.trim(); if(!t||t==='—'){el.hidden=true;return}
+  {const pk=$('kPnlK'); if(pk&&!pk.hidden&&pk.querySelector('.kpi-v')){el.hidden=true;return}}   /* 29.11: said once, in the profit's own cell under the value (a wide screen showed both) */
   const d=(($('kPnlD')||{}).textContent||'').split(' · ')[0]; el.hidden=false; el.innerHTML=`רווח מול עלות <b class="n ${/\bup\b/.test(v.className)?'up':/\bdown\b/.test(v.className)?'down':''}">${esc(t)}</b>${d&&d!=='אין נתוני עלות'?` <span class="n">(${esc(d)})</span>`:''}`}
 // 28.10: the profit against the cost, split: how much came from the prices and how much from the dollar's rate since each
 // purchase (the securities in dollars whose dollar cost is known; the rest counts with the prices). Shown when it covers
@@ -33980,6 +33981,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-11-29.16',at:'2026-11-29',k:'fix',t:'"רווח מול עלות" מופיע פעם אחת',d:'במחשב, בבית, הרווח מול העלות הופיע פעמיים: מתחת לשווי ושוב מתחת לריבועים. עכשיו הוא מופיע פעם אחת, מתחת לשווי, כמו בטלפון.',go:'ov'},
   {v:'2026-11-29.15',at:'2026-11-29',k:'add',t:'ה"+" גם במסלול הקרנות',d:'במסלול הקרנות עם סכום קבוע לכל קרן: בחודש שעבר ועוד לא ננעל, "+ להוסיף קנייה" בכרטיס החודש מציג את הקרנות שלא נקנו באותו חודש. לחיצה מסמנת קרן כנקנתה באותו חודש, בסכום הקבוע שלה, ו"בטל" מחזיר.',go:'plan'},
   {v:'2026-11-29.14',at:'2026-11-29',k:'add',t:'הרווח הכולל: כמה מהניירות וכמה משער הדולר',d:'בבית, מתחת ל"רווח מול עלות", כתוב כמה מהרווח הגיע מהניירות עצמם וכמה משער הדולר. הפירוק מוצג כשהעלות בדולרים ידועה לרוב הניירות הדולריים.',go:'ov'},
   {v:'2026-11-29.13',at:'2026-11-29',k:'change',t:'"ירידה מהעלות" וההתראות לפי מחיר הקנייה',d:'הכלל "ירידה מהעלות", ההתראות ומה שצ׳יקו יודע על כל נייר מחושבים מול מחיר הקנייה של הנייר, כמו בכרטיס שלו. ירידה של הדולר לבדה לא מדליקה את הכלל, ועלייה שלו לא מסתירה מניה שירדה.',go:'risk'},
