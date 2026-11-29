@@ -4,6 +4,7 @@
 // Every number in Claude's text must be one of the numbers it was given; a sentence with any other number is dropped.
 // Nothing here is advice: no buy, sell or hold, no forecast, no reason that the sources do not give.
 import {aiMeter} from './admin/counter.js';
+import {aiThinks} from './newsx.js';
 import {sendAllowed, wrapHtml, esc} from './mail.js';
 
 export const bigN=(x,c)=>{if(x==null||!isFinite(x))return null; const a=Math.abs(x), sy=!c||c==='USD'?'$':c==='ILS'?'₪':c+' ';
@@ -121,9 +122,9 @@ FACTS הוא JSON: המספרים מהדוח (רווח למניה מול צפי 
 
 FACTS:
 ${JSON.stringify(facts)}`;
-  const t0=Date.now(); try{const r=await f(url,{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json'},body:JSON.stringify({model,max_tokens:1500,messages:[{role:'user',content:prompt}]}),signal:AbortSignal.timeout(90000)});
+  const t0=Date.now(); try{const r=await f(url,{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json'},body:JSON.stringify({model,max_tokens:aiThinks(model)?16000:1500,messages:[{role:'user',content:prompt}]}),signal:AbortSignal.timeout(aiThinks(model)?180000:90000)});   // 29.11: with 1,500 every one of the month's 28 answers was cut (the thinking is counted in max_tokens)
     if(!r.ok){log('report explain failed: HTTP '+r.status); aiMeter({feature:'explain',model,ms:Date.now()-t0,ok:false,code:'HTTP '+r.status}); return null}
-    const j=await r.json(); aiMeter({feature:'explain',model:j.model||model,usage:j.usage,ms:Date.now()-t0,ok:true,addModel:true}); if(j.stop_reason==='max_tokens')log('report explain: the answer was cut by the token budget');   // 29.11: said, so its share can be measured
+    const j=await r.json(); aiMeter({feature:'explain',model:j.model||model,usage:j.usage,ms:Date.now()-t0,ok:true,addModel:true}); if(j.stop_reason==='max_tokens')log('report explain: the answer was cut by the token budget');
     const t=((j.content||[]).find(x=>x.type==='text')||{}).text||'', m=t.match(/\{[\s\S]*\}/); if(!m)return null;
     let raw; try{raw=JSON.parse(m[0])}catch(e){return null}
     const c=cleanText(raw,facts); if(!c.findings.length&&!c.explain&&!c.guidance)return null;

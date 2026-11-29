@@ -2737,3 +2737,18 @@ test('29.11 the price run asks less: a closed market\'s close is kept for six ho
   a=await go(t0+3*3600e3,'2026-10-16'); assert.equal(maya,n2,'the day\'s price is in hand: not asked for six hours');
   a=await go(t0+8*3600e3,'2026-10-16'); assert.ok(maya>n2);
 });
+
+test('29.11 the explanation of a report: a model that thinks gets the room for its thinking (1,500 cut every answer of a month); a cut answer is said',async()=>{
+  const {explainReport,factsOf}=await import('../server/explain.js');
+  const k0=process.env.ANTHROPIC_API_KEY, r0=process.env.REPORT_MODEL, bodies=[], logs=[];
+  const facts={sym:'KO',name:'Coca-Cola',report:{date:'2026-10-21',eps:0.8,est:0.75},hist:[],findings:[],headlines:[]};
+  let answer={content:[{type:'thinking',thinking:''},{type:'text',text:JSON.stringify({explain:'הרווח למניה היה גבוה מהצפי.',findings:[],guidance:''})}],stop_reason:'end_turn',usage:{input_tokens:10,output_tokens:20}};
+  const f=async(u,o)=>{bodies.push(JSON.parse(o.body)); return new Response(JSON.stringify(answer),{status:200})};
+  try{process.env.ANTHROPIC_API_KEY='k';
+    process.env.REPORT_MODEL='claude-sonnet-5-5'; const a=await explainReport(facts,{fetch:f,log:m=>logs.push(m)});
+    assert.equal(bodies[0].max_tokens,16000); assert.equal(bodies[0].output_config,undefined,'the effort stays the model\'s own'); assert.ok(a&&a.explain,'written: '+JSON.stringify(a));
+    process.env.REPORT_MODEL='claude-haiku-4-5'; await explainReport(facts,{fetch:f}); assert.equal(bodies[1].max_tokens,1500,'a model that does not think is asked as before');
+    process.env.REPORT_MODEL='claude-sonnet-5-5'; answer={content:[{type:'thinking',thinking:''}],stop_reason:'max_tokens',usage:{input_tokens:10,output_tokens:16000}};
+    assert.equal(await explainReport(facts,{fetch:f,log:m=>logs.push(m)}),null); assert.deepEqual(logs,['report explain: the answer was cut by the token budget']);
+  }finally{for(const [k,v] of [['ANTHROPIC_API_KEY',k0],['REPORT_MODEL',r0]]){if(v==null)delete process.env[k]; else process.env[k]=v}}
+});
