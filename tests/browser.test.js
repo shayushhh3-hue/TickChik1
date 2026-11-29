@@ -5332,3 +5332,12 @@ test('29.11 the rule "ירידה מהעלות" and its alert read a holding agai
     }
   }finally{store.setDoc('portfolio/main',P0,{silent:true})}
 });
+
+test('29.11 the profit split under the value has its own line on a phone, in both homes, and the page is never wider than the screen (a partner\'s phone: twice the width)',T,async t=>{
+  if(skip())return t.skip('no browser');
+  for(const home of ['bento','clean'])for(const W of [360,412]){
+    const {ctx,pg}=await open(W,{home}); try{
+      const r=await pg.evaluate(()=>{const k=document.getElementById('kPnlK'); k.hidden=false; k.innerHTML='<div class="kpi"><span class="kpi-k">רווח מול עלות</span><span class="kpi-v n up">+₪3,003</span><span class="kpi-s up">כולל מכירות</span><span class="kpi-x">מתוך הרווח על מה שמוחזק: מהניירות עצמם <b class="n up">+₪2,724</b> · משער הדולר <b class="n up">+₪1,361</b> <button type="button" class="lnk">מה זה אומר?</button></span></div>'; const x=k.querySelector('.kpi-x').getBoundingClientRect(); return {sw:document.documentElement.scrollWidth,vw:innerWidth,l:x.left,r:x.right}});
+      assert.ok(r.sw<=r.vw+1,home+' '+W+'px: the page '+r.sw+'px on a screen of '+r.vw+'px'); assert.ok(r.l>=0&&r.r<=r.vw+1,home+' '+W+'px: the line inside the screen '+Math.round(r.l)+'..'+Math.round(r.r));
+      assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}
+});

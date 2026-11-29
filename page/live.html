@@ -4558,6 +4558,11 @@ html body[data-page="overview"] #ovTabs#ovTabs button.ov-here{background:var(--a
 .kpi-pnl .kpi>*{flex:none}
 .kpi-pnl .kpi>.kpi-x{flex:0 0 100%;font-size:12.5px;font-weight:400;color:var(--ink2);line-height:1.6;white-space:normal;text-align:start}   /* 29.11: the profit, split */
 .kpi-pnl .kpi>.kpi-x b{font-weight:600}
+/* 29.11 (Ori's phone: the page twice the screen's width, the menu and "מה חדש" seen beside it): the phone's clean card keeps its
+   cells on one line (flex-wrap:nowrap); the profit's split line then stood beside them, 350px past the screen. Its own line */
+html body .worth .kpi-pnl .kpi{flex-wrap:wrap!important;min-width:0;max-width:100%} html body .worth .kpi-pnl .kpi>.kpi-x{flex:0 0 100%!important;min-width:0;white-space:normal!important;overflow-wrap:anywhere}
+/* and nothing on a page may make it wider than the screen (a wider page made the phone zoom out) */
+html,body{overflow-x:clip}
 .kpi-pnl .kpi-k{font-size:14px;color:var(--ink2)} .kpi-pnl .kpi-v{font-size:16px;font-weight:600} .kpi-pnl .kpi-s{font-size:13px}
 /* the bottom bar: flat, white, a thin line on top; the words under the icons; the open one dark, the others at half */
 @media (max-width:759px){
@@ -33981,6 +33986,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-11-29.17',at:'2026-11-29',k:'fix',t:'הדף לא רחב יותר מהמסך בטלפון',d:'בטלפון, בעיצוב הכרטיס הנקי, השורה החדשה מתחת ל"רווח מול עלות" (כמה מהניירות וכמה משער הדולר) לא ירדה שורה, והדף נהיה רחב פי שניים מהמסך: הוא הוקטן, והתפריט ו"מה חדש" נראו לצידו. השורה יורדת עכשיו לשורה משלה, ושום דבר בדף לא יכול להרחיב אותו מעבר למסך.'},
   {v:'2026-11-29.16',at:'2026-11-29',k:'fix',t:'"רווח מול עלות" מופיע פעם אחת',d:'במחשב, בבית, הרווח מול העלות הופיע פעמיים: מתחת לשווי ושוב מתחת לריבועים. עכשיו הוא מופיע פעם אחת, מתחת לשווי, כמו בטלפון.',go:'ov'},
   {v:'2026-11-29.15',at:'2026-11-29',k:'add',t:'ה"+" גם במסלול הקרנות',d:'במסלול הקרנות עם סכום קבוע לכל קרן: בחודש שעבר ועוד לא ננעל, "+ להוסיף קנייה" בכרטיס החודש מציג את הקרנות שלא נקנו באותו חודש. לחיצה מסמנת קרן כנקנתה באותו חודש, בסכום הקבוע שלה, ו"בטל" מחזיר.',go:'plan'},
   {v:'2026-11-29.14',at:'2026-11-29',k:'add',t:'הרווח הכולל: כמה מהניירות וכמה משער הדולר',d:'בבית, מתחת ל"רווח מול עלות", כתוב כמה מהרווח הגיע מהניירות עצמם וכמה משער הדולר. הפירוק מוצג כשהעלות בדולרים ידועה לרוב הניירות הדולריים.',go:'ov'},
