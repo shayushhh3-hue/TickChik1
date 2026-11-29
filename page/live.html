@@ -21461,7 +21461,7 @@ function pmRender(st,MON,X){
   // plan's securities still to buy that are not in this month already; one press marks one as bought in this month at
   // today's price (the price and the day can be corrected after, in the purchase's row). It lived in the table of the
   // months, which left the page; it is the month's own now
-  {const inM=new Set([...M.bought.map(x=>x.sym),...M.plan]), A=wr&&!M.fut&&!st.fixed&&!st.wait?PL.items.filter(i=>i.status==='todo'&&st.cost[i.sym]!=null&&!inM.has(i.sym)):[];
+  {const inM=new Set([...M.bought.map(x=>x.sym),...(st.fixed?[]:M.plan)]), A=!wr||M.fut||st.wait?[]:st.fixed?(M.cur?[]:PL.items.filter(i=>i.status!=='skip'&&+i.amt>0&&!inM.has(i.sym))):PL.items.filter(i=>i.status==='todo'&&st.cost[i.sym]!=null&&!inM.has(i.sym));   // 29.11: in the funds track's fixed sums, the funds not bought in an earlier month (this month has its own "קניתי")
    if(A.length){const open=PMADD===M.ym, mn=ymLong(M.ym);
      h+=`<button type="button" class="lnk pm-plus" data-pmadd="${M.ym}" aria-expanded="${open}" aria-controls="pmAdd_${M.ym}" aria-label="להוסיף קנייה ל${esc(mn)}"><span aria-hidden="true">＋</span> להוסיף קנייה</button>`;
      if(open)h+=`<div class="pm-pick" id="pmAdd_${M.ym}" role="group" aria-label="ניירות שאפשר לסמן כנקנו ב${esc(mn)}"><p class="nm">בחרו נייר, והוא יסומן כנקנה ב${esc(mn)} במחיר של היום. את המחיר והתאריך אפשר לתקן אחר כך בשורה שלו.</p><div class="pm-chips">${A.map(i=>{const c=st.cost[i.sym], short=M.cur&&c>M.now+0.005; return `<button type="button" class="btn sm" data-pa="addBuy" data-sym="${esc(i.sym)}" data-ym="${M.ym}"${short?' disabled':''}>${logoHtml(i.sym,'pm-lg')}<bdi>${esc(lab(i.sym))}</bdi> <span class="n">${ils(c,2)}</span>${short?' <span class="nm">חסר ביתרה</span>':''}</button>`}).join('')}</div></div>`}}
@@ -21542,6 +21542,14 @@ function planAct(a,d){
     else{const pp=mAllNow().pos.find(x=>x.sym===t.sym), paid=Math.round((st.cost[t.sym]||0)*100)/100, rec={id,sym:t.sym,paidIls:paid,month:d.ym,at:now};
       if(pp&&pp.pxIls>0){rec.qty=Math.round(paid/pp.pxIls*1e4)/1e4;rec.px=Math.round(pp.px*100)/100;rec.ccy=pp.ccy;rec.fx=Q.usdIls}
       if(!(+rec.fx>0)&&Q&&+Q.usdIls>0)rec.fx=+Q.usdIls; PL.purchases.push(rec)}}
+  else if(a==='addBuy'&&st.fixed){const t=PL.items.find(i=>i.sym===d.sym), ym=String(d.ym||''), amt=t?+t.amt||0:0;
+    // 29.11 (the owner: "תוסיף גם במסלול הקרנות"): a fixed sum is bought every month, so a fund comes back to a month it is not in,
+    // at its own sum, without the queue's "done"
+    if(!t||t.status==='skip'||!(amt>0)||st.wait||!/^\d{4}-\d\d$/.test(ym)||ym>ymNow()||ym<st.start||monthLocked(PL,ym)||PL.purchases.some(x=>x.sym===t.sym&&x.month===ym))return;
+    if(ym===ymNow()&&amt>st.bal+0.005){render();return}
+    const rec={id,sym:t.sym,paidIls:Math.round(amt*100)/100,month:ym,at:now}; if(Q&&+Q.usdIls>0)rec.fx=+Q.usdIls; PL.purchases.push(rec);
+    const sym=t.sym, trk=TRACK; LAD_UNDO={msg:`${lab(sym)} סומן כנקנה ב${ymShort(ym)}`,fn:()=>{const X=trk==='idx'?PLD.idx:PLD; if(!X)return; X.purchases=(X.purchases||[]).filter(q=>q.id!==id); setTrack(); planChanged()}};
+    setTimeout(()=>{const L=document.getElementById('pmAdd_'+ym), f=(L&&L.querySelector('button:not([disabled])'))||document.querySelector('[data-pmadd="'+ym+'"]'); if(f)try{f.focus({preventScroll:true})}catch(x){}},60)}
   else if(a==='addBuy'){const t=PL.items.find(i=>i.sym===d.sym), ym=String(d.ym||''), c=t?st.cost[t.sym]:null; if(!t||t.status!=='todo'||st.fixed||st.wait||c==null||!/^\d{4}-\d\d$/.test(ym)||ym>ymNow()||ym<st.start)return;
     if(ym===ymNow()&&c>st.bal+0.005){render();return}
     const lk0=monthDep(PL,ym), cL=lk0&&!lk0.open&&lk0.cost&&lk0.cost[t.sym]!=null?+lk0.cost[t.sym]:c;
@@ -33972,6 +33980,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-11-29.15',at:'2026-11-29',k:'add',t:'ה"+" גם במסלול הקרנות',d:'במסלול הקרנות עם סכום קבוע לכל קרן: בחודש שעבר ועוד לא ננעל, "+ להוסיף קנייה" בכרטיס החודש מציג את הקרנות שלא נקנו באותו חודש. לחיצה מסמנת קרן כנקנתה באותו חודש, בסכום הקבוע שלה, ו"בטל" מחזיר.',go:'plan'},
   {v:'2026-11-29.14',at:'2026-11-29',k:'add',t:'הרווח הכולל: כמה מהניירות וכמה משער הדולר',d:'בבית, מתחת ל"רווח מול עלות", כתוב כמה מהרווח הגיע מהניירות עצמם וכמה משער הדולר. הפירוק מוצג כשהעלות בדולרים ידועה לרוב הניירות הדולריים.',go:'ov'},
   {v:'2026-11-29.13',at:'2026-11-29',k:'change',t:'"ירידה מהעלות" וההתראות לפי מחיר הקנייה',d:'הכלל "ירידה מהעלות", ההתראות ומה שצ׳יקו יודע על כל נייר מחושבים מול מחיר הקנייה של הנייר, כמו בכרטיס שלו. ירידה של הדולר לבדה לא מדליקה את הכלל, ועלייה שלו לא מסתירה מניה שירדה.',go:'risk'},
   {v:'2026-11-29.12',at:'2026-11-29',k:'add',t:'ה"+" חזר לכרטיס החודש',d:'בכל חודש עד החודש הנוכחי יש בכרטיס החודש "+ להוסיף קנייה": נפתחת רשימת הניירות בתוכנית שעוד לא נקנו, ולחיצה על נייר מסמנת אותו כנקנה באותו חודש, במחיר של היום. את המחיר והתאריך אפשר לתקן אחר כך בשורה שלו, ו"בטל" מיד אחרי מחזיר.',go:'plan'},

@@ -4817,6 +4817,33 @@ test('29.11 the month\'s card takes back a security: "+ להוסיף קנייה"
   }
   for(const [p,d] of Object.entries(keep)){if(d.exists)store.setDoc(p,d.data,{silent:true}); else store.deleteDoc(p)}
 });
+
+test('29.11 the funds track\'s fixed sums: a fund not bought in an earlier month comes back from the month\'s card at its own sum, said with an undo',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const keep={}; for(const p of ['plan/main','settings/main','history/main'])keep[p]=store.getDoc(p);
+  const pf=store.getDoc('portfolio/main').data, F=(pf.positions||[]).filter(x=>/^TA\d/.test(x.sym)).map(x=>x.sym); if(F.length<2)return t.skip('two funds in the fixture');
+  const prevYm=(()=>{const d=new Date(new Date().toISOString().slice(0,7)+'-15T00:00:00Z'); d.setUTCMonth(d.getUTCMonth()-1); return d.toISOString().slice(0,7)})();
+  // last month: the deposit, and only the first fund bought
+  const pl=JSON.parse(JSON.stringify(keep['plan/main'].data));
+  pl.idx={start:prevYm,opening:0,mode:'fixed',items:F.map((s0,k)=>({sym:s0,status:'todo',note:'',amt:100+k*50})),deposits:[{id:'d1',month:prevYm,amount:300,at:prevYm+'-05T10:00:00.000Z',open:true}],purchases:[{id:'p0',sym:F[0],paidIls:100,qty:1,month:prevYm,at:prevYm+'-05T11:00:00.000Z'}]};
+  store.setDoc('plan/main',pl,{silent:true}); store.setDoc('history/main',{accounts:[],depIlsNow:0,monthly:[]},{silent:true});
+  const {ctx,pg}=await open(390);
+  try{
+    await tab(pg,'plan'); await pg.click('[data-track="idx"]'); await pg.waitForSelector('#pmCard',{timeout:10000});
+    await pg.click(`[data-pa="pmSel"][data-ym="${prevYm}"]`); await pg.waitForSelector(`#pmCard [data-pmadd="${prevYm}"]`,{timeout:8000});
+    await pg.click(`#pmCard [data-pmadd="${prevYm}"]`); await pg.waitForSelector(`#pmAdd_${prevYm} [data-pa="addBuy"]`,{timeout:5000});
+    const chips=await pg.evaluate(ym=>[...document.querySelectorAll('#pmAdd_'+ym+' [data-pa="addBuy"]')].map(b=>({sym:b.dataset.sym,t:b.innerText.replace(/\s+/g,' '),h:b.getBoundingClientRect().height})),prevYm);
+    assert.deepEqual(chips.map(c=>c.sym),F.slice(1),'the funds not bought that month: '+JSON.stringify(chips)); assert.match(chips[0].t,/150/,'at its own sum'); assert.ok(chips.every(c=>c.h>=44));
+    if(process.env.SHOT)await pg.screenshot({path:process.env.SHOT+'/pm-plus-fixed.png'});
+    await pg.click(`#pmAdd_${prevYm} [data-pa="addBuy"][data-sym="${F[1]}"]`);
+    let pu; for(let k=0;k<60&&!pu;k++){pu=(store.getDoc('plan/main').data.idx.purchases||[]).find(x=>x.sym===F[1]&&x.month===prevYm); if(!pu)await pg.waitForTimeout(250)}
+    assert.ok(pu&&+pu.paidIls===150,'bought that month, at its sum: '+JSON.stringify(pu));
+    await pg.waitForFunction(ym=>!document.querySelector('#pmCard [data-pmadd="'+ym+'"]'),prevYm,{timeout:8000});   // nothing left to take back
+    assert.match(await pg.evaluate(()=>document.getElementById('toastMsg').textContent),/סומן כנקנה ב/);
+    await pg.click('#toastUndo'); let gone=false; for(let k=0;k<60&&!gone;k++){gone=!(store.getDoc('plan/main').data.idx.purchases||[]).some(x=>x.sym===F[1]&&x.month===prevYm); if(!gone)await pg.waitForTimeout(250)} assert.ok(gone,'undone');
+    assert.deepEqual(pg.errs,[]);
+  }finally{await ctx.close(); for(const [p,d] of Object.entries(keep)){if(d.exists)store.setDoc(p,d.data,{silent:true}); else store.deleteDoc(p)}}
+});
 test('25.11 the plan\'s balance and the portfolio\'s cash are one figure an account (a mark since the cash\'s day is in both, said one by one; "already in the cash" in one press), and a month\'s balance is named for what it is',T,async t=>{
   if(skip())return t.skip('no browser');
   const keep={}; for(const p of ['plan/main','portfolio/main','settings/main'])keep[p]=store.getDoc(p);
