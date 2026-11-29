@@ -1263,7 +1263,7 @@ test('a one-time deposit: in the plan\'s balance, in the portfolio\'s value and 
     await tab(pg,'plan'); await pg.waitForTimeout(400); await pg.evaluate(()=>document.querySelector('[data-track="stocks"]').click()); await pg.waitForTimeout(300);
     const bal0=num(await pg.textContent('#pBal'));
     // 24.11 (one page): the months and the one-time deposit are both on the page, no tab between them
-    assert.deepEqual(await pg.evaluate(()=>[!!document.getElementById('ladRows').offsetParent,!!document.getElementById('onceAmt').offsetParent]),[true,true]);
+    assert.equal(await pg.evaluate(()=>!!document.getElementById('onceAmt').offsetParent),true,'the one-time deposit on the page (26.11: the table of the months left the page; the card of the month says each month)');
     await pg.fill('#onceAmt','2000'); await pg.fill('#onceNote','בונוס'); await pg.click('#onceAdd'); await pg.waitForTimeout(1500);
     const r=await pg.evaluate(()=>({bal:document.getElementById('pBal').textContent,list:document.getElementById('onceList').textContent,cur:document.querySelector('#ladRows tr.cur').textContent,st:document.getElementById('onceState').textContent,n:document.getElementById('dvOnceN').textContent}));
     assert.equal(r.n,'1','the count on its tab');
@@ -1711,12 +1711,13 @@ test('the funds track: a fixed amount for each fund every month, the sum is the 
     if(await pg.isVisible('#planOb'))await pg.click('#obGo'); await pg.waitForTimeout(300);
     await pg.evaluate(()=>{const d=document.querySelector('[data-pane="plan"] details.hbset'); if(d)d.open=true});   // 17.11: the buying choices are behind one button
     assert.ok(await pg.isVisible('#kindFix'),'the choice is there in the funds track'); await pg.click('#kindFix'); await pg.waitForTimeout(300);
+    await pg.evaluate(()=>{const d=document.getElementById('planSetD'); if(d)d.open=true}); await pg.waitForTimeout(250);   // 26.11: the plan's securities are inside its settings
     await pg.click('#planEditBtn'); await pg.waitForTimeout(250);
     const amts=await pg.$$('[data-amt]'); assert.equal(amts.length,2);
     // on a phone the actions sit in a row right under each fund, on the right, and the table fits the screen (24.11: once "עריכת הרשימה" was pressed)
     const lay=await pg.evaluate(()=>{const rows=[...document.querySelectorAll('#planRows tr')], i=rows.findIndex(r=>r.querySelector('[data-amt]')), a=rows[i+1], p=document.getElementById('planRows').closest('.panel');
       return {head:[...document.querySelectorAll('#planRows')[0].closest('table').querySelectorAll('thead th')].map(h=>h.textContent),under:!!(a&&a.classList.contains('pactr')&&a.querySelector('[data-pa="skip"]')&&a.querySelector('[data-pa="move"]')),
-        right:a?Math.abs(a.querySelector('[data-pa="skip"]').getBoundingClientRect().right-rows[i].querySelector('.sym').getBoundingClientRect().right)<16:false,fits:p.scrollWidth<=p.clientWidth+1}});
+        right:a?Math.abs(a.querySelector('[data-pa="skip"]').getBoundingClientRect().right-rows[i].querySelector('td').firstElementChild.getBoundingClientRect().right)<16:false,fits:p.scrollWidth<=p.clientWidth+1}});
     assert.deepEqual(lay,{head:['נייר','סכום בחודש ₪','מתי'],under:true,right:true,fits:true});
     await amts[0].fill('200'); await amts[0].dispatchEvent('change'); await pg.waitForTimeout(200);
     await pg.waitForTimeout(800);   // 17.11: the first amount's save draws the plan again a moment later; the second goes after it
@@ -3089,6 +3090,7 @@ test('5.11 the crowded screens in parts like the control screen: the deposit pla
   assert.deepEqual(await pg.evaluate(()=>['planAns','planRows','ladRows','onceAmt','inMonthly','dvTabs','planMore','pBal','chart'].map(id=>!!document.getElementById(id).offsetParent)),[true,true,false,true,true,false,false,false,false]);
   assert.ok(await pg.evaluate(()=>{const ys=['planAns','onceAmt','inMonthly','planRows'].map(id=>document.getElementById(id).getBoundingClientRect().top); return ys.every((y,i)=>!i||y>ys[i-1])&&!document.getElementById('planAns').contains(document.getElementById('inMonthly'))}),'in the order they are read (26.11: the settings folded at the foot)');
   assert.equal(await pg.evaluate(()=>{const L=[...document.querySelectorAll('#planRows tr.pactr')]; return L.length>0&&L.every(r=>!r.getClientRects().length)}),true,'the actions of each security wait for the edit button');
+  await pg.evaluate(()=>{const d=document.getElementById('planSetD'); if(d)d.open=true}); await pg.waitForTimeout(250);   // 26.11: the plan's securities are inside its settings
   await pg.click('#planEditBtn'); assert.ok(await pg.evaluate(()=>document.querySelector('#planRows tr.pactr').getClientRects().length>0)); assert.equal(await pg.getAttribute('#planEditBtn','aria-pressed'),'true');
   assert.match(await pg.textContent('#planSum'),/נשארו \d+ לקנות בסבב/); assert.equal(await pg.evaluate(()=>document.querySelectorAll('#ladRows tr.far').length>0&&!!document.querySelector('#ladRows [data-ladall]')),true,'the months ahead on request');
   // the journal
@@ -4305,12 +4307,12 @@ test('24.11 a sale whose money an older statement wiped from the cash: offered b
   if(skip())return t.skip('no browser');
   const P0=store.getDoc('portfolio/main').data, H0=store.getDoc('history/main').data, D0=store.getDoc('history/daily');
   try{
-    const day=new Date(Date.now()-5*864e5).toISOString().slice(0,10), d2=new Date(Date.now()-2*864e5).toISOString().slice(0,10);
+    const day='2026-11-19', d2='2026-11-22', saleAt='2026-11-19T09:00:00.000Z', stmtAt='2026-11-20T10:00:00.000Z';   // before the code's cutoff of 24.11
     // a sale of 100 dollars written 5 days ago; a statement dated before it was saved 4 days ago (and replaced the cash)
-    const H=JSON.parse(JSON.stringify(H0)); H.accounts.find(a=>a.acct==='exc').manual=[{id:'s1',date:day,sym:'MSFT',side:'sell',qty:0.2,px:500,amt:100,ccy:'USD',fx:3.7,at:new Date(Date.now()-5*864e5).toISOString()}];
+    const H=JSON.parse(JSON.stringify(H0)); H.accounts.find(a=>a.acct==='exc').manual=[{id:'s1',date:day,sym:'MSFT',side:'sell',qty:0.2,px:500,amt:100,ccy:'USD',fx:3.7,at:saleAt}];
     store.setDoc('history/main',H,{silent:true});
-    store.setDoc('portfolio/main',{...P0,asOf:{...P0.asOf,exc:new Date(Date.now()-9*864e5).toISOString().slice(0,10)},stmtCheck:{exc:{at:new Date(Date.now()-4*864e5).toISOString(),asOf:null,rows:[]}}},{silent:true});
-    store.setDoc('history/daily',{points:{...((D0.exists&&D0.data.points)||{}),[d2]:{v:20000,dep:21000,exc:12000,blink:8000,by:{exc:12000,blink:8000},at:new Date(Date.now()-2*864e5).toISOString(),fx:3.7}}},{silent:true});
+    store.setDoc('portfolio/main',{...P0,asOf:{...P0.asOf,exc:'2026-11-15'},stmtCheck:{exc:{at:stmtAt,asOf:null,rows:[]}}},{silent:true});
+    store.setDoc('history/daily',{points:{...((D0.exists&&D0.data.points)||{}),[d2]:{v:20000,dep:21000,exc:12000,blink:8000,by:{exc:12000,blink:8000},at:d2+'T20:00:00.000Z',fx:3.7}}},{silent:true});
     const {ctx,pg}=await open(390); let asked=''; pg.on('dialog',d=>{asked=d.message(); d.accept().catch(()=>{})});
     const total=()=>pg.evaluate(()=>+document.getElementById('kTotal').textContent.replace(/[^\d.]/g,'')), t0=await total();
     for(let i=0;i<40&&!asked;i++)await pg.waitForTimeout(250); await pg.waitForTimeout(1500);
@@ -4358,7 +4360,7 @@ for(const W of [390,1280])test(`24.11 the deposit plan as two steps: "הפקדת
     // 26.11 (the owner: "כמה מלל"): the card on top is the balance and the ring; the deposit and the purchases are ticked in the month's card
     await tab(pg,'plan'); await pg.waitForSelector('#planAns:not([hidden]) .ps-bal',{timeout:10000}); await pg.waitForSelector('#pmCard',{timeout:10000});
     const read=()=>pg.evaluate(()=>{const b=document.getElementById('planAns'), m=document.getElementById('pmCard'), r=x=>{const q=x.getBoundingClientRect(); return [Math.round(q.width),Math.round(q.height)]};
-      return {top:b.innerText.replace(/\s+/g,' '),txt:m.innerText.replace(/\s+/g,' '),dep:!!m.querySelector('[data-pa="pmDep"]'),buys:[...m.querySelectorAll('[data-pa="pmBuy"]')].map(x=>x.dataset.sym),btn:[...m.querySelectorAll('.btn')].map(r),
+      return {top:b.innerText.replace(/\s+/g,' '),txt:m.innerText.replace(/\s+/g,' '),dep:!!m.querySelector('.pm-dq [data-pa="pmDep"]') /* 26.11: the button that marks the deposit (a marked one has its own "ביטול") */,buys:[...m.querySelectorAll('[data-pa="pmBuy"]')].map(x=>x.dataset.sym),btn:[...m.querySelectorAll('.btn')].map(r),
         over:document.documentElement.scrollWidth>innerWidth+1,h2:document.getElementById('hPlan').textContent}});
     let s=await read(); if(process.env.SHOT)await pg.screenshot({path:`${process.env.SHOT}/plan-${W}.png`,fullPage:false});
     assert.equal(s.h2,'תוכנית ההפקדה'); assert.match(s.top,/יש לך .*להשקעה/); assert.match(s.top,/נקנו \d+ מתוך \d+ ניירות בסבב/); assert.doesNotMatch(s.top,/הפקדה חודשית/,'the month is not said twice');
@@ -4577,19 +4579,19 @@ test('24.11 a security added to the plan after it was built (a holding in no tra
   const rows=pf.positions.filter(x=>x.sym&&+x.qty>0).length, dist=new Set(pf.positions.filter(x=>x.sym&&+x.qty>0).map(x=>x.sym)).size, n0=pl.items.filter(i=>i.status!=='skip').length;
   const {ctx,pg}=await open(390);
   try{
-    await tab(pg,'plan'); await pg.waitForSelector('#planAddBox:not([hidden]) .pl-cnt',{timeout:10000,state:'attached'});
+    await tab(pg,'plan'); await pg.waitForSelector('#planAddBox:not([hidden]) .pl-cnt',{timeout:10000,state:'attached'}); await pg.evaluate(()=>{const d=document.getElementById('planSetD'); if(d)d.open=true}); await pg.waitForTimeout(250);   // 26.11: the plan's securities are inside its settings
     const box=()=>pg.evaluate(()=>document.getElementById('planAddBox').textContent.replace(/\s+/g,' '));
     let s=await box(); assert.match(s,new RegExp(`בתוכנית של מסלול המניות ${n0} ניירות`)); assert.match(s,new RegExp(`בתיק ${dist} ניירות שונים`),'a security in two accounts is one security: '+s);
     assert.match(await pg.evaluate(()=>document.getElementById('planAns').innerText.replace(/\s+/g,' ')),new RegExp(`מתוך ${n0} ניירות בסבב`));
     // a holding in no track: one press, and it waits at the end of the queue
     const chips=await pg.evaluate(()=>[...document.querySelectorAll('#planAddBox [data-pa="addIt"]')].map(b=>[b.dataset.sym,Math.round(b.getBoundingClientRect().height)]));
     assert.ok(cut.every(x=>chips.some(c=>c[0]===x)),'what is held and in no track is offered: '+JSON.stringify(chips)); assert.ok(chips.every(c=>c[1]>=44));
-    await pg.click(`#planAddBox [data-pa="addIt"][data-sym="${cut[0]}"]`); await pg.waitForFunction(k=>new RegExp(`בתוכנית של מסלול המניות ${k} ניירות`).test(document.getElementById('planAddBox').innerText.replace(/\s+/g,' ')),n0+1,{timeout:8000});
+    await pg.click(`#planAddBox [data-pa="addIt"][data-sym="${cut[0]}"]`); await pg.waitForFunction(k=>new RegExp(`בתוכנית של מסלול המניות ${k} ניירות`).test(document.getElementById('planAddBox').textContent.replace(/\s+/g,' ')),n0+1,{timeout:8000});   // 26.11: the count is kept in the box for those who read it, not shown (box() reads textContent too)
     await pg.waitForFunction(()=>/נשמר/.test(document.getElementById('planSaved').textContent),null,{timeout:8000});
     let D=store.getDoc('plan/main').data; assert.deepEqual(D.items.at(-1),{sym:cut[0],status:'todo',note:''},'at the end of the queue'); assert.match(await box(),/נוסף לתוכנית/);
     // another by its symbol: the second one, typed; a symbol with no price is refused with the way to get one
     await pg.fill('#planAddIn',cut[1].toLowerCase()); await pg.click('#planAddF button[type="submit"]');
-    await pg.waitForFunction(k=>new RegExp(`בתוכנית של מסלול המניות ${k} ניירות`).test(document.getElementById('planAddBox').innerText.replace(/\s+/g,' ')),n0+2,{timeout:8000});
+    await pg.waitForFunction(k=>new RegExp(`בתוכנית של מסלול המניות ${k} ניירות`).test(document.getElementById('planAddBox').textContent.replace(/\s+/g,' ')),n0+2,{timeout:8000});
     await pg.fill('#planAddIn','ZZZZ'); await pg.click('#planAddF button[type="submit"]'); await pg.waitForFunction(()=>/אין עדיין מחיר ל-ZZZZ/.test(document.getElementById('planAddMsg').textContent),null,{timeout:5000});
     await pg.evaluate(()=>document.getElementById('planAddIn').blur()); await pg.waitForTimeout(900);
     D=store.getDoc('plan/main').data; assert.deepEqual(D.items.slice(-2).map(i=>i.sym),cut); assert.ok(!D.items.some(i=>i.sym==='ZZZZ'));
