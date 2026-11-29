@@ -727,7 +727,7 @@ test('"מה חדש" and "לאן להגיע?": every item is dated and versioned,
   const ids=new Set(W.GO.map(g=>g.id));
   assert.equal(ids.size,W.GO.length,'no two with one id');
   for(const g of W.GO)assert.ok(g.fn||W.TABS.includes(g.tab),'a screen that exists: '+g.id);
-  for(const n of W.NEWS){assert.match(n.at,/^\d{4}-\d\d-\d\d$/,n.t); assert.ok(n.t&&n.d,n.t); if(n.go)assert.ok(ids.has(n.go)||n.go==='goq','"קח אותי לשם" leads somewhere: '+n.t)}
+  for(const n of W.NEWS){assert.ok(['add','fix','change'].includes(n.k),'29.11: every update says its kind (נוסף, תוקן, שונה): '+n.t); assert.match(n.at,/^\d{4}-\d\d-\d\d$/,n.t); assert.ok(n.t&&n.d,n.t); if(n.go)assert.ok(ids.has(n.go)||n.go==='goq','"קח אותי לשם" leads somewhere: '+n.t)}
   // 19.11: a version is a day and a number ("2026-11-17.10" after "2026-11-17.9"), compared as the page compares them (newsVK)
   const vk=load(['newsVK'],{...G}).newsVK, V=n=>vk(n.v||n.at+'.1');
   assert.ok(W.NEWS[0].v&&W.NEWS.every((n,i)=>i===0||V(n)<=V(W.NEWS[i-1])),'the newest first, so the release adds at the top');
