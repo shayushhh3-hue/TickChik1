@@ -3870,7 +3870,7 @@ section[aria-labelledby="hTrend"] .legend i.lg-l2::after{background:var(--s2)}
 .pot-tpl .pt-t:hover,.pot-tpl .pt-t:focus-visible{border-color:var(--accent)}
 .pot-tpl .pt-other{display:block;margin:8px auto 0;min-height:44px;background:none;border:0;color:var(--accent-ink);font:500 15px var(--sans);cursor:pointer}
 body.hidenum .m-ans .n{filter:blur(7px);user-select:none}
-@media (min-width:760px){#mineAns,#mineAdd,#mineAddM,#pfXm,#mineAcctF,#pfAllB,.cash-ed,.cash-sum,#mixTabs,#mixAns,.more-h,#alAns,.al-pills,#alSetB,#nxAns,#nxSetB,#rtTabMap,.calnow .cn-k,.tcalv,.cal-soon,.calleg2,.scr-cg-all,#candPrefsB,#profAns,.cmp-more-b,#fwdAns,#fwdAsm,#riskAns,.dt-why,.dk-more2,.ana-fold,.sp-s,#histAns,.qk-why,#repAns,.cat-seg,.cat-h,#meOne,.set-gh,.vw-t,.set-nav,.set-back{display:none!important}}
+@media (min-width:760px){body:not([data-page="mine"]) :is(#mineAns,#mineAdd,#mineAddM,#pfXm,#mineAcctF,#pfAllB,.cash-ed,.cash-sum){display:none!important} #mixTabs,#mixAns,.more-h,#alAns,.al-pills,#alSetB,#nxAns,#nxSetB,#rtTabMap,.calnow .cn-k,.tcalv,.cal-soon,.calleg2,.scr-cg-all,#candPrefsB,#profAns,.cmp-more-b,#fwdAns,#fwdAsm,#riskAns,.dt-why,.dk-more2,.ana-fold,.sp-s,#histAns,.qk-why,#repAns,.cat-seg,.cat-h,#meOne,.set-gh,.vw-t,.set-nav,.set-back{display:none!important}}
 .panel,.pane:not([data-pane="overview"]) > section.seccard,.worth,.insight,.repbox,.ancard,.nqc,.abx,.mypos,.sec-jrn,.scr-cat,.scr-mc,.scr-f,.scr-gap,.sres,.stsum,.sthold,.sqhist{border-radius:8px!important;box-shadow:none!important}
 html body .worth.worth.worth.worth{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:8px!important;box-shadow:none!important}
 html body.home-clean .bt.bt{border-radius:8px!important;background:var(--surface)!important;border:1px solid var(--line)!important;box-shadow:none!important}
@@ -4409,6 +4409,89 @@ html body[data-page="overview"] #ovTabs#ovTabs button.ov-here{background:var(--a
   html body #tabsbar [data-tab]{font-weight:500!important} html body #tabsbar [data-tab][aria-selected="true"]{font-weight:600!important}
   /* type: titles 600, values 500 */
   html body .pane :is(b,strong){font-weight:600}
+}
+/* 29.11 (the owner: "תשנה את התצוגה במחשב של התיק שלי שתראה כמו בעיצוב של המובייל"): on a computer, "התיק שלי" in the
+   phone's design: the phone's own rules for this screen, scoped to it, in a column of a phone-like width */
+@media (min-width:760px){
+  body[data-page="mine"] [data-pane="mine"]{max-width:760px;margin-inline:auto}
+  body[data-page="mine"] [data-pane="mine"] table.pf,body[data-page="mine"] [data-pane="mine"] table.pf tbody{display:block;width:100%}
+  body[data-page="mine"] [data-pane="mine"] table.pf thead{display:none}
+  body[data-page="mine"] [data-pane="mine"] table.pf tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:"sym sym qty qty acct acct" "name name name name name name" "ccy ccy cost cost costu costu" "px px grp grp grp grp" "del del del del del del";gap:6px 8px;padding:10px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+  body[data-page="mine"] [data-pane="mine"] table.pf td{display:flex;flex-direction:column;gap:4px;padding:0;white-space:normal;min-width:0}
+  body[data-page="mine"] [data-pane="mine"] table.pf tr.fixed{background:var(--warn-bg);border-color:var(--warn-c)}
+  body[data-page="mine"] [data-pane="mine"] table.pf td .flag{align-self:flex-start;margin:0}
+  body[data-page="mine"] [data-pane="mine"] table.pf td[data-l]::before{content:attr(data-l);font-size:11px;color:var(--muted);line-height:1.2}body[data-page="mine"] [data-pane="mine"] table.pf td.pfn::before{display:none}
+  body[data-page="mine"] [data-pane="mine"] table.pf td:nth-child(1){grid-area:sym}body[data-page="mine"] [data-pane="mine"] table.pf td:nth-child(2){grid-area:name}body[data-page="mine"] [data-pane="mine"] table.pf td:nth-child(3){grid-area:acct}
+  body[data-page="mine"] [data-pane="mine"] table.pf td:nth-child(4){grid-area:qty}body[data-page="mine"] [data-pane="mine"] table.pf td:nth-child(5){grid-area:ccy}body[data-page="mine"] [data-pane="mine"] table.pf td:nth-child(6){grid-area:cost}
+  body[data-page="mine"] [data-pane="mine"] table.pf td:nth-child(7){grid-area:costu}body[data-page="mine"] [data-pane="mine"] table.pf td:nth-child(8){grid-area:px}body[data-page="mine"] [data-pane="mine"] table.pf td:nth-child(9){grid-area:grp}body[data-page="mine"] [data-pane="mine"] table.pf td:nth-child(10){grid-area:del}
+  body[data-page="mine"] [data-pane="mine"] table.pf td.pfx{justify-content:flex-start;align-items:center;flex-direction:row;flex-wrap:wrap;gap:8px;padding-top:2px}body[data-page="mine"] [data-pane="mine"] table.pf td.pfx .btn{white-space:nowrap}body[data-page="mine"] [data-pane="mine"] table.pf td.pfx .pf-trade{order:-1}body[data-page="mine"] [data-pane="mine"] table.pf td .flag{font-size:11.5px;line-height:1.4;padding:1px 8px;max-width:100%;white-space:normal}
+  body[data-page="mine"] [data-pane="mine"] table.pf tr:not(.open) td:nth-child(n+5):nth-child(-n+9){display:none}body[data-page="mine"] [data-pane="mine"] table.pf tr:not(.open){grid-template-areas:"sym sym qty qty acct acct" "name name name name name name" "del del del del del del"}
+  body[data-page="mine"] [data-pane="mine"] table.pf tr.fixed td:nth-child(n+5):nth-child(-n+9){display:flex}
+  body[data-page="mine"] [data-pane="mine"] table.pf td.pfx .btn{min-height:40px;align-self:center;margin:0}
+  body[data-page="mine"] [data-pane="mine"] table.pf tr[style*="--pc"]{border:1px solid color-mix(in srgb,#38BDF8 40%,var(--line));background:color-mix(in srgb,#38BDF8 11%,var(--surface));border-radius:16px;padding:12px}
+  body[data-page="mine"] [data-pane="mine"] table.pf tr[style*="--pc"].open{border:2px solid #38BDF8;background:var(--surface)}
+  body[data-page="mine"] [data-pane="mine"] table.pf tr[style*="--pc"]:not(.open)>td{background:transparent!important;border:0!important}
+  body[data-page="mine"] [data-pane="mine"] table.pf td.pfx .btn:not(.pf-trade){background:var(--surface)}
+  body[data-page="mine"] [data-pane="mine"] table.pf .ps-v{margin-inline-start:auto;display:flex;flex-direction:column;align-items:flex-end;gap:1px;font-size:12.5px;color:var(--muted);white-space:nowrap;flex:none}
+  body[data-page="mine"] [data-pane="mine"] table.pf .ps-v b{font-family:var(--mono);font-size:14px;color:var(--ink);direction:ltr}
+  body[data-page="mine"] [data-pane="mine"] table.pf .ps-v .up{color:var(--gain);font-weight:600}body[data-page="mine"] [data-pane="mine"] table.pf .ps-v .dn{color:var(--loss);font-weight:600}
+  body[data-page="mine"] [data-pane="mine"] table.pf tr[style*="--pc"]{padding:9px 10px!important;gap:6px 8px!important;margin-bottom:8px!important}
+  body[data-page="mine"] [data-pane="mine"] table.pf td.pfsum{display:flex;flex-direction:row;align-items:center;gap:10px;grid-area:sum}
+  body[data-page="mine"] [data-pane="mine"] table.pf td.pfsum:empty{display:none}
+  body[data-page="mine"] [data-pane="mine"] table.pf td.pfsum .lg{width:32px;height:32px;flex:none}
+  body[data-page="mine"] [data-pane="mine"] table.pf .ps-t{display:flex;flex-direction:column;min-width:0;gap:1px}
+  body[data-page="mine"] [data-pane="mine"] table.pf .ps-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 6px;font-size:15px;font-weight:600}
+  body[data-page="mine"] [data-pane="mine"] table.pf .ps-h b{font-size:17px;font-weight:600;color:var(--accent-ink);direction:ltr}
+  body[data-page="mine"] [data-pane="mine"] table.pf .ps-h .ps-d{color:var(--muted)}
+  body[data-page="mine"] [data-pane="mine"] table.pf .ps-n{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body[data-page="mine"] [data-pane="mine"] table.pf tr:not(.open):not(.trrow) td:nth-child(-n+4){display:none}
+  body[data-page="mine"] [data-pane="mine"] table.pf tr:not(.open):not(.trrow){grid-template-areas:"sum sum sum sum sum sum" "del del del del del del"!important}
+  body[data-page="mine"] [data-pane="mine"] table.pf tr.open{grid-template-areas:"sum sum sum sum sum sum" "sym sym qty qty acct acct" "name name name name name name" "ccy ccy cost cost costu costu" "px px grp grp grp grp" "del del del del del del"}
+  body[data-page="mine"] [data-pane="mine"] table.pf tr.blank{grid-template-areas:"sym sym qty qty acct acct" "name name name name name name" "ccy ccy cost cost costu costu" "px px grp grp grp grp" "del del del del del del"}
+  body[data-page="mine"] [data-pane="mine"] table.pf td.pfx{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;border-top:1px solid var(--line);padding-top:8px!important;margin-top:0;gap:6px!important}
+  body[data-page="mine"] [data-pane="mine"] table.pf td.pfx .btn{min-height:36px!important;height:36px;padding:0 6px!important;width:100%;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;font-size:14px;font-weight:600}
+  body[data-page="mine"] [data-pane="mine"] table.pf td.pfx .pf-trade[data-rside="buy"]{background:var(--ok-bg);color:var(--ok-ink);border-color:transparent}
+  body[data-page="mine"] [data-pane="mine"] table.pf td.pfx .pf-trade[data-rside="sell"]{background:var(--crit-bg);color:var(--crit-ink);border-color:transparent}
+  body[data-page="mine"] [data-pane="mine"] table.pf input,body[data-page="mine"] [data-pane="mine"] table.pf input.t,body[data-page="mine"] [data-pane="mine"] table.pf input.s,body[data-page="mine"] [data-pane="mine"] table.pf select{width:100%;min-height:38px;padding-block:4px}
+  body[data-page="mine"] [data-pane="mine"] table.pf tr:has(>td.empty){display:block;padding:0;border:0;background:none}
+  body[data-page="mine"] [data-pane="mine"] table.pf td.empty{display:block;grid-area:auto}
+  html body[data-page="mine"] [data-pane="mine"] .panel.scroll,html body[data-page="mine"] [data-pane="mine"] table.pf{background:none!important;border:0!important;padding:0!important}
+  html body[data-page="mine"] [data-pane="mine"] table tbody tr{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:8px!important;box-shadow:none!important}
+  html body[data-page="mine"] :is(.dvtabs,.mvtabs,.rt-tabs,.ix-range,.chips.subtabs,.chips.rng,.chips.hkind,.chips.scr-q,.ccsw,.al-in-f){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;gap:8px!important;border-radius:0!important}
+  html body[data-page="mine"] :is(.dvtabs,.mvtabs,.rt-tabs,.ix-range,.ccsw) > button{border:0!important;border-radius:20px!important;background:var(--accent-soft)!important;color:var(--accent-ink)!important;font-weight:500!important;box-shadow:none!important;min-height:34px!important;padding:6px 14px!important}
+  html body[data-page="mine"] :is(.dvtabs,.mvtabs,.rt-tabs,.ix-range,.ccsw) > button:is([aria-pressed="true"],[aria-selected="true"],.on){background:var(--accent)!important;color:#fff!important}
+  html body[data-page="mine"] [data-pane="mine"] tr:not(.acts-open):not(.open) td.pfx{display:none!important}
+  html body[data-page="mine"] [data-pane="mine"] td.pfsum{position:relative;padding-inline-end:44px!important}
+  html body[data-page="mine"] [data-pane="mine"] .pf-dots{position:absolute;inset-inline-end:0;top:2px;width:36px;height:36px;border-radius:50%;border:0;background:var(--accent-soft);color:var(--accent-ink);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
+  html body[data-page="mine"] [data-pane="mine"] td.pfsum.secl{cursor:pointer}
+  html body[data-page="mine"] [data-pane="mine"] section>.row{display:flex!important;align-items:center;justify-content:space-between;gap:8px;position:relative;flex-wrap:wrap}
+  html body[data-page="mine"] [data-pane="mine"] section>.row .kline,html body[data-page="mine"] #addManT,html body[data-page="mine"] #pfTot{display:none!important}
+  html body[data-page="mine"] #mineAdd{display:inline-flex!important;align-items:center;gap:6px;min-height:40px;border-radius:20px!important;padding:0 16px!important;margin-inline-start:auto}
+  html body[data-page="mine"] .mine-addm{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgb(20 18 46 / .14);padding:6px;min-width:240px;display:flex;flex-direction:column}
+  html body[data-page="mine"] .mine-addm[hidden]{display:none!important}
+  html body[data-page="mine"] .mine-addm button{min-height:48px;text-align:start;border:0;background:none;padding:0 14px;border-radius:8px;font:500 15px var(--sans);color:var(--ink)}
+  html body[data-page="mine"] .mine-addm button:hover,html body[data-page="mine"] .mine-addm button:focus-visible{background:var(--accent-soft)}
+  html body[data-page="mine"] .m-ans{background:var(--accent-soft);border-radius:8px;padding:16px;margin:0 0 16px}
+  html body[data-page="mine"] .m-ans[hidden]{display:none!important}
+  html body[data-page="mine"] .m-ans .ma-k{font-size:14px;color:var(--ink2)}
+  html body[data-page="mine"] .m-ans .ma-v{font-size:32px;font-weight:600;letter-spacing:-.02em;margin:4px 0;color:var(--ink);line-height:1.2}
+  html body[data-page="mine"] .m-ans .ma-l{font-size:14px;color:var(--ink2);line-height:1.7}
+  html body[data-page="mine"] .m-ans .up{color:var(--gain)}html body[data-page="mine"] .m-ans .down{color:var(--loss)}
+  html body[data-page="mine"] #pfRows>tr.af-out,html body[data-page="mine"] #pfRows>tr.pf-cut{display:none!important}
+  html body[data-page="mine"] .pf-hrow{position:relative;display:flex!important;align-items:center;justify-content:space-between}
+  html body[data-page="mine"] .pf-hrow>#pfXs{display:none!important}
+  html body[data-page="mine"] .pf-hrow.x-open>#pfXs{display:flex!important;flex-direction:column;align-items:stretch;gap:6px;position:absolute;inset-inline-end:0;top:calc(100% + 4px);z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 10px 30px rgb(20 18 46 / .14)}
+  html body[data-page="mine"] .pf-all-b{display:block;margin:6px auto 0;min-height:44px;font-size:15px}
+  html body[data-page="mine"] .pf-all-b[hidden]{display:none!important}
+  html body[data-page="mine"] .pf-all-b,html body[data-page="mine"] .cash-ed{background:none!important;border:0!important;box-shadow:none!important;color:var(--accent-ink)!important;padding:0 8px!important;font-weight:500!important;width:auto!important}
+  html body[data-page="mine"] .m-ans .ma-k{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  html body[data-page="mine"] .m-ans .ma-v.sm{font-size:24px}
+  html body[data-page="mine"] .m-ans .ma-tag{font-size:12px;font-weight:600;padding:2px 9px;border-radius:12px;background:var(--crit-bg);color:var(--crit-ink);white-space:nowrap}
+  html body[data-page="mine"] .m-ans .ma-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px;margin-top:12px}
+  html body[data-page="mine"] .m-ans .ma-bar i{display:block;height:100%}
+  html body[data-page="mine"] .m-ans .ma-ac{margin-top:12px}
+  html body[data-page="mine"] .m-ans .ma-tag2{font-size:12px;font-weight:600;padding:2px 9px;border-radius:12px;background:var(--surface);color:var(--ink2);white-space:nowrap}
+  html body[data-page="mine"] table.pf .ps-n{white-space:normal;overflow:visible;text-overflow:clip}   /* 17.11: a holding's long name wraps on a 320px phone, not cut */
 }
 /* the profit against the cost, under the value */
 .kpi-pnl{display:flex;justify-content:flex-start;margin:2px 0 6px}

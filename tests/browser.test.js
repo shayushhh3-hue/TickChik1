@@ -2698,7 +2698,7 @@ test('reading a file: what the viewer changed or saved meanwhile stays; "quick o
   assert.equal(await pg.evaluate(()=>document.getElementById('toast').hidden),true);
   // the viewer is in a field of the table when the check ends: the corrections wait until the field is left
   await R.pick('e.csv',BAD); await R.quick(); await pg.click('#mvTabs [data-mv="hold"]');
-  await pg.evaluate(()=>[...document.querySelectorAll('#pfRows tr')].find(tr=>tr.querySelector('input[data-pf="sym"]')?.value==='MSFT').querySelector('input[data-pf="name"]').focus());
+  await pg.evaluate(()=>[...document.querySelectorAll('#pfRows tr')].find(tr=>tr.querySelector('input[data-pf="sym"]')?.value==='MSFT').querySelector('input[data-pf="name"]')).then(()=>pg.evaluate(()=>{const tr=[...document.querySelectorAll('#pfRows tr')].find(tr=>tr.querySelector('input[data-pf="sym"]')?.value==='MSFT'), i=tr.querySelector('input[data-pf="name"]'); if(!i.offsetParent){const b=tr.querySelector('[data-pfmore]'); if(b)b.click()} i.focus()}));   // 29.11: a holding is a card on a computer too, its fields open with "עוד"
   await pg.waitForFunction(()=>/כשתסיים להקליד/.test(document.getElementById('upProg').textContent),null,{timeout:15000});
   assert.equal((await R.rows()).find(r=>r.sym==='MSFT').qty,2,'nothing moves under the cursor');
   await pg.evaluate(()=>document.activeElement.blur()); await R.done();
