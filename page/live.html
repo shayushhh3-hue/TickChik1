@@ -4556,6 +4556,8 @@ html body[data-page="overview"] #ovTabs#ovTabs button.ov-here{background:var(--a
 /* 17.11: its three parts by their own width (a whole line each, from the tiles' rule, sent the figures off the screen's
    side with the bigger text) */
 .kpi-pnl .kpi>*{flex:none}
+.kpi-pnl .kpi>.kpi-x{flex:0 0 100%;font-size:12.5px;font-weight:400;color:var(--ink2);line-height:1.6;white-space:normal;text-align:start}   /* 29.11: the profit, split */
+.kpi-pnl .kpi>.kpi-x b{font-weight:600}
 .kpi-pnl .kpi-k{font-size:14px;color:var(--ink2)} .kpi-pnl .kpi-v{font-size:16px;font-weight:600} .kpi-pnl .kpi-s{font-size:13px}
 /* the bottom bar: flat, white, a thin line on top; the words under the icons; the open one dark, the others at half */
 @media (max-width:759px){
@@ -20181,6 +20183,12 @@ function secPl(p,DC){if(!p||!(p.cost>0))return null; const all={pct:(p.costVal-p
   if(p.ccy!=='USD'||!(fx>0))return all; const dc=(DC||dcAll())[p.sym]; if(!dc||!(dc.cost>0))return all;
   const d=dc.val-dc.cost, o={pct:d/dc.cost*100,ils:d*fx,usd:d,own:true,est:!!dc.est}; if(Math.abs(all.ils-o.ils)>=0.5){o.fxIls=all.ils-o.ils; o.allIls=all.ils; o.allPct=all.pct} return o}
 const dayOwn=p=>(p.dayIls||0)-(p.dayFx||0);
+// 29.11 (the owner's choice): the rule "ירידה מהעלות", the alerts and what צ׳יקו is told read the figure the holding's card
+// shows, the security against its purchase price (secPl), not its shekel value against its shekel cost, which moves with
+// the dollar: a fall of the dollar alone no longer lights the rule, and a share that fell in dollars is not hidden by a
+// dollar that rose. plPct: the percent; plIls: its amount in shekels at today's rate; null when no cost is known
+const plPct=(p,DC)=>{const x=secPl(p,DC); return x?x.pct:null};
+const plIls=(p,DC)=>{const x=secPl(p,DC); return x?x.ils:null};
 // a month's money in from the records: per account, its table's month (up to its day for a month "so far"), and the
 // deposits and withdrawals saved one by one that the table does not stand for; and the plan's deposits of the month
 function monthFlow(ym,plan=planExtraList(),only){
@@ -20650,7 +20658,7 @@ function alertsOf(m){
   const A=[]; const rich=(sev,cat,lead,items,short)=>[sev,cat,lead+' '+items.join(' · ')+'.',short||items.map(x=>x.split(' ')[0]),{lead,items}];
   {const big=m.pos.filter(p=>p.w>R.maxPos); if(big.length)A.push(['crit','ריכוז',big.length===1?`${lab(big[0].sym)} הוא ${pct(big[0].w)} מהתיק, מעל הסף של ${pct(R.maxPos,0)} לנייר בודד.`:'',big.map(p=>lab(p.sym))]); if(big.length>1)A[A.length-1]=rich('crit','ריכוז',`${big.length} ניירות מעל הסף של ${pct(R.maxPos,0)} לנייר בודד:`,big.map(p=>`${lab(p.sym)} ${pct(p.w)}`)); if(big.length){A[A.length-1].why=whyPos(big,m);A[A.length-1].each=big.map(p=>({key:'pos:'+p.sym,text:`${lab(p.sym)} הוא ${pct(p.w)} מהתיק, מעל הסף של ${pct(R.maxPos,0)} לנייר בודד.`}))}}
   for(const k in GROUPS){const g=m.groups[k]; if(k!=='cash'&&g.w>R.maxGroup){A.push(['crit','ריכוז',`${GROUPS[k]} היא ${pct(g.w)} מהתיק, מעל הסף של ${pct(R.maxGroup,0)} לקבוצה.`,[GROUPS[k]]]);A[A.length-1].why=whyGrp(g,m);A[A.length-1].each=[{key:'group:'+k,text:A[A.length-1][2]}]}}
-  {const dn=m.pos.filter(p=>p.cost&&(p.costVal-p.cost)/p.cost*100<=-R.stopLoss).map(p=>({p,d:(p.costVal-p.cost)/p.cost*100,a:p.costVal-p.cost})); if(dn.length)A.push(['warn','ירידה',dn.length===1?`${lab(dn[0].p.sym)} ירד ${pct(Math.abs(dn[0].d))} מהעלות (${sgn(dn[0].a)}), מעבר לסף הבדיקה של ${pct(R.stopLoss,0)}.`:'',dn.map(x=>lab(x.p.sym))]); if(dn.length>1)A[A.length-1]=rich('warn','ירידה',`${dn.length} ניירות ירדו מעבר לסף הבדיקה של ${pct(R.stopLoss,0)} מהעלות:`,dn.map(x=>`${lab(x.p.sym)} ${spct(x.d)}`)); if(dn.length){A[A.length-1].why=whyDrop(dn,m);A[A.length-1].each=dn.map(x=>({key:'loss:'+x.p.sym,text:`${lab(x.p.sym)} ירד ${pct(Math.abs(x.d))} מהעלות (${sgn(x.a)}), מעבר לסף הבדיקה של ${pct(R.stopLoss,0)}.`}))}}
+  {const DC=dcOf(m), dn=m.pos.filter(p=>p.cost>0).map(p=>({p,d:plPct(p,DC),a:plIls(p,DC)})).filter(x=>x.d!=null&&x.d<=-R.stopLoss); if(dn.length)A.push(['warn','ירידה',dn.length===1?`${lab(dn[0].p.sym)} ירד ${pct(Math.abs(dn[0].d))} מהעלות (${sgn(dn[0].a)}), מעבר לסף הבדיקה של ${pct(R.stopLoss,0)}.`:'',dn.map(x=>lab(x.p.sym))]); if(dn.length>1)A[A.length-1]=rich('warn','ירידה',`${dn.length} ניירות ירדו מעבר לסף הבדיקה של ${pct(R.stopLoss,0)} מהעלות:`,dn.map(x=>`${lab(x.p.sym)} ${spct(x.d)}`)); if(dn.length){A[A.length-1].why=whyDrop(dn,m);A[A.length-1].each=dn.map(x=>({key:'loss:'+x.p.sym,text:`${lab(x.p.sym)} ירד ${pct(Math.abs(x.d))} מהעלות (${sgn(x.a)}), מעבר לסף הבדיקה של ${pct(R.stopLoss,0)}.`}))}}
   if(+R.usdCap>0&&m.total>0&&m.usdPct>+R.usdCap){A.push(['crit','מטבע',`החשיפה לדולר היא ${pct(m.usdPct)} מהתיק, מעל התקרה של ${pct(+R.usdCap,0)} שקבעת.`,['דולר']]);const u=A[A.length-1];
     u.why={src:'rule',rows:[['הכלל שלך',`עד ${nn(pct(+R.usdCap,0))} מהתיק בדולרים`],['בפועל',`${nn(pct(m.usdPct))} · ${nn(ils(m.usdPct/100*m.total))}`],['שער הדולר',nn(Q.usdIls.toFixed(3))]],tab:'settings',tl:'לשנות את התקרה'};u.each=[{key:'usd:cap',text:u[2]}]}
   const tsum=Object.values(S.targets).reduce((s,x)=>s+(+x||0),0);
@@ -20760,7 +20768,7 @@ function healthOf(m){
   {const inv=m.pos.reduce((t,p)=>t+p.val,0), nEff=inv>0?1/m.pos.reduce((t,p)=>t+(p.val/inv)**2,0):0; parts.push({k:'div',t:'פיזור',w:18,s:Math.max(0,Math.min(1,(nEff-1)/9)),d:`כמו ${nEff.toFixed(1)} ניירות שווים · 10 ומעלה = מלא`})}
   const tsum=Object.values((S&&S.targets)||{}).reduce((t,v)=>t+(+v||0),0), dr=+R.drift||0;
   if(tsum>0&&dr){const worst=Math.max(0,...Object.keys(GROUPS).map(k=>Math.abs((m.groups[k]||{w:0}).w-(+S.targets[k]||0)))); parts.push({k:'drift',t:'סטייה מהיעדים',w:14,s:lin(worst,dr*0.6,dr*2.5),d:`הסטייה הגדולה ${worst.toFixed(1)} נק׳ · הכלל ${dr} נק׳`})}
-  const sl=+R.stopLoss||0; if(sl){const costed=m.pos.filter(p=>p.cost>0), dnV=costed.filter(p=>(p.costVal-p.cost)/p.cost*100<=-sl).reduce((t,p)=>t+p.val,0), base=costed.reduce((t,p)=>t+p.val,0);
+  const sl=+R.stopLoss||0; if(sl){const costed=m.pos.filter(p=>p.cost>0), DCh=dcOf(m), dnV=costed.filter(p=>plPct(p,DCh)<=-sl).reduce((t,p)=>t+p.val,0), base=costed.reduce((t,p)=>t+p.val,0);
     parts.push({k:'dd',t:'ניירות מתחת לסף הירידה',w:14,s:base>0?1-Math.min(1,dnV/base*2.5):1,d:base>0?`${pct(dnV/base*100)} מהשווי ירדו יותר מ-${sl}% מהעלות`:'אין נתוני עלות'})}
   const uc=+R.usdCap||0; if(uc)parts.push({k:'usd',t:'חשיפה לדולר',w:10,s:lin(m.usdPct,uc*0.9,uc*1.3),d:`${pct(m.usdPct)} בדולרים · הכלל עד ${pct(uc,0)}`});
   // 1.11 (18): the sector (not the group), the currencies, the costs, the swings, and the fit to the horizon
@@ -22354,8 +22362,9 @@ function fxSplit(m){
     if(dc&&dc.cost>0&&!dc.est&&Math.abs(dc.val*fx-p.costVal)<=Math.max(2,p.costVal*0.01)){fxp+=dc.cost*fx-p.cost; knownV+=p.costVal}}
   if(!(usdV>0)||knownV<usdV*0.8)return null;
   return {g,fx:fxp,px:g-fxp}}
-function kFxLine(m){const el=$('kFxL'); if(!el)return; const r=fxSplit(m); if(!r||Math.abs(r.fx)<1){el.hidden=true;return}
-  el.hidden=false; el.innerHTML=`מתוך זה: מהמחירים <b class="n ${r.px>=0?'up':'down'}">${sgn(r.px)}</b> · מהדולר <b class="n ${r.fx>=0?'up':'down'}">${sgn(r.fx)}</b> ${whyBtn('fxsplit','מה זה אומר?')}`}
+function kFxLine(m){const el=$('kFxL'); if(!el)return; const pk=$('kPnlK'); if(pk&&!pk.hidden&&pk.querySelector('.kpi-x')){el.hidden=true;return}   // 29.11: said once, in the profit's own cell
+  const r=fxSplit(m); if(!r||Math.abs(r.fx)<1){el.hidden=true;return}
+  el.hidden=false; el.innerHTML=`מתוך זה: מהניירות עצמם <b class="n ${r.px>=0?'up':'down'}">${sgn(r.px)}</b> · משער הדולר <b class="n ${r.fx>=0?'up':'down'}">${sgn(r.fx)}</b> ${whyBtn('fxsplit','מה זה אומר?')}`}
 // 28.10: against the market, in one line: the same deposits in the S&P 500 on the same days
 function kBenchLine(){const el=$('kBenchL'); if(!el)return; if(acct!=='all'||KV!=='all'){el.hidden=true;return}
   let B=null; try{B=benchCompare(mAllNow())}catch(e){} const s=B&&B.ready&&B.rows.find(r=>r.k==='spx'); if(!s){el.hidden=true;return}
@@ -22429,7 +22438,12 @@ function renderKpis(m){const el=$('kKpis'), pk=$('kPnlK'); if(!el)return; if(!m|
   C.push(wk?cell('שבוע',sgn(wk.d),spct(wk.p),wk.d>=0?'up':'down'):r&&isFinite(r.ret)?cell(r.since?`ב-${r.days} ימים`:'30 יום',spct(r.ret,1),'',r.ret>=0?'up':'down'):cell('שבוע','—'));
   // 11.11 (the owner): the profit against the cost always there; with no cost known, one tap to the form that fills it in
   // 17.11 (the owner): the profit against the cost on a line of its own, right under the value
-  {const RZ=m.fund||m.stock?0:realizedView(), pH=m.cost>0?cell('רווח מול עלות',sgn(m.pnl+RZ),RZ?'כולל מכירות':spct(m.pnlPct),(m.pnl+RZ)>=0?'up':'down'):`<div class="kpi"><span class="kpi-k">רווח מול עלות</span><button type="button" class="kpi-add" data-tab="mine">להוסיף עלויות</button></div>`; if(pk){pk.hidden=false; setH(pk,pH)} else C.push(pH)}
+  {const RZ=m.fund||m.stock?0:realizedView(), pH=m.cost>0?cell('רווח מול עלות',sgn(m.pnl+RZ),RZ?'כולל מכירות':spct(m.pnlPct),(m.pnl+RZ)>=0?'up':'down'):`<div class="kpi"><span class="kpi-k">רווח מול עלות</span><button type="button" class="kpi-add" data-tab="mine">להוסיף עלויות</button></div>`;
+    // 29.11 (the owner): under it, how much of the profit is the securities' own and how much is the dollar's rate since the
+    // purchases (fxSplit: only when the dollar cost of most of the dollar part is known)
+    let sp=null; try{sp=m.cost>0?fxSplit(m):null}catch(e){}
+    const pX=sp&&Math.abs(sp.fx)>=1?`<span class="kpi-x">${RZ?'מתוך הרווח על מה שמוחזק':'מתוך זה'}: מהניירות עצמם <b class="n ${sp.px>=0?'up':'down'}">${sgn(sp.px)}</b> · משער הדולר <b class="n ${sp.fx>=0?'up':'down'}">${sgn(sp.fx)}</b> ${whyBtn('fxsplit','מה זה אומר?')}</span>`:'';
+    if(pk){pk.hidden=false; setH(pk,pX?pH.replace(/<\/div>$/,pX+'</div>'):pH)} else C.push(pH)}
   // "למה?" lives in the day's cell; it is taken out before the row is drawn again (else the drawing would drop it)
   const w=$('kWhy'), dl=document.querySelector('.worth .dayline'); if(w&&dl&&el.contains(w))dl.appendChild(w);
   el.hidden=false; setH(el,C.join('')); const c0=el.querySelector('.kpi'); if(w&&c0)c0.appendChild(w)}
@@ -23566,7 +23580,7 @@ function pfExplain(m,E,c){
   const what={n:pos.length,stocks:pos.length-funds.length,funds:funds.length,groups:gs.length,total:T,cash:m.cash,cashW:T?m.cash/T*100:0,
     top:pos.slice(0,5).map(p=>({sym:p.sym,name:p.name,group:p.group,w:p.w})),more:Math.max(0,pos.length-5),nextW:pos[5]?pos[5].w:null};
   // what stands out: the largest group, the biggest gain and the biggest loss against cost, and cash when it is a large part
-  const cost=pos.filter(p=>!p.noCost&&p.cost>0).map(p=>({sym:p.sym,ils:p.costVal-p.cost,pct:(p.costVal/p.cost-1)*100})).sort((a,b)=>b.ils-a.ils);
+  const DCx=dcOf(m), cost=pos.filter(p=>!p.noCost&&p.cost>0).map(p=>({sym:p.sym,ils:plIls(p,DCx),pct:plPct(p,DCx)})).sort((a,b)=>b.ils-a.ils);   // 29.11: each against its purchase price
   const notable=[];
   if(gs[0])notable.push({k:'group',label:gs[0].label,w:gs[0].w,n:gs[0].syms.length});
   if(cost.length&&cost[0].ils>0)notable.push({k:'gain',...cost[0]});
@@ -23804,7 +23818,7 @@ function anaFactsAI(F,issues,checks){
     ...anaFlowsAI(m),
     user_policy:String(S.policy||'').slice(0,600),
     holdings:m.pos.map(p=>{const cc=c(p.sym), fs=cc?finScore(cc):null;
-      return {sym:lab(p.sym),name:p.name,group:GROUPS[p.group]||'',currency:p.ccy==='USD'?'דולר':'שקל',weight:pct(p.w),value:ils(p.val),last_day:p.dayPct!=null?spct(p.dayPct,2):null,vs_cost:p.cost?spct((p.costVal-p.cost)/p.cost*100):null,grade:fs?fs.grade:null,analysts:cc&&cc.rating?(RATE_HE[cc.rating]||cc.rating):null,next_report:cc&&cc.next?dmy(cc.next):null}}),
+      return {sym:lab(p.sym),name:p.name,group:GROUPS[p.group]||'',currency:p.ccy==='USD'?'דולר':'שקל',weight:pct(p.w),value:ils(p.val),last_day:p.dayPct!=null?spct(p.dayPct,2):null,vs_cost:p.cost>0?spct(plPct(p)):null,grade:fs?fs.grade:null,analysts:cc&&cc.rating?(RATE_HE[cc.rating]||cc.rating):null,next_report:cc&&cc.next?dmy(cc.next):null}}),
     missing:F.miss
   };
 }
@@ -24203,7 +24217,7 @@ function secFacts(k){
     as_of:`${dmy(new Date().toISOString())} ${hm(new Date().toISOString())}`,
     security:{sym:it.sym,name:it.name||null,hebrew_name:it.he||null,type:TYPEL[it.t]||'',exchange:EXL[it.ex]||it.ex||null,sector:it.sec||null,market_cap:cap,
       price:pr&&pr.px?{last:(pr.ccy==='USD'?'$':'₪')+fmtN(pr.px),last_day:pr.chg!=null?spct(pr.chg*100,2):null,label:pr.label||''}:null},
-    in_portfolio:p?{quantity:String(+(+p.qty).toFixed(3)),weight:pct(p.w),value:ils(p.val),group:GROUPS[p.group]||'',vs_cost:p.cost?spct((p.costVal-p.cost)/p.cost*100):null,last_day:p.dayPct!=null?`${spct(p.dayPct,2)} (${sgn(p.dayIls)})`:null,currency:p.ccy==='USD'?'דולר':'שקל'}:null,
+    in_portfolio:p?{quantity:String(+(+p.qty).toFixed(3)),weight:pct(p.w),value:ils(p.val),group:GROUPS[p.group]||'',vs_cost:p.cost>0?spct(plPct(p)):null,last_day:p.dayPct!=null?`${spct(p.dayPct,2)} (${sgn(p.dayIls)})`:null,currency:p.ccy==='USD'?'דולר':'שקל'}:null,
     rules:{max_per_security:pct(+R.maxPos||0,0),max_per_group:pct(+R.maxGroup||0,0)},
     analysts:rs&&(rs.rating||rs.target)?{consensus:RATE_HE[rs.rating]||rs.rating||null,count:rs.analysts||null,target:rs.target?'$'+Number(rs.target).toLocaleString('en-US'):null,source:rs.source||(RS&&RS.source)||'מקור לא ידוע'}:null,
     financials:rs?{pe:n1(rs.pe),forward_pe:n1(rs.fpe),dividend_yield:rs.dy?pct(rs.dy):null,revenue_growth:rs.revg!=null?spct(rs.revg):null,net_margin:rs.pm!=null?pct(rs.pm):null,roe:rs.roe!=null?pct(rs.roe):null,debt_to_equity:n1(rs.de,2),next_report:rs.next?dmy(rs.next)+'.'+String(rs.next).slice(0,4):null,grade:fsc?`${fsc.grade} (${fsc.score})`:null,source:rs.source||(RS&&RS.source)||'מקור לא ידוע'}:null,
@@ -24653,7 +24667,7 @@ function chicoRoute(q,m,scr){scr=scr||chicoScreen(); const used=['pf'], facts={}
     used.push('cmp'); facts.compare={rows:R,note:'נתונים מהדוחות כפי שנאספו; השוואה, לא דירוג ולא המלצה'}; local.push(R.map(r=>`${r.security}: מכפיל ${r.pe||'—'}, צמיחה ${r.revenue_growth||'—'}, בתיק ${r.weight_in_my_portfolio}`).join(' · '))}catch(e){}}
   else if(want.has('cmp')&&syms.length<2&&/השוו/.test(q)){facts.compare={note:'כדי להשוות צריך שני ניירות בשאלה (למשל: השווה בין MSFT ל-AAPL)'}}
   if(want.has('sec')&&syms.length){try{used.push('sec'); facts.securities_named=syms.map(k=>{const p=pos.find(x=>x.sym===k), it=itemOf(k)||{}, n=newsAll().filter(z=>z.x&&(z.x.aff||[]).some(a=>a.sym===k)&&Date.now()-Date.parse(z.at||z.seen||0)<7*864e5);
-    return {security:lab(k),name:p?p.name:it.name||k,sector:SEC_HE[it.sec]||it.sec||null,in_my_portfolio:!!p,weight:p?pct(p.w):null,vs_cost:p&&p.cost?spct((p.costVal-p.cost)/p.cost*100):null,last_day:p&&p.dayPct!=null?spct(p.dayPct,2):null,
+    return {security:lab(k),name:p?p.name:it.name||k,sector:SEC_HE[it.sec]||it.sec||null,in_my_portfolio:!!p,weight:p?pct(p.w):null,vs_cost:p&&p.cost>0?spct(plPct(p)):null,last_day:p&&p.dayPct!=null?spct(p.dayPct,2):null,
       news_last_7_days:n.slice(0,4).map(z=>({headline:z.x.he,certainty:z.x.cert==='fact'?'עובדה מדווחת':z.x.cert==='est'?'הערכה':'פרשנות',source:z.pub||null,date:dmy(z.at||z.seen)}))}});
     for(const s of facts.securities_named)local.push(`${s.security}: ${s.in_my_portfolio?`${s.weight} מהתיק`:'לא בתיק'}; ${s.news_last_7_days.length?`${s.news_last_7_days.length} ידיעות בשבוע האחרון`:'אין ידיעות בשבוע האחרון'}.`)}catch(e){}}
   if(want.has('news'))used.push('news');
@@ -24812,7 +24826,7 @@ function renderRules(m){
   if(top)row('נייר בודד',`עד ${nn(pct(R.maxPos,0))}`,`הגדול ביותר: ${symH(top.sym)} ${nn(pct(top.w))}${big.length>1?` · ${big.length} ניירות מעל הסף`:''}`,big.length?'crit':'ok');
   const tg=Object.keys(GROUPS).filter(k=>k!=='cash').map(k=>m.groups[k]).sort((a,b)=>b.w-a.w)[0];
   if(tg&&tg.val>0)row('קבוצה אחת',`עד ${nn(pct(R.maxGroup,0))}`,`הגדולה ביותר: ${esc(GROUPS[tg.id])} ${nn(pct(tg.w))}`,tg.w>R.maxGroup?'crit':'ok');
-  const wc=m.pos.filter(p=>p.cost).map(p=>({p,d:(p.costVal-p.cost)/p.cost*100})).sort((a,b)=>a.d-b.d), dn=wc.filter(x=>x.d<=-R.stopLoss);
+  const DCr=dcOf(m), wc=m.pos.filter(p=>p.cost>0).map(p=>({p,d:plPct(p,DCr)})).filter(x=>x.d!=null).sort((a,b)=>a.d-b.d), dn=wc.filter(x=>x.d<=-R.stopLoss);
   if(m.pos.length)row('ירידה מהעלות',`בדיקה מ-${nn(pct(R.stopLoss,0))}`,!wc.length?'אין מחירי קנייה לחישוב':wc[0].d<0?`הירידה הגדולה: ${symH(wc[0].p.sym)} ${nn(spct(wc[0].d),'down')}${dn.length>1?` · ${dn.length} ניירות מעבר לסף`:''}`:'אין נייר מתחת למחיר הקנייה',!wc.length?'na':dn.length?'warn':'ok');
   if(+R.minHoldMonths>0){const es=HS?earlySales().filter(x=>(Date.now()-new Date(x.date))/864e5<=45):[];
     row('תקופת החזקה',`${nn(R.minHoldMonths)} חודשים לפחות`,!HS?'אין נתוני קניות ומכירות':es.length?`${cntH(es.length,'מכירה מוקדמת אחת','מכירות מוקדמות')} ב-45 הימים האחרונים`:'אין מכירות מוקדמות ב-45 הימים האחרונים',!HS?'na':es.length?'warn':'ok')}
@@ -28174,7 +28188,7 @@ const TERMS={
   comove:['ניירות שזזים יחד','כל פס מראה בכמה מימי המסחר בחודש הניירות בקבוצה זזו לאותו כיוון. הקו שבאמצע הפס הוא מה שיוצא במקרה, בלי שום קשר ביניהם. ככל שהפס עובר אותו, הקשר ברור יותר.'],
   scorecalc:['איך מחושב הציון','ציון 0 עד 100 מנתוני הדוחות של 12 החודשים האחרונים, בחמישה מרכיבים שווי משקל: צמיחת הכנסות (20% ומעלה מקבל את מלוא הנקודות), שיעור רווח נקי (25% ומעלה), תשואה על ההון (25% ומעלה), מינוף לפי יחס חוב להון (0.3 ומטה מלא, 2.5 ומעלה אפס), ואיכות הדוחות לפי מדד פיוטרוסקי. בבנקים לא נספר המינוף, ובקרן נדל״ן לא נספרת התשואה על ההון. האותיות: A מ-80, B מ-65, C מ-50, D מ-35, ומתחת לזה E.'],
   benchhow:['איך מחושבת ההשוואה','כל הפקדה (ומשיכה) נכנסת למדד ביום שבו היא נעשתה, במחיר הסגירה של אותו יום; S&P 500 בשקלים, לפי שער הדולר באותו יום. השווי היום הוא מספר היחידות כפול הסגירה האחרונה. התשואה השנתית היא השיעור שבו ההפקדות, כל אחת מהיום שלה, גדלות לשווי של היום (כך הפקדה של החודש שעבר נספרת רק חודש). המדדים הם מדדי מחיר בלי הדיבידנדים שהם מחלקים (כ-1% עד 2% בשנה), ובלי עמלות ומס.'],
-  fxsplit:['רווח מהמחירים ורווח מהדולר','מניה אמריקאית מרוויחה לך בשקלים משני דברים: המחיר שלה בדולרים, ושער הדולר. "מהדולר" הוא מה שהיית מרוויח או מפסיד גם אם המחיר בדולרים לא היה זז: העלות בדולרים כפול השער של היום, פחות מה ששילמת בשקלים. "מהמחירים" הוא כל השאר. כשהדולר יורד, החלק הזה יכול למחוק רווח של מניה טובה.'],
+  fxsplit:['רווח מהניירות ורווח משער הדולר','מניה אמריקאית מרוויחה לך בשקלים משני דברים: המחיר שלה בדולרים, ושער הדולר. "משער הדולר" הוא מה שהיית מרוויח או מפסיד גם אם המחיר בדולרים לא היה זז: העלות בדולרים כפול השער של היום, פחות מה ששילמת בשקלים. "מהניירות עצמם" הוא כל השאר: הרווח של כל נייר מול מחיר הקנייה שלו, כמו שהוא מופיע בכרטיס של הנייר. כשהדולר יורד, החלק של השער יכול למחוק רווח של מניה טובה. הפירוק מוצג רק כשהעלות בדולרים ידועה לרוב הניירות הדולריים.'],
   taxhow:['איך מחושב המס','לכל נייר: השווי היום פחות מה ששילמת, בשקלים. בנייר בדולרים זה כולל את שינוי שער הדולר מאז הקנייה. הרווחים פחות ההפסדים הם הרווח אחרי קיזוז, ועליו השיעור שבהגדרות (בדרך כלל 25%). בפועל בית ההשקעות מחשב לפי כל קנייה בנפרד, יכול להפחית את חלק האינפלציה, ומקזז גם מול מכירות קודמות באותה שנה; לכן הדוח השנתי שלו הוא הקובע.'],
   fit:['דירוג התאמה','כמה נייר מתאים לתיק שלך לפי הכללים, היעדים וסוג המשקיע שבחרת: פיזור, איכות, תמחור ועוד. זה דירוג התאמה, לא המלצה לקנות.']};
 const TERM_AT=[['#hCore','core'],['label[for=inRate]','rate'],['label[for=inTax]','tax'],['label[for=rDrift]','drift'],['label[for=rUsd]','usd'],['label[for=rStop]','stop'],['label[for=rHold]','hold'],['#hAlloc','alloc'],['#hWatch','fit']];
@@ -29553,7 +29567,7 @@ function secMine(it,on){
   const rules=[];
   // 17.11 (the owner: "יש לך 10% מניות שמתעסקות בביטחון"): each rule as a person would say it: the fact about the portfolio
   // first, in bold; then the line the person set, and whether there is room or it is over
-  if(p.cost&&R.stopLoss){const dp=(p.costVal-p.cost)/p.cost*100, hit=dp<=-R.stopLoss;
+  if(p.cost>0&&R.stopLoss){const dp=plPct(p), hit=dp<=-R.stopLoss;
     rules.push(rule(hit?'warn':'ok',dp>=0?`${name} ברווח של ${pct(dp,1)} מאז שקנית.`:`${name} ירד ${pct(Math.abs(dp),1)} מאז שקנית.`,hit?`זה עבר את ${pct(R.stopLoss,0)}, הירידה שביקשת לבדוק.`:`ביקשת לבדוק אותו אם ירד ${pct(R.stopLoss,0)} מהמחיר שקנית${dp<0?', וזה עוד לא שם':''}.`))}
   if(R.maxPos)rules.push(rule(p.w>R.maxPos?'crit':'ok',`${name} הוא ${pct(p.w,1)} מהתיק שלך.`,p.w>R.maxPos?`זה מעל ${pct(R.maxPos,0)}, התקרה שקבעת לנייר אחד.`:`קבעת שנייר אחד לא יעבור ${pct(R.maxPos,0)}, אז יש מקום.`));
   const g=m.groups[p.group]; if(g&&p.group!=='cash'&&R.maxGroup)rules.push(rule(g.w>R.maxGroup?'crit':'ok',`יש לך ${pct(g.w,1)} מהתיק ב${esc(GROUPS[p.group]||'קבוצה הזאת')}.`,g.w>R.maxGroup?`זה מעל ${pct(R.maxGroup,0)}, התקרה שקבעת לקבוצה אחת.`:`קבעת שקבוצה אחת לא תעבור ${pct(R.maxGroup,0)}, אז יש מקום.`));
@@ -29758,7 +29772,7 @@ document.addEventListener('toggle',e=>{const d=e.target; if(d&&d.classList&&d.cl
 // a phone's overview: the holding in one row (what it is worth, the gain or loss against the price paid, and the worst
 // of the person's rules as a tag); the row opens to the figures and the rules as they were
 function stHoldH(it,hPos,hMine){let m=null; try{m=P&&Q?mAllNow():null}catch(e){} const p=m&&m.pos.find(x=>x.sym===it.sym); if(!p||!(hPos||hMine))return '';
-  const st=/class="rs crit"/.test(hMine)?'crit':/class="rs warn"/.test(hMine)?'warn':/class="rs ok"/.test(hMine)?'ok':'', dp=p.cost?(p.costVal-p.cost)/p.cost*100:null;
+  const st=/class="rs crit"/.test(hMine)?'crit':/class="rs warn"/.test(hMine)?'warn':/class="rs ok"/.test(hMine)?'ok':'', dp=plPct(p);
   return `<details class="sthold"${SECHOLD?' open':''}><summary><span class="tx"><span class="k">האחזקה שלך</span><span class="s"><bdi class="n">${ils(p.val)}</bdi>${dp!=null?` · ${dp>=0?'ברווח של':'בהפסד של'} ${pct(Math.abs(dp),1)}`:''}</span></span>${st?`<span class="rs ${st}">${{ok:'תקין',warn:'לבדיקה',crit:'חריגה'}[st]}</span>`:''}<svg class="chv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="sthold-b">${hPos}${hMine}</div></details>`}
 // 5.11: the security chart in dollars or in shekels (a dollar security only), kept in this browser
 let SECCC='usd'; try{if(localStorage.getItem('tr_seccc')==='ils')SECCC='ils'}catch(e){}
@@ -31609,7 +31623,7 @@ function ixStEv(z,i,sym){const a=z.a, k=z.k, dw=IX_DW[k.dir]||IX_DW.unclear;
 // what a move of the share is in this person's shekels
 function ixValMove(sym,pc){let m=null; try{m=mAllNow()}catch(e){} const p=m&&m.pos?m.pos.find(x=>x.sym===sym):null; return p?` <span class="nm">(בערך ${sgn(p.val*pc/(100+pc))} בשווי שלך)</span>`:''}
 function ixStH(sym){let m=null; try{m=mAllNow()}catch(e){} const o=ixStOf(sym,m), p=o.p, nm=p&&p.name&&p.name!==sym?p.name:'', sg=nxSecOf(sym), ev=o.L.filter(z=>z.a.kind!=='mkt'), mk=o.L.filter(z=>z.a.kind==='mkt');
-  const more=IXR!=='all'?plItems().filter(a=>ixLinkOf(a,sym)).length-o.L.length:0, gain=p&&p.cost>0&&p.costVal>0?(p.costVal/p.cost-1)*100:null;
+  const more=IXR!=='all'?plItems().filter(a=>ixLinkOf(a,sym)).length-o.L.length:0, gain=p&&p.cost>0&&p.costVal>0?plPct(p):null;
   const kp=p?`<div class="ixs-kp"><div><i>משקל בתיק</i><b class="n">${pct(p.w,1)}</b></div><div><i>השווי שלך</i><b class="n">${ils(p.val)}</b></div>${p.dayPct!=null?`<div><i>היום, בשווי שלך</i><b class="n ${p.dayIls>=0?'up':'down'}">${sgn(p.dayIls)}</b></div>`:''}${gain!=null?`<div><i>מאז הקנייה</i><b class="n ${gain>=0?'up':'down'}">${spct(gain,1)}</b></div>`:''}</div>`:'<p class="nm">המניה לא בתיק שלך כרגע.</p>';
   return `<header class="ixs-h">${logoHtml(sym,'')}<div class="ixs-hn"><h3 id="ixSvH" tabindex="-1">מה קורה ל-<bdi>${esc(sym)}</bdi>?</h3>${nm?`<span>${esc(nm)}</span>`:''}${sg?`<span class="nm">ענף: ${esc(NX_SEC_HE[sg]||sg)}</span>`:''}</div>
       ${p?`<div class="ixs-px"><b class="n">${fmtPx(p.px,p.ccy)}</b>${ixDayH(p)}</div>`:''}</header>
@@ -32646,7 +32660,7 @@ function focusOf(spec){const [k,...r]=String(spec).split(':'), v=r.join(':'); le
     return {kind:'thesis',title:'התזה שלי על '+v,data:{symbol:v,my_thesis:{why:t.why||null,expect:t.expect||null,assumptions:t.assume||null,what_strengthens:t.plus||null,what_weakens:t.minus||null,horizon:TH_HOR[t.horizon||'']||null,risks:t.risks||null,written_at:t.at||null,updated_at:t.updatedAt||null},
       page_verdict:{status:TH_ST[R.status][0],confidence:PL_CONF[R.conf]||R.conf||null,why:R.confWhy,rule:'רק עובדות מדווחות על החברה נספרות; תנועת מחיר לבדה לא; זו הצבה, לא המלצה'},
       reported_since:R.ev.slice(0,8).map(z=>({at:z.at,headline:z.t,what:z.what||null,possible_direction:NX_DIR[z.dir]||z.dir,certainty:NX_CERT[z.cert]||z.cert,content_kind:NX_KIND[z.kind]||z.kind||'דוח',sources:z.n,touches_what_i_wrote:z.hitM?'מה שיחליש':z.hitP?'מה שיחזק':null})),
-      in_my_portfolio:p?{weight:pct(p.w,1),value:ils(p.val),since_cost:p.cost>0?spct((p.costVal-p.cost)/p.cost*100,1):null}:null}}}
+      in_my_portfolio:p?{weight:pct(p.w,1),value:ils(p.val),since_cost:p.cost>0?spct(plPct(p),1):null}:null}}}
   if(k==='story'){const st=STORY.get(v), d=st&&st.data; if(!d)return null; const E=imEvents(7), e=E.get(v);
     const P2={}; for(const [kk,t] of ST_PARTS)P2[t]=(d[kk]||[]).map(l=>({text:l.t,certainty:NX_CERT[l.c]||l.c,sources:(l.s||[]).map(i=>(d.arts||[])[i]).filter(Boolean).map(a=>a.pub)}));
     return {kind:'story',title:'הסיפור: '+(d.headline||v),lead:e&&e.lead||null,data:{event:v,stage:ST_STAGE[d.stage]||'לא ידוע',written_by:d.rules?'כללים, מהקריאות':'צ׳יקו',story:P2,sources:(d.arts||[]).map(a=>({source:a.pub,title:a.title,published_at:a.at})),
@@ -33958,6 +33972,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-11-29.14',at:'2026-11-29',k:'add',t:'הרווח הכולל: כמה מהניירות וכמה משער הדולר',d:'בבית, מתחת ל"רווח מול עלות", כתוב כמה מהרווח הגיע מהניירות עצמם וכמה משער הדולר. הפירוק מוצג כשהעלות בדולרים ידועה לרוב הניירות הדולריים.',go:'ov'},
+  {v:'2026-11-29.13',at:'2026-11-29',k:'change',t:'"ירידה מהעלות" וההתראות לפי מחיר הקנייה',d:'הכלל "ירידה מהעלות", ההתראות ומה שצ׳יקו יודע על כל נייר מחושבים מול מחיר הקנייה של הנייר, כמו בכרטיס שלו. ירידה של הדולר לבדה לא מדליקה את הכלל, ועלייה שלו לא מסתירה מניה שירדה.',go:'risk'},
   {v:'2026-11-29.12',at:'2026-11-29',k:'add',t:'ה"+" חזר לכרטיס החודש',d:'בכל חודש עד החודש הנוכחי יש בכרטיס החודש "+ להוסיף קנייה": נפתחת רשימת הניירות בתוכנית שעוד לא נקנו, ולחיצה על נייר מסמנת אותו כנקנה באותו חודש, במחיר של היום. את המחיר והתאריך אפשר לתקן אחר כך בשורה שלו, ו"בטל" מיד אחרי מחזיר.',go:'plan'},
   {v:'2026-11-29.11',at:'2026-11-29',k:'fix',t:'הסבר לדוח רבעוני נכתב שוב',d:'ההסבר של צ׳יקו לדוח רבעוני של חברה שבתיק לא נכתב בחודש האחרון: התשובה נחתכה באמצע בכל פעם. התקלה תוקנה, וההסבר ייכתב מהדוח הבא.'},
   {v:'2026-11-29.10',at:'2026-11-29',k:'fix',t:'"מה החברה עושה" נכתב לכל חברה',d:'התיאור "מה החברה עושה" בדף של נייר לא נכתב לכחצי מהחברות, בלי הודעה. התקלה תוקנה, והתיאורים החסרים ייכתבו בימים הקרובים.'},

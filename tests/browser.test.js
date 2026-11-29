@@ -5266,3 +5266,36 @@ test('29.11 "חיפוש או בחירת נייר" is a page of its own with thre
       assert.match(await pg.evaluate(()=>document.getElementById('pfSaved').textContent),/נשמר/);
       assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}
 });
+
+test('29.11 the rule "ירידה מהעלות" and its alert read a holding against its purchase price, not its shekel cost; under the home\'s profit, how much is the securities\' own and how much the dollar\'s',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const P0=store.getDoc('portfolio/main').data, fx=store.getDoc('quotes/latest').data.usdIls, PX=store.getDoc('quotes/latest').data.prices;
+  // UNH: ₪1,510 paid for a share bought at $420, $352 now: −13.7% in shekels (the rule of 15% slept), −16.2% against the purchase price
+  // KO: ₪1,600 paid for five shares bought at $71.2, $70.4 now: −18.6% in shekels (the rule woke for the dollar alone), −1.1% against the purchase price
+  // the others: bought when the dollar was 3.5, so the dollar's rise since is a part of their shekel profit (RKLB: −13.5% in shekels, −18.2% against its purchase price)
+  const usd={UNH:420,KO:356}, pos=P0.positions.map(p=>p.ccy!=='USD'?p:{...p,...(p.sym==='KO'?{costIls:1600}:{}),costUsd:usd[p.sym]!=null?usd[p.sym]:Math.round((p.costIls/3.5)*100)/100});
+  store.setDoc('portfolio/main',{...P0,positions:pos},{silent:true});
+  const want=pos.reduce((o,p)=>{if(p.ccy!=='USD'){o.px+=p.qty*PX[p.sym]-p.costIls; return o} o.px+=(p.qty*PX[p.sym]-p.costUsd)*fx; o.fx+=p.costUsd*fx-p.costIls; return o},{px:0,fx:0});
+  const num=x=>+String(x).replace(/[^\d.−-]/g,'').replace('−','-');
+  try{
+    for(const W of [390,1280]){
+      const {ctx,pg}=await open(W);
+      try{
+        await pg.waitForFunction(()=>!!document.querySelector('#kPnlK .kpi-x'),null,{timeout:15000});
+        const h=await pg.evaluate(()=>{const k=document.getElementById('kPnlK'), x=k.querySelector('.kpi-x'), r=x.getBoundingClientRect(); return {txt:x.innerText.replace(/[\u200e\u200f]/g,'').replace(/\s+/g,' ').trim(),v:k.querySelector('.kpi-v').textContent.replace(/[\u200e\u200f]/g,''),
+          b:[...x.querySelectorAll('b')].map(b=>({t:b.textContent.replace(/[\u200e\u200f]/g,''),c:b.className})),in:r.left>=0&&r.right<=innerWidth+1&&r.height>0,ox:document.documentElement.scrollWidth>innerWidth+1,why:!!x.querySelector('[data-term="fxsplit"]')}});
+        assert.match(h.txt,/^(מתוך זה|מתוך הרווח על מה שמוחזק): מהניירות עצמם [+−]₪[\d,]+ · משער הדולר [+−]₪[\d,]+/,h.txt);
+        assert.ok(Math.abs(num(h.b[0].t)-want.px)<=2,'the securities\' own part: '+h.b[0].t+' against '+want.px.toFixed(1)); assert.ok(Math.abs(num(h.b[1].t)-want.fx)<=2,'the dollar\'s part: '+h.b[1].t+' against '+want.fx.toFixed(1));
+        assert.ok(/up/.test(h.b[1].c)===(want.fx>=0)&&/up/.test(h.b[0].c)===(want.px>=0),'each in its own colour'); assert.ok(h.in&&!h.ox,'inside the screen at '+W); assert.ok(h.why,'with its explanation'); assert.deepEqual(await pg.evaluate(()=>[document.querySelectorAll('.worth .kpi-x').length,!!document.getElementById('kFxL').offsetParent]),[1,false],'said once: the older line under the tiles gives way');
+        if(process.env.SHOT)await pg.locator('.worth').first().screenshot({path:process.env.SHOT+'/pnl-split-'+W+'.png'});
+        // the alerts and the rules' table: UNH is past the rule, KO is not
+        await tab(pg,'risk'); await pg.waitForTimeout(1200);
+        const r=await pg.evaluate(()=>({lines:[...document.querySelectorAll('#alerts [data-line]')].map(a=>(a.dataset.line||'').replace(/[\u200e\u200f]/g,'').replace(/\s+/g,' ')),rules:(document.getElementById('rulesSec')||{textContent:''}).textContent.replace(/[\u200e\u200f]/g,'').replace(/\s+/g,' ')}));
+        const fall=r.lines.filter(l=>/מהעלות/.test(l)&&/ירד/.test(l));
+        assert.equal(fall.length,1,'one line of the rule: '+JSON.stringify(fall)); assert.match(fall[0],/2 ניירות ירדו מעבר לסף הבדיקה של 15% מהעלות: RKLB −18\.2% · UNH −16\.2%/,'the two that fell past 15% against the price they were bought at (neither did in shekels): '+fall[0]);
+        assert.ok(!r.lines.some(l=>/18\.6%|KO|Coca/.test(l)&&/מהעלות/.test(l)),'KO is down 18.6% in shekels only because of the dollar: no alert'); assert.match(r.rules,/ירידה מהעלות.*−18\.2%/,r.rules.slice(0,400));
+        assert.deepEqual(pg.errs,[]);
+      }finally{await ctx.close()}
+    }
+  }finally{store.setDoc('portfolio/main',P0,{silent:true})}
+});

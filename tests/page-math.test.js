@@ -610,7 +610,7 @@ test('crisis center: the comparison point, the move since then by holding, and t
 });
 
 // "הסבר את התיק שלי" (stage 7): what is in it, what stands out, concentration against the user's caps, and the questions
-const EX=load(['GROUPS','SEC_HE','isF','CCYHE','exposures','pfExplain','flowsView'],{FUNDOF:FUNDS});
+const EX=load(['GROUPS','SEC_HE','isF','CCYHE','exposures','pfExplain','flowsView','secPl','plPct','plIls','dcOf','dcAll'],{FUNDOF:FUNDS,P:{},Q:{},HS:[],DCALL:null,DCALL_AT:0,planOpen:()=>({buys:[]}),dollarCost:()=>({})});   // 29.11: pfExplain reads a security's profit through secPl
 const secs=k=>({MSFT:'Technology',KO:'Consumer Staples'}[k]||'');
 const exM=()=>mOf([pos('MSFT',5000,{ccy:'USD',cost:4000,costVal:5000}),pos('KO',3000,{ccy:'USD',group:'cons',cost:3500,costVal:3000}),
   pos('TA125',2000,{group:'il',noCost:true,cost:0,costVal:0}),pos('ZZZ',1000,{ccy:'USD',cost:1000,costVal:1000})],500);
@@ -961,4 +961,22 @@ test('8.11 the ledger: a statement\'s holdings are the anchor, the sales written
   H=F.ledgerRecord(null,{P0:G.P,pos:[{sym:'SOXX',qty:30,acct:'exc'},{sym:'MSFT',qty:7,acct:'exc'}],landed:[],asOf:{},now});
   const ed=H.accounts[0].edits.slice(1); assert.deepEqual(ed.map(e=>[e.sym,e.q0,e.q1]),[['MSFT',6,7],['NVDA',3,0]],'the hand edit and the removal, in units');
   assert.equal(F.ledgerRecord(null,{P0:G.P,pos:G.P.positions.map(p=>({...p})),landed:[],asOf:{},now}),null,'nothing changed: nothing written');
+});
+
+test('29.11 the rule "ירידה מהעלות", the alerts and צ׳יקו read a security against its purchase price: the dollar alone does not light the rule, and does not hide a fall',()=>{
+  // KO: bought at $100 a share when the dollar was 4.00, now $90 and the dollar 4.60. In shekels it is up 3.5%; the share fell 10%
+  // MSFT: bought at $100 when the dollar was 4.00, still $100 and the dollar 3.20. In shekels it is down 20%; the share did not move
+  const DC={KO:{cost:1000,val:900},MSFT:{cost:1000,val:1000}};
+  const X=load(['secPl','plPct','plIls','dcOf','dcAll'],{P:{},Q:{usdIls:4.6},HS:[],DCALL:null,DCALL_AT:0,planOpen:()=>({buys:[]}),dollarCost:()=>DC});
+  const ko={sym:'KO',ccy:'USD',cost:4000,costVal:4140}, il={sym:'TEVA',ccy:'ILS',cost:1000,costVal:800};
+  assert.equal(Math.round(X.plPct(ko)*10)/10,-10,'the share against its purchase price'); assert.equal(Math.round(X.plIls(ko)),-460,'its loss in dollars, at today\'s rate');
+  assert.equal(Math.round((ko.costVal-ko.cost)/ko.cost*1000)/10,3.5,'the shekel figure said +3.5%: the rule of 10% would have slept');
+  assert.equal(X.plPct(il),-20,'a shekel security: as before'); assert.equal(X.plIls(il),-200); assert.equal(X.plPct({sym:'Z',ccy:'USD',cost:0,costVal:5}),null,'no cost: nothing to say');
+  const Y=load(['secPl','plPct','plIls','dcOf','dcAll'],{P:{},Q:{usdIls:3.2},HS:[],DCALL:null,DCALL_AT:0,planOpen:()=>({buys:[]}),dollarCost:()=>DC});
+  const ms={sym:'MSFT',ccy:'USD',cost:4000,costVal:3200}; assert.equal(Y.plPct(ms),0,'the dollar fell 20% and the share did not move: no fall of the security'); assert.equal(Y.plIls(ms),0);
+  // a security whose dollar cost is not known keeps the shekel figure (nothing is invented)
+  assert.equal(Y.plPct({sym:'NEW',ccy:'USD',cost:1000,costVal:900}),-10);
+  // one account: its own dollar costs
+  let asked=null; const Z=load(['secPl','plPct','plIls','dcOf','dcAll'],{P:{},Q:{usdIls:4.6},HS:[],DCALL:null,DCALL_AT:0,planOpen:()=>({buys:[]}),dollarCost:(P,Q,HS,b,a)=>{asked=a; return DC}});
+  Z.plPct(ko,Z.dcOf({acct:'ibkr'})); assert.equal(asked,'ibkr');
 });
