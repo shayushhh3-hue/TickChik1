@@ -641,6 +641,9 @@ test('29.11 the Israeli funds\' prices are watched (Maya answering, a price thre
   s.setDoc('quotes/latest',{updatedAt:iso,usdIls:3.3,prices:{'5129283':351},meta:{'5129283':{src:'maya',ccy:'ILS',date:old}},maya:{asked:1,ok:0,fail:1,cached:0,err:'HTTP 403',at:iso,okAt:new Date(Date.now()-40*36e5).toISOString()}});
   H=healthCheck(s,{save:false}); m=H.items.find(i=>i.key==='maya'); assert.notEqual(m.state,'ok'); assert.match(m.note,/נכשלו: HTTP 403/); assert.match(m.note,/מחיר רשמי ישן: 5129283 \(5\.1\)/);
   const o=radarScan(s,{}), f=o.find(x=>x.key==='health:maya'); assert.ok(f,'a finding: '+JSON.stringify(o.map(x=>x.key))); assert.match(f.title,/לא עובד: מחירי הקרנות הישראליות/); assert.match(f.cause,/מאיה חוסמת/);
+  // a fund sold long ago keeps its last price in the document: it is not judged (only the funds the run priced are)
+  s.setDoc('quotes/latest',{updatedAt:iso,usdIls:3.3,prices:{'5129283':351,'5117585':9},meta:{'5129283':{src:'maya',ccy:'ILS',date:new Date(Date.now()-864e5).toISOString().slice(0,10)},'5117585':{src:'maya',ccy:'ILS',date:old}},maya:{asked:1,ok:1,fail:0,cached:0,at:iso,okAt:iso,syms:['5129283']}});
+  assert.equal(healthCheck(s,{save:false}).items.find(i=>i.key==='maya').state,'ok','the sold fund is not counted');
   // no funds held: nothing is expected of Maya
   s.setDoc('quotes/latest',{updatedAt:iso,usdIls:3.3,prices:{MSFT:400},meta:{MSFT:{src:'yahoo',date:'2026-11-27'}}});
   assert.equal(healthCheck(s,{save:false}).items.find(i=>i.key==='maya').state,'off');

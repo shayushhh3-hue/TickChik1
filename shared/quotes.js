@@ -286,13 +286,13 @@ export const PXMEM={fund:new Map(),bars:new Map()};
 export const FUND_TTL={wait:60*60e3,have:6*60*60e3}, BARS_TTL=60*60e3;
 export async function fetchAll(symbols,{positions=[],map={},fetch:f=timedFetch,concurrency=6,log=()=>{},ctx=true,mem=null,now=Date.now(),fundWant=''}={}){
   const posOf=Object.fromEntries(positions.map(p=>[p.sym,p]));
-  const out={}, errors=[], idx={}, maya={asked:0,ok:0,fail:0,cached:0,err:''}; let fhSlow=false;   // 29.11: Finnhub answered 429 in this run (a burst beside the news' calls): the rest go straight to Yahoo
+  const out={}, errors=[], idx={}, maya={asked:0,ok:0,fail:0,cached:0,err:'',syms:[]}; let fhSlow=false;   // 29.11: Finnhub answered 429 in this run (a burst beside the news' calls): the rest go straight to Yahoo
   const need=[...new Set(symbols)].filter(Boolean);
   const tasks=need.map(sym=>async()=>{
     const pr=PROXY[sym]&&!(map&&map[sym]);
     const t=pr?PROXY[sym].index:tickerFor(sym,posOf[sym],map);
     let mayaErr=null;
-    if(isIlFund(sym)&&!(map&&map[sym])){
+    if(isIlFund(sym)&&!(map&&map[sym])){maya.syms.push(sym);
       // one price a day: Maya's last answer is used again for an hour while the last day's price is not out, for six once it is
       const c=mem&&mem.fund.get(sym); if(c&&now-c.t<(fundWant&&c.q.closeDate&&c.q.closeDate>=fundWant?FUND_TTL.have:FUND_TTL.wait)){out[sym]={...c.q}; maya.cached++; return}
       maya.asked++;

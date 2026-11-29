@@ -24,7 +24,7 @@ export function sources(store,{env=process.env,now=new Date()}={}){
       note:probs.length?probs.map(p=>p.text).join(' '):Q?`${Object.keys(Q.prices||{}).length} ניירות`:'עוד לא הגיעו מחירים'});
     // 29.11 (the owner: Maya may shut us out again, as on 22.10): the Israeli funds' prices. Bad when Maya stopped answering,
     // or when a held fund's official price is three trading days old (on 22.10 every fund stood still for a month, unnoticed)
-    {const M=Q&&Q.maya, F=Object.entries((Q&&Q.meta)||{}).filter(([s,m])=>/^5\d{6}$/.test(s)&&m&&m.src==='maya'), back=(d,n)=>{let x=d; for(let i=0;i<n&&x;i++)x=lastSession('il',new Date(Date.parse(x+'T12:00:00Z')-864e5)); return x};
+    {const M=Q&&Q.maya, F=Object.entries((Q&&Q.meta)||{}).filter(([s,m])=>/^5\d{6}$/.test(s)&&m&&m.src==='maya'&&(!M||!Array.isArray(M.syms)||M.syms.includes(s))), back=(d,n)=>{let x=d; for(let i=0;i<n&&x;i++)x=lastSession('il',new Date(Date.parse(x+'T12:00:00Z')-864e5)); return x};
       const cut=back(lastSession('il',now),3), old=cut?F.filter(([s,m])=>m.date&&m.date<cut):[], dd=iso=>String(iso).split('-').reverse().slice(0,2).map(Number).join('.');
       out.push({key:'maya',name:'מחירי הקרנות הישראליות (מאיה)',max:24,off:!F.length&&!M,ran:M&&M.at,okAt:M&&M.okAt||undefined,ok:!!M&&(M.ok>0||M.cached>0)&&!old.length,
         note:!M?(F.length?'עוד לא נשאלה מאז העדכון':'אין קרנות נאמנות בתיקים'):[`${M.ok} קרנות נענו${M.cached?`, ${M.cached} מהשעה האחרונה`:''}${M.fail?`, ${M.fail} נכשלו${M.err?': '+M.err:''}`:''}`,old.length?`${old.length} מתוך ${F.length} קרנות עם מחיר רשמי ישן: ${old.slice(0,4).map(([s,m])=>`${s} (${dd(m.date)})`).join(', ')}`:''].filter(Boolean).join(' · ')})}
