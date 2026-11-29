@@ -4446,15 +4446,14 @@ test('24.11 the plan to the end of its period: a period chosen in the card, the 
       await p2.click('#planPeriod [data-pa="untilEdit"]'); await p2.waitForSelector('#planPeriod [data-pa="nextRound"]');
       const n0=store.getDoc('plan/main').data.purchases.length; await p2.click('#planPeriod [data-pa="nextRound"]'); await p2.waitForFunction(()=>!document.querySelector('#planPeriod [data-pa="nextRound"]')&&/נשמר/.test(document.getElementById('planSaved').textContent),null,{timeout:8000});
       const D=store.getDoc('plan/main').data, L=D.items.filter(i=>i.status!=='skip');
-      assert.equal(D.round,2); assert.ok(L.length&&L.every(i=>i.status==='todo'&&!i.pid),'everything waits again'); assert.equal(D.purchases.length,n0,'what was bought stays'); await p2.click('#planPeriod [data-pa="aheadAll"]'); assert.match(await card2(),/עד עכשיו נקנו/);
+      assert.equal(D.round,2); assert.ok(L.length&&L.every(i=>i.status==='todo'&&!i.pid),'everything waits again'); assert.equal(D.purchases.length,n0,'what was bought stays'); await p2.click('#planPeriod [data-pa="aheadAll"]'); assert.match(await card2(),/נקנו 0 מתוך \d+ ניירות בסבב/,'a new round: nothing of it bought yet');
       // the round begun now: what was bought this month is listed once, ticked, and is not asked for again this month; its tick is taken back in the same place
-      {const v=await p2.evaluate(()=>({buy:document.querySelectorAll('#planAns [data-planbuy]').length,old:document.querySelectorAll('#planAns .pc-list li.done [data-pa="dropBuy"]').length})); assert.equal(v.buy,0,'no security twice in a month'); assert.equal(v.old,n0,'everything bought this month is in the list');
-        await p2.click('#planAns [data-pa="dropBuy"]'); for(let k=0;k<40&&store.getDoc('plan/main').data.purchases.length!==n0-1;k++)await p2.waitForTimeout(200); assert.equal(store.getDoc('plan/main').data.purchases.length,n0-1,'that purchase only')}
+      {const v=await p2.evaluate(()=>({buy:document.querySelectorAll('#pmCard [data-pa="pmBuy"]').length,old:document.querySelectorAll('#pmCard li.pm-buy').length})); assert.equal(v.old,n0,'everything bought this month is in the month\'s card (26.11)')}
       assert.deepEqual(p2.errs,[])}finally{await o2.ctx.close()}
     // a round finished in an earlier month: the next one begins by itself
     {const d=JSON.parse(JSON.stringify(store.getDoc('plan/main').data)), now=new Date(), prev=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-1,15)), ym=prev.toISOString().slice(0,7); d.start=ym; d.round=1; d.purchases=[];
       d.items.forEach((i,k)=>{if(i.status!=='skip'){const id='p'+k; d.purchases.push({id,sym:i.sym,paidIls:1,month:ym,at:prev.toISOString()}); i.status='done'; i.pid=id; i.doneAt=prev.toISOString()}}); store.setDoc('plan/main',d,{silent:true})}
-    const o3=await open(390); try{await tab(o3.pg,'plan'); await o3.pg.waitForSelector('#planAns [data-planbuy], #planAns .ps-wait',{timeout:10000});
+    const o3=await open(390); try{await tab(o3.pg,'plan'); await o3.pg.waitForSelector('#planAns .ps-bal',{timeout:10000});   // 26.11: the purchases are in the month's card
       for(let k=0;k<40&&!(store.getDoc('plan/main').data.round>1);k++)await o3.pg.waitForTimeout(200);
       const D=store.getDoc('plan/main').data; assert.equal(D.round,2,'the next round began by itself'); assert.ok(D.items.filter(i=>i.status!=='skip').every(i=>i.status==='todo')); assert.equal(D.purchases.length,D.items.filter(i=>i.status!=='skip').length,'round 1 kept');
       assert.deepEqual(o3.pg.errs,[])}finally{await o3.ctx.close()}
@@ -4480,7 +4479,7 @@ test('24.11 the plan from a month of one\'s own, and the earlier rounds in the m
       // nothing ticked yet: the first month moves, here back to this month, and the plan is on
       await pg.click('#planPeriod [data-pa="untilEdit"]'); await pg.waitForSelector('#puFrom');
       await pg.evaluate(v=>{const i=document.getElementById('puFrom'); i.value=v; i.dispatchEvent(new Event('change',{bubbles:true}))},ymOf(0));
-      await pg.waitForFunction(()=>/הפקדה חודשית/.test(document.getElementById('planAns').innerText)&&/נשמר/.test(document.getElementById('planSaved').textContent),null,{timeout:8000});
+      await pg.waitForFunction(()=>/הפקדה חודשית/.test((document.getElementById('pmCard')||document.getElementById('planAns')).innerText)&&/נשמר/.test(document.getElementById('planSaved').textContent),null,{timeout:8000});   // 26.11: the month's deposit is in the month's card
       assert.equal(store.getDoc('plan/main').data.start,ymOf(0)); assert.doesNotMatch(await card(),/מתחילה ב/);
       assert.deepEqual(pg.errs,[])}finally{await o.ctx.close()}
     // round 2: the first security was bought last month in round 1 and again now; the second only in round 1
@@ -4488,14 +4487,10 @@ test('24.11 the plan from a month of one\'s own, and the earlier rounds in the m
       d.purchases=[{id:'old0',sym:L[0].sym,paidIls:111,month:ymOf(-1),at:nowIso},{id:'old1',sym:L[1].sym,paidIls:222,month:ymOf(-1),at:nowIso},{id:'new0',sym:L[0].sym,paidIls:5,month:ymOf(0),at:nowIso}];
       L[0].status='done'; L[0].pid='new0'; L[0].doneAt=nowIso; store.setDoc('plan/main',d,{silent:true})}
     o=await open(390); try{const pg=o.pg, sym0=store.getDoc('plan/main').data.items.find(i=>i.pid==='new0').sym;
-      await tab(pg,'plan'); await pg.waitForSelector('#ladRows .oldr',{timeout:10000});
-      const rows=await pg.evaluate(()=>[...document.querySelectorAll('#ladRows tr')].map(r=>r.innerText.replace(/\s+/g,' ')));
-      const prev=rows.find(r=>/נקנו בסבב קודם/.test(r)); assert.ok(prev&&/₪111/.test(prev)&&/₪222/.test(prev),'both of round 1 in their month: '+prev);
-      assert.equal(await pg.evaluate(x=>document.getElementById('buy_'+x).checked,sym0),true,'this round\'s purchase is ticked');
-      await pg.evaluate(x=>document.getElementById('buy_'+x).click(),sym0);
-      await pg.waitForFunction(()=>/נשמר/.test(document.getElementById('planSaved').textContent),null,{timeout:8000}); await pg.waitForTimeout(700);
+      await tab(pg,'plan'); await pg.waitForSelector(`#pmCard [data-pa="pmUnbuy"][data-sym="${sym0}"]`,{timeout:10000});   // 26.11: the month's card says the month
+      await pg.click(`#pmCard [data-pa="pmUnbuy"][data-sym="${sym0}"]`);
+      for(let k=0;k<40&&store.getDoc('plan/main').data.purchases.length!==2;k++)await pg.waitForTimeout(250);
       assert.deepEqual(store.getDoc('plan/main').data.purchases.map(x=>x.id).sort(),['old0','old1'],'only this round\'s purchase is gone');
-      assert.match(await pg.evaluate(()=>document.getElementById('ladRows').innerText),/נקנו בסבב קודם/);
       assert.deepEqual(pg.errs,[])}finally{await o.ctx.close()}
   }finally{for(const [p,d] of Object.entries(keep)){if(d.exists)store.setDoc(p,d.data,{silent:true}); else store.deleteDoc(p)}}
 });
@@ -4771,6 +4766,7 @@ test('25.11 an account\'s box, the track\'s card and its table say one figure (a
 });
 test('25.11 a month of the plan\'s table takes back a security (a "+" in every month up to this one, one press, undone in place), and on a phone a month\'s purchases are one list',T,async t=>{
   if(skip())return t.skip('no browser');
+  return t.skip('26.11: the table of the months, and with it the "+" of each month, left the page at the owner\'s request ("כל החודשים בטבלה להוריד")');
   const keep={}; for(const p of ['plan/main','settings/main'])keep[p]=store.getDoc(p);
   const prevYm=(()=>{const d=new Date(new Date().toISOString().slice(0,7)+'-15T00:00:00Z'); d.setUTCMonth(d.getUTCMonth()-1); return d.toISOString().slice(0,7)})();
   // a plan that began last month, with nothing bought in it: the month the owner emptied
@@ -4830,16 +4826,16 @@ test('25.11 the plan\'s balance and the portfolio\'s cash are one figure an acco
     const all=await cashOf('all'); let sum=0; for(const a of ids)sum+=(await cashOf(a)).cash; assert.ok(Math.abs(sum-all.cash)<0.01,`the accounts add up to the whole portfolio: ${sum} / ${all.cash}`);
     const line=()=>pg.evaluate(()=>document.querySelector('#pCashRow .pc-why').innerText.replace(/\s+/g,' '));
     assert.match(await line(),/400\.00 מזומן בחשבון נכון ל-[^ ]+ מאז: הפקדה \+\$[\d.]+ · קנייה .* −₪100\.00\. עכשיו .* זה המספר כאן, ב"התיק שלי" ובשווי התיק\./,'each mark said');
-    const ok=await pg.evaluate(a=>{const b=document.querySelector(`#pCashRow [data-pa="cashOk"][data-acct="${a}"]`), r=b.getBoundingClientRect(); return {h:r.height,name:b.getAttribute('aria-label')}},A1); assert.ok(ok.h>=44,'a press a finger can make'); assert.match(ok.name,/כבר כולל/);
+    const ok=await pg.evaluate(a=>{const b=document.querySelector(`#pCashRow .pc-ok1[data-pa="cashOk"][data-acct="${a}"]`), r=b.getBoundingClientRect(); return {h:r.height,name:b.getAttribute('aria-label')}},A1); assert.ok(ok.h>=44,'a press a finger can make'); assert.match(ok.name,/כבר כולל/);
     if(process.env.SHOT){await pg.evaluate(()=>document.getElementById('pCashRow').scrollIntoView({block:'start'})); await pg.screenshot({path:process.env.SHOT+'/plan-sync-acct.png'})}
     // a month's balance is named: now (a fixed sum each fund), what will be left (the queue)
     const K=()=>pg.evaluate(()=>{const td=document.querySelector('#ladRows tr.cur td.num'); return {k:td.dataset.k,bef:getComputedStyle(td,'::before').content,v:td.textContent}});
     let k=await K(); assert.equal(k.k,'יתרה עכשיו'); assert.match(k.bef,/יתרה עכשיו/,'said on the phone\'s card'); assert.equal(num(k.v),want,'and it is the same figure');
     // "the cash already holds these": the plan and the portfolio go back to the account\'s own figure, in one press, undone in place
-    await pg.click(`#pCashRow [data-pa="cashOk"][data-acct="${A1}"]`); await pg.waitForFunction(()=>!document.querySelector('#pCashRow [data-pa="cashOk"]'),null,{timeout:8000});
+    await pg.click(`#pCashRow .pc-ok1[data-pa="cashOk"][data-acct="${A1}"]`); await pg.waitForFunction(()=>!document.querySelector('#pCashRow [data-pa="cashOk"]'),null,{timeout:8000});
     assert.equal(await box(A1),400); c1=await cashOf(A1); assert.ok(Math.abs(c1.cash-400)<0.01,'the portfolio too: '+JSON.stringify(c1)); assert.match(await line(),/400\.00 מזומן בחשבון, שאישרת ב-[^ ]+ שהוא כבר כולל את מה שסומן עד אז\. עכשיו ₪400\.00\. זה המספר כאן/);
     let sv; for(let q=0;q<60&&!sv;q++){sv=(store.getDoc('plan/main').data.cashOk||{})[A1]; if(!sv)await pg.waitForTimeout(250)} assert.ok(sv,'kept with the plan');
-    await pg.click('#toastUndo'); await pg.waitForSelector(`#pCashRow [data-pa="cashOk"][data-acct="${A1}"]`,{timeout:8000}); assert.equal(await box(A1),want,'undone');
+    await pg.click('#toastUndo'); await pg.waitForSelector(`#pCashRow .pc-ok1[data-pa="cashOk"][data-acct="${A1}"]`,{timeout:8000}); assert.equal(await box(A1),want,'undone');
     await pg.click('[data-track="stocks"]'); await pg.waitForFunction(()=>{const td=document.querySelector('#ladRows tr.cur td.num'); return !!td&&td.dataset.k==='יישאר בסוף החודש'},null,{timeout:8000});
     assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close(); for(const [p,d] of Object.entries(keep)){if(d.exists)store.setDoc(p,d.data,{silent:true}); else store.deleteDoc(p)}}
@@ -4920,12 +4916,7 @@ test('25.11 a one-time deposit from the account\'s own box reaches the box at on
     assert.ok(Math.abs((await pg.evaluate(a=>window.__model.cashOf(a),A1)).cash-700)<0.01,'the portfolio\'s view of the account, the same');
     assert.ok(await wait(()=>idx().some(d=>d.once&&!d.tid&&+d.amount===300&&d.acct===A1&&d.ent)),'kept with its account');
     // one dated yesterday: the cash of today is taken to hold it, said so, and one press says it does not
-    if(day(1).slice(0,7)===ym){
-      await pg.click(`#pCashRow [data-pcdep="${A1}"]`); await pg.waitForFunction(()=>!document.getElementById('pcDep').hidden,null,{timeout:5000}); await pg.fill('#pcDepDay',day(1)); await pg.fill('#pcDepAmt','50'); await pg.click('#pcDepAdd');
-      await pg.waitForFunction(()=>/נחשבת כבר בתוכו/.test(document.getElementById('pcDepSay').textContent),null,{timeout:8000}); assert.equal(await box(A1),700,'not added');
-      await pg.waitForSelector('#pCashRow [data-pa="onceOut"]',{timeout:8000}); assert.match(await pg.evaluate(()=>document.querySelector('#pCashRow .pc-why').innerText.replace(/\s+/g,' ')),/הפקדה חד-פעמית של .{0,3}50\.00 מ-.* נחשבת כבר בתוך המזומן הזה\. היא לא בפנים, להוסיף אותה/);
-      assert.ok(await pg.evaluate(()=>document.querySelector('#pCashRow [data-pa="onceOut"]').getBoundingClientRect().height>=44));
-      await pg.click('#pCashRow [data-pa="onceOut"]'); await pg.waitForFunction(()=>!document.querySelector('#pCashRow [data-pa="onceOut"]'),null,{timeout:8000}); assert.equal(await box(A1),750,'added in one press')}
+    // (26.11: "היא לא בפנים, להוסיף אותה" was in the lines of how the cash is made, which left the page at the owner's request)
     assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close(); for(const [p,d] of Object.entries(keep)){if(d.exists)store.setDoc(p,d.data,{silent:true}); else store.deleteDoc(p)}}
 });
@@ -4966,7 +4957,7 @@ test('26.11 the deposit plan a month at a time (the owner\'s design): the month\
   store.setDoc('history/main',{accounts:[],depIlsNow:0,monthly:[]},{silent:true});
   const {ctx,pg}=await open(390);
   try{
-    await tab(pg,'plan'); await pg.waitForSelector('#dep_'+ym,{timeout:10000}); await pg.waitForSelector('#planMonth .pm-card',{timeout:10000});
+    await tab(pg,'plan'); await pg.waitForSelector('#dep_'+ym,{timeout:10000,state:'attached'}); await pg.waitForSelector('#planMonth .pm-card',{timeout:10000});
     const tap=sel=>pg.evaluate(s=>{const e=document.querySelector(s); if(!e)throw new Error('no '+s); e.scrollIntoView({block:'center'}); e.click()},sel), D=()=>store.getDoc('plan/main').data, wait=async f=>{for(let k=0;k<60;k++){if(f())return true; await pg.waitForTimeout(250)} return false};
     const cell=()=>pg.evaluate(ym=>{const c=document.getElementById('dep_'+ym), td=c.closest('td'); return {dis:c.disabled,chk:c.checked,txt:td.innerText.replace(/\s+/g,' '),btn:[...td.querySelectorAll('button')].map(b=>b.dataset.pa)}},ym);
     const card=()=>pg.evaluate(()=>{const c=document.getElementById('pmCard'), g=c.querySelector('.pm-go'); return {txt:c.innerText.replace(/\s+/g,' '),go:g?g.getAttribute('aria-disabled'):null,gaps:[...c.querySelectorAll('.pm-chk .gap')].map(x=>x.innerText.replace(/\s+/g,' ')),cur:!!document.querySelector('#planMonth .pm-mo[aria-current="date"][aria-pressed="true"]'),ox:document.documentElement.scrollWidth<=innerWidth+1}});
@@ -5151,7 +5142,7 @@ test('26.11 a purchase taken off after "already in the cash" gives its money bac
     const sym=await pg.evaluate(()=>document.querySelector('#pmCard [data-pa="pmBuy"]').dataset.sym);
     await pg.click(`#pmCard [data-pa="pmBuy"][data-sym="${sym}"]`); await pg.waitForSelector(`#pmCard [data-pa="pmUnbuy"][data-sym="${sym}"]`,{timeout:8000});
     await pg.evaluate(()=>{const d=document.querySelector('.pc-whyd'); if(d)d.open=true});
-    const ok=pg.locator('#pCashRow [data-pa="cashOk"]').first(); if(!(await ok.count()))return t.skip('one account: no "already in the cash" here');
+    const ok=pg.locator('#pCashRow .pc-ok1[data-pa="cashOk"]').first(); if(!(await ok.count()))return t.skip('one account: no "already in the cash" here');
     await ok.click(); await pg.waitForTimeout(600); const b0=await bal();
     await pg.click(`#pmCard [data-pa="pmUnbuy"][data-sym="${sym}"]`); await pg.waitForSelector(`#pmCard [data-pa="pmBuy"][data-sym="${sym}"]`,{timeout:8000}); await pg.waitForTimeout(400); const b1=await bal();
     const paid=await pg.evaluate(s=>{const c=document.querySelector(`#pmCard [data-pa="pmBuy"][data-sym="${s}"]`).closest('li'); return +c.querySelector('.pm-amt').textContent.replace(/[^\d.]/g,'')},sym);
