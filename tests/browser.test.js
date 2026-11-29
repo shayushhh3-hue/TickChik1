@@ -4782,40 +4782,36 @@ test('25.11 an account\'s box, the track\'s card and its table say one figure (a
     assert.deepEqual(pg.errs,[]);
   }finally{await o2.ctx.close(); for(const [p,d] of Object.entries(keep)){if(d.exists)store.setDoc(p,d.data,{silent:true}); else store.deleteDoc(p)}}
 });
-test('25.11 a month of the plan\'s table takes back a security (a "+" in every month up to this one, one press, undone in place), and on a phone a month\'s purchases are one list',T,async t=>{
+test('29.11 the month\'s card takes back a security: "+ להוסיף קנייה" in a month up to this one, one press marks it bought in that month, said with an undo; by keyboard too',T,async t=>{
   if(skip())return t.skip('no browser');
-  return t.skip('26.11: the table of the months, and with it the "+" of each month, left the page at the owner\'s request ("כל החודשים בטבלה להוריד")');
-  const keep={}; for(const p of ['plan/main','settings/main'])keep[p]=store.getDoc(p);
+  const keep={}; for(const p of ['plan/main','settings/main','history/main'])keep[p]=store.getDoc(p);
   const prevYm=(()=>{const d=new Date(new Date().toISOString().slice(0,7)+'-15T00:00:00Z'); d.setUTCMonth(d.getUTCMonth()-1); return d.toISOString().slice(0,7)})();
   // a plan that began last month, with nothing bought in it: the month the owner emptied
   const pl=JSON.parse(JSON.stringify(keep['plan/main'].data)); if(!(pl.items||[]).length)return t.skip('no plan in the fixture');
   Object.assign(pl,{start:prevYm,mode:'cheap',purchases:[],deposits:[],items:pl.items.map(x=>({sym:x.sym,status:x.status==='skip'?'skip':'todo',note:''}))}); delete pl.until; delete pl.zero; delete pl.acctZero; delete pl.round; store.setDoc('plan/main',pl,{silent:true});
+  store.setDoc('history/main',{accounts:[],depIlsNow:0,monthly:[]},{silent:true});
   for(const W of [390,1280]){
     store.setDoc('plan/main',pl,{silent:true}); const {ctx,pg}=await open(W);
     try{
-      await tab(pg,'plan'); await pg.waitForSelector(`#ladRows [data-ladadd="${prevYm}"]`,{timeout:10000});
-      const R=()=>pg.evaluate(ym=>{const b=document.querySelector('[data-ladadd="'+ym+'"]'), tr=b.closest('tr'), r=b.getBoundingClientRect(); return {txt:tr.innerText.replace(/\s+/g,' '),h:r.height,exp:b.getAttribute('aria-expanded'),name:b.getAttribute('aria-label'),ctl:b.getAttribute('aria-controls'),ticked:[...tr.querySelectorAll('input[data-buy]')].filter(x=>x.checked).map(x=>x.dataset.buy),chips:[...tr.querySelectorAll('.lad-pick [data-pa="addBuy"]')].map(x=>({sym:x.dataset.sym,h:x.getBoundingClientRect().height,dis:x.disabled}))}},prevYm);
-      let r=await R(); if(!r.ticked.length)assert.match(r.txt,/לא סומנה קנייה בחודש הזה/,'the emptied month says so: '+r.txt); assert.ok(r.h>=44,'a "+" a finger can press: '+r.h); assert.equal(r.exp,'false'); assert.match(r.name,/^להוסיף קנייה ל/); assert.equal(r.chips.length,0);
+      await tab(pg,'plan'); await pg.waitForSelector('#pmCard',{timeout:10000});
+      await pg.click(`[data-pa="pmSel"][data-ym="${prevYm}"]`); await pg.waitForSelector(`#pmCard [data-pmadd="${prevYm}"]`,{timeout:8000});
+      const R=()=>pg.evaluate(ym=>{const b=document.querySelector('[data-pmadd="'+ym+'"]'), r=b.getBoundingClientRect(); return {h:r.height,exp:b.getAttribute('aria-expanded'),name:b.getAttribute('aria-label'),ctl:b.getAttribute('aria-controls'),card:document.getElementById('pmCard').innerText.replace(/\s+/g,' '),chips:[...document.querySelectorAll('#pmAdd_'+ym+' [data-pa="addBuy"]')].map(x=>({sym:x.dataset.sym,h:x.getBoundingClientRect().height,dis:x.disabled}))}},prevYm);
+      let r=await R(); assert.match(r.card,/לא נרשמה קנייה בחודש הזה/,'the emptied month says so'); assert.ok(r.h>=44,'a finger: '+r.h); assert.equal(r.exp,'false'); assert.match(r.name,/^להוסיף קנייה ל/); assert.equal(r.chips.length,0);
       // by the keyboard: Enter opens, the focus goes into the list; Escape closes and returns it
-      await pg.focus(`[data-ladadd="${prevYm}"]`); await pg.keyboard.press('Enter'); await pg.waitForSelector(`#ladAdd_${prevYm} [data-pa="addBuy"]`,{timeout:5000});
-      r=await R(); assert.equal(r.exp,'true'); assert.equal(r.ctl,'ladAdd_'+prevYm); assert.ok(r.chips.length>=1&&r.chips.every(c=>c.h>=44&&!c.dis),'every security still to buy, a press each: '+JSON.stringify(r.chips));
-      await pg.waitForFunction(()=>!!(document.activeElement&&document.activeElement.closest('.lad-pick')),null,{timeout:3000});
-      await pg.keyboard.press('Escape'); await pg.waitForFunction(ym=>document.activeElement===document.querySelector('[data-ladadd="'+ym+'"]')&&document.activeElement.getAttribute('aria-expanded')==='false',prevYm,{timeout:3000});
+      await pg.focus(`[data-pmadd="${prevYm}"]`); await pg.keyboard.press('Enter'); await pg.waitForSelector(`#pmAdd_${prevYm} [data-pa="addBuy"]`,{timeout:5000});
+      r=await R(); assert.equal(r.exp,'true'); assert.equal(r.ctl,'pmAdd_'+prevYm); assert.ok(r.chips.length>=1&&r.chips.every(c=>c.h>=44&&!c.dis),'every security still to buy: '+JSON.stringify(r.chips));
+      await pg.waitForFunction(()=>!!(document.activeElement&&document.activeElement.closest('.pm-pick')),null,{timeout:3000});
+      await pg.keyboard.press('Escape'); await pg.waitForFunction(ym=>document.activeElement===document.querySelector('[data-pmadd="'+ym+'"]')&&document.activeElement.getAttribute('aria-expanded')==='false',prevYm,{timeout:3000});
       // one press returns one, into that month
-      await pg.click(`[data-ladadd="${prevYm}"]`); await pg.waitForSelector(`#ladAdd_${prevYm} [data-pa="addBuy"]`); const sym=(await R()).chips[0].sym, n0=(await R()).chips.length;
-      if(process.env.SHOT)await pg.screenshot({path:`${process.env.SHOT}/lad-add-${W}.png`});
-      await pg.click(`#ladAdd_${prevYm} [data-pa="addBuy"]`); await pg.waitForFunction(([ym,sy])=>{const c=document.querySelector('#ladRows [data-buy="'+sy+'"]'); return !!c&&c.checked&&c.dataset.ym===ym},[prevYm,sym],{timeout:8000});
-      r=await R().catch(()=>null); if(n0>1){assert.ok(r&&r.exp==='true'&&r.chips.length===n0-1,'the list stays open for the next one'); assert.ok(!r.chips.some(c=>c.sym===sym))}
+      await pg.click(`[data-pmadd="${prevYm}"]`); await pg.waitForSelector(`#pmAdd_${prevYm} [data-pa="addBuy"]`); const sym=(await R()).chips[0].sym;
+      if(process.env.SHOT)await pg.screenshot({path:`${process.env.SHOT}/pm-plus-${W}.png`});
+      await pg.click(`#pmAdd_${prevYm} [data-pa="addBuy"][data-sym="${sym}"]`);
+      let pu; for(let k=0;k<60&&!pu;k++){pu=(store.getDoc('plan/main').data.purchases||[]).find(x=>x.sym===sym); if(!pu)await pg.waitForTimeout(250)}
+      assert.ok(pu&&pu.month===prevYm&&+pu.paidIls>0,'a purchase of that month'); assert.equal(store.getDoc('plan/main').data.items.find(x=>x.sym===sym).pid,pu.id);
+      await pg.waitForFunction(sy=>[...document.querySelectorAll('#pmCard li.pm-buy')].some(li=>li.innerText.includes(sy)&&/נקנה/.test(li.innerText)),sym,{timeout:8000});
       assert.match(await pg.evaluate(()=>document.getElementById('toast').hidden?'':document.getElementById('toastMsg').textContent),/סומן כנקנה ב/,'said, with an undo');
-      let D, pu; for(let k=0;k<60&&!pu;k++){D=store.getDoc('plan/main').data; pu=(D.purchases||[]).find(x=>x.sym===sym); if(!pu)await pg.waitForTimeout(250)} assert.ok(pu&&pu.month===prevYm&&+pu.paidIls>0,'a purchase of that month'); assert.equal(D.items.find(x=>x.sym===sym).pid,pu.id);
-      // a tick taken off: back with one press
-      await pg.evaluate(sy=>document.querySelector('#ladRows [data-buy="'+sy+'"]').click(),sym); await pg.waitForFunction(()=>/הסימון של .* הוסר/.test(document.getElementById('toastMsg').textContent)&&!document.getElementById('toast').hidden,null,{timeout:5000});
-      assert.ok(await pg.evaluate(sy=>{const c=document.querySelector('#ladRows [data-buy="'+sy+'"]'); return !c||!c.checked||c.dataset.ym!==arguments[1]},sym),'off');
-      await pg.click('#toastUndo'); await pg.waitForFunction(([ym,sy])=>{const c=document.querySelector('#ladRows [data-buy="'+sy+'"]'); return !!c&&c.checked&&c.dataset.ym===ym},[prevYm,sym],{timeout:8000});
-      if(W<760){   // the phone: "קנייה" above the list, a row a security the width of the card, the price at its end
-        const L=await pg.evaluate(()=>{const tr=document.querySelector('#ladRows tr.cur')||document.querySelector('#ladRows tr'), td=tr.children[2], ck=[...td.querySelectorAll('.buys .ck')], bx=td.getBoundingClientRect(); return {bef:getComputedStyle(td,'::before').display,w:bx.width,ck:ck.map(c=>{const r=c.getBoundingClientRect(), i=c.querySelector('input').getBoundingClientRect(); return {w:r.width,h:r.height,i:i.width}}),over:document.documentElement.scrollWidth>innerWidth+1}});
-        assert.equal(L.bef,'block','the heading above the list'); assert.ok(!L.over,'nothing past the screen\'s edge'); assert.ok(L.ck.every(c=>c.w>=L.w-2&&c.h>=44&&c.i>=22),'a row a security: '+JSON.stringify(L));
-        if(process.env.SHOT){await pg.evaluate(()=>document.getElementById('ladRows').scrollIntoView({block:'start'})); await pg.screenshot({path:`${process.env.SHOT}/lad-phone.png`})}}
+      // the undo takes it back
+      await pg.click('#toastUndo'); let gone=false; for(let k=0;k<60&&!gone;k++){gone=!(store.getDoc('plan/main').data.purchases||[]).some(x=>x.sym===sym); if(!gone)await pg.waitForTimeout(250)} assert.ok(gone,'undone');
       assert.deepEqual(pg.errs,[]);
     }finally{await ctx.close()}
   }

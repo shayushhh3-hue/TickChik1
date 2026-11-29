@@ -2058,6 +2058,9 @@ html body #pmCard .btn.sm{min-height:44px!important}
 #pmCard .pm-ccy button{min-width:44px;min-height:38px;border:0;border-radius:8px;background:transparent;color:var(--ink2);font:600 16px var(--sans,inherit);cursor:pointer}
 #pmCard .pm-ccy button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgb(20 18 46 / .14)}
 #pmCard .pm-ccyn{margin:-4px 0 8px;font-size:12.5px;color:var(--ink2)}
+html body #pmCard .pm-plus,html body #pmCard .pm-plus[aria-expanded]{min-height:44px!important;width:auto!important;display:inline-flex;align-items:center;gap:4px;margin:8px 0 2px;padding:0 16px;border:1px solid var(--line)!important;border-radius:999px;background:var(--surface)!important;color:var(--accent-ink)!important;font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer} html body #pmCard .pm-plus[aria-expanded="true"]{border-color:var(--accent)!important}
+#pmCard .pm-pick{margin:6px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)} #pmCard .pm-pick>.nm{margin:0 0 8px;line-height:1.45}
+#pmCard .pm-chips{display:flex;flex-wrap:wrap;gap:8px} html body #pmCard .pm-chips .btn{min-height:44px!important;display:inline-flex;align-items:center;gap:6px;white-space:normal;text-align:start}
 html body #pmCard .pm-once{min-height:44px!important;display:inline-flex;align-items:center;margin:2px 0 6px;font-size:14px}
 .pm-dq .pm-dqr{flex-basis:100%;text-align:end;font-size:12.5px;color:var(--ink2)}
 /* 26.11 (the owner: "כמה מלל"): each thing once; what is not needed every month, folded */
@@ -21398,6 +21401,7 @@ function pmGaps(M){const G=[];
   const end=M.cur?M.now:M.close; if(end<-0.005)G.push({k:'neg',t:'היתרה בסוף החודש במינוס'});
   return G}
 // the month's card's money: shekels, or dollars at today's rate (PMCCY, kept on the device)
+var PMADD='';
 let PMCCY='ILS'; try{if(localStorage.getItem('tr_pm_ccy')==='USD')PMCCY='USD'}catch(e){}
 const ilsAll=ils;
 function pmMoney(){const fx=(Q&&+Q.usdIls)||0; if(PMCCY!=='USD'||!(fx>0))return ilsAll; const C=new Map(); return (x,d=0)=>{let f=C.get(d); if(!f){f=new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); C.set(d,f)} return '$'+f.format(Number(x)/fx)}}
@@ -21406,6 +21410,9 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function pmPxForm(x,day){const usd=secCcy(x.sym)==='USD', f=usd?fxOnDay(day||ilDay()):null, rate0=+x.fx>0&&x.fxDay===day?+x.fx:f?+f.fx:(+x.fx||0), pr=(()=>{try{return priceOf(x.sym)}catch(e){return null}})();
   const v=(id,d)=>PMPXV[id]!=null?PMPXV[id]:d, q0=+x.qty>0?+x.qty:'', p0=+x.px>0?+x.px:pr&&pr.px>0?Math.round(pr.px*100)/100:'', c=usd?'$':'₪', d0=v('pmPxD',day||ilDay()), fD=usd&&PMPXV.pmPxD&&PMPXV.pmPxR==null?fxOnDay(d0):null;
   return `<div class="pm-px" role="group" aria-label="עדכון המחיר והתאריך של ${esc(lab(x.sym))}"><label for="pmPxD">תאריך הקנייה<input type="date" id="pmPxD" max="${ilDay()}" value="${esc(d0)}"></label><label for="pmPxQ">כמות יחידות<input type="number" id="pmPxQ" inputmode="decimal" min="0" step="any" value="${esc(String(v('pmPxQ',q0)))}"></label><label for="pmPxP">מחיר ליחידה (${c})<input type="number" id="pmPxP" inputmode="decimal" min="0" step="any" value="${esc(String(v('pmPxP',p0)))}"></label>${usd?`<label for="pmPxR"><span id="pmPxRL">שער הדולר ב-${esc(dmyY(d0))}</span><input type="number" id="pmPxR" inputmode="decimal" min="0" step="any" value="${esc(String(v('pmPxR',fD?Math.round(fD.fx*1000)/1000:rate0?Math.round(rate0*1000)/1000:'')))}"></label>`:''}<p class="pm-pxn">${usd?'הסכום בשקלים לפי השער של יום הקנייה. ':''}${+S.minFeeIls>0?`כולל עמלה של ${ils(+S.minFeeIls)}. `:''}</p><div class="pm-pxa"><button type="button" class="btn sm pri" data-pa="pmPxSave" data-id="${esc(x.id)}">לשמור</button><button type="button" class="btn sm" data-pa="pmPx" data-id="${esc(x.id)}">ביטול</button></div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pmadd]'); if(!b)return; const ym=b.dataset.pmadd, was=PMADD===ym; PMADD=was?'':ym; try{render()}catch(x){}
+  setTimeout(()=>{const f=was?document.querySelector('[data-pmadd="'+ym+'"]'):((document.getElementById('pmAdd_'+ym)||{}).querySelector||(()=>null)).call(document.getElementById('pmAdd_'+ym),'button:not([disabled])'); if(f)try{f.focus({preventScroll:true})}catch(x){}},30)});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!PMADD||!(e.target.closest&&e.target.closest('.pm-pick')))return; const ym=PMADD; PMADD=''; try{render()}catch(x){} setTimeout(()=>{const t=document.querySelector('[data-pmadd="'+ym+'"]'); if(t)try{t.focus({preventScroll:true})}catch(x){}},30)});
 function pmRender(st,MON,X){
   const ils=pmMoney();   // 26.11: every sum of the month in the chosen currency
   const box=$('planMonth'); if(!box)return; const B=X.B;
@@ -21442,6 +21449,14 @@ function pmRender(st,MON,X){
     return `<li class="pm-buy">${logoHtml(sym,'pm-lg')}<div class="t"><b><bdi>${esc(lab(sym))}</bdi></b><small>${M.cur?'לקנות החודש':'מתוכנן'}${short?` · חסרים ${ils(c-M.now,2)}`:''}</small></div>
       <div class="e"><span class="pm-amt" style="color:var(--ink2)">${c!=null?ils(c,2):'—'}</span>${M.cur&&wr&&!short&&c!=null?`<button type="button" class="btn sm" data-pa="pmBuy" data-sym="${esc(sym)}" data-ym="${M.ym}" aria-label="סימנתי שקניתי ${esc(lab(sym))}">קניתי</button>`:''}</div></li>`};
   h+=`<h4 class="pm-h4">קניות</h4>`+(M.bought.length||M.plan.length?`<ul class="pm-buys">${M.bought.map(rowB).join('')}${M.plan.map(rowP).join('')}</ul>`:`<p class="nm" style="margin:0">${M.fut?'החודש הזה צובר: אין נייר שנכנס ביתרה.':'לא נרשמה קנייה בחודש הזה.'}</p>`);
+  // 29.11 (the owner: "תחזיר את ה'+' לכרטיס החודש"): in a month up to this one, open to changes, "+ להוסיף קנייה" opens the
+  // plan's securities still to buy that are not in this month already; one press marks one as bought in this month at
+  // today's price (the price and the day can be corrected after, in the purchase's row). It lived in the table of the
+  // months, which left the page; it is the month's own now
+  {const inM=new Set([...M.bought.map(x=>x.sym),...M.plan]), A=wr&&!M.fut&&!st.fixed&&!st.wait?PL.items.filter(i=>i.status==='todo'&&st.cost[i.sym]!=null&&!inM.has(i.sym)):[];
+   if(A.length){const open=PMADD===M.ym, mn=ymLong(M.ym);
+     h+=`<button type="button" class="lnk pm-plus" data-pmadd="${M.ym}" aria-expanded="${open}" aria-controls="pmAdd_${M.ym}" aria-label="להוסיף קנייה ל${esc(mn)}"><span aria-hidden="true">＋</span> להוסיף קנייה</button>`;
+     if(open)h+=`<div class="pm-pick" id="pmAdd_${M.ym}" role="group" aria-label="ניירות שאפשר לסמן כנקנו ב${esc(mn)}"><p class="nm">בחרו נייר, והוא יסומן כנקנה ב${esc(mn)} במחיר של היום. את המחיר והתאריך אפשר לתקן אחר כך בשורה שלו.</p><div class="pm-chips">${A.map(i=>{const c=st.cost[i.sym], short=M.cur&&c>M.now+0.005; return `<button type="button" class="btn sm" data-pa="addBuy" data-sym="${esc(i.sym)}" data-ym="${M.ym}"${short?' disabled':''}>${logoHtml(i.sym,'pm-lg')}<bdi>${esc(lab(i.sym))}</bdi> <span class="n">${ils(c,2)}</span>${short?' <span class="nm">חסר ביתרה</span>':''}</button>`}).join('')}</div></div>`}}
   // the end of the month: locked, or what is open before it can be
   if(M.lk){const at=M.L&&M.L.at?ilDay(M.L.at):'', v=M.L&&M.L.bal!=null?+M.L.bal:M.cur?M.now:M.close;
     h+=`<div class="pm-close" role="group" aria-label="יתרת סגירה"><span>יתרת סגירה</span><span class="v n">${v<0?'−':''}${ils(Math.abs(v),2)}</span></div><div class="pm-lkd"><span>🔒 ${at?'ננעל ב-'+esc(dmy(at)):'נעול'}</span>${canWrite?`<button type="button" class="lnk" data-pa="pmOpenAsk" data-ym="${M.ym}">לפתוח לשינויים</button>`:''}</div>`}
@@ -21525,7 +21540,7 @@ function planAct(a,d){
     const pp=mAllNow().pos.find(x=>x.sym===t.sym), paid=Math.round(cL*100)/100, rec={id,sym:t.sym,paidIls:paid,month:ym,at:now,...(lk0&&!lk0.open&&lk0.fx?{fx:lk0.fx}:{})};
     if(st.rot&&pp&&pp.pxIls>0){rec.qty=Math.round(paid/pp.pxIls*1e4)/1e4;rec.px=Math.round(pp.px*100)/100;rec.ccy=pp.ccy;rec.fx=Q.usdIls}
     if(!(+rec.fx>0)&&Q&&+Q.usdIls>0)rec.fx=+Q.usdIls; PL.purchases.push(rec);t.status='done';t.doneAt=now;t.note='';t.pid=id;
-    const sym=t.sym; LAD_UNDO={msg:`${lab(sym)} סומן כנקנה ב${ymShort(ym)}`,fn:()=>{LAD_QUIET=true; planAct('buyToggle',{sym,ym})}}; ladAddFocus(ym,sym)}
+    const sym=t.sym; LAD_UNDO={msg:`${lab(sym)} סומן כנקנה ב${ymShort(ym)}`,fn:()=>{LAD_QUIET=true; planAct('buyToggle',{sym,ym})}}; ladAddFocus(ym,sym); setTimeout(()=>{const L=document.getElementById('pmAdd_'+ym), f=(L&&L.querySelector('button:not([disabled])'))||document.querySelector('[data-pmadd="'+ym+'"]'); if(f)try{f.focus({preventScroll:true})}catch(x){}},60)}
   else if(a==='buyToggle'){const t=PL.items.find(i=>i.sym===d.sym);if(!t)return;
     if(t.status==='done'){const pid=t.pid||(PL.purchases.slice().reverse().find(x=>x.sym===t.sym)||{}).id, gone=PL.purchases.filter(x=>pid?x.id===pid:x.sym===t.sym), snap={pid:t.pid,doneAt:t.doneAt,note:t.note}, X=PL;
       if(gone.some(lockedOf)){lockNo();return}
@@ -33943,6 +33958,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-11-29.12',at:'2026-11-29',k:'add',t:'ה"+" חזר לכרטיס החודש',d:'בכל חודש עד החודש הנוכחי יש בכרטיס החודש "+ להוסיף קנייה": נפתחת רשימת הניירות בתוכנית שעוד לא נקנו, ולחיצה על נייר מסמנת אותו כנקנה באותו חודש, במחיר של היום. את המחיר והתאריך אפשר לתקן אחר כך בשורה שלו, ו"בטל" מיד אחרי מחזיר.',go:'plan'},
   {v:'2026-11-29.11',at:'2026-11-29',k:'fix',t:'הסבר לדוח רבעוני נכתב שוב',d:'ההסבר של צ׳יקו לדוח רבעוני של חברה שבתיק לא נכתב בחודש האחרון: התשובה נחתכה באמצע בכל פעם. התקלה תוקנה, וההסבר ייכתב מהדוח הבא.'},
   {v:'2026-11-29.10',at:'2026-11-29',k:'fix',t:'"מה החברה עושה" נכתב לכל חברה',d:'התיאור "מה החברה עושה" בדף של נייר לא נכתב לכחצי מהחברות, בלי הודעה. התקלה תוקנה, והתיאורים החסרים ייכתבו בימים הקרובים.'},
   {v:'2026-11-29.9',at:'2026-11-29',k:'change',t:'מקורות הנתונים: מדדי תל אביב ומטבעות',d:'מדדי ת״א 35 ות״א 90 נקראים בסימולים ש-Yahoo מכיר, וכל מטבע מומר דרך הדולר. האתר שואל פחות שאלות שאין להן תשובה.'},
