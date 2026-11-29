@@ -5069,7 +5069,10 @@ test('25.11 signing out is in the menu in its own words (asked once, by keyboard
       await pg.click('#tcErr .lnk'); await pg.waitForSelector('#tcFg',{timeout:5000}); await pg.click('#tcToLog'); await pg.waitForSelector('#tcLogin',{timeout:5000});
       // and the way back in still works (the day's look was this test's own: not kept with the account)
       await pg.evaluate(()=>localStorage.removeItem('tr_theme')); await pg.reload(); await pg.waitForSelector('#tcLogin',{timeout:20000});
-      await pg.fill('#tcEmail','owner@example.com'); await pg.fill('#tcPass','owner-pass-123'); await pg.click('#tcLogin button'); await pg.waitForFunction(()=>!document.getElementById('tcGate')&&/[₪$]\d/.test((document.getElementById('kTotal')||{}).textContent||''),null,{timeout:60000});
+      await pg.fill('#tcEmail','owner@example.com'); await pg.fill('#tcPass','owner-pass-123'); await pg.click('#tcLogin button'); await pg.waitForFunction(()=>!document.getElementById('tcGate')&&/[₪$]\d/.test((document.getElementById('kTotal')||{}).textContent||''),null,{timeout:60000})
+        // 29.11: this wait ran out on GitHub in runs 418 and 465 and passed between them; the cause is not known (not the sign-in brake: two
+        // misses a width here, cleared by the sign-in). A failure now says what the page showed: still the gate and its words, or the page without a value
+        .catch(async e=>{const d=await pg.evaluate(()=>({gate:!!document.getElementById('tcGate'),err:(document.getElementById('tcErr')||{}).textContent||'',btn:(document.querySelector('#tcLogin button')||{}).disabled,total:(document.getElementById('kTotal')||{}).textContent||'',page:document.body.dataset.page||''})).catch(x=>String(x)); throw new Error(e.message+' · the page then: '+JSON.stringify(d)+' · errors: '+JSON.stringify((pg.errs||[]).slice(0,3)))});
       assert.deepEqual(pg.errs,[]);
     }finally{await ctx.close()}
   }
