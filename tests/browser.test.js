@@ -1503,15 +1503,16 @@ test('a click on text inside a tab does not move the page',T,async t=>{
   assert.ok(r.y0>0); assert.equal(r.y1,r.y0); await ctx.close();
 });
 
-test('my portfolio: cards on a phone, a table on a wide screen; privacy and deletion live in the settings',T,async t=>{
+test('my portfolio: a holding is a card, on a phone and (29.11, the owner) on a wide screen too; privacy and deletion live in the settings',T,async t=>{
   if(skip())return t.skip('no browser');
   for(const W of [390,1280]){const {ctx,pg}=await open(W); await tab(pg,'mine'); await pg.waitForTimeout(400);
     // 13.11–17.11 (the owner): on a phone a holding is a card of one line; its actions are behind "⋯" and its fields behind "עוד"
-    if(W===390){await pg.click('#pfRows tr [data-pfdots]'); await pg.click('#pfRows tr [data-pfmore]'); await pg.waitForTimeout(150)}
+    // 29.11 (the owner: the computer's "התיק שלי" in the phone's design): the same card on a wide screen
+    await pg.click('#pfRows tr [data-pfdots]'); await pg.click('#pfRows tr [data-pfmore]'); await pg.waitForTimeout(150);
     const e=await pg.evaluate(()=>{const tr=document.querySelector('#pfRows tr'), r=tr.getBoundingClientRect();
       return {disp:getComputedStyle(tr).display,inside:[...tr.children].filter(td=>td.offsetParent).every(td=>{const c=td.getBoundingClientRect();return c.left>=r.left-1&&c.right<=r.right+1}),
         qty:document.querySelector('#pfRows [data-pf="qty"]').getBoundingClientRect().width,ox:document.documentElement.scrollWidth>innerWidth+1}});
-    if(W===390){assert.equal(e.disp,'grid'); assert.ok(e.qty>=90,'quantity is wide enough to read')} else assert.equal(e.disp,'table-row');
+    assert.equal(e.disp,'grid','a card at '+W+'px'); assert.ok(e.qty>=90,'quantity is wide enough to read');
     assert.ok(e.inside&&!e.ox);
     const where=await pg.evaluate(()=>['privPanel','srcPanel','princPanel','wipePanel'].map(id=>document.getElementById(id).closest('[data-pane]').dataset.pane));
     assert.deepEqual(where,['settings','settings','settings','settings']); await ctx.close()}
