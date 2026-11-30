@@ -1522,6 +1522,8 @@ td .lg.s{margin-inline-end:6px} .wt .lg.s{align-self:center}
 .wrap[dir=ltr] textarea,.wrap[dir=ltr] .pf input.t{direction:ltr;unicode-bidi:plaintext}
 .wrap[dir=ltr] .chat-send svg{transform:scaleX(-1)}
 .fithero .btn{align-self:flex-start}
+.fithero .fh-no{color:var(--ink2)} .fithero .fh-how>summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--accent-ink);cursor:pointer} .fithero .fh-how>span{display:block}
+html body .pane .fit-more.fit-more{min-height:48px!important;width:100%;margin-top:12px}
 
 /* v123: header buttons, the assistant's opening, the report viewer, the glossary, the personal watch list */
 .hbtn{font:inherit;font-size:12.5px;font-weight:600;color:var(--ink2);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:4px 10px;min-height:34px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
@@ -30151,7 +30153,7 @@ document.addEventListener('keydown',e=>{if(!e.target||e.target.id!=='secChart'||
   else if(e.key==='PageUp')i=Math.min(n-1,i+10); else if(e.key==='PageDown')i=Math.max(0,i-10); else if(e.key==='Escape'){secHoverOff(); return} else return;
   e.preventDefault(); SECHOV=i; drawSec()});
 // ---- "what fits my portfolio": every security with figures, ranked by the viewer's own rules (not a buy call) ----
-let FIT=null, FITLOAD=null, SV='search', FITG='', FITHELD=false, FITN=60, FITK='stock';
+let FIT=null, FITLOAD=null, SV='search', FITG='', FITHELD=false, FITN=10, FITK='stock';   // 30.11: ten at first (it was sixty: 38 phone-screens)
 let WV='mine'; try{if(localStorage.getItem('tr_wv')==='all')WV='all'}catch(e){}
 function wvSet(v){WV=v==='all'?'all':'mine'; try{localStorage.setItem('tr_wv',WV)}catch(e){} const a=$('wAll'), b=$('wMine'); if(a)a.hidden=WV!=='all'; if(b)b.hidden=WV==='all'; for(const x of document.querySelectorAll('#wView [data-wv]'))x.setAttribute('aria-pressed',String(x.dataset.wv===WV));
   if(WV==='all'){try{renderFit(); Promise.all([loadSymDb(),loadFit(),loadAllQ()]).then(()=>{try{renderFit()}catch(e){}})}catch(e){}} else{try{renderCands(mAllNow())}catch(e){}}}
@@ -30269,17 +30271,17 @@ function renderFit(){
   const fundRow=r=>{const f=r.f,tier=f.score>=70?'hi':f.score>=50?'mid':'lo', pr=priceOf(r.k);
     return `<button type="button" class="fitrow" data-open="${esc(r.k)}"><span class="sc ${tier}" aria-label="התאמה ${f.score} מתוך 100">${f.score}</span>${logoHtml(r.k)}<span class="nm"><b><bdi>${esc(r.name)}</bdi>${f.held?' <span class="tag">בתיק</span>':''}</b><span><i dir="ltr">${esc(r.sym)}</i> · ${FUNDK[r.kind]}${r.g?' · '+esc(GROUPS[r.g]):''}</span><span class="why">${esc(f.why.slice(0,2).join(' · '))}</span></span><span class="px">${pr?fmtPx(pr.px,pr.ccy):''}</span></button>`};
   if(FITK==='fund'){const hi2=fr.filter(r=>r.f.score>=70).length;
-    const heroF=`<div class="fithero"><b>${fr.length} קרנות מדורגות לפי מה שהן מוסיפות לתיק שלך${hi2?', '+hi2+' מהן מתאימות מאוד':''}.</b><span>הניקוד: מה הקרן מוסיפה (פער מהיעד, פיזור) עד 40, חפיפה למה שכבר בתיק עד 20, התאמה לסוג המשקיע שבחרת עד 25, והמטבע עד 15. דמי ניהול לא נספרים, כי אין לדף מקור להם. זה דירוג התאמה, לא המלצה לקנות.</span><div style="margin-top:6px">${askBtn}</div></div>`;
+    const heroF=`<div class="fithero"><b>${fr.length} קרנות מדורגות לפי מה שהן מוסיפות לתיק שלך${hi2?', '+hi2+' מהן מתאימות מאוד':''}.</b><span class="fh-no">דירוג התאמה לפי הכללים שלך, לא המלצה לקנות.</span><details class="fh-how"><summary>איך הדירוג מחושב</summary><span>הניקוד: מה הקרן מוסיפה (פער מהיעד, פיזור) עד 40, חפיפה למה שכבר בתיק עד 20, התאמה לסוג המשקיע שבחרת עד 25, והמטבע עד 15. דמי ניהול לא נספרים, כי אין לדף מקור להם. זה דירוג התאמה, לא המלצה לקנות.</span></details><div style="margin-top:6px">${askBtn}</div></div>`;
     const fgs=[...new Set(fitFunds(m).map(r=>r.g).filter(Boolean))];
     const chipsF=`<div class="chips" role="group" aria-label="קבוצה"><button type="button" class="chip" data-fg="" aria-pressed="${!FITG}">הכל</button>${Object.keys(GROUPS).filter(g=>g!=='cash'&&fgs.includes(g)).map(g=>`<button type="button" class="chip" data-fg="${g}" aria-pressed="${FITG===g}">${GROUPS[g]}</button>`).join('')}</div>
       <div class="chips" role="group" aria-label="סינון"><button type="button" class="chip" data-fh="0" aria-pressed="${!FITHELD}">לא בתיק</button><button type="button" class="chip" data-fh="1" aria-pressed="${FITHELD}">כולל מה שבתיק</button></div>`;
-    box.innerHTML=heroF+kindChips+chipsF+`<div class="wgrid">${fr.slice(0,FITN).map(wcFundH).join('')||'<div class="empty">אין קרנות בסינון הזה.</div>'}</div>`; return}
-  const hero=`<div class="fithero"><b>${n} ניירות מדורגים לפי כמה הם מתאימים לתיק שלך${hi?', '+hi+' מהם מתאימים מאוד':''}.</b><span>${fitHeroTxt()} ${uni?`יש נתונים ל-${total} מתוך ${uni} ניירות ברשימה; הנתונים מושלמים בהדרגה, כל שעתיים.`:`יש נתונים ל-${total} ניירות; ${FIT&&rsStale(FIT.updatedAt)?'':'הרשימה מתרחבת בהדרגה.'}`}${when?(FIT&&rsStale(FIT.updatedAt)?' הנתונים נכונים ל-'+when+' ולא מתעדכנים כרגע.':' עודכן '+when+'.'):''} זה דירוג התאמה, לא המלצת קנייה.</span>${!hasRisk()&&canWrite?'<button class="btn sm" type="button" data-prof="edit">להתאים לסוג המשקיע שלי</button>':''}</div>`;
+    box.innerHTML=heroF+kindChips+chipsF+`<div class="wgrid">${fr.slice(0,FITN).map(wcFundH).join('')||'<div class="empty">אין קרנות בסינון הזה.</div>'}</div>`+(fr.length>FITN?`<button type="button" class="btn fit-more" id="fitMore">להציג עוד ${Math.min(20,fr.length-FITN)} (מתוך ${fr.length})</button>`:''); return}
+  const hero=`<div class="fithero"><b>${n} ניירות מדורגים לפי כמה הם מתאימים לתיק שלך${hi?', '+hi+' מהם מתאימים מאוד':''}.</b><span class="fh-no">דירוג התאמה לפי הכללים שלך, לא המלצת קנייה.</span><details class="fh-how"><summary>איך הדירוג מחושב</summary><span>${fitHeroTxt()} ${uni?`יש נתונים ל-${total} מתוך ${uni} ניירות ברשימה; הנתונים מושלמים בהדרגה, כל שעתיים.`:`יש נתונים ל-${total} ניירות; ${FIT&&rsStale(FIT.updatedAt)?'':'הרשימה מתרחבת בהדרגה.'}`}${when?(FIT&&rsStale(FIT.updatedAt)?' הנתונים נכונים ל-'+when+' ולא מתעדכנים כרגע.':' עודכן '+when+'.'):''} זה דירוג התאמה, לא המלצת קנייה.</span></details>${!hasRisk()&&canWrite?'<button class="btn sm" type="button" data-prof="edit">להתאים לסוג המשקיע שלי</button>':''}</div>`;
   const lab=k=>{const c=figs[k];const r=c&&c.rating?RATE_HE[c.rating]||c.rating:'';return r};
   const mg0=+(S.rules||{}).maxGroup||40, tsum0=Object.values(S.targets||{}).reduce((t,x)=>t+(+x||0),0);
   const list=rows.slice(0,FITN).map(r=>wcCardH({...r,wy:fitCon(r,m),under:tsum0>0&&(+S.targets[r.f.g]||0)-r.f.w>=2?(+S.targets[r.f.g]||0)-r.f.w:0},m,null,mg0)).join('');
   const fundsAll=FITK==='all'?`<div class="row" style="margin:14px 0 8px"><h3>קרנות שיכולות להתאים</h3><span class="sub">${Math.min(8,fr.length)} מתוך ${fr.length}</span></div><div class="wgrid">${fr.slice(0,8).map(wcFundH).join('')||'<div class="empty">אין קרנות בסינון הזה.</div>'}</div>`:'';
-  box.innerHTML=hero.replace('</div>',`<div style="margin-top:6px">${askBtn}</div></div>`)+kindChips+chips+fitcH(secsAll)+(fitcOn()?`<p class="nm" style="margin:0 0 6px">${rows.length} מתוך ${before} עומדים בקריטריונים שלך.</p>`:'')+`<div class="wgrid">${list||'<div class="empty">אין עדיין ניירות עם נתונים בסינון הזה.</div>'}</div>`+(rows.length>FITN?`<button type="button" class="btn" id="fitMore">להציג עוד ${Math.min(60,rows.length-FITN)}</button>`:'')+fundsAll;
+  box.innerHTML=hero.replace('</div>',`<div style="margin-top:6px">${askBtn}</div></div>`)+kindChips+chips+fitcH(secsAll)+(fitcOn()?`<p class="nm" style="margin:0 0 6px">${rows.length} מתוך ${before} עומדים בקריטריונים שלך.</p>`:'')+`<div class="wgrid">${list||'<div class="empty">אין עדיין ניירות עם נתונים בסינון הזה.</div>'}</div>`+(rows.length>FITN?`<button type="button" class="btn fit-more" id="fitMore">להציג עוד ${Math.min(20,rows.length-FITN)} (מתוך ${rows.length})</button>`:'')+fundsAll;
 }
 // "מה מתאים לתיק" is a tab of its own in the research group (25.10); the search keeps only the search
 document.addEventListener('input',ev=>{const el=ev.target; if(!el||!el.dataset||!el.dataset.fitc||!el.closest('#fitBox2'))return; FITC[el.dataset.fitc]=el.value; try{localStorage.setItem('tr_fitc',JSON.stringify(FITC))}catch(e){} clearTimeout(renderFit.t); renderFit.t=setTimeout(()=>{const a=document.activeElement, k=a&&a.dataset&&a.dataset.fitc; renderFit(); if(k){const e2=document.querySelector(`#fitBox2 [data-fitc="${k}"]`); if(e2)e2.focus({preventScroll:true})}},400)});
@@ -30323,7 +30325,7 @@ function srchBoot(){
     const fk=e.target.closest('[data-fk]');if(fk){FITK=fk.dataset.fk;try{localStorage.setItem('tr_fitk',FITK)}catch(x){}renderFit();return}
     if(e.target.closest('#fitAsk'))return;
     const hh=e.target.closest('[data-fh]');if(hh){FITHELD=hh.dataset.fh==='1';renderFit();return}
-    if(e.target.closest('#fitMore')){FITN+=60;renderFit();return}
+    if(e.target.closest('#fitMore')){FITN+=20;renderFit();return}
     const o=e.target.closest('[data-open]');if(o){showTab('search',true);setSV('search');openSec(o.dataset.open)}});
   SV='search';
   // 11.11: the history's popstate is handled by navPop (with the screens)
@@ -34073,6 +34075,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-11-30.6',at:'2026-11-30',k:'change',t:'מניות במעקב: הדירוג בעשרות, לא בבת אחת',d:'ב"כל הדירוג" מוצגים עשרת הניירות הראשונים, ועוד עשרים בכל לחיצה (היו שישים בבת אחת). ההסבר איך הדירוג מחושב מקופל, והשורה "דירוג התאמה, לא המלצה" נשארת מול העיניים.',go:'watch'},
   {v:'2026-11-30.5',at:'2026-11-30',k:'change',t:'קריאת הידיעות בצ׳יקו כובתה, כדי לחסוך',d:'צ׳יקו כבר לא קורא את הכתבות: לא את הידיעות על המניות ולא את הכלליות, לא את חדשות העולם, לא את הסיכום של השווקים, לא את "הסיפור מאחורי הכותרת" ולא את הקשר בין אירוע לכל נכס. הידיעות עדיין נאספות ומוצגות, עם הכותרת המקורית וקריאה פשוטה לפי הכללים, וההתראות ממשיכות לפי הכותרות. השיחה עם צ׳יקו, קריאת הדוחות והסבר הדוח של חברה לא השתנו. בעל האתר יכול להחזיר את הקריאה עם המשתנה NEWS_AI=1 בשרת.',go:'news'},
   {v:'2026-11-30.4',at:'2026-11-30',k:'change',t:'התראות: קודם מה שדורש תשומת לב',d:'מסך ההתראות נפתח עם עד חמש התראות שדורשות תשומת לב. עדכונים על אירועים שכבר ראית מקופלים בשורה אחת, והמספר ליד "לא נקראו" סופר רק את מה שדורש תשומת לב.',go:'alrules'},
   {v:'2026-11-30.3',at:'2026-11-30',k:'change',t:'קרן היא לא "נייר בודד"',d:'הכלל של מקסימום לנייר בודד חל עכשיו על מניות בלבד, והכלל של מקסימום לקבוצה על קבוצות של מניות. קרן מפוזרת (קרן כספית, קרן שעוקבת אחרי מדד) שהיא חלק גדול מהתיק כבר לא נספרת כריכוז, לא בהתראות ולא בציון בריאות התיק.',go:'risk'},
