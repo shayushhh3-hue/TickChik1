@@ -5178,6 +5178,12 @@ test('26.11 one ledger of the cash: an opening point, then every deposit and pur
     near(ex.ils,1200,'אקסלנס, its shekels'); near(ex.usd,100,'and its dollars'); near(bl.ils,0,'בלינק has no shekels'); near(bl.usd,uB,'בלינק\'s dollars: $50, and ₪300 at the day\'s rate');
     const want=fx=>({exc:1200+100*fx,blink:uB*fx});
     let W=want(fx0); near(await cashOf('exc'),W.exc,'אקסלנס\'s own view'); near(await cashOf('blink'),W.blink,'בלינק\'s own view'); near(await cashOf('all'),W.exc+W.blink,'the whole portfolio');
+    // 30.11 (the owner, in a partner's portfolio: "the cash on the home says one thing, and in the portfolio and the deposit
+    // plan another"): "התיק שלי" says the same cash, account by account and together (it summed the cash as it was given,
+    // without what was marked since); the fields under "עריכה" stay the cash as given, and a line says so
+    await tab(pg,'mine'); await pg.waitForFunction(()=>/יחד/.test((document.getElementById('cashSum')||{}).textContent||''),null,{timeout:10000});
+    {const cs=await pg.evaluate(()=>({t:document.getElementById('cashSum').textContent,why:!document.getElementById('cashWhy').hidden})), n=[...cs.t.matchAll(/₪([\d,]+)/g)].map(m=>+m[1].replace(/,/g,''));
+      assert.deepEqual(n,[Math.round(W.exc),Math.round(W.blink),Math.round(W.exc+W.blink)],'the ledger\'s figures, not the cash as it was given: '+cs.t); assert.equal(cs.why,true,'and it says the fields hold the cash as given')}
     // the plan: the boxes, "כל המזומן", and the stocks track's card (בלינק\'s, said so)
     await tab(pg,'plan'); await pg.click('[data-track="stocks"]'); await pg.waitForSelector('#pCashRow [data-pcdep="blink"]',{timeout:10000});
     const box=a=>pg.evaluate(a=>document.querySelector(`#pCashRow [data-pcdep="${a}"]`).closest('.pc-b').querySelector('b').textContent,a).then(num), allBox=()=>pg.evaluate(()=>document.querySelector('#pCashRow .pc-b.all b').textContent).then(num), card=()=>pg.evaluate(()=>document.querySelector('#planAns .ps-bal b').textContent).then(num);

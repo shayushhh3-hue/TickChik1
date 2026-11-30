@@ -4203,6 +4203,7 @@ html body[data-page="overview"] #ovTabs#ovTabs button.ov-here{background:var(--a
   html body .cash-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   html body .cash-row h3{margin:0}
   html body .cash-sum{color:var(--muted);font-size:14px}
+  html body .cash-why{margin:4px 0 0;color:var(--muted);font-size:13px;line-height:1.5}   /* 30.11: the cash line says the ledger's figure; the fields are the cash as given */
   html body .cash-ed{margin-inline-start:auto;min-height:44px;font-size:15px}
   html body .pf-all-b,html body .cash-ed{background:none!important;border:0!important;box-shadow:none!important;color:var(--accent-ink)!important;padding:0 8px!important;font-weight:500!important;width:auto!important}
   html body #cashP:not(.open) #cashForm{display:none!important}
@@ -6121,6 +6122,7 @@ html[data-theme="dark"] .wi-past{background:#422c06;color:#fde68a;border-color:#
       </div>
       <div class="panel cash-p" id="cashP" data-mvp="hold">
         <div class="cash-row"><h3>מזומן בחשבונות</h3><span class="cash-sum" id="cashSum"></span><button type="button" class="lnk cash-ed" id="cashEd" aria-expanded="false" aria-controls="cashForm">עריכה</button></div>
+        <p class="cash-why" id="cashWhy" hidden>כולל מה שסומן בתוכנית ההפקדה מאז המזומן שנמסר. ב"עריכה" מופיע המזומן כפי שנמסר.</p>
         <div class="form" id="cashForm" style="margin-top:8px"></div>
       </div>
       <div class="acts"><button class="btn" id="btnPfReset" type="button">בטל שינויים</button><button class="btn pri" id="btnPfSave" type="button">שמור את התיק</button></div>
@@ -26536,7 +26538,7 @@ function heatRender(){
   box.innerHTML=T.map(({p,x,y,w,h})=>{const c=heatPl(p), k=c==null?0:Math.min(1,Math.abs(c)/HEAT_CAP), mix=Math.round(22+k*78), flat=c==null||Math.abs(c)<0.05, col=flat?'var(--heat-0)':`color-mix(in oklab, var(${c>0?'--gain':'--loss'}) ${mix}%, var(--surface))`;
     const sh=Math.round(p.val/tot*1000)/10, pct=c==null?'אין עלות':sg(c,1), name=lab(p.sym);
     const aria=`${p.name&&p.name!==p.sym?p.name+' ('+name+')':name}: ${sh}% מהתיק, ${c==null?'אין מחיר עלות':pct+' ממחיר העלות'}${p.dayPct==null?'':', היום '+sg(p.dayPct,2)}`;
-    // one size for every square (a long name of several words on two lines); heatFit() scales it to the square's room.
+    // one size for every square (a long name of several words on two lines); heatFit() scales it to the square's room.
     // A square under 24px a side is not a control (too small to press); a small square has a thinner frame
     const words=name.split(/\s+/), two=name.length>9&&words.length>1, per=two?Math.min(...words.slice(1).map((_,i)=>Math.max(words.slice(0,i+1).join(' ').length,words.slice(i+1).join(' ').length))):name.length, tiny=w<24||h<24, link=SECKEY.test(p.sym)&&!tiny, slim=Math.min(w,h)<44;
     let has=false; try{has=!!(lgPos(p.sym)||(/^TLV:/.test(p.sym)&&lgPos(p.sym.slice(4))))}catch(e){}
@@ -26597,9 +26599,17 @@ function mineDeck(){
     const inA=MINE_AF==='all'||r.dataset.acct===MINE_AF; r.classList.toggle('af-out',!inA); if(!inA){r.classList.remove('pf-cut'); continue}
     total++; r.classList.toggle('pf-cut',!MINE_ALL&&total>8&&!r.classList.contains('open')&&!r.classList.contains('acts-open'))}
   const b=$('pfAllB'); if(b){b.hidden=total<=8; b.textContent=MINE_ALL?'להציג רק 8':'להציג את כל '+total}
-  const cs=$('cashSum'); if(cs){const C=DRAFT.cash||{}, fx=Q?Q.usdIls:3.3; let c=0, na=0; for(const a of Object.keys(C)){const v=(+C[a].ILS||0)+(+C[a].USD||0)*fx; c+=v; if(v>0)na++}
-    const one=a=>(+C[a].ILS||0)+(+C[a].USD||0)*fx;   // 24.11 (the owner): each account's cash by its name, then together
-    cs.textContent=c>0?(na>1?Object.keys(C).filter(a=>one(a)>0).map(a=>acctName(a)+' '+ils(one(a))).join(' · ')+' · יחד '+ils(c):ils(c)):'אין'}
+  // 30.11 (the owner, in a partner's portfolio: "the cash on the home says one thing, and here and in the deposit plan
+  // another: one figure everywhere"): this line summed the cash as it was given (typed, or read from a statement), while
+  // the home, the portfolio's value and the plan say that figure with what was marked since (cashLedger). It says the
+  // ledger's figure too; an account whose fields are being edited now says what was typed, which is what a save will keep.
+  // The fields under "עריכה" stay the cash as given, and one short line says so when the two differ
+  const cs=$('cashSum'); if(cs){const C=DRAFT.cash||{}, fx=Q?Q.usdIls:3.3, typed=a=>C[a]?(+C[a].ILS||0)+(+C[a].USD||0)*fx:0;
+    let ids=Object.keys(C); try{ids=[...new Set([...ids,...acctIds()])]}catch(e){}
+    let diff=false; const one=a=>{const v=typed(a); let g=null; try{g=acctCash(a)}catch(e){} if(g==null||Math.abs(v-g)>=0.005)return v; let n=v; try{n=acctNow(a)}catch(e){} if(Math.abs(n-v)>=0.5)diff=true; return n};
+    const V=ids.map(a=>[a,one(a)]).filter(x=>Math.abs(x[1])>=0.005), c=V.reduce((t,x)=>t+x[1],0);   // 24.11 (the owner): each account's cash by its name, then together
+    cs.textContent=V.length?(V.length>1?V.map(([a,v])=>acctName(a)+' '+ils(v)).join(' · ')+' · יחד '+ils(c):ils(c)):'אין';
+    const cw=$('cashWhy'); if(cw)cw.hidden=!diff}
 }
 document.addEventListener('click',ev=>{const t=ev.target; if(!t||!t.closest)return;
   const menu=$('mineAddM'), btn=$('mineAdd'), shut=()=>{if(menu&&!menu.hidden){menu.hidden=true; if(btn)btn.setAttribute('aria-expanded','false')}};
@@ -34110,6 +34120,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-11-30.9',at:'2026-11-30',k:'fix',t:'מזומן בחשבונות: אותו מספר בכל מקום',d:'ב"התיק שלי", השורה "מזומן בחשבונות" מציגה עכשיו את אותו מזומן שמוצג בבית ובתוכנית ההפקדה: המזומן שנמסר, עם ההפקדות והקניות שסומנו מאז. קודם היא הציגה רק את המזומן כפי שנמסר, ולכן הסכום היה שונה.',go:'mine'},
   {v:'2026-11-30.8',at:'2026-11-30',k:'change',t:'תוכנית ההפקדה: "הבא ברשימה שלך"',d:'השורה על הנייר הבא בתור מציגה עכשיו רק את מה שברשימה שלך. היא לא מחשבת אם היתרה מספיקה לקנייה, והיא לא ממליצה על קנייה.',go:'plan'},
   {v:'2026-11-30.7',at:'2026-11-30',k:'add',t:'התראה על מחיר שלא מתעדכן',d:'כל נייר בתיק נבדק לפי התאריך של המחיר האמיתי האחרון שלו. אם עברו שני ימי מסחר בלי מחיר חדש, הבית מראה אילו ניירות ומאיזה תאריך, וב"התראות" מופיעה שורה עם המקור. זה כולל גם קרנות שמוצגות לפי הערכה מהמדד, כשהמחיר הרשמי שלהן ממאיה נתקע.',go:'ov'},
   {v:'2026-11-30.6',at:'2026-11-30',k:'change',t:'מניות במעקב: הדירוג בעשרות, לא בבת אחת',d:'ב"כל הדירוג" מוצגים עשרת הניירות הראשונים, ועוד עשרים בכל לחיצה (היו שישים בבת אחת). ההסבר איך הדירוג מחושב מקופל, והשורה "דירוג התאמה, לא המלצה" נשארת מול העיניים.',go:'watch'},
