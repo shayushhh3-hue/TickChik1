@@ -42,7 +42,7 @@ before(async()=>{
     res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify({id:'m1',type:'message',content:[{type:'text',text:'{"ok":true}'}],stop_reason:'end_turn',usage:{input_tokens:100,output_tokens:20}}))});
   await new Promise(r=>claudeSrv.listen(0,'127.0.0.1',r));
   process.env.ANTHROPIC_BASE_URL='http://127.0.0.1:'+claudeSrv.address().port;
-  process.env.ANTHROPIC_API_KEY='sk-test'; process.env.NEWS_AI='1';   // 30.11: the news are read here with the stand-in
+  process.env.ANTHROPIC_API_KEY='sk-test'; process.env.NEWS_AI='all';   // 30.11: the news are read here with the stand-in (every article, as these tests were written; the economical way is tests/newspick.test.js)
   process.env.OWNER_EMAIL='owner@example.com'; process.env.OWNER_PASSWORD='owner-pass-123'; process.env.AI_DAILY_LIMIT='3';
 });
 after(()=>claudeSrv.close());

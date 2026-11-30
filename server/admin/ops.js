@@ -15,6 +15,8 @@ import {aiPrices} from './metrics.js';
 import {runLog} from './runs.js';
 import {CONSIST_DOC} from '../consist.js';
 import {silentJobs} from '../health.js';
+import {newsAiMode, newsReadCap} from '../newsx.js';
+import {worldTopCap, worldCritExtra, worldCap} from '../worldnews.js';
 
 const meta=(store,k,d=null)=>{try{return JSON.parse(store.getMeta(k)||'null')??d}catch(e){return d}};
 const today=()=>ilParts(new Date()).iso;
@@ -180,7 +182,16 @@ export function newsOps(store){
   sources.push({k:'x',name:'פוסטים מ-X',off:!process.env.X_BEARER_TOKEN,ok:XT?XT.ok:null,items:XT?XT.items:null,at:XT&&XT.at,first:XT&&(XT.first||XT.stopped)});
   // 4.11: an error note starts with the ticker that failed ("FORTY: HTTP 429"); a ticker can tell whose portfolio it is
   for(const x of sources)if(x.first)x.first=String(x.first).replace(/^[A-Z0-9.\-^=]{1,12}:\s*/,'נייר אחד: ');
-  return {at:new Date().toISOString(),sources,
+  // 30.11: the way the news are read (off, economical, all) and, in the economical way, the day's use of each cap and the
+  // last choice (what was gathered, joined into stories, left out and why). Counts only: no article and nobody's holdings
+  const eco=(()=>{const mode=newsAiMode(null), day=new Date().toISOString().slice(0,10), n=k=>+(store.getMeta(k+':'+day)||0); let pick=null; try{pick=JSON.parse(store.getMeta('worldPick:'+day)||'null')}catch(e){}
+    const RD=store.getDoc('research/impactrel').data||{};
+    return {mode,keyOff:!process.env.ANTHROPIC_API_KEY,
+      world:{cap:mode==='eco'?worldTopCap():worldCap(),used:n('worldRead'),crit:n('worldCrit'),critCap:worldCritExtra(),pick},
+      news:{cap:newsReadCap(),used:n('newsxRead'),last:XS&&XS.eco||null,sibs:XS&&XS.sibs||0},
+      now:{cap:+process.env.NEWS_NOW_CAP||(mode==='eco'?30:500),used:n('newsxNow')},
+      rel:{cap:+process.env.IMPACT_REL_DAY_CAP||(mode==='eco'?60:400),used:RD.day===day?+RD.used||0:0}}})();
+  return {at:new Date().toISOString(),sources,eco,
     articles:{total:all.length,company:items.length,general:gen.length,dup,noSrc,pubs:Object.entries(pubs).map(([p,n])=>({p,n})).sort((a,b)=>b.n-a.n).slice(0,15),newest:all.map(a=>a.at||a.seen).filter(Boolean).sort().pop()||null,updatedAt:N.updatedAt||null},
     reading:{total:R.length,ai:ai.length,rules:rules.length,waiting:XS?XS.waiting:null,read:XS?XS.read:null,fail:XS?XS.fail:null,first:XS&&XS.first,stopped:XS&&XS.stopped,at:XS&&XS.at,seconds:XS&&XS.seconds,keyOff:!process.env.ANTHROPIC_API_KEY},
     impact:{events3:evs.size,withCompanies:ai.filter(x=>(x.aff||[]).length).length,unlinked,unknownSym,crit:R.filter(x=>x.level==='crit').length,imp:R.filter(x=>x.level==='imp').length},

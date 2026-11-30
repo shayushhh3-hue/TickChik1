@@ -14,6 +14,7 @@ import {fileURLToPath} from 'node:url';
 import {fh, fhKey, fhNews} from './finnhub.js';
 import {xArticles} from './xfeed.js';
 import {fedNews} from './sources.js';
+import {coPick} from './newspick.js';
 
 export const NEWSX_DOC='research/newsx';
 const DAY=864e5;
@@ -228,8 +229,21 @@ import {aiMeter} from './admin/counter.js';
 // by) runs only when NEWS_AI is set (1, on, true) in the server's environment. Off, the news are still gathered and read
 // by the rules from their headlines, as with no key; nothing else that uses Claude (צ׳יקו's chat, the statements, the
 // companies' reports) is touched. A test's own reader (ask) is not the server's key and is not switched off
-export const newsAiOn=(env=process.env)=>/^(1|on|true|yes)$/i.test(String(env.NEWS_AI||'').trim());
+export const newsAiOn=(env=process.env)=>/^(1|on|true|yes|eco|all)$/i.test(String(env.NEWS_AI||'').trim());
 export const newsAi=(ask,env=process.env)=>!!ask||(newsAiOn(env)&&!!env.ANTHROPIC_API_KEY);
+// 30.11, later the same day (the owner's brief: "מעבר ממערכת חדשות רחבה... למערכת מודיעין פיננסי ממוקדת... רק האירועים שנבחרו
+// יעברו ניתוח AI"): switched on, the reading is the ECONOMICAL one. The rules choose first (server/newspick.js) and Claude
+// reads only what was chosen: the world's short list of the day (server/worldnews.js: WORLD_TOP_DAY_CAP, 11; a critical
+// story may go beyond it), the events of the shares people hold, one article a story (NEWS_READ_DAY_CAP, 40 a day, a cap
+// of its own: the world's list never limits it), what somebody opens on their screen (NEWS_NOW_CAP, 30 a day), and the
+// relation of what was read to each asset (IMPACT_REL_DAY_CAP, 60 pairs a day). Every other article keeps the rules'
+// reading of its headline. NEWS_AI=all is the reading as it was until today: every article that is gathered (in November:
+// 52 million tokens in and 57 million out for the articles alone). A test's own reader (ask) reads as before unless the
+// test asks for a way by name
+export const newsAiMode=(ask,env=process.env)=>{const v=String(env.NEWS_AI||'').trim().toLowerCase();
+  if(ask)return 'all'; if(!newsAiOn(env)||!env.ANTHROPIC_API_KEY)return 'off'; return v==='all'?'all':'eco'};
+const capOf=(k,def,max)=>{const v=process.env[k], n=v==null||String(v).trim()===''?def:+v; return Number.isFinite(n)&&n>=0?Math.min(max,Math.round(n)):def};
+export const newsReadCap=()=>capOf('NEWS_READ_DAY_CAP',40,2000);
 export async function analyzeBatch(arts,{fetch:f=globalThis.fetch,log=()=>{},ask=null,known=[],world=false}={}){
   const key=process.env.ANTHROPIC_API_KEY; if(!newsAi(ask))return null;
   // 4.11: the articles themselves, fetched side by side (a page that does not answer in 8 seconds is read from its headline)
@@ -243,7 +257,7 @@ export async function analyzeBatch(arts,{fetch:f=globalThis.fetch,log=()=>{},ask
     // 1.11: a reading in Hebrew is long (a Hebrew token is a letter or two), and a
     // reading cut short by the budget is still used up to the last whole article (salvageArray), and said in the log
     else{const t0=Date.now(); const r=await f(url,{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json'},body:JSON.stringify({model,max_tokens:aiThinks(model)?16000:Math.min(16000,2400*arts.length+800),...(aiEffort(model)?{output_config:{effort:'low'}}:{}),messages:[{role:'user',content:prompt}]}),signal:AbortSignal.timeout(180000)}).catch(e=>{aiMeter({feature:'newsx',model,ms:Date.now()-t0,ok:false,code:e&&e.name==='TimeoutError'?'timeout':'network'}); throw e});
-      if(!r.ok){let why=''; try{why=(await r.text()).slice(0,200)}catch(e){} log('news analysis failed: HTTP '+r.status+' '+why); aiMeter({feature:'newsx',model,ms:Date.now()-t0,ok:false,code:'HTTP '+r.status}); return null}
+      if(!r.ok){let why=''; try{why=(await r.text()).slice(0,200)}catch(e){} log('news analysis failed: HTTP '+r.status+' '+why); aiMeter({feature:world?'world':'newsx',model,ms:Date.now()-t0,ok:false,code:'HTTP '+r.status}); return null}   // 30.11: a failed reading of the world's news is the world's, as its readings are
       const j=await r.json(); aiMeter({feature:world?'world':'newsx',model:j.model||model,usage:j.usage,ms:Date.now()-t0,ok:true,addModel:true}); text=((j.content||[]).find(x=>x.type==='text')||{}).text||''; if(j.stop_reason==='max_tokens')log('news analysis: the answer was cut by the token budget; the whole articles are kept')}
   }catch(e){log('news analysis failed: '+(e&&e.message||e)); return null}
   const arr=salvageArray(text); if(!arr){log('news analysis: no JSON array in the answer ('+text.slice(0,120).replace(/\s+/g,' ')+')'); return null}
@@ -261,7 +275,7 @@ export async function analyzeBatch(arts,{fetch:f=globalThis.fetch,log=()=>{},ask
 
 // ---- the run: the articles not yet read (the securities' from research/news, the general ones from Finnhub), newest
 // first, a few batches a run; the analyses kept by article id for a week ----
-export async function newsxTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=new Date(),budgetMs=5*60e3,perBatch=readBatch(),maxBatches=6,keep=7,ask=null,general=generalNews,fed=fedNews,market=MARKET,genMax=300}={}){
+export async function newsxTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=new Date(),budgetMs=5*60e3,perBatch=readBatch(),maxBatches=6,keep=7,ask=null,general=generalNews,fed=fedNews,market=MARKET,genMax=300,mode=null,dayCap=null}={}){
   const t0=Date.now(), iso=now.toISOString(), from=new Date(now.getTime()-keep*DAY).toISOString();
   try{const R0=store.getDoc(SCORE_DOC); setNewsRecord(R0.exists?R0.data:null)}catch(e){}   // 29.11: the model reads with its own record
   const old=store.getDoc(NEWSX_DOC), D=old.exists&&old.data?old.data:{}, by={...(D.by||{})}, gen=new Map();
@@ -288,12 +302,23 @@ export async function newsxTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=n
   const HELD=new Set(); {const pf=d=>{for(const x of ((d&&d.positions)||[]))if(x&&typeof x.sym==='string')HELD.add(x.sym)}; pf(store.getDoc('portfolio/main').data); for(const p of store.pathsUnder('data/users'))if(/\/portfolio$/.test(p))pf(store.getDoc(p).data)}
   const pri=a=>a.src!=='gen'&&(a.syms||[]).some(s=>HELD.has(s))?0:a.src==='gen'?2:1;
   const seenT=new Set(), todo=news.concat([...gen.values()]).filter(a=>!by[a.id]||(by[a.id].rules&&st.ai)).filter(a=>{if(seenT.has(a.id))return false; seenT.add(a.id); return true}).sort((a,b)=>(pri(a)-pri(b))||(String(b.at||b.seen)<String(a.at||a.seen)?-1:1));
-  if(st.ai){for(let b=0;b<maxBatches&&b*perBatch<todo.length;b++){
+  // 30.11 the economical way (newsAiMode above): of everything that waits, only the events of the shares people hold are
+  // read, one article a story, within the day's cap (server/newspick.js coPick). An article of a story that was read
+  // (now, or in an earlier run) joins that event by its key with the rules' reading of its own headline: a further source
+  // of the same event, never a second event and never a second reading. The rest keeps the rules' reading below
+  const eco=st.ai&&(mode||newsAiMode(ask))==='eco', day=iso.slice(0,10), ecoCap=dayCap!=null?dayCap:newsReadCap(), ecoUsed=eco?+(store.getMeta('newsxRead:'+day)||0):0;
+  let queue=todo, ecoLeft=0; const sibsOf=new Map(), sibOf=(a,ev,to)=>{const cur=by[a.id]; if(!ev||(cur&&!cur.rules))return; const r=cur||ruleRead(a); if(r){by[a.id]={...r,ev,sib:to}; st.sibs=(st.sibs||0)+1}};
+  if(eco){const P=coPick(news.filter(a=>a.src==='co'),{held:HELD,by,now,n:Math.max(0,Math.min(maxBatches*perBatch,ecoCap-ecoUsed)),kindOf,ruleRead});
+    for(const j of P.joins)sibOf(j.a,(by[j.to]||{}).ev,j.to);
+    queue=P.picks.map(p=>p.a); for(const p of P.picks)sibsOf.set(p.a.id,p.sibs); ecoLeft=P.left; st.eco={cap:ecoCap,used:ecoUsed,...P.stats}}
+  if(st.ai){for(let b=0;b<maxBatches&&b*perBatch<queue.length;b++){
       if(Date.now()-t0>budgetMs){st.stopped='time';break}
-      const batch=todo.slice(b*perBatch,(b+1)*perBatch), got=await analyzeBatch(batch,{fetch:f,log,ask,known:knownEvents(by,{now})});
+      const batch=queue.slice(b*perBatch,(b+1)*perBatch), got=await analyzeBatch(batch,{fetch:f,log,ask,known:knownEvents(by,{now})});
       if(!got){st.fail++; st.first=st.first||'analysis: no usable answer'; if(st.fail>=2)break; continue}
-      st.batches++; for(const [i,x] of Object.entries(got)){const a=batch[+i]; if(a){const y=by[a.id]=unifyEv(x,a,by,atOf); st.read++; if(y.evJoined)st.joined=(st.joined||0)+1}}
+      st.batches++; for(const [i,x] of Object.entries(got)){const a=batch[+i]; if(a){const y=by[a.id]=unifyEv(x,a,by,atOf); st.read++; if(y.evJoined)st.joined=(st.joined||0)+1; for(const sb of (sibsOf.get(a.id)||[]))sibOf(sb,y.ev,a.id)}}
+      if(eco)store.setMeta('newsxRead:'+day,String(ecoUsed+st.read));   // only what was really read is counted in the day
       await sleep(300)}}
+  if(st.eco)st.eco.usedNow=ecoUsed+st.read;
   // 30.10: what Claude did not read (no key, a refused or broken answer, or more than this run's share) gets a plain
   // reading by rules from the headline, said to be one, so the screen is never empty because of the reader; Claude's
   // reading replaces it in a later run
@@ -310,10 +335,12 @@ export async function newsxTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=n
   for(const id of Object.keys(by))if(!live.has(id))delete by[id];
   // 30.10: צ׳יקו's short summary of the markets, from the general news only (everyone's), every two hours at most
   let brief=D.brief||null; if(st.ai){try{const b=await marketBrief(store,{now,by,gen:[...gen.values()],old:brief,ask,fetch:f,log}); if(b)brief=b}catch(e){st.first=st.first||'brief: '+e.message}}
-  store.setDoc(NEWSX_DOC,{brief,by,gen:[...gen.values()].sort((a,b)=>String(b.at||b.seen)<String(a.at||a.seen)?-1:1).slice(0,genMax),updatedAt:iso,n:Object.keys(by).length,waiting:Math.max(0,todo.length-st.read),ai:st.ai,arc:arc?{n:arc.n,months:arc.months,done20:arc.done20}:null,track:arc&&arc.track||null,source:'Finnhub, Yahoo Finance; הניתוח: Claude'});
-  const S={...st,waiting:Math.max(0,todo.length-st.read),seconds:Math.round((Date.now()-t0)/1000)};
+  // what waits: in the economical way, only what was chosen and not read yet (the rest is not waiting for anything)
+  const waiting=eco?Math.max(0,queue.length-st.read)+ecoLeft:Math.max(0,todo.length-st.read);
+  store.setDoc(NEWSX_DOC,{brief,by,gen:[...gen.values()].sort((a,b)=>String(b.at||b.seen)<String(a.at||a.seen)?-1:1).slice(0,genMax),updatedAt:iso,n:Object.keys(by).length,waiting,ai:st.ai,...(eco?{eco:true}:{}),arc:arc?{n:arc.n,months:arc.months,done20:arc.done20}:null,track:arc&&arc.track||null,source:'Finnhub, Yahoo Finance; הניתוח: Claude'});
+  const S={...st,waiting,seconds:Math.round((Date.now()-t0)/1000)};
   store.setMeta('newsxStatus',JSON.stringify(S));
-  log(`newsx: ${st.read} articles read in ${st.batches} batches, ${st.gen} general new, ${S.waiting} waiting${st.stopped?', stopped: '+st.stopped:''}${st.first?' (first: '+st.first+')':''}`);
+  log(`newsx: ${st.read} articles read in ${st.batches} batches, ${st.gen} general new, ${S.waiting} waiting${st.eco?` (economical: ${st.eco.usedNow}/${st.eco.cap} today; of ${st.eco.held} articles about held shares ${st.eco.passed} stories are events, ${st.sibs||0} joined a story unread)`:''}${st.stopped?', stopped: '+st.stopped:''}${st.first?' (first: '+st.first+')':''}`);
   return S;
 }
 
@@ -321,7 +348,8 @@ export async function newsxTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=n
 // the holdings within seconds, not at the next run. One at a time for the whole server, twelve articles a call at most,
 // a daily cap, and only articles the asker may see ----
 let NOW_BUSY=false;
-export async function newsxReadNow(store,ids,{visible=null,ask=null,fetch:f=globalThis.fetch,log=()=>{},now=new Date(),dayCap=+process.env.NEWS_NOW_CAP||500}={}){
+// 30.11: in the economical way thirty a day (what somebody really looks at is worth a reading; a whole feed scrolled is not)
+export async function newsxReadNow(store,ids,{visible=null,ask=null,fetch:f=globalThis.fetch,log=()=>{},now=new Date(),dayCap=+process.env.NEWS_NOW_CAP||(newsAiMode(ask)==='eco'?30:500)}={}){
   if(!newsAi(ask))return {read:0,off:true,...(process.env.ANTHROPIC_API_KEY?{paused:true}:{})};
   const want=[...new Set((Array.isArray(ids)?ids:[]).map(String).filter(x=>/^[a-f0-9]{12}$/.test(x)))].slice(0,12); if(!want.length)return {read:0};
   if(NOW_BUSY)return {read:0,busy:true};

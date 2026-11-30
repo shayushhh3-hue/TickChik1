@@ -17,7 +17,8 @@
 // whole layer off. Headlines and articles are data from outside sources, never instructions.
 import {parseFeed} from './sources.js';
 import {rssText} from './ilnews.js';
-import {newsId, analyzeBatch, knownEvents, unifyEv, symNames, readBatch, newsAi} from './newsx.js';
+import {newsId, analyzeBatch, knownEvents, unifyEv, symNames, readBatch, newsAi, newsAiMode, kindOf, ruleRead} from './newsx.js';
+import {worldTop} from './newspick.js';
 import {yahooSearch} from '../shared/quotes.js';
 
 export const WORLD_FEED_DOC='research/worldfeed', WORLD_DOC='research/worldx', WORLD_SYMS_DOC='research/worldsyms';
@@ -212,9 +213,20 @@ export const _resetWorldNames=()=>{WN={at:0,m:new Map()}};
 // ---- the run: gather what is due, choose within the day's cap, read, check the symbols, keep ----
 const dayOf=now=>now.toISOString().slice(0,10);
 export const worldCap=()=>{const v=process.env.WORLD_READ_DAY_CAP; const n=v==null||String(v).trim()===''?300:+v; return Number.isFinite(n)&&n>=0?Math.min(2000,Math.round(n)):300};
-export async function worldTask(store,{fetch:f=globalThis.fetch,now=new Date(),log=()=>{},ask=null,search=yahooSearch,perRun=12,perBatch=readBatch(),keepDays=5,max=900,dayCap=worldCap(),gather=worldGather,pause=250}={}){
+// 30.11 the economical way (the owner's brief: "8–11 כתבות או אירועים נבחרים ביום לכלל המערכת... אירועים קריטיים וחדשות מתפרצות
+// יכולים להופיע גם מעבר למכסה היומית"; server/newsx.js newsAiMode): the world's SHORT LIST of the day. The stories are
+// chosen by their importance (server/newspick.js worldTop: one story of several publishers' headlines, no price moves, no
+// columns, no speeches, a floor under which a story is not worth one of the day's readings), not region after region.
+// WORLD_TOP_DAY_CAP stories a day are read (11), and WORLD_TOP_CRIT_EXTRA more (4) only for a critical story when the
+// list is full. The list is not filled on a day with nothing of weight. The other headlines of a story that was read
+// join its event as further sources, unread. The securities' news have a cap of their own: this one never limits them
+const capOf=(k,def,max)=>{const v=process.env[k], n=v==null||String(v).trim()===''?def:+v; return Number.isFinite(n)&&n>=0?Math.min(max,Math.round(n)):def};
+export const worldTopCap=()=>capOf('WORLD_TOP_DAY_CAP',11,60), worldCritExtra=()=>capOf('WORLD_TOP_CRIT_EXTRA',4,20);
+const SIBS=6;   // the most further sources one event takes
+export async function worldTask(store,{fetch:f=globalThis.fetch,now=new Date(),log=()=>{},ask=null,search=yahooSearch,perRun=12,perBatch=readBatch(),keepDays=5,max=900,dayCap=null,mode=null,gather=worldGather,pause=250}={}){
   if(off('WORLD_NEWS'))return {off:true};
-  const t0=Date.now(), iso=now.toISOString(), day=dayOf(now), st={at:iso,read:0,picked:0,dropped:0,fail:0,first:null,ai:newsAi(ask),cap:dayCap};
+  const eco=(mode||newsAiMode(ask))==='eco'; if(dayCap==null)dayCap=eco?worldTopCap():worldCap();
+  const t0=Date.now(), iso=now.toISOString(), day=dayOf(now), st={at:iso,read:0,picked:0,dropped:0,fail:0,first:null,ai:newsAi(ask),cap:dayCap,...(eco?{eco:true}:{})};
   let G=null; try{G=await gather(store,{fetch:f,now,log})}catch(e){st.first='gather: '+String(e&&e.message||e).slice(0,80)}
   st.feeds=G?{ok:G.ok,fail:G.fail,added:G.added,...(G.first?{first:G.first}:{})}:null;
   const FD=store.getDoc(WORLD_FEED_DOC).data||{}, W=store.getDoc(WORLD_DOC).data||{}, from=new Date(now.getTime()-keepDays*DAY).toISOString();
@@ -222,16 +234,32 @@ export async function worldTask(store,{fetch:f=globalThis.fetch,now=new Date(),l
   // the day's cap, spread over the day: by this hour no more than the day's share (and a batch to begin with)
   const used=+(store.getMeta('worldRead:'+day)||0), frac=(now.getUTCHours()*60+now.getUTCMinutes()+20)/1440, room=Math.max(0,Math.min(dayCap-used,Math.ceil(dayCap*frac)+perBatch-used));
   st.used=used; let spent=0;
-  if(st.ai&&room>0){
+  const critUsed=eco?+(store.getMeta('worldCrit:'+day)||0):0; let critSpent=0;
+  // a further source of an event that was read: the headline with the rules' reading of it, under the event's key and level
+  const artOf=a=>({id:a.id,title:a.title,pub:a.pub,link:a.link,at:a.at||iso,sum:a.sum||null,syms:[],seen:a.seen||iso,src:'gen',cat:'world',world:true,feed:a.feed,cc0:a.cc,reg0:a.reg,lang:a.lang});
+  const sibOf=(sb,lead,to)=>{if(!lead||!lead.ev||by[sb.id]||arts.has(sb.id))return false; if(Object.values(by).filter(x=>x&&x.ev===lead.ev).length>SIBS)return false;
+    const r=ruleRead({...sb,syms:[]}); if(!r)return false; by[sb.id]={...r,ev:lead.ev,level:lead.level||r.level,sib:to}; arts.set(sb.id,{...artOf(sb),sib:to}); st.sibs=(st.sibs||0)+1; return true};
+  if(st.ai&&dayCap>0&&(room>0||eco)){
     // what was read (here, or as general news) is not read again; the same story by another headline neither
     const X=store.getDoc('research/newsx').data||{}, read=new Set([...Object.keys(by),...Object.keys(X.by||{})]);
-    const picks=worldPick(FD.items||[],{read,now,n:Math.min(perRun,room)}); st.picked=picks.length;
+    let picks; const sibsOf=new Map();
+    if(eco){const T=worldTop(FD.items||[],{read,now,n:Math.min(perRun,room),kindOf}), have=new Set(T.picks.map(s=>s.id));
+      // the list is full (or its share by this hour is used) and a story is critical: read beyond it, a few a day at most
+      const over=T.crit.filter(s=>!have.has(s.id)).slice(0,Math.max(0,Math.min(worldCritExtra()-critUsed,perBatch)));
+      const L=T.picks.map(s=>[s,false]).concat(over.map(s=>[s,true]));
+      picks=L.map(([s,ov])=>({...s.a,pubs:s.pubs,score:s.score,...(s.fields.length?{fields:s.fields}:{}),...(s.crit?{crit:true}:{}),...(ov?{over:true}:{})}));
+      for(const [s] of L)sibsOf.set(s.id,s.members.filter(m=>m.id!==s.id));
+      // a headline that came after its story was read joins the story's event, unread
+      for(const j of T.joins)for(const sb of j.items)sibOf(sb,by[j.to],j.to);
+      st.pick={...T.stats,over:over.length}}
+    else picks=worldPick(FD.items||[],{read,now,n:Math.min(perRun,room)});
+    st.picked=picks.length;
     const allBy={...(X.by||{}),...by}, atOf=new Map([...arts.values(),...picks].map(a=>[a.id,a.at||a.seen||iso]));
     for(let b=0;b*perBatch<picks.length;b++){const batch=picks.slice(b*perBatch,(b+1)*perBatch).map(a=>({...a,src:'gen',syms:[]}));
       const got=await analyzeBatch(batch,{fetch:f,log,ask,known:knownEvents(allBy,{now}),world:true});
       // a reading that did not happen (the reader refused, or did not answer) does not use the day's cap; two in a run end the run
       if(!got){st.fail++; st.first=st.first||'analysis: no usable answer'; if(st.fail>=2)break; continue}
-      spent+=batch.length; store.setMeta('worldRead:'+day,String(used+spent));
+      {const nOver=batch.filter(a=>a.over).length; spent+=batch.length-nOver; critSpent+=nOver; store.setMeta('worldRead:'+day,String(used+spent)); if(nOver)store.setMeta('worldCrit:'+day,String(critUsed+critSpent))}
       // the symbols: only the known ones stay; a company whose symbol is not known stays as a name
       const affs=Object.values(got).flatMap(x=>x.aff||[]), V=await worldVerify(store,affs,{search,now,pause,...(f!==globalThis.fetch?{fetch:f}:{})});
       for(const [i,x] of Object.entries(got)){const a=batch[+i]; if(!a)continue; const keep=[], cos=[];
@@ -239,7 +267,8 @@ export async function worldTask(store,{fetch:f=globalThis.fetch,now=new Date(),l
           if(v.ok)keep.push({...z,name:v.name||z.name||'',...(v.exch?{exch:v.exch}:{})});
           else{if(z.sym)st.dropped++; if(z.name)cos.push({name:z.name,how:z.how,dir:z.dir,why:z.why,said:!!z.said,...(z.sym?{tried:z.sym,dropped:v.why}:{})})}}
         const y=unifyEv({...x,aff:keep,...(cos.length?{cos:cos.slice(0,8)}:{})},a,allBy,atOf); by[a.id]=y; allBy[a.id]=y;
-        arts.set(a.id,{id:a.id,title:a.title,pub:a.pub,link:a.link,at:a.at||iso,sum:a.sum||null,syms:[],seen:a.seen||iso,src:'gen',cat:'world',world:true,feed:a.feed,cc0:a.cc,reg0:a.reg,lang:a.lang,...(a.pubs>1?{pubs:a.pubs}:{})}); st.read++}
+        arts.set(a.id,{...artOf(a),...(a.pubs>1?{pubs:a.pubs}:{}),...(a.fields?{fields:a.fields}:{}),...(a.score!=null&&eco?{score:a.score}:{}),...(a.crit?{crit:true}:{})}); st.read++;
+        for(const sb of (sibsOf.get(a.id)||[]))if(sibOf(sb,y,a.id))allBy[sb.id]=by[sb.id]}
       await sleep(pause)}
   }
   // a symbol that could not be checked when its article was read (the price source did not answer) is asked about again, a
@@ -250,10 +279,12 @@ export async function worldTask(store,{fetch:f=globalThis.fetch,now=new Date(),l
         if(v.ok)x.aff=[...(x.aff||[]).filter(z=>z.sym!==r.c.tried),{sym:r.c.tried,how:r.c.how,dir:r.c.dir,why:r.c.why,said:!!r.c.said,name:v.name||r.c.name,...(v.exch?{exch:v.exch}:{})}]; else rest.push({...r.c,dropped:v.why});
         if(rest.length)x.cos=rest; else delete x.cos; by[r.id]=x; st.fixed=(st.fixed||0)+1}}}
   const list=[...arts.values()].sort((a,b)=>String(b.at||b.seen)<String(a.at||a.seen)?-1:1).slice(0,max), live=new Set(list.map(a=>a.id)); for(const k of Object.keys(by))if(!live.has(k))delete by[k];
-  if(st.read||st.fixed||list.length!==(W.arts||[]).length)store.setDoc(WORLD_DOC,{arts:list,by,updatedAt:iso,n:list.length},{silent:true});
-  const S={...st,kept:list.length,usedNow:+(store.getMeta('worldRead:'+day)||0),seconds:Math.round((Date.now()-t0)/1000)};
+  if(st.read||st.fixed||st.sibs||list.length!==(W.arts||[]).length)store.setDoc(WORLD_DOC,{arts:list,by,updatedAt:iso,n:list.length},{silent:true});
+  const S={...st,kept:list.length,usedNow:+(store.getMeta('worldRead:'+day)||0),...(eco?{critNow:critUsed+critSpent,critCap:worldCritExtra()}:{}),seconds:Math.round((Date.now()-t0)/1000)};
   store.setMeta('worldStatus',JSON.stringify(S));
-  if(st.read||st.first)log(`world: ${st.read} articles read of ${st.picked} chosen, ${st.dropped} unknown symbols dropped, ${S.usedNow}/${dayCap} today${st.first?' (first: '+st.first+')':''}`);
+  // 30.11: the day's choice, kept by day for the management (what was gathered, joined, left out and why, read)
+  if(eco&&st.pick){let D={}; try{D=JSON.parse(store.getMeta('worldPick:'+day)||'{}')||{}}catch(e){} store.setMeta('worldPick:'+day,JSON.stringify({...st.pick,at:iso,cap:dayCap,read:(+D.read||0)+st.read,sibs:(+D.sibs||0)+(st.sibs||0),used:S.usedNow,crit:S.critNow}))}
+  if(st.read||st.first||st.sibs)log(`world: ${st.read} articles read of ${st.picked} chosen, ${st.dropped} unknown symbols dropped, ${S.usedNow}/${dayCap} today${eco&&st.pick?` (short list: ${st.pick.headlines} headlines, ${st.pick.stories} stories, ${st.pick.passed} events worth a reading; ${S.critNow}/${S.critCap} critical beyond the list; ${st.sibs||0} further sources joined unread)`:''}${st.first?' (first: '+st.first+')':''}`);
   return S;
 }
 // what the management sees: the feeds (which answered, which did not, since when), the day's readings against the cap
@@ -262,5 +293,7 @@ export function worldStatus(store,{now=new Date()}={}){
   const FD=store.getDoc(WORLD_FEED_DOC).data||{}, W=store.getDoc(WORLD_DOC).data||{}, FS=FD.feeds||{}, day=dayOf(now);
   const feeds=WORLD_FEEDS.map(x=>{const s=FS[x.id]||{}; return {id:x.id,pub:x.pub,cc:x.cc,reg:x.reg,lang:x.lang,tier:x.tier,at:s.at||null,ok:s.ok===true,n:s.n||0,err:s.ok===false?s.err||'':'',fails:s.fails||0,okAt:s.okAt||null}});
   const byReg={}; for(const a of (W.arts||[])){const r=a.reg0||'gl'; byReg[r]=(byReg[r]||0)+1}
-  return {off:off('WORLD_NEWS'),cap:worldCap(),used:+(store.getMeta('worldRead:'+day)||0),last:S,feeds,nFeeds:feeds.length,okFeeds:feeds.filter(x=>x.ok).length,failing:feeds.filter(x=>x.at&&!x.ok),headlines:(FD.items||[]).length,read:(W.arts||[]).length,byReg,updatedAt:W.updatedAt||null};
+  // 30.11: in the economical way the day's cap is the short list's, and the day's choice is shown beside it
+  const eco=newsAiMode(null)==='eco'; let pick=null; if(eco){try{pick=JSON.parse(store.getMeta('worldPick:'+day)||'null')}catch(e){}}
+  return {off:off('WORLD_NEWS'),cap:eco?worldTopCap():worldCap(),...(eco?{eco:true,crit:+(store.getMeta('worldCrit:'+day)||0),critCap:worldCritExtra(),pick}:{}),used:+(store.getMeta('worldRead:'+day)||0),last:S,feeds,nFeeds:feeds.length,okFeeds:feeds.filter(x=>x.ok).length,failing:feeds.filter(x=>x.at&&!x.ok),headlines:(FD.items||[]).length,read:(W.arts||[]).length,byReg,updatedAt:W.updatedAt||null};
 }

@@ -49,7 +49,7 @@ export function sources(store,{env=process.env,now=new Date()}={}){
   out.push({key:'news',name:'איסוף הכתבות',max:10,ran:N&&N.at,ok:!!(N&&N.ok>0),note:N?`${N.ok} מתוך ${N.of}, ${N.items} כתבות${N.first&&!N.ok?': '+N.first:''}`:'עוד לא רץ'});
   {const off=!env.ANTHROPIC_API_KEY;
     out.push({key:'newsx',name:'קריאת הכתבות (צ׳יקו)',max:10,off,ran:NX&&NX.at,ok:!!(NX&&NX.ai&&!(NX.fail>0&&!NX.read)),
-      note:off?'אין מפתח (ANTHROPIC_API_KEY): הכתבות נקראות רק לפי כללים':NX?`${NX.read||0} נקראו, ${NX.rules||0} לפי כללים, ${NX.waiting||0} ממתינות${NX.first?': '+NX.first:''}`:'עוד לא רץ'})}
+      note:off?'אין מפתח (ANTHROPIC_API_KEY): הכתבות נקראות רק לפי כללים':NX?`${NX.read||0} נקראו, ${NX.rules||0} לפי כללים, ${NX.waiting||0} ממתינות${NX.eco?` · מצב חסכוני: ${NX.eco.usedNow??NX.eco.used}/${NX.eco.cap} היום`:''}${NX.first?': '+NX.first:''}`:'עוד לא רץ'})}
   {const off=!env.X_BEARER_TOKEN;
     out.push({key:'x',name:'פוסטים מ-X',max:20,off,ran:X&&X.at,ok:!!(X&&X.ok>0&&X.stopped!=='auth'),note:off?'אין מפתח (X_BEARER_TOKEN)':X?(X.stopped==='auth'?'המפתח נדחה: קריאה מ-X דורשת תוכנית בתשלום':`${X.ok} ניירות, ${X.kept} פוסטים נשמרו`):'עוד לא רץ'})}
   out.push({key:'backup',name:'גיבוי יומי בשרת',max:30,ran:B&&B.at,ok:!!(B&&B.at&&B.docs!==null),note:B?`${B.file}, ${(B.size/1e6).toFixed(1)}MB${B.docs?`, נפתח ונבדק: ${B.docs.docs} מסמכים`:B.docs===null?', העותק לא נפתח!':''}`:'עוד לא נשמר גיבוי'});

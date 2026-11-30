@@ -24,7 +24,7 @@
 import {createHash} from 'node:crypto';
 import {aiMeter} from './admin/counter.js';
 import {isFund, sectorMap} from './pulse.js';
-import {salvageArray, aiThinks, aiEffort, newsAi} from './newsx.js';
+import {salvageArray, aiThinks, aiEffort, newsAi, newsAiMode} from './newsx.js';
 
 export const REL_DOC='research/impactrel';
 const DAY=864e5;
@@ -223,7 +223,11 @@ async function askClaude(prompt,{fetch:f,log,maxTokens}){
 // ---- the run: the pairs that wait, the most important events first, a few calls, a daily cap; what was decided is kept
 // with the signature of what it was decided on (the event's subject and level, the asset's facts) and decided again only
 // when that changes ----
-export async function relTask(store,events,{now=new Date(),log=()=>{},fetch:f=globalThis.fetch,ask=null,names=null,maxEvents=+process.env.IMPACT_REL_EVENTS||12,perCall=3,perEvent=8,dayCap=+process.env.IMPACT_REL_DAY_CAP||400,budgetMs=100e3,days=3}={}){
+// 30.11: in the economical way of the news (server/newsx.js newsAiMode) sixty pairs a day, not four hundred. This is the
+// site's dearest reading (the larger model): on 29.11 the day's four hundred were used by the evening (394/400, five
+// hundred more waiting) at about a third of a cent a pair. The order below decides what the sixty are: the securities'
+// own events first, the most important first. IMPACT_REL_DAY_CAP sets another figure
+export async function relTask(store,events,{now=new Date(),log=()=>{},fetch:f=globalThis.fetch,ask=null,names=null,maxEvents=+process.env.IMPACT_REL_EVENTS||12,perCall=3,perEvent=8,dayCap=+process.env.IMPACT_REL_DAY_CAP||(newsAiMode(ask)==='eco'?60:400),budgetMs=100e3,days=3}={}){
   const t0=Date.now(), iso=now.toISOString(), day=iso.slice(0,10), ai=newsAi(ask);   // 30.11: NEWS_AI (server/newsx.js)
   const D0=store.getDoc(REL_DOC).data||{}, by={...(D0.by||{})}, used0=D0.day===day?(+D0.used||0):0; let used=used0;
   const cards=cardsOf(store,universeOf(store),{names}), from=new Date(now.getTime()-days*DAY).toISOString(), st={at:iso,ai,asked:0,judged:0,none:0,calls:0,fail:0,waiting:0,first:null,capped:false};
