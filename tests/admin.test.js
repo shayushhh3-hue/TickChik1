@@ -445,7 +445,7 @@ test('the global news model: articles of one event are one event; regions, topic
     assert.equal(B.check.ok,false); assert.ok(B.check.unknown.includes('4321'));
     assert.equal(auditList(s)[0].action,'world.brief');
     const r=await worldBrief(s,U.a,{days:3,env:{}}); assert.ok(r.cached||r.unavailable);
-    const k=await worldBrief(s,U.a,{days:7,env:{}}); assert.match(k.unavailable,/ANTHROPIC_API_KEY/);
+    const k=await worldBrief(s,U.a,{days:7,env:{}}); assert.match(k.unavailable,/ANTHROPIC_API_KEY/); const k2=await worldBrief(s,U.a,{days:7,force:true,env:{ANTHROPIC_API_KEY:'k'}}); assert.match(k2.unavailable,/כבוי כדי לחסוך/,'30.11: the key alone does not write it (NEWS_AI)');
     await assert.rejects(()=>worldBrief(s,U.a,{days:1,ask:async()=>'לא JSON',force:true}),/no_answer|unavailable/);
   }finally{Date.now=realNow}
 });

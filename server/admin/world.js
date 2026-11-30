@@ -6,7 +6,7 @@
 // calendar ahead and what to watch around it, and how good the sources are. Nothing here is about anybody's holdings.
 // "What may come" is the calendar and the topics around it, never a price forecast; a scenario is marked as possible.
 import {ilParts} from '../../shared/market.js';
-import {newsId, aiThinks} from '../newsx.js';
+import {newsId, aiThinks, newsAi} from '../newsx.js';
 import {aiMeter} from './counter.js';
 import {audit} from './core.js';
 
@@ -87,6 +87,8 @@ export async function worldBrief(store,user,{days=3,ask=null,force=false,env=pro
   const M=worldModel(store,{days}), key=`worldBrief:${M.days}`, old=(()=>{try{return JSON.parse(store.getMeta(key)||'null')}catch(e){return null}})();
   if(old&&!force&&Date.now()-Date.parse(old.at)<60*60e3&&old.basis===M.updatedAt)return {...old,cached:true};
   if(!ask&&!env.ANTHROPIC_API_KEY)return {unavailable:'התקציר העולמי צריך את צ׳יקו: חסר ANTHROPIC_API_KEY ב-Railway. המודל עצמו (האירועים, האזורים, הנושאים, הענפים) זמין כאן בלי זה.'};
+  // 30.11 (the owner: "תעצור את הקריאות החדשותיות… בWORLD TICK CHIK"): the world's summary is a reading of the news too, by the same switch (NEWS_AI)
+  if(!newsAi(ask,env))return {unavailable:'התקציר העולמי כבוי כדי לחסוך בטוקנים (קריאת החדשות בצ׳יקו כבויה, NEWS_AI). המודל עצמו (האירועים, האזורים, הנושאים, הענפים) זמין כאן בלי זה.'};
   if(!M.events.length)return {unavailable:'אין עדיין אירועים שנקראו בטווח, ולכן אין ממה לכתוב תקציר.'};
   const facts={events:M.events.slice(0,30).map((e,i)=>({i,he:e.he,what:e.what,level:e.level,kind:e.kind,cert:e.cert,dir:e.dir,sources:e.pubs.length,single:e.single,regions:e.regions,themes:e.themes,sectors:e.sectors,companies:e.companies.map(c=>c.sym),last:e.last})),
     regions:M.regions,themes:M.themes.slice(0,15),sectors:M.sectors.slice(0,12),markets:M.markets,ahead:M.ahead.slice(0,15),quality:{...M.quality,pubs:undefined}};
