@@ -2861,3 +2861,14 @@ test('30.11 the news are read by Claude only when NEWS_AI is set (the owner: "ל
     process.env.NEWS_AI='1'; assert.equal(newsAi(null),true,'switched on, the key reads again');
   }finally{if(k0==null)delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY=k0; if(n0==null)delete process.env.NEWS_AI; else process.env.NEWS_AI=n0}
 });
+
+// 30.11 (the code review): two price runs at once wrote over each other; a second caller joins the running one
+test('30.11 one price run at a time: a second call while one runs gets the same run',async()=>{
+  const {refreshQuotes}=await import('../shared/pxjob.js');
+  let release, gets=0; const gate=new Promise(r=>{release=r});
+  const fsx={getDoc:async p=>{gets++; await gate; return {exists:false,data:null}},setDoc:async()=>{},listDocs:async()=>[]};
+  const f=async()=>({ok:false,status:404,json:async()=>({}),text:async()=>''});
+  const a=refreshQuotes(fsx,{fetch:f,now:new Date('2026-10-10T10:00:00Z')}), b=refreshQuotes(fsx,{fetch:f,now:new Date('2026-10-10T10:00:00Z')});
+  assert.equal(a,b,'the same run'); release(); await a.catch(()=>{});
+  const c=refreshQuotes(fsx,{fetch:f,now:new Date('2026-10-10T10:00:00Z')}); assert.notEqual(c,a,'after it ends, a new run'); await c.catch(()=>{});
+});

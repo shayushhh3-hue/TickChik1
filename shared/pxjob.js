@@ -13,7 +13,12 @@ export function pxKeep(old,symbols,now,map={}){const kept=new Map(), t=now.getTi
     const f=Date.parse(m.fin); if(!(t-f<KEEP_MS)||!(t-f>=0))continue; kept.set(s,k)}
   return {kept,settled}}
 
-export async function refreshQuotes(fs,{fetch:f=timedFetch,now=new Date(),log=()=>{},reason=''}={}){
+// 30.11: one price run at a time per store. A run that outlived its timeout (a source outage) used to run beside the next
+// one, and whichever wrote last put back its own older prices and an older updatedAt; a second caller now joins the run
+const RUNNING=new WeakMap();
+export function refreshQuotes(fs,opts){const cur=RUNNING.get(fs); if(cur)return cur;
+  const p=refreshOnce(fs,opts).finally(()=>RUNNING.delete(fs)); RUNNING.set(fs,p); return p}
+async function refreshOnce(fs,{fetch:f=timedFetch,now=new Date(),log=()=>{},reason=''}={}){
   const [P,S,Q,W]=await Promise.all([fs.getDoc('portfolio/main'),fs.getDoc('settings/main'),fs.getDoc('quotes/latest'),Promise.resolve().then(()=>fs.listDocs('watch')).catch(()=>[])]);
   const positions=(P.exists&&P.data.positions)||[];
   const syms=new Set(positions.map(p=>p.sym).filter(Boolean));

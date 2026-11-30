@@ -22,6 +22,7 @@ export function liveHits(store,{now=new Date(),paths=pathsOf(null),user=null}={}
   const out=[], px=k=>{const v=+(Q.prices||{})[k]; return v>0?v:null}, A=S.liveAl||{}, move=+A.move>0?+A.move:5;
   // the prices set by the owner
   for(const [k,t] of Object.entries(S.pxAlerts||{})){if(!t)continue; const p=px(k)||px(k.replace(/^TLV:/,'')); if(!p)continue; const s=k.replace(/^TLV:/,'');
+    if((Q.stale||{})[k]||(Q.stale||{})[s])continue;   // 30.11: a stale price (an older close, a statement's price) is not news: as the big-move check below
     if(+t.above>0&&p>=+t.above)out.push({key:`px:${k}:up:${t.above}`,sym:s,sev:'warn',text:`${s} עבר את המחיר שקבעת: ${p} (מעל ${t.above}).`});
     if(+t.below>0&&p<=+t.below)out.push({key:`px:${k}:down:${t.below}`,sym:s,sev:'warn',text:`${s} ירד אל המחיר שקבעת: ${p} (מתחת ל-${t.below}).`})}
   // a big day for a holding (not a stale price, not an estimate of a fund)

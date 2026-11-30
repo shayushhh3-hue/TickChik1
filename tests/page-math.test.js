@@ -1015,3 +1015,11 @@ test('30.11 a price that stands still: the trading days after the last real pric
   assert.equal(F.pxMissed('2026-11-20','il','2026-11-30',true),3,'Monday to Wednesday');
   assert.equal(F.pxMissed('2026-11-27','il','2026-11-30',false),0,'today is never counted');
 });
+
+// 30.11 (the statistician's review): the value already grows with the price, so the dividend grows by its own growth only
+test('the dividend calculator grows the dividend once, by the dividend growth', ()=>{
+  const F=load(['divCalcRun'],{});
+  const r=F.divCalcRun({years:10,amt:100000,yld:3,px:5,grow:5,tax:0,re:false,mon:0});
+  near(r[1].g/r[0].g,1.05,0.001,'year 2 over year 1: 5%, not 10.25%');
+  near(r[9].g/r[0].g,Math.pow(1.05,9),0.01,'year 10: 1.05^9');
+});
