@@ -118,7 +118,7 @@ test('30.11 the securities\' own events, the economical way: of the articles abo
   assert.deepEqual(P.picks.map(p=>p.a.title),[BUY.title],'one article of the story'); assert.deepEqual(P.picks[0].sibs.map(a=>a.title),[BUY2.title]);
   assert.deepEqual([P.stats.held,P.stats.dropped.kind,P.stats.dropped.unnamed,P.stats.stories,P.stats.merged],[5,2,1,1,1],'not held: not weighed; a move and a tip: no events; listed under the share and not about it');
   // the run
-  asked.length=0; const st=await newsxTask(s,{now,general:null,fed:null,fetch:noNet,ask:asker,mode:'eco'});
+  asked.length=0; const st=await newsxTask(s,{now,general:null,fed:null,fetch:noNet,ask:asker,mode:'eco',genCap:0});
   assert.equal(st.read,1); assert.deepEqual(asked,[BUY.title],'one call\'s worth: the event, once'); assert.equal(st.eco.cap,40); assert.equal(st.eco.usedNow,1); assert.equal(s.getMeta('newsxRead:2026-11-30'),'1'); assert.equal(st.waiting,0,'nothing waits: the rest was not chosen');
   const by=s.getDoc('research/newsx').data.by; assert.equal(by[id(BUY)].rules,undefined); assert.equal(by[id(BUY)].ev,'nvda-buys-startup');
   assert.deepEqual([by[id(BUY2)].rules,by[id(BUY2)].ev,by[id(BUY2)].sib],[true,'nvda-buys-startup',id(BUY)],'the second telling joins the event, unread');
@@ -128,12 +128,41 @@ test('30.11 the securities\' own events, the economical way: of the articles abo
   // the next run reads nothing again; a third telling that comes later joins the event unread
   asked.length=0; const BUY3=A('Nvidia buys chip startup for $2 billion as regulators review the deal','Bloomberg',['NVDA'],0.2);
   s.setDoc('research/news',{items:[BUY,BUY2,MV,TIP,OTHER,LISTED,BUY3]});
-  const st2=await newsxTask(s,{now,general:null,fed:null,fetch:noNet,ask:asker,mode:'eco'}); assert.equal(st2.read,0); assert.deepEqual(asked,[]); assert.equal(s.getDoc('research/newsx').data.by[id(BUY3)].ev,'nvda-buys-startup');
+  const st2=await newsxTask(s,{now,general:null,fed:null,fetch:noNet,ask:asker,mode:'eco',genCap:0}); assert.equal(st2.read,0); assert.deepEqual(asked,[]); assert.equal(s.getDoc('research/newsx').data.by[id(BUY3)].ev,'nvda-buys-startup');
   // the day's cap is the securities' own: reached, nothing more is read (the world's list has nothing to do with it)
   const s2=mk(); s2.setDoc('portfolio/main',{positions:[{sym:'NVDA',qty:10}],cash:[]}); s2.setDoc('research/news',{items:[BUY]}); s2.setMeta('worldRead:2026-11-30','11'); asked.length=0;
-  assert.equal((await newsxTask(s2,{now,general:null,fed:null,fetch:noNet,ask:asker,mode:'eco',dayCap:0})).read,0); assert.equal((await newsxTask(s2,{now,general:null,fed:null,fetch:noNet,ask:asker,mode:'eco'})).read,1,'the world\'s full list does not stop it');
+  assert.equal((await newsxTask(s2,{now,general:null,fed:null,fetch:noNet,ask:asker,mode:'eco',genCap:0,dayCap:0})).read,0); assert.equal((await newsxTask(s2,{now,general:null,fed:null,fetch:noNet,ask:asker,mode:'eco',genCap:0})).read,1,'the world\'s full list does not stop it');
   // the reading as it was (NEWS_AI=all, and a test\'s own reader by default): every article is read
   const s3=mk(); s3.setDoc('portfolio/main',{positions:[{sym:'NVDA',qty:10}],cash:[]}); s3.setDoc('research/news',{items:[BUY,BUY2,MV,TIP,OTHER,LISTED]});
   assert.equal((await newsxTask(s3,{now,general:null,fed:null,fetch:noNet,ask:asker})).read,6);
+  _setSymNames(null);
+});
+
+test('30.11 the markets\' summary, the economical way: a few events of the general news are read a day (a cap of their own, spread over the day), one a story, and the summary is written from them',async()=>{
+  _setSymNames({TSLA:'Tesla, Inc.',NVDA:'NVIDIA Corporation'});
+  const now=at, G=(title,pub,ago,o={})=>({title,pub,link:'https://g.test/'+encodeURIComponent(pub+'/'+title),at:h(ago),sum:null,cat:'general',tickers:[],...o}), id=a=>newsId(a.link);
+  const T1=G('Tesla rises as SpaceX merger talks advance, report says','Reuters',1), T2=G('Tesla shares rally as SpaceX merger talks advance','Yahoo',2), FED=G('Fed holds interest rates steady, signals patience on cuts','Reuters',3),
+    OPEC=G('OPEC agrees to raise oil output by half a million barrels a day','Bloomberg',2), MV=G('Why Nvidia stock is falling today','Yahoo',1), TIP=G('3 chip stocks to buy now','Motley Fool',1), SOFT=G('Lessons for stocks from an old selloff','Yahoo',1);
+  const A2={[T1.title]:{he:'טסלה וספייס־אקס מתקרבות למיזוג',what:'לפי דיווח, שיחות המיזוג מתקדמות.',type:'ma',level:'imp',dir:'unclear',cert:'interp',ev:'tesla-spacex-merger',aff:[{sym:'TSLA',how:'direct',dir:'unclear',why:'החברה שהכתבה עליה'}],sectors:['Automotive'],regions:['us']},
+    [FED.title]:{he:'הפד הותיר את הריבית ללא שינוי',what:'הפד הותיר את הריבית ללא שינוי.',type:'macro_rates',level:'crit',dir:'unclear',cert:'fact',ev:'fed-holds-rates',aff:[],sectors:['Finance'],regions:['us']},
+    [OPEC.title]:{he:'אופ״ק תגדיל את תפוקת הנפט',what:'אופ״ק הסכימה להגדיל את התפוקה.',type:'energy',level:'imp',dir:'unclear',cert:'fact',ev:'opec-raises-output',aff:[],sectors:['Energy'],regions:['middle_east']}};
+  const got=[], briefs=[], reader=async prompt=>{if(!prompt.includes('ARTICLES:')){briefs.push(prompt); return JSON.stringify({lines:[{t:'לפי רויטרס, הפד הותיר את הריבית ללא שינוי.',ev:[0]},{t:'לפי רויטרס, טסלה וספייס־אקס מתקרבות למיזוג.',ev:[1]}],mkt:''})}
+    const A=JSON.parse(prompt.slice(prompt.lastIndexOf('ARTICLES:')+9)); got.push(...A.map(a=>a.title)); return JSON.stringify(A.map(a=>({i:a.i,...(A2[a.title]||{he:'x',what:'y',level:'info',ev:'ev-'+a.i})})))};
+  const s=mk(), general=async()=>[T1,T2,FED,OPEC,MV,TIP,SOFT];
+  const st=await newsxTask(s,{now,general,fed:null,fetch:noNet,ask:reader,mode:'eco'});
+  assert.deepEqual(got.slice().sort(),[FED.title,OPEC.title,T1.title].sort(),'the three events, the leading publisher\'s telling of the story; no price move, no tip, nothing under the floor');
+  assert.equal(st.read,3); assert.deepEqual([st.eco.gen.cap,st.eco.gen.usedNow,st.eco.usedNow],[8,3,0],'counted in the general news\' own cap, not in the held shares\''); assert.equal(s.getMeta('newsxGen:2026-11-30'),'3');
+  const D=s.getDoc('research/newsx').data; assert.deepEqual([D.by[id(T2)].rules,D.by[id(T2)].ev,D.by[id(T2)].sib],[true,'tesla-spacex-merger',id(T1)],'the second telling joins the event, unread');
+  for(const a of [MV,TIP,SOFT])assert.equal(D.by[id(a)].rules,true);
+  assert.equal(briefs.length,1,'the summary is asked for once'); assert.ok(D.brief&&D.brief.lines.length===2&&D.brief.n===3,'and written from the three events');
+  // the next run: nothing is read again, and the same events do not write the summary again
+  got.length=0; const st2=await newsxTask(s,{now:new Date(now.getTime()+10*60e3),general,fed:null,fetch:noNet,ask:reader,mode:'eco'}); assert.equal(st2.read,0); assert.deepEqual(got,[]); assert.equal(briefs.length,1);
+  // the cap is the general news' own: at 0 none is read; a small one takes the story with the most points first
+  const s2=mk(); assert.equal((await newsxTask(s2,{now,general,fed:null,fetch:noNet,ask:reader,mode:'eco',genCap:0})).read,0);
+  got.length=0; const s3=mk(); assert.equal((await newsxTask(s3,{now,general,fed:null,fetch:noNet,ask:reader,mode:'eco',genCap:1})).read,1); assert.deepEqual(got,[T1.title],'told by two publishers, a merger');
+  // spread over the day: early in the morning only a part of the day's eight may be read
+  const s4=mk(), many=async()=>['Boeing to acquire parts supplier in takeover deal','Pfizer recalls heart drug after FDA warning','Exxon agrees merger with shale rival','Intel announces layoffs at chip plants','Walmart chief executive resigns after probe',
+    'Toyota halts production at Japan plants after earthquake','Citigroup faces sanctions fine over lending','Airbus wins record aircraft order from India airline'].map(t=>G(t,'Reuters',1,{at:new Date(Date.parse('2026-11-30T05:00:00Z')-36e5).toISOString()}));
+  assert.equal((await newsxTask(s4,{now:new Date('2026-11-30T05:00:00Z'),general:many,fed:null,fetch:noNet,ask:reader,mode:'eco'})).read,4,'by 05:00 UTC two of the eight and two more');
   _setSymNames(null);
 });

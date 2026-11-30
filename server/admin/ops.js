@@ -15,7 +15,7 @@ import {aiPrices} from './metrics.js';
 import {runLog} from './runs.js';
 import {CONSIST_DOC} from '../consist.js';
 import {silentJobs} from '../health.js';
-import {newsAiMode, newsReadCap} from '../newsx.js';
+import {newsAiMode, newsReadCap, newsGenCap} from '../newsx.js';
 import {worldTopCap, worldCritExtra, worldCap} from '../worldnews.js';
 
 const meta=(store,k,d=null)=>{try{return JSON.parse(store.getMeta(k)||'null')??d}catch(e){return d}};
@@ -189,6 +189,7 @@ export function newsOps(store){
     return {mode,keyOff:!process.env.ANTHROPIC_API_KEY,
       world:{cap:mode==='eco'?worldTopCap():worldCap(),used:n('worldRead'),crit:n('worldCrit'),critCap:worldCritExtra(),pick},
       news:{cap:newsReadCap(),used:n('newsxRead'),last:XS&&XS.eco||null,sibs:XS&&XS.sibs||0},
+      gen:{cap:newsGenCap(),used:n('newsxGen'),briefAt:((X.data||{}).brief||{}).at||null},
       now:{cap:+process.env.NEWS_NOW_CAP||(mode==='eco'?30:500),used:n('newsxNow')},
       rel:{cap:+process.env.IMPACT_REL_DAY_CAP||(mode==='eco'?60:400),used:RD.day===day?+RD.used||0:0}}})();
   return {at:new Date().toISOString(),sources,eco,

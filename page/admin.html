@@ -426,13 +426,14 @@ SCREENS.news=async()=>{head('מערכת החדשות','האיסוף, הקריא�
   const d=await api('news'), A=d.articles, R=d.reading, I=d.impact, P=d.personal;
   /* 30.11: the way the news are read, and in the economical way the day's use of each cap and the last choice */
   const ECO=(E=>{if(!E||E.keyOff)return ''; const W=E.world||{}, K=W.pick, D=K&&K.dropped||{}, row=(b,v,s)=>`<div><b>${b}</b><span class="num">${v}</span>${s?`<small style="display:block;color:var(--muted)">${s}</small>`:''}</div>`, of=o=>`${nf(o.used)} / ${nf(o.cap)}`;
-    const caps='עד 11 אירועי עולם ביום (ועוד עד 4 קריטיים), עד 40 אירועים על ניירות מוחזקים, עד 30 כתבות שנפתחות במסך ועד 60 בדיקות קשר לנכס';
+    const caps='עד 11 אירועי עולם ביום (ועוד עד 4 קריטיים), עד 40 אירועים על ניירות מוחזקים, עד 8 חדשות שוק כלליות (בשביל הסיכום "מה קורה בשווקים"), עד 30 כתבות שנפתחות במסך ועד 60 בדיקות קשר לנכס';
     if(E.mode==='off')return `<section class="card" style="margin-top:14px"><h2>קריאת החדשות בצ׳יקו: כבויה</h2><p class="hint">הכתבות נקראות לפי כללים בלבד, ואירועי העולם לא מתעדכנים. NEWS_AI=1 ב-Railway מפעיל את המצב החסכוני: הכללים בוחרים קודם, וצ׳יקו קורא רק ${caps}. NEWS_AI=all מחזיר את הקריאה המלאה של כל כתבה.</p></section>`;
     if(E.mode==='all')return `<section class="card" style="margin-top:14px"><h2>קריאת החדשות בצ׳יקו: מלאה</h2><p class="hint">צ׳יקו קורא כל כתבה שנאספת (NEWS_AI=all). NEWS_AI=1 מחזיר למצב החסכוני: ${caps}.</p></section>`;
     return `<section class="card" style="margin-top:14px"><h2>קריאת החדשות בצ׳יקו: מצב חסכוני</h2><p class="hint">הכללים בוחרים קודם, וצ׳יקו קורא רק את מה שנבחר. לכל סוג מכסה יומית משלו; מכסת העולם לא מגבילה את החדשות של התיק. העלות בפועל מופיעה במסך "מנועי AI".</p><div class="kv">
       ${row('אירועי עולם שנקראו היום',of(W),`${nf(W.crit)} מתוך ${nf(W.critCap)} קריטיים מעבר לרשימה`)}
       ${K?row('הבחירה האחרונה',`${nf(K.headlines)} כותרות · ${nf(K.stories)} סיפורים · ${nf(K.passed)} שווים קריאה`,`אוחדו ${nf(K.merged)} כותרות לסיפור קיים · הושמטו: ${nf(D.move)} דיווחי מחיר, ${nf(D.opinion)} טורי דעה, ${nf(D.speech)} נאומים, ${nf(D.nofield)} בלי תחום, ${nf(D.lang)} בשפה אחרת עם מו״ל אחד, ${nf(K.weak)} מתחת לרף · ${nf(K.sibs)} מקורות נוספים צורפו בלי קריאה`):''}
       ${row('אירועים על ניירות מוחזקים היום',of(E.news),E.news.last?`בריצה האחרונה: ${nf(E.news.last.held)} כתבות על ניירות מוחזקים, ${nf(E.news.last.passed)} סיפורים שהם אירוע; ${nf(E.news.sibs)} כתבות צורפו לסיפור בלי קריאה`:'')}
+      ${E.gen?row('חדשות שוק כלליות שנקראו היום',of(E.gen),'מהן נכתב הסיכום "מה קורה בשווקים"'+(E.gen.briefAt?'; נכתב לאחרונה ב-'+esc(dt(E.gen.briefAt)):'')):''}
       ${row('כתבות שנפתחו במסך היום',of(E.now))}${row('בדיקות קשר לנכס היום',of(E.rel))}</div></section>`})(d.eco);
   const srcState=s=>s.off?'off':s.first&&!s.ok?'bad':s.fail?'warn':(s.ok===0&&s.of)?'bad':'ok';
   view.innerHTML=`${R.keyOff?banner('<b>צ׳יקו לא קורא כתבות:</b> חסר ANTHROPIC_API_KEY. הכתבות נקראות לפי כללים בלבד.','bad'):''}

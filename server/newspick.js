@@ -42,7 +42,7 @@ const MOVE_WHY=/\b(after|as|on|amid|following|ahead of)\b.{0,60}\b(earnings|resu
 // a column, a tip, a live page, a list (the publisher's own words for them)
 const COLUMN=/\bi['’]?m (?:buying|selling)\b|\bhere['’]?s (?:why|what|how)\b|\bwhat to (?:know|watch|expect)\b|\bthings to know\b|\bhow to\b|\bshould you\b|\bopinion\b|\bcolumn\b|\beditorial\b|\binterview\b|\bpodcast\b|\bnewsletter\b|\blive updates?\b|\bas it happened\b|\bquiz\b|\breview:|\bin pictures\b|\bexplainer\b|\bexplained\b|\b(?:top|best) \d+\b|\b\d+ (?:stocks|things|ways|reasons)\b/i;
 // a central bank says many things a day; what it DECIDES or publishes as a decision is an event, a speech is not
-const DECISION=/\b(monetary policy (?:statement|decision|summary|meeting)|statement on monetary policy|interest rates?|bank rate|policy rate|rate decision|(?:raises?|cuts?|holds?|maintains?|lowers?|increases?|reduces?) |minutes of|financial stability (?:report|review)|inflation report|quantitative|asset purchase)/i;
+const DECISION=/\b(monetary policy (?:statement|decision|summary|meeting)|statement on monetary policy|fomc|federal open market|interest rates?|bank rate|policy rate|rate decision|(?:raises?|cuts?|holds?|maintains?|lowers?|increases?|reduces?) |minutes of|financial stability (?:report|review)|inflation report|quantitative|asset purchase)/i;
 
 // ---- one story: words in common ----
 const STOP=/^(the|and|for|with|from|that|this|its|are|was|were|has|have|had|will|would|could|after|over|into|amid|says|said|say|new|not|but|his|her|their|more|than|about|what|why|how|who|you|your|they|them|out|off|can|may|set|der|die|das|und|les|des|que|del|los|las|una|por|para|con|sur|aux)$/;

@@ -14,7 +14,7 @@ import {fileURLToPath} from 'node:url';
 import {fh, fhKey, fhNews} from './finnhub.js';
 import {xArticles} from './xfeed.js';
 import {fedNews} from './sources.js';
-import {coPick} from './newspick.js';
+import {coPick, worldTop} from './newspick.js';
 
 export const NEWSX_DOC='research/newsx';
 const DAY=864e5;
@@ -243,7 +243,10 @@ export const newsAi=(ask,env=process.env)=>!!ask||(newsAiOn(env)&&!!env.ANTHROPI
 export const newsAiMode=(ask,env=process.env)=>{const v=String(env.NEWS_AI||'').trim().toLowerCase();
   if(ask)return 'all'; if(!newsAiOn(env)||!env.ANTHROPIC_API_KEY)return 'off'; return v==='all'?'all':'eco'};
 const capOf=(k,def,max)=>{const v=process.env[k], n=v==null||String(v).trim()===''?def:+v; return Number.isFinite(n)&&n>=0?Math.min(max,Math.round(n)):def};
-export const newsReadCap=()=>capOf('NEWS_READ_DAY_CAP',40,2000);
+export const newsReadCap=()=>capOf('NEWS_READ_DAY_CAP',40,2000), newsGenCap=()=>capOf('NEWS_GEN_DAY_CAP',8,200);
+// the general news' publishers, for the choice: the body that decides, a leading publisher, any other (Yahoo's feed, a blog)
+const PRIMARY_PUB=/federal reserve|sec edgar/i, LEAD_PUB=/reuters|bloomberg|cnbc|wall street journal|wsj|financial times|marketwatch|barron|associated press|new york times|bbc|the economist/i;
+const GEN_FLOOR=4;   // lower than the world's: the day's cap is small, and the summary takes only what the reader itself found important
 export async function analyzeBatch(arts,{fetch:f=globalThis.fetch,log=()=>{},ask=null,known=[],world=false}={}){
   const key=process.env.ANTHROPIC_API_KEY; if(!newsAi(ask))return null;
   // 4.11: the articles themselves, fetched side by side (a page that does not answer in 8 seconds is read from its headline)
@@ -275,7 +278,7 @@ export async function analyzeBatch(arts,{fetch:f=globalThis.fetch,log=()=>{},ask
 
 // ---- the run: the articles not yet read (the securities' from research/news, the general ones from Finnhub), newest
 // first, a few batches a run; the analyses kept by article id for a week ----
-export async function newsxTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=new Date(),budgetMs=5*60e3,perBatch=readBatch(),maxBatches=6,keep=7,ask=null,general=generalNews,fed=fedNews,market=MARKET,genMax=300,mode=null,dayCap=null}={}){
+export async function newsxTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=new Date(),budgetMs=5*60e3,perBatch=readBatch(),maxBatches=6,keep=7,ask=null,general=generalNews,fed=fedNews,market=MARKET,genMax=300,mode=null,dayCap=null,genCap=null}={}){
   const t0=Date.now(), iso=now.toISOString(), from=new Date(now.getTime()-keep*DAY).toISOString();
   try{const R0=store.getDoc(SCORE_DOC); setNewsRecord(R0.exists?R0.data:null)}catch(e){}   // 29.11: the model reads with its own record
   const old=store.getDoc(NEWSX_DOC), D=old.exists&&old.data?old.data:{}, by={...(D.by||{})}, gen=new Map();
@@ -308,17 +311,30 @@ export async function newsxTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=n
   // of the same event, never a second event and never a second reading. The rest keeps the rules' reading below
   const eco=st.ai&&(mode||newsAiMode(ask))==='eco', day=iso.slice(0,10), ecoCap=dayCap!=null?dayCap:newsReadCap(), ecoUsed=eco?+(store.getMeta('newsxRead:'+day)||0):0;
   let queue=todo, ecoLeft=0; const sibsOf=new Map(), sibOf=(a,ev,to)=>{const cur=by[a.id]; if(!ev||(cur&&!cur.rules))return; const r=cur||ruleRead(a); if(r){by[a.id]={...r,ev,sib:to}; st.sibs=(st.sibs||0)+1}};
+  // 30.11, the evening (the owner: "כן, להוסיף"): and a few events of the GENERAL market news a day, so that the markets'
+  // short summary ("מה קורה בשווקים", marketBrief below) still has readings to stand on: the same choice as the world's
+  // list (one story of several tellings, no price moves, no columns), a cap of its own (NEWS_GEN_DAY_CAP, 8), spread over
+  // the day so the summary of the evening is not written from the morning's news
+  const gCap=genCap!=null?genCap:newsGenCap(), gUsed=eco?+(store.getMeta('newsxGen:'+day)||0):0, genIds=new Set(); let readCo=0, readGen=0;
   if(eco){const P=coPick(news.filter(a=>a.src==='co'),{held:HELD,by,now,n:Math.max(0,Math.min(maxBatches*perBatch,ecoCap-ecoUsed)),kindOf,ruleRead});
     for(const j of P.joins)sibOf(j.a,(by[j.to]||{}).ev,j.to);
-    queue=P.picks.map(p=>p.a); for(const p of P.picks)sibsOf.set(p.a.id,p.sibs); ecoLeft=P.left; st.eco={cap:ecoCap,used:ecoUsed,...P.stats}}
+    for(const p of P.picks)sibsOf.set(p.a.id,p.sibs); ecoLeft=P.left; st.eco={cap:ecoCap,used:ecoUsed,...P.stats};
+    const frac=(now.getUTCHours()*60+now.getUTCMinutes()+20)/1440, gRoom=Math.max(0,Math.min(gCap-gUsed,Math.ceil(gCap*frac)+2-gUsed,perBatch*2));
+    const done=new Set(Object.entries(by).filter(([,x])=>x&&(!x.rules||x.sib)).map(([k])=>k).concat(P.picks.map(p=>p.a.id)));
+    const G=worldTop([...gen.values()].map(a=>({...a,tier:PRIMARY_PUB.test(a.pub||'')?'p':LEAD_PUB.test(a.pub||'')?'h':'m',lang:'en'})),{read:done,now,n:gRoom,floor:GEN_FLOOR,kindOf});
+    for(const j of G.joins)for(const sb of j.items)sibOf(gen.get(sb.link)||sb,(by[j.to]||{}).ev,j.to);
+    const gp=G.picks.map(s=>gen.get(s.a.link)||s.a); for(const s of G.picks){genIds.add(s.id); sibsOf.set(s.id,s.members.filter(m=>m.id!==s.id).map(m=>gen.get(m.link)||m))}
+    // the held shares' events first; the general ones keep their place in the run whatever the number of the others
+    queue=P.picks.map(p=>p.a).slice(0,Math.max(0,maxBatches*perBatch-gp.length)).concat(gp);
+    st.eco.gen={cap:gCap,used:gUsed,headlines:G.stats.headlines,stories:G.stats.stories,passed:G.stats.passed}}
   if(st.ai){for(let b=0;b<maxBatches&&b*perBatch<queue.length;b++){
       if(Date.now()-t0>budgetMs){st.stopped='time';break}
       const batch=queue.slice(b*perBatch,(b+1)*perBatch), got=await analyzeBatch(batch,{fetch:f,log,ask,known:knownEvents(by,{now})});
       if(!got){st.fail++; st.first=st.first||'analysis: no usable answer'; if(st.fail>=2)break; continue}
-      st.batches++; for(const [i,x] of Object.entries(got)){const a=batch[+i]; if(a){const y=by[a.id]=unifyEv(x,a,by,atOf); st.read++; if(y.evJoined)st.joined=(st.joined||0)+1; for(const sb of (sibsOf.get(a.id)||[]))sibOf(sb,y.ev,a.id)}}
-      if(eco)store.setMeta('newsxRead:'+day,String(ecoUsed+st.read));   // only what was really read is counted in the day
+      st.batches++; for(const [i,x] of Object.entries(got)){const a=batch[+i]; if(a){const y=by[a.id]=unifyEv(x,a,by,atOf); st.read++; if(genIds.has(a.id))readGen++; else readCo++; if(y.evJoined)st.joined=(st.joined||0)+1; for(const sb of (sibsOf.get(a.id)||[]))sibOf(sb,y.ev,a.id)}}
+      if(eco){store.setMeta('newsxRead:'+day,String(ecoUsed+readCo)); if(readGen)store.setMeta('newsxGen:'+day,String(gUsed+readGen))}   // only what was really read is counted in the day, each in its own cap
       await sleep(300)}}
-  if(st.eco)st.eco.usedNow=ecoUsed+st.read;
+  if(st.eco){st.eco.usedNow=ecoUsed+readCo; st.eco.gen.usedNow=gUsed+readGen}
   // 30.10: what Claude did not read (no key, a refused or broken answer, or more than this run's share) gets a plain
   // reading by rules from the headline, said to be one, so the screen is never empty because of the reader; Claude's
   // reading replaces it in a later run
@@ -340,7 +356,7 @@ export async function newsxTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=n
   store.setDoc(NEWSX_DOC,{brief,by,gen:[...gen.values()].sort((a,b)=>String(b.at||b.seen)<String(a.at||a.seen)?-1:1).slice(0,genMax),updatedAt:iso,n:Object.keys(by).length,waiting,ai:st.ai,...(eco?{eco:true}:{}),arc:arc?{n:arc.n,months:arc.months,done20:arc.done20}:null,track:arc&&arc.track||null,source:'Finnhub, Yahoo Finance; הניתוח: Claude'});
   const S={...st,waiting,seconds:Math.round((Date.now()-t0)/1000)};
   store.setMeta('newsxStatus',JSON.stringify(S));
-  log(`newsx: ${st.read} articles read in ${st.batches} batches, ${st.gen} general new, ${S.waiting} waiting${st.eco?` (economical: ${st.eco.usedNow}/${st.eco.cap} today; of ${st.eco.held} articles about held shares ${st.eco.passed} stories are events, ${st.sibs||0} joined a story unread)`:''}${st.stopped?', stopped: '+st.stopped:''}${st.first?' (first: '+st.first+')':''}`);
+  log(`newsx: ${st.read} articles read in ${st.batches} batches, ${st.gen} general new, ${S.waiting} waiting${st.eco?` (economical: ${st.eco.usedNow}/${st.eco.cap} today; of ${st.eco.held} articles about held shares ${st.eco.passed} stories are events, ${st.sibs||0} joined a story unread; general news for the markets' summary ${st.eco.gen.usedNow}/${st.eco.gen.cap} today, ${st.eco.gen.passed} of ${st.eco.gen.stories} stories are events)`:''}${st.stopped?', stopped: '+st.stopped:''}${st.first?' (first: '+st.first+')':''}`);
   return S;
 }
 
