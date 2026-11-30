@@ -246,8 +246,26 @@ export async function monthlyTask(store,{log,ym=null}={}){
   for(const s of new Set([...Object.keys(ser),...positions.map(x=>x.sym)])){const arr=ser[s]||(ser[s]=new Array(months.length).fill(null)); while(arr.length<months.length)arr.push(null); const v=src[s]; if(v>0)arr[idx]=Math.round(v*1e4)/1e4}
   store.setDoc('history/prices',{...px,months,px:ser,updatedAt:now.toISOString()});
   log(`month ${ym}: saved, ${months.length} months of closes${last?'':' (estimated from the positions)'}`);
+  try{const n=usersMonths(store,ym,now); if(n.rows)log(`month ${ym}: ${n.rows} month(s) saved for ${n.users} more account(s)`)}catch(e){log('the other accounts\' months failed: '+(e&&e.message||e))}
   return row;
 }
+// 30.11 (the owner: "תעדכן בראשון לדצמבר את הדוח של נובמבר"): the month's end for every other account (an admin, a partner),
+// in their own history, from the last day their page saved in that month: its value, its accounts, the deposits to date.
+// Until now only the site's first account got it; the others' list of monthly reports stayed empty, and their quarter and
+// year never had two months to stand on. The month that ended is written on every run; an earlier month only when it is
+// missing and has ten saved days or more (a real month, not a stray day). Nothing is estimated: no saved day, no row
+export function usersMonths(store,ym,now=new Date(),{minDays=10}={}){
+  let users=0, rows=0; const Q=store.getDoc('quotes/latest'), fx=Q.exists?(+Q.data.usdIls||null):null;
+  for(const u of store.users()){if(u.role==='owner')continue; const D=store.getDoc(`data/users/${u.id}/daily`); if(!D.exists)continue;
+    const points=(D.data&&D.data.points)||{}, byM={};
+    for(const k of Object.keys(points).sort()){const p=points[k], m=k.slice(0,7); if(!p||!(+p.v>0)||!/^\d{4}-\d\d-\d\d$/.test(k)||m>ym)continue; (byM[m]=byM[m]||[]).push(k)}
+    const hp=`data/users/${u.id}/history`, H=store.getDoc(hp), h=H.exists&&H.data?H.data:{accounts:[],depIlsNow:0}, have=new Set((h.monthly||[]).map(r=>r&&r.ym)), add=[];
+    for(const [m,days] of Object.entries(byM)){if(m!==ym&&(have.has(m)||days.length<minDays))continue;
+      const day=days[days.length-1], last=points[day], by=last.by&&typeof last.by==='object'?{...last.by}:{};
+      add.push({ym:m,exc:by.exc!=null?by.exc:null,blink:by.blink!=null?by.blink:null,tot:+last.v,by,dep:last.dep!=null?+last.dep:null,fx:m===ym?fx:null,excEst:false,day,at:now.toISOString()})}
+    if(!add.length)continue; const yms=new Set(add.map(r=>r.ym));
+    store.setDoc(hp,{...h,monthly:(h.monthly||[]).filter(r=>r&&!yms.has(r.ym)).concat(add).sort((a,b)=>a.ym<b.ym?-1:1),updatedAt:now.toISOString()}); users++; rows+=add.length}
+  return {users,rows}}
 
 // reports by the page's own report code: archived and sent as a PDF
 export async function reportTask(store,{log,kind='week'}={}){

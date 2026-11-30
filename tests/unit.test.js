@@ -2821,3 +2821,25 @@ test('29.11 the record is fair (a market-wide call by its own move), names the w
   setNewsRecord(D); const p=newsPrompt([{title:'x',sum:'',syms:['NVDA']}]); assert.match(p,/22\. הרקורד שלך/); assert.match(p,/product \(0\/100\)/); assert.match(p,/dir: unclear/);
   setNewsRecord(null); assert.doesNotMatch(newsPrompt([{title:'x',sum:'',syms:['NVDA']}]),/הרקורד שלך/);
 });
+
+test('30.11 the month that ended is saved for every account, from its own saved days; an earlier month only when it is missing and real; nothing is estimated',async()=>{
+  const {usersMonths}=await import('../server/tasks.js'); const {Store}=await import('../server/store.js');
+  const s=new Store(':memory:'); s.addUser({email:'own@x.co',password:'password1',role:'owner'}); const a=s.addUser({email:'adm@x.co',password:'password1',role:'admin'}), p=s.addUser({email:'par@x.co',password:'password1',role:'friend'}), e=s.addUser({email:'emp@x.co',password:'password1',role:'friend'});
+  s.setDoc('quotes/latest',{usdIls:3.3,prices:{}},{silent:true});
+  const days=(ym,n,v0)=>Object.fromEntries(Array.from({length:n},(_,i)=>[ym+'-'+String(i+1).padStart(2,'0'),{v:v0+i,by:{exc:v0+i-100,blink:100},dep:5000}]));
+  // the admin: 14 days of October and 29 of November, no month kept; a history with accounts that must stay as they are
+  s.setDoc(`data/users/${a.id}/daily`,{points:{...days('2026-10',14,20000),...days('2026-11',29,21000),'2026-12-01':{v:30000,by:{exc:30000},dep:5000}}},{silent:true});
+  s.setDoc(`data/users/${a.id}/history`,{accounts:[{acct:'exc',trades:[{sym:'MSFT',qty:1}]}],depIlsNow:5000,monthly:[]},{silent:true});
+  // a partner: three stray days of October (not a month), November whole, an old row of September kept
+  s.setDoc(`data/users/${p.id}/daily`,{points:{...days('2026-10',3,900),...days('2026-11',20,1000),'bad':{v:5}}},{silent:true});
+  s.setDoc(`data/users/${p.id}/history`,{accounts:[],monthly:[{ym:'2026-09',tot:800,by:{exc:800},dep:700}]},{silent:true});
+  // a user with no saved day: nothing is written for them
+  const now=new Date('2026-12-01T06:50:00Z'); assert.deepEqual(usersMonths(s,'2026-11',now),{users:2,rows:3});
+  const A=s.getDoc(`data/users/${a.id}/history`).data, P=s.getDoc(`data/users/${p.id}/history`).data;
+  assert.deepEqual(A.monthly.map(r=>[r.ym,r.tot,r.day,r.dep,r.excEst,r.fx]),[['2026-10',20013,'2026-10-14',5000,false,null],['2026-11',21028,'2026-11-29',5000,false,3.3]],'the last saved day of each month; December is not a month that ended');
+  assert.deepEqual(A.monthly[1].by,{exc:20928,blink:100}); assert.equal(A.monthly[1].exc,20928); assert.equal(A.accounts[0].trades[0].sym,'MSFT','the rest of the history is as it was');
+  assert.deepEqual(P.monthly.map(r=>[r.ym,r.tot]),[['2026-09',800],['2026-11',1019]],'three days of October are not a month; September stays');
+  assert.equal(s.getDoc(`data/users/${e.id}/history`).exists,false,'no saved day, no row and no document');
+  // the next run: the month that ended is written again (a later day may have come), nothing else is touched
+  assert.deepEqual(usersMonths(s,'2026-11',now),{users:2,rows:2}); assert.equal(s.getDoc(`data/users/${a.id}/history`).data.monthly.length,2);
+});
