@@ -4861,6 +4861,18 @@ html[data-theme="dark"] .wi-past{background:#422c06;color:#fde68a;border-color:#
   html body .wh-bar label{flex:1;min-width:130px} html body .wh-bar input{width:100%}
 }
 
+/* 30.11 (the design review): every button and pill at least 44px high on a touch screen (the owner's rule) */
+@media (pointer:coarse){
+  html body :is(.chip,.hkind .chip,.chips .chip){min-height:44px!important}
+  html body[data-page="overview"] #ovTabs#ovTabs button{min-height:44px!important}
+  html body .wch-rg button{min-height:44px}
+  html body .eye{width:44px;height:44px}
+  html body .dhd-b{width:44px;height:44px}
+  html body .pcash .pc-set{min-height:44px}
+  html body .kpi .whybtn::after{content:'';position:absolute;inset:-12px -6px}
+}
+/* the clean home: a group's sum and share are in the tiles above; the list's group header keeps its name and count */
+body.home-clean[data-page="overview"] #holdSec .sec-v{display:none}
 </style>
 
 <div class="stbub" id="stBub" role="group" aria-label="התראות מעל צ׳יקו" hidden></div>
@@ -21136,7 +21148,7 @@ function render(){
     <td class="num">${vcell(`<span class="n">${ils(p.val)}</span>`,`<span class="n">${dlr(p.val/fxV)}</span>`)}${old?`<div class="nm pxold" title="המחיר הזה אינו מחיר עדכני מהבורסה">${esc(/^מחיר קודם/.test(old)&&((Q.meta||{})[p.sym]||{}).date?'מחיר מ-'+dmy(Q.meta[p.sym].date).slice(0,5):/^מחיר קודם/.test(old)?'מחיר לא עדכני':old)}</div>`:''}</td><td class="num"><span class="n">${pct(p.w)}</span><i class="hwb" aria-hidden="true" style="--w:${Math.min(100,Math.max(2,p.w/(mxW||1)*100)).toFixed(1)}%;--gc:${GCOL[p.group]||'#94A3B8'}"></i></td>
     <td class="num">${vcell(`<span class="n">${p.cost?ils(p.cost):'—'}</span>`,`<span class="n">${uc!=null?ap+dlr(uc):'—'}</span>`)}</td>
     <td class="num">${vcell(pl==null?'<span class="n">—</span>':`<span class="n ${pl.ils>=0?'up':'down'}">${sgn(pl.ils)} (${spct(pl.pct)})</span>`,pnlU)}</td></tr>${det}`};
-  {const hs=$('holdSub'); if(hs)hs.textContent=(KV==='fund'?`רק הקרנות: ${mH.pos.length} מתוך ${m.pos.length} ניירות`:KV==='stock'?`רק המניות: ${mH.pos.length} מתוך ${m.pos.length} ניירות`:`${m.pos.length} ניירות${(()=>{try{const r=((P&&P.positions)||[]).filter(x=>x&&x.sym&&+x.qty>0).length; return r>m.pos.length?` שונים (${r} אחזקות בחשבונות: נייר שבשני חשבונות נספר פעם אחת)`:''}catch(e){return ''}})()} · מזומן ${HC==='usd'?dlr(m.cash/fxV):ils(m.cash)}`)+(HC!=='ils'?' · בדולרים: הרווח מול העלות בלי שינוי השער, ונייר בשקלים לפי השער היום':'')+(Q&&Q.updatedAt?` · מחירים: ${Q.priceLabel&&Q.priceLabel!=='המחירים האחרונים שהתקבלו'?Q.priceLabel+', ':''}עודכנו ${new Date(Q.updatedAt).toDateString()===new Date().toDateString()?'':dmy(Q.updatedAt)+' '}${hm(Q.updatedAt)}`:' · אין עדיין מחירים מהבורסה')}
+  {const hs=$('holdSub'); if(hs)hs.textContent=(KV==='fund'?`רק הקרנות: ${mH.pos.length} מתוך ${m.pos.length} ניירות`:KV==='stock'?`רק המניות: ${mH.pos.length} מתוך ${m.pos.length} ניירות`:`${m.pos.length} ניירות${(()=>{try{const r=((P&&P.positions)||[]).filter(x=>x&&x.sym&&+x.qty>0).length; return r>m.pos.length?` שונים (${r} אחזקות בחשבונות: נייר שבשני חשבונות נספר פעם אחת)`:''}catch(e){return ''}})()}${typeof homeStyle==='function'&&PHONE.matches&&homeStyle()==='clean'?'':` · מזומן ${HC==='usd'?dlr(m.cash/fxV):ils(m.cash)}`}`)+(HC!=='ils'?' · בדולרים: הרווח מול העלות בלי שינוי השער, ונייר בשקלים לפי השער היום':'')+(Q&&Q.updatedAt?` · מחירים: ${Q.priceLabel&&Q.priceLabel!=='המחירים האחרונים שהתקבלו'?Q.priceLabel+', ':''}עודכנו ${new Date(Q.updatedAt).toDateString()===new Date().toDateString()?'':dmy(Q.updatedAt)+' '}${hm(Q.updatedAt)}`:' · אין עדיין מחירים מהבורסה')}
   // 5.11: no buying price anywhere: the two columns of cost and profit would be a dash in every row; they leave, and the
   // line above says where to add the costs
   {const sec=$('holdSec'), nc=!(m.pos||[]).some(p=>p.cost>0); if(sec)sec.classList.toggle('nocost',nc);
@@ -21965,7 +21977,7 @@ function renderRisk(m){
   if(TP.length){const w=TP.reduce((a,b)=>(b.val-b.dep)<(a.val-a.dep)?b:a); $('rkPf').textContent=sgn(w.val-w.dep); $('rkPf').className='v '+(w.val-w.dep>=0?'up':'down'); $('rkPfD').textContent=`${w.label}, ${spct(w.dep?(w.val-w.dep)/w.dep*100:0)} מול ההפקדות`}
   const S2=L.sort((a,b)=>b.vol-a.vol), mv=Math.max(...S2.map(x=>x.vol),1);
   // short list: one bar for the typical monthly move and one number for the deepest drop; the full table sits below, closed
-  $('riskList').innerHTML=`<div class="rkh"><span>נייר</span><span>תנודתיות חודשית</span><span>ירידה מהשיא</span></div>`+S2.map(x=>`<div class="rkr"><div class="who"><div class="l1"><span class="sym">${esc(lab(x.p.sym))}</span> <span class="nm">${esc(x.p.name)}</span></div><div class="nm"><span class="n">${pct(x.p.w)}</span> מהתיק${x.full?'':' · נתונים חלקיים'}</div></div><div class="vb"><b class="n">${pct(x.vol,0)}</b><div class="mtb"><i style="width:${(x.vol/mv*100).toFixed(1)}%"></i></div></div><div class="dd n">−${pct(x.dd,0)}</div></div>`).join('');
+  $('riskList').innerHTML=`<div class="rkh"><span>נייר</span><span>תנודתיות חודשית</span><span>ירידה מהשיא</span></div>`+S2.map(x=>`<div class="rkr"><div class="who"><div class="l1"><span class="sym">${esc(lab(x.p.sym))}</span> <span class="nm">${esc(x.p.name)}</span></div><div class="nm"><span class="n">${pct(x.p.w)}</span> מהתיק${x.full?'':' · נתונים חלקיים'}</div></div><div class="vb"><b class="n">${pct(x.vol,0)}</b><div class="mtb"><i style="width:${(x.vol/mv*100).toFixed(1)}%"></i></div></div><div class="dd n">${spct(-x.dd,0)}</div></div>`).join('');
   $('riskRows').innerHTML=S2.map(x=>`<tr><td><span class="sym">${esc(lab(x.p.sym))}</span><div class="nm">${esc(x.p.name)}${LISTED[x.p.sym]?' · נסחרת מ-'+LISTED[x.p.sym]:''}${x.full?'':' · נתונים חלקיים'}</div></td><td class="num"><span class="n">${pct(x.p.w)}</span></td><td class="num"><span class="n ${x.chg>=0?'up':'down'}">${spct(x.chg)}</span></td><td class="num"><span class="n">${pct(x.vol)}</span></td><td class="num"><span class="n down">−${pct(x.dd)}</span></td><td class="num"><span class="n ${x.off>0.5?'down':''}">${x.off>0.5?'−'+pct(x.off):'בשיא'}</span></td></tr>`).join('');
   $('riskNote').textContent='תנודתיות חודשית היא הגודל הטיפוסי של השינוי במחיר מחודש לחודש. ירידה מהשיא נמדדת מהמחיר הגבוה ביותר בתקופה.';
 }
@@ -22532,9 +22544,10 @@ function renderKpis(m){const el=$('kKpis'), pk=$('kPnlK'); if(!el)return; if(!m|
   // the same rule as the chart's "שבוע" (wPts): the saved days, from the one just before a quarter of a month ago, to now
   const wk=(()=>{try{if(acct!=='all')return null; const all=mAllNow(); if(!all||Math.abs((all.total||0)-(m.total||0))>1)return null;
     const L=(TP||[]).filter(p=>+p.val>0&&isFinite(+p.val)); if(L.length<2)return null; const from=Date.now()-0.25*30.44*864e5, i=L.findIndex(p=>p.t>=from); if(i<0)return null;
-    const a=L[Math.max(0,i-1)], z=L[L.length-1]; if(!(+a.val>0)||a===z)return null; return {d:+z.val-+a.val,p:(+z.val/+a.val-1)*100}}catch(e){return null}})();
+    const a=L[Math.max(0,i-1)], z=L[L.length-1]; if(!(+a.val>0)||a===z)return null; const dp=a.dep!=null&&z.dep!=null?+z.dep-+a.dep:0, d=+z.val-+a.val-dp;
+    return {d,p:d/+a.val*100,k:Date.now()-a.t>10*864e5?'מאז '+dmy(ilDay(a.t)):'שבוע'}}catch(e){return null}})();
   // 11.11 (the owner): today and the week under the value (the 30 days only when the week is not known, as for one account)
-  C.push(wk?cell('שבוע',sgn(wk.d),spct(wk.p),wk.d>=0?'up':'down'):r&&isFinite(r.ret)?cell(r.since?`ב-${r.days} ימים`:'30 יום',spct(r.ret,1),'',r.ret>=0?'up':'down'):cell('שבוע','—'));
+  C.push(wk?cell(wk.k,sgn(wk.d),spct(wk.p),wk.d>=0?'up':'down'):r&&isFinite(r.ret)?cell(r.since?`ב-${r.days} ימים`:'30 יום',spct(r.ret,1),'',r.ret>=0?'up':'down'):cell('שבוע','—'));
   // 11.11 (the owner): the profit against the cost always there; with no cost known, one tap to the form that fills it in
   // 17.11 (the owner): the profit against the cost on a line of its own, right under the value
   {const RZ=m.fund||m.stock?0:realizedView(), pH=m.cost>0?cell('רווח מול עלות',sgn(m.pnl+RZ),RZ?'כולל מכירות':spct(m.pnlPct),(m.pnl+RZ)>=0?'up':'down'):`<div class="kpi"><span class="kpi-k">רווח מול עלות</span><button type="button" class="kpi-add" data-tab="mine">להוסיף עלויות</button></div>`;
@@ -22714,7 +22727,9 @@ function wRead(i){
   const c=$('wChC'); if(c)c.style.display=i<0?'none':'';
   if(i<0){const ch=z.v-a.v, pc=a.v>0?ch/a.v*100:null, rg=WRE()?({0.25:'שבוע',1:'חודש',3:'3 חודשים',6:'6 חודשים',12:'שנה',24:'שנתיים'})[WRE()]:'מאז '+wLab(a);
     const dep=a.dep!=null&&z.dep!=null?z.dep-a.dep:null;
-    el.innerHTML=`${rg}: <b class="${ch>=0?'up':'down'}">${ch>=0?'▲':'▼'} <span class="n">${ils(Math.abs(ch))}</span>${pc!=null?` (<span class="n">${spct(pc,1)}</span>)`:''}</b>`+(dep!=null&&Math.abs(dep)>=1?` · הפקדות <span class="n">${ils(dep)}</span>`:'');return}
+    // 30.11: with deposits known, the change shown is without them, and said so (a deposit is money put in, not growth)
+    const g=dep!=null?ch-dep:ch, gp=a.v>0?g/a.v*100:null;
+    el.innerHTML=`${rg}: <b class="${g>=0?'up':'down'}">${g>=0?'▲':'▼'} <span class="n">${ils(Math.abs(g))}</span>${gp!=null?` (<span class="n">${spct(gp,1)}</span>)`:''}</b>`+(dep!=null&&Math.abs(dep)>=1?` · בלי הפקדות של <span class="n">${ils(dep)}</span>`:'');return}
   const p=P0[i], px=WCP.x(p.t), py=WCP.y(p.v); $('wChCl').setAttribute('x1',px); $('wChCl').setAttribute('x2',px); $('wChCd').setAttribute('cx',px); $('wChCd').setAttribute('cy',py);
   {const t=$('wChTt'), b=$('wChTb'); if(t&&b){t.textContent=`${wLab(p)}  ·  ${ils(p.v)}`; const w=(t.getComputedTextLength?t.getComputedTextLength():t.textContent.length*6.5)+18, bx=Math.max(WCP.L,Math.min(WCP.W-WCP.R-w,px-w/2)), by=py-34>WCP.T?py-34:py+14;
     b.setAttribute('x',bx); b.setAttribute('y',by); b.setAttribute('width',w); t.setAttribute('x',bx+w/2); t.setAttribute('y',by+11)}}
@@ -22728,7 +22743,7 @@ function wAt(ev){if(!WCP)return; const svg=$('wChS'), r=svg.getBoundingClientRec
   on('pointerdown',ev=>{if(ev.target.closest&&ev.target.closest('#wChS'))wAt(ev)});
   on('pointerleave',ev=>{if(!(ev.target&&ev.target.id==='wChS'))return; const r=ev.target.getBoundingClientRect();   // leaving the whole chart: a leave the browser sends while the pointer is still over it (after a redraw) is not one
     if(ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom)return; WCI=-1;wRead(-1)},true);
-  on('keydown',ev=>{if(ev.target.id!=='wChS'||!WCP)return; const n=WCP.P.length; if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault(); const back=ev.key==='ArrowRight'; WCI=WCI<0?n-1:Math.max(0,Math.min(n-1,WCI+(back?-1:1))); wRead(WCI)} else if(ev.key==='Escape'){WCI=-1;wRead(-1)}});
+  on('keydown',ev=>{if(ev.target.id!=='wChS'||!WCP)return; const n=WCP.P.length; if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault(); const back=ev.key==='ArrowLeft'; WCI=WCI<0?n-1:Math.max(0,Math.min(n-1,WCI+(back?-1:1))); wRead(WCI)} else if(ev.key==='Escape'){WCI=-1;wRead(-1)}});
   on('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-wr]'); if(!b)return; WR=+b.dataset.wr; WCI=-1; try{localStorage.setItem('tr_wr',String(WR))}catch(e){} renderWChart()});
   let rt=0; addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{try{renderWChart()}catch(e){}},150)});
   new MutationObserver(()=>{if(document.body.dataset.page==='overview')setTimeout(()=>{try{renderWChart()}catch(e){}},0)}).observe(document.body,{attributes:true,attributeFilter:['data-page']});
@@ -23298,7 +23313,7 @@ function renderDesk(m,A){
   let s;
   if(m.hasDay&&m.dayPct!=null){
     const up=m.dayIls>=0, top=m.pos.filter(p=>p.dayPct!=null&&(up?p.dayIls>0:p.dayIls<0)).sort((a,b)=>up?b.dayIls-a.dayIls:a.dayIls-b.dayIls).slice(0,2);
-    s=`ביום המסחר האחרון התיק ${up?'עלה':'ירד'} ב-${nn(Math.abs(m.dayPct).toFixed(2)+'%',up?'up':'down')} <span style="white-space:nowrap">(${nn(ils(Math.abs(m.dayIls)))})</span>${top.length?`, בעיקר בגלל ${top.map(p=>symH(p.sym)).join(' ו-')}`:''}.`}
+    s=`ביום המסחר האחרון התיק ${up?'עלה':'ירד'}${top.length?`, בעיקר בגלל ${top.map(p=>symH(p.sym)).join(' ו-')}`:''}.`}
   else s=`התיק שווה ${nn(ils(m.total))}.`;
   if(!nC&&!nW)s+=' הוא עומד בכל הכללים שקבעת.';
   try{const ib=$('insightBar'), sb=$('insightSub'); if(ib&&sb){const t=document.createElement('div'); t.innerHTML=s; let plain=t.textContent.replace(/\s+/g,' ').trim();
@@ -25964,7 +25979,7 @@ function drawFwd(raw,planEndY,unreal,missing){
   const path=k=>pts.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(p[k]).toFixed(1)).join(' ');
   // one soft fill between what you put in and what you would hold after tax
   {let back='';for(let i=n;i>=0;i--)back+=` L${x(i).toFixed(1)} ${y(pts[i].dep).toFixed(1)}`;
-   g+=`<path d="${path('net')}${back} Z" fill="rgb(154 103 47 / .14)"/>`}
+   g+=`<path d="${path('net')}${back} Z" style="fill:color-mix(in oklab,var(--s1) 14%,transparent)"/>`}
   g+=`<path d="${path('dep')}" fill="none" stroke="var(--s2)" stroke-width="2.5" stroke-linejoin="round"/><path d="${path('net')}" fill="none" stroke="var(--s1)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
   const e=pts[n]; const labs=[{v:e.net,b:1},{v:e.dep,b:0}].map(o=>({...o,yy:y(o.v)})).sort((a,b)=>a.yy-b.yy); for(let i=1;i<labs.length;i++)if(labs[i].yy-labs[i-1].yy<16)labs[i].yy=labs[i-1].yy+16;
   g+=`<circle cx="${x(n)}" cy="${y(e.net)}" r="5.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2.5"/><rect x="${x(n)-5}" y="${y(e.dep)-5}" width="10" height="10" rx="1.5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/>`;
@@ -29967,8 +29982,8 @@ function secAnalysts(it,k,rs,pr){if(!rs)return ''; const v=rs.votes&&(rs.votes.b
   // 17.11 (the owner): the target and the targets' range are one tile: the average large, how far it is from the price now,
   // and a line from the lowest target to the highest with today's price and the average on it, each with its figure
   const sh=v=>v>=100?fmtPx(v,ccy).replace(/\.\d\d$/,''):fmtPx(v,ccy), hasRng=rs.targetLo>0&&rs.targetHi>0&&+rs.targetHi>+rs.targetLo;
-  const tiles=[rs.rating&&!(v5||v)?T('הקונסנזוס',AN_HE[rs.rating]||esc(rs.rating),n?`${n} אנליסטים`:'',/Buy/.test(rs.rating)?'up':/Sell/.test(rs.rating)?'down':''):'',
-    t?T('יעד המחיר הממוצע (12 חודשים)',`<span class="n">${fmtPx(t,ccy)}</span>`,up!=null?`${up>=0?'גבוה':'נמוך'} ב-${pct(Math.abs(up)*100,1)} מהמחיר עכשיו`:'',up==null?'':up>=0?'up':'down').replace('class="mp"','class="mp an-tg"').replace(/<\/div>$/,(hasRng?anRange(+rs.targetLo,+rs.targetHi,px,t,ccy,sh):'')+'</div>')
+  const tiles=[rs.rating&&!(v5||v)?T('הקונסנזוס',AN_HE[rs.rating]||esc(rs.rating),n?`${n} אנליסטים`:'',''):'',
+    t?T('יעד המחיר הממוצע (12 חודשים)',`<span class="n">${fmtPx(t,ccy)}</span>`,up!=null?`${up>=0?'גבוה':'נמוך'} ב-${pct(Math.abs(up)*100,1)} מהמחיר עכשיו`:'','').replace('class="mp"','class="mp an-tg"').replace(/<\/div>$/,(hasRng?anRange(+rs.targetLo,+rs.targetHi,px,t,ccy,sh):'')+'</div>')
      :hasRng?T('טווח היעדים',`<span class="n">${sh(+rs.targetLo)} – ${sh(+rs.targetHi)}</span>`,rs.targetMed>0?`חציון ${fmtPx(+rs.targetMed,ccy)}`:'הנמוך והגבוה'):''].filter(Boolean).join('');
   // how the votes split: five levels when the source gives them, three otherwise
   const L5=v5?[['sb','קנייה חזקה',v5.sb],['b','קנייה',v5.b],['h','החזקה',v5.h],['s','מכירה',v5.s],['ss','מכירה חזקה',v5.ss]]:v?[['b','קנייה',v.buy],['h','החזקה',v.hold],['s','מכירה',v.sell]]:[];
@@ -34127,6 +34142,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-11-30.16',at:'2026-11-30',k:'change',t:'הבית: כל מספר פעם אחת',d:'המזומן וסכומי המניות והקרנות מופיעים רק במשבצות, לא שוב ברשימת ההחזקות. השינוי היומי מופיע רק בכרטיס השווי. בגרף ובמשבצת השבוע, השינוי מוצג בלי ההפקדות, כי הפקדה היא לא רווח. כשאין נתון לשבוע, כתוב מאיזה יום. בטלפון, הכפתורים בגובה 44 לפחות.',go:'ov'},
   {v:'2026-11-30.15',at:'2026-11-30',k:'change',t:'התראות: "עדכון תיק" נקרא עכשיו "לידיעה"',d:'התווית "עדכון תיק" בראש ידיעה נשמעה כאילו התיק עצמו עודכן. עכשיו היא "לידיעה": ידיעה שקשורה לנייר בתיק שלך, פחות דחופה, ולא דורשת פעולה. שלוש הרמות: קריטית, חשובה, לידיעה.',go:'alrules'},
   {v:'2026-11-30.14',at:'2026-11-30',k:'fix',t:'נגישות: קריאה ברורה יותר',d:'קורא מסך מקריא עכשיו את האתר בקול עברי, ומודיע כשהשמירה הצליחה או נכשלה. הכפתורים בסרגל התחתון בטלפון כהים וקריאים יותר. ההודעה "בטל" אחרי מחיקה מחכה כל עוד האצבע או הסמן עליה. בשינויים מהדוח, "10 → 15" כבר לא מתהפך.',go:'ov'},
   {v:'2026-11-30.13',at:'2026-11-30',k:'fix',t:'מחשבון הדיבידנד והחישוב לעתיד: מדויקים יותר',d:'מחשבון הדיבידנד הגדיל את הדיבידנד פעמיים, גם לפי עליית המחיר וגם לפי גידול הדיבידנד. עכשיו רק לפי גידול הדיבידנד. בחישוב לעתיד, שלושת המצבים הם ההנחה שלך פחות ויותר 3 נקודות, ונכתב שהסכומים בשקלים לפני אינפלציה. ירדה התווית "רמת ביטחון".',go:'divcalc'},
