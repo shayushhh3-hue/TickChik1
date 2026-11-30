@@ -4768,7 +4768,7 @@ html[data-theme="dark"] .wi-past{background:#422c06;color:#fde68a;border-color:#
 .wi-stage.net .wi-globe,.wi-stage.hist .wi-globe{position:relative;inset:auto;touch-action:auto}
 .wi-stage.net .wix-r,.wi-stage.hist .wix-r{position:relative;inset:auto}
 .wi-stage.net .wi-zoom,.wi-stage.net .wi-lm,.wi-stage.net .wi-legend,.wi-stage.net .wi-msg,.wi-stage.hist .wi-zoom,.wi-stage.hist .wi-lm,.wi-stage.hist .wi-legend,.wi-stage.hist .wi-msg{display:none}
-.wn,.wh{display:flex;flex-direction:column;gap:10px;padding:12px;color:#f4f2ff}
+.wix-r>.wn,.wix-r>.wh{display:flex;flex-direction:column;gap:10px;padding:12px;color:#f4f2ff}
 .wn-bar,.wh-bar,.wh-as{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .wn-lbl{font-size:12px;color:#c4bdf5;font-weight:600}
 .wn .wi-k,.wh .wi-k{background:rgb(13 12 40 / .7);border-color:rgb(167 139 250 / .45);color:#d9d4ff;min-height:32px}
@@ -34120,6 +34120,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-11-30.10',at:'2026-11-30',k:'fix',t:'מניות במעקב: הסימול והציון נראים שוב',d:'בכרטיסים של "מה עוד יכול להתאים לתיק", הסימול של המניה וציון ההתאמה בעיגול חזרו להיות כהים וקריאים. קודם הם הופיעו בצבע בהיר כמעט לבן.',go:'watch'},
   {v:'2026-11-30.9',at:'2026-11-30',k:'fix',t:'מזומן בחשבונות: אותו מספר בכל מקום',d:'ב"התיק שלי", השורה "מזומן בחשבונות" מציגה עכשיו את אותו מזומן שמוצג בבית ובתוכנית ההפקדה: המזומן שנמסר, עם ההפקדות והקניות שסומנו מאז. קודם היא הציגה רק את המזומן כפי שנמסר, ולכן הסכום היה שונה.',go:'mine'},
   {v:'2026-11-30.8',at:'2026-11-30',k:'change',t:'תוכנית ההפקדה: "הבא ברשימה שלך"',d:'השורה על הנייר הבא בתור מציגה עכשיו רק את מה שברשימה שלך. היא לא מחשבת אם היתרה מספיקה לקנייה, והיא לא ממליצה על קנייה.',go:'plan'},
   {v:'2026-11-30.7',at:'2026-11-30',k:'add',t:'התראה על מחיר שלא מתעדכן',d:'כל נייר בתיק נבדק לפי התאריך של המחיר האמיתי האחרון שלו. אם עברו שני ימי מסחר בלי מחיר חדש, הבית מראה אילו ניירות ומאיזה תאריך, וב"התראות" מופיעה שורה עם המקור. זה כולל גם קרנות שמוצגות לפי הערכה מהמדד, כשהמחיר הרשמי שלהן ממאיה נתקע.',go:'ov'},
