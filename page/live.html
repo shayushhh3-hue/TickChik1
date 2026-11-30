@@ -3551,6 +3551,7 @@ body.hidenum .kline .kl-v{filter:blur(7px);user-select:none}
 .ix-trust .tr-s{font-size:13px;color:var(--ink2);line-height:1.5}
 .ix-trust .tr-bar{grid-column:1 / -1;display:flex;height:6px;border-radius:99px;overflow:hidden;background:var(--sunk);margin-top:6px}
 .ix-trust .tr-bar i{display:block;background:var(--accent)}
+html body .pane .al-more.al-more{min-height:44px!important;margin-top:8px}
 html body .pane .ix-trust.ix-trust button.lnk.tr-go.tr-go{grid-column:1 / -1;justify-self:start;min-height:44px!important;font-size:14px;display:inline-flex;align-items:center}
 .ix-trust details{grid-column:1 / -1;margin-top:4px;font-size:13px;color:var(--ink2);line-height:1.55}
 .ix-trust summary{cursor:pointer;color:var(--vio-ink);font-weight:600;min-height:32px;display:inline-flex;align-items:center}
@@ -28753,6 +28754,9 @@ function plCard(a,o={}){
       <p class="nx-row nm">התראה אחת לכל אירוע; היא חוזרת רק כשיש התפתחות מהותית (רמה גבוהה יותר, כיוון שהתהפך, אחזקה נוספת, או מה שהיה הערכה דווח כעובדה). לא המלצה ולא תחזית.</p>
     </details></article>`}
 // the alert center
+let ALMORE=false, ALUP=false;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-almore]'); if(!b)return; ALMORE=!ALMORE; try{render()}catch(x){}});
+document.addEventListener('toggle',e=>{const d=e.target; if(d&&d.classList&&d.classList.contains('al-up'))ALUP=d.open},true);
 function plCenter(){
   const box=$('plList'), hd=$('plHead'); if(!box)return; const pr=plPrefs(), L0=plItems(), hasPf2=hasPf();
   for(const b of document.querySelectorAll('#plLv [data-plf]'))b.setAttribute('aria-pressed',String(b.dataset.plf===PLF));
@@ -28802,7 +28806,7 @@ function alBadge(){const L=plDedup(plItems()).filter(a=>plUnread(a)&&(a.lv==='cr
 function renderAlertInbox(){
   const box=$('alInbox'); alBadge(); if(!box)return; const pr=plPrefs(), L0=plDedup(plItems()).sort(plSort), un0=L0.filter(plUnread), ra=$('alReadAll');
   for(const b of document.querySelectorAll('[data-alf]'))b.setAttribute('aria-pressed',String(b.dataset.alf===ALF));
-  {const n=$('alUnN'); if(n){n.hidden=!un0.length; n.textContent=String(un0.length)}} if(ra)ra.hidden=!un0.length;
+  {const n=$('alUnN'), na=un0.filter(a=>a.lv!=='upd').length; if(n){n.hidden=!na; n.textContent=String(na)}} if(ra)ra.hidden=!un0.length;
   let msg=''; try{box.closest('section').classList.toggle('al-none',!L0.length)}catch(e){}
   if(!pr.on)msg='ההתראות האישיות כבויות. <button type="button" class="btn sm" data-anav="set:nwSetSec">להפעלה בהגדרות</button>';
   else if(!hasPf()&&!L0.length)msg='התראות נבנות מהתיק שלך: כשתוסיף אחזקות, כל אירוע בחדשות יחובר למניות שבידיך, ותקבל התראה רק כשיש קשר מבוסס. <button type="button" class="btn sm pri" data-tab="mine">להוספת תיק</button>';
@@ -28811,7 +28815,10 @@ function renderAlertInbox(){
   let L=L0; if(ALF==='crit'||ALF==='imp')L=L.filter(a=>a.lv===ALF); else if(ALF==='unread')L=L.filter(plUnread); else if(ALF==='saved')L=L.filter(a=>(plSt()[a.k]||{}).s);
   const att=L.filter(a=>plUnread(a)&&a.lv!=='upd'), upd=L.filter(a=>plUnread(a)&&a.lv==='upd'), rd=L.filter(a=>!plUnread(a));
   const grp=(t,A)=>A.length?`<div class="al-g"><h4 class="al-gh">${t} <span class="agn">${A.length}</span></h4><div class="al-list">${A.map(alRow).join('')}</div></div>`:'';
-  const h=msg?`<p class="al-empty">${msg}</p>`:(L.length?'':'<p class="al-empty">אין התראות בסינון הזה.</p>')+grp('דורש תשומת לב',att)+grp('עדכונים',upd)
+  // 30.11: five that ask for attention, the rest of them on request; the updates folded
+  const AMAX=5, attH=att.length?`<div class="al-g"><h4 class="al-gh">דורש תשומת לב <span class="agn">${att.length}</span></h4><div class="al-list">${(ALMORE?att:att.slice(0,AMAX)).map(alRow).join('')}</div>${att.length>AMAX?`<button type="button" class="btn sm al-more" data-almore="1" aria-expanded="${ALMORE}">${ALMORE?'להציג פחות':`עוד ${att.length-AMAX} שדורשות תשומת לב`}</button>`:''}</div>`:'';
+  const updH=upd.length?`<details class="al-g al-rd al-up"${ALUP||(ALF==='unread'&&!att.length)||(()=>{try{return localStorage.getItem('tr_pt_all')==='1'}catch(e){return false}})()?' open':''}><summary class="al-gh">עדכונים על אירועים שכבר ראית <span class="agn">${upd.length}</span></summary><div class="al-list">${upd.map(alRow).join('')}</div></details>`:'';
+  const h=msg?`<p class="al-empty">${msg}</p>`:(L.length?'':'<p class="al-empty">אין התראות בסינון הזה.</p>')+attH+updH
     +(rd.length?`<details class="al-g al-rd"${ALRD||ALF==='saved'||(!att.length&&!upd.length)?' open':''}><summary class="al-gh">נקראו <span class="agn">${rd.length}</span></summary><div class="al-list">${rd.map(alRow).join('')}</div></details>`:'');
   if(box._h!==h){box._h=h; setH(box,h)}   // drawn again only when something changed (a focused row keeps its focus)
 }
@@ -34066,6 +34073,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-11-30.4',at:'2026-11-30',k:'change',t:'התראות: קודם מה שדורש תשומת לב',d:'מסך ההתראות נפתח עם עד חמש התראות שדורשות תשומת לב. עדכונים על אירועים שכבר ראית מקופלים בשורה אחת, והמספר ליד "לא נקראו" סופר רק את מה שדורש תשומת לב.',go:'alrules'},
   {v:'2026-11-30.3',at:'2026-11-30',k:'change',t:'קרן היא לא "נייר בודד"',d:'הכלל של מקסימום לנייר בודד חל עכשיו על מניות בלבד, והכלל של מקסימום לקבוצה על קבוצות של מניות. קרן מפוזרת (קרן כספית, קרן שעוקבת אחרי מדד) שהיא חלק גדול מהתיק כבר לא נספרת כריכוז, לא בהתראות ולא בציון בריאות התיק.',go:'risk'},
   {v:'2026-11-30.2',at:'2026-11-30',k:'fix',t:'מספרים שמסתכמים ומוסברים: רווח, גרף וציון המודל',d:'בבית: הרווח מול העלות מפורט לשלושה חלקים שמסתכמים (מהניירות, משער הדולר, ממכירות), והקווים בגרף מסומנים גם בטלפון. בחדשות: ציון אחד למודל, אותו מספר למעלה ולמטה.',go:'ov'},
   {v:'2026-11-30.1',at:'2026-11-30',k:'fix',t:'עלות ורווח של נייר שמוחזק בשני חשבונות, ואחרי פיצול',d:'נייר שנקנה בחשבון שמציג עלות בדולרים בלבד נספר עכשיו גם בעלות וברווח בשקלים (בשער הממוצע שבו קנית דולרים, מסומן ≈). לכן הרווח הכולל כולל אותו מעכשיו. קנייה מלפני פיצול מניה מחושבת ביחידות של אחרי הפיצול.',go:'mine'},
