@@ -5939,7 +5939,7 @@ html[data-theme="dark"] .wi-past{background:#422c06;color:#fde68a;border-color:#
       <div class="row"><h2 id="hRules">הכללים שלי</h2><span class="saved" id="saved"></span></div>
       <div class="panel">
         <div class="form">
-          <label for="rMaxPos">מקסימום לנייר בודד (%)<input type="number" id="rMaxPos" min="1" max="100" step="1"></label>
+          <label for="rMaxPos">מקסימום למניה בודדת (%), קרן לא נספרת<input type="number" id="rMaxPos" min="1" max="100" step="1"></label>
           <label for="rMaxGroup">מקסימום לקבוצה (%)<input type="number" id="rMaxGroup" min="1" max="100" step="1"></label>
           <label for="rStop">ירידה מהעלות שמדליקה בדיקה (%)<input type="number" id="rStop" min="1" max="90" step="1"></label>
           <label for="rDrift">סטייה מהיעד שמדליקה התראה (נק׳ %)<input type="number" id="rDrift" min="1" max="50" step="1"></label>
@@ -20706,8 +20706,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function alertsOf(m){
   const R=S.rules, stale=Q.updatedAt?Math.floor((Date.now()-new Date(Q.updatedAt))/864e5):null;
   const A=[]; const rich=(sev,cat,lead,items,short)=>[sev,cat,lead+' '+items.join(' · ')+'.',short||items.map(x=>x.split(' ')[0]),{lead,items}];
-  {const big=m.pos.filter(p=>p.w>R.maxPos); if(big.length)A.push(['crit','ריכוז',big.length===1?`${lab(big[0].sym)} הוא ${pct(big[0].w)} מהתיק, מעל הסף של ${pct(R.maxPos,0)} לנייר בודד.`:'',big.map(p=>lab(p.sym))]); if(big.length>1)A[A.length-1]=rich('crit','ריכוז',`${big.length} ניירות מעל הסף של ${pct(R.maxPos,0)} לנייר בודד:`,big.map(p=>`${lab(p.sym)} ${pct(p.w)}`)); if(big.length){A[A.length-1].why=whyPos(big,m);A[A.length-1].each=big.map(p=>({key:'pos:'+p.sym,text:`${lab(p.sym)} הוא ${pct(p.w)} מהתיק, מעל הסף של ${pct(R.maxPos,0)} לנייר בודד.`}))}}
-  for(const k in GROUPS){const g=m.groups[k]; if(k!=='cash'&&g.w>R.maxGroup){A.push(['crit','ריכוז',`${GROUPS[k]} היא ${pct(g.w)} מהתיק, מעל הסף של ${pct(R.maxGroup,0)} לקבוצה.`,[GROUPS[k]]]);A[A.length-1].why=whyGrp(g,m);A[A.length-1].each=[{key:'group:'+k,text:A[A.length-1][2]}]}}
+  {const big=m.pos.filter(p=>(p.w>R.maxPos&&!(typeof isIdx==='function'&&isIdx(p.sym)))); if(big.length)A.push(['crit','ריכוז',big.length===1?`${lab(big[0].sym)} הוא ${pct(big[0].w)} מהתיק, מעל הסף של ${pct(R.maxPos,0)} לנייר בודד.`:'',big.map(p=>lab(p.sym))]); if(big.length>1)A[A.length-1]=rich('crit','ריכוז',`${big.length} ניירות מעל הסף של ${pct(R.maxPos,0)} לנייר בודד:`,big.map(p=>`${lab(p.sym)} ${pct(p.w)}`)); if(big.length){A[A.length-1].why=whyPos(big,m);A[A.length-1].each=big.map(p=>({key:'pos:'+p.sym,text:`${lab(p.sym)} הוא ${pct(p.w)} מהתיק, מעל הסף של ${pct(R.maxPos,0)} לנייר בודד.`}))}}
+  for(const k in GROUPS){const g=m.groups[k]; if(k!=='cash'&&!(k==='etf'||k==='il')&&g.w>R.maxGroup){A.push(['crit','ריכוז',`${GROUPS[k]} היא ${pct(g.w)} מהתיק, מעל הסף של ${pct(R.maxGroup,0)} לקבוצה.`,[GROUPS[k]]]);A[A.length-1].why=whyGrp(g,m);A[A.length-1].each=[{key:'group:'+k,text:A[A.length-1][2]}]}}
   {const DC=dcOf(m), dn=m.pos.filter(p=>p.cost>0).map(p=>({p,d:plPct(p,DC),a:plIls(p,DC)})).filter(x=>x.d!=null&&x.d<=-R.stopLoss); if(dn.length)A.push(['warn','ירידה',dn.length===1?`${lab(dn[0].p.sym)} ירד ${pct(Math.abs(dn[0].d))} מהעלות (${sgn(dn[0].a)}), מעבר לסף הבדיקה של ${pct(R.stopLoss,0)}.`:'',dn.map(x=>lab(x.p.sym))]); if(dn.length>1)A[A.length-1]=rich('warn','ירידה',`${dn.length} ניירות ירדו מעבר לסף הבדיקה של ${pct(R.stopLoss,0)} מהעלות:`,dn.map(x=>`${lab(x.p.sym)} ${spct(x.d)}`)); if(dn.length){A[A.length-1].why=whyDrop(dn,m);A[A.length-1].each=dn.map(x=>({key:'loss:'+x.p.sym,text:`${lab(x.p.sym)} ירד ${pct(Math.abs(x.d))} מהעלות (${sgn(x.a)}), מעבר לסף הבדיקה של ${pct(R.stopLoss,0)}.`}))}}
   if(+R.usdCap>0&&m.total>0&&m.usdPct>+R.usdCap){A.push(['crit','מטבע',`החשיפה לדולר היא ${pct(m.usdPct)} מהתיק, מעל התקרה של ${pct(+R.usdCap,0)} שקבעת.`,['דולר']]);const u=A[A.length-1];
     u.why={src:'rule',rows:[['הכלל שלך',`עד ${nn(pct(+R.usdCap,0))} מהתיק בדולרים`],['בפועל',`${nn(pct(m.usdPct))} · ${nn(ils(m.usdPct/100*m.total))}`],['שער הדולר',nn(Q.usdIls.toFixed(3))]],tab:'settings',tl:'לשנות את התקרה'};u.each=[{key:'usd:cap',text:u[2]}]}
@@ -20811,9 +20811,9 @@ function renderAnaNow(m){
 function healthOf(m){
   if(!m||!(m.total>0)||!m.pos.length)return null;
   const R=(S&&S.rules)||{}, parts=[], lin=(x,ok,bad)=>x<=ok?1:x>=bad?0:1-(x-ok)/(bad-ok);
-  const top=m.pos.reduce((a,p)=>p.w>a?p.w:a,0), capP=+R.maxPos||0;
-  if(capP)parts.push({k:'pos',t:'ריכוז בנייר בודד',w:22,s:lin(top,capP*0.8,capP*1.5),d:`הגדול ביותר ${pct(top)} · הכלל עד ${pct(capP,0)}`});
-  const gTop=Math.max(0,...Object.keys(GROUPS).filter(k=>k!=='cash').map(k=>(m.groups[k]||{w:0}).w)), capG=+R.maxGroup||0;
+  const top=m.pos.reduce((a,p)=>!(typeof isIdx==='function'&&isIdx(p.sym))&&p.w>a?p.w:a,0), capP=+R.maxPos||0;   // 30.11: a fund is not one security
+  if(capP)parts.push({k:'pos',t:'ריכוז בנייר בודד',w:22,s:lin(top,capP*0.8,capP*1.5),d:`המניה הגדולה ביותר ${pct(top)} · הכלל עד ${pct(capP,0)} (קרן לא נספרת)`});
+  const gTop=Math.max(0,...Object.keys(GROUPS).filter(k=>k!=='cash'&&!(k==='etf'||k==='il')).map(k=>(m.groups[k]||{w:0}).w)), capG=+R.maxGroup||0;
   if(capG)parts.push({k:'grp',t:'ריכוז בקבוצה',w:18,s:lin(gTop,capG*0.85,capG*1.4),d:`הגדולה ביותר ${pct(gTop)} · הכלל עד ${pct(capG,0)}`});
   {const inv=m.pos.reduce((t,p)=>t+p.val,0), nEff=inv>0?1/m.pos.reduce((t,p)=>t+(p.val/inv)**2,0):0; parts.push({k:'div',t:'פיזור',w:18,s:Math.max(0,Math.min(1,(nEff-1)/9)),d:`כמו ${nEff.toFixed(1)} ניירות שווים · 10 ומעלה = מלא`})}
   const tsum=Object.values((S&&S.targets)||{}).reduce((t,v)=>t+(+v||0),0), dr=+R.drift||0;
@@ -21073,7 +21073,7 @@ function render(){
     const dc=DC&&DC[p.sym], uc=dc&&dc.cost>0?dc.cost:null, ud=uc!=null?dc.val-dc.cost:null, udp=uc?ud/uc*100:null, ap=dc&&dc.est?'≈':'';
     const pnlU=ud==null?'<span class="n">—</span>':`<span class="n ${ud>=0?'up':'down'}">${ap}${sgnDlr(ud)} (${spct(udp)})</span>`;
     const pl=secPl(p,DC||{}), dOwn=dayOwn(p);   // 29.11 (the owner): the security's own profit and its own day, the same in both views
-    const fl=(p.w>R.maxPos?'<span class="flag crit">ריכוז</span>':'')+(dp!=null&&dp<=-R.stopLoss?'<span class="flag">ירידה</span>':'');
+    const fl=((p.w>R.maxPos&&!(typeof isIdx==='function'&&isIdx(p.sym)))?'<span class="flag crit">ריכוז</span>':'')+(dp!=null&&dp<=-R.stopLoss?'<span class="flag">ירידה</span>':'');
     const pxs=fmtPx(p.px,p.ccy), old=(Q.stale||{})[p.sym];
     const lk=SECKEY.test(p.sym), hid='hd-'+String(p.sym).replace(/[^A-Za-z0-9]/g,'_');
     // 10.11 (the owner): a holding is a short row; a tap (or Enter) opens all its numbers in place, like the bank's app.
@@ -21967,7 +21967,7 @@ function renderExposure(m){
   const E=exposures(m,P,Q,secOf); if(!E){box.innerHTML='<div class="empty">אין עדיין תיק עם מחירים.</div>';return}
   const C=E.conc, cap=+((S.rules||{}).maxPos)||0;
   $('expSub').textContent=`${C.n} ניירות · ${ils(E.total)} · מחירים: ${Q.priceLabel||''}`;
-  const tiles=`<div class="mine3">${anaTile('הנייר הגדול',C.top1?pct(C.top1.w):'—',C.top1?esc(lab(C.top1.sym))+(cap?` · הכלל שלך עד ${pct(cap,0)}`:''):'',C.top1&&cap&&C.top1.w>cap?'down':'')}${anaTile('3 הגדולים',pct(C.top3),'מהתיק')}${anaTile('5 הגדולים',pct(C.top5),'מהתיק')}${anaTile('כמו ניירות שווים',C.nEff?C.nEff.toFixed(1):'—',`מתוך ${C.n} ניירות`)}</div>
+  const tiles=`<div class="mine3">${anaTile('הנייר הגדול',C.top1?pct(C.top1.w):'—',C.top1?esc(lab(C.top1.sym))+(cap?` · הכלל שלך עד ${pct(cap,0)}`:''):'',C.top1&&cap&&C.top1.w>cap&&!(typeof isIdx==='function'&&isIdx(C.top1.sym))?'down':'')}${anaTile('3 הגדולים',pct(C.top3),'מהתיק')}${anaTile('5 הגדולים',pct(C.top5),'מהתיק')}${anaTile('כמו ניירות שווים',C.nEff?C.nEff.toFixed(1):'—',`מתוך ${C.n} ניירות`)}</div>
     <p class="note">"כמו ניירות שווים": התיק מפוזר כמו תיק של ${C.nEff?C.nEff.toFixed(1):'—'} ניירות באותו גודל. ככל שהמספר קטן מ-${C.n}, יותר מהתיק תלוי בכמה ניירות גדולים. ${termBtn('conc')}</p>`;
   const rows=E[EXPV]||E.sector;
   const unk=EXPV==='sector'&&E.unknownSector.length?`<p class="note">אין ענף ברשימה עבור: ${esc(E.unknownSector.map(lab).join(', '))}.</p>`:'';
@@ -22241,7 +22241,7 @@ function renderState(){
   // 3. exposures
   const expo=stTry(()=>{const E=exposures(m,P,Q,k=>{try{const it=itemOf(k);return (it&&it.sec)||''}catch(e){return ''}}); if(!E)return '';
     const C=E.conc, usdR=E.ccy.find(r=>r.k==='USD'), cap=+R.maxPos||0;
-    return stSec('calc','חשיפות עיקריות',`<ul class="why-l"><li>הנייר הגדול: <b class="sym">${C.top1?esc(lab(C.top1.sym)):'—'}</b> ${C.top1?tx(pct(C.top1.w)):''}${cap&&C.top1&&C.top1.w>cap?` (מעל הכלל שלך, ${tx(pct(cap,0))})`:''}; שלושת הגדולים ${tx(pct(C.top3))}.</li>
+    return stSec('calc','חשיפות עיקריות',`<ul class="why-l"><li>הנייר הגדול: <b class="sym">${C.top1?esc(lab(C.top1.sym)):'—'}</b> ${C.top1?tx(pct(C.top1.w)):''}${cap&&C.top1&&C.top1.w>cap&&!(typeof isIdx==='function'&&isIdx(C.top1.sym))?` (מעל הכלל שלך, ${tx(pct(cap,0))})`:''}; שלושת הגדולים ${tx(pct(C.top3))}.</li>
       <li>לפי ענף: ${E.sector.slice(0,3).map(r=>`${esc(r.label)} ${tx(pct(r.w))}`).join(' · ')}.</li><li>בדולרים: ${tx(pct(usdR?usdR.w:0))} מהתיק.</li>
       <li>חפיפה בין קרנות למניות: ${E.overlap.status==='none-held'?'אין קרנות בתיק.':'לא ידועה (אין לדף את הרכב הקרנות).'}</li></ul>
       <button type="button" class="btn sm" data-gofold="hExp">לחשיפות המלאות</button>`)},'חשיפות עיקריות');
@@ -22271,7 +22271,7 @@ function renderState(){
     const asOf=Object.entries(P.asOf||{}).map(([a,d])=>`${acctName(a)} ${dmy(d)}`).join(', ');
     const Qs=[['האם הנתונים בתיק מעודכנים?',`מחירים: ${Q.updatedAt?dmy(Q.updatedAt)+' '+hm(Q.updatedAt)+(live?' (מסחר חי)':''):'אין'}${asOf?`; הכמויות לפי: ${asOf}`:''}.`],
       ['אילו החזקות תרמו לשינוי?',W.top.length?W.top.slice(0,3).map(x=>lab(x.sym)).join(', ')+'.':'אין שינוי יומי לפרק.'],
-      ['האם יש ריכוזיות גבוהה?',C&&C.top1?`הנייר הגדול ${pct(C.top1.w)}${cap?(C.top1.w>cap?', מעל הכלל שלך':', בתוך הכלל שלך'):''}; הקבוצה הגדולה ${gmax?gmax.label+' '+pct(gmax.w):'—'}${gcap&&gmax?(gmax.w>gcap?', מעל הכלל שלך':', בתוך הכלל שלך'):''}.`:'—'],
+      ['האם יש ריכוזיות גבוהה?',C&&C.top1?`הנייר הגדול ${pct(C.top1.w)}${cap?(C.top1.w>cap&&!(typeof isIdx==='function'&&isIdx(C.top1.sym))?', מעל הכלל שלך':!(typeof isIdx==='function'&&isIdx(C.top1.sym))?', בתוך הכלל שלך':', קרן: לא נספרת בכלל של נייר בודד'):''}; הקבוצה הגדולה ${gmax?gmax.label+' '+pct(gmax.w):'—'}${gcap&&gmax?(gmax.w>gcap?', מעל הכלל שלך':', בתוך הכלל שלך'):''}.`:'—'],
       ['האם יש חפיפה בין נכסים?',E&&E.funds.length?'לא ידוע: אין לדף את הרכב הקרנות.':'אין קרנות בתיק, אז אין חפיפה בין קרן למניה.'],
       ['מהו טווח ההשקעה שהגדרת?',+S.years>0?`${S.years} שנים.`:'לא הוגדר.'],
       ['האם הזנת מטרות או משיכות קרובות?',(+S.goal>0?'יש יעד כספי. ':'אין יעד כספי. ')+(()=>{const nx=flowsView(S.flows,mAllNow(),+S.years||0).next; return nx?`המשיכה הקרובה: ${ils(nx.amount)} ${moIn(nx.months)}.`:'לא הוזנו משיכות מתוכננות.'})()],
@@ -23602,7 +23602,7 @@ function whyMove(m,Q,P,R){
   if(out.fx&&!out.fx.unknown&&Math.abs(out.fx.ils)>=Math.max(1,Math.abs(tot)*0.2))pt.push({k:'fx',pct:out.fx.pct,ils:out.fx.ils});
   out.patterns=pt;
   // how the portfolio's own make-up shapes it: a mover above the cap the user set for one holding
-  out.heavy=R&&+R.maxPos>0?out.top.filter(x=>x.w>R.maxPos).map(x=>({sym:x.sym,w:x.w,cap:+R.maxPos})):[];
+  out.heavy=R&&+R.maxPos>0?out.top.filter(x=>x.w>R.maxPos&&!(typeof isIdx==='function'&&isIdx(x.sym))).map(x=>({sym:x.sym,w:x.w,cap:+R.maxPos})):[];
   return out;
 }
 // ---- why:end ----
@@ -23650,7 +23650,7 @@ function pfExplain(m,E,c){
   // where it is concentrated, and against the caps the user set
   const C=E.conc, cap=+R.maxPos||0, gcap=+R.maxGroup||0;
   const conc={top1:C.top1,top3:C.top3,top5:C.top5,nEff:C.nEff,n:C.n,cap,gcap,
-    overPos:cap>0?pos.filter(p=>p.w>cap).map(p=>({sym:p.sym,w:p.w})):[],overGroup:gcap>0?gs.filter(r=>r.w>gcap).map(r=>({label:r.label,w:r.w})):[],
+    overPos:cap>0?pos.filter(p=>p.w>cap&&!(typeof isIdx==='function'&&isIdx(p.sym))).map(p=>({sym:p.sym,w:p.w})):[],overGroup:gcap>0?gs.filter(r=>r.w>gcap).map(r=>({label:r.label,w:r.w})):[],
     co:c.co&&c.co.strong&&c.co.strong.length?{w:c.co.w,groups:c.co.strong.map(g=>({name:g.name,syms:g.syms,w:g.w})),to:c.coTo||null}:null};
   // questions only the person can answer, each opened by a fact above; at most four, the most specific first
   const q=[], yrs=+c.years||0, inSec=T?inv/T*100:0, s0=sector.find(r=>r.k!=='fund'&&r.k!=='?');
@@ -24881,7 +24881,7 @@ function renderRules(m){
   const sec=$('rulesSec'); if(!sec)return; const R=S.rules, rows=[];
   const chip=k=>`<span class="rs ${k}">${{ok:'תקין',warn:'לבדיקה',crit:'חריגה',na:'אין נתונים',unset:'לא הוגדר'}[k]}</span>`;
   const row=(name,lim,act,k)=>rows.push(`<tr><td>${name}</td><td>${lim}</td><td>${act}</td><td>${chip(k)}</td></tr>`);
-  const big=m.pos.filter(p=>p.w>R.maxPos), top=m.pos[0];
+  const big=m.pos.filter(p=>(p.w>R.maxPos&&!(typeof isIdx==='function'&&isIdx(p.sym)))), top=m.pos[0];
   if(top)row('נייר בודד',`עד ${nn(pct(R.maxPos,0))}`,`הגדול ביותר: ${symH(top.sym)} ${nn(pct(top.w))}${big.length>1?` · ${big.length} ניירות מעל הסף`:''}`,big.length?'crit':'ok');
   const tg=Object.keys(GROUPS).filter(k=>k!=='cash').map(k=>m.groups[k]).sort((a,b)=>b.w-a.w)[0];
   if(tg&&tg.val>0)row('קבוצה אחת',`עד ${nn(pct(R.maxGroup,0))}`,`הגדולה ביותר: ${esc(GROUPS[tg.id])} ${nn(pct(tg.w))}`,tg.w>R.maxGroup?'crit':'ok');
@@ -29628,7 +29628,7 @@ function secMine(it,on){
   // first, in bold; then the line the person set, and whether there is room or it is over
   if(p.cost>0&&R.stopLoss){const dp=plPct(p), hit=dp<=-R.stopLoss;
     rules.push(rule(hit?'warn':'ok',dp>=0?`${name} ברווח של ${pct(dp,1)} מאז שקנית.`:`${name} ירד ${pct(Math.abs(dp),1)} מאז שקנית.`,hit?`זה עבר את ${pct(R.stopLoss,0)}, הירידה שביקשת לבדוק.`:`ביקשת לבדוק אותו אם ירד ${pct(R.stopLoss,0)} מהמחיר שקנית${dp<0?', וזה עוד לא שם':''}.`))}
-  if(R.maxPos)rules.push(rule(p.w>R.maxPos?'crit':'ok',`${name} הוא ${pct(p.w,1)} מהתיק שלך.`,p.w>R.maxPos?`זה מעל ${pct(R.maxPos,0)}, התקרה שקבעת לנייר אחד.`:`קבעת שנייר אחד לא יעבור ${pct(R.maxPos,0)}, אז יש מקום.`));
+  if(R.maxPos&&!(typeof isIdx==='function'&&isIdx(p.sym)))rules.push(rule((p.w>R.maxPos&&!(typeof isIdx==='function'&&isIdx(p.sym)))?'crit':'ok',`${name} הוא ${pct(p.w,1)} מהתיק שלך.`,(p.w>R.maxPos&&!(typeof isIdx==='function'&&isIdx(p.sym)))?`זה מעל ${pct(R.maxPos,0)}, התקרה שקבעת לנייר אחד.`:`קבעת שנייר אחד לא יעבור ${pct(R.maxPos,0)}, אז יש מקום.`));
   const g=m.groups[p.group]; if(g&&p.group!=='cash'&&R.maxGroup)rules.push(rule(g.w>R.maxGroup?'crit':'ok',`יש לך ${pct(g.w,1)} מהתיק ב${esc(GROUPS[p.group]||'קבוצה הזאת')}.`,g.w>R.maxGroup?`זה מעל ${pct(R.maxGroup,0)}, התקרה שקבעת לקבוצה אחת.`:`קבעת שקבוצה אחת לא תעבור ${pct(R.maxGroup,0)}, אז יש מקום.`));
   return rules.length?head+`<div class="rules">${rules.join('')}</div>`:'';   // 5.11: the figures are in "האחזקה שלך" above the report
 }
@@ -34066,6 +34066,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-11-30.3',at:'2026-11-30',k:'change',t:'קרן היא לא "נייר בודד"',d:'הכלל של מקסימום לנייר בודד חל עכשיו על מניות בלבד, והכלל של מקסימום לקבוצה על קבוצות של מניות. קרן מפוזרת (קרן כספית, קרן שעוקבת אחרי מדד) שהיא חלק גדול מהתיק כבר לא נספרת כריכוז, לא בהתראות ולא בציון בריאות התיק.',go:'risk'},
   {v:'2026-11-30.2',at:'2026-11-30',k:'fix',t:'מספרים שמסתכמים ומוסברים: רווח, גרף וציון המודל',d:'בבית: הרווח מול העלות מפורט לשלושה חלקים שמסתכמים (מהניירות, משער הדולר, ממכירות), והקווים בגרף מסומנים גם בטלפון. בחדשות: ציון אחד למודל, אותו מספר למעלה ולמטה.',go:'ov'},
   {v:'2026-11-30.1',at:'2026-11-30',k:'fix',t:'עלות ורווח של נייר שמוחזק בשני חשבונות, ואחרי פיצול',d:'נייר שנקנה בחשבון שמציג עלות בדולרים בלבד נספר עכשיו גם בעלות וברווח בשקלים (בשער הממוצע שבו קנית דולרים, מסומן ≈). לכן הרווח הכולל כולל אותו מעכשיו. קנייה מלפני פיצול מניה מחושבת ביחידות של אחרי הפיצול.',go:'mine'},
   {v:'2026-11-29.20',at:'2026-11-29',k:'change',t:'מודל החדשות מתדייק לפי הציונים שלו',d:'המודל מקבל את לוח הציונים שלו לפני שהוא קורא ידיעות, ובסוגים שבהם טעה יותר משצדק הוא נותן כיוון רק כשיש בידיעה עובדה ברורה. ידיעה על השוק כולו נבדקת לפי מה שהמניה עצמה עשתה, לא מול השוק. ובלוח הציונים "מטבע" נקרא עכשיו "ניחוש", עם הסבר.',go:'news'},
