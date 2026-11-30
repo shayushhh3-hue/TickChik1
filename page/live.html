@@ -3550,7 +3550,8 @@ body.hidenum .kline .kl-v{filter:blur(7px);user-select:none}
 .ix-trust .tr-t{font-size:15px;font-weight:600;color:var(--ink);line-height:1.4}
 .ix-trust .tr-s{font-size:13px;color:var(--ink2);line-height:1.5}
 .ix-trust .tr-bar{grid-column:1 / -1;display:flex;height:6px;border-radius:99px;overflow:hidden;background:var(--sunk);margin-top:6px}
-.ix-trust .tr-bar i{display:block;background:var(--gain)}
+.ix-trust .tr-bar i{display:block;background:var(--accent)}
+html body .pane .ix-trust.ix-trust button.lnk.tr-go.tr-go{grid-column:1 / -1;justify-self:start;min-height:44px!important;font-size:14px;display:inline-flex;align-items:center}
 .ix-trust details{grid-column:1 / -1;margin-top:4px;font-size:13px;color:var(--ink2);line-height:1.55}
 .ix-trust summary{cursor:pointer;color:var(--vio-ink);font-weight:600;min-height:32px;display:inline-flex;align-items:center}
 .ix-trust.wait .tr-v{font-size:20px;color:var(--muted)}
@@ -3757,7 +3758,8 @@ body.home-clean[data-page="overview"] .worth .wgrid:has(>#wChart.wch-empty)>.wv{
 body.home-clean[data-page="overview"] .worth .wv{align-items:stretch!important;text-align:right!important}
 body.home-clean[data-page="overview"] .worth .big{text-align:right!important}
 body.home-clean[data-page="overview"] .worth #kTotal{font-size:34px;font-weight:600;letter-spacing:-.6px;line-height:1.15}
-body.home-clean[data-page="overview"] .worth .wch-h,body.home-clean[data-page="overview"] .worth #wLeg,body.home-clean[data-page="overview"] .worth #wLegD,body.home-clean[data-page="overview"] .worth #wChN{display:none!important}
+body.home-clean[data-page="overview"] .worth .wch-h,body.home-clean[data-page="overview"] .worth #wChN{display:none!important}
+body.home-clean[data-page="overview"] .worth :is(#wLeg,#wLegD):not([hidden]){display:flex!important;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin:6px 0 2px}   /* 30.11: the lines are named on the phone too */
 body.home-clean[data-page="overview"] .worth .wch svg{height:110px}
 /* the day first and large, the week and the profit small after it: the figure, its percent, its name */
 body.home-clean[data-page="overview"] .worth .kpis{display:flex!important;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:4px 0 0}
@@ -22499,7 +22501,7 @@ function renderKpis(m){const el=$('kKpis'), pk=$('kPnlK'); if(!el)return; if(!m|
     // 29.11 (the owner): under it, how much of the profit is the securities' own and how much is the dollar's rate since the
     // purchases (fxSplit: only when the dollar cost of most of the dollar part is known)
     let sp=null; try{sp=m.cost>0?fxSplit(m):null}catch(e){}
-    const pX=sp&&Math.abs(sp.fx)>=1?`<span class="kpi-x">${RZ?'מתוך הרווח על מה שמוחזק':'מתוך זה'}: מהניירות עצמם <b class="n ${sp.px>=0?'up':'down'}">${sgn(sp.px)}</b> · משער הדולר <b class="n ${sp.fx>=0?'up':'down'}">${sgn(sp.fx)}</b> ${whyBtn('fxsplit','מה זה אומר?')}</span>`:'';
+    const pX=sp&&Math.abs(sp.fx)>=1?`<span class="kpi-x">מתוך זה: מהניירות עצמם <b class="n ${sp.px>=0?'up':'down'}">${sgn(sp.px)}</b> · משער הדולר <b class="n ${sp.fx>=0?'up':'down'}">${sgn(sp.fx)}</b>${Math.abs(RZ)>=1?` · ממכירות <b class="n ${RZ>=0?'up':'down'}">${sgn(RZ)}</b>`:''} ${whyBtn('fxsplit','מה זה אומר?')}</span>`:'';
     if(pk){pk.hidden=false; setH(pk,pX?pH.replace(/<\/div>$/,pX+'</div>'):pH)} else C.push(pH)}
   // "למה?" lives in the day's cell; it is taken out before the row is drawn again (else the drawing would drop it)
   const w=$('kWhy'), dl=document.querySelector('.worth .dayline'); if(w&&dl&&el.contains(w))dl.appendChild(w);
@@ -30567,10 +30569,11 @@ const FX_MV=[new RegExp(`(${FX_SUBJ}\\s+${FX_VERB}(?:\\s+(?:היום|אתמול|
 const factFix=t=>FX_MV.reduce((x,re)=>x.replace(re,'$1'),FX_NAMES.reduce((x,[re,to])=>x.replace(re,to),heFix(t))).replace(/\s+([,.;:])/g,'$1').replace(/\s{2,}/g,' ').trim();
 let NXK=false;   // 1.11: the news state has arrived (nothing is written before)
 let NSC=null, NSO=null;
+const nsSay=v=>v>=57?'המודל צודק ברוב הפעמים.':v>=53?'המודל צודק קצת יותר מניחוש.':'המודל עוד לא צודק יותר מניחוש.';
 function renderNs(){const sec=$('nsSec'), el=$('nsBody'); if(!sec||!el)return; const D=NSC; if(!D||!D.h){sec.hidden=true; return} sec.hidden=false;
   const h5=D.h[5]||{}, n5=h5.n||0, min=20, dd=s=>s?dmy(s):'', T=k=>NX_TYPE[k]||k, fair=s=>s?(s.nRel?s.hitRel:s.hit):null, N=v=>Number(v).toLocaleString('en-US');
   if(n5<min){setH(el,`<div class="ns-hero"><p class="ns-say">עוד אין מספיק בדיקות כדי לדעת כמה המודל צודק.</p><p class="ns-s">נבדקו ${n5} ידיעות. התשובה תופיע כאן אחרי ${min}.</p></div>`); return}
-  const v=fair(h5), say=v>=57?'המודל צודק ברוב הפעמים.':v>=53?'המודל צודק קצת יותר מניחוש.':'המודל עוד לא צודק יותר מניחוש.';
+  const v=fair(h5), say=nsSay(v);
   const vs=h5.nRel?'בהשוואה לשוק כולו באותם ימים':'';
   const G=Object.entries((D.by&&D.by.type)||{}).map(([k,s])=>({k,v:fair(s),n:s.n})).filter(x=>x.v!=null&&x.n>=min);
   const good=G.filter(x=>x.v>=55).sort((a,b)=>b.v-a.v).slice(0,4), bad=G.filter(x=>x.v<50).sort((a,b)=>a.v-b.v).slice(0,4);
@@ -31448,19 +31451,13 @@ const IX_RL={'1':'24 שעות','7':'7 ימים','30':'30 ימים','90':'90 ימ
 // less than 0.3% says nothing and is not counted; the market's own move is not taken out (said so)
 const TR_MIN=0.3;
 let IX_HL=new Set();   // 10.11: the headlines the stocks' cards already show (one headline is not repeated on every card)
-function ixTrustOf(){const pts=(DY&&DY.points)||{}, days=Object.keys(pts).sort(); if(days.length<3)return null;
-  const from=isoDay(Date.now()-30*864e5), seen=new Set(); let n=0, hit=0, flat=0;
-  for(const a of plItems()){if(a.kind==='mkt'||a.rules)continue; const t=a.first||a.at; if(!t)continue; const d0=isoDay(Date.parse(t)); if(d0<from)continue;
-    for(const h of (a.holds||[])){if(h.link!=='direct'||(h.dir!=='pos'&&h.dir!=='neg'))continue; const key=(a.ev||a.k)+'|'+h.sym; if(seen.has(key))continue;
-      const i0=days.findIndex(d=>d>=d0); if(i0<1)continue; const after=days.slice(i0).find(d=>d>d0); if(!after)continue;
-      const b=+((pts[days[i0-1]]||{}).px||{})[h.sym], e=+((pts[after]||{}).px||{})[h.sym]; if(!(b>0&&e>0))continue; seen.add(key);
-      const mv=(e/b-1)*100; if(Math.abs(mv)<TR_MIN){flat++; continue} n++; if((mv>0)===(h.dir==='pos'))hit++}}
-  return {n,hit,flat,pct:n?Math.round(hit/n*100):null}}
-function ixTrustRender(){const el=$('ixTrust'); if(!el)return; const pr=plPrefs(); if(!hasPf()||!pr.on||!PULSE){el.hidden=true; return}
-  const T=ixTrustOf(); if(!T){el.hidden=true; return} el.hidden=false; const few=T.n<8; el.classList.toggle('wait',few);
-  const how=`<details><summary>איך זה נמדד?</summary>כל ידיעה מ-30 הימים האחרונים שבה הדף ניחש כיוון למניה שבתיק (״השערה: לטובה״ או ״לרעה״) נבדקת מול המחיר: הסגירה שלפני יום האירוע מול הסגירה של יום המסחר שאחריו. תנועה קטנה מ-${String(TR_MIN).replace('.',',')}% לא נספרת (${T.flat===1?'השערה אחת כזו':T.flat+' כאלה'}). תנועת השוק כולו לא מנוכה, ולכן ביום שכל השוק זז המדד מושפע ממנו. זה מדד של הדף, לא תחזית ולא המלצה.</details>`;
-  if(few){setH(el,`<span class="tr-v">${T.n?T.pct+'%':'—'}<small>אמינות</small></span><span class="tr-t">עוד מוקדם למדוד כמה צדקנו</span><span class="tr-s">${T.n?`עד עכשיו ${T.hit} מתוך ${T.n} השערות כיוון התאמתו`:'עוד אין השערות כיוון שאפשר לבדוק מול המחיר'}. המדד מוצג מ-8 השערות.</span>${how}`); return}
-  setH(el,`<span class="tr-v">${T.pct}%<small>אמינות</small></span><span class="tr-t">צדקנו ב-${T.hit} מתוך ${T.n} השערות הכיוון</span><span class="tr-s">ב-30 הימים האחרונים, מול מה שהמניה עשתה ביום המסחר שאחרי הידיעה${T.pct>=60?'. מעל מטבע (50%)':T.pct<=45?'. לא טוב ממטבע (50%): לקרוא את ההשערות בזהירות':''}</span><span class="tr-bar" role="img" aria-label="${T.pct}% מההשערות התאמתו"><i style="width:${T.pct}%"></i></span>${how}`)}
+// 30.11 (the audit: two figures for one model on one screen, 42% on top and 51 of 100 at the foot): the card on top says
+// the model's record itself (research/newsscore, the figure of the card at the foot) and leads to it. The older measure
+// (the last 30 days of this portfolio's own alerts, against the next day's close) is gone: one definition
+function ixTrustRender(){const el=$('ixTrust'); if(!el)return; const D=NSC, h5=D&&D.h&&D.h[5]; if(!h5||!(h5.n>=20)){el.hidden=true; return} el.hidden=false; el.classList.remove('wait');
+  const v=h5.nRel?h5.hitRel:h5.hit;
+  setH(el,`<span class="tr-v">${v}<small>מכל 100</small></span><span class="tr-t">${nsSay(v)}</span><span class="tr-s">כמה פעמים המניה הלכה לכיוון שהמודל אמר, 5 ימי מסחר אחרי הידיעה. ניחוש הוא 50.</span><span class="tr-bar" role="img" aria-label="${v} מכל 100"><i style="width:${Math.max(0,Math.min(100,v))}%"></i></span><button type="button" class="lnk tr-go" data-nsgo="1">לפירוט: איפה הוא צודק ואיפה לא</button>`)}
+document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[data-nsgo]')))return; const s=$('nsSec'), t=$('hNs'); if(!s||s.hidden)return; try{s.scrollIntoView({block:'start',behavior:'smooth'})}catch(x){} if(t){t.tabIndex=-1; setTimeout(()=>{try{t.focus({preventScroll:true})}catch(x){}},350)}});
 function ixItems(){let L=plItems(); if(IXR!=='all'){const from=new Date(Date.now()-(+IXR)*864e5).toISOString(); L=L.filter(a=>(a.up||a.at)>=from)} return plDedup(L)}
 // 4.11: the news load on the portfolio: today's events (not price moves) against the daily average of the week before,
 // in a word and in the two numbers it comes from
@@ -34069,6 +34066,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-11-30.2',at:'2026-11-30',k:'fix',t:'מספרים שמסתכמים ומוסברים: רווח, גרף וציון המודל',d:'בבית: הרווח מול העלות מפורט לשלושה חלקים שמסתכמים (מהניירות, משער הדולר, ממכירות), והקווים בגרף מסומנים גם בטלפון. בחדשות: ציון אחד למודל, אותו מספר למעלה ולמטה.',go:'ov'},
   {v:'2026-11-30.1',at:'2026-11-30',k:'fix',t:'עלות ורווח של נייר שמוחזק בשני חשבונות, ואחרי פיצול',d:'נייר שנקנה בחשבון שמציג עלות בדולרים בלבד נספר עכשיו גם בעלות וברווח בשקלים (בשער הממוצע שבו קנית דולרים, מסומן ≈). לכן הרווח הכולל כולל אותו מעכשיו. קנייה מלפני פיצול מניה מחושבת ביחידות של אחרי הפיצול.',go:'mine'},
   {v:'2026-11-29.20',at:'2026-11-29',k:'change',t:'מודל החדשות מתדייק לפי הציונים שלו',d:'המודל מקבל את לוח הציונים שלו לפני שהוא קורא ידיעות, ובסוגים שבהם טעה יותר משצדק הוא נותן כיוון רק כשיש בידיעה עובדה ברורה. ידיעה על השוק כולו נבדקת לפי מה שהמניה עצמה עשתה, לא מול השוק. ובלוח הציונים "מטבע" נקרא עכשיו "ניחוש", עם הסבר.',go:'news'},
   {v:'2026-11-29.19',at:'2026-11-29',k:'change',t:'חדשות: הכיוון מוצג רק כשהמודל הוכיח את עצמו',d:'ליד כל ידיעה כתוב כמה פעמים המודל צדק בסוג האירוע הזה. בסוג שבו הוא צדק בפחות מ-55% מהפעמים (מול המדד, אחרי 5 ימי מסחר), הכיוון לא מוצג: כתוב רק "עשוי להשפיע", ולמה.',go:'news'},
@@ -34339,7 +34337,7 @@ try{refreshBack()}catch(e){}
     try{db.doc('research/pressure_track').onSnapshot(s=>{PTRACK=s.exists?s.data():null; try{renderPress()}catch(e){}},()=>{})}catch(e){}}
   else try{renderPress()}catch(e){}   // a partner: the part is not offered
   // 29.11: the news model's record (everyone), and its last calls (the owner)
-  try{db.doc('research/newsscore').onSnapshot(s=>{NSC=s.exists?s.data():null; try{renderNs()}catch(e){console.error(e)}},()=>{})}catch(e){}
+  try{db.doc('research/newsscore').onSnapshot(s=>{NSC=s.exists?s.data():null; try{renderNs()}catch(e){console.error(e)} try{ixTrustRender()}catch(e){}},()=>{})}catch(e){}
   if(OWNER)try{db.doc('research/newsscore_own').onSnapshot(s=>{NSO=s.exists?s.data():null; try{renderNs()}catch(e){}},()=>{})}catch(e){}
   db.doc('research/newsx').onSnapshot(s=>{NXD=s.exists?s.data():null; try{renderNewsChip()}catch(e){} try{for(const x of Object.values((NXD&&NXD.by)||{}))if(x){x.he=factFix(x.he); x.what=factFix(x.what); if(x.more)x.more=factFix(x.more)}}catch(e){} try{if(document.body.dataset.page==='news')renderNews()}catch(e){} try{renderLater()}catch(e){} try{newsCount()}catch(e){}},fail);
   $('repKind').value=RK;$('repKind').addEventListener('change',e=>{RK=e.target.value;RP='';try{localStorage.setItem('repKind',RK)}catch(x){};fillPeriods()});
