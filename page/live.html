@@ -20515,6 +20515,30 @@ function pxLagInfo(m){
     if(syms.length)out.push({k,name:k==='il'?'תל אביב':'ארה״ב',have:g.have,want:g.want,syms})}
   return out;
 }
+// 30.11 (the owner: "תוסיף אזהרה/התראה על מחיר שלא מתעדכן"): a held security whose own last real price stands still. The
+// price document's lag compares closes with the session it expects, but leaves out the funds valued by an index (their
+// official price from Maya can stop while the estimate keeps moving: 22.10-24.11) and anything without a date. Here every
+// held security is measured by the date of its last real price (for an estimated fund, the official one): the trading
+// sessions of its market after that date and before today. Two or more = the source stopped. Today's session is never
+// counted (its close may not be out yet), nor a day the market was closed
+const PXMISS=new Map();
+function pxMissed(d,mk,today){const key=d+'|'+mk+'|'+today; if(PXMISS.has(key))return PXMISS.get(key); let n=0;
+  for(let x=isoAdd(d,1),i=0;x<today&&i<45;x=isoAdd(x,1),i++){let s='open'; try{s=mktDay(x)[mk].st}catch(e){} if(s!=='closed')n++}
+  PXMISS.set(key,n); return n}
+function pxFrozen(m,skip){
+  const out=[]; if(!m||!Q||!Q.meta)return out; const today=ilDay(), st=Q.stale||{}, seen=new Set();
+  for(const p of m.pos||[]){const s=p.sym; if(seen.has(s)||(skip&&skip.has(s)))continue; seen.add(s);
+    const md=Q.meta[s]||{}, d=md.date; if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d)||(Q.prices||{})[s]==null||/^(מחיר קודם|מחיר מהדוח)$/.test(st[s]||''))continue;
+    const mk=ccyOfPos(p,Q)==='ILS'?'il':'us', n=pxMissed(d,mk,today);
+    if(n>=2)out.push({sym:s,date:d,missed:n,mk,est:!!md.est||/^הערכה/.test(st[s]||''),fund:isF(s)||md.src==='maya',src:md.src||''})}
+  return out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+}
+const PXSRC={maya:'מאיה (אתר הבורסה)',yahoo:'Yahoo',finnhub:'Finnhub',nasdaq:'Nasdaq',stooq:'Stooq',tase:'הבורסה בתל אביב'};
+const frozenTxt=L=>L.map(x=>`${lab(x.sym)} מ-${dmy(x.date)}`).join(', ');
+const frozenWhy=L=>{const est=L.filter(x=>x.est), oth=L.filter(x=>!x.est), srcs=[...new Set(L.map(x=>PXSRC[x.src]||x.src).filter(Boolean))];
+  return (est.length?`${est.length===1?'הקרן':'הקרנות'} ${est.map(x=>lab(x.sym)).join(', ')} ${est.length===1?'מוצגת':'מוצגות'} לפי הערכה מהמדד, אבל המחיר הרשמי לא התעדכן מאז. ככל שזה נמשך, ההערכה עלולה להתרחק מהמחיר האמיתי. `:'')
+    +(oth.length?`השווי של ${oth.map(x=>lab(x.sym)).join(', ')} לפי המחיר האחרון שהגיע. `:'')
+    +`${srcs.length?'המקור: '+srcs.join(', ')+'. ':''}אם זה לא מסתדר בעדכון הבא, כדאי לבדוק את המחיר בבית ההשקעות ולספר לבעל האתר.`};
 const dayOfIso=iso=>{try{return 'יום '+HDAY[new Date(iso+'T12:00:00').getDay()]}catch(e){return ''}};
 function pxDone(){PXF=null; pxSave(); pxLine(); offerUndo(`המחירים עודכנו · ${hm(Q.updatedAt)}`,null,4000,'סגור'); try{chime('sys')}catch(e){}}
 function pxGaveUp(){PXF=null; PXOFF='late'; pxSave(); pxLine(); offerUndo('עדכון המחירים לא הגיע. מוצגים המחירים מ-'+hm(Q.updatedAt)+'.',null,6000,'סגור')}
@@ -20733,6 +20757,12 @@ function alertsOf(m){
       A.push(['warn','מחיר',`ל-${syms.length===1?syms[0]:syms.length+' '+(fund?'קרנות':'ניירות')} (${pct(w,0)} מהתיק) אין עדיין מקור מחיר: השווי שלהם הוא לפי המחיר האחרון שהיה, מהדוח או מעדכון קודם, ולא לפי המחיר של היום.`,syms]);
       A[A.length-1].why={src:'px',rows:[['הניירות',syms.join(', ')],['חלקם בתיק',pct(w,1)],['מה זה אומר',`השווי הכולל ו"החודש עד היום" לא כוללים את התנועה שלהם מאז המחיר האחרון`],['מה הלאה',fund?'קרנות נאמנות ישראליות נקראות ממאיה (אתר הבורסה) בעדכון המחירים הבא; אם המחיר לא יגיע גם אז, ספר לבעל האתר':'אפשר להזין "מחיר בדוח" בלשונית "התיק שלי", או לחכות לעדכון הבא']]};
       A[A.length-1].each=[{key:'nosrc:'+syms.join(','),text:A[A.length-1][2]}]; syms.forEach(x=>lagged.add(x))}}
+  // a security whose own price stopped (see pxFrozen). A US ticker quiet for 8 days or more gets the corporate-action line below
+  try{const today=ilDay(), quiet8=new Set(m.pos.filter(p=>/^[A-Z][A-Z.\-]{0,6}$/.test(p.sym)&&Q.meta&&Q.meta[p.sym]&&Q.meta[p.sym].date&&(Date.parse(today)-Date.parse(Q.meta[p.sym].date))/864e5>=8).map(p=>p.sym));
+    const fz=pxFrozen(m,new Set([...lagged,...quiet8])); if(fz.length){const syms=fz.map(x=>x.sym), w=m.pos.filter(p=>syms.includes(p.sym)).reduce((t,p)=>t+(p.w||0),0);
+      A.push(['warn','מחיר',`${fz.length===1?'המחיר של '+lab(fz[0].sym)+' לא התעדכן מ-'+dmy(fz[0].date):'מחירים שלא התעדכנו: '+frozenTxt(fz)} (${pct(w,w<1?1:0)} מהתיק). ${frozenWhy(fz)}`,syms]);
+      A[A.length-1].why={src:'px',rows:[...fz.map(x=>[lab(x.sym),`מחיר ${x.est?'רשמי ':''}אחרון: ${dmy(x.date)} · ${x.missed} ימי מסחר בלי מחיר חדש${x.src?' · '+(PXSRC[x.src]||x.src):''}`]),['מה זה אומר','השווי הכולל ו"החודש עד היום" מחושבים לפי המחיר הזה'],['מה הלאה','המחירים נבדקים שוב בכל עדכון. כשיגיע מחיר חדש, ההתראה תיעלם לבד']]};
+      A[A.length-1].each=fz.map(x=>({key:'frozen:'+x.sym+':'+x.date,text:`המחיר של ${lab(x.sym)} לא התעדכן מ-${dmy(x.date)}`})); syms.forEach(x=>lagged.add(x))}}catch(e){}
   const old=Object.keys(Q.stale||{}).filter(k=>m.pos.some(p=>p.sym===k)&&!lagged.has(k)&&!/^הערכה/.test(Q.stale[k])); if(old.length) A.push(['info','מחיר',`ל-${old.join(', ')} מוצג מחיר ישן יותר משאר הניירות.`,old]);
   // 9.11 (the plan's item 4): a held ticker that changed (FMP's list of symbol changes): said, with the rename one tap away;
   // a US security whose price stopped more than a week ago: maybe a merger, a rename or a delisting, said as a question
@@ -33812,6 +33842,9 @@ function pxTrust(m){
     iss.push({k:'lag:'+g.k,syms:g.syms,t:`${symsTxt(g.syms,'','ניירות')} (${g.name}): עוד אין את המחיר של ${dmy(g.want)}`,
       d:`מוצג המחיר של ${dmy(g.have)}. ${g.k==='il'?'זה קורה כשמאיה עוד לא פרסמה את המחיר הרשמי, או כשהבורסה הייתה סגורה.':'מקורות המחירים עוד לא החזירו את הסגירה של היום הזה.'} כשהמחיר יגיע, השווי יתעדכן לבד.`})}
   const noSrc=m.pos.filter(p=>/^(מחיר קודם|מחיר מהדוח)$/.test(st[p.sym]||'')&&!done.has(p.sym)).map(p=>p.sym); noSrc.forEach(s=>done.add(s));
+  {let fz=[]; try{fz=pxFrozen(m,done)}catch(e){} if(fz.length){fz.forEach(x=>done.add(x.sym)); const n=Math.max(...fz.map(x=>x.missed));
+    iss.push({k:'frozen',syms:fz.map(x=>x.sym),t:fz.length===1?`המחיר של ${lab(fz[0].sym)} לא התעדכן מ-${dmy(fz[0].date)}`:fz.length<=3?`מחירים שלא התעדכנו: ${frozenTxt(fz)}`:`${fz.length} ניירות שהמחיר שלהם לא התעדכן כמה ימי מסחר`,
+      d:`${fz.length>3?frozenTxt(fz)+'. ':''}${n} ימי מסחר עברו בלי מחיר חדש. ${frozenWhy(fz)}`})}}
   if(noSrc.length)iss.push({k:'nosrc',syms:noSrc,t:`${symsTxt(noSrc,'','ניירות')}: לא הגיע מחיר מהבורסה`,d:`השווי שלהם לפי המחיר האחרון שהיה, מהדוח שהעלית או מעדכון קודם: ${noSrc.map(lab).join(', ')}.`});
   const noPx=[...new Set(((P&&P.positions)||[]).filter(p=>(Q.prices||{})[p.sym]==null).map(p=>p.sym))];
   if(noPx.length)iss.push({k:'nopx',syms:noPx,t:`אין מחיר ל-${symsTxt(noPx,'','ניירות')}`,d:'הם לא נכללים בשווי התיק עד שיגיע מחיר. אפשר להזין "מחיר בדוח" בלשונית "התיק שלי".'});
@@ -34075,6 +34108,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-11-30.7',at:'2026-11-30',k:'add',t:'התראה על מחיר שלא מתעדכן',d:'כל נייר בתיק נבדק לפי התאריך של המחיר האמיתי האחרון שלו. אם עברו שני ימי מסחר בלי מחיר חדש, הבית מראה אילו ניירות ומאיזה תאריך, וב"התראות" מופיעה שורה עם המקור. זה כולל גם קרנות שמוצגות לפי הערכה מהמדד, כשהמחיר הרשמי שלהן ממאיה נתקע.',go:'ov'},
   {v:'2026-11-30.6',at:'2026-11-30',k:'change',t:'מניות במעקב: הדירוג בעשרות, לא בבת אחת',d:'ב"כל הדירוג" מוצגים עשרת הניירות הראשונים, ועוד עשרים בכל לחיצה (היו שישים בבת אחת). ההסבר איך הדירוג מחושב מקופל, והשורה "דירוג התאמה, לא המלצה" נשארת מול העיניים.',go:'watch'},
   {v:'2026-11-30.5',at:'2026-11-30',k:'change',t:'קריאת הידיעות בצ׳יקו כובתה, כדי לחסוך',d:'צ׳יקו כבר לא קורא את הכתבות: לא את הידיעות על המניות ולא את הכלליות, לא את חדשות העולם, לא את הסיכום של השווקים, לא את "הסיפור מאחורי הכותרת" ולא את הקשר בין אירוע לכל נכס. הידיעות עדיין נאספות ומוצגות, עם הכותרת המקורית וקריאה פשוטה לפי הכללים, וההתראות ממשיכות לפי הכותרות. השיחה עם צ׳יקו, קריאת הדוחות והסבר הדוח של חברה לא השתנו. בעל האתר יכול להחזיר את הקריאה עם המשתנה NEWS_AI=1 בשרת.',go:'news'},
   {v:'2026-11-30.4',at:'2026-11-30',k:'change',t:'התראות: קודם מה שדורש תשומת לב',d:'מסך ההתראות נפתח עם עד חמש התראות שדורשות תשומת לב. עדכונים על אירועים שכבר ראית מקופלים בשורה אחת, והמספר ליד "לא נקראו" סופר רק את מה שדורש תשומת לב.',go:'alrules'},

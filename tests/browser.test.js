@@ -2598,6 +2598,28 @@ test('a security nobody held yet: the first explanation says what it waits for, 
   }finally{await ctx.close(); store.setDoc('quotes/latest',q0,{silent:true})}
 });
 
+test('30.11 a price that stands still is said: a fund valued by its index whose official price stopped, and a share whose source stopped (the owner: "תוסיף אזהרה/התראה על מחיר שלא מתעדכן")',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const Q0=store.getDoc('quotes/latest').data, day=k=>new Date(Date.now()-k*864e5).toISOString().slice(0,10), now=new Date().toISOString();
+  const put=(msft,ta90)=>{const st={...(Q0.stale||{})}; delete st.TA125; st.TA90='הערכה לפי ת״א 125 · מחיר רשמי'; store.setDoc('quotes/latest',{...Q0,stale:st,lag:{},updatedAt:now,attemptAt:now,
+    meta:{...(Q0.meta||{}),TA125:{src:'maya',ccy:'ILS',date:day(1)},TA90:{src:'maya',ccy:'ILS',date:ta90,est:true},MSFT:{src:'yahoo',date:msft}}},{silent:true})};
+  try{
+    put(day(6),day(20));
+    {const {ctx,pg}=await open(390); try{
+      const r=await pg.evaluate(()=>({chip:document.getElementById('kTrust').textContent,txt:document.getElementById('dkTrust').textContent,
+        keys:window.__model.alerts().items.filter(a=>/^frozen:/.test(a.key)).map(a=>a.key),T:window.__ux.trust().iss.map(x=>x.k)}));
+      assert.match(r.chip,/חלק מהמחירים לא עדכניים/); assert.ok(r.T.includes('frozen'),JSON.stringify(r.T));
+      assert.match(r.txt,/מחירים שלא התעדכנו: TA90 מ-.*MSFT מ-/,'the oldest first, each with its date: '+r.txt);
+      assert.match(r.txt,/לפי הערכה מהמדד, אבל המחיר הרשמי לא התעדכן/,'the estimated fund is named as one');
+      assert.deepEqual(r.keys.sort(),['frozen:MSFT:'+day(6),'frozen:TA90:'+day(20)].sort(),'one alert line each, by its date');
+      assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}
+    put(day(1),day(1)); // a day behind is not late: yesterday's close may not be out yet
+    {const {ctx,pg}=await open(390); try{
+      const r=await pg.evaluate(()=>({T:window.__ux.trust().iss.map(x=>x.k),keys:window.__model.alerts().items.filter(a=>/^frozen:/.test(a.key)).map(a=>a.key)}));
+      assert.ok(!r.T.includes('frozen'),JSON.stringify(r.T)); assert.deepEqual(r.keys,[]); assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}
+  }finally{store.setDoc('quotes/latest',Q0,{silent:true})}
+});
+
 test('trust: a calculation on the user\'s assumption is never called a forecast; every "תחזית" on screen is a "not"',T,async t=>{
   if(skip())return t.skip('no browser');
   const {ctx,pg}=await open(1280); const seen9=[];
