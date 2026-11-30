@@ -20132,7 +20132,7 @@ function costBasis(P,Q,hs=HS){
   const fx=Q.usdIls, avg=fxAvg(hs), lots={};
   for(const a of (hs&&hs.accounts)||[])for(const t of (a.trades||[]).slice().sort((x,y)=>x.date<y.date?-1:1)){
     const L=lots[a.acct+'|'+t.sym]=lots[a.acct+'|'+t.sym]||[], q=+t.qty||0, px=+t.px||0, c=t.ccy||(a.ccy==='USD'?'USD':'');
-    if(q>0)L.push({q,px,c}); else if(q<0){let r=-q; while(r>1e-9&&L.length){const l=L[0],take=Math.min(r,l.q); l.q-=take; r-=take; if(l.q<=1e-9)L.shift()}}}
+    if(q>0)L.push({q,px,c,d:t.date}); else if(q<0){let r=-q; while(r>1e-9&&L.length){const l=L[0],take=Math.min(r,l.q); l.q-=take; r-=take; if(l.q<=1e-9)L.shift()}}}
   const rows=[];
   for(const p of P.positions||[]){
     const px=(Q.prices||{})[p.sym]; if(px==null)continue; const cc=ccyOfPos(p,Q), rt=rateOf(cc,Q); if(rt==null)continue;
@@ -20141,7 +20141,11 @@ function costBasis(P,Q,hs=HS){
     if(cc==='ILS'){nat=cIls0; src=cIls0!=null?'stmt':null}
     else{
       if(cc==='USD'&&p.costUsd!=null&&isFinite(+p.costUsd)){nat=+p.costUsd; src='stmt'}
-      else{const L=lots[p.acct+'|'+p.sym]||[], lq=L.reduce((s,l)=>s+l.q,0);
+      else{let L=lots[p.acct+'|'+p.sym]||[], lq=L.reduce((s,l)=>s+l.q,0);
+        // 30.11: a purchase from before a split is written in the units of its day (one SOXX at $360.94 in February is three at
+        // $120.31 after November's 3-for-1). When the lots as written do not cover the quantity and the same lots in the units
+        // of after the split are the quantity, those are the cost (without this the cost fell back to an estimate from shekels)
+        {const sp=(Q.splits||{})[p.sym]; if(!(lq>0&&qty>0&&lq>=qty*0.95)&&sp&&+sp.r>0&&sp.d){const L2=L.map(l=>l.d&&l.d<sp.d?{...l,q:l.q*sp.r,px:l.px/sp.r}:l), q2=L2.reduce((t,l)=>t+l.q,0); if(q2>0&&qty>0&&q2>=qty*0.95&&q2<=qty*1.05){L=L2; lq=q2}}}
         const toNat=l=>!l.c||l.c===cc?l.px:(l.c==='USD'&&cc==='ILS'?l.px*fx:l.c==='ILS'&&cc==='USD'?l.px/fx:l.px);
         if(lq>0&&qty>0&&lq>=qty*0.95){nat=L.reduce((s,l)=>s+l.q*toNat(l),0)/lq*qty; src='trades'}
         else if(cIls0!=null&&cc==='USD'&&avg>0){nat=cIls0/avg; src='est'}}}
@@ -20563,6 +20567,8 @@ function ccyOfPos(p,Q){const m=Q&&Q.meta&&Q.meta[p.sym]; return (m&&m.ccy)||(p.c
 function rateOf(c,Q){if(c==='ILS')return 1; if(c==='USD'||!c)return Q.usdIls; const r=Q.rates&&Q.rates[c]; return r&&r.rate>0?r.rate:null}
 function model(P,Q,acct,adj){
   const fx=Q.usdIls, prices=Q.prices||{};
+  // 30.11: the average rate the user's dollars were bought at, for a row kept with a dollar cost alone (below)
+  let avgFx=null; try{if(typeof fxAvg==='function'&&typeof HS!=='undefined')avgFx=fxAvg(HS)}catch(e){}
   const by={}; let noRate=[];
   // units moved to a savings goal kept apart from the portfolio ("חיסכון נפרד") are not in it: not in its value, mix, alerts or reports
   const OUT=typeof potOutQ==='function'?potOutQ(P):null;
@@ -20578,7 +20584,12 @@ function model(P,Q,acct,adj){
     const g0=effGroup(p); NAMEOF[p.sym]=p.name; FUNDOF[p.sym]=isFundLike(p.sym,p.name,g0);
     const m=by[p.sym]||(by[p.sym]={sym:p.sym,name:p.name,group:g0,ccy:cc,px,pxIls,qty:0,val:0,cost:0,costVal:0,accts:[],noCost:false,dayPct:pv?(px/pv-1)*100:null,dayIls:0});
     m.qty+=q; m.val+=val; if(pv)m.dayIls+=q*(px-pv)*rt; if(!m.accts.includes(p.acct))m.accts.push(p.acct); if(cut)m.potQty=Math.round(((m.potQty||0)+cut)*1e4)/1e4;
-    if(p.costIls==null)m.noCost=true; else{const c=cut&&p.qty>0?p.costIls*q/p.qty:p.costIls; m.cost+=c;m.costVal+=val}
+    // 30.11 (the owner: "תראה את הפער הדולרי תתקן"): a dollar holding kept with its dollar cost alone (a broker whose screens
+    // show costs in dollars) has a shekel cost too: that cost at the average rate the dollars were bought at, as costBasis
+    // works it out (today's rate when none is known), an estimate (costEst). Until now such a row had no cost in the shekel
+    // view: it was left out of the profit, and a security held at two brokers showed one's cost against the dollar cost of both
+    const cI=p.costIls!=null?p.costIls:(cc==='USD'&&+p.costUsd>0?+p.costUsd*(avgFx>0?avgFx:rt):null);
+    if(cI==null)m.noCost=true; else{const c=cut&&p.qty>0?cI*q/p.qty:cI; m.cost+=c;m.costVal+=val; if(p.costIls==null)m.costEst=true}
   }
   let spent=0;
   if(adj)for(const b of adj.buys){const m=by[b.sym]; if(!m)continue; const q=b.qty||1; m.qty+=q; m.val+=q*m.pxIls; if(m.dayPct!=null)m.dayIls+=q*(m.pxIls-m.pxIls/(1+m.dayPct/100)); m.cost+=b.paid; m.costVal+=q*m.pxIls; m.planQty=Math.round(((m.planQty||0)+q)*1e4)/1e4; if(!b.inCash)spent+=b.paid}
@@ -21073,7 +21084,7 @@ function render(){
       +(HC!=='usd'&&p.dayPct!=null&&Math.abs(p.dayFx||0)>=0.5?dI('שער הדולר היום',`<span class="n ${p.dayFx>=0?'up':'down'}">${sgn(p.dayFx)}</span>`):'')
       +dI('שווי',`<span class="n">${HC==='usd'?dlr(p.val/fxV):ils(p.val)}</span>${HC==='both'?` <small class="n">${dlr(p.val/fxV)}</small>`:''}`)
       +dI('משקל בתיק',`<span class="n">${pct(p.w)}</span>`)
-      +(p.cost?dI('עלות',`<span class="n">${HC==='usd'&&uc!=null?ap+dlr(uc):ils(p.cost)}</span>`)+dI('מחיר עלות ליחידה',`<span class="n">${uC}</span>`)
+      +(p.cost?dI('עלות',`<span class="n">${HC==='usd'&&uc!=null?ap+dlr(uc):(p.costEst?'≈':'')+ils(p.cost)}</span>`)+dI('מחיר עלות ליחידה',`<span class="n">${uC}</span>`)
         +dI('רווח / הפסד',HC==='usd'?pnlU:`<span class="n ${pl.ils>=0?'up':'down'}">${sgn(pl.ils)} (${spct(pl.pct)})</span>`)
         +(HC!=='usd'&&pl.fxIls!=null?dI('שער הדולר מאז הקנייה',`<span class="n ${pl.fxIls>=0?'up':'down'}">${sgn(pl.fxIls)}</span>`)+dI('סך הכול בשקלים',`<span class="n ${pl.allIls>=0?'up':'down'}">${sgn(pl.allIls)} (${spct(pl.allPct)})</span>`):''):dI('עלות','לא הוזנה'))
       +dI('חשבון',esc(p.accts.map(a=>ACCTS[a]||a).join(' · ')||'—'))+(GROUPS[p.group]?dI('קבוצה',esc(GROUPS[p.group])):'')
@@ -34058,6 +34069,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-11-30.1',at:'2026-11-30',k:'fix',t:'עלות ורווח של נייר שמוחזק בשני חשבונות, ואחרי פיצול',d:'נייר שנקנה בחשבון שמציג עלות בדולרים בלבד נספר עכשיו גם בעלות וברווח בשקלים (בשער הממוצע שבו קנית דולרים, מסומן ≈). לכן הרווח הכולל כולל אותו מעכשיו. קנייה מלפני פיצול מניה מחושבת ביחידות של אחרי הפיצול.',go:'mine'},
   {v:'2026-11-29.20',at:'2026-11-29',k:'change',t:'מודל החדשות מתדייק לפי הציונים שלו',d:'המודל מקבל את לוח הציונים שלו לפני שהוא קורא ידיעות, ובסוגים שבהם טעה יותר משצדק הוא נותן כיוון רק כשיש בידיעה עובדה ברורה. ידיעה על השוק כולו נבדקת לפי מה שהמניה עצמה עשתה, לא מול השוק. ובלוח הציונים "מטבע" נקרא עכשיו "ניחוש", עם הסבר.',go:'news'},
   {v:'2026-11-29.19',at:'2026-11-29',k:'change',t:'חדשות: הכיוון מוצג רק כשהמודל הוכיח את עצמו',d:'ליד כל ידיעה כתוב כמה פעמים המודל צדק בסוג האירוע הזה. בסוג שבו הוא צדק בפחות מ-55% מהפעמים (מול המדד, אחרי 5 ימי מסחר), הכיוון לא מוצג: כתוב רק "עשוי להשפיע", ולמה.',go:'news'},
   {v:'2026-11-29.18',at:'2026-11-29',k:'add',t:'לוח הציונים של מודל החדשות',d:'בתחתית מסך החדשות: כמה פעמים המניה זזה בכיוון שהמודל אמר, אחרי יום, 5 ימים ו-20 ימי מסחר, לעומת הטלת מטבע ולעומת "תמיד עולה", ולפי סוג האירוע. אלה תוצאות עבר של המודל, לא תחזית.',go:'news'},

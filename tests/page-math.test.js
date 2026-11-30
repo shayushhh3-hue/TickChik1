@@ -980,3 +980,29 @@ test('29.11 the rule "ירידה מהעלות", the alerts and צ׳יקו read a
   let asked=null; const Z=load(['secPl','plPct','plIls','dcOf','dcAll'],{P:{},Q:{usdIls:4.6},HS:[],DCALL:null,DCALL_AT:0,planOpen:()=>({buys:[]}),dollarCost:(P,Q,HS,b,a)=>{asked=a; return DC}});
   Z.plPct(ko,Z.dcOf({acct:'ibkr'})); assert.equal(asked,'ibkr');
 });
+
+test('30.11 the dollar gap (the owner\'s two cards): a holding kept with a dollar cost alone has a shekel cost, and a purchase from before a split is the cost of the units after it',()=>{
+  const G5={...G,S:{},KV:'all',acct:'all',PLD:{deposits:[],purchases:[],idx:{deposits:[],purchases:[]}}};
+  // DRAM: three bought and one sold at one broker (two left, ₪452.72 by its statement), one more at a broker that shows dollars only
+  // SOXX: one bought at $360.94 in February, three units since the 3-for-1 split of 5.11
+  G5.P={positions:[{sym:'DRAM',acct:'exc',ccy:'USD',qty:2,costIls:452.72,costUsd:null,group:'etf'},{sym:'DRAM',acct:'blink',ccy:'USD',qty:1,costIls:null,costUsd:52.02,group:'etf'},
+    {sym:'SOXX',acct:'exc',ccy:'USD',qty:3,costIls:1118.19,costUsd:null,group:'etf'},{sym:'NOCOST',acct:'blink',ccy:'USD',qty:1,costIls:null,costUsd:null,group:'tech'}],cash:[]};
+  G5.Q={usdIls:3.3,prices:{DRAM:37.57,SOXX:134.07,NOCOST:10},prev:{},splits:{SOXX:{d:'2026-11-05',r:3}}};
+  G5.HS={accounts:[{acct:'exc',ccy:'ILS',fxIls:3110,fxUsd:1000,trades:[{sym:'SOXX',date:'2026-02-18',qty:1,px:360.94,ccy:'USD'},{sym:'DRAM',date:'2026-06-18',qty:3,px:76.89,ccy:'USD'},{sym:'DRAM',date:'2026-07-02',qty:-1,px:60.635,ccy:'USD'}]},
+    {acct:'blink',ccy:'USD',trades:[{sym:'DRAM',date:'2026-10-29',qty:1,px:52.02,ccy:'USD'}]}]};
+  const names=['fxAvg','model','GROUPS','NAMEOF','isFundLike','effGroup','ccyOfPos','rateOf','CCYHE','CCYSYM','mAllNow','planAdj','resetAdj','planOpen','allDep','usdRate','markDay','stmtDay','coveredBy','acctIds','dollarCost','costBasis','fxOfMonth','ilDay','secPl','plPct','plIls','dcOf','dcAll'];
+  const X=load(names,{...G5,DCALL:null,DCALL_AT:0},['allBuy']);
+  const m=X.model(G5.P,G5.Q,'all'), dram=m.pos.find(p=>p.sym==='DRAM'), soxx=m.pos.find(p=>p.sym==='SOXX'), none=m.pos.find(p=>p.sym==='NOCOST');
+  // DRAM: the shekel cost of all three units (the dollar cost of the third at the average rate the dollars were bought at, 3.11), marked as an estimate
+  near(dram.cost,452.72+52.02*3.11); near(dram.costVal,3*37.57*3.3); assert.equal(dram.costEst,true); assert.equal(dram.noCost,false,'every unit has a cost now');
+  const DC=X.dollarCost(G5.P,G5.Q,G5.HS,[],'all'); near(DC.DRAM.cost,2*76.89+52.02); near(DC.DRAM.val,3*37.57);
+  const pl=X.secPl(dram,DC); near(pl.pct,(3*37.57/(2*76.89+52.02)-1)*100); near(pl.ils,(3*37.57-(2*76.89+52.02))*3.3);
+  near(pl.allIls,dram.costVal-dram.cost); near(pl.fxIls,(2*76.89+52.02)*3.3-dram.cost);   // the dollar's part: the dollar cost at today's rate less what was paid in shekels, and nothing else
+  assert.ok(Math.abs(pl.fxIls)<80,'the dollar moved from about 3 to 3.3 on a cost of ₪615: tens of shekels, not the loss of a unit ('+pl.fxIls.toFixed(1)+')');
+  // SOXX: the February purchase is the cost of the three units: $360.94, $120.31 a unit, not the shekel cost at an average rate
+  near(DC.SOXX.cost,360.94); assert.equal(DC.SOXX.est,false); const ps=X.secPl(soxx,DC); near(ps.pct,(3*134.07/360.94-1)*100); assert.equal(soxx.costEst,undefined);
+  // a split that does not explain the quantity is not applied (two units held of a share bought once: the lots do not cover them)
+  const P2={positions:[{sym:'SOXX',acct:'exc',ccy:'USD',qty:2,costIls:800,costUsd:null,group:'etf'}],cash:[]}; const D2=X.dollarCost(P2,G5.Q,G5.HS,[],'all'); assert.equal(D2.SOXX.est,true,'no lots that are the quantity: an estimate, as before');
+  // and a holding with no cost at all stays without one
+  assert.equal(none.noCost,true); assert.equal(none.cost,0); assert.equal(m.missingCost,1);
+});
