@@ -42,7 +42,7 @@ before(async()=>{
     res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify({id:'m1',type:'message',content:[{type:'text',text:'{"ok":true}'}],stop_reason:'end_turn',usage:{input_tokens:100,output_tokens:20}}))});
   await new Promise(r=>claudeSrv.listen(0,'127.0.0.1',r));
   process.env.ANTHROPIC_BASE_URL='http://127.0.0.1:'+claudeSrv.address().port;
-  process.env.ANTHROPIC_API_KEY='sk-test';
+  process.env.ANTHROPIC_API_KEY='sk-test'; process.env.NEWS_AI='1';   // 30.11: the news are read here with the stand-in
   process.env.OWNER_EMAIL='owner@example.com'; process.env.OWNER_PASSWORD='owner-pass-123'; process.env.AI_DAILY_LIMIT='3';
 });
 after(()=>claudeSrv.close());
@@ -2842,4 +2842,22 @@ test('30.11 the month that ended is saved for every account, from its own saved 
   assert.equal(s.getDoc(`data/users/${e.id}/history`).exists,false,'no saved day, no row and no document');
   // the next run: the month that ended is written again (a later day may have come), nothing else is touched
   assert.deepEqual(usersMonths(s,'2026-11',now),{users:2,rows:2}); assert.equal(s.getDoc(`data/users/${a.id}/history`).data.monthly.length,2);
+});
+
+test('30.11 the news are read by Claude only when NEWS_AI is set (the owner: "לבטל נקודתית את כל הקריאה של הידיעות"): with the key and no switch, no call goes out; the news are read by the rules and said to be paused',async()=>{
+  const {newsxTask,newsxReadNow,newsId,newsAi,newsAiOn,analyzeBatch}=await import('../server/newsx.js'); const {storyOf}=await import('../server/story.js'); const {worldTask}=await import('../server/worldnews.js');
+  const k0=process.env.ANTHROPIC_API_KEY, n0=process.env.NEWS_AI, calls=[], f=async u=>{calls.push(String(u)); return new Response('{}',{status:500})};
+  try{process.env.ANTHROPIC_API_KEY='sk-real'; delete process.env.NEWS_AI;
+    assert.equal(newsAiOn(),false); assert.equal(newsAi(null),false); assert.equal(newsAi(async()=>'[]'),true,'a test\'s own reader is not the server\'s key');
+    for(const v of ['1','on','true'])assert.equal(newsAiOn({NEWS_AI:v}),true); assert.equal(newsAiOn({NEWS_AI:'0'}),false);
+    const s=new Store(':memory:'), now=new Date('2026-11-30T12:00:00Z'), iso=now.toISOString(), link='https://x/n';
+    s.setDoc('research/news',{items:[{title:'Microsoft faces EU antitrust probe',pub:'FT',link,at:iso,syms:['MSFT'],seen:iso}]});
+    const st=await newsxTask(s,{now,general:null,fed:null,fetch:f}); assert.deepEqual([st.ai,st.paused,st.rules],[false,true,1]); assert.equal(s.getDoc('research/newsx').data.by[newsId(link)].rules,true);
+    assert.deepEqual(await newsxReadNow(s,[newsId(link)],{now,fetch:f}),{read:0,off:true,paused:true});
+    assert.equal(await analyzeBatch([{title:'a',link:'https://x/1'}],{fetch:f}),null);
+    assert.equal((await worldTask(s,{now,fetch:f,gather:async()=>null})).ai,false);
+    const ev=s.getDoc('research/newsx').data.by[newsId(link)].ev; if(ev){const r=await storyOf(s,ev,{now,fetch:f}); assert.ok(!r||r.model==='rules'||r.rules,'the story by the rules')}
+    assert.equal(calls.filter(u=>/anthropic|\/v1\/messages/.test(u)).length,0,'nothing sent to Claude');
+    process.env.NEWS_AI='1'; assert.equal(newsAi(null),true,'switched on, the key reads again');
+  }finally{if(k0==null)delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY=k0; if(n0==null)delete process.env.NEWS_AI; else process.env.NEWS_AI=n0}
 });

@@ -13,7 +13,7 @@ import {access} from '../server/store.js';
 import {newsTask} from '../server/newsfeed.js';
 import {TOPIC_DOC, cleanTopics, ruleTopics, topicsPrompt, topicsTask, topicPick, topicNewsTask, topicCap} from '../server/topicnews.js';
 
-process.env.OWNER_EMAIL='owner@example.com'; process.env.OWNER_PASSWORD='owner-pass-123'; process.env.ANTHROPIC_API_KEY=''; process.env.JOBS='0'; process.env.FINNHUB_API_KEY='';
+process.env.OWNER_EMAIL='owner@example.com'; process.env.OWNER_PASSWORD='owner-pass-123'; process.env.ANTHROPIC_API_KEY=''; process.env.NEWS_AI='1'; process.env.JOBS='0'; process.env.FINNHUB_API_KEY='';
 const at=new Date('2026-11-18T15:00:00Z'), h=n=>new Date(at.getTime()-n*3600e3).toISOString();
 const mk=()=>{const s=new Store(':memory:'); adminSchema(s); return s};
 

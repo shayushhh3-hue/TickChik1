@@ -24,7 +24,7 @@
 import {createHash} from 'node:crypto';
 import {aiMeter} from './admin/counter.js';
 import {isFund, sectorMap} from './pulse.js';
-import {salvageArray, aiThinks, aiEffort} from './newsx.js';
+import {salvageArray, aiThinks, aiEffort, newsAi} from './newsx.js';
 
 export const REL_DOC='research/impactrel';
 const DAY=864e5;
@@ -224,7 +224,7 @@ async function askClaude(prompt,{fetch:f,log,maxTokens}){
 // with the signature of what it was decided on (the event's subject and level, the asset's facts) and decided again only
 // when that changes ----
 export async function relTask(store,events,{now=new Date(),log=()=>{},fetch:f=globalThis.fetch,ask=null,names=null,maxEvents=+process.env.IMPACT_REL_EVENTS||12,perCall=3,perEvent=8,dayCap=+process.env.IMPACT_REL_DAY_CAP||400,budgetMs=100e3,days=3}={}){
-  const t0=Date.now(), iso=now.toISOString(), day=iso.slice(0,10), ai=!!(process.env.ANTHROPIC_API_KEY||ask);
+  const t0=Date.now(), iso=now.toISOString(), day=iso.slice(0,10), ai=newsAi(ask);   // 30.11: NEWS_AI (server/newsx.js)
   const D0=store.getDoc(REL_DOC).data||{}, by={...(D0.by||{})}, used0=D0.day===day?(+D0.used||0):0; let used=used0;
   const cards=cardsOf(store,universeOf(store),{names}), from=new Date(now.getTime()-days*DAY).toISOString(), st={at:iso,ai,asked:0,judged:0,none:0,calls:0,fail:0,waiting:0,first:null,capped:false};
   // the events that are here now keep their decisions; the others go

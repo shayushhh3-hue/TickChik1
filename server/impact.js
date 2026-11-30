@@ -27,7 +27,7 @@
 //     articles a partner may read (the general news and the articles about their own securities), exactly as their alerts.
 // The personal view is derived from the same engine (the same function, the same rules and corrections), never a model of
 // its own per person.
-import {CATS, CAT_HE, TYPE_HE, STAGE_HE, moveAfter} from './newsx.js';
+import {CATS, CAT_HE, TYPE_HE, STAGE_HE, moveAfter, newsAi, newsAiOn} from './newsx.js';
 import {eventsOf, holdingsOf, pathsOf, isFund, sectorMap} from './pulse.js';
 import {symsOfUser, ownerLike} from './store.js';
 import {audit, can} from './admin/core.js';
@@ -280,7 +280,7 @@ const MATERIAL=new Set(['new','level','dir','cos','stage','fact','read']);
 export function impactTask(store,{now=new Date(),days=7,log=()=>{}}={}){
   const t0=Date.now(), iso=now.toISOString(), PV=store.getDoc(IMPACT_DOC).data||{}, PE=new Map((PV.events||[]).map(e=>[e.k,e]));
   const B=buildEvents(store,{now,days,prev:PV}), alias=B.alias; let nW=0; const events=B.events.filter(e=>!e.world||++nW<=250);
-  const REL=store.getDoc(REL_DOC).data||null, FX=store.getDoc(FIX_DOC).data||{}, cards=cardsOf(store,universeOf(store),{names:nameMap()}), ai=!!process.env.ANTHROPIC_API_KEY;
+  const REL=store.getDoc(REL_DOC).data||null, FX=store.getDoc(FIX_DOC).data||{}, cards=cardsOf(store,universeOf(store),{names:nameMap()}), ai=newsAi();
   let nNew=0, nUpd=0, nRel=0, nNone=0, nWait=0;
   const out=events.map(e=>{const o=PE.get(e.k)||PE.get(Object.keys(alias).find(a=>alias[a]===e.k)), ch=changesOf(o,e), mat=ch.filter(c=>MATERIAL.has(c));
     const hist=(o&&o.hist||[]).slice(-11); if(ch.length&&(!o||ch.join()!==((o.hist||[]).slice(-1)[0]||{}).ch?.join()))hist.push({at:iso,ch,he:ch.map(c=>CH_HE[c]).join(' · ')});
@@ -420,7 +420,7 @@ export function impactForUser(store,u,{now=new Date(),days=7,limit=40,scope='me'
   const {events,coLoc}=buildEvents(store,{now,days,visible:vis,visKey:vis?'u:'+u.id+':'+[...symsOfUser(store,u.id)].sort().join(','):'all',world:all?'all':'top'});
   const PV=store.getDoc(IMPACT_DOC).data||{}, PE=new Map((PV.events||[]).map(e=>[e.k,e]));
   const mine=new Set(HD.pos.map(h=>h.sym)), names=nameMap(), WNM=worldNames(store), coName=s=>(mine.has(s)&&((Q.meta||{})[s]||{}).name)||names.get(s)||(WNM.get(s)||{}).name||null;
-  const REL=store.getDoc(REL_DOC).data||null, FX=store.getDoc(FIX_DOC).data||{}, ai=!!process.env.ANTHROPIC_API_KEY, cards=cardsOf(store,[...mine],{names});
+  const REL=store.getDoc(REL_DOC).data||null, FX=store.getDoc(FIX_DOC).data||{}, ai=newsAi(), cards=cardsOf(store,[...mine],{names});
   // the assets: the holdings, each with its price, today's move (the halo: the market's own move, nothing else) and freshness
   const A=[], bySym=new Map(); let dayV=0, dayKnown=true;
   for(const h of HD.pos){const px=+((Q.prices||{})[h.sym]), pv=+((Q.prev||{})[h.sym]), chg=px>0&&pv>0?Math.round((px/pv-1)*1e4)/100:null, fr=freshOf(Q,h.sym,now);
@@ -522,11 +522,11 @@ export function impactWorld(store,{now=new Date(),days=7,limit=200,sensitive=tru
       if(why.length)weakRel.push({k:e.k,he:e.he,sym,rel:r.rel,mech:r.mech||'',why})}
   // the failures of the feeds that make the picture: the reading, the gathering, the engine itself
   const M=k=>{try{return JSON.parse(store.getMeta(k)||'null')}catch(e){return null}}, XS=M('newsxStatus'), NS=M('newsStatus'), IS=M('impactStatus'), RS=relStatus(store);
-  const fails=[]; if(XS&&XS.first)fails.push({k:'newsx',he:'קריאת הכתבות (צ׳יקו)',note:XS.first,at:XS.at}); if(XS&&!XS.ai)fails.push({k:'newsx-key',he:'קריאת הכתבות',note:'אין ANTHROPIC_API_KEY: האירועים נקראים לפי כותרת בלבד',at:XS.at});
+  const fails=[]; if(XS&&XS.first)fails.push({k:'newsx',he:'קריאת הכתבות (צ׳יקו)',note:XS.first,at:XS.at}); if(XS&&!XS.ai)fails.push({k:'newsx-key',he:'קריאת הכתבות',note:XS.paused?'כבויה כדי לחסוך (NEWS_AI לא מוגדר): האירועים נקראים לפי כותרת בלבד':'אין ANTHROPIC_API_KEY: האירועים נקראים לפי כותרת בלבד',at:XS.at});
   if(XS&&XS.waiting>30)fails.push({k:'newsx-wait',he:'כתבות שממתינות לקריאה',note:`${XS.waiting} כתבות עוד לא נקראו`,at:XS.at});
   if(NS&&NS.first)fails.push({k:'news',he:'איסוף הכתבות',note:String(NS.first).replace(/^[A-Z0-9.\-^=]{1,12}:\s*/,'נייר אחד: '),at:NS.at});
   if(!IS)fails.push({k:'impact',he:'מנוע ההשפעה',note:'עוד לא רץ; ירוץ אחרי הקריאה הבאה של החדשות',at:null}); else if(now-Date.parse(IS.at)>3*H)fails.push({k:'impact-old',he:'מנוע ההשפעה',note:'הריצה האחרונה לפני יותר משלוש שעות',at:IS.at});
-  if(RS&&!RS.ai)fails.push({k:'rel-key',he:'ניתוח הקשר לכל נכס',note:'אין ANTHROPIC_API_KEY: מוצגים רק נכס שהוא נושא הכתבה וקרן דרך האחזקות שלה',at:RS.at});
+  if(RS&&!RS.ai)fails.push({k:'rel-key',he:'ניתוח הקשר לכל נכס',note:(newsAiOn()?'אין ANTHROPIC_API_KEY':'כבוי כדי לחסוך (NEWS_AI לא מוגדר)')+': מוצגים רק נכס שהוא נושא הכתבה וקרן דרך האחזקות שלה',at:RS.at});
   if(RS&&RS.first)fails.push({k:'rel',he:'ניתוח הקשר לכל נכס',note:RS.first,at:RS.at}); if(RS&&RS.capped)fails.push({k:'rel-cap',he:'ניתוח הקשר לכל נכס',note:`התקרה היומית הושגה (${RS.used} זוגות); השאר ימתינו למחר`,at:RS.at});
   // 24.11: the world's news: feeds that do not answer, the day's cap reached, no reading at all
   let WS=null; try{WS=worldStatus(store,{now})}catch(e){}

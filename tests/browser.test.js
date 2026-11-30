@@ -84,7 +84,7 @@ before(async()=>{
       :p.includes('הסבר את התיק שלי')?JSON.stringify({summary:'בתיק 12 ניירות, ורובו בטכנולוגיה. התיק מאוזן היטב. שלושת הגדולים הם 39.5% ממנו.'}):'{"answer":""}';
     res.writeHead(200,{'content-type':'application/json'}); res.end(JSON.stringify({id:'m',type:'message',content:[{type:'text',text}],stop_reason:'end_turn',usage:{input_tokens:1,output_tokens:1}}))});
   await new Promise(r=>claude.listen(0,'127.0.0.1',r));
-  Object.assign(process.env,{ANTHROPIC_BASE_URL:'http://127.0.0.1:'+claude.address().port,ANTHROPIC_API_KEY:'sk-test',OWNER_EMAIL:'owner@example.com',OWNER_PASSWORD:'owner-pass-123'});
+  Object.assign(process.env,{NEWS_AI:'1',ANTHROPIC_BASE_URL:'http://127.0.0.1:'+claude.address().port,ANTHROPIC_API_KEY:'sk-test',OWNER_EMAIL:'owner@example.com',OWNER_PASSWORD:'owner-pass-123'});
   const real=globalThis.fetch; globalThis.fetch=async(u,o)=>String(u).startsWith('http://127.0.0.1')?real(u,o):new Response('{}',{status:404});
   const {Store}=await import('../server/store.js'); const {createApp,bootstrap}=await import('../server/index.js'); const {buildSite}=await import('../tools/build.js');
   buildSite(R); store=new Store(':memory:'); bootstrap(store); docs=fixture();

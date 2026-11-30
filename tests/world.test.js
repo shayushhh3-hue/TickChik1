@@ -11,7 +11,7 @@ import {impactTask, impactForUser, impactWorld, buildEvents, srcTier, _setNames}
 import {hqOf, marketPt} from '../server/impactgeo.js';
 import {WORLD_FEEDS, WORLD_FEED_DOC, WORLD_DOC, WORLD_SYMS_DOC, worldGather, worldPick, worldVerify, worldTask, worldStatus, worldCap, sameCompany, ccOfSym, _resetWorldNames} from '../server/worldnews.js';
 
-process.env.OWNER_EMAIL='owner@example.com'; process.env.OWNER_PASSWORD='owner-pass-123'; process.env.ANTHROPIC_API_KEY=''; process.env.JOBS='0'; process.env.API_RPM='1000000';
+process.env.OWNER_EMAIL='owner@example.com'; process.env.OWNER_PASSWORD='owner-pass-123'; process.env.ANTHROPIC_API_KEY=''; process.env.NEWS_AI='1'; process.env.JOBS='0'; process.env.API_RPM='1000000';
 const at=new Date('2026-11-18T15:00:00Z'), h=n=>new Date(at.getTime()-n*3600e3).toISOString();
 const mk=()=>{const s=new Store(':memory:'); adminSchema(s); return s};
 const rss=items=>`<?xml version="1.0" encoding="UTF-8"?><rss><channel>${items.map(i=>`<item><title><![CDATA[${i.t}]]></title><link>${i.l}</link><description>${i.d||''}</description><pubDate>${new Date(i.at||h(1)).toUTCString()}</pubDate></item>`).join('')}</channel></rss>`;

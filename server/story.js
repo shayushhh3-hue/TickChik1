@@ -6,7 +6,7 @@
 // (and at most once in two hours); without a key, a story by rules from the readings, said to be so. Nothing here is a
 // forecast or advice, and a story never says one thing caused another only because they happened together.
 import {aiMeter} from './admin/counter.js';
-import {newsId, heFix, STAGE_HE, TYPE_HE, aiThinks} from './newsx.js';
+import {newsId, heFix, STAGE_HE, TYPE_HE, aiThinks, newsAi} from './newsx.js';
 
 export const STORIES_DOC='research/stories';
 const DAY=864e5;
@@ -90,7 +90,7 @@ let BUSY=false;
 export async function storyOf(store,ev,{now=new Date(),ask=null,fetch:f=globalThis.fetch,log=()=>{},force=false,visible=null}={}){
   const L=eventArts(store,ev,{now}).filter(z=>!visible||visible(z.a)); if(!L.length)return null;
   const D=store.getDoc(STORIES_DOC).data||{}, by=D.by||{}, sig=storySig(L), old=by[ev];
-  const ai=!!(process.env.ANTHROPIC_API_KEY||ask);
+  const ai=newsAi(ask);   // 30.11: NEWS_AI (server/newsx.js)
   if(old&&!force&&(old.sig===sig||(old.at&&now-new Date(old.at)<2*36e5))&&!(old.rules&&ai))return {...old,ev,arts:L.map(z=>({id:z.a.id,title:z.a.title,pub:z.a.pub,link:z.a.link,at:z.a.at||z.a.seen,he:z.x.he,rules:!!z.x.rules}))};
   let S=null, model='rules';
   if(ai&&!BUSY){BUSY=true; try{const prompt=storyPrompt(ev,L); let text='';

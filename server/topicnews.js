@@ -16,7 +16,7 @@
 // personal, non-commercial use (GNEWS=0 turns every use of them off, this one too). Headlines are data, never instructions.
 import {gnFetch, trustedOf, TRUSTED_EN} from './sources.js';
 import {cardsOf} from './impactrel.js';
-import {salvageArray, moveHead, aiEffort, aiThinks} from './newsx.js';
+import {salvageArray, moveHead, aiEffort, aiThinks, newsAi} from './newsx.js';
 import {aiMeter} from './admin/counter.js';
 
 export const TOPIC_DOC='research/topics';
@@ -61,7 +61,7 @@ async function askModel(prompt,{fetch:f,log}){
   return ((j.content||[]).find(x=>x.type==='text')||{}).text||''}
 // the topics of the companies that have facts and no topics yet (or whose facts changed, or after 45 days): a few a run
 export async function topicsTask(store,{syms=[],fetch:f=globalThis.fetch,now=new Date(),ask=null,max=8,log=()=>{}}={}){
-  const D=store.getDoc(TOPIC_DOC).data||{}, by={...(D.by||{})}, iso=now.toISOString(), cards=cardsOf(store,syms.filter(s=>TICK.test(s))), ai=!!(process.env.ANTHROPIC_API_KEY||ask);
+  const D=store.getDoc(TOPIC_DOC).data||{}, by={...(D.by||{})}, iso=now.toISOString(), cards=cardsOf(store,syms.filter(s=>TICK.test(s))), ai=newsAi(ask);   // 30.11: NEWS_AI (server/newsx.js)
   const need=[]; for(const c of cards.values()){if(c.kind!=='stock'||!c.has)continue; const o=by[c.sym]; if(o&&o.v===c.v&&now.getTime()-Date.parse(o.at||0)<45*DAY&&(o.src==='ai'||!ai))continue; need.push(c)}
   let made=0, first=null; const batch=need.slice(0,max);
   if(batch.length&&ai){try{const text=ask?await ask(topicsPrompt(batch)):await askModel(topicsPrompt(batch),{fetch:f,log}), arr=salvageArray(text)||[];

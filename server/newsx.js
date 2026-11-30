@@ -222,8 +222,16 @@ export function salvageArray(text){
   if(lastEnd<0)return null; try{const a=JSON.parse(t.slice(0,lastEnd+1)+']'); return Array.isArray(a)&&a.length?a:null}catch(e){return null}
 }
 import {aiMeter} from './admin/counter.js';
+// 30.11 (the owner: "לבטל נקודתית את כל הקריאה של הידיעות החדשותיות, זה אוכל לי מלא טוקנים"): every reading of the news
+// by Claude (the articles of the securities and the general ones, the ones on someone's screen, the markets' summary, the
+// world's news, the story behind a headline, an event's relation to each asset, the topics a company's news are searched
+// by) runs only when NEWS_AI is set (1, on, true) in the server's environment. Off, the news are still gathered and read
+// by the rules from their headlines, as with no key; nothing else that uses Claude (צ׳יקו's chat, the statements, the
+// companies' reports) is touched. A test's own reader (ask) is not the server's key and is not switched off
+export const newsAiOn=(env=process.env)=>/^(1|on|true|yes)$/i.test(String(env.NEWS_AI||'').trim());
+export const newsAi=(ask,env=process.env)=>!!ask||(newsAiOn(env)&&!!env.ANTHROPIC_API_KEY);
 export async function analyzeBatch(arts,{fetch:f=globalThis.fetch,log=()=>{},ask=null,known=[],world=false}={}){
-  const key=process.env.ANTHROPIC_API_KEY; if(!key&&!ask)return null;
+  const key=process.env.ANTHROPIC_API_KEY; if(!newsAi(ask))return null;
   // 4.11: the articles themselves, fetched side by side (a page that does not answer in 8 seconds is read from its headline)
   const full=await Promise.all(arts.map(a=>a&&a.src!=='x'?articleText(a.link,{fetch:f}):null)); arts=arts.map((a,i)=>full[i]?{...a,text:full[i]}:a);
   const url=(process.env.ANTHROPIC_BASE_URL||'https://api.anthropic.com')+'/v1/messages', model=pickModel(), prompt=newsPrompt(arts,known,{world});
@@ -258,7 +266,7 @@ export async function newsxTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=n
   try{const R0=store.getDoc(SCORE_DOC); setNewsRecord(R0.exists?R0.data:null)}catch(e){}   // 29.11: the model reads with its own record
   const old=store.getDoc(NEWSX_DOC), D=old.exists&&old.data?old.data:{}, by={...(D.by||{})}, gen=new Map();
   for(const it of (D.gen||[]))if(it&&it.link&&(it.at||it.seen)>=from)gen.set(it.link,it);
-  const st={at:iso,read:0,batches:0,gen:0,fail:0,first:null,stopped:null,ai:!!(process.env.ANTHROPIC_API_KEY||ask)};
+  const st={at:iso,read:0,batches:0,gen:0,fail:0,first:null,stopped:null,ai:newsAi(ask),...(!ask&&process.env.ANTHROPIC_API_KEY&&!newsAiOn()?{paused:true}:{})};
   // the general news of the day, with the owner's key
   if(general){try{const G=await general({fetch:f,now}); for(const a of G){if(!a||!a.link)continue; const cur=gen.get(a.link);
       // 30.10: an article seen again with a new headline: updated (updated_at), not a new article
@@ -314,7 +322,7 @@ export async function newsxTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=n
 // a daily cap, and only articles the asker may see ----
 let NOW_BUSY=false;
 export async function newsxReadNow(store,ids,{visible=null,ask=null,fetch:f=globalThis.fetch,log=()=>{},now=new Date(),dayCap=+process.env.NEWS_NOW_CAP||500}={}){
-  if(!process.env.ANTHROPIC_API_KEY&&!ask)return {read:0,off:true};
+  if(!newsAi(ask))return {read:0,off:true,...(process.env.ANTHROPIC_API_KEY?{paused:true}:{})};
   const want=[...new Set((Array.isArray(ids)?ids:[]).map(String).filter(x=>/^[a-f0-9]{12}$/.test(x)))].slice(0,12); if(!want.length)return {read:0};
   if(NOW_BUSY)return {read:0,busy:true};
   const day=now.toISOString().slice(0,10), used=+(store.getMeta('newsxNow:'+day)||0); if(used>=dayCap)return {read:0,cap:true};
@@ -349,7 +357,7 @@ export function cleanBrief(raw,events,input){if(!raw||typeof raw!=='object')retu
   let mkt=heFix(str(raw.mkt,260)); if(mkt&&(BRIEF_BAD.test(mkt)||!NUMS(mkt).every(has)))mkt='';
   return lines.length>=2?{lines,mkt}:null}
 export async function marketBrief(store,{now=new Date(),by,gen,old=null,ask=null,fetch:f=globalThis.fetch,log=()=>{},force=false}={}){
-  const key=process.env.ANTHROPIC_API_KEY; if(!key&&!ask)return null;
+  const key=process.env.ANTHROPIC_API_KEY; if(!newsAi(ask))return null;
   const h=ilHour(now); if(!force&&(h<7||h>23))return null;
   const from=now.getTime()-DAY, E=new Map();
   for(const a of gen){const x=by[a.id]; if(!x||x.rules||Date.parse(a.at||a.seen||0)<from)continue; if(!['crit','imp'].includes(x.level))continue; const k=x.ev||'id:'+a.id, e=E.get(k);

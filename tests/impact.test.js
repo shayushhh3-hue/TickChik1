@@ -15,7 +15,7 @@ import {impactTask, impactRelRun, impactForUser, impactWorld, impactFix, impactH
 import {REL_DOC, cardOf, candidatesOf, cleanRel, baseRel, needsAI, relsFor, fundRel, markGeneric, relPrompt} from '../server/impactrel.js';
 import {hqOf, cityPt} from '../server/impactgeo.js';
 
-process.env.OWNER_EMAIL='owner@example.com'; process.env.OWNER_PASSWORD='owner-pass-123'; process.env.ANTHROPIC_API_KEY=''; process.env.JOBS='0'; process.env.API_RPM='1000000';
+process.env.OWNER_EMAIL='owner@example.com'; process.env.OWNER_PASSWORD='owner-pass-123'; process.env.ANTHROPIC_API_KEY=''; process.env.NEWS_AI='1'; process.env.JOBS='0'; process.env.API_RPM='1000000';
 const at=new Date('2026-11-18T15:00:00Z'), h=n=>new Date(at.getTime()-n*3600e3).toISOString();
 const X=o=>({what:'w',type:'other',level:'imp',dir:'unclear',cert:'fact',kind:'news',aff:[],sectors:[],themes:[],regions:[],fac:[],secx:[],macro:false,unknown:'',more:'',st:'unknown',at:at.toISOString(),...o});
 const G=g=>({...g,id:newsId(g.link),seen:g.at,src:'gen',syms:g.syms||[]});
