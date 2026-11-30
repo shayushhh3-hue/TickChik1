@@ -20520,17 +20520,19 @@ function pxLagInfo(m){
 // official price from Maya can stop while the estimate keeps moving: 22.10-24.11) and anything without a date. Here every
 // held security is measured by the date of its last real price (for an estimated fund, the official one): the trading
 // sessions of its market after that date and before today. Two or more = the source stopped. Today's session is never
-// counted (its close may not be out yet), nor a day the market was closed
+// counted (its close may not be out yet), nor a day the market was closed. A fund that follows a foreign index (the ones
+// valued by an estimate) has an official price only Monday to Thursday and only when New York trades too: Maya shows no
+// Friday and no 26.11 (Thanksgiving) for the Nasdaq 100 funds, and a Tel Aviv index fund has Fridays
 const PXMISS=new Map();
-function pxMissed(d,mk,today){const key=d+'|'+mk+'|'+today; if(PXMISS.has(key))return PXMISS.get(key); let n=0;
-  for(let x=isoAdd(d,1),i=0;x<today&&i<45;x=isoAdd(x,1),i++){let s='open'; try{s=mktDay(x)[mk].st}catch(e){} if(s!=='closed')n++}
+function pxMissed(d,mk,today,ffund){const key=d+'|'+mk+'|'+today+'|'+(ffund?1:0); if(PXMISS.has(key))return PXMISS.get(key); let n=0;
+  for(let x=isoAdd(d,1),i=0;x<today&&i<45;x=isoAdd(x,1),i++){let ok=true; try{const D=mktDay(x); ok=D[mk].st!=='closed'&&(!ffund||(wdOf(x)!==5&&D.us.st!=='closed'))}catch(e){} if(ok)n++}
   PXMISS.set(key,n); return n}
 function pxFrozen(m,skip){
   const out=[]; if(!m||!Q||!Q.meta)return out; const today=ilDay(), st=Q.stale||{}, seen=new Set();
   for(const p of m.pos||[]){const s=p.sym; if(seen.has(s)||(skip&&skip.has(s)))continue; seen.add(s);
     const md=Q.meta[s]||{}, d=md.date; if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d)||(Q.prices||{})[s]==null||/^(מחיר קודם|מחיר מהדוח)$/.test(st[s]||''))continue;
-    const mk=ccyOfPos(p,Q)==='ILS'?'il':'us', n=pxMissed(d,mk,today);
-    if(n>=2)out.push({sym:s,date:d,missed:n,mk,est:!!md.est||/^הערכה/.test(st[s]||''),fund:isF(s)||md.src==='maya',src:md.src||''})}
+    const mk=ccyOfPos(p,Q)==='ILS'?'il':'us', est=!!md.est||/^הערכה/.test(st[s]||''), fund=isF(s)||md.src==='maya', n=pxMissed(d,mk,today,mk==='il'&&fund&&est);
+    if(n>=2)out.push({sym:s,date:d,missed:n,mk,est,fund,src:md.src||''})}
   return out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
 }
 const PXSRC={maya:'מאיה (אתר הבורסה)',yahoo:'Yahoo',finnhub:'Finnhub',nasdaq:'Nasdaq',stooq:'Stooq',tase:'הבורסה בתל אביב'};

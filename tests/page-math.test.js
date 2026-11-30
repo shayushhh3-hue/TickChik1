@@ -1006,3 +1006,12 @@ test('30.11 the dollar gap (the owner\'s two cards): a holding kept with a dolla
   // and a holding with no cost at all stays without one
   assert.equal(none.noCost,true); assert.equal(none.cost,0); assert.equal(m.missingCost,1);
 });
+
+test('30.11 a price that stands still: the trading days after the last real price of a security, by its own calendar (Maya: the Nasdaq 100 funds have no Friday and no Thanksgiving; a Tel Aviv fund has Fridays)',()=>{
+  const F=load(['HEBF','hebOf','isoAdd','wdOf','ilHoliday','ilOff','NYSE_CLOSED','tzParts','ilMinOf','hmMin','usHolName','mktDay','PXMISS','pxMissed'],{ILSCHED:null});
+  assert.equal(F.pxMissed('2026-11-25','il','2026-11-30',true),0,'a foreign-index fund on Monday: Thursday 26.11 New York was shut, Friday has no official price');
+  assert.equal(F.pxMissed('2026-11-25','il','2026-11-30',false),2,'a Tel Aviv fund: Thursday and Friday');
+  assert.equal(F.pxMissed('2026-11-24','us','2026-11-30',false),2,'a US share: 25.11 and the short 27.11, not Thanksgiving');
+  assert.equal(F.pxMissed('2026-11-20','il','2026-11-30',true),3,'Monday to Wednesday');
+  assert.equal(F.pxMissed('2026-11-27','il','2026-11-30',false),0,'today is never counted');
+});
