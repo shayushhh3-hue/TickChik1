@@ -1,9 +1,9 @@
 // The page's own calculation code, taken out of page/live.html, so the tests check exactly what runs in the browser.
-// grab(name) finds `function name(` or `const name=` and grows the slice to the first end that parses.
+// grab(name) finds `function name(` (or `async function name(`) or `const name=` and grows the slice to the first end that parses.
 import fs from 'node:fs';
 export const PAGE=fs.readFileSync(new URL('../page/live.html',import.meta.url),'utf8');
 export function grab(name){
-  const m=new RegExp(`(?:^|\\n)[ \\t]*((?:function ${name}\\()|(?:const ${name}=))`).exec(PAGE); if(!m)throw new Error('not in the page: '+name);
+  const m=new RegExp(`(?:^|\\n)[ \\t]*((?:(?:async )?function ${name}\\()|(?:const ${name}=))`).exec(PAGE); if(!m)throw new Error('not in the page: '+name);
   const i=m.index+m[0].indexOf(m[1]);
   for(let j=i;j<PAGE.length&&j<i+100000;j++){const c=PAGE[j]; if(c!=='}'&&c!==';')continue;
     const src=PAGE.slice(i,j+1); try{new Function(src)}catch(e){continue}

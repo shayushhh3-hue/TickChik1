@@ -1036,3 +1036,20 @@ test('a month-end close of Tel Aviv kept in agorot is read in shekels (a fund\'s
   const A=load(['ymNow','ymAdd','pxAt'],{Q:{prices:{'5129283':3.58,MSFT:487.2}},PX:{months:['2026-10'],px:{'5129283':[367.16],MSFT:[521.91]}}});
   near(A.pxAt('5129283','2026-10'),3.6716); near(A.pxAt('MSFT','2026-10'),521.91); assert.equal(A.pxAt('5129283','2026-09'),null);
 });
+
+// 1.12 (the owner: "כן, לבנות"; Ori's statement read broke off when the server restarted for a new version): a read whose
+// answer was cut (invalid_response) or that found no server (server_unavailable) is read once more by itself; a refusal is not
+test('a statement read cut by a server restart is read once more by itself, a refusal is not', async()=>{
+  let n=0; const seen=[];
+  const G={JOBS:[],OVER:1,renderJobs(){},pump(){},showStaged(){},setTimeout:f=>f(),
+    readStatement0:async J=>{n++; seen.push(J.msg); if(n===1){J.failed=true; J.code='invalid_response'; J.msg='הקריאה לא הצליחה. התשובה מהשרת לא תקינה'} J.ctl=null}};
+  const F=load(['READ_CUT','runJob'],G);
+  const J={ctl:new AbortController(),failed:false,msg:'',now:''}; await F.runJob(J);
+  assert.equal(n,2,'read twice'); assert.equal(seen[1],'החיבור נקטע. קורא שוב…'); assert.equal(J.state,'done'); assert.equal(J.failed,false);
+  n=0; G.readStatement0=async J=>{n++; J.failed=true; J.code='rate_limited'; J.ctl=null};
+  const J2={ctl:new AbortController(),failed:false,msg:'',now:''}; await F.runJob(J2);
+  assert.equal(n,1,'a refusal is read once'); assert.equal(J2.state,'fail');
+  n=0; G.readStatement0=async J=>{n++; J.failed=true; J.code='server_unavailable'; J.ctl=null};
+  const J3={ctl:new AbortController(),failed:false,msg:'',now:''}; await F.runJob(J3);
+  assert.equal(n,2,'cut twice: one more read, then it says so'); assert.equal(J3.state,'fail');
+});

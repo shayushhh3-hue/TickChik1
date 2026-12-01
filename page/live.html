@@ -13219,8 +13219,11 @@ function pump(){
   // "קרא שוב" reads what is in the list and not being read (a file that needed a password, or failed), while others still run
   $('btnRead').disabled=!canWrite||coolLeft()>0||!STAGED.some(f=>!going.has(f)); $('btnStop').hidden=!upBusy; if(upBusy)upStep(2);
   renderJobs()}
+const READ_CUT=new Set(['invalid_response','server_unavailable']);
 async function runJob(J){
-  try{if(J.ctl.signal.aborted){J.failed=true; J.msg='הקריאה נעצרה.'} else await readStatement0(J)}catch(e){J.failed=true; if(!J.msg)J.msg='הקריאה לא הצליחה.'}
+  try{if(J.ctl.signal.aborted){J.failed=true; J.msg='הקריאה נעצרה.'} else{await readStatement0(J);
+    if(J.failed&&READ_CUT.has(J.code)&&!J.retried){const ctl=new AbortController(); J.ctl=ctl; J.retried=true; J.failed=false; J.code=''; J.msg='החיבור נקטע. קורא שוב…'; renderJobs();
+      await new Promise(r=>setTimeout(r,5000)); if(ctl.signal.aborted){J.failed=true; J.msg='הקריאה נעצרה.'} else await readStatement0(J)}}}catch(e){J.failed=true; if(!J.msg)J.msg='הקריאה לא הצליחה.'}
   J.state=J.failed?'fail':'done'; J.tick=0; J.ctl=null; if(/Claude/.test(J.now))J.now='';
   if(!JOBS.some(j=>j.state==='run'||j.state==='wait'))OVER=0;
   pump(); showStaged()}
@@ -14264,7 +14267,7 @@ async function readStatement0(J){
     else coolN=0;
   }catch(e){
     J.failed=true;
-    const c=e&&e.code;
+    const c=e&&e.code; J.code=c||'';
     st.textContent=c==='cancelled'?'הקריאה נעצרה.':c==='not_granted'?'בלי אישור לפנות לצ׳יקו אי אפשר לקרוא את הדוח אוטומטית. אפשר להזין ידנית בטבלה.':c==='rate_limited'?(window.__tc&&e&&typeof e.message==='string'&&/[\u0590-\u05FF]/.test(e.message)?e.message:'צ׳יקו ביקש להאט.'):c==='invalid_json'?'לא הצלחתי להבין את הקבצים. נסה צילום ברור יותר של רשימת האחזקות.':c==='image_rejected'||c==='images_unavailable'?'התמונות לא התקבלו. נסה צילום אחר, PDF או Excel, או הקלד את הניירות ב"הקלדה מהירה" שלמעלה.':c==='prompt_too_large'?'הדוח ארוך מדי. העלה רק את עמודי היתרות.':'הקריאה לא הצליחה. '+(e&&typeof e.message==='string'&&/[֐-׿]/.test(e.message)?e.message:'אפשר לנסות שוב או להזין ידנית.');
     if(c==='rate_limited')coolStart();
   }
@@ -20953,6 +20956,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-01.25',at:'2026-12-01',k:'fix',t:'קריאת דוח שנקטעה ממשיכה לבד',d:'אם החיבור לשרת נקטע באמצע קריאת דוח, למשל כשהאתר מתעדכן, צ׳יקו קורא אותו שוב לבד אחרי כמה שניות.',go:'mine'},
   {v:'2026-12-01.24',at:'2026-12-01',k:'fix',t:'הלשוניות חזרו לדף הבית',d:'בטלפון, השורה של "מבט לאחור" ושאר התצוגות חזרה למעלה, מעל שווי התיק.',go:'ov'},
   {v:'2026-12-01.23',at:'2026-12-01',k:'fix',t:'עברית נכונה בזמנים, ושורת המחירים בלי חיתוך',d:'בהתראות כתוב עכשיו "לפני שעה" ו"לפני שעתיים" במקום "לפני 1 שעות". ובבית, השורה מעל ההחזקות (מאיפה המחירים ומתי עודכנו) יורדת שורה בטלפון במקום להיחתך באמצע.',go:'news'},
   {v:'2026-12-01.22',at:'2026-12-01',k:'fix',t:'שורת המזומן ברשימת הניירות',d:'בטלפון, ההסבר הארוך מתחת ל"מזומן" עלה על הסכום. עכשיו השורה קצרה: מזומן, הסכום והחלק מהתיק.',go:'ov'},
