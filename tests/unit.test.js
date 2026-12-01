@@ -1013,9 +1013,10 @@ test('the site: the PDF and Excel libraries in files of their own, loaded when n
   // 19.11 TikChik WORLD IMPACT: three.js and the maps' library, each by itself (the flat map needs no three.js; the page asks
   // for three.js before the globe)
   assert.match(h,/"three":"lib\/three\.js\?v=[0-9a-f]{10}"/); assert.match(h,/"globe":"lib\/globe\.js\?v=[0-9a-f]{10}"/); assert.match(h,/DEP=\{pdf:\['pdfworker'\]\}/);
-  const full=page.length+fs.readFileSync(root+'page/symdb.txt','utf8').length; // 1.12: the list of securities is in page/symdb.txt
+  // 1.12: the list of securities and the libraries live beside the page (page/symdb.txt, page/lib/*.js)
+  const full=page.length+fs.readFileSync(root+'page/symdb.txt','utf8').length+fs.readdirSync(root+'page/lib').reduce((s,f)=>s+fs.statSync(root+'page/lib/'+f).size,0);
   assert.ok(h.length<full*0.5,'the page the phone loads is less than half: '+h.length+' / '+full);
-  assert.ok(/SheetJS/.test(page),'the page in Claude keeps them inside');
+  assert.ok(/SheetJS/.test(fs.readFileSync(root+'page/lib/xlsx.js','utf8')),'the libraries are kept beside the page');
 });
 
 test('Israeli securities for the search: the exchange\'s own lists (shares, funds, indices) with a key; a fund by its number from Maya',async()=>{
