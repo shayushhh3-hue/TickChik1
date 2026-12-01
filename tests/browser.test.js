@@ -3484,7 +3484,7 @@ test('8.11 "מאז הביקור האחרון": with a visit two days back, the l
   store.setDoc('research/pressure',{at:new Date().toISOString(),day:day(0),n:1,high:1,syms:{NVDA:{level:2,score:4,held:true,prevLevel:1,changedAt:day(0),signals:[],seriesLevel:1,similar:null,base:null}}});
   try{
     const {ctx,pg}=await open(1280); await pg.evaluate(d=>{localStorage.setItem('tr_visit',d)},day(2)); await pg.reload({waitUntil:'load'}); await pg.waitForSelector('#kTotal'); await pg.waitForTimeout(800);
-    const line=await pg.evaluate(()=>{const el=[...document.querySelectorAll('[data-pane="overview"] *')].find(x=>x.children.length===0&&/לפני 2 ימים/.test(x.textContent)); return el?el.textContent:document.body.innerText.match(/לפני 2 ימים[^\n]*/)?.[0]||null});
+    const line=await pg.evaluate(()=>{const el=[...document.querySelectorAll('[data-pane="overview"] *')].find(x=>/לפני 2 ימים/.test(x.textContent)&&![...x.children].some(c=>/לפני 2 ימים/.test(c.textContent))); return el?el.textContent:document.body.innerText.match(/לפני 2 ימים[^\n]*/)?.[0]||null});
     assert.ok(line,'the line is on the home'); assert.match(line,/השווי (עלה|ירד) ב-/); assert.match(line,/מד הלחץ: NVDA ל"גבוה" עלה/); assert.match(line,/דוח אקסלנס: 2 הבדלים אושרו/);
     assert.deepEqual(pg.errs,[]); await ctx.close();
   }finally{store.setDoc('history/daily',DY0); store.setDoc('portfolio/main',P0); if(PR0.exists)store.setDoc('research/pressure',PR0.data); else store.deleteDoc('research/pressure')}
