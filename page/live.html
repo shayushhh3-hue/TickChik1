@@ -20452,7 +20452,8 @@ try{bgApply()}catch(e){}
 // 22.10: day and night (tr_theme: light, dark, or auto = as the phone is set). Kept like the other choices (S.ui), set
 // before the page is drawn (the site's head), and the chart is drawn again in the colours of the mode
 const THEME_Q=(()=>{try{return matchMedia('(prefers-color-scheme: dark)')}catch(e){return null}})();
-const themeGet=()=>{const v=UXK('tr_theme'); return v==='light'||v==='auto'?v:'dark'};
+// 1.12 (the owner: "שיתאים את מצב יום/לילה לטלפון"): with no choice made, as the phone is set (it was night)
+const themeGet=()=>{const v=UXK('tr_theme'); return v==='light'||v==='dark'?v:'auto'};
 const themeDark=()=>document.documentElement.dataset.theme==='dark';
 function themeApply(){
   const v=themeGet(), dark=v==='dark'||(v==='auto'&&!!THEME_Q&&THEME_Q.matches), r=document.documentElement, was=r.dataset.theme;
@@ -20836,6 +20837,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-01.8',at:'2026-12-01',k:'change',t:'מצב יום ולילה לפי הטלפון',d:'מי שלא בחר בעצמו מצב יום או לילה מקבל עכשיו את מה שמוגדר בטלפון, ומשתנה איתו. עד היום האתר נפתח תמיד בלילה. בחירה שכבר עשית נשארת, ואפשר לשנות אותה בהגדרות: יום, לילה או לפי הטלפון.',go:'settings'},
   {v:'2026-12-01.7',at:'2026-12-01',k:'fix',t:'נגישות: מקלדת, ניגודיות ושדות',d:'כפתור בחירה שנבחר מראה מסגרת ברורה כשמגיעים אליו במקלדת. במסך הכניסה המקלדת נשארת בטופס ולא בורחת לאתר שמאחוריו. המסגרות של שדות ההקלדה נראות. הטקסט במפת החום קריא גם על ריבוע בהיר, ציון בריאות התיק בכתום כהה וקריא, ומונה האחזקות בולט יותר. כפתור "למה?" קל יותר ללחיצה באצבע.',go:'ov'},
   {v:'2026-12-01.6',at:'2026-12-01',k:'fix',t:'ייצוא PDF עובד שוב',d:'מהבוקר ייצוא של דוחות ל-PDF לא עבד, בגלל תקלה בבניית האתר. זה תוקן. במפת הקשרים בטלפון, הכרטיסים כבר לא חורגים מהמסגרת.',go:'reps'},
   {v:'2026-12-01.5',at:'2026-12-01',k:'fix',t:'החודש שבו הוזן התיק לא נספר כרווח',d:'בדוח החודשי, נובמבר הוצג כרווח של כל שווי התיק, כי באותו חודש הוזנו ההחזקות. חודש כזה מוצג עכשיו בלי תוצאה, והחודש שאחריו נמדד ממנו. בנוסף, ההתראות והסיכום כבר לא אומרים מה אפשר לקנות עם המזומן; הם מציינים רק את הנייר הבא ברשימה שלך.',go:'reps'},

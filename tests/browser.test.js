@@ -116,7 +116,7 @@ async function open(W=390,{who='owner',route=null,prompts=false,keepUi=false,par
   // the choices of how the page looks follow the account (S.ui); each test starts without the ones an earlier test made,
   // unless it is checking that they come along (another device: keepUi)
   if(!keepUi)for(const p of ['settings/main',...store.users().filter(u=>u.role!=='owner').map(u=>`data/users/${u.id}/settings`)]){const d=store.getDoc(p); if(d.exists&&d.data&&d.data.ui){const x={...d.data}; delete x.ui; store.setDoc(p,x,{silent:true})}}
-  const ctx=await browser.newContext({viewport:{width:W,height:W<600?844:900},locale:'he-IL',timezoneId:'Asia/Jerusalem'});
+  const ctx=await browser.newContext({viewport:{width:W,height:W<600?844:900},locale:'he-IL',timezoneId:'Asia/Jerusalem',colorScheme:'dark'});   // 1.12: the page follows the phone; the tests' phone is set to night
   if(!prompts)await ctx.addInitScript(()=>{try{localStorage.setItem('tr_prof_later',new Date().toISOString());localStorage.setItem('tr_bot_tip','x')}catch(e){}});
   // 4.11: the long screens show one part at a time; the tests of their sections see every part (the parts have a test of their own)
   if(!parts)await ctx.addInitScript(()=>{try{localStorage.setItem('tr_pt_all','1')}catch(e){}});
@@ -1409,8 +1409,10 @@ test('day and night: the switch at the top, the choice in the settings (day, nig
     let {ctx,pg}=await open(390);
     const st=()=>pg.evaluate(()=>({th:document.documentElement.dataset.theme,bg:getComputedStyle(document.body).backgroundColor,saved:localStorage.getItem('tr_theme'),
       on:[...document.querySelectorAll('[data-themeset]')].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.themeset),lbl:document.getElementById('btnTheme').textContent.trim(),meta:document.querySelector('meta[name=theme-color]').content}));
-    // the page opens at night (the trading look); the day is the blue-on-white one
-    let s=await st(); assert.equal(s.th,'dark'); assert.equal(s.bg,'rgb(7, 7, 26)','the night is the violet-black ground'); assert.deepEqual(s.on,['dark']); assert.equal(s.lbl,'מצב יום');
+    // 1.12 (the owner: "שיתאים את מצב יום/לילה לטלפון"): with no choice made, the page is as the phone is set: at night on a phone
+    // set to night, by day on one set to day; the day is the blue-on-white one
+    let s=await st(); assert.equal(s.th,'dark'); assert.equal(s.bg,'rgb(7, 7, 26)','the night is the violet-black ground'); assert.deepEqual(s.on,['auto']); assert.equal(s.lbl,'מצב יום');
+    await pg.emulateMedia({colorScheme:'light'}); await pg.waitForTimeout(200); assert.equal((await st()).th,'light','a phone set to day'); await pg.emulateMedia({colorScheme:'dark'}); await pg.waitForTimeout(200);
     await pg.evaluate(()=>{const t=document.getElementById('btnTheme'); const bb=document.querySelector('#botbar [data-bb="more"]'); if(bb&&bb.offsetParent&&!document.getElementById('tabsbar').classList.contains('open'))bb.click()}); await pg.click('#btnTheme'); await pg.waitForTimeout(200); s=await st();
     assert.deepEqual([s.th,s.bg,s.saved,s.on[0],s.lbl,s.meta],['light','rgb(255, 255, 255)','light','light','מצב לילה','#FFFFFF']);   // 17.11 (the owner's Figma look): the day is white, the browser's bar with it
     await pg.evaluate(()=>{const t=document.getElementById('btnTheme'); const bb=document.querySelector('#botbar [data-bb="more"]'); if(bb&&bb.offsetParent&&!document.getElementById('tabsbar').classList.contains('open'))bb.click()}); await pg.click('#btnTheme'); await pg.waitForTimeout(200); s=await st(); assert.equal(s.th,'dark'); assert.equal(s.meta,'#07071A');
@@ -2941,7 +2943,7 @@ test('1.11 TikChik Management Center: the owner opens it from the account menu; 
       assert.match(await pg.textContent('#view'),/הושעה.*בדיקת מערכת/s,'the account\'s history from the log');
       await pg.evaluate(()=>location.hash='#security'); await pg.waitForSelector('#view tbody tr'); assert.match(await pg.textContent('#view'),/השרשרת שלמה/);
       // by night
-      await pg.click('#themeB'); const bg=await pg.evaluate(()=>getComputedStyle(document.body).backgroundColor); assert.notEqual(bg,'rgb(244, 243, 250)','the night colours: '+bg)}
+      if(await pg.evaluate(()=>getComputedStyle(document.body).backgroundColor)==='rgb(244, 243, 250)')await pg.click('#themeB'); /* 1.12: the tests' phone is set to night, and the center may open at night already */ const bg=await pg.evaluate(()=>getComputedStyle(document.body).backgroundColor); assert.notEqual(bg,'rgb(244, 243, 250)','the night colours: '+bg)}
     else{await pg.click('#menuB'); assert.equal(await pg.evaluate(()=>document.getElementById('side').classList.contains('on')),true,'the menu on a phone')}
     assert.deepEqual(pg.errs,[]); assert.deepEqual(cerr,[]); await ctx.close()}
   // a partner: the ordinary "not found", no menu entry
