@@ -2665,6 +2665,16 @@ test('1.12 accessibility (the owner: "כן תבצע את הנגישות"): the s
     assert.deepEqual(pg.errs,[])}finally{await ctx.close()}
 });
 
+test('1.12 the order of Tab on a phone (the owner: "תבצע גם את סדר המעבר בטאב"): the header and the screen first, the bottom bar last',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const {ctx,pg}=await open(390); try{
+    await pg.evaluate(()=>{document.activeElement&&document.activeElement.blur(); window.scrollTo(0,0)});
+    const seq=[]; for(let k=0;k<6;k++){await pg.keyboard.press('Tab'); seq.push(await pg.evaluate(()=>{const a=document.activeElement; return {bar:!!a.closest('#botbar'),hd:!!a.closest('#hero')}}))}
+    assert.ok(!seq[0].bar&&seq[0].hd,'the first Tab is in the header: '+JSON.stringify(seq[0])); assert.ok(seq.every(x=>!x.bar),'the bar is not among the first stops: '+JSON.stringify(seq));
+    assert.ok(await pg.evaluate(()=>{const b=document.getElementById('botbar'); return getComputedStyle(b).position==='fixed'&&b.getBoundingClientRect().bottom>innerHeight-40}),'the bar is still drawn at the bottom');
+    assert.deepEqual(pg.errs,[])}finally{await ctx.close()}
+});
+
 test('trust: a calculation on the user\'s assumption is never called a forecast; every "תחזית" on screen is a "not"',T,async t=>{
   if(skip())return t.skip('no browser');
   const {ctx,pg}=await open(1280); const seen9=[];
