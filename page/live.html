@@ -1257,7 +1257,7 @@ body:not([data-page="overview"]) .hero .status{margin-top:0;align-self:center}
 html[data-theme="dark"] .pm-close{background:#2A2660}
 .pm-lkd{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--ink2);flex-wrap:wrap}
 .pm-card.lkd .pm-buy .t b,.pm-card.lkd .pm-amt{color:var(--ink2)}
-.pm-pg{display:flex;justify-content:space-between;align-items:center;gap:8px} .pm-pg button{min-height:48px;min-width:96px;border-radius:999px} .pm-pg .n{color:var(--ink2);font-size:14px}
+.pm-pg{display:flex;justify-content:space-between;align-items:center;gap:8px;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} .pm-pg button{display:none} .pm-pg button{min-height:48px;min-width:96px;border-radius:999px} .pm-pg .n{color:var(--ink2);font-size:14px}
 .pm-ft{margin:0;font-size:12.5px;color:var(--ink2);text-align:center}
 .pm-dlg{border:0;border-radius:20px 20px 0 0;padding:16px;width:min(520px,100%);max-width:100%;margin:auto auto 0;background:var(--surface);color:var(--ink);box-shadow:0 -10px 40px rgb(20 18 46 / .25)}
 @media (min-width:700px){.pm-dlg{border-radius:20px;margin:auto}}
@@ -4084,9 +4084,9 @@ html body[data-page="overview"] #ovTabs#ovTabs button.ov-here{background:var(--a
   html body .pane .soon-s > *{border-radius:8px!important}
   html body [data-pane="mine"] table tbody tr{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:8px!important;box-shadow:none!important}
   /* every tab row: pills, no frame around the row */
-  html body :is(.dvtabs,.mvtabs,.rt-tabs,.ix-range,.chips.subtabs,.chips.rng,.chips.hkind,.chips.scr-q,.ccsw,.al-in-f){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;gap:8px!important;border-radius:0!important}
-  html body :is(.dvtabs,.mvtabs,.rt-tabs,.ix-range,.ccsw) > button{border:0!important;border-radius:20px!important;background:var(--accent-soft)!important;color:var(--accent-ink)!important;font-weight:500!important;box-shadow:none!important;min-height:34px!important;padding:6px 14px!important}
-  html body :is(.dvtabs,.mvtabs,.rt-tabs,.ix-range,.ccsw) > button:is([aria-pressed="true"],[aria-selected="true"],.on){background:var(--accent)!important;color:#fff!important}
+  html body :is(.dvtabs,.mvtabs,.rt-tabs,.ix-range,.chips.subtabs,.chips.rng,.chips.hkind,.chips.scr-q,.ccsw,.al-in-f,.m-acctf){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;gap:8px!important;border-radius:0!important}
+  html body :is(.dvtabs,.mvtabs,.rt-tabs,.ix-range,.ccsw,.m-acctf) > button{border:0!important;border-radius:20px!important;background:var(--accent-soft)!important;color:var(--accent-ink)!important;font-weight:500!important;box-shadow:none!important;min-height:34px!important;padding:6px 14px!important}
+  html body :is(.dvtabs,.mvtabs,.rt-tabs,.ix-range,.ccsw,.m-acctf) > button:is([aria-pressed="true"],[aria-selected="true"],.on){background:var(--accent)!important;color:#fff!important}
   html body .chips.subtabs .chip,html body .chips.rng .chip{border-radius:20px!important}
   /* the security's page: no frame around the page; its tabs as pills; its figure tiles as lavender stat cards */
   html body #secPage.secp.secp{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
@@ -4870,7 +4870,11 @@ html[data-theme="dark"] .wi-past{background:#422c06;color:#fde68a;border-color:#
   html body .dhd-b{width:44px;height:44px}
   html body .pcash .pc-set{min-height:44px}
   html body .kpi .whybtn::after{content:'';position:absolute;inset:-12px -6px}
+  html body :is(.dvtabs,.mvtabs,.rt-tabs,.ix-range,.ccsw,.m-acctf) > button{min-height:44px!important}
 }
+/* 1.12 (the owner: "הכל"): a security's report box with no report and an empty journal are a line, not a card */
+html body .pane :is(.repbox.rp-none,.sec-jrn.sj-none){border:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:10px 0!important;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+html body .pane :is(.repbox.rp-none,.sec-jrn.sj-none) :is(h3,p,.acts){margin:0!important} html body .pane :is(.repbox.rp-none,.sec-jrn.sj-none) h3{font-size:14px}
 /* the clean home: a group's sum and share are in the tiles above; the list's group header keeps its name and count */
 body.home-clean[data-page="overview"] #holdSec .sec-v{display:none}
 </style>
@@ -7955,7 +7959,7 @@ function planCashRow(st,mAll){const el=$('pCashRow'); if(!el)return; const ids=a
   const anyZ=ids.some(a=>lg(a).anchor.kind==='zero');
   const box=a=>{const tr=trOf(a), v=val(a), on=apart&&a===st.acct, z=lg(a).anchor.kind==='zero'?lg(a).anchor.at:'', dz=canWrite?'':' disabled', depB=canWrite&&(!apart||tr)?`<button type="button" class="btn sm pc-db" data-pcdep="${esc(a)}" aria-expanded="${PCDEP===a}" aria-controls="pcDep" aria-label="להוסיף הפקדה חד-פעמית ל${esc(acctName(a))}"><span aria-hidden="true">＋</span> הפקדה</button>`:'';
     return `<div class="pc-b${on?' on':''}"><span class="pc-k">${esc(acctName(a))}</span><b class="n">${ils(v)}</b><span class="pc-a">${tr==='stocks'?'למסלול המניות':tr==='idx'?'למסלול המדדים':apart?'לא משויך למסלול':'&nbsp;'}</span>${depB}${z?`<span class="pc-zt">מאופס בתוכנית מ-${esc(dmy(ilDay(z)))}</span><button type="button" class="pc-zb" data-pa="acctZeroOff" data-acct="${esc(a)}"${dz} aria-label="לבטל את האיפוס של ${esc(acctName(a))}">לבטל איפוס</button>`:`<button type="button" class="pc-zb" data-pa="acctZero" data-acct="${esc(a)}"${dz} aria-label="לאפס בתוכנית את המזומן של ${esc(acctName(a))}">לאפס</button>`}</div>`};
-  el.hidden=false; setH(el,`<div class="pc-g">${ids.map(box).join('')}<div class="pc-b all${apart?'':' on'}"><span class="pc-k">כל המזומן</span><b class="n">${ils(ids.reduce((t,a)=>t+val(a),0))}</b><span class="pc-a">${apart?'בכל החשבונות יחד':'משותף לשני המסלולים'}</span></div></div>${(()=>{const W=ids.map(why).join(''); return `<ul class="pc-why vh" aria-hidden="true">${W}</ul>`})()}${canWrite?ids.filter(a=>{try{return cashLedger(a).since.length>0}catch(e){return false}}).map(a=>`<button type="button" class="pc-ok1" data-pa="cashOk" data-acct="${esc(a)}" aria-label="המזומן של ${esc(acctName(a))} כבר כולל את מה שסימנתי בתוכנית">המזומן ב${esc(acctName(a))} כבר כולל את מה שסימנתי</button>`).join(''):''}${canWrite?`<button type="button" class="lnk pc-set" data-pcset>${apart?'לשנות מאיזה חשבון קונה כל מסלול':'להפריד: לקבוע חשבון לכל מסלול'}</button>`:''}`)}
+  el.hidden=false; setH(el,`<div class="pc-g">${ids.map(box).join('')}${apart?`<div class="pc-b all"><span class="pc-k">כל המזומן</span><b class="n">${ils(ids.reduce((t,a)=>t+val(a),0))}</b><span class="pc-a">בכל החשבונות יחד</span></div>`:''}</div>${(()=>{const W=ids.map(why).join(''); return `<ul class="pc-why vh" aria-hidden="true">${W}</ul>`})()}${canWrite?ids.filter(a=>{try{return cashLedger(a).since.length>0}catch(e){return false}}).map(a=>`<button type="button" class="pc-ok1" data-pa="cashOk" data-acct="${esc(a)}" aria-label="המזומן של ${esc(acctName(a))} כבר כולל את מה שסימנתי בתוכנית">המזומן ב${esc(acctName(a))} כבר כולל את מה שסימנתי</button>`).join(''):''}${canWrite?`<button type="button" class="lnk pc-set" data-pcset>${apart?'לשנות מאיזה חשבון קונה כל מסלול':'להפריד: לקבוע חשבון לכל מסלול'}</button>`:''}`)}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-pcset]'); if(!b)return; {const d=$('planSetD'); if(d)d.open=true} try{dvSet('set')}catch(e){} setTimeout(()=>{const s=$('inPlanAcct'); if(s){try{s.scrollIntoView({block:'center'})}catch(e){} try{s.focus({preventScroll:true})}catch(e){}}},80)});
 document.addEventListener('change',ev=>{const t=ev.target; if(!t||t.id!=='inPlanAcct'||!canWrite)return; S.planAcct={...((S&&S.planAcct)||{}),[TRACK]:t.value}; changed()});
 function renderPlan(mAll){
@@ -8203,7 +8207,6 @@ function pmRender(st,MON,X){
     const q=pmDq(B), right=M.d?`<span class="pm-ok">✓ הופקד</span><span class="pm-amt in">${M.d.usd!=null?`+$${(+M.d.usd).toFixed(2)} <small class="nm">(${ils(+M.d.amount||0)})</small>`:'+'+ils(M.dep,2)}</span>`:M.fut?`<span class="pm-amt">${ils(B,2)}</span>`:wr?`<span class="pm-dq" role="group" aria-label="כמה הפקדת, ובאיזה מטבע"><input type="number" id="pmDqAmt" class="pm-dqa" inputmode="decimal" min="0" step="any" value="${q.amt>0?q.amt:''}" aria-label="סכום ההפקדה ב${q.ccy==='USD'?'דולרים':'שקלים'}"><span class="pm-dqc" role="group" aria-label="מטבע"><button type="button" data-pmdq="ILS" aria-pressed="${q.ccy!=='USD'}" aria-label="בשקלים">₪</button><button type="button" data-pmdq="USD" aria-pressed="${q.ccy==='USD'}" aria-label="בדולרים">$</button></span><button type="button" class="btn sm pri" data-pa="pmDep" data-ym="${M.ym}">סימנתי שהפקדתי</button>${q.ccy==='USD'&&q.fx>0?`<small class="pm-dqr">שער היום ${q.fx.toFixed(3)}</small>`:''}</span>`:`<span class="nm">לא סומנה</span>`;
     h+=`<div class="pm-row"><div class="t"><span>הפקדה חודשית${M.fut?' · מתוכננת':''}</span><small>${esc(to)}</small></div><div class="e" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${right}${M.d&&wr&&!M.d.tid?`<button type="button" class="lnk" data-pa="pmDep" data-ym="${M.ym}" aria-label="לבטל את הסימון של ההפקדה">ביטול</button>`:''}</div></div>`}
   for(const x of M.on)h+=`<div class="pm-row"><div class="t"><span>הפקדה חד-פעמית</span><small>${esc(x.note||'')}</small></div><span class="pm-amt in">+${ils(+x.amount||0,2)}</span></div>`;
-  if(wr)h+=`<button type="button" class="lnk pm-once" data-planonce="1">+ הפקדה חד-פעמית</button>`;   // 26.11: from the month it belongs to
   // the purchases: the logo square beside the name, the account, the day, the amount
   const live=x=>st.fixed||PL.items.some(it=>it.sym===x.sym&&it.status==='done'&&(!it.pid||it.pid===x.id));
   const rowB=x=>{const a=pmAcct(x), day=x.at?ilDay(x.at):'', fix=PMFIX===x.id&&wr;
@@ -8226,7 +8229,7 @@ function pmRender(st,MON,X){
     h+=`<div class="pm-close" role="group" aria-label="יתרת סגירה"><span>יתרת סגירה</span><span class="v n">${v<0?'−':''}${ils(Math.abs(v),2)}</span></div><div class="pm-lkd"><span>🔒 ${at?'ננעל ב-'+esc(dmy(at)):'נעול'}</span>${canWrite?`<button type="button" class="lnk" data-pa="pmOpenAsk" data-ym="${M.ym}">לפתוח לשינויים</button>`:''}</div>`}
   else if(M.fut)h+=`<div class="pm-row"><div class="t"><span>יתרה צפויה בסוף החודש</span><small>לפי המחירים של היום</small></div><span class="pm-amt">${M.close<0?'−':''}${ils(Math.abs(M.close),2)}</span></div>`;
   else{const G=pmGaps(M), n=M.bought.length, kn=M.bought.filter(x=>pmAcct(x)).length;
-    h+=`<div class="pm-row"><div class="t"><span>${M.cur?'יתרה עכשיו':'יתרה בסוף החודש'}</span>${M.cur&&M.plan.length?`<small>אחרי הקניות שנשארו: ${ils(M.close,2)}</small>`:''}</div><span class="pm-amt">${(M.cur?M.now:M.close)<0?'−':''}${ils(Math.abs(M.cur?M.now:M.close),2)}</span></div>`;
+    h+=`<div class="pm-row"><div class="t"><span>${M.cur?'יתרה עכשיו':'יתרה בסוף החודש'}</span>${M.cur&&M.plan.length?`<small>${M.d||!(B>0)?'אחרי הקניות שנשארו':`אחרי ההפקדה של ${ils(B)} והקניות שנשארו`}: ${ils(M.close)}</small>`:''}</div><span class="pm-amt">${(M.cur?M.now:M.close)<0?'−':''}${ils(Math.abs(M.cur?M.now:M.close),M.cur?0:2)}</span></div>`;
     h+=`<div class="pm-lock"><h4>נעילת ${esc(nm)}<small>${M.cur?'בסוף החודש':'החודש נגמר'}</small></h4><ul class="pm-chk">`
       +(M.d?'<li class="ok"><span class="i" aria-hidden="true">✓</span>ההפקדה סומנה</li>':'')
       +(n&&kn===n?`<li class="ok"><span class="i" aria-hidden="true">✓</span>${n===1?'הקנייה משויכת לחשבון':n+' קניות משויכות לחשבון'}</li>`:'')
@@ -9353,7 +9356,7 @@ function renderWChart(){
   const t0=P0[0].t, t1=P0[P0.length-1].t, x=t=>L+(W-L-R)*(t1>t0?(t-t0)/(t1-t0):0.5), y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
   const kf=v=>'₪'+(Math.abs(v)>=1e6?(v/1e6).toFixed(2)+'M':(v/1000).toFixed(v>=1e5?0:1)+'K');
   const lab='font-family="var(--sans)" style="fill:var(--muted)"';
-  let g=`<defs><linearGradient id="wgA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient><linearGradient id="wgF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7C3AED" stop-opacity=".42"/><stop offset="1" stop-color="#2DD4BF" stop-opacity=".04"/></linearGradient></defs>`;
+  let g=`<defs><linearGradient id="wgA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient><linearGradient id="wgF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7C3AED" stop-opacity=".16"/><stop offset="1" stop-color="#2DD4BF" stop-opacity="0"/></linearGradient></defs>`;
   if(!slim)for(let i=0;i<3;i++){const v=lo0+(hi0-lo0)*i/2, yy=y(v); g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" style="stroke:var(--line)" stroke-width="1"${i?'':' stroke-dasharray="3 4"'}/><text x="${cp?L-6:W-R+6}" y="${yy+4}" font-size="11" ${lab} text-anchor="${cp?'end':'start'}">${kf(v)}</text>`}
   const d=P0.map((p,i)=>(i?'L':'M')+x(p.t).toFixed(1)+' '+y(p.v).toFixed(1)).join(' ');
   g+=`<path d="${d} L${x(t1).toFixed(1)} ${H-B} L${x(t0).toFixed(1)} ${H-B} Z" fill="url(#wgF)"/>`;
@@ -11073,7 +11076,7 @@ function repBlock(k,rs){
   const chk=site?`<button type="button" class="btn sm" data-repchk="${esc(k)}"${REPCHK[k]==='busy'?' disabled':''}>${REPCHK[k]==='busy'?'בודק…':'בדוק אם יצא דוח חדש'}</button>`:'';
   const msg=REPCHK[k]&&REPCHK[k]!=='busy'?`<p class="note" role="status">${esc(REPCHK[k])}</p>`:'';
   const dueTxt=due?`החברה אמורה הייתה לפרסם דוח ב-${dmy(rs.next)}, והוא עוד לא נקלט. בימי הדוחות הדף בודק כל 20 דקות, והניתוח יופיע כאן.`:'';
-  if(!r)return `<section class="repbox" aria-labelledby="${hid}"><h3 id="${hid}">ניתוח הדוח האחרון</h3><p class="note">${REPCHK[k]==='busy'?'מושך עכשיו את הדוח האחרון ונתוני האנליסטים מהמקורות (Finnhub, FMP, SEC)…':dueTxt||(REPCHK[k]&&REPCHK[k]!=='busy'?'המקורות לא החזירו דוח לנייר הזה'+(rs&&rs.next?`; הדוח הבא צפוי ב-${dmy(rs.next)}`:'')+'.':rs&&rs.next?`הדוח הבא צפוי ב-${dmy(rs.next)}.`:'הדוח נמשך…')}</p><div class="acts" style="justify-content:flex-start">${chk}</div>${msg}</section>`;
+  if(!r)return `<section class="repbox rp-none" aria-labelledby="${hid}"><h3 id="${hid}">ניתוח הדוח האחרון</h3><p class="note">${REPCHK[k]==='busy'?'מושך עכשיו את הדוח האחרון ונתוני האנליסטים מהמקורות (Finnhub, FMP, SEC)…':dueTxt||(REPCHK[k]&&REPCHK[k]!=='busy'?'המקורות לא החזירו דוח לנייר הזה'+(rs&&rs.next?`; הדוח הבא צפוי ב-${dmy(rs.next)}`:'')+'.':rs&&rs.next?`הדוח הבא צפוי ב-${dmy(rs.next)}.`:'הדוח נמשך…')}</p><div class="acts" style="justify-content:flex-start">${chk}</div>${msg}</section>`;
   const S=repSumOf(r), ai=r.ai&&((r.ai.findings||[]).length||r.ai.explain)?r.ai:null, F=ai&&ai.findings&&ai.findings.length?ai.findings:(r.find||[]), X=repXLines(S);
   const nw=NEWSX[k], news=nw==='busy'?'<p class="note">טוען כתבות…</p>':Array.isArray(nw)?(nw.length?`<ul class="replinks">${nw.slice(0,6).map(a=>`<li><span class="srcref"><bdi>${esc(a.title)}</bdi></span><span class="sub"> · ${esc(a.pub)}${a.at?' · '+dmy(a.at):''}</span></li>`).join('')}</ul><p class="note">כותרות ממקור חיצוני (Yahoo Finance), בשפת המקור. הדף לא בודק אותן.</p>`:'<p class="note">לא נמצאו כתבות.</p>'):nw?`<p class="note">${esc(nw)}</p>`:'';
   const old=((rs&&rs.reps)||[]).filter(x=>x&&x.q&&x.q!==r.q).slice(0,8);
@@ -13203,7 +13206,7 @@ function heatRender(){
   // is shown (another screen, another view of this one), and again when its width changes
   if(!box.clientWidth){HEATW=0; return}
   const n=L.length, tot=L.reduce((t,p)=>t+p.val,0), W=box.clientWidth, slim=W<520, H=Math.round(Math.max(slim?260:240,Math.min(slim?W*1.5:540,W*0.55+n*(slim?10:5)))); box.style.height=H+'px'; HEATW=W;
-  const sub=$('heatSub'); if(sub)sub.textContent=`${n} ${n===1?'נייר':'ניירות'} · הגודל לפי השווי · הצבע לפי הרווח או ההפסד ממחיר העלות`;
+  const sub=$('heatSub'); if(sub)sub.textContent=`${n} ${n===1?'נייר':'ניירות'} · הצבע: מול העלות`;
   if(!n||!(tot>0)){box.innerHTML=`<p class="heat-e">אין ${HEATK==='fund'?'קרנות':'מניות'} בתיק.</p>`; return}
   // 29.11 (the owner: no square without data): a square never gets less room than a short name needs (FL); the others give
   // that room up in proportion. The percent written in a square stays the holding's true share
@@ -16333,7 +16336,7 @@ function dnaH(){
 function renderDna(){const b=$('dnaBox'); if(!b||document.body.dataset.page!=='journal')return; try{setH(b,dnaH())}catch(e){console.error(e)}}
 // the security's screen: its last entries, and a way to a new one
 function secJournal(it){if(!it||!it.sym||it.t==='I')return ''; const L=jrnBySym(it.sym); if(!L.length&&!canWrite)return '';
-  return `<section class="sec-jrn"><h3>מהיומן שלי${L.length?` (${L.length})`:''}</h3>${L.length?`<ul class="jrn-l sm">${L.slice(0,3).map(e=>`<li><span class="nm">${dmy(e.at)}</span> <span class="nx-tag jrn-t">${JRN_K[e.t]||e.t}</span> ${esc(imCut(e.why||e.expect||'',120))}${e.out&&e.out.v?` <span class="nx-tag o-${esc(e.out.v)}">${JRN_OUT[e.out.v]}</span>`:''}</li>`).join('')}</ul>`:'<p class="nm">עוד אין רשומות על הנייר הזה.</p>'}<div class="acts" style="justify-content:flex-start">${canWrite?`<button type="button" class="btn sm" data-jrnnew="${esc(it.sym)}">לתעד ביומן</button>`:''}${L.length?`<button type="button" class="btn sm" data-jrnsym="${esc(it.sym)}">כל הרשומות</button>`:''}</div></section>`}
+  return `<section class="sec-jrn${L.length?'':' sj-none'}"><h3>מהיומן שלי${L.length?` (${L.length})`:''}</h3>${L.length?`<ul class="jrn-l sm">${L.slice(0,3).map(e=>`<li><span class="nm">${dmy(e.at)}</span> <span class="nx-tag jrn-t">${JRN_K[e.t]||e.t}</span> ${esc(imCut(e.why||e.expect||'',120))}${e.out&&e.out.v?` <span class="nx-tag o-${esc(e.out.v)}">${JRN_OUT[e.out.v]}</span>`:''}</li>`).join('')}</ul>`:'<p class="nm">עוד אין רשומות על הנייר הזה.</p>'}<div class="acts" style="justify-content:flex-start">${canWrite?`<button type="button" class="btn sm" data-jrnnew="${esc(it.sym)}">לתעד ביומן</button>`:''}${L.length?`<button type="button" class="btn sm" data-jrnsym="${esc(it.sym)}">כל הרשומות</button>`:''}</div></section>`}
 function secMine(it,on){
   let m=null; try{m=P&&Q?mAllNow():null}catch(e){}
   const p=m&&m.pos.find(x=>x.sym===it.sym), R=S.rules||{}, head='<div class="row" style="margin-top:4px"><h3>מה זה אומר על התיק שלי</h3></div>';
@@ -16775,7 +16778,7 @@ function drawSec(){
   // 5.11: the home chart's look (the owner asked for a violet line): a violet line, light to deep along the range, over an
   // area that fades from violet to a trace of mint, as on the home screen
   const VA=DK?'#C4B5FD':'#A78BFA', VB=DK?'#A78BFA':'#7C3AED';
-  {const gf=g.createLinearGradient(0,T,0,T+PH); gf.addColorStop(0,DK?'rgba(139,92,246,.34)':'rgba(124,58,237,.26)'); gf.addColorStop(1,'rgba(45,212,191,.03)');
+  {const gf=g.createLinearGradient(0,T,0,T+PH); gf.addColorStop(0,DK?'rgba(139,92,246,.14)':'rgba(124,58,237,.10)'); gf.addColorStop(1,'rgba(45,212,191,0)');
     path();g.lineTo(x(t1),T+PH);g.lineTo(x(t0),T+PH);g.closePath();g.fillStyle=gf;g.fill()}
   {const gl=g.createLinearGradient(L,0,L+PW,0); gl.addColorStop(0,VA); gl.addColorStop(1,VB);
     path();g.strokeStyle=gl;g.lineWidth=2.6;g.lineJoin='round';g.lineCap='round';g.stroke()}
@@ -17121,7 +17124,7 @@ function chipIntoView(row){try{if(!row)return; const sc=getComputedStyle(row).di
 const PARTS={
   // 5.11: the profile (6 screens with the usage tables and the privacy text) and the news and alerts (5 screens, 107
   // controls) each in two
-  settings:{me:['פרופיל',['hMe']],priv:['פרטיות',['hUse','hData']],news:['חדשות',['hNwSet']],notif:['התראות',['hNotifGo']],money:['חשבונות וכללים',['hAccts','hAlloc','hRules']],sys:['המערכת',['hSys']]},
+  settings:{me:['פרופיל',['hMe']],priv:['פרטיות',['hUse','hData']],news:['חדשות',['hNwSet']],notif:['התראות',['hNotifGo']],money:['חשבונות וכללים',['hAccts','hAlloc','hRules','hTaxSet']],sys:['המערכת',['hSys']]},
   forecast:{goal:['היעד שלי',['hGoal','hFlows','hFwd']],scen:['תרחישים',['hScen','hWhatIf']],div:['דיבידנדים',['hDivGot','hDiv','hDivAhead']],calc:['מחשבונים',['hDivCalc','hFxCalc']]},
   history:{quick:['מבט מהיר',['hQuick','hSince','hTrend','hBench']],time:['לאורך זמן',['hDD','hMon','hTl','hDec']],cost:['עמלות ומס',['hFees','hTax']],acct:['לפי חשבון',['backWrap']]},
   journal:{jrn:['היומן שלי',['hJrn']],dna:['טביעת האצבע שלי (DNA)',['hDna']]}};
@@ -18750,7 +18753,7 @@ function wiEvRender(d){const L=$('wiEvL'), S=$('wiEvS'), H=$('wiEvH'); if(!L)ret
       <span class="wi-tags">${WIMP.time==='now'&&wiNewOf(e)?'<span class="wi-tag fresh">✨ חדש מאז הביקור</span>':e.status==='new'?'<span class="wi-tag new">חדש</span>':e.status==='update'?'<span class="wi-tag upd">עודכן</span>':''}${T}${WIMP.mode==='me'&&!as?(e.said||[]).filter(c=>!c.mine).slice(0,3).map(c=>`<span class="wi-tag co" title="מוזכרת בכתבה; לא בתיק שלך">${esc(c.sym)}</span>`).join(''):''}${I.length&&I.every(i=>i.pending)?'<span class="wi-tag">ממתין לניתוח הנכס</span>':''}${e.rules?'<span class="wi-tag">לפי כותרת</span>':''}${e.legacy?'<span class="wi-tag">המנוע הקודם</span>':''}</span></span></button></li>`}).join('')}
 function wiSpark(c,{w=120,h=34}={}){if(!Array.isArray(c)||c.length<3)return ''; const lo=Math.min(...c), hi=Math.max(...c), r=hi-lo||1, up=c[c.length-1]>=c[0];
   const pts=c.map((v,i)=>`${(i/(c.length-1)*w).toFixed(1)},${(h-2-(v-lo)/r*(h-4)).toFixed(1)}`).join(' ');
-  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${up?'var(--gain)':'var(--loss)'}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`}
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--muted)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`}
 function wiKeysRender(d){const B=$('wiKeys'); if(!B)return; if(WIMP.mode==='world'){B.innerHTML='<p class="wi-note">בתצוגת הניהול אין נכסים של אדם.</p>'; return}
   const K=(WIMP.me&&WIMP.me.keys)||[]; if(!K.length){B.innerHTML='<p class="wi-note">אין נכסים להציג.</p>'; return}
   B.innerHTML=K.slice(0,wiSmall()?4:5).map(a=>`<button type="button" class="wi-key" data-wias="${esc(a.sym)}"><b>${esc(lab(a.sym))}</b><span class="v">${a.chg==null?'—':wiPctH(a.chg)}</span>${a.spark?wiSpark(a.spark.c):''}<small class="wi-note">${a.events?`${a.events} ${a.events===1?'אירוע נוגע':'אירועים נוגעים'}`:'אין אירוע נוגע'} · ${esc(a.fresh?a.fresh.he:'')}</small></button>`).join('')}
@@ -20799,20 +20802,21 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
-  {v:'2026-12-01.2',at:'2026-12-01',k:'fix',t:'אבטחה: כניסה והרשאות',d:'אחרי כמה ניסיונות כניסה שגויים לאותו חשבון, הכניסה אליו נעצרת ל-15 דקות מכל מקום. החלפת סיסמה מנתקת את שאר המכשירים. מנהל שהפך לשותף מאבד את הרשאות הניהול, ורק בעלים יכולים למנות מנהל.',go:'ov'},
-  {v:'2026-12-01.1',at:'2026-12-01',k:'fix',t:'התיק שלי: "שווי התיק"',d:'הכרטיס בראש "התיק שלי" נקרא עכשיו "שווי התיק", כמו בבית. הסכום כולל גם את המזומן, ולכן הכותרת הקודמת "שווי האחזקות" לא הייתה מדויקת.',go:'mine'},
-  {v:'2026-11-30.16',at:'2026-11-30',k:'change',t:'הבית: כל מספר פעם אחת',d:'המזומן וסכומי המניות והקרנות מופיעים רק במשבצות, לא שוב ברשימת ההחזקות. השינוי היומי מופיע רק בכרטיס השווי. בגרף ובמשבצת השבוע, השינוי מוצג בלי ההפקדות, כי הפקדה היא לא רווח. כשאין נתון לשבוע, כתוב מאיזה יום. בטלפון, הכפתורים בגובה 44 לפחות.',go:'ov'},
+  {v:'2026-12-01.3',at:'2026-12-01',k:'change',t:'פחות חזרות במסכים',d:'בתוכנית ההפקדה המזומן מופיע פעם אחת, והפקדה חד-פעמית מוסיפים מהכפתור של החשבון. בהגדרות, התזכורת לדוח השנתי מופיעה פעם אחת.',go:'plan'},
+  {v:'2026-12-01.2',at:'2026-12-01',k:'fix',t:'אבטחה: כניסה והרשאות',d:'כניסה לחשבון נעצרת לרבע שעה אחרי 8 ניסיונות שגויים. החלפת סיסמה מנתקת את שאר המכשירים.',go:'ov'},
+  {v:'2026-12-01.1',at:'2026-12-01',k:'fix',t:'התיק שלי: "שווי התיק"',d:'הכרטיס בראש "התיק שלי" נקרא "שווי התיק", כמו בבית, כי הוא כולל גם את המזומן.',go:'mine'},
+  {v:'2026-11-30.16',at:'2026-11-30',k:'change',t:'הבית: כל מספר פעם אחת',d:'המזומן וסכומי המניות והקרנות מופיעים פעם אחת. השינוי בגרף ובשבוע מוצג בלי ההפקדות.',go:'ov'},
   {v:'2026-11-30.15',at:'2026-11-30',k:'change',t:'התראות: "עדכון תיק" נקרא עכשיו "לידיעה"',d:'התווית "עדכון תיק" בראש ידיעה נשמעה כאילו התיק עצמו עודכן. עכשיו היא "לידיעה": ידיעה שקשורה לנייר בתיק שלך, פחות דחופה, ולא דורשת פעולה. שלוש הרמות: קריטית, חשובה, לידיעה.',go:'alrules'},
-  {v:'2026-11-30.14',at:'2026-11-30',k:'fix',t:'נגישות: קריאה ברורה יותר',d:'קורא מסך מקריא עכשיו את האתר בקול עברי, ומודיע כשהשמירה הצליחה או נכשלה. הכפתורים בסרגל התחתון בטלפון כהים וקריאים יותר. ההודעה "בטל" אחרי מחיקה מחכה כל עוד האצבע או הסמן עליה. בשינויים מהדוח, "10 → 15" כבר לא מתהפך.',go:'ov'},
-  {v:'2026-11-30.13',at:'2026-11-30',k:'fix',t:'מחשבון הדיבידנד והחישוב לעתיד: מדויקים יותר',d:'מחשבון הדיבידנד הגדיל את הדיבידנד פעמיים, גם לפי עליית המחיר וגם לפי גידול הדיבידנד. עכשיו רק לפי גידול הדיבידנד. בחישוב לעתיד, שלושת המצבים הם ההנחה שלך פחות ויותר 3 נקודות, ונכתב שהסכומים בשקלים לפני אינפלציה. ירדה התווית "רמת ביטחון".',go:'divcalc'},
-  {v:'2026-11-30.12',at:'2026-11-30',k:'fix',t:'תוכנית ההפקדה: קנייה בסכום קבוע נספרת נכון',d:'קרן שסומנה כנקנתה בסכום קבוע נספרה בתיק כיחידה אחת, ולכן נראה הפסד שלא קרה. עכשיו נספרות היחידות שהסכום קנה. הפקדה חד־פעמית שנכתבה ביד מתאימה רק להפקדה מקובץ של אותו חשבון. הפקדה בדולרים מקובץ נרשמת בשער של היום שבו הופקדה.',go:'plan'},
-  {v:'2026-11-30.11',at:'2026-11-30',k:'add',t:'קריאת החדשות בצ׳יקו: מצב חסכוני מוכן',d:'עד היום צ׳יקו קרא כל כתבה שנאספה. במצב החסכוני הכללים בוחרים קודם, וצ׳יקו קורא רק את מה שנבחר: עד 11 אירועי עולם ביום (אירוע קריטי נקרא גם מעבר לזה), האירועים על הניירות שבתיק, כתבה אחת לכל סיפור, ועד 8 חדשות שוק כלליות ביום, כדי שהסיכום "מה קורה בשווקים" ימשיך להיכתב. כותרות של כמה מו״לים על אותו דבר הן סיפור אחד, ודיווח על תנועת מחיר, טור דעה או נאום לא נקראים. המצב עוד לא פועל: קריאת החדשות כבויה מהבוקר, ובעל האתר מפעיל אותה עם NEWS_AI=1 בשרת. עד אז הכתבות נקראות לפי כללים.',go:'news'},
+  {v:'2026-11-30.14',at:'2026-11-30',k:'fix',t:'נגישות: קריאה ברורה יותר',d:'קורא מסך מקריא את האתר בעברית ומודיע אם השמירה הצליחה. הסרגל התחתון קריא יותר.',go:'ov'},
+  {v:'2026-11-30.13',at:'2026-11-30',k:'fix',t:'מחשבון הדיבידנד והחישוב לעתיד: מדויקים יותר',d:'מחשבון הדיבידנד כבר לא מגדיל את הדיבידנד פעמיים. בחישוב לעתיד כתוב שהסכומים לפני אינפלציה.',go:'divcalc'},
+  {v:'2026-11-30.12',at:'2026-11-30',k:'fix',t:'תוכנית ההפקדה: קנייה בסכום קבוע נספרת נכון',d:'קרן שנקנתה בסכום קבוע נספרת לפי היחידות שנקנו, ולא כיחידה אחת.',go:'plan'},
+  {v:'2026-11-30.11',at:'2026-11-30',k:'add',t:'קריאת החדשות בצ׳יקו: מצב חסכוני מוכן',d:'עד היום צ׳יקו קרא כל כתבה שנאספה. במצב החסכוני הכללים בוחרים קודם, וצ׳יקו קורא רק את מה שנבחר: עד 11 אירועי עולם ביום (אירוע קריטי נקרא גם מעבר לזה), האירועים על הניירות שבתיק, כתבה אחת לכל סיפור, ועד 8 חדשות שוק כלליות ביום, כדי שהסיכום "מה קורה בשווקים" ימשיך להיכתב. כותרות של כמה מו״לים על אותו דבר הן סיפור אחד, ודיווח על תנועת מחיר, טור דעה או נאום לא נקראים. המצב עוד לא פועל: קריאת החדשות כבויה מהבוקר. עד אז הכתבות נקראות לפי כללים.',go:'news'},
   {v:'2026-11-30.10',at:'2026-11-30',k:'fix',t:'מניות במעקב: הסימול והציון נראים שוב',d:'בכרטיסים של "מה עוד יכול להתאים לתיק", הסימול של המניה וציון ההתאמה בעיגול חזרו להיות כהים וקריאים. קודם הם הופיעו בצבע בהיר כמעט לבן.',go:'watch'},
   {v:'2026-11-30.9',at:'2026-11-30',k:'fix',t:'מזומן בחשבונות: אותו מספר בכל מקום',d:'ב"התיק שלי", השורה "מזומן בחשבונות" מציגה עכשיו את אותו מזומן שמוצג בבית ובתוכנית ההפקדה: המזומן שנמסר, עם ההפקדות והקניות שסומנו מאז. קודם היא הציגה רק את המזומן כפי שנמסר, ולכן הסכום היה שונה.',go:'mine'},
   {v:'2026-11-30.8',at:'2026-11-30',k:'change',t:'תוכנית ההפקדה: "הבא ברשימה שלך"',d:'השורה על הנייר הבא בתור מציגה עכשיו רק את מה שברשימה שלך. היא לא מחשבת אם היתרה מספיקה לקנייה, והיא לא ממליצה על קנייה.',go:'plan'},
   {v:'2026-11-30.7',at:'2026-11-30',k:'add',t:'התראה על מחיר שלא מתעדכן',d:'כל נייר בתיק נבדק לפי התאריך של המחיר האמיתי האחרון שלו. אם עברו שני ימי מסחר בלי מחיר חדש, הבית מראה אילו ניירות ומאיזה תאריך, וב"התראות" מופיעה שורה עם המקור. זה כולל גם קרנות שמוצגות לפי הערכה מהמדד, כשהמחיר הרשמי שלהן ממאיה נתקע.',go:'ov'},
   {v:'2026-11-30.6',at:'2026-11-30',k:'change',t:'מניות במעקב: הדירוג בעשרות, לא בבת אחת',d:'ב"כל הדירוג" מוצגים עשרת הניירות הראשונים, ועוד עשרים בכל לחיצה (היו שישים בבת אחת). ההסבר איך הדירוג מחושב מקופל, והשורה "דירוג התאמה, לא המלצה" נשארת מול העיניים.',go:'watch'},
-  {v:'2026-11-30.5',at:'2026-11-30',k:'change',t:'קריאת הידיעות בצ׳יקו כובתה, כדי לחסוך',d:'צ׳יקו כבר לא קורא את הכתבות: לא את הידיעות על המניות ולא את הכלליות, לא את חדשות העולם, לא את הסיכום של השווקים, לא את "הסיפור מאחורי הכותרת" ולא את הקשר בין אירוע לכל נכס. הידיעות עדיין נאספות ומוצגות, עם הכותרת המקורית וקריאה פשוטה לפי הכללים, וההתראות ממשיכות לפי הכותרות. השיחה עם צ׳יקו, קריאת הדוחות והסבר הדוח של חברה לא השתנו. בעל האתר יכול להחזיר את הקריאה עם המשתנה NEWS_AI=1 בשרת.',go:'news'},
+  {v:'2026-11-30.5',at:'2026-11-30',k:'change',t:'קריאת הידיעות בצ׳יקו כובתה, כדי לחסוך',d:'צ׳יקו כבר לא קורא את הכתבות: לא את הידיעות על המניות ולא את הכלליות, לא את חדשות העולם, לא את הסיכום של השווקים, לא את "הסיפור מאחורי הכותרת" ולא את הקשר בין אירוע לכל נכס. הידיעות עדיין נאספות ומוצגות, עם הכותרת המקורית וקריאה פשוטה לפי הכללים, וההתראות ממשיכות לפי הכותרות. השיחה עם צ׳יקו, קריאת הדוחות והסבר הדוח של חברה לא השתנו.',go:'news'},
   {v:'2026-11-30.4',at:'2026-11-30',k:'change',t:'התראות: קודם מה שדורש תשומת לב',d:'מסך ההתראות נפתח עם עד חמש התראות שדורשות תשומת לב. עדכונים על אירועים שכבר ראית מקופלים בשורה אחת, והמספר ליד "לא נקראו" סופר רק את מה שדורש תשומת לב.',go:'alrules'},
   {v:'2026-11-30.3',at:'2026-11-30',k:'change',t:'קרן היא לא "נייר בודד"',d:'הכלל של מקסימום לנייר בודד חל עכשיו על מניות בלבד, והכלל של מקסימום לקבוצה על קבוצות של מניות. קרן מפוזרת (קרן כספית, קרן שעוקבת אחרי מדד) שהיא חלק גדול מהתיק כבר לא נספרת כריכוז, לא בהתראות ולא בציון בריאות התיק.',go:'risk'},
   {v:'2026-11-30.2',at:'2026-11-30',k:'fix',t:'מספרים שמסתכמים ומוסברים: רווח, גרף וציון המודל',d:'בבית: הרווח מול העלות מפורט לשלושה חלקים שמסתכמים (מהניירות, משער הדולר, ממכירות), והקווים בגרף מסומנים גם בטלפון. בחדשות: ציון אחד למודל, אותו מספר למעלה ולמטה.',go:'ov'},
@@ -20972,7 +20976,7 @@ function newsDot(){const n=!!newsUnseen().length, d=$('sbNewsDot'); if(d)d.hidde
 function newsOpen(){
   try{useAdd('news')}catch(e){}
   const dl=$('newsDlg'); if(!dl)return; try{setNav(false)}catch(e){} const fresh=new Set(newsUnseen().map(n=>n.t));
-  setH($('newsList'),NEWS.map(n=>`<li${fresh.has(n.t)?' class="nw"':''}><div>${n.k?`<span class="pill nwk nwk-${n.k}">${{add:'נוסף',fix:'תוקן',change:'שונה'}[n.k]||''}</span>`:''}<b>${esc(n.t)}</b>${fresh.has(n.t)?'<span class="pill nwp">חדש</span>':''}<span class="sub">${esc(dmy(n.at))}</span></div><p>${esc(n.d)}</p>${n.go?`<button type="button" class="btn sm" data-newsgo="${n.go}">קח אותי לשם ›</button>`:''}</li>`).join(''));
+  setH($('newsList'),NEWS.map(n=>`<li${fresh.has(n.t)?' class="nw"':''}><div>${n.k?`<span class="pill nwk nwk-${n.k}">${{add:'נוסף',fix:'תוקן',change:'שונה'}[n.k]||''}</span>`:''}<b>${esc(n.t)}</b><span class="sub">${esc(dmy(n.at))}</span></div><p>${esc(n.d)}</p>${n.go?`<button type="button" class="btn sm" data-newsgo="${n.go}">קח אותי לשם ›</button>`:''}</li>`).join(''));
   dl.hidden=false; $('newsScrim').hidden=false; document.body.classList.add('prof-open'); newsSeen(); try{render()}catch(e){}
   try{dl.querySelector('[data-newsx]').focus({preventScroll:true})}catch(e){}}
 function newsClose(){const dl=$('newsDlg'); if(!dl||dl.hidden)return; dl.hidden=true; $('newsScrim').hidden=true; document.body.classList.remove('prof-open')}

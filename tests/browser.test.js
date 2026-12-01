@@ -182,7 +182,7 @@ test('the plan\'s cash: one balance while both tracks buy from the same account;
     assert.match(a,/₪/); assert.equal(a,b,'the same balance in both tracks'); assert.equal(a,c);
     assert.match(await pg.evaluate(()=>document.getElementById('pBalD').textContent),/משותף לשני המסלולים/);
     let row=await pg.evaluate(()=>({vis:!!document.getElementById('pCashRow').offsetParent,k:[...document.querySelectorAll('#pCashRow .pc-k')].map(x=>x.textContent),on:[...document.querySelectorAll('#pCashRow .pc-b.on .pc-k')].map(x=>x.textContent)}));
-    assert.ok(row.vis); assert.deepEqual(row.k,['אקסלנס','בלינק','כל המזומן'],'a box an account, and all of it'); assert.deepEqual(row.on,['כל המזומן']);
+    assert.ok(row.vis); assert.deepEqual(row.k,['אקסלנס','בלינק'],'a box an account; all of it is the card above (1.12: the cash said once)'); assert.deepEqual(row.on,[]);
     // the stocks track buys from the other account: each track has its own balance, and the two add up to all the cash
     await pg.evaluate(()=>{const s=document.getElementById('inPlanAcct'); s.value='blink'; s.dispatchEvent(new Event('change',{bubbles:true}))}); await pg.waitForTimeout(500);
     const s1=await bal('stocks'), d1=await pg.evaluate(()=>document.getElementById('pBalD').textContent), i1=await bal('idx'), d2=await pg.evaluate(()=>document.getElementById('pBalD').textContent);
@@ -4671,7 +4671,7 @@ test('24.11 a purchase or a sale asks about the deposit plan (in the card and th
       assert.equal(store.getDoc('plan/main').data.ask[bought],'no');
       // a one-time deposit: a row of the month, the balance says it, the value has it
       const bal0=await p2.evaluate(()=>+document.querySelector('#planAns .ps-bal b').textContent.replace(/[^\d.]/g,'')), v0=await p2.evaluate(()=>+document.getElementById('kTotal').textContent.replace(/[^\d.]/g,''));
-      await p2.click('#pmCard [data-planonce]'); await p2.waitForFunction(()=>document.activeElement&&document.activeElement.id==='onceAmt',null,{timeout:5000});
+      await p2.evaluate(()=>{const d=document.getElementById('onceD'); d.open=true; document.getElementById('onceAmt').focus()}); await p2.waitForFunction(()=>document.activeElement&&document.activeElement.id==='onceAmt',null,{timeout:5000});
       await p2.fill('#onceAmt','2000'); await p2.fill('#onceNote','בונוס'); await p2.click('#onceAdd');
       await p2.waitForFunction(()=>/הפקדה חד-פעמית בונוס \+₪2,000/.test(document.getElementById('pmCard').innerText.replace(/\s+/g,' ')),null,{timeout:8000});   // 26.11: a row of the month's card
       c=await p2.evaluate(()=>document.getElementById('planAns').innerText.replace(/\s+/g,' ')); assert.match(c,/כולל ₪2,000 מהפקדה חד-פעמית/);
@@ -4739,10 +4739,10 @@ test('24.11 a reset of the funds track\'s balance (fixed sums too), and of one a
     // 25.11 (the owner: "אתה מנתק בין היתרה של התיק לבין תוכנית ההפקדה… אני צריך שתסתנכרן"; in a partner's account the home said
     // ₪220 and the plan ₪262): a reset holds on every screen. The home's cash, each account's own view and the portfolio's
     // value say what the plan's boxes say (before, the value was untouched and the two disagreed)
-    const num=s=>+String(s).replace(/[^\d.]/g,''), all1=Object.keys(x1).find(k=>/כל המזומן/.test(k)), v1=await pg.evaluate(()=>document.getElementById('kTotal').textContent);
+    const num=s=>+String(s).replace(/[^\d.]/g,''), all1=Object.keys(x1).find(k=>/כל המזומן/.test(k)), allV=all1?x1[all1]:Object.values(x1).reduce((a,b)=>a+(+b||0),0), v1=await pg.evaluate(()=>document.getElementById('kTotal').textContent);
     const C1=await pg.evaluate(a=>({all:window.__model.cashOf('all').cash,a0:window.__model.cashOf(a[0]).cash,a1:window.__model.cashOf(a[1]).cash}),ids);
-    assert.ok(Math.abs(C1.all-x1[all1])<1,`the portfolio's cash is the plan's "כל המזומן": ${C1.all} and ${x1[all1]}`); assert.ok(Math.abs(C1.a0)<1&&Math.abs(C1.a1-400)<1,'each account\'s own view is its box: '+JSON.stringify(C1)); assert.ok(Math.abs(C1.a0+C1.a1-C1.all)<1,'the accounts add up to all of it');
-    assert.ok(Math.abs(num(v0)-num(v1)-1000)<=1,`the portfolio's value without the reset account's cash: ${v0} → ${v1}`); assert.equal(all1,'כל המזומן','one name for the one figure');
+    assert.ok(Math.abs(C1.all-allV)<1,`the portfolio's cash is the plan's accounts together (1.12: no "כל המזומן" box while the tracks share them): ${C1.all} and ${allV}`); assert.ok(Math.abs(C1.a0)<1&&Math.abs(C1.a1-400)<1,'each account\'s own view is its box: '+JSON.stringify(C1)); assert.ok(Math.abs(C1.a0+C1.a1-C1.all)<1,'the accounts add up to all of it');
+    assert.ok(Math.abs(num(v0)-num(v1)-1000)<=1,`the portfolio's value without the reset account's cash: ${v0} → ${v1}`);
     await tab(pg,'overview'); await pg.waitForTimeout(300); const home=await pg.evaluate(()=>{const r=document.querySelector('#rows tr.cashrow, tr.cashrow'), n=r&&r.querySelector('td.num .n'); return r?{t:r.textContent,v:n?n.textContent:''}:{t:'',v:''}});
     assert.match(home.t,/כמו בתוכנית ההפקדה: המזומן האחרון שנמסר \(או איפוס\) ומה שסומן מאז/,'the home\'s cash line says it is the plan\'s figure, a reset in it'); assert.ok(Math.abs(num(home.v)-C1.all)<1,'and shows the same figure: '+home.v+' in '+home.t.slice(0,120));
     await tab(pg,'plan'); await pg.waitForSelector(`#pCashRow [data-pa="acctZeroOff"][data-acct="${ids[0]}"]`,{timeout:8000}); assert.match(await pg.evaluate(()=>document.querySelector('#pCashRow .pc-why').textContent),/אופס ל-₪0 ב-[^ ]+ עכשיו ₪0.00. זה המספר כאן, ב"התיק שלי" ובשווי התיק/);
@@ -4779,7 +4779,7 @@ test('25.11 an account\'s box, the track\'s card and its table say one figure (a
     assert.equal(await box(A1),700,'the funds\' account: its ₪400 and the one-time ₪300, whatever the other account\'s statement'); assert.equal(await bal(),700,'the card, the same'); assert.equal(await row(),700,'the table\'s month, the same');
     assert.match(await pg.evaluate(()=>document.querySelector('#pCashRow .pc-why').innerText),/400\.00 מזומן בחשבון נכון ל-.* מאז: הפקדה חד-פעמית \+\$[\d.]+\. עכשיו ₪400\.00 ו-\$[\d.]+, שהם ₪700\.00 בשער /,'the box says what it is made of (a deposit to a dollar account, in dollars)');
     // the form: apart, the one choice is the account (its track beside it)
-    await pg.click('#pmCard [data-planonce]'); await pg.waitForFunction(()=>document.activeElement&&document.activeElement.id==='onceAmt',null,{timeout:5000});
+    await pg.evaluate(()=>{const d=document.getElementById('onceD'); d.open=true; document.getElementById('onceAmt').focus()}); await pg.waitForFunction(()=>document.activeElement&&document.activeElement.id==='onceAmt',null,{timeout:5000});
     const F0=await pg.evaluate(()=>({l:document.getElementById('onceTrkL').textContent,o:[...document.getElementById('onceTrk').options].map(o=>o.textContent),a:document.getElementById('onceAcctW').hidden,h:document.getElementById('onceTrk').getBoundingClientRect().height}));
     assert.equal(F0.l,'לחשבון'); assert.ok(F0.o.every(x=>/ · (מניות|מדדים)$/.test(x))&&F0.o[0]!==F0.o[1],'each account with its track: '+F0.o.join(', ')); assert.ok(F0.a,'no second choice'); assert.ok(F0.h>=44,'a field a finger can press');
     if(process.env.SHOT){await pg.evaluate(()=>document.getElementById('pCashRow').scrollIntoView({block:'start'})); await pg.screenshot({path:process.env.SHOT+'/plan-acct-boxes.png'}); await pg.evaluate(()=>document.querySelector('.oncebox').scrollIntoView({block:'start'})); await pg.screenshot({path:process.env.SHOT+'/plan-acct-once.png'})}
@@ -4795,7 +4795,7 @@ test('25.11 an account\'s box, the track\'s card and its table say one figure (a
   try{const pg=o2.pg; await tab(pg,'plan'); await pg.waitForSelector(`#pCashRow [data-pa="acctZero"][data-acct="${A0}"]`,{timeout:10000});
     const num=t0=>(/−/.test(t0)?-1:1)*+t0.replace(/[^\d.]/g,''), box=a=>pg.evaluate(a=>document.querySelector(`#pCashRow [data-acct="${a}"]`).closest('.pc-b').querySelector('b').textContent,a).then(num);
     const b0=await box(A0), b1=await box(A1);
-    await pg.click('#pmCard [data-planonce]'); await pg.waitForFunction(()=>document.activeElement&&document.activeElement.id==='onceAmt',null,{timeout:5000});
+    await pg.evaluate(()=>{const d=document.getElementById('onceD'); d.open=true; document.getElementById('onceAmt').focus()}); await pg.waitForFunction(()=>document.activeElement&&document.activeElement.id==='onceAmt',null,{timeout:5000});
     assert.equal(await pg.evaluate(()=>document.getElementById('onceTrkL').textContent),'למסלול'); assert.equal(await pg.evaluate(()=>document.getElementById('onceAcctW').hidden),false,'the account is asked');
     await pg.selectOption('#onceAcct',A0); await pg.fill('#onceAmt','70'); await pg.click('#onceAdd');
     await pg.waitForFunction(()=>/נוספה הפקדה/.test(document.getElementById('onceState').textContent),null,{timeout:8000});
@@ -5061,9 +5061,9 @@ test('26.11 the deposit plan a month at a time (the owner\'s design): the month\
     // locked again from the table's own button, through the same window
     await tap(`#ladRows [data-pa="pmLockAsk"][data-ym="${ym}"]`); await pg.waitForFunction(()=>document.getElementById('pmDlg').open,null,{timeout:5000}); await tap('#pmDlg .pm-ok-b'); await pg.waitForFunction(ym=>document.getElementById('dep_'+ym).disabled,ym,{timeout:8000});
     // the months' row and the pager move along the months
-    await tap('#planMonth .pm-pg .btn.pri'); await pg.waitForFunction(()=>/בהמשך/.test(document.getElementById('pmCard').innerText),null,{timeout:5000}); assert.match(await pg.evaluate(()=>document.querySelector('#planMonth .pm-pg .n').textContent),/^2 \/ /);
+    await pg.evaluate(()=>document.querySelector('#planMonth .pm-pg .btn.pri').click()); await pg.waitForFunction(()=>/בהמשך/.test(document.getElementById('pmCard').innerText),null,{timeout:5000}); assert.match(await pg.evaluate(()=>document.querySelector('#planMonth .pm-pg .n').textContent),/^2 \/ /);
     // a one-time deposit now, at the new rate: its own dollars, joined to the first\'s without re-rating them
-    await tap('#pmCard [data-planonce]'); await pg.waitForFunction(()=>document.activeElement&&document.activeElement.id==='onceAmt',null,{timeout:5000}); await pg.fill('#onceAmt','400'); await tap('#onceAdd');
+    await pg.evaluate(()=>{const d=document.getElementById('onceD'); d.open=true; document.getElementById('onceAmt').focus()}); await pg.waitForFunction(()=>document.activeElement&&document.activeElement.id==='onceAmt',null,{timeout:5000}); await pg.fill('#onceAmt','400'); await tap('#onceAdd');
     assert.ok(await wait(()=>(D().deposits||[]).some(x=>x.once&&+x.amount===400&&x.fx)),'the one-time deposit with its rate'); const o1=D().deposits.find(x=>x.once&&+x.amount===400); assert.equal(o1.fx,Math.round((fx0+1)*1000)/1000);
     assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close(); for(const [p,d] of Object.entries(keep)){if(d.exists)store.setDoc(p,d.data,{silent:true}); else store.deleteDoc(p)}}
@@ -5299,7 +5299,7 @@ test('29.11 the heat map in "התיק שלי": a square for every security held,
             blank:T.filter(t=>!t.innerText.trim()&&!t.querySelector('.hlgw')).length,sub:document.getElementById('heatSub').textContent,ratio:box.clientHeight/box.clientWidth}});
         assert.deepEqual(q.out,[],'nothing leaves its square'); assert.deepEqual(q.cut,[],'no name is cut');
         assert.ok(q.up.length+q.down.length>0,'the holdings with a cost are coloured by it'); assert.ok(q.up.every(x=>!/%/.test(x)||x.includes('+')),'above the cost: a plus'); assert.ok(q.down.every(x=>!/%/.test(x)||x.includes('−')),'under the cost: a minus'); assert.equal(q.same,false,'a profit and a loss never share a colour');
-        assert.equal(q.small,0,'a square too small to press is not a control'); assert.equal(q.blank,0,'no square without data (the owner)'); assert.match(q.sub,/ממחיר העלות/); if(W<500)assert.ok(q.ratio>=0.7,'taller on a phone: '+q.ratio.toFixed(2))}
+        assert.equal(q.small,0,'a square too small to press is not a control'); assert.equal(q.blank,0,'no square without data (the owner)'); assert.match(q.sub,/מול העלות/); if(W<500)assert.ok(q.ratio>=0.7,'taller on a phone: '+q.ratio.toFixed(2))}
       await pg.click('#heatSec [data-heatk="fund"]'); const nf=await pg.locator('#heatMap .ht').count(); await pg.click('#heatSec [data-heatk="all"]'); assert.ok(nf<r.T.length,'the funds alone are fewer');
       const sym=await pg.evaluate(()=>{const t=document.querySelector('#heatMap .ht.secl'); return t&&t.dataset.sec}); await pg.click(`#heatMap .ht[data-sec="${sym}"]`); await pg.waitForFunction(s=>document.body.dataset.page==='search'&&document.title.includes(s),sym,{timeout:8000});
       assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}
