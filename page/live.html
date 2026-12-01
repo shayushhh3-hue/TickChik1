@@ -3715,6 +3715,7 @@ body.bento-on[data-page="overview"] .worth .kpi-v{font-size:16px;text-align:righ
 body.bento-on[data-page="overview"] .worth .kpi-s{font-size:13px;text-align:right}
 body.bento-on[data-page="overview"] .worth .whybtn{border-color:rgb(255 255 255 / .45);background:rgb(255 255 255 / .12)}
 body.bento-on[data-page="overview"] .worth .kpi .whybtn{top:6px;inset-inline-start:auto;inset-inline-end:6px}
+.kpi-part{flex:0 0 100%;font-size:12px;font-weight:500;color:var(--ink2);line-height:1.4}
 .kpi-add{flex:0 0 100%;font:inherit;font-size:12.5px;font-weight:600;min-height:24px;padding:2px 0;border:0;background:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:start}
 /* the other tiles */
 body:is(.bento-on,.home-clean)[data-page="overview"] .bt{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0;margin:0;padding:14px;border-radius:22px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);color:var(--ink);font:inherit;font-size:14px;line-height:1.4;text-align:start;cursor:pointer}
@@ -9222,7 +9223,7 @@ function renderKpis(m){const el=$('kKpis'), pk=$('kPnlK'); if(!el)return; if(!m|
   C.push(wk?cell(wk.k,sgn(wk.d),spct(wk.p),wk.d>=0?'up':'down'):r&&isFinite(r.ret)?cell(r.since?`ב-${r.days} ימים`:'30 יום',spct(r.ret,1),'',r.ret>=0?'up':'down'):cell('שבוע','—'));
   // 11.11 (the owner): the profit against the cost always there; with no cost known, one tap to the form that fills it in
   // 17.11 (the owner): the profit against the cost on a line of its own, right under the value
-  {const RZ=m.fund||m.stock?0:realizedView(), pH=m.cost>0?cell('רווח מול עלות',sgn(m.pnl+RZ),RZ?'כולל מכירות':spct(m.pnlPct),(m.pnl+RZ)>=0?'up':'down'):`<div class="kpi"><span class="kpi-k">רווח מול עלות</span><button type="button" class="kpi-add" data-tab="mine">להוסיף עלויות</button></div>`;
+  {const RZ=m.fund||m.stock?0:realizedView(), pH=m.cost>0?cell('רווח מול עלות',sgn(m.pnl+RZ),RZ?'כולל מכירות':spct(m.pnlPct),(m.pnl+RZ)>=0?'up':'down').slice(0,-6)+(m.missingCost?`<span class="kpi-part">רק ${(m.pos||[]).length-m.missingCost} מתוך ${(m.pos||[]).length} ניירות: לשאר אין מחיר קנייה</span><button type="button" class="kpi-add" data-tab="mine">להוסיף עלויות</button></div>`:'</div>'):`<div class="kpi"><span class="kpi-k">רווח מול עלות</span><button type="button" class="kpi-add" data-tab="mine">להוסיף עלויות</button></div>`;
     // 29.11 (the owner): under it, how much of the profit is the securities' own and how much is the dollar's rate since the
     // purchases (fxSplit: only when the dollar cost of most of the dollar part is known)
     let sp=null; try{sp=m.cost>0?fxSplit(m):null}catch(e){}
@@ -20850,6 +20851,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-01.16',at:'2026-12-01',k:'change',t:'רווח שמחושב רק על חלק מהתיק אומר את זה',d:'כשלחלק מהניירות אין מחיר קנייה, הכרטיס "רווח מול עלות" בבית כותב על כמה ניירות הרווח מחושב, ומציע להוסיף את העלויות החסרות.',go:'ov'},
   {v:'2026-12-01.15',at:'2026-12-01',k:'fix',t:'מחיר קנייה בדולרים לפי השער של אותו חודש',d:'בהשלמת מחירי הקנייה, נייר דולרי שכתבת לו מחיר וחודש מומר לשקלים לפי שער הדולר של אותו חודש, ולא מסומן יותר כמשוער. בלי חודש הוא מומר לפי השער של היום ומסומן משוער, כמו קודם.',go:'mine'},
   {v:'2026-12-01.15',at:'2026-12-01',k:'change',t:'טקסט קטן גדל ל-12 לפחות',d:'כל הטקסטים שהיו קטנים מ-12 פיקסלים גדלו ל-12: צירי הגרפים, השנה מתחת לחודש בתוכנית, "למה?", תוויות ומונים. נשארו קטנים רק האותיות בתוך הלוגואים, מרכז עוגת הפיזור הקטנה וריבועי מפת החום, שגודלם מותאם לריבוע.',go:'ov'},
   {v:'2026-12-01.14',at:'2026-12-01',k:'change',t:'פחות אזעקות, מונה אחד',d:'הפס האדום "התראה קריטית" מופיע רק כשאחד הכללים שלך נחצה, לא בגלל ידיעה בחדשות. בבית, מספר הנושאים לבדיקה זהה למה שכרטיס הבדיקה מראה. ובהתראות, חדשות שעוד לא קראת נקראות "חדש שלא קראת" ולא "דורש תשומת לב".',go:'news'},
