@@ -1031,3 +1031,8 @@ test('the dividend calculator grows the dividend once, by the dividend growth', 
   near(r[1].g/r[0].g,1.05,0.001,'year 2 over year 1: 5%, not 10.25%');
   near(r[9].g/r[0].g,Math.pow(1.05,9),0.01,'year 10: 1.05^9');
 });
+
+test('a month-end close of Tel Aviv kept in agorot is read in shekels (a fund\'s month was a hundred times too big)', ()=>{
+  const A=load(['ymNow','ymAdd','pxAt'],{Q:{prices:{'5129283':3.58,MSFT:487.2}},PX:{months:['2026-10'],px:{'5129283':[367.16],MSFT:[521.91]}}});
+  near(A.pxAt('5129283','2026-10'),3.6716); near(A.pxAt('MSFT','2026-10'),521.91); assert.equal(A.pxAt('5129283','2026-09'),null);
+});

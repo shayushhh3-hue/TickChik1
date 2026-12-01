@@ -12029,7 +12029,10 @@ function resultOf(S,months){
 }
 function entered(S,m){const p=S[ymAdd(m,-1)], e=S[m], v0=p?p.val:0, d=e.dep-(p?p.dep:0); return !e.up&&v0<1&&e.val>1&&e.val>2*Math.max(d,0)}
 const monthRows=(S,months)=>months.filter(m=>S[m]).map(m=>({ym:m,...resultOf(S,[m])})).filter(r=>r.ok);
-function pxAt(sym,ym){ if(ym===ymNow())return (Q.prices||{})[sym]??null; if(!PX||!PX.months)return null; const i=PX.months.indexOf(ym); return i<0?null:((PX.px[sym]||[])[i]??null) }
+// 1.12 (the check of a partner's October against his broker): the month-end closes of Tel Aviv come from Yahoo in agorot
+// and the page's prices are in shekels, so a fund's October looked a hundred times bigger (-₪40,588 for a -2.1% month).
+// A close about a hundred times today's price is agorot: a fund never moves a hundredfold in the months kept here
+function pxAt(sym,ym){ if(ym===ymNow())return (Q.prices||{})[sym]??null; if(!PX||!PX.months)return null; const i=PX.months.indexOf(ym); let v=i<0?null:((PX.px[sym]||[])[i]??null); const now=+((Q&&Q.prices)||{})[sym]; if(v!=null&&now>0&&v/now>30)v=v/100; return v }
 // What each holding added in shekels between the month-end before `f` and the end of `l`. Month by month: the quantity
 // held at the start of the month (today's quantity minus every documented trade since) times the price move, plus each
 // trade inside the month from its own price to the month-end; converted at that month's dollar rate. The move of the
@@ -20936,6 +20939,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-01.20',at:'2026-12-01',k:'fix',t:'קרנות ישראליות בדוחות: השינוי בגודל הנכון',d:'בדוחות, בחלק "מי תרם ומי הכביד", קרן ישראלית הראתה שינוי גדול פי מאה מהאמת, כי המחיר הישן שלה נשמר באגורות. עכשיו הוא נקרא בשקלים.',go:'reps'},
   {v:'2026-12-01.19',at:'2026-12-01',k:'fix',t:'דף הבית: בלי "לעשות החודש", והפס בכל תצוגה',d:'הכרטיס "לעשות החודש" ירד מדף הבית. הפס של רווח והפסד מול העלות מופיע עכשיו גם בתצוגה המלאה של ההחזקות.',go:'ov'},
   {v:'2026-12-01.18',at:'2026-12-01',k:'fix',t:'מספרים קריאים יותר',d:'אחוז שלילי מוצג עם סימן מינוס במקום הנכון, "לפני דקה" ו"אתמול" במקום "לפני 1 דקות", סכומים בצירי הגרפים בצורה אחת (₪500, ₪12.5K, ₪1.25M), ואריח "שבוע" ריק כבר לא מוצג.',go:'ov'},
   {v:'2026-12-01.17',at:'2026-12-01',k:'change',t:'דף בית חדש',d:'למעלה מה צריך לעשות החודש, עם כפתור "סימנתי". אחריו שווי התיק עם הגרף, ומה קרה היום עם צ׳יקו. ליד כל נייר פס שמראה כמה הוא ברווח או בהפסד מול העלות. בסרגל התחתון יש עכשיו "תוכנית", וההתראות עברו לפעמון למעלה.',go:'ov'},
