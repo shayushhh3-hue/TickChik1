@@ -4891,27 +4891,13 @@ body.home-clean[data-page="overview"] #holdSec .sec-v{display:none}
 #dHdBell{position:relative} #dHdBell .bbadge{top:0;inset-inline-end:0}
 /* ===== end global ===== */
 /* ===== 1.12 the new design: the home on a phone (the clean home) ===== */
-#hmTodo,.in-av,.in-why,.hm-mix,.hold td.hpl,.hday-k{display:none}
+.in-av,.in-why,.hm-mix,.hold td.hpl,.hday-k{display:none}
 @media (max-width:759px){
   /* the views' pills leave the home; the split is a row at its foot */
   html body.home-clean[data-page="overview"] #ovTabs#ovTabs{display:none!important}
   html body.home-clean[data-page="overview"] [data-pane="overview"] #hmMix{display:flex!important;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0 16px;margin:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:start;cursor:pointer}
   html body.home-clean[data-page="overview"] #hmMix span{color:var(--muted);font-size:18px}
   html body.home-clean[data-page="overview"] #hmMix:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  /* what is left to do this month, from the plan */
-  html body.home-clean[data-page="overview"] #hmTodo:not([hidden]){display:flex;flex-direction:column;gap:12px;margin:0 0 16px;padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);text-align:start}
-  html body.home-clean[data-page="overview"] #hmTodo h2{margin:0;font-size:13px;font-weight:600;color:var(--muted)}
-  html body.home-clean[data-page="overview"] #hmTodo h2:focus{outline:none}
-  html body.home-clean[data-page="overview"] #hmTodo .hmt-r{display:flex;align-items:center;gap:12px}
-  html body.home-clean[data-page="overview"] #hmTodo .hmt-t{flex:1;min-width:0}
-  html body.home-clean[data-page="overview"] #hmTodo .hmt-tr{display:block;font-size:12px;color:var(--muted)}
-  html body.home-clean[data-page="overview"] #hmTodo .hmt-m{font-size:16px;font-weight:600;line-height:1.35}
-  html body.home-clean[data-page="overview"] #hmTodo .hmt-s{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.4}
-  html body.home-clean[data-page="overview"] #hmTodo .hmt-b{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--accent);color:#fff;font:inherit;font-size:15px;font-weight:500;cursor:pointer}
-  html body.home-clean[data-page="overview"] #hmTodo .hmt-b.alt{background:var(--accent-soft);color:var(--accent-ink)}
-  html body.home-clean[data-page="overview"] #hmTodo .hmt-b:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  html body.home-clean[data-page="overview"] #hmTodo .hmt-ok{margin:0;font-size:15px;color:var(--ink2)}
-  html body.home-clean[data-page="overview"] #hmTodo .hmt-ok::before{content:"✓\00a0";color:var(--gain);font-weight:700}
   /* the value card: lavender, the value large, today and the profit against the cost in one format, the chart inside */
   html body.home-clean[data-page="overview"] .worth .big{font-size:34px!important;font-weight:700!important;line-height:1.1!important}
   html body.home-clean[data-page="overview"] .worth .wgrid.wgrid{gap:0!important}
@@ -4958,7 +4944,8 @@ body.home-clean[data-page="overview"] #holdSec .sec-v{display:none}
   /* the holdings: initials on lavender when a logo is missing; under each, its profit against its cost as a bar from the middle */
   html body.home-clean[data-page="overview"] #holdSec .lg:not(.on):not(.rlon):not(.mono){background:var(--accent-soft)!important;box-shadow:none!important;color:var(--accent-ink)!important}
   html body.home-clean[data-page="overview"] #holdSec .lg:not(.on):not(.rlon):not(.mono) i{color:var(--accent-ink)!important;font-weight:700}
-  html body.home-clean[data-page="overview"] .hold.lite tbody tr.hrow>td.hpl{display:flex!important;grid-column:1/-1;grid-row:3;align-items:center;gap:8px;padding:6px 0 0!important;border:0!important;background:none!important;min-width:0}
+  html body.home-clean[data-page="overview"] .hold:not(.lite) tbody tr.hrow>td.hpl{grid-row:auto!important}   /* 1.12 (the owner: "איפה הציר בהחזקות"): the full view too */
+  html body.home-clean[data-page="overview"] .hold tbody tr.hrow>td.hpl{display:flex!important;grid-column:1/-1;grid-row:3;align-items:center;gap:8px;padding:6px 0 0!important;border:0!important;background:none!important;min-width:0}
   html body.home-clean[data-page="overview"] .hpl-b{position:relative;flex:1;height:8px;border-radius:999px;background:var(--line)}
   html body.home-clean[data-page="overview"] .hpl-b::after{content:"";position:absolute;left:50%;top:-3px;width:2px;height:14px;margin-left:-1px;border-radius:1px;background:var(--ink2)}
   html body.home-clean[data-page="overview"] .hpl-b i{position:absolute;top:0;bottom:0;border-radius:999px}
@@ -5050,7 +5037,6 @@ body.home-clean[data-page="overview"] #holdSec .sec-v{display:none}
         <!-- 11.11: the fourth of the clean card's row ("כרטיס נקי"); hidden in the other styles -->
         <button type="button" data-tab="mine" class="ov-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".2" stroke="none"/><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>הוסף נכסים</span></button>
       </nav>
-      <section class="hm-todo" id="hmTodo" aria-labelledby="hTodo" hidden></section>
       <div class="worth">
         <div class="mtick" id="mktTick" role="region" aria-label="השווקים עכשיו" hidden></div>
         <div class="wtop"><div class="k"><span id="kTotK">שווי התיק</span><button type="button" class="eye" id="kEye" aria-pressed="false" aria-label="להסתיר את הסכומים" title="להסתיר את הסכומים"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><span class="mchip" id="kMon" hidden></span></div>
@@ -7934,7 +7920,7 @@ function render(){
     const b=$('holdAll'); if(sec&&b){const more=trs.length>5; sec.classList.toggle('top',!HOLDALL); b.hidden=!more; b.setAttribute('aria-expanded',String(HOLDALL)); b.textContent=HOLDALL?'להציג פחות ›':`הצג הכל (${trs.filter(tr=>!tr.classList.contains('cashrow')).length} ניירות) ‹`;   // 5.11: the securities, as the line above counts them (the cash row is not one)
       if(sec.classList.contains('top')){let last=null; for(const tr of $('rows').querySelectorAll('tr')){if(tr.classList.contains('sec')){last=tr; tr.classList.remove('xtra')} else if(last&&!tr.classList.contains('xtra'))last=null} // a kind heading whose rows are all hidden hides too
         for(const h of $('rows').querySelectorAll('tr.sec')){let nx=h.nextElementSibling, any=false; while(nx&&!nx.classList.contains('sec')){if(!nx.classList.contains('xtra')){any=true;break} nx=nx.nextElementSibling} h.classList.toggle('xtra',!any)}}}}
-  renderPlan(mAllNow()); try{hmTodo()}catch(e){console.error(e)}
+  renderPlan(mAllNow());
   try{renderRatings(m)}catch(e){console.error(e)}
   try{renderCands(m)}catch(e){console.error(e)}
   try{renderCharts(m)}catch(e){console.error(e)}
@@ -8063,29 +8049,6 @@ function planCashRow(st,mAll){const el=$('pCashRow'); if(!el)return; const ids=a
   el.hidden=false; setH(el,`<div class="pc-g">${ids.map(box).join('')}${apart?`<div class="pc-b all"><span class="pc-k">כל המזומן</span><b class="n">${ils(ids.reduce((t,a)=>t+val(a),0))}</b><span class="pc-a">בכל החשבונות יחד</span></div>`:''}</div>${(()=>{const W=ids.map(why).join(''); return `<ul class="pc-why vh" aria-hidden="true">${W}</ul>`})()}${canWrite?ids.filter(a=>{try{return cashLedger(a).since.length>0}catch(e){return false}}).map(a=>`<button type="button" class="pc-ok1" data-pa="cashOk" data-acct="${esc(a)}" aria-label="המזומן של ${esc(acctName(a))} כבר כולל את מה שסימנתי בתוכנית">המזומן ב${esc(acctName(a))} כבר כולל את מה שסימנתי</button>`).join(''):''}${canWrite?`<button type="button" class="lnk pc-set" data-pcset>${apart?'לשנות מאיזה חשבון קונה כל מסלול':'להפריד: לקבוע חשבון לכל מסלול'}</button>`:''}`)}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-pcset]'); if(!b)return; {const d=$('planSetD'); if(d)d.open=true} try{dvSet('set')}catch(e){} setTimeout(()=>{const s=$('inPlanAcct'); if(s){try{s.scrollIntoView({block:'center'})}catch(e){} try{s.focus({preventScroll:true})}catch(e){}}},80)});
 document.addEventListener('change',ev=>{const t=ev.target; if(!t||t.id!=='inPlanAcct'||!canWrite)return; S.planAcct={...((S&&S.planAcct)||{}),[TRACK]:t.value}; changed()});
-// 1.12 the new design (the owner: "הכל בבת אחת"): the phone's home opens with what is left to do this month in the deposit
-// plan: each track's deposit not marked yet and the purchases still open, as the plan's own month card has them (planState,
-// the same "got" as pmMonth). "סימנתי" is the plan's own "סימנתי שהפקדתי" (pmDep, through planAct): there is no second way
-// to mark. The other track is read, and marked, with TRACK switched for the moment and put back
-function hmTodo(){const box=$('hmTodo'); if(!box)return; if(!P||!Q||!canWrite||!PHONE.matches||homeStyle()!=='clean'){box.hidden=true; return}
-  const t0=TRACK, q0=PMDQ, ym=ymNow(), R=[]; let any=false;
-  try{for(const tr of ['stocks','idx']){TRACK=tr; setTrack(); if(!PL.items.length||!(TM()>0))continue; const st=planState(mAllNow()); if(st.wait)continue; any=true; if(monthLocked(PL,ym))continue;
-    const got=s=>PL.purchases.some(x=>x.sym===s&&pmMoOf(x)===ym)||(!st.fixed&&PL.items.some(i=>i.sym===s&&i.status==='done'));
-    const buys=(st.lad.rows[st.cur]||[]).filter(s=>!got(s)), dep=!monthDep(PL,ym); if(!dep&&!buys.length)continue;
-    const a=st.apart?st.acct:trackAcct(tr), q=pmDq(TM()); PMDQ=q0;
-    R.push({tr,dep,buys,to:a&&a!=='all'?'ל'+acctName(a):'לחשבונות',amt:q.ccy==='USD'?'$'+(+q.amt||0).toFixed(2):ils(q.amt)})}}
-  catch(e){console.error(e)} finally{TRACK=t0; setTrack(); PMDQ=q0}
-  if(!any){box.hidden=true; return}
-  const list=L=>{const n=L.map(s=>'<bdi>'+esc(lab(s))+'</bdi>'); return n.length<2?n.join(''):n.length>4?n.slice(0,3).join(', ')+' ועוד '+(n.length-3):n.slice(0,-1).join(', ')+' ו-'+n[n.length-1]};
-  const row=r=>{const k=r.buys.length===1?'קנייה':r.buys.length+' קניות', tl=R.length>1?'<span class="hmt-tr">'+(r.tr==='idx'?'מסלול מדדים':'מסלול מניות')+'</span>':'';
-    const main=r.dep?'הפקדה של <span class="n">'+r.amt+'</span> '+esc(r.to):k+' החודש', sub=r.dep?(r.buys.length?'ואחריה '+k+': '+list(r.buys):''):list(r.buys);
-    const btn=r.dep?'<button type="button" class="hmt-b" '+(r.tr===TRACK?'data-pa="pmDep"':'data-hmtrk="'+r.tr+'"')+' data-ym="'+ym+'" aria-label="סימנתי שהפקדתי '+esc(r.amt+' '+r.to)+'">סימנתי</button>'
-      :'<button type="button" class="hmt-b alt" data-tab="plan">לתוכנית</button>';
-    return '<div class="hmt-r"><div class="hmt-t">'+tl+'<div class="hmt-m">'+main+'</div>'+(sub?'<div class="hmt-s">'+sub+'</div>':'')+'</div>'+btn+'</div>'};
-  const h='<h2 id="hTodo" tabindex="-1">לעשות החודש</h2>'+(R.length?R.map(row).join(''):'<p class="hmt-ok">הכול סומן החודש</p>'); if(box.innerHTML!==h)box.innerHTML=h; box.hidden=false}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#hmTodo [data-hmtrk]'); if(!b)return; const t0=TRACK; TRACK=b.dataset.hmtrk==='idx'?'idx':'stocks'; setTrack();
-  try{planAct('pmDep',{ym:b.dataset.ym})}finally{TRACK=t0; setTrack(); render()}});
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#hmTodo .hmt-b:not([data-tab])'))setTimeout(()=>{const h=$('hTodo'); if(h)try{h.focus({preventScroll:true})}catch(x){}},80)});   // the button is gone after the mark: the card's title keeps the focus
 // 1.12 the new design (the owner): under a holding on the phone's home, its profit against its cost (the row's own "רווח /
 // הפסד", secPl) as a bar from the middle: a gain grows to the left in green, a loss to the right in red (his choice), half
 // the bar at 40%. No cost: no bar
@@ -20973,6 +20936,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-01.19',at:'2026-12-01',k:'fix',t:'דף הבית: בלי "לעשות החודש", והפס בכל תצוגה',d:'הכרטיס "לעשות החודש" ירד מדף הבית. הפס של רווח והפסד מול העלות מופיע עכשיו גם בתצוגה המלאה של ההחזקות.',go:'ov'},
   {v:'2026-12-01.18',at:'2026-12-01',k:'fix',t:'מספרים קריאים יותר',d:'אחוז שלילי מוצג עם סימן מינוס במקום הנכון, "לפני דקה" ו"אתמול" במקום "לפני 1 דקות", סכומים בצירי הגרפים בצורה אחת (₪500, ₪12.5K, ₪1.25M), ואריח "שבוע" ריק כבר לא מוצג.',go:'ov'},
   {v:'2026-12-01.17',at:'2026-12-01',k:'change',t:'דף בית חדש',d:'למעלה מה צריך לעשות החודש, עם כפתור "סימנתי". אחריו שווי התיק עם הגרף, ומה קרה היום עם צ׳יקו. ליד כל נייר פס שמראה כמה הוא ברווח או בהפסד מול העלות. בסרגל התחתון יש עכשיו "תוכנית", וההתראות עברו לפעמון למעלה.',go:'ov'},
   {v:'2026-12-01.16',at:'2026-12-01',k:'change',t:'רווח שמחושב רק על חלק מהתיק אומר את זה',d:'כשלחלק מהניירות אין מחיר קנייה, הכרטיס "רווח מול עלות" בבית כותב על כמה ניירות הרווח מחושב, ומציע להוסיף את העלויות החסרות.',go:'ov'},
