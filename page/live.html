@@ -7451,9 +7451,8 @@ function alertsOf(m){
   const noPx=[...new Set((P.positions||[]).filter(p=>(Q.prices||{})[p.sym]==null).map(p=>p.sym))]; if(noPx.length) A.push(['warn','מחיר',`אין מחיר ל-${noPx.join(', ')}, ולכן הם לא נכללים בשווי התיק. אפשר להזין "מחיר בדוח" בלשונית "התיק שלי".`,noPx]);
   if(PL.items.length){const ps=planState(mAllNow()),can=PL.items.filter(i=>i.status==='todo'&&ps.sch.when[i.sym]===0).map(i=>i.sym);
     if(!ps.depNow&&TM()>0&&!(+S.depDay)) A.push(['warn','הפקדה',`הפקדת ${MONTHS[new Date().getMonth()]} למסלול ה${TRACK==='idx'?'מדדים':'מניות'} עוד לא סומנה במעקב החודשי.`]),A[A.length-1].why={src:'plan',rows:[['התוכנית שלך',`הפקדה של ${nn(ils(TM()))} בכל חודש`],['מה חסר','סימון ההפקדה של החודש במעקב החודשי']],tab:'plan',tl:'לפתוח את התוכנית'};
-    const afford=PL.items.filter(i=>i.status==='todo'&&ps.cost[i.sym]!=null&&ps.cost[i.sym]<=ps.bal).map(i=>i.sym);
     if(ps.rot){const nx=PL.items.find(i=>i.status==='todo'&&ps.cost[i.sym]!=null); if(nx)A.push(['info','הגדלה',`הבא ברשימה שלך: ${nx.sym}.`])}
-    else A.push(['info','הגדלה',afford.length?`עם ${ils(ps.bal,2)} מזומן אפשר לקנות עכשיו יחידה של כל אחד מאלה: ${afford.join(', ')}.`:`עם ${ils(ps.bal,2)} מזומן אין כרגע נייר בתוכנית שיחידה שלמה שלו נכנסת ביתרה.`]);
+    else{const nx=PL.items.find(i=>i.status==='todo'); if(nx)A.push(['info','הגדלה',`הבא ברשימה שלך: ${nx.sym}.`])}   // 1.12 (the court): no "can buy" sentence, as in the rotation
     if(ps.bal<0) A.push(['crit','יתרה',`בעיה ביתרה: סומנו קניות ב-${ils(-ps.bal)} יותר מהמזומן וההפקדות. בדוק את המעקב החודשי.`])}
   for(const x of pxAlertHits()){const t=`${pxLab(x.k)} ${x.dir==='up'?'עלה מעל ':'ירד מתחת ל-'}${fmtPx(x.lvl,x.ccy)} שקבעת: עכשיו ${fmtPx(x.px,x.ccy)}.`; A.push(['warn','יעד',t,[pxLab(x.k)]]); const a=A[A.length-1];
     a.why={src:'rule',rows:[['ההתראה שלך',`${x.dir==='up'?'מעל ':'מתחת ל-'}${nn(fmtPx(x.lvl,x.ccy))}`],['המחיר עכשיו',`${nn(fmtPx(x.px,x.ccy))}${x.label?' · '+esc(x.label):''}`],['מה הלאה','ההתראה נשארת עד שתשנה או תסיר אותה, בדף הנייר או בהגדרות.']],tab:'settings',tl:'להתראות המחיר שלי'}; a.each=[{key:'px:'+x.k+':'+x.dir,text:t}]}
@@ -10496,7 +10495,7 @@ function anaPlan(F){
   const rows=[], R=F.R, M=MTOT(), m=F.m;
   rows.push({k:'fact',t:'תשואה',x:m.cost?`התיק ${sgn(m.pnl)} (${spct(m.pnlPct)}) מול מחיר הקנייה${F.vd?`, ומול סך ההפקדות ${sgn(F.vd.diff)} (${spct(F.vd.pct)})`:''}. זו תשואה מול מה ששילמת ומה שהפקדת, לא מול השוק, ולכן היא לא אומרת אם התיק עשה יותר או פחות מהשוק.`:'אין מחירי קנייה, ולכן אין חישוב תשואה.',nav:F.vd?{t:'history',l:ANAV.history}:null});
   if(M>0){const parts=[]; if(F.depS!=null)parts.push(`הפקדת ${F.monthName} למניות (${ils(+S.monthly)}) ${F.depS?'סומנה':'עוד לא סומנה'}`); if(F.depI!=null)parts.push(`הפקדת ${F.monthName} למדדים (${ils(+S.monthlyIdx)}) ${F.depI?'סומנה':'עוד לא סומנה'}`);
-    if(F.queue&&F.queue.n)parts.push(`${F.queue.n} ניירות בתור להגדלה${F.queue.afford.length?`, ביתרה של ${ils(F.queue.bal)} אפשר לקנות עכשיו את ${F.queue.afford.slice(0,3).join(', ')}`:''}`);
+    if(F.queue&&F.queue.n)parts.push(`${F.queue.n} ניירות ברשימת ההגדלה שלך${F.queue.first?`, הבא ברשימה: ${F.queue.first}`:''}`);   // 1.12 (the court): no "can buy" sentence
     rows.push({k:(F.depS===false||F.depI===false)?'warn':'ok',t:'הפקדה חודשית',x:parts.join('. ')+'.',nav:{t:'plan',l:ANAV.plan}})}
   else rows.push({k:'unset',t:'הפקדה חודשית',x:'לא הוגדר סכום הפקדה חודשי.',nav:{t:'plan',l:ANAV.plan}});
   if(F.tsum>0){const off=F.groups.filter(g=>g.off).sort((a,b)=>Math.abs(b.dev)-Math.abs(a.dev));
@@ -11909,6 +11908,10 @@ function monthsOf(kind,key){
 // result of a run of months, measured from the month-end before the first month that has data
 function resultOf(S,months){
   let have=months.filter(m=>S[m]); if(have.length&&!S[ymAdd(have[0],-1)]&&S[have[0]].nostart)have=have.slice(1);   // its start is not known
+  // 1.12 (the court's review): a month that starts from nothing and ends with more than twice the money put in it is the month the
+  // holdings were entered, not a gain (November showed the whole portfolio, +₪24,092, as its result). Its start is not known either;
+  // an empty month before it (₪0, nothing put in) is no month of the portfolio at all
+  while(have.length&&(S[have[0]].val<1&&S[have[0]].dep<1||entered(S,have[0])))have=have.slice(1);
   if(!have.length)return {ok:false};
   const f=have[0], l=have[have.length-1], prev=S[ymAdd(f,-1)], base=prev||{val:0,dep:0}, end=S[l];
   const gain=(end.val-end.dep)-(base.val-base.dep), dep=end.dep-base.dep;
@@ -11920,6 +11923,7 @@ function resultOf(S,months){
   const den=base.val+w, own=k===1&&end.up&&end.ret!=null;
   return {ok:true,first:f,last:l,gain,dep,start:base.val,end:end.val,pct:own?end.ret:den>0?gain/den*100:null,fromZero:!prev,cut:f!==months[0],cur:!!end.now,have};
 }
+function entered(S,m){const p=S[ymAdd(m,-1)], e=S[m], v0=p?p.val:0, d=e.dep-(p?p.dep:0); return !e.up&&v0<1&&e.val>1&&e.val>2*Math.max(d,0)}
 const monthRows=(S,months)=>months.filter(m=>S[m]).map(m=>({ym:m,...resultOf(S,[m])})).filter(r=>r.ok);
 function pxAt(sym,ym){ if(ym===ymNow())return (Q.prices||{})[sym]??null; if(!PX||!PX.months)return null; const i=PX.months.indexOf(ym); return i<0?null:((PX.px[sym]||[])[i]??null) }
 // What each holding added in shekels between the month-end before `f` and the end of `l`. Month by month: the quantity
@@ -12168,7 +12172,7 @@ function buildWeek(endT){
   return {...hd,period:`${dFull(from)} עד ${dFull(to)}`,blocks:B};
 }
 function monthBlocks(S,ym,embedded){
-  const r=resultOf(S,[ym]), B=[]; if(!r.ok)return [{t:'empty',text:'אין נתונים לחודש הזה.'}];
+  const r=resultOf(S,[ym]), B=[]; if(!r.ok)return [{t:'empty',text:S[ym]&&entered(S,ym)?'בחודש הזה הוזן התיק, ולכן אין לו תוצאה: לא ידוע כמה היו שוות ההחזקות בתחילתו. החודש הבא נמדד ממנו.':'אין נתונים לחודש הזה.'}];
   const all=monthRows(S,Object.keys(S).sort()), rank=all.filter(x=>!x.cur||x.ym===ym).slice().sort((a,b)=>b.gain-a.gain).findIndex(x=>x.ym===ym)+1;
   const ch=holdChanges(ym,ym), top=ch[0], bot=ch[ch.length-1], live=!!(r.cur&&!embedded), m=embedded?null:mAllNow();
   const verdict=`${r.cur?'החודש עומד כרגע על':'החודש הסתיים עם'} ${r.gain>=0?'רווח':'הפסד'} של ${ils(Math.abs(r.gain))}`+(r.dep>0.5?`, בלי לספור ${ils(r.dep)} שהופקדו.`:'.')+(all.length>1?` זה מקום ${rank} מתוך ${all.length} החודשים שבנתונים.`:'')+(top&&top.ils>0?` התרומה הגדולה ביותר: ${top.sym}.`:'')+(bot&&bot.ils<0?` ההכבדה הגדולה ביותר: ${bot.sym}.`:'');
@@ -20826,6 +20830,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-01.5',at:'2026-12-01',k:'fix',t:'החודש שבו הוזן התיק לא נספר כרווח',d:'בדוח החודשי, נובמבר הוצג כרווח של כל שווי התיק, כי באותו חודש הוזנו ההחזקות. חודש כזה מוצג עכשיו בלי תוצאה, והחודש שאחריו נמדד ממנו. בנוסף, ההתראות והסיכום כבר לא אומרים מה אפשר לקנות עם המזומן; הם מציינים רק את הנייר הבא ברשימה שלך.',go:'reps'},
   {v:'2026-12-01.4',at:'2026-12-01',k:'fix',t:'שמות באנגלית בתוך משפט בעברית לא מתהפכים',d:'סימול כמו NVDA או RKLB בתוך משפט בעברית עומד עכשיו בפני עצמו, כך שהנקודה, הפסיק או המספר שאחריו נשארים במקום הנכון. לפני זה "בגלל NVDA ו-RKLB. 5 נושאים" הוצג כ-"ו-5 .RKLB". התיקון חל על כל הדפים.',go:'ov'},
   {v:'2026-12-01.3',at:'2026-12-01',k:'change',t:'פחות חזרות במסכים',d:'בתוכנית ההפקדה המזומן מופיע פעם אחת, והפקדה חד-פעמית מוסיפים מהכפתור של החשבון. בהגדרות, התזכורת לדוח השנתי מופיעה פעם אחת.',go:'plan'},
   {v:'2026-12-01.2',at:'2026-12-01',k:'fix',t:'אבטחה: כניסה והרשאות',d:'כניסה לחשבון נעצרת לרבע שעה אחרי 8 ניסיונות שגויים. החלפת סיסמה מנתקת את שאר המכשירים.',go:'ov'},

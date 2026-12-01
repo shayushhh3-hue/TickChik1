@@ -12,7 +12,7 @@ const dayAgo=k=>new Date(Date.now()-k*864e5).toLocaleDateString('en-CA',{timeZon
 const G={P:null,Q:null,HS:null,DY:null,DRAFT:null,PLD:null,S:null,NAMEOF:{},FUNDOF:{},
   acctIds:()=>['exc','blink'], acctCcy:a=>a==='blink'?'USD':'ILS'};
 const F=load(['GROUPS','NAMEOF','isFundLike','effGroup','allDep','ilDay','usdRate','depNet','stmtDay','markDay','coveredBy','planOpen','planDepExtra','depTotal','feesOf',
-  'planAdj','resetAdj','mAllNow','model','planDeposit','project','ymAdd','resultOf','realizedOf','CR_DAY','crisisInfo','historyWithTx',
+  'planAdj','resetAdj','mAllNow','model','planDeposit','project','ymAdd','entered','resultOf','realizedOf','CR_DAY','crisisInfo','historyWithTx',
   'numOr','ymNow','upMonths','fxOfMonth','savedBefore','upCovers','planCovered','planExtraList','depUp','monthSeries','acctOpens','pots','potOutQ','potOutSnap','potFlowRec','potFlowList','potFlowTotal','monRows','seriesMap','depBumps','dailyBumped','dateBack','knownDay','ccyOfPos','rateOf','CCYHE','CCYSYM','fmtPx','pxLag','pxLagInfo','dayOfIso','HDAY',
   'fxAvg','costBasis','realizedIls','divNetIls','decompOf','dollarCost','monthFlow','planActual','DIV_WH','divHistory'],G,['allBuy']);
 const plan=(deposits=[],purchases=[])=>{G.PLD={deposits,purchases,idx:{deposits:[],purchases:[]}}};
@@ -315,6 +315,11 @@ test('a period\'s result: the change in value less the change in deposits; the r
   // one month from a table uploaded from the app keeps the app's own return
   near(F.resultOf({...S,'2026-02':{val:1300,dep:1200,ret:7.5,up:true}},['2026-02']).pct,7.5);
   assert.equal(F.resultOf(S,['2025-05']).ok,false);
+  // 1.12 (the court): the month the holdings were entered (from ₪0 to 24,592 with 500 put in) is not a gain of 24,092;
+  // its start is not known, so it has no result and the next month is measured from it
+  const E={'2026-10':{val:0,dep:0},'2026-11':{val:24592,dep:500},'2026-12':{val:24897,dep:500}};
+  assert.equal(F.resultOf(E,['2026-11']).ok,false); const d=F.resultOf(E,['2026-12']); near(d.gain,305);
+  const y=F.resultOf(E,['2026-10','2026-11','2026-12']); assert.equal(y.first,'2026-12'); near(y.gain,305);
 });
 
 test('a monthly table without years: the latest month is the latest one up to today, back one month at a time', ()=>{
@@ -364,8 +369,9 @@ test('the months: a table uploaded from an app, its own returns, and the money i
   // a month with no row of its own still has its money in: the months before it count it in their deposits so far
   G.HS.accounts[0].deposits=[{date:m(1)+'-10',amount:5000,ccy:'ILS'}]; G.HS.depIlsNow=5000; G.HS.accounts[0].monthly=up.slice(0,2);   // the table ends at month -2
   S=F.monthSeries(); near(S.find(r=>r.ym===m(2)).dep,10000,0.01,'month -1 has no row, but its ₪5,000 is not counted before it'); near(S[S.length-1].flow,0);
-  // the reports of someone whose only month is this one: from the start, as before
-  G.HS={depIlsNow:0,monthly:[],accounts:[]}; const M=F.seriesMap(); assert.deepEqual(Object.keys(M),[cur]); assert.equal(M[cur].nostart,undefined); assert.equal(F.resultOf(M,[cur]).ok,true);
+  // the reports of someone whose only month is this one, with holdings and no money put in: the month the portfolio was
+  // entered, so no result (1.12, the court: its whole value is not a gain); with the money in that explains it, from the start
+  G.HS={depIlsNow:0,monthly:[],accounts:[]}; const M=F.seriesMap(); assert.deepEqual(Object.keys(M),[cur]); assert.equal(M[cur].nostart,undefined); assert.equal(F.resultOf(M,[cur]).ok,M[cur].val<1||M[cur].val<=2*M[cur].dep);
   G.HS=null; G.P=null; G.Q=null;
 });
 
