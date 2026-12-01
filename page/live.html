@@ -9982,7 +9982,7 @@ function renderDesk(m,A){
   // 10.11 (the owner): the day's updates moved from the home to התראות (#alToday); the home's #kToday stays empty
   try{const el=$('kToday'), al=$('alToday'), ae=$('alTodayE'); const h=noPf()?'':todayH(m,A,{noNews:true}); if(el){el.hidden=true; setH(el,'')} if(al){al.hidden=!h; setH(al,h)} if(ae)ae.hidden=!!h}catch(e){console.error(e)}
   const sec=$('deskSec'); if(!sec)return; sec.hidden=false; {const a=$('anaSec'); if(a)a.hidden=false}
-  const nC=A.filter(a=>a[0]==='crit').length, nW=A.filter(a=>a[0]==='warn').length;
+  const AH=A.filter(a=>!HOMECAT.has(a[1])&&!ackd(a)), nC=AH.filter(a=>a[0]==='crit').length, nW=AH.filter(a=>a[0]==='warn').length;   // 1.12: as the check card (bChk)
   let s;
   if(m.hasDay&&m.dayPct!=null){
     const up=m.dayIls>=0, top=m.pos.filter(p=>p.dayPct!=null&&(up?p.dayIls>0:p.dayIls<0)).sort((a,b)=>up?b.dayIls-a.dayIls:a.dayIls-b.dayIls).slice(0,2);
@@ -15589,7 +15589,7 @@ function renderAlertInbox(){
   const att=L.filter(a=>plUnread(a)&&a.lv!=='upd'), upd=L.filter(a=>plUnread(a)&&a.lv==='upd'), rd=L.filter(a=>!plUnread(a));
   const grp=(t,A)=>A.length?`<div class="al-g"><h4 class="al-gh">${t} <span class="agn">${A.length}</span></h4><div class="al-list">${A.map(alRow).join('')}</div></div>`:'';
   // 30.11: five that ask for attention, the rest of them on request; the updates folded
-  const AMAX=5, attH=att.length?`<div class="al-g"><h4 class="al-gh">דורש תשומת לב <span class="agn">${att.length}</span></h4><div class="al-list">${(ALMORE?att:att.slice(0,AMAX)).map(alRow).join('')}</div>${att.length>AMAX?`<button type="button" class="btn sm al-more" data-almore="1" aria-expanded="${ALMORE}">${ALMORE?'להציג פחות':`עוד ${att.length-AMAX} שדורשות תשומת לב`}</button>`:''}</div>`:'';
+  const AMAX=5, attH=att.length?`<div class="al-g"><h4 class="al-gh">חדש שלא קראת <span class="agn">${att.length}</span></h4><div class="al-list">${(ALMORE?att:att.slice(0,AMAX)).map(alRow).join('')}</div>${att.length>AMAX?`<button type="button" class="btn sm al-more" data-almore="1" aria-expanded="${ALMORE}">${ALMORE?'להציג פחות':`עוד ${att.length-AMAX} שלא קראת`}</button>`:''}</div>`:'';
   const updH=upd.length?`<details class="al-g al-rd al-up"${ALUP||(ALF==='unread'&&!att.length)||(()=>{try{return localStorage.getItem('tr_pt_all')==='1'}catch(e){return false}})()?' open':''}><summary class="al-gh">עדכונים על אירועים שכבר ראית <span class="agn">${upd.length}</span></summary><div class="al-list">${upd.map(alRow).join('')}</div></details>`:'';
   const h=msg?`<p class="al-empty">${msg}</p>`:(L.length?'':'<p class="al-empty">אין התראות בסינון הזה.</p>')+attH+updH
     +(rd.length?`<details class="al-g al-rd"${ALRD||ALF==='saved'||(!att.length&&!upd.length)?' open':''}><summary class="al-gh">נקראו <span class="agn">${rd.length}</span></summary><div class="al-list">${rd.map(alRow).join('')}</div></details>`:'');
@@ -15606,7 +15606,7 @@ document.addEventListener('click',ev=>{const t=ev.target; if(!t.closest)return;
   if(t.closest('#alReadAll')){for(const a of plItems())if(plUnread(a))plSet(a.k,'r',a.ver||1); try{plRender(mAllNow())}catch(e){} return}});
 function stPlace(){}   // 11.11: no icons over צ׳יקו to place
 // a critical alert: a banner at the top, once per version, not in the quiet hours (unless allowed)
-function plBanner(){const el=$('plBan'); if(!el)return; const pr=plPrefs(), a=plItems().filter(x=>x.lv==='crit'&&plFloat(x)&&!(plSt()[x.k]||{}).b).sort(plSort)[0];
+function plBanner(){const el=$('plBan'); if(!el)return; const pr=plPrefs(), a=plItems().filter(x=>x.lv==='crit'&&x.rules&&plFloat(x)&&!(plSt()[x.k]||{}).b).sort(plSort)[0];
   if(!a||(plQuiet(pr)&&!pr.critQuiet)||!$('plSheet').hidden){el.hidden=true; return}
   el.hidden=false; el.dataset.plk=a.k; setH($('plBanT'),`<b>התראה קריטית:</b> ${esc(a.title)}`)}
 // the sheet of one alert: from an icon, the banner, a notification on the phone, or the home's list
@@ -20850,6 +20850,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-01.14',at:'2026-12-01',k:'change',t:'פחות אזעקות, מונה אחד',d:'הפס האדום "התראה קריטית" מופיע רק כשאחד הכללים שלך נחצה, לא בגלל ידיעה בחדשות. בבית, מספר הנושאים לבדיקה זהה למה שכרטיס הבדיקה מראה. ובהתראות, חדשות שעוד לא קראת נקראות "חדש שלא קראת" ולא "דורש תשומת לב".',go:'news'},
   {v:'2026-12-01.13',at:'2026-12-01',k:'fix',t:'שווי התיק הוא תמיד כל התיק',d:'כשבבית בחרת "מניות" או "קרנות", המסך "תיק" הראה תחת "שווי התיק" רק את החלק הזה. עכשיו הוא מראה את כל התיק. בבית, בתצוגה מסוננת, הגרף של כל התיק כבר לא מופיע מתחת למספר של החלק. והאחוז של כל נייר במפת החום הוא מכל התיק, כמו בהתראות.',go:'mine'},
   {v:'2026-12-01.12',at:'2026-12-01',k:'fix',t:'תוצאת החודש בלי רווח שלא היה',d:'סוף החודש שעבר נשמר בדוחות בלי המזומן של תוכנית ההפקדה, ולכן דצמבר הראה רווח של כ-₪475 שלא היה. עכשיו כל חודש נמדד לפי השווי המלא, כמו החודש הנוכחי.',go:'reps'},
   {v:'2026-12-01.11',at:'2026-12-01',k:'add',t:'קישור "דלג לתוכן"',d:'מי שמנווט עם המקלדת רואה ב-Tab הראשון כפתור "דלג לתוכן". Enter מדלג על התפריט ומגיע ישר לתוכן של המסך. בלי מקלדת הכפתור לא נראה.',go:'ov'},
