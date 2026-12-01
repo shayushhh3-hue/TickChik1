@@ -15784,7 +15784,7 @@ document.addEventListener('submit',async ev=>{const f=ev.target; if(!f||f.id!=='
   try{const fx=Q&&Q.usdIls||0, P2=JSON.parse(JSON.stringify(P)); let nCost=0, nEst=0;
     for(const r of f.querySelectorAll('.wz-r')){const sym=r.dataset.sym, est=r.querySelector('[data-wz="est"]').checked, pxIn=+r.querySelector('[data-wz="px"]').value||0, at=r.querySelector('[data-wz="at"]').value||'';
       const pr=(()=>{try{return priceOf(sym)}catch(e){return null}})(), px=est?(pr&&pr.px>0?pr.px:0):pxIn; if(!(px>0))continue;
-      for(const p of P2.positions){if(p.sym!==sym||p.costIls!=null||p.costUsd!=null)continue; const il=p.ccy==='ILS'; if(il){p.costIls=Math.round(p.qty*px*100)/100} else {p.costUsd=Math.round(p.qty*px*100)/100; p.costIls=fx?Math.round(p.qty*px*fx*100)/100:null} p.costEst=est||!il; p.costSrc=est?'wiz-est':'wiz'; if(at)p.buyAt=at+'-01'; nCost++; if(est)nEst++}}
+      for(const p of P2.positions){if(p.sym!==sym||p.costIls!=null||p.costUsd!=null)continue; const il=p.ccy==='ILS'; if(il){p.costIls=Math.round(p.qty*px*100)/100} else {const fm=!est&&at?(fxOfMonth(at)||fxEndOf(at)):null, f1=fm||fx; p.costUsd=Math.round(p.qty*px*100)/100; p.costIls=f1?Math.round(p.qty*px*f1*100)/100:null; p.costEst=est||!fm} if(il)p.costEst=est; p.costSrc=est?'wiz-est':'wiz'; if(at)p.buyAt=at+'-01'; nCost++; if(est)nEst++}}
     const depEl=f.querySelector('[data-wz="dep"]'), depVal=f.querySelector('[data-wz="depVal"]'), depAt=f.querySelector('[data-wz="depAt"]'); let dep=0, depEst=false;
     if(depEl){if(depVal&&depVal.checked){dep=Math.round((mAllNow()||{total:0}).total); depEst=true} else dep=+depEl.value||0}
     if(nCost){await pset('portfolio',P2); P=P2; if(!dDirty)DRAFT=draftFromP()}
@@ -20850,6 +20850,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-01.15',at:'2026-12-01',k:'fix',t:'מחיר קנייה בדולרים לפי השער של אותו חודש',d:'בהשלמת מחירי הקנייה, נייר דולרי שכתבת לו מחיר וחודש מומר לשקלים לפי שער הדולר של אותו חודש, ולא מסומן יותר כמשוער. בלי חודש הוא מומר לפי השער של היום ומסומן משוער, כמו קודם.',go:'mine'},
   {v:'2026-12-01.15',at:'2026-12-01',k:'change',t:'טקסט קטן גדל ל-12 לפחות',d:'כל הטקסטים שהיו קטנים מ-12 פיקסלים גדלו ל-12: צירי הגרפים, השנה מתחת לחודש בתוכנית, "למה?", תוויות ומונים. נשארו קטנים רק האותיות בתוך הלוגואים, מרכז עוגת הפיזור הקטנה וריבועי מפת החום, שגודלם מותאם לריבוע.',go:'ov'},
   {v:'2026-12-01.14',at:'2026-12-01',k:'change',t:'פחות אזעקות, מונה אחד',d:'הפס האדום "התראה קריטית" מופיע רק כשאחד הכללים שלך נחצה, לא בגלל ידיעה בחדשות. בבית, מספר הנושאים לבדיקה זהה למה שכרטיס הבדיקה מראה. ובהתראות, חדשות שעוד לא קראת נקראות "חדש שלא קראת" ולא "דורש תשומת לב".',go:'news'},
   {v:'2026-12-01.13',at:'2026-12-01',k:'fix',t:'שווי התיק הוא תמיד כל התיק',d:'כשבבית בחרת "מניות" או "קרנות", המסך "תיק" הראה תחת "שווי התיק" רק את החלק הזה. עכשיו הוא מראה את כל התיק. בבית, בתצוגה מסוננת, הגרף של כל התיק כבר לא מופיע מתחת למספר של החלק. והאחוז של כל נייר במפת החום הוא מכל התיק, כמו בהתראות.',go:'mine'},
