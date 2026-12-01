@@ -104,7 +104,7 @@ html body [data-pane="plan"] #planRowsP td.num{text-align:end;white-space:nowrap
   --line:#E7E5F3; --accent:#7C3AED; --accent-ink:#6D28D9; --accent-soft:#F1EBFF; --on-accent:#FFFFFF; --focus:#7C3AED;
   --gain:#13773A; --loss:#C81E1E;   /* 12.11: a shade deeper, 4.5:1 also on the tinted tiles (the green was 4.3–4.45 there, the red 4.3) */
   --ok-c:#16A34A; --ok-bg:#E7F8EE; --ok-ink:#166534;
-  --warn-c:#F59E0B; --warn-bg:#FFF4DB; --warn:#7A4A00;
+  --warn-c:#F59E0B; --warn-bg:#FFF4DB; --warn:#7A4A00; --field-line:#8D8AAE;
   --crit-c:#DC2626; --crit-bg:#FDEAEA; --crit-ink:#991B1B;
   --info-c:#7C3AED; --info-bg:#F1EBFF; --info-ink:#5B21B6;
   --bar-up:#22C55E; --bar-down:#EF4444;
@@ -154,7 +154,7 @@ h3{font-size:15px;font-weight:600;margin:0}
 .ht .n{font-family:var(--display);font-weight:600;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.2}
 .ht .htx{display:flex;flex-direction:column;align-items:center}
 .ht small{font-size:10px;opacity:.85}
-.ht.dk{color:#fff}
+.ht.dk{color:#fff} html[data-theme="dark"] .ht.dk{color:#07071A}
 /* 29.11 (the owner: "עם לוגואים ואייקונים של החברות"): the company's logo on every square big enough to hold it */
 .hlgw{display:block;flex:none;margin-bottom:3px}
 .hlgw.solo{margin:0}
@@ -189,6 +189,12 @@ body.hidenum .hpie .hp-m{filter:blur(7px)}
 .chip:hover{background:var(--sunk)}
 .chip[aria-pressed="true"]{background:var(--blue);color:#fff}
 .chip:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+/* 1.12 (the owner: "כן תבצע את הנגישות", the accessibility review): a chosen chip is filled with the focus colour, so its
+   ring went unseen (1:1): outside it, in the text colour. The fields' frames at 3:1 (they stay as they are while typed in).
+   The "למה?" button keeps its look and takes a 44px finger */
+html body .chip[aria-pressed="true"]:focus-visible,html body [role="tab"][aria-selected="true"]:focus-visible{outline:2px solid var(--ink)!important;outline-offset:2px!important}
+html body :is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden],[type=color],[type=file]),textarea,select):not(:focus){border-color:var(--field-line)!important}
+.whybtn{position:relative} .whybtn::after{content:'';position:absolute;inset:-11px -2px}
 
 /* ---- top block ---- */
 .hero{background:transparent;color:var(--ink);border:0;border-radius:24px;box-shadow:none;display:flex;flex-direction:column;overflow:visible}
@@ -2391,7 +2397,7 @@ html[data-theme="dark"]{color-scheme:dark;
   --accent-soft:#221F4D; --on-accent:#FFFFFF; --focus:#C4B5FD;
   --gain:#4ADE80; --loss:#F87171;
   --ok-c:#22C55E; --ok-bg:#0F2A1E; --ok-ink:#86EFAC;
-  --warn-c:#F59E0B; --warn-bg:#2E2412; --warn:#FCD34D;
+  --warn-c:#F59E0B; --warn-bg:#2E2412; --warn:#FCD34D; --field-line:#6E6CA8;
   --crit-c:#EF4444; --crit-bg:#341719; --crit-ink:#FCA5A5;
   --info-c:#8B5CF6; --info-bg:#221F4D; --info-ink:#C4B5FD;
   --bar-up:#22C55E; --bar-down:#EF4444; --s1:#A78BFA; --s2:#2DD4BF; --grid:#2A2B5C;
@@ -2654,7 +2660,7 @@ html[data-theme="dark"] .trk[aria-pressed="true"]{background:rgb(139 92 246 / .1
 .dvtabs .chip{flex:1 0 auto;padding-inline:12px;justify-content:center;border:0;background:transparent;min-height:38px;font-size:14px;font-weight:600;color:var(--ink2);border-radius:999px;white-space:nowrap}
 .dvtabs .chip[aria-pressed="true"]{background:var(--grad,var(--accent));color:#fff}
 .dvtabs .dv-n:not(:empty){display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-inline-start:6px;border-radius:999px;background:rgb(124 58 237 / .14);font-size:12px}
-.dvtabs .chip[aria-pressed="true"] .dv-n{background:rgb(255 255 255 / .25)}
+.dvtabs .chip[aria-pressed="true"] .dv-n{background:rgb(0 0 0 / .28)}
 .dv-off{display:none!important} @media (max-width:440px){#dvTabs .chip{padding-inline:6px;font-size:13px}}
 /* 30.10: the stories. A circle per security with something new (a reading that matters, a big day, a price that was set,
    the dollar): a halo while it is unread, grey once seen. Over צ׳יקו up to three of them and the count; in "חיבור למציאות" the
@@ -4380,7 +4386,7 @@ html body[data-page="overview"] #ovTabs#ovTabs button.ov-here{background:var(--a
   html body table.pf .ps-n{white-space:normal;overflow:visible;text-overflow:clip}   /* 17.11: a holding's long name wraps on a 320px phone, not cut */
   html body #riskAns .ma-v{display:flex;align-items:baseline;gap:8px}
   html body #riskAns .ra-sc{font-size:34px;font-weight:700}
-  html body #riskAns .ra-sc.warn{color:var(--warn-c)} html body #riskAns .ra-sc.crit{color:var(--loss)}
+  html body #riskAns .ra-sc.warn{color:var(--warn)} html body #riskAns .ra-sc.crit{color:var(--loss)}
   html body #riskAns .ra-of{font-size:15px;font-weight:500;color:var(--ink2)}
   html body #desk>:is(.dk-h,.dk-more){display:none!important}
   html body #desk .dk-trust.warn{padding:8px 12px!important}
@@ -13251,7 +13257,7 @@ function heatRender(){
     const words=name.split(/\s+/), two=name.length>9&&words.length>1, per=two?Math.min(...words.slice(1).map((_,i)=>Math.max(words.slice(0,i+1).join(' ').length,words.slice(i+1).join(' ').length))):name.length, tiny=w<24||h<24, link=SECKEY.test(p.sym)&&!tiny, slim=Math.min(w,h)<44;
     let has=false; try{has=!!(lgPos(p.sym)||(/^TLV:/.test(p.sym)&&lgPos(p.sym.slice(4))))}catch(e){}
     const inner=`<span class="hin"><span class="hlgw">${logoHtml(p.sym)}</span><span class="htx"><b dir="auto"${two?` class="w2" style="max-width:${(per*0.68).toFixed(1)}em"`:''}>${esc(name)}</b><span class="n hp" dir="ltr">${esc(pct)}</span><small class="n" dir="ltr">${sh}%</small></span></span>`;
-    return `<div class="ht${slim?' sm':''}${mix>=55&&!flat?' dk':''}${link?' secl':''}" data-pl="${c==null?'none':flat?'flat':c>0?'up':'down'}"${has?' data-lg="1"':''} ${link?`data-sec="${esc(p.sym)}" role="link" tabindex="0"`:'role="img"'} aria-label="${esc(aria)}" title="${esc(aria)}" style="left:${(x/W*100).toFixed(3)}%;top:${(y/H*100).toFixed(3)}%;width:${(w/W*100).toFixed(3)}%;height:${(h/H*100).toFixed(3)}%;background:${col}">${inner}</div>`}).join('');
+    return `<div class="ht${slim?' sm':''}${mix>=(themeDark()?55:88)&&!flat?' dk':''}${link?' secl':''}" data-pl="${c==null?'none':flat?'flat':c>0?'up':'down'}"${has?' data-lg="1"':''} ${link?`data-sec="${esc(p.sym)}" role="link" tabindex="0"`:'role="img"'} aria-label="${esc(aria)}" title="${esc(aria)}" style="left:${(x/W*100).toFixed(3)}%;top:${(y/H*100).toFixed(3)}%;width:${(w/W*100).toFixed(3)}%;height:${(h/H*100).toFixed(3)}%;background:${col}">${inner}</div>`}).join('');
   try{heatFit(box)}catch(e){console.error(e)}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-heatk]'); if(!b)return; HEATK=b.dataset.heatk; heatRender()});
 {const hb=$('heatMap'), again=()=>{if(hb&&hb.clientWidth>0&&Math.abs(hb.clientWidth-HEATW)>8)try{heatRender()}catch(e){console.error(e)}};
@@ -20830,6 +20836,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-01.7',at:'2026-12-01',k:'fix',t:'נגישות: מקלדת, ניגודיות ושדות',d:'כפתור בחירה שנבחר מראה מסגרת ברורה כשמגיעים אליו במקלדת. במסך הכניסה המקלדת נשארת בטופס ולא בורחת לאתר שמאחוריו. המסגרות של שדות ההקלדה נראות. הטקסט במפת החום קריא גם על ריבוע בהיר, ציון בריאות התיק בכתום כהה וקריא, ומונה האחזקות בולט יותר. כפתור "למה?" קל יותר ללחיצה באצבע.',go:'ov'},
   {v:'2026-12-01.6',at:'2026-12-01',k:'fix',t:'ייצוא PDF עובד שוב',d:'מהבוקר ייצוא של דוחות ל-PDF לא עבד, בגלל תקלה בבניית האתר. זה תוקן. במפת הקשרים בטלפון, הכרטיסים כבר לא חורגים מהמסגרת.',go:'reps'},
   {v:'2026-12-01.5',at:'2026-12-01',k:'fix',t:'החודש שבו הוזן התיק לא נספר כרווח',d:'בדוח החודשי, נובמבר הוצג כרווח של כל שווי התיק, כי באותו חודש הוזנו ההחזקות. חודש כזה מוצג עכשיו בלי תוצאה, והחודש שאחריו נמדד ממנו. בנוסף, ההתראות והסיכום כבר לא אומרים מה אפשר לקנות עם המזומן; הם מציינים רק את הנייר הבא ברשימה שלך.',go:'reps'},
   {v:'2026-12-01.4',at:'2026-12-01',k:'fix',t:'שמות באנגלית בתוך משפט בעברית לא מתהפכים',d:'סימול כמו NVDA או RKLB בתוך משפט בעברית עומד עכשיו בפני עצמו, כך שהנקודה, הפסיק או המספר שאחריו נשארים במקום הנכון. לפני זה "בגלל NVDA ו-RKLB. 5 נושאים" הוצג כ-"ו-5 .RKLB". התיקון חל על כל הדפים.',go:'ov'},

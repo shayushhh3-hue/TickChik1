@@ -38,7 +38,7 @@ async function call(method,url,body,signal){
 const CSS=`
 #tcGate{--g-bg:#F6F5FC;--g-surface:rgb(255 255 255 / .95);--g-ink:#14122E;--g-ink2:#44425F;--g-muted:#5F5D7C;--g-line:#D9D6EC;--g-accent:#7C3AED;--g-accent-ink:#6D28D9;--g-field:#FFFFFF;--g-err:#B91C1C;--g-up:#13773A;--g-down:#C81E1E;--g-ok:#0F6B33;--g-art:.34;--g-r1:#7C3AED;--g-r2:#2DD4BF;--g-r3:#A78BFA;--g-glow:.30;--g-teal:.22;--g-fill:.30;
   position:fixed;inset:0;z-index:1000;background:var(--g-bg);display:flex;align-items:center;justify-content:center;padding:24px;font-family:Heebo,"Segoe UI",Arial,sans-serif;direction:rtl;color:var(--g-ink);overflow:auto}
-html[data-theme="dark"] #tcGate{--g-bg:#07071A;--g-surface:rgb(17 18 51 / .93);--g-ink:#F4F3FF;--g-ink2:#C9C8E6;--g-muted:#A5A4CC;--g-line:#3A3C78;--g-accent:#7C3AED;--g-accent-ink:#B9A3FF;--g-field:#0B0B24;--g-err:#FCA5A5;--g-up:#4ADE80;--g-down:#F87171;--g-ok:#86EFAC;--g-art:.7;--g-r1:#8B5CF6;--g-r2:#2DD4BF;--g-r3:#C4B5FD;--g-glow:.46;--g-teal:.26;--g-fill:.42}
+html[data-theme="dark"] #tcGate{--g-field-line:#6E6CA8;--g-bg:#07071A;--g-surface:rgb(17 18 51 / .93);--g-ink:#F4F3FF;--g-ink2:#C9C8E6;--g-muted:#A5A4CC;--g-line:#3A3C78;--g-accent:#7C3AED;--g-accent-ink:#B9A3FF;--g-field:#0B0B24;--g-err:#FCA5A5;--g-up:#4ADE80;--g-down:#F87171;--g-ok:#86EFAC;--g-art:.7;--g-r1:#8B5CF6;--g-r2:#2DD4BF;--g-r3:#C4B5FD;--g-glow:.46;--g-teal:.26;--g-fill:.42}
 html[data-theme="dark"] #tcGate .bgx .vol{opacity:.34} html[data-theme="dark"] #tcGate .bgx .grid{opacity:.6} html[data-theme="dark"] #tcGate .bgx .ln{stroke:#8B5CF6;opacity:.95} html[data-theme="dark"] #tcGate .bgx .avg{opacity:.7}
 #tcGate .bgx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #tcGate .bgx svg{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -62,7 +62,7 @@ html[data-theme="dark"] #tcGate .bgx .vol{opacity:.34} html[data-theme="dark"] #
 #tcGate h1{margin:0;font-size:20px;line-height:1.25;color:var(--g-ink);text-align:center}
 #tcGate .sub{margin:0 0 10px;color:var(--g-muted);font-size:13px;line-height:1.4;text-align:center}
 #tcGate label{display:block;font-size:13px;color:var(--g-ink2);margin:8px 0 3px}
-#tcGate input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--g-line);border-radius:10px;background:var(--g-field);color:var(--g-ink)}
+#tcGate input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--g-field-line,#8D8AAE);border-radius:10px;background:var(--g-field);color:var(--g-ink)}
 #tcGate input:focus{outline:2px solid var(--g-accent-ink);outline-offset:1px;border-color:var(--g-accent-ink)}
 #tcGate input[type=email]{direction:ltr;text-align:left}
 #tcGate .btn{display:block;width:100%;min-height:44px;margin-top:14px;border:0;background:var(--g-accent);color:#fff;border-radius:10px;padding:9px 16px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
@@ -111,11 +111,16 @@ function gateArt(){
 // the drawing follows the screen when its shape changes (a phone turned on its side, a window pulled)
 let GATE_RS=0; try{addEventListener('resize',()=>{clearTimeout(GATE_RS); GATE_RS=setTimeout(()=>{const b=document.querySelector('#tcGate .bgx'); if(b)b.outerHTML=gateArt()},200)})}catch(e){}
 const GATE_MARK='<div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg></div>';
+// while the sign-in shows, the site behind it takes no focus (Tab left the form for the hidden tabs and menu); what the page
+// adds meanwhile too
+let GATE_MO=null;
+const gateInert=el=>{if(document.body)for(const c of document.body.children)if(c!==el&&c instanceof HTMLElement&&!c.inert&&!/^(SCRIPT|STYLE)$/.test(c.tagName)){c.inert=true; c.dataset.gateInert='1'}};
 function gateEl(){
   let el=document.getElementById('tcGate');
   if(!el){const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
     el=document.createElement('div');el.id='tcGate';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','tcGateH');
     (document.body||document.documentElement).appendChild(el)}
+  gateInert(el); if(!GATE_MO&&document.body){GATE_MO=new MutationObserver(()=>{const g=document.getElementById('tcGate'); if(g)gateInert(g)}); GATE_MO.observe(document.body,{childList:true})}
   return el;
 }
 let GATE_DONE=null, SIGNUP=false;
@@ -210,7 +215,7 @@ function showGate(kind,x={}){
   }
   el.innerHTML=`<div class="card">${head}<p class="err">${esc(x.err||'שגיאה')}</p><button class="btn" type="button" onclick="location.reload()">לנסות שוב</button></div>`;
 }
-function hideGate(){const el=document.getElementById('tcGate');if(el)el.remove()}
+function hideGate(){const el=document.getElementById('tcGate');if(el)el.remove(); if(GATE_MO){GATE_MO.disconnect(); GATE_MO=null} document.querySelectorAll('[data-gate-inert]').forEach(c=>{c.inert=false; delete c.dataset.gateInert})}
 
 // ---- live changes: one event stream; listeners per document and per collection ----
 const DOC_L=new Map(), COL_L=new Map();

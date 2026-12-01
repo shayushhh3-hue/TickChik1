@@ -2639,6 +2639,30 @@ test('1.12 an English name inside a Hebrew line is a piece of its own: the full 
     assert.deepEqual(pg.errs,[])}finally{await ctx.close()}
 });
 
+test('1.12 accessibility (the owner: "כן תבצע את הנגישות"): the sign-in keeps the focus, a chosen chip shows its ring, fields have a visible frame, the heat map and the health score are readable',T,async t=>{
+  if(skip())return t.skip('no browser');
+  { // signed out: the site behind the sign-in takes no focus, and gets it back after signing in
+    const ctx=await browser.newContext({viewport:{width:390,height:844},locale:'he-IL'}); const pg=await ctx.newPage(); pg.errs=[]; pg.on('pageerror',e=>pg.errs.push(e.message));
+    try{await pg.goto(U); await pg.waitForSelector('#tcLogin');
+      const r=await pg.evaluate(()=>({kids:[...document.body.children].filter(c=>c.id!=='tcGate'&&c instanceof HTMLElement&&!/^(SCRIPT|STYLE)$/.test(c.tagName)).map(c=>c.inert),bd:getComputedStyle([...document.querySelectorAll('#tcGate input')].find(x=>x!==document.activeElement)).borderTopColor}));
+      assert.ok(r.kids.length&&r.kids.every(Boolean),'everything behind the sign-in is inert: '+JSON.stringify(r.kids)); assert.ok(/^rgb\((141, 138, 174|110, 108, 168)\)$/.test(r.bd),'the frame of a field at 3:1: '+r.bd);
+      for(let k=0;k<12;k++)await pg.keyboard.press('Tab');
+      assert.ok(await pg.evaluate(()=>!!document.activeElement.closest('#tcGate')||document.activeElement===document.body),'Tab stays in the sign-in');
+      await pg.fill('#tcEmail','owner@example.com'); await pg.fill('#tcPass','owner-pass-123'); await pg.click('#tcLogin button');
+      await pg.waitForFunction(()=>!document.getElementById('tcGate'),null,{timeout:30000});
+      assert.equal(await pg.evaluate(()=>document.querySelectorAll('[inert],[data-gate-inert]').length),0,'nothing stays inert');
+      assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}
+  const {ctx,pg}=await open(390); try{ await pg.keyboard.press('Tab'); /* a keyboard user: the ring shows on focus */
+    const r=await pg.evaluate(()=>{const c=[...document.querySelectorAll('.chip[aria-pressed="true"]')].find(x=>x.offsetParent); c.focus(); const s=getComputedStyle(c);
+      const H=document.documentElement, th=H.dataset.theme, d=document.createElement('div'); d.className='ht dk'; document.body.append(d);
+      H.dataset.theme='light'; const lt=getComputedStyle(d).color; H.dataset.theme='dark'; const dk=getComputedStyle(d).color; H.dataset.theme=th; d.remove();
+      const i=document.createElement('input'); i.type='number'; document.body.append(i); const b=getComputedStyle(i).borderTopColor; i.remove();
+      return {off:s.outlineOffset,lt,dk,b,fv:c.matches(':focus-visible'),act:document.activeElement===c,vis:!!c.offsetParent,id:c.id||c.className,ol:s.outline}});
+    assert.equal(r.off,'2px','the ring of a chosen chip is outside it: '+JSON.stringify(r)); assert.equal(r.lt,'rgb(255, 255, 255)'); assert.equal(r.dk,'rgb(7, 7, 26)','dark text on a strong tile of the dark theme');
+    assert.ok(/^rgb\((141, 138, 174|110, 108, 168)\)$/.test(r.b),'a field\'s frame: '+r.b);
+    assert.deepEqual(pg.errs,[])}finally{await ctx.close()}
+});
+
 test('trust: a calculation on the user\'s assumption is never called a forecast; every "תחזית" on screen is a "not"',T,async t=>{
   if(skip())return t.skip('no browser');
   const {ctx,pg}=await open(1280); const seen9=[];
