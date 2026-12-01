@@ -4890,6 +4890,86 @@ body.home-clean[data-page="overview"] #holdSec .sec-v{display:none}
 @media (max-width:759px){#chatFab{display:none!important}}
 #dHdBell{position:relative} #dHdBell .bbadge{top:0;inset-inline-end:0}
 /* ===== end global ===== */
+/* ===== 1.12 the new design: the home on a phone (the clean home) ===== */
+#hmTodo,.in-av,.in-why,.hm-mix,.hold td.hpl,.hday-k{display:none}
+@media (max-width:759px){
+  /* the views' pills leave the home; the split is a row at its foot */
+  html body.home-clean[data-page="overview"] #ovTabs#ovTabs{display:none!important}
+  html body.home-clean[data-page="overview"] [data-pane="overview"] #hmMix{display:flex!important;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0 16px;margin:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:start;cursor:pointer}
+  html body.home-clean[data-page="overview"] #hmMix span{color:var(--muted);font-size:18px}
+  html body.home-clean[data-page="overview"] #hmMix:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  /* what is left to do this month, from the plan */
+  html body.home-clean[data-page="overview"] #hmTodo:not([hidden]){display:flex;flex-direction:column;gap:12px;margin:0 0 16px;padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);text-align:start}
+  html body.home-clean[data-page="overview"] #hmTodo h2{margin:0;font-size:13px;font-weight:600;color:var(--muted)}
+  html body.home-clean[data-page="overview"] #hmTodo h2:focus{outline:none}
+  html body.home-clean[data-page="overview"] #hmTodo .hmt-r{display:flex;align-items:center;gap:12px}
+  html body.home-clean[data-page="overview"] #hmTodo .hmt-t{flex:1;min-width:0}
+  html body.home-clean[data-page="overview"] #hmTodo .hmt-tr{display:block;font-size:12px;color:var(--muted)}
+  html body.home-clean[data-page="overview"] #hmTodo .hmt-m{font-size:16px;font-weight:600;line-height:1.35}
+  html body.home-clean[data-page="overview"] #hmTodo .hmt-s{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.4}
+  html body.home-clean[data-page="overview"] #hmTodo .hmt-b{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--accent);color:#fff;font:inherit;font-size:15px;font-weight:500;cursor:pointer}
+  html body.home-clean[data-page="overview"] #hmTodo .hmt-b.alt{background:var(--accent-soft);color:var(--accent-ink)}
+  html body.home-clean[data-page="overview"] #hmTodo .hmt-b:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  html body.home-clean[data-page="overview"] #hmTodo .hmt-ok{margin:0;font-size:15px;color:var(--ink2)}
+  html body.home-clean[data-page="overview"] #hmTodo .hmt-ok::before{content:"✓\00a0";color:var(--gain);font-weight:700}
+  /* the value card: lavender, the value large, today and the profit against the cost in one format, the chart inside */
+  html body.home-clean[data-page="overview"] .worth .big{font-size:34px!important;font-weight:700!important;line-height:1.1!important}
+  html body.home-clean[data-page="overview"] .worth .wgrid.wgrid{gap:0!important}
+  html body.home-clean[data-page="overview"] .worth .wgrid .wv.wv{display:flex!important;flex-direction:column!important;gap:6px!important;border-radius:0!important;border-bottom:0!important}
+  html body.home-clean[data-page="overview"] .worth .wgrid .wv.wv>*{order:3}
+  html body.home-clean[data-page="overview"] .worth .wgrid .wv.wv>#kTotal{order:0;margin-bottom:6px}
+  html body.home-clean[data-page="overview"] .worth .wgrid .wv.wv>#kKpis{order:1} html body.home-clean[data-page="overview"] .worth .wgrid .wv.wv>#kPnlK{order:2}
+  html body.home-clean[data-page="overview"] .worth :is(#kKpis,#kPnlK).kpis:not([hidden]){display:flex!important;flex-direction:column!important;gap:6px!important;margin:0!important}
+  html body.home-clean[data-page="overview"] .worth :is(#kKpis,#kPnlK) .kpi{display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;gap:2px 6px!important;width:100%;flex-basis:auto!important}
+  html body.home-clean[data-page="overview"] .worth #kKpis>.kpi:nth-child(2){display:none!important}   /* the week (or the 30 days) is not on the card */
+  html body.home-clean[data-page="overview"] .worth :is(#kKpis,#kPnlK) .kpi-k{order:0!important;margin-inline-end:auto!important;font-size:14px!important;font-weight:400!important;color:var(--ink2)!important}
+  html body.home-clean[data-page="overview"] .worth :is(#kKpis,#kPnlK) .kpi-s{order:1!important}
+  html body.home-clean[data-page="overview"] .worth :is(#kKpis,#kPnlK) .kpi-v{order:2!important}
+  html body.home-clean[data-page="overview"] .worth :is(#kKpis,#kPnlK) :is(.kpi-v,.kpi-s){font-size:14px!important;font-weight:600!important}
+  html body.home-clean[data-page="overview"] .worth :is(#kKpis,#kPnlK) .kpi-v.up::before{content:"▲\00a0"}
+  html body.home-clean[data-page="overview"] .worth :is(#kKpis,#kPnlK) .kpi-v.down::before{content:"▼\00a0"}
+  html body.home-clean[data-page="overview"] .worth :is(#kKpis,#kPnlK) .kpi-s::before{content:"·\00a0"}
+  html body.home-clean[data-page="overview"] .worth :is(#kKpis,#kPnlK) :is(.kpi-x,.kpi-add){order:4!important}
+  html body.home-clean[data-page="overview"] .worth :is(#kKpis,#kPnlK) .kpi-x{flex-basis:100%}
+  html body.home-clean[data-page="overview"] .worth #kWhy{display:none!important}
+  html body.home-clean[data-page="overview"] #wChart#wChart{background:var(--accent-soft)!important;border:1px solid var(--line)!important;border-top:0!important;border-bottom:0!important;border-radius:0!important;padding:2px 16px 0!important}
+  html body.home-clean[data-page="overview"] .worth .wch::before{content:""!important;display:block!important;height:1px;background:var(--line);margin:0 0 12px!important}
+  html body.home-clean[data-page="overview"] #wchH#wchH{background:var(--accent-soft)!important;border:1px solid var(--line)!important;border-top:0!important;border-radius:0 0 8px 8px!important;margin:0!important;padding:8px 16px 16px!important;gap:10px!important}
+  html body.home-clean[data-page="overview"] .worth #wchH #wChR{display:block!important;flex:none!important;height:auto!important;order:0!important;font-size:13px!important;font-weight:400!important;color:var(--ink2)!important;line-height:1.5}
+  html body.home-clean[data-page="overview"] .worth #wchH #wChR b{font-weight:600}
+  html body.home-clean[data-page="overview"] .worth #wChR .wr-dp{display:block;font-size:12px;color:var(--muted)}
+  html body.home-clean[data-page="overview"] .worth #wChR .wr-sep{display:none}
+  html body.home-clean[data-page="overview"] .worth #wLegD#wLegD{display:none!important}
+  html body.home-clean[data-page="overview"] .worth .wch-rg:not([hidden]){display:flex!important;gap:8px!important;width:100%}
+  html body.home-clean[data-page="overview"] .worth .wch-rg :is([data-wr="0.25"],[data-wr="6"],[data-wr="24"]){display:none!important}
+  html body.home-clean[data-page="overview"] .worth .wch-rg button{flex:1 1 0!important;min-height:44px!important;padding:0 6px!important;border:1px solid var(--line)!important;border-radius:999px!important;background:transparent!important;color:var(--ink2)!important;font-size:14px!important;font-weight:500!important}
+  html body.home-clean[data-page="overview"] .worth .wch-rg button[aria-pressed="true"]{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important;font-weight:600!important}
+  /* "מה קרה היום": צ׳יקו in the card, the sentence, and "למה?" (the whole card opens him) */
+  html body.home-clean[data-page="overview"] .insight.insight{display:flex!important;flex-direction:row!important;align-items:flex-start!important;gap:12px!important;padding:14px 16px!important;text-align:start!important}
+  html body.home-clean[data-page="overview"] .insight .in-av{display:inline-block!important;width:36px!important;height:36px!important;flex:none}
+  html body.home-clean[data-page="overview"] .insight .in-go{display:none!important}
+  html body.home-clean[data-page="overview"] .insight .in-t{display:flex!important;flex-direction:column!important;align-items:flex-start;gap:4px;flex:1;min-width:0}
+  html body.home-clean[data-page="overview"] .insight .in-t b{font-size:15px!important}
+  html body.home-clean[data-page="overview"] .insight .in-t .in-why{display:inline-flex!important;align-items:center;min-height:28px;color:var(--accent-ink)!important;font-weight:500!important;text-decoration:underline;text-underline-offset:3px}
+  /* the tiles: stocks, funds, cash (the dollars' tile is not on the home) */
+  html body.home-clean[data-page="overview"] #kindRow#kindRow{grid-template-columns:none!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;gap:8px!important}
+  html body.home-clean[data-page="overview"] #kindRow#kindRow .kt[data-k="usd"]{display:none!important}
+  html body.home-clean[data-page="overview"] #kindRow .kt{padding:12px!important}
+  /* the holdings: initials on lavender when a logo is missing; under each, its profit against its cost as a bar from the middle */
+  html body.home-clean[data-page="overview"] #holdSec .lg:not(.on):not(.rlon):not(.mono){background:var(--accent-soft)!important;box-shadow:none!important;color:var(--accent-ink)!important}
+  html body.home-clean[data-page="overview"] #holdSec .lg:not(.on):not(.rlon):not(.mono) i{color:var(--accent-ink)!important;font-weight:700}
+  html body.home-clean[data-page="overview"] .hold.lite tbody tr.hrow>td.hpl{display:flex!important;grid-column:1/-1;grid-row:3;align-items:center;gap:8px;padding:6px 0 0!important;border:0!important;background:none!important;min-width:0}
+  html body.home-clean[data-page="overview"] .hpl-b{position:relative;flex:1;height:8px;border-radius:999px;background:var(--line)}
+  html body.home-clean[data-page="overview"] .hpl-b::after{content:"";position:absolute;left:50%;top:-3px;width:2px;height:14px;margin-left:-1px;border-radius:1px;background:var(--ink2)}
+  html body.home-clean[data-page="overview"] .hpl-b i{position:absolute;top:0;bottom:0;border-radius:999px}
+  html body.home-clean[data-page="overview"] .hpl-b i.up{right:50%;background:var(--gain)}
+  html body.home-clean[data-page="overview"] .hpl-b i.down{left:50%;background:var(--loss)}
+  html body.home-clean[data-page="overview"] .hpl-t{flex:none;min-width:104px;font-size:12px;font-weight:600;text-align:end;direction:ltr;unicode-bidi:isolate}
+  html body.home-clean[data-page="overview"] .hpl-t .n{font-weight:600}
+  html body.home-clean[data-page="overview"] .hpl-t.nc{flex:1;color:var(--muted);font-weight:500;text-align:start;direction:rtl}
+  html body.home-clean[data-page="overview"] .hold.lite tbody .hday-k{display:inline!important;margin-inline-end:4px;font-size:12px;font-weight:500;color:var(--muted)}
+}
+/* ===== end the home ===== */
 </style>
 
 <div class="stbub" id="stBub" role="group" aria-label="התראות מעל צ׳יקו" hidden></div>
@@ -4970,6 +5050,7 @@ body.home-clean[data-page="overview"] #holdSec .sec-v{display:none}
         <!-- 11.11: the fourth of the clean card's row ("כרטיס נקי"); hidden in the other styles -->
         <button type="button" data-tab="mine" class="ov-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".2" stroke="none"/><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>הוסף נכסים</span></button>
       </nav>
+      <section class="hm-todo" id="hmTodo" aria-labelledby="hTodo" hidden></section>
       <div class="worth">
         <div class="mtick" id="mktTick" role="region" aria-label="השווקים עכשיו" hidden></div>
         <div class="wtop"><div class="k"><span id="kTotK">שווי התיק</span><button type="button" class="eye" id="kEye" aria-pressed="false" aria-label="להסתיר את הסכומים" title="להסתיר את הסכומים"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><span class="mchip" id="kMon" hidden></span></div>
@@ -5014,7 +5095,7 @@ body.home-clean[data-page="overview"] #holdSec .sec-v{display:none}
       <div class="row2" style="justify-content:flex-start"><button class="btn pri" type="button" data-tab="mine">הוסף תיק עכשיו</button><button class="btn" type="button" data-uxgo="tour">סיור של דקה באתר</button></div>
       <p class="note">התיק שלך גלוי רק לך. מה נשמר ומה נשלח מפורט בהגדרות, בחלק "פרטיות ונתונים".</p>
     </section>
-      <button type="button" class="insight" id="insightBar" hidden><span class="in-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6" fill="currentColor" fill-opacity=".22" stroke="none"/><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.1.9 1.8V16h5.2v-.3c0-.7.3-1.3.9-1.8A6 6 0 0 0 12 3z"/></svg></span><span class="in-t"><b>מה קרה היום בתיק?</b><span id="insightSub"></span></span><span class="in-go" aria-hidden="true">‹</span></button>
+      <button type="button" class="insight" id="insightBar" hidden><span class="av chiko in-av" aria-hidden="true"></span><span class="in-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6" fill="currentColor" fill-opacity=".22" stroke="none"/><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.1.9 1.8V16h5.2v-.3c0-.7.3-1.3.9-1.8A6 6 0 0 0 12 3z"/></svg></span><span class="in-t"><b>מה קרה היום</b><span id="insightSub"></span><span class="in-why" aria-hidden="true">למה?</span></span><span class="in-go" aria-hidden="true">‹</span></button>
       <!-- 11.11 (the owner's choice, "לוח פסיפס"): on a phone the tiles under the violet value card: what is coming and the
            one thing to check (the day, the week and the profit are in the card; the split is "פיזור", in the card too) -->
       <div class="bento" id="bento" hidden><button type="button" class="bt b-soon" id="bSoon" data-tab="calendar"></button><div class="bt b-chk" id="bChk" hidden></div></div>
@@ -5044,6 +5125,7 @@ body.home-clean[data-page="overview"] #holdSec .sec-v{display:none}
     <section class="panel obnext" id="obNext" hidden aria-labelledby="hOb"><div class="obh" role="button" tabindex="0" aria-expanded="false" aria-controls="obList"><h2 id="hOb">שלושה צעדים כדי שהבקרה תעבוד בשבילך</h2><span class="sub" id="obCnt"></span></div><ol class="obl" id="obList"></ol><div class="acts"><button class="btn sm" type="button" id="obSkip">לא עכשיו</button></div></section>
     <!-- 10.11 (the owner): the coming two weeks at the bottom of the home, after the holdings; less relevant at the top -->
     <section class="soon" id="soonSec" aria-labelledby="hSoon" hidden><div class="row soon-h"><h2 id="hSoon">השבועיים הקרובים בתיק שלך</h2><button type="button" class="lnk hold-all" data-tab="calendar">ללוח המלא ‹</button></div><div class="soon-s" id="soonList"></div><p class="soon-dv" id="soonDiv" hidden></p></section>
+    <button type="button" class="hm-mix" id="hmMix" data-tab="mix">פיזור וחשיפות<span aria-hidden="true">‹</span></button>
     
     
     
@@ -7821,11 +7903,11 @@ function render(){
     // 10.11 (the owner): the symbol is the way to the security's page (its chart, buying and selling); the rest of the row
     // opens the numbers
     return `<tr class="hrow${op?' open':''}" tabindex="0" aria-expanded="${op}" aria-controls="${hid}" title="לחיצה: כל הנתונים של ${esc(lab(p.sym))}"><td>${logoHtml(p.sym,'s')}${lk?`<button type="button" class="sym hsym" data-gosec="${esc(p.sym)}" aria-label="${esc(lab(p.sym))}: לדף המניה">${esc(lab(p.sym))}</button>`:`<span class="sym">${esc(lab(p.sym))}</span>`}${lk?'<span class="golink" aria-hidden="true">גרף ›</span>':''}${p.accts.map(a=>`<span class="pill">${ACCTS[a]||a}</span>`).join('')}${p.planQty?`<span class="pill" style="background:var(--accent-soft);color:var(--accent-ink)">תוכנית +${p.planQty}</span>`:''}${pxAlertPill(p.sym)}${fl}<div class="nm">${NUMSYM.test(p.sym)?'מספר נייר '+esc(p.sym):esc(p.name||'')}</div></td>
-    <td class="num">${p.dayPct==null?'<span class="n">—</span>':`${chg(p)}<div class="nm"><span class="n">${HC==='usd'?sgnDlr(dayOwn(p)/fxV):HC==='both'?sgn(dayOwn(p))+' · '+sgnDlr(dayOwn(p)/fxV):sgn(dayOwn(p))}</span></div>`}${spark(p.sym)}</td>
+    <td class="num">${p.dayPct==null?'<span class="n">—</span>':`<span class="hday-k">היום</span>${chg(p)}<div class="nm"><span class="n">${HC==='usd'?sgnDlr(dayOwn(p)/fxV):HC==='both'?sgn(dayOwn(p))+' · '+sgnDlr(dayOwn(p)/fxV):sgn(dayOwn(p))}</span></div>`}${spark(p.sym)}</td>
     <td class="num"><span class="n">${+p.qty.toFixed(3)}</span></td><td class="num"><span class="n">${pxs}</span></td>
     <td class="num">${vcell(`<span class="n">${ils(p.val)}</span>`,`<span class="n">${dlr(p.val/fxV)}</span>`)}${old?`<div class="nm pxold" title="המחיר הזה אינו מחיר עדכני מהבורסה">${esc(/^מחיר קודם/.test(old)&&((Q.meta||{})[p.sym]||{}).date?'מחיר מ-'+dmy(Q.meta[p.sym].date).slice(0,5):/^מחיר קודם/.test(old)?'מחיר לא עדכני':old)}</div>`:''}</td><td class="num"><span class="n">${pct(p.w)}</span><i class="hwb" aria-hidden="true" style="--w:${Math.min(100,Math.max(2,p.w/(mxW||1)*100)).toFixed(1)}%;--gc:${GCOL[p.group]||'#94A3B8'}"></i></td>
     <td class="num">${vcell(`<span class="n">${p.cost?ils(p.cost):'—'}</span>`,`<span class="n">${uc!=null?ap+dlr(uc):'—'}</span>`)}</td>
-    <td class="num">${vcell(pl==null?'<span class="n">—</span>':`<span class="n ${pl.ils>=0?'up':'down'}">${sgn(pl.ils)} (${spct(pl.pct)})</span>`,pnlU)}</td></tr>${det}`};
+    <td class="num">${vcell(pl==null?'<span class="n">—</span>':`<span class="n ${pl.ils>=0?'up':'down'}">${sgn(pl.ils)} (${spct(pl.pct)})</span>`,pnlU)}</td>${hplCell(p,pl)}</tr>${det}`};
   {const hs=$('holdSub'); if(hs)hs.textContent=(KV==='fund'?`רק הקרנות: ${mH.pos.length} מתוך ${m.pos.length} ניירות`:KV==='stock'?`רק המניות: ${mH.pos.length} מתוך ${m.pos.length} ניירות`:`${m.pos.length} ניירות${(()=>{try{const r=((P&&P.positions)||[]).filter(x=>x&&x.sym&&+x.qty>0).length; return r>m.pos.length?` שונים (${r} אחזקות בחשבונות: נייר שבשני חשבונות נספר פעם אחת)`:''}catch(e){return ''}})()}${typeof homeStyle==='function'&&PHONE.matches&&homeStyle()==='clean'?'':` · מזומן ${HC==='usd'?dlr(m.cash/fxV):ils(m.cash)}`}`)+(HC!=='ils'?' · בדולרים: הרווח מול העלות בלי שינוי השער, ונייר בשקלים לפי השער היום':'')+(Q&&Q.updatedAt?` · מחירים: ${Q.priceLabel&&Q.priceLabel!=='המחירים האחרונים שהתקבלו'?Q.priceLabel+', ':''}עודכנו ${new Date(Q.updatedAt).toDateString()===new Date().toDateString()?'':dmy(Q.updatedAt)+' '}${hm(Q.updatedAt)}`:' · אין עדיין מחירים מהבורסה')}
   // 5.11: no buying price anywhere: the two columns of cost and profit would be a dash in every row; they leave, and the
   // line above says where to add the costs
@@ -7850,7 +7932,7 @@ function render(){
     const b=$('holdAll'); if(sec&&b){const more=trs.length>5; sec.classList.toggle('top',!HOLDALL); b.hidden=!more; b.setAttribute('aria-expanded',String(HOLDALL)); b.textContent=HOLDALL?'להציג פחות ›':`הצג הכל (${trs.filter(tr=>!tr.classList.contains('cashrow')).length} ניירות) ‹`;   // 5.11: the securities, as the line above counts them (the cash row is not one)
       if(sec.classList.contains('top')){let last=null; for(const tr of $('rows').querySelectorAll('tr')){if(tr.classList.contains('sec')){last=tr; tr.classList.remove('xtra')} else if(last&&!tr.classList.contains('xtra'))last=null} // a kind heading whose rows are all hidden hides too
         for(const h of $('rows').querySelectorAll('tr.sec')){let nx=h.nextElementSibling, any=false; while(nx&&!nx.classList.contains('sec')){if(!nx.classList.contains('xtra')){any=true;break} nx=nx.nextElementSibling} h.classList.toggle('xtra',!any)}}}}
-  renderPlan(mAllNow());
+  renderPlan(mAllNow()); try{hmTodo()}catch(e){console.error(e)}
   try{renderRatings(m)}catch(e){console.error(e)}
   try{renderCands(m)}catch(e){console.error(e)}
   try{renderCharts(m)}catch(e){console.error(e)}
@@ -7979,6 +8061,35 @@ function planCashRow(st,mAll){const el=$('pCashRow'); if(!el)return; const ids=a
   el.hidden=false; setH(el,`<div class="pc-g">${ids.map(box).join('')}${apart?`<div class="pc-b all"><span class="pc-k">כל המזומן</span><b class="n">${ils(ids.reduce((t,a)=>t+val(a),0))}</b><span class="pc-a">בכל החשבונות יחד</span></div>`:''}</div>${(()=>{const W=ids.map(why).join(''); return `<ul class="pc-why vh" aria-hidden="true">${W}</ul>`})()}${canWrite?ids.filter(a=>{try{return cashLedger(a).since.length>0}catch(e){return false}}).map(a=>`<button type="button" class="pc-ok1" data-pa="cashOk" data-acct="${esc(a)}" aria-label="המזומן של ${esc(acctName(a))} כבר כולל את מה שסימנתי בתוכנית">המזומן ב${esc(acctName(a))} כבר כולל את מה שסימנתי</button>`).join(''):''}${canWrite?`<button type="button" class="lnk pc-set" data-pcset>${apart?'לשנות מאיזה חשבון קונה כל מסלול':'להפריד: לקבוע חשבון לכל מסלול'}</button>`:''}`)}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-pcset]'); if(!b)return; {const d=$('planSetD'); if(d)d.open=true} try{dvSet('set')}catch(e){} setTimeout(()=>{const s=$('inPlanAcct'); if(s){try{s.scrollIntoView({block:'center'})}catch(e){} try{s.focus({preventScroll:true})}catch(e){}}},80)});
 document.addEventListener('change',ev=>{const t=ev.target; if(!t||t.id!=='inPlanAcct'||!canWrite)return; S.planAcct={...((S&&S.planAcct)||{}),[TRACK]:t.value}; changed()});
+// 1.12 the new design (the owner: "הכל בבת אחת"): the phone's home opens with what is left to do this month in the deposit
+// plan: each track's deposit not marked yet and the purchases still open, as the plan's own month card has them (planState,
+// the same "got" as pmMonth). "סימנתי" is the plan's own "סימנתי שהפקדתי" (pmDep, through planAct): there is no second way
+// to mark. The other track is read, and marked, with TRACK switched for the moment and put back
+function hmTodo(){const box=$('hmTodo'); if(!box)return; if(!P||!Q||!canWrite||!PHONE.matches||homeStyle()!=='clean'){box.hidden=true; return}
+  const t0=TRACK, q0=PMDQ, ym=ymNow(), R=[]; let any=false;
+  try{for(const tr of ['stocks','idx']){TRACK=tr; setTrack(); if(!PL.items.length||!(TM()>0))continue; const st=planState(mAllNow()); if(st.wait)continue; any=true; if(monthLocked(PL,ym))continue;
+    const got=s=>PL.purchases.some(x=>x.sym===s&&pmMoOf(x)===ym)||(!st.fixed&&PL.items.some(i=>i.sym===s&&i.status==='done'));
+    const buys=(st.lad.rows[st.cur]||[]).filter(s=>!got(s)), dep=!monthDep(PL,ym); if(!dep&&!buys.length)continue;
+    const a=st.apart?st.acct:trackAcct(tr), q=pmDq(TM()); PMDQ=q0;
+    R.push({tr,dep,buys,to:a&&a!=='all'?'ל'+acctName(a):'לחשבונות',amt:q.ccy==='USD'?'$'+(+q.amt||0).toFixed(2):ils(q.amt)})}}
+  catch(e){console.error(e)} finally{TRACK=t0; setTrack(); PMDQ=q0}
+  if(!any){box.hidden=true; return}
+  const list=L=>{const n=L.map(s=>'<bdi>'+esc(lab(s))+'</bdi>'); return n.length<2?n.join(''):n.length>4?n.slice(0,3).join(', ')+' ועוד '+(n.length-3):n.slice(0,-1).join(', ')+' ו-'+n[n.length-1]};
+  const row=r=>{const k=r.buys.length===1?'קנייה':r.buys.length+' קניות', tl=R.length>1?'<span class="hmt-tr">'+(r.tr==='idx'?'מסלול מדדים':'מסלול מניות')+'</span>':'';
+    const main=r.dep?'הפקדה של <span class="n">'+r.amt+'</span> '+esc(r.to):k+' החודש', sub=r.dep?(r.buys.length?'ואחריה '+k+': '+list(r.buys):''):list(r.buys);
+    const btn=r.dep?'<button type="button" class="hmt-b" '+(r.tr===TRACK?'data-pa="pmDep"':'data-hmtrk="'+r.tr+'"')+' data-ym="'+ym+'" aria-label="סימנתי שהפקדתי '+esc(r.amt+' '+r.to)+'">סימנתי</button>'
+      :'<button type="button" class="hmt-b alt" data-tab="plan">לתוכנית</button>';
+    return '<div class="hmt-r"><div class="hmt-t">'+tl+'<div class="hmt-m">'+main+'</div>'+(sub?'<div class="hmt-s">'+sub+'</div>':'')+'</div>'+btn+'</div>'};
+  const h='<h2 id="hTodo" tabindex="-1">לעשות החודש</h2>'+(R.length?R.map(row).join(''):'<p class="hmt-ok">הכול סומן החודש</p>'); if(box.innerHTML!==h)box.innerHTML=h; box.hidden=false}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#hmTodo [data-hmtrk]'); if(!b)return; const t0=TRACK; TRACK=b.dataset.hmtrk==='idx'?'idx':'stocks'; setTrack();
+  try{planAct('pmDep',{ym:b.dataset.ym})}finally{TRACK=t0; setTrack(); render()}});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#hmTodo .hmt-b:not([data-tab])'))setTimeout(()=>{const h=$('hTodo'); if(h)try{h.focus({preventScroll:true})}catch(x){}},80)});   // the button is gone after the mark: the card's title keeps the focus
+// 1.12 the new design (the owner): under a holding on the phone's home, its profit against its cost (the row's own "רווח /
+// הפסד", secPl) as a bar from the middle: a gain grows to the left in green, a loss to the right in red (his choice), half
+// the bar at 40%. No cost: no bar
+function hplCell(p,pl){if(!(p.cost>0)||!pl||!isFinite(pl.pct))return '<td class="hpl"><span class="hpl-t nc">אין עלות</span></td>';
+  const up=pl.pct>=0, w=(Math.min(40,Math.abs(pl.pct))/40*50).toFixed(1);
+  return '<td class="hpl"><span class="hpl-b" aria-hidden="true"><i class="'+(up?'up':'down')+'" style="width:'+w+'%"></i></span><span class="hpl-t '+(up?'up':'down')+'"><span class="n">'+(up?'▲':'▼')+' '+spct(pl.pct,1)+'</span> מהעלות</span></td>'}
 function renderPlan(mAll){
   const st=planState(mAll), B=TM(), fee=+S.minFeeIls||0, dis=canWrite?'':' disabled';
   const act=PL.items.filter(i=>i.status!=='skip'), done=act.filter(i=>i.status==='done').length;
@@ -9355,6 +9466,7 @@ document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest)return
 function renderWChart(){
   const box=$('wChart'), svg=$('wChS'); if(!box||!svg)return;
   if(KV!=='all'){box.hidden=true; return}   // 1.12: a chart of the whole portfolio under "שווי המניות" read as a contradiction
+  if(PHONE.matches&&homeStyle()==='clean'&&(WR===0.25||WR===6||WR===24))WR=WR===0.25?1:WR===6?12:0;
   const P0=wPts(); box.hidden=false; box.classList.toggle('wch-empty',P0.length<2);   // 11.11: the clean card leaves the value the width while there is no line yet
   {let any=false; for(const b of document.querySelectorAll('[data-wr]')){const r=+b.dataset.wr; b.hidden=r>0&&WSPAN<=r; if(r>0&&!b.hidden)any=true; b.setAttribute('aria-pressed',String(r===WRE()))}
     const g=document.querySelector('#wchH .wch-rg'); if(g)g.hidden=!any}
@@ -9377,9 +9489,10 @@ function renderWChart(){
   let g=`<defs><linearGradient id="wgA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient><linearGradient id="wgF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7C3AED" stop-opacity=".16"/><stop offset="1" stop-color="#2DD4BF" stop-opacity="0"/></linearGradient></defs>`;
   if(!slim)for(let i=0;i<3;i++){const v=lo0+(hi0-lo0)*i/2, yy=y(v); g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" style="stroke:var(--line)" stroke-width="1"${i?'':' stroke-dasharray="3 4"'}/><text x="${cp?L-6:W-R+6}" y="${yy+4}" font-size="12" ${lab} text-anchor="${cp?'end':'start'}">${kf(v)}</text>`}
   const d=P0.map((p,i)=>(i?'L':'M')+x(p.t).toFixed(1)+' '+y(p.v).toFixed(1)).join(' ');
-  g+=`<path d="${d} L${x(t1).toFixed(1)} ${H-B} L${x(t0).toFixed(1)} ${H-B} Z" fill="url(#wgF)"/>`;
   // the money put in, dotted, when the whole portfolio is shown and the deposits are known: the gap to the line is the result
-  const dps=P0.filter(p=>p.dep!=null&&p.dep>0&&p.dep>=lo&&p.dep<=hi); {const lg=$('wLegD'); if(lg)lg.hidden=!(dps.length>=2&&dps.length===P0.length)||!!IX} if(dps.length>=2&&dps.length===P0.length)g+=`<path d="${dps.map((p,i)=>(i?'L':'M')+x(p.t).toFixed(1)+' '+y(p.dep).toFixed(1)).join(' ')}" fill="none" style="stroke:var(--muted)" stroke-opacity=".8" stroke-width="1.5" stroke-dasharray="2 5" stroke-linecap="round"/>`;
+  const dps=P0.filter(p=>p.dep!=null&&p.dep>0&&p.dep>=lo&&p.dep<=hi); {const lg=$('wLegD'); if(lg)lg.hidden=!(dps.length>=2&&dps.length===P0.length)||!!IX} const band=dps.length>=2&&dps.length===P0.length;   // 1.12 the new design: a faint band between the value and the money put in, in place of the area under the line
+  g+=band?`<path d="${d} ${dps.slice().reverse().map(p=>'L'+x(p.t).toFixed(1)+' '+y(p.dep).toFixed(1)).join(' ')} Z" style="fill:var(--accent)" fill-opacity=".1"/>`:`<path d="${d} L${x(t1).toFixed(1)} ${H-B} L${x(t0).toFixed(1)} ${H-B} Z" fill="url(#wgF)"/>`;
+  if(band)g+=`<path d="${dps.map((p,i)=>(i?'L':'M')+x(p.t).toFixed(1)+' '+y(p.dep).toFixed(1)).join(' ')}" fill="none" style="stroke:var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
   if(IX)g+=`<path d="${P0.map((p,i)=>(i?'L':'M')+x(p.t).toFixed(1)+' '+y(IX[i]).toFixed(1)).join(' ')}" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>`;
   g+=`<path d="${d}" fill="none" stroke="url(#wgA)" stroke-width="${slim?2.4:2.8}" stroke-linejoin="round" stroke-linecap="round"/>`;
   // up to four month names under the line, spread over the range
@@ -9392,6 +9505,9 @@ function renderWChart(){
   ticks.filter((_,i)=>i%step===0||i===ticks.length-1).forEach((p,i,arr)=>{const dd=new Date(p.t), xx=Math.min(W-R-14,Math.max(L+14,x(p.t))); if(i&&xx-x(arr[i-1].t)<34)return;
     g+=`<text x="${xx}" y="${H-5}" font-size="12" ${lab} text-anchor="middle">${esc(MSHORT[dd.getMonth()])}${years.size>1?' '+String(dd.getFullYear()).slice(2):''}</text>`});
   const Lp=P0[P0.length-1]; g+=`<circle cx="${x(Lp.t)}" cy="${y(Lp.v)}" r="9" fill="#8B5CF6" opacity=".22"/><circle cx="${x(Lp.t)}" cy="${y(Lp.v)}" r="4.5" fill="#8B5CF6" style="stroke:var(--surface)" stroke-width="2"/>`;
+  // 1.12: on the phone's home the two lines are named at their ends, not in a legend (the name inside the band when it is wide)
+  if(cp&&band&&!IX){const yv=y(Lp.v), yd=y(dps[dps.length-1].dep), wide=Math.abs(yv-yd)>=34, cl=v=>Math.max(T+10,Math.min(H-B-4,v)), ex=x(Lp.t)-10, top=yv<=yd;
+    g+=`<text x="${ex}" y="${cl(top?(wide?yv+18:yv-10):yv+18)}" font-size="12" font-weight="600" font-family="var(--sans)" style="fill:var(--accent-ink)" text-anchor="end">התיק</text><text x="${ex}" y="${cl(top?yd+18:(wide?yd+18:yd-10))}" font-size="12" ${lab} text-anchor="end">הפקדות</text>`}
   g+=`<g id="wChC" style="display:none"><line id="wChCl" y1="${T}" y2="${H-B}" style="stroke:var(--muted)" stroke-opacity=".6" stroke-width="1"/><circle id="wChCd" r="5.5" fill="#8B5CF6" style="stroke:var(--surface)" stroke-width="2"/><rect id="wChTb" rx="11" height="22" style="fill:var(--ink)"/><text id="wChTt" font-size="12" font-weight="700" style="fill:var(--surface)" text-anchor="middle" dominant-baseline="central" font-family="var(--sans)"></text></g>`;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.setAttribute('direction','ltr'); svg.style.direction='ltr'; svg.style.height=H+'px'; svg.innerHTML=g;
   const keep=WCI>=0&&WCI<P0.length; WCP={P:P0,x,y,W,L,R,T,lo,hi}; if(!keep)WCI=-1; wRead(WCI);
@@ -9407,7 +9523,7 @@ function wRead(i){
     const dep=a.dep!=null&&z.dep!=null?z.dep-a.dep:null;
     // 30.11: with deposits known, the change shown is without them, and said so (a deposit is money put in, not growth)
     const g=dep!=null?ch-dep:ch, gp=a.v>0?g/a.v*100:null;
-    el.innerHTML=`${rg}: <b class="${g>=0?'up':'down'}">${g>=0?'▲':'▼'} <span class="n">${ils(Math.abs(g))}</span>${gp!=null?` (<span class="n">${spct(gp,1)}</span>)`:''}</b>`+(dep!=null&&Math.abs(dep)>=1?` · בלי הפקדות של <span class="n">${ils(dep)}</span>`:'');return}
+    el.innerHTML=`${rg}: <b class="${g>=0?'up':'down'}">${g>=0?'▲':'▼'} <span class="n">${ils(Math.abs(g))}</span>${gp!=null?` (<span class="n">${spct(gp,1)}</span>)`:''}</b>`+(dep!=null&&Math.abs(dep)>=1?` מעבר להפקדות<span class="wr-dp"><span class="wr-sep"> · </span>${dep>0?'הפקדת':'משכת'} <span class="n">${ils(Math.abs(dep))}</span> בתקופה</span>`:'');return}
   const p=P0[i], px=WCP.x(p.t), py=WCP.y(p.v); $('wChCl').setAttribute('x1',px); $('wChCl').setAttribute('x2',px); $('wChCd').setAttribute('cx',px); $('wChCd').setAttribute('cy',py);
   {const t=$('wChTt'), b=$('wChTb'); if(t&&b){t.textContent=`${wLab(p)}  ·  ${ils(p.v)}`; const w=(t.getComputedTextLength?t.getComputedTextLength():t.textContent.length*6.5)+18, bx=Math.max(WCP.L,Math.min(WCP.W-WCP.R-w,px-w/2)), by=py-34>WCP.T?py-34:py+14;
     b.setAttribute('x',bx); b.setAttribute('y',by); b.setAttribute('width',w); t.setAttribute('x',bx+w/2); t.setAttribute('y',by+11)}}
@@ -9997,7 +10113,7 @@ function renderDesk(m,A){
   try{const ib=$('insightBar'), sb=$('insightSub'); if(ib&&sb){const t=document.createElement('div'); t.innerHTML=s; let plain=t.textContent.replace(/\s+/g,' ').trim();
     const n=nC+nW; if(n)plain+=` ${n===1?'נושא אחד לבדיקה':n+' נושאים לבדיקה'}.`;
     // 28.10: a visitor who was away two days or more first reads what changed since (the value, the biggest mover)
-    const sv=sinceVisit(m); ib.querySelector('.in-t b').textContent=sv?`מה השתנה מאז הביקור האחרון?`:'מה קרה היום בתיק?';
+    const sv=sinceVisit(m); ib.querySelector('.in-t b').textContent=sv?`מה השתנה מאז הביקור האחרון?`:'מה קרה היום';
     sb.textContent=sv?sv+(n?` ${n===1?'נושא אחד לבדיקה':n+' נושאים לבדיקה'}.`:''):plain; ib.hidden=true; /* 10.11: the day's updates are in התראות; no line about them on the home */ try{newsCount()}catch(e){}}}catch(e){}
   const nAck=A.filter(a=>a[0]!=='ok'&&ackd(a)).length;
   let T=null; try{T=pxTrust(m)}catch(e){} try{renderTrustChip(T)}catch(e){} try{renderNewsChip()}catch(e){} try{mailBoot()}catch(e){}
