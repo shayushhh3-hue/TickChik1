@@ -7088,10 +7088,12 @@ const setH=(el,h)=>{if(!el)return false; if(I18N.on?el.__h===h:noBdi(el.innerHTM
 const LRM='\u200E'; // keeps a leading + or − on the left of its number inside Hebrew text
 const sgn=(x,d=0)=>LRM+(Math.round(Math.abs(+x||0)*Math.pow(10,d))===0?'':(x>=0?'+':'−'))+ils(Math.abs(x),d);   // 6.11: a zero has no sign
 const dlr=(x,d=0)=>'$'+Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}), sgnDlr=(x,d=0)=>LRM+(x>=0?'+':'−')+dlr(Math.abs(x),d);
-const pct=(x,d=1)=>Number(x).toFixed(d)+'%';
+const pct=(x,d=1)=>{const a=Math.abs(+x).toFixed(d); return +x<0&&+a!==0?LRM+'−'+a+'%':a+'%'};   // 1.12: "2.3%-" in a Hebrew line
+// 1.12: one short form for amounts on chart axes (₪500, ₪12.5K, ₪1.25M)
+const kAmt=v=>{const a=Math.abs(+v||0), t=a>=1e6?+(a/1e6).toFixed(2)+'M':a>=1e3?+(a/1e3).toFixed(1)+'K':String(Math.round(a)); return (v<0?'−':'')+'₪'+t};
 const spct=(x,d=1)=>{const a=Math.abs(x).toFixed(d); return LRM+(+a===0?'':(x>=0?'+':'−'))+a+'%'};   // 6.11: "−0%" was a small loss rounded to nothing
 const hm=iso=>{const d=new Date(iso);return isNaN(d)?'':String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
-const ago=iso=>{const m=Math.max(0,Math.round((Date.now()-new Date(iso))/6e4));return m<60?`לפני ${m} דקות`:m<1440?`לפני ${Math.round(m/60)} שעות`:`לפני ${Math.round(m/1440)} ימים`};
+const ago=iso=>{const m=Math.max(0,Math.round((Date.now()-new Date(iso))/6e4)), h=Math.round(m/60), d=Math.round(m/1440);return m<1?'עכשיו':m<60?(m===1?'לפני דקה':`לפני ${m} דקות`):m<1440?(h===1?'לפני שעה':h===2?'לפני שעתיים':`לפני ${h} שעות`):d===1?'אתמול':d===2?'לפני יומיים':`לפני ${d} ימים`};   // 1.12: "לפני 1 דקות"
 // day.month; a date from another year also carries the year (12.10.25), so last year's data never reads as this year's
 const dmy=iso=>{if(!iso)return'';const d=new Date(iso);if(isNaN(d))return'';const y=d.getFullYear();return d.getDate()+'.'+(d.getMonth()+1)+(y!==new Date().getFullYear()?'.'+String(y).slice(2):'')};
 const dmyy=iso=>{if(!iso)return'';const d=new Date(iso);return isNaN(d)?'':d.getDate()+'.'+(d.getMonth()+1)+'.'+String(d.getFullYear()).slice(2)};
@@ -9335,7 +9337,7 @@ function renderKpis(m){const el=$('kKpis'), pk=$('kPnlK'); if(!el)return; if(!m|
     const a=L[Math.max(0,i-1)], z=L[L.length-1]; if(!(+a.val>0)||a===z)return null; const dp=a.dep!=null&&z.dep!=null?+z.dep-+a.dep:0, d=+z.val-+a.val-dp;
     return {d,p:d/+a.val*100,k:Date.now()-a.t>10*864e5?'מאז '+dmy(ilDay(a.t)):'שבוע'}}catch(e){return null}})();
   // 11.11 (the owner): today and the week under the value (the 30 days only when the week is not known, as for one account)
-  C.push(wk?cell(wk.k,sgn(wk.d),spct(wk.p),wk.d>=0?'up':'down'):r&&isFinite(r.ret)?cell(r.since?`ב-${r.days} ימים`:'30 יום',spct(r.ret,1),'',r.ret>=0?'up':'down'):cell('שבוע','—'));
+  C.push(wk?cell(wk.k,sgn(wk.d),spct(wk.p),wk.d>=0?'up':'down'):r&&isFinite(r.ret)?cell(r.since?`ב-${r.days} ימים`:'30 יום',spct(r.ret,1),'',r.ret>=0?'up':'down'):'');
   // 11.11 (the owner): the profit against the cost always there; with no cost known, one tap to the form that fills it in
   // 17.11 (the owner): the profit against the cost on a line of its own, right under the value
   {const RZ=m.fund||m.stock?0:realizedView(), pH=m.cost>0?cell('רווח מול עלות',sgn(m.pnl+RZ),RZ?'כולל מכירות':spct(m.pnlPct),(m.pnl+RZ)>=0?'up':'down').slice(0,-6)+(m.missingCost?`<span class="kpi-part">רק ${(m.pos||[]).length-m.missingCost} מתוך ${(m.pos||[]).length} ניירות: לשאר אין מחיר קנייה</span><button type="button" class="kpi-add" data-tab="mine">להוסיף עלויות</button></div>`:'</div>'):`<div class="kpi"><span class="kpi-k">רווח מול עלות</span><button type="button" class="kpi-add" data-tab="mine">להוסיף עלויות</button></div>`;
@@ -12161,7 +12163,7 @@ const sinceNote=(r,months)=>r.fromZero?`הנתונים מתחילים ב${ymFull
 // holdings by trading currency, cash, the movements, and a system note at the end. Never an account number.
 const RISKL={safe:'סולידי',mid:'בינוני',risk:'גבוה'};
 function dLong(iso){const d=new Date(iso);return isNaN(d)?'':d.getDate()+' ב'+MONTHS[d.getMonth()]+' '+d.getFullYear()}
-function usdK(v){return 'USD $'+Math.round(v).toLocaleString('en-US')}
+function usdK(v){return '$'+Math.round(v).toLocaleString('en-US')}
 function qtyS(q){return String(+(+q).toFixed(4))}
 function fxEndOf(ym){if(!ym||ym===ymNow())return Q.usdIls;const r=((HS&&HS.monthly)||[]).find(x=>x.ym===ym);if(r&&r.fx)return r.fx;const s=monthSeries().find(x=>x.ym===ym);return s&&s.fx?s.fx:null}
 // the strip under the letterhead: the name the owner typed in the profile, the brokers by name, the risk profile, the dollar rate
@@ -12595,7 +12597,7 @@ function renderPdf(R){
       ctx.fillStyle=C.s1;ctx.fillRect(W-M-14,y+6,14,4);T('שווי התיק',W-M-22,y+15,{s:14,c:C.lab});
       const lw=width('שווי התיק',{s:14});ctx.fillStyle=C.s2;ctx.fillRect(W-M-22-lw-34,y+6,14,4);T('הכסף שהופקד',W-M-22-lw-42,y+15,{s:14,c:C.lab});
       y+=34;const top=y,GW=CW-110,t0=pts[0].t,t1=pts[pts.length-1].t,vals=pts.flatMap(p=>[p.val,p.dep]),mxv=Math.max(...vals)*1.06,mnv=Math.min(...vals)*0.94,rg=(mxv-mnv)||1;
-      const X=t=>M+GW*(t1>t0?(t-t0)/(t1-t0):0.5),Y=v=>top+CH-CH*(v-mnv)/rg,kf=v=>'₪'+(v/1000).toFixed(1)+'K';
+      const X=t=>M+GW*(t1>t0?(t-t0)/(t1-t0):0.5),Y=v=>top+CH-CH*(v-mnv)/rg,kf=kAmt;
       for(let i=0;i<=3;i++){const v=mnv+rg*i/3,gy=Y(v);ctx.fillStyle=C.line;ctx.fillRect(M,gy,GW,1);T(kf(v),M,gy-6,{s:12,align:'left',c:C.mut})}
       const pl=(g,c)=>{ctx.beginPath();pts.forEach((p,i)=>{const px=X(p.t),py=Y(g(p));i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.strokeStyle=c;ctx.lineWidth=3;ctx.lineJoin='round';ctx.stroke()};
       pl(p=>p.dep,C.s2);pl(p=>p.val,C.s1);
@@ -14992,7 +14994,7 @@ function rvBars(b,W){
 function rvLine(b,W){
   const pts=b.pts||[]; if(pts.length<2)return '';
   W=W||640; const H=250,L=58,Rr=70,T=16,BOT=30,t0=pts[0].t,t1=pts[pts.length-1].t,vals=pts.flatMap(p=>[p.val,p.dep]),mxv=Math.max(...vals)*1.06,mnv=Math.min(...vals)*0.94,rg=(mxv-mnv)||1;
-  const X=t=>L+(W-L-Rr)*(t1>t0?(t-t0)/(t1-t0):0.5),Y=v=>T+(H-T-BOT)*(1-(v-mnv)/rg),kf=v=>'₪'+(v/1000).toFixed(1)+'K';
+  const X=t=>L+(W-L-Rr)*(t1>t0?(t-t0)/(t1-t0):0.5),Y=v=>T+(H-T-BOT)*(1-(v-mnv)/rg),kf=kAmt;
   let g=''; for(let i=0;i<=3;i++){const v=mnv+rg*i/3,gy=Y(v);g+=`<line x1="${L}" x2="${W-Rr}" y1="${gy.toFixed(1)}" y2="${gy.toFixed(1)}" stroke="${RC.line}"/><text x="${L-6}" y="${(gy+4).toFixed(1)}" text-anchor="end" font-size="12" fill="${RC.mut}" direction="ltr">${kf(v)}</text>`}
   const path=k=>pts.map((p,i)=>(i?'L':'M')+X(p.t).toFixed(1)+' '+Y(p[k]).toFixed(1)).join(' ');
   g+=`<path d="${path('dep')}" fill="none" stroke="${RC.s2}" stroke-width="2.5"/><path d="${path('val')}" fill="none" stroke="${RC.s1}" stroke-width="2.5"/>`;
@@ -20971,6 +20973,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-01.18',at:'2026-12-01',k:'fix',t:'מספרים קריאים יותר',d:'אחוז שלילי מוצג עם סימן מינוס במקום הנכון, "לפני דקה" ו"אתמול" במקום "לפני 1 דקות", סכומים בצירי הגרפים בצורה אחת (₪500, ₪12.5K, ₪1.25M), ואריח "שבוע" ריק כבר לא מוצג.',go:'ov'},
   {v:'2026-12-01.17',at:'2026-12-01',k:'change',t:'דף בית חדש',d:'למעלה מה צריך לעשות החודש, עם כפתור "סימנתי". אחריו שווי התיק עם הגרף, ומה קרה היום עם צ׳יקו. ליד כל נייר פס שמראה כמה הוא ברווח או בהפסד מול העלות. בסרגל התחתון יש עכשיו "תוכנית", וההתראות עברו לפעמון למעלה.',go:'ov'},
   {v:'2026-12-01.16',at:'2026-12-01',k:'change',t:'רווח שמחושב רק על חלק מהתיק אומר את זה',d:'כשלחלק מהניירות אין מחיר קנייה, הכרטיס "רווח מול עלות" בבית כותב על כמה ניירות הרווח מחושב, ומציע להוסיף את העלויות החסרות.',go:'ov'},
   {v:'2026-12-01.15',at:'2026-12-01',k:'fix',t:'מחיר קנייה בדולרים לפי השער של אותו חודש',d:'בהשלמת מחירי הקנייה, נייר דולרי שכתבת לו מחיר וחודש מומר לשקלים לפי שער הדולר של אותו חודש, ולא מסומן יותר כמשוער. בלי חודש הוא מומר לפי השער של היום ומסומן משוער, כמו קודם.',go:'mine'},
