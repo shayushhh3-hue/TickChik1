@@ -93,7 +93,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     if(PROD)res.setHeader('strict-transport-security','max-age=15552000; includeSubDomains'); res.setHeader(cspMode()==='enforce'?'content-security-policy':'content-security-policy-report-only',CSP); next()});
   app.post('/api/csp-report',express.json({type:()=>true,limit:'20kb'}),(req,res)=>{try{const r=(req.body&&(req.body['csp-report']||req.body))||{}; const L=JSON.parse(store.getMeta('cspReports')||'[]');
     const item={at:new Date().toISOString(),directive:String(r['violated-directive']||r['effective-directive']||r.effectiveDirective||'').slice(0,80),blocked:String(r['blocked-uri']||r.blockedURL||'').slice(0,160),doc:String(r['document-uri']||r.documentURL||'').replace(/^https?:\/\/[^/]+/,'').slice(0,80),ua:String(req.headers['user-agent']||'').slice(0,60)};
-    void L; if(cspReport(store,item,{env,onRevert:it=>{CSPM.at=0; runLog(store,{kind:'incident',state:'failed',name:'csp',he:'מדיניות תוכן (CSP)',note:`הדפדפן חסם ${it.directive} ← ${it.blocked||'inline'} בדף ${it.doc||'/'}; המדיניות חזרה למצב דיווח בלבד ל-7 ימים`,link:'/admin#security'})}}))CSPM.at=0}catch(e){} res.status(204).end()});
+    item.who=createHash('sha256').update(String(req.ip||'?')).digest('hex').slice(0,12); void L; if(cspReport(store,item,{env,onRevert:it=>{CSPM.at=0; runLog(store,{kind:'incident',state:'failed',name:'csp',he:'מדיניות תוכן (CSP)',note:`הדפדפן חסם ${it.directive} ← ${it.blocked||'inline'} בדף ${it.doc||'/'}; המדיניות חזרה למצב דיווח בלבד ל-7 ימים`,link:'/admin#security'})}}))CSPM.at=0}catch(e){} res.status(204).end()});
   app.use(express.json({limit:'14mb'}));
 
   // ---- sessions ----
@@ -125,11 +125,17 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
 
   // ---- sign in / out ----
   const tries=new Map(); // ip -> [timestamps], a soft brake on guessing passwords and invite codes
-  const brake=req=>{const ip=req.ip||'?', now=Date.now(), L=(tries.get(ip)||[]).filter(t=>now-t<10*60*1000); tries.set(ip,L); return {over:L.length>=12,miss:()=>L.push(now),clear:()=>tries.delete(ip)}};
+  // 1.12 (the security review): a success used to clear the address's count, so 11 guesses at one account and a sign-in to
+  // one's own started over, without end. Now the address's count only runs out with time, and each account has its own:
+  // 8 misses in 15 minutes stop guessing at that account from anywhere (its own success clears it)
+  const brake=req=>{const ip=req.ip||'?', now=Date.now(), L=(tries.get(ip)||[]).filter(t=>now-t<10*60*1000); tries.set(ip,L); return {over:L.length>=12,miss:()=>L.push(now),clear:()=>{}}};
+  const acctTries=new Map(), acctBrake=email=>{const k='e:'+String(email||'').trim().toLowerCase(), now=Date.now(), L=(acctTries.get(k)||[]).filter(t=>now-t<15*60*1000); if(L.length)acctTries.set(k,L); else acctTries.delete(k);
+    return {over:L.length>=8,miss:()=>{L.push(now);acctTries.set(k,L)},clear:()=>acctTries.delete(k)}};
   const TOO_MANY={error:{code:'rate_limited',message:'יותר מדי ניסיונות. נסה שוב בעוד כמה דקות.'}};
   app.post('/api/login',(req,res)=>{
-    const b=brake(req); if(b.over)return res.status(429).json(TOO_MANY);
-    const {email,password}=req.body||{}; const u=store.userByEmail(email);
+    const b0=brake(req); if(b0.over)return res.status(429).json(TOO_MANY);
+    const {email,password}=req.body||{}; const ab=acctBrake(email); if(ab.over)return res.status(429).json(TOO_MANY); const u=store.userByEmail(email);
+    const b={miss:()=>{b0.miss();ab.miss()},clear:()=>ab.clear()};
     const ev={email,ip:req.ip,ua:req.headers['user-agent']};
     if(!u||!store.checkPassword(u,password)){b.miss(); authEvent(store,{...ev,user:u,ok:false,reason:u?'bad_password':'unknown_email'}); return res.status(401).json({error:{code:'bad_login',message:'המייל או הסיסמה לא נכונים.'}})}
     if(u.status==='suspended'&&u.role!=='owner'){authEvent(store,{...ev,user:u,ok:false,reason:'suspended'}); return res.status(403).json({error:{code:'suspended',message:'החשבון מושעה. אפשר לפנות למנהל האתר.'}})}
@@ -225,7 +231,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   app.post('/api/push/test',needUser,async(req,res)=>{const n=await pushTo(store,req.user.id,{title:'תיק צ׳יק',body:'בדיקה: ההתראות לטלפון עובדות. כך תיראה התראה על מחיר שנחצה, יום חריג או ידיעה קריטית.',url:'./',tag:'test'},{log}).catch(()=>0); res.json({sent:n})});
   app.get('/api/me',(req,res)=>res.json(req.user?{me:me(req.user),...(ownerLike(req.user)?{persist:PERSIST}:{})}:{me:null,signup:!!invite()}));
   app.post('/api/password',needUser,(req,res)=>{const {old,password}=req.body||{}; if(!store.checkPassword(req.user,old))return res.status(400).json({error:{code:'bad_login',message:'הסיסמה הנוכחית לא נכונה.'}});
-    try{store.setPassword(req.user.id,password)}catch(e){return res.status(400).json({error:{code:e.message,message:'סיסמה של 8 תווים לפחות.'}})} res.json({ok:true})});
+    try{store.setPassword(req.user.id,password)}catch(e){return res.status(400).json({error:{code:e.message,message:'סיסמה של 8 תווים לפחות.'}})} store.endSessionsBut(req.user.id,req.sid); res.json({ok:true})});
 
   // ---- two-step sign-in, for each user on their own: set up (a new secret, not on yet), switch on with a first code
   // (the backup codes come back once), switch off with the password and a code ----
@@ -617,7 +623,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   app.post('/api/jobs/:name',needP('system'),(req,res)=>{const j=app.locals.jobs; if(!j)return res.status(503).json({error:{code:'upstream_error',message:'jobs are off'}}); if(!j.run(req.params.name))return res.status(404).json({error:{code:'not_found',message:'no such job'}}); res.json({ok:true,queued:req.params.name})});
 
   // 1.11: TikChik Management Center (/admin and /api/admin/*), its permissions checked on the server
-  adminRoutes(app,{store,pageFile:path.join(ROOT,'page','live.html'),adminFile:path.join(ROOT,'page','admin.html'),setRole:(id,role)=>store.setRole(id,role),dataDir,dbFile:env.DB_FILE||path.join(dataDir,'tikchik.sqlite'),persist:PERSIST,push:pushTo,log});
+  adminRoutes(app,{store,pageFile:path.join(ROOT,'page','live.html'),adminFile:path.join(ROOT,'page','admin.html'),setRole:(id,role)=>store.setRole(id,role),mayTouch,coOwner,dataDir,dbFile:env.DB_FILE||path.join(dataDir,'tikchik.sqlite'),persist:PERSIST,push:pushTo,log});
   app.use('/api',(req,res)=>res.status(404).json({error:{code:'not_found',message:'no such call'}}));
 
   // ---- the site ----

@@ -68,7 +68,7 @@ export class Store{
   userByEmail(email){return this.db.prepare('select * from users where email=?').get(String(email||'').trim().toLowerCase())||null}
   userById(id){return this.db.prepare('select * from users where id=?').get(id)||null}
   users(){return this.db.prepare('select id, email, name, role, created_at, must_change from users order by created_at').all()}
-  setRole(id,role){if(!['admin','friend'].includes(role))throw new Error('bad_role'); const u=this.userById(id); if(!u)throw new Error('not_found'); if(u.role==='owner')throw new Error('owner'); this.db.prepare('update users set role=? where id=?').run(role,id); return this.userById(id)}
+  setRole(id,role){if(!['admin','friend'].includes(role))throw new Error('bad_role'); const u=this.userById(id); if(!u)throw new Error('not_found'); if(u.role==='owner')throw new Error('owner'); this.db.prepare('update users set role=? where id=?').run(role,id); try{this.db.prepare('update users set perms=null where id=?').run(id)}catch(e){} return this.userById(id)}
   addUser({email,name='',password,role='friend',mustChange=false}){
     email=String(email||'').trim().toLowerCase(); if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error('bad_email');
     if(String(password||'').length<8)throw new Error('short_password');

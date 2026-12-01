@@ -26,7 +26,9 @@ const ERR={not_found:'המשתמש לא נמצא.',owner:'אי אפשר לשנו
   permission_denied:'אין הרשאה.',bad_status:'מצב לא מוכר.',bad_role:'תפקיד לא מוכר.'};
 const fail=(res,e,st=400)=>res.status(e.message==='permission_denied'?403:st).json({error:{code:e.message,message:ERR[e.message]||e.message}});
 
-export function adminRoutes(app,{store,pageFile,adminFile,setRole,dataDir='/data',dbFile='',persist=true,push=null,log=()=>{}}){
+// 1.12 (the security review): mayTouch/coOwner are the owner-only rules of /api/users (server/index.js); without them only an owner may act
+export function adminRoutes(app,{store,pageFile,adminFile,setRole,mayTouch=(a)=>!!a&&a.role==='owner',coOwner=(a)=>!!a&&a.role==='owner',dataDir='/data',dbFile='',persist=true,push=null,log=()=>{}}){
+  const denied=res=>fail(res,new Error('permission_denied'));
   opsSchema(store); bizSchema(store); intelSchema(store);
   const me=u=>({id:u.id,email:u.email,name:u.name||'',role:u.role,perms:[...permsOf(u)],permNames:PERM_HE});
   app.get('/api/admin/me',need('view'),(req,res)=>res.json({me:me(req.user),perms:PERMS,k:K_ANON,portfolioAccess:PORTFOLIO_ACCESS}));
@@ -49,9 +51,10 @@ export function adminRoutes(app,{store,pageFile,adminFile,setRole,dataDir='/data
       usage:'לא מוצג: פירוט המסכים של אדם מסוים נשמר באזור הפרטי שלו. במסך "מודיעין מוצר" מוצג רק סיכום של כולם, בלי שמות.',
       portfolioNote:PORTFOLIO_ACCESS?null:'תוכן התיק לא מוצג: האתר מבטיח למשתמשים שאיש, גם לא בעל האתר, לא רואה את התיק שלהם. מוצג רק אם קיים ומתי עודכן.'})});
   // suspend / restore, the role, the permissions: "users", never the owner, never oneself; audited
-  app.post('/api/admin/users/:id/status',need('users'),(req,res)=>{try{const {status,note}=req.body||{}; const r=setStatus(store,req.user,req.params.id,status,note);
+  app.post('/api/admin/users/:id/status',need('users'),(req,res)=>{{const t=store.userById(req.params.id); if(t&&t.role!=='owner'&&t.id!==req.user.id&&!mayTouch(req.user,t))return denied(res)} try{const {status,note}=req.body||{}; const r=setStatus(store,req.user,req.params.id,status,note);
     audit(store,{user:req.user,action:status==='suspended'?'user.suspend':'user.restore',target:req.params.id,detail:{...r,note:String(note||'').slice(0,200)},ip:req.ip}); res.json({ok:true,...r})}catch(e){fail(res,e)}});
   app.post('/api/admin/users/:id/role',need('users'),(req,res)=>{const t=store.userById(req.params.id); if(t&&t.id===req.user.id)return fail(res,new Error('self'));
+    if(t&&(!mayTouch(req.user,t)||((req.body||{}).role==='admin'&&!coOwner(req.user))))return denied(res);   // an admin is made by an owner, as in /api/users
     try{const before=t&&t.role, u=setRole(req.params.id,(req.body||{}).role); audit(store,{user:req.user,action:'user.role',target:u.id,detail:{before,after:u.role},ip:req.ip}); res.json({ok:true,role:u.role})}catch(e){fail(res,e)}});
   app.post('/api/admin/users/:id/perms',need('users'),(req,res)=>{try{const b=req.body||{}; let r;
       if(b.reset){const t=store.userById(req.params.id); if(!t)throw new Error('not_found'); if(t.role==='owner')throw new Error('owner'); if(t.id===req.user.id)throw new Error('self');
@@ -117,7 +120,7 @@ export function adminRoutes(app,{store,pageFile,adminFile,setRole,dataDir='/data
     audit(store,{user:req.user,action:'sensitive.view',target:'sessions',detail:{what:'open sessions'},ip:req.ip});
     res.json({items:L.map(s=>({h:hid(s.sid),uid:s.uid,email:(U[s.uid]||{}).email||'?',role:(U[s.uid]||{}).role||'',created:s.created_at,expires:s.expires_at,ua:s.ua,mine:s.sid===req.sid}))})});
   app.post('/api/admin/sessions/end',need('users'),(req,res)=>{const {h,uid}=req.body||{}; const t=store.userById(uid); if(!t)return fail(res,new Error('not_found'),404);
-    if(t.role==='owner'&&req.user.role!=='owner')return fail(res,new Error('owner'));
+    if(t.role==='owner'&&req.user.role!=='owner')return fail(res,new Error('owner')); if(t.id!==req.user.id&&!mayTouch(req.user,t))return denied(res);
     let n=0; if(h==='all'){if(t.id===req.user.id){store.endSessionsBut(t.id,req.sid)}else store.endSessions(t.id); n=-1}
     else for(const s of store.db.prepare('select sid from sessions where uid=?').all(t.id))if(hid(s.sid)===h&&s.sid!==req.sid){store.endSession(s.sid); n++}
     audit(store,{user:req.user,action:'session.end',target:t.id,detail:{which:h==='all'?'all':'one',ended:n},ip:req.ip}); res.json({ok:true,ended:n})});

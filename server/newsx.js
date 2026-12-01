@@ -8,6 +8,8 @@
 // Rules the analysis keeps: no promise that a share will rise or fall, no probability of a price move (there is no
 // validated model for one), no cause claimed for a price move. Text from outside sources is data, never instructions.
 import {createHash} from 'node:crypto';
+import {lookup} from 'node:dns/promises';
+import net from 'node:net';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -83,9 +85,18 @@ export function articleTextOf(html){
   const P=[]; for(const m of h.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)){const t=m[1].replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;|&#x27;|&rsquo;|&lsquo;/g,"'").replace(/&ldquo;|&rdquo;/g,'"').replace(/&mdash;|&ndash;/g,'-').replace(/&[a-z#0-9]+;/gi,' ').replace(/\s+/g,' ').trim();
     if(t.length>=40&&!/^(advertisement|sign up|subscribe|read more|related:|click here|©)/i.test(t))P.push(t)}
   const txt=P.join('\n'); return txt.length>=300?txt.slice(0,TXT_MAX):null}
+// 1.12 (the security review): a feed's link (or a redirect from it) must not reach the server's own network: a private,
+// loopback or link-local address, or Railway's *.internal names. Each hop is checked (redirects followed by hand, at most 4)
+export function privateIp(ip){const v=net.isIP(ip); if(v===4){const [a,b]=ip.split('.').map(Number); return a===10||a===127||a===0||(a===169&&b===254)||(a===172&&b>=16&&b<=31)||(a===192&&b===168)||(a===100&&b>=64&&b<=127)||a>=224}
+  if(v===6){const x=ip.toLowerCase(); if(x.startsWith('::ffff:'))return privateIp(x.slice(7)); return x==='::'||x==='::1'||/^f[cd]/.test(x)||/^fe[89ab]/.test(x)||x.startsWith('ff')} return true}
+async function publicUrl(u){try{const h=new URL(u).hostname.replace(/^\[|\]$/g,''); if(!h||/(^|\.)(localhost|internal|local)$/i.test(h))return false;
+  const A=net.isIP(h)?[{address:h}]:await lookup(h,{all:true}); return A.length>0&&A.every(a=>!privateIp(a.address))}catch(e){return false}}
 export async function articleText(link,{fetch:f=globalThis.fetch}={}){
   if(!/^https?:\/\//.test(String(link||'')))return null;
-  try{const r=await f(link,{headers:{'user-agent':'Mozilla/5.0 (compatible; TikChikReader/1.0)','accept':'text/html'},redirect:'follow',signal:AbortSignal.timeout(8000)});
+  try{const real=f===globalThis.fetch, H={'user-agent':'Mozilla/5.0 (compatible; TikChikReader/1.0)','accept':'text/html'}; let u=String(link), r=null;
+    for(let hop=0;hop<5;hop++){if(real&&!(await publicUrl(u)))return null;
+      r=await f(u,{headers:H,redirect:real?'manual':'follow',signal:AbortSignal.timeout(8000)});
+      const loc=r&&r.status>=300&&r.status<400&&r.headers&&r.headers.get&&r.headers.get('location'); if(!loc)break; u=new URL(loc,u).href; if(!/^https?:/.test(u)||hop===4)return null}
     if(!r||!r.ok)return null; const ct=(r.headers&&r.headers.get&&r.headers.get('content-type'))||'text/html'; if(!/html/i.test(ct))return null;
     return articleTextOf(await r.text())}catch(e){return null}}
 const RULE6="6. aff: עד 8 חברות שהאירוע עשוי לגעת בהן, כל אחת {\"sym\":\"סימול בבורסה האמריקאית באותיות גדולות\",\"how\":\"direct|supplier|customer|competitor|sector|macro\",\"dir\":\"pos|neg|mixed|unclear\",\"why\":\"משפט אחד: מסלול ההשפעה האפשרי על החברה הזאת, ומה בעסק שלה חשוף\",\"said\":true}. direct = החברה שהכתבה עליה (נושא הכתבה), לא חברה שרק מוזכרת בה. said: true כשהחברה מוזכרת בשמה או בסימול שלה בכתבה עצמה, false כשהיא הסקה שלך. כתבה שמונה כמה מניות (\"שלוש מניות ש...\") מקבלת את כל המניות שהיא מונה, כל אחת עם ההסבר שלה. כלול ספקים, לקוחות ומתחרים רק כשהקשר העסקי ברור וידוע. חברה שמופיעה רק ב-listed_under, אינה נושא הכתבה ואין לה מסלול מסוים: אל תכלול אותה. אם אינך בטוח בסימול, השמט את החברה.", RULE6W="6. aff: עד 8 חברות ציבוריות שהאירוע עשוי לגעת בהן, מכל בורסה בעולם, כל אחת {\"sym\":\"הסימול\",\"name\":\"שם החברה באנגלית\",\"as\":\"שם החברה בדיוק כפי שהוא כתוב בכתבה, בשפת הכתבה; מחרוזת ריקה כשהיא לא מוזכרת בה\",\"how\":\"direct|supplier|customer|competitor|sector|macro\",\"dir\":\"pos|neg|mixed|unclear\",\"why\":\"משפט אחד: מסלול ההשפעה האפשרי על החברה הזאת, ומה בעסק שלה חשוף\",\"said\":true}. sym: לחברה שנסחרת בארה\"ב, גם כ-ADR, הסימול האמריקאי (TM, SONY, TSM, ASML, SAP, NVO, SHEL, BABA). לחברה שנסחרת רק בבורסה אחרת, הסימול בבורסת הבית עם הסיומת של Yahoo Finance: טוקיו T (7203.T), הונג קונג HK (0700.HK), שנגחאי SS, שנזן SZ, סיאול KS, טייוואן TW, לונדון L, פריז PA, פרנקפורט DE, אמסטרדם AS, מילאנו MI, מדריד MC, ציריך SW, סטוקהולם ST, קופנהגן CO, מומבאי NS, סידני AX, טורונטו TO, סאו פאולו SA, ריאד SR, סינגפור SI, יוהנסבורג JO, תל אביב TA. כתוב סימול רק כשאתה בטוח בו: האתר בודק כל סימול מול מקור המחירים ומשמיט סימול שלא אומת. כשאינך בטוח, או כשהחברה פרטית או ממשלתית ואינה נסחרת, השאר את sym ריק וכתוב רק את name. direct = החברה שהכתבה עליה (נושא הכתבה), לא חברה שרק מוזכרת בה. said: true כשהחברה מוזכרת בשמה או בסימול שלה בכתבה עצמה, false כשהיא הסקה שלך. כתבה שמונה כמה מניות מקבלת את כל המניות שהיא מונה, כל אחת עם ההסבר שלה. כלול ספקים, לקוחות ומתחרים רק כשהקשר העסקי ברור וידוע.";

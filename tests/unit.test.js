@@ -2872,3 +2872,29 @@ test('30.11 one price run at a time: a second call while one runs gets the same 
   assert.equal(a,b,'the same run'); release(); await a.catch(()=>{});
   const c=refreshQuotes(fsx,{fetch:f,now:new Date('2026-10-10T10:00:00Z')}); assert.notEqual(c,a,'after it ends, a new run'); await c.catch(()=>{});
 });
+
+// 1.12 (the security review): a demoted admin keeps none of the admin's permissions
+test('1.12 a new role starts from its own permissions: an admin made a partner has no management rights left',async()=>{
+  const {adminSchema,setPerms,permsOf}=await import('../server/admin/core.js');
+  const s=new Store(':memory:'); adminSchema(s); const o=s.addUser({email:'o@x.co',password:'12345678',role:'owner'}), a=s.addUser({email:'a@x.co',password:'12345678',role:'admin'});
+  setPerms(s,o,a.id,['view','users','system']); assert.ok(permsOf(s.userById(a.id)).has('users'));
+  s.setRole(a.id,'friend'); assert.equal(permsOf(s.userById(a.id)).size,0,'a partner has no admin permissions');
+});
+
+// 1.12: the CSP stays on unless two different senders report the same block
+test('1.12 the content-security policy is not switched off by one sender',async()=>{
+  const {cspState,cspReport}=await import('../server/csp.js');
+  const M=new Map(), store={getMeta:k=>M.get(k)??null,setMeta:(k,v)=>M.set(k,v)}, env={}, t0=Date.parse('2026-11-09T10:00:00Z'), at=d=>new Date(t0+d*864e5);
+  cspState(store,{env,now:at(0)}); assert.equal(cspState(store,{env,now:at(7.1)}).mode,'enforce');
+  const it={directive:'script-src',blocked:'inline',doc:'/'};
+  assert.equal(cspReport(store,{...it,who:'aaa'},{env,now:at(8)}),false); assert.equal(cspReport(store,{...it,who:'aaa'},{env,now:at(8.1)}),false,'the same sender again');
+  assert.equal(cspState(store,{env,now:at(8.2)}).mode,'enforce');
+  assert.equal(cspReport(store,{...it,who:'bbb'},{env,now:at(8.3)}),true,'a second sender'); assert.equal(cspState(store,{env,now:at(8.4)}).mode,'report');
+});
+
+// 1.12: the article reader never fetches the server's own network
+test('1.12 private addresses are refused by the article reader',async()=>{
+  const {privateIp}=await import('../server/newsx.js');
+  for(const ip of ['10.0.0.1','127.0.0.1','169.254.169.254','172.20.1.1','192.168.1.1','100.64.0.1','::1','fd12::1','fe80::1','::ffff:10.1.2.3'])assert.ok(privateIp(ip),ip);
+  for(const ip of ['8.8.8.8','172.32.0.1','2606:4700::1111'])assert.ok(!privateIp(ip),ip);
+});

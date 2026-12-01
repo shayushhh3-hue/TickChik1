@@ -145,7 +145,7 @@ test('the API: a partner gets 404 at /admin and 403 at the API; an admin sees, c
     assert.equal((await req('a','POST',`/api/admin/users/${owner.id}/status`,{status:'suspended'})).status,400);
     assert.equal((await req('a','POST',`/api/admin/users/${a.id}/perms`,{perms:['view','sensitive']})).status,400,'not one\'s own');
     assert.equal((await req('a','POST',`/api/admin/users/${f.id}/perms`,{perms:['view','sensitive']})).status,400,'"sensitive" is the owner\'s to give');
-    assert.equal((await req('a','POST',`/api/admin/users/${f.id}/role`,{role:'admin'})).status,200);
+    assert.equal((await req('a','POST',`/api/admin/users/${f.id}/role`,{role:'admin'})).status,403,'1.12: an admin is made by an owner, here as in /api/users');
     assert.equal((await req('a','POST',`/api/admin/users/${f.id}/role`,{role:'friend'})).status,200);
     // suspended: signed out now, cannot sign in, the admin center closed too
     assert.equal((await req('a','POST',`/api/admin/users/${f.id}/status`,{status:'suspended',note:'בדיקה'})).status,200);
@@ -155,7 +155,7 @@ test('the API: a partner gets 404 at /admin and 403 at the API; an admin sees, c
     assert.equal((await req('p','POST','/api/login',{email:'p@x.co',password:'password1'})).status,200);
     // the audit log: everything the admin did, in order
     r=await req('a','GET','/api/admin/audit'); const acts=r.j.items.map(x=>x.action);
-    assert.deepEqual(acts.slice(0,4),['user.restore','user.suspend','user.role','user.role']); assert.equal(r.j.verify.ok,true);
+    assert.deepEqual(acts.slice(0,3),['user.restore','user.suspend','user.role']);   // the refused "admin" is not a change assert.equal(r.j.verify.ok,true);
     assert.equal(r.j.items[1].detail.note,'בדיקה'); assert.equal(r.j.items[1].actor,'adm@x.co');
     // the owner: the sign-in log, its view audited
     assert.equal((await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'})).status,200);
