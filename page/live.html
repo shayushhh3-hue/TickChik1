@@ -4111,7 +4111,7 @@ html body[data-page="overview"] #ovTabs#ovTabs button.ov-here{background:var(--a
   html body .pg-s,html body .pg-ic,html body .pghead #kLine{display:none!important}
   html body .pane .note:not(.keep){display:none!important}
   html body .pane .sec-ic{display:none!important}
-  html body #holdSub{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%}
+  html body #holdSub{display:block!important;white-space:normal!important;min-width:0;flex:1 1 auto;max-width:100%}
   html body .chips.subtabs.subtabs{border-bottom:1px solid var(--line)!important;gap:20px!important;padding:0 2px!important;border-radius:0!important;background:none!important}
   html body .chips.subtabs.subtabs .chip{background:none!important;color:var(--muted)!important;border-radius:0!important;padding:8px 2px!important;min-height:42px!important;border:0!important;border-bottom:2px solid transparent!important;font-weight:500!important;box-shadow:none!important}
   html body .chips.subtabs.subtabs .chip:is([aria-selected="true"],[aria-pressed="true"]){color:var(--ink)!important;border-bottom-color:var(--accent)!important;font-weight:600!important;background:none!important}
@@ -4904,8 +4904,7 @@ body.home-clean[data-page="overview"] #holdSec .sec-v{display:none}
 /* ===== 1.12 the new design: the home on a phone (the clean home) ===== */
 .in-av,.in-why,.hm-mix,.hold td.hpl,.hday-k{display:none}
 @media (max-width:759px){
-  /* the views' pills leave the home; the split is a row at its foot */
-  html body.home-clean[data-page="overview"] #ovTabs#ovTabs{display:none!important}
+  /* the split is a row at its foot (1.12, the owner: "איפה הלשוניות שהיו למעלה… תחזיר לי אותם": the views' pills stay over the value) */
   html body.home-clean[data-page="overview"] [data-pane="overview"] #hmMix{display:flex!important;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0 16px;margin:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:start;cursor:pointer}
   html body.home-clean[data-page="overview"] #hmMix span{color:var(--muted);font-size:18px}
   html body.home-clean[data-page="overview"] #hmMix:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -15916,7 +15915,7 @@ function renderRecon(){
 const SYSH_RUN={prices:'prices',fx:'prices',research:'research',finnhub:'research',sec:'research',divs:'research',news:'news',newsx:'newsx',x:'x',backup:'backup',backupmail:'backup'};
 const SYSH_ST={ok:'תקין',warn:'ממתין',bad:'לא עובד',off:'כבוי'};
 let SYSH=null;
-function agoH(iso){if(!iso)return 'אף פעם'; const m=(Date.now()-Date.parse(iso))/6e4; return m<2?'עכשיו':m<60?`לפני ${Math.round(m)} דקות`:m<48*60?`לפני ${Math.round(m/60)} שעות`:`לפני ${Math.round(m/1440)} ימים`}
+function agoH(iso){return iso?ago(iso):'אף פעם'}
 async function sysFill(force){
   const sec=$('sysSec'); if(!sec)return; const own=MGR()&&window.__tc&&!LOCAL; sec.hidden=!own; if(!own)return;
   if(force||!SYSH||Date.now()-SYSH.t>60e3){SYSH={t:Date.now(),d:null}; try{const r=await fetch('/api/health',{credentials:'same-origin'}); if(r.ok)SYSH.d=await r.json()}catch(e){}}
@@ -20954,6 +20953,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-01.24',at:'2026-12-01',k:'fix',t:'הלשוניות חזרו לדף הבית',d:'בטלפון, השורה של "מבט לאחור" ושאר התצוגות חזרה למעלה, מעל שווי התיק.',go:'ov'},
+  {v:'2026-12-01.23',at:'2026-12-01',k:'fix',t:'עברית נכונה בזמנים, ושורת המחירים בלי חיתוך',d:'בהתראות כתוב עכשיו "לפני שעה" ו"לפני שעתיים" במקום "לפני 1 שעות". ובבית, השורה מעל ההחזקות (מאיפה המחירים ומתי עודכנו) יורדת שורה בטלפון במקום להיחתך באמצע.',go:'news'},
   {v:'2026-12-01.22',at:'2026-12-01',k:'fix',t:'שורת המזומן ברשימת הניירות',d:'בטלפון, ההסבר הארוך מתחת ל"מזומן" עלה על הסכום. עכשיו השורה קצרה: מזומן, הסכום והחלק מהתיק.',go:'ov'},
   {v:'2026-12-01.21',at:'2026-12-01',k:'change',t:'כרטיס השווי נקי יותר',d:'שווי התיק והגרף בכרטיס אחד בלי תפרים. "רווח מול עלות" בשורה אחת, והפירוט נפתח בלחיצה. "מה קרה היום" עם צ׳יקו ירד מדף הבית, ובחירת טווח שיש בה רק "הכל" כבר לא מוצגת.',go:'ov'},
   {v:'2026-12-01.20',at:'2026-12-01',k:'fix',t:'קרנות ישראליות בדוחות: השינוי בגודל הנכון',d:'בדוחות, בחלק "מי תרם ומי הכביד", קרן ישראלית הראתה שינוי גדול פי מאה מהאמת, כי המחיר הישן שלה נשמר באגורות. עכשיו הוא נקרא בשקלים.',go:'reps'},
