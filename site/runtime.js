@@ -77,13 +77,13 @@ html[data-theme="dark"] #tcGate .bgx .vol{opacity:.34} html[data-theme="dark"] #
 #tcGate input.code{direction:ltr;text-align:left;letter-spacing:.08em;text-transform:uppercase}
 `;
 // the market behind the card: the same drawing on every visit (a fixed seed), from the page's own colours
-function gateArt(){
+function gateArt(o){o=o||{}; const P=o.id||'tcG';
   // 25.11 (the owner, on the wide screen's day picture: "אני רוצה שזה ייראה בדיוק ככה גם במחשב וגם במובייל כולל מצב יום ולילה"):
   // one composition on every screen and in both looks: the ring at the top corner, the candles and their line across the
   // screen behind the card, the volume along the bottom, a violet glow above and a teal one below. The drawing is made
   // for the screen's own shape (a unit of it is about a pixel, as on the wide screen), so a phone gets the same picture
   // with fewer candles, not a strip cut out of the wide one
-  let seed=20261125; const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296; return seed/4294967296};
+  let seed=o.seed||20261125; const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296; return seed/4294967296};
   const vw=(()=>{try{return Math.max(320,innerWidth||1280)}catch(e){return 1280}})(), vh=(()=>{try{return Math.max(480,innerHeight||900)}catch(e){return 900}})();
   const W=Math.round(vw/1.0667), H=Math.round(vh/1.0667), k=H/800, small=W<700, N=Math.max(8,Math.round(W/40)), step=W/N, bw=18, Y=y=>y*k;
   let c=560; const C=[];
@@ -96,20 +96,20 @@ function gateArt(){
   // the line and its area reach both edges of the screen
   const edge=P=>[[0,P[0][1]],...P,[W,P[P.length-1][1]]], path=P=>P.map((q,n)=>(n?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');
   const grid=[160,280,400,520,640].map(y=>`<line class="grid" x1="0" x2="${W}" y1="${Y(y).toFixed(1)}" y2="${Y(y).toFixed(1)}"/>`).join('');
-  const rr=small?46:86, rc=rr+(small?26:64), sw=small?16:26;
-  const ring=parts=>{const L=2*Math.PI*rr; let off=0; return parts.map(([f,col])=>{const q=`<circle class="ring" cx="${rc}" cy="${rc}" r="${rr}" stroke="${col}" stroke-width="${sw}" stroke-dasharray="${(L*f-10).toFixed(1)} ${(L-(L*f-10)).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 ${rc} ${rc})"/>`; off+=L*f; return q}).join('')};
+  const rr=small?46:86, rc=rr+(small?26:64), sw=small?16:26, rx=o.ringEnd?W-rc:rc, ry=o.ringEnd?H-rc-(small?120:160):rc;
+  const ring=parts=>{const L=2*Math.PI*rr; let off=0; return parts.map(([f,col])=>{const q=`<circle class="ring" cx="${rx}" cy="${ry}" r="${rr}" stroke="${col}" stroke-width="${sw}" stroke-dasharray="${(L*f-10).toFixed(1)} ${(L-(L*f-10)).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 ${rx} ${ry})"/>`; off+=L*f; return q}).join('')};
   return `<div class="bgx" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" focusable="false">
-    <defs><linearGradient id="tcGa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ga0"/><stop offset="1" class="ga1"/></linearGradient>
-      <radialGradient id="tcGb"><stop offset="0" class="gb0"/><stop offset="1" class="gb1"/></radialGradient>
-      <radialGradient id="tcGc"><stop offset="0" class="gc0"/><stop offset="1" class="gc1"/></radialGradient></defs>
-    <circle class="blob" cx="${(W-190*Math.min(1,W/1200)*1.6).toFixed(0)}" cy="130" r="${Math.min(330,W*0.62).toFixed(0)}" fill="url(#tcGb)"/><circle class="blob" cx="${Math.min(170,W*0.3).toFixed(0)}" cy="${(H-110).toFixed(0)}" r="${Math.min(300,W*0.6).toFixed(0)}" fill="url(#tcGc)" style="animation-delay:-6s"/>
+    <defs><linearGradient id="${P}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ga0"/><stop offset="1" class="ga1"/></linearGradient>
+      <radialGradient id="${P}b"><stop offset="0" class="gb0"/><stop offset="1" class="gb1"/></radialGradient>
+      <radialGradient id="${P}c"><stop offset="0" class="gc0"/><stop offset="1" class="gc1"/></radialGradient></defs>
+    <circle class="blob" cx="${(W-190*Math.min(1,W/1200)*1.6).toFixed(0)}" cy="130" r="${Math.min(330,W*0.62).toFixed(0)}" fill="url(#${P}b)"/><circle class="blob" cx="${Math.min(170,W*0.3).toFixed(0)}" cy="${(H-110).toFixed(0)}" r="${Math.min(300,W*0.6).toFixed(0)}" fill="url(#${P}c)" style="animation-delay:-6s"/>
     ${grid}${vol}
-    <path class="area" d="${path(edge(pts))} L${W} ${H} L0 ${H} Z" fill="url(#tcGa)"/>
+    <path class="area" d="${path(edge(pts))} L${W} ${H} L0 ${H} Z" fill="url(#${P}a)"/>
     ${cd}<path class="avg" d="${path(edge(avg))}"/><path class="ln" d="${path(edge(pts))}"/>
     <g class="rg">${ring([[0.46,'var(--g-r1)'],[0.3,'var(--g-r2)'],[0.24,'var(--g-r3)']])}</g>
   </svg></div>`}
 // the drawing follows the screen when its shape changes (a phone turned on its side, a window pulled)
-let GATE_RS=0; try{addEventListener('resize',()=>{clearTimeout(GATE_RS); GATE_RS=setTimeout(()=>{const b=document.querySelector('#tcGate .bgx'); if(b)b.outerHTML=gateArt()},200)})}catch(e){}
+let GATE_RS=0; try{addEventListener('resize',()=>{clearTimeout(GATE_RS); GATE_RS=setTimeout(()=>{const b=document.querySelector('#tcGate .bgx'); if(b)b.outerHTML=gateArt(); const k=document.getElementById('tcBack'); if(k)k.innerHTML=gateArt(BACK_ART)},200)})}catch(e){}
 const GATE_MARK='<div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg></div>';
 // while the sign-in shows, the site behind it takes no focus (Tab left the form for the hidden tabs and menu); what the page
 // adds meanwhile too
@@ -215,6 +215,24 @@ function showGate(kind,x={}){
   }
   el.innerHTML=`<div class="card">${head}<p class="err">${esc(x.err||'שגיאה')}</p><button class="btn" type="button" onclick="location.reload()">לנסות שוב</button></div>`;
 }
+// 1.12 (the owner: "תוסיף רקע למערכת לכל הדפים כמו בהתחברות רק תשנה אייקונים אבל תנגיש"): the sign-in's drawn market behind every
+// page, with other candles and the ring at the other corner. Behind the cards, which stay opaque, and much fainter than on the
+// sign-in so text over it keeps its contrast; it never moves (no animation at all), is hidden from screen readers and from print,
+// and is left out for someone who asked for more contrast
+const BACK_ART={seed:20261201,ringEnd:true,id:'tcK'};
+function showBack(){try{if(document.getElementById('tcBack')||!document.body)return;
+  const st=document.createElement('style'); st.id='tcBackCss';
+  st.textContent=CSS.split('\n').filter(l=>l.includes('.bgx')).join('\n').replace(/#tcGate/g,'#tcBack')+`
+#tcBack{--g-ink:#14122E;--g-line:#D9D6EC;--g-accent:#7C3AED;--g-accent-ink:#6D28D9;--g-up:#13773A;--g-down:#C81E1E;--g-r1:#7C3AED;--g-r2:#2DD4BF;--g-r3:#A78BFA;--g-art:.17;--g-glow:.16;--g-teal:.12;--g-fill:.12;position:fixed;inset:0;z-index:-1;pointer-events:none}
+html[data-theme="dark"] #tcBack{--g-line:#3A3C78;--g-accent-ink:#B9A3FF;--g-up:#4ADE80;--g-down:#F87171;--g-r1:#8B5CF6;--g-r3:#C4B5FD;--g-art:.32;--g-glow:.24;--g-teal:.16;--g-fill:.18}
+#tcBack .bgx *{animation:none!important}
+#tcBack .bgx .cd{opacity:var(--g-art)!important} #tcBack .bgx .ln{stroke-dashoffset:0!important;opacity:.42!important} #tcBack .bgx .area{opacity:1!important}
+#tcBack .bgx .avg{opacity:.26!important} #tcBack .bgx .vol{opacity:.09!important} #tcBack .bgx .grid{opacity:.5!important} #tcBack .bgx .rg{opacity:.24!important}
+html[data-theme="dark"] #tcBack .bgx .ln{opacity:.55!important} html[data-theme="dark"] #tcBack .bgx .rg{opacity:.4!important}
+@media print{#tcBack{display:none}} @media (prefers-contrast:more){#tcBack{display:none}} @media (forced-colors:active){#tcBack{display:none}}`;
+  document.head.appendChild(st);
+  const el=document.createElement('div'); el.id='tcBack'; el.setAttribute('aria-hidden','true'); el.innerHTML=gateArt(BACK_ART);
+  document.body.prepend(el)}catch(e){}}
 function hideGate(){const el=document.getElementById('tcGate');if(el)el.remove(); if(GATE_MO){GATE_MO.disconnect(); GATE_MO=null} document.querySelectorAll('[data-gate-inert]').forEach(c=>{c.inert=false; delete c.dataset.gateInert})}
 
 // ---- live changes: one event stream; listeners per document and per collection ----
@@ -240,7 +258,7 @@ export async function boot(){
   const me=who.me;
   if(NEXT_ADMIN&&me.mc&&!me.mustChange){location.replace('/admin'); return {use:()=>new Promise(()=>{})}}
   if(me.mustChange){await new Promise(r=>{GATE_DONE=r;showGate('change')})}
-  hideGate();
+  hideGate(); showBack();
   if((me.owner||me.manage)&&who.persist===false){try{const w=document.createElement('div');w.setAttribute('role','alert');w.style.cssText='position:sticky;top:0;z-index:999;background:#b42318;color:#fff;padding:10px 16px;font:600 14px/1.5 Heebo,Arial,sans-serif;text-align:center;direction:rtl';
     w.textContent='אזהרה: הנתונים לא נשמרים לצמיתות. לשרת ב-Railway לא מחובר דיסק (Volume), ולכן כל עדכון של האתר מוחק את התיקים ואת המשתמשים. אל תעלה נתונים עד שזה יתוקן.';document.body.prepend(w)}catch(e){}}
   // 31.10: owner is the one person whose documents are the site's shared paths; an admin manages the site (manage) and
