@@ -6984,7 +6984,8 @@ const I18N_OK=c=>typeof c==='string'&&/^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(c);
 // differs from the source, so the source written last is compared instead
 // the PDF and Excel libraries: inside the page in Claude; on the site, files of their own, loaded on the first need
 const libNeed=n=>{try{return window.__tcLib?window.__tcLib(n).catch(()=>{}):Promise.resolve()}catch(e){return Promise.resolve()}};
-const setH=(el,h)=>{if(!el)return false; if(I18N.on?el.__h===h:el.innerHTML===h)return false; el.__h=h; el.innerHTML=h; return true};
+const noBdi=x=>x.includes('<bdi')?x.replace(/<\/?bdi>/g,''):x;
+const setH=(el,h)=>{if(!el)return false; if(I18N.on?el.__h===h:noBdi(el.innerHTML)===noBdi(h))return false; el.__h=h; el.innerHTML=h; return true};
 const LRM='\u200E'; // keeps a leading + or − on the left of its number inside Hebrew text
 const sgn=(x,d=0)=>LRM+(Math.round(Math.abs(+x||0)*Math.pow(10,d))===0?'':(x>=0?'+':'−'))+ils(Math.abs(x),d);   // 6.11: a zero has no sign
 const dlr=(x,d=0)=>'$'+Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}), sgnDlr=(x,d=0)=>LRM+(x>=0?'+':'−')+dlr(Math.abs(x),d);
@@ -10652,6 +10653,26 @@ function anaCleanDay(raw,set){
 // numbers in Hebrew text, each kept left-to-right in one piece; "‎−₪223 (‎−13.5%)" is one piece, so a line never breaks
 // between the amount and its percent (in a right-to-left line that break would show the brackets the wrong way)
 const tx=t=>esc(t).replace(/\d{1,2}:\d{2}(?!\d)|[−+][₪$]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?%? \(‎?[−+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?%\)|[−+]?[₪$]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?%?/g,(x,o,str)=>{let i=o-1;while(i>=0&&/[\s(]/.test(str[i]))i--;return /[A-Za-z]/.test(str[i]||'')?x:'<span class="n">'+x+'</span>'});
+// 1.12 (the owner: "תתקן את הטיקרים", after the RTL review): an English name inside a Hebrew line is a piece of its own
+// (<bdi>), so the full stop, the comma or the number after it stay on the Hebrew side: "בגלל NVDA ו-RKLB. 5 נושאים" was
+// drawn as "ו-5 .RKLB", and ":TA125, TA90" with the colon on the wrong side. One pass over whatever text the page puts on
+// screen (every render, innerHTML or textContent); the text itself is unchanged. A node with no Hebrew is left alone unless
+// it is one short name (an English sentence keeps its own order). Off while the page is translated (it keeps its own nodes)
+const BIDI_W=String.raw`[A-Za-z](?:[A-Za-z0-9&'\-]|\.(?=[A-Za-z0-9]))*`, BIDI_RE=new RegExp(BIDI_W+'(?: '+BIDI_W+')*','g'), BIDI_ONE=new RegExp('^'+BIDI_W+'(?: '+BIDI_W+')*$');
+const BIDI_SKIP='svg,script,style,textarea,select,option,title,bdi,code,pre,input,[dir="ltr"],.n,[contenteditable]';
+function bidiRanges(s){
+  if(!/[A-Za-z]/.test(s))return [];
+  if(/[\u0590-\u05FF]/.test(s))return [...s.matchAll(BIDI_RE)].map(m=>[m.index,m.index+m[0].length]);
+  const a=s.length-s.trimStart().length, w=s.trim(); return w.length<=40&&BIDI_ONE.test(w)?[[a,a+w.length]]:[]}
+function bidiFix(root){
+  if(!root||I18N.on)return; const T=[];
+  if(root.nodeType===3)T.push(root); else if(root.nodeType===1){if(root.closest(BIDI_SKIP))return; const W=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n; while((n=W.nextNode()))T.push(n)}
+  for(const n of T){const p=n.parentElement; if(!p||!n.isConnected||p.closest(BIDI_SKIP))continue; const s=n.nodeValue||'', R=bidiRanges(s); if(!R.length)continue;
+    const F=document.createDocumentFragment(); let k=0;
+    for(const [a,b] of R){if(a>k)F.append(s.slice(k,a)); const e=document.createElement('bdi'); e.textContent=s.slice(a,b); F.append(e); k=b}
+    if(k<s.length)F.append(s.slice(k)); n.replaceWith(F)}}
+try{bidiFix(document.body); new MutationObserver(L=>{if(I18N.on)return; for(const r of L){if(r.type==='characterData')bidiFix(r.target); else for(const n of r.addedNodes)bidiFix(n)}})
+  .observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
 const anaTile=(k,v,s,c)=>`<div class="mtile"><div class="k">${k}</div><div class="v${c?' '+c:''}">${v}</div>${s?`<div class="s">${s}</div>`:''}</div>`;
 const anaSec=(n,t,b)=>`<section class="ana-sec"><h4>${n?n+'. ':''}${t}</h4>${b}</section>`;
 const ANA_AV='';
@@ -20802,6 +20823,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-01.4',at:'2026-12-01',k:'fix',t:'שמות באנגלית בתוך משפט בעברית לא מתהפכים',d:'סימול כמו NVDA או RKLB בתוך משפט בעברית עומד עכשיו בפני עצמו, כך שהנקודה, הפסיק או המספר שאחריו נשארים במקום הנכון. לפני זה "בגלל NVDA ו-RKLB. 5 נושאים" הוצג כ-"ו-5 .RKLB". התיקון חל על כל הדפים.',go:'ov'},
   {v:'2026-12-01.3',at:'2026-12-01',k:'change',t:'פחות חזרות במסכים',d:'בתוכנית ההפקדה המזומן מופיע פעם אחת, והפקדה חד-פעמית מוסיפים מהכפתור של החשבון. בהגדרות, התזכורת לדוח השנתי מופיעה פעם אחת.',go:'plan'},
   {v:'2026-12-01.2',at:'2026-12-01',k:'fix',t:'אבטחה: כניסה והרשאות',d:'כניסה לחשבון נעצרת לרבע שעה אחרי 8 ניסיונות שגויים. החלפת סיסמה מנתקת את שאר המכשירים.',go:'ov'},
   {v:'2026-12-01.1',at:'2026-12-01',k:'fix',t:'התיק שלי: "שווי התיק"',d:'הכרטיס בראש "התיק שלי" נקרא "שווי התיק", כמו בבית, כי הוא כולל גם את המזומן.',go:'mine'},

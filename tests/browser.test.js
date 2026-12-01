@@ -2620,6 +2620,25 @@ test('30.11 a price that stands still is said: a fund valued by its index whose 
   }finally{store.setDoc('quotes/latest',Q0,{silent:true})}
 });
 
+test('1.12 an English name inside a Hebrew line is a piece of its own: the full stop and the number after it stay on the Hebrew side (the owner: "תתקן את הטיקרים")',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const {ctx,pg}=await open(390); try{
+    const r=await pg.evaluate(async()=>{const d=document.createElement('p'); d.id='bidiT'; document.querySelector('main,.wrap,body').append(d);
+      d.textContent='בעיקר בגלל NVDA ו-RKLB. 5 נושאים לבדיקה.'; const e=document.createElement('p'); e.innerHTML='<span class="sym">Rocket Lab</span>: ירד'; d.after(e);
+      const g=document.createElement('p'); g.textContent='Apple, Microsoft and Nvidia reported.'; e.after(g);
+      await new Promise(r=>setTimeout(r,50));
+      // where each piece is drawn: in a right-to-left line, RKLB is to the right of the "5", and the full stop sits left of RKLB
+      const rect=(el,s)=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){const k=n.nodeValue.indexOf(s); if(k>=0){const R=document.createRange(); R.setStart(n,k); R.setEnd(n,k+s.length); return R.getBoundingClientRect()}} return null};
+      const rk=rect(d,'RKLB'), five=rect(d,'5'), dot=rect(d,'. ');
+      return {bdi:[...d.querySelectorAll('bdi')].map(b=>b.textContent),txt:d.textContent,one:[...e.querySelectorAll('bdi')].map(b=>b.textContent),en:g.querySelectorAll('bdi').length,
+        rkRight:rk&&five&&rk.left>five.right, dotLeft:rk&&dot&&dot.right<=rk.left+1}});
+    assert.deepEqual(r.bdi,['NVDA','RKLB']); assert.equal(r.txt,'בעיקר בגלל NVDA ו-RKLB. 5 נושאים לבדיקה.','the text itself is unchanged');
+    assert.ok(r.rkRight,'RKLB is read before the "5"'); assert.ok(r.dotLeft,'the full stop after RKLB, on its left');
+    assert.deepEqual(r.one,['Rocket Lab'],'a name alone in its own element is one piece, its two words together');
+    assert.equal(r.en,0,'an English sentence keeps its own order');
+    assert.deepEqual(pg.errs,[])}finally{await ctx.close()}
+});
+
 test('trust: a calculation on the user\'s assumption is never called a forecast; every "תחזית" on screen is a "not"',T,async t=>{
   if(skip())return t.skip('no browser');
   const {ctx,pg}=await open(1280); const seen9=[];
