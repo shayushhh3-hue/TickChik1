@@ -4438,13 +4438,13 @@ html body[data-page="overview"] #ovTabs#ovTabs button.ov-here{background:var(--a
   html body .cat-seg button{flex:1;min-height:40px;border:0;border-radius:8px;background:transparent;color:var(--ink2);font:500 14px var(--sans);cursor:pointer}
   html body .cat-seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgb(20 18 46 / .14)}
   html body .cat-h{margin:0;padding:12px 12px 2px;font-size:15px;font-weight:600}
-  html body #catList li.same .am b{display:none}
-  html body #catList li.same .am span{font-size:15px;color:var(--ink);font-weight:500}
   html body .cat-h:empty{display:none}
-  html body #catList :is(.ci,.rvb){display:none!important}
-  html body #catList li.cur .am b::after{content:none!important}
-  html body #catList li{flex-wrap:nowrap!important;padding:2px 12px!important;align-items:center}
-  html body #catList .am{flex:1;min-height:52px;justify-content:center}
+  /* 1.12 (the owner: "עיצוב כמו של המחשב אבל מותאם לפלאפון"): the rows as on the computer, the icon, the title over the period and
+     "לצפייה", fitted to a narrow screen */
+  html body #catList li{flex-wrap:nowrap!important;padding:6px 12px!important;align-items:center;gap:10px}
+  html body #catList .am{flex:1;min-width:0;min-height:52px;justify-content:center}
+  html body #catList .am :is(b,span){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html body #catList .rvb{min-height:44px;padding-inline:14px;flex:none}
   html body #repAns .ma-ac{display:flex;gap:8px;align-items:center}
   html body #arcPanel>.row[role="button"]{cursor:pointer;min-height:52px;align-items:center;position:relative;padding-inline-end:24px}
   html body #arcPanel>.row[role="button"]::after{content:"‹";position:absolute;inset-inline-end:2px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:20px}
@@ -20839,6 +20839,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-01.10',at:'2026-12-01',k:'change',t:'הדוחות בטלפון כמו במחשב',d:'ברשימת הדוחות בטלפון כל שורה מציגה עכשיו סמל, את סוג הדוח מעל התקופה וכפתור "לצפייה", כמו במחשב.',go:'reps'},
   {v:'2026-12-01.9',at:'2026-12-01',k:'fix',t:'מעבר עם המקלדת בסדר הנכון',d:'מי שמנווט עם Tab מגיע קודם לראש הדף ולתוכן, ורק בסוף לסרגל התחתון. עד עכשיו ה-Tab הראשון קפץ לסרגל שבתחתית המסך. במראה לא השתנה כלום.',go:'ov'},
   {v:'2026-12-01.8',at:'2026-12-01',k:'change',t:'מצב יום ולילה לפי הטלפון',d:'מי שלא בחר בעצמו מצב יום או לילה מקבל עכשיו את מה שמוגדר בטלפון, ומשתנה איתו. עד היום האתר נפתח תמיד בלילה. בחירה שכבר עשית נשארת, ואפשר לשנות אותה בהגדרות: יום, לילה או לפי הטלפון.',go:'theme'},
   {v:'2026-12-01.7',at:'2026-12-01',k:'fix',t:'נגישות: מקלדת, ניגודיות ושדות',d:'כפתור בחירה שנבחר מראה מסגרת ברורה כשמגיעים אליו במקלדת. במסך הכניסה המקלדת נשארת בטופס ולא בורחת לאתר שמאחוריו. המסגרות של שדות ההקלדה נראות. הטקסט במפת החום קריא גם על ריבוע בהיר, ציון בריאות התיק בכתום כהה וקריא, ומונה האחזקות בולט יותר. כפתור "למה?" קל יותר ללחיצה באצבע.',go:'ov'},
