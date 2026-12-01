@@ -19,6 +19,9 @@ export function buildUniverse(root,h,{top=400}={}){
 export function buildSite(root){
   const src=path.join(root,'page','live.html');
   let h=fs.readFileSync(src,'utf8');
+  // 1.12: the list of securities lives in page/symdb.txt (kept out of live.html so the page stays readable); put back here
+  // as the block the rest of the build already knows
+  const sdb=path.join(root,'page','symdb.txt'); if(fs.existsSync(sdb)&&!h.includes('id="symdb"'))h=h.replace('</body></html>',`<script type="text/plain" id="symdb">\n${fs.readFileSync(sdb,'utf8')}</script>\n</body></html>`);
   try{buildUniverse(root,h)}catch(e){console.error('universe:',e.message)}
   h=h.replace('נתוני התיק שמורים בחשבון שלך. פתח את הדף כשאתה מחובר ל-Claude כדי לראות אותם.','נתוני התיק שמורים בחשבון שלך. היכנס כדי לראות אותם.');
   const m=h.match(/<head>([\s\S]*?)<\/head>\s*<body>/);

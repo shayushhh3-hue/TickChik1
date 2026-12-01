@@ -1013,7 +1013,8 @@ test('the site: the PDF and Excel libraries in files of their own, loaded when n
   // 19.11 TikChik WORLD IMPACT: three.js and the maps' library, each by itself (the flat map needs no three.js; the page asks
   // for three.js before the globe)
   assert.match(h,/"three":"lib\/three\.js\?v=[0-9a-f]{10}"/); assert.match(h,/"globe":"lib\/globe\.js\?v=[0-9a-f]{10}"/); assert.match(h,/DEP=\{pdf:\['pdfworker'\]\}/);
-  assert.ok(h.length<page.length*0.5,'the page the phone loads is less than half: '+h.length+' / '+page.length);
+  const full=page.length+fs.readFileSync(root+'page/symdb.txt','utf8').length; // 1.12: the list of securities is in page/symdb.txt
+  assert.ok(h.length<full*0.5,'the page the phone loads is less than half: '+h.length+' / '+full);
   assert.ok(/SheetJS/.test(page),'the page in Claude keeps them inside');
 });
 
