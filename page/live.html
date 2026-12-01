@@ -189,6 +189,8 @@ body.hidenum .hpie .hp-m{filter:blur(7px)}
 .chip:hover{background:var(--sunk)}
 .chip[aria-pressed="true"]{background:var(--blue);color:#fff}
 .chip:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.skiplink{position:fixed;z-index:1000;top:8px;inset-inline-start:8px;padding:10px 16px;min-height:44px;border-radius:10px;border:2px solid var(--accent);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer;transform:translateY(-200%)}
+.skiplink:focus{transform:none} #hero:focus{outline:none}
 /* 1.12 (the owner: "כן תבצע את הנגישות", the accessibility review): a chosen chip is filled with the focus colour, so its
    ring went unseen (1:1): outside it, in the text colour. The fields' frames at 3:1 (they stay as they are while typed in).
    The "למה?" button keeps its look and takes a 44px finger */
@@ -4922,6 +4924,8 @@ body.home-clean[data-page="overview"] #holdSec .sec-v{display:none}
   v.addEventListener('ended',function(){setTimeout(end,250)});v.addEventListener('error',end);var srcs=v.querySelectorAll('source');if(srcs.length)srcs[srcs.length-1].addEventListener('error',end);el.addEventListener('click',end);
   var p=v.play&&v.play();if(p&&p.catch)p.catch(end);setTimeout(end,3500)})();</script>
 <div class="wrap" dir="rtl" lang="he">
+  <!-- 1.12 (the owner: "תוסיף גם קישור דלג לתוכן"): the first stop of Tab, past the menu to the screen itself; seen only with the focus -->
+  <button type="button" class="skiplink" id="skipLink">דלג לתוכן</button>
   <button class="navtab" id="navtab" type="button" aria-label="פתח את התפריט" aria-expanded="false" aria-controls="tabsbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <div class="scrim" id="scrim" hidden></div>
   <div class="tabsbar" id="tabsbar"><div class="sbrand"><span class="sbmark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 20v-6M12 20V6M18 20v-9"/></svg></span><span class="sbname wm" aria-label="תיק צ׳יק"><span class="wm-a">Tik</span><span class="wm-b">Chik</span></span><button class="sbclose" id="navclose" type="button" aria-label="סגור את התפריט"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="gobox" role="search"><label for="goQ">לאן להגיע?</label><div class="goin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="goQ" name="tc-goto" data-nofill data-lpignore="true" data-1p-ignore data-form-type="other" placeholder="למשל: עמלות, לוח מסחר" autocomplete="off" enterkeyhint="go"></div><ul class="gores" id="goRes" hidden></ul></div><nav class="tabs" role="tablist" aria-orientation="vertical" aria-label="אזורי הדף">
@@ -10681,6 +10685,9 @@ function bidiFix(root){
     const F=document.createDocumentFragment(); let k=0;
     for(const [a,b] of R){if(a>k)F.append(s.slice(k,a)); const e=document.createElement('bdi'); e.textContent=s.slice(a,b); F.append(e); k=b}
     if(k<s.length)F.append(s.slice(k)); n.replaceWith(F)}}
+document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#skipLink')))return;
+  const x=[document.getElementById('hero'),document.querySelector('[data-pane]:not([hidden])')].find(el=>el&&el.offsetParent); if(!x)return;
+  if(!x.hasAttribute('tabindex'))x.setAttribute('tabindex','-1'); x.focus({preventScroll:true}); x.scrollIntoView({block:'start'})});
 try{bidiFix(document.body); new MutationObserver(L=>{if(I18N.on)return; for(const r of L){if(r.type==='characterData')bidiFix(r.target); else for(const n of r.addedNodes)bidiFix(n)}})
   .observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
 const anaTile=(k,v,s,c)=>`<div class="mtile"><div class="k">${k}</div><div class="v${c?' '+c:''}">${v}</div>${s?`<div class="s">${s}</div>`:''}</div>`;
@@ -20839,6 +20846,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-01.11',at:'2026-12-01',k:'add',t:'קישור "דלג לתוכן"',d:'מי שמנווט עם המקלדת רואה ב-Tab הראשון כפתור "דלג לתוכן". Enter מדלג על התפריט ומגיע ישר לתוכן של המסך. בלי מקלדת הכפתור לא נראה.',go:'ov'},
   {v:'2026-12-01.10',at:'2026-12-01',k:'change',t:'הדוחות בטלפון כמו במחשב',d:'ברשימת הדוחות בטלפון כל שורה מציגה עכשיו סמל, את סוג הדוח מעל התקופה וכפתור "לצפייה", כמו במחשב.',go:'reps'},
   {v:'2026-12-01.9',at:'2026-12-01',k:'fix',t:'מעבר עם המקלדת בסדר הנכון',d:'מי שמנווט עם Tab מגיע קודם לראש הדף ולתוכן, ורק בסוף לסרגל התחתון. עד עכשיו ה-Tab הראשון קפץ לסרגל שבתחתית המסך. במראה לא השתנה כלום.',go:'ov'},
   {v:'2026-12-01.8',at:'2026-12-01',k:'change',t:'מצב יום ולילה לפי הטלפון',d:'מי שלא בחר בעצמו מצב יום או לילה מקבל עכשיו את מה שמוגדר בטלפון, ומשתנה איתו. עד היום האתר נפתח תמיד בלילה. בחירה שכבר עשית נשארת, ואפשר לשנות אותה בהגדרות: יום, לילה או לפי הטלפון.',go:'theme'},

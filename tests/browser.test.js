@@ -2669,9 +2669,22 @@ test('1.12 the order of Tab on a phone (the owner: "תבצע גם את סדר ה
   if(skip())return t.skip('no browser');
   const {ctx,pg}=await open(390); try{
     await pg.evaluate(()=>{document.activeElement&&document.activeElement.blur(); window.scrollTo(0,0)});
-    const seq=[]; for(let k=0;k<6;k++){await pg.keyboard.press('Tab'); seq.push(await pg.evaluate(()=>{const a=document.activeElement; return {bar:!!a.closest('#botbar'),hd:!!a.closest('#hero')}}))}
-    assert.ok(!seq[0].bar&&seq[0].hd,'the first Tab is in the header: '+JSON.stringify(seq[0])); assert.ok(seq.every(x=>!x.bar),'the bar is not among the first stops: '+JSON.stringify(seq));
+    const seq=[]; for(let k=0;k<6;k++){await pg.keyboard.press('Tab'); seq.push(await pg.evaluate(()=>{const a=document.activeElement; return {bar:!!a.closest('#botbar'),hd:!!a.closest('#hero'),skip:a.id==='skipLink'}}))}
+    assert.ok(seq[0].skip,'the first Tab is "דלג לתוכן": '+JSON.stringify(seq[0])); assert.ok(!seq[1].bar&&seq[1].hd,'then the header: '+JSON.stringify(seq[1])); assert.ok(seq.every(x=>!x.bar),'the bar is not among the first stops: '+JSON.stringify(seq));
     assert.ok(await pg.evaluate(()=>{const b=document.getElementById('botbar'); return getComputedStyle(b).position==='fixed'&&b.getBoundingClientRect().bottom>innerHeight-40}),'the bar is still drawn at the bottom');
+    assert.deepEqual(pg.errs,[])}finally{await ctx.close()}
+});
+
+test('1.12 "דלג לתוכן" (the owner): on a wide screen the first Tab shows it, Enter goes past the side menu to the screen',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const {ctx,pg}=await open(1280); try{
+    assert.ok(await pg.evaluate(()=>document.getElementById('skipLink').getBoundingClientRect().bottom<=0),'unseen until it has the focus');
+    await pg.evaluate(()=>{document.activeElement&&document.activeElement.blur(); scrollTo(0,0)}); await pg.keyboard.press('Tab');
+    const a=await pg.evaluate(()=>{const s=document.getElementById('skipLink'), r=s.getBoundingClientRect(); return {on:document.activeElement===s,top:r.top,txt:s.textContent}});
+    assert.ok(a.on&&a.top>=0,'the first Tab, on screen: '+JSON.stringify(a)); assert.equal(a.txt,'דלג לתוכן');
+    const h0=await pg.evaluate(()=>location.hash); await pg.keyboard.press('Enter'); await pg.keyboard.press('Tab');
+    const b=await pg.evaluate(()=>({side:!!document.activeElement.closest('#tabsbar'),hero:!!document.activeElement.closest('#hero,[data-pane]'),hash:location.hash}));
+    assert.ok(!b.side&&b.hero,'past the side menu, into the screen: '+JSON.stringify(b)); assert.equal(b.hash,h0,'the screen stays the same');
     assert.deepEqual(pg.errs,[])}finally{await ctx.close()}
 });
 
