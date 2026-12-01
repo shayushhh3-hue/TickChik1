@@ -9449,7 +9449,7 @@ function renderWChart(){
   {const lg=$('wLeg'); if(lg){lg.hidden=!IX; if(IX)lg.innerHTML=`<span><i class="me"></i>התיק</span><span><i class="ix"></i>אותן הפקדות ב-S&P 500</span><span><i class="dp"></i>ההפקדות</span>`}}
   const vs=P0.map(p=>p.v).concat(IX||[]), lo0=Math.min(...vs), hi0=Math.max(...vs), pad=Math.max((hi0-lo0)*0.12,hi0*0.01,1), lo=lo0-pad, hi=hi0+pad;
   const t0=P0[0].t, t1=P0[P0.length-1].t, x=t=>L+(W-L-R)*(t1>t0?(t-t0)/(t1-t0):0.5), y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
-  const kf=v=>'₪'+(Math.abs(v)>=1e6?(v/1e6).toFixed(2)+'M':(v/1000).toFixed(v>=1e5?0:1)+'K');
+  const kf=kAmt;
   const lab='font-family="var(--sans)" style="fill:var(--muted)"';
   let g=`<defs><linearGradient id="wgA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient><linearGradient id="wgF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7C3AED" stop-opacity=".16"/><stop offset="1" stop-color="#2DD4BF" stop-opacity="0"/></linearGradient></defs>`;
   if(!slim)for(let i=0;i<3;i++){const v=lo0+(hi0-lo0)*i/2, yy=y(v); g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" style="stroke:var(--line)" stroke-width="1"${i?'':' stroke-dasharray="3 4"'}/><text x="${cp?L-6:W-R+6}" y="${yy+4}" font-size="12" ${lab} text-anchor="${cp?'end':'start'}">${kf(v)}</text>`}
@@ -9568,7 +9568,7 @@ function renderTrend(){
   setTimeout(()=>{try{renderWChart()}catch(e){}},0);
   const W=cw('chart3'),sm=W<480,H=sm?230:260,L=sm?46:58,Rm=sm?64:74,T=14,Bm=30, t0=pts[0].t, t1=pts[pts.length-1].t;
   const tk3=niceTicks(Math.min(...TPD.map(p=>Math.min(p.val,p.dep)))*0.96,Math.max(...TPD.map(p=>Math.max(p.val,p.dep)))*1.03,3), minV=tk3[0], maxV=tk3[tk3.length-1];
-  const x=t=>L+(W-L-Rm)*(t1>t0?(t-t0)/(t1-t0):0.5), y=v=>H-Bm-(H-T-Bm)*(v-minV)/(maxV-minV), kf=v=>'₪'+(v/1000).toFixed(v%1000?1:0)+'K';
+  const x=t=>L+(W-L-Rm)*(t1>t0?(t-t0)/(t1-t0):0.5), y=v=>H-Bm-(H-T-Bm)*(v-minV)/(maxV-minV), kf=kAmt;
   let g='';
   for(const v of tk3){g+=`<line x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)" stroke-width="1" stroke-dasharray="2 5"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--muted)" font-family="var(--mono)">${kf(v)}</text>`}
   pts.forEach((p,i)=>{if(p.ym&&i%2===0)g+=`<text x="${x(p.t)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="var(--sans)">${['ינו׳','פבר׳','מרץ','אפר׳','מאי','יונ׳','יול׳','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'][+p.ym.slice(5)-1]||''} ${p.ym.slice(2,4)}</text>`});   // 9.11: "מאי 26", not "5/26" (read as a date)
@@ -12706,7 +12706,7 @@ function drawChart(pts){
   if(!pts.length){$('svg').innerHTML='';$('projNote').textContent='';return}
   const maxV=Math.max(1,...pts.map(p=>Math.max(p.pd,p.ad)))*1.08;
   const step=Math.pow(10,Math.floor(Math.log10(maxV/4))); const nice=[1,2,2.5,5,10].map(k=>k*step).find(s=>maxV/s<=3)||step*10;
-  const x=i=>L+(W-L-Rm)*(n?i/n:0.5), y=v=>H-Bm-(H-T-Bm)*v/maxV, kf=v=>'₪'+(v>=1000?(v/1000).toFixed(v%1000?1:0)+'K':Math.round(v));
+  const x=i=>L+(W-L-Rm)*(n?i/n:0.5), y=v=>H-Bm-(H-T-Bm)*v/maxV, kf=kAmt;
   let g='';
   for(let v=0;v<=maxV;v+=nice) g+=`<line x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)" stroke-width="1"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--muted)" font-family="var(--mono)">${kf(v)}</text>`;
   const every=n<=8?2:n<=18?6:12;
@@ -12763,7 +12763,7 @@ function drawFwd(raw,planEndY,unreal,missing){
   FP=pts; const W=cw('chart2'),sm=W<480,H=sm?230:260,L=sm?46:58,Rm=sm?64:74,T=14,Bm=30, n=pts.length-1;
   const maxV=Math.max(1,...pts.map(p=>Math.max(p.val,p.dep)))*1.08;
   const step=Math.pow(10,Math.floor(Math.log10(maxV/4))); const nice=[1,2,2.5,5,10].map(k=>k*step).find(s=>maxV/s<=3)||step*10;
-  const x=i=>L+(W-L-Rm)*(n?i/n:0), y=v=>H-Bm-(H-T-Bm)*v/maxV, kf=v=>'₪'+(v/1000).toFixed(v%1000?1:0)+'K';
+  const x=i=>L+(W-L-Rm)*(n?i/n:0), y=v=>H-Bm-(H-T-Bm)*v/maxV, kf=kAmt;
   let g='';
   for(let v=0;v<=maxV;v+=nice) g+=`<line x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)" stroke-width="1"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--muted)" font-family="var(--mono)">${kf(v)}</text>`;
   const every=n<=10?2:5;
