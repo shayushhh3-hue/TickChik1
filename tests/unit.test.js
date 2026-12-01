@@ -2900,3 +2900,13 @@ test('1.12 private addresses are refused by the article reader',async()=>{
   for(const ip of ['10.0.0.1','127.0.0.1','169.254.169.254','172.20.1.1','192.168.1.1','100.64.0.1','::1','fd12::1','fe80::1','::ffff:10.1.2.3'])assert.ok(privateIp(ip),ip);
   for(const ip of ['8.8.8.8','172.32.0.1','2606:4700::1111'])assert.ok(!privateIp(ip),ip);
 });
+
+// 1.12: the list of securities was put back at the first "</body></html>", which jspdf's own code holds: the library came out
+// cut (PDF export broken) and its tail leaked into the page with a style that moved its margins
+test('1.12 the build: every library whole, nothing of them left in the page',async()=>{
+  const {buildSite}=await import('../tools/build.js'); const {fileURLToPath}=await import('node:url'); const vm=await import('node:vm'), fs=await import('node:fs'), path=await import('node:path');
+  const root=fileURLToPath(new URL('..',import.meta.url)); buildSite(root);
+  const page=fs.readFileSync(path.join(root,'site','index.html'),'utf8'); assert.ok(!page.includes('pdfobjectnewwindow'),'no library code in the page');
+  for(const f of fs.readdirSync(path.join(root,'site','lib')).filter(f=>f.endsWith('.js'))){const src=fs.readFileSync(path.join(root,'site','lib',f),'utf8');
+    assert.doesNotThrow(()=>new vm.Script(src),f+' parses'); assert.ok(!/\tTLV\t/.test(src),f+' holds no part of the list of securities')}
+});
