@@ -4902,12 +4902,9 @@ body.home-clean[data-page="overview"] #holdSec .sec-v{display:none}
 #dHdBell{position:relative} #dHdBell .bbadge{top:0;inset-inline-end:0}
 /* ===== end global ===== */
 /* ===== 1.12 the new design: the home on a phone (the clean home) ===== */
-.in-av,.in-why,.hm-mix,.hold td.hpl,.hday-k{display:none}
+.in-av,.in-why,.hold td.hpl,.hday-k{display:none}
 @media (max-width:759px){
   /* the split is a row at its foot (1.12, the owner: "איפה הלשוניות שהיו למעלה… תחזיר לי אותם": the views' pills stay over the value) */
-  html body.home-clean[data-page="overview"] [data-pane="overview"] #hmMix{display:flex!important;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0 16px;margin:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:start;cursor:pointer}
-  html body.home-clean[data-page="overview"] #hmMix span{color:var(--muted);font-size:18px}
-  html body.home-clean[data-page="overview"] #hmMix:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   /* the value card: lavender, the value large, today and the profit against the cost in one format, the chart inside */
   html body.home-clean[data-page="overview"] .worth .big{font-size:34px!important;font-weight:700!important;line-height:1.1!important}
   html body.home-clean[data-page="overview"] .worth .wgrid.wgrid{gap:0!important}
@@ -5121,7 +5118,6 @@ body.home-clean[data-page="overview"] #holdSec .sec-v{display:none}
     <section class="panel obnext" id="obNext" hidden aria-labelledby="hOb"><div class="obh" role="button" tabindex="0" aria-expanded="false" aria-controls="obList"><h2 id="hOb">שלושה צעדים כדי שהבקרה תעבוד בשבילך</h2><span class="sub" id="obCnt"></span></div><ol class="obl" id="obList"></ol><div class="acts"><button class="btn sm" type="button" id="obSkip">לא עכשיו</button></div></section>
     <!-- 10.11 (the owner): the coming two weeks at the bottom of the home, after the holdings; less relevant at the top -->
     <section class="soon" id="soonSec" aria-labelledby="hSoon" hidden><div class="row soon-h"><h2 id="hSoon">השבועיים הקרובים בתיק שלך</h2><button type="button" class="lnk hold-all" data-tab="calendar">ללוח המלא ‹</button></div><div class="soon-s" id="soonList"></div><p class="soon-dv" id="soonDiv" hidden></p></section>
-    <button type="button" class="hm-mix" id="hmMix" data-tab="mix">פיזור וחשיפות<span aria-hidden="true">‹</span></button>
     
     
     
@@ -20956,6 +20952,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-01.26',at:'2026-12-01',k:'change',t:'בלי כפתור "פיזור" בתחתית הבית',d:'הכפתור "פיזור וחשיפות" בתחתית דף הבית הוסר. הפיזור נשאר בלשונית "פיזור" למעלה.',go:'ov'},
   {v:'2026-12-01.25',at:'2026-12-01',k:'fix',t:'קריאת דוח שנקטעה ממשיכה לבד',d:'אם החיבור לשרת נקטע באמצע קריאת דוח, למשל כשהאתר מתעדכן, צ׳יקו קורא אותו שוב לבד אחרי כמה שניות.',go:'mine'},
   {v:'2026-12-01.24',at:'2026-12-01',k:'fix',t:'הלשוניות חזרו לדף הבית',d:'בטלפון, השורה של "מבט לאחור" ושאר התצוגות חזרה למעלה, מעל שווי התיק.',go:'ov'},
   {v:'2026-12-01.23',at:'2026-12-01',k:'fix',t:'עברית נכונה בזמנים, ושורת המחירים בלי חיתוך',d:'בהתראות כתוב עכשיו "לפני שעה" ו"לפני שעתיים" במקום "לפני 1 שעות". ובבית, השורה מעל ההחזקות (מאיפה המחירים ומתי עודכנו) יורדת שורה בטלפון במקום להיחתך באמצע.',go:'news'},
