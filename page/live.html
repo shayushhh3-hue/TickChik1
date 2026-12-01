@@ -6734,7 +6734,7 @@ function monthSeries(){
     if(ym>cur)continue;
     const b=base.get(ym); let row=null;
     if(b&&ym<cur){const by=b.by||{exc:b.exc,blink:b.blink}, sum=Object.values(by).reduce((t,v)=>t+(+v||0),0);
-      row={ym,val:b.tot!=null?+b.tot:sum,repVal:b.exc!=null||b.blink!=null?(+b.exc||0)+(+b.blink||0):sum,dep:b.dep!=null?+b.dep:null,by,src:b.excEst?'est':'saved',fx:+b.fx>0?+b.fx:null}}
+      row={ym,val:b.tot!=null?+b.tot:sum,dep:b.dep!=null?+b.dep:null,by,src:b.excEst?'est':'saved',fx:+b.fx>0?+b.fx:null}}
     else if(!b){
       const by={}, miss=[]; let n=0, est=false, part=null, ret=null, usd=false;
       for(const a of ids){const r=U[a]&&U[a][ym];
@@ -11837,7 +11837,9 @@ function seriesMap(){
   // the months known only from one day the page saved in them. A first month that is not where the money starts is not
   // a start from zero (nostart).
   const R=monthSeries().filter(r=>!r.miss&&!(r.asOf&&!r.now)&&r.src!=='day'&&(r.dep!=null||r.src==='saved'||r.src==='est'));
-  R.forEach((r,i)=>{m[r.ym]={val:r.repVal!=null?r.repVal:r.val,dep:r.dep!=null?r.dep:0,...(r.now?{now:true}:{}),...(r.own?{ret:r.ret,up:true}:{}),...(!i&&r.src==='up'&&!r.opens?{nostart:true}:{})}});
+  // 1.12 (the court's review): a saved month is its whole value (the plan's own cash too), as the month of now and as its
+  // deposits are; the accounts alone left the plan's ₪500 out of November and gave December +₪475 that nobody earned
+  R.forEach((r,i)=>{m[r.ym]={val:r.val,dep:r.dep!=null?r.dep:0,...(r.now?{now:true}:{}),...(r.own?{ret:r.ret,up:true}:{}),...(!i&&r.src==='up'&&!r.opens?{nostart:true}:{})}});
   return m;
 }
 function periodOptions(kind){
@@ -20846,6 +20848,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-01.12',at:'2026-12-01',k:'fix',t:'תוצאת החודש בלי רווח שלא היה',d:'סוף החודש שעבר נשמר בדוחות בלי המזומן של תוכנית ההפקדה, ולכן דצמבר הראה רווח של כ-₪475 שלא היה. עכשיו כל חודש נמדד לפי השווי המלא, כמו החודש הנוכחי.',go:'reps'},
   {v:'2026-12-01.11',at:'2026-12-01',k:'add',t:'קישור "דלג לתוכן"',d:'מי שמנווט עם המקלדת רואה ב-Tab הראשון כפתור "דלג לתוכן". Enter מדלג על התפריט ומגיע ישר לתוכן של המסך. בלי מקלדת הכפתור לא נראה.',go:'ov'},
   {v:'2026-12-01.10',at:'2026-12-01',k:'change',t:'הדוחות בטלפון כמו במחשב',d:'ברשימת הדוחות בטלפון כל שורה מציגה עכשיו סמל, את סוג הדוח מעל התקופה וכפתור "לצפייה", כמו במחשב.',go:'reps'},
   {v:'2026-12-01.9',at:'2026-12-01',k:'fix',t:'מעבר עם המקלדת בסדר הנכון',d:'מי שמנווט עם Tab מגיע קודם לראש הדף ולתוכן, ורק בסוף לסרגל התחתון. עד עכשיו ה-Tab הראשון קפץ לסרגל שבתחתית המסך. במראה לא השתנה כלום.',go:'ov'},

@@ -371,6 +371,8 @@ test('the months: a table uploaded from an app, its own returns, and the money i
   S=F.monthSeries(); near(S.find(r=>r.ym===m(2)).dep,10000,0.01,'month -1 has no row, but its ₪5,000 is not counted before it'); near(S[S.length-1].flow,0);
   // the reports of someone whose only month is this one, with holdings and no money put in: the month the portfolio was
   // entered, so no result (1.12, the court: its whole value is not a gain); with the money in that explains it, from the start
+  // 1.12: a saved month is its whole value with the plan's own cash, not the accounts alone (its deposits include the plan's)
+  {const pm=F.ymAdd(cur,-1); G.HS={depIlsNow:500,monthly:[{ym:pm,exc:24591.87,blink:0,tot:25091.86,by:{exc:24591.87,blink:0},dep:500,fx:3.28}],accounts:[]}; near(F.seriesMap()[pm].val,25091.86)}
   G.HS={depIlsNow:0,monthly:[],accounts:[]}; const M=F.seriesMap(); assert.deepEqual(Object.keys(M),[cur]); assert.equal(M[cur].nostart,undefined); assert.equal(F.resultOf(M,[cur]).ok,M[cur].val<1||M[cur].val<=2*M[cur].dep);
   G.HS=null; G.P=null; G.Q=null;
 });
