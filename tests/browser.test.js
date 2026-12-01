@@ -3830,13 +3830,13 @@ test('11.11 the phone\'s home as the owner\'s mock-up ("כרטיס נקי", chos
     const r=await pg.evaluate(()=>{const R=e=>e.getBoundingClientRect(), w=document.querySelector('.worth'), v=R(document.getElementById('kTotal')), c=R(document.getElementById('wChart')), kr=document.getElementById('kindRow'), ot=document.getElementById('ovTabs'), ib=document.getElementById('insightBar'), bx=document.getElementById('bento');
       return {clean:document.body.classList.contains('home-clean'),bento:document.body.classList.contains('bento-on'),pressed:document.querySelector('[data-homeset="clean"]').getAttribute('aria-pressed'),saved:localStorage.getItem('tr_home'),
         violet:getComputedStyle(w).backgroundColor==='rgb(91, 33, 182)',beside:c.width>R(w).width*0.8&&c.top>=v.bottom-2,right:Math.round(R(w).right-v.right),
-        kind:kr===document.getElementById('holdSec').firstElementChild&&kr.offsetHeight>0&&kr.querySelectorAll('.kt').length>=2,soon:document.getElementById('bSoon').previousElementSibling===ib&&document.getElementById('bSoon').offsetHeight>0,insight:!ib.hidden&&ib.offsetHeight>0&&/מה (קרה היום|השתנה מאז)/.test(ib.textContent),
+        kind:kr===document.getElementById('holdSec').firstElementChild&&kr.offsetHeight>0&&kr.querySelectorAll('.kt').length>=2,soon:document.getElementById('bSoon').previousElementSibling===ib&&document.getElementById('bSoon').offsetHeight>0,insight:!ib.offsetHeight,
         tabs:ot.nextElementSibling===w&&R(ot).bottom<=R(w).top&&R(ot).top>=R(document.getElementById('dHd')).bottom-1?[...ot.querySelectorAll('button')].filter(x=>x.offsetHeight>=30).map(x=>x.dataset.tab+(x.getAttribute('aria-current')==='page'?'*':'')):[],
         head:!!document.querySelector('.worth .wtop #acctSel'),after:bx.previousElementSibling===document.getElementById('holdSec')&&!bx.hidden,pills:[...document.querySelectorAll('#rows tr.hrow td:nth-child(6) .n')].filter(x=>x.offsetHeight>0).length,
         ox:document.documentElement.scrollWidth>innerWidth+1}});
     assert.ok(r.clean&&!r.bento&&r.pressed==='true'&&r.saved==='clean','the choice: '+JSON.stringify(r));
     assert.ok(!r.violet&&r.beside&&r.right<40,'12.11: a plain card, the value at its right and the chart under it, the card\'s width: '+JSON.stringify(r));
-    assert.ok(r.kind&&r.soon&&r.insight&&r.head,'12.11: the split at the holdings\' head, the coming two weeks under "מה קרה היום בתיק?", the accounts in the card\'s head: '+JSON.stringify(r));
+    assert.ok(r.kind&&r.soon&&r.insight&&r.head,'12.11: the split at the holdings\' head, the coming two weeks where "מה קרה היום בתיק?" was (1.12: removed from the home), the accounts in the card\'s head: '+JSON.stringify(r));
     // 17.11 (the owner's Figma): the views are pills right under the header, over the value, "סקירה" first and chosen (12.11: four tiles under the card, "הוסף נכסים" the fourth)
     assert.deepEqual(r.tabs,['overview*','mix','history','state'],'the views as pills between the header and the value: '+JSON.stringify(r));
     assert.ok(r.after&&r.pills>0&&!r.ox,'the tiles after the holdings, each holding\'s share a pill, no sideways scroll: '+JSON.stringify(r));
@@ -5411,6 +5411,8 @@ test('29.11 the rule "ירידה מהעלות" and its alert read a holding agai
       const {ctx,pg}=await open(W);
       try{
         await pg.waitForFunction(()=>!!document.querySelector('#kPnlK .kpi-x'),null,{timeout:15000});
+        assert.equal(await pg.evaluate(()=>{const d=document.querySelector('#kPnlK .kpi-more'); return !!d&&!d.open&&!d.querySelector('.kpi-x').checkVisibility()}),true,'folded by default: one line under the value');
+        await pg.click('#kPnlK .kpi-more>summary'); assert.ok(await pg.evaluate(()=>{const x=document.querySelector('#kPnlK .kpi-x'); return x.checkVisibility()&&x.getBoundingClientRect().height<120}),'open: the split readable, full width');
         const h=await pg.evaluate(()=>{const k=document.getElementById('kPnlK'), x=k.querySelector('.kpi-x'), r=x.getBoundingClientRect(); return {txt:x.innerText.replace(/[\u200e\u200f]/g,'').replace(/\s+/g,' ').trim(),v:k.querySelector('.kpi-v').textContent.replace(/[\u200e\u200f]/g,''),
           b:[...x.querySelectorAll('b')].map(b=>({t:b.textContent.replace(/[\u200e\u200f]/g,''),c:b.className})),in:r.left>=0&&r.right<=innerWidth+1&&r.height>0,ox:document.documentElement.scrollWidth>innerWidth+1,why:!!x.querySelector('[data-term="fxsplit"]')}});
         assert.match(h.txt,/^(מתוך זה|מתוך הרווח על מה שמוחזק): מהניירות עצמם [+−]₪[\d,]+ · משער הדולר [+−]₪[\d,]+/,h.txt);
