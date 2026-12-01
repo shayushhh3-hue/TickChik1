@@ -6029,7 +6029,7 @@ body.home-clean[data-page="overview"] #holdSec .sec-v{display:none}
       <p class="note" id="pfWho"></p>
       <div class="dvtabs mvtabs" id="mvTabs" role="tablist" aria-label="מה עושים בתיק"><button type="button" class="chip" role="tab" data-mv="hold" aria-pressed="true" aria-selected="true">האחזקות <span class="dv-n" id="mvN"></span></button><button type="button" class="chip" role="tab" data-mv="up" aria-pressed="false" aria-selected="false">העלאת דוחות</button><button type="button" class="chip" role="tab" data-mv="sell" aria-pressed="false" aria-selected="false">ביצוע פעולות</button></div>
       <p class="mvmsg" id="mvMsg" role="status" hidden></p>
-      <div class="m-ans" id="mineAns" data-mvp="hold" role="group" aria-label="שווי האחזקות" hidden></div>
+      <div class="m-ans" id="mineAns" data-mvp="hold" role="group" aria-label="שווי התיק" hidden></div>
       <!-- 29.11 (the owner: "תוסיף בתוך התיק שלי את מפת החום, תצוגה במרובעים של חברות שאני מחזיק בהם"): every security held, a
            square as big as its share of the portfolio, coloured by its move of the day; a press opens its page -->
       <section class="heat" id="heatSec" data-mvp="hold" aria-labelledby="hHeat" hidden>
@@ -26612,7 +26612,7 @@ function mineDeck(){
   const tot=tx('kTotal'), dv=tx('kDay'), amt=dv.replace(/[▲▼]/g,'').trim(), pc=(tx('kDayD').match(/[+−-][\d.,]+%/)||[''])[0], dn=/▼/.test(dv), up=/▲/.test(dv);
   const val=tot&&tot!=='—'?tot:(d?ils(d.all):''), accs=d?Object.keys(d.totals).filter(a=>d.totals[a]>0.5):[];
   ans.hidden=!(n&&val);
-  if(!ans.hidden)ans.innerHTML=`<div class="ma-k">שווי האחזקות</div><div class="ma-v n">${esc(val)}</div>${amt&&pc?`<div class="ma-l">היום <span class="${dn?'down':up?'up':''}">${dn?'▼':up?'▲':''} <span class="n" dir="ltr">${dn?'−':up?'+':''}${esc(amt)} (${esc(pc)})</span></span></div>`:''}${accs.length>1?`<div class="ma-l">${accs.map(a=>esc(acctName(a))+' <span class="n">'+ils(d.totals[a])+'</span>').join(' · ')}</div>`:''}`;
+  if(!ans.hidden)ans.innerHTML=`<div class="ma-k">שווי התיק</div><div class="ma-v n">${esc(val)}</div>${amt&&pc?`<div class="ma-l">היום <span class="${dn?'down':up?'up':''}">${dn?'▼':up?'▲':''} <span class="n" dir="ltr">${dn?'−':up?'+':''}${esc(amt)} (${esc(pc)})</span></span></div>`:''}${accs.length>1?`<div class="ma-l">${accs.map(a=>esc(acctName(a))+' <span class="n">'+ils(d.totals[a])+'</span>').join(' · ')}</div>`:''}`;
   const f=$('mineAcctF'), held=[...new Set(P.map(p=>p.acct))]; if(!held.includes(MINE_AF))MINE_AF='all';
   if(f){f.hidden=held.length<2; f.innerHTML=held.length<2?'':[['all','הכל'],...held.map(a=>[a,acctName(a)])].map(([k,l])=>`<button type="button" data-mineaf="${esc(k)}" aria-pressed="${MINE_AF===k}">${esc(l)}</button>`).join('')}
   let total=0; for(const r of document.querySelectorAll('#pfRows>tr')){if(!r.dataset.acct){r.classList.remove('af-out','pf-cut'); continue}
@@ -34142,6 +34142,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-01.1',at:'2026-12-01',k:'fix',t:'התיק שלי: "שווי התיק"',d:'הכרטיס בראש "התיק שלי" נקרא עכשיו "שווי התיק", כמו בבית. הסכום כולל גם את המזומן, ולכן הכותרת הקודמת "שווי האחזקות" לא הייתה מדויקת.',go:'mine'},
   {v:'2026-11-30.16',at:'2026-11-30',k:'change',t:'הבית: כל מספר פעם אחת',d:'המזומן וסכומי המניות והקרנות מופיעים רק במשבצות, לא שוב ברשימת ההחזקות. השינוי היומי מופיע רק בכרטיס השווי. בגרף ובמשבצת השבוע, השינוי מוצג בלי ההפקדות, כי הפקדה היא לא רווח. כשאין נתון לשבוע, כתוב מאיזה יום. בטלפון, הכפתורים בגובה 44 לפחות.',go:'ov'},
   {v:'2026-11-30.15',at:'2026-11-30',k:'change',t:'התראות: "עדכון תיק" נקרא עכשיו "לידיעה"',d:'התווית "עדכון תיק" בראש ידיעה נשמעה כאילו התיק עצמו עודכן. עכשיו היא "לידיעה": ידיעה שקשורה לנייר בתיק שלך, פחות דחופה, ולא דורשת פעולה. שלוש הרמות: קריטית, חשובה, לידיעה.',go:'alrules'},
   {v:'2026-11-30.14',at:'2026-11-30',k:'fix',t:'נגישות: קריאה ברורה יותר',d:'קורא מסך מקריא עכשיו את האתר בקול עברי, ומודיע כשהשמירה הצליחה או נכשלה. הכפתורים בסרגל התחתון בטלפון כהים וקריאים יותר. ההודעה "בטל" אחרי מחיקה מחכה כל עוד האצבע או הסמן עליה. בשינויים מהדוח, "10 → 15" כבר לא מתהפך.',go:'ov'},
