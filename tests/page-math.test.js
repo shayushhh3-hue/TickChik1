@@ -1053,3 +1053,19 @@ test('a statement read cut by a server restart is read once more by itself, a re
   const J3={ctl:new AbortController(),failed:false,msg:'',now:''}; await F.runJob(J3);
   assert.equal(n,2,'cut twice: one more read, then it says so'); assert.equal(J3.state,'fail');
 });
+
+// 1.12 (the owner: "תן אופציה למחוק דוחות אחרונים שהעלתי למערכת"): a save keeps the state it replaced, the newest 3; putting
+// one back writes the portfolio and the history as they were, and takes it off the list
+test('the last saves can be undone: the newest three kept, one put back and taken off the list', async()=>{
+  const W=[], cl=x=>JSON.parse(JSON.stringify(x));
+  const G={LOCAL:true,PF_UNDO:null,lsGet:()=>null,pset:async(n,d)=>{W.push([n,cl(d)])},undoUi(){},cl,mergeQ(){},render(){},$:()=>({textContent:''}),
+    P:{positions:[{sym:'NEW',qty:5}]},HS:{accounts:[{acct:'exc',deposits:[1,2]}]},PFS:{resets:0},FIXED:new Set(),DRAFT:{},dDirty:true,PLD:null,pDirty:false,S:{},dirty:false,DY:null,
+    normPlan:x=>x,setTrack(){},mergeSettings:x=>x};
+  const F=load(['undoGet','undoKeep','undoDrop','pfRestore'],G);
+  for(const i of [1,2,3,4])await F.undoKeep({at:'2026-12-0'+i,accts:['exc'],P:{positions:[{sym:'OLD'+i,qty:i}]},HS:{accounts:[{acct:'exc',deposits:[i]}]}});
+  assert.deepEqual(G.PF_UNDO.items.map(x=>x.at),['2026-12-04','2026-12-03','2026-12-02'],'the newest three, newest first');
+  W.length=0; await F.pfRestore(G.PF_UNDO.items[0]);
+  assert.deepEqual(G.P.positions,[{sym:'OLD4',qty:4}],'the portfolio as it was'); assert.deepEqual(G.HS.accounts[0].deposits,[4],'the history as it was');
+  assert.deepEqual(W.map(w=>w[0]),['portfolio','history','undo'],'written: the portfolio, the history, the list'); assert.equal(G.dDirty,false);
+  assert.deepEqual(G.PF_UNDO.items.map(x=>x.at),['2026-12-03','2026-12-02'],'taken off the list');
+});

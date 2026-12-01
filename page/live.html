@@ -4901,6 +4901,7 @@ body.home-clean[data-page="overview"] #holdSec .sec-v{display:none}
 @media (max-width:759px){#chatFab{display:none!important}}
 #dHdBell{position:relative} #dHdBell .bbadge{top:0;inset-inline-end:0}
 /* ===== end global ===== */
+.pf-undo{margin:10px 0 0} #pfUndoLast{min-height:44px;font-size:14px}
 /* ===== 1.12 the new design: the home on a phone (the clean home) ===== */
 .in-av,.in-why,.hold td.hpl,.hday-k{display:none}
 @media (max-width:759px){
@@ -6225,6 +6226,7 @@ body.home-clean[data-page="overview"] #holdSec .sec-v{display:none}
         <div class="form" id="cashForm" style="margin-top:8px"></div>
       </div>
       <div class="acts"><button class="btn" id="btnPfReset" type="button">בטל שינויים</button><button class="btn pri" id="btnPfSave" type="button">שמור את התיק</button></div>
+      <p class="pf-undo" id="pfUndoRow" hidden><button class="btn" id="pfUndoLast" type="button"></button></p>
     </section>
   </div>
 
@@ -12961,7 +12963,7 @@ let ME=null, OWNER=true, LOCAL=false, RAWQ=null;
 // manages the site: the owner, or an admin, who invests in their own area like a partner but sees the system's health,
 // the jobs and the users
 function MGR(){return window.__tc?!!window.__tc.manage:OWNER}
-let PATHS={portfolio:'portfolio/main',plan:'plan/main',settings:'settings/main',history:'history/main',daily:'history/daily',arc:'reports/archive/items',ack:'alerts/ack',usage:'usage/main',newsst:'news/state',pulse:'alerts/pulse',journal:'journal/main'};
+let PATHS={undo:'portfolio/undo',portfolio:'portfolio/main',plan:'plan/main',settings:'settings/main',history:'history/main',daily:'history/daily',arc:'reports/archive/items',ack:'alerts/ack',usage:'usage/main',newsst:'news/state',pulse:'alerts/pulse',journal:'journal/main'};
 const lsGet=n=>{try{const v=localStorage.getItem('tr_'+n);return v?JSON.parse(v):null}catch(e){return null}};
 const lsSet=(n,d)=>{try{localStorage.setItem('tr_'+n,JSON.stringify(d))}catch(e){}};
 const merge=(a,b)=>{for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object')merge(a[k],b[k]);else a[k]=b[k]}return a};
@@ -13284,7 +13286,7 @@ function pfLine(p){try{if(!Q||!(+p.qty>0))return ''; const px=Q.prices&&Q.prices
   return `<span class="ps-v"><b>₪${Math.round(v).toLocaleString('en-US')}</b>${c}</span>`}catch(e){return ''}}
 const fmtQ=q=>Number.isInteger(q)?q.toLocaleString('en-US'):String(+q.toFixed(4));
 function renderMine(force){
-  if(!dDirty)DRAFT=draftFromP();
+  if(!dDirty)DRAFT=draftFromP(); if(!PF_UNDO)undoGet().then(undoUi).catch(()=>{}); else undoUi();
   const pane=document.querySelector('[data-pane="mine"]');
   if(!force&&pane.contains(document.activeElement)&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
   const opt=(v,cur,l)=>`<option value="${v}"${v===cur?' selected':''}>${l}</option>`, dis=canWrite?'':' disabled', nv=v=>v==null||v===''?'':esc(v);
@@ -14345,6 +14347,25 @@ function ledgerCheck(ac){
   for(const [sym,a] of act)if(!exp.has(sym)&&a>0)gaps.push({sym,expected:0,actual:a});
   return {anchor:{at:A.at,date:A.date},gaps,ok:!gaps.length};
 }
+// 1.12 (the owner: "תן אופציה למחוק דוחות אחרונים שהעלתי למערכת"): every save of the portfolio keeps the state it replaced
+// (the last 3, in the person's own document); "לבטל את הדוח האחרון" in התיק שלי puts the newest one back, and with it
+// whatever changed after that save. A state is put back as the save's own 15-second "בטל" always did
+var PF_UNDO=null;
+async function undoGet(){if(PF_UNDO)return PF_UNDO; let d=null; try{if(LOCAL)d=lsGet('undo'); else{const s=await db.doc(PATHS.undo).get(); d=s&&s.exists?s.data():null}}catch(e){}
+  PF_UNDO=d&&Array.isArray(d.items)?d:{items:[]}; return PF_UNDO}
+async function undoKeep(s){try{const d=await undoGet(); d.items=[s,...d.items].slice(0,3); await pset('undo',d); undoUi()}catch(e){console.error(e)}}
+async function undoDrop(at){try{const d=await undoGet(); d.items=d.items.filter(x=>x.at!==at); await pset('undo',d); undoUi()}catch(e){console.error(e)}}
+async function pfRestore(s){
+  await pset('portfolio',s.P); P=structuredClone(s.P); DRAFT=null; dDirty=false; PFS.resets++; FIXED.clear();
+  if(s.PL){PLD=normPlan(s.PL);setTrack();pDirty=false;await pset('plan',s.PL)} if(s.S){S=mergeSettings(s.S);dirty=false;await pset('settings',s.S)}
+  if(s.DY){DY={exists:true,points:s.DY};await pset('daily',{points:s.DY})}
+  if(s.HS&&JSON.stringify(s.HS)!==JSON.stringify(HS)){HS=structuredClone(s.HS);await pset('history',s.HS)}
+  await undoDrop(s.at); mergeQ(); render(); $('pfSaved').textContent='השמירה בוטלה. התיק חזר למצב שלפניה.'}
+function undoUi(){const r=$('pfUndoRow'), b=$('pfUndoLast'); if(!r||!b)return; const s=PF_UNDO&&PF_UNDO.items[0]; r.hidden=!s||!canWrite; if(!s)return;
+  delete b.dataset.sure; b.textContent='לבטל את הדוח האחרון ('+[...(s.accts||[]).map(acctName),dmy(s.at)].join(', ')+')'}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#pfUndoLast'); if(!b||!canWrite)return; const s=PF_UNDO&&PF_UNDO.items[0]; if(!s)return;
+  if(!b.dataset.sure){b.dataset.sure='1'; b.textContent='לחיצה נוספת תחזיר את התיק למצב שלפני הדוח'; return}
+  b.disabled=true; try{await pfRestore(s)}catch(x){console.error(x); $('pfSaved').textContent='הביטול לא הצליח. נסה שוב.'} finally{b.disabled=false}});
 async function savePf(){
   if(!DRAFT)return; const st=$('pfSaved');
   const qOld=new Map(((P&&P.positions)||[]).map(p=>[`${p.sym}|${p.acct}`,+p.qty])), qDay=ilDay();   // 6.11: units changed by hand carry their day (qAt), for a split after it
@@ -14392,12 +14413,9 @@ async function savePf(){
     const arcHit=gone.length?ARC.filter(e=>{const t=JSON.stringify(e.R||'')+JSON.stringify(e.snap||'');return gone.some(x=>t.includes('"'+x+'"'))}).length:0;
     if(!OWNER&&!LOCAL&&MYID){const syms=[...new Set(pos.filter(p=>(p.ccy==='USD'&&/^[A-Z][A-Z.\-]{0,5}$/.test(p.sym))||/^\d{5,9}$/.test(p.sym)||/^TA(125|90)$/.test(p.sym)).map(p=>p.sym))].slice(0,40);
       watchSave({held:syms}).catch(()=>{})}
-    if(U0.P)offerUndo('התיק נשמר',async()=>{
-      await pset('portfolio',U0.P); P=cl(U0.P); DRAFT=null; dDirty=false; PFS.resets++; FIXED.clear();
-      if(gone.length){PLD=normPlan(U0.PL);setTrack();pDirty=false;await pset('plan',U0.PL); S=mergeSettings(U0.S);dirty=false;await pset('settings',U0.S)}
-      if((gone.length||dyMoved)&&U0.DY){DY={exists:true,points:U0.DY};await pset('daily',{points:U0.DY})}
-      if(U0.HS&&JSON.stringify(U0.HS)!==JSON.stringify(HS)){HS=cl(U0.HS);await pset('history',U0.HS)}
-      mergeQ(); render(); $('pfSaved').textContent='השמירה בוטלה. התיק חזר למצב שלפניה.'},15000);
+    if(U0.P){const a0=(U0.P&&U0.P.asOf)||{}, a1=(P&&P.asOf)||{}, snap={at:new Date().toISOString(),accts:Object.keys(a1).filter(a=>a1[a]!==a0[a]),P:U0.P,HS:U0.HS||null,
+        PL:gone.length?U0.PL:null,S:gone.length?U0.S:null,DY:(gone.length||dyMoved)?U0.DY:null};
+      undoKeep(snap); offerUndo('התיק נשמר',()=>pfRestore(snap),15000)}
     upStep(0); {const m=$('mvMsg'); if(m){m.hidden=true; m.textContent=''}} st.textContent=(LOCAL?'נשמר בדפדפן הזה':'נשמר')+(moved?'. שינויים שנכנסו בזמן השמירה עוד לא נשמרו':'')+txNote+(gone.length?(purged?`${/\.$/.test(txNote)?' ':'. '}${gone.join(', ')} נמחקו גם מהתוכנית, מההיסטוריה ומההתראות.`:`${/\.$/.test(txNote)?' ':', '}אבל לא הצלחתי למחוק את ${gone.join(', ')} מהתוכנית או מההיסטוריה. לחץ שוב על "שמור את התיק".`):'')+(arcHit?` ${arcHit} דוחות שמורים עדיין מזכירים אותם. אפשר להסיר אותם מהארכיון בלשונית "דוחות".`:''); render();
     {const added=[...now].filter(x=>!before.has(x)), firstPf=!(U0.P&&(U0.P.positions||[]).length)||FIRSTX;
       // the first explanation waits (at most 12 seconds) for the prices of what was just saved, and for the check of a
@@ -20954,6 +20972,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-01.29',at:'2026-12-01',k:'add',t:'אפשר לבטל את הדוח האחרון',d:'ב"התיק שלי", מתחת ל"שמור את התיק", יש עכשיו "לבטל את הדוח האחרון". לחיצה כפולה מחזירה את התיק למצב שלפני השמירה. נשמרות שלוש השמירות האחרונות, מהיום והלאה.',go:'mine'},
   {v:'2026-12-01.28',at:'2026-12-01',k:'fix',t:'בלי ריבועים אפורים בשורות',d:'בטלפון, השורה האחרונה שנגעת בה נשארה צבועה בריבועים אפורים. עכשיו ההדגשה מופיעה רק עם עכבר במחשב.',go:'ov'},
   {v:'2026-12-01.28',at:'2026-12-01',k:'change',t:'ציר הרווח עבר לתוך המניה',d:'ברשימת ההחזקות בבית כבר אין פס מתחת לכל מניה. כשפותחים מניה, הפס מופיע מתחת לעלות, עם הכותרת "ציר הרווח מול העלות".',go:'ov'},
   {v:'2026-12-01.27',at:'2026-12-01',k:'change',t:'רקע של שוק בכל הדפים',d:'הציור של מסך הכניסה (נרות, קו ומחזור) נמצא עכשיו ברקע של כל הדפים, חלש יותר ועם נרות אחרים, מאחורי הכרטיסים כדי שהטקסט יישאר קריא. הוא לא זז, קוראי מסך מדלגים עליו, והוא לא מוצג למי שביקש ניגודיות גבוהה.',go:'ov'},
@@ -21220,7 +21239,7 @@ try{refreshBack()}catch(e){}
   const fail=e=>{$('fresh').textContent=(e&&e.code==='invalid_response'?'התשובה מהשרת לא תקינה.':'לא הצלחתי לטעון את נתוני התיק.')+' מנסה שוב בעוד כמה שניות. אם זה חוזר, רענן את הדף.'};
   try{const U=await window.claude.use('user');
     if(U&&(await U.isOwner())===false){OWNER=false;ME=await U.id();const w=await U.can('data.write');
-      if(ME&&w!==false){const b='data/users/'+ME+'/';PATHS={portfolio:b+'portfolio',plan:b+'plan',settings:b+'settings',history:b+'history',daily:b+'daily',arc:b+'rep/items',ack:b+'ack',usage:b+'usage',newsst:b+'newsst',pulse:b+'pulse',journal:b+'journal'}}else LOCAL=true}
+      if(ME&&w!==false){const b='data/users/'+ME+'/';PATHS={undo:b+'undo',portfolio:b+'portfolio',plan:b+'plan',settings:b+'settings',history:b+'history',daily:b+'daily',arc:b+'rep/items',ack:b+'ack',usage:b+'usage',newsst:b+'newsst',pulse:b+'pulse',journal:b+'journal'}}else LOCAL=true}
   }catch(e){}
   try{const U=await window.claude.use('user');MYID=U?await U.id():null}catch(e){}
   setView(VIEW||(MGR()?'full':'calm'),true);
