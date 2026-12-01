@@ -10667,7 +10667,10 @@ function bidiRanges(s){
 function bidiFix(root){
   if(!root||I18N.on)return; const T=[];
   if(root.nodeType===3)T.push(root); else if(root.nodeType===1){if(root.closest(BIDI_SKIP))return; const W=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n; while((n=W.nextNode()))T.push(n)}
-  for(const n of T){const p=n.parentElement; if(!p||!n.isConnected||p.closest(BIDI_SKIP))continue; const s=n.nodeValue||'', R=bidiRanges(s); if(!R.length)continue;
+  // a piece of a longer word drawn in parts (the logo: "Tik"+"Chik") is not cut off from the rest
+  const nb=(n,p,back)=>{try{const B=p.closest('p,li,td,th,h1,h2,h3,h4,button,a,label,div')||p, R=document.createRange(); if(back){R.setStart(B,0); R.setEnd(n,0)}else{R.setStart(n,n.nodeValue.length); R.setEnd(B,B.childNodes.length)} const x=R.toString(); return back?x.slice(-1):x.slice(0,1)}catch(e){return ''}}, LN=/[\p{L}\p{N}]/u;
+  for(const n of T){const p=n.parentElement; if(!p||!n.isConnected||p.closest(BIDI_SKIP))continue; const s=n.nodeValue||''; let R=bidiRanges(s); if(!R.length)continue;
+    R=R.filter(([x,y])=>!(x===0&&LN.test(nb(n,p,true)))&&!(y===s.length&&LN.test(nb(n,p,false)))); if(!R.length)continue;
     const F=document.createDocumentFragment(); let k=0;
     for(const [a,b] of R){if(a>k)F.append(s.slice(k,a)); const e=document.createElement('bdi'); e.textContent=s.slice(a,b); F.append(e); k=b}
     if(k<s.length)F.append(s.slice(k)); n.replaceWith(F)}}
