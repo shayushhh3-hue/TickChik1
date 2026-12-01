@@ -532,7 +532,7 @@ details.cset>summary{cursor:pointer;font-size:12.5px;color:var(--accent-ink);fon
 
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:13px}
-tbody tr:hover td{background:var(--sunk)}
+@media (hover:hover){tbody tr:hover td{background:var(--sunk)}}   /* 1.12: a phone kept the last tapped row lit, cell by cell */
 th{font-size:12px;font-weight:500;color:var(--muted);text-align:start;padding:4px 10px 7px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:baseline}
 tr:last-child td{border-bottom:0}
@@ -640,7 +640,7 @@ label.check{flex-direction:row;align-items:center;gap:8px}
 .meter{display:inline-block;width:54px;height:4px;background:var(--sunk);border-radius:2px;vertical-align:middle;overflow:hidden;margin-inline-start:6px}
 .meter>i{display:block;height:100%;background:var(--ink2)}
 .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;align-items:center}
-#planRows tr.hasacts>td{border-bottom:0;padding-bottom:4px} #planRows tr.pactr>td{padding-top:0} #planRows tr.hasacts:hover+tr.pactr>td,#planRows tr.hasacts:has(+tr.pactr:hover)>td{background:var(--sunk)} #planRows .pacts{justify-content:flex-start;gap:6px} #planRows tr:not(.sec):not(.pactr)>td:first-child{white-space:normal;min-width:96px} #planRows tr:not(.pactr)>td:nth-child(3) .nm{display:block;margin-top:2px} #planRows .pacts .btn{min-height:32px;padding-inline:10px}
+#planRows tr.hasacts>td{border-bottom:0;padding-bottom:4px} #planRows tr.pactr>td{padding-top:0} @media (hover:hover){#planRows tr.hasacts:hover+tr.pactr>td,#planRows tr.hasacts:has(+tr.pactr:hover)>td{background:var(--sunk)}} #planRows .pacts{justify-content:flex-start;gap:6px} #planRows tr:not(.sec):not(.pactr)>td:first-child{white-space:normal;min-width:96px} #planRows tr:not(.pactr)>td:nth-child(3) .nm{display:block;margin-top:2px} #planRows .pacts .btn{min-height:32px;padding-inline:10px}
 tr.isdone td{color:var(--muted)}
 .prog{height:4px;background:var(--sunk);border-radius:2px;overflow:hidden}
 .prog>div{height:100%;background:var(--accent)}
@@ -4952,7 +4952,8 @@ body.home-clean[data-page="overview"] #holdSec .sec-v{display:none}
   html body.home-clean[data-page="overview"] #holdSec .lg:not(.on):not(.rlon):not(.mono){background:var(--accent-soft)!important;box-shadow:none!important;color:var(--accent-ink)!important}
   html body.home-clean[data-page="overview"] #holdSec .lg:not(.on):not(.rlon):not(.mono) i{color:var(--accent-ink)!important;font-weight:700}
   html body.home-clean[data-page="overview"] .hold:not(.lite) tbody tr.hrow>td.hpl{grid-row:auto!important}   /* 1.12 (the owner: "איפה הציר בהחזקות"): the full view too */
-  html body.home-clean[data-page="overview"] .hold tbody tr.hrow>td.hpl{display:flex!important;grid-column:1/-1;grid-row:3;align-items:center;gap:8px;padding:6px 0 0!important;border:0!important;background:none!important;min-width:0}
+  html body.home-clean[data-page="overview"] .hold tbody tr.hrow>td.hpl{display:none!important;grid-column:1/-1;grid-row:3;align-items:center;gap:8px;padding:6px 0 0!important;border:0!important;background:none!important;min-width:0}
+  .hd-g>.hd-bar{display:none} html body.home-clean[data-page="overview"] .hd-g>.hd-bar{display:block;grid-column:1/-1} html body.home-clean[data-page="overview"] .hd-bar dd{display:flex;align-items:center;gap:8px;margin:4px 0 0}
   html body.home-clean[data-page="overview"] .hpl-b{position:relative;flex:1;height:8px;border-radius:999px;background:var(--line)}
   html body.home-clean[data-page="overview"] .hpl-b::after{content:"";position:absolute;left:50%;top:-3px;width:2px;height:14px;margin-left:-1px;border-radius:1px;background:var(--ink2)}
   html body.home-clean[data-page="overview"] .hpl-b i{position:absolute;top:0;bottom:0;border-radius:999px}
@@ -7889,7 +7890,7 @@ function render(){
       +(HC!=='usd'&&p.dayPct!=null&&Math.abs(p.dayFx||0)>=0.5?dI('שער הדולר היום',`<span class="n ${p.dayFx>=0?'up':'down'}">${sgn(p.dayFx)}</span>`):'')
       +dI('שווי',`<span class="n">${HC==='usd'?dlr(p.val/fxV):ils(p.val)}</span>${HC==='both'?` <small class="n">${dlr(p.val/fxV)}</small>`:''}`)
       +dI('משקל בתיק',`<span class="n">${pct(p.w)}</span>`)
-      +(p.cost?dI('עלות',`<span class="n">${HC==='usd'&&uc!=null?ap+dlr(uc):(p.costEst?'≈':'')+ils(p.cost)}</span>`)+dI('מחיר עלות ליחידה',`<span class="n">${uC}</span>`)
+      +(p.cost?dI('עלות',`<span class="n">${HC==='usd'&&uc!=null?ap+dlr(uc):(p.costEst?'≈':'')+ils(p.cost)}</span>`)+dI('מחיר עלות ליחידה',`<span class="n">${uC}</span>`)+(pl&&isFinite(pl.pct)?`<div class="hd-bar"><dt>ציר הרווח מול העלות</dt><dd>${hplBar(pl)}</dd></div>`:'')
         +dI('רווח / הפסד',HC==='usd'?pnlU:`<span class="n ${pl.ils>=0?'up':'down'}">${sgn(pl.ils)} (${spct(pl.pct)})</span>`)
         +(HC!=='usd'&&pl.fxIls!=null?dI('שער הדולר מאז הקנייה',`<span class="n ${pl.fxIls>=0?'up':'down'}">${sgn(pl.fxIls)}</span>`)+dI('סך הכול בשקלים',`<span class="n ${pl.allIls>=0?'up':'down'}">${sgn(pl.allIls)} (${spct(pl.allPct)})</span>`):''):dI('עלות','לא הוזנה'))
       +dI('חשבון',esc(p.accts.map(a=>ACCTS[a]||a).join(' · ')||'—'))+(GROUPS[p.group]?dI('קבוצה',esc(GROUPS[p.group])):'')
@@ -8059,8 +8060,9 @@ document.addEventListener('change',ev=>{const t=ev.target; if(!t||t.id!=='inPlan
 // הפסד", secPl) as a bar from the middle: a gain grows to the left in green, a loss to the right in red (his choice), half
 // the bar at 40%. No cost: no bar
 function hplCell(p,pl){if(!(p.cost>0)||!pl||!isFinite(pl.pct))return '<td class="hpl"><span class="hpl-t nc">אין עלות</span></td>';
-  const up=pl.pct>=0, w=(Math.min(40,Math.abs(pl.pct))/40*50).toFixed(1);
-  return '<td class="hpl"><span class="hpl-b" aria-hidden="true"><i class="'+(up?'up':'down')+'" style="width:'+w+'%"></i></span><span class="hpl-t '+(up?'up':'down')+'"><span class="n">'+(up?'▲':'▼')+' '+spct(pl.pct,1)+'</span> מהעלות</span></td>'}
+  return '<td class="hpl">'+hplBar(pl)+'</td>'}
+function hplBar(pl){const up=pl.pct>=0, w=(Math.min(40,Math.abs(pl.pct))/40*50).toFixed(1);
+  return '<span class="hpl-b" aria-hidden="true"><i class="'+(up?'up':'down')+'" style="width:'+w+'%"></i></span><span class="hpl-t '+(up?'up':'down')+'"><span class="n">'+(up?'▲':'▼')+' '+spct(pl.pct,1)+'</span> מהעלות</span>'}
 function renderPlan(mAll){
   const st=planState(mAll), B=TM(), fee=+S.minFeeIls||0, dis=canWrite?'':' disabled';
   const act=PL.items.filter(i=>i.status!=='skip'), done=act.filter(i=>i.status==='done').length;
@@ -20952,6 +20954,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-01.28',at:'2026-12-01',k:'fix',t:'בלי ריבועים אפורים בשורות',d:'בטלפון, השורה האחרונה שנגעת בה נשארה צבועה בריבועים אפורים. עכשיו ההדגשה מופיעה רק עם עכבר במחשב.',go:'ov'},
+  {v:'2026-12-01.28',at:'2026-12-01',k:'change',t:'ציר הרווח עבר לתוך המניה',d:'ברשימת ההחזקות בבית כבר אין פס מתחת לכל מניה. כשפותחים מניה, הפס מופיע מתחת לעלות, עם הכותרת "ציר הרווח מול העלות".',go:'ov'},
   {v:'2026-12-01.27',at:'2026-12-01',k:'change',t:'רקע של שוק בכל הדפים',d:'הציור של מסך הכניסה (נרות, קו ומחזור) נמצא עכשיו ברקע של כל הדפים, חלש יותר ועם נרות אחרים, מאחורי הכרטיסים כדי שהטקסט יישאר קריא. הוא לא זז, קוראי מסך מדלגים עליו, והוא לא מוצג למי שביקש ניגודיות גבוהה.',go:'ov'},
   {v:'2026-12-01.26',at:'2026-12-01',k:'change',t:'בלי כפתור "פיזור" בתחתית הבית',d:'הכפתור "פיזור וחשיפות" בתחתית דף הבית הוסר. הפיזור נשאר בלשונית "פיזור" למעלה.',go:'ov'},
   {v:'2026-12-01.25',at:'2026-12-01',k:'fix',t:'קריאת דוח שנקטעה ממשיכה לבד',d:'אם החיבור לשרת נקטע באמצע קריאת דוח, למשל כשהאתר מתעדכן, צ׳יקו קורא אותו שוב לבד אחרי כמה שניות.',go:'mine'},
