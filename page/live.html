@@ -7700,7 +7700,7 @@ function render(){
   const stale=Q.updatedAt?Math.floor((Date.now()-new Date(Q.updatedAt))/864e5):null;
   FRESH=freshTxt(); if(!PXF&&!noPf())$('fresh').textContent=FRESH; LATE=pxLate();
   try{renderKinds(m,hasF&&hasS)}catch(e){} try{renderMonChip(mH)}catch(e){} try{renderKpis(mH)}catch(e){console.error(e)} setTimeout(()=>{try{kMiniFill()}catch(e){} try{kLineFill()}catch(e){} try{kPnlLine()}catch(e){} try{kFxLine(m)}catch(e){} try{kBenchLine()}catch(e){} try{renderSoon(m)}catch(e){}},0);
-  MTOT=m.total; $('kTotal').textContent=HC==='usd'?dlr(mH.total/fxV):ils(mH.total); $('kTotK').textContent=mH.fund?'שווי הקרנות':mH.stock?'שווי המניות':'שווי התיק';
+  PFALL=m.total; $('kTotal').textContent=HC==='usd'?dlr(mH.total/fxV):ils(mH.total); $('kTotK').textContent=mH.fund?'שווי הקרנות':mH.stock?'שווי המניות':'שווי התיק';
   $('kTotalD').textContent=(HC==='usd'?ils(mH.total)+' · ':HC==='both'?dlr(mH.total/fxV)+' · ':'')+(mH.fund?`${mH.pos.length===1?'קרן אחת':mH.pos.length+' קרנות'} · ${pct(m.total?mH.total/m.total*100:0)} מהתיק · כל התיק ${ils(m.total)}`:mH.stock?`${mH.pos.length===1?'מניה אחת':mH.pos.length+' מניות'} · ${pct(m.total?mH.total/m.total*100:0)} מהתיק · כל התיק ${ils(m.total)}`:`מזומן ${ils(m.cash)} · ${m.pos.length} ניירות`);
   try{renderMixHome(m)}catch(e){}
   try{renderAnaNow(m)}catch(e){}
@@ -13262,7 +13262,7 @@ function heatRender(){
   {const nt=$('heatNote'); if(nt)nt.textContent='ממחיר העלות'+(low.size?' · הקטנים מוגדלים מעט כדי שייקראו':'')}
   const T=heatLayout(items.map((x,i)=>({p:x.p,area:areas[i]*A/sumA})),0,0,W,H), sg=(v,dp)=>(v>0?'+':v<0?'−':'')+(Math.abs(v)>=100?String(Math.round(Math.abs(v))):Math.abs(v).toFixed(dp))+'%';
   box.innerHTML=T.map(({p,x,y,w,h})=>{const c=heatPl(p), k=c==null?0:Math.min(1,Math.abs(c)/HEAT_CAP), mix=Math.round(22+k*78), flat=c==null||Math.abs(c)<0.05, col=flat?'var(--heat-0)':`color-mix(in oklab, var(${c>0?'--gain':'--loss'}) ${mix}%, var(--surface))`;
-    const base=typeof MTOT==='number'&&MTOT>0?MTOT:tot, sh=Math.round(p.val/base*1000)/10, pct=c==null?'אין עלות':sg(c,1), name=lab(p.sym);
+    const base=typeof PFALL==='number'&&PFALL>0?PFALL:tot, sh=Math.round(p.val/base*1000)/10, pct=c==null?'אין עלות':sg(c,1), name=lab(p.sym);
     const aria=`${p.name&&p.name!==p.sym?p.name+' ('+name+')':name}: ${sh}% מהתיק, ${c==null?'אין מחיר עלות':pct+' ממחיר העלות'}${p.dayPct==null?'':', היום '+sg(p.dayPct,2)}`;
     // one size for every square (a long name of several words on two lines); heatFit() scales it to the square's room.
     // A square under 24px a side is not a control (too small to press); a small square has a thinner frame
@@ -13306,7 +13306,7 @@ document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest)return
   if(t.closest('#addDoneGo')){addPgClose(); return}});
 // what the save says (saving, failed, a question) is shown beside the add page's own save button
 try{new MutationObserver(()=>{const a=$('addRevSt'); if(a)a.textContent=MVV==='add'&&ADDST===2?$('pfSaved').textContent:''}).observe($('pfSaved'),{childList:true,characterData:true,subtree:true})}catch(e){}
-let MTOT=0;   // 1.12 (the owner: "כן, לתקן"): the whole portfolio's value, also while the home is filtered to stocks or funds
+var PFALL=0;   // 1.12 (the owner: "כן, לתקן"): the whole portfolio's value, also while the home is filtered to stocks or funds
 function mineDeck(){
   try{heatRender()}catch(e){console.error(e)}
   try{addPgFill()}catch(e){console.error(e)}
@@ -13317,7 +13317,7 @@ function mineDeck(){
   let d=null; try{d=dupCheck()}catch(e){}
   const tx=id=>{const e=$(id); return e?e.textContent.replace(/‎/g,'').trim():''};
   const tot=tx('kTotal'), dv=tx('kDay'), amt=dv.replace(/[▲▼]/g,'').trim(), pc=(tx('kDayD').match(/[+−-][\d.,]+%/)||[''])[0], dn=/▼/.test(dv), up=/▲/.test(dv);
-  const flt=typeof KV!=='undefined'&&KV!=='all'&&MTOT>0, val=flt?(HC==='usd'&&Q&&Q.usdIls>0?dlr(MTOT/Q.usdIls):ils(MTOT)):tot&&tot!=='—'?tot:(d?ils(d.all):''), accs=d?Object.keys(d.totals).filter(a=>d.totals[a]>0.5):[];
+  const flt=typeof KV!=='undefined'&&KV!=='all'&&PFALL>0, val=flt?(HC==='usd'&&Q&&Q.usdIls>0?dlr(PFALL/Q.usdIls):ils(PFALL)):tot&&tot!=='—'?tot:(d?ils(d.all):''), accs=d?Object.keys(d.totals).filter(a=>d.totals[a]>0.5):[];
   ans.hidden=!(n&&val);
   if(!ans.hidden)ans.innerHTML=`<div class="ma-k">שווי התיק</div><div class="ma-v n">${esc(val)}</div>${amt&&pc&&!flt?`<div class="ma-l">היום <span class="${dn?'down':up?'up':''}">${dn?'▼':up?'▲':''} <span class="n" dir="ltr">${dn?'−':up?'+':''}${esc(amt)} (${esc(pc)})</span></span></div>`:''}${accs.length>1?`<div class="ma-l">${accs.map(a=>esc(acctName(a))+' <span class="n">'+ils(d.totals[a])+'</span>').join(' · ')}</div>`:''}`;
   const f=$('mineAcctF'), held=[...new Set(P.map(p=>p.acct))]; if(!held.includes(MINE_AF))MINE_AF='all';
