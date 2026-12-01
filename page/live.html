@@ -4856,7 +4856,7 @@ html[data-theme="dark"] .wi-past{background:#422c06;color:#fde68a;border-color:#
   html body .wi-regs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none} html body .wi-regs .wi-k{flex:none} html body .wi-regs-h{display:none}
   html body .wi-lm{inset-block-start:auto;inset-block-end:46px;font-size:11.5px} html body .wi-lm button{min-height:34px;padding:0 9px}
   html body .wi-legend{inset-block-end:6px} html body .wi-legend span:nth-child(n+4){display:none}
-  html body .wn,html body .wh{padding:8px}
+  html body .wix-r>.wn,html body .wix-r>.wh{padding:8px}   /* 1.12: ".wix-r>.wn" outranked the plain ".wn", so the phone kept 12px while wiNetDraw counts 8 */
   html body .wi-past{font-size:12.5px} html body .wi-rst{min-height:40px}
   html body .wh-bar label{flex:1;min-width:130px} html body .wh-bar input{width:100%}
 }
@@ -20830,6 +20830,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-01.6',at:'2026-12-01',k:'fix',t:'ייצוא PDF עובד שוב',d:'מהבוקר ייצוא של דוחות ל-PDF לא עבד, בגלל תקלה בבניית האתר. זה תוקן. במפת הקשרים בטלפון, הכרטיסים כבר לא חורגים מהמסגרת.',go:'reps'},
   {v:'2026-12-01.5',at:'2026-12-01',k:'fix',t:'החודש שבו הוזן התיק לא נספר כרווח',d:'בדוח החודשי, נובמבר הוצג כרווח של כל שווי התיק, כי באותו חודש הוזנו ההחזקות. חודש כזה מוצג עכשיו בלי תוצאה, והחודש שאחריו נמדד ממנו. בנוסף, ההתראות והסיכום כבר לא אומרים מה אפשר לקנות עם המזומן; הם מציינים רק את הנייר הבא ברשימה שלך.',go:'reps'},
   {v:'2026-12-01.4',at:'2026-12-01',k:'fix',t:'שמות באנגלית בתוך משפט בעברית לא מתהפכים',d:'סימול כמו NVDA או RKLB בתוך משפט בעברית עומד עכשיו בפני עצמו, כך שהנקודה, הפסיק או המספר שאחריו נשארים במקום הנכון. לפני זה "בגלל NVDA ו-RKLB. 5 נושאים" הוצג כ-"ו-5 .RKLB". התיקון חל על כל הדפים.',go:'ov'},
   {v:'2026-12-01.3',at:'2026-12-01',k:'change',t:'פחות חזרות במסכים',d:'בתוכנית ההפקדה המזומן מופיע פעם אחת, והפקדה חד-פעמית מוסיפים מהכפתור של החשבון. בהגדרות, התזכורת לדוח השנתי מופיעה פעם אחת.',go:'plan'},

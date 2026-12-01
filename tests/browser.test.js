@@ -4775,7 +4775,7 @@ test('24.11 a reset of the funds track\'s balance (fixed sums too), and of one a
 test('25.11 an account\'s box, the track\'s card and its table say one figure (a late tick, a one-time deposit under the other account\'s newer statement), and a one-time deposit goes to an account',T,async t=>{
   if(skip())return t.skip('no browser');
   const keep={}; for(const p of ['plan/main','portfolio/main','history/main','settings/main'])keep[p]=store.getDoc(p);
-  const day=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10), prevYm=(()=>{const d=new Date(day(0).slice(0,7)+'-15T00:00:00Z'); d.setUTCMonth(d.getUTCMonth()-1); return d.toISOString().slice(0,7)})();
+  const day=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10), prevYm=(()=>{const d=new Date(day(20).slice(0,7)+'-15T00:00:00Z'); d.setUTCMonth(d.getUTCMonth()-1); return d.toISOString().slice(0,7)})();   // 1.12: the month before the funds' statement, which therefore holds it (from the 1st to the 20th of a month, "last month" ran past a statement of 20 days ago, and the test failed by the calendar)
   const pf=JSON.parse(JSON.stringify(keep['portfolio/main'].data)), ids=[...new Set([...(pf.positions||[]).map(x=>x.acct),...(pf.cash||[]).map(x=>x.acct)])].filter(Boolean);
   if(ids.length<2)return t.skip('one account in the fixture'); const F=(pf.positions||[]).filter(x=>/^TA\d/.test(x.sym)).map(x=>x.sym); if(!F.length)return t.skip('no fund in the fixture');
   const [A0,A1]=ids;
