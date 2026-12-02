@@ -9659,7 +9659,7 @@ function renderHistory(){
     const dep=depIn-wdr, mx=model(P,Q,A.acct), now=usd?mx.total/fx:mx.total, res=now-dep, name=ACCTS[A.acct]||A.acct;
     const ev=[...A.deposits.map(d=>({date:d.date,t:inAc(d)<0?'משיכה מהחשבון':'הפקדה לחשבון',amt:inAc(d),k:'d'})),...(A.snapshots||[]).map(x=>({date:x.date,t:'שווי החשבון בדוח',amt:x.value,k:'s'})),{date:ilDay(),t:'שווי החשבון היום',amt:now,k:'s'}].sort((a,b)=>a.date<b.date?-1:1);
     let cum=0;
-    const rows=ev.map(e=>{if(e.k==='d')cum+=e.amt;const d=e.k==='s'&&cum?(e.amt-cum):null;
+    const rows=ev.map(e=>{if(e.k==='d')cum+=e.amt;const d=e.k==='s'&&cum>0?(e.amt-cum):null;   // 2.12: no result against a negative net (the money before it is missing)
       return `<tr><td><span class="n">${dmy(e.date)}.${e.date.slice(2,4)}</span></td><td>${esc(e.t)}</td><td class="num"><span class="n">${e.k==='d'?(e.amt<0?LRM+'−'+f(-e.amt):'+'+f(e.amt)):f(e.amt)}</span></td><td class="num">${d==null?'<span class="nm">נטו עד כאן '+(cum<0?LRM+'−':'')+f(Math.abs(cum))+'</span>':`<span class="n ${d>=0?'up':'down'}">${sg(d)}${cum>0?` (${spct(d/cum*100)})`:''}</span>`}</td></tr>`}).join('');
     const avg=A.fxUsd?A.fxIls/A.fxUsd:null, notes=[];
     if(wdr>depIn&&wdr>0)notes.push(`נרשמו משיכות של ${f(wdr)}, יותר ממה שהופקד (${f(depIn)}), בזמן שבחשבון יש היום ${f(now)}. כנראה הפקדות נקראו כמשיכות, או שחסרות הפקדות. בדוק את התנועות ב"התיק שלי" או העלה שוב את צילום ההפקדות.`);
@@ -9670,14 +9670,15 @@ function renderHistory(){
     notes.push(`ההפקדות ידועות עד ${dmy(A.through)}.`);
     const fz=feesOf(A,fx), depIls=usd?depIn*fx:depIn, fee=fz.ils>0?`<div class="cell"><div class="k">עמלות קנייה ומכירה</div><span class="v">${ils(fz.ils)}</span><div class="d">${fz.trades.length} עסקאות${fz.per&&fz.own<fz.trades.length?`, $${fz.per} לעסקה בנייר אמריקאי כשהדוח לא מציין עמלה`:''}${A.feesNote?' '+esc(A.feesNote):''} · ${pct(depIls>0?fz.ils/depIls*100:0)} מההפקדות</div></div>`
       :`<div class="cell"><div class="k">${A.realizedUsd!=null?'תוצאת המכירות':'עסקאות'}</div><span class="v ${A.realizedUsd!=null?(A.realizedUsd>=0?'up':'down'):''}">${A.realizedUsd!=null?LRM+(A.realizedUsd>=0?'+':'−')+'$'+Math.abs(A.realizedUsd).toFixed(2):A.tradesCount}</span><div class="d">${A.tradesCount} תנועות בתקופה</div></div>`;
-    HSUM.push(`${name}: הופקדו ${f(depIn)}${wdr?`, נמשכו ${f(wdr)}`:''}, שווי היום ${f(now)}, תוצאה מול ההפקדות ${sg(res)}${dep>0?` (${spct(res/dep*100)})`:''}.`+(fz.ils>0?` עמלות ${ils(fz.ils)}.`:'')+(A.realizedUsd!=null?` ${A.realizedUsd>=0?'רווח':'הפסד'} ממומש $${Math.abs(A.realizedUsd).toFixed(2)}.`:''));
+    const noBase=wdr>depIn;   // 2.12 (the fourth trial): more withdrawn than deposited, so the deposits before the first known one are missing
+    HSUM.push(`${name}: הופקדו ${f(depIn)}${wdr?`, נמשכו ${f(wdr)}`:''}, שווי היום ${f(now)}${noBase?'':`, תוצאה מול ההפקדות ${sg(res)}${dep>0?` (${spct(res/dep*100)})`:''}`}.`+(fz.ils>0?` עמלות ${ils(fz.ils)}.`:'')+(A.realizedUsd!=null?` ${A.realizedUsd>=0?'רווח':'הפסד'} ממומש $${Math.abs(A.realizedUsd).toFixed(2)}.`:''));
     const k='tr_'+A.acct;
     return `<section aria-label="מבט לאחור: ${esc(name)}">
       <div class="row"><h2>מבט לאחור: ${esc(name)}</h2><span class="sub">${esc(A.source||'')}</span></div>
       <div class="strip">
         <div class="cell"><div class="k">הופקד לחשבון</div><span class="v">${f(depIn)}</span><div class="d">${ins.length===1?'הפקדה אחת':ins.length+' הפקדות'}${outs.length?` · נמשכו ${f(wdr)} (${outs.length===1?'משיכה אחת':outs.length+' משיכות'}), נטו ${dep<0?LRM+'−':''}${f(Math.abs(dep))}`:''} · ${dmy(A.from)} עד ${dmy(A.through)}</div></div>
         <div class="cell"><div class="k">שווי החשבון היום</div><span class="v">${f(now)}</span><div class="d">לפי המחירים האחרונים, בלי סימוני התוכנית</div></div>
-        <div class="cell"><div class="k">תוצאה מול ההפקדות</div><span class="v ${res>=0?'up':'down'}">${sg(res)}</span><div class="d">${dep>0?spct(res/dep*100)+(wdr?' על מה שהופקד נטו':' על מה שהופקד'):'אין אחוז: נמשך יותר ממה שהופקד'}</div></div>
+        <div class="cell"><div class="k">תוצאה מול ההפקדות</div>${noBase?`<span class="v">לא ידוע</span><div class="d">נמשך יותר ממה שהופקד: חסרות ההפקדות או יתרת הפתיחה שלפני ${A.deposits.length?dmy(A.deposits.map(d=>d.date).sort()[0]):'הדוח הראשון'}</div>`:`<span class="v ${res>=0?'up':'down'}">${sg(res)}</span><div class="d">${dep>0?spct(res/dep*100)+(wdr?' על מה שהופקד נטו':' על מה שהופקד'):'אין אחוז'}</div>`}</div>
         ${fee}
       </div>
       <div class="panel scroll"><table>
@@ -14394,11 +14395,15 @@ function ledgerRecord(H0,{P0,pos,landed=[],asOf={},now=new Date()}){
 // the events of one account, oldest first
 function ledgerOf(ac){
   const A=((HS&&HS.accounts)||[]).find(x=>x.acct===ac)||{}, E=[];
-  for(const x of A.holdSnaps||[])E.push({at:x.at,date:x.asOf||x.at.slice(0,10),k:'stmt',t:`דוח${x.asOf?' ליום '+dmy(x.asOf):''}: ${x.rows.length===1?'נייר אחד':x.rows.length+' ניירות'}`,rows:x.rows});
+  // 2.12: a statement saved again for the same date is one statement (the latest save)
+  const SN=(A.holdSnaps||[]).slice().sort((a,b)=>String(a.at).localeCompare(String(b.at))), SN1=SN.filter((x,i)=>!x.asOf||!SN.slice(i+1).some(y=>y.asOf===x.asOf));
+  for(const x of SN1)E.push({at:x.at,date:x.asOf||x.at.slice(0,10),k:'stmt',t:`דוח${x.asOf?' ליום '+dmy(x.asOf):''}: ${x.rows.length===1?'נייר אחד':x.rows.length+' ניירות'}`,rows:x.rows});
   for(const t of A.trades||[])if(!t.div||+t.qty)E.push({at:t.date,date:t.date,k:'trade',sym:t.sym,qty:+t.qty,px:t.px,t:`${t.div?'קנייה מדיבידנד':+t.qty>0?'קנייה':'מכירה'} ${lab(t.sym)}: ${Math.abs(+t.qty)} ב-${t.px}`});
   for(const t of A.manual||[])E.push({at:t.at||t.date,date:String(t.date).slice(0,10),k:'manual',sym:t.sym,qty:t.side==='sell'?-(+t.qty):+t.qty,px:t.px,t:`${t.side==='sell'?'מכירה':'קנייה'} שנרשמה כאן: ${lab(t.sym)} ${+t.qty} ב-${t.px}${t.real!=null?` (${t.real>=0?'רווח':'הפסד'} ממומש ${ils(Math.abs(t.real))})`:''}`});
   for(const [key,v] of Object.entries((P&&P.splits)||{}))for(const r of v.rows||[])if((r.acct||null)===ac&&!v.undone)E.push({at:v.at,date:v.d,k:'split',sym:v.sym,q0:r.q0,q1:r.q1,kept:!!r.kept,t:`פיצול ${lab(v.sym)} 1:${v.r}: ${+(+r.q0).toFixed(4)} → ${+(+r.q1).toFixed(4)}${r.kept?' (הדוח כבר אחרי הפיצול)':''}`});
-  for(const e of A.edits||[])E.push({at:e.at,date:e.date,k:'edit',sym:e.sym,q0:e.q0,q1:e.q1,t:`עריכה ידנית ${lab(e.sym)}: ${+(+e.q0).toFixed(4)} → ${+(+e.q1).toFixed(4)}`});
+  // 2.12: a hand edit that the next statement put back (the same quantity as before the edit) did not happen in the account
+  const undone=e=>{const s=SN.find(x=>String(x.at)>String(e.at)); if(!s)return false; const r=(s.rows||[]).find(r=>r.sym===e.sym); return Math.abs((r?+r.qty:0)-(+e.q0||0))<1e-9};
+  for(const e of (A.edits||[]).filter(e=>!undone(e)))E.push({at:e.at,date:e.date,k:'edit',sym:e.sym,q0:e.q0,q1:e.q1,t:`עריכה ידנית ${lab(e.sym)}: ${+(+e.q0).toFixed(4)} → ${+(+e.q1).toFixed(4)}`});
   for(const d of A.deposits||[])E.push({at:d.date,date:d.date,k:'cash',t:`${+d.amount>=0?'הפקדה':'משיכה'} ${(d.ccy||A.ccy)==='USD'?'$':'₪'}${Math.abs(+d.amount).toLocaleString('en-US')}`});
   return E.sort((a,b)=>String(a.at).localeCompare(String(b.at)));
 }
@@ -21040,6 +21045,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-02.3',at:'2026-12-02',k:'fix',t:'מבט לאחור: היומן תואם לתיק, ובלי תוצאה שאין לה בסיס',d:'ביומן הפעולות לא מוצגת עוד עריכה ידנית שדוח מאוחר יותר החזיר, ודוח שנשמר פעמיים לאותו תאריך מוצג פעם אחת. וכשנמשך מחשבון יותר ממה שהופקד, "תוצאה מול ההפקדות" כתובה כלא ידועה, כי חסרות ההפקדות שלפני הראשונה הידועה.',go:'hist'},
   {v:'2026-12-02.2',at:'2026-12-02',k:'add',t:'הסרה מציר הזמן לכל סוגי הפעולות',d:'קנייה או מכירה שרשמת באתר מוסרת עם ביטול מלא: היחידות, העלות והמזומן חוזרים. אם אחריה נקרא דוח של אותו חשבון, רק השורה מוסרת, כי האחזקות כבר לפי הדוח. דוח שמור מוסר עם "בטל", וסימון בתוכנית ההפקדה מוביל לחודש שלו בתוכנית, לביטול שם.',go:'hist'},
   {v:'2026-12-02.1',at:'2026-12-02',k:'add',t:'הסרה מציר הזמן, ודוח שכבר הועלה לא נקרא שוב',d:'בציר הזמן שלי (מבט לאחור › לאורך זמן) ליד כל הפקדה, המרה, קנייה, מכירה או דיבידנד שנקראו מדוח יש "הסרה", ואפשר לבטל מיד. קובץ שכבר נקרא בעבר מזוהה ולא נקרא שוב, וההודעה אומרת מתי נקרא ובאיזה חשבון.',go:'hist'},
   {v:'2026-12-01.29',at:'2026-12-01',k:'add',t:'אפשר לבטל את הדוח האחרון',d:'ב"התיק שלי", מתחת ל"שמור את התיק", יש עכשיו "לבטל את הדוח האחרון". לחיצה כפולה מחזירה את התיק למצב שלפני השמירה. נשמרות שלוש השמירות האחרונות, מהיום והלאה.',go:'mine'},
