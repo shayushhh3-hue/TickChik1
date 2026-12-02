@@ -8,6 +8,8 @@ import {FMP_NAMES,FMP_BASE} from '../fmp.js';
 export const KEYS={
   ANTHROPIC_API_KEY:{what:'Claude: צ׳יקו, קריאת הדוחות והכתבות',test:'anthropic'},
   FINNHUB_API_KEY:{what:'Finnhub: דוחות, תחזיות, אנליסטים ומועדי דוחות',test:'finnhub'},
+  MARKETAUX_API_KEY:{what:'Marketaux: כתבות על המניות שבתיק, עם החברות שהן באמת עוסקות בהן',test:'marketaux'},
+  FIRECRAWL_API_KEY:{what:'Firecrawl: הטקסט של כתבה כשהאתר שלה חוסם את השרת (עד 30 ביום)',test:'firecrawl'},
   TASE_API_KEY:{what:'הבורסה בתל אביב (DataWise): רשימת הניירות הישראליים',test:'tase'},
   X_BEARER_TOKEN:{what:'X: פוסטים מחשבונות נבחרים בחדשות',test:'x'},
   RESEND_API_KEY:{what:'Resend: שליחת המיילים (סיכומים, גיבוי, התראות)',test:'resend'},
@@ -54,6 +56,10 @@ export async function keyTest(store,name,{env=process.env,fetch:f=globalThis.fet
       st=r.ok?'ok':r.status===401||r.status===403?'bad':r.status===429?'limit':'down'}
     else if(K.test==='fmp'){const r=await get(FMP_BASE+'/quote?symbol=AAPL&apikey='+encodeURIComponent(key),{accept:'application/json'}); code=r.status;
       if(r.ok){let j=null; try{j=await r.json()}catch(e){} const q=Array.isArray(j)?j[0]:j; st=q&&+q.price>0?'ok':'down'; if(st==='ok')extra='מחיר AAPL התקבל'} else st=r.status===401?'bad':r.status===402||r.status===403?'plan':r.status===429?'limit':'down'}
+    else if(K.test==='marketaux'){const r=await get('https://api.marketaux.com/v1/news/all?symbols=AAPL&filter_entities=true&language=en&limit=1&api_token='+encodeURIComponent(key),{accept:'application/json'}); code=r.status;   // one of the day's 100 calls
+      if(r.ok){let j=null; try{j=await r.json()}catch(e){} st=j&&Array.isArray(j.data)?'ok':'down'; if(st==='ok')extra=j.data.length?'כתבה על AAPL התקבלה':'ענה, בלי כתבות כרגע'} else st=r.status===401||r.status===403?'bad':r.status===402?'plan':r.status===429?'limit':'down'}
+    else if(K.test==='firecrawl'){const r=await get('https://api.firecrawl.dev/v1/team/credit-usage',{authorization:'Bearer '+key,accept:'application/json'}); code=r.status;   // spends no credit
+      if(r.ok){st='ok'; try{const j=await r.json(); const n=j&&j.data&&j.data.remaining_credits; if(n!=null)extra=`נשארו ${n} קרדיטים`}catch(e){}} else st=r.status===401||r.status===403?'bad':r.status===402?'plan':r.status===429?'limit':'down'}
     else if(K.test==='resend'){const r=await get('https://api.resend.com/domains',{authorization:'Bearer '+key}); code=r.status;
       if(r.ok)st='ok'; else if(r.status===401){let j=null; try{j=await r.json()}catch(e){} st=j&&/restricted/i.test(String(j.name||j.message||''))?'restricted':'bad'} else st=r.status===429?'limit':'down'}
   }catch(e){st='down'; code=e&&e.name==='TimeoutError'?'timeout':'network'}

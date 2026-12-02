@@ -92,7 +92,18 @@ export function privateIp(ip){const v=net.isIP(ip); if(v===4){const [a,b]=ip.spl
   if(v===6){const x=ip.toLowerCase(); if(x.startsWith('::ffff:'))return privateIp(x.slice(7)); return x==='::'||x==='::1'||/^f[cd]/.test(x)||/^fe[89ab]/.test(x)||x.startsWith('ff')} return true}
 async function publicUrl(u){try{const h=new URL(u).hostname.replace(/^\[|\]$/g,''); if(!h||/(^|\.)(localhost|internal|local)$/i.test(h))return false;
   const A=net.isIP(h)?[{address:h}]:await lookup(h,{all:true}); return A.length>0&&A.every(a=>!privateIp(a.address))}catch(e){return false}}
-export async function articleText(link,{fetch:f=globalThis.fetch}={}){
+// 2.12 (the owner: "תשתמש בהם"): when the site of an article refuses the server (or gives no text), Firecrawl reads the
+// page from its side, within FIRECRAWL_DAY_CAP (30) a day: the free plan has 1,000 pages a month and no more after them.
+// shortcut: the day's count lives in memory and starts again after a restart; move it to the store if restarts get frequent
+const FC={day:'',n:0}; export const fcCap=()=>{const v=+process.env.FIRECRAWL_DAY_CAP; return Number.isFinite(v)&&v>=0?Math.min(200,v):30};
+export const fcText=md=>{const t=String(md||'').replace(/!\[[^\]]*\]\([^)]*\)/g,' ').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/^[#>*\-\s]+/gm,'').split('\n').map(s=>s.trim()).filter(s=>s.length>=40).join('\n'); return t.length>=300?t.slice(0,TXT_MAX):null};
+export async function fcArticle(link,{fetch:f=globalThis.fetch,env=process.env,now=new Date()}={}){const key=String(env.FIRECRAWL_API_KEY||'').trim(); if(!key)return null;
+  const day=now.toISOString().slice(0,10); if(FC.day!==day){FC.day=day; FC.n=0} if(FC.n>=fcCap())return null; FC.n++;
+  try{const r=await f('https://api.firecrawl.dev/v1/scrape',{method:'POST',headers:{authorization:'Bearer '+key,'content-type':'application/json'},body:JSON.stringify({url:String(link),formats:['markdown'],onlyMainContent:true}),signal:AbortSignal.timeout(25000)});
+    if(r.status===402||r.status===429){FC.n=fcCap(); return null}   // the month's credits are spent, or too fast: no more today
+    if(!r.ok)return null; const j=await r.json(); return fcText(j&&j.data&&j.data.markdown)}catch(e){return null}}
+export async function articleText(link,{fetch:f=globalThis.fetch,fc=fcArticle}={}){const own=await articleTextOwn(link,{fetch:f}); return own||(fc&&/^https:\/\//.test(String(link||''))&&!/news\.google\.com/.test(String(link))?await fc(link,{fetch:f}):null)}
+async function articleTextOwn(link,{fetch:f=globalThis.fetch}={}){
   if(!/^https?:\/\//.test(String(link||'')))return null;
   try{const real=f===globalThis.fetch, H={'user-agent':'Mozilla/5.0 (compatible; TikChikReader/1.0)','accept':'text/html'}; let u=String(link), r=null;
     for(let hop=0;hop<5;hop++){if(real&&!(await publicUrl(u)))return null;

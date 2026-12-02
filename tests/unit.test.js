@@ -2927,3 +2927,14 @@ test('2.12 Marketaux: an article per company with its score; the direction of an
   const R2=await mxNews(store,{syms:['AAPL','MSFT','TSLA','GS'],fetch:f,now:new Date(now.getTime()+36e5),per:3,cap:4,env}); assert.equal(calls,4,'the day\'s cap'); assert.equal(R2.st.used,4);
   assert.ok((await mxNews(store,{syms:['AAPL'],fetch:f,now,env:{}})).st.off,'no key: off');
 });
+
+test('2.12 Firecrawl: an article whose site refuses the server is read through Firecrawl, within a day cap; without a key nothing is sent', async()=>{
+  const {articleText,fcArticle,fcText}=await import('../server/newsx.js');
+  const md='# Title\n\n'+'A paragraph about the company and its quarter, long enough to count as text. '.repeat(6)+'\n\n![img](https://x/y.png)';
+  assert.ok(fcText(md)&&!/!\[/.test(fcText(md)));
+  let sent=0; const f=async(u,o)=>{if(String(u).includes('firecrawl')){sent++; assert.match(o.headers.authorization,/^Bearer k$/); return new Response(JSON.stringify({data:{markdown:md}}),{status:200})} return new Response('no',{status:403})};
+  const env={FIRECRAWL_API_KEY:'k'}, now=new Date('2026-12-02T10:00:00Z');
+  const t=await articleText('https://site.test/a',{fetch:f,fc:(l,o)=>fcArticle(l,{...o,env,now})}); assert.ok(t&&t.length>=300); assert.equal(sent,1);
+  process.env.FIRECRAWL_DAY_CAP='1'; assert.equal(await fcArticle('https://site.test/b',{fetch:f,env,now}),null,'the day cap'); delete process.env.FIRECRAWL_DAY_CAP;
+  assert.equal(await fcArticle('https://site.test/c',{fetch:f,env:{},now:new Date('2026-12-03T10:00:00Z')}),null); assert.equal(sent,1,'no key: nothing sent');
+});
