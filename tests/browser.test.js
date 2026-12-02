@@ -4350,7 +4350,7 @@ test('24.11 מחקר שוק beyond the page\'s list: a share listed this week is
     r=await q('anthropic'); assert.equal(r.loc[0],'ANT'); assert.ok(r.loc.includes('ANTO'),'the fund on it, from the new listings');
     assert.deepEqual(r.world.map(x=>x.split(' | ')[0]),['AIL'],'the search across markets adds only what the list does not show');
     assert.match(r.world[0],/^AIL \| .*GraniteShares 2x Long Anthropic Daily ETF ?AIL · NASDAQ · קרן סל/); assert.match(r.head,/מבורסות אחרות בעולם.*בעיכוב/); assert.equal(r.none,false);
-    assert.equal(await pg.evaluate(()=>document.querySelectorAll('#sqRes [data-open="ANT"]').length),1,'no row twice'); assert.ok(await noSide(),'the results on a phone');
+    assert.equal(await pg.evaluate(()=>document.querySelectorAll('#sqRes .sit[data-open="ANT"]').length),1,'no row twice'); assert.ok(await noSide(),'the results on a phone');
     // its page: the name, the delayed price said to be delayed, the day it started trading and the offering's price, a short chart
     await pg.click('#sqRes>.sit[data-open="ANT"]'); await pg.waitForFunction(()=>/\$87\.64/.test(document.querySelector('#secPage .big .v')?.textContent||''),null,{timeout:10000}); await pg.waitForTimeout(600);
     r=await pg.evaluate(()=>{const p=document.getElementById('secPage'), T=x=>String(x||'').replace(/\s+/g,' ').trim(); return {h:p.querySelector('h2').textContent,sub:T(p.querySelector('.top .sub').textContent),px:T(p.querySelector('.big').textContent),all:T(p.textContent),nw:T((p.querySelector('.sec-nw')||{}).textContent),nwSeen:!!(p.querySelector('.sec-nw')&&p.querySelector('.sec-nw').offsetParent),chart:getComputedStyle(document.getElementById('secChart')).display,more:T((p.querySelector('details.more')||{}).textContent)}});
