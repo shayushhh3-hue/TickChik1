@@ -4977,6 +4977,11 @@ html body .scr-cat.scr-cat{display:flex!important;flex-direction:column!importan
 html body .scr-cat.scr-cat .scr-ic.scr-emb{width:44px!important;height:44px!important;margin:0!important;border-radius:13px;background:var(--sb);color:var(--sf);display:grid!important;place-items:center;box-shadow:inset 0 -2px 0 rgb(0 0 0 / .14)}
 html body .scr-cat.scr-cat .scr-ic.scr-emb svg{width:24px;height:24px;color:inherit;margin:0}
 html body .scr-cat.scr-cat.miss .scr-ic.scr-emb{opacity:.55}
+/* on a phone the emblem beside the name: twelve sectors in about half the height */
+@media (max-width:759px){html body .scr-cat.scr-cat{flex-direction:row!important;align-items:center!important;padding:10px!important} html body .scr-cat.scr-cat .scr-ic.scr-emb{width:40px!important;height:40px!important;border-radius:12px}}
+/* 2.12 (the owner: the tabs "מחקר שוק, דירוג, השוואה" to look right): every screen's tab row at the 44px the rest keeps */
+html body .pane>.pgrows.pgrows .chip.chip{min-height:44px!important}
+[data-pane="search"]>.pgrows>.subtabs>.chip{flex:1 1 0;justify-content:center;text-align:center}
 /* 2.12 (accessibility, the owner: "every button at least 44px"): the research's small targets; the watch button keeps its
    look and gets a larger touch area around it */
 .sit .mk{position:relative} .sit .mk::after{content:"";position:absolute;inset:-7px}
@@ -21107,7 +21112,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
-  {v:'2026-12-02.7',at:'2026-12-02',k:'change',t:'מחקר שוק: סמל לכל ענף, ונגישות',d:'לכל ענף יש עכשיו סמל משלו בצבע משלו: שבב לטכנולוגיה, לב לבריאות, בנק לפיננסים, להבה לאנרגיה ועוד. במסך המחקר הפוקוס נשאר במקום אחרי כל לחיצה, חוזר לשורה כשסוגרים דף של נייר, ומספר התוצאות מוכרז לקורא מסך. כפתורים קטנים הוגדלו ל-44 פיקסלים.',go:'srch'},
+  {v:'2026-12-02.7',at:'2026-12-02',k:'change',t:'מחקר שוק: סמל לכל ענף, ונגישות',d:'לכל ענף יש עכשיו סמל משלו בצבע משלו: שבב לטכנולוגיה, לב לבריאות, בנק לפיננסים, להבה לאנרגיה ועוד. במסך המחקר הפוקוס נשאר במקום אחרי כל לחיצה, חוזר לשורה כשסוגרים דף של נייר, ומספר התוצאות מוכרז לקורא מסך. כפתורים קטנים הוגדלו ל-44 פיקסלים, והלשוניות מחקר שוק, דירוג והשוואה ברוחב שווה ובגובה נוח ללחיצה.',go:'srch'},
   {v:'2026-12-02.6',at:'2026-12-02',k:'fix',t:'מספרים שמסתדרים זה עם זה, וניסוח בלי "מתאים לך"',d:'מבט לאחור: כשההפקדות הרשומות לא מכסות את מה שהתיק עלה, אין "תוצאה מול ההפקדות" ואין השוואה ל-S&P 500, כי בלי כל ההפקדות הן לא נכונות; נכתב שההפקדות חלקיות, עם דרך להשלים. מה קורה בתיק: השינוי היומי אומר כמה ממנו משער הדולר, כך שהניירות מסתכמים לכותרת. בתצוגת "מניות" או "קרנות" מופיע מתחת למספר גם שווי כל התיק. במחקר: התנועות של היום כתובות עם התאריך האמיתי שלהן (הרשימה מגיעה באיחור של יום-יומיים), והדירוג אומר "לפי הכללים שקבעת" במקום "מתאים לתיק שלך". בחדשות: כותרת באנגלית לא נשברת בתוך שורה בעברית, ו"צ׳יקו מאחר" לא מופיע כשהקריאה החסכונית עוצרת במכסה שלה. ועוד: הגרף "לאורך זמן" מתחיל מהחודש הראשון שיש בו שווי, לעוגה של הפיזור צבע לקרנות הסל (היו אפורות כמו המזומן), כפתורים קטנים הוגדלו ל-44 פיקסלים, תפריט "עוד" נסגר בכפתור חזור, הודעת הגרסה החדשה עברה לתחתית, ו"לנעול את החודש" בולט רק לקראת סוף החודש.',go:'hist'},
   {v:'2026-12-02.5',at:'2026-12-02',k:'change',t:'מחקר שוק: הענפים קודם, כל אחד עם הסמל שלו',d:'הענפים פותחים את מחקר שוק: כל השנים-עשר מול העיניים, כל אחד עם סמל, כמה חברות יש בו וכמה מהן בתיק שלך. ענף שאין לך בו מניות מסומן "אין לך". תנועות היום והניירות החדשים בבורסה עברו לשורה מקופלת בתחתית: "השוק היום".',go:'srch'},
   {v:'2026-12-02.4',at:'2026-12-02',k:'fix',t:'תיקוני תצוגה ונגישות',d:'בגרף של מסך הבית שני ימים סמוכים לא נכתבים עוד זה על זה (התאריך החדש נשאר). חלון הצ׳אט וחלונות אחרים לא יוצרים גלילה הצידה בטלפון. בדפי העזרה, הייבוא, האבטחה והמשתמשים רואים איפה נמצאים כשמנווטים במקלדת. אייקון ההגדרות בתוכנית הוא עכשיו אייקון של האתר.',go:'ov'},
