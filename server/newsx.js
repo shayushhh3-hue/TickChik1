@@ -101,7 +101,7 @@ export async function fcArticle(link,{fetch:f=globalThis.fetch,env=process.env,n
   const day=now.toISOString().slice(0,10); if(FC.day!==day){FC.day=day; FC.n=0} if(FC.n>=fcCap())return null; FC.n++;
   try{const r=await f('https://api.firecrawl.dev/v1/scrape',{method:'POST',headers:{authorization:'Bearer '+key,'content-type':'application/json'},body:JSON.stringify({url:String(link),formats:['markdown'],onlyMainContent:true}),signal:AbortSignal.timeout(25000)});
     if(r.status===402||r.status===429){FC.n=fcCap(); return null}   // the month's credits are spent, or too fast: no more today
-    if(!r.ok)return null; const j=await r.json(); return fcText(j&&j.data&&j.data.markdown)}catch(e){return null}}
+    const host=(()=>{try{return new URL(String(link)).hostname}catch(e){return '?'}})(); if(!r.ok){console.log('firecrawl: '+host+' HTTP '+r.status+' ('+FC.n+'/'+fcCap()+' today)'); return null} const j=await r.json(), t=fcText(j&&j.data&&j.data.markdown); console.log('firecrawl: '+host+' '+(t?t.length+' chars read':'no text')+' ('+FC.n+'/'+fcCap()+' today)'); return t}catch(e){console.log('firecrawl failed: '+e.message); return null}}
 export async function articleText(link,{fetch:f=globalThis.fetch,fc=fcArticle}={}){const own=await articleTextOwn(link,{fetch:f}); return own||(fc&&/^https:\/\//.test(String(link||''))&&!/news\.google\.com/.test(String(link))?await fc(link,{fetch:f}):null)}
 async function articleTextOwn(link,{fetch:f=globalThis.fetch}={}){
   if(!/^https?:\/\//.test(String(link||'')))return null;
