@@ -115,7 +115,7 @@ export function access(user,p){
   if(seg[0]==='data'&&seg[1]==='users')return seg[2]===user.id?'rw':'';
   // each person's list of symbols is theirs alone; the price job reads them on the server, not through this matrix
   if(seg[0]==='watch')return seg[1]===user.id?'rw':'';
-  if(seg[0]==='research'&&seg[1]==='newsarc')return owner?'rw':'';
+  if(seg[0]==='research'&&seg[1]==='newsarc')return isOwner(user)?'rw':'';   // 2.12: the owner's alone, as its comment always said
   if(seg[0]==='research'&&seg[1]==='newsscore_own')return isOwner(user)?'rw':'';   // 29.11: the model's last calls name the securities: the owner's alone   // the archive of the readings about everybody's securities: the owner's alone
   if(seg[0]==='research'&&/^pressure/.test(seg[1]||''))return isOwner(user)?'rw':'';   // 8.11: the pressure gauge and its record: the owner's alone until it is calibrated
   // 19.11 TikChik WORLD IMPACT: the global event graph, its daily snapshots and the admins' corrections are the management's;
@@ -146,9 +146,28 @@ export function symsOfUser(store,uid){
   const w=store.getDoc('watch/'+uid); if(w.exists)for(const k of ['syms','marks','held','seen','pots'])for(const s of ((w.data||{})[k]||[]))if(typeof s==='string')out.add(s.replace(/^TLV:/,''));
   return out;
 }
+// 2.12 (the security review, high): a symbol a person has just put on their own lists does not open the shared documents
+// at once: what is already in them would tell that somebody else holds or follows it. It opens once the document was
+// written after it came in (the next price run, the next research run, which then cover it for this person's own sake).
+// The first look after this rule came in counts the lists as they were (nothing hidden that was shown before).
+// shortcut: a symbol's time is kept per person in seen/<uid> (a server document no one reads through the API), never pruned
+export function seenOfUser(store,uid,ok){
+  const p='seen/'+uid, d=store.getDoc(p), was=d.exists&&d.data&&isMap(d.data.at)?d.data.at:null, at=was?{...was}:{};
+  const now=new Date().toISOString(), base=was?now:'1970-01-01T00:00:00.000Z'; let ch=!was;
+  for(const s of ok)if(!at[s]){at[s]=base; ch=true}
+  if(ch)store.setDoc(p,{at},{silent:true});
+  return at}
+// may this person see a security's own documents (research/s_<KEY>, quotes/c_<KEY>)? The owner: yes. Anyone else: a
+// security of their own lists that was there before the document was written, or one of the public list everyone gets
+export function symDocOk(store,user,key,writtenAt,uni){
+  if(isOwner(user))return true; if(uni&&uni.has(key))return true;
+  const ok=symsOfUser(store,user.id), keyOf=s=>String(s).replace(':','_').replace(/[^A-Za-z0-9_.\-]/g,'_'), at=seenOfUser(store,user.id,ok);
+  for(const s of ok)if(keyOf(s)===key||keyOf('TLV:'+s)===key)return !writtenAt||String(at[s]||'')<=String(writtenAt);
+  return false}
 export function partnerView(store,user,p,data){
-  if(!user||ownerLike(user)||!SHARED_BY_SYM.has(p)||!isMap(data))return data;
-  const ok=symsOfUser(store,user.id), has=s=>ok.has(s), pick=m=>isMap(m)?Object.fromEntries(Object.entries(m).filter(([k])=>has(k))):m;
+  if(!user||isOwner(user)||!SHARED_BY_SYM.has(p)||!isMap(data))return data;   // 2.12: the admin too (ACCESS.md: the admin sees no one's holdings)
+  const ok0=symsOfUser(store,user.id), at=seenOfUser(store,user.id,ok0), w=String(store.getDoc(p).updatedAt||data.updatedAt||'');
+  const ok=new Set([...ok0].filter(s=>!w||String(at[s]||'')<=w)), has=s=>ok.has(s), pick=m=>isMap(m)?Object.fromEntries(Object.entries(m).filter(([k])=>has(k))):m;
   const both=a=>Array.isArray(a)?a.filter(o=>o&&has(o.a)&&has(o.b)):a, only=a=>Array.isArray(a)?a.filter(has):a;
   // 11.11: the splits too (they name everybody's securities)
   if(p==='quotes/latest'){const {errors,...rest}=data; return {...rest,prices:pick(data.prices),prev:pick(data.prev),stale:pick(data.stale),meta:pick(data.meta),...(data.splits?{splits:pick(data.splits)}:{})}}

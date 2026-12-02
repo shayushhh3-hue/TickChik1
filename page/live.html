@@ -14581,6 +14581,14 @@ async function wipeAll(){
   if(!canWrite)return; const st=$('wipeState'), delAcct=!!($('wipeAcct')&&$('wipeAcct').checked&&!OWNER), withSet=$('wipeSet').checked||delAcct; let ok=true;
   if(delAcct&&!$('wipePw').value){st.textContent='כדי למחוק את החשבון, הזן את הסיסמה'; $('wipePw').focus(); return}
   st.textContent='מוחק…'; $('btnWipeYes').disabled=true; $('btnWipeNo').disabled=true;
+  // 2.12 (the forms review): the account first, by its password; the server deletes all of its documents with it. A wrong
+  // password deleted the data before and left an empty account; now it deletes nothing
+  if(delAcct&&db&&!LOCAL&&!OWNER){const back=m=>{st.textContent=m; $('wipePw').value=''; $('btnWipeYes').disabled=false; $('btnWipeNo').disabled=false};
+    try{const r=await fetch('/api/me/delete',{method:'POST',headers:{'content-type':'application/json','x-tc':'1'},body:JSON.stringify({password:$('wipePw').value})}); const j=await r.json().catch(()=>({}));
+      if(!r.ok)return back(((j.error&&j.error.message)||'מחיקת החשבון לא הושלמה')+'. לא נמחק כלום.');
+      try{for(const k of Object.keys(localStorage))if(/^tr_/.test(k))localStorage.removeItem(k)}catch(e){}
+      st.textContent='החשבון נמחק. להתראות.'; try{sessionStorage.setItem('wiped','account')}catch(e){} setTimeout(()=>{try{location.href='./'}catch(e){}},1200); return}
+    catch(e){return back('מחיקת החשבון לא הושלמה, כי אין חיבור לשרת. לא נמחק כלום.')}}
   const run=async f=>{try{await f()}catch(e){ok=false}};
   const pdel=async n=>{if(LOCAL){try{localStorage.removeItem('tr_'+n)}catch(e){}return} await db.doc(PATHS[n]).delete()};
   clearTimeout(pTimer); clearTimeout(timer); stopJobs(); JOBS.length=0; for(const k in HOLD)delete HOLD[k];
@@ -14606,11 +14614,6 @@ async function wipeAll(){
   st.textContent=wipeMsg(ok);
   // the screens still hold the old numbers until they are redrawn, so the page starts over from what is actually stored
   try{sessionStorage.setItem('wiped',ok?'ok':'fail')}catch(e){}
-  // 8.11: the account itself, when asked (a partner or an admin; the owner's box is not shown): the password, then the server
-  // deletes the user and ends the session, and the page goes back to the sign-in
-  if(delAcct&&db&&!LOCAL&&!OWNER){try{const r=await fetch('/api/me/delete',{method:'POST',headers:{'content-type':'application/json','x-tc':'1'},body:JSON.stringify({password:$('wipePw').value})}); const j=await r.json().catch(()=>({}));
-      if(r.ok){st.textContent='החשבון נמחק. להתראות.'; try{sessionStorage.setItem('wiped','account')}catch(e){} setTimeout(()=>{try{location.href='./'}catch(e){}},1200); return}
-      st.textContent=(j.error&&j.error.message)||'מחיקת החשבון לא הושלמה; הנתונים נמחקו'; $('wipePw').value=''}catch(e){st.textContent='מחיקת החשבון לא הושלמה; הנתונים נמחקו'}}
   setTimeout(()=>{try{location.reload()}catch(e){}},delAcct?2500:700);
 }
 const wipeMsg=ok=>ok?'הושלם. התיק, התוכנית וההיסטוריה נמחקו מהחשבון שלך ומהדפדפן הזה.':'המחיקה לא הצליחה במלואה. נסה שוב.';
@@ -16441,7 +16444,10 @@ async function loadCloses(k){if(CLOSES[k]&&!(CLOSES[k].none&&Date.now()-CLOSES[k
 let JRN=null, JRNK=false, JRN_T=null, JRN_D=false;
 const jrn=()=>JRN||{thesis:{},entries:[]};
 function jrnSave(){JRN_D=true; clearTimeout(JRN_T); JRN_T=setTimeout(async()=>{if(!JRN_D)return; if(!JRNK&&!LOCAL)return; JRN_D=false; const J=jrn();
-  try{await pset('journal',{thesis:J.thesis||{},entries:(J.entries||[]).slice(0,600),updatedAt:new Date().toISOString()})}catch(e){JRN_D=true}},800)}
+  try{await pset('journal',{thesis:J.thesis||{},entries:(J.entries||[]).slice(0,600),updatedAt:new Date().toISOString()}); if(JRN_F){JRN_F=0; rtSay('היומן נשמר.')}}
+  catch(e){JRN_D=true; JRN_F++; if(JRN_F===1)rtSay('השמירה ביומן לא הצליחה. מנסה שוב, אל תסגור את הדף.'); clearTimeout(JRN_T); JRN_T=setTimeout(jrnSave,Math.min(30000,3000*JRN_F))}},800)}
+// 2.12 (the forms review): a failed save was silent and lost on the next load; it is said, tried again, and the page asks before leaving
+var JRN_F=0; window.addEventListener('beforeunload',e=>{if(JRN_D){e.preventDefault(); e.returnValue=''}});
 const TH_FIELDS=[['why','למה רכשתי (או למה אני שוקל)','מה בחברה או בעסק שכנע אותי'],['expect','מה אני מצפה שיקרה','למשל: צמיחה בהכנסות, מוצר חדש, שיפור בשוליים'],['assume','ההנחות המרכזיות','מה חייב להישאר נכון'],['plus','מה יחזק את התזה','אירועים או מספרים שיאשרו אותה'],['minus','מה יחליש או יבטל אותה','מה יגרום לי לבחון מחדש או למכור'],['risks','הסיכונים המרכזיים','']];
 const TH_HOR={'':'לא צוין',short:'עד שנה',mid:'שנה עד שלוש',long:'שלוש עד חמש',vlong:'יותר מחמש שנים'};
 const TH_ST={up:['מתחזקת','ok'],down:['נחלשת','crit'],same:['ללא שינוי מהותי','ok'],review:['דורשת בחינה מחודשת','warn'],none:['עוד אין תזה','']};
@@ -21134,6 +21140,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-02.10',at:'2026-12-02',k:'fix',t:'אבטחה: כניסה, פרטיות ושמירה',d:'ניסיונות שגויים מכתובת אחת כבר לא נועלים את החשבון לבעליו. ניירות ששותף מוסיף לרשימה שלו לא מגלים אם מישהו אחר מחזיק אותם. מחיקת חשבון בודקת קודם את הסיסמה, ובסיסמה שגויה לא נמחק כלום. ושמירה ביומן שנכשלה מוצגת ונשלחת שוב.',go:'ov'},
   {v:'2026-12-02.9',at:'2026-12-02',k:'change',t:'חדשות: מסך קצר וברור יותר',d:'בלשונית "נוגע לתיק" הכרטיס העליון והשורה של היום באים קודם, ואחריהם התקופה. כל מניה היא שורה אחת, והכותרות מופיעות פעם אחת, ברשימה "מה נוגע לתיק". בכרטיס של כתבה, "על מי זה משפיע, ולמה" נפתח בלחיצה. בכל החדשות נשארו ארבע תצוגות בשורה, והשאר (ניתוחים ודעות, במעקב, אירועים במעקב, היסטוריה) עברו ל"סינון". מפת ההשפעה היא לשונית גם במחשב, ולא חצי מסך מעל החדשות. אפשר לפתוח התראה גם מהמקלדת.',go:'nx'},
   {v:'2026-12-02.8',at:'2026-12-02',k:'change',t:'מחקר שוק בסדר חדש',d:'מתחת לחיפוש: עלו הכי הרבה, ירדו הכי הרבה והגדולות. אחריהם כרטיס אחד עם מה שחסר בתיק והמניות שעומדות הכי טוב בכללים שלך, ואז הענפים (כל ענף אומר כמה יש לך בו), מניות דומות למה שיש לך, והשוק היום מקופל בסוף. כל חלק בכרטיס, כמו במסך הבית. הלשונית הראשונה נקראת עכשיו חיפוש.',go:'srch'},
   {v:'2026-12-02.7',at:'2026-12-02',k:'change',t:'מחקר שוק: סמל לכל ענף, ונגישות',d:'לכל ענף יש עכשיו סמל משלו בצבע משלו: שבב לטכנולוגיה, לב לבריאות, בנק לפיננסים, להבה לאנרגיה ועוד. במסך המחקר הפוקוס נשאר במקום אחרי כל לחיצה, חוזר לשורה כשסוגרים דף של נייר, ומספר התוצאות מוכרז לקורא מסך. כפתורים קטנים הוגדלו ל-44 פיקסלים, והלשוניות מחקר שוק, דירוג והשוואה ברוחב שווה ובגובה נוח ללחיצה.',go:'srch'},

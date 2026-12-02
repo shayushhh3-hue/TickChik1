@@ -614,6 +614,28 @@ test('privacy: over the API, partners and the owner do not see each other\'s sym
   }finally{srv.close()}
 });
 
+test('2.12 privacy (the security review): a symbol a partner has just put on a list opens the shared documents only once they are written after it; a security\'s own research answers as if no one held it',async()=>{
+  const {store,srv,req}=await startApp();
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  try{
+    await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'});
+    await req('o','POST','/api/users',{email:'a@example.com',password:'first-pass-1'}); let r=await req('a','POST','/api/login',{email:'a@example.com',password:'first-pass-1'}); const a=r.j.me.id;
+    assert.equal((await req('a','PUT','/api/db/doc?path=watch/'+a,{held:['KO'],syms:[],marks:[],seen:[]})).status,200);
+    store.setDoc('quotes/latest',{prices:{MSFT:500,KO:70}});
+    r=await req('a','GET','/api/db/doc?path=quotes/latest'); assert.deepEqual(Object.keys(r.j.data.prices),['KO'],'his list as it was: shown at once');
+    // a guess: MSFT put on the list now, while the shared prices already hold it (somebody holds it): nothing told
+    await wait(20); await req('a','PUT','/api/db/doc?path=watch/'+a,{held:['KO'],syms:['MSFT','ZZZZ'],marks:[],seen:[]});
+    r=await req('a','GET','/api/db/doc?path=quotes/latest'); assert.deepEqual(Object.keys(r.j.data.prices),['KO'],'the guess tells nothing');
+    await wait(20); store.setDoc('quotes/latest',{prices:{MSFT:501,KO:71}});
+    r=await req('a','GET','/api/db/doc?path=quotes/latest'); assert.deepEqual(Object.keys(r.j.data.prices).sort(),['KO','MSFT'],'after the next run, his own now');
+    // a security's own research: for one he does not hold, the answer of a security no one holds
+    store.setDoc('research/s_TLV_ABCD',{x:1}); store.setDoc('research/s_KO',{x:2});
+    r=await req('a','GET','/api/db/doc?path=research/s_TLV_ABCD'); assert.equal(r.j.exists,false,'not his: as if no one held it');
+    r=await req('a','GET','/api/db/doc?path=research/s_KO'); assert.equal(r.j.exists,true,'his own: yes');
+    r=await req('o','GET','/api/db/doc?path=research/s_TLV_ABCD'); assert.equal(r.j.exists,true,'the owner: yes');
+  }finally{srv.close()}
+});
+
 test('privacy: no portfolio numbers or e-mail addresses in the log',async()=>{
   const {sendMail}=await import('../server/mail.js'); const lines=[], orig=console.log; console.log=(...a)=>lines.push(a.join(' '));
   const keep={R:process.env.RESEND_API_KEY,U:process.env.MAIL_USER}; delete process.env.RESEND_API_KEY; delete process.env.MAIL_USER;
@@ -1937,11 +1959,11 @@ test('an admin: runs the site as the owner does (users, roles, health, every sec
     r=await req('f','GET',`/api/db/doc?path=data/users/${f.id}/portfolio`); assert.equal(r.j.data.positions[0].sym,'KO','his own portfolio, the one he had');
     assert.equal((await req('f','PUT',`/api/db/doc?path=data/users/${f.id}/settings`,{profile:{first:'אורי'}})).status,200,'his own settings');
     assert.equal((await req('o','GET',`/api/db/doc?path=data/users/${f.id}/portfolio`)).status,403,'and the owner does not read his');
-    // the prices and the research: every security's, as the owner sees them (he runs the site)
-    store.setDoc('quotes/latest',{prices:{MSFT:400,KO:60},prev:{},usdIls:3.7}); r=await req('f','GET','/api/db/doc?path=quotes/latest'); assert.deepEqual(Object.keys(r.j.data.prices).sort(),['KO','MSFT']);
+    // 2.12 (ACCESS.md, the security review): the prices and the research of his own securities only; an admin sees no one's holdings
+    store.setDoc('quotes/latest',{prices:{MSFT:400,KO:60},prev:{},usdIls:3.7}); r=await req('f','GET','/api/db/doc?path=quotes/latest'); assert.deepEqual(Object.keys(r.j.data.prices).sort(),['KO']);
     // an export: his own documents and the site's; not the owner's, not another user's
     store.setDoc(`data/users/${g.id}/portfolio`,{positions:[{sym:'JPM',qty:1}]});
-    r=await req('f','GET','/api/db/export'); const ks=Object.keys(r.j.docs); assert.ok(ks.includes(`data/users/${f.id}/portfolio`)&&ks.includes('quotes/latest'),'his and the site\'s: '+ks.join(', '));
+    r=await req('f','GET','/api/db/export'); const ks=Object.keys(r.j.docs); assert.ok(ks.includes(`data/users/${f.id}/portfolio`)&&!ks.includes('quotes/latest'),'2.12: his own documents only (the shared ones name everybody\'s securities): '+ks.join(', '));
     assert.ok(!ks.some(p=>p==='portfolio/main'||p==='settings/main'||(p.startsWith('data/users/')&&!p.startsWith(`data/users/${f.id}/`))),'not the owner\'s nor another user\'s: '+ks.join(', '));
     assert.equal((await req('f','GET','/api/users')).status,200,'the users page'); assert.equal((await req('f','GET','/api/health')).status,200,'the system\'s health');
     // 11.11 (the owners): an admin is not an owner: no one's password, no admins made, never the owner's account

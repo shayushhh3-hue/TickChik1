@@ -8,7 +8,7 @@ import zlib from 'node:zlib';
 import {fileURLToPath} from 'node:url';
 import {randomBytes, createHash, timingSafeEqual} from 'node:crypto';
 import {sendMail, mailNote, esc as mesc, mailReady, mailFromOwnDomain, kindsOf} from './mail.js';
-import {Store, canRead, canWrite, partnerView, ownerLike, isOwner, symsOfUser} from './store.js';
+import {Store, canRead, canWrite, partnerView, ownerLike, isOwner, symsOfUser, symDocOk} from './store.js';
 import {newsxReadNow} from './newsx.js';
 import {storyOf} from './story.js';
 import {ecocalTask} from './ecocal.js';
@@ -28,7 +28,7 @@ import {smokeOnStart, recheckOnStart, restoreOnStart} from './control.js';
 import {startRt} from './rt.js';
 import {closesFor,longClosesFor} from './tasks.js';
 import {logoStore} from './logos.js';
-import {researchTask, newsFor, tick as rsTick, usable as rsUsable, queueResearch} from './research.js';
+import {researchTask, newsFor, tick as rsTick, usable as rsUsable, queueResearch, defaultUniverse} from './research.js';
 import {buildSite} from '../tools/build.js';
 import {ilParts} from '../shared/market.js';
 import {backupStatus, backupNow, backupPeek, backupRestore} from './backup.js';
@@ -94,7 +94,9 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   app.post('/api/csp-report',express.json({type:()=>true,limit:'20kb'}),(req,res)=>{try{const r=(req.body&&(req.body['csp-report']||req.body))||{}; const L=JSON.parse(store.getMeta('cspReports')||'[]');
     const item={at:new Date().toISOString(),directive:String(r['violated-directive']||r['effective-directive']||r.effectiveDirective||'').slice(0,80),blocked:String(r['blocked-uri']||r.blockedURL||'').slice(0,160),doc:String(r['document-uri']||r.documentURL||'').replace(/^https?:\/\/[^/]+/,'').slice(0,80),ua:String(req.headers['user-agent']||'').slice(0,60)};
     item.who=createHash('sha256').update(String(req.ip||'?')).digest('hex').slice(0,12); void L; if(cspReport(store,item,{env,onRevert:it=>{CSPM.at=0; runLog(store,{kind:'incident',state:'failed',name:'csp',he:'מדיניות תוכן (CSP)',note:`הדפדפן חסם ${it.directive} ← ${it.blocked||'inline'} בדף ${it.doc||'/'}; המדיניות חזרה למצב דיווח בלבד ל-7 ימים`,link:'/admin#security'})}}))CSPM.at=0}catch(e){} res.status(204).end()});
-  app.use(express.json({limit:'14mb'}));
+  // 2.12 (the security review): 14MB was read on every route before any check; now only where files and backups come
+  const jBig=express.json({limit:'14mb'}), jDoc=express.json({limit:'3mb'}), jSmall=express.json({limit:'300kb'});
+  app.use((req,res,next)=>(/^\/api\/(ask|db\/import|backup\/restore|support)(\/|$)/.test(req.path)?jBig:/^\/api\/(db\/doc|admin)(\/|$)/.test(req.path)?jDoc:jSmall)(req,res,next));
 
   // ---- sessions ----
   const COOKIE='tc_sid';
@@ -129,12 +131,16 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   // one's own started over, without end. Now the address's count only runs out with time, and each account has its own:
   // 8 misses in 15 minutes stop guessing at that account from anywhere (its own success clears it)
   const brake=req=>{const ip=req.ip||'?', now=Date.now(), L=(tries.get(ip)||[]).filter(t=>now-t<10*60*1000); tries.set(ip,L); return {over:L.length>=12,miss:()=>L.push(now),clear:()=>{}}};
-  const acctTries=new Map(), acctBrake=email=>{const k='e:'+String(email||'').trim().toLowerCase(), now=Date.now(), L=(acctTries.get(k)||[]).filter(t=>now-t<15*60*1000); if(L.length)acctTries.set(k,L); else acctTries.delete(k);
-    return {over:L.length>=8,miss:()=>{L.push(now);acctTries.set(k,L)},clear:()=>acctTries.delete(k)}};
+  // 2.12 (the security review): 8 misses at an account from anywhere locked its owner out too (anyone who knew the address
+  // could keep the owner away). Now 8 misses stop that account from that address; the account as a whole stops only after
+  // 60 misses in 15 minutes (from many addresses), and its own success from an address clears that address's count
+  const acctTries=new Map(), win=(k,n)=>{const now=Date.now(), L=(acctTries.get(k)||[]).filter(t=>now-t<15*60*1000); if(L.length)acctTries.set(k,L); else acctTries.delete(k); return {L,now,over:L.length>=n}};
+  const acctBrake=(email,ip)=>{const e=String(email||'').trim().toLowerCase(), k1='e:'+e+'|'+(ip||'?'), k2='e:'+e, a=win(k1,8), b=win(k2,60);
+    return {over:a.over||b.over,miss:()=>{a.L.push(a.now); acctTries.set(k1,a.L); b.L.push(b.now); acctTries.set(k2,b.L)},clear:()=>acctTries.delete(k1)}};
   const TOO_MANY={error:{code:'rate_limited',message:'יותר מדי ניסיונות. נסה שוב בעוד כמה דקות.'}};
   app.post('/api/login',(req,res)=>{
     const b0=brake(req); if(b0.over)return res.status(429).json(TOO_MANY);
-    const {email,password}=req.body||{}; const ab=acctBrake(email); if(ab.over)return res.status(429).json(TOO_MANY); const u=store.userByEmail(email);
+    const {email,password}=req.body||{}; const ab=acctBrake(email,req.ip); if(ab.over)return res.status(429).json(TOO_MANY); const u=store.userByEmail(email);
     const b={miss:()=>{b0.miss();ab.miss()},clear:()=>ab.clear()};
     const ev={email,ip:req.ip,ua:req.headers['user-agent']};
     if(!u||!store.checkPassword(u,password)){b.miss(); authEvent(store,{...ev,user:u,ok:false,reason:u?'bad_password':'unknown_email'}); return res.status(401).json({error:{code:'bad_login',message:'המייל או הסיסמה לא נכונים.'}})}
@@ -176,7 +182,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   // out in two minutes. The link is built from the site's own address (SITE_URL, or Railway's domain), never from the
   // request's Host. /api/reset takes the token and a password: every session of that account ends, the two-step
   // sign-in stays as it was, and nobody is signed in by it. Both sit behind the sign-in's brake and are audited
-  const RESET_MIN=30, canMail=()=>mail!==sendMail||mailReady();
+  const RESET_MIN=30, canMail=()=>mail!==sendMail||(mailReady()&&mailFromOwnDomain());   // 2.12: Resend's own sender reaches the account's owner only: no "sent" to anyone else
   const siteBase=req=>{const s=String(env.SITE_URL||'').trim().replace(/\/+$/,''); if(/^https?:\/\/[^\s/]+/.test(s))return s; const d=String(env.RAILWAY_PUBLIC_DOMAIN||'').trim(); if(/^[a-z0-9.-]+$/i.test(d))return 'https://'+d;
     const h=String(req.headers.host||''); return /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(h)?'http://'+h:''};
   app.post('/api/forgot',async(req,res)=>{
@@ -189,9 +195,11 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     const tok=randomBytes(32).toString('hex'), link=`${base}/?reset=${u.id}.${tok}`;
     store.setMeta('reset:'+u.id,JSON.stringify({h:createHash('sha256').update(tok).digest('hex'),at:new Date().toISOString(),exp:Date.now()+RESET_MIN*60*1000}));
     audit(store,{user:u,action:'password.reset_ask',target:u.id,ip:req.ip});
-    try{await mail({to:[u.email],subject:'תיק צ׳יק – בחירת סיסמה חדשה',
+    let sent=false; try{sent=await mail({to:[u.email],subject:'תיק צ׳יק – בחירת סיסמה חדשה',
       text:`ביקשת לבחור סיסמה חדשה לחשבון שלך בתיק צ׳יק.\nהקישור תקף ל-${RESET_MIN} דקות ולשימוש אחד:\n${link}\n\nלא ביקשת? אפשר להתעלם מהמייל הזה. הסיסמה לא השתנתה.`,
       html:`<div dir="rtl" style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#14122E"><p>ביקשת לבחור סיסמה חדשה לחשבון שלך בתיק צ׳יק.</p><p><a href="${link}" style="display:inline-block;background:#7C3AED;color:#fff;padding:11px 20px;border-radius:10px;text-decoration:none;font-weight:bold">לבחירת סיסמה חדשה</a></p><p>הקישור תקף ל-${RESET_MIN} דקות ולשימוש אחד.</p><p style="color:#5F5D7C">לא ביקשת? אפשר להתעלם מהמייל הזה. הסיסמה לא השתנתה.</p></div>`})}catch(e){log('reset mail failed:',e.message)}
+    // 2.12: a letter that did not go out is on the record (the answer stays the same, so nobody learns who has an account)
+    if(sent===false){log('reset mail not sent'); audit(store,{user:u,action:'password.reset_mail_failed',target:u.id,ip:req.ip})}
     res.json(OK)});
   app.post('/api/reset',(req,res)=>{
     const b=brake(req); if(b.over)return res.status(429).json(TOO_MANY);
@@ -276,7 +284,12 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     if(!canRead(req.user,p))return res.status(403).json({error:{code:'permission_denied',message:'no access'}});
     if(p==='research/bench'){try{await Promise.race([benchFresh(store),new Promise(r=>setTimeout(r,15000))])}catch(e){}}
     if(p==='research/ilsyms'){try{await Promise.race([ilSymsFresh(store),new Promise(r=>setTimeout(r,20000))])}catch(e){}}
-    const d=store.getDoc(p);
+    let d=store.getDoc(p);
+    // 2.12 (the security review, high): a security's own documents say that someone holds or follows it. Anyone but the
+    // owner gets them for their own securities (and the public list) only; any other gets the answer of a security no one
+    // holds: no research, and a chart fetched now
+    {const sk=/^(research\/s_|quotes\/c_)(.+)$/.exec(p); if(sk&&d.exists&&!isOwner(req.user)){let uni=null; try{uni=new Set(((store.getDoc('research/universe').data||{}).keys||defaultUniverse()).map(s=>String(s).replace(':','_').replace(/[^A-Za-z0-9_.\-]/g,'_')))}catch(e){}
+      if(!symDocOk(store,req.user,sk[2],d.updatedAt,uni)){if(sk[1]==='research/s_')return res.json({exists:false,data:null,id:p.slice(p.lastIndexOf('/')+1)}); d={exists:false,data:null,id:p.slice(p.lastIndexOf('/')+1)}}}}
     // a chart nobody has asked for yet: fetched now, kept for next time (the nightly run keeps the followed ones fresh)
     const m=p.match(/^quotes\/c_((?:TLV_|IDX_)?[A-Z0-9.\-]{1,12})$/);
     // 24.11: a security of another exchange whose symbol the night's series do not cover (0700.HK, RELIANCE.NS) is fetched
@@ -314,20 +327,21 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   app.delete('/api/db/doc',needUser,(req,res)=>{const p=String(req.query.path||''); if(badPath(p)||p.split('/').length%2)return res.status(400).json({error:{code:'invalid_argument',message:'bad path'}});
     if(!canWrite(req.user,p))return res.status(403).json({error:{code:'permission_denied',message:'no access'}}); store.deleteDoc(p); res.json({ok:true})});
   app.get('/api/db/list',needUser,(req,res)=>{const p=String(req.query.path||''); if(badPath(p)||p.split('/').length%2===0)return res.status(400).json({error:{code:'invalid_argument',message:'bad collection'}});
-    if(!canRead(req.user,p+'/x')||(!ownerLike(req.user)&&!(p+'/').startsWith('data/users/'+req.user.id+'/')))return res.status(403).json({error:{code:'permission_denied',message:'no access'}});
+    if(!canRead(req.user,p+'/x')||(!isOwner(req.user)&&!(p+'/').startsWith('data/users/'+req.user.id+'/')))return res.status(403).json({error:{code:'permission_denied',message:'no access'}});
     let where=null; if(req.query.wf){where={f:String(req.query.wf),op:String(req.query.wo||'=='),v:req.query.wv===undefined?null:JSON.parse(String(req.query.wv))}}
     res.json({docs:store.listDocs(p,{orderBy:req.query.orderBy?String(req.query.orderBy):null,dir:req.query.dir==='desc'?'desc':'asc',limit:+req.query.limit||0,where})})});
   // one import or export at a time: what the viewer may write. The owner: the owner's documents and the site's; an admin:
   // their own and the site's; a partner: their own. Never another user's
   app.post('/api/db/import',needUser,(req,res)=>{const docs=(req.body&&req.body.docs)||{}; const ws=[]; for(const [p,d] of Object.entries(docs)){if(badPath(p)||p.split('/').length%2||!d||typeof d!=='object')continue; if(!canWrite(req.user,p))continue; ws.push({path:p,data:d})}
     store.batch(ws); res.json({ok:true,n:ws.length})});
-  app.get('/api/db/export',needUser,(req,res)=>{const out={}; for(const [p,d] of store.allDocs()){if(!canWrite(req.user,p))continue; out[p]=d} res.setHeader('content-disposition',`attachment; filename="tikchik-backup-${new Date().toISOString().slice(0,10)}.json"`); res.json({exportedAt:new Date().toISOString(),source:'tik-chik site',docs:out})});
+  // 2.12: anyone but the owner exports their own documents only (the site's shared ones name everybody's securities)
+  app.get('/api/db/export',needUser,(req,res)=>{const out={}; for(const [p,d] of store.allDocs()){if(!canWrite(req.user,p))continue; if(!isOwner(req.user)&&!p.startsWith('data/users/'+req.user.id+'/')&&p!=='watch/'+req.user.id)continue; out[p]=d} res.setHeader('content-disposition',`attachment; filename="tikchik-backup-${new Date().toISOString().slice(0,10)}.json"`); res.json({exportedAt:new Date().toISOString(),source:'tik-chik site',docs:out})});
   // live changes: an event per written path the viewer may read
   app.get('/api/db/stream',needUser,(req,res)=>{
     res.writeHead(200,{'content-type':'text/event-stream','cache-control':'no-store',connection:'keep-alive','x-accel-buffering':'no'}); res.write(':ok\n\n');
     // 11.11: a partner hears of a security's own documents (its research, its closes) only for their own securities: the
     // path alone says that someone holds or follows it (before, research/s_<SYM> reached everybody)
-    const user=req.user, mgr=ownerLike(user), symOf=p=>{const m=/^(?:research\/s_|quotes\/[ch]_)(.+)$/.exec(p); return m?m[1]:null}, keyOf=s=>String(s).replace(':','_').replace(/[^A-Za-z0-9_.\-]/g,'_');
+    const user=req.user, mgr=isOwner(user), symOf=p=>{const m=/^(?:research\/s_|quotes\/[ch]_)(.+)$/.exec(p); return m?m[1]:null}, keyOf=s=>String(s).replace(':','_').replace(/[^A-Za-z0-9_.\-]/g,'_');
     let mine=null, mineAt=0; const isMine=k=>{if(!mine||Date.now()-mineAt>60e3){mine=new Set([...symsOfUser(store,user.id)].flatMap(s=>[keyOf(s),keyOf('TLV:'+s)])); mineAt=Date.now()} return mine.has(k)};
     const off=store.onChange(ev=>{if(!canRead(user,ev.path))return; const k=mgr?null:symOf(ev.path); if(k&&!isMine(k))return; res.write(`data: ${JSON.stringify(ev)}\n\n`)});
     const ping=setInterval(()=>{try{res.write(':ping\n\n')}catch(e){}},25000);
@@ -458,6 +472,10 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
       if(quick?use.quick>=AI_DAILY:use.calls>=AI_DAILY)return res.status(429).json({error:{code:'quota_exceeded',message:quick?`הגעת למכסה היומית של הקריאות המהירות (${AI_DAILY} ביום). המכסה מתחדשת בחצות.`:`הגעת למכסה היומית: ${AI_DAILY} פניות ביום לצ׳יקו ולקריאת דוחות. המכסה מתחדשת בחצות.`}});
       if((inflight.get(u.id)||0)>=AI_MAX_INFLIGHT)return res.status(429).json({error:{code:'rate_limited',message:'יותר מדי בקשות לצ׳יקו רצות עכשיו. נסה שוב בעוד רגע.'}});
     }
+    // 2.12 (the security review): the quota counted calls, not their size: a partner's question is at most 200,000 characters of
+    // text, and a chat answer at most 4,000 tokens (the files' reading keeps its own ceiling)
+    if(!owner){const tl=c.body.messages.reduce((t,m)=>t+(typeof m.content==='string'?m.content.length:m.content.reduce((a,x)=>a+(x.type==='text'?x.text.length:0),0)),0)+String(c.body.system||'').length;
+      if(tl>200000)return res.status(413).json({error:{code:'too_large',message:'השאלה ארוכה מדי. נסה לקצר אותה.'}}); if(!c.files)c.body.max_tokens=Math.min(c.body.max_tokens,4000)}
     store.aiAdd(u.id,day,quick?{quick:1}:{calls:1}); inflight.set(u.id,(inflight.get(u.id)||0)+1);
     if(c.files){try{return await readFiles(req,res,c.body,u,day,quick)}finally{const n=(inflight.get(u.id)||1)-1; if(n>0)inflight.set(u.id,n); else inflight.delete(u.id)}}
     // the page's "stop" closes the request: the call to Claude stops too, instead of running (and being billed) to the end
