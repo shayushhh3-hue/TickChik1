@@ -4971,6 +4971,19 @@ body.home-clean[data-page="overview"] #holdSec .sec-v{display:none}
   html body.home-clean[data-page="overview"] .hold.lite tbody .hday-k{display:inline!important;margin-inline-end:4px;font-size:12px;font-weight:500;color:var(--muted)}
 }
 /* ===== end the home ===== */
+/* 2.12 (the owner: "a logo that describes the sector"): a sector card leads with its emblem, a solid glyph on a tile of
+   the sector's own colour; the name and the count under it */
+html body .scr-cat.scr-cat{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:10px!important;padding:12px!important;min-height:0!important}
+html body .scr-cat.scr-cat .scr-ic.scr-emb{width:44px!important;height:44px!important;margin:0!important;border-radius:13px;background:var(--sb);color:var(--sf);display:grid!important;place-items:center;box-shadow:inset 0 -2px 0 rgb(0 0 0 / .14)}
+html body .scr-cat.scr-cat .scr-ic.scr-emb svg{width:24px;height:24px;color:inherit;margin:0}
+html body .scr-cat.scr-cat.miss .scr-ic.scr-emb{opacity:.55}
+/* 2.12 (accessibility, the owner: "every button at least 44px"): the research's small targets; the watch button keeps its
+   look and gets a larger touch area around it */
+.sit .mk{position:relative} .sit .mk::after{content:"";position:absolute;inset:-7px}
+#sqx{min-width:44px;min-height:44px}
+.sres .hd button{min-height:44px;padding:0 8px;display:inline-flex;align-items:center}
+.scr-all,.scr-bk,.scr-tiny{min-height:44px}
+html body #secPage .stabs button,html body #secPage .sectools .ccsw.ccsw button{min-height:44px!important}
 </style>
 
 <div class="stbub" id="stBub" role="group" aria-label="התראות מעל צ׳יקו" hidden></div>
@@ -5544,6 +5557,7 @@ body.home-clean[data-page="overview"] #holdSec .sec-v{display:none}
       <div class="chips" id="srchView" role="group" aria-label="תצוגה"><button type="button" class="chip" data-sv="search" aria-pressed="true">חיפוש נייר</button><button type="button" class="chip" data-tab="fit">מה מתאים לתיק שלי ›</button></div>
 
       <div class="srch" id="srchBox"><svg class="duo" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="currentColor" fill-opacity=".15"/><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><input id="sq" aria-controls="sqHist" aria-expanded="false" type="text" name="tc-search" data-nofill data-lpignore="true" data-1p-ignore data-form-type="other" placeholder="שם, סימול או מספר: לאומי, NVDA, ת״א 35" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="חיפוש נייר"><button type="button" id="sqx" aria-label="נקה" hidden>×</button></div>
+      <p class="vh" id="sqSay" role="status"></p>
       <div class="sres sqhist" id="sqHist" role="region" aria-label="נצפו לאחרונה" hidden></div>
       <div class="sres" id="sqRes"></div>
       <div class="secp panel" id="secPage" hidden></div>
@@ -15568,7 +15582,7 @@ async function watchSave(patch){
 }
 async function toggleMark(k){const m=wmarks();const on=m.includes(k);const next=on?m.filter(x=>x!==k):m.concat([k]).slice(-40);
   const at={...wmarkAt()}; if(on)delete at[k]; else{const p=priceOf(k); at[k]={d:ilDay(),px:p&&p.px>0?p.px:null}}
-  const ok=await watchSave({marks:next,markAt:at}); if(!ok){$('sqNote').textContent='לא הצלחתי לשמור את המעקב. נסה שוב.';return}
+  const ok=await watchSave({marks:next,markAt:at}); if(!ok){rtSay('לא הצלחתי לשמור את המעקב. נסה שוב.');return}   // 2.12: a toast, seen and announced also on a security's page
   srchRender(); try{if(document.body.dataset.page==='watch')renderCands(mAllNow())}catch(e){}}
 // the person's own list, as cards: price and day, what happened since the mark, whether it is held, the next report, and the
 // match to the portfolio when the company's figures are there. Shown first on "מניות במעקב", whatever else the page has
@@ -16155,7 +16169,19 @@ function lgScan(){LGSCAN=0; const L=document.querySelectorAll('.lg[data-sh]:not(
   if(!LGIO)LGIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){LGIO.unobserve(e.target); lgLoad(e.target.dataset.sh)}},{rootMargin:'300px 0px'});
   L.forEach(e=>{if(LGOK.has(e.dataset.sh)){lgFillAll(e.dataset.sh); return} e.dataset.lgw='1'; LGIO.observe(e)})}
 const lgSoon=()=>{if(!LGSCAN)LGSCAN=setTimeout(lgScan,60)};
-function srchRender(){
+// 2.12 (accessibility, the owner: "focus stays where the user was"): a re-render of the research keeps the focus on the
+// same control (found again by its key), not thrown to the top of the page; opening a security focuses its name, and
+// closing it returns to the row it was opened from
+var SECFROM=null;
+function keepFocus(fn){const a=document.activeElement, inR=a&&a!==document.body&&a.closest&&a.closest('#sqRes,#secPage');
+  const k=inR?['id','data-scrf','data-scrmv','data-mark','data-scrtiny','data-scr','data-scrmore','data-rng','data-seccc','data-stab'].find(n=>a.hasAttribute(n)):null, v=k&&a.getAttribute(k);
+  const r=fn(); const now=document.activeElement;
+  if(k&&(!now||now===document.body||!now.isConnected)){let e=null; try{e=document.querySelector(`#sqRes [${k}="${CSS.escape(v)}"],#secPage [${k}="${CSS.escape(v)}"]`)}catch(x){} if(e&&e.getClientRects().length)try{e.focus({preventScroll:true})}catch(x){}}
+  return r}
+function srchRender(){const r=keepFocus(srchRender0);
+  if(!SEC&&SECFROM){const f=SECFROM, box=$('sqRes'); SECFROM=null; let e=null; try{e=box&&box.querySelector(`[data-open="${CSS.escape(f)}"]`)}catch(x){} try{(e||$('sq')).focus({preventScroll:true})}catch(x){}}
+  return r}
+function srchRender0(){
   const box=$('sqRes'),pg=$('secPage'); if(!box)return;
   try{if(SYMDB)ipoLoad()}catch(e){}   // 24.11: the new listings, asked again when they are three hours old
   // 9.11: with a security open, the page is the whole screen: the research heading, the parts row and the search box wait
@@ -16166,6 +16192,7 @@ function srchRender(){
   const row=srRow;
   if(!SYMDB){box.innerHTML='<div class="empty">טוען את רשימת הניירות…</div>';loadSymDb().then(()=>{if(SYMDB)srchRender()});return}
   if(SQ.trim()){box.classList.remove('scr-on'); try{wsqAsk()}catch(e){} const r=findSyms(SQ), num=SQ.trim().replace(/\s/g,''), byNum=ilIsNum(num)&&!r.some(x=>x.sym===num)?`<div class="sit" role="button" tabindex="0" data-open="${esc(num)}">${logoHtml(num)}<div class="nm"><b>לחפש במאיה את נייר מספר <bdi dir="ltr">${esc(num)}</bdi></b><span>קרן נאמנות, קרן סל או נייר ישראלי לפי המספר שלו בבורסה</span></div></div>`:'';
+    {const s=$('sqSay'); if(s){clearTimeout(s._t); s._t=setTimeout(()=>{s.textContent=r.length?r.length+' תוצאות':'לא נמצא נייר'},600)}}
     box.innerHTML=byNum+(r.length?r.map(it=>row(it)).join(''):byNum?'':(SYMDB.length?'<div class="empty" id="sqNone">לא מצאתי נייר כזה. נסה את הסימול (למשל NVDA) או את תחילת השם, בעברית או באנגלית.</div>':'<div class="empty">רשימת הניירות לא נטענה ('+esc(SYMWHY)+'). סגור את הדף ופתח אותו מחדש.</div>'))+'<div class="sq-w" id="sqWorld"></div>'; try{wsqPaint()}catch(e){} return}
   // 17.11 (the owner: "market research"): the landing is the market's screener. The watched have a tab of their own
   // ("מניות במעקב"); the securities seen are under the search box when it is tapped
@@ -16223,7 +16250,22 @@ const SCR_DUO={
   tel:'<circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M7.6 7.6a6.2 6.2 0 0 0 0 8.8M16.4 7.6a6.2 6.2 0 0 1 0 8.8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M4.7 4.7a10.3 10.3 0 0 0 0 14.6M19.3 4.7a10.3 10.3 0 0 1 0 14.6" stroke="currentColor" stroke-opacity=".45" stroke-width="2" fill="none" stroke-linecap="round"/>',
   il:'<path d="M12 3l8 13.5H4zM12 21L4 7.5h16z" fill="currentColor" fill-opacity=".2"/><path d="M12 3l8 13.5H4zM12 21L4 7.5h16z" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round"/>',
   etf:'<path d="M12 3l9 5-9 5-9-5z" fill="currentColor"/><path d="M3 12.5l9 5 9-5" stroke="currentColor" stroke-opacity=".55" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 16.5l9 5 9-5" stroke="currentColor" stroke-opacity=".3" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'};
-const scrDuo=k=>`<span class="scr-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none">${SCR_DUO[k]||''}</svg></span>`;
+// 2.12 (the owner: "a logo that describes the sector, not the companies' logos"): every sector its own emblem, a solid
+// glyph on a tile of its own colour (the site's group colours, GCOL, and the charts' tokens); the glyph dark on a light tile
+const SCR_EMB={
+  tech:['#7C3AED','#fff','<path fill-rule="evenodd" d="M7 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm3 5v4h4v-4z" fill="currentColor"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],
+  health:['#10B981','#fff','<path d="M12 21s-8.5-5-8.5-11.2A4.6 4.6 0 0 1 12 7.1a4.6 4.6 0 0 1 8.5 2.7C20.5 16 12 21 12 21z" fill="currentColor"/><path d="M5 12.2h3.2l1.6-3 3 6 1.6-3H19" stroke="var(--sb)" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'],
+  fin:['#2DD4BF','#07071A','<path d="M12 2.5l9.5 5.5h-19z" fill="currentColor"/><path d="M3 9.5h18V11H3zM5 12.5h2.6v5.5H5zM10.7 12.5h2.6v5.5h-2.6zM16.4 12.5H19v5.5h-2.6zM2.5 19.5h19V22h-19z" fill="currentColor"/>'],
+  cons:['#C084FC','#07071A','<path d="M5 8h14l-1.2 12.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9z" fill="currentColor"/><path d="M9 10V7a3 3 0 0 1 6 0v3" stroke="var(--sb)" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M9 8V7a3 3 0 0 1 6 0v1" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>'],
+  ind:['#A1A1AA','#07071A','<path d="M2 21V11l6 3.5V11l6 3.5V5.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V21z" fill="currentColor"/><path d="M5 17h2.2v2H5zM10.4 17h2.2v2h-2.2zM15.8 17H18v2h-2.2z" fill="var(--sb)"/>'],
+  energy:['#F59E0B','#07071A','<path d="M12 2c1.4 4.3 6.5 6 6.5 11.8a6.5 6.5 0 0 1-13 0c0-3.3 1.8-5 2.6-7.6 1.3 1.5 2.4 2.4 3.8 2.8C12 6.3 11 4 12 2z" fill="currentColor"/><path d="M12 21a3 3 0 0 0 3-3c0-2.1-1.7-3-2.1-4.8-.9 1.1-1.7 1.8-2.7 2A3 3 0 0 0 12 21z" fill="var(--sb)"/>'],
+  re:['#6366F1','#fff','<path d="M3 11.2L12 3.5l9 7.7V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20z" fill="currentColor"/><path d="M9.8 21.5V16a2.2 2.2 0 0 1 4.4 0v5.5z" fill="var(--sb)"/>'],
+  util:['#0D9488','#fff','<path d="M13.5 2L4.5 13.6h6.3L9.6 22l9.9-12.3h-6.4z" fill="currentColor"/>'],
+  mat:['#FCD34D','#07071A','<path d="M7 4h10l4.5 5.2L12 20.5 2.5 9.2z" fill="currentColor"/><path d="M2.8 9.2h18.4M12 9.2V20M8.6 4.2L12 9.2l3.4-5" stroke="var(--sb)" stroke-width="1.5" fill="none" stroke-linejoin="round"/>'],
+  tel:['#0EA5E9','#07071A','<circle cx="12" cy="12" r="2.7" fill="currentColor"/><path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5 5a9.9 9.9 0 0 0 0 14M19 5a9.9 9.9 0 0 1 0 14" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/>'],
+  il:['#4F46E5','#fff','<path d="M12 3l8 13.5H4zM12 21L4 7.5h16z" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round"/>'],
+  etf:['#5B21B6','#fff','<path d="M12 2.5l9.5 5-9.5 5-9.5-5z" fill="currentColor"/><path d="M2.5 12.3l9.5 5 9.5-5M2.5 16.6l9.5 5 9.5-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>']};
+const scrDuo=k=>{const e=SCR_EMB[k]; return e?`<span class="scr-ic scr-emb" aria-hidden="true" style="--sb:${e[0]};--sf:${e[1]}"><svg viewBox="0 0 24 24" fill="none">${e[2]}</svg></span>`:`<span class="scr-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none">${SCR_DUO[k]||''}</svg></span>`};
 const scrIc=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 function scrFx(){return (typeof Q!=='undefined'&&Q&&Q.usdIls)||(ALLQ&&ALLQ.fx)||3.6}
 function scrCapUsd(it){return it.t==='T'?(it.cap>0?it.cap/scrFx():0):(+it.cap||0)}
@@ -16330,13 +16372,14 @@ function scrClose(){const y0=window.scrollY, st=(()=>{try{return history.state||
 const SECKEY=/^[A-Z][A-Z.\-]{0,5}$|^TLV:[A-Z0-9]{1,7}$|^\d{6,9}$|^IDX:[A-Z0-9]{2,6}$|^[A-Z0-9][A-Z0-9\-]{0,8}\.[A-Z]{1,3}$/;   // 24.11: and a security of another exchange (0700.HK)
 // from anywhere in the page (holdings, movers, research cards) to the security page in the research tab
 function goSec(k,o){if(!SECKEY.test(k))return;try{showTab('search')}catch(e){}openSec(k,o)}
-function openSec(k,o){const y0=window.scrollY; try{useAdd('sec')}catch(e){} if(SV==='fit')setSV('search');
+function openSec(k,o){const y0=window.scrollY; {const a=document.activeElement, f=a&&a.closest&&a.closest('#sqRes [data-open]'); if(f)SECFROM=f.dataset.open} try{useAdd('sec')}catch(e){} if(SV==='fit')setSV('search');
   // 9.11: the phone's own back closes the page: each security opened is one history entry (none when coming back through one)
   // 11.11: through navWant, with the screen it was opened from (one entry with the research tab when that came in the same tap)
   if(!(o&&o.fromHistory))navWant({tab:'search',sec:k},y0);
   if(SEC!==k||(o&&o.tab))SECTAB=(o&&o.tab)||'ov'; if(SEC!==k){SECPX=false; SECHOLD=false} if(o&&o.px)SECPX=true;
   SEC=k;pushRecent(k);SECRNG=SECRNG||'3m';if(!SYMDB){loadSymDb().then(()=>{if(SEC===k)srchRender()})}srchRender();loadCloses(k);noteSeen(k);try{wsecWant(k)}catch(e){}
-  if(RSX[k]===undefined)loadResearch(k).then(()=>{if(SEC===k)renderSec()});try{window.scrollTo({top:0})}catch(e){}}
+  if(RSX[k]===undefined)loadResearch(k).then(()=>{if(SEC===k)renderSec()});try{window.scrollTo({top:0})}catch(e){}
+  {const h=document.querySelector('#secPage .top h2'); if(h){h.tabIndex=-1; try{h.focus({preventScroll:true})}catch(e){}}}}
 function noteSeen(k){if(LOCAL||!db||!MYID||!WATCH)return;const seen=WATCH.seen||[];if(seen.includes(k)||(WATCH.marks||[]).includes(k)||(WATCH.held||[]).includes(k)||((P&&P.positions)||[]).some(p=>p.sym===k))return;
   if(!/^[A-Z][A-Z.\-]{0,5}$|^TLV:[A-Z0-9]{1,7}$/.test(k)&&!(WSI.has(k)&&wsecCan(k)))return;watchSave({seen:seen.concat([k]).slice(-60)}).catch(()=>{})}
 function mergeSeries(a,b){const m=new Map();for(const s of [b,a])if(s&&s.d&&s.c)for(let i=0;i<s.d.length;i++)if(s.c[i]!=null)m.set(s.d[i],+s.c[i]);
@@ -16723,7 +16766,8 @@ document.addEventListener('click',ev=>{const t=ev.target; if(!t.closest)return;
   const r=t.closest('[data-cmprm]'); if(r){CMP.syms=CMP.syms.filter(k=>k!==r.dataset.cmprm); cmpKeep(); renderCmp(); return}
   const g=t.closest('[data-cmprng]'); if(g){CMP.rng=g.dataset.cmprng; cmpKeep(); renderCmp(); return}
   if(t.closest('[data-cmpclr]')){CMP.syms=[]; cmpKeep(); renderCmp(); return}});
-function renderSec(){SECHOV=-1;
+function renderSec(){return keepFocus(renderSec0)}
+function renderSec0(){SECHOV=-1;
   const pg=$('secPage'),k=SEC,it=itemOf(k);
   // 24.11: a security the list does not have (a link, another device, the list still loading its new listings): looked up
   // at the price source by its symbol; found, it has a page like any other
@@ -21063,6 +21107,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-02.7',at:'2026-12-02',k:'change',t:'מחקר שוק: סמל לכל ענף, ונגישות',d:'לכל ענף יש עכשיו סמל משלו בצבע משלו: שבב לטכנולוגיה, לב לבריאות, בנק לפיננסים, להבה לאנרגיה ועוד. במסך המחקר הפוקוס נשאר במקום אחרי כל לחיצה, חוזר לשורה כשסוגרים דף של נייר, ומספר התוצאות מוכרז לקורא מסך. כפתורים קטנים הוגדלו ל-44 פיקסלים.',go:'srch'},
   {v:'2026-12-02.6',at:'2026-12-02',k:'fix',t:'מספרים שמסתדרים זה עם זה, וניסוח בלי "מתאים לך"',d:'מבט לאחור: כשההפקדות הרשומות לא מכסות את מה שהתיק עלה, אין "תוצאה מול ההפקדות" ואין השוואה ל-S&P 500, כי בלי כל ההפקדות הן לא נכונות; נכתב שההפקדות חלקיות, עם דרך להשלים. מה קורה בתיק: השינוי היומי אומר כמה ממנו משער הדולר, כך שהניירות מסתכמים לכותרת. בתצוגת "מניות" או "קרנות" מופיע מתחת למספר גם שווי כל התיק. במחקר: התנועות של היום כתובות עם התאריך האמיתי שלהן (הרשימה מגיעה באיחור של יום-יומיים), והדירוג אומר "לפי הכללים שקבעת" במקום "מתאים לתיק שלך". בחדשות: כותרת באנגלית לא נשברת בתוך שורה בעברית, ו"צ׳יקו מאחר" לא מופיע כשהקריאה החסכונית עוצרת במכסה שלה. ועוד: הגרף "לאורך זמן" מתחיל מהחודש הראשון שיש בו שווי, לעוגה של הפיזור צבע לקרנות הסל (היו אפורות כמו המזומן), כפתורים קטנים הוגדלו ל-44 פיקסלים, תפריט "עוד" נסגר בכפתור חזור, הודעת הגרסה החדשה עברה לתחתית, ו"לנעול את החודש" בולט רק לקראת סוף החודש.',go:'hist'},
   {v:'2026-12-02.5',at:'2026-12-02',k:'change',t:'מחקר שוק: הענפים קודם, כל אחד עם הסמל שלו',d:'הענפים פותחים את מחקר שוק: כל השנים-עשר מול העיניים, כל אחד עם סמל, כמה חברות יש בו וכמה מהן בתיק שלך. ענף שאין לך בו מניות מסומן "אין לך". תנועות היום והניירות החדשים בבורסה עברו לשורה מקופלת בתחתית: "השוק היום".',go:'srch'},
   {v:'2026-12-02.4',at:'2026-12-02',k:'fix',t:'תיקוני תצוגה ונגישות',d:'בגרף של מסך הבית שני ימים סמוכים לא נכתבים עוד זה על זה (התאריך החדש נשאר). חלון הצ׳אט וחלונות אחרים לא יוצרים גלילה הצידה בטלפון. בדפי העזרה, הייבוא, האבטחה והמשתמשים רואים איפה נמצאים כשמנווטים במקלדת. אייקון ההגדרות בתוכנית הוא עכשיו אייקון של האתר.',go:'ov'},
