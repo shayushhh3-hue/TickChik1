@@ -1242,7 +1242,7 @@ body:not([data-page="overview"]) .hero .status{margin-top:0;align-self:center}
 .pm-seg{display:flex;gap:6px;margin-top:10px;padding:0;list-style:none} .pm-seg li{flex:1;height:8px;border-radius:99px;background:var(--sunk);border:1px solid var(--line)} .pm-seg li.on{background:var(--accent);border-color:var(--accent)}
 .pm-mos{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
 .pm-mo{flex:none;min-width:54px;min-height:48px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 8px}
-.pm-mo .pm-yr{display:block;font-size:12px;font-weight:500;line-height:1;opacity:.8} .pm-mo[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)} .pm-mo .pm-dot{width:5px;height:5px;border-radius:50%;background:currentColor} .pm-mo .pm-lk{font-size:10px;font-weight:500}
+.pm-mo .pm-yr{display:block;font-size:12px;font-weight:500;line-height:1} .pm-mo[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)} .pm-mo .pm-dot{width:5px;height:5px;border-radius:50%;background:currentColor} .pm-mo .pm-lk{font-size:10px;font-weight:500}
 .pm-mo:focus-visible,.pm-card button:focus-visible,.pm-pg button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .pm-card{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px} .pm-card.cur{border-color:var(--accent)}
 .pm-ch{display:flex;justify-content:space-between;align-items:center;gap:8px} .pm-ch h3{margin:0;font-size:20px}
@@ -2279,7 +2279,7 @@ body:not([data-page="overview"]) .hero .sidemore{display:none!important}
 @keyframes uxlit{0%,30%{box-shadow:0 0 0 3px var(--gold),0 10px 30px rgb(11 18 32 / .12)}100%{box-shadow:0 0 0 0 transparent}}
 /* the drawer: the search, and the two links under the menu */
 .gobox{display:flex;flex-direction:column;gap:6px;position:relative}
-.gobox label{font-size:12.5px;font-weight:600;color:#C3CEDF;padding-inline-start:4px}
+.gobox label{font-size:12.5px;font-weight:600;color:#5977A6;padding-inline-start:4px}   /* 2.12: 1.58:1 was unreadable; the same blue-grey, darker (4.55:1) */
 .goin{display:flex;align-items:center;gap:8px;background:rgb(255 255 255 / .1);border:1px solid rgb(255 255 255 / .18);border-radius:10px;padding:0 10px}
 .goin svg{width:18px;height:18px;flex:none;color:#D5DEE9}
 .goin input{font:inherit;font-size:16px;flex:1;min-width:0;min-height:42px;background:transparent;border:0;color:#fff;outline:0}
@@ -3911,7 +3911,7 @@ html[data-theme="dark"]{--grad:var(--accent);--grad-mint:var(--accent);--shadow:
 .scr-cat .scr-ic{width:40px;height:40px;border-radius:12px;background:var(--accent-soft);color:var(--accent-ink);display:grid;place-items:center;margin-bottom:8px}
 .scr-cat .scr-ic svg{width:22px;height:22px;margin:0;color:inherit}
 .scr-cat .sc-t{display:flex;flex-direction:column;gap:2px;min-width:0;color:var(--ink);font-size:inherit} .scr-cat .sc-t>b{overflow-wrap:break-word} .scr-cat .sc-t>span{font-size:12.5px;color:var(--ink2)}
-.scr-cat i.no{color:var(--warn-c)} .scr-cat.miss{border-style:dashed}
+.scr-cat i.no{color:#A56A07} html[data-theme="dark"] .scr-cat i.no{color:var(--warn-c)}   /* 2.12: the amber, dark enough on white (4.5:1) */ .scr-cat.miss{border-style:dashed}
 .scr-day{margin-top:22px} .scr-day>summary{min-height:48px;display:flex;align-items:center;font-weight:600;color:var(--accent-ink);cursor:pointer} .scr-day>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #srchBox>svg.duo{width:22px;height:22px;color:var(--accent);flex:none}
 .sec-ic svg path{fill:currentColor;fill-opacity:.18}
@@ -8352,7 +8352,7 @@ function pmRender(st,MON,X){
   const nd=MON.filter(r=>r.d).length, ds=MON.reduce((t,r)=>t+(r.d?+r.d.amount||0:0),0);
   const prog=st.fixed?'':`<div class="pm-prog" role="group" aria-label="ההתקדמות של ההפקדות"><div class="pm-pt"><b>הפקדה ${nd} מתוך ${N}</b><span>${ils(ds)} מתוך ${ils(B*N)}</span></div><ul class="pm-seg" aria-hidden="true">${MON.map(r=>`<li class="${r.d?'on':''}"></li>`).join('')}</ul></div>`;
   const mos=`<div class="pm-mos" role="group" aria-label="חודשי התוכנית">${MON.map(r=>{const on=r.ym===PMSEL, c=r.ym===curYm, l=monthLocked(PL,r.ym);
-      return `<button type="button" class="pm-mo" data-pa="pmSel" data-keep="1" data-ym="${r.ym}" aria-pressed="${on}"${c?' aria-current="date"':''} aria-label="${esc(ymLong(r.ym))}${c?', החודש':''}${l?', נעול':''}"><span aria-hidden="true">${esc(pmShort(r.ym))}${r.ym.slice(0,4)!==curYm.slice(0,4)?'<small class="pm-yr">'+r.ym.slice(2,4)+'</small>':''}</span>${c?'<span class="pm-dot" aria-hidden="true"></span>':l?'<span class="pm-lk" aria-hidden="true">נעול</span>':''}</button>`}).join('')}</div>`;
+      return `<button type="button" class="pm-mo" data-pa="pmSel" data-keep="1" data-ym="${r.ym}" aria-pressed="${on}"${c?' aria-current="date"':''} aria-label="${esc(pmShort(r.ym))}${r.ym.slice(0,4)!==curYm.slice(0,4)?' '+r.ym.slice(2,4):''}, ${esc(ymLong(r.ym))}${c?', החודש':''}${l?', נעול':''}"><span aria-hidden="true">${esc(pmShort(r.ym))}${r.ym.slice(0,4)!==curYm.slice(0,4)?'<small class="pm-yr">'+r.ym.slice(2,4)+'</small>':''}</span>${c?'<span class="pm-dot" aria-hidden="true"></span>':l?'<span class="pm-lk" aria-hidden="true">נעול</span>':''}</button>`}).join('')}</div>`;
   const acctsTxt=st.apart?acctName(st.acct):acctIds().map(acctName).join(' + ');
   const tag=M.lk?'<span class="pm-tag lk">🔒 נעול</span>':M.cur?'<span class="pm-tag">החודש</span>':M.fut?'<span class="pm-tag fut">בהמשך · לפי המחירים של היום</span>':'<span class="pm-tag fut">עבר</span>';
   const wr=canWrite&&!M.lk;
@@ -16364,7 +16364,7 @@ function scrHome(row){
     if(top.length)out+=sec('עומדות הכי טוב בכללים שלך','',gapP+`<div class="sres scr-fitl">${top.map(r=>srRow(r.it,` · <b class="scr-fit ${r.f.score>=80?'hi':r.f.score>=65?'mid':'lo'}">לפי הכללים: ${r.f.score}</b>`)).join('')}</div><p class="scr-disc">לפי המחירים של היום. לא המלצה.</p><button type="button" class="lnk scr-all" data-tab="fit">לכל הדירוג ›</button>`);
     else if(gapP)out+=sec('מה חסר בתיק','',gapP)}
   out+=sec('ענפים','',`<div class="scr-cg">${SCR_CATS.map(c=>{const mine=mineN[c[0]]||0, miss=missAll.includes(c[0]);
-    return `<button type="button" class="scr-cat${miss?' miss':''}" data-scr="${c[0]}" aria-label="${c[1]}${mine?': '+mine+' בתיק שלך':miss?': אין לך':''}">${scrDuo(c[0])}<span class="sc-t"><b>${c[1]}</b>${mine?`<i>${mine} בתיק שלך</i>`:miss?'<i class="no">אין לך</i>':''}</span></button>`}).join('')}</div>`);
+    return `<button type="button" class="scr-cat${miss?' miss':''}" data-scr="${c[0]}">${scrDuo(c[0])}<span class="sc-t"><b>${c[1]}</b>${mine?`<i>${mine} בתיק שלך</i>`:miss?'<i class="no">אין לך</i>':''}</span></button>`}).join('')}</div>`);
   // the companies like the ones held: their peers that are neither held nor watched; one row, the rest behind "עוד"
   const H=new Set(held.map(skey)), W=new Set(wmarks()), pe=[];
   for(const it of held){if(it.t!=='S')continue; const r=(RS&&RS.companies&&RS.companies[it.sym])||RSX[it.sym]||null; for(const s of ((r&&r.peers)||[])){if(pe.length>=8)break; if(H.has(s)||W.has(s)||pe.some(x=>x.sym===s))continue; let x=null; try{x=itemOf(s)}catch(e){} if(x&&x.t==='S'&&x.sym===s)pe.push(x)}}
@@ -21154,6 +21154,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-02.12',at:'2026-12-02',k:'fix',t:'נגישות: ניגודיות, שמות כפתורים וכניסה שנכשלה',d:'"לאן להגיע?" בתפריט, "אין לך" במחקר שוק ושנת החודש בתוכנית כתובים עכשיו בגוון כהה יותר של אותו צבע, כך שאפשר לקרוא אותם. שם הכפתור שמוקרא לקורא מסך מתחיל במה שכתוב עליו. ובכניסה שנכשלה הסמן חוזר לשדה, והשגיאה מוקראת ליד השדה.',go:'ov'},
   {v:'2026-12-02.11',at:'2026-12-02',k:'fix',t:'עוד תיקונים מהביקורת',d:'בהתיק שלי, "שמור את התיק" ו"בטל שינויים" מופיעים רק כשיש שינוי שלא נשמר. כשההפקדות הרשומות חלקיות, מסלול ההשלמה שואל כמה הכנסת לפני ההפקדה הראשונה הידועה ומוסיף את זה להפקדות. הכפתור של צ׳יקו במחשב הוא פנים עגולות, כמו בטלפון, כדי שלא יכסה את עמודת הרווח. ובמחשב, בורר החשבון ליד הלשוניות של הבית ברוחב המילים שלו, כך ש"מבט לאחור" לא נחתך.',go:'mine'},
   {v:'2026-12-02.10',at:'2026-12-02',k:'fix',t:'אבטחה: כניסה, פרטיות ושמירה',d:'ניסיונות שגויים מכתובת אחת כבר לא נועלים את החשבון לבעליו. ניירות ששותף מוסיף לרשימה שלו לא מגלים אם מישהו אחר מחזיק אותם. מחיקת חשבון בודקת קודם את הסיסמה, ובסיסמה שגויה לא נמחק כלום. ושמירה ביומן שנכשלה מוצגת ונשלחת שוב.',go:'ov'},
   {v:'2026-12-02.9',at:'2026-12-02',k:'change',t:'חדשות: מסך קצר וברור יותר',d:'בלשונית "נוגע לתיק" הכרטיס העליון והשורה של היום באים קודם, ואחריהם התקופה. כל מניה היא שורה אחת, והכותרות מופיעות פעם אחת, ברשימה "מה נוגע לתיק". בכרטיס של כתבה, "על מי זה משפיע, ולמה" נפתח בלחיצה. בכל החדשות נשארו ארבע תצוגות בשורה, והשאר (ניתוחים ודעות, במעקב, אירועים במעקב, היסטוריה) עברו ל"סינון". מפת ההשפעה היא לשונית גם במחשב, ולא חצי מסך מעל החדשות. אפשר לפתוח התראה גם מהמקלדת.',go:'nx'},

@@ -142,11 +142,16 @@ function showGate(kind,x={}){
     const f=document.getElementById('tcLogin'), toReg=document.getElementById('tcToReg');
     document.getElementById('tcForgot').addEventListener('click',()=>showGate('forgot',{email:document.getElementById('tcEmail').value}));
     if(toReg)toReg.addEventListener('click',()=>showGate('register',{email:document.getElementById('tcEmail').value})); setTimeout(()=>{try{document.getElementById(x.email?'tcPass':'tcEmail').focus()}catch(e){}},30);
-    f.addEventListener('submit',async ev=>{ev.preventDefault(); const b=f.querySelector('button'); b.disabled=true; document.getElementById('tcErr').textContent='';
+    // 2.12 (the accessibility review): a failed sign-in kept no focus (the button was disabled under it) and its error was
+    // tied to no field; a malformed address is said as such, before asking the server
+    const bad=(id,m)=>{for(const x of ['tcEmail','tcPass'])document.getElementById(x).removeAttribute('aria-invalid'); const i=document.getElementById(id); i.setAttribute('aria-invalid','true'); i.setAttribute('aria-describedby','tcErr'); document.getElementById('tcErr').textContent=m; setTimeout(()=>{try{i.focus(); i.select&&i.select()}catch(e){}},20)};
+    f.addEventListener('submit',async ev=>{ev.preventDefault(); const b=f.querySelector('button'); document.getElementById('tcErr').textContent='';
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(document.getElementById('tcEmail').value.trim()))return bad('tcEmail','כתובת המייל לא תקינה. בדוק שהקלדת אותה עד הסוף.');
+      b.disabled=true;
       const cb=document.getElementById('tcCodeBox'), otp=document.getElementById('tcOtp');
       try{const r=await call('POST','/login',{email:document.getElementById('tcEmail').value,password:document.getElementById('tcPass').value,...(cb.hidden?{}:{code:otp.value})}); if(NEXT_ADMIN&&r&&r.me&&r.me.mc){location.href='/admin';return} location.reload()}
       catch(e){b.disabled=false; if(e.code==='need_code'||e.code==='bad_code'){cb.hidden=false; otp.value=''; setTimeout(()=>{try{otp.focus()}catch(x){}},20)}
-        document.getElementById('tcErr').textContent=e.message||'הכניסה לא הצליחה.'}});
+        if(e.code==='need_code'||e.code==='bad_code')document.getElementById('tcErr').textContent=e.message||'הכניסה לא הצליחה.'; else bad(e.code==='bad_login'?'tcPass':'tcEmail',e.message||'הכניסה לא הצליחה.')}});
     return;
   }
   // "שכחתי את הסיסמה": the address, and a letter with a link; the answer is the same for an address the site does not know
