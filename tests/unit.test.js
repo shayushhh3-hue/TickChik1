@@ -2910,3 +2910,20 @@ test('1.12 the build: every library whole, nothing of them left in the page',asy
   for(const f of fs.readdirSync(path.join(root,'site','lib')).filter(f=>f.endsWith('.js'))){const src=fs.readFileSync(path.join(root,'site','lib',f),'utf8');
     assert.doesNotThrow(()=>new vm.Script(src),f+' parses'); assert.ok(!/\tTLV\t/.test(src),f+' holds no part of the list of securities')}
 });
+
+test('2.12 Marketaux: an article per company with its score; the direction of an unread article from the score; the day cap; a partner sees only their own scores', async()=>{
+  const {mxRead,mxNews,mxDir}=await import('../server/marketaux.js');
+  const {ruleRead}=await import('../server/newsx.js');
+  const j={data:[{title:'Apple shares fall after lawsuit',url:'https://x.test/a',source:'r.com',published_at:'2026-12-02T08:00:00Z',entities:[{symbol:'AAPL',match_score:0.9,sentiment_score:0.6},{symbol:'MSFT',match_score:0.1,sentiment_score:-0.9}]},{title:'no https',url:'http://x.test/b',entities:[]}]};
+  const A=mxRead(j); assert.equal(A.length,1); assert.deepEqual(A[0].syms,['AAPL'],'a company named in passing (low match) is not the article\'s'); assert.deepEqual(A[0].mxs,{AAPL:0.6});
+  assert.equal(mxDir(0.1),null); assert.equal(mxDir(-0.5),'neg');
+  const r=ruleRead({...A[0]}); assert.equal(r.dir,'pos','the score says the direction, not the word "fall"'); assert.match(r.what,/Marketaux/);
+  assert.equal(ruleRead({title:'Apple shares fall after lawsuit',syms:['AAPL']}).dir,'neg','without a score: the words, as before');
+  const meta=new Map(), store={getMeta:k=>meta.get(k),setMeta:(k,v)=>meta.set(k,v)}; let calls=0;
+  const f=async()=>{calls++; return new Response(JSON.stringify(j),{status:200})};
+  const now=new Date('2026-12-02T10:00:00Z'), env={MARKETAUX_API_KEY:'k'};
+  const R=await mxNews(store,{syms:['AAPL','MSFT','TSLA','GS'],fetch:f,now,per:3,cap:4,env}); assert.equal(calls,3); assert.equal(R.st.used,3);
+  assert.ok((await mxNews(store,{syms:['AAPL'],fetch:f,now,cap:4,env})).st.wait,'once an hour');
+  const R2=await mxNews(store,{syms:['AAPL','MSFT','TSLA','GS'],fetch:f,now:new Date(now.getTime()+36e5),per:3,cap:4,env}); assert.equal(calls,4,'the day\'s cap'); assert.equal(R2.st.used,4);
+  assert.ok((await mxNews(store,{syms:['AAPL'],fetch:f,now,env:{}})).st.off,'no key: off');
+});

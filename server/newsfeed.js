@@ -7,6 +7,7 @@ import {MARKET} from './newsx.js';
 import {ilNews} from './ilnews.js';
 import {moreNews} from './sources.js';
 import {topicNewsTask} from './topicnews.js';
+import {mxNews} from './marketaux.js';
 
 const DAY=864e5;
 export const NEWS_DOC='research/news';
@@ -19,7 +20,7 @@ export function newsSyms(store){
   return [...out].sort();
 }
 // one run: the last three days of articles per security (six each), merged into the document by link
-export async function newsTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=new Date(),budgetMs=4*60e3,keep=7,max=320,only=null,market=MARKET,il=ilNews,more=moreNews,topics=topicNewsTask}={}){
+export async function newsTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=new Date(),budgetMs=4*60e3,keep=7,max=320,only=null,market=MARKET,il=ilNews,more=moreNews,topics=topicNewsTask,mx=mxNews}={}){
   const t0=Date.now(), iso=now.toISOString(), map=((store.getDoc('settings/main').data)||{}).symMap||{};
   // 30.10: and the market's anchors (server/newsx.js MARKET), so there is news without any portfolio
   const syms=only||[...new Set([...newsSyms(store),...(market||[])])], old=store.getDoc(NEWS_DOC), by=new Map();
@@ -51,12 +52,16 @@ export async function newsTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=ne
   if(topics&&!only&&now.getTime()-(+store.getMeta('srcAt:topics')||0)>=55*60e3){
     try{TP=await topics(store,{syms:newsSyms(store),fetch:f,now,log}); if(TP.ok||TP.off||TP.capped)store.setMeta('srcAt:topics',String(now.getTime()))}catch(e){TP={items:[],first:'topics: '+e.message}}
     for(const a of TP.items){const cur=by.get(a.link); if(cur){for(const s of a.syms)if(!cur.syms.includes(s))cur.syms.push(s)} else by.set(a.link,{...a,at:a.at||iso,seen:iso})}}
+  // 2.12: Marketaux, the per-company sentiment of an article (server/marketaux.js); the same article from Finnhub gets it by its link
+  let MX={items:[],st:{}};
+  if(mx&&!only){try{MX=await mx(store,{syms:newsSyms(store),fetch:f,now})}catch(e){MX={items:[],st:{first:'mx: '+e.message}}}
+    for(const a of MX.items){const cur=by.get(a.link); if(cur){for(const s of a.syms)if(!cur.syms.includes(s))cur.syms.push(s); if(a.mxs)cur.mxs={...(cur.mxs||{}),...a.mxs}} else by.set(a.link,{...a,at:a.at||iso,seen:iso})}}
   const from=new Date(now.getTime()-keep*DAY).toISOString();
   const items=[...by.values()].filter(x=>(x.at||x.seen)>=from).sort((a,b)=>String(b.at||b.seen)<String(a.at||a.seen)?-1:1).slice(0,max);
   const pubs=new Set(items.map(x=>x.pub).filter(Boolean)), src=(process.env.FINNHUB_API_KEY?'Finnhub, Yahoo Finance':'Yahoo Finance')+(pubs.has('SEC EDGAR')?', SEC EDGAR':'')+(items.some(x=>/news\.google\.com/.test(x.link||''))?', Google News (מו"לים מובילים בלבד)':'')+(pubs.has('גלובס')?', גלובס':'');
   if(ok||I.ok||!old.exists)store.setDoc(NEWS_DOC,{items,updatedAt:iso,n:syms.length,ok,fail,first,source:src});
-  const st={at:iso,ok,fail,of:syms.length,items:items.length,stopped,first,seconds:Math.round((Date.now()-t0)/1000),il:{ok:I.ok,fail:I.fail,items:I.items.length,of:I.targets||0,...(I.off?{off:true}:{}),...(I.first?{first:I.first}:{})},more:M.st,...(TP.ok||TP.first||TP.off?{topics:{ok:TP.ok||0,fail:TP.fail||0,items:TP.items.length,...(TP.off?{off:true}:{}),...(TP.first?{first:TP.first}:{})}}:{})};
+  const st={at:iso,ok,fail,of:syms.length,items:items.length,stopped,first,seconds:Math.round((Date.now()-t0)/1000),il:{ok:I.ok,fail:I.fail,items:I.items.length,of:I.targets||0,...(I.off?{off:true}:{}),...(I.first?{first:I.first}:{})},more:M.st,...(MX.st.ok||MX.st.first?{mx:MX.st}:{}),...(TP.ok||TP.first||TP.off?{topics:{ok:TP.ok||0,fail:TP.fail||0,items:TP.items.length,...(TP.off?{off:true}:{}),...(TP.first?{first:TP.first}:{})}}:{})};
   store.setMeta('newsStatus',JSON.stringify(st));
-  log(`news: ${ok}/${syms.length} securities, ${items.length} articles kept${I.targets?`, Globes: ${I.items.length} headlines for ${I.targets} Tel Aviv shares (${I.ok} feeds${I.first?', '+I.first:''})`:''}${M.st.sec?`, SEC: ${M.st.sec.items}`:''}${M.st.gnews?`, Google News: ${M.st.gnews.items} (${M.st.gnews.ok} searches${M.st.gnews.first?', '+M.st.gnews.first:''})`:''}${stopped?', stopped: '+stopped:''}${first?' (first: '+first+')':''}`);
+  log(`news: ${ok}/${syms.length} securities, ${items.length} articles kept${MX.st.ok||MX.st.first?`, Marketaux: ${MX.st.items||0} articles, ${MX.st.scored||0} with a score (${MX.st.used}/${MX.st.cap} today${MX.st.first?', '+MX.st.first:''})`:''}${I.targets?`, Globes: ${I.items.length} headlines for ${I.targets} Tel Aviv shares (${I.ok} feeds${I.first?', '+I.first:''})`:''}${M.st.sec?`, SEC: ${M.st.sec.items}`:''}${M.st.gnews?`, Google News: ${M.st.gnews.items} (${M.st.gnews.ok} searches${M.st.gnews.first?', '+M.st.gnews.first:''})`:''}${stopped?', stopped: '+stopped:''}${first?' (first: '+first+')':''}`);
   return st;
 }

@@ -10,6 +10,7 @@
 import {createHash} from 'node:crypto';
 import {lookup} from 'node:dns/promises';
 import net from 'node:net';
+import {mxDir} from './marketaux.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -591,15 +592,17 @@ export const kindOf=a=>{const t=`${a.title||''}`, p=String(a.pub||''); return mo
 export const regionsOf=t=>REG_RX.filter(([,re])=>re.test(t)).map(([k])=>k).slice(0,3);
 export function ruleRead(a){
   const t=`${a.title||''} ${a.sum||''}`; if(!t.trim())return null;
-  const type=(RX.find(([,re])=>re.test(t))||['other'])[0], p=POS.test(a.title||''), n=NEG.test(a.title||''), dir=p&&n?'mixed':p?'pos':n?'neg':'unclear';
+  const type=(RX.find(([,re])=>re.test(t))||['other'])[0], p=POS.test(a.title||''), n=NEG.test(a.title||''), wdir=p&&n?'mixed':p?'pos':n?'neg':'unclear';
   const syms=(a.syms||[]).filter(s=>TICK.test(s)).slice(0,3), macro=MACRO.has(type)&&!syms.length;
+  // 2.12: Marketaux's score of the company in the article, when there is one, says the direction instead of the words
+  const mx=a.mxs||{}, sd=s=>mxDir(mx[s]), mds=[...new Set(syms.map(sd).filter(Boolean))], dir=mds.length===1?mds[0]:mds.length>1?'mixed':wdir, byMx=!!mds.length;
   // 25.11: a headline of a price move only is information, never an event of its own
   const level=moveHead(a.title)?'info':syms.length?(BIG.test(t)?'imp':['earnings','guidance','ma','rating','legal','regulation','management'].includes(type)?'imp':'watch'):macro?'watch':'info';
   const who=syms.length?syms.join(', ')+': ':'';
   // 30.10: a headline the rules cannot place ("other") stays the article's own, which says more than "JPM: אחר"
-  return {he:type==='other'?String(a.title||'').slice(0,90):`${who}${TYPE_HE[type]}${DIR_HE[dir]?', '+DIR_HE[dir]:''}`.slice(0,80),what:`לפי הכותרת במקור (${a.pub||'מקור חיצוני'}). הקריאה המלאה של צ׳יקו עוד לא נעשתה; זו קריאה אוטומטית לפי מילים בכותרת.`,
+  return {he:type==='other'?String(a.title||'').slice(0,90):`${who}${TYPE_HE[type]}${DIR_HE[dir]?', '+DIR_HE[dir]:''}`.slice(0,80),what:`לפי הכותרת במקור (${a.pub||'מקור חיצוני'}). הקריאה המלאה של צ׳יקו עוד לא נעשתה; זו קריאה אוטומטית ${byMx?'והכיוון לפי ציון הסנטימנט של Marketaux':'לפי מילים בכותרת'}.`,
     // 22.11: said = the headline or the summary names the company; a company the article was only listed under is not named
-    type,level,dir,cert:'est',kind:kindOf(a),aff:syms.map(sym=>({sym,how:'direct',dir,why:'הכתבה עליה',said:saidIn(t,sym,symNames().get(sym))})),sectors:SEC_OF[type]||[],themes:THEME_OF[type]||[],regions:regionsOf(t),occ:null,
+    type,level,dir,cert:'est',kind:kindOf(a),aff:syms.map(sym=>({sym,how:'direct',dir:sd(sym)||dir,why:'הכתבה עליה',said:saidIn(t,sym,symNames().get(sym))})),sectors:SEC_OF[type]||[],themes:THEME_OF[type]||[],regions:regionsOf(t),occ:null,
     // the middle links by the kind of event only, said to be so: no direction for the factor, a reason that says it is a rule
     fac:(THEME_OF[type]||[]).slice(0,2).map(k=>({k,move:'unclear',why:'לפי סוג האירוע (קריאה אוטומטית), לא מתוך הכתבה'})),
     secx:(SEC_OF[type]||[]).map(g=>({g,via:(THEME_OF[type]||[])[0]||null,dir:'unclear',why:'ענף שאירוע מהסוג הזה נוגע לו בדרך כלל (קריאה אוטומטית)'})),

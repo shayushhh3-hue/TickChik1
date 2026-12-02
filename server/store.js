@@ -155,7 +155,7 @@ export function partnerView(store,user,p,data){
   if(p==='history/prices')return {...data,px:pick(data.px)};
   if(p==='research/latest')return {...data,companies:pick(data.companies),events:Array.isArray(data.events)?data.events.filter(e=>!e||!e.sym||has(e.sym)):data.events};
   if(p==='research/longterm')return {...data,pairs:both(data.pairs)};
-  if(p==='research/news')return {...data,items:Array.isArray(data.items)?data.items.filter(it=>it&&Array.isArray(it.syms)&&it.syms.some(has)).map(it=>({...it,syms:it.syms.filter(has)})):data.items};
+  if(p==='research/news')return {...data,items:Array.isArray(data.items)?data.items.filter(it=>it&&Array.isArray(it.syms)&&it.syms.some(has)).map(it=>({...it,syms:it.syms.filter(has),...(it.mxs?{mxs:pick(it.mxs)}:{})})):data.items};
   // 29.10: the readings of the articles: a partner gets the readings of the articles they may see (their own securities')
   // and all of the general news, which is nobody's holding
   if(p==='research/x')return {...data,askedAt:undefined,items:Array.isArray(data.items)?data.items.filter(it=>it&&has(it.sym)):data.items};
