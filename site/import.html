@@ -7,13 +7,14 @@
 <title>תיק צ׳יק – ייבוא נתונים</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
+:focus-visible{outline:3px solid #6D28D9;outline-offset:2px}
 :root{color-scheme:light}
 body{margin:0;background:#f3f5f8;color:#1e293b;font-family:Heebo,"Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.6}
 main{max-width:640px;margin:0 auto;padding:24px 16px}
 h1{font-size:24px;color:#1e344e;margin:0 0 4px}
 .card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px;margin:16px 0}
 .btn{display:inline-flex;align-items:center;gap:8px;border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:9px 16px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;color:#1e293b;text-decoration:none}
-.btn.pri{background:#1e344e;color:#fff;border-color:#1e344e}.btn:disabled{opacity:.55;cursor:default}
+.btn.pri{background:#1e344e;color:#fff;border-color:#1e344e}.btn:disabled{background:#e2e8f0;color:#64748b;border-color:#e2e8f0;cursor:not-allowed}
 .muted{color:#64748b;font-size:13.5px}.err{color:#b91c1c}.ok{color:#15803d}
 table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px 8px;border-bottom:1px solid #e2e8f0;text-align:start}th{color:#475569;font-weight:600}
 code{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#f1f5f9;padding:1px 5px;border-radius:5px}
@@ -26,7 +27,7 @@ code{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,monospace
 <div class="card">
   <p><input type="file" id="file"></p>
   <div id="summary"></div>
-  <p><button class="btn pri" type="button" id="go" disabled>ייבוא</button> <a class="btn" href="./">חזרה לתיק ›</a></p>
+  <p><button class="btn pri" type="button" id="go" disabled>ייבוא</button> <a class="btn" href="./">חזרה לתיק</a></p>
   <p id="log" class="muted"></p>
 </div>
 </main>
