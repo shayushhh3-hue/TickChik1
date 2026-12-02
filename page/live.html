@@ -4982,6 +4982,21 @@ html body .scr-cat.scr-cat.miss .scr-ic.scr-emb{opacity:.55}
 /* 2.12 (the owner: the tabs "מחקר שוק, דירוג, השוואה" to look right): every screen's tab row at the 44px the rest keeps */
 html body .pane>.pgrows.pgrows .chip.chip{min-height:44px!important}
 html body [data-pane="search"]>.pgrows.pgrows>.subtabs>.chip.chip{flex:1 1 0!important;justify-content:center;text-align:center}
+/* 2.12 (the owner: "כן, לבנות"): the research landing's parts are cards, as on the home; inside a card the sector tiles
+   are lavender tiles and the rows are flat (no card inside a card); what the portfolio lacks is one lavender line */
+html body .pane #sqRes .scr-sec.scr-sec{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+html body .pane #sqRes .scr-day.scr-day{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:0 14px;margin-top:12px}
+html body .pane #sqRes .scr-day[open]{padding-bottom:14px}
+html body .pane #sqRes .scr-day .scr-sec.scr-sec{background:none;border:0;border-radius:0;padding:0;margin-top:12px}
+html body .pane #sqRes .scr-sec .scr-cat.scr-cat{background-color:var(--tile)!important;border:1px solid transparent!important;box-shadow:none!important}
+html body .pane #sqRes .scr-sec .scr-cat.scr-cat.miss{background-color:transparent!important;border:1px dashed var(--line)!important}
+html body .pane #sqRes .scr-sec .scr-cat.scr-cat:hover{border-color:var(--accent)!important}
+html body .pane #sqRes .scr-sec .sres.sres{background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
+html body .pane #sqRes .scr-gap.scr-gap{background:var(--tile)!important;border:0!important;border-radius:12px!important;padding:10px 12px!important;margin:0 0 10px!important}
+html body .pane #sqRes .scr-gap.scr-gap p{margin:0!important;color:var(--tile-ink)!important;font-weight:500}
+.scr-disc{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+html body .pane #sqRes .scr-fitl .sit .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .pane #sqRes .scr-pe .chip[hidden]{display:none!important}
 /* 2.12 (accessibility, the owner: "every button at least 44px"): the research's small targets; the watch button keeps its
    look and gets a larger touch area around it */
 .sit .mk{position:relative} .sit .mk::after{content:"";position:absolute;inset:-7px}
@@ -5566,7 +5581,6 @@ html body #secPage .stabs button,html body #secPage .sectools .ccsw.ccsw button{
       <div class="sres sqhist" id="sqHist" role="region" aria-label="נצפו לאחרונה" hidden></div>
       <div class="sres" id="sqRes"></div>
       <div class="secp panel" id="secPage" hidden></div>
-      <p class="note" id="sqNote">מניות ותעודות סל מארה״ב ומניות מתל אביב. לכל מניה יש מחיר סגירה יומי; נייר במעקב מקבל מחיר בכל שעה בימי מסחר, וכל נייר שפתחת מקבל גרף ונתוני דוחות בלילה שאחרי.</p>
     </section>
   </div>
 
@@ -16301,30 +16315,33 @@ function scrItems(s){const D=SYMDB||[], cat=SCR_CATS.find(c=>c[0]===s.k); let L;
 function scrWhen(){return ALLQ&&ALLQ.date?'לפי הסגירה של '+dmy(ALLQ.date):'לפי הסגירה האחרונה'}
 var SCRDAY=(()=>{try{return localStorage.getItem('tr_pt_all')==='1'}catch(e){return false}})();   // 2.12: "השוק היום" open or folded, as left
 document.addEventListener('toggle',e=>{const d=e.target; if(d&&d.classList&&d.classList.contains('scr-day'))SCRDAY=d.open},true);
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-pemore]'); if(!b)return; const w=b.parentElement, f=w.querySelector('.chip[hidden]'); w.querySelectorAll('.chip[hidden]').forEach(c=>c.hidden=false); b.remove(); if(f)try{f.focus()}catch(x){}});
 function scrHome(row){
   if(!ALLQ&&!SCRQ){SCRQ=true; try{loadAllQ().then(()=>{SCRQD=true; if(!SQ.trim()&&!SEC&&document.body.dataset.page==='search')srchRender()})}catch(e){SCRQD=true}}
   const D=SYMDB||[], held=scrHeldIts(), mineN={}; for(const it of held){const c=scrCardCat(it); if(c)mineN[c]=(mineN[c]||0)+1}
   const sec=(t,sub,body,cls)=>`<section class="scr-sec${cls?' '+cls:''}"><div class="scr-hd"><h3>${t}</h3>${sub?`<span>${sub}</span>`:''}</div>${body}</section>`;
-  let out=`<div class="chips scr-q" role="group" aria-label="רשימות מוכנות">${SCR_Q.map(q=>`<button type="button" class="chip" data-scr="${q[0]}">${q[1]}</button>`).join('')}</div>`;
-  // 2.12 (the owner, with Hallmark): the sectors first, every one with its icon and what the portfolio holds in it. The
-  // sectors with no share held (a fund may hold them: said so) are the section's first line and are marked in the grid
+  // 2.12 (the owner: "כן, לבנות", with "תשאיר את עלו הכי הרבה וירדו הכי הרבה"): the research in the order it is used:
+  // the quick lists, then one card with what the portfolio lacks and what stands best by the person's rules, then the
+  // sectors, the companies like the ones held, and the market's day folded at the foot. "תעודות סל" is a sector card,
+  // not a quick list too; the sectors say what is held, not how many companies there are; "לא המלצה" is said once
+  let out=`<div class="chips scr-q" role="group" aria-label="רשימות מוכנות">${SCR_Q.filter(q=>q[0]!=='etf').map(q=>`<button type="button" class="chip" data-scr="${q[0]}">${q[1]}</button>`).join('')}</div>`;
   const shares=held.filter(it=>it.t==='S'||it.t==='T'), have=new Set(shares.map(scrSecCat)), missAll=shares.length?SCR_MAIN.filter(k=>!have.has(k)):[];
   const nmC=k=>SCR_CATS.find(c=>c[0]===k)[1], fund=held.some(it=>it.t==='E'||it.t==='F');
   const gapP=(()=>{const miss=missAll.slice(0,4); if(!miss.length)return ''; const parts=miss.map(k=>'ב'+nmC(k)), J=parts.length<2?parts[0]:parts.slice(0,-1).join(', ')+' ו'+parts[parts.length-1];
     return `<div class="scr-gap"><p>אין לך מניות ${J}.${fund?' ייתכן שיש לך חשיפה אליהן דרך הקרנות או תעודות הסל שלך.':''}</p></div>`})();
-  const cnt=k=>k==='etf'?D.filter(it=>it.t==='E'&&!SCR_ETF.find(x=>x[0]==='lev')[2].includes(it.sec)).length:scrItems({...scrNew(k),sub:'all'}).length;
-  out+=sec('ענפים','מה יש לך בכל ענף',gapP+`<div class="scr-cg">${SCR_CATS.map(c=>{const n=cnt(c[0]).toLocaleString('en-US'), mine=mineN[c[0]]||0, miss=missAll.includes(c[0]), unit=c[0]==='etf'?'תעודות':'חברות';
-    return `<button type="button" class="scr-cat${miss?' miss':''}" data-scr="${c[0]}" aria-label="${c[1]}: ${n} ${unit}${mine?', '+mine+' בתיק שלך':miss?', אין לך':''}">${scrDuo(c[0])}<span class="sc-t"><b>${c[1]}</b><span>${n} ${unit}</span>${mine?`<i>${mine} בתיק שלך</i>`:miss?'<i class="no">אין לך</i>':''}</span></button>`}).join('')}</div>`);
-  // 17.11 (the owner: "and the ones that fit the portfolio best? keep them"): the five first of the fit ranking (the same
-  // one as in "מניות במעקב", where the full ranking is)
+  // 17.11 (the owner: "and the ones that fit the portfolio best? keep them"): the five first of the ranking by the rules
   {let pool=null; try{const m=typeof P!=='undefined'&&P&&typeof Q!=='undefined'&&Q?mAllNow():null; pool=m?candPool(m):null}catch(e){pool=null}
     if(!pool&&typeof FIT!=='undefined'&&!FIT&&!FITTRIED&&!SCRFIT){SCRFIT=true; try{Promise.all([loadSymDb(),loadFit()]).then(()=>{FITTRIED=true; if(!SQ.trim()&&!SEC&&!SCR&&document.body.dataset.page==='search')srchRender()})}catch(e){}}
     const top=pool&&pool.pick?pool.pick.slice(0,5):[];
-    if(top.length)out+=sec('עומדות הכי טוב בכללים שלך','חישוב לפי הכללים שקבעת · לא המלצה',`<div class="sres scr-fitl">${top.map(r=>srRow(r.it,` · <b class="scr-fit ${r.f.score>=80?'hi':r.f.score>=65?'mid':'lo'}">לפי הכללים: ${r.f.score}</b>`)).join('')}</div><button type="button" class="lnk scr-all" data-tab="fit">לכל הדירוג ›</button>`)}
-  // the companies like the ones held: their peers that are neither held nor watched
+    if(top.length)out+=sec('עומדות הכי טוב בכללים שלך','',gapP+`<div class="sres scr-fitl">${top.map(r=>srRow(r.it,` · <b class="scr-fit ${r.f.score>=80?'hi':r.f.score>=65?'mid':'lo'}">לפי הכללים: ${r.f.score}</b>`)).join('')}</div><p class="scr-disc">לפי המחירים של היום. לא המלצה.</p><button type="button" class="lnk scr-all" data-tab="fit">לכל הדירוג ›</button>`);
+    else if(gapP)out+=sec('מה חסר בתיק','',gapP)}
+  out+=sec('ענפים','',`<div class="scr-cg">${SCR_CATS.map(c=>{const mine=mineN[c[0]]||0, miss=missAll.includes(c[0]);
+    return `<button type="button" class="scr-cat${miss?' miss':''}" data-scr="${c[0]}" aria-label="${c[1]}${mine?': '+mine+' בתיק שלך':miss?': אין לך':''}">${scrDuo(c[0])}<span class="sc-t"><b>${c[1]}</b>${mine?`<i>${mine} בתיק שלך</i>`:miss?'<i class="no">אין לך</i>':''}</span></button>`}).join('')}</div>`);
+  // the companies like the ones held: their peers that are neither held nor watched; one row, the rest behind "עוד"
   const H=new Set(held.map(skey)), W=new Set(wmarks()), pe=[];
   for(const it of held){if(it.t!=='S')continue; const r=(RS&&RS.companies&&RS.companies[it.sym])||RSX[it.sym]||null; for(const s of ((r&&r.peers)||[])){if(pe.length>=8)break; if(H.has(s)||W.has(s)||pe.some(x=>x.sym===s))continue; let x=null; try{x=itemOf(s)}catch(e){} if(x&&x.t==='S'&&x.sym===s)pe.push(x)}}
-  if(pe.length)out+=sec('דומות למה שיש לך','מתחרות של המניות בתיק',`<div class="chips scr-pe">${pe.map(x=>`<button type="button" class="chip" data-open="${esc(x.sym)}" title="${esc(x.name||x.sym)}"><b dir="ltr">${esc(x.sym)}</b> ${esc(String(x.name||'').split(/[ ,]/)[0])}</button>`).join('')}</div>`);
+  const peN=x=>{const w=String(x.name||'').split(/[ ,]/)[0]; return w&&w.toUpperCase()!==String(x.sym).toUpperCase()?' '+esc(w):''};   // "Pony PONY" says one thing twice
+  if(pe.length)out+=sec('דומות למה שיש לך','מתחרות של המניות בתיק',`<div class="chips scr-pe">${pe.map((x,i)=>`<button type="button" class="chip" data-open="${esc(x.sym)}" title="${esc(x.name||x.sym)}"${i>=4?' hidden':''}><b dir="ltr">${esc(x.sym)}</b>${peN(x)}</button>`).join('')}${pe.length>4?`<button type="button" class="chip scr-pemore" data-pemore>עוד ${pe.length-4}</button>`:''}</div>`);
   // 2.12: the day's moves and the new listings, folded at the foot (open as the person left it)
   let day='';
   // the day's moves: companies of $2B and more, no funds (a leveraged fund is not a company's day)
@@ -16335,8 +16352,8 @@ function scrHome(row){
   // 24.11 (the owner: "every new listing: tell me there is one more share or fund"): what started trading in the last two
   // weeks, the companies' offerings first; the way to all of the last weeks, and to the offerings expected
   {const NW=ipoItems(14).sort((a,b)=>((a.x.kind==='ipo'&&!a.x.spac?0:1)-(b.x.kind==='ipo'&&!b.x.spac?0:1))||(a.x.d<b.x.d?1:a.x.d>b.x.d?-1:0));
-    if(NW.length)day+=sec('חדש בבורסה','הנפקות וניירות חדשים · לא המלצה',`<div class="sres scr-nwl">${NW.slice(0,5).map(z=>srRow(z.it,ipoXtra(z.x))).join('')}</div><button type="button" class="lnk scr-all" data-scr="new">לכל הניירות החדשים ›</button>`)}
-  if(day)out+=`<details class="scr-day"${SCRDAY?' open':''}><summary>השוק היום: מה עלה, מה ירד ומה חדש בבורסה</summary>${day}</details>`;
+    if(NW.length)day+=sec('חדש בבורסה','הנפקות וניירות חדשים',`<div class="sres scr-nwl">${NW.slice(0,5).map(z=>srRow(z.it,ipoXtra(z.x))).join('')}</div><button type="button" class="lnk scr-all" data-scr="new">לכל הניירות החדשים ›</button>`)}
+  if(day)out+=`<details class="scr-day"${SCRDAY?' open':''}><summary>השוק היום</summary>${day}</details>`;
   return out}
 // 24.11: the new listings' own list: every one of the last six weeks with its day and the offering's price, then the
 // offerings expected (not trading yet, so no page of their own), and where it all comes from
@@ -17388,7 +17405,7 @@ function subTabs(t){const g=navGroup(t),list=NAVG[g]||[t];const pane=document.qu
   const chip=(x,l,pot)=>{const on=x===t&&(pot==null||potSel()===pot); return `<button type="button" class="chip${pot==='new'?' potnew':''}" role="tab" data-tab="${x}"${pot!=null?` data-pot="${esc(pot)}"`:''} aria-selected="${on}" aria-pressed="${on}">${l}</button>`};
   // 11.11 (the owner): the savings goals are one tab here ("חסכונות לפי מטרה", opening on "החסכונות שלי"); a goal of its
   // own is a tab inside that page (#potTabs)
-  const want=list.map(x=>x==='pots'?`<button type="button" class="chip" role="tab" data-tab="pots" data-pot="all" aria-selected="${t==='pots'}" aria-pressed="${t==='pots'}">${SUBL.pots}</button>`:chip(x,SUBL[x]||x)).join('');
+  const want=list.map(x=>x==='pots'?`<button type="button" class="chip" role="tab" data-tab="pots" data-pot="all" aria-selected="${t==='pots'}" aria-pressed="${t==='pots'}">${SUBL.pots}</button>`:chip(x,x==='search'?'חיפוש':SUBL[x]||x)).join('');
   setH(row,want); chipIntoView(row)}
 // 11.11 (the owner: "everything in the rectangle that opens the page, no more squares at the top"): a screen opens with one
 // card. Its top (.pghead) says the group's name and what it is, with the portfolio's value line on the screens that rest on
@@ -21112,6 +21129,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-02.8',at:'2026-12-02',k:'change',t:'מחקר שוק בסדר חדש',d:'מתחת לחיפוש: עלו הכי הרבה, ירדו הכי הרבה והגדולות. אחריהם כרטיס אחד עם מה שחסר בתיק והמניות שעומדות הכי טוב בכללים שלך, ואז הענפים (כל ענף אומר כמה יש לך בו), מניות דומות למה שיש לך, והשוק היום מקופל בסוף. כל חלק בכרטיס, כמו במסך הבית. הלשונית הראשונה נקראת עכשיו חיפוש.',go:'srch'},
   {v:'2026-12-02.7',at:'2026-12-02',k:'change',t:'מחקר שוק: סמל לכל ענף, ונגישות',d:'לכל ענף יש עכשיו סמל משלו בצבע משלו: שבב לטכנולוגיה, לב לבריאות, בנק לפיננסים, להבה לאנרגיה ועוד. במסך המחקר הפוקוס נשאר במקום אחרי כל לחיצה, חוזר לשורה כשסוגרים דף של נייר, ומספר התוצאות מוכרז לקורא מסך. כפתורים קטנים הוגדלו ל-44 פיקסלים, והלשוניות מחקר שוק, דירוג והשוואה ברוחב שווה ובגובה נוח ללחיצה.',go:'srch'},
   {v:'2026-12-02.6',at:'2026-12-02',k:'fix',t:'מספרים שמסתדרים זה עם זה, וניסוח בלי "מתאים לך"',d:'מבט לאחור: כשההפקדות הרשומות לא מכסות את מה שהתיק עלה, אין "תוצאה מול ההפקדות" ואין השוואה ל-S&P 500, כי בלי כל ההפקדות הן לא נכונות; נכתב שההפקדות חלקיות, עם דרך להשלים. מה קורה בתיק: השינוי היומי אומר כמה ממנו משער הדולר, כך שהניירות מסתכמים לכותרת. בתצוגת "מניות" או "קרנות" מופיע מתחת למספר גם שווי כל התיק. במחקר: התנועות של היום כתובות עם התאריך האמיתי שלהן (הרשימה מגיעה באיחור של יום-יומיים), והדירוג אומר "לפי הכללים שקבעת" במקום "מתאים לתיק שלך". בחדשות: כותרת באנגלית לא נשברת בתוך שורה בעברית, ו"צ׳יקו מאחר" לא מופיע כשהקריאה החסכונית עוצרת במכסה שלה. ועוד: הגרף "לאורך זמן" מתחיל מהחודש הראשון שיש בו שווי, לעוגה של הפיזור צבע לקרנות הסל (היו אפורות כמו המזומן), כפתורים קטנים הוגדלו ל-44 פיקסלים, תפריט "עוד" נסגר בכפתור חזור, הודעת הגרסה החדשה עברה לתחתית, ו"לנעול את החודש" בולט רק לקראת סוף החודש.',go:'hist'},
   {v:'2026-12-02.5',at:'2026-12-02',k:'change',t:'מחקר שוק: הענפים קודם, כל אחד עם הסמל שלו',d:'הענפים פותחים את מחקר שוק: כל השנים-עשר מול העיניים, כל אחד עם סמל, כמה חברות יש בו וכמה מהן בתיק שלך. ענף שאין לך בו מניות מסומן "אין לך". תנועות היום והניירות החדשים בבורסה עברו לשורה מקופלת בתחתית: "השוק היום".',go:'srch'},
