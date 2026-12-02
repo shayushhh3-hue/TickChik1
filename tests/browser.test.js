@@ -2805,7 +2805,8 @@ test('reading a file: what the viewer changed or saved meanwhile stays; "quick o
   assert.equal(await pg.evaluate(()=>document.querySelector('[data-pane="mine"] section').dataset.mvv),'hold','"הצג" opens the table');
   assert.equal(await pg.evaluate(()=>document.getElementById('toast').hidden),true);
   // the viewer is in a field of the table when the check ends: the corrections wait until the field is left
-  await R.pick('e.csv',BAD); await R.quick(); await pg.click('#mvTabs [data-mv="hold"]');
+  // (2.12: other bytes than d.csv: the same file picked again while it waits for the save is not read twice)
+  await R.pick('e.csv',BAD+'\n'); await R.quick(); await pg.click('#mvTabs [data-mv="hold"]');
   await pg.evaluate(()=>[...document.querySelectorAll('#pfRows tr')].find(tr=>tr.querySelector('input[data-pf="sym"]')?.value==='MSFT').querySelector('input[data-pf="name"]')).then(()=>pg.evaluate(()=>{const tr=[...document.querySelectorAll('#pfRows tr')].find(tr=>tr.querySelector('input[data-pf="sym"]')?.value==='MSFT'), i=tr.querySelector('input[data-pf="name"]'); if(!i.offsetParent){const b=tr.querySelector('[data-pfmore]'); if(b)b.click()} i.focus()}));   // 29.11: a holding is a card on a computer too, its fields open with "עוד"
   await pg.waitForFunction(()=>/כשתסיים להקליד/.test(document.getElementById('upProg').textContent),null,{timeout:15000});
   assert.equal((await R.rows()).find(r=>r.sym==='MSFT').qty,2,'nothing moves under the cursor');
@@ -5438,4 +5439,27 @@ test('29.11 the profit split under the value has its own line on a phone, in bot
       const r=await pg.evaluate(()=>{const k=document.getElementById('kPnlK'); k.hidden=false; k.innerHTML='<div class="kpi"><span class="kpi-k">רווח מול עלות</span><span class="kpi-v n up">+₪3,003</span><span class="kpi-s up">כולל מכירות</span><span class="kpi-x">מתוך הרווח על מה שמוחזק: מהניירות עצמם <b class="n up">+₪2,724</b> · משער הדולר <b class="n up">+₪1,361</b> <button type="button" class="lnk">מה זה אומר?</button></span></div>'; const x=k.querySelector('.kpi-x').getBoundingClientRect(); return {sw:document.documentElement.scrollWidth,vw:innerWidth,l:x.left,r:x.right}});
       assert.ok(r.sw<=r.vw+1,home+' '+W+'px: the page '+r.sw+'px on a screen of '+r.vw+'px'); assert.ok(r.l>=0&&r.r<=r.vw+1,home+' '+W+'px: the line inside the screen '+Math.round(r.l)+'..'+Math.round(r.r));
       assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}
+});
+
+test('2.12 the timeline: a deposit read from a statement is taken off, with undo; a file already read is not read again, and says where and when it was',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const H0=store.getDoc('history/main').data, H=JSON.parse(JSON.stringify(H0)), A=H.accounts.find(a=>a.acct==='exc');
+  A.deposits=[...(A.deposits||[]),{date:'2026-09-15',amount:777,ccy:'ILS'}]; store.setDoc('history/main',H);
+  const deps=()=>store.getDoc('history/main').data.accounts.find(a=>a.acct==='exc').deposits.length, until=async f=>{for(let i=0;i<100&&!f();i++)await new Promise(r=>setTimeout(r,50)); return f()};
+  try{
+    {const {ctx,pg}=await open(390); await tab(pg,'history'); await pg.waitForTimeout(800); const n0=deps();
+      const has=()=>pg.evaluate(()=>[...document.querySelectorAll('#tl li')].some(l=>/777/.test(l.textContent)));
+      assert.ok(await pg.evaluate(()=>{const li=[...document.querySelectorAll('#tl li')].find(l=>/777/.test(l.textContent)), b=li&&li.querySelector('[data-tldel]'); if(!b||!/הפקדה/.test(b.getAttribute('aria-label')))return false; b.click(); return true}),'a named remove button by the deposit');
+      assert.ok(await until(()=>deps()===n0-1),'off the saved history'); await pg.waitForFunction(()=>![...document.querySelectorAll('#tl li')].some(l=>/777/.test(l.textContent)),null,{timeout:8000});
+      await pg.click('#toastUndo'); assert.ok(await until(()=>deps()===n0),'undo puts it back'); await pg.waitForFunction(()=>[...document.querySelectorAll('#tl li')].some(l=>/777/.test(l.textContent)),null,{timeout:8000});
+      assert.deepEqual(pg.errs,[]); await ctx.close()}
+    // the same bytes picked again: not read (nothing sent to the reader), and the message says when and into which account
+    const buf=Buffer.from('Symbol,Name,Qty,Cost ILS\nMSFT,Microsoft,3,4200\nDUPFILE,,0,0\n'), h=(await import('node:crypto')).createHash('sha256').update(buf).digest('hex');
+    store.setDoc('history/main',{...store.getDoc('history/main').data,files:[{h,name:'old.csv',acct:'exc',at:'2026-10-05T10:00:00Z'}]});
+    {const {ctx,pg}=await open(1280); await tab(pg,'mine'); await pg.waitForTimeout(300); const n0=bodies.length;
+      await pg.setInputFiles('#upFile',{name:'again.csv',mimeType:'text/csv',buffer:buf});
+      await pg.waitForFunction(()=>/כבר נמצא במערכת/.test(document.getElementById('upState').textContent),null,{timeout:10000});
+      assert.match(await pg.textContent('#upState'),/הקובץ הזה כבר נמצא במערכת \(נקרא ב-5\.10(\.26)?, אקסלנס\), ולכן לא קראתי אותו שוב\./);
+      assert.equal(bodies.length,n0,'nothing sent to the reader'); assert.deepEqual(pg.errs,[]); await ctx.close()}
+  }finally{store.setDoc('history/main',H0)}
 });
