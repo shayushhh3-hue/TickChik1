@@ -635,7 +635,7 @@ test('31.10 the news that explains, follows and teaches: the story behind the he
     // 2. follow the event from the story: kept with the news state; the view of followed events with its timeline and status
     await pg.evaluate(()=>document.querySelector('#newsFeed .nw-story [data-evfol]').click()); await pg.waitForTimeout(1200);
     assert.ok((store.getDoc('news/state').data.follow||{})['nvda-q3-report'],'followed, in the account'); assert.equal(await pg.evaluate(()=>document.querySelector('#newsFeed [data-evfol="nvda-q3-report"]').getAttribute('aria-pressed')),'true');
-    await pg.evaluate(()=>document.querySelector('#nxViews [data-nxv="events"]').click()); await pg.waitForTimeout(400);
+    await pg.evaluate(()=>document.querySelector('[data-nxv="events"]').click()); await pg.waitForTimeout(400);
     const ef=await pg.evaluate(()=>{const a=document.querySelector('#newsFeed .ev-f'); return {n:document.querySelectorAll('#newsFeed .ev-f').length,title:a.querySelector('h3').textContent,stage:a.querySelector('.nw-meta .nx-tag').textContent,rows:[...a.querySelectorAll('.ev-tl li')].map(l=>l.className),ents:a.querySelector('.nw-ents')?.textContent||'',acts:[...a.querySelectorAll('.nw-acts button')].map(b=>b.textContent)}});
     assert.equal(ef.n,1); assert.match(ef.title,/אנבידיה/); assert.equal(ef.stage,'עודכן'); assert.equal(ef.rows.length,2,'the two articles of the event in the timeline'); assert.ok(ef.rows[0].includes('dev'),'the first is a development'); assert.match(ef.ents,/NVDA/);
     assert.ok(ef.acts.some(x=>/במעקב/.test(x))&&ef.acts.some(x=>/הסיפור/.test(x))&&ef.acts.some(x=>/מפת השפעה/.test(x)));
@@ -662,7 +662,7 @@ test('חיבור למציאות, the news: the portfolio\'s news with search, fi
       catSecs:[...document.querySelectorAll('.nw-cg .nw-h')].map(h=>h.textContent),al:(document.querySelector('.nw-al b')||{}).textContent||'',ox:document.documentElement.scrollWidth>innerWidth+1}));
     assert.equal(r.h,'חדשות','17.11 (proposal 4): one name for the screen, over both tabs'); assert.match(r.tabs[0],/^נוגע לתיק \d+$/,'the count of the unread: '+r.tabs[0]); assert.equal(r.tabs[1],'כל החדשות');
     assert.equal(r.heads[0],'אנבידיה היכתה את התחזיות והעלתה את התחזית','the most important first'); assert.ok(r.hero);
-    assert.ok(!r.heads.includes('מניית אנבידיה קפצה אחרי הדוח'),'one card per event'); assert.equal(await pg.evaluate(()=>document.getElementById('nxCats').hidden),true,'no categories'); assert.deepEqual(r.catSecs,[],'no sections of the world\'s news'); assert.match(r.al,/התראות? אישי/); assert.equal(r.ox,false,'no sideways scroll');
+    assert.ok(!r.heads.includes('מניית אנבידיה קפצה אחרי הדוח'),'one card per event'); assert.equal(await pg.evaluate(()=>document.getElementById('nxCats').hidden),true,'no categories'); assert.deepEqual(r.catSecs,[],'no sections of the world\'s news'); assert.equal(r.al,'','2.12: no banner over the news; the tab "נוגע לתיק" carries the count'); assert.equal(r.ox,false,'no sideways scroll');
     assert.ok(!r.heads.includes('אופ״ק קיצצה תפוקה והנפט עלה'),'the oil news touches nothing in this portfolio: not here'); assert.ok(r.heads.includes('הפד הותיר את הריבית'),'the Fed touches a held sector: here');
     // the search: Hebrew, a ticker, an English company name; the filters said and removable
     await pg.fill('#nxQ','מיקרוסופט');
@@ -682,7 +682,8 @@ test('חיבור למציאות, the news: the portfolio\'s news with search, fi
     // "עוד": read, the history, the reasons; follow a topic; save
     await pg.click('#nxViews [data-nxv="latest"]'); await pg.waitForTimeout(200);
     const nv=`#newsFeed .nwc[data-nid="${D.id('https://x/nvda1')}"]`;
-    // who this may touch and why: on the card itself, the holdings first, each a chain in words
+    // who this may touch and why: on the card itself, the holdings first, each a chain in words (2.12: its one line, opened on a tap)
+    await pg.click(nv+' .nwi>summary'); await pg.waitForTimeout(100);
     const imp=await pg.evaluate(s=>{const b=document.querySelector(s+' .nwi'); return b?{hd:b.querySelector('.nwi-hd').textContent.replace(/\s+/g,' '),rows:[...b.querySelectorAll('.nwi-r>summary')].map(x=>x.innerText.replace(/\s+/g,' ').trim())}:null},nv);
     assert.ok(imp,'the block is there'); assert.match(imp.hd,/על מי זה משפיע, ולמה.*נוגע ב-NVDA/); assert.match(imp.rows[0],/NVDA בתיק \d+% בחדשות ▲ השערה: לטובה/,JSON.stringify(imp.rows));
     assert.ok(imp.rows.some(r=>/MSFT .*לקוחה .*השפעה מעורבת/.test(r)),JSON.stringify(imp.rows));
@@ -696,10 +697,11 @@ test('חיבור למציאות, the news: the portfolio\'s news with search, fi
     await pg.click(nv+' [data-nwfol="cats:tech"]'); await pg.waitForTimeout(900);
     {let ok=false; for(let k=0;k<20&&!ok;k++){ok=(((store.getDoc('settings/main').data||{}).news||{}).cats||[]).includes('tech'); if(!ok)await pg.waitForTimeout(250)} assert.ok(ok,'followed: kept in the settings')}
     await pg.click(nv+' [data-nxsave]'); await pg.waitForTimeout(200);
-    await pg.click('#nxViews [data-nxv="follow"]'); await pg.waitForTimeout(200); L=await pg.evaluate(()=>[...document.querySelectorAll('#newsFeed .nwc h3')].map(h=>h.textContent));
+    await pg.evaluate(()=>document.querySelector('[data-nxv="follow"]').click());   // 2.12: inside "סינון"
+    await pg.waitForTimeout(200); L=await pg.evaluate(()=>[...document.querySelectorAll('#newsFeed .nwc h3')].map(h=>h.textContent));
     assert.ok(L.includes('אנבידיה היכתה את התחזיות והעלתה את התחזית')&&!L.includes('קוקה-קולה מינתה סמנכ״ל כספים'),'the followed: '+JSON.stringify(L));
     await pg.click('#nxViews [data-nxv="saved"]'); await pg.waitForTimeout(200); assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#newsFeed .nwc h3')].map(h=>h.textContent)),['אנבידיה היכתה את התחזיות והעלתה את התחזית']);
-    await pg.click('#nxViews [data-nxv="hist"]'); await pg.waitForTimeout(200); assert.ok((await pg.evaluate(()=>document.querySelectorAll('#newsFeed .nwc').length))>=1,'the history');
+    await pg.evaluate(()=>document.querySelector('[data-nxv="hist"]').click()); await pg.waitForTimeout(200); assert.ok((await pg.evaluate(()=>document.querySelectorAll('#newsFeed .nwc').length))>=1,'the history');
     await pg.click('#nxViews [data-nxv="top"]'); await pg.waitForTimeout(200); assert.ok(await pg.evaluate(()=>[...document.querySelectorAll('.nw-mine .nw-cs b, .nw-mine h3')].length>=0));
     await pg.waitForTimeout(1200); const st=store.getDoc('news/state').data; assert.ok(st&&Object.keys(st.saved).length===1&&st.hist.length>=1&&st.snap[D.id('https://x/nvda1')]&&st.snap[D.id('https://x/nvda1')].t,'saved, the history and the short copy, in the viewer\'s own document');
     // a saved article that left the week: its short copy is still there
@@ -800,10 +802,10 @@ test('חיבור למציאות, the personal alerts: three levels by rules, one
     // 31.10: the holdings first, the events next. 17.11 (the owner's proposal 4): on a phone the map is a tab of its own
     // ("מפת השפעה"; it was the first half screen) and צ׳יקו's box is off the screen (his round button stays)
     assert.deepEqual([ix.map,ix.mapTab,ix.chiko],[false,true,false],'the map behind its own tab, no צ׳יקו box: '+JSON.stringify(ix)); assert.deepEqual(ix.first.slice(0,2),['ixStx','ix-grid'],JSON.stringify(ix.first)); assert.equal(ix.ox,false);
-    // a wide screen: the map at the top of the screen, open (10.11, the owner), and צ׳יקו beside the events, with the period's alerts as his context
+    // a wide screen: 2.12 (the owner: "בלי מלא גלילה") the map is a tab there too (it was the top of the screen, 10.11); צ׳יקו beside the events, with the period's alerts as his context
     {const {ctx:c2,pg:p2}=await open(1280,{map:'net'}); await tab(p2,'news'); await p2.click('[data-rt="al"]'); await p2.waitForTimeout(300);
       const wd=await p2.evaluate(()=>({map:document.getElementById('ixMapD').open&&document.getElementById('ixCv').getBoundingClientRect().height>100,mapTab:!!document.getElementById('rtTabMap').offsetParent,qs:[...document.querySelectorAll('#ixQs .ix-q')].filter(b=>b.offsetParent).map(b=>b.textContent)}));
-      assert.deepEqual(wd,{map:true,mapTab:false,qs:['מה הכי חשוב לי עכשיו?','אילו מהאחזקות שלי הכי חשופות לחדשות?','סכם לי את ההתראות של התקופה']},JSON.stringify(wd));
+      assert.deepEqual(wd,{map:false,mapTab:true,qs:['מה הכי חשוב לי עכשיו?','אילו מהאחזקות שלי הכי חשופות לחדשות?','סכם לי את ההתראות של התקופה']},JSON.stringify(wd));
       seen.length=0; await p2.click('#ixQs .ix-q'); await p2.waitForFunction(()=>/על ההשפעה על התיק בתקופה/.test(document.getElementById('anaOut').textContent)&&!/קורא את הפריט/.test(document.getElementById('anaOut').textContent),null,{timeout:15000});
       assert.match(await p2.evaluate(()=>document.getElementById('anaOut').textContent.replace(/\s+/g,' ')),/אנבידיה היכתה/,'the answer from the period\'s alerts');
       assert.ok(seen.some(x=>x.includes('alerts_not_read')&&x.includes('אנבידיה')),'the alerts reach צ׳יקו'); assert.deepEqual(p2.errs,[]); await c2.close()}
@@ -878,7 +880,7 @@ test('the news in Hebrew at once: an article on the screen that צ׳יקו has n
     const t0=await pg.evaluate(s=>{const c=document.querySelector(s); return c?(c.querySelector('h3')||c.querySelector('.nw-cs b')).textContent:''},sel);
     assert.ok(!/JPMorgan names/.test(t0),'not the English headline: '+t0);
     await pg.waitForFunction(s=>{const c=document.querySelector(s); return c&&/ג׳יי\.פי מורגן מינתה/.test(c.textContent)},sel,{timeout:25000});
-    const c=await pg.evaluate(s=>{const c=document.querySelector(s), d=c.querySelector('details.nw-cd'); if(d)d.open=true; return c.innerText.replace(/\s+/g,' ')},sel);
+    const c=await pg.evaluate(s=>{const c=document.querySelector(s), d=c.querySelector('details.nw-cd'), w=c.querySelector('details.nwi'); if(d)d.open=true; if(w)w.open=true; return c.innerText.replace(/\s+/g,' ')},sel);
     assert.match(c,/על מי זה משפיע, ולמה/); assert.match(c,/JPM בתיק \d+% בחדשות ▲ השערה: לטובה/); assert.ok(seen.some(p=>p.includes('ARTICLES')&&p.includes('JPMorgan names new head')),'read on the server');
     // the alert: the read one, in Hebrew, in place of the one from the headline alone
     await pg.waitForFunction(id=>((window.__nx.pulse()||{}).items||[]).some(a=>(a.arts||[]).some(z=>z.id===id)&&!a.rules),jid,{timeout:15000});
