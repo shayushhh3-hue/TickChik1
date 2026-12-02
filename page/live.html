@@ -2375,6 +2375,12 @@ html body .wtop .eye{min-width:44px;min-height:44px}
 @media (max-width:759px){html body .pill-nav{-webkit-mask-image:linear-gradient(to left,transparent,#000 28px);mask-image:linear-gradient(to left,transparent,#000 28px)}}
 html body .pane .ix-trust.ix-trust button.lnk.tr-go.tr-go{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:var(--vio-ink);text-decoration:underline;text-underline-offset:3px}
 .verbar.verbar{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
+/* 2.12 (the audit): the account switch beside the home's tabs as wide as its words (a select at 100% pushed "מבט לאחור" out of sight) */
+html body .ovtabs .acctsel:not([hidden]){width:auto!important;min-width:88px;max-width:200px}
+/* 2.12 (the audit): צ׳יקו's button a round face on every width, as on the phone: with its word it covered the holdings' profit column */
+.chatfab{width:52px;height:52px;min-height:52px;padding:0;justify-content:center}
+.chatfab .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.chatfab .fab-av{width:46px;height:46px;margin:0}
 html.a11y-hc{--muted:#4A3B4E;--ink2:#2A1D2E;--line:#B5A28F;--focus:#7A2E00}
 html.a11y-hc .note,html.a11y-hc .sub,html.a11y-hc .k{color:#33263A}
 html.a11y-hc .chip,html.a11y-hc .btn,html.a11y-hc .dk-ack{border-color:#7A6A7E}
@@ -10367,7 +10373,7 @@ function nextChecks(A,m){
   if(!(tsum>0))add('לקבוע יעדי הקצאה','בלי יעדים אי אפשר לבדוק אם התיק בנוי כמו שתכננת.',{t:'settings',l:'לקבוע יעדים'},'setup');
   const co=coOf(m); if(co&&co.strong.length&&co.w>=20)add(ACTT['נעים יחד'],`${pct(co.w)} מהתיק בניירות שעלו וירדו יחד ברוב הימים.`,{t:'risk',l:ANAV.risk},'info');
   const ov=anaOverlap(m); if(ov)add(ACTT['חפיפה'],ov.lead,{t:'risk',l:ANAV.risk},'info');
-  try{if(fillNeeded()&&canWrite)add('להשלים מחירי קנייה והפקדות',`${fillNeedCost().length?fillNeedCost().length+' ניירות בלי מחיר קנייה':''}${fillNeedCost().length&&fillNeedDep()?', ו':''}${fillNeedDep()?'אין סכום הפקדות':''}; בלי זה הרווח, "מול ההפקדות" וההשוואה למדדים ריקים.`,{t:'mine',l:'להשלים'},'setup')}catch(e){}
+  try{if(fillNeeded()&&canWrite)add('להשלים מחירי קנייה והפקדות',`${fillNeedCost().length?fillNeedCost().length+' ניירות בלי מחיר קנייה':''}${fillNeedCost().length&&fillNeedDep()?', ו':''}${fillNeedDep()?(fillDepPart()?'חסר חלק מההפקדות':'אין סכום הפקדות'):''}; בלי זה הרווח, "מול ההפקדות" וההשוואה למדדים ריקים.`,{t:'mine',l:'להשלים'},'setup')}catch(e){}
   if(!(+S.goal>0))add('לקבוע יעד כספי','יעד מאפשר לבדוק אם קצב ההפקדות מספיק כדי להגיע אליו.',{t:'forecast',l:'לקבוע יעד'},'setup');
   add('לבדוק לאן תלך ההפקדה הבאה','התוכנית מראה מה הבא בתור ומה אפשר לקנות ביתרה.',{t:'plan',l:ANAV.plan},'info');
   return out;
@@ -13393,6 +13399,7 @@ function pfLine(p){try{if(!Q||!(+p.qty>0))return ''; const px=Q.prices&&Q.prices
   return `<span class="ps-v"><b>₪${Math.round(v).toLocaleString('en-US')}</b>${c}</span>`}catch(e){return ''}}
 const fmtQ=q=>Number.isInteger(q)?q.toLocaleString('en-US'):String(+q.toFixed(4));
 function renderMine(force){
+  try{pfActsSync()}catch(e){}
   if(!dDirty)DRAFT=draftFromP(); if(!PF_UNDO)undoGet().then(undoUi).catch(()=>{}); else undoUi();
   const pane=document.querySelector('[data-pane="mine"]');
   if(!force&&pane.contains(document.activeElement)&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
@@ -13563,7 +13570,9 @@ document.addEventListener('click',ev=>{const t=ev.target; if(!t||!t.closest)retu
     else mvGo(k); return}
   if(!t.closest('#mineAddM'))shut()});
 document.addEventListener('keydown',ev=>{if(ev.key!=='Escape')return; const m=$('mineAddM'); if(m&&!m.hidden){m.hidden=true; const b=$('mineAdd'); if(b){b.setAttribute('aria-expanded','false'); b.focus()}}});
-function pfDirty(){dDirty=true;PFS.gen++;$('pfSaved').textContent='יש שינויים שלא נשמרו';renderDup(); try{mineDeck()}catch(e){}}
+// 2.12 (the audit): the save bar shows only while there is something to save or drop
+function pfActsSync(){const b=$('btnPfSave'), a=b&&b.closest('.acts'); if(a)a.style.display=dDirty?'':'none'}
+function pfDirty(){dDirty=true;PFS.gen++;$('pfSaved').textContent='יש שינויים שלא נשמרו';try{pfActsSync()}catch(e){}renderDup(); try{mineDeck()}catch(e){}}
 // ---- duplicate and total check: the same security twice, the same holdings in both accounts, or a table worth far more than the statement says
 let LASTREAD=null;
 const rowVal=p=>{const px=(Q&&Q.prices&&Q.prices[p.sym]!=null)?Q.prices[p.sym]:(+p.px||0); return +p.qty*px*(p.ccy==='USD'?(Q?Q.usdIls:3.3):1)};
@@ -14526,7 +14535,7 @@ async function savePf(){
     const before=new Set(((P&&P.positions)||[]).map(p=>p.sym)), cl=x=>x==null?null:JSON.parse(JSON.stringify(x));
     const U0={P:cl(P),PL:cl(PLD),S:cl(S),HS:cl(HS),DY:DY&&DY.exists?cl(DY.points):null};
     // what changed while the save was being written (a check of a statement that ended meanwhile, typing) stays unsaved
-    const g0=PFS.gen; await pset('portfolio',doc); P=doc; PFS.saves++; const moved=PFS.gen!==g0; if(!moved){dDirty=false; FIXED.clear()} mergeQ();
+    const g0=PFS.gen; await pset('portfolio',doc); P=doc; PFS.saves++; const moved=PFS.gen!==g0; if(!moved){dDirty=false; FIXED.clear(); try{pfActsSync()}catch(e){}} mergeQ();
     let txNote='', dyMoved=false; try{const hx=historyWithTx();
       // 8.11: the ledger's anchors and events (ledgerOf): the holdings of an account as a statement left them, and every
       // unit changed by hand with no statement and no sale behind it
@@ -16006,7 +16015,10 @@ document.addEventListener('click',ev=>{const t=ev.target; if(!t.closest||!t.clos
 // much money came in up to today (one sum, and the month it began). Written to the portfolio and the history documents
 // like a statement would; a statement read later replaces them. Never invented: an estimate stays marked ----
 const fillNeedCost=()=>((P&&P.positions)||[]).filter(p=>p&&p.sym&&+p.qty>0&&(p.costIls==null||!isFinite(+p.costIls))&&(p.costUsd==null||!isFinite(+p.costUsd)));
-const fillNeedDep=()=>!!(P&&(P.positions||[]).length)&&!(HS&&((+HS.depIlsNow>0)||(HS.accounts||[]).some(A=>(A.deposits||[]).some(d=>+d.amount>0))));
+// 2.12 (the audit): deposits are kept but are partial (depBaseOk): what came in before the first one known is missing
+const fillDepPart=()=>{try{const dt=HS?depTotal():0; return dt>0&&typeof depBaseOk==='function'&&!depBaseOk(mAllNow(),dt)}catch(e){return false}};
+const fillDepFirst=()=>((HS&&HS.accounts)||[]).flatMap(A=>(A.deposits||[]).filter(d=>+d.amount>0).map(d=>String(d.date||''))).filter(Boolean).sort()[0]||'';
+const fillNeedDep=()=>!!(P&&(P.positions||[]).length)&&(!(HS&&((+HS.depIlsNow>0)||(HS.accounts||[]).some(A=>(A.deposits||[]).some(d=>+d.amount>0))))||(typeof fillDepPart==='function'&&fillDepPart()));
 const fillNeeded=()=>fillNeedCost().length>0||fillNeedDep();
 function fillWizH(){
   const costs=fillNeedCost(), dep=fillNeedDep(), ym=new Date().toISOString().slice(0,7), fx=Q&&Q.usdIls||0; if(!costs.length&&!dep)return '';
@@ -16015,10 +16027,12 @@ function fillWizH(){
       <label>מחיר קנייה ליחידה (${cc})<input type="number" data-wz="px" min="0" step="0.01" inputmode="decimal" placeholder="${pr?pr.px:''}"></label><label>מתי (חודש)<input type="month" data-wz="at" max="${ym}"></label>
       <label class="wz-chk"><input type="checkbox" data-wz="est"> לא זוכר: לפי המחיר של היום, מסומן כמשוער</label></div>`};
   // 10.11: one line until opened (it was eight cards above the holdings on a phone); "להשלים ›" elsewhere opens it
-  const what=[costs.length?`חסרים מחירי קנייה ל-${costs.length===1?'נייר אחד':costs.length+' ניירות'}`:'',dep?(costs.length?'וההפקדות':'חסרות ההפקדות'):''].filter(Boolean).join(' ');
+  const part=dep&&fillDepPart(), f0=part?fillDepFirst():'', f0m=f0?f0.slice(0,7):ym;
+  const what=[costs.length?`חסרים מחירי קנייה ל-${costs.length===1?'נייר אחד':costs.length+' ניירות'}`:'',dep?(part?(costs.length?'וחלק מההפקדות':'חסר חלק מההפקדות'):(costs.length?'וההפקדות':'חסרות ההפקדות')):''].filter(Boolean).join(' ');
   return `<details class="wz-d" id="wizD"><summary><span class="wz-s"><b>${what}</b><span class="sub">בלי זה אין רווח, "מול ההפקדות" והשוואה למדדים</span></span><span class="wz-go">להשלמה</span></summary>
     <form id="wizForm">${costs.length?`<p class="nm" style="margin:0 0 6px">ל-${costs.length} ניירות אין מחיר קנייה. מחיר ליחידה במטבע הנייר, או "לא זוכר".</p><div class="wz-l">${costs.map(row).join('')}</div>`:''}
-      ${dep?`<div class="wz-dep"><p class="nm" style="margin:8px 0 4px">כמה כסף הכנסת לחשבון עד היום, בסך הכול?</p><label>סכום (₪)<input type="number" data-wz="dep" min="0" step="100" inputmode="numeric" placeholder="למשל 25000"></label><label>מאיזה חודש התחלת<input type="month" data-wz="depAt" max="${ym}" value="${ym}"></label>
+      ${dep&&part?`<div class="wz-dep"><p class="nm" style="margin:8px 0 4px">רשומות הפקדות של ${ils(depTotal())}${f0?` מ-${dmy(f0)}`:''}, פחות ממה שהתיק עלה. כמה כסף הכנסת לפני כן (או שלא נרשם)? הסכום יתווסף להפקדות.</p><label>סכום (₪)<input type="number" data-wz="dep" min="0" step="100" inputmode="numeric" placeholder="למשל 25000"></label><label>באיזה חודש, בערך<input type="month" data-wz="depAt" max="${f0m}" value="${f0m}"></label></div>`:''}
+      ${dep&&!part?`<div class="wz-dep"><p class="nm" style="margin:8px 0 4px">כמה כסף הכנסת לחשבון עד היום, בסך הכול?</p><label>סכום (₪)<input type="number" data-wz="dep" min="0" step="100" inputmode="numeric" placeholder="למשל 25000"></label><label>מאיזה חודש התחלת<input type="month" data-wz="depAt" max="${ym}" value="${ym}"></label>
         <label class="wz-chk"><input type="checkbox" data-wz="depVal"> לפי שווי התיק היום (${ils(((()=>{try{return mAllNow()}catch(e){return null}})()||{total:0}).total)}), מסומן כמשוער</label></div>`:''}
       <div class="acts" style="justify-content:flex-start"><button type="submit" class="btn pri sm"${canWrite?'':' disabled'}>לשמור</button><button type="button" class="btn sm" data-wzlater="1">אחר כך</button><span class="saved" id="wizState" role="status"></span></div>
       <p class="note" style="margin:6px 0 0">מה שתכתוב כאן נשמר כמו שורה מדוח; דוח או צילום שתעלה אחר כך מחליפים אותו. אומדן נשאר מסומן "משוער" בכל המסכים.</p></form></details>`}
@@ -21140,6 +21154,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-02.11',at:'2026-12-02',k:'fix',t:'עוד תיקונים מהביקורת',d:'בהתיק שלי, "שמור את התיק" ו"בטל שינויים" מופיעים רק כשיש שינוי שלא נשמר. כשההפקדות הרשומות חלקיות, מסלול ההשלמה שואל כמה הכנסת לפני ההפקדה הראשונה הידועה ומוסיף את זה להפקדות. הכפתור של צ׳יקו במחשב הוא פנים עגולות, כמו בטלפון, כדי שלא יכסה את עמודת הרווח. ובמחשב, בורר החשבון ליד הלשוניות של הבית ברוחב המילים שלו, כך ש"מבט לאחור" לא נחתך.',go:'mine'},
   {v:'2026-12-02.10',at:'2026-12-02',k:'fix',t:'אבטחה: כניסה, פרטיות ושמירה',d:'ניסיונות שגויים מכתובת אחת כבר לא נועלים את החשבון לבעליו. ניירות ששותף מוסיף לרשימה שלו לא מגלים אם מישהו אחר מחזיק אותם. מחיקת חשבון בודקת קודם את הסיסמה, ובסיסמה שגויה לא נמחק כלום. ושמירה ביומן שנכשלה מוצגת ונשלחת שוב.',go:'ov'},
   {v:'2026-12-02.9',at:'2026-12-02',k:'change',t:'חדשות: מסך קצר וברור יותר',d:'בלשונית "נוגע לתיק" הכרטיס העליון והשורה של היום באים קודם, ואחריהם התקופה. כל מניה היא שורה אחת, והכותרות מופיעות פעם אחת, ברשימה "מה נוגע לתיק". בכרטיס של כתבה, "על מי זה משפיע, ולמה" נפתח בלחיצה. בכל החדשות נשארו ארבע תצוגות בשורה, והשאר (ניתוחים ודעות, במעקב, אירועים במעקב, היסטוריה) עברו ל"סינון". מפת ההשפעה היא לשונית גם במחשב, ולא חצי מסך מעל החדשות. אפשר לפתוח התראה גם מהמקלדת.',go:'nx'},
   {v:'2026-12-02.8',at:'2026-12-02',k:'change',t:'מחקר שוק בסדר חדש',d:'מתחת לחיפוש: עלו הכי הרבה, ירדו הכי הרבה והגדולות. אחריהם כרטיס אחד עם מה שחסר בתיק והמניות שעומדות הכי טוב בכללים שלך, ואז הענפים (כל ענף אומר כמה יש לך בו), מניות דומות למה שיש לך, והשוק היום מקופל בסוף. כל חלק בכרטיס, כמו במסך הבית. הלשונית הראשונה נקראת עכשיו חיפוש.',go:'srch'},

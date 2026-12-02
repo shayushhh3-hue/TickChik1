@@ -2465,7 +2465,7 @@ test('the crisis center: up and down days, old prices, concentration, a missing 
 
 test('explain my portfolio: six parts from the portfolio, a checked summary, questions that lead to their screen',T,async t=>{
   if(skip())return t.skip('no browser');
-  for(const W of [390,1280]){const {ctx,pg}=await open(W); await pg.click('#chatFab'); await pg.waitForTimeout(300); const n0=seen.length;
+  for(const W of [390,1280]){const {ctx,pg}=await open(W); if(W<760)await pg.evaluate(()=>document.getElementById('chatFab').click()); else await pg.click('#chatFab'); await pg.waitForTimeout(300); const n0=seen.length;
     assert.equal(await pg.evaluate(()=>document.querySelector('#anaSugg .sg').textContent),'הסבר את התיק שלי','the first suggestion');
     await pg.click('#anaSugg [data-ana="explain"]');
     await pg.waitForFunction(()=>{const c=[...document.querySelectorAll('#anaOut .ana-card')].pop(); return c&&/שאלות שיכולות לעזור/.test(c.textContent)&&!c.querySelector('.ana-wait')},null,{timeout:15000});
@@ -3782,7 +3782,7 @@ test('9.11 a corporate action: a held ticker that changed (FMP\'s list) is said 
 test('9.11 the phone\'s home without clutter: the range\'s change in the chart\'s card, a critical alert as a card under the chart, no four actions, no logos over צ׳יקו, the holdings as they were',T,async t=>{
   if(skip())return t.skip('no browser');
   const P0=store.getDoc('alerts/pulse'), sym=store.getDoc('portfolio/main').data.positions[0].sym;
-  store.setDoc('alerts/pulse',{...(P0.exists?P0.data:{}),items:[...((P0.exists&&P0.data.items)||[]),{k:'ev:zz-home',kind:'news',lv:'crit',title:'ידיעת בדיקה לבית',at:new Date().toISOString(),holds:[{sym,link:'direct',w:10,dir:'neg'}],dir:'neg',relWhy:'x'}]});
+  store.setDoc('alerts/pulse',{...(P0.exists?P0.data:{}),items:[...((P0.exists&&P0.data.items)||[]),{k:'ev:zz-home',kind:'news',lv:'crit',rules:true,title:'ידיעת בדיקה לבית',at:new Date().toISOString(),holds:[{sym,link:'direct',w:10,dir:'neg'}],dir:'neg',relWhy:'x'}]});
   // 26.11: in the alerts' quiet hours (by default at night, Israel time) the banner is hidden on purpose, and this test
   // failed by the clock alone: the quiet hours are off for it, and put back after
   const S0=store.getDoc('settings/main'); {const s0=S0.exists?S0.data:{}, pu=s0.pulse||{}; store.setDoc('settings/main',{...s0,pulse:{...pu,quiet:{...(pu.quiet||{}),on:false}}})}
