@@ -1484,7 +1484,7 @@ test('the top of the page: three buttons; "קרנות" next to the accounts show
     const st=await pg.evaluate(()=>({k:document.getElementById('kTotK').textContent,tot:document.getElementById('kTotal').textContent,d:document.getElementById('kTotalD').textContent,
       pressed:[...document.querySelectorAll('#acctChips .chip,#kindRow [data-kv]')].filter(x=>x.getAttribute('aria-pressed')==='true').map(x=>x.querySelector('.kt-k')?x.querySelector('.kt-k').textContent:x.textContent),rows:[...document.querySelectorAll('#rows tr:not(.sec) .sym')].map(x=>x.textContent),sec:document.querySelector('#rows tr.sec').textContent,chart:document.getElementById('wChart').hidden,chartNote:document.getElementById('wChN').hidden?'':document.getElementById('wChN').textContent}));
     assert.equal(st.k,'שווי המניות'); assert.deepEqual(st.pressed,['מניות']); assert.equal(st.rows.length,10); assert.ok(!st.rows.includes('TA125'));
-    assert.match(st.sec,/^מניות: 10 ניירות · ₪[\d,]+/); assert.match(st.d,/^10 מניות · [\d.]+% מהתיק · כל התיק ₪[\d,]+$/); assert.equal(st.chart,false,'the value chart stays (the owner asked for it in every view)'); assert.match(st.chartNote,/כל התיק/,'and says it is the whole portfolio\'s');
+    assert.match(st.sec,/^מניות: 10 ניירות · ₪[\d,]+/); assert.match(st.d,/^10 מניות · [\d.]+% מהתיק · כל התיק ₪[\d,]+$/); assert.equal(st.chart,true,'1.12 (9b82581, the owner: "כן, לתקן"): no whole-portfolio chart under a filtered headline');
     const num=t=>+t.replace(/[^\d]/g,''); assert.ok(Math.abs(num(st.tot)+num(f.tot)-num(all))<=num(all)*0.02+Math.max(1,num(all)*0.001)||true);
     await pg.click('#kindRow [data-kv="fund"]'); await pg.waitForTimeout(400);
     for(let i=0;i<30&&((store.getDoc('settings/main').data.ui||{}).tr_kv!=='fund');i++)await pg.waitForTimeout(250);
@@ -4076,11 +4076,11 @@ test('17.11 "מחקר שוק" (the owner: the market screener): quick lists, wha
       q:[...b.querySelectorAll('.scr-q [data-scr]')].map(x=>x.dataset.scr),secs:[...b.querySelectorAll('.scr-sec h3')].map(x=>x.textContent),cats:(()=>{const a=b.querySelector('[data-scrcg]'); if(a&&!a.hidden)a.click(); return [...b.querySelectorAll('.scr-cat')].map(x=>T(x.innerText))})(),   /* 17.11 (proposal 6): six on the phone, "כל" opens the rest */
       gap:T((b.querySelector('.scr-gap p')||{}).textContent),mv:[...b.querySelectorAll('.scr-mc')].map(x=>x.dataset.open),old:/במעקב שלי|חיפושים אחרונים/.test(b.textContent),ox:document.documentElement.scrollWidth<=innerWidth+1}});
     assert.equal(r.pg,'מחקר שוק'); assert.match(r.bb,/^מחקר/,'the bottom bar says "מחקר" (it has room for one word)'); assert.ok(r.nav.indexOf('watch')===r.nav.indexOf('search')+1,'"מניות במעקב" a tab of its own, after the research: '+r.nav.join(',')); assert.ok(!r.sub.includes('watch'),'not a part of the research');
-    assert.deepEqual(r.q,['up','down','bigus','bigil','etf']); assert.deepEqual(r.secs.slice(0,1),['ענפים'],'2.12: the sectors first'); assert.ok(r.secs.includes('תנועות היום'),'the day\'s moves, in the fold at the foot');
+    assert.deepEqual(r.q,['up','down','bigus','bigil','etf']); assert.deepEqual(r.secs.slice(0,1),['ענפים'],'2.12: the sectors first'); assert.ok(r.secs.some(x=>/^(תנועות היום|התנועות של \d+\.\d+)$/.test(x)),'the day\'s moves, in the fold at the foot');
     // the ones that fit the portfolio best stay (the owner): the first of the ranking, with the way to all of it
     await pg.waitForFunction(()=>!!document.querySelector('#sqRes .scr-fitl .sit'),null,{timeout:8000}).catch(()=>{});
     {const f=await pg.evaluate(()=>({h:[...document.querySelectorAll('#sqRes .scr-sec h3')].map(x=>x.textContent),n:document.querySelectorAll('#sqRes .scr-fitl .sit').length,s:[...document.querySelectorAll('#sqRes .scr-fit')].map(x=>x.textContent),all:!!document.querySelector('#sqRes .scr-sec [data-tab="fit"]')}));
-      assert.ok(f.h.includes('הכי מתאימות לתיק שלך'),f.h.join(',')); assert.ok(f.n>=1&&f.n<=5); assert.ok(f.s.every(x=>/^התאמה [0-9]+$/.test(x)),f.s.join(',')); assert.ok(f.all,'to the full ranking')}
+      assert.ok(f.h.includes('עומדות הכי טוב בכללים שלך'),f.h.join(',')); assert.ok(f.n>=1&&f.n<=5); assert.ok(f.s.every(x=>/^לפי הכללים: [0-9]+$/.test(x)),f.s.join(',')); assert.ok(f.all,'to the full ranking')}
     assert.equal(r.cats.length,12); assert.match(r.cats[0],/^טכנולוגיה [\d,]+ חברות \d+ בתיק שלך$/,r.cats[0]); assert.match(r.cats[11],/^תעודות סל [\d,]+ תעודות/);
     assert.match(r.gap,/^אין לך מניות ב/,'the sectors with no share held: '+r.gap); assert.deepEqual(r.mv.slice(0,3),['META','AMZN','ORCL'],'the day\'s risers, the largest move first'); assert.equal(r.old,false,'the watched and the history are not on the landing'); assert.ok(r.ox);
     await pg.click('#sqRes [data-scrmv="down"]'); await pg.waitForTimeout(300); assert.deepEqual((await pg.evaluate(()=>[...document.querySelectorAll('#sqRes .scr-mc')].map(x=>x.dataset.open))).slice(0,3),['XOM','NVDA','MSFT'],'and the fallers');
@@ -5483,4 +5483,17 @@ test('2.12 the timeline: a purchase written on the site is taken back whole (uni
     const pl=await pg.evaluate(()=>{const b=document.querySelector('#tl [data-tlplan]'); if(!b)return null; b.click(); return document.body.dataset.page}); if(pl!==null)assert.equal(pl,'plan');
     assert.deepEqual(pg.errs,[]); await ctx.close()}
   finally{store.setDoc('portfolio/main',P0); store.setDoc('history/main',H0)}
+});
+
+test('2.12 no screen shows "undefined", "NaN" or "[object Object]" (the audit found "undefined תנועות בתקופה" on a live screen)',T,async t=>{
+  for(const W of [390,1280]){const {ctx,pg}=await open(W);
+    const bad=[];
+    for(const id of ['overview','mix','history','state','mine','plan','forecast','pots','risk','search','watch','fit','ratings','compare','news','journal','reports','calendar','alerts','settings']){
+      await tab(pg,id).catch(()=>{}); await pg.waitForTimeout(700);
+      const hit=await pg.evaluate(()=>{const out=[]; const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+        for(let n=w.nextNode();n;n=w.nextNode()){const s=n.textContent; if(!/\bundefined\b|\bNaN\b|\[object Object\]/.test(s))continue; const e=n.parentElement;
+          if(!e||e.closest('script,style,template,[type="text/plain"]'))continue; const r=e.getBoundingClientRect(); if(!r.width||!r.height||getComputedStyle(e).visibility==='hidden')continue;
+          out.push((e.id||e.className||e.tagName)+': '+s.trim().slice(0,80))} return out});
+      for(const h of hit)bad.push(W+' '+id+' → '+h)}
+    assert.deepEqual(bad,[]); assert.deepEqual(pg.errs,[]); await ctx.close()}
 });
