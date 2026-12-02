@@ -5463,3 +5463,24 @@ test('2.12 the timeline: a deposit read from a statement is taken off, with undo
       assert.equal(bodies.length,n0,'nothing sent to the reader'); assert.deepEqual(pg.errs,[]); await ctx.close()}
   }finally{store.setDoc('history/main',H0)}
 });
+
+test('2.12 the timeline: a purchase written on the site is taken back whole (units, cost, cash), and undo brings it back',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const P0=store.getDoc('portfolio/main').data, H0=store.getDoc('history/main').data, P=JSON.parse(JSON.stringify(P0)), H=JSON.parse(JSON.stringify(H0));
+  const x=P.positions.find(p=>p.ccy==='USD'&&+p.qty>0); if(x.costUsd==null)x.costUsd=1000; x.qty=+x.qty+7; x.costUsd=+x.costUsd+700; P.asOf='2026-01-01'; P.cash=Array.isArray(P.cash)?P.cash:[];
+  let c=P.cash.find(z=>z.acct===x.acct&&z.ccy==='USD'); if(!c){c={acct:x.acct,ccy:'USD',amount:0}; P.cash.push(c)} c.amount=+c.amount+5000;
+  const A=H.accounts.find(a=>a.acct===x.acct); A.manual=[...(A.manual||[]),{id:'tst7',date:'2026-11-20',sym:x.sym,side:'buy',qty:7,px:100,amt:700,ccy:'USD',fx:3.5,at:'2026-11-20T10:00:00Z'}];
+  store.setDoc('portfolio/main',P); store.setDoc('history/main',H);
+  const now=()=>{const p=store.getDoc('portfolio/main').data, q=p.positions.find(z=>z.sym===x.sym&&(z.acct||'')===(x.acct||'')), k=(p.cash||[]).find(z=>z.acct===x.acct&&z.ccy==='USD'); return {qty:q?+q.qty:0,usd:q?+q.costUsd:0,cash:k?+k.amount:0,man:(store.getDoc('history/main').data.accounts.find(a=>a.acct===x.acct).manual||[]).some(m=>m.id==='tst7')}};
+  const until=async f=>{for(let i=0;i<100&&!f();i++)await new Promise(r=>setTimeout(r,50)); return f()}, s0=now();
+  try{const {ctx,pg}=await open(390); await tab(pg,'history'); await pg.waitForTimeout(800);
+    assert.ok(await pg.evaluate(()=>{const li=[...document.querySelectorAll('#tl li')].find(l=>/קנייה/.test(l.textContent)&&/7 יח׳/.test(l.textContent)), b=li&&li.querySelector('[data-tldel]'); if(!b)return false; b.click(); return true}),'a remove button by the purchase');
+    assert.ok(await until(()=>!now().man),'the line is off the history');
+    const s1=now(); assert.equal(Math.round((s0.qty-s1.qty)*1e6)/1e6,7,'the units leave'); assert.equal(Math.round(s1.cash-s0.cash),700,'the money is back in the cash'); assert.equal(Math.round(s0.usd-s1.usd),700,'the cost leaves');
+    assert.match(await pg.textContent('#toastMsg'),/הקנייה הוסרה, והאחזקה והמזומן חזרו/);
+    await pg.click('#toastUndo'); assert.ok(await until(()=>now().man),'undo'); const s2=now(); assert.deepEqual(s2,s0,'all as before');
+    // a plan mark leads to its month in the plan
+    const pl=await pg.evaluate(()=>{const b=document.querySelector('#tl [data-tlplan]'); if(!b)return null; b.click(); return document.body.dataset.page}); if(pl!==null)assert.equal(pl,'plan');
+    assert.deepEqual(pg.errs,[]); await ctx.close()}
+  finally{store.setDoc('portfolio/main',P0); store.setDoc('history/main',H0)}
+});

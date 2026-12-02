@@ -9933,15 +9933,46 @@ function tlEvents(){
   // 24.11 (the owner asked whether a purchase or a sale is kept in the look-back): one written in the page's own box (A.manual) was
   // saved but not listed here. It is listed now, a sale with its result; not twice when a statement read later holds it too
   for(const A of ((HS&&HS.accounts)||[])){const ac=AC[A.acct]||'', cc=t=>t.ccy||A.ccy||acctCcy(A.acct), has=t=>(A.trades||[]).some(x=>x&&!x.div&&x.sym===t.sym&&String(x.date).slice(0,10)===String(t.date).slice(0,10)&&Math.abs(Math.abs(+x.qty)-(+t.qty))<1e-6);
-    for(const t of A.manual||[])if(t&&t.date&&t.sym&&+t.qty>0&&!has(t))E.push({d:String(t.date).slice(0,10),k:t.side==='sell'?'מכירה':'קנייה',t:`${symH(t.sym)} · ${nn(+(+t.qty).toFixed(4))} יח׳${t.px?` · ${nn(money(t.px,cc(t)))}`:''}${t.side==='sell'&&t.real!=null?` · ${+t.real>=0?'רווח':'הפסד'} של ${nn(money(t.real,cc(t)))}`:''}${ac?' · '+ac:''}`})}
-  for(const d of allDep())if(d&&d.month)E.push({d:(d.at||d.month+'-01').slice(0,10),k:'הפקדה בתוכנית',t:nn(ils(+d.amount||0))});
-  for(const b of allBuy())if(b&&b.sym)E.push({d:(b.at||(b.month||'')+'-01').slice(0,10),k:'קנייה בתוכנית',t:`${symH(b.sym)} · ${nn(ils(+b.paidIls||0))}`});
-  for(const r of (typeof ARC!=='undefined'&&ARC)||[])if(r&&r.createdAt)E.push({d:String(r.createdAt).slice(0,10),k:'דוח נשמר',t:esc(r.title||'')});
+    (A.manual||[]).forEach((t,i)=>{if(t&&t.date&&t.sym&&+t.qty>0&&!has(t))E.push({ref:{acct:A.acct,kind:'manual',i,id:t.id||null},d:String(t.date).slice(0,10),k:t.side==='sell'?'מכירה':'קנייה',t:`${symH(t.sym)} · ${nn(+(+t.qty).toFixed(4))} יח׳${t.px?` · ${nn(money(t.px,cc(t)))}`:''}${t.side==='sell'&&t.real!=null?` · ${+t.real>=0?'רווח':'הפסד'} של ${nn(money(t.real,cc(t)))}`:''}${ac?' · '+ac:''}`})})}
+  for(const [trk,X] of [['stocks',PLD],['idx',PLD.idx]]){if(!X)continue;
+    for(const d of X.deposits||[])if(d&&d.month)E.push({plan:{trk,ym:d.month},d:(d.at||d.month+'-01').slice(0,10),k:'הפקדה בתוכנית',t:nn(ils(+d.amount||0))});
+    for(const b of X.purchases||[])if(b&&b.sym)E.push({plan:{trk,ym:b.month||String(b.at||'').slice(0,7)},d:(b.at||(b.month||'')+'-01').slice(0,10),k:'קנייה בתוכנית',t:`${symH(b.sym)} · ${nn(ils(+b.paidIls||0))}`})}
+  for(const r of (typeof ARC!=='undefined'&&ARC)||[])if(r&&r.createdAt)E.push({ref:r.id?{arc:r.id}:null,d:String(r.createdAt).slice(0,10),k:'דוח נשמר',t:esc(r.title||'')});
   return E.filter(e=>/^\d{4}-\d\d-\d\d$/.test(e.d))}
 let TL_REFS=[];
 // a deposit, a conversion or a trade read from a statement, taken off the account's history. The totals are worked out from the
 // history, so they follow; a deposit also leaves the money put in and the saved month-ends (as its save added it). Undo puts it back
-async function tlRemove(i){const r=TL_REFS[i]; if(!r||!canWrite||!HS)return;
+// 2.12 (the owner: "כן, לבנות"): a saved report goes (and comes back with undo); a purchase or a sale written on the site is
+// taken back whole (the units, the cost, the cash, the line) unless a statement of that account, as of that day or later, was
+// read after it: the holdings are the statement's then, so only the line goes, and the message says why
+async function tlRemoveArc(id){const r=(ARC||[]).find(x=>x.id===id); if(!r||!db)return; const {id:_,...data}=r;
+  try{await db.collection(PATHS.arc).doc(id).delete(); ARC=ARC.filter(x=>x.id!==id); try{render()}catch(e){}}catch(e){try{rtSay('ההסרה לא נשמרה, נסה שוב')}catch(x){} return}
+  offerUndo('הדוח הוסר',async()=>{await db.collection(PATHS.arc).doc(id).set(data); if(!ARC.some(x=>x.id===id))ARC=[{id,...data},...ARC]; try{render()}catch(e){}},15000)}
+async function tlRemoveManual(r){
+  const cl=x=>x==null?null:JSON.parse(JSON.stringify(x)), H0=cl(HS), H=cl(HS), P0=cl(P), A=(H.accounts||[]).find(x=>x.acct===r.acct);
+  const at=A&&A.manual?(r.id?A.manual.findIndex(x=>x&&x.id===r.id):r.i):-1, rec=at>=0?A.manual[at]:null; if(!rec){try{rtSay('הפעולה כבר לא ברשימה. רענן את הדף.')}catch(e){} return}
+  A.manual.splice(at,1);
+  const stmt=String(stmtDay(r.acct)||'').slice(0,10), later=!!stmt&&stmt>=String(rec.date).slice(0,10);
+  let P2=null, why='';
+  if(later)why=`הדוח של החשבון מ-${dmy(stmt)} כבר כולל אותה, ולכן האחזקות והמזומן נשארו כמו בדוח.`;
+  else{P2=cl(P); P2.cash=Array.isArray(P2.cash)?P2.cash:[]; const c=rec.ccy==='ILS'?'ILS':'USD', q=+rec.qty, amt=+rec.amt||q*(+rec.px||0), fx=rec.fx?+rec.fx:(c==='ILS'?1:null);
+    let x=(P2.positions||[]).find(z=>z.sym===rec.sym&&(z.acct||'')===(r.acct||'')), cash=P2.cash.find(z=>z.acct===r.acct&&z.ccy===c);
+    if(!cash){cash={acct:r.acct,ccy:c,amount:0}; P2.cash.push(cash)}
+    if(rec.side==='sell'){   // the units come back with the cost they left with, the money of the sale leaves the cash
+      if(!x){x={sym:rec.sym,acct:r.acct,ccy:c,qty:0}; P2.positions.push(x)}
+      const cutCcy=rec.buyPx!=null?q*+rec.buyPx:null, cutIls=rec.realIls!=null&&fx?amt*fx-+rec.realIls:null;
+      if(c==='USD'&&cutCcy!=null&&x.costUsd!=null)x.costUsd=slR(+x.costUsd+cutCcy); if(cutIls!=null&&x.costIls!=null)x.costIls=slR(+x.costIls+cutIls); else if(c==='ILS'&&cutCcy!=null&&x.costIls!=null)x.costIls=slR(+x.costIls+cutCcy);
+      x.qty=slR(+x.qty+q,6); cash.amount=slR((+cash.amount||0)-amt)}
+    else{   // the units leave with the cost they came with, the money goes back to the cash
+      if(!x||+x.qty<q-1e-9){why='האחזקה השתנתה מאז, ולכן רק השורה הוסרה. בדוק את האחזקות.'; P2=null}
+      else{if(c==='ILS'){if(x.costIls!=null)x.costIls=slR(Math.max(0,+x.costIls-amt))} else{if(x.costUsd!=null)x.costUsd=slR(Math.max(0,+x.costUsd-amt)); if(x.costIls!=null&&fx)x.costIls=slR(Math.max(0,+x.costIls-amt*fx))}
+        x.qty=slR(+x.qty-q,6); cash.amount=slR((+cash.amount||0)+amt); P2.positions=P2.positions.filter(z=>+z.qty>1e-9)}}
+    if(P2)P2.updatedAt=new Date().toISOString()}
+  try{if(P2){await pset('portfolio',P2); P=P2} await pset('history',H); HS=H; if(!dDirty)DRAFT=draftFromP()}catch(e){try{rtSay('ההסרה לא נשמרה, נסה שוב')}catch(x){} return}
+  try{render()}catch(e){}
+  offerUndo((rec.side==='sell'?'המכירה':'הקנייה')+' הוסרה'+(P2?', והאחזקה והמזומן חזרו למה שהיו לפניה':'. '+why),async()=>{if(P2){await pset('portfolio',P0); P=P0} await pset('history',H0); HS=H0; if(!dDirty)DRAFT=draftFromP(); try{render()}catch(e){}},why?20000:15000)}
+async function tlRemove(i){const r=TL_REFS[i]; if(!r||!canWrite)return;
+  if(r.arc)return tlRemoveArc(r.arc); if(!HS)return; if(r.kind==='manual'){if(dDirty){try{rtSay('יש שינויים בטבלת האחזקות שלא נשמרו. שמור אותם קודם.')}catch(e){} return} return tlRemoveManual(r)}
   const H0=JSON.parse(JSON.stringify(HS)), H=JSON.parse(JSON.stringify(HS)), A=(H.accounts||[]).find(x=>x.acct===r.acct), o=A&&A[r.kind]&&A[r.kind][r.i];
   if(!o){try{rtSay('הפעולה כבר לא ברשימה. רענן את הדף.')}catch(e){} return}
   A[r.kind].splice(r.i,1); let bumps=[];
@@ -9954,12 +9985,16 @@ async function tlRemove(i){const r=TL_REFS[i]; if(!r||!canWrite||!HS)return;
   try{render()}catch(e){}
   offerUndo('הפעולה הוסרה מההיסטוריה',async()=>{await pset('history',H0); HS=H0; if(dyMoved&&DY0){DY={exists:true,points:DY0}; await pset('daily',{points:DY0})} try{render()}catch(e){}},15000)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tldel]'); if(!b)return; b.disabled=true; tlRemove(+b.dataset.tldel)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tlplan]'); if(!b)return; const [trk,ym]=b.dataset.tlplan.split('|');
+  TRACK=trk==='idx'?'idx':'stocks'; try{localStorage.setItem('track',TRACK)}catch(x){} setTrack(); PMSEL=ym; showTab('plan',true); try{render()}catch(x){}});
 function renderTimeline(){
   const sec=$('tlSec'); if(!sec)return; const ok=tlEvents().sort((a,b)=>a.d<b.d?1:-1);
   if(!ok.length){sec.hidden=true;return} sec.hidden=false;
   const by={}; for(const e of ok)(by[e.d.slice(0,7)]=by[e.d.slice(0,7)]||[]).push(e);
   TL_REFS=[];   // 2.12 (the owner: "שיהיה אפשר להוריד פעולות ולבטל, כי לפעמים יכול להיות טעויות"): what a statement added can be taken off here
-  const del=e=>{if(!e.ref||!canWrite)return ''; TL_REFS.push(e.ref); return `<button type="button" class="tl-del" data-tldel="${TL_REFS.length-1}" aria-label="להסיר מההיסטוריה: ${e.k}, ${dmy(e.d)}">הסרה</button>`};
+  const del=e=>{if(!canWrite)return '';
+    if(e.plan&&e.plan.ym)return `<button type="button" class="tl-del" data-tlplan="${e.plan.trk}|${esc(e.plan.ym)}" aria-label="לבטל בתוכנית ההפקדה: ${e.k}, ${dmy(e.d)}">לביטול בתוכנית</button>`;
+    if(!e.ref)return ''; TL_REFS.push(e.ref); return `<button type="button" class="tl-del" data-tldel="${TL_REFS.length-1}" aria-label="להסיר: ${e.k}, ${dmy(e.d)}">הסרה</button>`};
   const month=ym=>`<div class="tlm"><h3>${MONTHS[+ym.slice(5)-1]} ${ym.slice(0,4)}</h3><ul>${by[ym].map(e=>`<li><span class="tk">${dmy(e.d)}</span><b>${e.k}</b> ${e.t}${del(e)}</li>`).join('')}</ul></div>`;
   const yms=Object.keys(by).sort().reverse(), h=yms.slice(0,3).map(month).join('')+(yms.length>3?`<details><summary>חודשים קודמים (${yms.length-3})</summary><div class="tl" style="margin-top:14px">${yms.slice(3).map(month).join('')}</div></details>`:'');
   if($('tl').dataset.h!==h){$('tl').dataset.h=h;$('tl').innerHTML=h}
@@ -21005,6 +21040,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-02.2',at:'2026-12-02',k:'add',t:'הסרה מציר הזמן לכל סוגי הפעולות',d:'קנייה או מכירה שרשמת באתר מוסרת עם ביטול מלא: היחידות, העלות והמזומן חוזרים. אם אחריה נקרא דוח של אותו חשבון, רק השורה מוסרת, כי האחזקות כבר לפי הדוח. דוח שמור מוסר עם "בטל", וסימון בתוכנית ההפקדה מוביל לחודש שלו בתוכנית, לביטול שם.',go:'hist'},
   {v:'2026-12-02.1',at:'2026-12-02',k:'add',t:'הסרה מציר הזמן, ודוח שכבר הועלה לא נקרא שוב',d:'בציר הזמן שלי (מבט לאחור › לאורך זמן) ליד כל הפקדה, המרה, קנייה, מכירה או דיבידנד שנקראו מדוח יש "הסרה", ואפשר לבטל מיד. קובץ שכבר נקרא בעבר מזוהה ולא נקרא שוב, וההודעה אומרת מתי נקרא ובאיזה חשבון.',go:'hist'},
   {v:'2026-12-01.29',at:'2026-12-01',k:'add',t:'אפשר לבטל את הדוח האחרון',d:'ב"התיק שלי", מתחת ל"שמור את התיק", יש עכשיו "לבטל את הדוח האחרון". לחיצה כפולה מחזירה את התיק למצב שלפני השמירה. נשמרות שלוש השמירות האחרונות, מהיום והלאה.',go:'mine'},
   {v:'2026-12-01.28',at:'2026-12-01',k:'fix',t:'בלי ריבועים אפורים בשורות',d:'בטלפון, השורה האחרונה שנגעת בה נשארה צבועה בריבועים אפורים. עכשיו ההדגשה מופיעה רק עם עכבר במחשב.',go:'ov'},
