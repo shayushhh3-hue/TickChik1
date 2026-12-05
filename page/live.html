@@ -154,7 +154,7 @@ h3{font-size:15px;font-weight:600;margin:0}
 .ht .n{font-family:var(--display);font-weight:600;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.2}
 .ht .htx{display:flex;flex-direction:column;align-items:center}
 .ht small{font-size:10px;opacity:.85}
-.ht.dk{color:#fff} html[data-theme="dark"] .ht.dk{color:#07071A}
+.ht.dk{color:#fff} html[data-theme="dark"] .ht.dk{color:#07071A} html[data-theme="dark"] .ht.dk[data-pl="down"]{color:#fff}   /* 5.12: dark ink on the deep red tile was 3.3:1; white is 6:1 */
 /* 29.11 (the owner: "עם לוגואים ואייקונים של החברות"): the company's logo on every square big enough to hold it */
 .hlgw{display:block;flex:none;margin-bottom:3px}
 .hlgw.solo{margin:0}
@@ -2286,6 +2286,9 @@ body:not([data-page="overview"]) .hero .sidemore{display:none!important}
 .goin input{font:inherit;font-size:16px;flex:1;min-width:0;min-height:42px;background:transparent;border:0;color:#fff;outline:0}
 .goin input::placeholder{color:#B9A9BC}
 .goin:focus-within{border-color:var(--gold);box-shadow:0 0 0 2px rgb(255 155 84 / .35)}
+/* 5.12 (the accessibility review): the box was white on white (made for a dark side bar): the fields' own edge and ink, and a clear ring */
+html body .gobox .goin.goin{background:var(--surface);border:1px solid var(--field-line)} html body .gobox .goin.goin svg{color:var(--ink2)} html body .gobox .goin.goin input{color:var(--ink)} html body .gobox .goin.goin input::placeholder{color:var(--ink2)}
+html body .gobox .goin.goin:focus-within{border-color:var(--focus);box-shadow:none;outline:2px solid var(--focus);outline-offset:2px}
 .gores{list-style:none;margin:0;padding:4px;display:flex;flex-direction:column;gap:2px;background:#fff;border-radius:10px;box-shadow:0 10px 24px rgb(0 0 0 / .25)}
 .gores button{font:inherit;font-size:15px;width:100%;text-align:start;min-height:40px;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--ink);cursor:pointer}
 .gores button:hover,.gores button:focus-visible,.gores button.first{background:var(--gold-soft)}
@@ -3844,7 +3847,7 @@ body.home-clean[data-page="overview"] .hold.lite .hwb{display:none!important}
 #holdAll{display:none!important}
 body[data-page="overview"] #hHold{font-size:19px}
 /* 10.11 (the owner): the holdings' two switches as one balanced line across the width: the kinds at one edge, the currency at the other, of the same height */
-#holdSec .hsub{display:flex;align-items:center;flex-wrap:nowrap;width:100%;gap:8px}
+#holdSec .hsub{display:flex;align-items:center;flex-wrap:wrap;width:100%;gap:8px} #holdSec #holdSub{flex:1 1 100%}   /* 5.12: nowrap squeezed the line to one word a line beside the chips (360px) */
 #holdSec .hsub .hkind{margin:0;flex:none} #holdSec .hsub .hccy{margin-inline-start:auto}
 #holdSec .hsub .hkind .chip{min-height:38px;min-width:56px;justify-content:center;font-size:14px}
 body[data-page="overview"] #kindRow{display:none!important}
@@ -16858,7 +16861,7 @@ function renderSec0(){SECHOV=-1;
   // none but the overview there is no bar. On a wide screen (and in the page's tests of each part) the page is one page as
   // it was, and the bar jumps to the part. The price alert is behind the bell (SECPX) in both
   const TM=stOn(), tryH=f=>{try{return f()||''}catch(e){return ''}};
-  const hTools=`<div class="sectools">${(pr?pr.ccy==='USD':!(it.t==='T'||k.startsWith('TLV:')||it.w))&&it.t!=='I'&&!ilm?`<div class="ccsw" role="group" aria-label="מטבע הגרף"><button type="button" data-seccc="usd" aria-pressed="${SECCC!=='ils'}">בדולרים</button><button type="button" data-seccc="ils" aria-pressed="${SECCC==='ils'}">בשקלים</button></div>`:''}<button type="button" class="btn sm" data-cmpgo="${esc(k)}">להשוות לנייר אחר ⇄</button></div>`, hTrade=`${canWrite&&it.t!=='I'&&!ilIdx(k)?`<div class="sectrade" role="group" aria-label="לרשום פעולה בתיק"><button type="button" class="btn" data-sectrade="buy" data-k="${esc(k)}" aria-expanded="${TRX&&TRX.k===k&&TRX.side==='buy'}">לקנייה</button>${pos.length?`<button type="button" class="btn" data-sectrade="sell" data-k="${esc(k)}" aria-expanded="${TRX&&TRX.k===k&&TRX.side==='sell'}">למכירה</button>`:''}<span class="nm">רישום בתיק שלך (לא ביצוע בבורסה)</span></div><div id="trBox" class="trbox" hidden></div>`:''}`;
+  const hTools=`<div class="sectools">${(pr?pr.ccy==='USD':!(it.t==='T'||k.startsWith('TLV:')||it.w))&&it.t!=='I'&&!ilm?`<div class="ccsw" role="group" aria-label="מטבע הגרף"><button type="button" data-seccc="usd" aria-pressed="${SECCC!=='ils'}">בדולרים</button><button type="button" data-seccc="ils" aria-pressed="${SECCC==='ils'}">בשקלים</button></div>`:''}<button type="button" class="btn sm" data-cmpgo="${esc(k)}">להשוות לנייר אחר ⇄</button></div>`, hTrade=`${canWrite&&it.t!=='I'&&!ilIdx(k)?`<div class="sectrade" role="group" aria-label="לרשום פעולה בתיק"><button type="button" class="btn" data-sectrade="buy" data-k="${esc(k)}" aria-expanded="${!!(TRX&&TRX.k===k&&TRX.side==='buy')}">לקנייה</button>${pos.length?`<button type="button" class="btn" data-sectrade="sell" data-k="${esc(k)}" aria-expanded="${!!(TRX&&TRX.k===k&&TRX.side==='sell')}">למכירה</button>`:''}<span class="nm">רישום בתיק שלך (לא ביצוע בבורסה)</span></div><div id="trBox" class="trbox" hidden></div>`:''}`;
   const hChart=`<p class="chline" id="secRead" aria-live="polite"></p>
     <canvas id="secChart" tabindex="0" role="slider" aria-label="גרף המחיר: בחירת יום בחיצים" aria-describedby="secRead" aria-valuemin="0"></canvas>
     <div class="chips rng" role="group" aria-label="טווח הגרף">${RNG.map(r=>`<button type="button" class="chip" data-rng="${r[0]}" aria-pressed="${SECRNG===r[0]}" aria-label="${r[1]}"><span class="rg-lng">${r[1]}</span><span class="rg-sht" aria-hidden="true">${r[2]}</span></button>`).join('')}</div><p class="note" id="secChartNote"></p>`;
@@ -21177,6 +21180,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-05.3',at:'2026-12-05',k:'fix',t:'קריא יותר בטלפון ובמצב כהה',d:'השורה מעל ההחזקות ("12 ניירות · מחירים…") כבר לא נמעכת למילה אחת בשורה. שדה "לאן להגיע?" נראה כמו שדה, עם מסגרת. אריח בירידה חזקה במפת החום במצב כהה כתוב בלבן. ודף שלא קיים מציג עכשיו הודעה מסודרת עם דרך חזרה.',go:'ov'},
   {v:'2026-12-05.2',at:'2026-12-05',k:'change',t:'מודל החדשות: חמישה ממדים לכל אירוע',d:'בכרטיס של אירוע, ליד כל נכס שלך: כיוון, עוצמת האירוע (מגה, בינוני או שגרתי), משך ההשפעה, חיבור לנכס, ודרך מי האירוע פועל (מנכ״ל, דמות ציבורית, שחקן פוליטי). המשך והחיבור נמדדים ממה שקרה בשוק באירועים קודמים; עד שיש מספיק אירועים כתוב שזה כלל. אירועים דומים מקובצים לתבניות (למשל "דוח טוב מהצפוי"), ובלוח הציונים נוספה רשימת התבניות ומה קרה אחריהן. התגובה נמדדת מרגע הידיעה ולא מסוף היום: ידיעה שיצאה אחרי הסגירה שייכת ליום המסחר הבא, ולאירועים חדשים מוצגת גם התנועה חצי שעה ושעתיים אחרי הידיעה. אלה עובדות עבר, לא תחזית ולא המלצה.',go:'news'},
   {v:'2026-12-05.1',at:'2026-12-05',k:'add',t:'הצהרת נגישות, ופרטיות כמו שהיא באמת',d:'נוסף עמוד "הצהרת נגישות", עם קישור בתחתית של כל עמוד ובמסך הכניסה: מה הונגש באתר ומה עוד לא. במסך "הפרטיות שלי" תוקן מה שלא היה מדויק: מה נשאר אחרי מחיקה, כמה זמן נשמרים העותקים, מה בעל האתר רואה ומתי נשלחים מיילים. וגם: כפתורים קטנים קיבלו שטח לחיצה גדול יותר, והפוקוס במקלדת נשאר בתפריט "עוד" וחוזר למקומו כשסוגרים את "מה חדש".',go:'ov'},
   {v:'2026-12-02.13',at:'2026-12-02',k:'fix',t:'נגישות: שורות הניירות, דף הנייר והמסך הראשי',d:'בכל שורה של נייר השם הוא כפתור אמיתי, וכפתור המעקב עומד לידו ולא בתוכו, כך שקורא מסך מגיע לשניהם. בדף של נייר כל חלק מקושר ללשונית שלו. והמסכים מסומנים כתוכן הראשי של הדף, כך שאפשר לקפוץ אליהם ישר.',go:'srch'},
