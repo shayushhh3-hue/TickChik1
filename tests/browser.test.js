@@ -5508,3 +5508,39 @@ test('2.12 no screen shows "undefined", "NaN" or "[object Object]" (the audit fo
       for(const h of hit)bad.push(W+' '+id+' → '+h)}
     assert.deepEqual(bad,[]); assert.deepEqual(pg.errs,[]); await ctx.close()}
 });
+
+// 5.12 (the owner chose three from a list): a note with "בטל" after a purchase is marked and after it is cancelled, with a
+// ring that shows how long the note stays; a chosen pill slides to its place; grey shapes hold the place of the value
+// and the holdings while the portfolio is on its way
+test('5.12 "בטל" after a purchase is marked or cancelled and the note\'s time ring, a pill that slides, grey shapes while the portfolio loads',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const keep={}; for(const p of ['plan/main','portfolio/main','history/main','settings/main'])keep[p]=store.getDoc(p);
+  const {ctx,pg}=await open(390,{home:null});
+  try{
+    const shapes=()=>pg.evaluate(()=>({skel:!!document.querySelector('.wrap.skel'),rows:[...document.querySelectorAll('.sk-list .sk-row')].filter(x=>x.offsetParent).length,table:!!document.querySelector('#holdSec>.panel.scroll').offsetParent,busy:document.getElementById('mainc').getAttribute('aria-busy')==='true'}));
+    assert.deepEqual(await shapes(),{skel:false,rows:0,table:true,busy:false},'no shapes once the portfolio is drawn');
+    // a slow connection: the shapes are there while the data is on its way, and leave when it arrives
+    const slow=async r=>{const u=r.request().url(); if(u.startsWith(U)&&u.replace(U,'').length>2)await new Promise(z=>setTimeout(z,1200)); try{await r.fallback()}catch(e){}};
+    await ctx.route('**/*',slow); await pg.goto(U); await pg.waitForFunction(()=>document.querySelector('.wrap.skel')&&!document.getElementById('tcGate'),null,{timeout:60000});
+    assert.deepEqual(await shapes(),{skel:true,rows:4,table:false,busy:true});
+    await pg.waitForFunction(()=>/[₪$]\d/.test(document.getElementById('kTotal')?.textContent||''),null,{timeout:60000}); await ctx.unroute('**/*',slow);
+    assert.deepEqual(await shapes(),{skel:false,rows:0,table:true,busy:false},'and they leave when it arrives');
+    // the holdings' currency: the filled pill slides to the new choice
+    const an=await pg.evaluate(async()=>{const b=document.querySelector('[data-hc="usd"]'); b.click(); let n=0; for(let i=0;i<25&&!n;i++){await new Promise(r=>requestAnimationFrame(r)); n=b.getAnimations().filter(a=>!a.transitionProperty).length} const r={pressed:b.getAttribute('aria-pressed'),n}; document.querySelector('[data-hc="ils"]').click(); return r});
+    assert.deepEqual(an,{pressed:'true',n:1});
+    // the plan: a purchase marked, "בטל"; marked again and cancelled, "בטל": the balance follows each time
+    await tab(pg,'plan'); await pg.waitForSelector('#pmCard [data-pa="pmBuy"]',{timeout:12000});
+    const bal=()=>pg.evaluate(()=>+document.getElementById('planAns').querySelector('.ps-bal b').textContent.replace(/[^\d.]/g,'')*(/−/.test(document.getElementById('planAns').querySelector('.ps-bal b').textContent)?-1:1));
+    const note=()=>pg.evaluate(()=>({on:!document.getElementById('toast').hidden,msg:document.getElementById('toastMsg').textContent,undo:!document.getElementById('toastUndo').hidden,ring:getComputedStyle(document.getElementById('toastT')).display!=='none'&&document.getElementById('toastT').classList.contains('run')}));
+    const sym=await pg.evaluate(()=>document.querySelector('#pmCard [data-pa="pmBuy"]').dataset.sym), buy=`#pmCard [data-pa="pmBuy"][data-sym="${sym}"]`, unbuy=`#pmCard [data-pa="pmUnbuy"][data-sym="${sym}"]`;
+    const b0=await bal(); await pg.click(buy); await pg.waitForSelector(unbuy,{timeout:8000}); await pg.waitForTimeout(400); const b1=await bal(); let n=await note();
+    assert.ok(n.on&&n.undo&&n.ring&&/סומן כנקנה/.test(n.msg),'a marked purchase offers "בטל", with the ring: '+JSON.stringify(n)); assert.ok(b1<b0,'the purchase went out of the balance');
+    await pg.click('#toastUndo'); await pg.waitForSelector(buy,{timeout:8000}); await pg.waitForTimeout(400); assert.ok(Math.abs(await bal()-b0)<=0.01,'"בטל" takes the mark off and the balance is as it was');
+    await pg.waitForFunction(()=>document.getElementById('toast').hidden,null,{timeout:8000});
+    await pg.click(buy); await pg.waitForSelector(unbuy,{timeout:8000}); await pg.waitForTimeout(400); const b2=await bal();
+    await pg.click(unbuy); await pg.waitForSelector(buy,{timeout:8000}); await pg.waitForTimeout(400); n=await note();
+    assert.ok(n.on&&n.undo&&n.ring&&/הוסר/.test(n.msg),'a cancelled purchase offers "בטל": '+JSON.stringify(n)); assert.ok(Math.abs(await bal()-b0)<=0.01);
+    await pg.click('#toastUndo'); await pg.waitForSelector(unbuy,{timeout:8000}); await pg.waitForTimeout(400); assert.ok(Math.abs(await bal()-b2)<=0.01,'"בטל" puts the purchase back as it was');
+    assert.deepEqual(pg.errs,[]);
+  }finally{await ctx.close(); for(const [p,d] of Object.entries(keep)){if(d.exists)store.setDoc(p,d.data,{silent:true}); else store.deleteDoc(p)}}
+});

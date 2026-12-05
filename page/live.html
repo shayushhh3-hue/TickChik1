@@ -1185,6 +1185,27 @@ svg.rq-i{flex:none;width:24px;height:24px;color:var(--muted)} .rq.good svg.rq-i{
 .toast{position:fixed;inset-inline:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));margin-inline:auto;width:fit-content;max-width:calc(100% - 32px);z-index:60;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;background:var(--blue);color:#fff;font-size:13.5px;box-shadow:0 6px 24px rgb(11 18 32 / .28)}
 .toast .btn{background:transparent;border-color:rgb(255 255 255 / .5);color:#fff;font-weight:600}
 .toast .btn:hover{background:rgb(255 255 255 / .12)}
+/* 5.12: the note with "בטל" shows how long it stays (a ring that empties); grey shapes hold the place of the value and the holdings while the portfolio is on its way */
+.toast-t{order:1;flex:none;width:20px;height:20px;transform:rotate(-90deg);fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;opacity:.85}
+.toast #toastUndo{order:2}
+.toast-t circle{stroke-dasharray:50.3}
+#toastUndo[hidden]+.toast-t,#toastUndo:disabled+.toast-t,html.a11y-rm .toast-t{display:none}
+@keyframes toastRing{to{stroke-dashoffset:50.3}}
+@media (prefers-reduced-motion:no-preference){.toast-t.run circle{animation:toastRing var(--ms,9000ms) linear forwards}}
+@media (prefers-reduced-motion:reduce){.toast-t{display:none}}
+.sk,.wrap.skel #kTotal,.wrap.skel #kDay{border-radius:8px;background-color:color-mix(in srgb,currentColor 13%,transparent);background-image:linear-gradient(100deg,transparent 40%,color-mix(in srgb,currentColor 9%,transparent) 50%,transparent 60%);background-size:300% 100%}
+.wrap.skel #kTotal,.wrap.skel #kDay{-webkit-text-fill-color:transparent;align-self:flex-start;display:inline-block;width:170px;max-width:60%}
+.wrap.skel #kDay{width:96px}
+.sk{display:block}
+.sk-row{display:flex;align-items:center;gap:12px;padding:10px 4px;width:100%;box-sizing:border-box}
+.sk-list{display:none} .wrap.skel .sk-list{display:block} .wrap.skel #holdSec>.panel.scroll{display:none}
+.wrap.skel #bSoon:empty{display:none}
+.wrap.skel #wChS{visibility:hidden}   /* "הגרף יתמלא בסוף החודש הראשון" is not true of a portfolio that is still on its way */
+.sk-t{flex:1;display:grid;gap:8px}
+.sk-c{flex:none;width:38px;height:38px;border-radius:50%}
+.sk-a{width:55%;height:12px} .sk-b{width:32%;height:10px} .sk-n{flex:none;width:64px;height:14px}
+@keyframes skSh{from{background-position:100% 0}to{background-position:-100% 0}}
+@media (prefers-reduced-motion:no-preference){.sk,.wrap.skel #kTotal,.wrap.skel #kDay{animation:skSh 1.4s linear infinite}}
 /* timeline of what was actually done */
 .tl{display:flex;flex-direction:column;gap:16px}
 .tlm h3{margin:0 0 6px;font-size:15px}
@@ -5051,7 +5072,7 @@ html body #secPage .stabs button,html body #secPage .sectools .ccsw.ccsw button{
     <aside class="imv-p" id="imP" aria-live="polite" aria-label="פרטים"></aside></div>
 </div></div>
 <div class="verbar" id="verBar" dir="rtl" lang="he" role="status" hidden><span>עלתה גרסה חדשה של האתר.</span><button type="button" class="btn sm pri" id="verGo">לרענן עכשיו</button></div>
-<div class="toast" id="toast" dir="rtl" lang="he" role="status" hidden><span class="ni-b" aria-hidden="true"><svg class="ni ni-msg" focusable="false"><use href="#ni-msg"/></svg></span><span id="toastMsg"></span><button class="btn sm" type="button" id="toastUndo">בטל</button></div>
+<div class="toast" id="toast" dir="rtl" lang="he" role="status" hidden><span class="ni-b" aria-hidden="true"><svg class="ni ni-msg" focusable="false"><use href="#ni-msg"/></svg></span><span id="toastMsg"></span><button class="btn sm" type="button" id="toastUndo">בטל</button><svg class="toast-t" id="toastT" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8"/></svg></div>
 <div class="i18np" id="i18nPill" translate="no" dir="rtl" lang="he" hidden><span class="sp" aria-hidden="true"></span><span class="tx"></span><button class="btn sm" type="button" data-i18n="go" hidden>להמשיך · Continue</button><button class="btn sm" type="button" data-i18n="he">עברית</button></div>
 <!-- 29.10: the entry: the TikChik logo animation, once per visit (a new tab or window), skipped with a tap, never with
      "reduce motion"; silent, as phones play only silent video on their own -->
@@ -5169,6 +5190,7 @@ html body #secPage .stabs button,html body #secPage .sectools .ccsw.ccsw button{
           <tbody id="rows"><tr><td colspan="8" class="empty">האחזקות שלך יופיעו כאן אחרי שתעלה את התיק.</td></tr></tbody>
         </table>
       </div>
+      <div class="panel sk-list" aria-hidden="true"><div class="sk-row"><div class="sk sk-c"></div><div class="sk-t"><div class="sk sk-a"></div><div class="sk sk-b"></div></div><div class="sk sk-n"></div></div><div class="sk-row"><div class="sk sk-c"></div><div class="sk-t"><div class="sk sk-a"></div><div class="sk sk-b"></div></div><div class="sk sk-n"></div></div><div class="sk-row"><div class="sk sk-c"></div><div class="sk-t"><div class="sk sk-a"></div><div class="sk sk-b"></div></div><div class="sk sk-n"></div></div><div class="sk-row"><div class="sk sk-c"></div><div class="sk-t"><div class="sk sk-a"></div><div class="sk sk-b"></div></div><div class="sk sk-n"></div></div></div>
     </section>
       <div class="qa" id="quickActs" role="group" aria-label="פעולות מהירות">
         <button type="button" class="qa-b pri" data-tab="risk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z" fill="currentColor" fill-opacity=".2" stroke="none"/><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M14.5 1.8v7.7h7.7a7.7 7.7 0 0 0-7.7-7.7z" fill="currentColor" stroke="none"/></svg><span>הבנת התיק</span></button>
@@ -7821,10 +7843,24 @@ async function cashBackOffer(){if(CASHBACK_BUSY||!canWrite||!P||!HS||!Q||typeof 
         if(Object.keys(up).length)await pset('daily',{points:DY.points})}}catch(e){console.error(e)}}
     await pset('history',H); HS=H; if(!dDirty)DRAFT=draftFromP(); try{render()}catch(e){} if(yes)try{rtSay('כסף המכירה חזר למזומן, והגרף תוקן')}catch(e){}}
   catch(e){console.error(e)} finally{CASHBACK_BUSY=false}}
+// 5.12: while the portfolio or the prices are on their way, the value and the holdings are grey shapes, not "—" and an
+// empty table (not for someone who has no portfolio yet: the welcome is drawn for them)
+function skelSync(){const w=document.querySelector('.wrap'), on=!(P&&Q)&&!(PFK&&!P); if(!w||w.classList.contains('skel')===on)return; w.classList.toggle('skel',on);
+  const m=$('mainc'); if(m)m.setAttribute('aria-busy',on?'true':'false')}
+// 5.12: among pills that are one choice, the filled pill slides from the old choice to the new one, once and short (not
+// with reduced motion, not for a choice marked without a fill, and only along one line of the same group). The page marks
+// the new choice a moment after the press, so it is looked for over a few frames
+(function pillGlide(){const ON='[aria-pressed="true"],[aria-current="page"],[aria-selected="true"]';
+  document.addEventListener('click',ev=>{try{const b=ev.target&&ev.target.closest&&ev.target.closest('button'), g=b&&b.parentElement; if(!g||b.matches(ON)||matchMedia('(prefers-reduced-motion:reduce)').matches||document.documentElement.classList.contains('a11y-rm'))return;
+    const o=[...g.children].find(x=>x.matches(ON)); if(!o)return; const r0=o.getBoundingClientRect(), G0=g.getBoundingClientRect();
+    let k=0; const go=()=>{try{const n=g.isConnected&&[...g.children].find(x=>x.matches(ON)); if(g.isConnected&&(!n||n===o)&&++k<20){requestAnimationFrame(go);return} if(!n||n===o||!n.offsetParent||!n.animate)return; const r1=n.getBoundingClientRect(), G1=g.getBoundingClientRect(), dx=(r0.left-G0.left)-(r1.left-G1.left), dy=(r0.top-G0.top)-(r1.top-G1.top), cs=getComputedStyle(n);
+      if(!dx||Math.abs(dx)>400||Math.abs(dy)>3||(cs.backgroundImage==='none'&&/^(transparent|rgba\(0, 0, 0, 0\))$/.test(cs.backgroundColor)))return;
+      n.animate([{transform:`translateX(${dx}px)`},{transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'})}catch(e){}}; requestAnimationFrame(go)}catch(e){}},true)})();
 function render(){
   try{if(!render.cb&&P&&HS&&Q&&DY){render.cb=true; setTimeout(()=>{cashBackOffer().catch(()=>{})},4000)}}catch(e){}
   setTimeout(()=>{try{riskNavSync()}catch(e){}},0); rulesAutoApply();
   try{const w=document.querySelector('.wrap'), was=w.classList.contains('nopf'); w.classList.toggle('nopf',PFK&&(!P||!((P.positions||[]).length||(P.cash||[]).length))); if(was!==w.classList.contains('nopf'))pxLine()}catch(e){}
+  try{skelSync()}catch(e){}
   try{renderOb()}catch(e){}
   try{fabSync()}catch(e){}
   try{renderMe()}catch(e){}
@@ -8458,6 +8494,8 @@ function planAct(a,d){
     else{if(!cur)return; PL.locks[d.ym]={at:now,bal:d.bal!=null&&isFinite(+d.bal)?Math.round(+d.bal*100)/100:null}; delete cur.open}}
   else if(a==='depToggle'){const cur=monthDep(PL,d.ym); if(monthLocked(PL,d.ym)){lockNo();return}
     PL.deposits=PL.deposits.filter(x=>x.once||x.month!==d.ym);
+    // 5.12: taken off by mistake? the same deposit comes back with one press
+    if(cur){const trk=TRACK; LAD_UNDO={msg:`הסימון של ההפקדה של ${ymShort(d.ym)} הוסר`,fn:()=>{const X=trk==='idx'?PLD.idx:PLD; if(!X||monthDep(X,cur.month))return; (X.deposits=X.deposits||[]).push(cur); setTrack(); planChanged()}}}
     if(!cur){const f=fxOnDay(ilDay()), rec={id,month:d.ym,amount:TM(),at:now,open:true}; if(f){rec.fx=f.fx; rec.fxDay=f.day}
       // 26.11: an amount and a currency chosen in the month's card: dollars kept as they are, their shekels at the day's rate
       if(+d.amt>0){if(d.ccy==='USD'){const r=f?+f.fx:((Q&&+Q.usdIls)||0); if(!(r>0))return; rec.usd=Math.round(+d.amt*100)/100; rec.amount=Math.round(rec.usd*r*100)/100; rec.ccy='USD'; if(!f){rec.fx=r}} else rec.amount=Math.round(+d.amt*100)/100}   // 26.11: open until the month is locked
@@ -8468,11 +8506,12 @@ function planAct(a,d){
   else if(a==='buyToggle'&&st.fixed){const t=PL.items.find(i=>i.sym===d.sym);if(!t)return;
     const k=PL.purchases.findIndex(x=>x.sym===t.sym&&x.month===d.ym);
     if(k>=0&&lockedOf(PL.purchases[k])){lockNo();return}
-    if(k>=0){try{buyBack([PL.purchases[k]],TRACK==='idx'?'idx':'stocks')}catch(e){} PL.purchases.splice(k,1)}
+    if(k>=0){const g=PL.purchases[k], trk=TRACK; try{buyBack([g],trk==='idx'?'idx':'stocks')}catch(e){} PL.purchases.splice(k,1);
+      LAD_UNDO={msg:`הסימון של ${lab(g.sym)} ב${ymShort(d.ym)} הוסר`,fn:()=>{const X=trk==='idx'?PLD.idx:PLD; if(!X||(X.purchases||[]).some(x=>x.id===g.id||(x.sym===g.sym&&x.month===g.month)))return; X.purchases.push(g); setTrack(); planChanged()}}}
     else if((st.cost[t.sym]||0)>st.bal+0.005){render();return}
     else{const pp=mAllNow().pos.find(x=>x.sym===t.sym), paid=Math.round((st.cost[t.sym]||0)*100)/100, rec={id,sym:t.sym,paidIls:paid,month:d.ym,at:now};
       if(pp&&pp.pxIls>0){rec.qty=Math.round(paid/pp.pxIls*1e4)/1e4;rec.px=Math.round(pp.px*100)/100;rec.ccy=pp.ccy;rec.fx=Q.usdIls}
-      if(!(+rec.fx>0)&&Q&&+Q.usdIls>0)rec.fx=+Q.usdIls; PL.purchases.push(rec)}}
+      if(!(+rec.fx>0)&&Q&&+Q.usdIls>0)rec.fx=+Q.usdIls; PL.purchases.push(rec); const trk=TRACK; LAD_UNDO={msg:`${lab(t.sym)} סומן כנקנה ב${ymShort(d.ym)}`,fn:()=>{const X=trk==='idx'?PLD.idx:PLD; if(!X)return; X.purchases=(X.purchases||[]).filter(q=>q.id!==id); setTrack(); planChanged()}}}}
   else if(a==='addBuy'&&st.fixed){const t=PL.items.find(i=>i.sym===d.sym), ym=String(d.ym||''), amt=t?+t.amt||0:0;
     // 29.11 (the owner: "תוסיף גם במסלול הקרנות"): a fixed sum is bought every month, so a fund comes back to a month it is not in,
     // at its own sum, without the queue's "done"
@@ -8501,7 +8540,7 @@ function planAct(a,d){
     else if((st.cost[t.sym]||0)>st.bal+0.005){render();return}
     else{const pp=mAllNow().pos.find(x=>x.sym===t.sym), paid=Math.round((st.cost[t.sym]||0)*100)/100, rec={id,sym:t.sym,paidIls:paid,month:d.ym,at:now};
       if(st.rot&&pp&&pp.pxIls>0){rec.qty=Math.round(paid/pp.pxIls*1e4)/1e4;rec.px=Math.round(pp.px*100)/100;rec.ccy=pp.ccy;rec.fx=Q.usdIls}
-      if(!(+rec.fx>0)&&Q&&+Q.usdIls>0)rec.fx=+Q.usdIls; PL.purchases.push(rec);t.status='done';t.doneAt=now;t.note='';t.pid=id}}
+      if(!(+rec.fx>0)&&Q&&+Q.usdIls>0)rec.fx=+Q.usdIls; PL.purchases.push(rec);t.status='done';t.doneAt=now;t.note='';t.pid=id; {const sym=t.sym, ym=d.ym; LAD_UNDO={msg:`${lab(sym)} סומן כנקנה${ym?' ב'+ymShort(ym):''}`,fn:()=>{LAD_QUIET=true; planAct('buyToggle',{sym,ym})}}}}}
   else if(a==='pmPx'){PMPX=PMPX===String(d.id||'')?'':String(d.id||''); PMPXV={}; render(); return}
   else if(a==='pmPxSave'){const x=PL.purchases.find(y=>y.id===String(d.id||'')); if(!x||x.tid)return; if(lockedOf(x)){lockNo();return}
     const v=id=>+((($(id)||{}).value)||0), usd=secCcy(x.sym)==='USD', q=v('pmPxQ'), px=v('pmPxP'), r=usd?v('pmPxR'):1; if(!(q>0)||!(px>0)||!(r>0)){try{rtSay('צריך כמות, מחיר'+(usd?' ושער':'')+' גדולים מאפס')}catch(e){} return}
@@ -8537,7 +8576,8 @@ function planAct(a,d){
   else if(a==='aheadAll'){PLU_ALL=!PLU_ALL; render(); return}
   // a new round: every security bought in this one waits again, in the same order; what was bought stays in the purchases
   // a purchase of an earlier round taken back (the card's "ביטול" beside it): that one only, never one an item points at
-  else if(a==='dropBuy'){const id=String(d.id||''); if(!id||PL.items.some(i=>i.pid===id)||!PL.purchases.some(x=>x.id===id))return; if(lockedOf(PL.purchases.find(x=>x.id===id))){lockNo();return} try{buyBack(PL.purchases.filter(x=>x.id===id),TRACK==='idx'?'idx':'stocks')}catch(e){} PL.purchases=PL.purchases.filter(x=>x.id!==id)}
+  else if(a==='dropBuy'){const id=String(d.id||''); if(!id||PL.items.some(i=>i.pid===id)||!PL.purchases.some(x=>x.id===id))return; if(lockedOf(PL.purchases.find(x=>x.id===id))){lockNo();return} const g=PL.purchases.find(x=>x.id===id), trk=TRACK; try{buyBack([g],trk==='idx'?'idx':'stocks')}catch(e){} PL.purchases=PL.purchases.filter(x=>x.id!==id);
+    LAD_UNDO={msg:`הסימון של ${lab(g.sym)}${g.month?' ב'+ymShort(g.month):''} הוסר`,fn:()=>{const X=trk==='idx'?PLD.idx:PLD; if(!X||(X.purchases||[]).some(x=>x.id===g.id))return; X.purchases.push(g); setTrack(); planChanged()}}}
   // 24.11 (the owner: "אני לא מצליח להוסיף את קרן 5128905… למה אי אפשר להוסיף אותה לתוכנית ההפקדה"): a security joins the plan of
   // the track on screen after the plan was built (the list was fixed at its building: what was bought later could not
   // enter). At the end of the queue; one taken out before comes back; one that is in the other track stays there
@@ -9978,7 +10018,7 @@ let undoFn=null, undoT=0, setT=0, setBefore=null, undoGo=false;
 {const T=typeof document!=='undefined'&&document.getElementById('toast'); if(T){const hold=()=>clearTimeout(undoT), go=()=>{if(!undoFn||T.matches(':hover')||T.contains(document.activeElement))return; clearTimeout(undoT); undoT=setTimeout(()=>{T.hidden=true;undoFn=null},9000)};
   for(const e of ['mouseenter','focusin','touchstart'])T.addEventListener(e,hold,{passive:true}); for(const e of ['mouseleave','focusout'])T.addEventListener(e,()=>setTimeout(go,0))}}
 // quiet: the button leads somewhere (it does not undo), so nothing is said after it
-function offerUndo(msg,fn,ms,label,quiet){undoFn=fn; undoGo=!!quiet; $('toastUndo').hidden=false; clearTimeout(rtSay.t); $('toastMsg').textContent=msg; $('toastUndo').textContent=label||'בטל'; $('toastUndo').disabled=false; $('toast').hidden=false; clearTimeout(undoT); undoT=setTimeout(()=>{$('toast').hidden=true;undoFn=null},ms||9000)}
+function offerUndo(msg,fn,ms,label,quiet){undoFn=fn; undoGo=!!quiet; $('toastUndo').hidden=false; try{const r=$('toastT'); r.style.setProperty('--ms',(ms||9000)+'ms'); r.classList.remove('run'); r.getBoundingClientRect(); r.classList.add('run')}catch(e){} clearTimeout(rtSay.t); $('toastMsg').textContent=msg; $('toastUndo').textContent=label||'בטל'; $('toastUndo').disabled=false; $('toast').hidden=false; clearTimeout(undoT); undoT=setTimeout(()=>{$('toast').hidden=true;undoFn=null},ms||9000)}
 async function doUndo(){const f=undoFn, go=undoGo; undoFn=null; undoGo=false; clearTimeout(undoT); if(!f){$('toast').hidden=true;return}
   if(go){$('toast').hidden=true; try{await f()}catch(e){} return}
   $('toastUndo').disabled=true; try{await f(); $('toastMsg').textContent='בוטל'}catch(e){$('toastMsg').textContent='הביטול לא הצליח'} setTimeout(()=>{if(!undoFn)$('toast').hidden=true},1600)}
@@ -21196,6 +21236,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-05.7',at:'2026-12-05',k:'add',t:'"בטל" בכל סימון בתוכנית, ופתיחה רגועה יותר',d:'סימנת קנייה, או ביטלת קנייה או הפקדה בתוכנית? למטה מופיעה הודעה עם "בטל", ועיגול קטן מראה כמה זמן היא נשארת. כשהדף נפתח, צורות אפורות מחזיקות את המקום של השווי וההחזקות עד שהתיק והמחירים מגיעים. ובבוררים (למשל ₪ / $) הבחירה מחליקה למקומה.',go:'plan'},
   {v:'2026-12-05.6',at:'2026-12-05',k:'change',t:'לוח הציונים של החדשות נמדד מרגע הידיעה',d:'עד היום ידיעה שיצאה אחרי סגירת המסחר נבדקה מול תנועה של המניה שקרתה עוד לפניה. מעכשיו היא נמדדת מהסגירה של אותו יום והלאה. כל הלוח חושב מחדש כך, ולכן המספרים בו יכולים להשתנות.',go:'news'},
   {v:'2026-12-05.5',at:'2026-12-05',k:'change',t:'ניווט חדש: חמישה מקומות',d:'הסרגל למטה הוא עכשיו בית, תיק, תוכנית, חדשות ומחקר, וכל מסך נמצא במקום אחד. בבית: סקירה ומה קורה בתיק. בתיק: האחזקות, הפיזור, בקרה וסיכון ומבט לאחור (ובו הדוחות והיומן). בתוכנית: ההפקדה הבאה, יעד ותרחישים והחסכונות. במחקר: חיפוש, מניות במעקב, דירוג, השוואה ולוח מסחר. ההתראות בפעמון למעלה, וההגדרות וחיפוש "לאן להגיע?" בכפתור החשבון. אין יותר "עוד".',go:'ov'},
   {v:'2026-12-05.4',at:'2026-12-05',k:'change',t:'האתר נפתח ומגיב מהר יותר',d:'כשהנתונים מגיעים הדף מצייר את עצמו פעם אחת, במקום ארבע פעמים. חיפוש של נייר ברשימת הניירות מיידי, וגרפים במסכים שלא מוצגים כבר לא מעכבים את המסך שמולך. המספרים והמסכים עצמם לא השתנו.',go:'ov'},
