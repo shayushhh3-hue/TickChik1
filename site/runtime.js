@@ -138,7 +138,7 @@ function showGate(kind,x={}){
       <button class="btn" type="submit">כניסה</button><p class="err" id="tcErr" role="alert">${esc(x.err||'')}</p>${x.ok?`<p class="okm" role="status">${esc(x.ok)}</p>`:''}</form>
       <p class="fg"><button type="button" class="lnk" id="tcForgot">שכחתי את הסיסמה</button></p>
       ${SIGNUP?'<p class="alt">משתמש חדש? <button type="button" class="lnk" id="tcToReg">הרשמה עם קוד הזמנה</button></p>':''}
-      <p class="note">הנתונים שלך נשמרים בחשבון שלך ואינם גלויים למשתמשים אחרים.${SIGNUP?'':' את החשבון פותח בעל הדף.'}</p></div>`;
+      <p class="note">הנתונים שלך נשמרים בחשבון שלך ואינם גלויים למשתמשים אחרים.${SIGNUP?'':' את החשבון פותח בעל הדף.'} <a href="accessibility.html">הצהרת נגישות</a></p></div>`;
     const f=document.getElementById('tcLogin'), toReg=document.getElementById('tcToReg');
     document.getElementById('tcForgot').addEventListener('click',()=>showGate('forgot',{email:document.getElementById('tcEmail').value}));
     if(toReg)toReg.addEventListener('click',()=>showGate('register',{email:document.getElementById('tcEmail').value})); setTimeout(()=>{try{document.getElementById(x.email?'tcPass':'tcEmail').focus()}catch(e){}},30);

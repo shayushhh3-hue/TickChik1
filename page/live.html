@@ -4419,6 +4419,9 @@ html body[data-page="overview"] #ovTabs#ovTabs button.ov-here{background:var(--a
   html body .pane button.lnk.lnk{min-height:24px!important}
   html body :is(#dkTodo,#alTodoL,#alRules,.dk-top) .dk-ack.dk-ack{min-height:24px!important}
   html body #quickSay .qs-more.qs-more{min-height:24px!important;min-width:24px!important}
+  /* 5.12 (the accessibility review): the controls under 24px got a 44px hit area around them, nothing in the layout moves */
+  html body :is(#cashEd,#pfXm,#kWhy,#quickSay .qs-more){position:relative} html body :is(#cashEd,#pfXm,#kWhy,#quickSay .qs-more)::after{content:"";position:absolute;inset:-12px -8px}
+  html body .pane #mineAcctF.m-acctf>button{min-height:44px!important}
   html body .pane button.sym.hsym{min-width:24px!important}
   /* 17.11 proposal 15, "מה קורה בתיק": the answer first, who moved it in bars, the groups as tiles, the rest as rows */
   html body #statePer{display:flex!important;flex-wrap:nowrap!important;background:var(--sunk);border-radius:10px;padding:3px;gap:2px;margin:0 0 4px}
@@ -6289,7 +6292,7 @@ html body #secPage .stabs button,html body #secPage .sectools .ccsw.ccsw button{
   </div>
 
   </main>
-  <p class="foot">הדף מציג נתונים ובודק אותם מול הכללים שלך. אין בו המלצה לקנות או למכור.</p>
+  <p class="foot">הדף מציג נתונים ובודק אותם מול הכללים שלך. אין בו המלצה לקנות או למכור. <a href="accessibility.html">הצהרת נגישות</a></p>
   <button type="button" class="chatfab" id="chatFab" aria-controls="anaBox" aria-expanded="false" hidden><span class="chiko fab-av" aria-hidden="true"></span><span class="lbl">צ׳יקו</span></button>
   <section class="chatdlg" id="anaBox" role="dialog" aria-labelledby="hAna" aria-modal="false" hidden>
     <header class="chat-h"><span class="av chiko" aria-hidden="true"></span><div class="chat-t"><h2 id="hAna">צ׳יקו</h2><span class="sub">עוזר התיק שלך · מסביר את המספרים שהדף חישב</span></div><button type="button" class="chat-new" data-chicomem="m">מה אני זוכר</button><button type="button" class="chat-new" data-ana="new">שיחה חדשה</button><button type="button" class="chat-min" data-chicomin aria-expanded="true" aria-label="להקטין את צ׳יקו">–</button><button type="button" class="chat-x" data-ana="hide" aria-label="סגירת השיחה עם צ׳יקו"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
@@ -10064,14 +10067,14 @@ function renderTimeline(){
 // ---- privacy: what is kept, where, who sees it, and what goes to Claude ----
 function renderPrivacy(){
   const el=$('privList'); if(!el)return; const R=[];
-  R.push(['מה נשמר','הפרופיל שלך (שם, ואם מילאת גם מייל, טלפון, תאריך לידה, מדינה ועיר, מצב משפחתי, ילדים ותעסוקה; שפת הדף, סוג המשקיע, ההיכרות עם השוק, בשביל מה אתה משקיע, האופק ויום ההפקדה), האחזקות והמזומן שבטבלה, התוכנית, הכללים והיעדים, משיכות והפקדות צפויות שהזנת, היסטוריית הפעולות, הדוחות ששמרת, סימוני "בדקתי" ותרגומי הדף לשפה שבחרת. הקבצים והצילומים שהעלית לא נשמרים.']);
+  R.push(['מה נשמר','יומן כניסות לחשבון (מתי, חלק מכתובת ה-IP וסוג הדפדפן). הפרופיל שלך (שם, ואם מילאת גם מייל, טלפון, תאריך לידה, מדינה ועיר, מצב משפחתי, ילדים ותעסוקה; שפת הדף, סוג המשקיע, ההיכרות עם השוק, בשביל מה אתה משקיע, האופק ויום ההפקדה), האחזקות והמזומן שבטבלה, התוכנית, הכללים והיעדים, משיכות והפקדות צפויות שהזנת, היסטוריית הפעולות, הדוחות ששמרת, סימוני "בדקתי" ותרגומי הדף לשפה שבחרת. הקבצים והצילומים שהעלית לא נשמרים.']);
   if(window.__tc&&!LOCAL){ // the site: a server on Railway, Claude through the owner's key, e-mail only when set up
     R.push(['איפה',MGR()?'בבסיס הנתונים של האתר, על שרת ב-Railway (שירות אחסון בענן). כל לילה נשמר עותק בשרת, ואם הגדרת מייל והפעלת את העותק במייל, עותק של הנתונים שלך נשלח גם אליך.':'באזור פרטי שלך בבסיס הנתונים של האתר, על שרת ב-Railway (שירות אחסון בענן) שבעל האתר מנהל. כל לילה נשמר עותק בשרת.']);
     R.push(['מי רואה',MGR()?'רק אתה. כל שותף רואה רק את התיק של עצמו, ומקבל מהשרת מחירים ונתוני אנליסטים רק לניירות שלו. רשימות המעקב של השותפים לא מוצגות לך.':'רק אתה. שותפים אחרים לא רואים את התיק שלך ולא את רשימת הניירות שלך.']);
-    if(!MGR())R.push(['מה בעל האתר רואה','באתר: את המייל שלך ברשימת המשתמשים, וכמה פניות לצ׳יקו שלחת בכל יום, בלי התוכן. את התיק ואת רשימת הניירות שלך הוא לא רואה. כמי שמנהל את השרת, יש לו גישה טכנית לבסיס הנתונים ולגיבויים.']);
+    if(!MGR())R.push(['מה בעל האתר רואה','במרכז הניהול: את השם והמייל שלך, באילו ימים נכנסת, כמה פניות לצ׳יקו שלחת (בלי התוכן), אם יש לך תיק ומתי עודכן (בלי מה שבו), ופניות תמיכה שפתחת, במלואן. מנהל עם הרשאה מיוחדת רואה גם את 50 הכניסות האחרונות לחשבון, עם חלק מכתובת ה-IP וסוג הדפדפן, וכל צפייה כזו נרשמת. את התיק ואת רשימת הניירות שלך הוא לא רואה. כמי שמנהל את השרת, יש לו גישה טכנית לבסיס הנתונים ולגיבויים.']);
     R.push(['מה נשלח לשירות הבינה המלאכותית','צ׳יקו נעזר בשירות בינה מלאכותית חיצוני. הבקשות עוברות דרך השרת של האתר, עם מפתח ה-API של '+(MGR()?'האתר (שלך)':'בעל האתר')+'. כשאתה מעלה קובץ או מדביק טקסט של דוח: הדף מוחק קודם מהטקסט ת״ז, מספרי חשבון, לקוח ותיק, כתובות, מיילים, טלפונים ואת השם שלך (ליד "שם הלקוח" או "לכבוד", או כמו שכתבת בפרופיל), ורק אז שולח. המחיקה אוטומטית, ופרט שכתוב בצורה לא רגילה עלול לעבור. צילומי מסך ועמודים סרוקים נשלחים כתמונה, כמו שהם, ומהם אי אפשר למחוק: כדאי לחתוך מהם את השם ומספר החשבון לפני ההעלאה. '+'כשאתה מבקש מצ׳יקו (עוזר התיק) ניסוח, סיכום או תשובה: סיכום מחושב של התיק (סכומים, משקלים, קבוצות, הכללים, היעדים, התוכנית והמדיניות שכתבת) נשלח לשירות הבינה המלאכותית, בלי השם שלך ובלי פרטי חשבון; סוג המשקיע, ההיכרות עם השוק, המטרה והאופק שבחרת כלולים בסיכום, וגם הגיל, המצב המשפחתי, מספר הילדים, התעסוקה והמדינה אם מילאת אותם (בלי תאריך הלידה ובלי העיר). משיכות והפקדות צפויות נכללות רק אם סימנת זאת, ורק התאריך והסכום, בלי מה שכתבת עליהן. כשאתה מבקש מצ׳יקו להסביר נייר: פרטי הנייר, נתוני האנליסטים והדוחות שלו והמקום שלו בתיק. כשהדף מוצג בשפה אחרת מעברית: הטקסטים שעל המסך נשלחים לתרגום, בלי מספרים, בלי סכומים, בלי סימולים ובלי השם שלך. המייל והטלפון לא נשלחים לעולם. הקלדה ידנית והניתוח המחושב לא שולחים דבר.'+(MGR()?' המשימות המתוזמנות בשרת (הודעת הבוקר, הדוחות וההתראות) מחשבות מהנתונים שלך בשרת עצמו, בלי שירות חיצוני.':'')]);
-    R.push(['הודעות',MGR()?'מיילים אוטומטיים נשלחים רק אם שליחת מייל (Resend) מוגדרת באתר, ורק מה שהפעלת ב"מיילים" (בהגדרות, תחת "ההתראות והצלילים שלי"): הודעת הבוקר, הדוחות וגיבוי לילי של הנתונים שלך. הודעה כשמישהו נרשם נשלחת כשהמייל מוגדר. בלי מייל לא נשלח דבר, והלוג של השרת לא שומר את התוכן. תזכורת ההפקדה מופיעה גם בדף ביום שבחרת.':'האתר לא שולח לך מיילים ולא SMS. תזכורת ההפקדה מופיעה בדף ביום שבחרת.']);
-    R.push(['לכמה זמן','עד שתמחק. הכפתור "מחק את כל הנתונים שלי" למטה מוחק הכול מהאתר מיד. העותקים הליליים בשרת נמחקים לבד אחרי 14 יום'+(MGR()?', ועותק שנשלח אליך במייל נשאר בתיבת הדואר שלך.':'.')]);
+    R.push(['הודעות',MGR()?'מיילים אוטומטיים נשלחים רק אם שליחת מייל (Resend) מוגדרת באתר, ורק מה שהפעלת ב"מיילים" (בהגדרות, תחת "ההתראות והצלילים שלי"): הודעת הבוקר, הדוחות וגיבוי לילי של הנתונים שלך. הודעה כשמישהו נרשם נשלחת כשהמייל מוגדר. בלי מייל לא נשלח דבר, והלוג של השרת לא שומר את התוכן. תזכורת ההפקדה מופיעה גם בדף ביום שבחרת.':'מיילים נשלחים אליך רק אם שליחת מייל מוגדרת באתר, ורק מה שהפעלת בהגדרות (למשל הודעת בוקר או התראות מחיר). לא נשלח SMS. תזכורת ההפקדה מופיעה בדף ביום שבחרת.']);
+    R.push(['לכמה זמן','עד שתמחק. הכפתור "מחק את כל הנתונים שלי" למטה מוחק מיד את התיק, התוכנית, ההיסטוריה, ההגדרות והדוחות. נשארים: יומן הכניסות לחשבון, פניות תמיכה שפתחת וספירות שימוש בלי תוכן. העותקים הליליים בשרת נמחקים לבד אחרי 14 יום; אם מוגדר גיבוי חיצוני, הוא שומר עותקים יומיים עד 30 יום ועותק חודשי עד שנה'+(MGR()?'. עותק שנשלח אליך במייל נשאר בתיבת הדואר שלך.':'.')]);
   }else{
     R.push(['איפה',LOCAL?'רק בדפדפן הזה, במכשיר הזה. הנתונים לא יופיעו במכשיר אחר.':OWNER?'בבסיס הנתונים של הדף, תחת החשבון שלך.':'באזור פרטי שלך בבסיס הנתונים של הדף, תחת החשבון שלך.']);
     R.push(['מי רואה',LOCAL?'רק מי שמשתמש בדפדפן הזה.':OWNER?'רק אתה. מי שמוזמן לדף רואה רק את התיק של עצמו.':'רק אתה. גם בעל הדף לא רואה את התיק שלך.']);
@@ -20424,6 +20427,10 @@ $('botbar').addEventListener('click',e=>{const b=e.target.closest('[data-bb]');i
 {let rzT=null,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(Math.abs(innerWidth-lastW)>40){lastW=innerWidth;try{render()}catch(e){}}},250)})}
 $('navtab').addEventListener('click',()=>setNav(true));$('scrim').addEventListener('click',()=>setNav(false));$('navclose').addEventListener('click',()=>setNav(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('tabsbar').classList.contains('open'))setNav(false)});
+// 5.12 (the accessibility review): the drawer over the page keeps the focus in it (Tab went on to the page behind)
+document.addEventListener('keydown',e=>{if(e.key!=='Tab')return; const bar=$('tabsbar'); if(!bar||!bar.classList.contains('open')||$('scrim').hidden)return;
+  const F=[...bar.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>x.offsetParent!==null); if(!F.length)return;
+  const a=document.activeElement, i=F.indexOf(a); if(e.shiftKey&&(i<=0)){e.preventDefault(); F[F.length-1].focus()} else if(!e.shiftKey&&(i===-1||i===F.length-1)){e.preventDefault(); F[0].focus()}});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('#mix circle.seg')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 {let lastY=0;addEventListener('scroll',()=>{const y=window.scrollY,d=y-lastY;if(Math.abs(d)<8)return;lastY=y;$('navtab').classList.toggle('away',d>0&&y>140&&!$('tabsbar').classList.contains('open'))},{passive:true})}
 // ---- 21.10 (2) "האם אני עושה טוב?": the same deposits, on the same days, in S&P 500 (in shekels, at each day's dollar) and
@@ -21159,6 +21166,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-05.1',at:'2026-12-05',k:'add',t:'הצהרת נגישות, ופרטיות כמו שהיא באמת',d:'נוסף עמוד "הצהרת נגישות", עם קישור בתחתית של כל עמוד ובמסך הכניסה: מה הונגש באתר ומה עוד לא. במסך "הפרטיות שלי" תוקן מה שלא היה מדויק: מה נשאר אחרי מחיקה, כמה זמן נשמרים העותקים, מה בעל האתר רואה ומתי נשלחים מיילים. וגם: כפתורים קטנים קיבלו שטח לחיצה גדול יותר, והפוקוס במקלדת נשאר בתפריט "עוד" וחוזר למקומו כשסוגרים את "מה חדש".',go:'ov'},
   {v:'2026-12-02.13',at:'2026-12-02',k:'fix',t:'נגישות: שורות הניירות, דף הנייר והמסך הראשי',d:'בכל שורה של נייר השם הוא כפתור אמיתי, וכפתור המעקב עומד לידו ולא בתוכו, כך שקורא מסך מגיע לשניהם. בדף של נייר כל חלק מקושר ללשונית שלו. והמסכים מסומנים כתוכן הראשי של הדף, כך שאפשר לקפוץ אליהם ישר.',go:'srch'},
   {v:'2026-12-02.12',at:'2026-12-02',k:'fix',t:'נגישות: ניגודיות, שמות כפתורים וכניסה שנכשלה',d:'"לאן להגיע?" בתפריט, "אין לך" במחקר שוק ושנת החודש בתוכנית כתובים עכשיו בגוון כהה יותר של אותו צבע, כך שאפשר לקרוא אותם. שם הכפתור שמוקרא לקורא מסך מתחיל במה שכתוב עליו. ובכניסה שנכשלה הסמן חוזר לשדה, והשגיאה מוקראת ליד השדה.',go:'ov'},
   {v:'2026-12-02.11',at:'2026-12-02',k:'fix',t:'עוד תיקונים מהביקורת',d:'בהתיק שלי, "שמור את התיק" ו"בטל שינויים" מופיעים רק כשיש שינוי שלא נשמר. כשההפקדות הרשומות חלקיות, מסלול ההשלמה שואל כמה הכנסת לפני ההפקדה הראשונה הידועה ומוסיף את זה להפקדות. הכפתור של צ׳יקו במחשב הוא פנים עגולות, כמו בטלפון, כדי שלא יכסה את עמודת הרווח. ובמחשב, בורר החשבון ליד הלשוניות של הבית ברוחב המילים שלו, כך ש"מבט לאחור" לא נחתך.',go:'mine'},
@@ -21373,11 +21381,13 @@ function newsSeen(){UXS('tr_news',NEWSV); newsDot()}
 function newsDot(){const n=!!newsUnseen().length, d=$('sbNewsDot'); if(d)d.hidden=!n; const b=document.querySelector('#botbar [data-bb="more"]'); if(b)b.classList.toggle('dot',n)}
 function newsOpen(){
   try{useAdd('news')}catch(e){}
-  const dl=$('newsDlg'); if(!dl)return; try{setNav(false)}catch(e){} const fresh=new Set(newsUnseen().map(n=>n.t));
+  const dl=$('newsDlg'); if(!dl)return; NEWS_FROM=document.activeElement&&document.activeElement!==document.body?document.activeElement:null; try{setNav(false)}catch(e){} const fresh=new Set(newsUnseen().map(n=>n.t));
   setH($('newsList'),NEWS.map(n=>`<li${fresh.has(n.t)?' class="nw"':''}><div>${n.k?`<span class="pill nwk nwk-${n.k}">${{add:'נוסף',fix:'תוקן',change:'שונה'}[n.k]||''}</span>`:''}<b>${esc(n.t)}</b><span class="sub">${esc(dmy(n.at))}</span></div><p>${esc(n.d)}</p>${n.go?`<button type="button" class="btn sm" data-newsgo="${n.go}">קח אותי לשם ›</button>`:''}</li>`).join(''));
   dl.hidden=false; $('newsScrim').hidden=false; document.body.classList.add('prof-open'); newsSeen(); try{render()}catch(e){}
   try{dl.querySelector('[data-newsx]').focus({preventScroll:true})}catch(e){}}
-function newsClose(){const dl=$('newsDlg'); if(!dl||dl.hidden)return; dl.hidden=true; $('newsScrim').hidden=true; document.body.classList.remove('prof-open')}
+function newsClose(){const dl=$('newsDlg'); if(!dl||dl.hidden)return; dl.hidden=true; $('newsScrim').hidden=true; document.body.classList.remove('prof-open');
+  const o=NEWS_FROM; NEWS_FROM=null; try{(o&&o.isConnected&&o.offsetParent?o:$('navtab')&&$('navtab').offsetParent?$('navtab'):document.querySelector('#botbar [data-bb="more"]')).focus({preventScroll:true})}catch(e){}}   // 5.12: the focus returns (it fell to the page)
+var NEWS_FROM=null;
 document.addEventListener('click',ev=>{
   if(ev.target.closest&&ev.target.closest('[data-newsx]')){newsClose();return}
   const g=ev.target.closest&&ev.target.closest('[data-newsgo]'); if(g){newsClose(); const k=g.dataset.newsgo; if(k==='goq'){goOpen();return} goTo(GO.find(x=>x.id===k))}});
