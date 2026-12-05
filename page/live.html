@@ -80,7 +80,9 @@ html body [data-pane="plan"] .lg.pl-lg{flex:none;width:36px;height:36px;border-r
 html body [data-pane="plan"] #planRowsP td.num{text-align:end;white-space:nowrap;padding-inline:8px!important}
 </style></head><body>
 <title>תיק צ׳יק – חדר המסחר שלי</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Assistant:wght@400;600;700&display=swap">
+<!-- 5.12: the fonts' list no longer holds the page back (it took about half a second on the day's first opening, before anything was drawn): asked for beside the page, and used when it arrives -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Assistant:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Layout: a broker's daily sheet. Palette: deep steel blue (hero, nav, text) ~60%, cool slate page with white cards ~30%,
    bronze ~10% (actions, goal progress, active marks), sage green for gains, muted brick for losses. Soft shadows, small radius, no gradients or glow.
@@ -7163,10 +7165,10 @@ const dmyy=iso=>{if(!iso)return'';const d=new Date(iso);return isNaN(d)?'':d.get
 // header says when the next refresh is due, and the prices count as late only when refreshes that were due did not arrive
 // (never over a weekend or a night, when there is nothing to refresh).
 const PXRUN={days:[1,2,3,4,5],h0:10,h1:23,min:40,wkend:{days:[0,6],hours:[10,14,18,22]}};
-const ilParts=(()=>{let f=null; return d=>{try{
+const ilParts=(()=>{let f=null; const M=new Map(); return d=>{try{const k=Math.floor(+d/6e4); if(M.has(k))return M.get(k);   // 5.12: once for each minute (a draw asked hundreds of times)
   f=f||new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Jerusalem',hourCycle:'h23',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
   const o={}; for(const p of f.formatToParts(d))o[p.type]=p.value; const wd=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(o.weekday);
-  return wd<0?null:{wd,h:(+o.hour)%24,mi:+o.minute,day:Math.round(Date.UTC(+o.year,+o.month-1,+o.day)/864e5)}}catch(e){return null}}})();
+  const r=wd<0?null:{wd,h:(+o.hour)%24,mi:+o.minute,day:Math.round(Date.UTC(+o.year,+o.month-1,+o.day)/864e5)}; if(k===k){if(M.size>4000)M.clear(); M.set(k,r)} return r}catch(e){return null}}})();
 // on the site the server also refreshes every 5 minutes while Tel Aviv or New York trades, and four times on Saturday and
 // Sunday, for a close the source delivered late
 const pxSlot=d=>{const p=ilParts(d); return !!p&&((PXRUN.days.includes(p.wd)&&p.h>=PXRUN.h0&&p.h<=PXRUN.h1&&p.mi===PXRUN.min)||(PXRUN.wkend.days.includes(p.wd)&&PXRUN.wkend.hours.includes(p.h)&&p.mi===PXRUN.min)||(p.mi%5===0&&mktOpen(d)))};
@@ -7234,10 +7236,10 @@ window.__px={runs:pxRuns,late:pxLate,next:pxNextTxt,fresh:()=>Q&&Q.updatedAt?fre
 // before. On the site every signed-in user's page may: there it is the server's /api/prices (one run at a time, cached 3 minutes).
 const PXTRIG='trig_01QQojeH9m3qraU4GRF2di7P', PXSRV='Claude Code Remote', PXAUTO=15, PXMAN=10, PXWAIT=4;
 let MCP=null, PXF=null, PXOFF='', PXQ=false;
-const tzParts=(()=>{const F={}; return (tz,d)=>{try{
+const tzParts=(()=>{const F={}, M=new Map(); return (tz,d)=>{try{const m=Math.floor(+d/6e4), k=tz+'|'+m; if(M.has(k))return M.get(k);   // 5.12: once for each minute
   F[tz]=F[tz]||new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',weekday:'short',hour:'2-digit',minute:'2-digit'});
   const o={}; for(const p of F[tz].formatToParts(d))o[p.type]=p.value;
-  return {wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(o.weekday),t:(+o.hour)%24*60+(+o.minute)}}catch(e){return null}}})();
+  const r={wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(o.weekday),t:(+o.hour)%24*60+(+o.minute)}; if(m===m){if(M.size>4000)M.clear(); M.set(k,r)} return r}catch(e){return null}}})();
 // New York 9:30-16:00, Monday to Friday, without the NYSE's holidays and with its 13:00 early closes (the NYSE calendar
 // for 2026-2027). Tel Aviv holidays are not listed: the price document says when no trade arrived today.
 const NYSE_CLOSED=new Set(['2026-01-01','2026-01-19','2026-02-16','2026-04-03','2026-05-25','2026-06-19','2026-07-03','2026-09-07','2026-11-26','2026-12-25','2027-01-01','2027-01-18','2027-02-15','2027-03-26','2027-05-31','2027-06-18','2027-07-05','2027-09-06','2027-11-25','2027-12-24']), NYSE_EARLY=new Set(['2026-11-27','2026-12-24','2027-11-26']);
@@ -9765,7 +9767,10 @@ function renderHistory(){
       </details>
     </section>`}).join('');
 }
-const cw=id=>{const w=$(id).clientWidth;return w>240?Math.min(760,Math.round(w)):640};
+// 5.12: a chart on a screen that is not shown is not measured: the answer was 640 anyway, and asking made the browser
+// work out the page's layout again in the middle of every draw
+const paneOff=el=>!!(el&&el.closest&&el.closest('[data-pane][hidden]'));
+const cw=id=>{const el=$(id); if(paneOff(el))return 640; const w=el.clientWidth;return w>240?Math.min(760,Math.round(w)):640};
 const niceTicks=(lo,hi,n)=>{const raw=Math.max(1e-9,(hi-lo)/n),mag=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,2.5,5,10].map(k=>k*mag).find(k=>k>=raw)||mag*10,a=Math.floor(lo/st)*st,b=Math.ceil(hi/st)*st,t=[];for(let v=a;v<=b+st/2;v+=st)t.push(v);return t};
 // ---- overview charts: how the portfolio splits across groups, and the result on each holding -------------------
 let MIXSEL=null;
@@ -10903,7 +10908,8 @@ function bidiFix(root){
   if(root.nodeType===3)T.push(root); else if(root.nodeType===1){if(root.closest(BIDI_SKIP))return; const W=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n; while((n=W.nextNode()))T.push(n)}
   // a piece of a longer word drawn in parts (the logo: "Tik"+"Chik") is not cut off from the rest
   const nb=(n,p,back)=>{try{const B=p.closest('p,li,td,th,h1,h2,h3,h4,button,a,label,div')||p, R=document.createRange(); if(back){R.setStart(B,0); R.setEnd(n,0)}else{R.setStart(n,n.nodeValue.length); R.setEnd(B,B.childNodes.length)} const x=R.toString(); return back?x.slice(-1):x.slice(0,1)}catch(e){return ''}}, LN=/[\p{L}\p{N}]/u;
-  for(const n of T){const p=n.parentElement; if(!p||!n.isConnected||p.closest(BIDI_SKIP))continue; const s=n.nodeValue||''; let R=bidiRanges(s); if(!R.length)continue;
+  for(const n of T){const s=n.nodeValue||''; if(!/[A-Za-z]/.test(s))continue;   // 5.12: the cheap question first (most text has no English letter)
+    const p=n.parentElement; if(!p||!n.isConnected||p.closest(BIDI_SKIP))continue; let R=bidiRanges(s); if(!R.length)continue;
     R=R.filter(([x,y])=>!(x===0&&LN.test(nb(n,p,true)))&&!(y===s.length&&LN.test(nb(n,p,false)))); if(!R.length)continue;
     const F=document.createDocumentFragment(); let k=0;
     for(const [a,b] of R){if(a>k)F.append(s.slice(k,a)); const e=document.createElement('bdi'); e.textContent=s.slice(a,b); F.append(e); k=b}
@@ -11406,7 +11412,7 @@ async function repCheck(k){if(!window.__tc)return; REPCHK[k]='busy'; try{renderS
 // 110 days ago, or its report day passed), pulls the latest report and the analysts by itself, once per visit; the server
 // keeps them fresh for everything held, followed or opened (server/research.js, finnhubPass)
 const REPAUTO=new Set();
-function repTwin(k){if(!String(k).startsWith('TLV:'))return null; const u=k.slice(4); try{const it=SYMDB&&SYMDB.find(x=>x.sym===u&&x.t==='S'); return it?u:null}catch(e){return null}}
+function repTwin(k){if(!String(k).startsWith('TLV:'))return null; const u=k.slice(4); try{const it=symRows(u).find(x=>x.t==='S'); return it?u:null}catch(e){return null}}
 function repStale(rs){const r=rs&&rs.rep; if(!r)return true; const today=tzDay('Asia/Jerusalem'); if(rs.next&&rs.next<today&&!(r.at&&r.at>=rs.next))return true;
   const end=Date.parse(String(r.q||'').slice(0,10)+'T00:00:00Z'); return end>0&&Date.now()-end>110*864e5}
 async function repAuto(k){if(!window.__tc||REPAUTO.has(k)||SEC!==k)return; const it=itemOf(k); if(!it||it.t==='E'||it.t==='F'||it.t==='I'||ilIsNum(k)||wsFar(k))return;   // 24.11: a share of another exchange has no report here
@@ -13480,7 +13486,7 @@ function heatRender(){
   // percent still holds its name; on a phone up to one and a half times its width
   // the squares' text is measured, so the map is drawn only while it is on screen; the observer below draws it the moment it
   // is shown (another screen, another view of this one), and again when its width changes
-  if(!box.clientWidth){HEATW=0; return}
+  if(paneOff(box)||!box.clientWidth){HEATW=0; return}
   const n=L.length, tot=L.reduce((t,p)=>t+p.val,0), W=box.clientWidth, slim=W<520, H=Math.round(Math.max(slim?260:240,Math.min(slim?W*1.5:540,W*0.55+n*(slim?10:5)))); box.style.height=H+'px'; HEATW=W;
   const sub=$('heatSub'); if(sub)sub.textContent=`${n} ${n===1?'נייר':'ניירות'} · הצבע: מול העלות`;
   if(!n||!(tot>0)){box.innerHTML=`<p class="heat-e">אין ${HEATK==='fund'?'קרנות':'מניות'} בתיק.</p>`; return}
@@ -15414,7 +15420,12 @@ const WSI=new Map(), WSQ_C=new Map(); let WSEC={}, WSQ_R=null, WSQ_T=null, IPO_D
 // an item of the search for a security from outside the list: what the source said of it, nothing more
 function wItem(k,v){v=v||{}; const ty=String(v.type||v.t||''), fund=ty==='etf'||ty==='fund';
   return {sym:k,name:String(v.name||v.n||k),t:fund?'E':'S',ex:String(v.exch||v.x||''),sec:'',cap:0,ls:String(k).toLowerCase(),ln:String(v.name||v.n||'').toLowerCase(),he:'',w:1,wt:ty,ccy:String(v.ccy||v.c||''),tl:WS_TL[ty]||''}}
-const inList=k=>!!(SYMDB&&SYMDB.some(x=>x.sym===k&&x.t!=='T'));
+// 5.12 (the owner: "צריך לשפר את המהירות"): the list's rows by symbol, in the list's order. Every draw asked the list (about
+// 12,500 rows) about each holding by reading it from the top: a third of the page's opening time. Built again when the
+// list is replaced or grows
+let SYMIX=null, SYMIXOF=null, SYMIXN=-1;
+const symRows=s=>{if(!SYMDB)return []; if(SYMIXOF!==SYMDB||SYMIXN!==SYMDB.length){SYMIX=new Map(); for(const x of SYMDB){const a=SYMIX.get(x.sym); if(a)a.push(x); else SYMIX.set(x.sym,[x])} SYMIXOF=SYMDB; SYMIXN=SYMDB.length} return SYMIX.get(s)||[]};
+const inList=k=>symRows(k).some(x=>x.t!=='T');
 // the results of the search across markets as the page shows them: no index, nothing the list's own results show, a row a security
 function wsRows(items,shown){const seen=new Set(shown||[]), out=[];
   for(const x of (items||[])){if(!x||x.type==='index')continue; const k=wsKey(x.sym); if(!k||seen.has(k))continue; seen.add(k); out.push({k,sym:String(x.sym).toUpperCase(),name:String(x.name||x.sym),exch:String(x.exch||''),type:x.type||''})}
@@ -15596,7 +15607,7 @@ function loadSymDb(){
 }
 // held securities that are not in the list (Israeli funds by number, for instance) are searchable by their Hebrew name
 function heldItems(){const out=[],seen=new Set();for(const p of (P&&P.positions)||[]){if(seen.has(p.sym))continue;seen.add(p.sym);
-  const inDb=SYMDB&&SYMDB.some(x=>x.sym===p.sym&&x.t!=='T'); if(inDb)continue;
+  if(inList(p.sym))continue;
   out.push({sym:p.sym,name:p.name||NAMEOF[p.sym]||p.sym,t:'H',ex:p.ccy==='ILS'?'TLV':'',sec:GROUPS[p.group]||'',cap:0,ls:p.sym.toLowerCase(),ln:(p.name||'').toLowerCase()})}return out}
 function findSyms(q){
   q=q.trim().toLowerCase(); if(!q||!SYMDB)return[];
@@ -15619,7 +15630,7 @@ function findSyms(q){
 const recent=()=>{try{return JSON.parse(localStorage.getItem('tr_recent')||'[]')}catch(e){return[]}};
 // 17.11 (the owner: "keep the search history ten securities back")
 const pushRecent=k=>{try{const r=[k].concat(recent().filter(x=>x!==k)).slice(0,10);localStorage.setItem('tr_recent',JSON.stringify(r))}catch(e){}};
-const itemOf=k=>{if(!SYMDB)return null;const t=k.startsWith('TLV:');const s=t?k.slice(4):k;return SYMDB.find(x=>x.sym===s&&(t?x.t==='T':x.t!=='T'))||heldItems().find(x=>x.sym===s)||(ilIsNum(k)&&ILF[k]&&ILF[k].v?ilItem(k,ILF[k].v.name||('נייר '+k),'F',{he:ILF[k].v.name||''}):null)||WSI.get(k)||null};   // 24.11: and a security from outside the list (WSI)
+const itemOf=k=>{if(!SYMDB)return null;const t=k.startsWith('TLV:');const s=t?k.slice(4):k;return symRows(s).find(x=>t?x.t==='T':x.t!=='T')||heldItems().find(x=>x.sym===s)||(ilIsNum(k)&&ILF[k]&&ILF[k].v?ilItem(k,ILF[k].v.name||('נייר '+k),'F',{he:ILF[k].v.name||''}):null)||WSI.get(k)||null};   // 24.11: and a security from outside the list (WSI)
 function wmarks(){if(LOCAL||!db){try{return JSON.parse(localStorage.getItem('tr_marks')||'[]')}catch(e){return[]}}return (WATCH&&WATCH.marks)||[]}
 const wmarkAt=()=>{if(LOCAL||!db){try{return JSON.parse(localStorage.getItem('tr_markat')||'{}')}catch(e){return {}}}return (WATCH&&WATCH.markAt)||{}};
 // one document per user: the securities to price (syms) = the held US symbols plus the bookmarks; the task reads only `syms`
@@ -20454,7 +20465,7 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 // price indices (no dividends), without fees and tax.
 let BENCH_D=null, BENCH_ASK=0;
 function benchLoad(){if(!db||BENCH_ASK&&Date.now()-BENCH_ASK<6*36e5)return; BENCH_ASK=Date.now();
-  try{db.doc('research/bench').get().then(s=>{BENCH_D=s&&s.exists?s.data():null; try{render()}catch(e){} try{if(SEC&&$('secChart')&&SECCC==='ils')drawSec()}catch(e){}}).catch(()=>{})}catch(e){}}
+  try{db.doc('research/bench').get().then(s=>{BENCH_D=s&&s.exists?s.data():null; renderLater(); try{if(SEC&&$('secChart')&&SECCC==='ils')drawSec()}catch(e){}}).catch(()=>{})}catch(e){}}
 // the close on a day or the last one before it
 function serAt(s,day){if(!s||!s.d||!s.d.length||day<s.d[0])return null; let lo=0,hi=s.d.length-1; while(lo<hi){const mid=(lo+hi+1)>>1; if(s.d[mid]<=day)lo=mid; else hi=mid-1} return {d:s.d[lo],c:+s.c[lo]}}
 // the money in and out with its day, in shekels on that day: the deposits saved one by one (a dollar deposit at that day's
@@ -20974,8 +20985,8 @@ function mailSugg(){
   if(!OWNER&&!LOCAL&&db&&canWrite&&window.__tc&&MAILME&&MAILME.ready&&MAILME.ownDomain&&!UXK('tr_tipmail')){const M=(S&&S.mail)||{}, want=[['morning','סיכום הבוקר'],['live','התראות בזמן אמת'],['earnings','דוח חדש של מניה שלך']].filter(([k])=>M[k]!==true); return want.length?want:null}
   if(!OWNER||LOCAL||!db||!canWrite||!MAILST||!MAILST.ready)return null; if(UXK('tr_tipmail'))return null;
   const M=(S&&S.mail)||{}, want=[['earnings','דוח חדש של מניה שלך'],['backup','גיבוי יומי של הנתונים'],['pxalert','התראה כשמשהו לא מתעדכן']].filter(([k])=>M[k]!==true); return want.length?want:null}
-function mailBoot(){if(!OWNER&&!LOCAL&&db&&window.__tc&&!MAILME&&!mailBoot.askedMe){mailBoot.askedMe=true; fetch('/api/mail/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(j=>{MAILME=j; try{render()}catch(e){}}).catch(()=>{})}
-  if(MAILST||mailBoot.asked||!OWNER||LOCAL||!db)return; mailBoot.asked=true; try{db.doc('system/mail').get().then(s=>{MAILST=s&&s.exists?s.data():null; try{render()}catch(e){}}).catch(()=>{})}catch(e){}}
+function mailBoot(){if(!OWNER&&!LOCAL&&db&&window.__tc&&!MAILME&&!mailBoot.askedMe){mailBoot.askedMe=true; fetch('/api/mail/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(j=>{MAILME=j; renderLater()}).catch(()=>{})}
+  if(MAILST||mailBoot.asked||!OWNER||LOCAL||!db)return; mailBoot.asked=true; try{db.doc('system/mail').get().then(s=>{MAILST=s&&s.exists?s.data():null; renderLater()}).catch(()=>{})}catch(e){}}
 const HOMECAT=new Set(['הפקדה','הגדלה','יתרה','מחיר','נתונים','חסר','דוחות','חדשות']);
 // the rules' alerts, counted for the button of בקרה (the bottom bar and the menu)
 function ctlBadge(A){const n=(A||[]).filter(a=>(a[0]==='crit'||a[0]==='warn')&&!HOMECAT.has(a[1])&&!ackd(a)), c=n.filter(a=>a[0]==='crit').length, w=n.length-c;
@@ -21180,6 +21191,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-05.4',at:'2026-12-05',k:'change',t:'האתר נפתח ומגיב מהר יותר',d:'כשהנתונים מגיעים הדף מצייר את עצמו פעם אחת, במקום ארבע פעמים. חיפוש של נייר ברשימת הניירות מיידי, וגרפים במסכים שלא מוצגים כבר לא מעכבים את המסך שמולך. המספרים והמסכים עצמם לא השתנו.',go:'ov'},
   {v:'2026-12-05.3',at:'2026-12-05',k:'fix',t:'קריא יותר בטלפון ובמצב כהה',d:'השורה מעל ההחזקות ("12 ניירות · מחירים…") כבר לא נמעכת למילה אחת בשורה. שדה "לאן להגיע?" נראה כמו שדה, עם מסגרת. אריח בירידה חזקה במפת החום במצב כהה כתוב בלבן. ודף שלא קיים מציג עכשיו הודעה מסודרת עם דרך חזרה.',go:'ov'},
   {v:'2026-12-05.2',at:'2026-12-05',k:'change',t:'מודל החדשות: חמישה ממדים לכל אירוע',d:'בכרטיס של אירוע, ליד כל נכס שלך: כיוון, עוצמת האירוע (מגה, בינוני או שגרתי), משך ההשפעה, חיבור לנכס, ודרך מי האירוע פועל (מנכ״ל, דמות ציבורית, שחקן פוליטי). המשך והחיבור נמדדים ממה שקרה בשוק באירועים קודמים; עד שיש מספיק אירועים כתוב שזה כלל. אירועים דומים מקובצים לתבניות (למשל "דוח טוב מהצפוי"), ובלוח הציונים נוספה רשימת התבניות ומה קרה אחריהן. התגובה נמדדת מרגע הידיעה ולא מסוף היום: ידיעה שיצאה אחרי הסגירה שייכת ליום המסחר הבא, ולאירועים חדשים מוצגת גם התנועה חצי שעה ושעתיים אחרי הידיעה. אלה עובדות עבר, לא תחזית ולא המלצה.',go:'news'},
   {v:'2026-12-05.1',at:'2026-12-05',k:'add',t:'הצהרת נגישות, ופרטיות כמו שהיא באמת',d:'נוסף עמוד "הצהרת נגישות", עם קישור בתחתית של כל עמוד ובמסך הכניסה: מה הונגש באתר ומה עוד לא. במסך "הפרטיות שלי" תוקן מה שלא היה מדויק: מה נשאר אחרי מחיקה, כמה זמן נשמרים העותקים, מה בעל האתר רואה ומתי נשלחים מיילים. וגם: כפתורים קטנים קיבלו שטח לחיצה גדול יותר, והפוקוס במקלדת נשאר בתפריט "עוד" וחוזר למקומו כשסוגרים את "מה חדש".',go:'ov'},
@@ -21501,7 +21513,7 @@ try{refreshBack()}catch(e){}
   db.doc('research/news').onSnapshot(s=>{NEWSD=s.exists?s.data():null; nxIds((NEWSD&&NEWSD.items)||[]).then(()=>{try{if(document.body.dataset.page==='news')renderNews()}catch(e){} try{renderLater()}catch(e){} try{newsCount()}catch(e){}})},fail);
   db.doc('research/x').onSnapshot(s=>{XD=s.exists?s.data():null; nxIds((XD&&XD.items)||[]).then(()=>{try{if(document.body.dataset.page==='news')renderNews()}catch(e){} try{renderLater()}catch(e){}})},fail);
   try{db.doc('research/stories').onSnapshot(s=>{STORIES=s.exists?s.data():null},()=>{})}catch(e){}
-  try{db.doc('research/symchg').onSnapshot(s=>{SYMCHG=s.exists?s.data():null; try{render()}catch(e){}},()=>{})}catch(e){}   // 9.11: renamed and merged tickers
+  try{db.doc('research/symchg').onSnapshot(s=>{SYMCHG=s.exists?s.data():null; renderLater()},()=>{})}catch(e){}   // 9.11: renamed and merged tickers
   // 17.11 (the owner): research/insiders is no longer read; "בעלי עניין" is off the site
   try{db.doc('research/etf').onSnapshot(s=>{ETFD=s.exists?s.data():null; try{if(['risk','state'].includes(document.body.dataset.page))render()}catch(e){}
     // a held fund without its holdings yet: the server is asked once a visit (it reads at most once in ten minutes)
