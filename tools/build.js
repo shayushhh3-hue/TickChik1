@@ -105,6 +105,9 @@ html[data-theme="dark"] #tcAcctMenu a,html[data-theme="dark"] #tcAcctMenu button
 })();
 </script>
 `;
+  // 5.12: the link's preview (WhatsApp and the like read the head). An image's address must be whole: the site's address,
+  // SITE_URL when the build has it. shortcut: the Railway address is written here, when the site moves, set SITE_URL
+  const OG_D='חדר המסחר שלי: התיק, התוכנית והחדשות שנוגעות אליו, בעברית ובמקום אחד.', OG_BASE=String(process.env.SITE_URL||'https://tickchik1-production.up.railway.app').replace(/\/+$/,'');
   const out=`<!doctype html>
 <html lang="he" dir="rtl">
 <head>
@@ -114,7 +117,12 @@ html[data-theme="dark"] #tcAcctMenu a,html[data-theme="dark"] #tcAcctMenu button
 <meta name="theme-color" content="#07071A">
 <script>try{var tm=localStorage.getItem('tr_theme'),dk=tm==='dark'||(tm!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dk?'dark':'light';document.querySelector('meta[name=theme-color]').setAttribute('content',dk?'#07071A':'#FFFFFF')}catch(e){}</script>
 <title>${title}</title>
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="description" content="${OG_D}">
+<meta property="og:type" content="website"><meta property="og:locale" content="he_IL"><meta property="og:site_name" content="תיק צ׳יק">
+<meta property="og:title" content="${title}"><meta property="og:description" content="${OG_D}">
+<meta property="og:image" content="${OG_BASE}/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="תיק צ׳יק, חדר המסחר שלי">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>${reset}</style>
 ${boot}</head>
