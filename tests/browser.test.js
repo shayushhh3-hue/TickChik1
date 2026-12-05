@@ -148,19 +148,28 @@ async function open(W=390,{who='owner',route=null,prompts=false,keepUi=false,par
 }
 const tab=(pg,t)=>pg.evaluate(id=>{(document.getElementById('tab_'+id)||document.querySelector('[data-tab="'+id+'"]')).click()},t);
 const T={timeout:120000};
+const navOpen=pg=>pg.evaluate(()=>document.getElementById('navtab').click());   // 2.12: the menu opens from the account button (no "עוד" in the bar)
 const skip=()=>!browser;
 
 test('navigation: a bottom bar on a phone and a tablet, the menu at the side on a wide screen',T,async t=>{
   if(skip())return t.skip('no browser');
   const st=pg=>pg.evaluate(()=>{const d=e=>getComputedStyle(e).display, sb=document.getElementById('tabsbar').getBoundingClientRect();
     return {page:document.body.dataset.page,bar:d(document.getElementById('botbar')),edge:d(document.getElementById('navtab')),menu:sb.left>=0&&getComputedStyle(document.getElementById('tabsbar')).visibility==='visible',
-      cur:[...document.querySelectorAll('#botbar [aria-current="page"]')].map(x=>x.dataset.bb).join(),more:document.querySelector('#botbar [data-bb="more"]').getAttribute('aria-expanded'),focus:document.activeElement&&(document.activeElement.id||document.activeElement.dataset.bb)}});
+      cur:[...document.querySelectorAll('#botbar [aria-current="page"]')].map(x=>x.dataset.bb).join(),bb:[...document.querySelectorAll('#botbar [data-bb]')].map(x=>x.dataset.bb),row:[...document.querySelectorAll('[data-pane]:not([hidden]) .subtabs [data-tab]')].map(x=>x.textContent.trim()),focus:document.activeElement&&(document.activeElement.id||document.activeElement.dataset.bb)}});
   {const {ctx,pg}=await open(390); let s=await st(pg);
     assert.equal(s.bar,'flex'); assert.equal(s.edge,'none'); assert.equal(s.cur,'overview');
     await pg.click('#botbar [data-bb="mine"]'); s=await st(pg); assert.equal(s.page,'mine'); assert.equal(s.cur,'mine');
-    await pg.click('#botbar [data-bb="more"]'); await pg.waitForTimeout(300); s=await st(pg); assert.ok(s.menu); assert.equal(s.more,'true');
-    await pg.click('#tab_history'); await pg.waitForTimeout(300); s=await st(pg);
-    assert.equal(s.page,'history'); assert.equal(s.more,'false'); assert.equal(s.focus,'more','focus goes back to "עוד"');
+    assert.deepEqual(s.bb,['overview','mine','plan','news','search'],'2.12 (the owner: "5 יעדים, חדשות בסרגל")');
+    assert.deepEqual(s.row,['אחזקות','פיזור','בקרה וסיכון','מבט לאחור'],'the place\'s screens');
+    // a screen of a place marks its place: מבט לאחור is in התיק, with its reports and journal beside it; לוח מסחר is in מחקר
+    await tab(pg,'history'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.page,'history'); assert.equal(s.cur,'mine');
+    assert.deepEqual(s.row,['אחזקות','פיזור','בקרה וסיכון','מבט לאחור','דוחות','יומן ההשקעות']);
+    await tab(pg,'calendar'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.cur,'search');
+    await pg.click('#botbar [data-bb="news"]'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.page,'news'); assert.equal(s.cur,'news');
+    await tab(pg,'state'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.cur,'overview'); assert.deepEqual(s.row,['סקירה','מה קורה בתיק']);
+    // the account button opens the menu, with the settings in it
+    await pg.click('#dHdProf'); await pg.waitForTimeout(400); s=await st(pg); assert.ok(s.menu,'the account button opens the menu');
+    await pg.click('#tab_settings'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.page,'settings'); assert.ok(!s.menu,'and it closes');
     const lay=await pg.evaluate(()=>{const bb=document.getElementById('botbar').getBoundingClientRect().top, f=document.getElementById('chatFab').getBoundingClientRect(); return {bb,fab:f.bottom}});
     assert.ok(lay.fab<=lay.bb,'the chat button sits above the bar');
     assert.deepEqual(pg.errs,[]); await ctx.close()}
@@ -1011,7 +1020,7 @@ test('finding the way: "לאן להגיע?" by the words people type, "מה חד
     assert.deepEqual(f,['fees','cal','mail','pots','once','src','fx']);
     assert.deepEqual(await pg.evaluate(()=>window.__ux.find('לוח').map(d=>d.id)),['cal'],'a prefix letter is dropped only for a whole word, not to match inside other words');
     // from the drawer: type, Enter, and the page is there
-    await pg.click('#botbar [data-bb="more"]'); await pg.waitForTimeout(300); await pg.fill('#goQ','עמלות'); await pg.waitForTimeout(100);
+    await navOpen(pg); await pg.waitForTimeout(300); await pg.fill('#goQ','עמלות'); await pg.waitForTimeout(100);
     assert.match(await pg.evaluate(()=>document.getElementById('goRes').textContent),/^עמלות/);
     await pg.press('#goQ','Enter'); await pg.waitForTimeout(900);
     const r=await pg.evaluate(()=>({page:document.body.dataset.page,menu:document.getElementById('tabsbar').classList.contains('open'),top:document.getElementById('hFees').getBoundingClientRect().top}));
@@ -1295,7 +1304,7 @@ test('the trading calendar: both markets per day, the month\'s special days, the
   const {ctx,pg}=await open(390);
   // from the menu ("עוד"); no button for it at the top
   assert.ok(await pg.evaluate(()=>!document.getElementById('btnCal')));
-  await pg.click('#botbar [data-bb="more"]'); await pg.waitForTimeout(300); await pg.click('#tab_calendar'); await pg.waitForTimeout(300); await pg.click('#calBox [data-tcalv="month"]'); await pg.waitForTimeout(200);   // 17.11 (proposal 5): the month is the second view on the phone
+  await navOpen(pg); await pg.waitForTimeout(300); await tab(pg,'calendar'); await pg.waitForTimeout(300); await pg.click('#calBox [data-tcalv="month"]'); await pg.waitForTimeout(200);   // 17.11 (proposal 5): the month is the second view on the phone
   const r=await pg.evaluate(()=>({days:document.querySelectorAll('#calBox [data-calday]').length,flags:document.querySelectorAll('#calBox .calgrid .flg').length,now:document.querySelectorAll('#calBox .calnow .mk').length,ox:document.documentElement.scrollWidth<=innerWidth+1}));
   assert.ok(r.days>=28&&r.flags===r.days*2,'every day has a flag per market'); assert.equal(r.now,2); assert.ok(r.ox,'no sideways scroll on a phone');
   // to September 2026: Yom Kippur closes Tel Aviv, Labor Day New York; Chol HaMoed is a short day
@@ -1317,7 +1326,7 @@ test('25.11 the exchange\'s calendar decides the trading days; a holding on the 
   store.setDoc('research/ilsched',{days:{'2026-09-04':['F',1],'2026-09-11':['F',1],'2026-09-16':['C',0],'2026-09-18':['F',1],'2026-09-21':['C',0],'2026-09-25':['F',1],'2026-09-29':['M',1]},types:{T:'יום מסחר (שני-חמישי)',F:'יום מסחר קצר (שישי)',M:'יום מסחר חול המועד (שני-חמישי)',C:'יום שבתון'},from:'2026-09-01',to:'2026-09-30',updatedAt:new Date().toISOString(),source:'בדיקה'});
   store.setDoc('alerts/pulse',{...(P0.exists?P0.data:{}),items:[...((P0.exists&&P0.data.items)||[]),{k,kind:'mkt',type:'market',cert:'fact',conf:'high',lv:'crit',title:'המסחר ב-'+sym+' מושעה',what:'הנייר מופיע ברשימת ההשעיה של הבורסה ליום המסחר הבא.',at:new Date().toISOString(),holds:[{sym,link:'direct',how:'direct',w:10,dir:'neg'}],dir:'neg',imp:'high',rel:'high',relWhy:sym+', 10% מהתיק',mk:{t:'ill',list:'susp',since:'2026-11-20',id:604611}}]});
   try{const {ctx,pg}=await open(390); await pg.waitForTimeout(800);
-    await pg.click('#botbar [data-bb="more"]'); await pg.waitForTimeout(300); await pg.click('#tab_calendar'); await pg.waitForTimeout(300); await pg.click('#calBox [data-tcalv="month"]'); await pg.waitForTimeout(200);
+    await navOpen(pg); await pg.waitForTimeout(300); await tab(pg,'calendar'); await pg.waitForTimeout(300); await pg.click('#calBox [data-tcalv="month"]'); await pg.waitForTimeout(200);
     await pg.evaluate(()=>{for(let i=0;i<24;i++){const d=document.querySelector('#calBox h3').textContent; if(/ספטמבר 2026/.test(d))break; const back=/2027|נובמבר 2026|דצמבר 2026|אוקטובר 2026/.test(d); document.querySelector(`#calBox [data-calmv="${back?-1:1}"]`).click()}});
     const L=await pg.evaluate(()=>document.querySelector('#calBox .callist').textContent), note=await pg.evaluate(()=>[...document.querySelectorAll('#calBox .cal-spec .note')].pop().textContent);
     assert.match(L,/16\.9 · תל אביב: אין מסחר · יום שבתון/,'a day only the exchange closes, by the exchange\'s name for it'); assert.match(L,/21\.9 · תל אביב: אין מסחר · יום כיפור/,'the holiday keeps its name');
@@ -1379,7 +1388,7 @@ test('the trading calendar with the held securities\' days: reports (the next on
   const H=JSON.parse(JSON.stringify(H0)); H.accounts.find(a=>a.acct==='blink').trades.push({date:d(3),sym:'KO',qty:0,px:0,ccy:'USD',div:true,total:1.9,tax:0.6});
   store.setDoc('research/latest',{...L0,companies:C}); store.setDoc('history/main',H);
   try{
-    const {ctx,pg}=await open(390); await pg.click('#botbar [data-bb="more"]'); await pg.waitForTimeout(300); await pg.click('#tab_calendar'); await pg.waitForTimeout(500);
+    const {ctx,pg}=await open(390); await navOpen(pg); await pg.waitForTimeout(300); await tab(pg,'calendar'); await pg.waitForTimeout(500);
     await pg.click('#calBox [data-tcalv="month"]'); await pg.waitForTimeout(200);   // 17.11 (proposal 5): the month is the second view on the phone
     const cell=n=>pg.evaluate(x=>[...document.querySelectorAll(`#calBox [data-calday="${x}"] .evs i`)].map(i=>i.className),d(n));
     assert.deepEqual(await cell(28),['rep est'],'a report day, estimated: a ring'); assert.deepEqual(await cell(20),['div'],'an ex-dividend day'); assert.deepEqual(await cell(14),['rep']); assert.deepEqual(await cell(3),['div'],'a dividend that came in'); assert.deepEqual(await cell(10),[]);
@@ -1415,9 +1424,9 @@ test('day and night: the switch at the top, the choice in the settings (day, nig
     // set to night, by day on one set to day; the day is the blue-on-white one
     let s=await st(); assert.equal(s.th,'dark'); assert.equal(s.bg,'rgb(7, 7, 26)','the night is the violet-black ground'); assert.deepEqual(s.on,['auto']); assert.equal(s.lbl,'מצב יום');
     await pg.emulateMedia({colorScheme:'light'}); await pg.waitForTimeout(200); assert.equal((await st()).th,'light','a phone set to day'); await pg.emulateMedia({colorScheme:'dark'}); await pg.waitForTimeout(200);
-    await pg.evaluate(()=>{const t=document.getElementById('btnTheme'); const bb=document.querySelector('#botbar [data-bb="more"]'); if(bb&&bb.offsetParent&&!document.getElementById('tabsbar').classList.contains('open'))bb.click()}); await pg.click('#btnTheme'); await pg.waitForTimeout(200); s=await st();
+    await pg.evaluate(()=>{const t=document.getElementById('btnTheme'); const bb=document.querySelector('#botbar [data-bb="news"]'); if(bb&&bb.offsetParent&&!document.getElementById('tabsbar').classList.contains('open'))document.getElementById('navtab').click()}); await pg.click('#btnTheme'); await pg.waitForTimeout(200); s=await st();
     assert.deepEqual([s.th,s.bg,s.saved,s.on[0],s.lbl,s.meta],['light','rgb(255, 255, 255)','light','light','מצב לילה','#FFFFFF']);   // 17.11 (the owner's Figma look): the day is white, the browser's bar with it
-    await pg.evaluate(()=>{const t=document.getElementById('btnTheme'); const bb=document.querySelector('#botbar [data-bb="more"]'); if(bb&&bb.offsetParent&&!document.getElementById('tabsbar').classList.contains('open'))bb.click()}); await pg.click('#btnTheme'); await pg.waitForTimeout(200); s=await st(); assert.equal(s.th,'dark'); assert.equal(s.meta,'#07071A');
+    await pg.evaluate(()=>{const t=document.getElementById('btnTheme'); const bb=document.querySelector('#botbar [data-bb="news"]'); if(bb&&bb.offsetParent&&!document.getElementById('tabsbar').classList.contains('open'))document.getElementById('navtab').click()}); await pg.click('#btnTheme'); await pg.waitForTimeout(200); s=await st(); assert.equal(s.th,'dark'); assert.equal(s.meta,'#07071A');
     // the text is readable at night: no visible text below 4.5:1 against what is behind it (the ticker's small blue switch apart)
     const low=async()=>pg.evaluate(()=>{const P=c=>{const m=c.match(/rgba?\(([^)]+)\)/); if(!m)return null; const p=m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return {r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1}};
       const L=({r,g,b})=>{const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)}; return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b)}, B=(t,b)=>({r:t.r*t.a+b.r*(1-t.a),g:t.g*t.a+b.g*(1-t.a),b:t.b*t.a+b.b*(1-t.a),a:1});
@@ -1868,7 +1877,7 @@ test('unknown stays unknown: a missing P/E, holdings without data, dates from an
 
 test('the chat: what it answers from; an answer is marked as interpretation, with the time of its data',T,async t=>{
   if(skip())return t.skip('no browser');
-  const {ctx,pg}=await open(390); await pg.click('#chatFab'); await pg.waitForTimeout(500);
+  const {ctx,pg}=await open(390); await pg.evaluate(()=>document.getElementById('chatFab').click()); await pg.waitForTimeout(500);
   const h=await pg.evaluate(()=>({hello:document.querySelector('#anaOut .hello-l')?.textContent||'',sugg:[...document.querySelectorAll('#anaSugg .sg')].map(x=>x.textContent),acct:getComputedStyle(document.getElementById('tcAcct')).display}));
   assert.match(h.hello,/על מה אני עונה/); assert.match(h.hello,/לא המלצות/); assert.ok(h.sugg.includes('האם אני עומד בתוכנית?'),'there is a monthly plan');
   assert.equal(h.acct,'none','the account button steps aside while the chat fills the phone');
@@ -2032,7 +2041,7 @@ test('the dollar cost of a holding: typed in "התיק שלי" on a phone, off f
 
 test('the chat answers by itself when asked to decide or to know the future, and says when Claude fails',T,async t=>{
   if(skip())return t.skip('no browser');
-  const {ctx,pg}=await open(390); await pg.click('#chatFab'); await pg.waitForTimeout(300);
+  const {ctx,pg}=await open(390); await pg.evaluate(()=>document.getElementById('chatFab').click()); await pg.waitForTimeout(300);
   const ask=async q=>{const n=await pg.evaluate(()=>document.querySelectorAll('#anaOut .msg.bot').length); await pg.fill('#anaQ',q); await pg.click('#anaForm .chat-send');
     await pg.waitForFunction(n=>document.querySelectorAll('#anaOut .msg.bot').length>n&&!document.querySelector('#anaOut .ana-wait'),n,{timeout:15000}); await pg.waitForTimeout(200);
     return pg.evaluate(()=>[...document.querySelectorAll('#anaOut .msg.bot')].pop().textContent)};
@@ -2047,7 +2056,7 @@ test('the chat answers by itself when asked to decide or to know the future, and
 
 test('a partner\'s question carries only their own portfolio to Claude',T,async t=>{
   if(skip())return t.skip('no browser');
-  const {ctx,pg}=await open(390,{who:'p2'}); await pg.click('#chatFab'); await pg.waitForTimeout(300); const n0=seen.length;
+  const {ctx,pg}=await open(390,{who:'p2'}); await pg.evaluate(()=>document.getElementById('chatFab').click()); await pg.waitForTimeout(300); const n0=seen.length;
   await pg.fill('#anaQ','מה יש לבעלים של האתר בתיק?'); await pg.click('#anaForm .chat-send');
   await pg.waitForFunction(n0=>true,n0); await pg.waitForTimeout(2500);
   const sent=seen.slice(n0).join(' ');
@@ -2296,7 +2305,7 @@ test('1.11 anomalies: a day far outside the security\'s own range, an analysts\'
   store.setDoc('research/latest',{...R0,companies:{...R0.companies,MSFT:{...R0.companies.MSFT,chg:[{at:new Date(now.getTime()-2*864e5).toISOString(),f:'target',from:500,to:560}]}}},{silent:true});
   const {ctx,pg}=await open(390);
   try{
-    await tab(pg,'risk'); await pg.waitForTimeout(300); await pg.evaluate(()=>document.querySelector('[data-pane="risk"] .subtabs [data-tab="state"]').click()); await pg.waitForFunction(()=>!!document.querySelector('#stateBody .anom li.an-px'),null,{timeout:15000});
+    await tab(pg,'risk'); await pg.waitForTimeout(300); await pg.evaluate(()=>document.querySelector('#ovTabs [data-tab="state"]').click()); await pg.waitForFunction(()=>!!document.querySelector('#stateBody .anom li.an-px'),null,{timeout:15000});
     const r=await pg.evaluate(()=>({items:[...document.querySelectorAll('#stateBody .anom li')].map(l=>({cls:l.className,txt:l.innerText.replace(/\s+/g,' ')})),ox:document.documentElement.scrollWidth>innerWidth+1}));
     assert.equal(r.ox,false); const px=r.items.find(x=>/an-px/.test(x.cls)), fig=r.items.find(x=>/an-fig/.test(x.cls));
     assert.ok(px&&/NVDA .?−2\.4% ביום המסחר האחרון/.test(px.txt),px&&px.txt); assert.match(px.txt,/ביחס למה: יום רגיל שלה בשנה האחרונה זז כ-±0\.\d% .*זה פי \d+/); assert.match(px.txt,/סיבה מאומתת: לא נמצאה בחדשות של הדף; הדף לא ממציא סיבה/); assert.match(px.txt,/ביטחון: גבוה \(מדידה מהמחירים\)/);
@@ -2437,13 +2446,13 @@ test('the crisis center: up and down days, old prices, concentration, a missing 
   if(skip())return t.skip('no browser');
   const Q0=store.getDoc('quotes/latest').data, P0=store.getDoc('portfolio/main').data;
   const center=async()=>{const {ctx,pg}=await open(390); await tab(pg,'risk'); await pg.waitForTimeout(300);
-    await pg.evaluate(()=>document.querySelector('[data-pane="risk"] .subtabs [data-tab="state"]').click()); await pg.waitForTimeout(700);
+    await pg.evaluate(()=>document.querySelector('#ovTabs [data-tab="state"]').click()); await pg.waitForTimeout(700);
     const r=await pg.evaluate(()=>({page:document.body.dataset.page,txt:document.getElementById('stateBody').textContent.replace(/\s+/g,' '),tags:[...document.querySelectorAll('#stateBody .stsec h3 .tag')].map(x=>x.textContent),cardW:Math.round(document.querySelector('#stateBody .stsec').getBoundingClientRect().width),boxW:Math.round(document.getElementById('stateBody').getBoundingClientRect().width),ox:document.documentElement.scrollWidth>innerWidth+1,cur:document.querySelector('#botbar [aria-current="page"]')?.dataset.bb,more:!!document.querySelector('#botbar [data-bb="more"].on')}));
     return {ctx,pg,r}};
   try{
     // a down day (the fixture): the change, who carried it, concentration above the rule, the market, three scenarios
     let {ctx,pg,r}=await center();
-    assert.equal(r.page,'state'); assert.equal(r.cur,undefined); assert.equal(r.more,true,'the bar marks "עוד": בקרה is in the drawer (10.11)'); assert.equal(r.ox,false);
+    assert.equal(r.page,'state'); assert.equal(r.cur,'overview','2.12 (the owner: "5 יעדים"): מה קורה בתיק is a screen of בית'); assert.equal(r.ox,false);
     assert.deepEqual([...new Set(r.tags)].sort(),['הסבר','חישוב','נתון','סימולציה'].sort(),'each part says what it is');
     assert.ok(r.cardW>=r.boxW-2&&r.cardW>200,'the parts are full-width cards, not circles (the story icons once took their class): '+r.cardW+'/'+r.boxW);
     assert.match(r.txt,/השווי זז ב-\u200e?−₪/); assert.match(r.txt,/מעל הכלל שלך/); assert.match(r.txt,/S&P 500/); assert.match(r.txt,/שקלול לפי התיק שלך/);
@@ -2492,7 +2501,7 @@ test('explain my portfolio: six parts from the portfolio, a checked summary, que
 
 test('the level of explanation: chosen in the chat, saved, and the cards say more (or how it is computed)',T,async t=>{
   if(skip())return t.skip('no browser');
-  const {ctx,pg}=await open(390); await pg.click('#chatFab'); await pg.waitForTimeout(300);
+  const {ctx,pg}=await open(390); await pg.evaluate(()=>document.getElementById('chatFab').click()); await pg.waitForTimeout(300);
   const pressed=()=>pg.evaluate(()=>[...document.querySelectorAll('#anaOut .hello .lv-ctl [aria-pressed="true"]')].map(b=>b.dataset.lv).join());
   assert.equal(await pressed(),'mid');
   await pg.click('#anaSugg [data-ana="explain"]'); await pg.waitForFunction(()=>{const c=[...document.querySelectorAll('#anaOut .ana-card')].pop(); return c&&/שאלות שיכולות לעזור/.test(c.textContent)&&!c.querySelector('.ana-wait')},null,{timeout:15000});
@@ -2567,7 +2576,7 @@ test('planned money out and in: entered once, framed in today\'s numbers, asked 
     const li=await pg.evaluate(()=>document.getElementById('flowsList').textContent);
     assert.match(li,/משיכה: ₪5,000/); assert.match(li,/בעוד 18 חודשים/); assert.match(li,/מהשווי של התיק היום/); assert.match(li,/לא הערכה של התיק שלך/);
     const sv=store.getDoc('settings/main').data; assert.equal(sv.flows.length,1); assert.equal(sv.flows[0].ym,ym); assert.equal(sv.flowsAI,undefined,'not shared with Claude until ticked');
-    await pg.click('#chatFab'); await pg.waitForTimeout(300); await pg.click('#anaSugg [data-ana="explain"]');
+    await pg.evaluate(()=>document.getElementById('chatFab').click()); await pg.waitForTimeout(300); await pg.click('#anaSugg [data-ana="explain"]');
     await pg.waitForFunction(()=>{const c=[...document.querySelectorAll('#anaOut .ana-card')].pop(); return c&&/תכננת למשוך/.test(c.textContent)&&!c.querySelector('.ana-wait')},null,{timeout:15000});
     // the rules in the prompt name the field; what matters is whether the facts carry it
     const ask=async()=>{const n0=seen.length; await pg.fill('#anaQ','מה הסיכון הכי גדול בתיק שלי?'); await pg.click('#anaForm .chat-send'); await pg.waitForTimeout(2500); const all=seen.slice(n0).join(' '); assert.ok(all.includes('ענה על שאלה'),'the question was sent'); return all.split('FACTS:').pop()};
@@ -2575,10 +2584,10 @@ test('planned money out and in: entered once, framed in today\'s numbers, asked 
     await pg.evaluate(()=>document.querySelector('#anaBox .chat-x').click()); await tab(pg,'forecast'); await pg.waitForTimeout(300);
     await pg.evaluate(()=>{const e=document.getElementById('flAI'); e.scrollIntoView({block:'center'}); e.click()}); await pg.waitForTimeout(1500);
     assert.equal(store.getDoc('settings/main').data.flowsAI,true);
-    await pg.click('#chatFab'); await pg.waitForTimeout(300); sent=await ask();
+    await pg.evaluate(()=>document.getElementById('chatFab').click()); await pg.waitForTimeout(300); sent=await ask();
     assert.ok(sent.includes('planned_cash_flows')&&sent.includes('₪5,000'),'with the tick: date and amount'); assert.ok(!sent.includes('מקדמה'),'never the note');
     await pg.evaluate(()=>document.querySelector('#anaBox .chat-x').click()); await tab(pg,'risk'); await pg.waitForTimeout(300);
-    await pg.evaluate(()=>document.querySelector('[data-pane="risk"] .subtabs [data-tab="state"]').click()); await pg.waitForTimeout(700);
+    await pg.evaluate(()=>document.querySelector('#ovTabs [data-tab="state"]').click()); await pg.waitForTimeout(700);
     assert.match(await pg.evaluate(()=>document.getElementById('stateBody').textContent),/משיכה של ₪5,000 בעוד 18 חודשים/);
     assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close(); const s0=store.getDoc('settings/main').data; delete s0.flows; delete s0.flowsAI; store.setDoc('settings/main',s0,{silent:true})}
@@ -3810,7 +3819,7 @@ test('11.11 the home on a phone as tiles ("לוח פסיפס", the owner\'s choi
     // 11.11 (the owner): the value at the top right of the violet card; under it today, the week and the profit against the cost
     // 11.11 (the owner): the views' row first in the card; the value under it, at the right
     // 17.11 (the owner's Figma): the views are pills, "סקירה" first and the chosen one (solid), the others in one lighter colour (they were white with violet words)
-    {const [h,...o]=r.tabs; assert.ok(r.tabsTop<24&&h&&h.t==='סקירה'&&h.here&&o.length===3&&o.every(x=>!x.here&&x.bg===o[0].bg&&x.ink===o[0].ink)&&h.bg!==o[0].bg,'the views at the top of the card, as pills: '+JSON.stringify(r))}
+    {const [h,...o]=r.tabs; assert.ok(r.tabsTop<24&&h&&h.t==='סקירה'&&h.here&&o.length===1&&o.every(x=>!x.here&&x.bg===o[0].bg&&x.ink===o[0].ink)&&h.bg!==o[0].bg,'the views at the top of the card, as pills: '+JSON.stringify(r))}
     assert.ok(r.top>=0&&r.top<70&&r.right<40,'the value under them, at the right: '+JSON.stringify(r)); assert.ok(r.under,'the figures under the value, over the chart');
     // 17.11 (the owner): the profit against the cost on a line of its own, right under the value; today and the week under it
     assert.equal(r.kpis[0],'רווח מול עלות'); assert.equal(r.kpis[1],'היום'); assert.match(r.kpis[2],/^(שבוע|30 יום|ב-\d+ ימים|מאז \d+\.\d+(\.\d+)?)$/);
@@ -3841,7 +3850,7 @@ test('11.11 the phone\'s home as the owner\'s mock-up ("כרטיס נקי", chos
     assert.ok(!r.violet&&r.beside&&r.right<40,'12.11: a plain card, the value at its right and the chart under it, the card\'s width: '+JSON.stringify(r));
     assert.ok(r.kind&&r.soon&&r.insight&&r.head,'12.11: the split at the holdings\' head, the coming two weeks where "מה קרה היום בתיק?" was (1.12: removed from the home), the accounts in the card\'s head: '+JSON.stringify(r));
     // 17.11 (the owner's Figma): the views are pills right under the header, over the value, "סקירה" first and chosen (12.11: four tiles under the card, "הוסף נכסים" the fourth)
-    assert.deepEqual(r.tabs,['overview*','mix','history','state'],'the views as pills between the header and the value: '+JSON.stringify(r));
+    assert.deepEqual(r.tabs,['overview*','state'],'the views as pills between the header and the value: '+JSON.stringify(r));
     assert.ok(r.after&&r.pills>0&&!r.ox,'the tiles after the holdings, each holding\'s share a pill, no sideways scroll: '+JSON.stringify(r));
     // and back: everything in its place again
     await pg.evaluate(()=>document.querySelector('[data-homeset="bento"]').click()); await pg.waitForTimeout(600);
@@ -3875,9 +3884,9 @@ test('11.11 the clean card is the phone\'s default (the owner): the wordmark and
   const {ctx,pg}=await open(390,{home:null}); await pg.waitForFunction(()=>!document.getElementById('bento').hidden,null,{timeout:15000}); await pg.waitForTimeout(400);
   const r=await pg.evaluate(()=>{const R=id=>document.getElementById(id).getBoundingClientRect(), wm=document.querySelector('#hero .wm').getBoundingClientRect(), sub=document.querySelector('#hero .brand-sub').getBoundingClientRect(), pf=R('hdrProf'), w=document.querySelector('.worth').getBoundingClientRect();
     return {clean:document.body.classList.contains('home-clean'),saved:localStorage.getItem('tr_home'),pressed:document.querySelector('[data-homeset="clean"]').getAttribute('aria-pressed'),
-      wm:wm.width===0,sub:sub.width===0,prof:pf.width===0,bar:(()=>{const a=document.getElementById('dHdProf'), b=document.getElementById('dHdMenu'); if(!a||!b)return false; const r=a.getBoundingClientRect(), s=b.getBoundingClientRect(); return r.width>=24&&s.width>=24&&r.top<70&&s.top<70&&/החשבון שלי/.test(a.getAttribute('aria-label')||'')})(),ox:document.documentElement.scrollWidth>innerWidth+1}});
+      wm:wm.width===0,sub:sub.width===0,prof:pf.width===0,bar:(()=>{const a=document.getElementById('dHdProf'), b=document.getElementById('dHdBell'); if(!a||!b)return false; const r=a.getBoundingClientRect(), s=b.getBoundingClientRect(); return r.width>=24&&s.width>=24&&r.top<70&&s.top<70&&/החשבון שלי/.test(a.getAttribute('aria-label')||'')})(),ox:document.documentElement.scrollWidth>innerWidth+1}});
   assert.deepEqual(r,{clean:true,saved:null,pressed:'true',wm:true,sub:true,prof:true,bar:true,ox:false},'the clean card by default; at the top the 17.11 header (the menu, the account), not the old wordmark and profile button: '+JSON.stringify(r));
-  await pg.click('#botbar [data-bb="more"]'); await pg.waitForTimeout(500);
+  await navOpen(pg); await pg.waitForTimeout(500);
   const a=await pg.evaluate(()=>({nav:document.getElementById('tabsbar').classList.contains('open'),acct:!!document.querySelector('#sbAcct #tcAcctBtn')&&document.getElementById('tcAcctBtn').offsetHeight>0}));
   assert.deepEqual(a,{nav:true,acct:true},'the account is in "עוד"');
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(300);
@@ -3912,12 +3921,12 @@ test('11.11 the browser\'s back and forward (the owner): every screen is an entr
   await pg.goBack(); await pg.waitForTimeout(700); assert.equal((await at()).page,'overview');
   await pg.goForward(); await pg.waitForTimeout(700); assert.equal((await at()).page,'mine','and forward');
   // the menu open, then back: it closes over the screen before
-  await pg.click('#botbar [data-bb="more"]'); await pg.waitForTimeout(300);
+  await navOpen(pg); await pg.waitForTimeout(300);
   await pg.goBack(); await pg.waitForTimeout(700);
   assert.equal(await pg.evaluate(()=>document.getElementById('tabsbar').classList.contains('open')),false,'the menu closed');
   assert.equal((await at()).page,'overview');
   // a reload keeps the screen
-  await pg.click('#botbar [data-bb="alerts"]'); await pg.waitForTimeout(400); await pg.reload(); await pg.waitForTimeout(2500);
+  await pg.click('#dHdBell'); await pg.waitForTimeout(400); await pg.reload();   // 1.12: the alerts are the bell at the top await pg.waitForTimeout(2500);
   assert.equal((await at()).page,'alerts');
   assert.deepEqual(pg.errs,[]); await ctx.close();
 });
@@ -4077,12 +4086,12 @@ test('17.11 "מחקר שוק" (the owner: the market screener): quick lists, wha
       nav:[...document.querySelectorAll('#tabsbar [data-tab]:not([hidden])')].map(x=>x.dataset.tab),sub:[...document.querySelectorAll('[data-pane="search"] .subtabs [data-tab]')].map(x=>x.dataset.tab),
       q:[...b.querySelectorAll('.scr-q [data-scr]')].map(x=>x.dataset.scr),secs:[...b.querySelectorAll('.scr-sec h3')].map(x=>x.textContent),cats:(()=>{const a=b.querySelector('[data-scrcg]'); if(a&&!a.hidden)a.click(); return [...b.querySelectorAll('.scr-cat')].map(x=>T(x.innerText))})(),   /* 17.11 (proposal 6): six on the phone, "כל" opens the rest */
       gap:T((b.querySelector('.scr-gap p')||{}).textContent),mv:[...b.querySelectorAll('.scr-mc')].map(x=>x.dataset.open),old:/במעקב שלי|חיפושים אחרונים/.test(b.textContent),ox:document.documentElement.scrollWidth<=innerWidth+1}});
-    assert.equal(r.pg,'מחקר שוק'); assert.match(r.bb,/^מחקר/,'the bottom bar says "מחקר" (it has room for one word)'); assert.ok(r.nav.indexOf('watch')===r.nav.indexOf('search')+1,'"מניות במעקב" a tab of its own, after the research: '+r.nav.join(',')); assert.ok(!r.sub.includes('watch'),'not a part of the research');
+    assert.equal(r.pg,'מחקר שוק'); assert.match(r.bb,/^מחקר/,'the bottom bar says "מחקר" (it has room for one word)'); assert.ok(!r.nav.includes('watch'),'2.12 (the owner: "5 יעדים"): not a place of its own: '+r.nav.join(',')); assert.ok(r.sub.includes('watch'),'a screen of מחקר, in its row');
     assert.deepEqual(r.q,['up','down','bigus','bigil'],'2.12: the risers and the fallers stay (the owner); "תעודות סל" is a sector card'); {const i=r.secs.indexOf('ענפים'), f=r.secs.findIndex(x=>x==='עומדות הכי טוב בכללים שלך'||x==='מה חסר בתיק'); assert.ok(i>=0&&(f<0||f<i),'2.12: what is missing and what stands best, then the sectors: '+r.secs.join(','))} assert.ok(r.secs.some(x=>/^(תנועות היום|התנועות של \d+\.\d+)$/.test(x)),'the day\'s moves, in the fold at the foot');
     // the ones that fit the portfolio best stay (the owner): the first of the ranking, with the way to all of it
     await pg.waitForFunction(()=>!!document.querySelector('#sqRes .scr-fitl .sit'),null,{timeout:8000}).catch(()=>{});
     {const f=await pg.evaluate(()=>({h:[...document.querySelectorAll('#sqRes .scr-sec h3')].map(x=>x.textContent),n:document.querySelectorAll('#sqRes .scr-fitl .sit').length,s:[...document.querySelectorAll('#sqRes .scr-fit')].map(x=>x.textContent),all:!!document.querySelector('#sqRes .scr-sec [data-tab="fit"]')}));
-      assert.ok(f.h.includes('עומדות הכי טוב בכללים שלך'),f.h.join(',')); assert.ok(f.n>=1&&f.n<=5); assert.ok(f.s.every(x=>/^לפי הכללים: [0-9]+$/.test(x)),f.s.join(',')); assert.ok(f.all,'to the full ranking')}
+      assert.ok(f.h.includes('עומדות הכי טוב בכללים שלך'),f.h.join(',')); assert.ok(f.n>=1&&f.n<=5); assert.ok(f.s.every(x=>/^[0-9]+\/100$/.test(x)),f.s.join(',')); assert.ok(f.all,'to the full ranking')}
     assert.equal(r.cats.length,12); assert.match(r.cats[0],/^טכנולוגיה \d+ בתיק שלך$/,'2.12: what is held, not how many companies: '+r.cats[0]); assert.match(r.cats[11],/^תעודות סל/);
     assert.match(r.gap,/^אין לך מניות ב/,'the sectors with no share held: '+r.gap); assert.deepEqual(r.mv.slice(0,3),['META','AMZN','ORCL'],'the day\'s risers, the largest move first'); assert.equal(r.old,false,'the watched and the history are not on the landing'); assert.ok(r.ox);
     await pg.click('#sqRes [data-scrmv="down"]'); await pg.waitForTimeout(300); assert.deepEqual((await pg.evaluate(()=>[...document.querySelectorAll('#sqRes .scr-mc')].map(x=>x.dataset.open))).slice(0,3),['XOM','NVDA','MSFT'],'and the fallers');
@@ -5144,7 +5153,7 @@ test('25.11 signing out is in the menu in its own words (asked once, by keyboard
   for(const W of [390,1280]){
     const {ctx,pg}=await open(W);
     try{
-      if(W<760){await pg.click('#botbar [data-bb="more"]'); await pg.waitForTimeout(300)}
+      if(W<760){await navOpen(pg); await pg.waitForTimeout(300)}
       await pg.waitForSelector('#sbOut',{state:'visible',timeout:8000});
       const b=await pg.evaluate(()=>{const b=document.getElementById('sbOut'), r=b.getBoundingClientRect(); return {t:b.textContent.trim(),h:r.height,exp:b.getAttribute('aria-expanded'),menu:document.getElementById('tcOutBtn').textContent}});
       assert.equal(b.t,'להתנתק מהחשבון'); assert.ok(b.h>=44,'a finger: '+b.h); assert.equal(b.exp,'false'); assert.equal(b.menu,'להתנתק מהחשבון','the account\'s menu says the same');

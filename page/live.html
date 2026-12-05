@@ -2383,6 +2383,8 @@ html body .pane .ix-trust.ix-trust button.lnk.tr-go.tr-go{background:none!import
 .verbar.verbar{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
 /* 2.12 (the audit): the account switch beside the home's tabs as wide as its words (a select at 100% pushed "מבט לאחור" out of sight) */
 html body .ovtabs .acctsel:not([hidden]){width:auto!important;min-width:88px;max-width:200px}
+/* 2.12 (the owner: "5 יעדים"): the home's row is the home's two screens; פיזור and מבט לאחור are in התיק */
+#ovTabs>[data-tab="mix"],#ovTabs>[data-tab="history"],#mixTabs,#riskSub{display:none!important}
 /* 2.12 (the audit): צ׳יקו's button a round face on every width, as on the phone: with its word it covered the holdings' profit column */
 .chatfab{width:52px;height:52px;min-height:52px;padding:0;justify-content:center}
 .chatfab .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -3341,8 +3343,8 @@ html[data-theme="dark"] .pane>.pghead{box-shadow:0 0 0 1px rgb(139 92 246 / .14)
   .toast,.bottip,.i18np{bottom:calc(146px + env(safe-area-inset-bottom,0px))}
 }
 html[data-theme="dark"] .botbar{background:var(--surface);border-color:rgb(139 92 246 / .35)}
-.botbar [data-bb="more"].dot2::after{content:"";position:absolute;top:9px;inset-inline-end:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:#B91C1C}
-.botbar [data-bb="more"].dot::after{content:"";position:absolute;top:9px;inset-inline-end:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:var(--v1);box-shadow:0 0 0 2px var(--surface)}
+.botbar [data-bb="news"].dot2::after{content:"";position:absolute;top:9px;inset-inline-end:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:#B91C1C}
+.botbar [data-bb="news"].dot::after{content:"";position:absolute;top:9px;inset-inline-end:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:var(--v1);box-shadow:0 0 0 2px var(--surface)}
 @media (max-width:1199px){.navtab{display:none} .hero .top{padding-inline-start:6px}}
 /* the drawer and the desktop side bar in the page's own surface */
 .tabsbar{background:var(--surface);box-shadow:-6px 0 24px rgb(20 18 46 / .14);border-inline-start:1px solid var(--line)}
@@ -6380,8 +6382,8 @@ html body #secPage .stabs button,html body #secPage .sectools .ccsw.ccsw button{
     <button type="button" data-bb="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor" fill-opacity=".2" stroke="none"/><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="bbl">בית</span></button>
     <button type="button" data-bb="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z" fill="currentColor" fill-opacity=".2" stroke="none"/><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M14.5 1.8v7.7h7.7a7.7 7.7 0 0 0-7.7-7.7z" fill="currentColor" stroke="none"/></svg><span class="bbl">תיק</span></button>
     <button type="button" data-bb="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="currentColor" fill-opacity=".2" stroke="none"/><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="bbl">תוכנית</span></button>
+    <button type="button" data-bb="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z" fill="currentColor" fill-opacity=".2" stroke="none"/><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span class="bbl">חדשות</span></button>
     <button type="button" data-bb="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="currentColor" fill-opacity=".2" stroke="none"/><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-3.8-3.8"/></svg><span class="bbl">מחקר</span></button>
-    <button type="button" data-bb="more" aria-expanded="false" aria-controls="tabsbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="bbl">עוד</span></button>
   </nav>
 </div>
 
@@ -16382,7 +16384,7 @@ function scrHome(row){
   {let pool=null; try{const m=typeof P!=='undefined'&&P&&typeof Q!=='undefined'&&Q?mAllNow():null; pool=m?candPool(m):null}catch(e){pool=null}
     if(!pool&&typeof FIT!=='undefined'&&!FIT&&!FITTRIED&&!SCRFIT){SCRFIT=true; try{Promise.all([loadSymDb(),loadFit()]).then(()=>{FITTRIED=true; if(!SQ.trim()&&!SEC&&!SCR&&document.body.dataset.page==='search')srchRender()})}catch(e){}}
     const top=pool&&pool.pick?pool.pick.slice(0,5):[];
-    if(top.length)out+=sec('עומדות הכי טוב בכללים שלך','',gapP+`<div class="sres scr-fitl">${top.map(r=>srRow(r.it,` · <b class="scr-fit ${r.f.score>=80?'hi':r.f.score>=65?'mid':'lo'}">לפי הכללים: ${r.f.score}</b>`)).join('')}</div><p class="scr-disc">לפי המחירים של היום. לא המלצה.</p><button type="button" class="lnk scr-all" data-tab="fit">לכל הדירוג ›</button>`);
+    if(top.length)out+=sec('עומדות הכי טוב בכללים שלך','',gapP+`<div class="sres scr-fitl">${top.map(r=>srRow(r.it,` · <b class="scr-fit ${r.f.score>=80?'hi':r.f.score>=65?'mid':'lo'}" aria-label="${r.f.score} מתוך 100 לפי הכללים שלך">${r.f.score}/100</b>`)).join('')}</div><p class="scr-disc">לפי המחירים של היום. לא המלצה.</p><button type="button" class="lnk scr-all" data-tab="fit">לכל הדירוג ›</button>`);
     else if(gapP)out+=sec('מה חסר בתיק','',gapP)}
   out+=sec('ענפים','',`<div class="scr-cg">${SCR_CATS.map(c=>{const mine=mineN[c[0]]||0, miss=missAll.includes(c[0]);
     return `<button type="button" class="scr-cat${miss?' miss':''}" data-scr="${c[0]}">${scrDuo(c[0])}<span class="sc-t"><b>${c[1]}</b>${mine?`<i>${mine} בתיק שלך</i>`:miss?'<i class="no">אין לך</i>':''}</span></button>`}).join('')}</div>`);
@@ -17442,15 +17444,17 @@ function srchDb(){
 window.__srch={find:q=>findSyms(q),load:loadSymDb,open:openSec};
 
 const TABS=['overview','alerts','mix','search','fit','plan','forecast','pots','history','reports','ratings','watch','news','risk','state','settings','mine','calendar','journal','compare'];
-const NAVG={overview:['overview','mix'],alerts:['alerts'],mine:['mine'],calendar:['calendar'],plan:['plan','forecast','pots'],risk:['risk','state'],news:['news'],search:['search','ratings','compare'],watch:['watch'],history:['history','reports','journal'],settings:['settings']};
-const SUBL={journal:'יומן ההשקעות',compare:'השוואה',news:'חדשות',plan:'מה לעשות בהפקדה הבאה',forecast:'יעד ותרחישים',pots:'חסכונות לפי מטרה',risk:'בקרה וסיכון',state:'מה קורה בתיק',search:'מחקר שוק',fit:'מניות במעקב',ratings:'דירוג',watch:'מניות במעקב',history:'מבט לאחור',reports:'דוחות'};
+// 2.12 (the owner: "5 יעדים, חדשות בסרגל"): five places, every screen in one of them
+const NAVG={overview:['overview','state'],alerts:['alerts'],mine:['mine','mix','risk','history','reports','journal'],plan:['plan','forecast','pots'],news:['news'],search:['search','watch','ratings','compare','calendar'],settings:['settings']};
+const NAVROW={mine:t=>['history','reports','journal'].includes(t)?['mine','mix','risk','history','reports','journal']:['mine','mix','risk','history']};   // דוחות and יומן show beside מבט לאחור only
+const SUBL={overview:'סקירה',mine:'אחזקות',mix:'פיזור',calendar:'לוח מסחר',journal:'יומן ההשקעות',compare:'השוואה',news:'חדשות',plan:'מה לעשות בהפקדה הבאה',forecast:'יעד ותרחישים',pots:'חסכונות לפי מטרה',risk:'בקרה וסיכון',state:'מה קורה בתיק',search:'מחקר שוק',fit:'מניות במעקב',ratings:'דירוג',watch:'מניות במעקב',history:'מבט לאחור',reports:'דוחות'};
 const HEADL={alerts:'התראות',mix:'פיזור',news:'חדשות',search:'מחקר שוק',watch:'מניות במעקב',plan:'תוכנית ויעד',history:'מבט לאחור',settings:'הגדרות'};
 const navGroup=t=>{for(const g in NAVG)if(NAVG[g].includes(t))return g;return t};
 function navBoot(){for(const g in NAVG){const hb=$('tab_'+g);if(hb&&HEADL[g]){const sp=hb.querySelector('span');if(sp)sp.textContent=HEADL[g]}
   for(const t of NAVG[g].slice(1)){const b=$('tab_'+t);if(b)b.hidden=true}}
-  try{const box=$('tab_overview').parentElement;for(const g of ['overview','mine','plan','risk','search','watch','news','history','calendar','settings']){const hb=$('tab_'+g);if(hb){box.appendChild(hb); if(g==='risk'&&$('riskSub'))box.appendChild($('riskSub'))}}}catch(e){}}
-function subTabs(t){const g=navGroup(t),list=NAVG[g]||[t];const pane=document.querySelector('[data-pane="'+t+'"]');if(!pane)return;
-  if(g==='overview'){const r0=pane.querySelector(':scope>.subtabs'); if(r0)r0.remove(); pageHead(t); return}   // 10.11: the home has its own row of views (#ovTabs)
+  try{const box=$('tab_overview').parentElement;for(const g of ['overview','mine','plan','news','search','settings']){const hb=$('tab_'+g);if(hb)box.appendChild(hb)}}catch(e){}}
+function subTabs(t){const g=navGroup(t),list=(NAVROW[g]?NAVROW[g](t):NAVG[g])||[t];const pane=document.querySelector('[data-pane="'+t+'"]');if(!pane)return;
+  if(t==='overview'){const r0=pane.querySelector(':scope>.subtabs'); if(r0)r0.remove(); pageHead(t); return}   // 10.11: the home has its own row of views (#ovTabs)
   let row=pane.querySelector(':scope>.subtabs,:scope>.pgrows>.subtabs');
   if(list.length<2){if(row)row.remove(); pageHead(t); return}
   if(!row){row=document.createElement('div');row.className='chips subtabs';row.setAttribute('role','tablist');row.setAttribute('aria-label','חלקי '+(HEADL[g]||g));pane.prepend(row)}
@@ -17466,13 +17470,14 @@ function subTabs(t){const g=navGroup(t),list=NAVG[g]||[t];const pane=document.qu
 // screens and the parts were three boxes over the first card. The foot is an element of its own so it still stays at the
 // top while scrolling (9.11); the two read as one card. The holdings' card takes the value line into its own heading
 const PGH={search:['מחקר שוק','חיפוש, קטגוריות, מה זז היום, דירוג והשוואה','hSearch'],plan:['תוכנית ויעד','מה לעשות בהפקדה הבאה, לאן התיק מגיע, והחסכונות לפי מטרה','hPlan'],
-  risk:['בקרה וסיכון','האם התיק עומד בכללים שלך, ומה קורה בו עכשיו','hCtl'],history:['מבט לאחור','איך התיק התקדם לאורך זמן, הדוחות ויומן ההשקעות','hHist'],
-  settings:['הגדרות','הפרופיל, הפרטיות, החדשות, החשבונות והכללים','hSet'],overview:['פיזור','איך התיק מחולק: קבוצות, יעדים, חשיפות ורווח לפי נייר','hMix']};
+  risk:['בקרה וסיכון','האם התיק עומד בכללים שלך','hCtl'],history:['מבט לאחור','איך התיק התקדם לאורך זמן, הדוחות ויומן ההשקעות','hHist'],state:['מה קורה בתיק','מה זז בתיק היום, השבוע והחודש, ולמה','hCtl'],
+  settings:['הגדרות','הפרופיל, הפרטיות, החדשות, החשבונות והכללים','hSet'],mix:['פיזור','איך התיק מחולק: קבוצות, יעדים, חשיפות ורווח לפי נייר','hMix']};
+PGH.reports=PGH.journal=PGH.history; PGH.watch=PGH.calendar=null;   // as before: מניות במעקב and לוח מסחר have heads of their own
 const PGI={hPlan:'M9 6h11M9 12h11M9 18h11M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2',hCtl:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 8v5M12 16v.5',hHist:'M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 8v4l3 2',hMix:'M12 3a9 9 0 1 0 9 9h-9zM12 3v9h9'};
 const KLINE_P=['risk','state','plan','forecast','pots'];   // the screens whose base is the portfolio's value (the holdings: in their card)
 function pageHead(t){const pane=document.querySelector(`[data-pane="${t}"]`); if(!pane||t==='overview')return;
   if(t==='mine'){const k=$('kLine'), row=pane.querySelector(':scope>section>.row'); if(k&&row&&k.parentElement!==row)row.appendChild(k); return}
-  const P=PGH[navGroup(t)]; if(!P)return;
+  const P=(t in PGH)?PGH[t]:PGH[navGroup(t)]; if(!P)return;
   const sub=pane.querySelector(':scope>.subtabs,:scope>.pgrows>.subtabs'), pt=pane.querySelector(':scope>.ptnav,:scope>.pgrows>.ptnav'), rn=t==='risk'?$('riskNav'):null;
   let h=pane.querySelector(':scope>.pghead'), r=pane.querySelector(':scope>.pgrows');
   if(!h&&!sub&&!pt&&!rn&&!KLINE_P.includes(t)&&t!=='mix')return;
@@ -18502,7 +18507,7 @@ function nxForHoldings(m,{days=2,levels=['crit','imp']}={}){
   try{for(const it of newsAll()){if(!it.x||!levels.includes(it.x.level)||(it.at||it.seen)<from)continue; const rel=newsRel(it,m); const direct=rel.hits.filter(h=>h.held&&(h.how==='direct')); if(!direct.length&&!(it.x.macro&&it.x.level==='crit'))continue; out.push({it,rel,direct,read:!!(st.read||{})[it.id]})}}catch(e){}
   return out.sort((a,b)=>b.rel.score-a.rel.score);
 }
-function nxNavDot(){try{const n=plItems().filter(a=>(a.lv==='crit'||a.lv==='imp')&&plUnread(a)).length, d=$('sbNxDot'); if(d)d.hidden=!n; const b=document.querySelector('#botbar [data-bb="more"]'); if(b)b.classList.toggle('dot2',n>0)}catch(e){}}
+function nxNavDot(){try{const n=plItems().filter(a=>(a.lv==='crit'||a.lv==='imp')&&plUnread(a)).length, d=$('sbNxDot'); if(d)d.hidden=!n; const b=document.querySelector('#botbar [data-bb="news"]'); if(b)b.classList.toggle('dot2',n>0)}catch(e){}}
 // 30.10: the mark next to a holding: an unread critical or important personal alert that names it
 function nxDotH(sym){try{const L=plItems().filter(a=>(a.lv==='crit'||a.lv==='imp')&&plUnread(a)&&(a.holds||[]).some(h=>h.sym===sym&&h.link==='direct')).sort(plSort); if(!L.length)return ''; const lv=L[0].lv;
   return `<button type="button" class="nxdot${lv==='imp'?' imp':''}" data-plopen="${esc(L[0].k)}" aria-label="${lv==='crit'?'התראה קריטית':'התראה חשובה'}: ${esc(L[0].title)}" title="${esc(L[0].title)}"></button>`}catch(e){return ''}}
@@ -20444,7 +20449,7 @@ function setNav(o){const bar=$('tabsbar'),more=document.querySelector('#botbar [
   if(o){$('navtab').classList.remove('away');const sel=bar.querySelector('[aria-selected="true"]')||bar.querySelector('[data-tab]');try{sel.focus({preventScroll:true})}catch(e){}}
   else if(document.activeElement&&bar.contains(document.activeElement)){const nt=$('navtab'),back=getComputedStyle(nt).display!=='none'?nt:more&&getComputedStyle(more).display!=='none'?more:null;if(back){try{back.focus({preventScroll:true})}catch(e){}}}}
 // the phone's bottom bar: the current place is marked; "עוד" is marked for the places that live in the drawer
-const BB_ON=['overview','mine','plan','search'];   // 1.12: התראות is the bell at the top; תוכנית in the bar   // 10.11 (the owner): התראות in the bar; בקרה is in the drawer
+const BB_ON=['overview','mine','plan','news','search'];   // 2.12 (the owner): חדשות in the bar, no "עוד"   // 1.12: התראות is the bell at the top; תוכנית in the bar   // 10.11 (the owner): התראות in the bar; בקרה is in the drawer
 function bbSync(t){const g=navGroup(t),on=BB_ON.includes(g)?g:'more';
   for(const b of document.querySelectorAll('#botbar [data-bb]')){const x=b.dataset.bb;if(x===on&&x!=='more')b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');b.classList.toggle('on',x==='more'&&on==='more')}}
 document.addEventListener('click',e=>{const ib=e.target.closest&&e.target.closest('#insightBar'); if(!ib)return; try{anaOpen(ib)}catch(x){}});   // 1.12: "למה?" is צ׳יקו's to say
@@ -21191,6 +21196,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-05.5',at:'2026-12-05',k:'change',t:'ניווט חדש: חמישה מקומות',d:'הסרגל למטה הוא עכשיו בית, תיק, תוכנית, חדשות ומחקר, וכל מסך נמצא במקום אחד. בבית: סקירה ומה קורה בתיק. בתיק: האחזקות, הפיזור, בקרה וסיכון ומבט לאחור (ובו הדוחות והיומן). בתוכנית: ההפקדה הבאה, יעד ותרחישים והחסכונות. במחקר: חיפוש, מניות במעקב, דירוג, השוואה ולוח מסחר. ההתראות בפעמון למעלה, וההגדרות וחיפוש "לאן להגיע?" בכפתור החשבון. אין יותר "עוד".',go:'ov'},
   {v:'2026-12-05.4',at:'2026-12-05',k:'change',t:'האתר נפתח ומגיב מהר יותר',d:'כשהנתונים מגיעים הדף מצייר את עצמו פעם אחת, במקום ארבע פעמים. חיפוש של נייר ברשימת הניירות מיידי, וגרפים במסכים שלא מוצגים כבר לא מעכבים את המסך שמולך. המספרים והמסכים עצמם לא השתנו.',go:'ov'},
   {v:'2026-12-05.3',at:'2026-12-05',k:'fix',t:'קריא יותר בטלפון ובמצב כהה',d:'השורה מעל ההחזקות ("12 ניירות · מחירים…") כבר לא נמעכת למילה אחת בשורה. שדה "לאן להגיע?" נראה כמו שדה, עם מסגרת. אריח בירידה חזקה במפת החום במצב כהה כתוב בלבן. ודף שלא קיים מציג עכשיו הודעה מסודרת עם דרך חזרה.',go:'ov'},
   {v:'2026-12-05.2',at:'2026-12-05',k:'change',t:'מודל החדשות: חמישה ממדים לכל אירוע',d:'בכרטיס של אירוע, ליד כל נכס שלך: כיוון, עוצמת האירוע (מגה, בינוני או שגרתי), משך ההשפעה, חיבור לנכס, ודרך מי האירוע פועל (מנכ״ל, דמות ציבורית, שחקן פוליטי). המשך והחיבור נמדדים ממה שקרה בשוק באירועים קודמים; עד שיש מספיק אירועים כתוב שזה כלל. אירועים דומים מקובצים לתבניות (למשל "דוח טוב מהצפוי"), ובלוח הציונים נוספה רשימת התבניות ומה קרה אחריהן. התגובה נמדדת מרגע הידיעה ולא מסוף היום: ידיעה שיצאה אחרי הסגירה שייכת ליום המסחר הבא, ולאירועים חדשים מוצגת גם התנועה חצי שעה ושעתיים אחרי הידיעה. אלה עובדות עבר, לא תחזית ולא המלצה.',go:'news'},
@@ -21406,7 +21412,7 @@ const newsVK=v=>{const m=/^(\d{4}-\d\d-\d\d)\.(\d+)$/.exec(String(v||'')); retur
 const NEWSV=NEWS.map(n=>n.v).sort((a,b)=>newsVK(a)<newsVK(b)?-1:newsVK(a)>newsVK(b)?1:0).pop();
 const newsUnseen=()=>{const s=newsVK(UXK('tr_news')||''); return NEWS.filter(n=>newsVK(n.v)>s)};
 function newsSeen(){UXS('tr_news',NEWSV); newsDot()}
-function newsDot(){const n=!!newsUnseen().length, d=$('sbNewsDot'); if(d)d.hidden=!n; const b=document.querySelector('#botbar [data-bb="more"]'); if(b)b.classList.toggle('dot',n)}
+function newsDot(){const n=!!newsUnseen().length, d=$('sbNewsDot'); if(d)d.hidden=!n; const b=document.querySelector('#botbar [data-bb="news"]'); if(b)b.classList.toggle('dot',n)}
 function newsOpen(){
   try{useAdd('news')}catch(e){}
   const dl=$('newsDlg'); if(!dl)return; NEWS_FROM=document.activeElement&&document.activeElement!==document.body?document.activeElement:null; try{setNav(false)}catch(e){} const fresh=new Set(newsUnseen().map(n=>n.t));
@@ -21430,8 +21436,8 @@ const TOUR=[
   {sel:['#botbar [data-bb="mine"]','#tab_mine'],t:'התיק שלי: מעלים דוח',d:'כאן מעדכנים את התיק. הכי פשוט: צילום מסך של רשימת האחזקות באפליקציה (בבלינק: "ההשקעות שלי"; באקסלנס: המסך עם רשימת הניירות), או קובץ PDF או אקסל מבית ההשקעות. צ׳יקו קורא, ואתה בודק ושומר.'},
   {sel:['#quickActs','#tab_plan'],t:'ארבע פעולות',d:'הבנת התיק (הבקרה), ניתוח ביצועים (מבט לאחור), חדשות על המניות שלך והוספת נכסים. התוכנית, ההפקדה החודשית והחסכונות לפי מטרה נמצאים ב"עוד".'},
   {sel:['#botbar [data-bb="search"]','#tab_search'],t:'מחקר',d:'חיפוש נייר, מה מתאים לתיק, הדירוג, המניות במעקב והחדשות עליהן.'},
-  {sel:['#botbar [data-bb="risk"]','#tab_risk'],t:'בקרה',d:'האם התיק עומד בכללים שקבעת: ריכוז, פיזור, ירידות וחשיפה לדולר.'},
-  {sel:['#botbar [data-bb="more"]','#goQ'],t:'לא מוצא משהו?',d:'ב"עוד" יש חיפוש "לאן להגיע?": כותבים "עמלות" או "לוח מסחר" ומגיעים ישר למקום.'},
+  {sel:['#botbar [data-bb="news"]','#tab_news'],t:'חדשות',d:'מה דווח על הניירות שלך ועל השוק, ומה זה יכול לעשות לתיק.'},
+  {sel:['#dHdProf','#goQ'],t:'לא מוצא משהו?',d:'בכפתור החשבון יש ההגדרות וחיפוש "לאן להגיע?": כותבים "עמלות" או "לוח מסחר" ומגיעים ישר למקום.'},
   {sel:['#chatFab'],t:'צ׳יקו',d:'שואלים במילים שלך, למשל "למה התיק ירד היום?". צ׳יקו מסביר את המספרים שבדף ולא נותן המלצות.'}];
 let TOUR_I=null, TOUR_L=[];
 const tourEl=s=>{for(const x of s.sel){const e=document.querySelector(x); if(e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&!e.closest('[hidden]'))return e} return null};   // offsetParent is null for a fixed element (צ׳יקו's button)
