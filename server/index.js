@@ -652,6 +652,9 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     const p=new Promise((ok,no)=>{const raw=fs.readFileSync(file); const done=(e,b)=>e?no(e):ok({body:b,etag:`"${enc}-${st.size.toString(16)}-${Math.floor(st.mtimeMs).toString(16)}"`});
       if(enc==='br')zlib.brotliCompress(raw,{params:{[zlib.constants.BROTLI_PARAM_QUALITY]:9,[zlib.constants.BROTLI_PARAM_SIZE_HINT]:raw.length}},done); else zlib.gzip(raw,{level:9},done)});
     ZC.set(key,{mtime:st.mtimeMs,size:st.size,p}); p.catch(()=>ZC.delete(key)); return p};
+  // 5.12 (speed): "/" without a session is the sign-in alone (site/gate.html, from the build), not the whole site (3 MB to
+  // show a form). Signed in, or /index.html asked for by name, the site as before
+  app.use((req,res,next)=>{if(req.path==='/'&&!req.user&&fs.existsSync(path.join(siteDir,'gate.html')))req.url='/gate.html'+req.url.slice(1); next()});
   app.use(async(req,res,next)=>{
     if(req.method!=='GET'&&req.method!=='HEAD')return next();
     const ae=String(req.headers['accept-encoding']||''), enc=/\bbr\b/.test(ae)?'br':/\bgzip\b/.test(ae)?'gzip':null; if(!enc)return next();

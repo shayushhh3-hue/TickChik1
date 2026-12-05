@@ -9,3 +9,4 @@ site/lib/
 .env
 .env.*
 !.env.example
+site/gate.html

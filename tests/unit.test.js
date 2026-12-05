@@ -660,6 +660,22 @@ test('the site is sent compressed when the browser accepts it, and the same file
   }finally{srv.close(); fs.rmSync(dir,{recursive:true,force:true})}
 });
 
+test('5.12 speed: "/" without a session is the light sign-in page; signed in, or /index.html by name, the site',async()=>{
+  const os=await import('node:os'), path=await import('node:path'), zlib=await import('node:zlib');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'tcgate-')), site='<title>site</title>'+'x'.repeat(9000), gate='<title>gate</title>'+'g'.repeat(5000);
+  fs.writeFileSync(path.join(dir,'index.html'),site); fs.writeFileSync(path.join(dir,'gate.html'),gate);
+  const store=new Store(':memory:'), u=store.addUser({email:'g@example.com',password:'gate-pass-1',role:'owner'}), sid=store.newSession(u.id,'test');
+  const {createApp}=await import('../server/index.js'); const app=createApp({store,siteDir:dir,jobs:false});
+  const srv=await new Promise(r=>{const s=app.listen(0,'127.0.0.1',()=>r(s))}); const base='http://127.0.0.1:'+srv.address().port;
+  const get=(p,h={})=>new Promise((ok,no)=>http.get(base+p,{headers:h},res=>{const b=[];res.on('data',c=>b.push(c));res.on('end',()=>{const x=Buffer.concat(b); ok(res.headers['content-encoding']==='br'?zlib.brotliDecompressSync(x).toString():x.toString())})}).on('error',no));
+  try{
+    assert.equal(await get('/?reset=abc'),gate); assert.equal(await get('/',{'accept-encoding':'br'}),gate);
+    assert.equal(await get('/index.html'),site,'by name: the site');
+    assert.equal(await get('/',{cookie:'tc_sid='+sid}),site); assert.equal(await get('/',{cookie:'tc_sid='+sid,'accept-encoding':'br'}),site);
+    assert.equal(await get('/',{cookie:'tc_sid=nope'}),gate,'an ended session: the sign-in');
+  }finally{srv.close(); fs.rmSync(dir,{recursive:true,force:true})}
+});
+
 test('jobs: one that hangs does not hold the queue; a job already waiting is not queued twice',async()=>{
   const {startJobs}=await import('../server/jobs.js'); const ran=[], lines=[];
   const J=startJobs(new Store(':memory:'),{log:(...a)=>lines.push(a.join(' ')),every:1e9,limits:{slow:150},schedule:[

@@ -108,10 +108,7 @@ html[data-theme="dark"] #tcAcctMenu a,html[data-theme="dark"] #tcAcctMenu button
   // 5.12: the link's preview (WhatsApp and the like read the head). An image's address must be whole: the site's address,
   // SITE_URL when the build has it. shortcut: the Railway address is written here, when the site moves, set SITE_URL
   const OG_D='חדר המסחר שלי: התיק, התוכנית והחדשות שנוגעות אליו, בעברית ובמקום אחד.', OG_BASE=String(process.env.SITE_URL||'https://tickchik1-production.up.railway.app').replace(/\/+$/,'');
-  const out=`<!doctype html>
-<html lang="he" dir="rtl">
-<head>
-<meta charset="utf-8">
+  const head=`<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#07071A">
@@ -123,7 +120,11 @@ html[data-theme="dark"] #tcAcctMenu a,html[data-theme="dark"] #tcAcctMenu button
 <meta property="og:image" content="${OG_BASE}/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="תיק צ׳יק, חדר המסחר שלי">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest">`;
+  const out=`<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+${head}
 <style>${reset}</style>
 ${boot}</head>
 <body>
@@ -132,6 +133,24 @@ ${acct}</body>
 </html>
 `;
   fs.writeFileSync(path.join(root,'site','index.html'),out);
+  // 5.12 (speed): a visitor who is not signed in gets this page instead (the server sends it for "/" without a session): the
+  // sign-in alone, drawn by runtime.js as on the full page, with the same head, font and opening video, and the page's rules
+  // that reach the sign-in (the reset, dark fields). About 1% of the full page; after signing in, the reload brings the site
+  const intro=(body.match(/<div id="introSplash"[\s\S]*?<\/script>/)||[''])[0], font=(body.match(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]*>/)||[''])[0];
+  fs.writeFileSync(path.join(root,'site','gate.html'),`<!doctype html>
+<html lang="he" dir="rtl" data-gate>
+<head>
+${head}
+<style>${reset.split('\n')[0]}
+html[data-theme="dark"]{color-scheme:dark}</style>
+<script>import('./runtime.js').then(function(m){return m.boot()})</script>
+</head>
+<body>
+${font}
+${intro}
+</body>
+</html>
+`);
   return out.length;
 }
 

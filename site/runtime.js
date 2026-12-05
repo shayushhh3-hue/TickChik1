@@ -35,9 +35,13 @@ async function call(method,url,body,signal){
 // candles that climb, the line of their closes with its area, a slower average, the volume, a ring of a portfolio's
 // parts. A drawing only (aria-hidden, no figures, no names), under a card that stays opaque enough to read; it moves
 // once on arrival, and not at all for someone who asked for less motion. The "loading" card of every visit has none
+// 5.12: the lines right after the first rule hold what the site's own stylesheet gives the sign-in on the full page (box
+// sizing, the base size and line, the weights, a link's focus), so the light sign-in page (site/gate.html) looks the same
 const CSS=`
 #tcGate{--g-bg:#F6F5FC;--g-surface:rgb(255 255 255 / .95);--g-ink:#14122E;--g-ink2:#44425F;--g-muted:#5F5D7C;--g-line:#D9D6EC;--g-accent:#7C3AED;--g-accent-ink:#6D28D9;--g-field:#FFFFFF;--g-err:#B91C1C;--g-up:#13773A;--g-down:#C81E1E;--g-ok:#0F6B33;--g-art:.34;--g-r1:#7C3AED;--g-r2:#2DD4BF;--g-r3:#A78BFA;--g-glow:.30;--g-teal:.22;--g-fill:.30;
   position:fixed;inset:0;z-index:1000;background:var(--g-bg);display:flex;align-items:center;justify-content:center;padding:24px;font-family:Heebo,"Segoe UI",Arial,sans-serif;direction:rtl;color:var(--g-ink);overflow:auto}
+#tcGate,#tcGate *{box-sizing:border-box} #tcGate{font-size:16px;line-height:1.55;font-variant-numeric:lining-nums tabular-nums} #tcGate h1{font-weight:600} #tcGate label{font-weight:500} #tcGate .note{max-width:65ch}
+#tcGate a:focus-visible{outline:2px solid #7C3AED;outline-offset:2px} html[data-theme="dark"] #tcGate a:focus-visible{outline-color:#C4B5FD}
 html[data-theme="dark"] #tcGate{--g-field-line:#6E6CA8;--g-bg:#07071A;--g-surface:rgb(17 18 51 / .93);--g-ink:#F4F3FF;--g-ink2:#C9C8E6;--g-muted:#A5A4CC;--g-line:#3A3C78;--g-accent:#7C3AED;--g-accent-ink:#B9A3FF;--g-field:#0B0B24;--g-err:#FCA5A5;--g-up:#4ADE80;--g-down:#F87171;--g-ok:#86EFAC;--g-art:.7;--g-r1:#8B5CF6;--g-r2:#2DD4BF;--g-r3:#C4B5FD;--g-glow:.46;--g-teal:.26;--g-fill:.42}
 html[data-theme="dark"] #tcGate .bgx .vol{opacity:.34} html[data-theme="dark"] #tcGate .bgx .grid{opacity:.6} html[data-theme="dark"] #tcGate .bgx .ln{stroke:#8B5CF6;opacity:.95} html[data-theme="dark"] #tcGate .bgx .avg{opacity:.7}
 #tcGate .bgx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
@@ -261,6 +265,8 @@ export async function boot(){
   if((!who||!who.me)&&RESET){SIGNUP=!!who&&!!who.signup; showGate('reset',{token:RESET}); return {use:()=>new Promise(()=>{})}}
   if(!who||!who.me){SIGNUP=!!who&&!!who.signup; showGate(SIGNUP&&INVITE?'register':'login',INVITE&&!SIGNUP?{err:'ההרשמה סגורה כרגע. בקש מבעל הדף קוד הזמנה חדש.'}:{}); return {use:()=>new Promise(()=>{})}}
   const me=who.me;
+  // 5.12: the light sign-in page (site/gate.html) of a visitor who signed in meanwhile (another tab): the site itself
+  if(document.documentElement.hasAttribute('data-gate')){location.replace('/'+location.search+location.hash); return {use:()=>new Promise(()=>{})}}
   if(NEXT_ADMIN&&me.mc&&!me.mustChange){location.replace('/admin'); return {use:()=>new Promise(()=>{})}}
   if(me.mustChange){await new Promise(r=>{GATE_DONE=r;showGate('change')})}
   hideGate(); showBack();
