@@ -117,7 +117,12 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-rs]'
   b.disabled=true; const r=document.getElementById('rsRes'); if(r)r.textContent='משחזר…';
   try{const j=await call('POST','/backup/restore',{file:f,set}); if(r)r.textContent=j.restored.length?`שוחזר: ${j.restored.join(', ')}. תרענן את דף הבית כדי לראות.`:'לא נמצא מה לשחזר בגיבוי הזה.'}catch(x){if(r)r.textContent=x.message} b.disabled=false});
 $('bkNow').onclick=async()=>{const b=$('bkNow'); b.disabled=true; $('bkRes').textContent='מגבה…';
-  try{await call('POST','/jobs/backup',{}); setTimeout(()=>{loadBk(); $('bkRes').textContent='בוצע'; b.disabled=false},2500)}catch(x){$('bkRes').textContent=x.message; b.disabled=false}};
+  // 5.12 (the forms review): "בוצע" came after 2.5 seconds whatever happened; now only when a newer copy is there
+  let was=null; try{const s=await call('GET','/backup/status'); was=s.last&&s.last.at||null}catch(x){}
+  try{await call('POST','/jobs/backup',{})}catch(x){$('bkRes').textContent=x.message; b.disabled=false; return}
+  for(let i=0;i<15;i++){await new Promise(r=>setTimeout(r,2000)); let s=null; try{s=await call('GET','/backup/status')}catch(x){}
+    if(s&&s.last&&s.last.at&&s.last.at!==was){loadBk(); $('bkRes').textContent='בוצע: '+s.last.file; b.disabled=false; return}}
+  $('bkRes').textContent='הגיבוי עוד לא הסתיים. בדוק שוב בעוד דקה.'; b.disabled=false; loadBk()};
 const hd=iso=>iso?new Date(iso).toLocaleString('he-IL',{timeZone:'Asia/Jerusalem'}):'—';
 async function loadRs(){
   try{const s=await call('GET','/research/status'), L=s.last;

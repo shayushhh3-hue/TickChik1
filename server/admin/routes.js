@@ -214,9 +214,9 @@ export function adminRoutes(app,{store,pageFile,adminFile,setRole,mayTouch=(a)=>
 
   // ---- the page: only to someone with "view". Anyone else gets the site's ordinary "not found", not a closed door ----
   const zc={m:0};
-  app.get(['/admin','/admin/'],(req,res)=>{
+  app.get(['/admin','/admin/'],(req,res,next)=>{
     if(!req.user)return res.redirect(302,'/?next=admin');
-    if(!can(req.user,'view'))return res.status(404).send('לא נמצא');
+    if(!can(req.user,'view'))return next();   // 5.12: the site's own 404 page, as for any address that is not there
     let st; try{st=fs.statSync(adminFile)}catch(e){return res.status(500).send('הדף לא נבנה')}
     if(zc.m!==st.mtimeMs){const raw=fs.readFileSync(adminFile); zc.m=st.mtimeMs; zc.raw=raw; zc.gz=zlib.gzipSync(raw,{level:9})}
     res.setHeader('content-type','text/html; charset=utf-8'); res.setHeader('cache-control','no-store'); res.setHeader('x-frame-options','DENY'); res.setHeader('x-content-type-options','nosniff'); res.setHeader('referrer-policy','no-referrer');
