@@ -1,0 +1,84 @@
+// 5.12 the owner's model of an event (server/evmodel.js, server/intraday.js): the session a piece of news belongs to, the
+// event study (abnormal return, duration, half-life), the book of patterns and ties, the attachment, the moves from the
+// news' own minute. No network.
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {Store} from '../server/store.js';
+import {anchorDay, arPath, durationOf, halfLife, patOf, cleanPat, cleanWho, modelBook, attachOf, durOf, srcKindOf, volOf, PATTERNS, PAT_HE} from '../server/evmodel.js';
+import {intraMove, intraTask, intraKey, INTRA_DOC} from '../server/intraday.js';
+import {cleanX, newsPrompt, newsArchive} from '../server/newsx.js';
+
+// 80 trading days (weekdays) from 2026-08-03; a quiet share that follows its index, with moves set by hand
+const days=(()=>{const out=[]; let t=Date.parse('2026-08-03T12:00:00Z'); while(out.length<80){const d=new Date(t); if(d.getUTCDay()>=1&&d.getUTCDay()<=5)out.push(d.toISOString().slice(0,10)); t+=864e5} return out})();
+const series=(moves={},vol={})=>{const c=[100], v=[1000]; for(let i=1;i<days.length;i++){const r=moves[days[i]]!=null?moves[days[i]]:(i%2?0.4:-0.4); c.push(c[i-1]*(1+r/100)); v.push(vol[days[i]]||1000)} return {d:days,c,v}};
+const flat={d:days,c:days.map(()=>50)};
+
+test('5.12 the session of a piece of news: after the close it is the next day, by the market\'s own clock', ()=>{
+  assert.equal(anchorDay('2026-12-01T15:00:00Z'),'2026-12-01','10:00 in New York: that day');
+  assert.equal(anchorDay('2026-12-01T21:30:00Z'),'2026-12-02','16:30 in New York: the next session');
+  assert.equal(anchorDay('2026-12-02T01:00:00Z'),'2026-12-02','the evening before, in New York: the day that follows');
+  assert.equal(anchorDay('2026-11-27T18:30:00Z'),'2026-11-28','an early close (13:00)');
+  assert.equal(anchorDay('2026-12-01T12:00:00Z',true),'2026-12-01'); assert.equal(anchorDay('2026-12-01T16:00:00Z',true),'2026-12-02','Tel Aviv closed at 17:30');
+  assert.equal(anchorDay('',false),null); assert.equal(anchorDay('nonsense'),null);
+});
+
+test('5.12 the event study: the abnormal return, how long the effect lasted, the half-life', ()=>{
+  const D=days[70], C=series({[days[70]]:6,[days[71]]:3,[days[72]]:0.4,[days[73]]:-0.4},{[days[70]]:4000}), P=arPath(C,flat,D);
+  assert.equal(P.day0,D); assert.ok(P.sd>0.3&&P.sd<0.5,'the usual day is 0.4%'); assert.equal(P.ar[0],6); assert.equal(P.vr[0],4);
+  assert.deepEqual(durationOf(P),{state:'done',days:2},'two days out of the usual, then two quiet ones');
+  assert.equal(durationOf(arPath(series(),flat,D)).state,'quiet','no reaction out of the usual');
+  assert.equal(durationOf(arPath(series({[days[79]]:6}),flat,days[79])).state,'on','the last close is still out of the usual');
+  assert.equal(durationOf(arPath(C,flat,'2027-01-01')).state,'wait'); assert.equal(arPath(C,flat,days[0]),null,'no close before the day');
+  // against the benchmark: the index made the same move, so nothing is abnormal
+  const B=series({[days[70]]:6}); assert.ok(Math.abs(arPath(series({[days[70]]:6}),B,D).ar[0])<0.01);
+  assert.equal(halfLife([4,1.6,0.9,0.8]),0.7,'3.2 above the usual, 0.8 a day later: half was passed within the first day'); assert.equal(halfLife([0.9,0.8]),null,'no reaction'); assert.equal(halfLife([4,3.9,3.8]),null,'not within the window');
+});
+
+test('5.12 the pattern of a reading: the reader\'s own from the closed list, else by its kind and direction', ()=>{
+  assert.equal(cleanPat('exec_scandal'),'exec_scandal'); assert.equal(cleanPat('made_up'),null); assert.ok(PATTERNS.every(k=>PAT_HE[k]));
+  assert.equal(patOf({type:'earnings',dir:'pos'}),'earn_beat'); assert.equal(patOf({type:'earnings',dir:'unclear'}),null);
+  assert.equal(patOf({type:'management',dir:'neg',he:'מנכ״ל החברה התפטר'}),'exec_change'); assert.equal(patOf({type:'management',dir:'neg'},'CEO arrested in fraud probe'),'exec_scandal');
+  assert.equal(patOf({type:'macro_rates',dir:'pos'},'Fed cuts rates'),'rate_cut'); assert.equal(patOf({type:'other',pat:'cyber'}),'cyber');
+  assert.deepEqual(cleanWho([{n:'Jensen Huang',r:'ceo'},{n:'jensen huang',r:'exec'},{n:'Donald Trump',r:'king'},{n:'x'}]),[{n:'Jensen Huang',r:'ceo'},{n:'Donald Trump',r:'public'}]);
+  assert.equal(srcKindOf({type:'earnings'}),'fin'); assert.equal(srcKindOf({type:'geo'}),'news'); assert.equal(volOf('crit'),'mega'); assert.equal(volOf('imp'),'mid'); assert.equal(volOf('info'),'routine');
+  const x=cleanX({he:'כותרת',what:'מה קרה',pat:'exec_scandal',who:[{n:'Elon Musk',r:'ceo'}]}); assert.equal(x.pat,'exec_scandal'); assert.deepEqual(x.who,[{n:'Elon Musk',r:'ceo'}]);
+  assert.equal(cleanX({he:'כותרת',what:'מה קרה',pat:'nope'}).pat,undefined);
+  const p=newsPrompt([{title:'t',sum:''}]); assert.match(p,/22\. pat:/); assert.match(p,/exec_scandal = שערורייה אישית/); assert.match(p,/23\. who:/); assert.match(p,/"pat":null,"who":\[\]/);
+});
+
+test('5.12 the book: patterns and ties from the archive and the closes; the attachment and the duration of one event', ()=>{
+  const s=new Store(':memory:'), big={}, ev=[15,25,35,45,55,65].map(i=>days[i]); for(const d of ev)big[d]=5;
+  s.setDoc('quotes/c_NVDA',series(big)); s.setDoc('quotes/c_AAPL',series()); s.setDoc('quotes/c_IDX_SPX',flat);
+  const A=(d,i,o={})=>({a:{id:'a'+i,at:d+'T15:00:00Z',title:'Nvidia beats',syms:['NVDA']},x:{he:'דוח',type:'earnings',level:'crit',dir:'pos',cert:'fact',kind:'news',ev:'nv-'+i,aff:[{sym:'NVDA',how:'direct',dir:'pos'},{sym:'AAPL',how:'competitor',dir:'neg'}],who:[{n:'Jensen Huang',r:'ceo'}],...o}});
+  newsArchive(s,ev.map((d,i)=>A(d,i)).concat([A(ev[0],'dup',{ev:'nv-0'}),A(ev[1],'rules',{ev:'nv-r',rules:true})]),{now:new Date(days[79]+'T20:00:00Z')});
+  const it=s.listDocs('research/newsarc').flatMap(r=>r.data.items); assert.ok(it.every(x=>x.pat==='earn_beat'),'the archive keeps the pattern'); assert.deepEqual(it[0].who,[{n:'Jensen Huang',r:'ceo'}]);
+  const B=modelBook(s,{now:new Date(days[79]+'T20:00:00Z')});
+  assert.equal(B.pats.earn_beat.n,6,'six events: the second article of one event and the reading by rules are not counted'); assert.equal(B.pats.earn_beat.he,'דוח טוב מהצפוי'); assert.equal(B.pats.earn_beat.up,100);
+  assert.ok(B.pats.earn_beat.z0>2,'the first day is many times the usual one'); assert.ok(B.pats.earn_beat.hl!=null&&B.pats.earn_beat.hl<=1);
+  assert.ok(B.att['NVDA|w:jensen huang'].z>2); assert.ok(B.att['NVDA|h:direct'].n===6); assert.ok(B.att['AAPL|h:competitor'].z<1.5,'the competitor did not move on those days');
+  // the attachment: by the person first, then by the kind of tie, a rule only with no history
+  const w=attachOf(B,'NVDA',{who:[{n:'Jensen Huang',r:'ceo'}],rel:'direct'}); assert.equal(w.lv,'strong'); assert.equal(w.by,'who'); assert.match(w.why,/6 אירועים קודמים של Jensen Huang/);
+  assert.equal(attachOf(B,'AAPL',{how:'competitor',rel:'indirect',s:2}).lv,'weak','learned: weak, whatever the rule would say'); assert.equal(attachOf(B,'AAPL',{how:'competitor',rel:'indirect'}).by,'data');
+  const r=attachOf(B,'XOM',{rel:'indirect',s:2}); assert.equal(r.by,'rule'); assert.equal(r.lv,'mid'); assert.equal(attachOf(null,'XOM',{rel:'direct'}).lv,'strong');
+  // the duration of one event, with the pattern's usual half-life beside it
+  const d=durOf(B,'earn_beat',s.getDoc('quotes/c_NVDA').data,flat,ev[5]); assert.equal(d.state,'done'); assert.equal(d.days,1); assert.match(d.he,/דעכה אחרי יום מסחר אחד/); assert.match(d.typ,/6 אירועים קודמים/);
+  assert.equal(durOf(B,null,null,null,ev[5]).state,'wait');
+});
+
+test('5.12 from the news\' own minute: the last price before it, half an hour, two hours, the session\'s close', async()=>{
+  // five-minute bars of 1.12.2026 in New York (09:30 is 14:30 UTC): 100 until the news at 15:02 UTC, then a step up every bar
+  const t0=Date.parse('2026-12-01T14:30:00Z')/1000, t=[], c=[]; for(let i=0;i<90;i++){t.push(t0+i*300); c.push(i<6?100:Math.min(110,100+(i-5)))}   // 14:30 .. 21:55 UTC (the session ends 21:00)
+  const ts=Date.parse('2026-12-01T15:02:00Z'), m=intraMove({t,c},ts);
+  assert.equal(m.p0,100,'the bar that ended at 15:00'); assert.equal(m.m30,6,'15:30: six bars later'); assert.equal(m.m120,10); assert.equal(m.eod,10,'the close of that day\'s session'); assert.equal(m.day,'2026-12-01');
+  assert.equal(intraMove({t,c},Date.parse('2026-12-01T14:00:00Z')),null,'no price before the news');
+  assert.equal(intraMove({t:t.slice(0,20),c:c.slice(0,20)},ts).eod,null,'the session is not over in the bars');
+  // the run: only pairs with a relation, one measurement each, the index beside it; a refusal ends the run
+  const s=new Store(':memory:'), first='2026-12-01T15:02:00.000Z', now=new Date('2026-12-02T10:00:00Z'); let calls=[];
+  s.setDoc('research/impact',{events:[{k:'ev:x',first,rels:{NVDA:{rel:'direct'},AAPL:{rel:'none'},'5112345':{rel:'indirect'}}}]});
+  const bars=async tk=>{calls.push(tk); return {t,c:tk==='SPY'?c.map(()=>50):c}};
+  const r=await intraTask(s,{now,bars}); assert.equal(r.measured,1); assert.deepEqual(calls,['NVDA','SPY']);
+  const o=s.getDoc(INTRA_DOC).data.by[intraKey('NVDA',first)]; assert.equal(o.eod,10); assert.equal(o.beod,0); assert.equal(o.m30,6);
+  calls=[]; await intraTask(s,{now,bars}); assert.deepEqual(calls,[],'measured once');
+  const s2=new Store(':memory:'); s2.setDoc('research/impact',{events:[{k:'ev:x',first,rels:{NVDA:{rel:'direct'}}}]});
+  const r2=await intraTask(s2,{now,bars:async()=>{throw Object.assign(new Error('HTTP 429'),{rate:true})}}); assert.equal(r2.stop,'rate-limited'); assert.equal(r2.measured,0);
+});

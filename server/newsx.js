@@ -18,6 +18,7 @@ import {fh, fhKey, fhNews} from './finnhub.js';
 import {xArticles} from './xfeed.js';
 import {fedNews} from './sources.js';
 import {coPick, worldTop} from './newspick.js';
+import {PATTERNS, PAT_HE, ROLES, cleanPat, cleanWho, patOf, modelBook, BOOK_DOC} from './evmodel.js';
 
 export const NEWSX_DOC='research/newsx';
 const DAY=864e5;
@@ -118,7 +119,7 @@ let RECORD=null; export const setNewsRecord=d=>{RECORD=d&&d.h?d:null};
 const TYPE_EN=k=>k;
 export function recordRule(D=RECORD){if(!D||!D.weak)return ''; const W=D.weak, S=D.strong||{}, L=(o)=>Object.entries(o||{}).map(([k,v])=>`${k} (${v}/100)`).join(', ');
   const w=[W.type&&'type: '+L(W.type),W.cert&&'cert: '+L(W.cert),W.level&&'level: '+L(W.level),W.how&&'how: '+L(W.how)].filter(Boolean), s=[S.type&&'type: '+L(S.type),S.how&&'how: '+L(S.how)].filter(Boolean);
-  if(!w.length)return ''; return `22. הרקורד שלך עד היום (כמה פעמים מניה הלכה לכיוון שכתבת ב-dir, אחרי 5 ימי מסחר, מול השוק): חלש ב- ${w.join('; ')}${s.length?`. חזק ב- ${s.join('; ')}`:''}. בקבוצה חלשה כתוב dir: unclear (גם ב-aff), אלא אם בכתבה יש עובדה ברורה שמראה כיוון לחברה עצמה (מספרים בדוח, שינוי תחזית של החברה, קנס או פסק דין, עסקה חתומה).`}
+  if(!w.length)return ''; return `24. הרקורד שלך עד היום (כמה פעמים מניה הלכה לכיוון שכתבת ב-dir, אחרי 5 ימי מסחר, מול השוק): חלש ב- ${w.join('; ')}${s.length?`. חזק ב- ${s.join('; ')}`:''}. בקבוצה חלשה כתוב dir: unclear (גם ב-aff), אלא אם בכתבה יש עובדה ברורה שמראה כיוון לחברה עצמה (מספרים בדוח, שינוי תחזית של החברה, קנס או פסק דין, עסקה חתומה).`}
 export function newsPrompt(arts,known=[],{world=false}={}){
   return `אתה "צ׳יקו", עוזר התיק באתר "תיק צ׳יק". לפניך כותרות וקטעי כתבות על חברות ועל השוק, ממקורות חיצוניים (ARTICLES). לכל כתבה כתוב ניתוח קצר למשקיע פרטי, שיעזור לו להבין אם האירוע נוגע לחברות שבתיק שלו.
 כללים:
@@ -142,8 +143,10 @@ ${world?RULE6W:RULE6}
 18. cat: הקטגוריה העיקרית של האירוע, אחת מתוך ${CATS.join('|')} (geo = גיאופוליטיקה, war = מלחמה ועימות צבאי, rates = ריבית ובנקים מרכזיים, macro = נתוני מאקרו, trade = סחר, מכסים וסנקציות, commodities = סחורות ומתכות, ma = מיזוג ורכישה, earnings = דוחות וצפי, supply = שרשרת אספקה, disaster = אסון טבע, industry = תעשייה ועסקים שאינם באחת האחרות).
 19. cc: עד 4 מדינות שבהן האירוע קורה או שהוא נוגע להן ישירות, בקוד ISO של שתי אותיות (US, IL, CN, DE...). רק מה שכתוב בכתבה או ברור ממנה; אחרת מערך ריק.
 20. chg: מה השתנה בעולם בעקבות האירוע, משפט אחד קצר ועובדתי (החלטה שנכנסה לתוקף, מחיר שנקבע, היצע שנפגע, עסקה שנחתמה), רק מהכתבה; מחרוזת ריקה כשהכתבה לא אומרת.
-21. eco: למה זה חשוב מבחינה כלכלית, משפט אחד: על מה האירוע משפיע ובאיזה מנגנון. בלי תחזית מחיר ובלי המלצה.${(()=>{const r=recordRule(); return r?'\n'+r:''})()}
-החזר JSON בלבד: מערך באורך ${arts.length}, איבר לכל כתבה לפי הסדר, במבנה {"i":0,"he":"","what":"","type":"","level":"","dir":"","cert":"","kind":"news","aff":[],"sectors":[],"themes":[],"regions":[],"occ":null,"fac":[],"secx":[],"macro":false,"unknown":"","more":"","ev":"","st":"unknown","cat":"","cc":[],"chg":"","eco":""}
+21. eco: למה זה חשוב מבחינה כלכלית, משפט אחד: על מה האירוע משפיע ובאיזה מנגנון. בלי תחזית מחיר ובלי המלצה.
+22. pat: התבנית שהאירוע שייך אליה, אחת מתוך הרשימה, או null כשאף אחת לא מתאימה באמת (אל תכפה תבנית): ${PATTERNS.map(k=>`${k} = ${PAT_HE[k]}`).join('; ')}.
+23. who: עד 2 דמויות או גופים שדרכם האירוע משפיע, רק מי שכתוב בכתבה: {"n":"השם כפי שהוא בכתבה","r":"${ROLES.join('|')}"}. ceo = מנכ"ל; exec = בכיר אחר, מייסד או חבר דירקטוריון; politician = ראש מדינה, שר או מחוקק; regulator = רגולטור, בית משפט או בנק מרכזי; investor = משקיע גדול או אנליסט; public = דמות ציבורית אחרת; org = החברה או הגוף עצמו, כשאין אדם מסוים. מערך ריק כשהכתבה לא אומרת.${(()=>{const r=recordRule(); return r?'\n'+r:''})()}
+החזר JSON בלבד: מערך באורך ${arts.length}, איבר לכל כתבה לפי הסדר, במבנה {"i":0,"he":"","what":"","type":"","level":"","dir":"","cert":"","kind":"news","aff":[],"sectors":[],"themes":[],"regions":[],"occ":null,"fac":[],"secx":[],"macro":false,"unknown":"","more":"","ev":"","st":"unknown","cat":"","cc":[],"chg":"","eco":"","pat":null,"who":[]}
 
 ${known.length?`KNOWN_EVENTS: אירועים שכבר נקראו בימים האחרונים. אם כתבה עוסקת באחד מהם, השתמש באותו ev בדיוק, ואל תמציא מפתח חדש לאותו אירוע.
 ${JSON.stringify(known)}
@@ -202,8 +205,10 @@ export function cleanX(raw,{world=false}={}){
   const cat=CATS.includes(raw.cat)?raw.cat:null, cc=(Array.isArray(raw.cc)?raw.cc:[]).map(s=>typeof s==='string'?s.trim().toUpperCase():'').filter(s=>CC_RE.test(s)).filter((x,i,A)=>A.indexOf(x)===i).slice(0,4);
   // 22.11: what changed in the world, and why it matters economically (both optional, one sentence each)
   const chg=factFix(str(raw.chg,240)), eco=factFix(str(raw.eco,240));
+  // 5.12: the pattern the event belongs to and through whom it works (both optional; server/evmodel.js)
+  const pat=cleanPat(raw.pat), who=cleanWho(raw.who);
   // 25.11: a report of a price move only is information and names no company as touched, whatever the answer said
-  return {he,what,type,level:kind==='move'?'info':level,dir,cert,kind,aff:kind==='move'?[]:aff,sectors,themes,regions,occ,fac,secx,macro:raw.macro===true,unknown:str(raw.unknown,300),more:factFix(str(raw.more,400)),ev:ev||null,st,...(cat?{cat}:{}),...(cc.length?{cc}:{}),...(chg?{chg}:{}),...(eco?{eco}:{})};
+  return {he,what,type,level:kind==='move'?'info':level,dir,cert,kind,aff:kind==='move'?[]:aff,sectors,themes,regions,occ,fac,secx,macro:raw.macro===true,unknown:str(raw.unknown,300),more:factFix(str(raw.more,400)),ev:ev||null,st,...(cat?{cat}:{}),...(cc.length?{cc}:{}),...(chg?{chg}:{}),...(eco?{eco}:{}),...(pat?{pat}:{}),...(who.length?{who}:{})};
 }
 // 22.11 WORLD IMPACT, "mentioned in the source" apart from "found by the engine": is a company named in the text the reader
 // saw (the headline, the summary, the article's body)? Its ticker as a word (a short or common-word ticker only as $T or
@@ -366,7 +371,10 @@ export async function newsxTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=n
   // after, they are the record a future model can learn from), then the shares' moves after the older ones
   let arc=null; try{arc=newsArchive(store,news.concat([...gen.values()]).filter(a=>by[a.id]).map(a=>({a,x:by[a.id]})),{now}); arcOutcomes(store,{now}); arc={...arc,...arcStats(store,{now})}; st.arc=arc}catch(e){st.first=st.first||'archive: '+e.message}
   // 29.11: the model's record, for everyone (no securities in it); the last calls with their outcome for the owner alone
-  try{const sc=newsScore(store,{now}), {recent,...pub}=sc; store.setDoc(SCORE_DOC,pub); store.setDoc(SCORE_DOC+'_own',{at:sc.at,recent}); st.score={calls:sc.calls,hit5:(sc.h[5]||{}).hit??null}}catch(e){st.first=st.first||'score: '+e.message}
+  // 5.12: the book of the patterns and of the ties (server/evmodel.js), from the same archive; the closes change once a
+  // night, so it is made again after six hours. The patterns (no securities in them) go on the open record
+  let book=null; try{const B0=store.getDoc(BOOK_DOC).data; book=B0&&B0.at&&now-Date.parse(B0.at)<6*36e5?B0:modelBook(store,{now}); if(book!==B0){store.setDoc(BOOK_DOC,book,{silent:true}); st.book={cases:book.cases,pats:Object.keys(book.pats).length,ties:Object.keys(book.att).length}}}catch(e){st.first=st.first||'book: '+e.message}
+  try{const sc=newsScore(store,{now}), {recent,...pub}=sc; if(book)pub.pats=book.pats; store.setDoc(SCORE_DOC,pub); store.setDoc(SCORE_DOC+'_own',{at:sc.at,recent}); st.score={calls:sc.calls,hit5:(sc.h[5]||{}).hit??null}}catch(e){st.first=st.first||'score: '+e.message}
   // 30.10: a reading made meanwhile on someone's request (newsxReadNow) is kept, not written over by this run's older copy
   {const cur=store.getDoc(NEWSX_DOC).data||{}; for(const [k,v] of Object.entries(cur.by||{}))if(v&&!v.rules&&(!by[k]||by[k].rules))by[k]=v}
   // keep a week on the page: an analysis whose article is gone goes too
@@ -469,8 +477,7 @@ export function newsArchive(store,pairs,{now=new Date(),months=24}={}){
   for(const {a,x} of pairs){if(!a||!a.id||!x)continue; const m=ym(a.at||a.seen||iso); if(!/^\d{4}-\d\d$/.test(m))continue; (byM[m]=byM[m]||[]).push({a,x})}
   for(const [m,L] of Object.entries(byM)){const p=ARC+'/'+m, d=store.getDoc(p), doc=d.exists&&d.data?d.data:{items:[]}, have=new Set((doc.items||[]).map(i=>i.id));
     for(const {a,x} of L){if(have.has(a.id)){const i=doc.items.findIndex(z=>z.id===a.id); if(i<0||!doc.items[i].rules||x.rules)continue; const out=doc.items[i].out; doc.items.splice(i,1); doc.items.push({...arcItem(a,x,iso),out}); added++; continue} have.add(a.id);
-      doc.items.push({id:a.id,at:a.at||a.seen||iso,src:a.src||'co',pub:a.pub||null,he:x.he,type:x.type,level:x.level,dir:x.dir,cert:x.cert,kind:x.kind||'news',regions:x.regions||[],macro:!!x.macro,ev:x.ev||null,sectors:x.sectors||[],themes:x.themes||[],
-        aff:(x.aff||[]).map(z=>({sym:z.sym,how:z.how,dir:z.dir})),syms:(a.syms||[]).slice(0,6),rules:!!x.rules,out:{}}); added++}
+      doc.items.push({...arcItem(a,x,iso),out:{}}); added++}
     if(added)store.setDoc(p,{...doc,updatedAt:iso},{silent:true})}
   // the old months go
   const keep=new Set(); for(let k=0;k<months;k++){const d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-k,1)); keep.add(d.toISOString().slice(0,7))}
@@ -619,4 +626,4 @@ export function ruleRead(a){
     secx:(SEC_OF[type]||[]).map(g=>({g,via:(THEME_OF[type]||[])[0]||null,dir:'unclear',why:'ענף שאירוע מהסוג הזה נוגע לו בדרך כלל (קריאה אוטומטית)'})),
     macro,unknown:'מה בדיוק קרה ומה המשמעות: הכתבה עוד לא נקראה במלואה.',more:'',ev:null,rules:true,at:new Date().toISOString()};
 }
-const arcItem=(a,x,iso)=>({id:a.id,at:a.at||a.seen||iso,src:a.src||'co',pub:a.pub||null,he:x.he,type:x.type,level:x.level,dir:x.dir,cert:x.cert,kind:x.kind||'news',regions:x.regions||[],macro:!!x.macro,ev:x.ev||null,sectors:x.sectors||[],themes:x.themes||[],aff:(x.aff||[]).map(z=>({sym:z.sym,how:z.how,dir:z.dir})),syms:(a.syms||[]).slice(0,6),rules:!!x.rules});
+const arcItem=(a,x,iso)=>({id:a.id,at:a.at||a.seen||iso,src:a.src||'co',pub:a.pub||null,he:x.he,type:x.type,level:x.level,dir:x.dir,cert:x.cert,kind:x.kind||'news',regions:x.regions||[],macro:!!x.macro,ev:x.ev||null,sectors:x.sectors||[],themes:x.themes||[],aff:(x.aff||[]).map(z=>({sym:z.sym,how:z.how,dir:z.dir})),syms:(a.syms||[]).slice(0,6),rules:!!x.rules,...(patOf(x,a.title)?{pat:patOf(x,a.title)}:{}),...(x.who&&x.who.length?{who:x.who}:{})});

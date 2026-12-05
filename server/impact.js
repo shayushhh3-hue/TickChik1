@@ -35,6 +35,8 @@ import {usOpen, ilOpen, ilParts} from '../shared/market.js';
 import {CC, CC_HE, REG_CC, countryPt, regionPt, marketPt, hqOf, INDEX_MKT} from './impactgeo.js';
 import {REL_DOC, relsFor, relTask, cardsOf, universeOf, relStatus} from './impactrel.js';
 import {worldNames, ccOfSym, worldStatus, WORLD_DOC, WORLD_SYMS_DOC} from './worldnews.js';
+import {INTRA_DOC, intraKey} from './intraday.js';
+import {BOOK_DOC, PAT_HE, ROLE_HE, VOL_HE, SRC_HE, ATT_HE, patOf, srcKindOf, volOf, whoKey, anchorDay, attachOf, durOf} from './evmodel.js';
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -223,8 +225,11 @@ function eventOf(group,{fix,prevOf,coLoc}){
   // reason it gave for the first factor or sector (said to be the economic path, nothing invented)
   const pickX=f=>{const z=usable.find(q=>q.x[f]); return z?z.x[f]:''}, eco=pickX('eco')||([...FACS.values()].find(f=>f.why)||{}).why||([...SECS.values()].find(s=>s.why)||{}).why||'';
   const named=[...NM.values()], listed=[...LST].filter(s=>!NM.has(s)).slice(0,12);
+  // 5.12 (the owner's model, server/evmodel.js): the pattern the event belongs to, through whom it works, the kind of
+  // source (a company's financial report, or news), and how big the event is
+  const patZ=usable.find(z=>z.x.pat), pat=patZ?patZ.x.pat:patOf(x,lead.title), who=[]; for(const z of usable)for(const w of (z.x.who||[]))if(w&&w.n&&!who.some(y=>whoKey(y.n)===whoKey(w.n)))who.push({n:w.n,r:w.r,he:ROLE_HE[w.r]||''});
   return {k,ev:x.ev||null,he:str(F.he,120)||x.he||'',title:lead.title||'',what:x.what||'',chg:pickX('chg'),eco,more:x.more||'',unknown:x.unknown||'',cats,cat:cats[0],type:x.type||'other',typeHe:TYPE_HE[x.type]||'',level,kind:x.kind||'news',cert:x.cert||'est',
-    named,listed,others:[...OTH.values()].slice(0,8),world:arts.every(z=>z.a.world===true),facs:[...FACS.values()],secs:[...SECS.values()],themes:[...THEMES],nodes:uniq([ev,...links.flatMap(l=>[l.from,l.to])]),
+    pat:pat||null,patHe:pat?PAT_HE[pat]:null,who:who.slice(0,3),srcKind:srcKindOf(x),vol:volOf(level),named,listed,others:[...OTH.values()].slice(0,8),world:arts.every(z=>z.a.world===true),facs:[...FACS.values()],secs:[...SECS.values()],themes:[...THEMES],nodes:uniq([ev,...links.flatMap(l=>[l.from,l.to])]),
     st:group.st||'unknown',stHe:STAGE_HE[group.st||'unknown'],occ:x.occ||pickX('occ')||null,first:times[0]||null,last:times[times.length-1]||null,seen:prev?prev.seen:new Date().toISOString(),
     cc,regions,loc,dir,s,conf,confWhy:CONF_OF.includes(F.conf)?'נקבע ביד מנהל':cf.why,hz:F.hz&&HZ_HE[F.hz]?F.hz:hzOf(cats),hzWhy:F.hz?'נקבע ביד מנהל':HZ_WHY,
     ai,rules:!ai,nArt:arts.length,nPubs,srcRel,src:[...src.values()].sort((a,b)=>TIER_R[b.tier]-TIER_R[a.tier]||b.n-a.n),dups,
@@ -368,7 +373,9 @@ export function reactionOf(C,B,day){
   if(Array.isArray(C.v)&&+C.v[i0]>0){const pv=C.v.slice(Math.max(0,i0-20),i0).map(Number).filter(v=>v>0); if(pv.length>=10)o.vol=Math.round(+C.v[i0]/(pv.reduce((t,v)=>t+v,0)/pv.length)*100)/100}
   return o;
 }
-const evDay=e=>{const f=String(e.first||'').slice(0,10); return e.occ&&(!f||e.occ<=f)?e.occ:f||null};
+// 5.12: with an asset, the day is the session of the asset's market that could first react, by the news' own minute (an
+// article after the close belongs to the next session); without one, the calendar day the event is placed on
+const evDay=(e,sym)=>{const f=String(e.first||'').slice(0,10); if(e.occ&&(!f||e.occ<f))return e.occ; return (sym&&String(e.first||'').length>10&&anchorDay(e.first,isIL(sym)))||f||null};
 const benchOf=sym=>isIL(sym)?['IDX:TA125','ת״א 125']:['IDX:SPX','S&P 500'];
 // the direction that was said against what followed, by the move against the benchmark when there is one (else the move
 // itself): the same way, the opposite, almost no move, or not yet known. A count, never a proof
@@ -420,7 +427,7 @@ export function impactForUser(store,u,{now=new Date(),days=7,limit=40,scope='me'
   const {events,coLoc}=buildEvents(store,{now,days,visible:vis,visKey:vis?'u:'+u.id+':'+[...symsOfUser(store,u.id)].sort().join(','):'all',world:all?'all':'top'});
   const PV=store.getDoc(IMPACT_DOC).data||{}, PE=new Map((PV.events||[]).map(e=>[e.k,e]));
   const mine=new Set(HD.pos.map(h=>h.sym)), names=nameMap(), WNM=worldNames(store), coName=s=>(mine.has(s)&&((Q.meta||{})[s]||{}).name)||names.get(s)||(WNM.get(s)||{}).name||null;
-  const REL=store.getDoc(REL_DOC).data||null, FX=store.getDoc(FIX_DOC).data||{}, ai=newsAi(), cards=cardsOf(store,[...mine],{names});
+  const REL=store.getDoc(REL_DOC).data||null, FX=store.getDoc(FIX_DOC).data||{}, ai=newsAi(), cards=cardsOf(store,[...mine],{names}), BOOK=store.getDoc(BOOK_DOC).data||null, INTRA=(store.getDoc(INTRA_DOC).data||{}).by||{};
   // the assets: the holdings, each with its price, today's move (the halo: the market's own move, nothing else) and freshness
   const A=[], bySym=new Map(); let dayV=0, dayKnown=true;
   for(const h of HD.pos){const px=+((Q.prices||{})[h.sym]), pv=+((Q.prev||{})[h.sym]), chg=px>0&&pv>0?Math.round((px/pv-1)*1e4)/100:null, fr=freshOf(Q,h.sym,now);
@@ -437,8 +444,10 @@ export function impactForUser(store,u,{now=new Date(),days=7,limit=40,scope='me'
   const CL=new Map(), closes=k=>{if(!CL.has(k))CL.set(k,closesOf(store,k)); return CL.get(k)};
   // what the market did after the event, for one asset: from the closes, with the benchmark beside it; and the move since,
   // by the last price, only when that price is newer than the close before the event (its freshness said, never "live" when not)
-  const marketOf=(a,e)=>{const day=evDay(e), [bk,bn]=benchOf(a.sym), r=reactionOf(closes(a.sym),closes(bk),day), m=(Q.meta||{})[a.sym]||{};
+  const marketOf=(a,e)=>{const day=evDay(e), [bk,bn]=benchOf(a.sym), r=reactionOf(closes(a.sym),closes(bk),evDay(e,a.sym)), m=(Q.meta||{})[a.sym]||{}; if(r&&!r.wait)r.same=r.day0===day;
     const o={day,bench:bn,open:a.open,fresh:{state:a.fresh.state,he:a.fresh.he,at:a.fresh.at||null},r:r||null,since:null,today:a.chg==null?null:a.chg};
+    // 5.12: from the news' own minute, by five-minute prices (server/intraday.js), when it was measured
+    const it=INTRA[intraKey(a.sym,e.first)]; if(it&&it.p0)o.intra={ts:it.ts,m30:it.m30,m120:it.m120,eod:it.eod,b30:it.b30??null,b120:it.b120??null,beod:it.beod??null,day:it.day};
     if(r&&!r.wait&&r.base&&a.px&&a.fresh.state!=='none'&&a.fresh.state!=='stale'&&(!m.date||m.date>=r.day0))o.since=Math.round((a.px/r.base-1)*1e4)/100;
     return o};
   const out=[], usedL=new Map(); let waiting=0;
@@ -454,7 +463,9 @@ export function impactForUser(store,u,{now=new Date(),days=7,limit=40,scope='me'
           ...(l.final?{final:true,fact:l.fact||'',src:l.src||null,up:l.up||'',down:l.down||'',pending:!!l.pending,generic:!!l.generic}:{}),ev:ev0})}
       const z=(e.named||[]).find(q=>q.sym===sym);
       impacts.push({sym,kind:a.kind,rel:r.rel,dir:r.dir||'unclear',s:r.s||1,conf:r.conf||'low',confWhy:r.confWhy||'',hz:r.hz||e.hz,mech:r.mech||'',fact:r.fact||'',factSrc:factSrc(c,r.fact),basis:r.basis||null,src:r.src||null,up:r.up||'',down:r.down||'',
-        pending:!!r.pending,generic:!!r.generic,st:r.st||'auto',holds:r.holds||null,said:!!(z&&(z.said===true||(z.how==='direct'&&z.said!==false))),path:p.path.nodes,mkt:marketOf(a,e)})}
+        pending:!!r.pending,generic:!!r.generic,st:r.st||'auto',holds:r.holds||null,said:!!(z&&(z.said===true||(z.how==='direct'&&z.said!==false))),path:p.path.nodes,mkt:marketOf(a,e),
+        // 5.12: how tied the event is to this asset (learned from earlier events, else a rule said to be one) and how long its effect lasted (measured)
+        att:(t=>({...t,he:ATT_HE[t.lv]}))(attachOf(BOOK,sym,{who:e.who,how:r.how||(z&&z.how)||null,rel:r.rel,s:r.s||1})),dur:durOf(BOOK,e.pat,closes(sym),closes(benchOf(sym)[0]),evDay(e,sym))})}
     // the whole world: an event that reaches no asset is shown too, when it was read (not a headline by the rules) and is worth watching
     if(!impacts.length&&(!all||e.rules||(LV[e.level]||0)<1))continue;
     const o=PE.get(e.k), isSaid=z=>z.said===true||(z.how==='direct'&&z.said!==false), verd=s=>{const r=rels[s]; return r?{rel:r.rel,why:r.rel==='none'||r.rel==='wait'?r.why||'':''}:null};
@@ -468,6 +479,7 @@ export function impactForUser(store,u,{now=new Date(),days=7,limit=40,scope='me'
     out.push({k:e.k,he:e.he,what:e.what,chg:e.chg||'',eco:e.eco||'',more:e.more,unknown:e.unknown,cats:e.cats,cat:e.cat,catHe:CAT_HE[e.cat],type:e.type,level:e.level,kind:e.kind,cert:e.cert,st:e.st,stHe:e.stHe,
       occ:e.occ,first:e.first,last:e.last,got:e.seen||null,status:o?(o.status||'same'):'new',upd:o&&o.upd||null,cc:e.cc,regions:e.regions,loc:e.loc,dir:e.dir,s:e.s,conf:e.conf,confWhy:e.confWhy,hz:e.hz,hzWhy:e.hzWhy,rules:e.rules,
       nArt:e.nArt,nPubs:e.nPubs,srcRel:e.srcRel,src:e.src.map(s=>({pub:s.pub,tier:s.tier,n:s.n})),evidence:evidenceOf(e,(e.named||[]).filter(z=>mine.has(z.sym))),dups:(e.dups||[]).length,hist:(o&&o.hist||[]).slice(-6),
+      pat:e.pat,patHe:e.patHe,patStat:(e.pat&&BOOK&&BOOK.pats&&BOOK.pats[e.pat])||null,who:e.who||[],srcKind:e.srcKind,srcHe:SRC_HE[e.srcKind]||'',vol:e.vol,volHe:VOL_HE[e.vol]||'',
       facs:(e.facs||[]).map(f=>({k:f.k,he:FAC_HE[f.k]||f.k,move:f.move,why:f.why})),said,found,impacts,checked,touches:uniq(impacts.map(i=>i.sym)),paths,rel:relScore(impacts,bySym),
       ...(all?{mine:impacts.length>0,world:!!e.world,others:e.others||[],secs:(e.secs||[]).map(s=>({g:s.g,he:SEC_HE[s.g]||s.g,dir:s.dir,why:s.why}))}:{})})}
   // the portfolio's view: by the weight of the relation; the whole world: by the event's own level, the newest first (an
@@ -620,7 +632,7 @@ export function impactHistory(store,u,sym,{from=null,to=null,now=new Date()}={})
       seen.set(k,{k,he:it.he,what:'',cat,catHe:CAT_HE[cat]||'',level:it.level,day:d,occ:null,first:it.at,got:null,saidDay:d,said:{dir:z.dir||it.dir,s:Math.max(1,LV[it.level]||1),conf:it.rules?'low':it.cert==='fact'?'high':'mid',direct:z.how==='direct',via:z.via||null,mech:'',legacy:true},rules:!!it.rules,src:'arc',sources:[]})}}
   const evs=[...seen.values()].filter(Boolean).sort((a,b)=>a.day<b.day?-1:1).slice(-80);
   // 3. what followed, and the direction that was said against it
-  for(const e of evs){e.react=reactionOf(C,B,e.day); e.vs=versus(e.said.dir,e.react)}
+  for(const e of evs){e.react=reactionOf(C,B,evDay(e,sym)||e.day); e.vs=versus(e.said.dir,e.react)}
   const tally={same:evs.filter(e=>e.vs==='same').length,opposite:evs.filter(e=>e.vs==='opposite').length,flat:evs.filter(e=>e.vs==='flat').length,wait:evs.filter(e=>e.vs==='wait').length};
   return {sym,from:t0,to:t1,today,series,src:C&&C.source||C&&C.src||null,bench:bn,benchHas:!!B,events:evs,tally,firstSnap,
     note:'סמיכות בזמן אינה סיבתיות: מחיר זז מסיבות רבות. "מה שנאמר אז" הוא הכיוון האפשרי שהמנוע נתן כשראה את האירוע לראשונה; "מה שקרה" הוא תנועת המחיר אחרי, מול המדד כשיש, בלי לטעון שהאירוע גרם לה.'};
@@ -639,7 +651,7 @@ export function impactPast(store,u,{from=null,to=null,now=new Date(),limit=80}={
   const seen=new Map(), snaps=store.listDocs(SNAP).map(r=>r.id).sort(); let legacy=0;
   for(const id of snaps){if(id>t1)break; const S=store.getDoc(SNAP+'/'+id).data||{};
     for(const e of (S.events||[])){if(seen.has(e.k)||!visOk(e.vis))continue; const day=evDay(e)||id; if(day>t1)continue; if(day<t0){seen.set(e.k,null); continue}
-      const imp=[]; for(const a of A){const h=saidOf(e,a.sym,inFundOf.get(a.sym)||new Set()); if(!h)continue; const [bk,bn]=benchOf(a.sym), r=reactionOf(closes(a.sym),closes(bk),day); imp.push({sym:a.sym,...h,bench:bn,react:r,vs:versus(h.dir,r)})}
+      const imp=[]; for(const a of A){const h=saidOf(e,a.sym,inFundOf.get(a.sym)||new Set()); if(!h)continue; const [bk,bn]=benchOf(a.sym), r=reactionOf(closes(a.sym),closes(bk),evDay(e,a.sym)||day); imp.push({sym:a.sym,...h,bench:bn,react:r,vs:versus(h.dir,r)})}
       if(!imp.length){continue} if(!e.rels)legacy++;
       seen.set(e.k,{k:e.k,he:e.he,what:e.what||'',cat:e.cat,catHe:CAT_HE[e.cat]||'',level:e.level,dir:e.dir,s:e.s,conf:e.conf,day,occ:e.occ||null,first:e.first||null,last:e.last||null,got:e.got||null,saidDay:id,loc:e.loc||null,cc:e.cc||[],nPubs:e.nPubs||null,
         rules:!!e.rules,legacy:!e.rels,sources:e.src||[],impacts:imp,touches:imp.map(i=>i.sym)})}}
@@ -655,7 +667,7 @@ export function impactQuality(store,{now=new Date(),days=120}={}){
   const CL=new Map(), closes=k=>{if(!CL.has(k))CL.set(k,closesOf(store,k)); return CL.get(k)};
   for(const id of snaps){const S=store.getDoc(SNAP+'/'+id).data||{}; for(const e of (S.events||[])){if(!e.rels)continue; const day=evDay(e)||id;
       for(const [sym,r] of Object.entries(e.rels)){const key=e.k+'|'+sym; if(seen.has(key))continue; seen.add(key); if(r.dir!=='pos'&&r.dir!=='neg')continue;
-        const [bk]=benchOf(sym), re=reactionOf(closes(sym),closes(bk),day); rows.push({conf:r.conf,rel:r.rel,src:r.src||'reading',cat:e.cat,d1:versus(r.dir,re,'d1'),d5:versus(r.dir,re,'d5'),d20:versus(r.dir,re,'d20')})}}}
+        const [bk]=benchOf(sym), re=reactionOf(closes(sym),closes(bk),evDay(e,sym)||day); rows.push({conf:r.conf,rel:r.rel,src:r.src||'reading',cat:e.cat,d1:versus(r.dir,re,'d1'),d5:versus(r.dir,re,'d5'),d20:versus(r.dir,re,'d20')})}}}
   const tally=(L,k)=>{const o={n:L.length,same:0,opposite:0,flat:0,wait:0}; for(const r of L)if(o[r[k]]!=null)o[r[k]]++; const done=o.same+o.opposite; o.rate=done>=10?Math.round(o.same/done*100):null; return o};
   const group=(f,labels)=>Object.entries(labels).map(([k,he])=>{const L=rows.filter(r=>f(r)===k); return {k,he,d1:tally(L,'d1'),d5:tally(L,'d5'),d20:tally(L,'d20')}}).filter(g=>g.d1.n);
   return {at:now.toISOString(),from,n:rows.length,all:{d1:tally(rows,'d1'),d5:tally(rows,'d5'),d20:tally(rows,'d20')},

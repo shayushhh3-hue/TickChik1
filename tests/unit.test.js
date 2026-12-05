@@ -2842,7 +2842,7 @@ test('29.11 the record is fair (a market-wide call by its own move), names the w
   assert.equal(D.by.how.macro,undefined,'one macro call: under the group\'s minimum'); assert.equal(D.weak.type.product,0); assert.equal(D.strong.type.legal,100); assert.equal(D.weak.cert.interp,0);
   // the macro call rose 2% while the market rose more: by its own move it is right
   const one=newsScore(s,{now:new Date('2026-11-29T10:00:00Z'),minN:1}); assert.equal(one.by.how.macro.hitRel,100,'judged by its own move, not against the market');
-  setNewsRecord(D); const p=newsPrompt([{title:'x',sum:'',syms:['NVDA']}]); assert.match(p,/22\. הרקורד שלך/); assert.match(p,/product \(0\/100\)/); assert.match(p,/dir: unclear/);
+  setNewsRecord(D); const p=newsPrompt([{title:'x',sum:'',syms:['NVDA']}]); assert.match(p,/24\. הרקורד שלך/); assert.match(p,/product \(0\/100\)/); assert.match(p,/dir: unclear/);
   setNewsRecord(null); assert.doesNotMatch(newsPrompt([{title:'x',sum:'',syms:['NVDA']}]),/הרקורד שלך/);
 });
 

@@ -1,0 +1,160 @@
+// 5.12 (the owner's model of an event). Every event has five dimensions:
+//   direction  - positive or negative (the reading's own `dir`, as before);
+//   volume     - how big the event is: a mega event, a medium one, a routine one (from the reading's level);
+//   duration   - from the news until the effect fades or is already in the price. MEASURED, the event-study way: the
+//                asset's daily return against its benchmark (the abnormal return), beside its own usual day; the effect is
+//                "on" while the abnormal return or the volume is out of the usual, and a pattern's typical duration is the
+//                half-life of the abnormal move over its past events;
+//   attachment - how tied the event is to the asset. LEARNED from what the asset did on the days of earlier events of the
+//                same person, or of the same kind of tie (a 4% holding is not a 4% effect); a rule only until there are
+//                enough earlier events, and said to be a rule;
+//   catalysts  - through whom the event works: a chief executive, a public figure, a political actor (`who`).
+// Two kinds of sources: financial (a company's report or forecast) and news (a company, a state, the economy, wars).
+// And the goal: events gathered into patterns that return ("a chief executive's personal scandal"), because in the end
+// it is human behaviour. Everything measured here is a fact about the past, never a forecast, and the page says so.
+// The day an event is pinned to is the trading session that could first react to it, by the news' own minute: an article
+// after the close belongs to the next session (pinning it to its calendar day measured a move made BEFORE the news).
+import {ilParts, nyParts, NYSE_EARLY} from '../shared/market.js';
+
+export const BOOK_DOC='research/impactbook';   // under research/impact*: the management's alone (it names securities)
+export const PAT_HE={
+  earn_beat:'דוח טוב מהצפוי',earn_miss:'דוח חלש מהצפוי',guide_up:'החברה העלתה תחזית',guide_down:'החברה הורידה תחזית',
+  exec_change:'החלפת מנכ״ל או בכיר',exec_scandal:'שערורייה אישית של מנכ״ל או בכיר',exec_talk:'אמירה פומבית של מנכ״ל או בכיר',insider_trade:'בכיר קנה או מכר מניות',
+  deal_buyer:'החברה רוכשת חברה אחרת',deal_target:'הצעה לרכוש את החברה',contract_win:'חוזה או לקוח גדול',product_launch:'מוצר חדש',product_fail:'תקלה, ריקול או עיכוב במוצר',
+  legal_hit:'תביעה, חקירה או קנס',legal_win:'ניצחון משפטי או אישור רגולטורי',analyst_up:'אנליסטים העלו דירוג או יעד',analyst_down:'אנליסטים הורידו דירוג או יעד',
+  capital_raise:'גיוס הון או חוב',buyback_div:'רכישה עצמית או דיבידנד',layoffs:'פיטורים או צמצום',cyber:'פריצת סייבר או תקלה גדולה',strike:'שביתה או סכסוך עבודה',
+  rate_cut:'הורדת ריבית',rate_hike:'העלאת ריבית',rate_hold:'ריבית בלי שינוי',macro_high:'נתון מאקרו גבוה מהצפוי',macro_low:'נתון מאקרו נמוך מהצפוי',
+  tariff:'מכסים או הגבלות סחר',sanction:'סנקציות',war_up:'הסלמה צבאית',war_down:'הפסקת אש או הרגעה',politician_talk:'אמירה של פוליטיקאי או רגולטור',election:'בחירות או חילופי שלטון',
+  supply_shock:'פגיעה בשרשרת אספקה',commodity_shock:'זעזוע במחיר סחורה',disaster:'אסון טבע',peer_ipo:'הנפקה של חברה אחרת'};
+export const PATTERNS=Object.keys(PAT_HE);
+export const ROLE_HE={ceo:'מנכ״ל',exec:'בכיר או מייסד',politician:'שחקן פוליטי',regulator:'רגולטור או בנק מרכזי',investor:'משקיע או אנליסט',public:'דמות ציבורית',org:'החברה או הגוף עצמו'};
+export const ROLES=Object.keys(ROLE_HE);
+export const VOL_OF={crit:'mega',imp:'mid',watch:'routine',info:'routine'}, VOL_HE={mega:'מגה אירוע',mid:'אירוע בינוני',routine:'אירוע שגרתי'};
+export const SRC_HE={fin:'מקור פיננסי: דוח או תחזית של החברה',news:'מקור חדשותי'};
+export const ATT_HE={strong:'חיבור חזק',mid:'חיבור בינוני',weak:'חיבור חלש'};
+// the patterns of the whole market (no one company is their subject): measured on the market's own index
+const WIDE=new Set(['rate_cut','rate_hike','rate_hold','macro_high','macro_low','tariff','sanction','war_up','war_down','politician_talk','election','commodity_shock','disaster']);
+
+const str=(v,n)=>typeof v==='string'?v.replace(/\s+/g,' ').trim().slice(0,n):'';
+export const srcKindOf=x=>x&&(x.type==='earnings'||x.type==='guidance')?'fin':'news';
+export const volOf=level=>VOL_OF[level]||'routine';
+// the reader's answer, held to the closed lists
+export const cleanPat=v=>PATTERNS.includes(v)?v:null;
+export const cleanWho=v=>(Array.isArray(v)?v:[]).map(w=>w&&typeof w==='object'?{n:str(w.n,60),r:ROLES.includes(w.r)?w.r:'public'}:null).filter(w=>w&&w.n.length>=2)
+  .filter((w,i,A)=>A.findIndex(y=>y.n.toLowerCase()===w.n.toLowerCase())===i).slice(0,2);
+// a reading made before the patterns (or by the headline's words alone): the pattern from its kind, its direction and
+// plain words. Only where the kind and the direction say it; otherwise none
+const RX={scandal:/scandal|misconduct|harass|affair|arrest|indict|שערורי|הטרד|מעצר|כתב אישום/i,change:/resign|steps? down|appoint|names? new|new ceo|fired|ousted|successor|התפטר|מונה|מינוי|פוטר|עוזב|מחליף/i,
+  buyer:/\bacquires?\b|to acquire|to buy|buys\b|רוכשת|תרכוש/i,target:/to be acquired|takeover|buyout|offer for|bid for|הצעת רכש|הצעה לרכוש|נרכשת/i,cut:/\bcuts?\b|lower(s|ed)?\b|הוריד|הורדת|הפחית/i,
+  hike:/\bhikes?\b|raises?\b|העל/i,hold:/\bholds?\b|unchanged|steady|ללא שינוי|בלי שינוי|הותיר/i,tariff:/tariff|מכס/i,calm:/ceasefire|truce|peace (deal|talks)|הפסקת אש|הסכם שלום|רגיעה/i,
+  war:/\b(war|missiles?|air ?strikes?|invasion|attack)\b|מלחמה|טילים|תקיפה|פלישה/i,election:/election|בחירות/i};
+export function patOf(x,title=''){
+  if(!x)return null; if(cleanPat(x.pat))return x.pat; const t=`${title} ${x.he||''} ${x.what||''}`, d=x.dir, ty=x.type;
+  if(ty==='earnings')return d==='pos'?'earn_beat':d==='neg'?'earn_miss':null;
+  if(ty==='guidance')return d==='pos'?'guide_up':d==='neg'?'guide_down':null;
+  if(ty==='management')return RX.scandal.test(t)?'exec_scandal':RX.change.test(t)?'exec_change':null;
+  if(ty==='ma')return RX.target.test(t)?'deal_target':RX.buyer.test(t)?'deal_buyer':null;
+  if(ty==='legal'||ty==='regulation')return d==='neg'?'legal_hit':d==='pos'?'legal_win':null;
+  if(ty==='rating')return d==='pos'?'analyst_up':d==='neg'?'analyst_down':null;
+  if(ty==='contract')return 'contract_win';
+  if(ty==='product')return d==='neg'?'product_fail':'product_launch';
+  if(ty==='macro_rates')return RX.cut.test(t)?'rate_cut':RX.hike.test(t)?'rate_hike':RX.hold.test(t)?'rate_hold':null;
+  if(ty==='sanctions')return RX.tariff.test(t)?'tariff':'sanction';
+  if(ty==='geo')return RX.calm.test(t)?'war_down':RX.war.test(t)?'war_up':RX.election.test(t)?'election':null;
+  if(ty==='supply')return 'supply_shock';
+  return null;
+}
+
+// ---- the session an event belongs to: the market's own date at the news' minute; after the close, the next day (the
+// series of closes then finds the first trading day on or after it) ----
+export const isIL=sym=>/^TLV:|^\d{5,9}$/.test(String(sym||''));
+export function anchorDay(iso,il=false){
+  const t=new Date(iso); if(!iso||isNaN(t))return null; const p=il?ilParts(t):nyParts(t), m=p.h*60+p.min, close=il?(p.wd===5?14*60:17*60+30):(NYSE_EARLY.has(p.iso)?780:960);
+  return m<close?p.iso:new Date(Date.parse(p.iso+'T12:00:00Z')+864e5).toISOString().slice(0,10);
+}
+
+// ---- the event study of one asset around one day. k=0 is the asset's first close on or after the day. `ar[k]` is its
+// return that day less its benchmark's (the abnormal return, in percent; the plain return when no benchmark is given or
+// the benchmark did not trade that day), `sd` the spread of the same over the days before (the asset's usual day), and
+// `vr[k]` the volume against the twenty days before ----
+const r2=v=>Math.round(v*100)/100;
+export function arPath(C,B,day,{pre=60,post=20}={}){
+  if(!C||!Array.isArray(C.d)||!Array.isArray(C.c)||!day)return null; const d=C.d, c=C.c, i0=d.findIndex(x=>x>=day); if(i0<1)return null;
+  const bi=B&&Array.isArray(B.d)?new Map(B.d.map((x,i)=>[x,i])):null;
+  const ar=i=>{const a=+c[i-1], b=+c[i]; if(!(a>0&&b>0))return null; let r=(b/a-1)*100;
+    if(bi){const j=bi.get(d[i]), p=bi.get(d[i-1]); if(j!=null&&p!=null&&+B.c[j]>0&&+B.c[p]>0)r-=(B.c[j]/B.c[p]-1)*100} return r};
+  const P=[]; for(let i=Math.max(1,i0-pre);i<i0;i++){const v=ar(i); if(v!=null)P.push(v)}
+  let sd=null; if(P.length>=10){const m=P.reduce((t,v)=>t+v,0)/P.length; sd=Math.sqrt(P.reduce((t,v)=>t+(v-m)*(v-m),0)/P.length)}
+  const A=[]; for(let i=i0;i<d.length&&i<=i0+post;i++){const v=ar(i); if(v==null)break; A.push(r2(v))}
+  let vr=null; if(Array.isArray(C.v)){const pv=C.v.slice(Math.max(0,i0-20),i0).map(Number).filter(v=>v>0); if(pv.length>=10){const av=pv.reduce((t,v)=>t+v,0)/pv.length; vr=A.map((_,k)=>+C.v[i0+k]>0?r2(C.v[i0+k]/av):null)}}
+  return {day0:d[i0],sd:sd>0?r2(sd):null,ar:A,vr};
+}
+// how long the effect lasted for this asset: a day is "on" while the abnormal return is beyond one and a half of the
+// asset's usual day, or the volume beyond one and a half of its usual. The effect ends at the last such day before two
+// quiet days in a row. `wait`: no close after the event yet; `none`: nothing to measure against; `quiet`: no reaction out
+// of the usual on the first day; `on`: still out of the usual at the last close; `done`: faded after `days` trading days
+export function durationOf(P,{k=1.5}={}){
+  if(!P||!P.ar.length)return {state:'wait'}; if(!(P.sd>0))return {state:'none'};
+  const on=i=>Math.abs(P.ar[i])>=k*P.sd||!!(P.vr&&P.vr[i]>=1.5), n=P.ar.length;
+  if(!on(0))return {state:'quiet',days:0};
+  let last=0; for(let i=1;i<n;i++){if(on(i))last=i; else if(i-last>=2)return {state:'done',days:last+1}}
+  return {state:'on',days:n};
+}
+// the half-life of a pattern's abnormal move: z[k] is the average size of the abnormal return on day k in units of the
+// asset's usual day (a usual day is about 0.8). The first day (with a part of a day, by a straight line) on which the
+// part above the usual is half of what it was on day 0. null: no reaction above the usual, or not within the window
+const USUAL=0.8;
+export function halfLife(z){
+  const e0=(z[0]||0)-USUAL; if(!(e0>=0.3))return null;
+  for(let k=1;k<z.length;k++){const e=z[k]-USUAL; if(e<=e0/2){const p=z[k-1]-USUAL; return Math.round((k-1+(p-e0/2)/Math.max(1e-9,p-e))*10)/10}}
+  return null;
+}
+
+// ---- the book: what the archive of readings (research/newsarc) and the closes say about each pattern and each tie ----
+// One event about one asset on one day is one case, however many articles told it. A reading by the headline's words
+// alone is left out. `pats`: per pattern, from `minN` cases: how many, the size of the first day in usual days, the share
+// that rose against the benchmark, the average abnormal move of the first day and of the first five, the half-life.
+// `att`: per asset and tie ("h:" the kind of tie, "w:" a person), from three cases: the median size of the first day in
+// usual days. Facts about the past
+const med=L=>{const S=L.slice().sort((a,b)=>a-b), m=S.length>>1; return S.length%2?S[m]:(S[m-1]+S[m])/2};
+export const whoKey=n=>String(n||'').toLowerCase().replace(/[^a-z0-9֐-׿ ]+/g,' ').replace(/\s+/g,' ').trim();
+export function modelBook(store,{now=new Date(),arc='research/newsarc',minN=5,minAtt=3,post=10}={}){
+  const CL=new Map(), cl=k=>{if(!CL.has(k)){let d=null; try{d=store.getDoc('quotes/c_'+String(k).replace(':','_')).data}catch(e){} CL.set(k,d&&Array.isArray(d.d)&&Array.isArray(d.c)&&d.d.length>=12?d:null)} return CL.get(k)};
+  const bench=sym=>cl(isIL(sym)?'IDX:TA125':'IDX:SPX')||(isIL(sym)?null:cl('SPY'));
+  const G={}, A={}, seen=new Set(); let cases=0, first='';
+  const put=(pat,P)=>{if(!pat||!P||!(P.sd>0)||!P.ar.length)return; (G[pat]=G[pat]||[]).push(P)};
+  for(const r of store.listDocs(arc))for(const it of ((r.data||{}).items||[])){
+    if(!it||it.rules||it.kind==='move'||it.kind==='opinion'||!it.at)continue; const pat=it.pat||patOf(it), who=Array.isArray(it.who)?it.who:[];
+    const direct=(it.aff||[]).filter(z=>z&&z.how==='direct');
+    for(const z of (it.aff||[])){if(!z||!z.sym)continue; const C=cl(z.sym); if(!C)continue; const day=anchorDay(it.at,isIL(z.sym)); if(!day)continue;
+      const key=(it.ev||it.id)+'|'+z.sym+'|'+day; if(seen.has(key))continue; seen.add(key);
+      const P=arPath(C,bench(z.sym),day,{post}); if(!P||!(P.sd>0)||!P.ar.length)continue; cases++; if(!first||day<first)first=day;
+      const z0=Math.abs(P.ar[0])/P.sd; (A[z.sym+'|h:'+(z.how||'direct')]=A[z.sym+'|h:'+(z.how||'direct')]||[]).push(z0);
+      if(z.how==='direct'){for(const w of who){const k=whoKey(w&&w.n); if(k)(A[z.sym+'|w:'+k]=A[z.sym+'|w:'+k]||[]).push(z0)} put(pat,P)}}
+    // a pattern of the whole market with no company as its subject: the market's own index, its plain return
+    if(pat&&WIDE.has(pat)&&!direct.length){const il=(it.regions||[]).length===1&&it.regions[0]==='israel', bk=il?'IDX:TA125':'IDX:SPX', day=anchorDay(it.at,il), key=(it.ev||it.id)+'|'+bk+'|'+day;
+      if(day&&!seen.has(key)){seen.add(key); put(pat,arPath(cl(bk),null,day,{post}))}}}
+  const pats={}; for(const [k,L] of Object.entries(G)){if(L.length<minN)continue;
+    const z=[]; for(let i=0;i<=post;i++){const W=L.filter(P=>P.ar[i]!=null); if(W.length<minN)break; z.push(r2(W.reduce((t,P)=>t+Math.abs(P.ar[i])/P.sd,0)/W.length))}
+    const W5=L.filter(P=>P.ar.length>=5), avg=(W,f)=>W.length?r2(W.reduce((t,P)=>t+f(P),0)/W.length):null;
+    pats[k]={he:PAT_HE[k],n:L.length,z0:z[0],up:Math.round(L.filter(P=>P.ar[0]>0).length/L.length*100),ar1:avg(L,P=>P.ar[0]),...(W5.length>=minN?{n5:W5.length,car5:avg(W5,P=>P.ar.slice(0,5).reduce((t,v)=>t+v,0))}:{}),hl:halfLife(z),days:z.length-1,wide:WIDE.has(k)}}
+  const att={}; for(const [k,L] of Object.entries(A))if(L.length>=minAtt)att[k]={n:L.length,z:r2(med(L))};
+  return {at:now.toISOString(),since:first||null,cases,minN,pats,att};
+}
+
+// ---- one event against one asset, for the page: the attachment and the duration, each said with what it rests on ----
+const lvOf=z=>z>=2?'strong':z>=1.2?'mid':'weak';
+export function attachOf(book,sym,{who=[],how='direct',rel='direct',s=1}={}){
+  const T=(book&&book.att)||{};
+  for(const w of who){const a=T[sym+'|w:'+whoKey(w.n)]; if(a)return {lv:lvOf(a.z),by:'who',n:a.n,x:a.z,why:`נלמד מ-${a.n} אירועים קודמים של ${w.n}: ביום האירוע הנכס זז פי ${a.z} מיום רגיל שלו`}}
+  const a=T[sym+'|h:'+(rel==='direct'?'direct':how||'sector')];
+  if(a)return {lv:lvOf(a.z),by:'data',n:a.n,x:a.z,why:`נלמד מ-${a.n} אירועים קודמים עם אותו סוג קשר: ביום האירוע הנכס זז פי ${a.z} מיום רגיל שלו`};
+  return {lv:rel==='direct'?'strong':s>=2?'mid':'weak',by:'rule',why:'לפי סוג הקשר; עוד אין מספיק אירועים קודמים למדידה'};
+}
+const daysHe=n=>n===1?'יום מסחר אחד':`${n} ימי מסחר`;
+export function durOf(book,pat,C,B,day){
+  const P=arPath(C,B,day), d=durationOf(P), ps=pat&&book&&book.pats?book.pats[pat]:null;
+  const he=d.state==='done'?`דעכה אחרי ${daysHe(d.days)}`:d.state==='on'?(d.days>=21?'נמשכת יותר מחודש מסחר':`עדיין פעילה (${daysHe(d.days)} עד כה)`):d.state==='quiet'?'לא נראתה תגובה חריגה':'עוד לא נמדד';
+  const typ=ps&&ps.hl!=null?`בתבנית הזו התגובה נחלשת בחצי אחרי ${ps.hl<1?'פחות מיום מסחר':'כ-'+daysHe(Math.round(ps.hl))} (${ps.n} אירועים קודמים)`:'';
+  return {state:d.state,days:d.days==null?null:d.days,he,typ,...(P&&P.sd?{z0:P.ar.length?r2(Math.abs(P.ar[0])/P.sd):null,day0:P.day0}:{})};
+}
