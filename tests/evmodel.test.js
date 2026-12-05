@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import {Store} from '../server/store.js';
 import {anchorDay, arPath, durationOf, halfLife, patOf, cleanPat, cleanWho, modelBook, attachOf, durOf, srcKindOf, volOf, PATTERNS, PAT_HE} from '../server/evmodel.js';
 import {intraMove, intraTask, intraKey, INTRA_DOC} from '../server/intraday.js';
-import {cleanX, newsPrompt, newsArchive} from '../server/newsx.js';
+import {cleanX, newsPrompt, newsArchive, arcOutcomes, newsScore, ARC} from '../server/newsx.js';
 
 // 80 trading days (weekdays) from 2026-08-03; a quiet share that follows its index, with moves set by hand
 const days=(()=>{const out=[]; let t=Date.parse('2026-08-03T12:00:00Z'); while(out.length<80){const d=new Date(t); if(d.getUTCDay()>=1&&d.getUTCDay()<=5)out.push(d.toISOString().slice(0,10)); t+=864e5} return out})();
@@ -81,4 +81,15 @@ test('5.12 from the news\' own minute: the last price before it, half an hour, t
   calls=[]; await intraTask(s,{now,bars}); assert.deepEqual(calls,[],'measured once');
   const s2=new Store(':memory:'); s2.setDoc('research/impact',{events:[{k:'ev:x',first,rels:{NVDA:{rel:'direct'}}}]});
   const r2=await intraTask(s2,{now,bars:async()=>{throw Object.assign(new Error('HTTP 429'),{rate:true})}}); assert.equal(r2.stop,'rate-limited'); assert.equal(r2.measured,0);
+});
+
+test('5.12 the scoreboard by the minute of the news: news after the close is measured from that close, and an old measure is redone', ()=>{
+  const s=new Store(':memory:'), i=55, now=new Date(days[79]+'T20:00:00Z'), p=ARC+'/'+days[i].slice(0,7);   // the share rose 8% on the day, the news came after the close, the next day it fell 2%
+  s.setDoc('quotes/c_NVDA',series({[days[i]]:8,[days[i+1]]:-2}));
+  newsArchive(s,[{a:{id:'late',at:days[i]+'T21:30:00Z',title:'t',syms:['NVDA']},x:{he:'h',type:'earnings',level:'imp',dir:'pos',cert:'fact',aff:[{sym:'NVDA',how:'direct',dir:'pos'}]}}],{now});
+  const d=s.getDoc(p).data; d.items[0].out.NVDA={d0:days[i-1],p0:1,r1:8,r5:8,r20:8}; s.setDoc(p,d);   // as it was measured before: from the close before the day
+  arcOutcomes(s,{now}); const o=s.getDoc(p).data.items[0].out.NVDA;
+  assert.equal(o.d0,days[i],'the base is the close the news came after'); assert.equal(o.r1,-2); assert.equal(o.t,1);
+  const sc=newsScore(s,{now}); assert.equal(sc.calls,1); assert.equal(sc.h[1].hit,0,'"positive" was said, the share fell after it'); assert.equal(sc.recent[0].day,days[i],'shown by the day it was published');
+  assert.equal(arcOutcomes(s,{now}).filled,0,'measured once');
 });

@@ -18,7 +18,7 @@ import {fh, fhKey, fhNews} from './finnhub.js';
 import {xArticles} from './xfeed.js';
 import {fedNews} from './sources.js';
 import {coPick, worldTop} from './newspick.js';
-import {PATTERNS, PAT_HE, ROLES, cleanPat, cleanWho, patOf, modelBook, BOOK_DOC} from './evmodel.js';
+import {PATTERNS, PAT_HE, ROLES, cleanPat, cleanWho, patOf, modelBook, BOOK_DOC, anchorDay, isIL} from './evmodel.js';
 
 export const NEWSX_DOC='research/newsx';
 const DAY=864e5;
@@ -484,6 +484,8 @@ export function newsArchive(store,pairs,{now=new Date(),months=24}={}){
   for(const r of store.listDocs(ARC))if(!keep.has(r.id))store.deleteDoc(ARC+'/'+r.id);
   return {added};
 }
+// 5.12 (the owner: "כן, להעביר"): the day is the session the news belongs to by its own minute (anchorDay): news after the
+// close is measured from that close, not from the one before it. `t` marks a move measured so; one without it is redone
 // the move of a share after a day: the close before the day, and the changes after 1, 5 and 20 trading days (null until they exist)
 export function moveAfter(closes,day){
   const d=closes&&closes.d, c=closes&&closes.c; if(!d||!c||d.length<2)return null;
@@ -495,10 +497,10 @@ export function arcOutcomes(store,{now=new Date()}={}){
   const today=now.toISOString().slice(0,10), from=new Date(now.getTime()-60*DAY).toISOString().slice(0,7); let filled=0;
   const closes=new Map(), cl=sym=>{if(!closes.has(sym)){const d=store.getDoc('quotes/c_'+String(sym).replace(':','_')); closes.set(sym,d.exists&&d.data&&Array.isArray(d.data.d)?d.data:null)} return closes.get(sym)};
   for(const r of store.listDocs(ARC)){if(r.id<from)continue; const doc=r.data||{}; let touched=false;
-    for(const it of (doc.items||[])){const day=String(it.at).slice(0,10), age=(Date.parse(today)-Date.parse(day))/DAY, syms=[...new Set((it.aff||[]).map(z=>z.sym).concat(it.syms||[]))];
-      for(const sym of syms){const o=it.out[sym]; if(o&&(o.r20!=null||o.giveUp))continue; if(age<1)continue; const C=cl(sym); if(!C){if(age>45){it.out[sym]={giveUp:true}; touched=true} continue}
-        const m=moveAfter(C,day); if(!m){if(age>45){it.out[sym]={giveUp:true}; touched=true} continue}
-        if(!o||o.r1!==m.r1||o.r5!==m.r5||o.r20!==m.r20){it.out[sym]=m; touched=true; filled++}}}
+    for(const it of (doc.items||[])){const pub=String(it.at).slice(0,10), age=(Date.parse(today)-Date.parse(pub))/DAY, syms=[...new Set((it.aff||[]).map(z=>z.sym).concat(it.syms||[]))];
+      for(const sym of syms){const o=it.out[sym]; if(o&&(o.giveUp||(o.r20!=null&&o.t)))continue; if(age<1)continue; const C=cl(sym); if(!C){if(age>45){it.out[sym]={giveUp:true}; touched=true} continue}
+        const m=moveAfter(C,anchorDay(it.at,isIL(sym))||pub); if(!m){if(age>45&&!o){it.out[sym]={giveUp:true}; touched=true} continue}
+        m.t=1; if(!o||!o.t||o.r1!==m.r1||o.r5!==m.r5||o.r20!==m.r20){it.out[sym]=m; touched=true; filled++}}}
     if(touched)store.setDoc(ARC+'/'+r.id,{...doc,updatedAt:now.toISOString()},{silent:true})}
   return {filled};
 }
@@ -527,11 +529,11 @@ export function newsScore(store,{now=new Date(),mkt='SPY',minN=5}={}){
   const M=(()=>{try{const d=store.getDoc('quotes/c_'+mkt); return d.exists&&d.data&&Array.isArray(d.data.d)?d.data:null}catch(e){return null}})();
   const mktMove=(day,h)=>{if(!M)return null; const m=moveAfter(M,day); return m?m[rk(h)]:null};
   const calls=[], seen=new Set(); let rules=0, items=0, first='';
-  for(const r of store.listDocs(ARC)){for(const it of ((r.data||{}).items||[])){items++; const day=String(it.at||'').slice(0,10); if(!/^\d{4}-\d\d-\d\d$/.test(day))continue; if(!first||day<first)first=day;
+  for(const r of store.listDocs(ARC)){for(const it of ((r.data||{}).items||[])){items++; const pub=String(it.at||'').slice(0,10); if(!/^\d{4}-\d\d-\d\d$/.test(pub))continue; if(!first||pub<first)first=pub;
     for(const z of (it.aff||[])){if(!z||!['pos','neg'].includes(z.dir))continue; const o=(it.out||{})[z.sym]; if(!o||o.giveUp||o.r1==null)continue;
       if(it.rules){rules++; continue}
-      const k=(it.ev||it.id)+'|'+z.sym+'|'+day; if(seen.has(k))continue; seen.add(k);
-      calls.push({day,sym:z.sym,dir:z.dir,how:z.how||'direct',type:it.type||'other',level:it.level||'info',cert:it.cert||'est',he:String(it.he||'').slice(0,140),o,m:Object.fromEntries(H3.map(h=>[h,mktMove(day,h)]))})}}}
+      const day=o.t?anchorDay(it.at,isIL(z.sym))||pub:pub, k=(it.ev||it.id)+'|'+z.sym+'|'+day; if(seen.has(k))continue; seen.add(k);   // the market over the same days as the share
+      calls.push({day:pub,sym:z.sym,dir:z.dir,how:z.how||'direct',type:it.type||'other',level:it.level||'info',cert:it.cert||'est',he:String(it.he||'').slice(0,140),o,m:Object.fromEntries(H3.map(h=>[h,mktMove(day,h)]))})}}}
   const sgn=c=>c.dir==='pos'?1:-1, r2=v=>Math.round(v*100)/100, pct=(a,b)=>b?Math.round(a/b*100):null;
   const sum=(L,h)=>{const W=L.filter(c=>c.o[rk(h)]!=null); if(!W.length)return {n:0};
     const hit=W.filter(c=>sgn(c)*c.o[rk(h)]>0).length, up=W.filter(c=>c.o[rk(h)]>0).length, mv=W.reduce((t,c)=>t+sgn(c)*c.o[rk(h)],0)/W.length;
