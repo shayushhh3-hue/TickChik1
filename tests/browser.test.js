@@ -784,7 +784,7 @@ test('חיבור למציאות, the personal alerts: three levels by rules, one
     // התראות is the unread alerts that need attention
     const bub=await pg.evaluate(()=>({icons:!document.getElementById('stBub').hidden,bars:!!document.getElementById('stBars'),first:(document.querySelector('#alInbox .al-gh')||{}).textContent||'',
       rows:[...document.querySelectorAll('#alInbox .al-row')].map(r=>({k:r.dataset.alopen,lv:r.querySelector('.al-lv').textContent,un:r.classList.contains('un'),t:r.querySelector('.al-t').textContent,h:r.getBoundingClientRect().height})),
-      badge:(document.querySelector('#botbar [data-bb="alerts"] .bbadge')||{}).textContent||''}));
+      badge:(document.querySelector('#dHdBell .bbadge')||{}).textContent||''}));   // 1.12: the bell is in the header
     assert.equal(bub.icons,false,'no icons over צ׳יקו'); assert.equal(bub.bars,false,'no stories bars'); assert.match(bub.first,/^חדש שלא קראת/);
     assert.equal(bub.rows[0].lv,'קריטית'); assert.ok(bub.rows[0].un); assert.match(bub.rows[0].t,/אנבידיה/); assert.ok(bub.rows.every(r=>r.h>=44),'rows of 44px at least');
     assert.equal(bub.badge,String(bub.rows.filter(r=>r.un&&r.lv!=='לידיעה').length),'the count: '+JSON.stringify(bub));
@@ -887,7 +887,7 @@ test('the news in Hebrew at once: an article on the screen that צ׳יקו has n
     const sel=`#newsFeed .nwc[data-nid="${jid}"]`;
     // no English headline on the card, ever: a Hebrew line while it is read, then the reading
     const t0=await pg.evaluate(s=>{const c=document.querySelector(s); return c?(c.querySelector('h3')||c.querySelector('.nw-cs b')).textContent:''},sel);
-    assert.ok(!/JPMorgan names/.test(t0),'not the English headline: '+t0);
+    assert.match(t0,/^ידיעה מ-/,'a Hebrew line first, never the bare English headline (1.11: the original headline follows it): '+t0);
     await pg.waitForFunction(s=>{const c=document.querySelector(s); return c&&/ג׳יי\.פי מורגן מינתה/.test(c.textContent)},sel,{timeout:25000});
     const c=await pg.evaluate(s=>{const c=document.querySelector(s), d=c.querySelector('details.nw-cd'), w=c.querySelector('details.nwi'); if(d)d.open=true; if(w)w.open=true; return c.innerText.replace(/\s+/g,' ')},sel);
     assert.match(c,/על מי זה משפיע, ולמה/); assert.match(c,/JPM בתיק \d+% בחדשות ▲ השערה: לטובה/); assert.ok(seen.some(p=>p.includes('ARTICLES')&&p.includes('JPMorgan names new head')),'read on the server');
@@ -1541,7 +1541,9 @@ test('my portfolio: a holding is a card, on a phone and (29.11, the owner) on a 
 
 test('a new user: the portfolio first; the profile comes after it, with e-mail and phone offered (not required)',T,async t=>{
   if(skip())return t.skip('no browser');
-  const {ctx,pg}=await open(390,{who:'new',prompts:true}); await pg.waitForTimeout(3500);
+  // since 6dcb76e (2.12, the security review) a security that was just added shows its shared price only once the prices
+  // were written after it came in; the page asks for a price run after the save, and here that run writes them again
+  const {ctx,pg}=await open(390,{who:'new',prompts:true,route:(r,u)=>{if(u.includes('/api/prices')){store.setDoc('quotes/latest',store.getDoc('quotes/latest').data,{silent:true}); r.fulfill({status:200,contentType:'application/json',body:'{"ok":true}'}); return true}}}); await pg.waitForTimeout(3500);
   let s=await pg.evaluate(()=>({dlg:!document.getElementById('profDlg').hidden,fresh:document.getElementById('fresh').textContent,sugg:[...document.querySelectorAll('#anaSugg .sg')].map(x=>x.textContent)}));
   assert.equal(s.dlg,false,'no questions before there is a portfolio'); assert.match(s.fresh,/עוד אין כאן תיק/);
   await pg.evaluate(()=>{const t=document.getElementById('botTip'); if(t)t.hidden=true}); await pg.click('#botbar [data-bb="mine"]');
@@ -1713,7 +1715,7 @@ test('the look-back: a withdrawal is never "deposited"; more out than in is name
     let c=await card(); assert.match(c.dep,/^הופקד לחשבון₪19,200/,'deposits only: '+c.dep); assert.match(c.dep,/נמשכו ₪500 \(משיכה אחת\), נטו ₪18,700/); assert.match(c.txt,/משיכה מהחשבון/); assert.match(c.res,/על מה שהופקד נטו/);
     // more taken out than put in: no negative "deposited", no percent, and a note that it is probably misread
     put(500,40000); await ctx.close(); ({ctx,pg}=await open(390)); await tab(pg,'history'); await pg.waitForTimeout(400);
-    c=await card(); assert.match(c.dep,/^הופקד לחשבון₪19,200/); assert.match(c.dep,/נטו −₪21,300/); assert.match(c.res,/אין אחוז/); assert.match(c.txt,/כנראה הפקדות נקראו כמשיכות/);
+    c=await card(); assert.match(c.dep,/^הופקד לחשבון₪19,200/); assert.match(c.dep,/נטו −₪21,300/); assert.match(c.res,/לא ידוע/,'2.12: no result without a base'); assert.match(c.res,/חסרות ההפקדות או יתרת הפתיחה/); assert.match(c.txt,/כנראה הפקדות נקראו כמשיכות/);
   }finally{store.setDoc('history/main',H0,{silent:true})}
   assert.deepEqual(pg.errs,[]); await ctx.close();
 });
@@ -3547,7 +3549,7 @@ test('9.11 a security\'s page: the watch mark is a bookmark at the top-left (fil
   const vis=id=>pg.evaluate(id=>{const el=document.getElementById(id)||document.querySelector(id); return !!el&&!!el.offsetParent},id);
   assert.equal(await vis('hSearch'),false,'no heading over the page'); assert.equal(await vis('srchBox'),false,'no search box over the page'); assert.equal(await vis('[data-pane="search"]>.pgrows'),false,'no parts row over the page'); assert.equal(await vis('[data-pane="search"]>.pghead'),false,'11.11: nor the opening card');
   assert.equal(await vis('[data-pane="search"] .seccard>.sec-h'),false,'not the heading row with its icon either'); assert.equal(await vis('.hero .top .acts'),false,'nor the accounts row and the header buttons on a phone');
-  assert.ok(await pg.evaluate(()=>document.querySelector('#secPage .top').getBoundingClientRect().top<150),'the security starts right under the brand line');
+  assert.ok(await pg.evaluate(()=>{const s=document.querySelector('#secPage .stabs').getBoundingClientRect(), t=document.querySelector('#secPage .top').getBoundingClientRect(); return s.top<110&&t.top-s.bottom<=16}),'17.11: the tabs of the page right under the brand line, and the security right under them');
   const was=v.mark.on;
   await pg.click('#secMark'); await pg.waitForTimeout(800);
   const m2=await pg.evaluate(()=>{const b=document.getElementById('secMark'); return {on:b.classList.contains('on'),pressed:b.getAttribute('aria-pressed')}}); assert.equal(m2.on,!was,'the mark toggles'); assert.equal(m2.pressed,String(!was));
@@ -3726,7 +3728,7 @@ test('9.11 the home\'s header on a phone: the four buttons at the top-left on th
   try{
     await pg.evaluate(()=>window.scrollTo(0,0));
     const r=await pg.evaluate(()=>{const R=id=>document.getElementById(id).getBoundingClientRect(), top=document.querySelector('.hero .top');
-      const hd=document.getElementById('dHd'), hr=hd.getBoundingClientRect(), hb=['dHdMenu','dHdProf'].map(id=>{const b=R(id); return b.width>=24&&b.top>=0&&b.bottom<=hr.bottom+1});
+      const hd=document.getElementById('dHd'), hr=hd.getBoundingClientRect(), hb=['dHdProf','dHdBell'].map(id=>{const b=R(id); return b.width>=24&&b.top>=0&&b.bottom<=hr.bottom+1});
       return {top:top.getBoundingClientRect().height,tick:document.querySelector('.worth').getBoundingClientRect().top,hd:{bottom:Math.round(hr.bottom),name:hd.querySelector('.dhd-t').textContent,btns:hb},acct:R('acctSel').width,chips:getComputedStyle(document.getElementById('acctChips')).display,inCard:!!document.querySelector('#ovTabs #acctSel'),fresh:getComputedStyle(document.getElementById('fresh')).display,busy:document.getElementById('fresh').classList.contains('busy'),W:innerWidth,
         side:{ref:!!document.querySelector('#tabsbar .sbx #navRefresh'),upd:!!document.querySelector('#tabsbar .sbx #btnUpd'),th:!!document.querySelector('#tabsbar .sbx #btnTheme'),tape:!!document.querySelector('#tabsbar .sbx #btnTape'),acct:!!document.querySelector('#tabsbar .sbx #sbAcct #tcAcct'),mc:!!document.querySelector('#tabsbar #tcAcctMenu a[href="/admin"]')}}});
     // 11.11 (the owner): no wordmark row above the value card, no "⋯", no refresh and no account; all of them are in the side menu.
