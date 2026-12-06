@@ -7738,7 +7738,7 @@ function renderHealth(m){
   const sec=$('healthHome'); if(!sec)return;
   // 1.11: the sector part needs the list of securities (loaded lazily): drawn again once it is there, so the score never
   // comes out without its sector part just because the list was late
-  if(!SYMDB&&!renderHealth.asked){renderHealth.asked=true; try{loadSymDb().then(()=>{try{renderHealth(mAllNow())}catch(e){}})}catch(e){}}
+  if(!SYMDB&&!renderHealth.asked){renderHealth.asked=true; try{symdbLater(sec).then(()=>{try{renderHealth(mAllNow())}catch(e){}})}catch(e){}}
   const H=healthOf(m); renderHealth.H=H; if(!H){sec.hidden=true;return}
   sec.hidden=false; const ring=$('hRing'); ring.style.setProperty('--p',H.score); ring.style.setProperty('--c',H.lvl==='ok'?'var(--gain)':H.lvl==='warn'?'var(--warn-c)':'var(--loss)'); ring.setAttribute('aria-label',`${H.score} מתוך 100`);
   $('hNum').textContent=H.score; $('hLab').textContent=H.label; const low=H.parts.filter(x=>x.lvl!=='ok').sort((a,b)=>(1-b.s)*b.w-(1-a.s)*a.w);   // the parts that cost the most points first
@@ -8891,7 +8891,7 @@ const expBars=rows=>{const mx=Math.max(1,...rows.map(r=>r.w)); return `<div clas
 function renderExposure(m){
   const box=$('expBox'); if(!box||!m)return; EXPM=m;
   const secOf=k=>{try{const it=itemOf(k); return (it&&it.sec)||''}catch(e){return ''}};
-  if(!SYMDB&&!renderExposure.asked){renderExposure.asked=true; try{loadSymDb().then(()=>{try{renderExposure(EXPM)}catch(e){}})}catch(e){}}
+  if(!SYMDB&&!renderExposure.asked){renderExposure.asked=true; try{symdbLater(box).then(()=>{try{renderExposure(EXPM)}catch(e){}})}catch(e){}}
   const E=exposures(m,P,Q,secOf); if(!E){box.innerHTML='<div class="empty">אין עדיין תיק עם מחירים.</div>';return}
   const C=E.conc, cap=+((S.rules||{}).maxPos)||0;
   $('expSub').textContent=`${C.n} ניירות · ${ils(E.total)} · מחירים: ${Q.priceLabel||''}`;
@@ -15636,6 +15636,13 @@ function skMatch(q,sk){
   return 0;
 }
 
+// 5.12 (speed): a part that only refines its figure with the list of securities (700 KB, 12,000 rows: the health score's
+// sectors, the exposures) reads it at the first quiet moment after the page has loaded, or as soon as that part comes near
+// the screen, not in the middle of the first drawing; a screen that needs it (search, compare...) still reads it at once
+function symdbLater(el){return new Promise(ok=>{let done=false; const go=()=>{if(done)return; done=true; loadSymDb().then(ok,ok)};
+  try{if(el&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect(); go()}},{rootMargin:'1000px 0px'}); io.observe(el)}}catch(e){}
+  const idle=()=>{if(window.requestIdleCallback)requestIdleCallback(go,{timeout:2000}); else setTimeout(go,0)};
+  if(document.readyState==='complete')idle(); else addEventListener('load',idle,{once:true})})}
 function loadSymDb(){
   if(SYMLOAD)return SYMLOAD;
   SYMLOAD=(async()=>{
