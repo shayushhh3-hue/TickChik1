@@ -22,7 +22,8 @@ import {insidersTask} from './insiders.js';
 import {etfTask} from './etf.js';
 import {newsSyms} from './newsfeed.js';
 import {worldTask} from './worldnews.js';
-import {jobNote, healthCheck} from './health.js';
+import {jobNote, healthCheck, pullOff, PULLS} from './health.js';
+export {pullOff, PULLS};
 import {ipoTask} from './ipos.js';
 import {intraTask} from './intraday.js';
 
@@ -31,12 +32,17 @@ const impactSafe=(s,o)=>{try{impactTask(s,o)}catch(e){(o&&o.log||console.log)('i
 // 22.11: then the relation of each event to each asset, examined one asset at a time (server/impactrel.js: Claude, a few
 // events a run, a daily cap); a failure there leaves what stood before and never stops the alerts
 const impactRelSafe=async(s,o)=>{try{await impactRelRun(s,o)}catch(e){(o&&o.log||console.log)('impact relations failed:',e&&e.message||e)}};
+// 6.12 (the owner: "תכבה גם את משיכת הנתונים של השרת"): PULL_OFF=1 on the server and it asks no outside source on its own.
+// These jobs are not started by the clock or by the server itself (the management center's "run now" still starts one, by
+// name); the night keeps its daily point without the series; the page's requests for fresh figures are answered from what
+// is kept (server/index.js). What is saved stays as it is; the health of the data says "off" for them, not "bad"
+// (pullOff and PULLS are in server/health.js)
 export const SCHEDULE=[
   // prices: every 5 minutes while Tel Aviv or New York trades, every 15 minutes at all other hours (fund prices come out at
   // night), on the hour's :40 from 10:40 to 23:40 (closing prices), and four
   // catch-up runs on Saturday and Sunday (a close the source delivered late, PXRUN in shared/market.js)
   {name:'prices',  lane:'px', when:(p,d)=>pxDue(p,d), run:(s,o)=>pricesTask(s,o)},
-  {name:'nightly', when:p=>p.wd>=1&&p.wd<=5&&p.h===23&&p.min===50, run:(s,o)=>nightlyTask(s,o)},
+  {name:'nightly', when:p=>p.wd>=1&&p.wd<=5&&p.h===23&&p.min===50, run:(s,o)=>nightlyTask(s,{...o,pull:!pullOff()})},
   {name:'morning', when:p=>p.h===7&&p.min===50, run:(s,o)=>morningTask(s,o)},
   // 8.11: the same figures by every path, compared, after the night's daily point and series (server/consist.js)
   {name:'consist', when:p=>p.h===0&&p.min===30, run:(s,o)=>consistTask(s,o)},
@@ -94,7 +100,7 @@ export const SCHEDULE=[
 export const LIMIT={intra:3*60e3,ipos:3*60e3,consist:6*60e3,pressure:2*60e3,ilsyms:3*60e3,bench:3*60e3,pxwatch:60e3,prices:4*60e3,nightly:25*60e3,research:30*60e3,earnings:8*60e3,news:11*60e3,newsx:6*60e3,x:3*60e3,live:60e3};
 // 9.11: onRun(entry) hears every step of every run (server/admin/runs.js, "יומן ביצועים"): queued by hand, started, done,
 // failed, still running past its limit (and its end after that), and a due run dropped because the same job already waited
-export function startJobs(store,{log=console.log,every=20000,dataDir,limits=LIMIT,fallback=12*60e3,schedule=SCHEDULE,onRun=()=>{}}={}){
+export function startJobs(store,{log=console.log,every=20000,dataDir,limits=LIMIT,fallback=12*60e3,schedule=SCHEDULE,onRun=()=>{},paused=pullOff()?PULLS:null}={}){
   const done=new Set(), L={}, lane=n=>L[n]||(L[n]={queue:[],busy:false,cur:null}); let RID=0;
   const note=e=>{try{onRun({kind:'job',...e})}catch(x){}};
   const brief=v=>{if(!v||typeof v!=='object')return null; const k=Object.entries(v).filter(([,x])=>typeof x==='number'||typeof x==='string'&&x.length<40).slice(0,4).map(([a,b])=>`${a}: ${b}`); return k.length?k.join(' · '):null};
@@ -119,11 +125,11 @@ export function startJobs(store,{log=console.log,every=20000,dataDir,limits=LIMI
   // a job already waiting is not queued twice (prices every 5 minutes behind a slow job)
   const enqueue=(j,by)=>{const q=lane(j.lane||'main').queue; if(q.some(x=>x.name===j.name)){if(!by)note({name:j.name,state:'skipped',note:'המשימה כבר חיכתה בתור מהפעם הקודמת'}); return false} q.push(by?{...j,by}:j); if(by)note({name:j.name,state:'queued',by}); return true};
   const tick=()=>{const now=new Date(), p=ilParts(now); const slot=`${p.iso} ${p.h}:${p.min}`;
-    for(const j of schedule){const k=j.name+'@'+slot; if(!done.has(k)&&j.when(p,now)){done.add(k);enqueue(j)}}
+    for(const j of schedule){if(paused&&paused.has(j.name))continue; const k=j.name+'@'+slot; if(!done.has(k)&&j.when(p,now)){done.add(k);enqueue(j)}}
     if(done.size>500)for(const k of [...done].slice(0,250))done.delete(k);
     pump()};
   const iv=setInterval(tick,every); tick();
-  log('scheduler on: '+schedule.map(j=>j.name).join(', ')+' (Israel time)');
-  return {stop:()=>clearInterval(iv),run:(name,by)=>{const j=schedule.find(x=>x.name===name);if(!j)return false;enqueue(j,by);pump();return true},queue,
+  log('scheduler on: '+schedule.map(j=>j.name).join(', ')+' (Israel time)'+(paused?'; paused (PULL_OFF): '+schedule.filter(j=>paused.has(j.name)).map(j=>j.name).join(', '):''));
+  return {stop:()=>clearInterval(iv),run:(name,by)=>{const j=schedule.find(x=>x.name===name);if(!j||(paused&&paused.has(name)&&!by))return false;enqueue(j,by);pump();return true},queue,
     state:()=>({running:Object.values(L).map(q=>q.cur).filter(Boolean),queued:Object.values(L).flatMap(q=>q.queue.map(x=>x.name))})};
 }

@@ -10,6 +10,11 @@ import {fmpKey} from './fmp.js';
 import {mailReady, mailAllowed, MAIL_KINDS, mailAllowedFor, mailFromOwnDomain, kindsOf} from './mail.js';
 
 const H=36e5;
+// 6.12 PULL_OFF (server/jobs.js): the jobs that pull from outside, and the sources they feed. Switched off by the owner,
+// nothing is expected of them: "off", so no incident is opened and nobody is alerted about what was done on purpose
+export const pullOff=(e=process.env)=>/^(1|on|true|yes)$/i.test(String(e.PULL_OFF||'').trim());
+export const PULLS=new Set(['prices','research','etf','earnings','bench','ilsyms','ipos','pxwatch','news','newsx','world','intra','x','research-new']);
+const PULLED=new Set(['prices','maya','fx','rt','research','finnhub','fmp','sec','divs','news','newsx','x']);
 const meta=(store,k)=>{try{return JSON.parse(store.getMeta(k)||'null')}catch(e){return null}};
 const doc=(store,k)=>{try{const d=store.getDoc(k); return d.exists?d.data:null}catch(e){return null}};
 
@@ -74,6 +79,7 @@ export function sources(store,{env=process.env,now=new Date()}={}){
   // 8.11: the smoke test after the last deploy, and the weekly restore test of the backup copy (server/control.js)
   {const S=meta(store,'smoke'); if(S)out.push({key:'smoke',name:'בדיקת עשן אחרי הפריסה',max:24*60,ran:S.at,ok:!!S.ok,job:!S.ok,note:`גרסה ${S.version||'?'}: ${S.checks.filter(c=>c.ok).length} מתוך ${S.checks.length}${S.ok?'':' — '+S.checks.filter(c=>!c.ok).map(c=>`${c.name} (${c.note})`).join('; ')}`})}
   {const R=meta(store,'restoreTest'); out.push({key:'restore',name:'שחזור הגיבוי לבדיקה (שבועי)',max:8*24,ran:R&&R.at,ok:!!(R&&R.ok),job:!!(R&&!R.ok),note:R?(R.ok?`${R.file}: נפתח, ${R.docs} מסמכים, ${R.users} משתמשים${R.sealed===true?', העותק המוצפן נפתח':''}`:R.note||'נכשל'):'עוד לא רץ'})}
+  if(pullOff(env))for(const s of out){const m=/^(job|silent):(.+)$/.exec(s.key); if(m?PULLS.has(m[2]):PULLED.has(s.key)){s.off=true; delete s.job; s.note='מושהה: משיכת הנתונים כבויה (PULL_OFF)'}}
   return out;
 }
 

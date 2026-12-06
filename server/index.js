@@ -21,7 +21,7 @@ import {confirmSplits} from './fmp.js';
 import {yahooSearch, yahooChart, nasdaqQuote, tickerFor, mayaFund, mayaFundSeries} from '../shared/quotes.js';
 import {ipoTask, ipoStale} from './ipos.js';
 import {ilSymsFresh, ilSchedLoad, ilxOf} from './ilsyms.js';
-import {startJobs} from './jobs.js';
+import {startJobs, pullOff} from './jobs.js';
 import {runsSetup, runLog, deployOnStart} from './admin/runs.js';
 import {cspState, cspReport} from './csp.js';
 import {smokeOnStart, recheckOnStart, restoreOnStart} from './control.js';
@@ -591,11 +591,11 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   app.post('/api/selfcheck',needP('system'),(req,res)=>res.json(selfCheckNote(store,req.body||{})));
   // 4.11: what is inside the held funds, now (the page asks when a fund it shows has no holdings yet); once in ten minutes
   let etfLast=0, etfBusy=null;
-  app.post('/api/etf/refresh',needUser,async(req,res)=>{if(etfBusy||Date.now()-etfLast<10*60e3)return res.json({ok:true,cached:true}); etfLast=Date.now();
+  app.post('/api/etf/refresh',needUser,async(req,res)=>{if(pullOff()||etfBusy||Date.now()-etfLast<10*60e3)return res.json({ok:true,cached:true}); etfLast=Date.now();
     try{etfBusy=etfTask(store,{log}); const st=await etfBusy; res.json({ok:true,read:st.ok,none:st.none,fail:st.fail})}catch(e){res.status(502).json({error:{code:'upstream_error',message:String(e&&e.message||e)}})}finally{etfBusy=null}});
   app.post('/api/research/one',needUser,async(req,res)=>{const k=String((req.body||{}).sym||'').trim().toUpperCase().slice(0,16);
     if(!rsUsable(k))return res.status(400).json({error:'נייר לא מוכר'});
-    const last=RSONE.get(k); if(last&&Date.now()-last<20*60e3)return res.json({ok:true,cached:true});
+    const last=RSONE.get(k); if(pullOff()||(last&&Date.now()-last<20*60e3))return res.json({ok:true,cached:true});
     if(rsOneBusy)return res.status(429).json({error:'עדכון אחר רץ כרגע, נסה שוב בעוד רגע'});
     try{RSONE.set(k,Date.now()); rsOneBusy=researchTask(store,{only:[k],pause:0,budgetMs:60e3,log}); const st=await rsOneBusy; res.json({ok:st.ok>0,reports:st.reports||0,first:st.first||null})}
     catch(e){res.status(502).json({error:String(e&&e.message||e)})}finally{rsOneBusy=null}});
@@ -640,11 +640,12 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     try{res.json(impactPast(store,req.user,{from:String(req.query.from||''),to:String(req.query.to||'')}))}
     catch(e){log('impact past failed:',e&&e.stack||e); res.status(500).json({error:{code:'internal',message:'ההיסטוריה לא זמינה כרגע.'}})}});
   app.get('/api/news',needUser,async(req,res)=>{const k=String(req.query.sym||'').trim().toUpperCase().slice(0,16); if(!rsUsable(k))return res.status(400).json({error:'נייר לא מוכר'});
-    const c=NEWS.get(k); if(c&&Date.now()-c.at<30*60e3)return res.json({items:c.items,cached:true});
+    const c=NEWS.get(k); if(c&&Date.now()-c.at<30*60e3)return res.json({items:c.items,cached:true}); if(pullOff())return res.json({items:c?c.items:[],cached:true});
     try{const map=((store.getDoc('settings/main').data)||{}).symMap||{}; const items=await newsFor(rsTick(k,map)); NEWS.set(k,{at:Date.now(),items}); if(NEWS.size>300)NEWS.delete(NEWS.keys().next().value); res.json({items})}
     catch(e){res.status(502).json({error:'הכתבות לא זמינות כרגע: '+(e&&e.message||e)})}});
   app.post('/api/prices',needUser,async(req,res)=>{
     try{
+      if(pullOff())return res.json({ok:true,cached:true,paused:true});   // 6.12 PULL_OFF: the prices that are kept
       if(Date.now()-pxLast.at<3*60*1000&&pxLast.res){const {errors,...rest}=pxLast.res; return res.json({...(ownerLike(req.user)?pxLast.res:{...rest,errors:(errors||[]).length}),cached:true})}
       if(!pxBusy){let to; pxBusy=Promise.race([refreshQuotes(store,{log,reason:(ownerLike(req.user)?'owner':'friend')+': '+String((req.body||{}).reason||'').slice(0,80)}),new Promise((_,rej)=>{to=setTimeout(()=>rej(new Error('price update took too long')),120000)})]).finally(()=>{clearTimeout(to);pxBusy=null})}
       const r=await pxBusy; pxLast={at:Date.now(),res:r}; const {errors,...rest}=r; res.json({ok:true,...(ownerLike(req.user)?r:{...rest,errors:(errors||[]).length})});
@@ -740,9 +741,9 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===path.resolve(process.argv[1
   // no prices yet (a new server, or an import without them), or prices older than a quarter hour (a deploy): fetch them now
   // instead of waiting for the next run, so a change to the price sources reaches the page with the deploy that carries it
   {const q=store.getDoc('quotes/latest'); const age=q.exists&&q.data.updatedAt?Date.now()-new Date(q.data.updatedAt).getTime():Infinity;
-    if(!q.exists||age>15*60e3)setTimeout(()=>refreshQuotes(store,{log,reason:'הפעלת השרת'}).catch(e=>log('price update at start failed:',e.message)),5000);}
+    if((!q.exists||age>15*60e3)&&!pullOff())setTimeout(()=>refreshQuotes(store,{log,reason:'הפעלת השרת'}).catch(e=>log('price update at start failed:',e.message)),5000);}
   // 6.11: a split that came while the server was down, or before this check (SOXX, 5.11): found and applied at start
-  {const t=setTimeout(()=>{try{reconcileSplits(store,{log})}catch(e){log('splits at start failed:',e&&e.message)} confirmSplits(store,{log}).catch(()=>{})},40000); if(t&&t.unref)t.unref()}
+  {const t=setTimeout(()=>{try{reconcileSplits(store,{log})}catch(e){log('splits at start failed:',e&&e.message)} if(!pullOff())confirmSplits(store,{log}).catch(()=>{})},40000); if(t&&t.unref)t.unref()}
   // 29.10: the news and their readings older than an hour (a deploy in the middle of the day): gathered and read now,
   // so the screen does not wait for the next half hour
   {const j=app.locals.jobs, x=store.getDoc('research/newsx'); const age=x.exists&&x.data&&x.data.updatedAt?Date.now()-new Date(x.data.updatedAt).getTime():Infinity;

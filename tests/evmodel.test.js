@@ -100,3 +100,19 @@ test('6.12 AI_OFF: the server drops the key before anything can ask Claude', asy
     process.env.AI_OFF='0'; assert.equal(aiOff(),false); process.env.AI_OFF='1'; mk(); assert.equal(process.env.ANTHROPIC_API_KEY,undefined)}
   finally{for(const [n,v] of [['ANTHROPIC_API_KEY',was.k],['AI_OFF',was.o]]){if(v==null)delete process.env[n]; else process.env[n]=v}}
 });
+
+test('6.12 PULL_OFF: a pulling job is not started by the clock or by the server; by name from the management center it still is', async()=>{
+  const {startJobs, PULLS, pullOff, SCHEDULE}=await import('../server/jobs.js'), ran=[], lines=[], wait=()=>new Promise(r=>setTimeout(r,60));
+  const J=startJobs(new Store(':memory:'),{log:(...a)=>lines.push(a.join(' ')),every:1e9,paused:PULLS,schedule:[{name:'prices',when:()=>true,run:async()=>{ran.push('prices')}},{name:'backup',when:()=>true,run:async()=>{ran.push('backup')}}]});
+  await wait(); assert.deepEqual(ran,['backup']); assert.ok(lines.some(l=>/paused \(PULL_OFF\): prices$/.test(l)),lines.join(' | '));
+  assert.equal(J.run('prices'),false,'the server itself (a portfolio saved, a start)'); assert.equal(J.run('prices','שי'),true); await wait(); assert.deepEqual(ran,['backup','prices']); J.stop();
+  assert.equal(pullOff({PULL_OFF:'1'}),true); assert.equal(pullOff({}),false); assert.equal(pullOff({PULL_OFF:'0'}),false);
+  assert.ok([...PULLS].every(n=>SCHEDULE.some(j=>j.name===n)),'every paused name is a job'); for(const n of ['nightly','morning','backup','live','consist','monthly','weekly'])assert.ok(!PULLS.has(n),n+' stays');
+});
+
+test('6.12 PULL_OFF: the health of the data says "off" for what was paused, so no incident is opened about it', async()=>{
+  const {healthCheck}=await import('../server/health.js'), s=new Store(':memory:'), now=new Date('2026-12-08T12:00:00Z');
+  s.setDoc('quotes/latest',{updatedAt:'2026-12-06T18:00:00Z',prices:{NVDA:1}}); s.setMeta('jobs',JSON.stringify({prices:{ok:false,at:'2026-12-06T18:00:00Z',err:'x'},backup:{ok:false,at:'2026-12-06T18:00:00Z',err:'x'}}));
+  const of=(env,k)=>healthCheck(s,{env,now,save:false}).items.find(i=>i.key===k).state;
+  assert.notEqual(of({},'prices'),'off'); assert.equal(of({PULL_OFF:'1'},'prices'),'off'); assert.equal(of({PULL_OFF:'1'},'job:prices'),'off'); assert.equal(of({PULL_OFF:'1'},'job:backup'),'bad','a backup that failed is still a fault');
+});

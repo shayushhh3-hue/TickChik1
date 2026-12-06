@@ -23,13 +23,14 @@ const ownerUser=store=>{const o=store.users().find(u=>u.role==='owner'); return 
 export async function pricesTask(store,{log,reason='שעתי'}={}){const r=await refreshQuotes(store,{log,reason}); try{await confirmSplits(store,{log})}catch(e){} return r}   // 8.11: a split found is checked with FMP
 
 // 23:50: the day's point (by the page), the close series of held and followed securities, the US snapshot for search
-export async function nightlyTask(store,{log,maxSeries=160}={}){
+export async function nightlyTask(store,{log,maxSeries=160,pull=true}={}){
   const docs=ownerDocs(store), now=new Date();
   if(docs['portfolio/main']&&docs['quotes/latest']){
     const {writes,errs}=await withPage(docs,ownerUser(store),async pg=>{await pg.evaluate(()=>document.getElementById('tab_history').click());await pg.waitForTimeout(2500);return true});
     if(errs.length)log('page errors:',errs.slice(0,3).join(' | '));
     log(`daily point: ${await applyWrites(store,writes,p=>p==='history/daily')} write(s)`);
   }else log('no portfolio or quotes yet; the daily point waits');
+  if(!pull){log('close series: paused (PULL_OFF)'); return}   // 6.12: the daily point is the server's own; the series are pulled
   // 25.10: everybody's holdings (the owner's and the guests'), funds and index trackers too: the control tab's "moves
   // together" and "shakes the portfolio" need a series for every one of them
   const held=((docs['portfolio/main']||{}).positions||[]).map(x=>x.sym);
