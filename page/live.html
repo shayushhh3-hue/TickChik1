@@ -1200,6 +1200,7 @@ svg.rq-i{flex:none;width:24px;height:24px;color:var(--muted)} .rq.good svg.rq-i{
 .sk-row{display:flex;align-items:center;gap:12px;padding:10px 4px;width:100%;box-sizing:border-box}
 .sk-list{display:none} .wrap.skel .sk-list{display:block} .wrap.skel #holdSec>.panel.scroll{display:none}
 .wrap.skel #bSoon:empty{display:none}
+.wrap.skel table.pf,.wrap.skel #pfTot{display:none} .wrap.skel #cashSum{visibility:hidden}   /* 6.12: "עדיין אין אחזקות" is not true of a portfolio that is on its way */
 .wrap.skel #wChS{visibility:hidden}   /* "הגרף יתמלא בסוף החודש הראשון" is not true of a portfolio that is still on its way */
 /* 5.12 (speed: the home does not jump while it builds): until the script has chosen a screen, the screens below the header are not shown half-built; while the chart's history is on its way, the chart and its row keep their place */
 body:not([data-page]) #mainc>:not(#hero){visibility:hidden}
@@ -6308,6 +6309,7 @@ html body #secPage .stabs button,html body #secPage .sectools .ccsw.ccsw button{
           <thead><tr><th>סימול</th><th>שם</th><th>חשבון</th><th>כמות</th><th>מטבע</th><th>עלות כוללת ₪</th><th>עלות כוללת $</th><th>מחיר בדוח</th><th>קבוצה</th><th></th></tr></thead>
           <tbody id="pfRows"><tr><td colspan="10" class="empty">עדיין אין אחזקות. העלה דוח או הוסף שורה.</td></tr></tbody>
         </table>
+        <div class="sk-list" aria-hidden="true"><div class="sk-row"><div class="sk sk-c"></div><div class="sk-t"><div class="sk sk-a"></div><div class="sk sk-b"></div></div><div class="sk sk-n"></div></div><div class="sk-row"><div class="sk sk-c"></div><div class="sk-t"><div class="sk sk-a"></div><div class="sk sk-b"></div></div><div class="sk sk-n"></div></div><div class="sk-row"><div class="sk sk-c"></div><div class="sk-t"><div class="sk sk-a"></div><div class="sk sk-b"></div></div><div class="sk sk-n"></div></div><div class="sk-row"><div class="sk sk-c"></div><div class="sk-t"><div class="sk sk-a"></div><div class="sk sk-b"></div></div><div class="sk sk-n"></div></div></div>
         <button type="button" class="lnk pf-all-b" id="pfAllB" hidden></button>
         <p class="sub" id="pfTot" style="margin-top:8px"></p>
         <div class="dup" id="grpHint" hidden></div>
@@ -13490,7 +13492,7 @@ function renderMine(force){
   const fixOf=p=>FIXED.size?FIXED.get(p.acct+'|'+canonSym(p.sym,p.name)):null;
   try{renderRecon()}catch(e){} try{renderSDiff()}catch(e){console.error(e)} try{renderFillWiz()}catch(e){console.error(e)}
   try{const H=groupHints(DRAFT), el=$('grpHint'); if(el){el.hidden=!H.length; el.innerHTML=H.length?`<b>קבוצה לפי הנייר:</b> ${H.map(h=>`${esc(h.sym)} מסומן "טכנולוגיה"; לפי הנייר עצמו: <b>${esc(GROUPS[h.g])}</b>`).join(' · ')}. <button type="button" class="lnk" id="grpApply"${canWrite?'':' disabled'}>לסמן לפי הנייר</button> <span class="nm">(ואז לשמור; הקבוצה היא שלך לשנות)</span>`:''}}catch(e){}
-  {const n=$('mvN'); if(n)n.textContent=DRAFT.positions.length||''; if(!MV_SET)mvSet(DRAFT.positions.length?'hold':'type','',true)}
+  {const n=$('mvN'); if(n)n.textContent=DRAFT.positions.length||''; if(!MV_SET)mvSet(DRAFT.positions.length||!PFK?'hold':'type','',true)}   // 6.12: "בוא נבנה את התיק שלך" only once the portfolio answered and is empty (on a slow line it stood open for a moment over a portfolio that was on its way)
   $('pfRows').innerHTML=DRAFT.positions.length?DRAFT.positions.map((p,i)=>{const fx=fixOf(p), fl=fx?(fx.kind==='doubt'?'לבדיקה':'תוקן'):''; const pc=pfHue(p.sym), cls=[fx?'fixed':'',p.sym?'':'open blank'].filter(Boolean).join(' '); return `<tr${cls?` class="${cls}"`:''}${fx?` title="${esc(fl+': '+fx.t)}"`:''}${p.sym?` style="--pc:${pc}" data-acct="${esc(p.acct)}"`:''}>
     <td data-l="סימול"><input class="s" data-pf="sym" data-i="${i}" value="${nv(p.sym)}" aria-label="סימול" maxlength="12"${dis}>${fx?`<span class="flag">${fl}</span>`:''}${p.extra&&isManualRow(p)?'<span class="flag pick" title="הכמות בשורה הזו נוספה ביד, בנוסף לשורה מהדוח של אותו נייר. הסרה של השורה הזו לא נוגעת בשורה מהדוח; דוח חדש של החשבון יחליף את שתיהן">נוסף ידנית, בנוסף לדוח</span>':p.src==='pick'?'<span class="flag pick" title="סומן ביד בסימון המהיר; דוח או צילום של החשבון יחליפו את הכמות">סומן ידנית</span>':''}</td>
     <td data-l="שם" class="pfn"><input class="t" data-pf="name" data-i="${i}" value="${nv(p.name)}" aria-label="שם" placeholder="שם החברה (לא חובה)" maxlength="60"${dis}></td>
@@ -21268,6 +21270,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-06.4',at:'2026-12-06',k:'fix',t:'מסך "תיק" בזמן טעינה',d:'בחיבור איטי, מסך "תיק" הציג לרגע את "בוא נבנה את התיק שלך" גם למי שכבר יש לו תיק. עכשיו מופיעות שם צורות אפורות עד שהאחזקות מגיעות.',go:'mine'},
   {v:'2026-12-06.3',at:'2026-12-06',k:'fix',t:'הבית לא קופץ בזמן שהוא נבנה',d:'בפתיחת האתר בטלפון, כרטיס השווי והגרף שומרים את המקום שלהם עד שהנתונים מגיעים, כך שהמסך לא זז מתחת לאצבע. המסך שמתקבל בסוף זהה לקודם.',go:'ov'},
   {v:'2026-12-06.2',at:'2026-12-06',k:'change',t:'פתיחה עם פחות המתנה לשרת',d:'בפתיחת האתר הגרפים של כל האחזקות מגיעים עכשיו בבקשה אחת לשרת, במקום שלוש בקשות לכל נייר: בתיק של 12 ניירות, 30 בקשות במקום 88. רשימת הניירות לחיפוש נטענת רגע אחרי שהדף עלה ולא באמצע. שום מספר ושום מסך לא השתנו.'},
   {v:'2026-12-06.1',at:'2026-12-06',k:'change',t:'לחיצות ומעבר בין מסכים מהירים יותר',d:'עד עכשיו כל לחיצה ציירה מחדש את כל המסכים, גם את אלה שלא מוצגים. עכשיו מצויר מיד רק המסך שמולך, והשאר מתעדכנים ברקע או ברגע שפותחים אותם. המספרים והמסכים עצמם לא השתנו.',go:'ov'},

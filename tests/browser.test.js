@@ -5526,6 +5526,12 @@ test('5.12 "בטל" after a purchase is marked or cancelled and the note\'s time
     assert.deepEqual(await shapes(),{skel:true,rows:4,table:false,busy:true});
     await pg.waitForFunction(()=>/[₪$]\d/.test(document.getElementById('kTotal')?.textContent||''),null,{timeout:60000}); await ctx.unroute('**/*',slow);
     assert.deepEqual(await shapes(),{skel:false,rows:0,table:true,busy:false},'and they leave when it arrives');
+    // 6.12: "התיק שלי" on the same slow connection: the shapes, never "בוא נבנה את התיק שלך" over a portfolio that is on its way
+    await ctx.route('**/*',slow); await pg.click('#botbar [data-bb="mine"]'); await pg.waitForTimeout(300); await pg.goto(U); await pg.waitForFunction(()=>document.querySelector('.wrap.skel')&&!document.getElementById('tcGate'),null,{timeout:60000});
+    const mine=()=>pg.evaluate(()=>{const sec=document.querySelector('[data-pane="mine"] section'), vis=e=>!!(e&&e.offsetParent); return {page:document.body.dataset.page,view:sec.dataset.mvv,wizard:vis(document.getElementById('pickBox')),table:vis(document.querySelector('table.pf')),rows:[...sec.querySelectorAll('.sk-list .sk-row')].filter(vis).length}});
+    assert.deepEqual(await mine(),{page:'mine',view:'hold',wizard:false,table:false,rows:4});
+    await pg.waitForFunction(()=>/[₪$]\d/.test(document.getElementById('kTotal')?.textContent||'')&&!document.querySelector('.wrap.skel'),null,{timeout:60000});
+    assert.deepEqual(await mine(),{page:'mine',view:'hold',wizard:false,table:true,rows:0}); await ctx.unroute('**/*',slow); await pg.click('#botbar [data-bb="overview"]'); await pg.waitForTimeout(300);
     // the holdings' currency: the filled pill slides to the new choice
     const an=await pg.evaluate(async()=>{const b=document.querySelector('[data-hc="usd"]'); b.click(); let n=0; for(let i=0;i<25&&!n;i++){await new Promise(r=>requestAnimationFrame(r)); n=b.getAnimations().filter(a=>!a.transitionProperty).length} const r={pressed:b.getAttribute('aria-pressed'),n}; document.querySelector('[data-hc="ils"]').click(); return r});
     assert.deepEqual(an,{pressed:'true',n:1});
