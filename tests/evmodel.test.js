@@ -93,3 +93,10 @@ test('5.12 the scoreboard by the minute of the news: news after the close is mea
   const sc=newsScore(s,{now}); assert.equal(sc.calls,1); assert.equal(sc.h[1].hit,0,'"positive" was said, the share fell after it'); assert.equal(sc.recent[0].day,days[i],'shown by the day it was published');
   assert.equal(arcOutcomes(s,{now}).filled,0,'measured once');
 });
+
+test('6.12 AI_OFF: the server drops the key before anything can ask Claude', async()=>{
+  const {createApp, aiOff}=await import('../server/index.js'), was={k:process.env.ANTHROPIC_API_KEY,o:process.env.AI_OFF}, mk=()=>createApp({store:new Store(':memory:'),siteDir:new URL('../site',import.meta.url).pathname,jobs:false});
+  try{process.env.ANTHROPIC_API_KEY='sk-test'; delete process.env.AI_OFF; mk(); assert.equal(process.env.ANTHROPIC_API_KEY,'sk-test','unset: the key stays');
+    process.env.AI_OFF='0'; assert.equal(aiOff(),false); process.env.AI_OFF='1'; mk(); assert.equal(process.env.ANTHROPIC_API_KEY,undefined)}
+  finally{for(const [n,v] of [['ANTHROPIC_API_KEY',was.k],['AI_OFF',was.o]]){if(v==null)delete process.env[n]; else process.env[n]=v}}
+});

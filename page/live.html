@@ -5047,7 +5047,6 @@ html body .pane #sqRes .scr-sec .sres.sres{background:none!important;border:0!im
 html body .pane #sqRes .scr-gap.scr-gap{background:var(--tile)!important;border:0!important;border-radius:12px!important;padding:10px 12px!important;margin:0 0 10px!important}
 html body .pane #sqRes .scr-gap.scr-gap p{margin:0!important;color:var(--tile-ink)!important;font-weight:500}
 .scr-disc{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
-html body .pane #sqRes .scr-fitl .sit .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body .pane #sqRes .scr-pe .chip[hidden]{display:none!important}
 /* 2.12 (accessibility, the owner: "every button at least 44px"): the research's small targets; the watch button keeps its
    look and gets a larger touch area around it */
@@ -21270,6 +21269,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-06.6',at:'2026-12-06',k:'change',t:'צ׳יקו וקריאת החדשות כבויים כרגע',d:'בעל האתר כיבה בינתיים את צ׳יקו ואת קריאת הכתבות. שאלות לצ׳יקו וקריאה של דף בנק לא זמינות, והכתבות מסווגות לפי הכותרת בלבד. המחירים, הדוחות ושאר המסכים עובדים כרגיל.',go:'news'},
+  {v:'2026-12-06.5',at:'2026-12-06',k:'fix',t:'מחקר: שם ארוך לא נחתך בטלפון',d:'ברשימת "עומדות הכי טוב בכללים שלך", שם חברה ארוך נחתך במסך צר, ודווקא בתחילתו. עכשיו הוא יורד לשורה שנייה, כמו בשאר הרשימות באתר.',go:'srch'},
   {v:'2026-12-06.4',at:'2026-12-06',k:'fix',t:'מסך "תיק" בזמן טעינה',d:'בחיבור איטי, מסך "תיק" הציג לרגע את "בוא נבנה את התיק שלך" גם למי שכבר יש לו תיק. עכשיו מופיעות שם צורות אפורות עד שהאחזקות מגיעות.',go:'mine'},
   {v:'2026-12-06.3',at:'2026-12-06',k:'fix',t:'הבית לא קופץ בזמן שהוא נבנה',d:'בפתיחת האתר בטלפון, כרטיס השווי והגרף שומרים את המקום שלהם עד שהנתונים מגיעים, כך שהמסך לא זז מתחת לאצבע. המסך שמתקבל בסוף זהה לקודם.',go:'ov'},
   {v:'2026-12-06.2',at:'2026-12-06',k:'change',t:'פתיחה עם פחות המתנה לשרת',d:'בפתיחת האתר הגרפים של כל האחזקות מגיעים עכשיו בבקשה אחת לשרת, במקום שלוש בקשות לכל נייר: בתיק של 12 ניירות, 30 בקשות במקום 88. רשימת הניירות לחיפוש נטענת רגע אחרי שהדף עלה ולא באמצע. שום מספר ושום מסך לא השתנו.'},

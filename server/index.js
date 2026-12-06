@@ -75,7 +75,11 @@ const AI_MAX_TOKENS=8192, AI_MAX_TURNS=12, AI_MAX_IMAGES=12, AI_MAX_SYSTEM=4000,
 const AI_MAX_TOKENS_FILES=32000, AI_FILE_TIMEOUT=12*60*1000, AI_FILE_BUDGET=14*60*1000;
 const log=(...a)=>console.log(new Date().toISOString().slice(11,19),...a);
 
+// 6.12 (the owner: "תכבה גם את צ'יקו"): AI_OFF=1 on the server and nothing here asks Claude at all. Every caller already
+// has its way without a key (צ׳יקו says it is off, the readings go by rules), so the key is dropped once, before any of them
+export const aiOff=(e=process.env)=>/^(1|on|true|yes)$/i.test(String(e.AI_OFF||'').trim());
 export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMail}={}){
+  if(aiOff())delete env.ANTHROPIC_API_KEY;
   const app=express();
   // 1.11: the management center's tables (audit, sign-ins, activity, counters) and the counters' store
   adminSchema(store); setCounterStore(store); meterYahoo(store); if(!store.getMeta('countersSince'))store.setMeta('countersSince',JSON.stringify(new Date().toISOString()));
@@ -360,7 +364,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
 
   // ---- צ׳יקו: the page's צ׳יקו request, with the server's key ----
   // Claude's errors in plain Hebrew, so the page can say what is wrong (and the owner can fix it in Railway)
-  const NOKEY='צ׳יקו לא מחובר: חסר המשתנה ANTHROPIC_API_KEY ב-Railway.';
+  const NOKEY=aiOff()?'צ׳יקו כבוי כרגע (AI_OFF ב-Railway).':'צ׳יקו לא מחובר: חסר המשתנה ANTHROPIC_API_KEY ב-Railway.';
   // a problem in the site's own set-up (no key, no credit, a key or a model that Anthropic refuses): the owner gets the
   // details, a partner a plain line, since nothing in their own account can fix it (marked site:true until it is sent)
   const SITE_ERR='צ׳יקו לא זמין באתר כרגע, בגלל הגדרה בצד של האתר. כדאי לספר לבעל האתר.';
