@@ -5031,6 +5031,8 @@ html body .scr-cat.scr-cat .scr-ic.scr-emb svg{width:24px;height:24px;color:inhe
 html body .scr-cat.scr-cat.miss .scr-ic.scr-emb{opacity:.55}
 /* on a phone the emblem beside the name: twelve sectors in about half the height */
 @media (max-width:759px){html body .scr-cat.scr-cat{flex-direction:row!important;align-items:center!important;padding:10px!important} html body .scr-cat.scr-cat .scr-ic.scr-emb{width:40px!important;height:40px!important;border-radius:12px}}
+/* 6.12: under 360px the name beside the symbol had no room and broke mid-word ("טכנולוגי/ה"); there the symbol sits over the name */
+@media (max-width:359px){html body .scr-cat.scr-cat{flex-direction:column!important;align-items:flex-start!important}}
 /* 2.12 (the owner: the tabs "מחקר שוק, דירוג, השוואה" to look right): every screen's tab row at the 44px the rest keeps */
 html body .pane>.pgrows.pgrows .chip.chip{min-height:44px!important}
 html body [data-pane="search"]>.pgrows.pgrows>.subtabs>.chip.chip{flex:1 1 0!important;justify-content:center;text-align:center}
@@ -21269,6 +21271,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-06.7',at:'2026-12-06',k:'fix',t:'מחקר: שמות הענפים בטלפון צר',d:'במסך צר במיוחד, שמות של ענפים כמו "טכנולוגיה" ו"תקשורת" נשברו באמצע המילה. עכשיו הסמל מופיע מעל השם, והשם נשאר שלם.',go:'srch'},
   {v:'2026-12-06.6',at:'2026-12-06',k:'change',t:'צ׳יקו וקריאת החדשות כבויים כרגע',d:'בעל האתר כיבה בינתיים את צ׳יקו ואת קריאת הכתבות. שאלות לצ׳יקו וקריאה של דף בנק לא זמינות, והכתבות מסווגות לפי הכותרת בלבד. המחירים, הדוחות ושאר המסכים עובדים כרגיל.',go:'news'},
   {v:'2026-12-06.5',at:'2026-12-06',k:'fix',t:'מחקר: שם ארוך לא נחתך בטלפון',d:'ברשימת "עומדות הכי טוב בכללים שלך", שם חברה ארוך נחתך במסך צר, ודווקא בתחילתו. עכשיו הוא יורד לשורה שנייה, כמו בשאר הרשימות באתר.',go:'srch'},
   {v:'2026-12-06.4',at:'2026-12-06',k:'fix',t:'מסך "תיק" בזמן טעינה',d:'בחיבור איטי, מסך "תיק" הציג לרגע את "בוא נבנה את התיק שלך" גם למי שכבר יש לו תיק. עכשיו מופיעות שם צורות אפורות עד שהאחזקות מגיעות.',go:'mine'},

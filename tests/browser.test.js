@@ -1912,7 +1912,9 @@ test('small screens: nothing important is cut off at 320px, no control under 24p
   if(skip())return t.skip('no browser');
   {const {ctx,pg}=await open(320); const cut=[];
     for(const tb of ['overview','mine','plan','forecast','risk','search','history','settings']){await tab(pg,tb); await pg.waitForTimeout(500);
-      cut.push(...await pg.evaluate(()=>[...document.querySelectorAll('[data-pane]:not([hidden]) *, .hero *')].filter(e=>{const c=getComputedStyle(e);return e.tagName!=='INPUT'&&c.textOverflow==='ellipsis'&&e.scrollWidth>e.clientWidth+1&&e.getBoundingClientRect().width>0&&!e.classList.contains('agp')}).map(e=>e.id||e.className)))}
+      cut.push(...await pg.evaluate(()=>[...document.querySelectorAll('[data-pane]:not([hidden]) *, .hero *')].filter(e=>{const c=getComputedStyle(e);return e.tagName!=='INPUT'&&c.textOverflow==='ellipsis'&&e.scrollWidth>e.clientWidth+1&&e.getBoundingClientRect().width>0&&!e.classList.contains('agp')}).map(e=>e.id||e.className)))
+      // 6.12: a sector's name in research is not broken in the middle of a word
+      cut.push(...await pg.evaluate(()=>[...document.querySelectorAll('[data-pane]:not([hidden]) .scr-cat .sc-t>b')].flatMap(b=>{const n=b.firstChild, out=[]; for(const m of n.data.matchAll(/\S+/g)){const g=document.createRange(); g.setStart(n,m.index); g.setEnd(n,m.index+m[0].length); if(new Set([...g.getClientRects()].map(q=>Math.round(q.top))).size>1)out.push('broken: '+m[0])} return out})))}
     assert.deepEqual(cut,[]); await ctx.close()}
   {const {ctx,pg}=await open(390); const small=[];
     for(const tb of ['overview','mine','plan','forecast','risk','history','settings']){await tab(pg,tb); await pg.waitForTimeout(500);
