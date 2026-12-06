@@ -7878,7 +7878,7 @@ function render(){
   try{let sel=$('acctSel'); const top=document.querySelector('.worth .wtop'); if(!sel&&top){sel=document.createElement('select'); sel.id='acctSel'; sel.className='acctsel'; sel.setAttribute('aria-label','חשבון'); top.appendChild(sel)}
     if(sel){const want=Object.keys(ACCTS).map(k=>`<option value="${k}">${ACCTS[k]}</option>`).join(''); if(sel.innerHTML!==want)sel.innerHTML=want; sel.value=KV==='all'?acct:'all'; sel.hidden=Object.keys(ACCTS).length<2}}catch(e){}
   try{document.querySelector('.wrap').classList.toggle('kvf',KV!=='all')}catch(e){}
-  try{fillInputs()}catch(e){console.error(e)} try{renderMine()}catch(e){console.error(e)} try{renderMonths()}catch(e){}
+  try{fillInputs()}catch(e){console.error(e)} try{if(!dDirty)DRAFT=draftFromP()}catch(e){} scrPart(['mine','settings'],'mine',()=>renderMine()); try{renderMonths()}catch(e){}
   if(!P||!Q){return}
   setTimeout(fillPeriods,0); setTimeout(renderCatalog,0);
   const m=model(P,Q,acct,acct==='all'?planAdj():planAdjFor(acct)), R=S.rules;
@@ -8034,19 +8034,23 @@ function render(){
     const b=$('holdAll'); if(sec&&b){const more=trs.length>5; sec.classList.toggle('top',!HOLDALL); b.hidden=!more; b.setAttribute('aria-expanded',String(HOLDALL)); b.textContent=HOLDALL?'להציג פחות ›':`הצג הכל (${trs.filter(tr=>!tr.classList.contains('cashrow')).length} ניירות) ‹`;   // 5.11: the securities, as the line above counts them (the cash row is not one)
       if(sec.classList.contains('top')){let last=null; for(const tr of $('rows').querySelectorAll('tr')){if(tr.classList.contains('sec')){last=tr; tr.classList.remove('xtra')} else if(last&&!tr.classList.contains('xtra'))last=null} // a kind heading whose rows are all hidden hides too
         for(const h of $('rows').querySelectorAll('tr.sec')){let nx=h.nextElementSibling, any=false; while(nx&&!nx.classList.contains('sec')){if(!nx.classList.contains('xtra')){any=true;break} nx=nx.nextElementSibling} h.classList.toggle('xtra',!any)}}}}
-  renderPlan(mAllNow());
-  try{renderRatings(m)}catch(e){console.error(e)}
-  try{renderCands(m)}catch(e){console.error(e)}
-  try{renderCharts(m)}catch(e){console.error(e)}
-  try{renderHistory()}catch(e){console.error(e)} try{renderTimeline()}catch(e){}
+  // 5.12: each screen's own parts, in the order they were always drawn; at once on their own screen, otherwise they wait
+  // (scrPart). renderTrend stays: the home's chart is drawn from its points. EXPM (the goal's tax reads the profit from it)
+  // is set here, no longer only when the exposure is drawn
+  EXPM=m;
+  scrPart(['plan','forecast'],'plan',()=>renderPlan(mAllNow()));
+  scrPart(['ratings'],'ratings',()=>renderRatings(m));
+  scrPart(['watch'],'cands',()=>renderCands(m));
+  scrPart(['mix'],'charts',()=>renderCharts(m));
+  scrPart(['history'],'history',()=>renderHistory()); scrPart(['history'],'timeline',()=>renderTimeline());
   try{renderTrend()}catch(e){console.error(e)}
-  try{renderDecomp()}catch(e){console.error(e)}
-  try{renderFees()}catch(e){console.error(e)} try{renderBench()}catch(e){} try{renderTax()}catch(e){} try{renderDD()}catch(e){}
-  try{renderProfile(m)}catch(e){console.error(e)}
-  try{renderDivGot(m)}catch(e){} renderDividends(m); try{renderDivAhead(m)}catch(e){console.error(e)} try{renderDivCalc(m)}catch(e){} try{renderFxCalc()}catch(e){}
-  try{renderRisk(m)}catch(e){console.error(e)}
-  try{renderComove(m)}catch(e){console.error(e)}
-  try{renderExposure(m)}catch(e){} try{renderStress(m)}catch(e){} try{renderSim()}catch(e){console.error(e)} try{renderTm()}catch(e){console.error(e)}
+  scrPart(['history'],'decomp',()=>renderDecomp());
+  scrPart(['history'],'fees',()=>renderFees()); scrPart(['history'],'bench',()=>renderBench()); scrPart(['history'],'tax',()=>renderTax()); scrPart(['history','settings'],'dd',()=>renderDD());
+  scrPart(['ratings'],'profile',()=>renderProfile(m));
+  scrPart(['forecast'],'divgot',()=>renderDivGot(m)); scrPart(['forecast'],'divs',()=>renderDividends(m)); scrPart(['forecast'],'divahead',()=>renderDivAhead(m)); scrPart(['forecast'],'divcalc',()=>renderDivCalc(m)); scrPart(['forecast'],'fxcalc',()=>renderFxCalc());
+  scrPart(['risk'],'risk',()=>renderRisk(m));
+  scrPart(['risk'],'comove',()=>renderComove(m));
+  scrPart(['mix'],'exposure',()=>renderExposure(m)); scrPart(['risk'],'stress',()=>renderStress(m)); scrPart(['risk'],'sim',()=>renderSim()); scrPart(['risk'],'tm',()=>renderTm());
   if(document.body.dataset.page==='state'){try{renderState()}catch(e){}}
 
   // allocation
@@ -9898,6 +9902,16 @@ const IDXNAME=/מדד|S&P|ת"א|תל אביב|MSCI|נאסד"ק|נאסדק|NASDAQ
 const isCore=p=>S.coreOv&&S.coreOv[p.sym]!=null?!!S.coreOv[p.sym]:CORE_AUTO.has(p.sym)||(NUMSYM.test(p.sym)&&IDXNAME.test(p.name||''));
 const nn=(x,cls)=>`<span class="n${cls?' '+cls:''}">${x}</span>`;
 // 30.10: the documents that arrive together at load draw the page once (each used to draw all of it again)
+// 5.12 (the owner: "כן, להמשיך"): a part of the page that belongs to one screen is drawn at once only while that screen is
+// the one shown. On any other screen it waits: until its screen is opened (showTab draws it before the screen is seen), or
+// until the browser is idle (so a hidden screen is still up to date a moment later, for whatever reads it). A newer draw
+// of the same part replaces the one that waits. Every tap used to draw all the screens before the page could answer
+const RWAIT=new Map(); let RIDLE=0;
+const scrIdle=(cb,ms)=>window.requestIdleCallback?requestIdleCallback(cb,{timeout:1500}):setTimeout(cb,ms);
+function scrRun(k){const w=RWAIT.get(k); if(!w)return; RWAIT.delete(k); try{w[1]()}catch(e){console.error(e)}}
+function scrDrain(d){RIDLE=0; for(const k of [...RWAIT.keys()]){scrRun(k); if(RWAIT.size&&!(d&&d.timeRemaining&&d.timeRemaining()>6)){RIDLE=scrIdle(scrDrain,0); return}}}
+function scrPart(panes,k,fn){if(panes.includes(document.body.dataset.page)){RWAIT.delete(k); try{fn()}catch(e){console.error(e)} return} RWAIT.set(k,[panes,fn]); if(!RIDLE)RIDLE=scrIdle(scrDrain,120)}
+function scrShow(t){for(const [k,w] of [...RWAIT])if(w[0].includes(t))scrRun(k)}
 let RSOON=0; function renderLater(){if(RSOON)return; RSOON=setTimeout(()=>{RSOON=0; try{render()}catch(e){console.error(e)}},30)}
 function renderBrief(m,A){
   const R=S.rules, L=[], nCrit=A.filter(a=>a[0]==='crit').length, nWarn=A.filter(a=>a[0]==='warn').length;
@@ -17614,6 +17628,7 @@ function showTab(t,user){const y0=window.scrollY;
   {const hb=$('tab_'+navGroup(t));if(hb)hb.setAttribute('aria-selected','true')}
   try{bbSync(t)}catch(e){}
   for(const s of document.querySelectorAll('[data-pane]'))s.hidden=s.dataset.pane!==t;
+  try{if(t!=='plan'&&t!=='forecast'&&t!=='history')scrShow(t)}catch(e){}   // 5.12: the parts that waited for this screen (those three draw themselves a few lines down)
   if(t!=='mine')try{addPgLeave()}catch(e){}   // 29.11: the add page, once saved, closes when the screen is left
   try{subTabs(t)}catch(e){} try{if(PARTS[t])ptSet(t,PTV[t])}catch(e){}
   try{stickH()}catch(e){}
@@ -21236,6 +21251,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-06.1',at:'2026-12-06',k:'change',t:'לחיצות ומעבר בין מסכים מהירים יותר',d:'עד עכשיו כל לחיצה ציירה מחדש את כל המסכים, גם את אלה שלא מוצגים. עכשיו מצויר מיד רק המסך שמולך, והשאר מתעדכנים ברקע או ברגע שפותחים אותם. המספרים והמסכים עצמם לא השתנו.',go:'ov'},
   {v:'2026-12-05.8',at:'2026-12-05',k:'change',t:'מסך הכניסה נפתח מהר',d:'מי שלא מחובר מקבל עכשיו רק את מסך הכניסה, בלי כל האתר מאחוריו: בערך פי שמונה פחות להוריד, והטופס מופיע תוך שנייה גם בטלפון. המסך נראה בדיוק כמו קודם, ואחרי הכניסה האתר נטען כרגיל.'},
   {v:'2026-12-05.7',at:'2026-12-05',k:'add',t:'"בטל" בכל סימון בתוכנית, ופתיחה רגועה יותר',d:'סימנת קנייה, או ביטלת קנייה או הפקדה בתוכנית? למטה מופיעה הודעה עם "בטל", ועיגול קטן מראה כמה זמן היא נשארת. כשהדף נפתח, צורות אפורות מחזיקות את המקום של השווי וההחזקות עד שהתיק והמחירים מגיעים. ובבוררים (למשל ₪ / $) הבחירה מחליקה למקומה.',go:'plan'},
   {v:'2026-12-05.6',at:'2026-12-05',k:'change',t:'לוח הציונים של החדשות נמדד מרגע הידיעה',d:'עד היום ידיעה שיצאה אחרי סגירת המסחר נבדקה מול תנועה של המניה שקרתה עוד לפניה. מעכשיו היא נמדדת מהסגירה של אותו יום והלאה. כל הלוח חושב מחדש כך, ולכן המספרים בו יכולים להשתנות.',go:'news'},
