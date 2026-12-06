@@ -1201,6 +1201,10 @@ svg.rq-i{flex:none;width:24px;height:24px;color:var(--muted)} .rq.good svg.rq-i{
 .sk-list{display:none} .wrap.skel .sk-list{display:block} .wrap.skel #holdSec>.panel.scroll{display:none}
 .wrap.skel #bSoon:empty{display:none}
 .wrap.skel #wChS{visibility:hidden}   /* "הגרף יתמלא בסוף החודש הראשון" is not true of a portfolio that is still on its way */
+/* 5.12 (speed: the home does not jump while it builds): until the script has chosen a screen, the screens below the header are not shown half-built; while the chart's history is on its way, the chart and its row keep their place */
+body:not([data-page]) #mainc>:not(#hero){visibility:hidden}
+body.home-clean #wChart.wch-wait~#wchH .wch-rg[hidden]{display:flex!important;visibility:hidden} body.home-clean #wChart.wch-wait~#wchH #wChR{min-height:38px}
+body.home-clean .wrap.skel #kKpis[hidden],body.home-clean .wrap.skel #kPnlK[hidden]{display:block!important;visibility:hidden;height:18px}
 .sk-t{flex:1;display:grid;gap:8px}
 .sk-c{flex:none;width:38px;height:38px;border-radius:50%}
 .sk-a{width:55%;height:12px} .sk-b{width:32%;height:10px} .sk-n{flex:none;width:64px;height:14px}
@@ -7845,7 +7849,10 @@ async function cashBackOffer(){if(CASHBACK_BUSY||!canWrite||!P||!HS||!Q||typeof 
   catch(e){console.error(e)} finally{CASHBACK_BUSY=false}}
 // 5.12: while the portfolio or the prices are on their way, the value and the holdings are grey shapes, not "—" and an
 // empty table (not for someone who has no portfolio yet: the welcome is drawn for them)
-function skelSync(){const w=document.querySelector('.wrap'), on=!(P&&Q)&&!(PFK&&!P); if(!w||w.classList.contains('skel')===on)return; w.classList.toggle('skel',on);
+function skelSync(){const w=document.querySelector('.wrap'), on=!(P&&Q)&&!(PFK&&!P);
+  // 5.12: a phone's clean card is drawn in its own order already while it waits (it was rearranged when the portfolio came)
+  if(on&&PHONE.matches&&homeStyle()==='clean'&&!document.body.classList.contains('home-clean')){document.body.classList.add('home-clean'); try{homeLayout()}catch(e){}}
+  if(!w||w.classList.contains('skel')===on)return; w.classList.toggle('skel',on);
   const m=$('mainc'); if(m)m.setAttribute('aria-busy',on?'true':'false')}
 // 5.12: among pills that are one choice, the filled pill slides from the old choice to the new one, once and short (not
 // with reduced motion, not for a choice marked without a fill, and only along one line of the same group). The page marks
@@ -9557,19 +9564,22 @@ document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest)return
   if(t.closest('#sbOutNo')){q.hidden=true; b.setAttribute('aria-expanded','false'); try{b.focus({preventScroll:true})}catch(x){} return}
   if(t.closest('#sbOutYes')){const y=$('sbOutYes'); if(!window.__tc||!window.__tc.signOut){$('sbOutWho').textContent='אין חשבון מחובר בתצוגה הזו.'; return} y.disabled=true; y.textContent='מתנתק…'; window.__tc.signOut()}});
 (function acctBoot(){const mv=()=>{const a=$('tcAcct'), h=$('sbAcct'); if(a&&h&&a.parentElement!==h){h.appendChild(a); const b=$('tcAcctBtn'); if(b)b.setAttribute('aria-label','החשבון שלי וניהול')}}; if(document.readyState==='loading')addEventListener('DOMContentLoaded',mv); else mv(); setTimeout(mv,600); setTimeout(mv,2500)})();
+// the home chart's width and height (the clean card on a phone: the scale on the left, taller)
+const wchSize=(svg,box)=>{const W=Math.max(140,svg.clientWidth||box.clientWidth||320), slim=W<300, cp=!slim&&PHONE.matches&&document.body.classList.contains('home-clean'); return [W,slim,cp,slim?110:cp?172:W<560?150:180]};
 function renderWChart(){
   const box=$('wChart'), svg=$('wChS'); if(!box||!svg)return;
   if(KV!=='all'){box.hidden=true; return}   // 1.12: a chart of the whole portfolio under "שווי המניות" read as a contradiction
   if(PHONE.matches&&homeStyle()==='clean'&&(WR===0.25||WR===6||WR===24))WR=WR===0.25?1:WR===6?12:0;
-  const P0=wPts(); box.hidden=false; box.classList.toggle('wch-empty',P0.length<2);   // 11.11: the clean card leaves the value the width while there is no line yet
+  const P0=wPts(), wait=P0.length<2&&(HS===null||DY===null); box.hidden=false; box.classList.toggle('wch-empty',P0.length<2&&!wait); box.classList.toggle('wch-wait',wait);   // 11.11: the clean card leaves the value the width while there is no line yet
   {let any=false; for(const b of document.querySelectorAll('[data-wr]')){const r=+b.dataset.wr; b.hidden=r>0&&WSPAN<=r; if(r>0&&!b.hidden)any=true; b.setAttribute('aria-pressed',String(r===WRE()))}
     const g=document.querySelector('#wchH .wch-rg'); if(g)g.hidden=!any}
   {const n=$('wChN'); if(n){n.textContent=KV!=='all'?'הגרף מציג את שווי כל התיק: עוד אין היסטוריה חודשית נפרדת ל'+(KV==='fund'?'קרנות':'מניות')+'.':''; n.hidden=KV==='all'}}
+  if(wait){WCP=null;WSIG=''; svg.innerHTML=''; svg.setAttribute('viewBox','0 0 320 60'); svg.style.height=wchSize(svg,box)[3]+'px'; const r=$('wChR'); if(r)r.textContent=''; return}   // 5.12: the history is on its way: the chart's place, empty (the empty chart's shape, so its width comes out as before)
   if(P0.length<2){WCP=null;WSIG=''; svg.innerHTML=''; svg.setAttribute('viewBox','0 0 320 60'); svg.innerHTML='<text x="160" y="34" font-size="13" style="fill:var(--muted)" text-anchor="middle" font-family="var(--sans)">הגרף יתמלא בסוף החודש הראשון של '+(acct==='all'?'התיק':esc(acctName(acct)))+'</text>'; const r=$('wChR'); if(r)r.textContent=''; return}
   if(document.body.dataset.page&&document.body.dataset.page!=='overview')return;   // drawn when the home screen shows
   // 28.10: the mock-up's chart: a mint-to-violet area under a violet line, the labels in the page's muted ink; narrow
   // (beside the figure on a phone) it is a clean sparkline without the price scale
-  const W=Math.max(140,svg.clientWidth||box.clientWidth||320), slim=W<300, cp=!slim&&PHONE.matches&&document.body.classList.contains('home-clean'), H=slim?110:cp?172:W<560?150:180, L=slim?6:cp?50:8, R=slim||cp?10:48,   /* 12.11 (the owner): in the clean card the scale on the left */ T=10, B=slim?18:24;   // 9.11: lower, the scale on the right   // 9.11: taller: the chart is the main thing on the home
+  const [W,slim,cp,H]=wchSize(svg,box), L=slim?6:cp?50:8, R=slim||cp?10:48,   /* 12.11 (the owner): in the clean card the scale on the left */ T=10, B=slim?18:24;   // 9.11: lower, the scale on the right   // 9.11: taller: the chart is the main thing on the home
   // 28.10: beside the portfolio, the same deposits put into the S&P 500 on the same days (the whole portfolio only, when
   // the deposits have days and the index has a price for every point): the gap between the lines is how the choices did
   try{benchLoad()}catch(e){}
@@ -21258,6 +21268,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-06.3',at:'2026-12-06',k:'fix',t:'הבית לא קופץ בזמן שהוא נבנה',d:'בפתיחת האתר בטלפון, כרטיס השווי והגרף שומרים את המקום שלהם עד שהנתונים מגיעים, כך שהמסך לא זז מתחת לאצבע. המסך שמתקבל בסוף זהה לקודם.',go:'ov'},
   {v:'2026-12-06.2',at:'2026-12-06',k:'change',t:'פתיחה עם פחות המתנה לשרת',d:'בפתיחת האתר הגרפים של כל האחזקות מגיעים עכשיו בבקשה אחת לשרת, במקום שלוש בקשות לכל נייר: בתיק של 12 ניירות, 30 בקשות במקום 88. רשימת הניירות לחיפוש נטענת רגע אחרי שהדף עלה ולא באמצע. שום מספר ושום מסך לא השתנו.'},
   {v:'2026-12-06.1',at:'2026-12-06',k:'change',t:'לחיצות ומעבר בין מסכים מהירים יותר',d:'עד עכשיו כל לחיצה ציירה מחדש את כל המסכים, גם את אלה שלא מוצגים. עכשיו מצויר מיד רק המסך שמולך, והשאר מתעדכנים ברקע או ברגע שפותחים אותם. המספרים והמסכים עצמם לא השתנו.',go:'ov'},
   {v:'2026-12-05.8',at:'2026-12-05',k:'change',t:'מסך הכניסה נפתח מהר',d:'מי שלא מחובר מקבל עכשיו רק את מסך הכניסה, בלי כל האתר מאחוריו: בערך פי שמונה פחות להוריד, והטופס מופיע תוך שנייה גם בטלפון. המסך נראה בדיוק כמו קודם, ואחרי הכניסה האתר נטען כרגיל.'},
