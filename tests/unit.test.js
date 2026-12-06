@@ -676,6 +676,28 @@ test('5.12 speed: "/" without a session is the light sign-in page; signed in, or
   }finally{srv.close(); fs.rmSync(dir,{recursive:true,force:true})}
 });
 
+test('5.12 speed: many documents in one request, each answered as /api/db/doc answers it alone; a slow one is left for later',async()=>{
+  const os=await import('node:os');
+  const store=new Store(':memory:'), o=store.addUser({email:'o5@example.com',password:'owner-pass-1',role:'owner'}), f=store.addUser({email:'f5@example.com',password:'friend-pass-1',role:'friend'});
+  store.setDoc('portfolio/main',{positions:[{sym:'MSFT',qty:1}]}); store.setDoc(`data/users/${f.id}/portfolio`,{positions:[{sym:'KO',qty:2}]}); store.setDoc('research/pressure',{x:1});
+  const {createApp}=await import('../server/index.js'); const app=createApp({store,siteDir:os.tmpdir(),jobs:false});
+  const srv=await new Promise(r=>{const s=app.listen(0,'127.0.0.1',()=>r(s))}); const base='http://127.0.0.1:'+srv.address().port;
+  const so=store.newSession(o.id,'t'), sf=store.newSession(f.id,'t');
+  const get=(p,sid)=>fetch(base+p,{headers:sid?{cookie:'tc_sid='+sid}:{}}).then(async r=>({s:r.status,j:await r.json()}));
+  const many=L=>'/api/db/docs?paths='+encodeURIComponent(L.join(','));
+  try{
+    const r=await get(many(['portfolio/main','research/pressure','quotes/c_ZZZQ','research/bench','bad path']),so); assert.equal(r.s,200);
+    for(const p of ['portfolio/main','research/pressure']){const one=await get('/api/db/doc?path='+encodeURIComponent(p),so); assert.deepEqual(r.j.docs[p],{s:one.s,b:one.j},p)}
+    assert.deepEqual(r.j.docs['quotes/c_ZZZQ'].b,{later:true},'a chart to fetch from outside: asked alone'); assert.deepEqual(r.j.docs['research/bench'].b,{later:true});
+    assert.equal(r.j.docs['bad path'].s,400);
+    // a partner: their own documents, never another's or the owner's alone
+    const f1=await get(many([`data/users/${f.id}/portfolio`,`data/users/${o.id}/portfolio`,'research/pressure']),sf);
+    assert.equal(f1.j.docs[`data/users/${f.id}/portfolio`].s,200); assert.equal(f1.j.docs[`data/users/${o.id}/portfolio`].s,403); assert.equal(f1.j.docs['research/pressure'].s,403);
+    assert.equal((await get(many(['portfolio/main']))).s,401,'signed out');
+    assert.equal((await get('/api/db/docs?paths=',so)).s,400); assert.equal((await get(many(Array.from({length:61},(_,i)=>'quotes/c_A'+i)),so)).s,400);
+  }finally{srv.close()}
+});
+
 test('jobs: one that hangs does not hold the queue; a job already waiting is not queued twice',async()=>{
   const {startJobs}=await import('../server/jobs.js'); const ran=[], lines=[];
   const J=startJobs(new Store(':memory:'),{log:(...a)=>lines.push(a.join(' ')),every:1e9,limits:{slow:150},schedule:[

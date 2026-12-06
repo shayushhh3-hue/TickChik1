@@ -286,13 +286,21 @@ export async function boot(){
   try{const b=me.owner?null:'data/users/'+me.id+'/', L=b?['portfolio','settings','plan','history','daily','pulse'].map(n=>b+n):['portfolio/main','settings/main','plan/main','history/main','history/daily','alerts/pulse'];
     for(const p of [...L,'quotes/latest','history/prices'])PREF.set(p,{at:Date.now(),pr:call('GET','/db/doc?path='+enc(p)).catch(()=>null)})}catch(e){}
   const pref=async p=>{const x=PREF.get(p); if(!x)return null; PREF.delete(p); return Date.now()-x.at<10000?await x.pr:null};
+  // 5.12 (speed): the reads the page asks for in one moment (a chart's three documents for each holding, at opening) go as
+  // one request; a document the server leaves for later, one that failed, or a batch that failed is asked for alone, as before
+  const one=p=>call('GET','/db/doc?path='+enc(p));
+  let BQ=null;
+  const read=p=>{if(!BQ){BQ=new Map(); setTimeout(()=>{const q=[...BQ]; BQ=null;
+      for(let i=0;i<q.length;i+=40){const part=q.slice(i,i+40); if(part.length===1){one(part[0][0]).then(part[0][1].ok,part[0][1].no); continue}
+        call('GET','/db/docs?paths='+enc(part.map(x=>x[0]).join(','))).then(r=>{for(const [k,w] of part){const x=r&&r.docs&&r.docs[k]; if(x&&x.s===200&&x.b&&!x.b.later)w.ok(x.b); else one(k).then(w.ok,w.no)}},()=>{for(const [k,w] of part)one(k).then(w.ok,w.no)})}},0)}
+    let w=BQ.get(p); if(!w){w={}; w.pr=new Promise((ok,no)=>{w.ok=ok; w.no=no}); BQ.set(p,w)} return w.pr};
   const docRef=p=>{const id=p.slice(p.lastIndexOf('/')+1); return {
     id, path:p,
-    get:async()=>snap(id,(await pref(p))||await call('GET','/db/doc?path='+enc(p))),
+    get:async()=>snap(id,(await pref(p))||await read(p)),
     set:async d=>{await call('PUT','/db/doc?path='+enc(p),d)},
     update:async d=>{await call('PATCH','/db/doc?path='+enc(p),d)},
     delete:async()=>{await call('DELETE','/db/doc?path='+enc(p))},
-    onSnapshot:(cb,onErr)=>{let live=true, seq=0, tries=0; const load=async()=>{const n=++seq; try{const r=(n===1&&await pref(p))||await call('GET','/db/doc?path='+enc(p)); tries=0; if(live&&n===seq){tell(p,true);cb(snap(id,r))}}catch(e){if(live&&n===seq){tell(p,false,e); if(onErr)onErr(e); retry(e,tries++,load,()=>live)}}};
+    onSnapshot:(cb,onErr)=>{let live=true, seq=0, tries=0; const load=async()=>{const n=++seq; try{const r=(n===1&&await pref(p))||await read(p); tries=0; if(live&&n===seq){tell(p,true);cb(snap(id,r))}}catch(e){if(live&&n===seq){tell(p,false,e); if(onErr)onErr(e); retry(e,tries++,load,()=>live)}}};
       load(); const off=addL(DOC_L,p,load); return()=>{live=false;off()}},
     collection:c=>colRef(p+'/'+c)
   }};

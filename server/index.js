@@ -280,24 +280,34 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
 
   // ---- documents ----
   const badPath=p=>!p||p.length>400||!/^[A-Za-z0-9_.\-@:]+(\/[A-Za-z0-9_.\-@:]+)*$/.test(p);
-  app.get('/api/db/doc',needUser,async(req,res)=>{const p=String(req.query.path||''); if(badPath(p)||p.split('/').length%2)return res.status(400).json({error:{code:'invalid_argument',message:'bad path'}});
-    if(!canRead(req.user,p))return res.status(403).json({error:{code:'permission_denied',message:'no access'}});
+  // 5.12 (speed): one read, for /api/db/doc and for /api/db/docs (many in one request). quick: a document that needs a slow
+  // step first (the bench, the Israeli list, a chart fetched from outside) answers {later:true} instead, so one slow document
+  // does not hold the rest; the page then asks for it alone. Answers [status, body]
+  const readDoc=async(user,p,quick=false)=>{if(badPath(p)||p.split('/').length%2)return [400,{error:{code:'invalid_argument',message:'bad path'}}];
+    if(!canRead(user,p))return [403,{error:{code:'permission_denied',message:'no access'}}];
+    if(quick&&(p==='research/bench'||p==='research/ilsyms'))return [200,{later:true}];
     if(p==='research/bench'){try{await Promise.race([benchFresh(store),new Promise(r=>setTimeout(r,15000))])}catch(e){}}
     if(p==='research/ilsyms'){try{await Promise.race([ilSymsFresh(store),new Promise(r=>setTimeout(r,20000))])}catch(e){}}
     let d=store.getDoc(p);
     // 2.12 (the security review, high): a security's own documents say that someone holds or follows it. Anyone but the
     // owner gets them for their own securities (and the public list) only; any other gets the answer of a security no one
     // holds: no research, and a chart fetched now
-    {const sk=/^(research\/s_|quotes\/c_)(.+)$/.exec(p); if(sk&&d.exists&&!isOwner(req.user)){let uni=null; try{uni=new Set(((store.getDoc('research/universe').data||{}).keys||defaultUniverse()).map(s=>String(s).replace(':','_').replace(/[^A-Za-z0-9_.\-]/g,'_')))}catch(e){}
-      if(!symDocOk(store,req.user,sk[2],d.updatedAt,uni)){if(sk[1]==='research/s_')return res.json({exists:false,data:null,id:p.slice(p.lastIndexOf('/')+1)}); d={exists:false,data:null,id:p.slice(p.lastIndexOf('/')+1)}}}}
+    {const sk=/^(research\/s_|quotes\/c_)(.+)$/.exec(p); if(sk&&d.exists&&!isOwner(user)){let uni=null; try{uni=new Set(((store.getDoc('research/universe').data||{}).keys||defaultUniverse()).map(s=>String(s).replace(':','_').replace(/[^A-Za-z0-9_.\-]/g,'_')))}catch(e){}
+      if(!symDocOk(store,user,sk[2],d.updatedAt,uni)){if(sk[1]==='research/s_')return [200,{exists:false,data:null,id:p.slice(p.lastIndexOf('/')+1)}]; d={exists:false,data:null,id:p.slice(p.lastIndexOf('/')+1)}}}}
     // a chart nobody has asked for yet: fetched now, kept for next time (the nightly run keeps the followed ones fresh)
     const m=p.match(/^quotes\/c_((?:TLV_|IDX_)?[A-Z0-9.\-]{1,12})$/);
     // 24.11: a security of another exchange whose symbol the night's series do not cover (0700.HK, RELIANCE.NS) is fetched
     // again when its saved chart is 20 hours old
     const far=m&&d.exists&&d.data&&!d.data.missing&&/^[A-Z0-9][A-Z0-9\-]{0,8}\.[A-Z]{1,3}$/.test(m[1])&&!/^[A-Z][A-Z.\-]{0,5}$/.test(m[1])&&Date.now()-new Date(d.data.updatedAt)>20*36e5;
     if(m&&(!d.exists||far||(d.data&&d.data.missing&&Date.now()-new Date(d.data.updatedAt)>(d.data.soft?36e5:7*864e5)))){
-      const key=m[1].replace(/^TLV_/,'TLV:').replace(/^IDX_/,'IDX:'); try{const doc=await chartOnce(key); return res.json({exists:true,data:doc,id:'c_'+m[1]})}catch(e){}}
-    res.json(d.exists?{...d,data:partnerView(store,req.user,p,d.data)}:d)});
+      if(quick)return [200,{later:true}];
+      const key=m[1].replace(/^TLV_/,'TLV:').replace(/^IDX_/,'IDX:'); try{const doc=await chartOnce(key); return [200,{exists:true,data:doc,id:'c_'+m[1]}]}catch(e){}}
+    return [200,d.exists?{...d,data:partnerView(store,user,p,d.data)}:d]};
+  app.get('/api/db/doc',needUser,async(req,res)=>{const [s,b]=await readDoc(req.user,String(req.query.path||'')); res.status(s).json(b)});
+  // the page's reads of one moment together (paths=a,b,c; a path holds no comma), each answered as /api/db/doc would: {docs:{path:{s,b}}}
+  app.get('/api/db/docs',needUser,async(req,res)=>{const L=[...new Set(String(req.query.paths||'').split(','))].filter(Boolean);
+    if(!L.length||L.length>60)return res.status(400).json({error:{code:'invalid_argument',message:'1 to 60 paths'}});
+    const docs={}; for(const p of L){const [s,b]=await readDoc(req.user,p,true); docs[p]={s,b}} res.json({docs})});
   const CHARTS=new Map();
   const chartOnce=key=>{if(CHARTS.has(key))return CHARTS.get(key); const pr=(async()=>{
       const map=(store.getDoc('settings/main').data||{}).symMap||{};
