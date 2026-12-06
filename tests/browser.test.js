@@ -2026,6 +2026,7 @@ test('the dollar cost of a holding: typed in "התיק שלי" on a phone, off f
   assert.equal(f.usOff,false); assert.equal(f.ilOff,true,'a shekel holding has no dollar cost'); assert.equal(f.ilPh,'—'); assert.ok(f.inside&&!f.ox,'the new field fits the card');
   assert.ok(f.head.includes('עלות כוללת ₪')&&f.head.includes('עלות כוללת $'));
   // typed and saved: the position carries it, and the breakdown's note no longer counts that holding as estimated
+  await pg.waitForFunction(()=>document.getElementById('decNote').textContent,null,{timeout:10000});   // 6.12: a hidden screen's parts are drawn in idle time
   const before=await pg.evaluate(()=>document.getElementById('decNote').textContent);
   await pg.evaluate(sym=>{const tr=[...document.querySelectorAll('#pfRows tr')].find(tr=>tr.querySelector('[data-pf="sym"]').value===sym), el=tr.querySelector('[data-pf="costUsd"]');
     el.value='900'; el.dispatchEvent(new Event('input',{bubbles:true}))},f.sym);
