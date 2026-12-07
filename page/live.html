@@ -975,11 +975,13 @@ html body .srch:focus-within{outline:2px solid var(--accent);outline-offset:1px}
    slides in from the side it came from; the name and the price stay where they are */
 @keyframes stIn{from{opacity:0;transform:translateX(var(--stx,0))}}
 @media (prefers-reduced-motion:no-preference){#secPage.st-sl>.stp>*{--stx:-28px;animation:stIn .22s ease-out} #secPage.st-sr>.stp>*{--stx:28px;animation:stIn .22s ease-out}}
-/* 7.12 (the owner: "שתראה חצים כמו בדף הבית"): the home card's arrows at the sides of the price box: the left one opens the
-   next tab, the right one the one before (the circle's look is shared with .ovsw-a) */
+/* 7.12 (the owner: "שתראה חצים כמו בדף הבית"; then "החיצים מכבידים", his choice: a thin arrow, no circle): a thin grey line
+   inside each side of the price box: the left one opens the next tab, the right one the one before */
 .st-ar{display:none} #secPage.st-on .big{position:relative}
-#secPage.st-on .big>.st-ar:not([hidden]){display:grid;place-items:center;position:absolute;top:50%;width:44px;height:44px;min-height:44px;margin:-22px 0 0;padding:0;border:0;background:none;color:#fff;cursor:pointer;z-index:2}
-#secPage .st-ar.st-n{left:-22px} #secPage .st-ar.st-p{right:-22px}
+#secPage.st-on .big>.st-ar:not([hidden]){display:grid;place-items:center;position:absolute;top:50%;width:44px;height:44px;min-height:44px;margin:-22px 0 0;padding:0;border:0;border-radius:12px;background:none;color:var(--muted);cursor:pointer;z-index:2}
+#secPage .st-ar.st-n{left:-10px} #secPage .st-ar.st-p{right:-10px} #secPage .st-ar:active{color:var(--ink)}
+#secPage .st-ar svg{width:20px;height:20px;stroke-width:2} #secPage .st-ar:focus-visible{outline:3px solid var(--focus);outline-offset:-4px}
+html body #secPage.st-on .big:not(.bigf){padding-inline:26px!important}   /* room for the arrows inside the box */
 /* 7.12 (the owner: "מלבן נכון עיצובית ונגישותית למחיר עצמו"): the day's change says its direction by an arrow too, not by colour alone */
 .secp .chg b{display:inline-flex;align-items:center;gap:5px} .secp .chg .pxar{flex:none;width:9px;height:9px;fill:currentColor} .secp .chg.down .pxar{transform:rotate(180deg)}
 /* 7.12 (the owner, of three options: "שילוב של ב' וג'"): a security's page has a soft violet band behind the tabs, the name and
@@ -4077,9 +4079,9 @@ body.home-clean[data-page="overview"] .ovsw::-webkit-scrollbar{display:none}
 body.home-clean[data-page="overview"] .ovsw-w{position:relative}
 body.home-clean[data-page="overview"] .ovsw-a:not([hidden]){display:grid;place-items:center;position:absolute;top:calc(50% - 8px);width:44px;height:44px;margin:-22px 0 0;padding:0;border:0;background:none;color:#fff;cursor:pointer;z-index:2}
 .ovsw-n{left:-22px} .ovsw-p{right:-22px}
-.ovsw-a>span,.st-ar>span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent);box-shadow:0 2px 8px rgb(124 58 237 / .35)}
-.ovsw-a svg,.st-ar svg{width:18px;height:18px}
-.ovsw-a:focus-visible,.st-ar:focus-visible{outline:none} .ovsw-a:focus-visible>span,.st-ar:focus-visible>span{outline:3px solid var(--focus);outline-offset:2px}
+.ovsw-a>span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent);box-shadow:0 2px 8px rgb(124 58 237 / .35)}
+.ovsw-a svg{width:18px;height:18px}
+.ovsw-a:focus-visible{outline:none} .ovsw-a:focus-visible>span{outline:3px solid var(--focus);outline-offset:2px}
 body.home-clean[data-page="overview"] .ovsw>*{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:center;scroll-snap-stop:always}
 body.home-clean[data-page="overview"] .ovsl:not([hidden]){display:flex;flex-direction:column;gap:12px;margin:0;padding:16px 18px 14px;border-radius:16px;background:var(--blue-soft);border:0;box-shadow:var(--lift);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
 body.home-clean[data-page="overview"] .ovsl:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
@@ -17487,7 +17489,7 @@ function renderSec0(){SECHOV=-1;
     const row=(t,lab,s)=>tabs.includes(t)&&s?`<button type="button" class="stsum-r" data-stgo="${t}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ST_IC[t]}</svg><span class="tx"><span class="k">${lab}${isNew(t)&&t!==cur?' <i class="new">חדש</i>':''}</span><span class="s">${s}</span></span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>`:'';
     const rows=(hold?'':row('co','מה החברה עושה',esc((rs&&rs.about&&rs.about.line)||'')))+row('rp','הדוח האחרון'+(rp0&&rp0.at&&!rp0.atEst&&dAgo(rp0.at)?' · '+dAgo(rp0.at):''),pick(hRp,'rq-hd'))+row('nw','מה קרה לאחרונה',pick(hNw,'nq-hd'))+row('an','מה האנליסטים חושבים',sAn);
     // 17.11 (the owner): the currency, the compare and the trade buttons above the price and the chart, where they were
-    const pxAr=pxA.replace(/<\/div>$/,()=>`<button type="button" class="st-ar st-p" data-std="-1" hidden><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></span></button><button type="button" class="st-ar st-n" data-std="1" hidden><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></span></button></div>`);
+    const pxAr=pxA.replace(/<\/div>$/,()=>`<button type="button" class="st-ar st-p" data-std="-1" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" class="st-ar st-n" data-std="1" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button></div>`);
     body=W('ov',hTools+hTrade)+pxAr+hPx+W('ov',hChart+(more?'':pxB))+W('co',hAb)+W('ov',(hold||'')+(rows?`<div class="stsum" role="group" aria-label="בקצרה, ולכל לשונית">${rows}</div>`:''))+W('an',hAn)+W('rp',hRp)+W('nw',hNw)+W('ov',(rpFull?'':hRp)+(hold?'':hPos+hMine)+hJrn+hAsk+(more||moreH)+hNote)}
   else body=W('ov',hTools+hTrade)+pxA+hPx+W('ov',hChart+pxB)+W('co',hAb)+W('ov',hPos)+W('an',hAn)+W(rpFull?'rp':'ov',hRp)+W('nw',hNw)+W('ov',hMine+hJrn+hAsk+moreH+hNote);
   pg.classList.toggle('st-on',TM&&bar); pg.dataset.stcur=cur;
@@ -21920,6 +21922,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.53',at:'2026-12-07',k:'change',t:'דף המניה: חצים דקים',d:'החצים בצדי מלבן המחיר הם עכשיו קו דק ואפור, בלי העיגול הסגול.',go:'srch'},
   {v:'2026-12-07.52',at:'2026-12-07',k:'fix',t:'"מה קורה בתיק" באייפון: על כל הרוחב',d:'באייפון, הקופסה של "מי הזיז את התיק" והאריחים של השוק והדולר היו צרים, הפסים נראו כמו נקודות, והיו חורים גדולים בין החלקים. עכשיו כל חלק על כל רוחב הכרטיס, והגובה הנוסף מתחלק בין השינוי של היום לשורות. התיקון חל גם על הכרטיס "התיק שלי".',go:'ov'},
   {v:'2026-12-07.51',at:'2026-12-07',k:'change',t:'מחקר: השוואה ודירוג בעיצוב החדש',d:'בהשוואה: שלושה כרטיסים לפי הסדר – מה משווים (הניירות שבחרת כאריחים עם הלוגו, ושורה אחת של כפתורי + מהתיק), במה כל אחד בולט, והמספרים זה מול זה. התקופה היא מתג אחד בשורה אחת במקום שש לשוניות בשתי שורות, כל קבוצה בטבלה מופיעה פעם אחת, והראשון והאחרון בכל שורה מסומנים גם בחץ ולא רק בצבע. בדירוג: לכל מניה הלוגו שלה ולחיצה פותחת את הדף שלה, והדוחות האחרונים מראים מעל או מתחת לצפי במילים ובצבע, חמישה ראשונים והשאר תחת עוד. בטלפון צר חמש הלשוניות של המחקר נכנסות בשורה אחת.',go:'rate'},
   {v:'2026-12-07.50',at:'2026-12-07',k:'change',t:'מפת השפעה: האירועים לפני הגלובוס',d:'בלשונית "מפת השפעה" רשימת האירועים מופיעה עכשיו מיד אחרי המדדים ולפני הגלובוס, ולא בסוף הדף. בחירה בגלובוס, מפה, רשת או היסטוריה מגלגלת אל המפה.',go:'news'},
