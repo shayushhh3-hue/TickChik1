@@ -4067,6 +4067,13 @@ html body[data-page="overview"] #ovTabs#ovTabs button.ov-here{background:var(--a
 body.home-clean[data-page="overview"] .ovsw{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding:2px 2px 16px;margin:0 -2px}
 html body.home-clean[data-page="overview"] #hero #ovSw>.worth.worth{margin:0!important}
 body.home-clean[data-page="overview"] .ovsw::-webkit-scrollbar{display:none}
+.ovsw-a{display:none}
+body.home-clean[data-page="overview"] .ovsw-w{position:relative}
+body.home-clean[data-page="overview"] .ovsw-a:not([hidden]){display:grid;place-items:center;position:absolute;top:calc(50% - 8px);width:44px;height:44px;margin:-22px 0 0;padding:0;border:0;background:none;color:#fff;cursor:pointer;z-index:2}
+.ovsw-n{left:-22px} .ovsw-p{right:-22px}
+.ovsw-a>span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent);box-shadow:0 2px 8px rgb(124 58 237 / .35)}
+.ovsw-a svg{width:18px;height:18px}
+.ovsw-a:focus-visible{outline:none} .ovsw-a:focus-visible>span{outline:3px solid var(--focus);outline-offset:2px}
 body.home-clean[data-page="overview"] .ovsw>*{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:center;scroll-snap-stop:always}
 body.home-clean[data-page="overview"] .ovsl:not([hidden]){display:flex;flex-direction:column;gap:12px;margin:0;padding:16px 18px 14px;border-radius:16px;background:var(--blue-soft);border:0;box-shadow:var(--lift);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
 body.home-clean[data-page="overview"] .ovsl:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
@@ -5333,6 +5340,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
         <!-- 11.11: the fourth of the clean card's row ("כרטיס נקי"); hidden in the other styles -->
         <button type="button" data-tab="mine" class="ov-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".2" stroke="none"/><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>הוסף נכסים</span></button>
       </nav>
+      <div class="ovsw-w" id="ovSwW">
       <div class="ovsw" id="ovSw">
       <div class="worth">
         <div class="mtick" id="mktTick" role="region" aria-label="השווקים עכשיו" hidden></div>
@@ -5358,6 +5366,10 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
       <!-- 7.12 (the owner: "בדף הבית שאני גולל שמאלה, מופיע פיזור, ואחרי שאני גולל עוד שמאלה, אז מה קורה בתיק... ואז אם אני
            נכנס לפיזור... הוא מעביר אותי לפיזור הגדול"): on the phone's home more cards beside the value (and "ותוסיף גם את התיק שלי"); a tap opens the screen -->
       <button type="button" class="ovsl" id="ovSlMix" data-tab="mix" hidden></button><button type="button" class="ovsl" id="ovSlSt" data-tab="state" hidden></button><button type="button" class="ovsl" id="ovSlPf" data-tab="mine" hidden></button>
+      </div>
+      <!-- 7.12 (the owner: "קשה להבין בתור משתמש שאפשר לעשות את זה", then "אפשרות 1: חץ בצד הכרטיס"): an arrow on each side of
+           the cards, half outside them, to the card before and the next; none past the ends -->
+      <button type="button" class="ovsw-a ovsw-p" id="ovSwP" aria-label="לכרטיס הקודם" hidden><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></span></button><button type="button" class="ovsw-a ovsw-n" id="ovSwN" aria-label="לכרטיס הבא"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></span></button>
       </div>
       <div class="ktiles" id="kindRow" role="group" aria-label="מניות, קרנות ומזומן"></div>
     </div>
@@ -8018,12 +8030,24 @@ function ovSlPf(m){const c=$('ovSlPf'); if(!c)return; const L=((m&&m.pos)||[]).f
 // elsewhere they open their screens as before)
 (function ovSwBoot(){const on=()=>document.body.classList.contains('home-clean')&&document.body.dataset.page==='overview';
   const kids=s=>[...s.children].filter(c=>!c.hidden), tabOf=c=>c.classList.contains('worth')?'overview':c.dataset.tab;
-  const mark=t=>{for(const b of document.querySelectorAll('#ovTabs>[data-tab]:not(.ov-add)')){const h=b.dataset.tab===t; b.classList.toggle('ov-here',h); if(h)b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current')}};
-  document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('#ovTabs>[data-tab]:not(.ov-add)'), s=$('ovSw'); if(!b||!s||!on())return;
-    const K=kids(s), c=K.find(x=>tabOf(x)===b.dataset.tab); if(!c)return; ev.preventDefault(); ev.stopPropagation();
-    let rm=false; try{rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){} s.scrollTo({left:c.offsetLeft-K[0].offsetLeft,behavior:rm?'auto':'smooth'}); mark(b.dataset.tab)},true);
-  document.addEventListener('scroll',ev=>{const s=ev.target; if(!s||s.id!=='ovSw'||!on())return; const K=kids(s), st=K[1]?Math.abs(K[1].offsetLeft-K[0].offsetLeft):s.clientWidth;
-    mark(tabOf(K[Math.min(K.length-1,Math.round(Math.abs(s.scrollLeft)/(st||1)))]))},true)})();
+  const pill=t=>document.querySelector(`#ovTabs>[data-tab="${t}"]:not(.ov-add)`), at=s=>{const K=kids(s), st=K[1]?Math.abs(K[1].offsetLeft-K[0].offsetLeft):s.clientWidth; return Math.min(K.length-1,Math.round(Math.abs(s.scrollLeft)/(st||1)))};
+  // the card in view: its pill marked, the arrows to the next and the one before named by their card (none past the ends);
+  // an arrow that goes away hands the keyboard's focus to the other
+  const mark=i=>{const s=$('ovSw'); if(!s)return; const K=kids(s), t=K[i]?tabOf(K[i]):'overview', f=document.activeElement, n=$('ovSwN'), p=$('ovSwP'), nm=c=>{const b=c&&pill(tabOf(c)); return b?b.textContent.trim():''};
+    for(const b of document.querySelectorAll('#ovTabs>[data-tab]:not(.ov-add)')){const h=b.dataset.tab===t; b.classList.toggle('ov-here',h); if(h)b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current')}
+    if(n){n.hidden=i>=K.length-1; n.setAttribute('aria-label','לכרטיס הבא'+(n.hidden?'':': '+nm(K[i+1])))}
+    if(p){p.hidden=i<=0; p.setAttribute('aria-label','לכרטיס הקודם'+(p.hidden?'':': '+nm(K[i-1])))}
+    if(f&&f.hidden&&(f===n||f===p))try{(f===n?p:n).focus({preventScroll:true})}catch(e){}};
+  // while a press's smooth scroll runs its passing cards are not marked (the arrows would blink); marked again at its end
+  let lock=0;
+  const go=(s,i)=>{const K=kids(s); i=Math.max(0,Math.min(K.length-1,i)); let rm=false; try{rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+    lock=Date.now()+700; s.scrollTo({left:K[i].offsetLeft-K[0].offsetLeft,behavior:rm?'auto':'smooth'}); mark(i); setTimeout(()=>{lock=0; mark(at(s))},720)};
+  window.__ovSw=()=>{const s=$('ovSw'); if(s&&on())mark(at(s))};
+  document.addEventListener('click',ev=>{const s=$('ovSw'); if(!s||!on()||!ev.target.closest)return;
+    const a=ev.target.closest('#ovSwN,#ovSwP'); if(a){go(s,at(s)+(a.id==='ovSwN'?1:-1)); return}
+    const b=ev.target.closest('#ovTabs>[data-tab]:not(.ov-add)'); if(!b)return; const i=kids(s).findIndex(x=>tabOf(x)===b.dataset.tab); if(i<0)return;
+    ev.preventDefault(); ev.stopPropagation(); go(s,i)},true);
+  document.addEventListener('scroll',ev=>{const s=ev.target; if(!s||s.id!=='ovSw'||!on()||Date.now()<lock)return; mark(at(s))},true)})();
 function renderMixHome(m){
   try{hpieFill(m)}catch(e){console.error(e)}
   const sec=$('mixHome'); if(!sec)return; const gs=Object.keys(GROUPS).map(k=>({id:k,...m.groups[k]})).filter(g=>g&&g.val>0).sort((a,b)=>b.val-a.val);
@@ -9736,7 +9760,7 @@ function homeArrange(){const ph=PHONE.matches, cl=ph&&homeStyle()==='clean', as=
   /* 12.11 (the owner): the clean card's order: the value, the row of views, "מה קרה היום בתיק?", the coming two weeks, then the holdings with the stocks/funds split at their head */
   const so=$('bSoon');
   try{kOkSync()}catch(e){}
-  if(cl){{const wc=$('wChart'), wh=$('wchH'); if(wc&&wh&&wc.nextElementSibling!==wh)wc.after(wh)} if(as&&wt&&as.parentElement!==wt)wt.append(as); {const sw=$('ovSw')||w; if(ot&&sw&&ot.nextElementSibling!==sw)sw.before(ot)}   // 17.11 (the owner's Figma): the views right under the header, over the value
+  if(cl){{const wc=$('wChart'), wh=$('wchH'); if(wc&&wh&&wc.nextElementSibling!==wh)wc.after(wh)} if(as&&wt&&as.parentElement!==wt)wt.append(as); {const sw=$('ovSwW')||w; if(ot&&sw&&ot.nextElementSibling!==sw)sw.before(ot)}   // 17.11 (the owner's Figma): the views right under the header, over the value
     if(so&&ib&&so.previousElementSibling!==ib)ib.after(so);   // 22.11 fix: the 17.11 comment above was written in the middle of the line and swallowed this statement, so the coming two weeks stayed under the holdings
     {const kc=$('kComp'); if(kc){kc.hidden=false; if(kr&&kc.nextElementSibling!==kr)kc.after(kr)}}   // 7.12: in the value's card, behind "ממה מורכב השווי"
     if(bx&&hs&&bx.previousElementSibling!==hs)hs.after(bx); return}
@@ -9751,7 +9775,7 @@ function renderBento(m,A){
   document.body.classList.toggle('bento-on',on&&!clean); document.body.classList.toggle('home-clean',on&&clean);
   {const ib=$('insightBar'); if(ib)ib.hidden=true}   // 1.12 (the owner: "מה קרה היום צ'יקו בדף הבית תסיר לגמרי"): never on the home
   if(!on)return;
-  if(clean){try{ovSlides(m)}catch(e){console.error(e)} try{ovSlPf(m)}catch(e){console.error(e)}}
+  if(clean){try{ovSlides(m)}catch(e){console.error(e)} try{ovSlPf(m)}catch(e){console.error(e)} try{window.__ovSw&&window.__ovSw()}catch(e){}}
   // the coming two weeks: the first two events, how many more, and the dividends the portfolio pays in a year
   let S=[]; try{S=soonEvents(new Date())}catch(e){} const today=ilDay(), dayW=d=>d===today?'היום':d===isoAdd(today,1)?'מחר':`${HDAY[wdOf(d)]} ${dmy(d).slice(0,5)}`;
   const ev=[]; for(const x of S)for(const e of x.E)if(ev.length<2)ev.push({d:x.d,e}); const nE=S.reduce((t,x)=>t+x.E.length,0);
@@ -21591,6 +21615,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.30',at:'2026-12-07',k:'change',t:'בדף הבית: חץ בצד הכרטיס',d:'קשה היה לדעת שאפשר להחליק בין הכרטיסים בראש דף הבית. עכשיו יש חץ סגול בצד השמאלי של הכרטיס, שמעביר לכרטיס הבא (פיזור, מה קורה בתיק, התיק שלי), וחץ בצד הימני שמחזיר לקודם. בכרטיס הראשון אין חץ אחורה, ובאחרון אין חץ קדימה.',go:'ov'},
   {v:'2026-12-07.29',at:'2026-12-07',k:'change',t:'הסרגל התחתון: מחקר באמצע',d:'בסרגל התחתון בטלפון ובטאבלט מופיעים עכשיו: בית, תיק, מחקר באמצע ובולט יותר, חדשות ותפריט. תוכנית ויעד נמצאת בתפריט.',go:'srch'},
   {v:'2026-12-07.28',at:'2026-12-07',k:'change',t:'גם בתיק, במעקב ובלוח מסחר: השם למעלה',d:'בשלושת המסכים האלה הכותרת הייתה מתחת ללשוניות. עכשיו היא מעליהן, כמו בכל שאר המסכים.',go:'mine'},
   {v:'2026-12-07.27',at:'2026-12-07',k:'change',t:'מחקר: הענפים בצבע אחד, ושורה בכל ענף',d:'הסמלים של הענפים במחקר בצבע אחד, הסגול של האתר, במקום 12 צבעים. כל ענף אומר אם יש לך בו מניות ("3 בתיק שלך" או "אין לך"), גם חומרי גלם ותקשורת, שלא אמרו את זה עד היום. "ישראליות" ו"תעודות סל" עברו לשורה משלהן, "קבוצות נוספות". וגם: חמש הלשוניות בראש המחקר נכנסות עכשיו בטלפון.',go:'srch'},

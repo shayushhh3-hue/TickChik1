@@ -5608,7 +5608,7 @@ test('5.12 "בטל" after a purchase is marked or cancelled and the note\'s time
   }finally{await ctx.close(); for(const [p,d] of Object.entries(keep)){if(d.exists)store.setDoc(p,d.data,{silent:true}); else store.deleteDoc(p)}}
 });
 
-test('7.12 the phone\'s home swipes between four cards: the value, פיזור, מה קורה בתיק and התיק שלי; the pills say which and move to it, a tap on a card opens its screen (the owner: "בדף הבית שאני גולל שמאלה, מופיע פיזור", "ותוסיף גם את התיק שלי")',T,async t=>{
+test('7.12 the phone\'s home swipes between four cards: the value, פיזור, מה קורה בתיק and התיק שלי; the pills and an arrow at the side of the card say which and move to it, a tap on a card opens its screen (the owner: "בדף הבית שאני גולל שמאלה, מופיע פיזור", "ותוסיף גם את התיק שלי")',T,async t=>{
   if(skip())return t.skip('no browser');
   for(const W of [390,360]){
     const {ctx,pg}=await open(W,{home:null});
@@ -5619,6 +5619,15 @@ test('7.12 the phone\'s home swipes between four cards: the value, פיזור, �
     assert.deepEqual(r.cards,['worth','ovSlMix','ovSlSt','ovSlPf']); assert.equal(r.h,1,'the four cards stand at one height');
     assert.ok(r.slices>=2,'the pie: '+r.slices); assert.match(r.st,/מי הזיז את התיק/); assert.ok(r.sq>=2,'the heat map: '+r.sq); assert.equal(r.links,0,'nothing to press inside a card: the card is the button');
     assert.deepEqual(r.pills,['סקירה','פיזור','מה קורה בתיק','התיק שלי']); assert.ok(r.fit,'the four pills in one row at '+W+'px'); assert.equal(r.here,'overview');
+    // 7.12 (the owner chose "חץ בצד הכרטיס"): an arrow at the card's side, 44px, named by the card it leads to; none back on the first
+    const ar=()=>pg.evaluate(()=>['ovSwN','ovSwP'].map(id=>{const b=document.getElementById(id), r=b.getBoundingClientRect(); return {on:!b.hidden&&!!b.offsetParent,w:Math.round(r.width),h:Math.round(r.height),l:b.getAttribute('aria-label')}}));
+    {const [n,p]=await ar(); assert.ok(n.on&&!p.on,JSON.stringify([n,p])); assert.ok(n.w>=44&&n.h>=44); assert.equal(n.l,'לכרטיס הבא: פיזור')}
+    await pg.click('#ovSwN'); await pg.waitForTimeout(900);
+    assert.equal(await pg.evaluate(()=>document.querySelector('#ovTabs .ov-here').dataset.tab),'mix','the arrow moves to the next card');
+    {const [n,p]=await ar(); assert.ok(n.on&&p.on); assert.equal(p.l,'לכרטיס הקודם: סקירה')}
+    await pg.click('#ovSwN'); await pg.waitForTimeout(900); await pg.click('#ovSwN'); await pg.waitForTimeout(900);
+    {const [n,p]=await ar(); assert.ok(!n.on&&p.on,'none forward on the last card: '+JSON.stringify([n,p]))}
+    await pg.click('#ovSwP'); await pg.waitForTimeout(900); await pg.click('#ovSwP'); await pg.waitForTimeout(900);
     // a swipe to the second card marks its pill
     await pg.evaluate(()=>{const s=document.getElementById('ovSw'), c=document.getElementById('ovSlMix'); s.scrollTo({left:c.offsetLeft-s.children[0].offsetLeft})}); await pg.waitForTimeout(400);
     assert.equal(await pg.evaluate(()=>document.querySelector('#ovTabs .ov-here').dataset.tab),'mix');
