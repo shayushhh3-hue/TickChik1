@@ -2889,6 +2889,15 @@ html[data-theme="dark"] .nx-tag.st-developing{color:#93C5FD} html[data-theme="da
 .ix-title{display:flex;align-items:center;gap:12px} .ix-title b{display:block;font-size:24px;font-weight:600;letter-spacing:-.01em;line-height:1.1} .ix-title span{display:block;font-size:13.5px;color:var(--ink2)}
 .ix-logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--grad,var(--accent));box-shadow:0 6px 18px rgb(124 58 237 / .35);flex:none}
 .ix-logo svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* 7.12 the news screen's opening: its mark (the rings and the arrow of .ix-logo) draws itself, as the entry does. The keyframes
+   isTip, isDraw, isUp and isGone are the entry's, in the <style> beside #introSplash (the script removes only the div) */
+.nx-intro{position:fixed;inset:0;z-index:10000;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:12px;transition:opacity .3s ease-in;animation:isGone .3s ease-in 2.2s forwards}
+.nx-intro.out{opacity:0;pointer-events:none}
+.nx-intro .nxi-m{display:grid;place-items:center;width:64px;height:64px;border-radius:18px;background:var(--grad);color:#fff;box-shadow:0 12px 24px -12px rgb(76 29 149 / .6);animation:isTip .5s cubic-bezier(.2,.7,.2,1) both}
+.nx-intro svg{width:40px;height:40px}
+.nx-intro svg>*{stroke-dasharray:1;stroke-dashoffset:1;animation:isDraw .5s ease-out .25s forwards}
+.nx-intro .nxi2{animation-delay:.35s;animation-duration:.4s} .nx-intro .nxi3{animation-delay:.5s;animation-duration:.2s} .nx-intro .nxi4{animation-delay:.65s;animation-duration:.25s} .nx-intro .nxi5{animation-delay:.85s;animation-duration:.15s}
+.nx-intro .nxi-n{font:600 22px/1.2 var(--display);color:var(--ink);opacity:0;animation:isUp .35s ease-out .55s forwards}
 .ix-range{display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--surface);border:1px solid var(--line);overflow-x:auto;scrollbar-width:none;max-width:100%} .ix-range::-webkit-scrollbar{display:none}
 .ix-range button{flex:none;font:inherit;font-size:13px;font-weight:600;color:var(--ink2);background:transparent;border:0;border-radius:999px;padding:0 12px;min-height:34px;cursor:pointer;white-space:nowrap}
 .ix-range button[aria-pressed="true"]{background:var(--grad,var(--accent));color:#fff}
@@ -5119,28 +5128,28 @@ html body.home-clean[data-page="overview"] .worth .wtop .kchips:not(.okmini) .st
 <div class="verbar" id="verBar" dir="rtl" lang="he" role="status" hidden><span>עלתה גרסה חדשה של האתר.</span><button type="button" class="btn sm pri" id="verGo">לרענן עכשיו</button></div>
 <div class="toast" id="toast" dir="rtl" lang="he" role="status" hidden><span class="ni-b" aria-hidden="true"><svg class="ni ni-msg" focusable="false"><use href="#ni-msg"/></svg></span><span id="toastMsg"></span><button class="btn sm" type="button" id="toastUndo">בטל</button><svg class="toast-t" id="toastT" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8"/></svg></div>
 <div class="i18np" id="i18nPill" translate="no" dir="rtl" lang="he" hidden><span class="sp" aria-hidden="true"></span><span class="tx"></span><button class="btn sm" type="button" data-i18n="go" hidden>להמשיך · Continue</button><button class="btn sm" type="button" data-i18n="he">עברית</button></div>
-<!-- 7.12 (the owner: "לבנות בקוד"): the entry is the sign-in's own mark drawing itself in code, about 1.45 s (7.12: "טיפהלה יותר איטי"), on the colour of the page
+<!-- 7.12 (the owner: "לבנות בקוד"): the entry is the sign-in's own mark drawing itself in code, about 2.45 s (7.12: "טיפהלה יותר איטי", then "עוד שניה"), on the colour of the page
      under it, so nothing flashes and nothing is downloaded. Once per tab; any tap or key ends it and still reaches the page;
-     none with "reduce motion" (the phone's or the site's own). If the script fails, the CSS alone takes it away at 2.2 s -->
+     none with "reduce motion" (the phone's or the site's own). If the script fails, the CSS alone takes it away at 3.2 s -->
 <div id="introSplash" aria-hidden="true"><div class="is-m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="is-l" pathLength="1" d="M3 17l6-6 4 4 8-9"/><path class="is-h" pathLength="1" d="M15 6h6v6"/></svg></div><div class="is-n">תיק צ׳יק</div></div>
-<style>#introSplash{position:fixed;inset:0;z-index:10000;background:var(--bg,#F6F5FC);display:grid;place-content:center;justify-items:center;gap:12px;transition:opacity .3s ease-in;animation:isGone .3s ease-in 2.2s forwards}
+<style>#introSplash{position:fixed;inset:0;z-index:10000;background:var(--bg,#F6F5FC);display:grid;place-content:center;justify-items:center;gap:12px;transition:opacity .35s ease-in;animation:isGone .35s ease-in 3.2s forwards}
 html[data-theme="dark"] #introSplash{background:var(--bg,#07071A)}
-#introSplash .is-m{display:grid;place-items:center;width:64px;height:64px;border-radius:18px;background:#7C3AED;color:#fff;box-shadow:0 12px 24px -12px rgb(76 29 149 / .6);animation:isTip .5s cubic-bezier(.2,.7,.2,1) both}
+#introSplash .is-m{display:grid;place-items:center;width:64px;height:64px;border-radius:18px;background:#7C3AED;color:#fff;box-shadow:0 12px 24px -12px rgb(76 29 149 / .6);animation:isTip .7s cubic-bezier(.2,.7,.2,1) both}
 #introSplash svg{width:36px;height:36px}
-#introSplash path{stroke-dasharray:1;stroke-dashoffset:1;animation:isDraw .5s ease-out .3s forwards} #introSplash .is-h{animation-duration:.2s;animation-delay:.75s}
-#introSplash .is-n{font:600 22px/1.2 var(--display,Heebo,"Segoe UI",Arial,sans-serif);color:var(--ink,#14122E);opacity:0;animation:isUp .35s ease-out .55s forwards}
+#introSplash path{stroke-dasharray:1;stroke-dashoffset:1;animation:isDraw .8s ease-out .4s forwards} #introSplash .is-h{animation-duration:.3s;animation-delay:1.15s}
+#introSplash .is-n{font:600 22px/1.2 var(--display,Heebo,"Segoe UI",Arial,sans-serif);color:var(--ink,#14122E);opacity:0;animation:isUp .5s ease-out .85s forwards}
 html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
 #introSplash.out{opacity:0;pointer-events:none}
 @keyframes isTip{from{opacity:0;transform:perspective(320px) rotateX(70deg) rotateY(-30deg) translateY(-8px)}}
 @keyframes isDraw{to{stroke-dashoffset:0}} @keyframes isUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes isGone{to{opacity:0;visibility:hidden}}</style>
 <script>(function(){var el=document.getElementById('introSplash'),EV=['pointerdown','keydown','wheel'],done=false;
-  function end(){if(done)return;done=true;el.classList.add('out');EV.forEach(function(t){removeEventListener(t,end,true)});setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},350)}
+  function end(){if(done)return;done=true;el.classList.add('out');EV.forEach(function(t){removeEventListener(t,end,true)});setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},400)}
   var seen=false;try{seen=sessionStorage.getItem('tr_intro')==='1';sessionStorage.setItem('tr_intro','1')}catch(e){}
   var calm=false;try{calm=matchMedia('(prefers-reduced-motion: reduce)').matches||!!(JSON.parse(localStorage.getItem('tr_a11y')||'{}')||{}).motion}catch(e){}
   if(seen||calm||/HeadlessChrome|Playwright/.test(navigator.userAgent)||window.__tcNoIntro){el.parentNode.removeChild(el);return}
   document.documentElement.classList.add('intro-ran'); // the sign-in's mark does not tip in a second time
-  EV.forEach(function(t){addEventListener(t,end,true)}); setTimeout(end,1150)})();</script>
+  EV.forEach(function(t){addEventListener(t,end,true)}); setTimeout(end,2100)})();</script>
 <div class="wrap" dir="rtl" lang="he">
   <!-- 1.12 (the owner: "תוסיף גם קישור דלג לתוכן"): the first stop of Tab, past the menu to the screen itself; seen only with the focus -->
   <button type="button" class="skiplink" id="skipLink">דלג לתוכן</button>
@@ -17702,7 +17711,18 @@ addEventListener('resize',()=>{try{stickH()}catch(e){}},{passive:true});
 {let qaRaf=0; addEventListener('scroll',()=>{if(qaRaf)return; qaRaf=requestAnimationFrame(()=>{qaRaf=0; const q=document.getElementById('quickActs'); if(!q||q.offsetParent===null)return;
   let m=document.getElementById('qaMark'); if(!m){m=document.createElement('div'); m.id='qaMark'; m.setAttribute('aria-hidden','true'); q.before(m)}
   q.classList.toggle('stuck',m.getBoundingClientRect().top<-8)})},{passive:true})}
+// 7.12 (the owner: "עם הלוגו של החדשות שמצטייר, כמו בפתיחה"): the news screen opens with its mark drawing itself, once per tab,
+// about 1.45 s, on the page's colour. A tap, a key or the wheel ends it at once; none with "reduce motion" (the phone's or the site's)
+function nxIntro(){
+  try{if(sessionStorage.getItem('tr_nxintro')==='1')return; sessionStorage.setItem('tr_nxintro','1')}catch(e){}
+  try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
+  if(document.documentElement.classList.contains('a11y-rm')||/HeadlessChrome|Playwright/.test(navigator.userAgent)||window.__tcNoIntro)return;
+  const el=document.createElement('div'), EV=['pointerdown','keydown','wheel']; let done=false; el.className='nx-intro'; el.setAttribute('aria-hidden','true');
+  el.innerHTML='<div class="nxi-m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle class="nxi1" pathLength="1" cx="12" cy="12" r="9"/><circle class="nxi2" pathLength="1" cx="12" cy="12" r="5"/><circle class="nxi3" pathLength="1" cx="12" cy="12" r="1.5"/><path class="nxi4" pathLength="1" d="M12 12l7-7"/><path class="nxi5" pathLength="1" d="M16 5h3v3"/></svg></div><div class="nxi-n">חדשות</div>';
+  const end=()=>{if(done)return; done=true; el.classList.add('out'); EV.forEach(t=>removeEventListener(t,end,true)); setTimeout(()=>el.remove(),350)};
+  document.body.appendChild(el); EV.forEach(t=>addEventListener(t,end,true)); setTimeout(end,1150)}
 function showTab(t,user){const y0=window.scrollY;
+  if(t==='news'&&document.body.dataset.page!=='news'&&!document.getElementById('introSplash'))try{nxIntro()}catch(e){}   // not over the entry's own
   if(t==='search'&&user&&SEC&&document.body.dataset.page==='search'){closeSec(); return}
   if(t==='search'&&user&&!SEC&&SCR){if(document.body.dataset.page==='search'){scrClose(); return} SCR=null}   // 17.11: from a list, the tab's tap is the way to the landing   // 9.11: the tab's own tap, from the security page, is the way back to the landing
   if(t==='fit'){t='watch'; try{WV='all'; localStorage.setItem('tr_wv','all')}catch(e){}}   // 4.11: one screen for the watch list and the fit
@@ -21346,11 +21366,12 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.12',at:'2026-12-07',k:'add',t:'פתיחה למסך החדשות',d:'כשנכנסים לחדשות, הסמל שלהן מצטייר כמו בפתיחת האתר: הטבעות, ואז החץ שיוצא מהמרכז. פעם אחת בכל ביקור; הקשה או מקש מדלגים, ועם "פחות תנועה" אין פתיחה.',go:'news'},
   {v:'2026-12-07.11',at:'2026-12-07',k:'fix',t:'הסימן ליד "שווי התיק" מוביל להסבר',d:'לחיצה על ה-! (או על ה-✓) ליד "שווי התיק" לא עשתה כלום, כי ההסבר יושב במסך "בקרה וסיכון". עכשיו היא עוברת לשם ופותחת את ההסבר: אילו מחירים לא עדכניים ולמה. הסימן הזה מדבר על המחירים והחדשות, ולא על מה שכתוב בכרטיס "לבדוק".',go:'ov'},
   {v:'2026-12-07.10',at:'2026-12-07',k:'fix',t:'התראות: "למה זה נוגע לתיק שלך" במשפט אחד',d:'בהתראה, המשפט שמסביר למה הידיעה נוגעת לתיק התפרק לשלוש שורות סביב שם המניה (למשל "GS" לבד בשורה, ו", 11% מהתיק" מתחת). עכשיו הוא נקרא כמשפט אחד.',go:'news'},
   {v:'2026-12-07.9',at:'2026-12-07',k:'change',t:'אייקון חדש לאפליקציה',d:'האייקון של האתר כשמוסיפים אותו למסך הבית, ומסך הפתיחה של האפליקציה, הם עכשיו הסימן הסגול שרואים בכניסה, במקום הכחול-זהב הישן. בטלפון שכבר התקין את האתר האייקון יכול להתחלף רק אחרי כמה ימים, או אחרי הסרה והוספה מחדש.',go:'ov'},
   {v:'2026-12-07.8',at:'2026-12-07',k:'change',t:'תוכנית ההפקדה: ההתקדמות בשורה אחת',d:'הטבעת עם האחוז ושני המונים שלידה ירדו. במקומם יש שורה אחת: כמה הפקדות כבר נעשו מתוך התוכנית, וכמה ניירות נקנו בסבב הזה.',go:'plan'},
-  {v:'2026-12-07.7',at:'2026-12-07',k:'change',t:'פתיחה חדשה: הסימן מצטייר בחדות',d:'במקום הסרטון המטושטש בכניסה, הסימן של תיק צ׳יק מצטייר בקוד, חד בכל מסך ועל הצבע של הדף עצמו, בלי הבזק. כשנייה וחצי; הקשה או מקש מדלגים, ועם "פחות תנועה" אין פתיחה בכלל.',go:'ov'},
+  {v:'2026-12-07.7',at:'2026-12-07',k:'change',t:'פתיחה חדשה: הסימן מצטייר בחדות',d:'במקום הסרטון המטושטש בכניסה, הסימן של תיק צ׳יק מצטייר בקוד, חד בכל מסך ועל הצבע של הדף עצמו, בלי הבזק. כשתי שניות וחצי; הקשה או מקש מדלגים, ועם "פחות תנועה" אין פתיחה בכלל.',go:'ov'},
   {v:'2026-12-07.6',at:'2026-12-07',k:'fix',t:'תוכנית ויעד: כל הלשוניות נכנסות בטלפון',d:'הלשונית השלישית בראש "תוכנית ויעד" נחתכה בקצה המסך. עכשיו השמות בשורה קצרים יותר: "ההפקדה הבאה", "יעד ותרחישים" ו"חסכונות", ושלושתם נראים במלואם.',go:'plan'},
   {v:'2026-12-07.5',at:'2026-12-07',k:'add',t:'חיפוש: קיצור מקלדת, והסרה מ"נצפו לאחרונה"',d:'במחשב, המקש / או Ctrl+K מובילים לשדה החיפוש מכל מסך, ו-Esc מנקה אותו. הרשימה "נצפו לאחרונה" נפתחת גם כשמגיעים לשדה במקלדת, ולכל שורה בה יש × שמסיר רק אותה.',go:'srch'},
   {v:'2026-12-07.4',at:'2026-12-07',k:'fix',t:'התראות על חדשות: בלי שורה טכנית',d:'כשקריאת הכתבות כבויה, כרטיס של ידיעה הציג שורה טכנית עם שמות של הגדרות בשרת, מפורקת למילים ויוצאת מגבולות המסך. עכשיו מוצגת רק הכותרת המקורית, והכרטיס נשאר בתוך המסך.',go:'news'},
