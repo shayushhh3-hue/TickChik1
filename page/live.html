@@ -197,6 +197,7 @@ body.hidenum .hpie .hp-m{filter:blur(7px)}
    The "למה?" button keeps its look and takes a 44px finger */
 html body .chip[aria-pressed="true"]:focus-visible,html body [role="tab"][aria-selected="true"]:focus-visible,html body .btn.pri:focus-visible{outline:2px solid var(--ink)!important;outline-offset:2px!important}
 #bSoon#bSoon[hidden]{display:none!important}
+.bn-what{margin:10px 0 0;padding-inline:14px;font-size:13px;line-height:1.5;color:var(--ink2)}
 /* 7.12 (the design review): the chips, the small buttons, the link buttons, "בדקתי" and the header's icons keep their look
    and take a 44px finger, by an invisible margin around them (the pattern of .whybtn); buttons only: a span.chip holds
    its own × button, which the margin would cover */
@@ -8072,7 +8073,7 @@ function render(){
         if(rs.length){const f=rs.reduce((t,r)=>t*(1+r.ret/100),1); y={pct:(f-1)*100,gain:rs.reduce((t,r)=>t+r.gain,0),first:rs[0].ym,cut:rs[0].ym!==yr+'-01'}}}}catch(e){}}
     else try{if(HS){const r=resultOf(seriesMap(),monthsOf('year',ilDay().slice(0,4))); if(r.ok&&r.pct!=null&&r.have.length)y=r}}catch(e){}
     let dpPart=false; if(!one&&!kvf)try{const dt=HS?depTotal():0; if(dt>0&&depBaseOk(m,dt))dp={dep:dt,diff:m.total-dt,pct:(m.total-dt)/dt*100}; else if(dt>0)dpPart=true}catch(e){}
-    if(y){yk.textContent=y.cut||y.fromZero?'מ'+ymFull(y.first):'מתחילת השנה'; ye.textContent=spct(y.pct,1); ye.className='v '+(y.pct>=0?'up':'down'); yd.textContent=sgn(y.gain)}
+    if(y){yk.textContent=y.cut||y.fromZero?'מ'+ymFull(y.first):'מתחילת השנה'; ye.textContent=spct(y.pct,1); ye.className='v '+(y.pct>=0?'up':'down'); yd.textContent=sgn(y.gain)+' · בלי השפעת ההפקדות'}
     else{yk.textContent='מתחילת השנה'; ye.textContent='—'; ye.className='v'; yd.textContent=kvf?'של כל התיק, בתצוגת "הכל"':HS?'אין מספיק חודשים שמורים':'אין היסטוריה שמורה'}
     if(dp){de.textContent=sgn(dp.diff); de.className='v '+(dp.diff>=0?'up':'down'); dd.textContent=spct(dp.pct,1)+' · הופקדו '+ils(dp.dep)}
     else{de.textContent='—'; de.className='v'; if(kvf||one)dd.textContent=kvf?'ההפקדות נספרות לכל התיק; בתצוגת "הכל"':'ההפקדות נשמרות לכל החשבונות יחד; בתצוגת "הכל"'; else dd.innerHTML=(dpPart?'ההפקדות הרשומות חלקיות':'אין רישום הפקדות')+fillB}
@@ -20843,6 +20844,7 @@ function renderBench(){
   const mo=Math.round(B.days/30.4);
   $('benchSub').textContent=`${B.n} הפקדות ומשיכות · ${ils(B.dep)} · מ-${dmy(B.first)}${mo>=1?` (${mo} חודשים)`:''}`;
   setH(box,`<p class="bn-lead">${lead}</p><div class="bn-rows">${B.rows.map(card).join('')}</div>
+    <p class="bn-what">התשואה כאן מחושבת לפי היום שבו נכנסה כל הפקדה, כמו בשורות של המדדים, ולכן היא שונה מהאחוז מול מה שהפקדת.</p>
     <p class="note">${B.days<365?'פחות משנה, ולכן התשואה היא לכל התקופה ולא לשנה. ':''}המדדים בלי הדיבידנדים שלהם, בלי עמלות ובלי מס; S&P 500 בשקלים, לפי שער הדולר בכל יום. ${B.undated?`${ils(Math.abs(B.undated))} מההפקדות בלי תאריך נספרו כאילו הופקדו ב-${dmy(B.first)}. `:''}השוואה עובדתית, לא המלצה. ${whyBtn('benchhow','איך זה מחושב?')}</p>`);
 }
 function benchFacts(){let B=null; try{B=benchCompare(mAllNow())}catch(e){} if(!B||!B.ready)return null;
@@ -21485,6 +21487,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.21',at:'2026-12-07',k:'change',t:'במבט לאחור: כל אחוז אומר מה הוא מודד',d:'במבט לאחור יש שלושה אחוזים שונים, וכל אחד מחושב אחרת. האחוז הראשי הוא בכרטיס למעלה: כמה התיק שווה מול מה שהפקדת. באריח של השנה כתוב עכשיו "בלי השפעת ההפקדות", ובהשוואה למדדים כתוב שהתשואה שם מחושבת לפי היום שבו נכנסה כל הפקדה.',go:'hist'},
   {v:'2026-12-07.20',at:'2026-12-07',k:'change',t:'כל דבר נאמר פעם אחת, וכפתורים קטנים נוחים יותר ללחיצה',d:'צ׳יקו במבט לאחור כבר לא חוזר על הסכום מול ההפקדות ועל התשואה של השנה, שמופיעים בכרטיס ובאריח שמעליו. בכרטיס "דורש טיפול" בהתראות יש מספר וכפתור, והחריגה עצמה מופיעה פעם אחת ברשימה שמתחת. בחדשות, רשימה ריקה אומרת "עוד אין ידיעות על המניות שלך". ולכפתורים הקטנים (בחירות, "בדקתי", קישורים, הסמלים בראש הדף) יש שטח לחיצה גדול יותר, בלי לשנות את המראה שלהם.',go:'hist'},
   {v:'2026-12-07.19',at:'2026-12-07',k:'change',t:'דף נייר: "לרשום קנייה" ו"לרשום מכירה"',d:'הכפתורים "לקנייה" ו"למכירה" נראו כמו כפתורי מסחר, בירוק ובאדום. הם רק רושמים בתיק קנייה או מכירה שעשית אצל הברוקר. עכשיו הם נקראים "לרשום קנייה" ו"לרשום מכירה", בצבע רגיל.',go:'srch'},
   {v:'2026-12-07.18',at:'2026-12-07',k:'fix',t:'בלי כרטיסים ריקים, והמקום נשמר אחרי "בדקתי"',d:'"בשבועיים הקרובים" בדף הבית ו"ירידה מהשיא" במבט לאחור לא מוצגים כשאין בהם מה להראות. בחדשות, כשאין עדיין ידיעות על המניות שלך, כתוב רק את זה. אחרי "בדקתי" בהתראות נשארים באותה רשימה, ולכפתורים הסגולים יש מסגרת ברורה כשמגיעים אליהם במקלדת.',go:'ov'},
