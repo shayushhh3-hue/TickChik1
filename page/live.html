@@ -911,6 +911,13 @@ label select,.pf select,.pf input{font:inherit;font-size:13px;padding:5px 7px;bo
 /* 17.11 (the owner: "market research"): the research landing as the market's screener, and the history under the box */
 [data-pane="search"].sec-open #sqHist{display:none!important}
 .sqhist{box-shadow:var(--shadow)} .sqhist .hd span{font-weight:600}
+/* 7.12: the search box: "/" leads to it (the hint shows only where there is a keyboard and the box is empty), the list of the seen drops in, and a row has its own "×" */
+.sq-k{display:none;flex:none;min-width:22px;padding:2px 6px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12px;line-height:1.4;color:var(--muted);text-align:center}
+@media (hover:hover) and (pointer:fine){#srchBox:not(:focus-within) #sq:placeholder-shown~.sq-k{display:block}}
+.sqhist .hd span{display:inline-flex;align-items:center;gap:6px} .sqhist .hd svg{width:14px;height:14px;flex:none}
+html body .srch:focus-within{outline:2px solid var(--accent);outline-offset:1px}   /* the box had no sign of the focus but the caret */
+@keyframes sqDrop{from{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:no-preference){html:not(.a11y-rm) .sqhist:not([hidden]){animation:sqDrop .16s ease-out}}
 .sres.scr-on{background:none;border:0;border-radius:0;overflow:visible;box-shadow:none}
 .scr-q{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px} .scr-q::-webkit-scrollbar{display:none} .scr-q .chip{flex:none}
 .scr-sec{margin-top:22px} .scr-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 10px} .scr-hd h3{margin:0;font-size:16px} .scr-hd span{font-size:12.5px;color:var(--ink2);text-align:end}
@@ -5668,7 +5675,7 @@ html body.home-clean[data-page="overview"] .worth .wtop .kchips:not(.okmini) .st
       <h2 id="hSearch">מחקר שוק</h2>
       <div class="chips" id="srchView" role="group" aria-label="תצוגה"><button type="button" class="chip" data-sv="search" aria-pressed="true">חיפוש נייר</button><button type="button" class="chip" data-tab="fit">מה מתאים לתיק שלי ›</button></div>
 
-      <div class="srch" id="srchBox"><svg class="duo" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="currentColor" fill-opacity=".15"/><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><input id="sq" aria-controls="sqHist" aria-expanded="false" type="text" name="tc-search" data-nofill data-lpignore="true" data-1p-ignore data-form-type="other" placeholder="שם, סימול או מספר: לאומי, NVDA, ת״א 35" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="חיפוש נייר"><button type="button" id="sqx" aria-label="נקה" hidden>×</button></div>
+      <div class="srch" id="srchBox"><svg class="duo" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="currentColor" fill-opacity=".15"/><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><input id="sq" aria-controls="sqHist" aria-expanded="false" type="text" name="tc-search" data-nofill data-lpignore="true" data-1p-ignore data-form-type="other" placeholder="שם, סימול או מספר: לאומי, NVDA, ת״א 35" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="חיפוש נייר" aria-keyshortcuts="/ Control+K"><kbd class="sq-k" aria-hidden="true">/</kbd><button type="button" id="sqx" aria-label="נקה" hidden>×</button></div>
       <p class="vh" id="sqSay" role="status"></p>
       <div class="sres sqhist" id="sqHist" role="region" aria-label="נצפו לאחרונה" hidden></div>
       <div class="sres" id="sqRes"></div>
@@ -16394,7 +16401,8 @@ function srRow(it,extra){const k=skey(it),pr=priceOf(k),on=wmarks().includes(k);
 function sqHistShow(on){const hb=$('sqHist'), inp=$('sq'); if(!hb)return;
   const L=on&&!SQ.trim()&&!SEC?recent().map(k=>{try{return itemOf(k)}catch(e){return null}}).filter(Boolean).slice(0,10):[];
   if(!L.length){if(!hb.hidden){hb.hidden=true; hb.innerHTML=''} if(inp)inp.setAttribute('aria-expanded','false'); return}
-  hb.innerHTML='<div class="hd"><span>נצפו לאחרונה</span><button type="button" id="sqHistClr">נקה הכל</button></div>'+L.map(it=>srRow(it)).join(''); hb.hidden=false; if(inp)inp.setAttribute('aria-expanded','true')}
+  // 7.12: a clock by the heading; each row ends with its own "×" (srRow's closing tag is cut and written again after it)
+  hb.innerHTML='<div class="hd"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>נצפו לאחרונה</span><button type="button" id="sqHistClr">נקה הכל</button></div>'+L.map(it=>srRow(it).slice(0,-6)+`<button type="button" class="mk" data-unrec="${esc(skey(it))}" aria-label="הסר את ${esc((it.t==='T'&&it.he)||it.name||it.sym)} מהרשימה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join(''); hb.hidden=false; if(inp)inp.setAttribute('aria-expanded','true')}
 
 // ---- 17.11 (the owner: "let's go with the market screener; call it מחקר שוק"): the research landing. From the site's list
 // of securities (its kind, exchange, sector and size) and last night's snapshot of the prices (the day's move): quick lists,
@@ -17512,6 +17520,13 @@ function srchBoot(){
   document.addEventListener('pointerout',e=>{if(e.target&&e.target.id==='secChart'&&e.pointerType==='mouse')secHoverOff()});
   document.addEventListener('pointerdown',e=>{if(SECHOV!==-1&&!(e.target&&e.target.id==='secChart'))secHoverOff()});
   const inp=$('sq'); if(!inp)return;
+  // 7.12: "/" (not while typing in a field) or Ctrl+K, from any screen, lead to the search box; not over an open window.
+  // e.code for Ctrl+K: on the Hebrew layout the key's letter is another one
+  document.addEventListener('keydown',e=>{const t=e.target, typing=t&&t.matches&&t.matches('input,textarea,select,[contenteditable]:not([contenteditable="false"])');
+    if(!(e.key==='/'&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey)&&!((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.code==='KeyK'))return;
+    if(document.querySelector('dialog[open],.dlg:not([hidden])'))return; e.preventDefault();
+    if(document.body.dataset.page!=='search')showTab('search'); if(SEC)closeSec();
+    let n=0; (function go(){if(inp.getClientRects().length){inp.focus(); inp.select(); sqHistShow(true)} else if(n++<40)requestAnimationFrame(go)})()});
   inp.addEventListener('input',()=>{SQ=inp.value;$('sqx').hidden=!SQ;SEC=null;clearTimeout(SQT);clearTimeout(WSQ_T);SQT=setTimeout(srchRender,80)});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const f=$('sqRes').querySelector('[data-open]');if(f)openSec(f.dataset.open)}});
   $('sqx').addEventListener('click',()=>{inp.value='';SQ='';$('sqx').hidden=true;SEC=null;srchRender();inp.focus()});
@@ -17526,12 +17541,16 @@ function srchBoot(){
     const mv=t.closest('[data-scrmv]'); if(mv){SCRMV=mv.dataset.scrmv==='down'?'down':'up'; srchRender(); return}});
   $('sqRes').addEventListener('change',e=>{if(e.target&&e.target.matches&&e.target.matches('[data-scrtiny]')&&SCR){SCR.tiny=e.target.checked; SCR.n=50; srchRender()}});
   {const hb=$('sqHist'); if(hb){
-    inp.addEventListener('click',()=>sqHistShow(true));
-    inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'&&!SQ.trim()){sqHistShow(true); const f=hb.querySelector('button[data-open]')||hb.querySelector('[data-open]'); if(f){e.preventDefault(); f.focus()}} else if(e.key==='Escape')sqHistShow(false)});
+    // 7.12: by the keyboard too (Tab into the box). Not on every focus: a tap on the research tab puts the focus here by
+    // itself, and the list would open over the landing at each entry
+    inp.addEventListener('click',()=>sqHistShow(true)); inp.addEventListener('keyup',e=>{if(e.key==='Tab')sqHistShow(true)});
+    inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'&&!SQ.trim()){sqHistShow(true); const f=hb.querySelector('button[data-open]')||hb.querySelector('[data-open]'); if(f){e.preventDefault(); f.focus()}} else if(e.key==='Escape'){if(SQ)$('sqx').click(); sqHistShow(false)}});
     inp.addEventListener('input',()=>sqHistShow(!SQ.trim()&&document.activeElement===inp));
     document.addEventListener('pointerdown',e=>{if(!hb.hidden&&!(e.target&&e.target.closest&&e.target.closest('#sqHist,#srchBox')))sqHistShow(false)});
     hb.addEventListener('keydown',e=>{if(e.key==='Escape'){sqHistShow(false); inp.focus(); return} const o=e.target.closest('[data-open]'); if((e.key==='Enter'||e.key===' ')&&o&&!e.target.closest('[data-mark]')&&e.target.tagName!=='BUTTON'){e.preventDefault(); sqHistShow(false); openSec(o.dataset.open)}});
     hb.addEventListener('click',e=>{const m=e.target.closest('[data-mark]'); if(m){e.stopPropagation(); toggleMark(m.dataset.mark); sqHistShow(true); return}
+      {const u=e.target.closest('[data-unrec]'); if(u){e.stopPropagation(); const i=[...hb.querySelectorAll('[data-unrec]')].indexOf(u); try{localStorage.setItem('tr_recent',JSON.stringify(recent().filter(x=>x!==u.dataset.unrec)))}catch(x){}
+        sqHistShow(true); try{$('sqSay').textContent='הוסר מהרשימה'}catch(x){} const xs=hb.querySelectorAll('[data-unrec]'); (xs[Math.min(i,xs.length-1)]||inp).focus(); return}}
       if(e.target.closest('#sqHistClr')){try{localStorage.removeItem('tr_recent')}catch(x){} sqHistShow(false); inp.focus(); return}
       const o=e.target.closest('[data-open]'); if(o){sqHistShow(false); openSec(o.dataset.open)}})}}
   $('sqRes').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const o=e.target.closest('[data-open]');if(o&&!e.target.closest('[data-mark]')&&e.target.tagName!=='BUTTON'){e.preventDefault();openSec(o.dataset.open)}}});
@@ -21316,7 +21335,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
-  {v:'2026-12-07.3',at:'2026-12-07',k:'fix',t:'התראות על חדשות: בלי שורה טכנית',d:'כשקריאת הכתבות כבויה, כרטיס של ידיעה הציג שורה טכנית עם שמות של הגדרות בשרת, מפורקת למילים ויוצאת מגבולות המסך. עכשיו מוצגת רק הכותרת המקורית, והכרטיס נשאר בתוך המסך.',go:'news'},
+  {v:'2026-12-07.5',at:'2026-12-07',k:'add',t:'חיפוש: קיצור מקלדת, והסרה מ"נצפו לאחרונה"',d:'במחשב, המקש / או Ctrl+K מובילים לשדה החיפוש מכל מסך, ו-Esc מנקה אותו. הרשימה "נצפו לאחרונה" נפתחת גם כשמגיעים לשדה במקלדת, ולכל שורה בה יש × שמסיר רק אותה.',go:'srch'},
+  {v:'2026-12-07.4',at:'2026-12-07',k:'fix',t:'התראות על חדשות: בלי שורה טכנית',d:'כשקריאת הכתבות כבויה, כרטיס של ידיעה הציג שורה טכנית עם שמות של הגדרות בשרת, מפורקת למילים ויוצאת מגבולות המסך. עכשיו מוצגת רק הכותרת המקורית, והכרטיס נשאר בתוך המסך.',go:'news'},
   {v:'2026-12-07.3',at:'2026-12-07',k:'change',t:'תוכנית ההפקדה: היתרה נאמרת פעם אחת',d:'כרטיס החודש כבר לא חוזר על היתרה של עכשיו, שמופיעה בראש המסך ("יש לך ... להשקעה"). במקומה הוא מראה רק כמה יישאר בסוף החודש, אחרי ההפקדה והקניות שעוד לא סומנו.',go:'plan'},
   {v:'2026-12-07.2',at:'2026-12-07',k:'change',t:'ממה מורכב השווי',d:'בכרטיס שווי התיק יש עכשיו כפתור "ממה מורכב השווי". הוא פותח את החלוקה למניות, קרנות ומזומן, עם הסכום והאחוז של כל אחד, ישר מתחת לשווי. החלוקה הזו ישבה עד היום בראש רשימת ההחזקות.',go:'ov'},
   {v:'2026-12-07.1',at:'2026-12-07',k:'change',t:'עיצוב: עומק לכרטיס השווי, וכפתורים שנלחצים',d:'כרטיס שווי התיק בבית מורם מעל שאר הדף, כדי שזה הדבר הראשון שהעין פוגשת. כפתורים נלחצים פנימה מתחת לאצבע. במסך הכניסה הלוגו נכנס בתנועה קלה. מי שביקש פחות תנועה לא יראה את התנועות. וגם: התקופה שנבחרה בגרף בולטת יותר בלילה, והסימן הקטן ליד "שווי התיק" מוקרא לקורא מסך במילים.',go:'ov'},
