@@ -159,7 +159,8 @@ test('navigation: a bottom bar on a phone and a tablet, the menu at the side on 
   {const {ctx,pg}=await open(390); let s=await st(pg);
     assert.equal(s.bar,'flex'); assert.equal(s.edge,'none'); assert.equal(s.cur,'overview');
     await pg.click('#botbar [data-bb="mine"]'); s=await st(pg); assert.equal(s.page,'mine'); assert.equal(s.cur,'mine');
-    assert.deepEqual(s.bb,['overview','mine','plan','news','search','more'],'2.12 (the owner: "5 יעדים, חדשות בסרגל"); 7.12 the menu after them');
+    assert.deepEqual(s.bb,['overview','mine','search','news','more'],'7.12 (the owner): בית · תיק · מחקר in the middle · חדשות · תפריט; תוכנית in the menu');
+    assert.ok(await pg.evaluate(()=>{const b=document.querySelector('#botbar [data-bb="search"]'), c=b.querySelector('.fab-c'), r=b.getBoundingClientRect(), bar=document.getElementById('botbar').getBoundingClientRect(); return !!c&&(getComputedStyle(c).backgroundImage.includes('gradient')||!['rgba(0, 0, 0, 0)','transparent'].includes(getComputedStyle(c).backgroundColor))&&Math.abs((r.left+r.right)/2-(bar.left+bar.right)/2)<4}),'מחקר stressed, in the middle of the bar');
     // 7.12 (the owner: "לחצן כלשהו שלא משנה איפה אני"): the menu opens from a screen that is not the home, also scrolled down;
     // Escape, the scrim and a pick close it, and the focus goes back to the button
     const mm=()=>pg.evaluate(()=>{const b=document.querySelector('#botbar [data-bb="more"]'), r=b.getBoundingClientRect(); return {exp:b.getAttribute('aria-expanded'),ctl:b.getAttribute('aria-controls'),h:r.height,w:r.width,inView:r.bottom<=innerHeight&&r.top>=0,focus:document.activeElement===b,inBar:document.getElementById('tabsbar').contains(document.activeElement)}});

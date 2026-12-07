@@ -4739,6 +4739,11 @@ html,body{overflow-x:clip}
   .botbar .bb-fab{flex:1 1 0!important}
   .botbar .bb-fab .fab-c{width:auto!important;height:auto!important;margin:0!important;background:none!important;box-shadow:none!important;color:currentColor!important}
   .botbar .bb-fab .fab-c svg{width:24px!important;height:24px!important;color:currentColor!important}
+  /* 7.12 (the owner): מחקר in the middle, a little stronger than the others */
+  .botbar .bb-fab{color:var(--vio-ink)!important;font-weight:600!important}
+  .botbar .bb-fab .fab-c{display:grid!important;place-items:center;width:36px!important;height:36px!important;margin:-6px 0 0!important;border-radius:50%!important;background:var(--grad)!important;box-shadow:0 4px 12px rgb(124 58 237 / .32)!important;color:#fff!important}
+  .botbar .bb-fab .fab-c svg{width:20px!important;height:20px!important;color:#fff!important}
+  .botbar .bb-fab[aria-current="page"] .fab-c{box-shadow:0 4px 12px rgb(124 58 237 / .32),0 0 0 2px var(--surface),0 0 0 4px #C4B5FD!important}
 }
 /* 19.11 TikChik WORLD IMPACT: the globe in the middle, the portfolio at the start, the events at the end, the assets, the
    indices and the history under them; one column on a phone, the globe first. The stage is a dark screen in both themes
@@ -6613,9 +6618,8 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
   <nav class="botbar" id="botbar" aria-label="ניווט מהיר">
     <button type="button" data-bb="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor" fill-opacity=".2" stroke="none"/><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="bbl">בית</span></button>
     <button type="button" data-bb="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z" fill="currentColor" fill-opacity=".2" stroke="none"/><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M14.5 1.8v7.7h7.7a7.7 7.7 0 0 0-7.7-7.7z" fill="currentColor" stroke="none"/></svg><span class="bbl">תיק</span></button>
-    <button type="button" data-bb="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="currentColor" fill-opacity=".2" stroke="none"/><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="bbl">תוכנית</span></button>
+    <button type="button" data-bb="search" class="bb-fab"><span class="fab-c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="currentColor" fill-opacity=".2" stroke="none"/><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-3.8-3.8"/></svg></span><span class="bbl">מחקר</span></button>
     <button type="button" data-bb="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z" fill="currentColor" fill-opacity=".2" stroke="none"/><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span class="bbl">חדשות</span></button>
-    <button type="button" data-bb="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="currentColor" fill-opacity=".2" stroke="none"/><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-3.8-3.8"/></svg><span class="bbl">מחקר</span></button>
     <button type="button" data-bb="more" aria-expanded="false" aria-controls="tabsbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="bbl">תפריט</span></button>
   </nav>
 </div>
@@ -20830,7 +20834,7 @@ function setNav(o){const bar=$('tabsbar'),more=document.querySelector('#botbar [
   if(o){$('navtab').classList.remove('away');const sel=bar.querySelector('[aria-selected="true"]')||bar.querySelector('[data-tab]');try{sel.focus({preventScroll:true})}catch(e){}}
   else if(document.activeElement&&(bar.contains(document.activeElement)||was&&document.activeElement===document.body)){const nt=$('navtab'),back=getComputedStyle(nt).display!=='none'?nt:more&&getComputedStyle(more).display!=='none'?more:null;if(back){try{back.focus({preventScroll:true})}catch(e){}}}}
 // the phone's bottom bar: the current place is marked; "עוד" is marked for the places that live in the drawer
-const BB_ON=['overview','mine','plan','news','search'];   // 7.12 (the owner: "לחצן כלשהו שלא משנה איפה אני"): ☰ תפריט after the five opens the drawer; the account button is on the home alone   // 2.12 (the owner): חדשות in the bar, no "עוד"   // 1.12: התראות is the bell at the top; תוכנית in the bar   // 10.11 (the owner): התראות in the bar; בקרה is in the drawer
+const BB_ON=['overview','mine','search','news'];   // 7.12 (the owner: "תשים את המחקר באמצע... קצת יותר מודגש"): בית · תיק · מחקר · חדשות · תפריט; תוכנית is in the menu   // 7.12 (the owner: "לחצן כלשהו שלא משנה איפה אני"): ☰ תפריט after the five opens the drawer; the account button is on the home alone   // 2.12 (the owner): חדשות in the bar, no "עוד"   // 1.12: התראות is the bell at the top; תוכנית in the bar   // 10.11 (the owner): התראות in the bar; בקרה is in the drawer
 function bbSync(t){const g=navGroup(t),on=BB_ON.includes(g)?g:'more';
   for(const b of document.querySelectorAll('#botbar [data-bb]')){const x=b.dataset.bb;if(x===on&&x!=='more')b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');b.classList.toggle('on',x==='more'&&on==='more')}}
 document.addEventListener('click',e=>{const ib=e.target.closest&&e.target.closest('#insightBar'); if(!ib)return; try{anaOpen(ib)}catch(x){}});   // 1.12: "למה?" is צ׳יקו's to say
@@ -21587,6 +21591,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.29',at:'2026-12-07',k:'change',t:'הסרגל התחתון: מחקר באמצע',d:'בסרגל התחתון בטלפון ובטאבלט מופיעים עכשיו: בית, תיק, מחקר באמצע ובולט יותר, חדשות ותפריט. תוכנית ויעד נמצאת בתפריט.',go:'srch'},
   {v:'2026-12-07.28',at:'2026-12-07',k:'change',t:'גם בתיק, במעקב ובלוח מסחר: השם למעלה',d:'בשלושת המסכים האלה הכותרת הייתה מתחת ללשוניות. עכשיו היא מעליהן, כמו בכל שאר המסכים.',go:'mine'},
   {v:'2026-12-07.27',at:'2026-12-07',k:'change',t:'מחקר: הענפים בצבע אחד, ושורה בכל ענף',d:'הסמלים של הענפים במחקר בצבע אחד, הסגול של האתר, במקום 12 צבעים. כל ענף אומר אם יש לך בו מניות ("3 בתיק שלך" או "אין לך"), גם חומרי גלם ותקשורת, שלא אמרו את זה עד היום. "ישראליות" ו"תעודות סל" עברו לשורה משלהן, "קבוצות נוספות". וגם: חמש הלשוניות בראש המחקר נכנסות עכשיו בטלפון.',go:'srch'},
   {v:'2026-12-07.26',at:'2026-12-07',k:'add',t:'בדף הבית: מחליקים בין שווי התיק, פיזור, מה קורה בתיק והתיק שלי',d:'בטלפון, הכרטיס של שווי התיק הוא הראשון מתוך ארבעה. החלקה שמאלה מביאה את "פיזור" (העוגה של התיק וששת הניירות הגדולים), עוד החלקה את "מה קורה בתיק" (כמה התיק זז ביום המסחר האחרון, מי הזיז אותו, ומה עשה השוק), ואחריו "התיק שלי" (מפת החום של הניירות). הגלולות למעלה מראות באיזה כרטיס אתה ועוברות אליו. לחיצה על כרטיס פותחת את המסך המלא שלו.',go:'ov'},
