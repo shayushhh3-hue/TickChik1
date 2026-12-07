@@ -819,7 +819,8 @@ test('חיבור למציאות, the personal alerts: three levels by rules, one
       assert.match(await p2.evaluate(()=>document.getElementById('anaOut').textContent.replace(/\s+/g,' ')),/אנבידיה היכתה/,'the answer from the period\'s alerts');
       assert.ok(seen.some(x=>x.includes('alerts_not_read')&&x.includes('אנבידיה')),'the alerts reach צ׳יקו'); assert.deepEqual(p2.errs,[]); await c2.close()}
     // the map, a tap away: its tab opens it, drawn for its room
-    await pg.click('#rtTabMap'); await pg.waitForTimeout(250); assert.ok(await pg.evaluate(()=>document.getElementById('ixMapD').open&&document.getElementById('ixCv').getBoundingClientRect().height>100),'the map opens');
+    // 7.12: the round map of the links is folded under the globe's screen
+    await pg.click('#rtTabMap'); await pg.waitForTimeout(250); await pg.click('#ixOldD > summary'); await pg.waitForTimeout(150); assert.ok(await pg.evaluate(()=>document.getElementById('ixMapD').open&&document.getElementById('ixCv').getBoundingClientRect().height>100),'the map opens');
     // a point on the map: its short card; the period changes the figures
     await pg.evaluate(()=>window.__ix.sel('h:NVDA')); await pg.waitForTimeout(150); assert.match(await pg.evaluate(()=>document.getElementById('ixTip').textContent),/NVDA · [\d.]+% מהתיק/);
     assert.ok(await pg.evaluate(()=>!!document.querySelector('#ixTip [data-ixst="NVDA"]')),'the holding\'s card on the map leads to its story');
@@ -4185,24 +4186,27 @@ test('19.11 TikChik WORLD IMPACT (22.11 the correction): four views, one asset a
     t.diagnostic('the globe: '+(s.gFail?'the flat map instead ('+s.gFail+')':'WebGL, '+s.globe.arcs+' lines, '+s.globe.items+' points'));
     assert.ok(['globe','flat'].includes(s.view),'the globe, or without WebGL the flat map in its place: '+s.view); assert.ok(s.globe&&s.globe.items>=12,JSON.stringify(s.globe));
     // the panels: the portfolio, the events (only those with a relation to a holding), the indices, the freshness in words
-    const v=await pg.evaluate(()=>({pf:document.getElementById('wiPfB').innerText.replace(/\s+/g,' '),ix:document.getElementById('wiIxs').innerText.replace(/\s+/g,' '),now:document.getElementById('wiNowL').textContent,adm:!document.querySelector('[data-wimode="world"]').hidden,keys:document.querySelectorAll('#wiKeys [data-wias]').length,
+    const v=await pg.evaluate(()=>({pf:document.getElementById('wiPfB').innerText.replace(/\s+/g,' '),ix:document.getElementById('wiIxs').textContent.replace(/\s+/g,' '),now:document.getElementById('wiNowL').textContent,adm:!document.querySelector('[data-wimode="world"]').hidden,
       views:[...document.querySelectorAll('#wi [data-wiview]')].map(b=>b.textContent),reset:document.getElementById('wiReset').hidden,dirty:window.__wi.state().dirty}));
     let E=await evs(pg); for(const k of ['ev:nvda-q3-report','ev:msft-eu-probe','ev:ko-cfo','ev:fed-hold'])assert.ok(E.includes(k),k+' in '+E);
     assert.ok(!E.includes('ev:acme-widget'),'a deal of two companies nobody holds is not the portfolio\'s'); assert.ok(!E.includes('ev:opec-cut'),'22.11: an event of a sector alone, with no relation to a holding, is not shown');
-    assert.match(v.pf,/₪[\d,]+/); assert.match(v.ix,/S&P 500/); assert.doesNotMatch(v.now,/זמן אמת/,'the fixture\'s prices are not live, and are not called so'); assert.equal(v.adm,true,'the owner has the management\'s view'); assert.ok(v.keys>=3,'the key assets: '+v.keys);
+    assert.match(v.pf,/MSFT\s*2 אירועים נוגעים/,'7.12: the assets the events touch, most first: '+v.pf); assert.match(v.ix,/S&P 500/); assert.doesNotMatch(v.now,/זמן אמת/,'the fixture\'s prices are not live, and are not called so'); assert.equal(v.adm,true,'the owner has the management\'s view');
     assert.deepEqual(v.views,['גלובוס','מפה','רשת','היסטוריה']); assert.equal(v.reset,true,'nothing to put back yet'); assert.equal(v.dirty,false);
     // 24.11 (the owner): the world in regions with their number of events, a press takes the map closer there; the zoom said
     // in numbers; the countries' names only when close
-    {const g=await pg.evaluate(()=>({regs:[...document.querySelectorAll('#wiRegs [data-wireg]')].map(b=>b.textContent.trim()),sum:document.querySelector('#wiRegs .wi-regs-s').textContent,zl:document.getElementById('wiZl').textContent,c:document.querySelectorAll('#wiGlobe .tg-c:not([hidden])').length}));
-      assert.ok(g.regs.length>=2&&/כל העולם/.test(g.regs[0]),'the regions: '+g.regs); assert.match(g.sum,/\d+ אירועים|אירוע אחד/); assert.equal(g.zl,'×1','the zoom said'); assert.equal(g.c,0,'no country names from afar');
+    // 7.12: the regions, the lines and the time line are in "סינון"
+    await pg.click('#wiFiltB');
+    {const g=await pg.evaluate(()=>({regs:[...document.querySelectorAll('#wiRegs [data-wireg]')].map(b=>b.textContent.trim()),zl:document.getElementById('wiZl').textContent,c:document.querySelectorAll('#wiGlobe .tg-c:not([hidden])').length}));
+      assert.ok(g.regs.length>=2&&/כל המפה/.test(g.regs[0]),'the regions: '+g.regs); assert.equal(g.zl,'×1','the zoom said'); assert.equal(g.c,0,'no country names from afar');
       await pg.click('#wiRegs [data-wireg]:not([data-wireg=""])'); await pg.waitForFunction(()=>document.querySelectorAll('#wiGlobe .tg-c:not([hidden])').length>0,null,{timeout:10000});
       assert.notEqual(await pg.evaluate(()=>document.getElementById('wiZl').textContent),'×1','closer after a region was pressed');
       await pg.click('#wiRegs [data-wireg=""]'); await pg.waitForFunction(()=>document.querySelectorAll('#wiGlobe .tg-c:not([hidden])').length===0,null,{timeout:10000})}
-    // 24.11: one sentence over the map, the assets as a bar (one asset's events alone), "only the new", the time line
-    {const q=await pg.evaluate(()=>({sum:document.getElementById('wiSum').innerText,asb:[...document.querySelectorAll('#wiAsb [data-wiasb]')].map(b=>b.dataset.wiasb),tl:!document.getElementById('wiTl').hidden}));
-      assert.match(q.sum,/אירועים נוגעים לתיק|אירוע אחד נוגע לתיק/,'the sentence: '+q.sum); assert.equal(q.asb.length,12,'every asset in the bar'); assert.equal(q.tl,true,'the time line');
-      const all=(await evs(pg)).length; await pg.click('#wiAsb [data-wiasb="NVDA"]'); await pg.waitForTimeout(300); const nv=await evs(pg); assert.ok(nv.length>=1&&nv.length<all,'NVIDIA\'s events alone: '+nv);
-      await pg.click('#wiAsb [data-wiasb="NVDA"]'); await pg.waitForTimeout(300); assert.equal((await evs(pg)).length,all,'all again');
+    // 24.11: the card over the map (7.12: the number large, the most important event its button), the assets beside the
+    // map (one asset's events alone; they were a bar of chips too), the time line
+    {const q=await pg.evaluate(()=>({sum:document.getElementById('wiSum').innerText,lead:!!document.querySelector('#wiSum .wi-lead[data-wiev]'),asb:[...document.querySelectorAll('#wiPfB [data-wias]')].map(b=>b.dataset.wias),tl:!document.getElementById('wiTl').hidden}));
+      assert.match(q.sum,/אירועים נוגעים לתיק|אירוע אחד נוגע לתיק/,'the card: '+q.sum); assert.equal(q.lead,true,'the most important event, a tap away'); assert.equal(q.asb.length,12,'every asset in the list'); assert.equal(q.tl,true,'the time line');
+      const all=(await evs(pg)).length; await pg.click('#wiPfB [data-wias="NVDA"]'); await pg.waitForTimeout(300); const nv=await evs(pg); assert.ok(nv.length>=1&&nv.length<all,'NVIDIA\'s events alone: '+nv);
+      await pg.keyboard.press('Escape'); await pg.waitForTimeout(300); assert.equal((await evs(pg)).length,all,'all again'); assert.equal(await pg.evaluate(()=>document.activeElement&&document.activeElement.dataset.wias),'NVDA','the focus back on the row that opened the card');
       await pg.evaluate(()=>{const r=document.getElementById('wiTlR'); r.value=r.min; r.dispatchEvent(new Event('input',{bubbles:true}))}); await pg.waitForTimeout(300); assert.ok((await evs(pg)).length<all,'the time line at its start hides the later events');
       await pg.evaluate(()=>window.__wi.reset()); await pg.waitForFunction(n=>document.querySelectorAll('#wiEvL [data-wiev]').length===n,all,{timeout:10000})}
     // less noise: before a choice only the leading events' lines; a choice draws its own lines only
@@ -4235,7 +4239,7 @@ test('19.11 TikChik WORLD IMPACT (22.11 the correction): four views, one asset a
     assert.equal(await pg.evaluate(()=>document.getElementById('wiReset').hidden),false,'a choice can be put back');
     await pg.click('#wiEvL .wi-selb [data-wix]'); await pg.waitForTimeout(300); {const all=await evs(pg); assert.ok(all.length>=4,'every event again: '+all)}
     // the filters: a category leaves only its events
-    await pg.click('#wiFiltB'); await pg.selectOption('#wiFilt [data-wif="cat"]','earnings'); await pg.waitForTimeout(200); assert.deepEqual(await evs(pg),['ev:nvda-q3-report']);
+    await pg.click('#wiFiltB'); await pg.click('#wiFilt .wi-fmore > summary'); await pg.selectOption('#wiFilt [data-wif="cat"]','earnings'); await pg.waitForTimeout(200); assert.deepEqual(await evs(pg),['ev:nvda-q3-report']);
     // the network: a drawing of links, not the older map; a line explains itself; a layer goes away; direct only; one event; all again
     await pg.click('#wi [data-wiview="net"]'); await pg.waitForFunction(()=>document.querySelectorAll('#wi .wn-n').length>0,null,{timeout:8000});
     let n=await pg.evaluate(()=>({st:window.__wi.state().net,heads:[...document.querySelectorAll('#wi .wn-h')].map(h=>h.textContent),ev:document.querySelectorAll('#wi .wn-n.t-ev').length})); assert.equal(n.ev,1,'the filter holds in the network too'); assert.ok(n.heads.includes('אירועים')&&n.heads.includes('הנכסים שלי'),String(n.heads));
@@ -4268,10 +4272,10 @@ test('19.11 TikChik WORLD IMPACT (22.11 the correction): four views, one asset a
     const fl=await pg.evaluate(()=>{const r=document.getElementById('wiStage').getBoundingClientRect(); return {st:window.__wi.state().flat,w:Math.round(r.width),h:Math.round(r.height),grid:Math.round(document.querySelector('#wi .wi-grid').getBoundingClientRect().width),kept:localStorage.getItem('tr_wiview')}});
     assert.ok(fl.st.items>=12&&fl.st.s===1,JSON.stringify(fl.st)); assert.ok(fl.w>=fl.grid-2&&fl.h<fl.w/1.8,'the map takes the width, wider than tall: '+JSON.stringify(fl)); assert.equal(fl.kept,'flat');
     // the lines: all of them on request, then the direct ones only
-    await pg.click('#wi [data-wilm="all"]'); await pg.waitForTimeout(500); let a=await pg.evaluate(()=>window.__wi.state().flat); assert.equal(a.arcsOn,a.arcs); assert.ok(a.arcs>=1,JSON.stringify(a));
+    await pg.click('#wiFiltB'); await pg.click('#wi [data-wilm="all"]'); await pg.waitForTimeout(500); let a=await pg.evaluate(()=>window.__wi.state().flat); assert.equal(a.arcsOn,a.arcs); assert.ok(a.arcs>=1,JSON.stringify(a));
     await pg.click('#wiReset'); await pg.waitForFunction(()=>!window.__wi.state().dirty,null,{timeout:10000});
     // the admin's whole world: the relations to assets (what waits, what is weak), and the engine against what followed
-    await pg.click('[data-wimode="world"]'); await pg.waitForFunction(()=>window.__wi.state().mode==='world'&&!document.getElementById('wiAdm').hidden&&window.__wi.state().events>0,null,{timeout:15000});   // the panel shows before the world's data arrive
+    await pg.click('#wiFiltB'); await pg.click('[data-wimode="world"]'); await pg.waitForFunction(()=>window.__wi.state().mode==='world'&&!document.getElementById('wiAdm').hidden&&window.__wi.state().events>0,null,{timeout:15000});   // the panel shows before the world's data arrive
     {const we=await pg.evaluate(()=>window.__wi.state().events); assert.ok(we>=s.events,'the world has at least the owner\'s events: '+we+' of '+s.events)} assert.equal(await pg.evaluate(()=>document.querySelector('#wi [data-wiview="hist"]').hidden),true,'the history is a person\'s, not the world\'s');
     await pg.click('#wiAdm [data-wiadm="rel"]'); await pg.waitForTimeout(250); assert.match(await pg.evaluate(()=>document.getElementById('wiAdmB').innerText),/ניתוח הקשר לכל נכס[\s\S]*ממתינים לניתוח/);
     await pg.click('#wiAdm [data-wiadm="qual"]'); await pg.waitForFunction(()=>/לא הוכחה שהוא חוזה/.test(document.getElementById('wiAdmB').textContent),null,{timeout:10000});
@@ -4689,7 +4693,7 @@ test('24.11 TikChik WORLD, the whole world: a button beside "התיק שלי" sh
     // the whole world
     await pg.click('[data-wiscope="all"]');
     await pg.waitForFunction(()=>window.__wi.state().scope==='all'&&[...document.querySelectorAll('#wiEvL [data-wiev]')].some(b=>b.dataset.wiev==='ev:toyota-raises-forecast-wt'),null,{timeout:20000});
-    const v=await pg.evaluate(()=>({sum:document.getElementById('wiSum').innerText,evS:document.getElementById('wiEvS').innerText,pressed:[...document.querySelectorAll('.wi-modes [aria-pressed="true"]')].map(b=>b.textContent.trim()),foot:document.getElementById('wiFoot').innerText}));
+    const v=await pg.evaluate(()=>({sum:document.getElementById('wiSum').innerText,evS:document.getElementById('wiEvS').innerText,pressed:[...document.querySelectorAll('.wi-modes [aria-pressed="true"]')].map(b=>b.textContent.trim()),foot:document.getElementById('wiFoot').textContent}));
     const allK=await keys();
     assert.match(v.sum,/אירועים בעולם/,v.sum); assert.match(v.sum,/לתיק שלך/,v.sum); assert.match(v.evS,/בעולם · \d+ נוגעים לתיק/,v.evS); assert.ok(v.pressed.includes('כל העולם')&&!v.pressed.includes('התיק שלי'),v.pressed.join());
     assert.ok(allK.length>mineK.length&&mineK.every(k=>allK.includes(k))&&allK.includes('ev:vw-closes-plants-wt'),'the portfolio\'s events and the world\'s: '+allK.join()); assert.match(v.foot,/מוצגים אירועים מכל העולם/,v.foot);

@@ -72,7 +72,7 @@ function create(host,opts){
   try{T.ColorManagement.enabled=false}catch(e){}
   var small=Math.min(window.innerWidth||800,window.innerHeight||800)<760, reduce=false; try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
   var cv=document.createElement('canvas'); cv.className='tg-cv'; cv.setAttribute('role','img'); cv.setAttribute('aria-label',opts.label||'גלובוס');
-  var lay=document.createElement('div'); lay.className='tg-lay';
+  var lay=document.createElement('div'); lay.className='tg-lay'; lay.setAttribute('aria-hidden','true');
   host.appendChild(cv); host.appendChild(lay);
   var R; try{R=new T.WebGLRenderer({canvas:cv,antialias:!small,alpha:true,powerPreference:'high-performance'})}catch(e){cv.remove(); lay.remove(); throw e}
   R.setPixelRatio(Math.min(window.devicePixelRatio||1,small?1.75:2)); R.setClearColor(0x000000,0); if(T.LinearSRGBColorSpace)R.outputColorSpace=T.LinearSRGBColorSpace;
@@ -206,7 +206,7 @@ function flatBg(){if(FLATBG)return FLATBG; var M=maps(2048), W=M.W, H=W/2, c=doc
 function createFlat(host,opts){
   opts=opts||{}; var reduce=false; try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
   var B=flatBg(), cv=document.createElement('canvas'); cv.className='tg-cv tg-flat'; cv.setAttribute('role','img'); cv.setAttribute('aria-label',opts.label||'מפת העולם');
-  var lay=document.createElement('div'); lay.className='tg-lay'; host.appendChild(cv); host.appendChild(lay);
+  var lay=document.createElement('div'); lay.className='tg-lay'; lay.setAttribute('aria-hidden','true'); host.appendChild(cv); host.appendChild(lay);
   var ctx=cv.getContext('2d'), dpr=Math.min(window.devicePixelRatio||1,2);
   // the view is kept apart from the box's size (z: the zoom over the whole world; cLat, cLon: the middle), so a box hidden and
   // shown again (another view meanwhile) comes back as it was
