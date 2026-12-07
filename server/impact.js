@@ -350,12 +350,23 @@ export function freshOf(Q,sym,now=new Date()){
   if(open&&at&&now-at<40*60e3)return {state:'delayed',he:'בעיכוב של עד 15 דקות',at:at.toISOString()};
   return {state:'close',he:m.date?`מחיר סגירה ${String(m.date).slice(8,10)}.${String(m.date).slice(5,7)}`:'מחיר אחרון שהתקבל',at:at?at.toISOString():null,date:m.date||null};
 }
-const BENCH_ORDER=[['SPX','S&P 500'],['NDX','נאסד״ק 100'],['DJI','דאו ג׳ונס'],['TA35','ת״א 35'],['TA125','ת״א 125']];
+// 7.12 (the owner): every main index of the world, each at its own exchange on the map
+const BENCH_ORDER=[['SPX','S&P 500'],['NDX','נאסד״ק 100'],['DJI','דאו ג׳ונס'],['RUT','ראסל 2000'],['TA35','ת״א 35'],['TA125','ת״א 125'],['SSE','סין (שנגחאי)'],['HSI','האנג סנג (הונג קונג)'],['TWII','טייוואן'],
+  ['N225','ניקיי (יפן)'],['KS11','קוספי (קוריאה)'],['NSEI','ניפטי 50 (הודו)'],['DAX','דאקס (גרמניה)'],['FTSE','פוטסי 100 (בריטניה)'],['CAC','קאק 40 (צרפת)']];
+// the other exchanges' trading hours, in their own time zone (minutes from midnight)
+// shortcut: no holidays; on one no fresh quote comes, so the index is shown as a close. A calendar per exchange if that misleads
+const MKT_HRS={TW:['Asia/Taipei',[[540,810]]],CN:['Asia/Shanghai',[[570,690],[780,900]]],HK:['Asia/Hong_Kong',[[570,720],[780,960]]],JP:['Asia/Tokyo',[[540,690],[750,930]]],
+  KR:['Asia/Seoul',[[540,930]]],IN:['Asia/Kolkata',[[555,930]]],DE:['Europe/Berlin',[[540,1050]]],GB:['Europe/London',[[480,990]]],FR:['Europe/Paris',[[540,1050]]]};
+export function mktOpen(mk,now=new Date()){const h=MKT_HRS[mk]; if(!h)return false;
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:h[0],weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now).map(x=>[x.type,x.value])), m=(+p.hour%24)*60+ +p.minute;
+  return p.weekday!=='Sat'&&p.weekday!=='Sun'&&h[1].some(([a,b])=>m>=a&&m<b)}
 export function indicesOf(Q,now=new Date()){
   const B=(Q&&Q.bench)||{}; return BENCH_ORDER.map(([k,name])=>{const b=B[k]; if(!b||!(+b.px>0))return {k,name,state:'none',he:'אין נתון'};
-    const chg=+b.prev>0?Math.round((b.px/b.prev-1)*1e4)/100:null, il=INDEX_MKT[k]==='IL', open=il?ilOpen(now):usOpen(now), at=b.at?new Date(b.at):null;
-    const fr=open&&at&&now-at<40*60e3?{state:'delayed',he:'בעיכוב של עד 15 דקות'}:{state:'close',he:b.date?`סגירה ${String(b.date).slice(8,10)}.${String(b.date).slice(5,7)}`:'נתון אחרון'};
-    const mp=marketPt(INDEX_MKT[k]||'US');
+    // an exchange abroad is asked every quarter or half hour and Yahoo's own delay there is longer: open = in its hours and a quote of the last hour
+    const mk=INDEX_MKT[k]||'US', far=mk!=='US'&&mk!=='IL', at=b.at?new Date(b.at):null, fresh=!!at&&now-at<(far?60:40)*60e3;
+    const chg=+b.prev>0?Math.round((b.px/b.prev-1)*1e4)/100:null, open=mk==='IL'?ilOpen(now):mk==='US'?usOpen(now):mktOpen(mk,now)&&fresh;
+    const fr=open&&fresh?{state:'delayed',he:far?'המסחר פתוח, בעיכוב':'בעיכוב של עד 15 דקות'}:{state:'close',he:b.date?`סגירה ${String(b.date).slice(8,10)}.${String(b.date).slice(5,7)}`:'נתון אחרון'};
+    const mp=marketPt(mk);
     return {k,name,px:+b.px,prev:+b.prev||null,chg,...fr,open,at:at?at.toISOString():null,date:b.date||null,loc:mp}})}
 
 // ================= what the market did, apart from what the engine said =================

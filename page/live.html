@@ -4796,7 +4796,7 @@ html,body{overflow-x:clip}
 .tg-l.as{border-color:rgb(167 139 250 / .9)} .tg-l.as.up{box-shadow:0 0 0 1px rgb(74 222 128 / .55),0 4px 14px rgb(0 0 0 / .35)} .tg-l.as.down{box-shadow:0 0 0 1px rgb(248 113 113 / .55),0 4px 14px rgb(0 0 0 / .35)}
 .tg-l.ev{border-color:rgb(251 191 36 / .6);white-space:normal;max-width:190px} .tg-l.ev b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tg-l.co{padding:2px 6px;font-size:12px;background:rgb(13 12 40 / .7);border-color:rgb(148 163 184 / .5)}
-.tg-l.ix{border-color:rgb(96 165 250 / .7)}
+.tg-l.ix{border-color:rgb(96 165 250 / .7);flex-direction:column;align-items:stretch;gap:1px;container-type:normal}   /* the page's .ix (a container) made the tag 0 wide */ .tg-l.ix .r{display:flex;justify-content:space-between;gap:10px}
 .tg-l.sel{outline:2px solid #fbbf24;outline-offset:1px}
 .tg-l .lg{width:18px;height:18px;border-radius:5px;flex:none}
 .wi-zoom{position:absolute;inset-block-start:10px;inset-inline-end:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
@@ -4837,7 +4837,12 @@ html[data-theme="dark"] .wi-tag.new{background:#422c06;color:#fde68a} html[data-
 .wi-key{display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font:inherit;color:inherit;text-align:start}
 .wi-key b{font-size:13px;direction:ltr;text-align:start} .wi-key .v{font-size:18px;font-weight:800;direction:ltr;text-align:start}
 .wi-key svg,.wi-ix svg{width:100%;height:34px;display:block}
-.wi-ixs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.wi-ixs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.wi-ixc{flex:0 0 auto;scroll-snap-align:start;min-height:56px;min-width:100px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--accent-soft);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.wi-ixc b{font-size:12.5px;font-weight:600;white-space:nowrap} .wi-ixc .v{font-size:16px;font-weight:700} .wi-ixc small{font-size:11px;color:var(--ink2);white-space:nowrap}
+.wi-ixc[aria-pressed="true"]{border-color:var(--vio-ink);box-shadow:inset 0 0 0 1px var(--vio-ink)} .wi-ixc:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wi-ixs .wi-ixn{flex:0 0 auto;align-self:center;margin:0;max-width:240px;white-space:normal}
+.wi-ixg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .wi-ix{display:flex;flex-direction:column;gap:3px;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--bg)}
 .wi-ix b{font-size:12.5px} .wi-ix .v{font-size:17px;font-weight:800;direction:ltr;text-align:start}
 .wi-hctl{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
@@ -5997,6 +6002,8 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
               </div>
               <div class="wi-views wi-seg" role="group" aria-label="צורת התצוגה"><button type="button" class="wi-mode" data-wiview="globe" aria-pressed="true">גלובוס</button><button type="button" class="wi-mode" data-wiview="flat" aria-pressed="false">מפה</button><button type="button" class="wi-mode" data-wiview="net" aria-pressed="false">רשת</button><button type="button" class="wi-mode" data-wiview="hist" aria-pressed="false">היסטוריה</button></div>
               <div class="wi-past" id="wiPast" role="status" hidden></div>
+              <!-- 7.12 (the owner: "ננגיש בצורה מטורפת", "all the world's main indices on the map"): the indices were folded at the bottom; now a row over the map, each one turns the map to its exchange -->
+              <section class="wi-ixbar" id="wiIxBar" aria-labelledby="wiIxH"><h4 id="wiIxH" class="vh">מדדי העולם. לחיצה על מדד מראה אותו על המפה</h4><div class="wi-ixs" id="wiIxs"></div></section>
               <div class="wi-grid">
                 <div class="wi-stage" id="wiStage">
                   <div class="wi-globe" id="wiGlobe" tabindex="0" role="group" aria-label="המפה. המקשים + ו-− מקרבים ומרחיקים, 0 חוזר לכל התיק. הרשימה של האירועים נמצאת ליד המפה."></div>
@@ -6007,8 +6014,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
                 <aside class="wi-card" id="wiEv" aria-labelledby="wiEvH"><h4 id="wiEvH">אירועי השפעה <small id="wiEvS"></small></h4><ul class="wi-list" id="wiEvL"></ul><p class="wi-note">הכיוון הוא השערה מקריאת החדשות, לא תחזית ולא המלצה.</p></aside>
                 <aside class="wi-card" id="wiPf" aria-labelledby="wiPfH"><details class="wi-pfd" id="wiPfD" open><summary><h4 id="wiPfH">הנכסים שלך <small id="wiPfS"></small></h4></summary><div id="wiPfB"></div></details></aside>
               </div>
-              <details class="wi-fold" id="wiBottom"><summary>מדדי השוק, ועל הנתונים</summary>
-                <section class="wi-card" aria-labelledby="wiIxH"><h4 id="wiIxH">מדדי שוק <small id="wiIxS"></small></h4><div class="wi-ixs" id="wiIxs"></div></section>
+              <details class="wi-fold" id="wiBottom"><summary>על הנתונים</summary>
                 <p class="wi-foot" id="wiFoot"></p>
               </details>
               <section class="wi-card wi-adm" id="wiAdm" aria-labelledby="wiAdmH" hidden><h4 id="wiAdmH">ניהול המנוע <small id="wiAdmS"></small></h4>
@@ -19311,6 +19317,9 @@ const WI_HZ={short:'קצר: ימים עד שבועות',mid:'בינוני: שב�
 const WI_HOW={direct:'נושא הכתבה',supplier:'ספקית',customer:'לקוחה',competitor:'מתחרה',sector:'דרך הענף',macro:'דרך המאקרו',fund:'הקרן מחזיקה במניה',indirect:'קשר עקיף'};
 const WI_LOC={hq:'מטה החברה',country:'לפי המדינה',region:'לפי האזור',market:'לפי הבורסה, לא מטה החברה',fix:'נקבע ביד מנהל'}, WI_LSRC={fmp:'לפי הפרופיל של החברה (FMP)',list:'לפי רשימת המטות של האתר',fix:'תיקון של מנהל'};
 const WI_ST={new:'חדש',update:'עודכן'};
+// 7.12: the indices' regions: from afar one tag a region (five exchanges of East Asia hid each other), near one an exchange
+const WI_IXREG={US:'us',IL:'il',GB:'eu',DE:'eu',FR:'eu',CN:'ea',HK:'ea',TW:'ea',JP:'ea',KR:'ea'}, WI_IXREGN={us:'ארה״ב',il:'ישראל',eu:'אירופה',ea:'מזרח אסיה'};
+const wiIxReg=i=>{const cc=(i&&i.loc&&i.loc.cc)||(i&&i.k)||''; return WI_IXREG[cc]||cc};
 // 7.12 (the owner: "אם זה מגה אירוע אז באדום"): an event's point by its size, as its card says it: mega red, medium orange, routine yellow
 const wiVol=e=>e.vol||({crit:'mega',imp:'mid'})[e.level]||'routine';
 const WI_BASIS={facts:'נשען על עובדה מפרטי הנכס, שנבדקה מול המקור',article:'הנכס מוזכר בכתבה עצמה',knowledge:'ידע כללי של המנתח, לא עובדה מפרטי הנכס',structure:'עובדה של מבנה: אחזקות הקרן שפורסמו',reading:'נכתב בקריאת הכתבה; ניתוח נפרד לנכס עוד לא נעשה',hand:'נקבע ביד מנהל'};
@@ -19339,7 +19348,7 @@ async function wiLoad(force){
   try{const j=await wiJson((world?'/api/admin/impact':'/api/impact')+'?days='+encodeURIComponent(WIMP.f.t)+(all?'&scope=world':'')); if(world){WIMP.world=j; WIMP.wat=Date.now()} else if(all){WIMP.all=j; WIMP.aat=Date.now()} else {WIMP.me=j; WIMP.at=Date.now()} WIMP.err=''}
   catch(e){WIMP.err=e.status===429?'':e.status===403?'אין הרשאה לתצוגה הזאת.':'המפה לא נטענה: '+e.message; if(e.status===429&&!(world?WIMP.world:all?WIMP.all:WIMP.me))setTimeout(()=>wiLoad(true),1700)}   // 24.11: a reload right after another load is asked again, not left empty
   finally{WIMP.busy=false}
-  wiRender(); wiIdxSpark()}
+  wiRender()}
 // the past, in the same shape as today's data (so the globe, the map and the network draw it as they draw today): the events
 // of the range with what was said then; never mixed with today's
 function wiPastShape(d){if(!d)return null; const A=d.assets||[], byS=new Map(A.map(a=>[a.sym,a])), nodes={}, links=[];
@@ -19464,8 +19473,10 @@ function wiGlobeData(){
       const cls=a.halo==='up'?'up':a.halo==='down'?'down':'flat', shut=a.halo==='idle'&&a.chg!=null;
       pts.push({id:'a:'+a.sym,kind:'asset',lat:p.lat,lon:p.lon,color:C('asset'),size:1.15+Math.min(1.1,(a.w||0)/18),halo:a.halo,
         label:{cls:'as '+cls,priority:60+(a.w||0),aria:`${lab(a.sym)} ${a.chg==null?'':a.chg+'%'}${shut?' (סגירה)':''}`,html:`${logoHtml(a.sym)}<b dir="ltr">${esc(lab(a.sym))}</b>${a.chg==null?'':wiPctH(a.chg)}`}})}}
-  if(K==='all'||K==='idx')for(const x of (d.indices||[])){if(!x.loc||x.state==='none')continue; const p=jit(x.loc.lat,x.loc.lon), h=x.chg==null||x.state!=='delayed'?'idle':x.chg>0.05?'up':x.chg<-0.05?'down':'flat';
-    pts.push({id:'i:'+x.k,kind:'index',lat:p.lat,lon:p.lon,color:C('index'),size:0.9,halo:K==='idx'?h:'none',label:{cls:'ix',priority:K==='idx'?80:20,html:`<b>${esc(x.name)}</b>${wiPctH(x.chg,2)}`}})}
+  // 7.12 (the owner): every main index on the map, one tag an exchange with each of its indices and its move; above the assets' labels (only a chosen event's is higher)
+  if(K==='all'||K==='idx'){const by=new Map(); for(const x of (d.indices||[])){if(!x.loc||x.state==='none')continue; const g=near?x.loc.cc||x.k:wiIxReg(x); if(!by.has(g))by.set(g,[]); by.get(g).push(x)}
+    for(const L of by.values()){const x=L[0], p=jit(L.reduce((t,i)=>t+i.loc.lat,0)/L.length,L.reduce((t,i)=>t+i.loc.lon,0)/L.length), h=x.chg==null||x.state!=='delayed'?'idle':x.chg>0.05?'up':x.chg<-0.05?'down':'flat';
+      pts.push({id:'i:'+x.k,kind:'index',lat:p.lat,lon:p.lon,color:C('index'),size:0.9+0.1*L.length,halo:K==='idx'?h:'none',label:{cls:'ix',priority:K==='idx'?99:95,aria:L.map(wiIxSay).join('. '),html:L.map(i=>`<span class="r"><b>${esc(i.name)}</b>${i.chg==null?'—':wiPctH(i.chg,2)}</span>`).join('')}})}}
   const coPt=(id,ek)=>{if(place.has(id))return place.get(id); const n=nodes[id]; if(!n||!n.loc)return null; const p=jit(n.loc.lat,n.loc.lon); place.set(id,p);
     if(!seenA.has(id)){seenA.add(id); const s=id.slice(id.indexOf(':')+1); pts.push({id:'n:'+id,kind:'company',lat:p.lat,lon:p.lon,color:C('co'),size:0.62,group:ek,quiet:lm!=='all',label:{cls:'co',priority:4,quiet:true,html:`<b dir="ltr">${esc(s)}</b>`}})} return p};
   const L=new Map((d.links||[]).map(l=>[(l.ek||'')+'|'+l.id,l]));
@@ -19519,7 +19530,7 @@ function wiRender(){const w=$('wi'); if(!w)return; const d=wiD(), me=WIMP.mode==
   {const R=wiR(); if(R){const sig=[WIMP.mode,WIMP.scope,WIMP.time,WIMP.kind,WIMP.lm,WIMP.lvl,WIMP.tl,!!WIMP.onlyNew,JSON.stringify(WIMP.f),d?d.at:'',d&&d.from||'',wiSmall(),document.documentElement.dataset.theme,WIMP.sel&&WIMP.sel.t==='ev'?WIMP.sel.k:''].join('|'); if(sig!==R._sig){R._sig=sig; try{R.setData(wiGlobeData()); wiSelApply(false); wiHome(false)}catch(e){console.error(e)}}}}
   if(V==='net')try{wiNetDraw()}catch(e){console.error(e)} if(V==='hist')try{wiHistDraw()}catch(e){console.error(e)}
   wiPfRender(d); wiEvRender(d); wiIdxRender(d); wiAdmRender(d); wiRegsRender();
-  {const b=$('wiBottom'); if(b)b.hidden=past||V==='hist'}
+  {const b=$('wiBottom'); if(b)b.hidden=past||V==='hist'; const xb=$('wiIxBar'); if(xb)xb.hidden=past||V==='hist'}
   const f=$('wiFoot'); if(f){const en=d&&d.engine; f.textContent=[...((d&&d.notes)||[]),d&&d.world&&!d.world.off?`חדשות העולם: ${d.world.ok} מתוך ${d.world.feeds} מקורות ענו, ${d.world.read} כתבות נקראו בימים האחרונים.`:'',d&&d.engineAt?`המנוע עודכן ${wiAgo(d.engineAt)}.`:'',en&&en.waiting?`${en.waiting} קשרים אפשריים עוד ממתינים לניתוח נפרד של הנכס, ולכן לא מוצגים.`:'',en&&!en.ai?'ניתוח הקשר לכל נכס אינו פעיל כרגע: מוצגים רק נכס שהוא נושא הכתבה וקרן דרך האחזקות שלה.':'',d&&d.priceLabel?`מחירים: ${d.priceLabel}.`:''].filter(Boolean).join(' ')}}
 function wiFreshBtn(d){const D=$('wiNowD'), L=$('wiNowL'); if(!D||!L)return; const A=(WIMP.me&&WIMP.me.assets)||[];
   if(!A.length||WIMP.mode==='world'){D.className='wi-dot'; L.textContent='עכשיו'; return}
@@ -19562,13 +19573,14 @@ function wiSpark(c,{w=120,h=34}={}){if(!Array.isArray(c)||c.length<3)return ''; 
   const pts=c.map((v,i)=>`${(i/(c.length-1)*w).toFixed(1)},${(h-2-(v-lo)/r*(h-4)).toFixed(1)}`).join(' ');
   return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--muted)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`}
 // the indices: the change from the previous close, how fresh it is, and a month's line when the closes are at hand
-async function wiIdxSpark(){if(!db||WIMP.ixc._busy)return; WIMP.ixc._busy=true; try{for(const k of ['SPX','NDX','DJI','TA35']){if(WIMP.ixc[k]!==undefined)continue; WIMP.ixc[k]=null;
+function wiIxSay(i){return `${i.name}: ${i.chg==null?'אין שינוי ידוע':i.chg>0.005?'עלה '+Math.abs(i.chg).toFixed(2)+'%':i.chg<-0.005?'ירד '+Math.abs(i.chg).toFixed(2)+'%':'ללא שינוי'}, ${i.he||''}${i.open===false?', המסחר סגור':''}`}
+async function wiIdxSpark(ks){if(!db||WIMP.ixc._busy)return; WIMP.ixc._busy=true; try{for(const k of ks){if(WIMP.ixc[k]!==undefined)continue; WIMP.ixc[k]=null;
       try{const s=await db.doc('quotes/c_IDX_'+k).get(); const x=s.exists?s.data():null; if(x&&Array.isArray(x.c))WIMP.ixc[k]=x.c.slice(-30).map(Number).filter(v=>v>0)}catch(e){}}}
-  finally{WIMP.ixc._busy=false} wiIdxRender(wiD())}
-function wiIdxRender(d){const B=$('wiIxs'), S=$('wiIxS'); if(!B)return; const I=((WIMP.mode==='world'?d:WIMP.me)||{}).indices||[]; if(!I.length){B.innerHTML='<p class="wi-note">אין נתוני מדדים.</p>'; return}
-  if(S){const st=I.find(x=>x.state&&x.state!=='none'); S.textContent=st?st.he:''}
-  B.innerHTML=I.filter(x=>x.state!=='none').slice(0,4).map(x=>`<div class="wi-ix"><b>${esc(x.name)}</b><span class="v">${x.chg==null?'—':wiPctH(x.chg,2)}</span>${wiSpark(WIMP.ixc[x.k])}<small class="wi-note">${esc(x.he||'')}${x.at?' · '+esc(wiAt(x.at)):''}${x.open===false?' · המסחר סגור':''}</small></div>`).join('')+
-    (I.some(x=>x.state==='none')?`<p class="wi-note">אין נתון: ${esc(I.filter(x=>x.state==='none').map(x=>x.name).join(', '))}.</p>`:'')}
+  finally{WIMP.ixc._busy=false} for(const el of document.querySelectorAll('#wiSheet [data-wisp]'))el.innerHTML=wiSpark(WIMP.ixc[el.dataset.wisp])}
+function wiIdxRender(d){const B=$('wiIxs'); if(!B)return; const I=((WIMP.mode==='world'?d:WIMP.me)||{}).indices||[], sk=WIMP.sel&&WIMP.sel.t==='ix'?WIMP.sel.k:'', none=I.filter(x=>x.state==='none');
+  if(!I.length){wiPut(B,'<p class="wi-note">אין נתוני מדדים.</p>'); return}
+  wiPut(B,I.filter(x=>x.state!=='none').map(x=>`<button type="button" class="wi-ixc" data-wiix="${esc(x.k)}" aria-pressed="${x.k===sk}" aria-label="${esc(wiIxSay(x))}. מראה אותו על המפה"><b>${esc(x.name)}</b><span class="v">${x.chg==null?'—':wiPctH(x.chg,2)}</span><small>${esc(x.he||'')}</small></button>`).join('')+
+    (none.length?`<p class="wi-note wi-ixn">אין נתון כרגע: ${esc(none.map(x=>x.name).join(', '))}.</p>`:''))}
 
 // ---- choosing a thing: the globe turns to it, its lines are drawn, and its card opens ----
 function wiPick(p){if(!p){if(WIMP.sel){WIMP.sel=null; wiSelApply(true); wiSheet(); wiEvRender(wiD()); wiPfRender(wiD()); wiRender()} return}
@@ -19690,10 +19702,12 @@ function wiSheet(){const sh=$('wiSheet'); if(!sh)return; const s=WIMP.sel, d=wiD
       ${on.length?`<div class="wi-sec"><h5>במסלולים של</h5><ul class="wi-list">${on.slice(0,6).map(e=>`<li><button type="button" class="wi-row wi-evr" data-wiev="${esc(e.k)}"><i class="dd ${esc(e.dir)}"></i><span class="nm"><b>${esc(e.he)}</b><small>אל ${esc((e.paths||[]).filter(p=>p.nodes.includes(s.id)).map(p=>lab(p.to)).join(', '))}</small></span></button></li>`).join('')}</ul></div>`:''}
       ${named.length?`<div class="wi-sec"><h5>האירועים שמזכירים אותה</h5><ul class="wi-list">${named.slice(0,8).map(e=>`<li><button type="button" class="wi-row wi-evr" data-wiev="${esc(e.k)}"><i class="dd ${esc(e.dir)}"></i><span class="nm"><b>${esc(e.he)}</b><small>${esc(WI_CAT[e.cat]||'')} · ${esc(wiAgo(e.last||e.first))}</small></span></button></li>`).join('')}</ul></div>`:''}
       ${world&&wiAdminOk()?`<div class="wi-sec"><h5>תיקון מיקום המטה</h5><div class="wi-hctl"><label>קו רוחב<input type="number" step="0.01" id="wiHqLat" value="${n.loc?n.loc.lat:''}"></label><label>קו אורך<input type="number" step="0.01" id="wiHqLon" value="${n.loc?n.loc.lon:''}"></label><label>שם<input type="text" id="wiHqName" value="${esc(n.loc?n.loc.name||'':'')}"></label><button type="button" class="btn sm" data-wihq="${esc(sym)}">שמירה</button></div></div>`:''}`}
-  else if(s.t==='ix'){const x=(d.indices||[]).find(i=>i.k===s.k)||{}; sh.innerHTML=X+`<h4 id="wiSheetH">${esc(x.name||'')}</h4><div class="wi-ms"><div class="wi-m">מהסגירה הקודמת<b>${x.chg==null?'—':wiPctH(x.chg,2)}</b></div><div class="wi-m">עדכניות<b>${esc(x.he||'')}</b><span>${esc(wiAt(x.at))}${x.open===false?' · המסחר סגור':''}</span></div></div><p class="wi-note">המדד מוצג במקום של הבורסה שלו. ההילה היא התנועה שלו היום.</p>`}
+  else if(s.t==='ix'){const x=(d.indices||[]).find(i=>i.k===s.k)||{}, L=(d.indices||[]).filter(i=>i.state!=='none'&&(i.k===x.k||!!x.loc&&wiIxReg(i)===wiIxReg(x)));
+    sh.innerHTML=X+`<h4 id="wiSheetH">${esc(L.length>1?'מדדי '+(WI_IXREGN[wiIxReg(x)]||(x.loc&&x.loc.name)||''):x.name||'')}</h4><div class="wi-ixg">${L.map(i=>`<div class="wi-ix"><b>${esc(i.name)}</b><span class="v">${i.chg==null?'—':wiPctH(i.chg,2)}</span><span class="wi-sp" data-wisp="${esc(i.k)}">${wiSpark(WIMP.ixc[i.k])}</span><small class="wi-note">${esc(i.he||'')}${i.state==='delayed'&&i.at?' · '+esc(wiAt(i.at)):''}${i.open===false?' · המסחר סגור':''}</small></div>`).join('')}</div><p class="wi-note">השינוי הוא מהסגירה הקודמת; הקו הוא הסגירות של החודש האחרון. מידע, לא המלצה.</p>`;
+    if(L.some(i=>WIMP.ixc[i.k]===undefined))wiIdxSpark(L.map(i=>i.k))}
   sh.hidden=false; sh.scrollTop=0; wiSheetRoom(); try{const b=sh.querySelector('.wi-x'); if(b)b.focus({preventScroll:true})}catch(e){}}
 // back to what opened the sheet (the row is drawn again meanwhile, so it is looked up again)
-function wiBack(s){const q=!s?'#wiNowB':s.t==='ev'?'#wiEvL [data-wiev="'+CSS.escape(s.k)+'"]':s.t==='as'?'#wiPfB [data-wias="'+CSS.escape(s.sym)+'"]':'#wiGlobe', b=document.querySelector(q)||$('wiGlobe'); if(b)try{b.focus({preventScroll:true})}catch(e){}}
+function wiBack(s){const q=!s?'#wiNowB':s.t==='ix'?'#wiIxs [data-wiix="'+CSS.escape(s.k)+'"]':s.t==='ev'?'#wiEvL [data-wiev="'+CSS.escape(s.k)+'"]':s.t==='as'?'#wiPfB [data-wias="'+CSS.escape(s.sym)+'"]':'#wiGlobe', b=document.querySelector(q)||$('wiGlobe'); if(b)try{b.focus({preventScroll:true})}catch(e){}}
 function wiFiltClose(){const f=$('wiFilt'), b=$('wiFiltB'); if(f)f.hidden=true; if(b){b.setAttribute('aria-expanded','false'); try{b.focus()}catch(e){}}}
 function wiEvFix(e){const j=o=>esc(JSON.stringify(o)), F=e.fix||{};
   return `<div class="wi-sec"><h5>ניהול האירוע</h5><div class="wi-hctl"><label>קטגוריה<select id="wiFxCat"><option value="">לפי המנוע</option>${Object.entries(WI_CAT).map(([k,v])=>`<option value="${k}"${F.cat===k?' selected':''}>${esc(v)}</option>`).join('')}</select></label><button type="button" class="btn sm" data-wifxcat="${esc(e.k)}">שמירה</button></div>
@@ -19897,6 +19911,7 @@ document.addEventListener('click',ev=>{const t=ev.target; if(!t||!t.closest||!t.
   if(t.closest('#wiHGo')){const P=WIMP.past, f=($('wiHFrom')||{}).value||'', to=($('wiHTo')||{}).value||''; P.from=f&&to&&f>to?to:f; P.to=to; wiPastLoad(); return}
   const hp=t.closest('[data-wihp]'); if(hp){const kk=hp.dataset.wihp; WIMP.hist.pick=!kk||WIMP.hist.pick===kk?null:kk; wiHistDraw(); return}
   const mo=t.closest('[data-wimore]'); if(mo){const n=+mo.dataset.wimore; WIMP.evN=n+10; wiEvRender(wiD()); const R=$('wiEvL').querySelectorAll('[data-wiev]'); if(R[n])R[n].focus(); wiSay('נוספו '+(R.length-n)+' אירועים'); return}
+  const ixb=t.closest('[data-wiix]'); if(ixb){if(WIMP.kind!=='all'&&WIMP.kind!=='idx')WIMP.kind='all'; wiSelect({t:'ix',k:ixb.dataset.wiix}); return}
   const e=t.closest('[data-wiev]'); if(e){wiSelect({t:'ev',k:e.dataset.wiev}); return}
   const a=t.closest('[data-wias]'); if(a){wiSelect({t:'as',sym:a.dataset.wias}); return}
   if(t.closest('[data-wix]')){const s=WIMP.sel; WIMP.sel=null; WIMP.net.focus=null; wiSelApply(false); wiSheet(); wiRender(); if(t.closest('#wiSheet'))wiBack(s); return}
@@ -21644,6 +21659,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.35',at:'2026-12-07',k:'add',t:'כל המדדים הגדולים של העולם על המפה',d:'במפת ההשפעה מופיעים עכשיו המדדים המרכזיים של העולם, כל אחד בבורסה שלו: S&P 500, נאסד״ק, דאו, ראסל 2000, ת״א 35 ו-125, סין, הונג קונג, טייוואן, יפן, קוריאה, הודו, גרמניה, בריטניה וצרפת, עם השינוי של היום. שורת מדדים מעל המפה: לחיצה על מדד מסובבת את המפה אליו ופותחת את הפרטים שלו.',go:'news'},
   {v:'2026-12-07.34',at:'2026-12-07',k:'change',t:'מתחת למפת ההשפעה: רשימה קצרה',d:'מתחת למפה הופיעו 40 אירועים בבת אחת, עם תגיות בכל שורה. עכשיו מופיעים 5 אירועים, וכפתור "עוד" מוסיף 10 בכל פעם. כל שורה אומרת מה קרה, מתי ובאילו ניירות שלך זה נוגע, והפרטים המלאים נמצאים בלחיצה על האירוע. "הנכסים שלך" מקופל בטלפון.',go:'news'},
   {v:'2026-12-07.33',at:'2026-12-07',k:'fix',t:'התאריכים בגרף ההיסטוריה',d:'בגרף של התצוגה היסטוריה במפת ההשפעה, התאריכים בקצוות היו חתוכים. עכשיו התאריך הראשון והאחרון מופיעים במלואם.',go:'news'},
   {v:'2026-12-07.32',at:'2026-12-07',k:'change',t:'גם הרשת וההיסטוריה במצב יום',d:'במפת ההשפעה בחדשות גם התצוגות רשת והיסטוריה מופיעות עכשיו בצבעי יום: רקע לבנדר בהיר, כרטיסים לבנים וכתב כהה. במצב לילה לא השתנה דבר.',go:'news'},

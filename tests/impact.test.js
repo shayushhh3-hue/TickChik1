@@ -119,6 +119,11 @@ test('the freshness: live only from the live stream in the session; delayed; a c
   assert.equal(freshOf(Q,'C',shut).state,'close'); assert.equal(freshOf(Q,'D',open).state,'stale'); assert.equal(freshOf(Q,'Z',open).state,'none');
   const I=indicesOf({bench:{SPX:{px:10,prev:9,date:'2026-11-18',at:open.getTime()-5*60e3}}},open); assert.equal(I[0].state,'delayed'); assert.equal(I[0].chg,11.11); assert.equal(I.find(i=>i.k==='DJI').state,'none','no number is made up');
   assert.equal(indicesOf({bench:{SPX:{px:10,prev:9,date:'2026-11-18',at:open.getTime()-5*60e3}}},shut)[0].open,false,'a closed market is said to be closed');
+  // 7.12: the world's indices, each at its exchange, open by its own hours (02:00 UTC is 10:00 in Taipei and Shanghai, a Thursday)
+  const tw=indicesOf({bench:{TWII:{px:101,prev:100,date:'2026-11-19',at:shut.getTime()-20*60e3},DAX:{px:99,prev:100,date:'2026-11-18',at:open.getTime()-30*60e3}}},shut), T=k=>tw.find(i=>i.k===k);
+  assert.equal(T('TWII').state,'delayed'); assert.equal(T('TWII').loc.cc,'TW'); assert.equal(T('DAX').open,false,'Frankfurt is closed at night'); assert.equal(T('DAX').loc.cc,'DE'); assert.equal(T('SSE').state,'none');
+  for(const k of ['RUT','SSE','HSI','N225','KS11','NSEI','FTSE','CAC'])assert.ok(T(k)&&T(k).name,k);
+  assert.equal(indicesOf({bench:{SSE:{px:1,prev:1,date:'2026-11-21',at:Date.parse('2026-11-21T02:00:00Z')}}},new Date('2026-11-21T02:10:00Z')).find(i=>i.k==='SSE').open,false,'a Saturday in Shanghai');
 });
 
 test('the user\'s view: only what has a relation to their own assets; a company they do not hold only as a link on such a path; a partner\'s from their own articles',()=>{

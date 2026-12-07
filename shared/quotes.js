@@ -16,7 +16,10 @@ export const PROXY={TA125:{index:'^TA125.TA',label:'לפי מדד ת״א 125'},T
 // the indices a person can follow on the home page (and the two the crisis center compares with), from the same Yahoo
 // source. A US index also carries its front-month future (`fut`), which trades almost around the clock
 export const BENCH={SPX:{t:'^GSPC',name:'S&P 500',fut:'ES=F'},NDX:{t:'^NDX',name:'נאסד״ק 100',fut:'NQ=F'},DJI:{t:'^DJI',name:'דאו ג׳ונס',fut:'YM=F'},RUT:{t:'^RUT',name:'ראסל 2000',fut:'RTY=F'},
-  TA125:{t:'^TA125.TA',name:'ת״א 125'},TA35:{t:'TA35.TA',name:'ת״א 35'},TA90:{t:'TA90.TA',name:'ת״א 90'}};
+  TA125:{t:'^TA125.TA',name:'ת״א 125'},TA35:{t:'TA35.TA',name:'ת״א 35'},TA90:{t:'TA90.TA',name:'ת״א 90'},
+  // 7.12 (the owner: "all the world's main indices on the map", "and more that move the world"): Europe's and Asia's
+  TWII:{t:'^TWII',name:'טייוואן'},SSE:{t:'000001.SS',name:'סין (שנגחאי)'},HSI:{t:'^HSI',name:'האנג סנג (הונג קונג)'},N225:{t:'^N225',name:'ניקיי (יפן)'},
+  KS11:{t:'^KS11',name:'קוספי (קוריאה)'},NSEI:{t:'^NSEI',name:'ניפטי 50 (הודו)'},DAX:{t:'^GDAXI',name:'דאקס (גרמניה)'},FTSE:{t:'^FTSE',name:'פוטסי 100 (בריטניה)'},CAC:{t:'^FCHI',name:'קאק 40 (צרפת)'}};
 // 30.10: the markets around the news ("חיבור למציאות"): oil, gold, bitcoin, the volatility index, the 10-year US yield, the
 // euro. Public market data, the same for everyone; a price and the close before it, never a forecast
 export const MKTS={BRENT:{t:'BZ=F',name:'נפט ברנט'},GOLD:{t:'GC=F',name:'זהב'},BTC:{t:'BTC-USD',name:'ביטקוין'},VIX:{t:'^VIX',name:'VIX (תנודתיות)'},TNX:{t:'^TNX',name:'אג״ח ארה״ב 10 שנים'},EUR:{t:'EURILS=X',name:'אירו/שקל'}};

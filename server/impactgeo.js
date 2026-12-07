@@ -102,7 +102,7 @@ export const MARKET_PT={US:[40.707,-74.011,'הבורסה בניו יורק'],IL:
   KR:[37.52,126.93,'הבורסה בסיאול'],TW:[25.03,121.56,'הבורסה בטאיפיי'],IN:[18.93,72.83,'הבורסה במומבאי'],SG:[1.28,103.85,'הבורסה בסינגפור'],AU:[-33.86,151.21,'הבורסה בסידני'],NZ:[-41.29,174.78,'הבורסה בוולינגטון'],
   BR:[-23.55,-46.63,'הבורסה בסאו פאולו'],MX:[19.43,-99.17,'הבורסה במקסיקו סיטי'],ZA:[-26.11,28.06,'הבורסה ביוהנסבורג'],SA:[24.69,46.69,'הבורסה בריאד'],AE:[25.21,55.28,'הבורסה בדובאי'],TR:[41.11,29.02,'הבורסה באיסטנבול'],
   TH:[13.76,100.57,'הבורסה בבנגקוק'],ID:[-6.22,106.81,'הבורסה בג׳קרטה'],MY:[3.15,101.71,'הבורסה בקואלה לומפור']};
-export const INDEX_MKT={SPX:'US',NDX:'US',DJI:'US',RUT:'US',VIX:'US',TA35:'IL',TA125:'IL',TA90:'IL'};
+export const INDEX_MKT={SPX:'US',NDX:'US',DJI:'US',RUT:'US',VIX:'US',TA35:'IL',TA125:'IL',TA90:'IL',TWII:'TW',SSE:'CN',HSI:'HK',N225:'JP',KS11:'KR',NSEI:'IN',DAX:'DE',FTSE:'GB',CAC:'FR'};
 const P=(lat,lon,name,how,src,extra={})=>({lat:Math.round(lat*1000)/1000,lon:Math.round(lon*1000)/1000,name,how,src,...extra});
 export const countryPt=(cc,{market=false}={})=>{const c=CC[cc]; if(!c)return null; const f=market&&FIN[cc]; return f?P(f[0],f[1],f[2],'country','gaz',{cc}):P(c[0],c[1],c[2],'country','gaz',{cc})};
 export const regionPt=r=>{const c=REG_CC[r]; if(c&&c!=='EU')return countryPt(c); const g=REGION_PT[r]; return g?P(g[0],g[1],g[2],'region','gaz',{region:r}):null};
