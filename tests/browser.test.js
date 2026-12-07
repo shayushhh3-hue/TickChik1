@@ -3144,7 +3144,7 @@ test('4.11 one count for the same list, the news load in a word and its numbers,
     const r=await pg.evaluate(()=>({load:(document.getElementById('ixLoad')||{}).textContent||'',hid:document.getElementById('ixLoad').hidden,n:document.getElementById('ixAlN'),
       more:(document.querySelector('#ixAlList .ix-more')||{}).textContent||'',h:document.getElementById('ixAlH').textContent}));
     // 10.11 (the owner): the load said as a sentence, "יום ער בחדשות על התיק: 5 ידיעות היום, 3 חשובות. ביום רגיל בשבוע האחרון: …" (it was "עומס חדשותי בתיק: ער")
-    assert.equal(r.hid,false); assert.match(r.load,/יום (רגוע|רגיל|ער|סוער) בחדשות על התיק:/); assert.match(r.load,/(ידיעה אחת|\d+ ידיעות) היום.*ביום רגיל בשבוע האחרון: (פחות מאחת|כ-\d+)\./);
+    assert.equal(r.hid,false); assert.match(r.load,/יום (רגוע|רגיל|ער|סוער) בחדשות על התיק:/); assert.match(r.load,/(ידיעה אחת|\d+ ידיעות) היום.*(ביום רגיל (בשבוע האחרון|ב-\d+ הימים שלפני): (פחות מאחת|כ-\d+)|אתמול: \d+)\./,r.load);   // 7.12: against the whole days the server keeps
     // 7.12: the count is said once, on the tab; the heading has no number and the button names the whole list only
     assert.equal(r.n,null); if(r.more)assert.match(r.more,/^לכל \d+ ההתראות ›$/,r.more);
     assert.equal(r.h,'מה נוגע לתיק');

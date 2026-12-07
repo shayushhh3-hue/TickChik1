@@ -19108,9 +19108,13 @@ function newsLoad(){const held=new Set(((P&&P.positions)||[]).map(p=>p.sym)), dO
   let A=[]; try{A=newsAll()}catch(e){}
   for(const it of A){if(it.src==='x'||!nwSymsOf(it).some(k=>held.has(k)))continue; const d=dOf(it), k=d+'|'+((it.x&&it.x.ev)||it.id); if(seen.has(k))continue; seen.add(k);
     by[d]=(by[d]||0)+1; if(it.x&&!it.x.rules&&(it.x.level==='crit'||it.x.level==='imp'))imp[d]=(imp[d]||0)+1}
-  let tot=0; for(let i=1;i<=7;i++)tot+=by[isoDay(Date.now()-i*864e5)]||0; const avg=tot/7, n=by[today]||0, r=avg>0?n/avg:n>0?2:1;
+  // the server keeps a number of articles, not a week (about three days on 7.12): the usual day is of the whole days it holds,
+  // the oldest one cut by that cap left out (a week of empty days made every day look stormy)
+  const old=A.reduce((o,it)=>{const d=dOf(it); return d&&(!o||d<o)?d:o},''), B=[]; for(let i=1;i<=7;i++){const d=isoDay(Date.now()-i*864e5); if(d>old)B.push(d)}
+  if(!B.length)for(let i=1;i<=7;i++){const d=isoDay(Date.now()-i*864e5); if(d>=old)B.push(d)}
+  let tot=0; for(const d of B)tot+=by[d]||0; const nd=B.length, avg=nd?tot/nd:0, n=by[today]||0, r=avg>0?n/avg:n>0?2:1;
   const k=n===0&&avg<0.5?'calm':r<0.6?'calm':r<1.4?'normal':r<2.2?'busy':'storm';
-  return {k,he:NL_HE[k],n,imp:imp[today]||0,avg:Math.round(avg*10)/10,ratio:Math.round(r*10)/10}}
+  return {k,he:NL_HE[k],n,imp:imp[today]||0,avg:Math.round(avg*10)/10,nd,ratio:Math.round(r*10)/10}}
 function plDedup(L){
   const key=a=>{const m=/^(mv|px):([^:]+):/.exec(a.k||''); return a.kind==='mkt'&&m?m[1]+':'+m[2]:a.kind==='mkt'&&/^usd:/.test(a.k||'')?'usd':null}, best=new Map();
   for(const a of L){const k=key(a); if(!k)continue; const o=best.get(k); if(!o||String(a.up||a.at)>String(o.up||o.at))best.set(k,a)}
@@ -20095,7 +20099,7 @@ function renderImpact(){const box=$('ixBody'); if(!box)return; const pr=plPrefs(
     else{const per=IXR==='all'?'בכל התקופה':IXR==='1'?'ב-24 השעות האחרונות':`ב-${IXR} הימים האחרונים`, who=top?[...new Set((top.holds||[]).filter(h=>h.link==='direct').map(h=>h.sym))].slice(0,3):[];
 
       el.hidden=false; setH(el,`<b>${per}: ${I.length?(I.length===1?'ידיעה חשובה אחת':I.length+' ידיעות חשובות')+' על המניות שלך':(E.length===1?'ידיעה אחת':E.length+' ידיעות')+' על המניות שלך, בלי ידיעה חשובה במיוחד'}.</b>${top?` הבולטת: <button type="button" class="lnk" data-ixopen="${esc(top.k)}">${esc(top.title)}</button>${who.length?` (${esc(who.join(', '))})`:''}.`:''}`)}}}
-  {const el=$('ixLoad'); if(el){const NL=hp&&pr.on&&PULSE?newsLoad():null; el.hidden=!NL; if(NL)setH(el,`<span class="av chiko" aria-hidden="true" style="width:22px;height:22px;vertical-align:middle;margin-inline-end:6px"></span><span class="nl nl-${NL.k}"><b>יום ${NL.he}</b> בחדשות על התיק:</span> ${NL.n===1?'ידיעה אחת':NL.n+' ידיעות'} היום${NL.imp?`, ${NL.imp===1?'אחת חשובה':NL.imp+' חשובות'}`:''}. <span class="nm">ביום רגיל בשבוע האחרון: ${NL.avg<1?'פחות מאחת':'כ-'+Math.round(NL.avg)}.</span>`)}}
+  {const el=$('ixLoad'); if(el){const NL=hp&&pr.on&&PULSE?newsLoad():null; el.hidden=!NL; if(NL)setH(el,`<span class="av chiko" aria-hidden="true" style="width:22px;height:22px;vertical-align:middle;margin-inline-end:6px"></span><span class="nl nl-${NL.k}"><b>יום ${NL.he}</b> בחדשות על התיק:</span> ${NL.n===1?'ידיעה אחת':NL.n+' ידיעות'} היום${NL.imp?`, ${NL.imp===1?'אחת חשובה':NL.imp+' חשובות'}`:''}. <span class="nm">${NL.nd===1?`אתמול: ${Math.round(NL.avg)}`:`ביום רגיל ${NL.nd>=7?'בשבוע האחרון':`ב-${NL.nd} הימים שלפני`}: ${NL.avg<1?'פחות מאחת':'כ-'+Math.round(NL.avg)}`}.</span>`)}}
   {const el=$('ixAlList'); if(el){const nn=(($('rtAl')||{}).clientWidth||0)>=760?5:3, L=F.L.slice().sort(plSort).slice(0,nn); setH(el,L.length?L.map(ixCard).join('')+`<button type="button" class="btn sm ix-more" data-ixall="1">לכל ${F.L.length} ההתראות ›</button>`:`<div class="empty">${hp&&pr.on?(PULSE?`אין התראות ב${IX_RL[IXR]==='כל התקופה'?'תקופה':IX_RL[IXR]+' האחרונים'}. זה טוב: התראה מופיעה רק כשיש קשר מבוסס לתיק.`:'עוד אין ידיעות על המניות שלך.'):'אין התראות אישיות בלי תיק.'}</div>`)}}
   // the holdings the period touches: each a way into "מה קורה למניה"
   {const sx=$('ixStx'); if(sx){const S=hp&&pr.on?ixStocks(m):[], wide=(($('rtAl')||{}).clientWidth||0)>=760, n0=wide?6:4, nn=IXSTALL?S.length:n0; sx.hidden=!S.length;
