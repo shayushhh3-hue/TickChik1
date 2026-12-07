@@ -2889,14 +2889,16 @@ html[data-theme="dark"] .nx-tag.st-developing{color:#93C5FD} html[data-theme="da
 .ix-title{display:flex;align-items:center;gap:12px} .ix-title b{display:block;font-size:24px;font-weight:600;letter-spacing:-.01em;line-height:1.1} .ix-title span{display:block;font-size:13.5px;color:var(--ink2)}
 .ix-logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--grad,var(--accent));box-shadow:0 6px 18px rgb(124 58 237 / .35);flex:none}
 .ix-logo svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-/* 7.12 the news screen's opening: its mark (the rings and the arrow of .ix-logo) draws itself, as the entry does. The keyframes
+/* 7.12 the news screen's opening: the globe of the news tab draws itself on the site's own background (#tcBack and the body's
+   blobs show: the page's content waits under it, html.nx-on, and comes in as the globe leaves). The keyframes
    isTip, isDraw, isUp and isGone are the entry's, in the <style> beside #introSplash (the script removes only the div) */
-.nx-intro{position:fixed;inset:0;z-index:10000;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:12px;transition:opacity .3s ease-in;animation:isGone .3s ease-in 2.2s forwards}
+.nx-intro{position:fixed;inset:0;z-index:10000;background:transparent;display:grid;place-content:center;justify-items:center;gap:12px;transition:opacity .3s ease-in;animation:isGone .3s ease-in 2.2s forwards}
 .nx-intro.out{opacity:0;pointer-events:none}
 .nx-intro .nxi-m{display:grid;place-items:center;width:64px;height:64px;border-radius:18px;background:var(--grad);color:#fff;box-shadow:0 12px 24px -12px rgb(76 29 149 / .6);animation:isTip .5s cubic-bezier(.2,.7,.2,1) both}
 .nx-intro svg{width:40px;height:40px}
 .nx-intro svg>*{stroke-dasharray:1;stroke-dashoffset:1;animation:isDraw .5s ease-out .25s forwards}
-.nx-intro .nxi2{animation-delay:.35s;animation-duration:.4s} .nx-intro .nxi3{animation-delay:.5s;animation-duration:.2s} .nx-intro .nxi4{animation-delay:.65s;animation-duration:.25s} .nx-intro .nxi5{animation-delay:.85s;animation-duration:.15s}
+.nx-intro .nxi2{animation-delay:.5s;animation-duration:.3s} .nx-intro .nxi3,.nx-intro .nxi4{animation-delay:.65s;animation-duration:.35s}
+html.nx-on .wrap{animation:nxWrap 1.45s ease-out both} @keyframes nxWrap{0%,79%{opacity:0}100%{opacity:1}}
 .nx-intro .nxi-n{font:600 22px/1.2 var(--display);color:var(--ink);opacity:0;animation:isUp .35s ease-out .55s forwards}
 .ix-range{display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--surface);border:1px solid var(--line);overflow-x:auto;scrollbar-width:none;max-width:100%} .ix-range::-webkit-scrollbar{display:none}
 .ix-range button{flex:none;font:inherit;font-size:13px;font-weight:600;color:var(--ink2);background:transparent;border:0;border-radius:999px;padding:0 12px;min-height:34px;cursor:pointer;white-space:nowrap}
@@ -17717,14 +17719,16 @@ addEventListener('resize',()=>{try{stickH()}catch(e){}},{passive:true});
 {let qaRaf=0; addEventListener('scroll',()=>{if(qaRaf)return; qaRaf=requestAnimationFrame(()=>{qaRaf=0; const q=document.getElementById('quickActs'); if(!q||q.offsetParent===null)return;
   let m=document.getElementById('qaMark'); if(!m){m=document.createElement('div'); m.id='qaMark'; m.setAttribute('aria-hidden','true'); q.before(m)}
   q.classList.toggle('stuck',m.getBoundingClientRect().top<-8)})},{passive:true})}
-// 7.12 (the owner: "עם הלוגו של החדשות שמצטייר, כמו בפתיחה"): the news screen opens with its mark drawing itself, on every
-// entry (7.12: "שאני לוחץ חדשות תעשה את הסרטון"; it was once per tab), about 1.45 s, on the page's colour. A tap, a key or the wheel ends it at once; none with "reduce motion" (the phone's or the site's)
+// 7.12 (the owner: "עם הלוגו של החדשות שמצטייר, כמו בפתיחה"): the news screen opens with the globe of its tab drawing itself on
+// the site's own background, on every entry (7.12: "שאני לוחץ חדשות תעשה את הסרטון"; it was once per tab), about 1.45 s, on the page's colour. A tap, a key or the wheel ends it at once; none with "reduce motion" (the phone's or the site's)
 function nxIntro(){
   try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
   if(document.documentElement.classList.contains('a11y-rm')||/HeadlessChrome|Playwright/.test(navigator.userAgent)||window.__tcNoIntro)return;
   const el=document.createElement('div'), EV=['pointerdown','keydown','wheel']; let done=false; el.className='nx-intro'; el.setAttribute('aria-hidden','true');
-  el.innerHTML='<div class="nxi-m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle class="nxi1" pathLength="1" cx="12" cy="12" r="9"/><circle class="nxi2" pathLength="1" cx="12" cy="12" r="5"/><circle class="nxi3" pathLength="1" cx="12" cy="12" r="1.5"/><path class="nxi4" pathLength="1" d="M12 12l7-7"/><path class="nxi5" pathLength="1" d="M16 5h3v3"/></svg></div><div class="nxi-n">חדשות</div>';
-  const end=()=>{if(done)return; done=true; el.classList.add('out'); EV.forEach(t=>removeEventListener(t,end,true)); setTimeout(()=>el.remove(),350)};
+  el.innerHTML='<div class="nxi-m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle class="nxi1" pathLength="1" cx="12" cy="12" r="9"/><path class="nxi2" pathLength="1" d="M3 12h18"/><path class="nxi3" pathLength="1" d="M12 3c3 3.5 3 14.5 0 18"/><path class="nxi4" pathLength="1" d="M12 3c-3 3.5-3 14.5 0 18"/></svg></div><div class="nxi-n">חדשות</div>';
+  const root=document.documentElement, show=()=>root.classList.remove('nx-on');   // a tap brings the page back at once; the timer lets it fade in
+  const end=ev=>{if(done)return; done=true; el.classList.add('out'); EV.forEach(t=>removeEventListener(t,end,true)); if(ev)show(); setTimeout(()=>{el.remove(); show()},350)};
+  root.classList.remove('nx-on'); void root.offsetWidth; root.classList.add('nx-on');
   document.body.appendChild(el); EV.forEach(t=>addEventListener(t,end,true)); setTimeout(end,1150)}
 function showTab(t,user){const y0=window.scrollY;
   if(t==='news'&&document.body.dataset.page!=='news'&&!document.getElementById('introSplash'))try{nxIntro()}catch(e){}   // not over the entry's own
@@ -21383,7 +21387,7 @@ const NEWS=[
   {v:'2026-12-07.15',at:'2026-12-07',k:'change',t:'מפת ההשפעה: זום עמוק, ואירוע לפי הצבע שלו',d:'במפה אפשר להתקרב עד פי 40, והגבולות נשארים חדים. הנקודות של האירועים לא גדלות כשמתקרבים, כך שהן לא מסתירות את המפה. בגלובוס, קירוב מעבר לקצה עובר לבד למפה באותו מקום. הצבע של אירוע הוא העוצמה שלו: מגה אירוע באדום, בינוני בכתום, שגרתי בצהוב.',go:'nx'},
   {v:'2026-12-07.14',at:'2026-12-07',k:'change',t:'פחות התראות: רק מה שבאמת נוגע לתיק',d:'היו 150 התראות בשישה ימים. רובן נוצרו מכותרת שאף אחד לא קרא, רק כי שם של מניה שלך הופיע בה, או מידיעה על חברה כלשהי שנוגעת לתיק רק דרך קרן מדד רחבה (כמו SPY או VOO). התראות כאלה כבר לא נוצרות, והקיימות ירדו מהרשימה. הידיעות עצמן נשארות בחדשות. התראות "חשובה" ו"קריטית", עדכונים על חברה שבתיק ואירועים שבחרת לעקוב אחריהם נשארים כמו שהיו.',go:'news'},
   {v:'2026-12-07.13',at:'2026-12-07',k:'change',t:'הרשימה המלאה של ההתראות: שורה לכל התראה',d:'ב"לכל ההתראות" כל התראה הוצגה פתוחה במלואה, עם כל ההסברים והכפתורים, כך שהרשימה הייתה ארוכה מאוד. עכשיו כל התראה היא שורה אחת: הכותרת, הרמה, על מי היא משפיעה ומתי. לחיצה על שורה פותחת את ההתראה המלאה, ו"הבא" שם עובר להתראה הבאה ברשימה.',go:'news'},
-  {v:'2026-12-07.12',at:'2026-12-07',k:'add',t:'פתיחה למסך החדשות',d:'כשנכנסים לחדשות, הסמל שלהן מצטייר כמו בפתיחת האתר: הטבעות, ואז החץ שיוצא מהמרכז. בכל כניסה לחדשות; הקשה או מקש מדלגים, ועם "פחות תנועה" אין פתיחה.',go:'news'},
+  {v:'2026-12-07.12',at:'2026-12-07',k:'add',t:'פתיחה למסך החדשות',d:'כשנכנסים לחדשות, הגלובוס של החדשות מצטייר על הרקע של האתר, כמו בפתיחה, ואז המסך נכנס. בכל כניסה לחדשות; הקשה או מקש מדלגים, ועם "פחות תנועה" אין פתיחה.',go:'news'},
   {v:'2026-12-07.11',at:'2026-12-07',k:'fix',t:'הסימן ליד "שווי התיק" מוביל להסבר',d:'לחיצה על ה-! (או על ה-✓) ליד "שווי התיק" לא עשתה כלום, כי ההסבר יושב במסך "בקרה וסיכון". עכשיו היא עוברת לשם ופותחת את ההסבר: אילו מחירים לא עדכניים ולמה. הסימן הזה מדבר על המחירים והחדשות, ולא על מה שכתוב בכרטיס "לבדוק".',go:'ov'},
   {v:'2026-12-07.10',at:'2026-12-07',k:'fix',t:'התראות: "למה זה נוגע לתיק שלך" במשפט אחד',d:'בהתראה, המשפט שמסביר למה הידיעה נוגעת לתיק התפרק לשלוש שורות סביב שם המניה (למשל "GS" לבד בשורה, ו", 11% מהתיק" מתחת). עכשיו הוא נקרא כמשפט אחד.',go:'news'},
   {v:'2026-12-07.9',at:'2026-12-07',k:'change',t:'אייקון חדש לאפליקציה',d:'האייקון של האתר כשמוסיפים אותו למסך הבית, ומסך הפתיחה של האפליקציה, הם עכשיו הסימן הסגול שרואים בכניסה, במקום הכחול-זהב הישן. בטלפון שכבר התקין את האתר האייקון יכול להתחלף רק אחרי כמה ימים, או אחרי הסרה והוספה מחדש.',go:'ov'},
