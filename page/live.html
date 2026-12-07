@@ -21217,8 +21217,8 @@ function kOkSync(){const k=document.querySelector('.kchips'), t=$('kTrust'), n=$
   k.classList.toggle('okmini',ok); if(t)t.title=ok?'המחירים והחדשות עדכניים. לפרטים':'האם המחירים עדכניים? לפרטים'; const wv=document.querySelector('.worth .wv'), want=ok||(document.body.classList.contains('home-clean')&&PHONE.matches)?top:(document.body.classList.contains('homeA')&&wv?wv:h);   /* 12.11 (the owner): in the clean card a late price is a small mark at the card's head */   /* 9.11: on the phone's home a late price is said under the day, not inside the chart's card */ if(k.parentElement!==want)want.appendChild(k)}
 document.addEventListener('click',ev=>{
   const g=ev.target.closest&&ev.target.closest('[data-uxgo]'); if(g){const k=g.dataset.uxgo;
-    if(k==='newschip'){showTab('overview',true); setTimeout(()=>{const t=$('dkNews'); if(t){t.scrollIntoView({behavior:'smooth',block:'center'}); uxLit(t)}},60); return}
-    if(k==='trust'||k==='trustchip'){showTab('overview',true); setTimeout(()=>{const t=$('dkTrust'); if(t){const d=t.querySelector('details'); if(d)d.open=true; t.scrollIntoView({behavior:'smooth',block:'center'}); uxLit(t)}},60); return}
+    if(k==='newschip'){dkGo('dkNews'); return}
+    if(k==='trust'||k==='trustchip'){dkGo('dkTrust'); return}
     if(k==='src'){goTo(GO.find(x=>x.id==='src')); return}
     if(k==='pxnow'){const b=$('pxNow'); if(b)b.click(); return}
     if(k==='news'){newsOpen(); return}
@@ -21229,9 +21229,14 @@ document.addEventListener('click',ev=>{
   const x=ev.target.closest&&ev.target.closest('[data-uxx]'); if(x){UXS(x.dataset.uxx,new Date().toISOString()); try{render()}catch(e){} return}
   const ml=ev.target.closest&&ev.target.closest('[data-uxmail]'); if(ml){if(!canWrite||(!OWNER&&!((MAILME&&MAILME.kinds)||['morning','live','earnings']).includes(ml.dataset.uxmail)))return; const k=ml.dataset.uxmail; S.mail={...(S.mail||{}),[k]:true}; changed(); try{renderMail()}catch(e){}
     offerUndo(k==='morning'?'כל בוקר יישלח אליך סיכום של התיק.':k==='live'?'יישלח מייל כשמשהו חשוב קורה בתיק, לפי ההתראות בזמן אמת.':k==='earnings'?'יישלח מייל כשמניה שבתיק או במעקב מפרסמת דוח.':k==='pxalert'?'יישלח מייל כשהמחירים נתקעים או כשהדף מוצא פער בין מסכים.':'יישלח מייל עם גיבוי של הנתונים שלך כל לילה.',()=>{S.mail={...(S.mail||{}),[k]:false}; changed(); try{renderMail()}catch(e){}},6000); return}
-  if(ev.target.closest&&ev.target.closest('#kNews')){ev.preventDefault(); showTab('overview',true); setTimeout(()=>{const t=$('dkNews'); if(t){t.scrollIntoView({behavior:'smooth',block:'center'}); try{uxLit(t)}catch(e){}}},60); return}
-  if(ev.target.closest&&ev.target.closest('#kTrust')){ev.preventDefault(); showTab('overview',true); setTimeout(()=>{const t=$('dkTrust'); if(t){const d=t.querySelector('details'); if(d)d.open=true; t.scrollIntoView({behavior:'smooth',block:'center'}); uxLit(t)}},60)}
+  if(ev.target.closest&&ev.target.closest('#kNews')){ev.preventDefault(); dkGo('dkNews'); return}
+  if(ev.target.closest&&ev.target.closest('#kTrust')){ev.preventDefault(); dkGo('dkTrust')}
 });
+// 7.12 (the owner: the "!" beside "שווי התיק"): the prices' and the news' bars sit in "בקרה וסיכון", not in "סקירה", so a tap on
+// the chip went to a screen where they are hidden and nothing seemed to happen. Now it goes to the bar's own screen, opens
+// it, and the focus moves there with the reader
+function dkGo(id){const e=$(id), p=e&&e.closest('[data-pane]'); showTab(p?p.dataset.pane:'overview',true);
+  setTimeout(()=>{const t=$(id); if(!t)return; const d=t.querySelector('details'); if(d)d.open=true; t.scrollIntoView({behavior:'smooth',block:'center'}); t.tabIndex=-1; t.focus({preventScroll:true}); uxLit(t)},60)}
 const uxLit=el=>{if(!el)return; el.classList.remove('uxlit'); void el.offsetWidth; el.classList.add('uxlit'); setTimeout(()=>el.classList.remove('uxlit'),2400)};
 
 // ---- "לאן להגיע?": every screen and the parts people look for, by the words they would type ----
@@ -21341,6 +21346,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.11',at:'2026-12-07',k:'fix',t:'הסימן ליד "שווי התיק" מוביל להסבר',d:'לחיצה על ה-! (או על ה-✓) ליד "שווי התיק" לא עשתה כלום, כי ההסבר יושב במסך "בקרה וסיכון". עכשיו היא עוברת לשם ופותחת את ההסבר: אילו מחירים לא עדכניים ולמה. הסימן הזה מדבר על המחירים והחדשות, ולא על מה שכתוב בכרטיס "לבדוק".',go:'ov'},
   {v:'2026-12-07.10',at:'2026-12-07',k:'fix',t:'התראות: "למה זה נוגע לתיק שלך" במשפט אחד',d:'בהתראה, המשפט שמסביר למה הידיעה נוגעת לתיק התפרק לשלוש שורות סביב שם המניה (למשל "GS" לבד בשורה, ו", 11% מהתיק" מתחת). עכשיו הוא נקרא כמשפט אחד.',go:'news'},
   {v:'2026-12-07.9',at:'2026-12-07',k:'change',t:'אייקון חדש לאפליקציה',d:'האייקון של האתר כשמוסיפים אותו למסך הבית, ומסך הפתיחה של האפליקציה, הם עכשיו הסימן הסגול שרואים בכניסה, במקום הכחול-זהב הישן. בטלפון שכבר התקין את האתר האייקון יכול להתחלף רק אחרי כמה ימים, או אחרי הסרה והוספה מחדש.',go:'ov'},
   {v:'2026-12-07.8',at:'2026-12-07',k:'change',t:'תוכנית ההפקדה: ההתקדמות בשורה אחת',d:'הטבעת עם האחוז ושני המונים שלידה ירדו. במקומם יש שורה אחת: כמה הפקדות כבר נעשו מתוך התוכנית, וכמה ניירות נקנו בסבב הזה.',go:'plan'},

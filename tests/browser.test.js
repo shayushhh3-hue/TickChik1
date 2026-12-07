@@ -5531,6 +5531,14 @@ test('2.12 no screen shows "undefined", "NaN" or "[object Object]" (the audit fo
 // 5.12 (the owner chose three from a list): a note with "בטל" after a purchase is marked and after it is cancelled, with a
 // ring that shows how long the note stays; a chosen pill slides to its place; grey shapes hold the place of the value
 // and the holdings while the portfolio is on its way
+test('7.12 the "!" (or ✓) beside "שווי התיק" leads to the prices\' bar in "בקרה וסיכון" (a tap did nothing: the bar is not on "סקירה")',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const {ctx,pg}=await open(390,{home:null});
+  try{await pg.waitForSelector('#kTrust:not([hidden])',{timeout:12000}); await pg.click('#kTrust'); await pg.waitForTimeout(700);
+    const r=await pg.evaluate(()=>{const t=document.getElementById('dkTrust'); return {page:document.body.dataset.page,vis:!!(t&&t.offsetParent),focus:!!t&&document.activeElement===t,shut:!!(t&&t.querySelector('details:not([open])'))}});
+    assert.ok(r.page==='risk'&&r.vis&&r.focus&&!r.shut,JSON.stringify(r)); assert.deepEqual(pg.errs,[]);
+  }finally{await ctx.close()}
+});
 test('5.12 "בטל" after a purchase is marked or cancelled and the note\'s time ring, a pill that slides, grey shapes while the portfolio loads',T,async t=>{
   if(skip())return t.skip('no browser');
   const keep={}; for(const p of ['plan/main','portfolio/main','history/main','settings/main'])keep[p]=store.getDoc(p);
