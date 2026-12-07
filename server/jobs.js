@@ -26,6 +26,7 @@ import {jobNote, healthCheck, pullOff, PULLS} from './health.js';
 export {pullOff, PULLS};
 import {ipoTask} from './ipos.js';
 import {intraTask} from './intraday.js';
+import {evhistTask} from './evhist.js';
 
 // 19.11 TikChik WORLD IMPACT: the event graph after every reading (server/impact.js); a failure there never stops the alerts
 const impactSafe=(s,o)=>{try{impactTask(s,o)}catch(e){(o&&o.log||console.log)('impact failed:',e&&e.message||e)}};
@@ -89,6 +90,9 @@ export const SCHEDULE=[
   {name:'world',   lane:'world', when:p=>p.min%20===8, run:async(s,o)=>{const r=await worldTask(s,o); if(r&&r.read)impactSafe(s,o); return r}},
   // 5.12: the assets' moves from the news' own minute (server/intraday.js): a few pairs every half hour, in a lane of its own
   {name:'intra',   lane:'intra', when:p=>p.min===22||p.min===52, run:(s,o)=>intraTask(s,o)},
+  // 7.12: the history of events (server/evhist.js): sixty companies a run from the SEC and the closes, five runs a night (the
+  // 400 in two nights, then each company once a month), in a lane of its own
+  {name:'evhist',  lane:'hist', when:p=>p.h<=4&&p.min===40, run:(s,o)=>evhistTask(s,o)},
   // 29.10: what investors post on X about the securities (with a token that may read), twice a day, before the readings
   {name:'x',       when:p=>(p.h===9||p.h===17)&&p.min===15, run:(s,o)=>xTask(s,{...o,newsSyms})},
   {name:'quarterly',when:p=>p.d===1&&[1,4,7,10].includes(p.m)&&p.h===9&&p.min===25, run:(s,o)=>reportTask(s,{...o,kind:'quarter'})},
@@ -97,7 +101,7 @@ export const SCHEDULE=[
 ];
 
 // the longest a job may hold the queue: after that the next job starts (the late one may still finish in the background)
-export const LIMIT={intra:3*60e3,ipos:3*60e3,consist:6*60e3,pressure:2*60e3,ilsyms:3*60e3,bench:3*60e3,pxwatch:60e3,prices:4*60e3,nightly:25*60e3,research:30*60e3,earnings:8*60e3,news:11*60e3,newsx:6*60e3,x:3*60e3,live:60e3};
+export const LIMIT={evhist:9*60e3,intra:3*60e3,ipos:3*60e3,consist:6*60e3,pressure:2*60e3,ilsyms:3*60e3,bench:3*60e3,pxwatch:60e3,prices:4*60e3,nightly:25*60e3,research:30*60e3,earnings:8*60e3,news:11*60e3,newsx:6*60e3,x:3*60e3,live:60e3};
 // 9.11: onRun(entry) hears every step of every run (server/admin/runs.js, "יומן ביצועים"): queued by hand, started, done,
 // failed, still running past its limit (and its end after that), and a due run dropped because the same job already waited
 export function startJobs(store,{log=console.log,every=20000,dataDir,limits=LIMIT,fallback=12*60e3,schedule=SCHEDULE,onRun=()=>{},paused=pullOff()?PULLS:null}={}){

@@ -2123,6 +2123,7 @@ html body .pstep .pc-un{min-height:44px!important;min-width:44px;padding:0 6px;b
 #nsSec .ns-cmp{margin:0 0 12px;font-size:13.5px;color:var(--ink2);line-height:1.5}
 #nsSec .ns-h{margin:14px 0 6px;font-size:15px;font-weight:600}
 #nsSec :is(.ns-by,.ns-rec){list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+#nsSec .ns-by.ns-pat li{display:block!important;padding:8px 14px} #nsSec .ns-pat .ns-pn{display:block;font-size:14.5px;color:var(--ink)} #nsSec .ns-pat .ns-pv{display:block;margin-top:2px;font-size:13px;color:var(--ink2)} #nsSec .ns-pat .ns-pv b{font-weight:600}
 #nsSec .ns-by li{display:grid;grid-template-columns:1fr auto 40px;align-items:center;gap:10px;min-height:44px;padding:0 14px;border-top:1px solid var(--line);font-size:14.5px} #nsSec .ns-by li:first-child{border-top:0} #nsSec .ns-by .ns-tn{text-align:end}
 #nsSec .ns-rec li{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line);font-size:14px} #nsSec .ns-rec li:first-child{border-top:0}
 #nsSec .ns-rec .ns-i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;background:var(--gain)} #nsSec .ns-rec li.no .ns-i{background:var(--loss)}
@@ -18166,12 +18167,19 @@ const factFix=t=>FX_MV.reduce((x,re)=>x.replace(re,'$1'),FX_NAMES.reduce((x,[re,
 let NXK=false;   // 1.11: the news state has arrived (nothing is written before)
 let NSC=null, NSO=null;
 const nsSay=v=>v>=57?'המודל צודק ברוב הפעמים.':v>=53?'המודל צודק קצת יותר מניחוש.':'המודל עוד לא צודק יותר מניחוש.';
-// 5.12: the patterns that return (server/evmodel.js): events of one kind, and what the market did after them
-function nsPats(D){const P=Object.entries((D&&D.pats)||{}).map(([k,s])=>({k,...s})).sort((a,b)=>b.n-a.n).slice(0,12); if(!P.length)return '';
-  return `<details class="ns-how"><summary>תבניות שחוזרות (${P.length})</summary><p>אירועים מאותו סוג, ומה קרה בשוק אחריהם: כמה גדול היה היום הראשון לעומת יום רגיל של הנכס, ותוך כמה זמן התגובה נחלשה בחצי. עובדות עבר, לא תחזית.</p><ul class="ns-by">${P.map(s=>`<li><span>${esc(s.he||s.k)}</span><span>פי <b class="n">${s.z0}</b> מיום רגיל</span><span class="ns-tn">${s.hl==null?'':(s.hl<1?'נחלש תוך פחות מיום · ':'נחלש בחצי אחרי '+s.hl+' ימים · ')}${s.n} אירועים</span></li>`).join('')}</ul></details>`}
-function renderNs(){const sec=$('nsSec'), el=$('nsBody'); if(!sec||!el)return; const D=NSC; if(!D||!D.h){sec.hidden=true; return} sec.hidden=false;
+// 5.12: the patterns that return (server/evmodel.js): events of one kind, and what the market did after them. 7.12 (the owner:
+// "אירוע לא טוב ... וגם אירוע טוב וכמה הוא השפיע על המניה"): every pattern, by its side, with the move of the day and of the
+// month in percent; the history of the companies' filings and the Fed's rates (server/evhist.js) beside the site's readings
+function nsPats(D){const P=Object.entries((D&&D.pats)||{}).map(([k,s])=>({k,...s})).filter(s=>s.ar1!=null); if(!P.length)return '';
+  const pc=v=>v==null?'—':`<b class="n ${v>0?'up':v<0?'down':''}" dir="ltr">${v>0?'+':''}${(+v).toFixed(1)}%</b>`;
+  const li=s=>`<li><span class="ns-pn">${esc(s.he||s.k)}</span><span class="ns-pv">ביום ${pc(s.ar1)} · בחודש ${pc(s.car20)} · ${Number(s.n).toLocaleString('en-US')} פעמים${s.wide?' · המדד עצמו':''}</span></li>`;
+  const G=[['neg','אירועים רעים',(a,b)=>a.ar1-b.ar1],['pos','אירועים טובים',(a,b)=>b.ar1-a.ar1],['mix','תלוי באירוע',(a,b)=>Math.abs(b.ar1)-Math.abs(a.ar1)]]
+    .map(([d,h,o])=>{const L=P.filter(s=>(s.dir||'mix')===d).sort(o); return L.length?`<details class="ns-how"><summary>${h} (${L.length})</summary><ul class="ns-by ns-pat">${L.map(li).join('')}</ul></details>`:''}).join('');
+  return `<h3 class="ns-h">תבניות שחוזרות</h3><p class="ns-so">בממוצע, כמה המניה זזה מעבר לשוק (<bdi>S&amp;P 500</bdi>) ביום האירוע ובחודש המסחר שמתחיל בו. מדיווחי 400 החברות הגדולות בארה״ב ל-SEC, מהחלטות הריבית של הפד מאז 1982 ומהידיעות שהאתר קרא. עובדות עבר, לא תחזית.</p>${G}`}
+function renderNs(){const sec=$('nsSec'), el=$('nsBody'); if(!sec||!el)return; const D=NSC; if(!D||(!D.h&&!D.pats)){sec.hidden=true; return} sec.hidden=false;
+  if(!D.h){setH(el,nsPats(D)); return}
   const h5=D.h[5]||{}, n5=h5.n||0, min=20, dd=s=>s?dmy(s):'', T=k=>NX_TYPE[k]||k, fair=s=>s?(s.nRel?s.hitRel:s.hit):null, N=v=>Number(v).toLocaleString('en-US');
-  if(n5<min){setH(el,`<div class="ns-hero"><p class="ns-say">עוד אין מספיק בדיקות כדי לדעת כמה המודל צודק.</p><p class="ns-s">נבדקו ${n5} ידיעות. התשובה תופיע כאן אחרי ${min}.</p></div>`); return}
+  if(n5<min){setH(el,`<div class="ns-hero"><p class="ns-say">עוד אין מספיק בדיקות כדי לדעת כמה המודל צודק.</p><p class="ns-s">נבדקו ${n5} ידיעות. התשובה תופיע כאן אחרי ${min}.</p></div>${nsPats(D)}`); return}
   const v=fair(h5), say=nsSay(v);
   const vs=h5.nRel?'בהשוואה לשוק כולו באותם ימים':'';
   const G=Object.entries((D.by&&D.by.type)||{}).map(([k,s])=>({k,v:fair(s),n:s.n})).filter(x=>x.v!=null&&x.n>=min);
@@ -21738,6 +21746,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.41',at:'2026-12-07',k:'add',t:'תבניות שחוזרות: אירועים רעים וטובים, וכמה הזיזו את המניה',d:'בלוח הציונים של המודל: לכל סוג אירוע (פשיטת רגל, תיקון דוחות, פריצת סייבר, פיטורים, משקיע אקטיביסט, הצעת רכש, דוח רבעוני, החלטת ריבית ועוד) כמה המניה זזה מעבר לשוק ביום האירוע ובחודש שאחריו. נלמד מדיווחי 400 החברות הגדולות בארה״ב ב-10 השנים האחרונות ומהחלטות הריבית של הפד מאז 1982. מתמלא בלילות הקרובים.',go:'nx'},
   {v:'2026-12-07.40',at:'2026-12-07',k:'change',t:'עוגה גדולה יותר בכרטיס "פיזור"',d:'בדף הבית, בכרטיס "פיזור", הכיתוב והרווחים קטנים מעט, והעוגה גדולה יותר וממלאת את המקום. אחרי לחיצה על פלח, נגיעה בכל מקום מחוץ לעיגול מחזירה לשווי התיק כולו.',go:'ov'},
   {v:'2026-12-07.39',at:'2026-12-07',k:'change',t:'מפת השפעה אישית: בלי שמות האירועים',d:'במפת ההשפעה האישית האירועים מופיעים כנקודה צבועה לפי הכיוון (▲ ▼ ◆ •) בלי השם שלהם, כדי שיהיה פחות מלל. נגיעה בנקודה מציגה את האירוע. המניות שלך, הענפים והגורמים הכלכליים מופיעים עם השם.',go:'news'},
   {v:'2026-12-07.38',at:'2026-12-07',k:'add',t:'הכרטיסים בדף הבית: עוגה לחיצה ועוד מידע',d:'בכרטיס "פיזור" אפשר ללחוץ על כל פלח בעוגה, או על שם הנייר מתחתיה, והנייר יודגש עם האחוז שלו מהתיק. מתחת נוספה החלוקה לפי הקבוצות שלך. בכרטיס "מה קורה בתיק" נוספו: כמה ניירות עלו וכמה ירדו, הדולר, והשינוי בשבוע ובחודש בלי הפקדות. בכל הכרטיסים המידע פרוש על כל הגובה.',go:'ov'},

@@ -13,7 +13,7 @@ const H=36e5;
 // 6.12 PULL_OFF (server/jobs.js): the jobs that pull from outside, and the sources they feed. Switched off by the owner,
 // nothing is expected of them: "off", so no incident is opened and nobody is alerted about what was done on purpose
 export const pullOff=(e=process.env)=>/^(1|on|true|yes)$/i.test(String(e.PULL_OFF||'').trim());
-export const PULLS=new Set(['prices','research','etf','earnings','bench','ilsyms','ipos','pxwatch','news','newsx','world','intra','x','research-new']);
+export const PULLS=new Set(['prices','research','etf','earnings','bench','ilsyms','ipos','pxwatch','news','newsx','world','intra','x','research-new','evhist']);
 const PULLED=new Set(['prices','maya','fx','rt','research','finnhub','fmp','sec','divs','news','newsx','x']);
 const meta=(store,k)=>{try{return JSON.parse(store.getMeta(k)||'null')}catch(e){return null}};
 const doc=(store,k)=>{try{const d=store.getDoc(k); return d.exists?d.data:null}catch(e){return null}};

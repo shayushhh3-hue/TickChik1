@@ -27,6 +27,16 @@ export const PAT_HE={
   tariff:'מכסים או הגבלות סחר',sanction:'סנקציות',war_up:'הסלמה צבאית',war_down:'הפסקת אש או הרגעה',politician_talk:'אמירה של פוליטיקאי או רגולטור',election:'בחירות או חילופי שלטון',
   supply_shock:'פגיעה בשרשרת אספקה',commodity_shock:'זעזוע במחיר סחורה',disaster:'אסון טבע',peer_ipo:'הנפקה של חברה אחרת'};
 export const PATTERNS=Object.keys(PAT_HE);
+// 7.12: the patterns of the history of events alone (server/evhist.js, the companies' own filings): not offered to the reader
+export const HIST_HE={bankruptcy:'פשיטת רגל או הסדר נושים',restatement:'תיקון של דוחות כספיים קודמים',delisting:'התראה על מחיקה מהמסחר',impairment:'מחיקת שווי של נכסים',
+  deal_end:'ביטול של הסכם מהותי',auditor_change:'החלפת רואה החשבון המבקר',agreement:'הסכם מהותי חדש',activist:'משקיע אקטיביסט קנה נתח',late_filing:'איחור בהגשת דוח',
+  earn_up:'דוח רבעוני שהשוק קיבל בעלייה',earn_down:'דוח רבעוני שהשוק קיבל בירידה',board_change:'שינוי בהנהלה או בדירקטוריון',
+  rate_cut_big:'הורדת ריבית חדה (חצי אחוז ומעלה)',rate_hike_big:'העלאת ריבית חדה (חצי אחוז ומעלה)'};
+// the side a pattern is on, for the page's grouping (good, bad, either); what the market really did is measured beside it
+const NEG=['earn_miss','guide_down','exec_scandal','product_fail','legal_hit','analyst_down','capital_raise','layoffs','cyber','strike','rate_hike','tariff','sanction','war_up','supply_shock','commodity_shock','disaster',
+  'bankruptcy','restatement','delisting','impairment','deal_end','late_filing','earn_down','rate_hike_big'];
+const POS=['earn_beat','guide_up','deal_target','contract_win','product_launch','legal_win','analyst_up','buyback_div','rate_cut','war_down','activist','earn_up','rate_cut_big'];
+export const PAT_DIR=Object.fromEntries([...NEG.map(k=>[k,'neg']),...POS.map(k=>[k,'pos'])]);
 export const ROLE_HE={ceo:'מנכ״ל',exec:'בכיר או מייסד',politician:'שחקן פוליטי',regulator:'רגולטור או בנק מרכזי',investor:'משקיע או אנליסט',public:'דמות ציבורית',org:'החברה או הגוף עצמו'};
 export const ROLES=Object.keys(ROLE_HE);
 export const VOL_OF={crit:'mega',imp:'mid',watch:'routine',info:'routine'}, VOL_HE={mega:'מגה אירוע',mid:'אירוע בינוני',routine:'אירוע שגרתי'};
@@ -118,7 +128,7 @@ export function halfLife(z){
 // usual days. Facts about the past
 const med=L=>{const S=L.slice().sort((a,b)=>a-b), m=S.length>>1; return S.length%2?S[m]:(S[m-1]+S[m])/2};
 export const whoKey=n=>String(n||'').toLowerCase().replace(/[^a-z0-9֐-׿ ]+/g,' ').replace(/\s+/g,' ').trim();
-export function modelBook(store,{now=new Date(),arc='research/newsarc',minN=5,minAtt=3,post=10}={}){
+export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='research/impacthist',minN=5,minAtt=3,post=20}={}){
   const CL=new Map(), cl=k=>{if(!CL.has(k)){let d=null; try{d=store.getDoc('quotes/c_'+String(k).replace(':','_')).data}catch(e){} CL.set(k,d&&Array.isArray(d.d)&&Array.isArray(d.c)&&d.d.length>=12?d:null)} return CL.get(k)};
   const bench=sym=>cl(isIL(sym)?'IDX:TA125':'IDX:SPX')||(isIL(sym)?null:cl('SPY'));
   const G={}, A={}, seen=new Set(); let cases=0, first='';
@@ -134,12 +144,15 @@ export function modelBook(store,{now=new Date(),arc='research/newsarc',minN=5,mi
     // a pattern of the whole market with no company as its subject: the market's own index, its plain return
     if(pat&&WIDE.has(pat)&&!direct.length){const il=(it.regions||[]).length===1&&it.regions[0]==='israel', bk=il?'IDX:TA125':'IDX:SPX', day=anchorDay(it.at,il), key=(it.ev||it.id)+'|'+bk+'|'+day;
       if(day&&!seen.has(key)){seen.add(key); put(pat,arPath(cl(bk),null,day,{post}))}}}
+  // 7.12: the history of events (server/evhist.js): cases measured the same way, from the companies' filings and the Fed
+  let past=0; for(const r of store.listDocs(hist))for(const c of ((r.data||{}).cases||[]))if(c&&c.p&&c.sd>0&&Array.isArray(c.ar)&&c.ar.length){put(c.p,c); past++; if(!first||c.d<first)first=c.d}
   const pats={}; for(const [k,L] of Object.entries(G)){if(L.length<minN)continue;
     const z=[]; for(let i=0;i<=post;i++){const W=L.filter(P=>P.ar[i]!=null); if(W.length<minN)break; z.push(r2(W.reduce((t,P)=>t+Math.abs(P.ar[i])/P.sd,0)/W.length))}
-    const W5=L.filter(P=>P.ar.length>=5), avg=(W,f)=>W.length?r2(W.reduce((t,P)=>t+f(P),0)/W.length):null;
-    pats[k]={he:PAT_HE[k],n:L.length,z0:z[0],up:Math.round(L.filter(P=>P.ar[0]>0).length/L.length*100),ar1:avg(L,P=>P.ar[0]),...(W5.length>=minN?{n5:W5.length,car5:avg(W5,P=>P.ar.slice(0,5).reduce((t,v)=>t+v,0))}:{}),hl:halfLife(z),days:z.length-1,wide:WIDE.has(k)}}
+    const W5=L.filter(P=>P.ar.length>=5), W20=L.filter(P=>P.ar.length>=20), avg=(W,f)=>W.length?r2(W.reduce((t,P)=>t+f(P),0)/W.length):null, car=n=>P=>P.ar.slice(0,n).reduce((t,v)=>t+v,0);
+    pats[k]={he:PAT_HE[k]||HIST_HE[k]||k,n:L.length,z0:z[0],up:Math.round(L.filter(P=>P.ar[0]>0).length/L.length*100),ar1:avg(L,P=>P.ar[0]),...(W5.length>=minN?{n5:W5.length,car5:avg(W5,car(5))}:{}),
+      ...(W20.length>=minN?{n20:W20.length,car20:avg(W20,car(20))}:{}),hl:halfLife(z.slice(0,11)),days:Math.min(10,z.length-1),wide:WIDE.has(k),...(PAT_DIR[k]?{dir:PAT_DIR[k]}:{})}}
   const att={}; for(const [k,L] of Object.entries(A))if(L.length>=minAtt)att[k]={n:L.length,z:r2(med(L))};
-  return {at:now.toISOString(),since:first||null,cases,minN,pats,att};
+  return {at:now.toISOString(),since:first||null,cases:cases+past,past,minN,pats,att};
 }
 
 // ---- one event against one asset, for the page: the attachment and the duration, each said with what it rests on ----
