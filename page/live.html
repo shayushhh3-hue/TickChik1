@@ -8639,13 +8639,15 @@ function pmDlgOpen(kind,ym){const c=pmRender.ctx, g=$('pmDlg'); if(!c||!g)return
   if(kind==='lock'&&pmGaps(M).length){try{rtSay('אפשר לנעול רק כשאין פערים פתוחים. הם כתובים ברשימה מעל הכפתור.')}catch(e){} return}
   PMDLG={kind,ym,from:document.activeElement}; pmDlgFill(c.st,c.MON,c.X); try{g.showModal()}catch(e){g.setAttribute('open','')} const f=g.querySelector('.pm-ok-b'); if(f)try{f.focus()}catch(e){}}
 function pmDlgFill(st,MON,X){const g=$('pmDlg'), D=PMDLG; if(!g||!D)return; const R=MON.find(r=>r.ym===D.ym); if(!R)return; const M=pmMonth(st,R,X), nm=MONTHS[+D.ym.slice(5)-1];
-  if(D.kind==='open'){g.innerHTML=`<h3 id="pmDlgT"><span>לפתוח את ${esc(nm)} לשינויים?</span><button type="button" class="x" data-pmx aria-label="סגירה">×</button></h3><p>אחרי הפתיחה אפשר לבטל את ההפקדה ואת הקניות שנרשמו בחודש, ודוח שיעלה יכול לעדכן אותו. כדי לנעול שוב, סוגרים את הפערים ולוחצים "לנעול".</p><div class="acts"><button type="button" class="btn pri pm-go pm-ok-b" data-pa="monthOpen" data-ym="${D.ym}">לפתוח את ${esc(nm)}</button><button type="button" class="btn" data-pmx>להשאיר נעול</button></div>`; return}
+  // 7.12: a render draws the window again; the focus stays on the same button (it fell out of the window, off "לנעול")
+  const bs=()=>[...g.querySelectorAll('button')], fi=bs().indexOf(document.activeElement), put=h=>{g.innerHTML=h; const n=fi>=0&&bs()[fi]; if(n)try{n.focus({preventScroll:true})}catch(e){}};
+  if(D.kind==='open'){put(`<h3 id="pmDlgT"><span>לפתוח את ${esc(nm)} לשינויים?</span><button type="button" class="x" data-pmx aria-label="סגירה">×</button></h3><p>אחרי הפתיחה אפשר לבטל את ההפקדה ואת הקניות שנרשמו בחודש, ודוח שיעלה יכול לעדכן אותו. כדי לנעול שוב, סוגרים את הפערים ולוחצים "לנעול".</p><div class="acts"><button type="button" class="btn pri pm-go pm-ok-b" data-pa="monthOpen" data-ym="${D.ym}">לפתוח את ${esc(nm)}</button><button type="button" class="btn" data-pmx>להשאיר נעול</button></div>`); return}
   const end=M.cur?M.now:M.close, nb=M.bought.length, nx=ymAdd(D.ym,1);
-  g.innerHTML=`<h3 id="pmDlgT"><span>🔒 לנעול את ${esc(nm)}?</span><button type="button" class="x" data-pmx aria-label="סגירה">×</button></h3>
+  put(`<h3 id="pmDlgT"><span>🔒 לנעול את ${esc(nm)}?</span><button type="button" class="x" data-pmx aria-label="סגירה">×</button></h3>
     <dl class="pm-sum"><div><dt>יתרת פתיחה</dt><dd class="n">${M.open<0?'−':''}${ils(Math.abs(M.open),2)}</dd></div>${M.dep||M.once?`<div><dt>הפקדות</dt><dd class="n" style="color:var(--gain)">+${ils(M.dep+M.once,2)}</dd></div>`:''}${nb?`<div><dt>${nb===1?'קנייה אחת':nb+' קניות'}</dt><dd class="n">−${ils(M.spent,2)}</dd></div>`:''}<div class="tot"><dt>יתרת סגירה</dt><dd class="n">${end<0?'−':''}${ils(Math.abs(end),2)}</dd></div></dl>
     <p>אחרי הנעילה ההפקדה והקניות של ${esc(nm)} לא ישתנו, גם כשיעלה דוח חדש מהבנק. כדי לשנות משהו צריך לפתוח את החודש מחדש.</p>
     <div class="acts"><button type="button" class="btn pri pm-go pm-ok-b" data-pa="monthLock" data-ym="${D.ym}" data-bal="${Math.round(end*100)/100}">🔒 לנעול</button><button type="button" class="btn" data-pmx>לא עכשיו</button></div>
-    <p class="pm-why">${esc(MONTHS[+nx.slice(5)-1])} יתחיל ביתרה של ${ils(end,2)}.</p>`}
+    <p class="pm-why">${esc(MONTHS[+nx.slice(5)-1])} יתחיל ביתרה של ${ils(end,2)}.</p>`)}
 function pmDlgClose(){const g=$('pmDlg'), D=PMDLG; PMDLG=null; try{if(g&&g.open)g.close()}catch(e){} if(g)g.removeAttribute('open');
   setTimeout(()=>{const f=D&&D.ym?document.querySelector(`#planMonth [data-pa="${D.kind==='open'?'pmOpenAsk':'pmLockAsk'}"][data-ym="${D.ym}"]`)||document.querySelector('#planMonth .pm-mo[aria-pressed="true"]'):null; if(f)try{f.focus({preventScroll:true})}catch(e){}},0)}
 document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest)return; if(t.closest('[data-pmx]')){pmDlgClose(); return} if(t.id==='pmDlg'&&PMDLG)pmDlgClose()});
@@ -21505,6 +21507,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.25',at:'2026-12-07',k:'fix',t:'נעילת חודש: המקלדת נשארת על "לנעול"',d:'כשנפתח החלון של נעילת החודש בתוכנית, הדף צייר אותו מחדש מיד, והמקום של המקלדת נפל ממנו. עכשיו הוא נשאר על "לנעול", או על הכפתור שהיית עליו.',go:'plan'},
   {v:'2026-12-07.24',at:'2026-12-07',k:'change',t:'הלשוניות בראש כל מסך נראות אותו דבר',d:'בטלפון, הלשוניות בראש כל מסך יושבות עכשיו על פס לבן אחד בולט, והלשונית שבחרת צבועה בסגול. קודם כל מסך הציג אותן אחרת. וכותרת המסך גדולה יותר, עם סמל לידה שמראה במה המסך עוסק.',go:'mine'},
   {v:'2026-12-07.23',at:'2026-12-07',k:'add',t:'כפתור "תפריט" בכל מסך',d:'בטלפון ובטאבלט יש עכשיו בסרגל התחתון כפתור "תפריט" (☰). הוא פותח מכל מסך את הרשימה של כל האתר. סוגרים אותה ב-✕, בלחיצה מחוץ לה או במעבר למסך אחר.',go:'mine'},
   {v:'2026-12-07.22',at:'2026-12-07',k:'change',t:'דף נייר: "קנייה" בירוק ו"מכירה" באדום',d:'הכפתורים בדף נייר נקראים עכשיו "קנייה" ו"מכירה", בירוק ובאדום. הם רושמים בתיק קנייה או מכירה שעשית.',go:'srch'},
