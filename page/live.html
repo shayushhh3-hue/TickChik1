@@ -15,7 +15,6 @@ html body [data-pane="plan"] #planAns .ps-bal{display:flex;flex-wrap:wrap;align-
 html body [data-pane="plan"] #planAns .ps-bal .pc-of{flex-basis:100%}
 html body [data-pane="plan"] #planAns .ps-bal b{display:inline;font-size:28px;font-weight:600;color:var(--ink);line-height:1.25;margin:2px 0}
 html body [data-pane="plan"] #planAns .ps-bal .pc-of{display:block;font-size:13.5px;color:var(--ink2);font-weight:400}
-html body [data-pane="plan"] #planAns .pc-prog{background:none!important;border:0!important;padding:0!important;margin:0!important}
 html body [data-pane="plan"] #planAns .pc-foot{margin-top:10px}
 /* the accounts' cash: the home's tiles */
 html body [data-pane="plan"] .pcash .pc-g{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
@@ -2151,11 +2150,7 @@ details.pl-fd[open]{padding-bottom:14px!important} details.pl-fd>:not(summary){m
 #planRows tr.sec.gone .nm{font-weight:400;margin-top:2px;line-height:1.45;white-space:normal} html body #planRows tr.isgone .pacts .btn{min-height:44px!important}
 .pl-sure{display:flex;flex-wrap:wrap;align-items:center;gap:8px} .pl-sure .pl-sq{flex-basis:100%;font-size:14px;color:var(--ink);line-height:1.45} .btn.crit{border-color:var(--crit-ink);color:var(--crit-ink)}
 #planEditBtn[hidden]{display:none!important}
-.pstep .pc-prog{display:flex;align-items:center;gap:14px;margin:0 0 12px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
-.pstep .pc-dn{flex:none;width:96px;height:96px}
-.pstep .pc-lg{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px;line-height:1.45;color:var(--ink)}
-.pstep .pc-lg li{display:flex;align-items:flex-start;gap:8px} .pstep .pc-lg i{flex:none;width:12px;height:12px;border-radius:50%;margin-top:4px}
-.pstep .pc-lg .lg-p{background:var(--accent)} .pstep .pc-lg .lg-r{background:var(--gain)}
+#planAns .pc-st,.pstep .pc-st{margin:0 0 12px;font-size:14px;line-height:1.45;color:var(--ink)}
 .pstep .pc-set{flex-basis:100%;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)} .pstep .pc-set:empty{display:none}
 .pstep .pc-set .panel{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important}
 /* 24.11 (the owner: "צריך להנגיש את הגדרת התוכנית ואת ההפקדה החד פעמית"): the plan's two forms as calm rows: the name of a field on one side, the field on the other, 44px to press, 16px to read */
@@ -6850,12 +6845,11 @@ function planSyncDo(){if(!P||!HS||!Q||!PLD)return 0; const ym=ymNow(), R=realBuy
 let SYNCING=false, SYNC_SAY='';
 function planSync(){if(SYNCING||!canWrite||!P||!HS||!Q)return; try{if(!PLK&&!LOCAL)return}catch(e){return}
   SYNCING=true; setTimeout(()=>{try{const n=planSyncDo(); if(n){SYNC_SAY=n===1?'סימנתי בתוכנית פעולה אחת שכבר רשומה בתיק שלך.':`סימנתי בתוכנית ${n} פעולות שכבר רשומות בתיק שלך.`; planChanged()}}catch(e){console.error(e)}finally{SYNCING=false}},0)}
-// the progress as a ring: the period's deposits outside, this round's purchases inside (the owner asked for a pie of the pace)
-function planRingH(st,done,total){if(st.fixed||!total)return ''; const C=r=>2*Math.PI*r, arc=(r,w,p,col)=>`<circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--line)" stroke-width="${w}"/>${p>0?`<circle cx="50" cy="50" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(C(r)*Math.min(1,p)).toFixed(1)} ${C(r).toFixed(1)}" transform="rotate(-90 50 50)"/>`:''}`;
-  const MON=(pmRender.ctx&&pmRender.ctx.MON)||[], pR=done/total, mN=MON.length||(st.until?ymDiff(st.until,st.start)+1:0), mD=MON.length?MON.filter(r=>r.d).length:mN?Math.min(mN,PL.deposits.filter(d=>!d.once).length):0, pP=mN?mD/mN:null, main=pP!=null?pP:pR, pc=Math.round(main*100);
-  const say=(pP!=null?`הופקדו ${mD} מתוך ${mN} הפקדות. `:'')+`נקנו ${done} מתוך ${total} ניירות בסבב.`;
-  return `<div class="pc-prog"><svg class="pc-dn" viewBox="0 0 100 100" role="img" aria-label="התקדמות התוכנית: ${pc}%. ${esc(say)}">${pP!=null?arc(43,9,pP,'var(--accent)')+arc(30,8,pR,'var(--gain)'):arc(41,11,pR,'var(--gain)')}<text x="50" y="51" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="600" fill="var(--ink)" direction="ltr">${pc}%</text></svg>
-    <ul class="pc-lg">${pP!=null?`<li><i class="lg-p"></i><span>הופקדו <b class="n">${mD}</b> מתוך <b class="n">${mN}</b> הפקדות</span></li>`:''}<li><i class="lg-r"></i><span>נקנו <b class="n">${done}</b> מתוך <b class="n">${total}</b> ניירות בסבב</span></li></ul></div>`}
+// 7.12 (the owner: "טבעת ה-0% והמונים"): the pace in one plain line. The ring said the same two counts again as one
+// percent, and at a month's start it was a large empty "0%"
+function planRingH(st,done,total){if(st.fixed||!total)return '';
+  const MON=(pmRender.ctx&&pmRender.ctx.MON)||[], mN=MON.length||(st.until?ymDiff(st.until,st.start)+1:0), mD=MON.length?MON.filter(r=>r.d).length:mN?Math.min(mN,PL.deposits.filter(d=>!d.once).length):0;
+  return `<p class="pc-st">${mN?`הופקדו <b class="n">${mD}</b> מתוך <b class="n">${mN}</b> הפקדות. `:''}נקנו <b class="n">${done}</b> מתוך <b class="n">${total}</b> ניירות בסבב.</p>`}
 // the plan's deposits that the history does not hold yet, each with its day (a history deposit within 10 days and 2% of the
 // amount is the same money; so is a month of a table uploaded from an app that describes it, see planCovered)
 function planExtraList(hs=HS){
@@ -21347,6 +21341,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.8',at:'2026-12-07',k:'change',t:'תוכנית ההפקדה: ההתקדמות בשורה אחת',d:'הטבעת עם האחוז ושני המונים שלידה ירדו. במקומם יש שורה אחת: כמה הפקדות כבר נעשו מתוך התוכנית, וכמה ניירות נקנו בסבב הזה.',go:'plan'},
   {v:'2026-12-07.7',at:'2026-12-07',k:'change',t:'פתיחה חדשה: הסימן מצטייר בחדות',d:'במקום הסרטון המטושטש בכניסה, הסימן של תיק צ׳יק מצטייר בקוד, חד בכל מסך ועל הצבע של הדף עצמו, בלי הבזק. פחות משנייה; הקשה או מקש מדלגים, ועם "פחות תנועה" אין פתיחה בכלל.',go:'ov'},
   {v:'2026-12-07.6',at:'2026-12-07',k:'fix',t:'תוכנית ויעד: כל הלשוניות נכנסות בטלפון',d:'הלשונית השלישית בראש "תוכנית ויעד" נחתכה בקצה המסך. עכשיו השמות בשורה קצרים יותר: "ההפקדה הבאה", "יעד ותרחישים" ו"חסכונות", ושלושתם נראים במלואם.',go:'plan'},
   {v:'2026-12-07.5',at:'2026-12-07',k:'add',t:'חיפוש: קיצור מקלדת, והסרה מ"נצפו לאחרונה"',d:'במחשב, המקש / או Ctrl+K מובילים לשדה החיפוש מכל מסך, ו-Esc מנקה אותו. הרשימה "נצפו לאחרונה" נפתחת גם כשמגיעים לשדה במקלדת, ולכל שורה בה יש × שמסיר רק אותה.',go:'srch'},
