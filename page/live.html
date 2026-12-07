@@ -18074,9 +18074,10 @@ async function nxReadNow(){NXRNT=null; const ids=NXRNQ.splice(0,12); if(!ids.len
 const nxRn=id=>(NXRN.get(id)||{}).st||'queued';
 // the line said while a reading is on its way, or why it is not
 function nxPendH(ids){const S=(ids||[]).map(nxRn), st=S.includes('off')?'off':S.includes('cap')?'cap':S.every(x=>x==='fail')&&S.length?'fail':'wait';
-  return `<p class="nx-pend ${st}" role="status">${st==='off'?(MGR()?'קריאת הכתבות בצ׳יקו כבויה בשרת (NEWS_AI, או שאין ANTHROPIC_API_KEY). מוצגת הכותרת המקורית, בלי תרגום והסבר.':'מוצגת הכותרת המקורית, בלי תרגום והסבר.')
-    :st==='cap'?'הגענו למכסת התרגומים המיידיים של היום. התרגום וההסבר יגיעו באיסוף הקרוב (כל 10 דקות ביום).'
-    :st==='fail'?'התרגום לא הצליח כרגע. ננסה שוב אוטומטית בעוד כמה דקות.':'<span class="nx-spin" aria-hidden="true"></span> מתרגם לעברית ומסביר איך זה משפיע…'}</p>`}
+  if(st==='off'||(typeof NXD!=='undefined'&&NXD&&NXD.ai===false))return '';   // 7.12: the reading is off on purpose; the headline says enough (the owner: "כל כך הרבה מלל ובלאגן")
+  // the words in one span: the bidi pass wraps each English word in a <bdi>, and in a flex row each became a column
+  return `<p class="nx-pend ${st}" role="status">${st==='wait'?'<span class="nx-spin" aria-hidden="true"></span>':''}<span>${st==='cap'?'הגענו למכסת התרגומים המיידיים של היום. התרגום וההסבר יגיעו באיסוף הקרוב (כל 10 דקות ביום).'
+    :st==='fail'?'התרגום לא הצליח כרגע. ננסה שוב אוטומטית בעוד כמה דקות.':'מתרגם לעברית ומסביר איך זה משפיע…'}</span></p>`}
 // a Hebrew line for an article not read yet: who it is about and where it is from (the headline in English stays in "עוד")
 function nxPendTitle(syms,pub,orig){const L=(syms||[]).filter(k=>SECKEY.test(k)).slice(0,3).map(k=>NAMEOF[k]&&NAMEOF[k]!==k?`${NAMEOF[k]} (${k})`:k); const o=String(orig||'').trim(); return `ידיעה ${pub?`מ-\u2068${pub}\u2069 `:''}${L.length?`על ${L.join(', ')}`:'חדשה'}${o?': \u2068'+o.slice(0,90)+'\u2069':''}`}   // 1.11: the original headline says what it is about; the generic words alone said nothing
 // 31.10: the publishers the site takes from Google News (server/sources.js), and the official sources
@@ -18090,7 +18091,7 @@ function chRowH(x,r,o={}){const S=chFromX(x,{...r,at:o.at}), tag=r.p?`<span clas
     <div class="nwi-b">${chainH(S,chBottom(r.sym,r.dir,o.sure||CH_SURE.est))}${r.p&&SECKEY.test(r.sym)?`<button type="button" class="btn sm" data-ixst="${esc(r.sym)}">מה קורה ל-${esc(r.sym)}? ›</button>`:''}</div></details>`}
 // an alert: how it may touch each holding it names, and the holdings reached through their sector only
 function plHowH(a,o={}){if(!a||a.kind==='mkt')return ''; let m=null; try{m=mAllNow()}catch(e){} const P=new Map(((m&&m.pos)||[]).map(p=>[p.sym,p]));
-  if(a.rules)return `<div class="pl-how"><b class="pl-howh">איך זה עשוי להשפיע</b>${nxPendH((a.arts||[]).map(z=>z.id))}</div>`;
+  if(a.rules){const p=nxPendH((a.arts||[]).map(z=>z.id)); return p?`<div class="pl-how"><b class="pl-howh">איך זה עשוי להשפיע</b>${p}</div>`:''}
   const x={he:a.title,what:a.what,fac:a.fac||[],secx:a.secx||[]};
   const R=(a.holds||[]).map(h=>({sym:h.sym,how:h.link==='direct'?'direct':h.how||'sector',dir:IX_DW[h.dir]?h.dir:'unclear',why:h.why||'',via:h.via||null,p:P.get(h.sym)||null}));
   const ex=[]; for(const s2 of (a.secs||[]))for(const k of (s2.syms||[]).slice(0,3))if(!R.some(r=>r.sym===k)&&!ex.some(r=>r.sym===k)){const sx=(a.secx||[]).find(z=>z.g===s2.g); ex.push({sym:k,how:'sector',g:s2.g,dir:sx&&IX_DW[sx.dir]?sx.dir:'unclear',p:P.get(k)||null,expo:true})}
@@ -18562,7 +18563,7 @@ function renderNewsX(){
     if(!nAll)t=!(m&&m.pos&&m.pos.length)&&!((WATCH&&WATCH.marks)||[]).length?'כאן מופיעות חדשות על הניירות שבתיק ובמעקב שלך. כשתוסיף תיק או ניירות למעקב, החדשות שלהם יופיעו כאן.':'אין חדשות מהשבוע האחרון על הניירות שלך או על הענפים שלהם.';
     else if(NWV==='follow'&&!Object.values(F).some(v=>Array.isArray(v)&&v.length))t='עוד לא בחרת נושאים לעקוב אחריהם. אפשר לבחור ב"עוד" שעל כל כתבה, או בהגדרות ← חדשות והתראות.';
     else if(filtered)t='אין כתבות שמתאימות לחיפוש ולסינון האלה.';
-    else if(nAll&&!nRead)t=`נאספו ${nAll} כתבות, ועוד לא נקראו${NXD&&NXD.ai===false?': הקריאה לא פעילה (אין מפתח Anthropic בשרת)':'. הקריאה רצה כל חצי שעה, מיד אחרי האיסוף'}.`;
+    else if(nAll&&!nRead)t=`נאספו ${nAll} כתבות, ועוד לא נקראו${NXD&&NXD.ai===false?': הקריאה כבויה כרגע':'. הקריאה רצה כל חצי שעה, מיד אחרי האיסוף'}.`;
     else t='אין כתבות בתצוגה הזאת כרגע.';
     if(NWF.range==='month'||(NWF.range==='custom'&&NWF.from&&Date.now()-Date.parse(NWF.from)>8*864e5))t+=' האתר שומר כרגע את הכתבות של 7 הימים האחרונים בלבד.';
     box.innerHTML=`<div class="empty">${t}${filtered?' <button type="button" class="btn sm" data-nwclr="all">לנקות את הסינון</button>':''}${own&&!nAll?' <button type="button" class="btn sm" data-rsrun="news">לאסוף ולקרוא עכשיו</button>':''}</div>`; return}
@@ -21173,7 +21174,7 @@ function nwHealth(){const N=typeof NEWSD!=='undefined'?NEWSD:null, X=typeof NXD!
   const hr=+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',hour:'2-digit',hour12:false}).format(new Date())%24, day=hr>=8&&hr<=23;
   const at=N&&N.updatedAt, age=at?(Date.now()-Date.parse(at))/36e5:1e9, xat=X&&X.updatedAt, xage=xat?(Date.now()-Date.parse(xat))/36e5:1e9;
   let st='ok', t=`החדשות עדכניות`, d=`נאספו ${at?ago(at):'—'}. צ׳יקו קרא היום ${read===1?'כתבה אחת':read+' כתבות'}${waiting?`, ${waiting} ממתינות לקריאה`:''}.`;
-  if(X&&X.ai===false){st='bad'; t='צ׳יקו לא קורא את החדשות'; d=MGR()?'הקריאה כבויה בשרת (NEWS_AI, או שחסר ANTHROPIC_API_KEY ב-Railway). בלי זה אין עברית ואין הסבר איך כתבה משפיעה.':'הקריאה של החדשות כבויה כרגע. הכתבות מוצגות בלי הסבר.'}
+  if(X&&X.ai===false){st='bad'; t='צ׳יקו לא קורא את החדשות'; d='הקריאה של החדשות כבויה כרגע. הכתבות מוצגות בלי הסבר.'}
   else if(day&&age>2){st='warn'; t='החדשות לא התעדכנו'; d=`האיסוף האחרון ${at?ago(at):'לא רץ'}. האיסוף רץ כל חצי שעה ביום.${MGR()?' כדאי לבדוק ביומן של השרת את השורה news:.':''}`}
   else if(day&&xage>1.5){st='warn'; t='הקריאה של צ׳יקו מאחרת'; d=`הקריאה האחרונה ${xat?ago(xat):'לא רצה'}. היא רצה כל 10 דקות ביום.${MGR()?' כדאי לבדוק ביומן את השורה newsx:.':''}`}
   else if(waiting>60&&!X.eco){st='warn'; t='צ׳יקו מאחר בקריאה'; d+=' כתבה שמופיעה על המסך נקראת מיד.'}   // 2.12 (the audit): the economical way leaves the rest unread on purpose
@@ -21315,6 +21316,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.3',at:'2026-12-07',k:'fix',t:'התראות על חדשות: בלי שורה טכנית',d:'כשקריאת הכתבות כבויה, כרטיס של ידיעה הציג שורה טכנית עם שמות של הגדרות בשרת, מפורקת למילים ויוצאת מגבולות המסך. עכשיו מוצגת רק הכותרת המקורית, והכרטיס נשאר בתוך המסך.',go:'news'},
   {v:'2026-12-07.3',at:'2026-12-07',k:'change',t:'תוכנית ההפקדה: היתרה נאמרת פעם אחת',d:'כרטיס החודש כבר לא חוזר על היתרה של עכשיו, שמופיעה בראש המסך ("יש לך ... להשקעה"). במקומה הוא מראה רק כמה יישאר בסוף החודש, אחרי ההפקדה והקניות שעוד לא סומנו.',go:'plan'},
   {v:'2026-12-07.2',at:'2026-12-07',k:'change',t:'ממה מורכב השווי',d:'בכרטיס שווי התיק יש עכשיו כפתור "ממה מורכב השווי". הוא פותח את החלוקה למניות, קרנות ומזומן, עם הסכום והאחוז של כל אחד, ישר מתחת לשווי. החלוקה הזו ישבה עד היום בראש רשימת ההחזקות.',go:'ov'},
   {v:'2026-12-07.1',at:'2026-12-07',k:'change',t:'עיצוב: עומק לכרטיס השווי, וכפתורים שנלחצים',d:'כרטיס שווי התיק בבית מורם מעל שאר הדף, כדי שזה הדבר הראשון שהעין פוגשת. כפתורים נלחצים פנימה מתחת לאצבע. במסך הכניסה הלוגו נכנס בתנועה קלה. מי שביקש פחות תנועה לא יראה את התנועות. וגם: התקופה שנבחרה בגרף בולטת יותר בלילה, והסימן הקטן ליד "שווי התיק" מוקרא לקורא מסך במילים.',go:'ov'},
