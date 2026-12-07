@@ -195,7 +195,8 @@ body.hidenum .hpie .hp-m{filter:blur(7px)}
 /* 1.12 (the owner: "כן תבצע את הנגישות", the accessibility review): a chosen chip is filled with the focus colour, so its
    ring went unseen (1:1): outside it, in the text colour. The fields' frames at 3:1 (they stay as they are while typed in).
    The "למה?" button keeps its look and takes a 44px finger */
-html body .chip[aria-pressed="true"]:focus-visible,html body [role="tab"][aria-selected="true"]:focus-visible{outline:2px solid var(--ink)!important;outline-offset:2px!important}
+html body .chip[aria-pressed="true"]:focus-visible,html body [role="tab"][aria-selected="true"]:focus-visible,html body .btn.pri:focus-visible{outline:2px solid var(--ink)!important;outline-offset:2px!important}
+#bSoon#bSoon[hidden]{display:none!important}
 html body :is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden],[type=color],[type=file]),textarea,select):not(:focus){border-color:var(--field-line)!important}
 .whybtn{position:relative} .whybtn::after{content:'';position:absolute;inset:-11px -2px}
 
@@ -9653,6 +9654,7 @@ function renderBento(m,A){
   let S=[]; try{S=soonEvents(new Date())}catch(e){} const today=ilDay(), dayW=d=>d===today?'היום':d===isoAdd(today,1)?'מחר':`${HDAY[wdOf(d)]} ${dmy(d).slice(0,5)}`;
   const ev=[]; for(const x of S)for(const e of x.E)if(ev.length<2)ev.push({d:x.d,e}); const nE=S.reduce((t,x)=>t+x.E.length,0);
   let dv=null; try{if(RS&&RS.companies){const g=m.pos.reduce((t,p)=>{const y=(RS.companies[p.sym]||{}).dy; return t+(y>0?p.val*y/100:0)},0); if(g>0)dv=g}}catch(e){}
+  $('bSoon').hidden=!ev.length;   // 7.12: nothing coming, no tile (the dividends' year is in the plan, as on the wide screen)
   setH($('bSoon'),`<span class="bt-k">בשבועיים הקרובים</span>${ev.length?ev.map(({d,e})=>`<span class="bs-e"><b>${esc(dayW(d))}</b><span>${esc(e.t)}${e.sym?' <bdi>'+esc(lab(e.sym))+'</bdi>':''}</span></span>`).join(''):'<span class="bs-e"><span>אין דוחות, דיבידנדים או חגים בניירות שלך</span></span>'}${nE>2?`<span class="bs-m">ועוד ${nE-2}</span>`:''}${dv?`<span class="bs-dv">כ-<b class="n">${ils(dv)}</b> בשנה מדיבידנדים</span>`:''}`);
   // the one thing to check: the first finding by the person's rules (the same as the control's count), or that there is none
   const N=(A||[]).filter(a=>(a[0]==='crit'||a[0]==='warn')&&!HOMECAT.has(a[1])&&!ackd(a)).sort((a,b)=>(b[0]==='crit')-(a[0]==='crit')), ck=$('bChk');
@@ -10456,6 +10458,8 @@ function renderDesk(m,A){
 // what to check) and what to do. 11.11: and, first, every alert about the portfolio as an inbox (renderAlertInbox); the
 // count on its button is the unread alerts that need attention (alBadge)
 function renderAlerts(L,nAck,nDay,A,m){
+  // 7.12: a redraw keeps the focus on the same button, drawn anew (the save after "בדקתי" redraws the lists a second time)
+  const fa=document.activeElement, fb=fa&&fa.closest&&fa.closest('#alTodo,#alRules'), fq=fb?(fa.dataset.ack?`[data-ack="${CSS.escape(fa.dataset.ack)}"]`:fa.dataset.anav?`[data-anav="${CSS.escape(fa.dataset.anav)}"]`:fa.id?'#'+CSS.escape(fa.id):''):'';
   // what to do, without the news items (they are in the inbox above)
   {const el=$('alTodo'); if(el)setH(el,todoH((L||[]).filter(x=>x.cat!=='חדשות'),nAck||0).replace('id="dkTodo"','id="alTodoL"'))}
   // 11.11 (the owner): what is about alerts, from all over the site, is here too: the rules' findings (in בקרה with a count
@@ -10463,6 +10467,7 @@ function renderAlerts(L,nAck,nDay,A,m){
   // two weeks (the home's and the calendar's)
   try{alRules(A)}catch(e){console.error(e)} try{renderPxAlerts()}catch(e){} try{alSoon()}catch(e){console.error(e)}
   try{alAnsFill(A,L)}catch(e){console.error(e)}
+  if(fq&&!fa.isConnected){const n=$(fb.id)&&$(fb.id).querySelector(fq); if(n)try{n.focus({preventScroll:true})}catch(e){}}
   try{alBadge()}catch(e){}}
 // 17.11 (the owner's proposal 3, "התראות"): the phone's answer card, what needs you first: the rules' findings (how many,
 // how many critical, the first in words) or what to do, or that all is well; its count also on the filter "דורש טיפול"
@@ -13222,7 +13227,10 @@ document.addEventListener('click',ev=>{
     if(tb.dataset.goid)setTimeout(()=>{const el=document.getElementById(tb.dataset.goid); if(el&&!el.hidden){try{el.scrollIntoView({block:'start',behavior:'smooth'})}catch(e){} if(/INPUT|SELECT/.test(el.tagName))try{el.focus({preventScroll:true})}catch(e){}}},250); return}
   if(ev.target.closest&&ev.target.closest('#kStatus')){showTab('overview');$('desk').scrollIntoView({behavior:'smooth',block:'center'});return}
   if(ev.target.id==='calmMore'){setMore(!MORE);return}
-  const ak=ev.target.closest('[data-ack]'); if(ak){const sig=ak.dataset.ack; ackToggle(sig,true); offerUndo('סימנת שבדקת. הנושא ירד מהרשימה עד שמשהו בו ישתנה.',()=>ackToggle(sig,false)); try{(document.querySelector('#desk .dk-ack')||$('desk')).focus({preventScroll:true})}catch(e){} return}
+  const ak=ev.target.closest('[data-ack]'); if(ak){const sig=ak.dataset.ack; const box=ak.closest('#alRules,#alTodoL,#dkTodo'), bid=box&&box.id, vis=e=>!!e&&e.getClientRects().length>0, i=box?[...box.querySelectorAll('[data-ack]')].filter(vis).indexOf(ak):0;
+    ackToggle(sig,true); offerUndo('סימנת שבדקת. הנושא ירד מהרשימה עד שמשהו בו ישתנה.',()=>ackToggle(sig,false));
+    // 7.12: focus stays where the user was: the next "בדקתי" of the same list, or the list itself when it emptied
+    try{const b=bid&&document.getElementById(bid), nx=b?[...b.querySelectorAll('[data-ack]')].filter(vis):[], t=nx.length?nx[Math.min(Math.max(i,0),nx.length-1)]:vis(b)?b:(document.querySelector('#desk .dk-ack')||$('desk')); if(t===b&&!b.hasAttribute('tabindex'))b.tabIndex=-1; t.focus({preventScroll:true})}catch(e){} return}
   if(ev.target.closest('[data-ackclear]')){ackSave([]);return}
   const oa=ev.target.closest('[data-oba]'); if(oa){if(canWrite&&oa.dataset.oba==='rulesOk'){S.rulesOk=true;changed()}return}
   const cb=ev.target.closest('[data-core]'); if(cb){if(canWrite){S.coreOv=Object.assign({},S.coreOv);S.coreOv[cb.dataset.core]=cb.getAttribute('aria-pressed')!=='true';changed()}return}
@@ -16045,7 +16053,7 @@ function plCenter(){
   if(!pr.on)msg=`ההתראות האישיות כבויות. <button type="button" class="btn sm" data-anav="set:nwSetSec">להפעלה בהגדרות</button>`;
   else if(!hasPf2&&!L0.length)msg=`<b>התראות אישיות נבנות מהתיק שלך.</b> כשתוסיף את האחזקות (צילום מסך, קובץ או הקלדה), המערכת תחבר כל אירוע בחדשות למניות שבידיך, תסביר את הקשר, ותתריע רק כשיש קשר מבוסס. בלי תיק אין כאן התראות "אישיות", כדי לא להציג משהו שלא נבנה עבורך.
     <div class="acts" style="justify-content:flex-start"><button type="button" class="btn sm pri" data-tab="mine">להוספת תיק</button><button type="button" class="btn sm" data-rt="news">בינתיים: מערכת החדשות</button></div>`;
-  else if(!PULSE)msg=LOCAL?'התראות אישיות נבנות בשרת האתר; בעותק הזה אין שרת.':'עוד אין חישוב של התראות. הוא רץ בשרת אחרי כל איסוף של חדשות (כל חצי שעה ביום) וכל 10 דקות לתנועות המחיר.';
+  else if(!PULSE)msg=LOCAL?'התראות אישיות נבנות בשרת האתר; בעותק הזה אין שרת.':'עוד אין ידיעות על המניות שלך.';
   else if(!L0.length)msg='אין כרגע התראות. זה טוב: התראה מופיעה רק כשיש קשר מבוסס בין אירוע לבין התיק שלך, ולא בגלל שכתבה מעניינת.';
   if(msg){setH(box,`<div class="empty">${msg}</div>`); return}
   let L=L0.slice();
@@ -16091,7 +16099,7 @@ function renderAlertInbox(){
   let msg=''; try{box.closest('section').classList.toggle('al-none',!L0.length)}catch(e){}
   if(!pr.on)msg='ההתראות האישיות כבויות. <button type="button" class="btn sm" data-anav="set:nwSetSec">להפעלה בהגדרות</button>';
   else if(!hasPf()&&!L0.length)msg='התראות נבנות מהתיק שלך: כשתוסיף אחזקות, כל אירוע בחדשות יחובר למניות שבידיך, ותקבל התראה רק כשיש קשר מבוסס. <button type="button" class="btn sm pri" data-tab="mine">להוספת תיק</button>';
-  else if(!PULSE)msg=LOCAL?'התראות אישיות נבנות בשרת האתר; בעותק הזה אין שרת.':'עוד אין חישוב של התראות. הוא רץ בשרת אחרי כל איסוף של חדשות.';
+  else if(!PULSE)msg=LOCAL?'התראות אישיות נבנות בשרת האתר; בעותק הזה אין שרת.':'עוד אין ידיעות על המניות שלך.';
   else if(!L0.length)msg='אין כרגע התראות. התראה מופיעה רק כשיש קשר מבוסס בין אירוע לבין התיק שלך.';
   let L=L0; if(ALF==='crit'||ALF==='imp')L=L.filter(a=>a.lv===ALF); else if(ALF==='unread')L=L.filter(plUnread); else if(ALF==='saved')L=L.filter(a=>(plSt()[a.k]||{}).s);
   const att=L.filter(a=>plUnread(a)&&a.lv!=='upd'), upd=L.filter(a=>plUnread(a)&&a.lv==='upd'), rd=L.filter(a=>!plUnread(a));
@@ -19770,7 +19778,7 @@ function renderImpact(){const box=$('ixBody'); if(!box)return; const pr=plPrefs(
   const F=ixFigures(m), note=$('ixNote');
   if(note){let t=''; if(!pr.on)t=`ההתראות האישיות כבויות. <button type="button" class="btn sm" data-anav="set:nwSetSec">להפעלה בהגדרות</button>`;
     else if(!hp)t=`<b>ההשפעה על התיק נבנית מהתיק שלך.</b> הוסף את האחזקות, וכל אירוע שנוגע להן יופיע כאן עם ההסבר. <span class="acts" style="justify-content:flex-start;display:inline-flex"><button type="button" class="btn sm pri" data-tab="mine">להוספת תיק</button></span>`;
-    else if(!PULSE)t=LOCAL?'התראות אישיות נבנות בשרת האתר; בעותק הזה אין שרת.':'עוד אין חישוב של התראות. הוא רץ בשרת אחרי כל איסוף של חדשות (כל חצי שעה ביום) וכל 10 דקות לתנועות המחיר.';
+    else if(!PULSE)t=LOCAL?'התראות אישיות נבנות בשרת האתר; בעותק הזה אין שרת.':'עוד אין ידיעות על המניות שלך.';
     note.hidden=!t; setH(note,t); note.classList.toggle('nx-minor',!!(pr.on&&hp&&!PULSE))}
   {const k=$('ixKpis'); if(k)k.hidden=true}   // 1.11: the figure cards repeated the list below them: gone
   // 10.11: one sentence over everything: how many events touched the portfolio in the period, how many important, and the
@@ -20879,7 +20887,7 @@ function ddCalc(pts,now){
 function ddNow(){let m=null; try{m=mAllNow()}catch(e){} const today=ilDay(); let dep=null; try{dep=depTotal()}catch(e){}
   return ddCalc((DY&&DY.points)||{},m&&m.total>0?{d:today,v:m.total,dep}:null)}
 function renderDD(){
-  const box=$('ddBox'); if(!box)return; const D=ddNow();
+  const box=$('ddBox'); if(!box)return; const D=ddNow(); {const s=$('ddSec'); if(s)s.hidden=!D}   // 7.12: no empty card
   if(!D){setH(box,'<div class="empty">יופיע כאן אחרי שיצטברו כמה ימים של שווי שמור (כל ערב בימי מסחר).</div>'); $('ddSub').textContent=''; return}
   const cell=(k,v,d,cls)=>`<div class="cell"><div class="k">${k}</div><span class="v${cls?' '+cls:''}">${v}</span><div class="d">${d||'&nbsp;'}</div></div>`, R=S.rules||{}, lim=+R.maxDD||0;
   const atPeak=D.cur.pct>-0.05;
@@ -21471,6 +21479,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.18',at:'2026-12-07',k:'fix',t:'בלי כרטיסים ריקים, והמקום נשמר אחרי "בדקתי"',d:'"בשבועיים הקרובים" בדף הבית ו"ירידה מהשיא" במבט לאחור לא מוצגים כשאין בהם מה להראות. בחדשות, כשאין עדיין ידיעות על המניות שלך, כתוב רק את זה. אחרי "בדקתי" בהתראות נשארים באותה רשימה, ולכפתורים הסגולים יש מסגרת ברורה כשמגיעים אליהם במקלדת.',go:'ov'},
   {v:'2026-12-07.17',at:'2026-12-07',k:'change',t:'בקרה וסיכון ומחקר שוק: מסודר יותר, התוכן למעלה',d:'הפס העליון (החשבון, "תיק צ׳יק" והפעמון) נשאר רק בבית, ובשאר המסכים התוכן מתחיל בראש המסך. בבקרה וסיכון: מתחת לציון באות החריגות מהכללים, אחריהן מה לעשות, ומדד הבריאות מקופל. כל דבר נאמר פעם אחת. במחקר שוק: בלי המשפט שחוזר על "אין לך" בענפים, והלשוניות והרשימות לא נחתכות. ונגישות: "קריטי" כתוב במילה, הציון מוקרא במילים, וכפתורי "למה?" גדולים יותר.',go:'risk'},
   {v:'2026-12-07.16',at:'2026-12-07',k:'change',t:'מפת ההשפעה: מסודרת, עם הרבה פחות כפתורים',d:'בלשונית "מפת השפעה" היו כ-25 כפתורים לפני המפה. עכשיו יש כרטיס אחד למעלה: כמה אירועים נוגעים לתיק, והחשוב ביותר בלחיצה. מתחתיו שורה אחת (התיק שלי, כל העולם, סינון) ושורה של צורת התצוגה. סוגי הנכסים, האזורים, הקווים, ציר הזמן ושאר המסננים נמצאים בתוך "סינון". מתחת למפה: קודם האירועים, אחר כך הנכסים שנוגעים בהם, והשאר מקופל. כל כפתור בגודל אצבע, וגם קורא מסך מקבל שמות ברורים בלי הודעות חוזרות.',go:'news'},
   {v:'2026-12-07.15',at:'2026-12-07',k:'change',t:'מפת ההשפעה: זום עמוק, ואירוע לפי הצבע שלו',d:'במפה אפשר להתקרב עד פי 40, והגבולות נשארים חדים. הנקודות של האירועים לא גדלות כשמתקרבים, כך שהן לא מסתירות את המפה. בגלובוס, קירוב מעבר לקצה עובר לבד למפה באותו מקום. הצבע של אירוע הוא העוצמה שלו: מגה אירוע באדום, בינוני בכתום, שגרתי בצהוב.',go:'nx'},

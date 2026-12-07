@@ -3831,7 +3831,7 @@ test('11.11 the home on a phone as tiles ("לוח פסיפס", the owner\'s choi
         tabs:[...document.querySelectorAll('#ovTabs button')].filter(b=>cs(b).display!=='none').map(b=>({t:b.textContent.trim(),here:b.getAttribute('aria-current')==='page',bg:cs(b).backgroundColor,ink:cs(b).color})),
         right:Math.round(W.right-V.right),under:K.top>=V.bottom-1&&(!C.height||K.bottom<=C.top+1),
         mix:!!mix||!!document.getElementById('bMix'),mon:!!document.getElementById('kMon').offsetParent,ck:ck.hidden?'':ck.textContent.replace(/\s+/g,' ').trim(),go:(ck.querySelector('.bc-go')||{}).dataset||null,
-        small:[...document.querySelectorAll('#bento .bc-go,#bento .bt[data-tab]')].filter(b=>b.getBoundingClientRect().height<44).length,
+        small:[...document.querySelectorAll('#bento .bc-go,#bento .bt[data-tab]')].filter(b=>!b.hidden&&b.getBoundingClientRect().height<44).length,
         gap:Math.round(document.getElementById('bento').getBoundingClientRect().top-w.getBoundingClientRect().bottom),ox:document.documentElement.scrollWidth>innerWidth+1}});
     assert.ok(r.on&&r.bg==='rgb(91, 33, 182)','the violet card: '+JSON.stringify(r)); assert.ok(r.line===null||r.line==='rgb(255, 255, 255)','the chart\'s line white on it');
     // 11.11 (the owner): the value at the top right of the violet card; under it today, the week and the profit against the cost
@@ -3844,7 +3844,7 @@ test('11.11 the home on a phone as tiles ("לוח פסיפס", the owner\'s choi
     assert.deepEqual([r.mix,r.mon],[false,false],'11.11 (the owner): no ring of the split ("פיזור" in the card goes there) and no chip of the days beside "שווי התיק"');
     assert.match(r.ck,/^(לבדוק · .+|אין מה לבדוק\..*)/,'one thing to check, or none: '+r.ck); assert.ok(r.go&&r.go.anav,'it leads somewhere');
     assert.equal(r.small,0,'every tile and button at least 44px tall'); assert.equal(r.gap,12,'12px under the card'); assert.equal(r.ox,false);
-    await pg.click('#bSoon'); await pg.waitForTimeout(400); assert.equal(await pg.evaluate(()=>document.body.dataset.page),'calendar','the coming weeks open the calendar');
+    if(!await pg.evaluate(()=>document.getElementById('bSoon').hidden)){await pg.click('#bSoon'); await pg.waitForTimeout(400); assert.equal(await pg.evaluate(()=>document.body.dataset.page),'calendar','the coming weeks open the calendar')}
     assert.deepEqual(pg.errs,[]); await ctx.close()}
   {const {ctx,pg}=await open(1280); await pg.waitForTimeout(800);
     const r=await pg.evaluate(()=>({bento:!document.getElementById('bento').hidden,on:document.body.classList.contains('bento-on'),kpisIn:!!document.getElementById('kKpis').closest('.worth'),bg:getComputedStyle(document.querySelector('.worth')).backgroundColor}));
@@ -3860,7 +3860,7 @@ test('11.11 the phone\'s home as the owner\'s mock-up ("כרטיס נקי", chos
     const r=await pg.evaluate(()=>{const R=e=>e.getBoundingClientRect(), w=document.querySelector('.worth'), v=R(document.getElementById('kTotal')), c=R(document.getElementById('wChart')), kr=document.getElementById('kindRow'), ot=document.getElementById('ovTabs'), ib=document.getElementById('insightBar'), bx=document.getElementById('bento');
       return {clean:document.body.classList.contains('home-clean'),bento:document.body.classList.contains('bento-on'),pressed:document.querySelector('[data-homeset="clean"]').getAttribute('aria-pressed'),saved:localStorage.getItem('tr_home'),
         violet:getComputedStyle(w).backgroundColor==='rgb(91, 33, 182)',beside:c.width>R(w).width*0.8&&c.top>=v.bottom-2,right:Math.round(R(w).right-v.right),
-        kind:kr.previousElementSibling===document.getElementById('kComp')&&kr.closest('.worth')===w&&!kr.offsetHeight&&kr.querySelectorAll('.kt').length>=2,/* 7.12: in the value's card, shut */soon:document.getElementById('bSoon').previousElementSibling===ib&&document.getElementById('bSoon').offsetHeight>0,insight:!ib.offsetHeight,
+        kind:kr.previousElementSibling===document.getElementById('kComp')&&kr.closest('.worth')===w&&!kr.offsetHeight&&kr.querySelectorAll('.kt').length>=2,/* 7.12: in the value's card, shut */soon:document.getElementById('bSoon').previousElementSibling===ib&&(document.getElementById('bSoon').offsetHeight>0||document.getElementById('bSoon').hidden),insight:!ib.offsetHeight,
         tabs:ot.nextElementSibling===w&&R(ot).bottom<=R(w).top&&R(ot).top>=R(document.getElementById('dHd')).bottom-1?[...ot.querySelectorAll('button')].filter(x=>x.offsetHeight>=30).map(x=>x.dataset.tab+(x.getAttribute('aria-current')==='page'?'*':'')):[],
         head:!!document.querySelector('.worth .wtop #acctSel'),after:bx.previousElementSibling===document.getElementById('holdSec')&&!bx.hidden,pills:[...document.querySelectorAll('#rows tr.hrow td:nth-child(6) .n')].filter(x=>x.offsetHeight>0).length,
         ox:document.documentElement.scrollWidth>innerWidth+1}});
@@ -3890,7 +3890,7 @@ test('11.11 "כרטיס נקי" chosen on another device: the style that arrives
   try{store.setDoc('settings/main',{...S0,ui:{...((S0&&S0.ui)||{}),tr_home:'clean'}},{silent:true});
     const {ctx,pg}=await open(390,{keepUi:true}); await pg.waitForFunction(()=>document.body.classList.contains('home-clean'),null,{timeout:15000}); await pg.waitForTimeout(400);
     const r=await pg.evaluate(()=>{const w=document.querySelector('.worth'), ot=document.getElementById('ovTabs'), kr=document.getElementById('kindRow');
-      return {saved:localStorage.getItem('tr_home'),tabsOverValue:!ot.closest('.worth')&&ot.nextElementSibling===w,soonUnderInsight:document.getElementById('bSoon').previousElementSibling===document.getElementById('insightBar')&&document.getElementById('bSoon').offsetHeight>0,
+      return {saved:localStorage.getItem('tr_home'),tabsOverValue:!ot.closest('.worth')&&ot.nextElementSibling===w,soonUnderInsight:document.getElementById('bSoon').previousElementSibling===document.getElementById('insightBar')&&(document.getElementById('bSoon').offsetHeight>0||document.getElementById('bSoon').hidden),
         kindInCard:kr.parentElement===w&&kr.previousElementSibling===document.getElementById('kComp')&&!document.getElementById('kComp').hidden,acctInHead:!!document.querySelector('.worth .wtop #acctSel'),after:document.getElementById('bento').previousElementSibling===document.getElementById('holdSec'),
         pressed:document.querySelector('[data-homeset="clean"]').getAttribute('aria-pressed')}});
     // 17.11 (the owner's Figma): the views are out of the card, right over the value (12.11: under it, in the pane); the coming two weeks under "מה קרה היום בתיק?"
