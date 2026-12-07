@@ -90,8 +90,8 @@ export const SCHEDULE=[
   {name:'world',   lane:'world', when:p=>p.min%20===8, run:async(s,o)=>{const r=await worldTask(s,o); if(r&&r.read)impactSafe(s,o); return r}},
   // 5.12: the assets' moves from the news' own minute (server/intraday.js): a few pairs every half hour, in a lane of its own
   {name:'intra',   lane:'intra', when:p=>p.min===22||p.min===52, run:(s,o)=>intraTask(s,o)},
-  // 7.12: the history of events (server/evhist.js): sixty companies a run from the SEC and the closes, five runs a night (the
-  // 400 in two nights, then each company once a month), in a lane of its own
+  // 7.12: the history of events (server/evhist.js): eighty companies a run from the SEC and the closes, five runs a night (the
+  // 400 first, then the smaller companies with a rare event; each again once a month or a quarter), in a lane of its own
   {name:'evhist',  lane:'hist', when:p=>p.h<=4&&p.min===40, run:(s,o)=>evhistTask(s,o)},
   // 29.10: what investors post on X about the securities (with a token that may read), twice a day, before the readings
   {name:'x',       when:p=>(p.h===9||p.h===17)&&p.min===15, run:(s,o)=>xTask(s,{...o,newsSyms})},

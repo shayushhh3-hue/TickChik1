@@ -127,26 +127,35 @@ test('7.12 the history of events: filings and the Fed into cases, the book by si
   assert.deepEqual(rateChanges('d,v\n2008-10-29,1.5\n2008-10-30,1.5\n2008-12-15,1.0','d,v\n2008-12-16,0.25\n2015-12-17,0.5').map(x=>x.p),['rate_cut_big','rate_cut_big','rate_hike'],'the old target, then the range\'s top');
   // twenty years of weekdays; the share follows the index, with its own moves on the filings' days
   const D=[]; for(let t=Date.parse('2000-01-03T12:00:00Z');D.length<5200;t+=864e5){const d=new Date(t); if(d.getUTCDay()%6)D.push(d)}
-  const iso=D.map(d=>d.toISOString().slice(0,10)), ev={[iso[5000]]:6,[iso[5050]]:-5,[iso[5100]]:4};
+  const iso=D.map(d=>d.toISOString().slice(0,10)), ev={[iso[5000]]:6,[iso[5050]]:-5,[iso[5100]]:4,[iso[5150]]:-8};
   const px=jump=>{const c=[100]; for(let i=1;i<D.length;i++)c.push(c[i-1]*(1+((jump&&ev[iso[i]])||(i%2?0.5:-0.5)*(jump?1.2:1))/100)); return c};
   const chart=c=>({chart:{result:[{meta:{gmtoffset:0},timestamp:D.map(d=>Math.floor(d.getTime()/1000)),indicators:{quote:[{close:c}]}}]}});
   const fed='d,v\n'+Array.from({length:22},(_,i)=>`${iso[300+i*150]},${i%2?5:5.25}`).join('\n');
   const at=i=>iso[i]+'T15:00:00.000Z';
-  const sub={filings:{recent:{form:['8-K','8-K','SC 13D','SC 13D','4'],items:['2.02,9.01','1.05','','',''],accessionNumber:['a1','a2','a3','a4','a5'],acceptanceDateTime:[at(5000),at(5050),at(5100),at(5100),at(5100)],filingDate:[iso[5000],iso[5050],iso[5100],iso[5100],iso[5100]]}}};
+  const sub={filings:{recent:{form:['8-K','8-K','SC 13D','SC 13D','4','8-K'],items:['2.02,9.01','1.05','','','','3.01'],accessionNumber:['a1','a2','a3','a4','a5','a6'],acceptanceDateTime:[at(5000),at(5050),at(5100),at(5100),at(5100),at(5150)],
+    filingDate:[iso[5000],iso[5050],iso[5100],iso[5100],iso[5100],iso[5150]]}}};
+  // the full-text search: two smaller companies with a listing notice (one no longer traded), and one with no ticker today
+  const fts={hits:{hits:['0000000002','0000000003','0000000009'].map(c=>({_source:{ciks:[c],items:['3.01','9.01']}}))}};
   const J=v=>({ok:true,status:200,json:async()=>v,text:async()=>typeof v==='string'?v:JSON.stringify(v)});
-  const f=async u=>u.includes('%5EGSPC')?J(chart(px(false))):u.includes('/chart/AAA')?J(chart(px(true))):u.includes('fredgraph')?J(fed)
+  const f=async u=>u.includes('efts.sec.gov')?J(fts):u.includes('%5EGSPC')?J(chart(px(false))):(u.includes('/chart/AAA?')||u.includes('/chart/SML?'))?J(chart(px(true))):u.includes('fredgraph')?J(fed)
     :u.includes('submissions')?J(sub):u.includes('/a3-index')?J('ACME (Subject) <acronym>CIK</acronym>: <a>0000000001</a>'):u.includes('/a4-index')?J('OTHER (Subject) CIK: 0000000009'):{ok:false,status:404};
-  const s=new Store(':memory:'), now=new Date('2020-02-01T12:00:00Z'); s.setDoc('research/secmap',{map:{AAA:1},updatedAt:now.toISOString()}); s.setDoc(SCORE_DOC,{at:'x',h:{5:{n:3}}});
+  const s=new Store(':memory:'), now=new Date('2020-02-01T12:00:00Z'); s.setDoc('research/secmap',{map:{AAA:1,SML:2,GONE:3},updatedAt:now.toISOString()}); s.setDoc(SCORE_DOC,{at:'x',h:{5:{n:3}}});
   const st=await evhistTask(s,{fetch:f,now,syms:['AAA','ZZZ'],pause:0});
-  assert.equal(st.companies,1); assert.equal(st.fed,21); assert.equal(st.left,0,'a company with no SEC number is not asked again for a month');
-  const C=s.getDoc(HIST+'/AAA').data.cases; assert.deepEqual(C.map(c=>c.p),['earn_up','cyber','activist'],'the 13D about another company is left out');
+  assert.equal(st.companies,2); assert.equal(st.fed,21); assert.equal(st.left,0,'a company with no SEC number, or no prices, is not asked again for months');
+  assert.equal(st.wide,2); assert.equal(st.gone,1); assert.equal(s.getDoc(HIST+'/GONE').data.why,'no prices'); assert.ok(s.getDoc(HIST+'/_wide').data.at,'every search done');
+  const C=s.getDoc(HIST+'/AAA').data.cases; assert.deepEqual(C.map(c=>c.p),['earn_up','cyber','activist','listing_move'],'the 13D about another company is left out; a large company: a listing notice is a move');
+  assert.deepEqual(s.getDoc(HIST+'/SML').data.cases.map(c=>c.p),['cyber','delisting'],'a smaller company: the rare patterns alone, and its listing notice is a warning');
   assert.equal(C[0].ar[0],6.5,'six percent on a day the index lost half of one'); assert.equal(C[0].ar.length,21);
   assert.ok(s.getDoc(FED_DOC).data.cases.every(c=>/^rate_(cut|hike)$/.test(c.p)));
   // the book: five cases of a pattern make it, with its side, the day and the month
   s.setDoc(HIST+'/BBB',{cases:Array.from({length:5},(_,i)=>({p:'cyber',d:iso[4000+i*30],sd:1,ar:Array.from({length:21},(_,k)=>k?-0.1:-3)}))});
   s.setDoc(HIST+'/CCC',{cases:Array.from({length:5},(_,i)=>({p:'board_change',d:iso[4000+i*30],sd:1,ar:[0.2,0.1]}))});
-  const B=modelBook(s,{now}); assert.equal(B.pats.cyber.n,6); assert.equal(B.pats.cyber.dir,'neg'); assert.equal(B.pats.cyber.he,'פריצת סייבר או תקלה גדולה');
-  assert.equal(B.pats.cyber.n20,6); assert.ok(B.pats.cyber.car20<-3,'the month adds to the day'); assert.equal(B.pats.board_change.he,'שינוי בהנהלה או בדירקטוריון');
-  assert.equal(B.pats.board_change.dir,undefined,'either side'); assert.equal(B.pats.board_change.car20,undefined,'no month measured'); assert.equal(B.pats.rate_cut.n,11); assert.equal(B.past,3+5+5+21);
+  const B=modelBook(s,{now}); assert.equal(B.pats.cyber.n,7); assert.equal(B.pats.cyber.dir,'neg'); assert.equal(B.pats.cyber.he,'פריצת סייבר או תקלה גדולה');
+  assert.equal(B.pats.cyber.n20,7); assert.ok(B.pats.cyber.car20<-3,'the month adds to the day'); assert.equal(B.pats.board_change.he,'שינוי בהנהלה או בדירקטוריון');
+  assert.equal(B.pats.board_change.dir,undefined,'either side'); assert.equal(B.pats.board_change.car20,undefined,'no month measured'); assert.equal(B.pats.rate_cut.n,11); assert.equal(B.past,4+2+5+5+21);
   assert.equal(s.getDoc(SCORE_DOC).data.h[5].n,3,'the record is kept, the patterns are added to it'); assert.ok(s.getDoc(SCORE_DOC).data.pats.rate_hike);
+  // asked too often: the run stops and keeps nothing for the company, so it is asked again next time
+  const s2=new Store(':memory:'); s2.setDoc('research/secmap',{map:{AAA:1},updatedAt:now.toISOString()});
+  const st2=await evhistTask(s2,{fetch:async u=>u.includes('/chart/AAA')?{ok:false,status:429}:u.includes('efts')?J({hits:{hits:[]}}):f(u),now,syms:['AAA'],pause:0});
+  assert.equal(st2.fail,1); assert.equal(s2.getDoc(HIST+'/AAA').exists,false); assert.equal(st2.left,1);
 });

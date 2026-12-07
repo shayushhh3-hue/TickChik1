@@ -176,11 +176,9 @@ export async function mayaFund(id,{fetch:f=timedFetch,now=Date.now,want=''}={}){
   return best.q;
 }
 
-// a ticker's daily closes for the last month, [{d:'YYYY-MM-DD',c}], from Yahoo's chart. 7.12: `from` (a date) asks by dates:
-// a long range ('max') is answered in quarters, not days
-export async function yahooBars(ticker,{fetch:f=timedFetch,range='1mo',from=null}={}){
-  const span=from?`period1=${Math.floor(Date.parse(from)/1000)}&period2=${Math.floor(Date.now()/1000)}`:'range='+range;
-  for(const host of YH){try{const r=await f(`${host}/v8/finance/chart/${encodeURIComponent(ticker)}?${span}&interval=1d`,{headers:{'user-agent':UA,accept:'application/json'}}); if(!r.ok){if(r.status===404||r.status===429)break; continue}
+// a ticker's daily closes for the last month, [{d:'YYYY-MM-DD',c}], from Yahoo's chart
+export async function yahooBars(ticker,{fetch:f=timedFetch,range='1mo'}={}){
+  for(const host of YH){try{const r=await f(`${host}/v8/finance/chart/${encodeURIComponent(ticker)}?range=${range}&interval=1d`,{headers:{'user-agent':UA,accept:'application/json'}}); if(!r.ok){if(r.status===404||r.status===429)break; continue}
     const j=await r.json(), res=j&&j.chart&&j.chart.result&&j.chart.result[0]; if(!res)continue; const off=+(res.meta||{}).gmtoffset||0, ts=res.timestamp||[], cl=((res.indicators||{}).quote||[{}])[0].close||[];
     return ts.map((t,i)=>({d:dayOf(t,off),c:cl[i]})).filter(b=>b.c>0)}catch(e){}}
   return [];

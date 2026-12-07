@@ -7,10 +7,9 @@
 // Each case is measured the event-study way (server/evmodel.js arPath: the share's day less the S&P 500's that day) and kept
 // per company under research/impacthist (the management's alone: it names securities); modelBook counts them with the
 // readings. Facts about the past, never a forecast.
-// shortcut: today's 400 largest US companies only, so a bankruptcy or a delisting is rare here (the survivors); add
-// smaller and delisted companies when those patterns need more cases.
+// Every pattern from today's 400 largest US companies; the rare ones also from every smaller company that still trades
+// (discover, below). Companies that no longer trade are out: no free source keeps their prices.
 import {secCiks, secSubmissions, secUA} from './fundamentals.js';
-import {yahooBars} from '../shared/quotes.js';
 import {arPath, anchorDay, modelBook, BOOK_DOC} from './evmodel.js';
 import {defaultUniverse} from './research.js';
 import {SCORE_DOC} from './newsx.js';
@@ -18,7 +17,7 @@ import {SCORE_DOC} from './newsx.js';
 export const HIST='research/impacthist', FED_DOC=HIST+'/_fed';
 const DAY=864e5, sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // an 8-K's items, the most telling first: a quarterly report (2.02) carries what came with it, except the four that outweigh it
-const ITEM_PAT=[['1.03','bankruptcy'],['4.02','restatement'],['3.01','delisting'],['1.05','cyber'],['2.02','earn'],['2.06','impairment'],['1.02','deal_end'],['2.05','layoffs'],
+const ITEM_PAT=[['1.03','bankruptcy'],['4.02','restatement'],['3.01','listing'],['1.05','cyber'],['2.02','earn'],['2.06','impairment'],['1.02','deal_end'],['2.05','layoffs'],
   ['4.01','auditor_change'],['3.02','share_issue'],['5.02','board_change'],['1.01','agreement']];
 // filings that are about the company but may be the company's own about another (its stake, its offer): checked on the filing
 const ABOUT={'SC 13D':'activist','SCHEDULE 13D':'activist','SC TO-T':'deal_target'};
@@ -27,16 +26,23 @@ export function filingPat(form,items){
   if(FORM_PAT[form])return FORM_PAT[form]; if(form!=='8-K')return null;
   const S=new Set(String(items||'').split(',').map(x=>x.trim())), hit=ITEM_PAT.find(([it])=>S.has(it)); return hit?hit[1]:null}
 
+// 7.12 (the owner: "כן, להוסיף", to the smaller companies): the patterns that are rare among the largest companies, gathered
+// from the whole market (`wide`): their quarterly reports and board changes would change what the large companies' figures say
+export const RARE=new Set(['bankruptcy','restatement','delisting','cyber','impairment','layoffs','auditor_change','late_filing']);
 // the cases of one company: its filings against its closes (C) and the S&P 500's (B). A quarterly report's side is the
-// market's own answer on its day (said so on the page); `skip`: filings that turned out to be about another company
-export function companyCases(sub,C,B,{skip=new Set()}={}){
+// market's own answer on its day (said so on the page); `skip`: filings that turned out to be about another company. A
+// listing notice (3.01) of a large company is mostly a move of exchange; of a small one, a warning that it may be delisted
+export function companyCases(sub,C,B,{skip=new Set(),wide=false}={}){
   const R=sub&&sub.filings&&sub.filings.recent; if(!R||!Array.isArray(R.form))return [];
   const out=[], seen=new Set();
-  for(let i=0;i<R.form.length;i++){const p0=filingPat(R.form[i],(R.items||[])[i]); if(!p0||skip.has((R.accessionNumber||[])[i]))continue;
+  for(let i=0;i<R.form.length;i++){let p0=filingPat(R.form[i],(R.items||[])[i]); if(p0==='listing')p0=wide?'delisting':'listing_move';
+    if(!p0||(wide&&!RARE.has(p0))||skip.has((R.accessionNumber||[])[i]))continue;
     const day=anchorDay(String((R.acceptanceDateTime||[])[i]||''))||String((R.filingDate||[])[i]||''); if(!/^\d{4}-\d\d-\d\d$/.test(day))continue;
-    const P=arPath(C,B,day); if(!P||!(P.sd>0)||!P.ar.length||Date.parse(P.day0)-Date.parse(day)>7*DAY)continue;   // a halt of weeks is not the event's day
+    // a halt of weeks is not the event's day; a share whose usual day is beyond 15% is too thin to measure
+    const P=arPath(C,B,day); if(!P||!(P.sd>0)||P.sd>15||!P.ar.length||Date.parse(P.day0)-Date.parse(day)>7*DAY)continue;
     const p=p0==='earn'?(P.ar[0]>=0?'earn_up':'earn_down'):p0, k=p+'|'+P.day0; if(seen.has(k))continue; seen.add(k);
-    out.push({p,d:P.day0,sd:P.sd,ar:P.ar})}
+    // shortcut: a day beyond 50% (a tiny share bought out) is held at 50, so one case does not carry a pattern's average
+    out.push({p,d:P.day0,sd:P.sd,ar:P.ar.map(v=>Math.max(-50,Math.min(50,v)))})}
   return out}
 
 // the Fed's target (FRED: DFEDTAR to 15.12.2008, then the range's top, DFEDTARU): every change is a case on the S&P 500; half
@@ -51,8 +57,36 @@ async function aboutIt(cik,acc,f){
   const r=await f(`https://www.sec.gov/Archives/edgar/data/${cik}/${acc.replace(/-/g,'')}/${acc}-index.htm`,{headers:{'user-agent':secUA()},signal:AbortSignal.timeout(15000)});
   if(!r.ok)return false; const m=/\(Subject\)[\s\S]{0,400}?CIK[^0-9]{0,200}?(\d{10})/.exec(await r.text()); return !!m&&+m[1]===+cik}
 
-const bars=async(t,o)=>{const L=await yahooBars(t,o); return {d:L.map(b=>b.d),c:L.map(b=>b.c)}};
-export async function evhistTask(store,{fetch:f=globalThis.fetch,now=new Date(),log=()=>{},syms=null,per=60,pause=600,budgetMs=7*60e3,refreshDays=30}={}){
+// the companies of the whole market with a rare event since 2016: SEC's full-text search, a year and an item at a time (it
+// answers at most 10,000 a question), resumed run after run and done again each month. Only a company that still trades
+// (a ticker in SEC's list today) is kept.
+// shortcut: a company no longer traded has no free price history (Yahoo drops it, Stooq refuses scripts), so most
+// bankruptcies and delistings stay out; a keyed source of delisted prices would bring them in
+export const WIDE_DOC=HIST+'/_wide';
+const FTS=[['1.03','8-K'],['4.02','8-K'],['3.01','8-K'],['1.05','8-K'],['2.06','8-K'],['2.05','8-K'],['4.01','8-K'],[null,'NT 10-K'],[null,'NT 10-Q']];
+export async function discover(store,{fetch:f,now,ciks,until}){
+  const W=store.getDoc(WIDE_DOC).data||{done:{},ciks:{}}; if(W.at&&now-Date.parse(W.at)>30*DAY){W.done={}; delete W.at}
+  const sym=new Map(); for(const [t,c] of Object.entries(ciks))if(!sym.has(+c))sym.set(+c,t);   // the first ticker SEC lists for the company
+  let left=0;
+  for(let y=2016;y<=now.getUTCFullYear();y++)for(const [item,form] of FTS){const k=(item||form)+'|'+y; if(W.done[k])continue; if(Date.now()>until){left++; continue}
+    try{for(let from=0;from<10000;from+=100){
+        const r=await f(`https://efts.sec.gov/LATEST/search-index?${item?'q='+encodeURIComponent(`"Item ${item}"`)+'&':''}forms=${encodeURIComponent(form)}&dateRange=custom&startdt=${y}-01-01&enddt=${y}-12-31&from=${from}`,{headers:{'user-agent':secUA()},signal:AbortSignal.timeout(20000)});
+        if(!r.ok)throw new Error('HTTP '+r.status); const H=(((await r.json())||{}).hits||{}).hits||[];
+        for(const h of H){const s=h._source||{}, c=+((s.ciks||[])[0]), t=sym.get(c); if(t&&(!item||(s.items||[]).includes(item)))W.ciks[t]=c}
+        await sleep(150); if(H.length<100)break}
+      W.done[k]=1}catch(e){left++}}
+  if(!left)W.at=W.at||now.toISOString(); store.setDoc(WIDE_DOC,W,{silent:true}); return W}
+
+// Yahoo's daily closes; a refusal keeps its status (404: the share left trading; 429: asked too often). `from` asks by dates:
+// a long range is answered in quarters, not days
+async function bars(t,{fetch:f,from=null,range='10y'}){
+  const span=from?`period1=${Math.floor(Date.parse(from)/1000)}&period2=${Math.floor(Date.now()/1000)}`:'range='+range;
+  const r=await f(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(t)}?${span}&interval=1d`,{headers:{'user-agent':'Mozilla/5.0 (compatible; tik-chik/1.0)'},signal:AbortSignal.timeout(20000)});
+  if(!r.ok)throw Object.assign(new Error('Yahoo HTTP '+r.status),{status:r.status});
+  const res=((((await r.json())||{}).chart||{}).result||[])[0]; if(!res)throw Object.assign(new Error('Yahoo: no result'),{status:404});
+  const off=+(res.meta||{}).gmtoffset||0, ts=res.timestamp||[], cl=((res.indicators||{}).quote||[{}])[0].close||[], d=[], c=[];
+  ts.forEach((s,i)=>{if(cl[i]>0){d.push(new Date((s+off)*1000).toISOString().slice(0,10)); c.push(cl[i])}}); return {d,c}}
+export async function evhistTask(store,{fetch:f=globalThis.fetch,now=new Date(),log=()=>{},syms=null,per=80,pause=600,budgetMs=7*60e3,refreshDays=30,wideDays=90}={}){
   const t0=Date.now(), st={companies:0,cases:0,fail:0};
   // the S&P 500 by day since 1982: the benchmark of every company's case and the subject of the Fed's
   const SPX=await bars('^GSPC',{fetch:f,from:'1982-06-01'}); if(SPX.d.length<5000)throw new Error('S&P 500 history: '+SPX.d.length+' days');
@@ -63,18 +97,24 @@ export async function evhistTask(store,{fetch:f=globalThis.fetch,now=new Date(),
     if(cases.length<20)throw new Error('Fed: '+cases.length+' changes'); store.setDoc(FED_DOC,{at:now.toISOString(),src:'FRED DFEDTAR, DFEDTARU',cases},{silent:true}); st.fed=cases.length}
   catch(e){st.first='Fed: '+e.message}
   const ciks=await secCiks(store,{fetch:f,now:now.getTime()});
-  const due=(syms||defaultUniverse()).filter(s=>/^[A-Z][A-Z.\-]{0,5}$/.test(s)).filter(s=>{const d=store.getDoc(HIST+'/'+s).data; return !d||now-Date.parse(d.at)>refreshDays*DAY}).slice(0,per);
-  for(const sym of due){if(Date.now()-t0>budgetMs)break; const cik=ciks[sym]||ciks[sym.replace(/[.\-]/g,'')];
+  const W=await discover(store,{fetch:f,now,ciks,until:t0+Math.min(3*60e3,budgetMs/2)});
+  // the 400 first (every pattern), then the rest of the market with a rare event (those patterns alone)
+  const TK=/^[A-Z][A-Z.\-]{0,5}$/, stale=(s,days)=>{const d=store.getDoc(HIST+'/'+s).data; return !d||now-Date.parse(d.at)>days*DAY};
+  const big=(syms||defaultUniverse()).filter(s=>TK.test(s)), BIG=new Set(big), wide=Object.keys(W.ciks).filter(s=>!BIG.has(s)&&TK.test(s));
+  const due=[...big.filter(s=>stale(s,refreshDays)),...wide.filter(s=>stale(s,wideDays))].slice(0,per);
+  for(const sym of due){if(Date.now()-t0>budgetMs)break; const isWide=!BIG.has(sym), cik=isWide?W.ciks[sym]:ciks[sym]||ciks[sym.replace(/[.\-]/g,'')];
     try{if(!cik){store.setDoc(HIST+'/'+sym,{sym,at:now.toISOString(),cases:[],why:'no SEC number'},{silent:true}); continue}
       const sub=await secSubmissions(cik,{fetch:f}), R=(sub&&sub.filings&&sub.filings.recent)||{}, skip=new Set();
-      for(let i=0;i<(R.form||[]).length;i++)if(ABOUT[R.form[i]]){const acc=R.accessionNumber[i]; try{if(!await aboutIt(cik,acc,f))skip.add(acc)}catch(e){skip.add(acc)} await sleep(150)}
+      for(let i=0;i<(R.form||[]).length;i++)if(ABOUT[R.form[i]]&&!isWide){const acc=R.accessionNumber[i]; try{if(!await aboutIt(cik,acc,f))skip.add(acc)}catch(e){skip.add(acc)} await sleep(150)}
       // a company listed less than a year: nothing to measure yet, asked again in a month
-      const C=await bars(sym.replace('.','-'),{fetch:f,range:'10y'}), young=C.d.length<250, cases=young?[]:companyCases(sub,C,SPX,{skip});
-      store.setDoc(HIST+'/'+sym,{sym,cik,at:now.toISOString(),from:C.d[0]||null,cases,...(young?{why:'prices: '+C.d.length+' days'}:{})},{silent:true}); st.companies++; st.cases+=cases.length}
-    catch(e){st.fail++; st.first=st.first||sym+': '+e.message; if(st.fail>=5&&!st.companies)break}
+      const C=await bars(sym.replace('.','-'),{fetch:f,range:'10y'}), young=C.d.length<250, cases=young?[]:companyCases(sub,C,SPX,{skip,wide:isWide});
+      store.setDoc(HIST+'/'+sym,{sym,cik,at:now.toISOString(),from:C.d[0]||null,cases,...(isWide?{wide:true}:{}),...(young?{why:'prices: '+C.d.length+' days'}:{})},{silent:true}); st.companies++; st.cases+=cases.length}
+    // a share Yahoo no longer has (it left trading) waits its months like any; asked too often, the run stops asking
+    catch(e){if(e.status===404){store.setDoc(HIST+'/'+sym,{sym,cik,at:now.toISOString(),cases:[],...(isWide?{wide:true}:{}),why:'no prices'},{silent:true}); st.gone=(st.gone||0)+1}
+      else{st.fail++; st.first=st.first||sym+': '+e.message; if(e.status===429||(st.fail>=5&&!st.companies))break}}
     await sleep(pause)}
   // the book again, and its patterns on the open record (no securities in them)
   if(st.companies||st.fed){const book=modelBook(store,{now}); store.setDoc(BOOK_DOC,book,{silent:true}); store.setDoc(SCORE_DOC,{...(store.getDoc(SCORE_DOC).data||{}),pats:book.pats}); st.pats=Object.keys(book.pats).length; st.past=book.past}
-  st.left=(syms||defaultUniverse()).filter(s=>{const d=store.getDoc(HIST+'/'+s).data; return !d||now-Date.parse(d.at)>refreshDays*DAY}).length;
-  log(`event history: ${st.companies} companies, ${st.cases} cases${st.fed?`, the Fed: ${st.fed} rate changes`:''}; ${st.left} companies left; ${st.pats??'-'} patterns from ${st.past??'-'} past cases${st.fail?`; failed ${st.fail}: ${st.first}`:''}`);
+  st.left=big.filter(s=>stale(s,refreshDays)).length+wide.filter(s=>stale(s,wideDays)).length; st.wide=wide.length; st.found=W.at?'done':Object.keys(W.done).length+' searches';
+  log(`event history: ${st.companies} companies, ${st.cases} cases${st.fed?`, the Fed: ${st.fed} rate changes`:''}; ${st.left} companies left (${st.wide} smaller ones with a rare event, their search ${st.found}); ${st.pats??'-'} patterns from ${st.past??'-'} past cases${st.fail?`; failed ${st.fail}: ${st.first}`:''}`);
   return st}
