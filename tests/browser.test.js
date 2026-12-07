@@ -840,8 +840,8 @@ test('חיבור למציאות, the personal alerts: three levels by rules, one
     // 7.12 (the owner: "צריך לשפר את מפת ההשפעה האישית"): no name on another point or on another name; an event in its direction's shape
     {const lay=await pg.evaluate(()=>{const ov=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1, T=[...document.querySelectorAll('#ixG text.ixl')], P=[...document.querySelectorAll('#ixG .ixc')], bad=[], onPt=[];
       for(const t of T){const b=t.getBoundingClientRect(); for(const c of P)if(c.parentNode.dataset.ixn!==t.dataset.ixn&&ov(b,c.getBoundingClientRect()))onPt.push(t.textContent+' on '+c.parentNode.dataset.ixn); for(const u of T)if(u.dataset.ixn!==t.dataset.ixn&&ov(b,u.getBoundingClientRect()))bad.push(t.textContent+' on '+u.textContent)}
-      return {names:T.length,bad,onPt,mark:(document.querySelector('#ixG [data-ixn="ev:ev:nvda-q3-report"] .ixd')||{}).textContent}});
-    assert.ok(lay.names>3,JSON.stringify(lay)); assert.deepEqual(lay.bad,[],'no name on another name');
+      return {names:T.length,evNames:T.filter(t=>t.dataset.ixn.startsWith('ev:')).length,bad,onPt,mark:(document.querySelector('#ixG [data-ixn="ev:ev:nvda-q3-report"] .ixd')||{}).textContent}});
+    assert.ok(lay.names>3,JSON.stringify(lay)); assert.equal(lay.evNames,0,'an event is its mark alone, its name in the card'); assert.deepEqual(lay.bad,[],'no name on another name');
     // a crowded corner may leave a name over a point (names are drawn over the points, with a halo); it was eight on the owner's map
     assert.ok(lay.onPt.length<=1,'names on points: '+lay.onPt); assert.equal(lay.mark,'▲','the event of a beat, upward')}
     // a point on the map: its short card; the period changes the figures
