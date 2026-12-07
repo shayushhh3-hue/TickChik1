@@ -1101,7 +1101,8 @@ test('savings goals: a sub-tab per goal in the plan, holdings copied from the po
     await pg.click('#potCreate'); await pg.waitForTimeout(500);
     let r=await pg.evaluate(()=>({chips:[...document.querySelectorAll('#potTabs .chip')].map(c=>c.textContent.replace(/\s*\d+$/,'')),on:(document.querySelector('#potTabs .chip[aria-pressed="true"]')||{}).textContent,h:document.querySelector('#potBox .pothead h3').textContent,group:[...document.querySelectorAll('[data-pane="pots"] .subtabs .chip')].map(c=>c.textContent)}));
     assert.deepEqual(r.chips,['החסכונות שלי','חיסכון לנועה','+ חיסכון חדש'],'the page\'s own tabs'); assert.equal(r.on,'חיסכון לנועה'); assert.match(r.h,/חיסכון לנועה/); assert.match(r.h,/ילד או ילדה · קרן/);
-    assert.ok(r.group.includes('חסכונות לפי מטרה')&&!r.group.includes('חיסכון לנועה'),'one tab for the goals in the plan\'s row: '+r.group);
+    assert.ok(r.group.includes('חסכונות')&&!r.group.includes('חיסכון לנועה'),   // 7.12: the short name in the row
+     'one tab for the goals in the plan\'s row: '+r.group);
     for(let i=0;i<30&&!(store.getDoc('settings/main').data.pots||[]).length;i++)await pg.waitForTimeout(100);   // the settings are saved a moment after a change
     {const sv=store.getDoc('settings/main').data.pots[0]; assert.equal(sv.date,'2036-09-30'); assert.equal(sv.inst,'fund')}
     // "החסכונות שלי": a card per goal with its kind, its day and its share of the target; the card opens the goal

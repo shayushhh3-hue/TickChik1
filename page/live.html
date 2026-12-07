@@ -5078,6 +5078,8 @@ html body.home-clean[data-page="overview"] .worth #kComp:focus-visible{outline:2
 html body.home-clean[data-page="overview"] .worth #kComp[aria-expanded="false"]+#kindRow#kindRow{display:none!important}
 html body.home-clean[data-page="overview"] .worth #kComp+#kindRow#kindRow{margin:4px 16px 16px!important;padding:0!important;border:0!important}
 html body.home-clean[data-page="overview"] .worth #kindRow .kt{background:var(--surface)!important}
+/* 7.12: the screens' rows of tabs fit a 360px phone (20px between pills left the plan's third one cut) */
+html body .chips.subtabs.subtabs.subtabs{gap:8px!important}
 /* 7.12 depth (the owner: "לשפר עיצובית ... תלת מימד"; the design review: two levels, not three). Only the home's summary card
    is lifted: a soft shade under it by day, a thin light edge by night (a dark shade on a dark page is not seen); every other
    card stays flat with its thin border, so the one lifted thing is the first thing read. No light sheen inside the card: it
@@ -17597,7 +17599,10 @@ function subTabs(t){const g=navGroup(t),list=(NAVROW[g]?NAVROW[g](t):NAVG[g])||[
   const chip=(x,l,pot)=>{const on=x===t&&(pot==null||potSel()===pot); return `<button type="button" class="chip${pot==='new'?' potnew':''}" role="tab" data-tab="${x}"${pot!=null?` data-pot="${esc(pot)}"`:''} aria-selected="${on}" aria-pressed="${on}">${l}</button>`};
   // 11.11 (the owner): the savings goals are one tab here ("חסכונות לפי מטרה", opening on "החסכונות שלי"); a goal of its
   // own is a tab inside that page (#potTabs)
-  const want=list.map(x=>x==='pots'?`<button type="button" class="chip" role="tab" data-tab="pots" data-pot="all" aria-selected="${t==='pots'}" aria-pressed="${t==='pots'}">${SUBL.pots}</button>`:chip(x,x==='search'?'חיפוש':SUBL[x]||x)).join('');
+  // 7.12 (the owner): the plan's row was cut on a phone (484px of tabs in 358): short names in the row only; the screen's
+  // title and the management keep the full ones (SUBL)
+  const SUBS={plan:'ההפקדה הבאה',pots:'חסכונות'};
+  const want=list.map(x=>x==='pots'?`<button type="button" class="chip" role="tab" data-tab="pots" data-pot="all" aria-selected="${t==='pots'}" aria-pressed="${t==='pots'}">${SUBS.pots}</button>`:chip(x,x==='search'?'חיפוש':SUBS[x]||SUBL[x]||x)).join('');
   setH(row,want); chipIntoView(row)}
 // 11.11 (the owner: "everything in the rectangle that opens the page, no more squares at the top"): a screen opens with one
 // card. Its top (.pghead) says the group's name and what it is, with the portfolio's value line on the screens that rest on
@@ -21335,6 +21340,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.6',at:'2026-12-07',k:'fix',t:'תוכנית ויעד: כל הלשוניות נכנסות בטלפון',d:'הלשונית השלישית בראש "תוכנית ויעד" נחתכה בקצה המסך. עכשיו השמות בשורה קצרים יותר: "ההפקדה הבאה", "יעד ותרחישים" ו"חסכונות", ושלושתם נראים במלואם.',go:'plan'},
   {v:'2026-12-07.5',at:'2026-12-07',k:'add',t:'חיפוש: קיצור מקלדת, והסרה מ"נצפו לאחרונה"',d:'במחשב, המקש / או Ctrl+K מובילים לשדה החיפוש מכל מסך, ו-Esc מנקה אותו. הרשימה "נצפו לאחרונה" נפתחת גם כשמגיעים לשדה במקלדת, ולכל שורה בה יש × שמסיר רק אותה.',go:'srch'},
   {v:'2026-12-07.4',at:'2026-12-07',k:'fix',t:'התראות על חדשות: בלי שורה טכנית',d:'כשקריאת הכתבות כבויה, כרטיס של ידיעה הציג שורה טכנית עם שמות של הגדרות בשרת, מפורקת למילים ויוצאת מגבולות המסך. עכשיו מוצגת רק הכותרת המקורית, והכרטיס נשאר בתוך המסך.',go:'news'},
   {v:'2026-12-07.3',at:'2026-12-07',k:'change',t:'תוכנית ההפקדה: היתרה נאמרת פעם אחת',d:'כרטיס החודש כבר לא חוזר על היתרה של עכשיו, שמופיעה בראש המסך ("יש לך ... להשקעה"). במקומה הוא מראה רק כמה יישאר בסוף החודש, אחרי ההפקדה והקניות שעוד לא סומנו.',go:'plan'},
