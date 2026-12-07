@@ -5057,6 +5057,27 @@ html body .pane #sqRes .scr-pe .chip[hidden]{display:none!important}
 .sres .hd button{min-height:44px;padding:0 8px;display:inline-flex;align-items:center}
 .scr-all,.scr-bk,.scr-tiny{min-height:44px}
 html body #secPage .stabs button,html body #secPage .sectools .ccsw.ccsw button{min-height:44px!important}
+/* 7.12 depth (the owner: "לשפר עיצובית ... תלת מימד"; the design review: two levels, not three). Only the home's summary card
+   is lifted: a soft shade under it by day, a thin light edge by night (a dark shade on a dark page is not seen); every other
+   card stays flat with its thin border, so the one lifted thing is the first thing read. No light sheen inside the card: it
+   would take the grey text under 4.5:1 */
+:root{--lift:0 1px 2px rgb(20 18 46 / .06),0 14px 28px -18px rgb(76 29 149 / .55)}
+html[data-theme="dark"]{--lift:0 0 0 1px rgb(196 181 253 / .22)}
+html body.home-clean #hero .worth.worth{box-shadow:var(--lift)!important}
+html.a11y-hc body.home-clean #hero .worth.worth{box-shadow:none!important}
+@media (prefers-contrast:more),(forced-colors:active){html body.home-clean #hero .worth.worth{box-shadow:none!important}}
+/* a button is pressed in while the finger is on it (a moment only; what is chosen is still said by its fill and aria-pressed) */
+@media (prefers-reduced-motion:no-preference){
+  html:not(.a11y-rm) :is(.btn,.chip,.wch-rg button,#ovTabs button,.botbar button,.bt){transition:transform .08s ease-out}
+  html:not(.a11y-rm) :is(.btn,.chip,.wch-rg button,#ovTabs button,.botbar button,.bt):not(:disabled):active{transform:translateY(1px) scale(.98)}}
+/* 7.12 accessibility (the review): the chosen range is told by more than its fill at night (2.7:1 on the card) */
+html[data-theme="dark"] .wch-rg button[aria-pressed="true"],html[data-theme="dark"] .secp .chips.rng .chip[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--c4t)!important}
+/* the small ✓ / ! beside "שווי התיק": its words stay for a screen reader (they were display:none, so it was read as "!"),
+   the mark itself is not read, and the touch area is 44px around the 30px circle */
+html body.home-clean[data-page="overview"] .worth .wtop .kchips:not(.okmini) .status:not([hidden]){position:relative;box-sizing:content-box!important;border:7px solid transparent!important;background-clip:padding-box!important;margin:-7px!important}
+html body.home-clean[data-page="overview"] .worth .wtop .kchips:not(.okmini) .status>:not(svg){display:block!important;position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;font-size:12px!important}
+html body.home-clean[data-page="overview"] .worth .wtop .kchips:not(.okmini) .status::after{content:"✓"/""}
+html body.home-clean[data-page="overview"] .worth .wtop .kchips:not(.okmini) .status:is(.warn,.bad)::after{content:"!"/""}
 </style>
 
 <div class="stbub" id="stBub" role="group" aria-label="התראות מעל צ׳יקו" hidden></div>
@@ -5152,7 +5173,7 @@ html body #secPage .stabs button,html body #secPage .sectools .ccsw.ccsw button{
             <div class="pnlline" id="kPnlL" hidden></div><div class="pnlline pnlsub" id="kFxL" hidden></div><div class="pnlline pnlsub" id="kBenchL" hidden></div>
             <div class="d" id="kTotalD"></div>
           </div>
-          <div class="wmini" id="kMini" aria-label="בקצרה"></div>
+          <div class="wmini" id="kMini" role="group" aria-label="בקצרה"></div>
           <div class="wch" id="wChart" hidden><svg id="wChS" tabindex="0" role="img" aria-label="גרף שווי התיק"></svg><div class="wleg2" id="wLeg" hidden></div><div class="wleg2 wleg-d" id="wLegD" hidden><span><i class="me"></i>התיק</span><span><i class="dp"></i>ההפקדות</span></div></div>
         </div>
         <div class="wch-h" id="wchH"><span class="wch-r" id="wChR" aria-live="polite"></span><div class="wch-rg" role="group" aria-label="טווח הגרף"><button type="button" data-wr="0.25">שבוע</button><button type="button" data-wr="1">חודש</button><button type="button" data-wr="3"><span class="wr-l">3 חודשים</span><span class="wr-s">3 ח׳</span></button><button type="button" data-wr="6">6 חודשים</button><button type="button" data-wr="12">שנה</button><button type="button" data-wr="24">שנתיים</button><button type="button" data-wr="0">הכל</button></div></div>
@@ -9615,7 +9636,7 @@ function renderWChart(){
   const Lp=P0[P0.length-1]; g+=`<circle cx="${x(Lp.t)}" cy="${y(Lp.v)}" r="9" fill="#8B5CF6" opacity=".22"/><circle cx="${x(Lp.t)}" cy="${y(Lp.v)}" r="4.5" fill="#8B5CF6" style="stroke:var(--surface)" stroke-width="2"/>`;
   // 1.12: on the phone's home the two lines are named at their ends, not in a legend (the name inside the band when it is wide)
   if(cp&&band&&!IX){const yv=y(Lp.v), yd=y(dps[dps.length-1].dep), wide=Math.abs(yv-yd)>=34, cl=v=>Math.max(T+10,Math.min(H-B-4,v)), ex=x(Lp.t)-10, top=yv<=yd;
-    g+=`<text x="${ex}" y="${cl(top?(wide?yv+18:yv-10):yv+18)}" font-size="12" font-weight="600" font-family="var(--sans)" style="fill:var(--accent-ink)" text-anchor="end">התיק</text><text x="${ex}" y="${cl(top?yd+18:(wide?yd+18:yd-10))}" font-size="12" ${lab} text-anchor="end">הפקדות</text>`}
+    g+=`<text x="${ex}" y="${cl(top?(wide?yv+18:yv-10):yv+18)}" font-size="12" font-weight="600" font-family="var(--sans)" style="fill:var(--accent-ink)" text-anchor="end">התיק</text><text x="${ex}" y="${cl(top?yd+18:(wide?yd+18:yd-10))}" font-size="12" font-family="var(--sans)" style="fill:var(--ink2)" text-anchor="end">הפקדות</text>`}
   g+=`<g id="wChC" style="display:none"><line id="wChCl" y1="${T}" y2="${H-B}" style="stroke:var(--muted)" stroke-opacity=".6" stroke-width="1"/><circle id="wChCd" r="5.5" fill="#8B5CF6" style="stroke:var(--surface)" stroke-width="2"/><rect id="wChTb" rx="11" height="22" style="fill:var(--ink)"/><text id="wChTt" font-size="12" font-weight="700" style="fill:var(--surface)" text-anchor="middle" dominant-baseline="central" font-family="var(--sans)"></text></g>`;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.setAttribute('direction','ltr'); svg.style.direction='ltr'; svg.style.height=H+'px'; svg.innerHTML=g;
   const keep=WCI>=0&&WCI<P0.length; WCP={P:P0,x,y,W,L,R,T,lo,hi}; if(!keep)WCI=-1; wRead(WCI);
@@ -21142,6 +21163,8 @@ function renderNewsChip(){const el=$('kNews'); if(!el)return; const H=noPf()?nul
 function renderTrustChip(T){const el=$('kTrust'); if(!el)return; if(!T||noPf()){el.hidden=true; kOkSync(); return} el.hidden=false; el.className='status trust'+(T.ok?'':' warn'); setH(el,trustChip(T)); kOkSync()}
 // 9.11 (the owner): when the prices and the news are both up to date the chips shrink to one ✓ beside "שווי התיק" (the
 // chip keeps its words for a screen reader and still opens the details); anything late is a chip under the chart, as before
+// 7.12 (accessibility): with less motion asked for (the device or the site), every scroll jumps instead of gliding, whatever the call asked
+{const si=Element.prototype.scrollIntoView; Element.prototype.scrollIntoView=function(o){if(o&&typeof o==='object'&&o.behavior==='smooth'&&(matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('a11y-rm')))o={...o,behavior:'auto'}; return si.call(this,o)}}
 function kOkSync(){const k=document.querySelector('.kchips'), t=$('kTrust'), n=$('kNews'), top=document.querySelector('.worth .wtop .k'), h=$('wchH'); if(!k||!top||!h)return;
   const vis=[t,n].filter(x=>x&&!x.hidden), ok=vis.length>0&&vis.every(x=>!x.classList.contains('warn')&&!x.classList.contains('bad'))&&(!$('kStatus')||$('kStatus').hidden);
   k.classList.toggle('okmini',ok); if(t)t.title=ok?'המחירים והחדשות עדכניים. לפרטים':'האם המחירים עדכניים? לפרטים'; const wv=document.querySelector('.worth .wv'), want=ok||(document.body.classList.contains('home-clean')&&PHONE.matches)?top:(document.body.classList.contains('homeA')&&wv?wv:h);   /* 12.11 (the owner): in the clean card a late price is a small mark at the card's head */   /* 9.11: on the phone's home a late price is said under the day, not inside the chart's card */ if(k.parentElement!==want)want.appendChild(k)}
@@ -21271,6 +21294,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.1',at:'2026-12-07',k:'change',t:'עיצוב: עומק לכרטיס השווי, וכפתורים שנלחצים',d:'כרטיס שווי התיק בבית מורם מעל שאר הדף, כדי שזה הדבר הראשון שהעין פוגשת. כפתורים נלחצים פנימה מתחת לאצבע. במסך הכניסה הלוגו נכנס בתנועה קלה. מי שביקש פחות תנועה לא יראה את התנועות. וגם: התקופה שנבחרה בגרף בולטת יותר בלילה, והסימן הקטן ליד "שווי התיק" מוקרא לקורא מסך במילים.',go:'ov'},
   {v:'2026-12-06.8',at:'2026-12-06',k:'change',t:'עדכון המחירים והנתונים מושהה',d:'בעל האתר השהה בינתיים את עדכון המחירים, הדוחות, נתוני האנליסטים והחדשות. המספרים באתר נשארים כפי שהיו ברגע ההשהיה, עד שהעדכון יחזור. חיפוש נייר, הוספה לתיק וכל מה שאתה מקליד בעצמך עובדים כרגיל.',go:'ov'},
   {v:'2026-12-06.7',at:'2026-12-06',k:'fix',t:'מחקר: שמות הענפים בטלפון צר',d:'במסך צר במיוחד, שמות של ענפים כמו "טכנולוגיה" ו"תקשורת" נשברו באמצע המילה. עכשיו הסמל מופיע מעל השם, והשם נשאר שלם.',go:'srch'},
   {v:'2026-12-06.6',at:'2026-12-06',k:'change',t:'צ׳יקו וקריאת החדשות כבויים כרגע',d:'בעל האתר כיבה בינתיים את צ׳יקו ואת קריאת הכתבות. שאלות לצ׳יקו וקריאה של דף בנק לא זמינות, והכתבות מסווגות לפי הכותרת בלבד. המחירים, הדוחות ושאר המסכים עובדים כרגיל.',go:'news'},
