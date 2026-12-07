@@ -4952,9 +4952,7 @@ html[data-theme="dark"] .wi-nd.ev{background:#422c06;color:#fde68a} html[data-th
   .wi-grid.flat>.wi-card{max-height:420px}
   .wi-bottom{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1.35fr)}
 }
-@container wi (max-width:979px){
-  .wi-grid>.wi-stage{order:-1}
-}
+@container wi (min-width:980px){.wi-grid>#wiEv{order:1}}   /* 7.12: first in the page (a phone reads them before the globe), at the end beside the map */
 @media (max-width:759px){
   html body .wi{padding:0 2px}
   html body .wi-stage{min-height:0;height:min(64vh,520px)}
@@ -6064,13 +6062,14 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
               <!-- 7.12 (the owner: "ננגיש בצורה מטורפת", "all the world's main indices on the map"): the indices were folded at the bottom; now a row over the map, each one turns the map to its exchange -->
               <section class="wi-ixbar" id="wiIxBar" aria-labelledby="wiIxH"><h4 id="wiIxH" class="vh">מדדי העולם. לחיצה על מדד מראה אותו על המפה</h4><div class="wi-ixs" id="wiIxs"></div><p class="wi-note" id="wiIxN" hidden></p></section>
               <div class="wi-grid">
+                <!-- 7.12 (the owner: "כן, להעביר"): the events first: on a phone they were under the globe, about 1,200px down; a wide screen keeps them beside it -->
+                <aside class="wi-card" id="wiEv" aria-labelledby="wiEvH"><h4 id="wiEvH">אירועי השפעה <small id="wiEvS"></small></h4><ul class="wi-list" id="wiEvL"></ul><p class="wi-note">הכיוון הוא השערה מקריאת החדשות, לא תחזית ולא המלצה.</p></aside>
                 <div class="wi-stage" id="wiStage">
                   <div class="wi-globe" id="wiGlobe" tabindex="0" role="group" aria-label="המפה. המקשים + ו-− מקרבים ומרחיקים, 0 חוזר לכל התיק. הרשימה של האירועים נמצאת ליד המפה."></div>
                   <div class="wi-zoom" role="group" aria-label="קירוב המפה"><button type="button" data-wiz="in" aria-label="קירוב">+<span>קירוב</span></button><span class="wi-zl" id="wiZl" title="כמה המפה מקורבת">×1</span><button type="button" data-wiz="out" aria-label="הרחקה">−<span>הרחקה</span></button><button type="button" data-wiz="home" aria-label="חזרה לכל התיק">⌖<span>התיק</span></button></div>
                   <div class="wi-legend" aria-hidden="true"><span><i class="dot" style="background:var(--wi-mega)"></i>מגה אירוע</span><span><i class="dot" style="background:var(--wi-mid)"></i>בינוני</span><span><i class="dot" style="background:var(--wi-routine)"></i>שגרתי</span><span><i style="border-color:var(--wi-pos)"></i>השפעה חיובית אפשרית</span><span><i style="border-color:var(--wi-neg)"></i>שלילית</span><span><i style="border-color:var(--wi-unclear)"></i>לא ברור</span><span><i class="dash" style="border-color:var(--wi-ind)"></i>עקיפה</span><span><i class="ring" style="border-color:var(--wi-pos)"></i>הילה: התנועה בשוק עכשיו (אפורה כשהמסחר סגור)</span></div>
                   <div class="wi-msg" id="wiMsg" role="status" hidden></div>
                 </div>
-                <aside class="wi-card" id="wiEv" aria-labelledby="wiEvH"><h4 id="wiEvH">אירועי השפעה <small id="wiEvS"></small></h4><ul class="wi-list" id="wiEvL"></ul><p class="wi-note">הכיוון הוא השערה מקריאת החדשות, לא תחזית ולא המלצה.</p></aside>
                 <aside class="wi-card" id="wiPf" aria-labelledby="wiPfH"><details class="wi-pfd" id="wiPfD" open><summary><h4 id="wiPfH">הנכסים שלך <small id="wiPfS"></small></h4></summary><div id="wiPfB"></div></details></aside>
               </div>
               <details class="wi-fold" id="wiBottom"><summary>על הנתונים</summary>
@@ -20040,7 +20039,8 @@ document.addEventListener('click',ev=>{const t=ev.target; if(!t||!t.closest||!t.
       wiSheet(); wiLoad(false); wiViz(); wiRender(); if(sc||was==='me')return}
     else if(sc){wiRender(); return}}
   const m=t.closest('[data-wimode]'); if(m){const v=m.dataset.wimode; if(v==='world'&&!wiAdminOk())return; if(WIMP.mode!==v){WIMP.mode=v; WIMP.sel=null; WIMP.net.sig=''; WIMP.net.focus=null; if(v==='world'&&WIMP.view==='hist')WIMP.view='globe'; wiSheet(); wiLoad(false); wiViz()} wiRender(); return}
-  const vw=t.closest('[data-wiview]'); if(vw){wiSetView(vw.dataset.wiview); return}
+  // 7.12: on a phone the events stand between these buttons and the map: the chosen view is brought into sight
+  const vw=t.closest('[data-wiview]'); if(vw){wiSetView(vw.dataset.wiview); {const st=$('wiStage'); if(st&&st.getBoundingClientRect().top>innerHeight*0.6)try{st.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}catch(e){}} return}
   const lm=t.closest('[data-wilm]'); if(lm){WIMP.lm=lm.dataset.wilm; const R=wiR(); if(R)R._sig=null; wiRender(); return}
   if(t.closest('[data-wifresh]')){const sh=$('wiSheet'), d=WIMP.me; WIMP.sel=null; if(sh&&d){const A=d.assets||[]; sh.innerHTML='<button type="button" class="wi-x" data-wix="1" aria-label="סגירה">×</button><h4 id="wiSheetH">מתי עודכנו המחירים</h4><ul class="wi-list">'+A.map(a=>`<li class="wi-row"><span class="nm"><b dir="ltr">${esc(lab(a.sym))}</b><small><span class="wi-fr"><i class="wi-dot ${a.fresh?a.fresh.state:'none'}"></i>${esc(a.fresh?a.fresh.he:'')}${a.fresh&&a.fresh.at?' · '+esc(wiAt(a.fresh.at)):''}${a.open===false?' · המסחר סגור':''}</span></small></span></li>`).join('')+'</ul><p class="wi-note">זמן אמת רק כשהמחיר הגיע מזרם העסקאות בשעות המסחר; בעיכוב: ממקור מאוחר של עד 15 דקות; סגירה: המחיר שנקבע בסוף יום המסחר. מחיר שלא עודכן מסומן כך. כשהמסחר סגור, המחיר הוא מחיר סגירה ולא מוצג כזמן אמת.</p>'; sh.hidden=false; wiSheetRoom(); try{sh.querySelector('.wi-x').focus({preventScroll:true})}catch(e){}} return}
   const k=t.closest('[data-wik]'); if(k&&k.dataset.wik){WIMP.kind=k.dataset.wik; WIMP.net.sig=''; wiRender(); return}
@@ -21814,6 +21814,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.50',at:'2026-12-07',k:'change',t:'מפת השפעה: האירועים לפני הגלובוס',d:'בלשונית "מפת השפעה" רשימת האירועים מופיעה עכשיו מיד אחרי המדדים ולפני הגלובוס, ולא בסוף הדף. בחירה בגלובוס, מפה, רשת או היסטוריה מגלגלת אל המפה.',go:'news'},
   {v:'2026-12-07.49',at:'2026-12-07',k:'change',t:'בדף הבית: "מה קורה בתיק" מסודר בקופסאות',d:'הכרטיס "מה קורה בתיק" כבר לא שורות טקסט אחת אחרי השנייה. השינוי של היום גדול למעלה, והאחוז לידו בתווית צבעונית. מי הזיז את התיק בקופסה לבנה: שם הנייר והאחוז שלו, פס לפי הגודל והסכום, ומתחת כמה ניירות עלו וכמה ירדו. השוק והדולר באריחים זה לצד זה, והשבוע והחודש (בלי הפקדות) באריחים מתחת.',go:'ov'},
   {v:'2026-12-07.48',at:'2026-12-07',k:'add',t:'תבניות שחוזרות: גם מחברות קטנות',d:'אירועים נדירים (התראה על מחיקה מהמסחר, איחור בדוח, תיקון דוחות, החלפת רואה חשבון, פריצת סייבר, פיטורים, מחיקת שווי) נאספים עכשיו מכל השוק האמריקאי, לא רק מ-400 הגדולות, כדי שיהיו להם הרבה יותר מקרים. חברות שכבר לא נסחרות לא נכללות. מתמלא בלילות הקרובים.',go:'nx'},
   {v:'2026-12-07.47',at:'2026-12-07',k:'change',t:'לוגואים מרובעים בדף הבית',d:'ברשימת הניירות בדף הבית, הלוגו של כל נייר הוא עכשיו ריבוע עם פינות מעוגלות, כמו במחקר ובשאר האתר, ולא עיגול.',go:'ov'},
