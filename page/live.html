@@ -4099,6 +4099,9 @@ html body.home-clean[data-page="overview"] #ovTabs>button:not(#_#_#_#_){padding-
 /* 7.12 (the owner: "תראה את המידע סימטרי ביחס למלבן בכל המלבנים"): each card's parts spread over its whole height, the
    title on top and the way to the screen at the bottom; a pie slice or a name can be pressed; more under פיזור and מה קורה בתיק */
 body.home-clean[data-page="overview"] .ovsl:not([hidden]){justify-content:space-between;gap:8px}
+/* 7.12 (the owner's iPhone: the box and the tiles narrow, the bars dots, the title's two words side by side): Safari's own
+   style gives a button align-items:flex-start, so each part of a card that is a button shrank to its words; stretched here */
+body.home-clean[data-page="overview"] .ovsl:not([hidden]){align-items:stretch}
 .ovsl .os-b{display:flex;flex-direction:column;gap:6px}
 .ovsl button.os-i{min-height:44px;width:100%;padding:0 8px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;font-size:14px;text-align:start;cursor:pointer;box-sizing:border-box}
 .ovsl button.os-i[aria-pressed="true"]{background:var(--surface);box-shadow:inset 0 0 0 2px var(--accent);font-weight:700}
@@ -4121,7 +4124,10 @@ body.home-clean[data-page="overview"] .ovsl:not([hidden]){justify-content:space-
 #ovSlSt .sx-pill.up{background:var(--ok-bg);color:var(--ok-ink)} #ovSlSt .sx-pill.down{background:var(--crit-bg);color:var(--crit-ink)}
 #ovSlSt .sx-box{display:flex;flex-direction:column;gap:2px;padding:8px 12px 10px;border-radius:14px;background:var(--surface)}
 #ovSlSt .sx-box>.os-k{font-weight:600}
-#ovSlSt .st-mv.sx-mv{gap:0}
+#ovSlSt .st-mv.sx-mv{gap:0;flex:1 0 auto}
+/* a card taller than its parts (the value card sets the height; on an iPhone it is taller) gives the room to the day's
+   figure (a third, the figure in its middle) and to the movers' rows (two thirds), not to holes between the parts */
+#ovSlSt .sx-hero{flex:1 0 auto} #ovSlSt .sx-box{flex:2 0 auto} #ovSlSt .sx-r{flex:1 0 auto}
 #ovSlSt .sx-r{display:grid;grid-template-columns:24px minmax(64px,auto) minmax(32px,1fr) minmax(60px,auto);align-items:center;gap:10px;min-height:33px;border-top:1px solid var(--line)}
 #ovSlSt .sx-r:first-child{border-top:0}
 #ovSlSt .sx-s{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}
@@ -21914,6 +21920,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.52',at:'2026-12-07',k:'fix',t:'"מה קורה בתיק" באייפון: על כל הרוחב',d:'באייפון, הקופסה של "מי הזיז את התיק" והאריחים של השוק והדולר היו צרים, הפסים נראו כמו נקודות, והיו חורים גדולים בין החלקים. עכשיו כל חלק על כל רוחב הכרטיס, והגובה הנוסף מתחלק בין השינוי של היום לשורות. התיקון חל גם על הכרטיס "התיק שלי".',go:'ov'},
   {v:'2026-12-07.51',at:'2026-12-07',k:'change',t:'מחקר: השוואה ודירוג בעיצוב החדש',d:'בהשוואה: שלושה כרטיסים לפי הסדר – מה משווים (הניירות שבחרת כאריחים עם הלוגו, ושורה אחת של כפתורי + מהתיק), במה כל אחד בולט, והמספרים זה מול זה. התקופה היא מתג אחד בשורה אחת במקום שש לשוניות בשתי שורות, כל קבוצה בטבלה מופיעה פעם אחת, והראשון והאחרון בכל שורה מסומנים גם בחץ ולא רק בצבע. בדירוג: לכל מניה הלוגו שלה ולחיצה פותחת את הדף שלה, והדוחות האחרונים מראים מעל או מתחת לצפי במילים ובצבע, חמישה ראשונים והשאר תחת עוד. בטלפון צר חמש הלשוניות של המחקר נכנסות בשורה אחת.',go:'rate'},
   {v:'2026-12-07.50',at:'2026-12-07',k:'change',t:'מפת השפעה: האירועים לפני הגלובוס',d:'בלשונית "מפת השפעה" רשימת האירועים מופיעה עכשיו מיד אחרי המדדים ולפני הגלובוס, ולא בסוף הדף. בחירה בגלובוס, מפה, רשת או היסטוריה מגלגלת אל המפה.',go:'news'},
   {v:'2026-12-07.49',at:'2026-12-07',k:'change',t:'בדף הבית: "מה קורה בתיק" מסודר בקופסאות',d:'הכרטיס "מה קורה בתיק" כבר לא שורות טקסט אחת אחרי השנייה. השינוי של היום גדול למעלה, והאחוז לידו בתווית צבעונית. מי הזיז את התיק בקופסה לבנה: שם הנייר והאחוז שלו, פס לפי הגודל והסכום, ומתחת כמה ניירות עלו וכמה ירדו. השוק והדולר באריחים זה לצד זה, והשבוע והחודש (בלי הפקדות) באריחים מתחת.',go:'ov'},
