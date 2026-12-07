@@ -64,7 +64,7 @@ html[data-theme="dark"] #tcGate .bgx .vol{opacity:.34} html[data-theme="dark"] #
 #tcGate .mark svg{width:22px;height:22px}
 #tcGate .mark{display:grid;place-items:center;width:40px;height:40px;margin:0 auto 6px;border-radius:11px;background:var(--g-accent);color:#fff;box-shadow:0 8px 16px -8px rgb(76 29 149 / .6)}
 /* 7.12 the site's one 3D moment: the mark tips up into place as the sign-in opens (nothing to misread here: no figures) */
-@media (prefers-reduced-motion:no-preference){html:not(.a11y-rm) #tcGate .mark{animation:tcMark .7s cubic-bezier(.2,.7,.2,1) .1s both}}
+@media (prefers-reduced-motion:no-preference){html:not(.a11y-rm):not(.intro-ran) #tcGate .mark{animation:tcMark .7s cubic-bezier(.2,.7,.2,1) .1s both}}
 @keyframes tcMark{from{opacity:0;transform:perspective(320px) rotateX(70deg) rotateY(-30deg) translateY(-8px)}to{opacity:1;transform:none}}
 #tcGate h1{margin:0;font-size:20px;line-height:1.25;color:var(--g-ink);text-align:center}
 #tcGate .sub{margin:0 0 10px;color:var(--g-muted);font-size:13px;line-height:1.4;text-align:center}
