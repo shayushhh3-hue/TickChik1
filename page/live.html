@@ -5425,6 +5425,8 @@ html body .rt-ev>li.rpe:first-child{border-top:0}
 .rpe-x{font-size:13px;color:var(--ink2);line-height:1.45}
 .rpe-p{flex:none;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
 .rpe-p.up{background:var(--ok-bg);color:var(--ok-ink)} .rpe-p.down{background:var(--crit-bg);color:var(--crit-ink)}
+html body [data-pane="ratings"] .panel:has(>#evList):not(#_){padding:14px 16px 4px!important}   /* on a phone the card had no padding: its heading and logos touched its edge */
+html body [data-pane="ratings"] .panel:has(>#evList)>h3{margin:0;font-size:16px;font-weight:700}
 .rt-evx[hidden]{display:none}
 .rt-evx>summary{padding-block:12px;font-weight:600;color:var(--accent-ink);cursor:pointer;border-top:1px solid var(--line)}
 /* research's five tabs on a phone narrower than 390px (they were cut at 360) */
