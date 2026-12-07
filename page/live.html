@@ -2861,11 +2861,9 @@ html[data-theme="dark"] .nw-k.k-opinion{color:#FDBA74} html[data-theme="dark"] .
 /* 1.11 (8): the DNA: eight cards of facts */
 .dna{display:flex;flex-direction:column;gap:8px} .dna-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px} .dna-c{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:13.5px;line-height:1.5} .dna-c h3{margin:0 0 4px;font-size:14px} .dna-c ul{margin:0;padding-inline-start:18px} .dna-c li{margin:2px 0} .dna-s{margin:6px 0 0;padding:6px 10px;border-radius:8px;background:rgb(127 127 127 / .1)}
 /* 1.11 (14): the comparison: the picks, the table, strong and weak */
-.cmp{display:flex;flex-direction:column;gap:10px} .cmp-pick .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center} .cmp-pick .chip.on{display:inline-flex;align-items:center;gap:6px} .cmp-pick .chip .x{border:0;background:none;color:inherit;font-size:16px;line-height:1;padding:0 2px;cursor:pointer} .cmp-add{display:inline-flex;gap:6px;align-items:center} .cmp-add input{font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:140px;font-family:var(--mono)}
 .cmp-t{width:100%;max-width:100%;table-layout:fixed;border-collapse:collapse;font-size:13.5px} .cmp-t th,.cmp-t td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top;overflow-wrap:anywhere;white-space:normal;font-size:inherit} .cmp-t thead th{font-weight:600} .cmp-t thead th b{font-family:var(--mono)} .cmp-t thead th small{display:block;font-weight:400;color:var(--ink2);font-size:12px;line-height:1.3} .cmp-t tbody th{font-weight:500;color:var(--ink2)} .cmp-t th:first-child{width:31%} .cmp-t tbody th small{display:block;font-size:12px} .cmp-t tr.g th{background:rgb(127 127 127 / .08);font-weight:600;color:var(--ink);padding:5px 6px;font-size:12.5px;width:auto}
 .cmp-t td.n{font-family:var(--mono)} .cmp-t td.n small{display:block;font-family:var(--sans);font-size:12px;color:var(--ink2)} .cmp-t td.best{color:var(--gain);font-weight:600} .cmp-t td.worst{color:var(--loss)}
 @media (max-width:560px){.cmp-t{font-size:12.5px} .cmp-t.n4{font-size:12px} .cmp-t.n4 th,.cmp-t.n4 td{padding:5px 3px} .cmp-t th:first-child{width:29%}}
-.cmp-sws{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px} .cmp-sw{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:13.5px;line-height:1.5} .cmp-sw h4{margin:0 0 4px;display:flex;align-items:center;gap:6px;font-size:14px} .cmp-sw p{margin:3px 0}
 /* 1.11 (9): the journal: the form, the filters, the entries by month, what came of them */
 .jrn{display:flex;flex-direction:column;gap:10px} .jrn-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px} .jrn-row.jrn-qty{grid-template-columns:1fr 1fr} .jrn-f input,.jrn-f select{font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-height:38px;min-width:0;width:100%}
 .jrn-st{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--ink2);padding:8px 10px;border-radius:10px;background:var(--surface2,rgb(127 127 127 / .08))} .jrn-filt{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px} .jrn-filt select,.jrn-filt input{font:inherit;font-size:13.5px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0;width:100%}
@@ -4518,14 +4516,7 @@ body.hidenum .ovsl .os-ils,body.hidenum .ovsl .hp-m{filter:blur(7px);user-select
   html body [data-pane="ratings"] .panel.scroll table{width:100%!important;min-width:0!important}
   html body [data-pane="ratings"] .panel.scroll table :is(th,td:not([colspan])):nth-child(n+3){display:none!important}
   html body [data-pane="ratings"] .panel:has(#evList>li:only-child>span.sub){display:none!important}
-  /* 17.11 proposal 10, "השוואה": the quick picks from the portfolio as pills */
-  html body .cmp-pick p.nm{font-size:0!important;display:flex!important;flex-wrap:wrap;gap:8px!important;margin:10px 0 0!important}
-  html body .cmp-pick p.nm::before{content:"להוסיף מהתיק";font-size:13px;color:var(--ink2);width:100%}
-  html body .cmp-pick p.nm [data-cmpadd]{font-size:14px!important;min-height:36px!important;padding:0 12px!important;border-radius:18px!important;background:var(--accent-soft)!important;color:var(--accent-ink)!important;border:0!important;text-decoration:none!important;display:inline-flex!important;align-items:center}
-  html body [data-pane="compare"] .row .sub{display:none!important}
-  html body #cmpBox{display:flex!important;flex-direction:column}
-  html body #cmpBox>.cmp-pick{order:-3}
-  html body #cmpBox>.cmp-sws{order:-2;margin-bottom:12px}
+  /* 17.11 proposal 10, "השוואה": the rest of the figures behind "עוד מדדים" (7.12: its cards, below at the stylesheet's end) */
   html body .cmp-t:not(.all) tr.cmp-more{display:none!important}
   html body .cmp-more-b{display:block;margin:6px auto 12px;min-height:44px;font-size:15px;background:none!important;border:0!important;color:var(--accent-ink)!important}
   html body .cmp-more-b[hidden]{display:none!important}
@@ -5335,6 +5326,102 @@ html body.home-clean[data-page="overview"] .worth .wtop .kchips:not(.okmini) .st
   html body :is(.pghead .pg-ic,.sec-h:has(>#hMine,>#hWatch,>#hCal)>.sec-ic,#hAlT>.sec-ic,.ix-top-head .ix-logo):not(#_#_#_) svg{width:22px!important;height:22px!important;stroke:currentColor!important}
 }
 #hAlT>.sec-ic{vertical-align:middle;margin-inline-end:10px}
+/* 7.12 (the owner: "במחקר - השוואה ודירוג ... נראה ממש מיושן ולא נגיש ובלי עיצוב טוב, וגם הלשוניות"): the comparison in three
+   cards in the order read, the chosen as lavender tiles, the portfolio's securities as one row of "+" buttons and the period as
+   one segmented control (they were 16 pills alike, the period in two lines, grey tags on a computer); the table's groups once
+   each, the numbers centred under their logos, first and last in a row told by a mark and not only by colour. The rating's
+   rows and the reports with their logos, a report's result a word in its colour, five shown and the rest behind "עוד" */
+.cmp{display:flex;flex-direction:column;gap:12px}
+html body .cmp>.panel.cmp-c{margin:0;padding:14px 16px;overflow:hidden}
+.cmp-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 12px}
+.cmp-hd h3{margin:0;font-size:16px;font-weight:700;color:var(--ink)}
+.cmp-hd span{font-size:12.5px;color:var(--ink2);text-align:end}
+.cmp-sel{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.cmp-sel li{display:flex;align-items:center;gap:8px;min-height:52px;padding-block:4px;padding-inline:10px 2px;background:var(--tile);border-radius:12px;min-width:0}
+@media (min-width:760px){.cmp-sel{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cmp-sel .lg{width:30px;height:30px}
+.cmp-sel .cs-t{display:flex;flex-direction:column;align-items:flex-start;min-width:0;flex:1;line-height:1.25}
+.cmp-sel .cs-t b{font-size:14.5px;color:var(--ink)}
+.cmp-sel .cs-t small{max-width:100%;font-size:12px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmp-sel .x{flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:var(--tile-ink);cursor:pointer}
+.cmp-sel .x svg{width:18px;height:18px}
+.cmp-sel .x:hover{background:var(--surface)}
+.cmp-add{display:flex;gap:8px;align-items:stretch}
+.cmp-add input{flex:1;min-width:0;min-height:44px;font:inherit;font-size:15px;padding:0 12px;border:1px solid var(--field-line);border-radius:12px;background:var(--surface);color:var(--ink)}
+.cmp-add input::placeholder{text-transform:none}
+html body .cmp-add .btn{min-height:44px;flex:none}
+.cmp-q{margin-top:14px}
+.cmp-ql{display:block;font-size:13px;color:var(--ink2);margin:0 0 6px}
+.cmp-qr{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px;margin:-2px}
+.cmp-qr::-webkit-scrollbar{display:none}
+@media (min-width:760px){.cmp-qr{flex-wrap:wrap;overflow:visible}}
+.cmp-qr .cq{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.cmp-qr .cq .lg{width:24px;height:24px}
+.cmp-qr .cq svg{width:16px;height:16px;color:var(--accent-ink)}
+.cmp-qr .cq:hover{border-color:var(--accent)}
+html body .cmp .cmp-0{margin:0}
+.cmp-sws{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 24px}
+.cmp-sw{padding:12px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.55;min-width:0}
+.cmp-sw:first-child{border-top:0;padding-top:0}
+@media (min-width:760px){.cmp-sw{border-top:0;padding-top:0}}
+.cmp-sw h4{margin:0 0 6px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:15px;font-weight:700}
+.cmp-sw p{margin:4px 0;color:var(--ink)}
+.cmp-sw p b{font-weight:700}
+.cmp-sw .sw-g b{color:var(--gain)} .cmp-sw .sw-b b{color:var(--loss)} .cmp-sw .sw-w b{color:var(--warn)}
+.cmp-sw p.nm{font-size:12.5px;color:var(--muted)}
+.cmp-rng{display:flex;gap:2px;padding:3px;margin:0 0 12px;background:var(--sunk);border-radius:999px;overflow-x:auto;scrollbar-width:none}
+.cmp-rng::-webkit-scrollbar{display:none}
+.cmp-rng button{flex:1 0 auto;min-height:44px;padding:0 12px;border:0;border-radius:999px;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.cmp-rng button[aria-pressed="true"]{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgb(124 58 237 / .3)}
+.cmp-rng .rg-sht{display:none}
+@media (max-width:560px){.cmp-rng .rg-lng{display:none} .cmp-rng .rg-sht{display:inline} .cmp-rng button{padding:0 4px;min-width:0}}
+:is(.cmp-rng button,.cmp-qr .cq,.cmp-sel .x,.cmp-h,.rt-sym,.rpe-s,.rt-evx>summary):focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+html body .cmp-t{font-size:14px}
+html body .cmp-t thead th{vertical-align:bottom;text-align:center;padding:0 4px 10px}
+html body .cmp-t thead th:first-child{text-align:start}
+.cmp-h{display:inline-flex;flex-direction:column-reverse;align-items:center;gap:4px;min-height:44px;padding:4px 8px;border:0;border-radius:10px;background:none;font:inherit;color:var(--accent-ink);cursor:pointer}
+.cmp-h b{font-size:14px}
+.cmp-h .lg{width:32px;height:32px}
+.cmp-h:hover{background:var(--tile)}
+html body .cmp-t thead th small{text-align:center}
+html body .cmp-t td.n{text-align:center;vertical-align:middle}
+html body .cmp-t tbody th{color:var(--ink)}
+html body .cmp-t tbody th small{color:var(--muted)}
+html body .cmp-t tr.g th{background:none;color:var(--accent-ink);font-size:12.5px;font-weight:700;padding:16px 4px 6px}
+html body .cmp-t td.best::before{content:"▲";content:"▲"/"ראשון בשורה: ";font-size:9px;margin-inline-end:3px;vertical-align:2px}
+html body .cmp-t td.worst::before{content:"▼";content:"▼"/"אחרון בשורה: ";font-size:9px;margin-inline-end:3px;vertical-align:2px}
+.cmp-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start;margin-top:12px}
+html body .cmp-acts .btn{min-height:44px}
+@media (max-width:759px){html body .cmp button.cmp-more-b.cmp-more-b{display:flex!important;align-items:center;justify-content:center;min-height:44px!important;margin:4px auto 0!important}}   /* above .pane button.lnk's 24px */
+html body #cmpSec{background:none;border:0;box-shadow:none;padding:0}   /* the cards stand on the page (on a computer the section was a card around them) */
+html body .cmp-t td.n{display:table-cell}   /* .n (a number) is inline-block site-wide: on a computer the cells left their columns */
+@media (max-width:560px){html body .cmp-t.n2 th:first-child{width:38%}}   /* two securities: the labels in one or two lines, not three */
+html body [data-pane="ratings"] details.panel>summary{padding-block:12px}
+html body [data-pane="ratings"] .term{position:relative} html body [data-pane="ratings"] .term::after{content:"";position:absolute;inset:-10px}
+.rt-sym{display:flex;align-items:center;gap:10px;min-height:44px;min-width:0;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:start;cursor:pointer}
+.rt-sym .lg{width:32px;height:32px}
+.rt-sym>span{display:flex;flex-direction:column;align-items:flex-start;min-width:0;line-height:1.3}
+.rt-sym .nm{display:block;font-size:12.5px;color:var(--ink2)}
+[data-pane="ratings"] .meter{width:64px;height:6px;border-radius:999px}
+[data-pane="ratings"] .meter>i{background:var(--accent);border-radius:999px}
+html body .rt-ev{margin:8px 0 0}
+html body .rt-ev>li.rpe{display:flex;align-items:center;gap:10px;padding:10px 0;border:0;border-top:1px solid var(--line);font-size:14px}
+html body .rt-ev>li.rpe:first-child{border-top:0}
+.rpe .lg{width:32px;height:32px}
+.rpe-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rpe-h{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
+.rpe-s{position:relative;border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
+.rpe-s::after{content:"";position:absolute;inset:-12px -8px}
+.rpe-d{font-size:12.5px;color:var(--ink2)}
+.rpe-in{font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--tile);color:var(--tile-ink)}
+.rpe-x{font-size:13px;color:var(--ink2);line-height:1.45}
+.rpe-p{flex:none;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.rpe-p.up{background:var(--ok-bg);color:var(--ok-ink)} .rpe-p.down{background:var(--crit-bg);color:var(--crit-ink)}
+.rt-evx[hidden]{display:none}
+.rt-evx>summary{padding-block:12px;font-weight:600;color:var(--accent-ink);cursor:pointer;border-top:1px solid var(--line)}
+/* research's five tabs on a phone narrower than 390px (they were cut at 360) */
+@media (max-width:389px){html body :is([data-pane="search"],[data-pane="watch"],[data-pane="ratings"],[data-pane="compare"],[data-pane="calendar"])>.pgrows:not(#_#_#_#_#_){gap:2px!important}
+  html body :is([data-pane="search"],[data-pane="watch"],[data-pane="ratings"],[data-pane="compare"],[data-pane="calendar"])>.pgrows .chip:not(#_#_#_#_#_){padding-inline:7px!important}}
 </style>
 
 <div class="stbub" id="stBub" role="group" aria-label="התראות מעל צ׳יקו" hidden></div>
@@ -6170,8 +6257,8 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
   </div>
   <div class="pane" data-pane="compare" hidden>
     <section aria-labelledby="hCmp" id="cmpSec">
-      <div class="row"><h2 id="hCmp">השוואת ניירות: אותם מספרים, זה מול זה</h2><span class="sub">2 עד 4 ניירות, עם מקור ותאריך לכל מספר</span></div>
-      <div class="panel cmp" id="cmpBox"></div>
+      <h2 id="hCmp" class="vh">השוואת ניירות: 2 עד 4, אותם מספרים זה מול זה</h2>
+      <div class="cmp" id="cmpBox"></div>
     </section>
   </div>
   <div class="pane" data-pane="watch" hidden>
@@ -6351,7 +6438,8 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
       </div>
       <div class="panel">
         <h3>דוחות שפורסמו לאחרונה</h3>
-        <ul class="log" id="evList" style="margin-top:6px"><li><span class="sub">עוד לא נרשם דוח חדש מאז שהמעקב התחיל.</span></li></ul>
+        <ul class="log rt-ev" id="evList"><li><span class="sub">עוד לא נרשם דוח חדש מאז שהמעקב התחיל.</span></li></ul>
+        <details class="rt-evx" id="evMore" hidden><summary id="evMoreS"></summary><ul class="log rt-ev" id="evList2"></ul></details>
       </div>
       <details class="panel"><summary>איך מחושב הציון הפיננסי</summary>
         <p class="note">ציון 0 עד 100 מהדוחות של השנה האחרונה. הוא מודד כמה העסק חזק, לא אם המניה זולה. <button type="button" class="term lw" data-term="scorecalc" aria-label="איך מחושב הציון?" aria-expanded="false">איך זה מחושב?</button></p>
@@ -12493,7 +12581,7 @@ function renderRatings(m){
   $('rateRows').innerHTML=rows.map(({p,c,fs})=>{
     const up=c.target&&p.ccy==='USD'?(c.target/p.px-1)*100:null, dd=c.next?daysTo(c.next):null;
     const nx=c.next?`<span class="n">${dmy(c.next)}</span> ${dd!=null&&dd>=0&&dd<=7?`<span class="flag">${dd===0?'היום':'בעוד '+dd+' ימים'}</span>`:dd!=null&&dd<0?'<span class="nm">ממתין לעדכון</span>':''}`:'—';
-    return `<tr><td><span class="sym">${esc(lab(p.sym))}</span><div class="nm">${esc(p.name)}${c.kind==='bank'?' · פיננסים':c.kind==='reit'?' · קרן נדל״ן':''}</div></td>
+    return `<tr><td><button type="button" class="rt-sym" data-gosec="${esc(p.sym)}">${logoHtml(p.sym,'sm')}<span><span class="sym">${esc(lab(p.sym))}</span><span class="nm">${esc(p.name)}${c.kind==='bank'?' · פיננסים':c.kind==='reit'?' · קרן נדל״ן':''}</span></span></button></td>
     <td title="${fs?esc(fs.parts.map(x=>x[0]+' '+Math.round(x[1]*20)+'/20').join(' · ')):''}">${fs?`<span class="n">${fs.score}</span><span class="gr ${fs.grade}">${fs.grade}</span><span class="meter"><i style="width:${fs.score}%"></i></span>`:'<span class="nm">אין מספיק נתונים</span>'}</td>
     <td class="num"><span class="n ${c.revg<0?'down':''}">${c.revg!=null?spct(c.revg):'—'}</span></td>
     <td class="num"><span class="n ${c.pm<0?'down':''}">${c.pm!=null?pct(c.pm):'—'}</span></td>
@@ -12505,7 +12593,11 @@ function renderRatings(m){
       return (nf.length?`<tr><td colspan="9" class="nm">קרנות ותעודות סל: ${esc(nf.join(', '))}. אין להן דוחות של חברה אחת, ולכן אין להן דירוג.</td></tr>`:'')
         +(no.length?`<tr><td colspan="9" class="nm">אין כרגע נתונים: ${esc(no.join(', '))}. המקור לא מסקר אותם, או שהנתונים עוד לא הגיעו.</td></tr>`:'')})();
   const ev=(RS.events||[]).slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,12);
-  if(ev.length)$('evList').innerHTML=ev.map(e=>`<li><span><span class="sym">${esc(lab(e.sym))}</span> <span class="nm">${dmy(e.date)}</span><br>${esc(e.text)}</span></li>`).join('');
+  // 7.12 (the owner: "מיושן"): a report as a row: the logo, the symbol, the date, and its result against the estimate as a
+  // word in its colour (it was a line of text); five, the rest behind "עוד"
+  const H=new Set(m.pos.map(p=>p.sym)), evLi=e=>{const t=String(e.text||''), x=t.match(/\s*\(([+-]?[\d.]+)%, (מעל|מתחת) לצפי\)/), up=!!x&&x[2]==='מעל';
+    return `<li class="rpe">${logoHtml(e.sym,'sm')}<span class="rpe-t"><span class="rpe-h"><button type="button" class="rpe-s" data-gosec="${esc(e.sym)}"><span class="sym">${esc(lab(e.sym))}</span></button><span class="rpe-d">${dmy(e.date)}</span>${H.has(e.sym)?'<span class="rpe-in">בתיק</span>':''}</span><span class="rpe-x">${esc(x?t.replace(x[0],''):t).replace(/[$₪]\d[\d.,]*[BMK]?/g,'<bdi dir="ltr">$&</bdi>')}</span></span>${x?`<span class="rpe-p ${up?'up':'down'}">${up?'מעל הצפי':'מתחת לצפי'} <bdi>${spct(+x[1])}</bdi></span>`:''}</li>`};
+  if(ev.length){$('evList').innerHTML=ev.slice(0,5).map(evLi).join(''); const mo=$('evMore'); if(mo){mo.hidden=ev.length<=5; $('evMoreS').textContent=`עוד ${ev.length-5} דוחות`; $('evList2').innerHTML=ev.slice(5).map(evLi).join('')}}
 }
 const txtOf=id=>{const e=$(id);return e?String(window.__i18nSrc?window.__i18nSrc(e):(e.textContent||'')).replace(/\s+/g,' ').trim():''};
 // ---- reports ------------------------------------------------------------
@@ -17240,7 +17332,7 @@ function secPriceBlock(it,pr,on,fx){
 // to fit, the market value, the valuation, growth, profitability, debt, cash flow, the analysts, the risk figures, the
 // coming report), each with its source and date. "Strong in" and "weak in" are relative to the securities compared, and
 // said so; nothing here is a grade or advice. What the page has no source for is listed as missing, never invented ----
-const CMP_RNG=[['1m','חודש'],['3m','3 חודשים'],['6m','חצי שנה'],['ytd','מתחילת השנה'],['1y','שנה'],['3y','3 שנים']];
+const CMP_RNG=[['1m','חודש','חודש'],['3m','3 חודשים','3 ח׳'],['6m','חצי שנה','6 ח׳'],['ytd','מתחילת השנה','מינואר'],['1y','שנה','שנה'],['3y','3 שנים','3 ש׳']];   // 7.12: short names on a phone, as on a security's page
 let CMP={syms:[],rng:'1y'}; try{const v=JSON.parse(localStorage.getItem('tr_cmp')||'null'); if(v&&Array.isArray(v.syms))CMP={syms:v.syms.slice(0,4),rng:v.rng||'1y'}}catch(e){}
 const cmpKeep=()=>{try{localStorage.setItem('tr_cmp',JSON.stringify(CMP))}catch(e){}};
 // the price over the period: the change, the deepest fall inside it, how much it moved day to day (annualized)
@@ -17256,13 +17348,14 @@ function cmpFigs(k){const it=itemOf(k)||{sym:k,name:k}, figs=fitFigs()[k]||{}, r
   const up=c.target&&pr&&pr.px>0&&pr.ccy==='USD'?(c.target/pr.px-1)*100:null, rep=rs&&rs.rep&&rs.rep.q?rs.rep:null;
   return {k,it,name:it.name||k,sec:it.sec||'',cap:it.cap||null,capCcy:it.t==='T'?'₪':'$',px:pr?pr.px:null,ccy:pr?pr.ccy:null,perf,chg52:c.chg52??null,pe:c.pe??null,fpe:c.fpe??null,revg:c.revg??null,epsg:c.epsg??null,gm:c.gm??null,om:c.om??null,pm:c.pm??null,roe:c.roe??null,de:c.de??null,cr:c.cr??null,fcfm:c.fcfm??null,dy:c.dy??null,beta:c.beta??null,rating:c.rating||null,analysts:c.analysts||null,target:c.target||null,up,votes:rs&&rs.votes||null,next:c.next||null,rep,
     w:pos?pos.w:0,th:!!(th&&th.why),thMinus:th&&th.minus||'',jn,src:rs&&rs.source||(RS&&RS.source)||'',at:rs&&rs.updatedAt||(FIT&&FIT.updatedAt)||null,isFund:it.t==='E'||it.t==='F'||it.t==='I'||isF(k)}}
-// the rows: label, the value, how to read it, which way is "more" (hi / lo / none), the group
+// the rows: label, the value, how to read it, which way is "more" (hi / lo / none), the group; a group's rows together
 const CMP_ROWS=[
   ['perf','מחיר בתקופה',f=>f.perf?f.perf.chg:null,v=>spct(v),'hi','שוק','שינוי המחיר בתקופה שנבחרה (סגירות)'],
-  ['dd','הנפילה העמוקה בתקופה',f=>f.perf?f.perf.dd:null,v=>spct(v),'hi','סיכון','מהשיא לשפל בתוך התקופה'],
-  ['vol','תנודתיות (שנתית)',f=>f.perf?f.perf.vol:null,v=>pct(v,0),'lo','סיכון','סטיית תקן של השינויים היומיים, במונחי שנה'],
   ['chg52','52 שבועות',f=>f.chg52,v=>spct(v),'hi','שוק','שינוי המחיר בשנה האחרונה (מקור חיצוני)'],
   ['cap','שווי שוק',f=>f.cap,(v,f)=>f.capCcy+(v>=1e6?(v/1e6).toFixed(2)+'T':v>=1000?(v/1000).toFixed(v>=1e4?0:1)+'B':v+'M'),'none','שוק','שווי כל המניות'],
+  ['dd','הנפילה העמוקה בתקופה',f=>f.perf?f.perf.dd:null,v=>spct(v),'hi','סיכון','מהשיא לשפל בתוך התקופה'],
+  ['vol','תנודתיות (שנתית)',f=>f.perf?f.perf.vol:null,v=>pct(v,0),'lo','סיכון','סטיית תקן של השינויים היומיים, במונחי שנה'],
+  ['beta','בטא',f=>f.beta,v=>v.toFixed(2),'none','סיכון','כמה המניה זזה עם השוק (1 = כמו השוק)'],
   ['pe','מכפיל רווח',f=>f.pe,v=>v.toFixed(1),'lo','תמחור','מחיר חלקי רווח למניה (12 חודשים)'],
   ['fpe','מכפיל רווח צפוי',f=>f.fpe,v=>v.toFixed(1),'lo','תמחור','לפי תחזיות האנליסטים לרווח'],
   ['revg','צמיחת הכנסות',f=>f.revg,v=>spct(v),'hi','צמיחה','מול הרבעון המקביל'],
@@ -17275,38 +17368,45 @@ const CMP_ROWS=[
   ['cr','יחס שוטף',f=>f.cr,v=>v.toFixed(2),'hi','חוב ומאזן','נכסים שוטפים חלקי התחייבויות שוטפות'],
   ['fcfm','תזרים חופשי מההכנסות',f=>f.fcfm,v=>pct(v,0),'hi','תזרים','מזומן שנשאר אחרי השקעות, חלקי ההכנסות'],
   ['dy','תשואת דיבידנד',f=>f.dy,v=>pct(v,2),'hi','תזרים','דיבידנד שנתי חלקי המחיר'],
-  ['beta','בטא',f=>f.beta,v=>v.toFixed(2),'none','סיכון','כמה המניה זזה עם השוק (1 = כמו השוק)'],
   ['rating','קונסנזוס אנליסטים',f=>f.rating,v=>`<bdi>${esc(v)}</bdi>`,'none','אנליסטים','דעת אנליסטים, לא המלצה של הדף'],
   ['up','יעד ממוצע מול המחיר',f=>f.up,(v,f)=>spct(v)+(f.analysts?` <small>${f.analysts} אנליסטים</small>`:''),'none','אנליסטים','יעד המחיר הממוצע של האנליסטים ביחס למחיר היום'],
   ['next','הדוח הבא',f=>f.next,v=>dmy(v)+(daysTo(v)>=0?` <small>בעוד ${daysTo(v)} ימים</small>`:''),'none','דוחות','מועד הדוח הרבעוני הבא'],
   ['rep','הדוח האחרון מול הצפי',f=>f.rep?f.rep:null,v=>v.eps!=null&&v.est!=null?`${v.eps>=v.est?'מעל':'מתחת'} <small>${v.eps} מול ${v.est}</small>`:(v.beat===true?'מעל':v.beat===false?'מתחת':'—'),'none','דוחות','רווח למניה שדווח מול תחזית האנליסטים'],
   ['w','בתיק שלי',f=>f.w||null,v=>pct(v,1),'none','שלי','חלק מהתיק היום'],
 ];
+// 7.12 (the owner: "השוואה ודירוג ... נראה ממש מיושן ולא נגיש ... יש מלא לשוניות שם"): three cards in the order read. What
+// is compared: the chosen as tiles, the field, and the portfolio's securities as one row of "+" buttons (they were ten pills
+// like the tabs). What each is strong and weak in. The figures, with the period as one segmented control over them (it was
+// six loose pills in two lines)
 function cmpH(){
-  const F=CMP.syms.map(cmpFigs), held=((P&&P.positions)||[]).map(p=>p.sym).filter((k,i,A)=>A.indexOf(k)===i), W=wmarks().filter(k=>!held.includes(k)), quick=[...held,...W].filter(k=>!CMP.syms.includes(k)).slice(0,10);
-  const pick=`<div class="cmp-pick"><div class="chips">${F.map(f=>`<span class="chip on">${logoHtml(f.k,'sm')}<bdi>${esc(f.name)}</bdi> <button type="button" class="x" data-cmprm="${esc(f.k)}" aria-label="להסיר ${esc(f.k)}">×</button></span>`).join('')}
-      ${CMP.syms.length<4?`<form class="cmp-add" id="cmpAdd"><input list="cmpSyms" id="cmpIn" placeholder="סימול להוספה" maxlength="14" autocomplete="off" aria-label="סימול להוספה" style="text-transform:uppercase"><datalist id="cmpSyms">${[...held,...W].map(k=>`<option value="${esc(k)}">${esc(lab(k))}</option>`).join('')}</datalist><button type="submit" class="btn sm">להוסיף</button></form>`:''}</div>
-    ${quick.length&&CMP.syms.length<4?`<p class="nm" style="margin:4px 0 0">מהתיק והמעקב: ${quick.map(k=>`<button type="button" class="lnk" data-cmpadd="${esc(k)}">${esc(k)}</button>`).join(' · ')}</p>`:''}</div>`;
-  if(F.length<2)return `${pick}<p class="note keep" style="margin:8px 0 0">בחר לפחות שני ניירות. ההשוואה לא אומרת מה עדיף.</p>`;
-  const rng=`<div class="chips rng" role="group" aria-label="תקופת המחיר">${CMP_RNG.map(([k,l])=>`<button type="button" class="chip" data-cmprng="${k}" aria-pressed="${CMP.rng===k}">${l}</button>`).join('')}</div>`;
+  const F=CMP.syms.map(cmpFigs), held=((P&&P.positions)||[]).map(p=>p.sym).filter((k,i,A)=>A.indexOf(k)===i), W=wmarks().filter(k=>!held.includes(k)), quick=[...held,...W].filter(k=>!CMP.syms.includes(k)).slice(0,10), more=CMP.syms.length<4;
+  const sy=k=>esc(String(k).replace(/^TLV:/,'')), x24='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">';
+  const pick=`<section class="panel cmp-c cmp-pick" aria-labelledby="hCmpP"><div class="cmp-hd"><h3 id="hCmpP">מה משווים</h3><span>${F.length} מתוך 4</span></div>
+    ${F.length?`<ul class="cmp-sel">${F.map(f=>`<li>${logoHtml(f.k,'sm')}<span class="cs-t"><b dir="ltr">${sy(f.k)}</b><small dir="auto">${esc(imCut(f.name,24))}</small></span><button type="button" class="x" data-cmprm="${esc(f.k)}" aria-label="להסיר את ${esc(f.k)} מההשוואה">${x24}<path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`).join('')}</ul>`:''}
+    ${more?`<form class="cmp-add" id="cmpAdd"><input list="cmpSyms" id="cmpIn" placeholder="סימול, למשל AAPL" maxlength="14" autocomplete="off" aria-label="סימול להוספה" style="text-transform:uppercase"><datalist id="cmpSyms">${[...held,...W].map(k=>`<option value="${esc(k)}">${esc(lab(k))}</option>`).join('')}</datalist><button type="submit" class="btn sm">להוסיף</button></form>`:''}
+    ${quick.length&&more?`<div class="cmp-q"><span class="cmp-ql" id="cmpQL">מהתיק והמעקב:</span><div class="cmp-qr" role="group" aria-labelledby="cmpQL">${quick.map(k=>`<button type="button" class="cq" data-cmpadd="${esc(k)}" aria-label="להוסיף את ${esc(k)} להשוואה">${logoHtml(k,'sm')}<span dir="ltr">${sy(k)}</span>${x24}<path d="M12 5v14M5 12h14"/></svg></button>`).join('')}</div></div>`:''}</section>`;
+  if(F.length<2)return `${pick}<p class="note keep cmp-0">בחר לפחות שני ניירות. ההשוואה לא אומרת מה עדיף.</p>`;
+  const rng=`<div class="cmp-rng" role="group" aria-label="תקופת המחיר">${CMP_RNG.map(([k,l,s])=>`<button type="button" data-cmprng="${k}" aria-pressed="${CMP.rng===k}" aria-label="${l}"><span class="rg-lng">${l}</span><span class="rg-sht" aria-hidden="true">${s}</span></button>`).join('')}</div>`;
   const funds=F.filter(f=>f.isFund); const rows=CMP_ROWS.filter(([id])=>!(funds.length===F.length&&['pe','fpe','revg','epsg','gm','om','pm','roe','de','cr','fcfm','rating','up','next','rep'].includes(id)));
   const groups=[]; for(const r of rows){const g=r[5]; let G=groups[groups.length-1]; if(!G||G.g!==g){G={g,R:[]}; groups.push(G)} G.R.push(r)}
   // "more" and "less" per row, among those that have the figure; a lone figure is not a comparison
   const best={}, worst={}; for(const [id,,get,,dir] of rows){if(dir==='none')continue; const vals=F.map(f=>{const v=get(f); return typeof v==='number'&&isFinite(v)?v:null}); const have=vals.filter(v=>v!=null); if(have.length<2)continue; const mx=Math.max(...have), mn=Math.min(...have); if(mx===mn)continue; best[id]=vals.indexOf(dir==='hi'?mx:mn); worst[id]=vals.indexOf(dir==='hi'?mn:mx)}
   const cell=(r,f,i)=>{const [id,,get,fmt,dir]=r; const v=get(f); const has=v!=null&&!(typeof v==='number'&&!isFinite(v)); return `<td class="n${best[id]===i?' best':worst[id]===i?' worst':''}">${has?fmt(v,f):'<span class="nm">אין נתון</span>'}${id==='perf'&&f.perf&&f.perf.short?`<small class="nm">מ-${dmy(f.perf.since)}</small>`:''}</td>`};
-  const table=`<table class="cmp-t n${F.length}"><thead><tr><th></th>${F.map(f=>`<th><button type="button" class="lnk" data-gosec="${esc(f.k)}"><b>${esc(f.k.replace(/^TLV:/,''))}</b></button><small><bdi>${esc(imCut(f.name,26))}</bdi>${f.px?'<br>'+fmtPx(f.px,f.ccy):''}</small></th>`).join('')}</tr></thead>
-    <tbody>${groups.map(G=>`<tr class="g"><th colspan="${F.length+1}">${G.g}</th></tr>${G.R.map(r=>`<tr><th><span title="${esc(r[6])}">${r[1]}</span>${r[4]!=='none'?`<small class="nm">${r[4]==='hi'?'גבוה = יותר':'נמוך = יותר'}</small>`:''}</th>${F.map((f,i)=>cell(r,f,i)).join('')}</tr>`).join('')}`).join('')}</tbody></table>`;
+  // the security's symbol first in the cell (its logo shows above it), the name and the price under it
+  const table=`<table class="cmp-t n${F.length}"><caption class="vh">${F.map(f=>sy(f.k)).join(', ')}: אותם מספרים זה מול זה</caption><thead><tr><th scope="col"><span class="vh">מדד</span></th>${F.map(f=>`<th scope="col"><button type="button" class="cmp-h" data-gosec="${esc(f.k)}"><b dir="ltr">${sy(f.k)}</b>${logoHtml(f.k,'sm')}</button><small><bdi>${esc(imCut(f.name,26))}</bdi>${f.px?'<br>'+fmtPx(f.px,f.ccy):''}</small></th>`).join('')}</tr></thead>
+    <tbody>${groups.map(G=>`<tr class="g"><th colspan="${F.length+1}" scope="colgroup">${G.g}</th></tr>${G.R.map(r=>`<tr><th scope="row"><span title="${esc(r[6])}">${r[1]}</span>${r[4]!=='none'?`<small class="nm">${r[4]==='hi'?'גבוה = יותר':'נמוך = יותר'}</small>`:''}</th>${F.map((f,i)=>cell(r,f,i)).join('')}</tr>`).join('')}`).join('')}</tbody></table>`;
   // strong in, weak in: by the rows where it is first or last among the compared; and what the page would add to the risks
   const sw=F.map((f,i)=>{const st=rows.filter(r=>best[r[0]]===i).map(r=>r[1]), wk=rows.filter(r=>worst[r[0]]===i).map(r=>r[1]), risks=[];
     if(f.perf&&f.perf.dd<=-20)risks.push(`נפלה ${pct(Math.abs(f.perf.dd),0)} מהשיא בתוך התקופה`); if(f.beta!=null&&f.beta>=1.5)risks.push(`זזה פי ${f.beta.toFixed(1)} מהשוק (בטא)`); if(f.de!=null&&f.de>=2)risks.push(`חוב של פי ${f.de.toFixed(1)} מההון`);
     if(f.pm!=null&&f.pm<0)risks.push('מפסידה (רווח נקי שלילי)'); if(f.next&&daysTo(f.next)>=0&&daysTo(f.next)<=14)risks.push(`דוח בעוד ${daysTo(f.next)} ימים`); if(f.w>=15)risks.push(`כבר ${pct(f.w,0)} מהתיק שלך`); if(f.thMinus)risks.push(`מה שכתבת שיחליש את התזה: ${imCut(f.thMinus,80)}`);
     const miss=rows.filter(r=>{const v=r[2](f); return v==null||(typeof v==='number'&&!isFinite(v))}).map(r=>r[1]);
     return `<div class="cmp-sw"><h4>${logoHtml(f.k,'sm')}<bdi>${esc(f.name)}</bdi>${f.th?' <span class="nx-tag">יש תזה</span>':''}${f.jn?` <span class="nx-tag">${f.jn} ביומן</span>`:''}</h4>
-      <p><b>חזק ב (מול האחרים כאן):</b> ${st.length?esc(st.join(', ')):'לא ראשון באף שורה'}</p><p><b>חלש ב:</b> ${wk.length?esc(wk.join(', ')):'לא אחרון באף שורה'}</p>${risks.length?`<p><b>מה לשים לב אליו:</b> ${esc(risks.join(' · '))}</p>`:''}${miss.length?`<p class="nm">אין נתון: ${esc(miss.slice(0,6).join(', '))}${miss.length>6?'…':''}</p>`:''}</div>`}).join('');
+      <p class="sw-g"><b>חזק ב:</b> ${st.length?esc(st.join(', ')):'לא ראשון באף שורה'}</p><p class="sw-b"><b>חלש ב:</b> ${wk.length?esc(wk.join(', ')):'לא אחרון באף שורה'}</p>${risks.length?`<p class="sw-w"><b>לשים לב:</b> ${esc(risks.join(' · '))}</p>`:''}${miss.length?`<p class="nm">אין נתון: ${esc(miss.slice(0,6).join(', '))}${miss.length>6?'…':''}</p>`:''}</div>`}).join('');
   const srcs=[...new Set(F.map(f=>f.src).filter(Boolean))], ats=F.map(f=>f.at).filter(Boolean).sort();
-  return `${pick}${rng}${table}<div class="cmp-sws">${sw}</div>
-    <div class="acts" style="justify-content:flex-start"><button type="button" class="btn sm" data-chiko="cmp">שאל את צ׳יקו על ההשוואה</button><button type="button" class="btn sm" data-cmpclr="1">לנקות</button></div>
-    <p class="note" style="margin:6px 0 0">מקורות: ${esc(srcs.join('; ')||'ריצת המחקר של הדף')}${ats.length?' · עודכן '+dmy(ats[ats.length-1]):''}; המחירים כמו בדף. "מחיר בתקופה", "הנפילה" ו"תנודתיות" מחושבים כאן מהסגירות. אין בדף: מתחרים ונתח שוק, הערכות שווי של אנליסטים מעבר ליעד הממוצע, והיסטוריה של מכפילים. ההשוואה לא אומרת מה כדאי.</p>`}
+  return `${pick}<section class="panel cmp-c" aria-labelledby="hCmpS"><div class="cmp-hd"><h3 id="hCmpS">במה כל אחד בולט</h3><span>רק מול הניירות שכאן</span></div><div class="cmp-sws">${sw}</div></section>
+    <section class="panel cmp-c" aria-labelledby="hCmpT"><div class="cmp-hd"><h3 id="hCmpT">המספרים זה מול זה</h3><span>▲ ראשון בשורה · ▼ אחרון</span></div>${rng}${table}
+    <div class="acts cmp-acts"><button type="button" class="btn sm" data-chiko="cmp">שאל את צ׳יקו על ההשוואה</button><button type="button" class="btn sm ghost" data-cmpclr="1">לנקות</button></div>
+    <p class="note" style="margin:8px 0 0">מקורות: ${esc(srcs.join('; ')||'ריצת המחקר של הדף')}${ats.length?' · עודכן '+dmy(ats[ats.length-1]):''}; המחירים כמו בדף. "מחיר בתקופה", "הנפילה" ו"תנודתיות" מחושבים כאן מהסגירות. אין בדף: מתחרים ונתח שוק, הערכות שווי של אנליסטים מעבר ליעד הממוצע, והיסטוריה של מכפילים. ההשוואה לא אומרת מה כדאי.</p></section>`}
 document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-cmpmore]'); if(!x)return; const T=document.querySelector('#cmpBox .cmp-t'); if(T)T.classList.add('all'); x.setAttribute('aria-expanded','true'); x.hidden=true});
 function renderCmp(){const b=$('cmpBox'); if(!b||document.body.dataset.page!=='compare')return;
   // 17.11 (proposal 10): ready on the two largest holdings, once a session, when nothing is chosen
@@ -21814,6 +21914,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.51',at:'2026-12-07',k:'change',t:'מחקר: השוואה ודירוג בעיצוב החדש',d:'בהשוואה: שלושה כרטיסים לפי הסדר – מה משווים (הניירות שבחרת כאריחים עם הלוגו, ושורה אחת של כפתורי + מהתיק), במה כל אחד בולט, והמספרים זה מול זה. התקופה היא מתג אחד בשורה אחת במקום שש לשוניות בשתי שורות, כל קבוצה בטבלה מופיעה פעם אחת, והראשון והאחרון בכל שורה מסומנים גם בחץ ולא רק בצבע. בדירוג: לכל מניה הלוגו שלה ולחיצה פותחת את הדף שלה, והדוחות האחרונים מראים מעל או מתחת לצפי במילים ובצבע, חמישה ראשונים והשאר תחת עוד. בטלפון צר חמש הלשוניות של המחקר נכנסות בשורה אחת.',go:'rate'},
   {v:'2026-12-07.50',at:'2026-12-07',k:'change',t:'מפת השפעה: האירועים לפני הגלובוס',d:'בלשונית "מפת השפעה" רשימת האירועים מופיעה עכשיו מיד אחרי המדדים ולפני הגלובוס, ולא בסוף הדף. בחירה בגלובוס, מפה, רשת או היסטוריה מגלגלת אל המפה.',go:'news'},
   {v:'2026-12-07.49',at:'2026-12-07',k:'change',t:'בדף הבית: "מה קורה בתיק" מסודר בקופסאות',d:'הכרטיס "מה קורה בתיק" כבר לא שורות טקסט אחת אחרי השנייה. השינוי של היום גדול למעלה, והאחוז לידו בתווית צבעונית. מי הזיז את התיק בקופסה לבנה: שם הנייר והאחוז שלו, פס לפי הגודל והסכום, ומתחת כמה ניירות עלו וכמה ירדו. השוק והדולר באריחים זה לצד זה, והשבוע והחודש (בלי הפקדות) באריחים מתחת.',go:'ov'},
   {v:'2026-12-07.48',at:'2026-12-07',k:'add',t:'תבניות שחוזרות: גם מחברות קטנות',d:'אירועים נדירים (התראה על מחיקה מהמסחר, איחור בדוח, תיקון דוחות, החלפת רואה חשבון, פריצת סייבר, פיטורים, מחיקת שווי) נאספים עכשיו מכל השוק האמריקאי, לא רק מ-400 הגדולות, כדי שיהיו להם הרבה יותר מקרים. חברות שכבר לא נסחרות לא נכללות. מתמלא בלילות הקרובים.',go:'nx'},

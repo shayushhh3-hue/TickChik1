@@ -2226,7 +2226,8 @@ test('1.11 the comparison: two to four securities side by side, the same figures
   assert.match(r.rows['מחיר בתקופה'][1].t,/[+−]\d.*%/,'NVDA: a change over the period'); assert.match(r.rows['מחיר בתקופה'][0].t,/אין נתון/,'MSFT: no closes, said so'); assert.match(r.rows['תזרים חופשי מההכנסות'][0].t,/אין נתון/);
   assert.match(r.rows['הדוח הבא'][0].t,/בעוד 20 ימים/); assert.match(r.rows['בתיק שלי'][0].t,/%/);
   // strong and weak, only relative, and what to watch
-  assert.equal(r.sw.length,2); assert.match(r.sw[1],/חזק ב \(מול האחרים כאן\): .*צמיחת הכנסות/); assert.match(r.sw[1],/מה לשים לב אליו: .*זזה פי 1\.9 מהשוק/); assert.match(r.sw[0],/חלש ב: .*צמיחת הכנסות/);
+  // 7.12: "only relative" is said once, over the cards
+  assert.equal(r.sw.length,2); assert.match(r.txt,/רק מול הניירות שכאן/); assert.match(r.sw[1],/חזק ב: .*צמיחת הכנסות/); assert.match(r.sw[1],/לשים לב: .*זזה פי 1\.9 מהשוק/); assert.match(r.sw[0],/חלש ב: .*צמיחת הכנסות/);
   {const all=await pg.evaluate(()=>document.getElementById('cmpBox').textContent.replace(/\s+/g,' '));   // the notes are hidden on the phone since 17.11; they are still there
    assert.match(all,/ההשוואה לא אומרת מה כדאי/); assert.match(all,/אין בדף: מתחרים/)}
   if(process.env.SHOT)await pg.locator('#cmpSec').screenshot({path:process.env.SHOT});
