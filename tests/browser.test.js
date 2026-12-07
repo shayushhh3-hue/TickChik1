@@ -168,6 +168,9 @@ test('navigation: a bottom bar on a phone and a tablet, the menu at the side on 
     await pg.click('#botbar [data-bb="news"]'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.page,'news'); assert.equal(s.cur,'news');
     await tab(pg,'state'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.cur,'overview'); assert.deepEqual(s.row,['סקירה','מה קורה בתיק']);
     // the account button opens the menu, with the settings in it
+    // 7.12 (the owner): the top bar is the home's alone; the account button is there
+    assert.equal(await pg.evaluate(()=>getComputedStyle(document.getElementById('dHd')).display),'none','no top bar on a screen that is not the home');
+    await pg.click('#botbar [data-bb="overview"]'); await pg.waitForTimeout(300);
     await pg.click('#dHdProf'); await pg.waitForTimeout(400); s=await st(pg); assert.ok(s.menu,'the account button opens the menu');
     await pg.click('#tab_settings'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.page,'settings'); assert.ok(!s.menu,'and it closes');
     const lay=await pg.evaluate(()=>{const bb=document.getElementById('botbar').getBoundingClientRect().top, f=document.getElementById('chatFab').getBoundingClientRect(); return {bb,fab:f.bottom}});
@@ -1037,10 +1040,10 @@ test('finding the way: "לאן להגיע?" by the words people type, "מה חד
     await pg.evaluate(()=>window.__ux.go('exp')); await pg.waitForTimeout(900);
     {const g=await pg.evaluate(()=>{const h=document.getElementById('hExp'), b=h.getBoundingClientRect(); return {page:document.body.dataset.page,top:Math.round(b.top),shown:!!document.getElementById('expBox').offsetParent}});
       assert.ok(g.page==='mix'&&g.top>=0&&g.top<500&&g.shown,'the exposures in view: '+JSON.stringify(g))}
-    // "מה חדש": from the list on the home page, then the dot in the drawer goes out
+    // "מה חדש": from the to-do in התראות (7.12: the control's to-do holds only what is to do), then the dot in the drawer goes out
     await tab(pg,'overview'); await pg.waitForTimeout(300);
     assert.ok(await pg.evaluate(()=>!document.getElementById('sbNewsDot').hidden));
-    await pg.evaluate(()=>document.querySelector('#desk [data-uxgo="news"]').click()); await pg.waitForTimeout(300);
+    await pg.evaluate(()=>document.querySelector('#alTodo [data-uxgo="news"]').click()); await pg.waitForTimeout(300);
     const n=await pg.evaluate(()=>({on:!document.getElementById('newsDlg').hidden,items:document.querySelectorAll('#newsList li').length,fresh:document.querySelectorAll('#newsList li.nw').length}));
     assert.ok(n.on&&n.items>=6&&n.fresh>=6,JSON.stringify(n));
     // 29.11 (the owner: "על כל עדכון מה העדכון ומה הוספת/תיקנת"): each recent update says its kind beside its title
@@ -1049,7 +1052,7 @@ test('finding the way: "לאן להגיע?" by the words people type, "מה חד
     assert.equal(await pg.evaluate(()=>document.body.dataset.page),'calendar'); assert.ok(await pg.evaluate(()=>document.getElementById('newsDlg').hidden));
     assert.ok(await pg.evaluate(()=>document.getElementById('sbNewsDot').hidden&&!window.__ux.todo().some(x=>x.cat==='מה חדש')),'seen');
     // the tour: one thing at a time, back and forth, and "דלג" ends it for good
-    await tab(pg,'overview'); await pg.evaluate(()=>document.querySelector('#desk [data-uxgo="tour"]').click()); await pg.waitForTimeout(500);
+    await tab(pg,'overview'); await pg.evaluate(()=>document.querySelector('#alTodo [data-uxgo="tour"]').click()); await pg.waitForTimeout(500);
     const st=()=>pg.evaluate(()=>({card:!document.getElementById('tourCard').hidden,step:document.querySelector('#tourCard .sub')?.textContent||'',lit:[...document.querySelectorAll('.tourhl')].map(e=>e.id||e.className).join()}));
     // six steps on a phone since 10.11–17.11: the tour skips what is not on the screen, and "ארבע פעולות" (the home's quick
     // actions) and "בקרה" (the bottom bar has "התראות" in its place) are no longer on a phone's home (a wide screen: 8)
@@ -1230,8 +1233,8 @@ test('a partner is offered the e-mails on the home\'s to-do list once they can r
   // 10.11: the to-do list is drawn in two places, the control's ("#desk") and "מה לעשות" in התראות; each offers the three once
   const ks=await pg.evaluate(()=>['#desk','#alTodo'].map(s=>[...document.querySelectorAll(s+' [data-uxmail]')].map(b=>b.dataset.uxmail).sort()));
   if(!ks[0].length&&!ks[1].length){t.diagnostic('no to-do list for an empty new partner'); await ctx.close(); return}
-  assert.deepEqual(ks,[['earnings','live','morning'],['earnings','live','morning']]);
-  await pg.evaluate(()=>document.querySelector('#desk [data-uxmail="morning"]').click()); await pg.waitForTimeout(1500);
+  assert.deepEqual(ks,[[],['earnings','live','morning']],'7.12: the to-do of the control holds what is to do; the offers are in התראות');
+  await pg.evaluate(()=>document.querySelector('#alTodo [data-uxmail="morning"]').click()); await pg.waitForTimeout(1500);
   const uid=await pg.evaluate(async()=>(await (await fetch('/api/me',{credentials:'same-origin'})).json()).me.id);
   assert.equal(store.getDoc(`data/users/${uid}/settings`).data.mail.morning,true);
   assert.deepEqual(pg.errs,[]); await ctx.close();
@@ -4101,16 +4104,16 @@ test('17.11 "מחקר שוק" (the owner: the market screener): quick lists, wha
     await tab(pg,'search'); await pg.waitForFunction(()=>!!document.querySelector('#sqRes .scr-cat'),null,{timeout:10000}); await pg.waitForTimeout(600);
     let r=await pg.evaluate(()=>{const b=document.getElementById('sqRes'), T=x=>String(x||'').replace(/\s+/g,' ').trim(); return {pg:T(document.querySelector('[data-pane="search"] .pg-t').textContent),bb:T(document.querySelector('[data-bb="search"] .bbl').textContent),
       nav:[...document.querySelectorAll('#tabsbar [data-tab]:not([hidden])')].map(x=>x.dataset.tab),sub:[...document.querySelectorAll('[data-pane="search"] .subtabs [data-tab]')].map(x=>x.dataset.tab),
-      q:[...b.querySelectorAll('.scr-q [data-scr]')].map(x=>x.dataset.scr),secs:[...b.querySelectorAll('.scr-sec h3')].map(x=>x.textContent),cats:(()=>{const a=b.querySelector('[data-scrcg]'); if(a&&!a.hidden)a.click(); return [...b.querySelectorAll('.scr-cat')].map(x=>T(x.innerText))})(),   /* 17.11 (proposal 6): six on the phone, "כל" opens the rest */
+      q:[...b.querySelectorAll('.scr-q [data-scr]')].map(x=>x.dataset.scr),secs:[...b.querySelectorAll('.scr-sec h2')].map(x=>x.textContent),cats:(()=>{const a=b.querySelector('[data-scrcg]'); if(a&&!a.hidden)a.click(); return [...b.querySelectorAll('.scr-cat')].map(x=>T(x.innerText))})(),   /* 17.11 (proposal 6): six on the phone, "כל" opens the rest */
       gap:T((b.querySelector('.scr-gap p')||{}).textContent),mv:[...b.querySelectorAll('.scr-mc')].map(x=>x.dataset.open),old:/במעקב שלי|חיפושים אחרונים/.test(b.textContent),ox:document.documentElement.scrollWidth<=innerWidth+1}});
     assert.equal(r.pg,'מחקר שוק'); assert.match(r.bb,/^מחקר/,'the bottom bar says "מחקר" (it has room for one word)'); assert.ok(!r.nav.includes('watch'),'2.12 (the owner: "5 יעדים"): not a place of its own: '+r.nav.join(',')); assert.ok(r.sub.includes('watch'),'a screen of מחקר, in its row');
-    assert.deepEqual(r.q,['up','down','bigus','bigil'],'2.12: the risers and the fallers stay (the owner); "תעודות סל" is a sector card'); {const i=r.secs.indexOf('ענפים'), f=r.secs.findIndex(x=>x==='עומדות הכי טוב בכללים שלך'||x==='מה חסר בתיק'); assert.ok(i>=0&&(f<0||f<i),'2.12: what is missing and what stands best, then the sectors: '+r.secs.join(','))} assert.ok(r.secs.some(x=>/^(תנועות היום|התנועות של \d+\.\d+)$/.test(x)),'the day\'s moves, in the fold at the foot');
+    assert.deepEqual(r.q,['up','down','bigus','bigil'],'2.12: the risers and the fallers stay (the owner); "תעודות סל" is a sector card'); {const i=r.secs.indexOf('ענפים'), f=r.secs.findIndex(x=>x==='לפי הכללים שלך'||x==='מה חסר בתיק'); assert.ok(i>=0&&(f<0||f<i),'2.12: what is missing and what stands best, then the sectors: '+r.secs.join(','))} assert.ok(r.secs.some(x=>/^(תנועות היום|התנועות של \d+\.\d+)$/.test(x)),'the day\'s moves, in the fold at the foot');
     // the ones that fit the portfolio best stay (the owner): the first of the ranking, with the way to all of it
     await pg.waitForFunction(()=>!!document.querySelector('#sqRes .scr-fitl .sit'),null,{timeout:8000}).catch(()=>{});
-    {const f=await pg.evaluate(()=>({h:[...document.querySelectorAll('#sqRes .scr-sec h3')].map(x=>x.textContent),n:document.querySelectorAll('#sqRes .scr-fitl .sit').length,s:[...document.querySelectorAll('#sqRes .scr-fit')].map(x=>x.textContent),all:!!document.querySelector('#sqRes .scr-sec [data-tab="fit"]')}));
-      assert.ok(f.h.includes('עומדות הכי טוב בכללים שלך'),f.h.join(',')); assert.ok(f.n>=1&&f.n<=5); assert.ok(f.s.every(x=>/^[0-9]+\/100$/.test(x)),f.s.join(',')); assert.ok(f.all,'to the full ranking')}
+    {const f=await pg.evaluate(()=>({h:[...document.querySelectorAll('#sqRes .scr-sec h2')].map(x=>x.textContent),n:document.querySelectorAll('#sqRes .scr-fitl .sit').length,s:[...document.querySelectorAll('#sqRes .scr-fit')].map(x=>x.textContent),all:!!document.querySelector('#sqRes .scr-sec [data-tab="fit"]')}));
+      assert.ok(f.h.includes('לפי הכללים שלך'),f.h.join(',')); assert.ok(f.n>=1&&f.n<=5); assert.ok(f.s.every(x=>/^[0-9]+\/100$/.test(x)),f.s.join(',')); assert.ok(f.all,'to the full ranking')}
     assert.equal(r.cats.length,12); assert.match(r.cats[0],/^טכנולוגיה \d+ בתיק שלך$/,'2.12: what is held, not how many companies: '+r.cats[0]); assert.match(r.cats[11],/^תעודות סל/);
-    assert.match(r.gap,/^אין לך מניות ב/,'the sectors with no share held: '+r.gap); assert.deepEqual(r.mv.slice(0,3),['META','AMZN','ORCL'],'the day\'s risers, the largest move first'); assert.equal(r.old,false,'the watched and the history are not on the landing'); assert.ok(r.ox);
+    assert.ok(!r.gap&&r.cats.some(c=>/אין לך$/.test(c)),'7.12: what is missing is said once, by the sectors: '+r.gap+' '+r.cats.join(',')); assert.deepEqual(r.mv.slice(0,3),['META','AMZN','ORCL'],'the day\'s risers, the largest move first'); assert.equal(r.old,false,'the watched and the history are not on the landing'); assert.ok(r.ox);
     await pg.click('#sqRes [data-scrmv="down"]'); await pg.waitForTimeout(300); assert.deepEqual((await pg.evaluate(()=>[...document.querySelectorAll('#sqRes .scr-mc')].map(x=>x.dataset.open))).slice(0,3),['XOM','NVDA','MSFT'],'and the fallers');
     // a category opens as a list: the largest first, the held marked; the size filter; an entry of its own in the history
     await pg.click('#sqRes [data-scr="tech"]'); await pg.waitForTimeout(500);
@@ -4375,8 +4378,8 @@ test('24.11 מחקר שוק beyond the page\'s list: a share listed this week is
     const T2=x=>String(x||'').replace(/\s+/g,' ').trim(), noSide=()=>pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);
     await tab(pg,'search'); await pg.waitForFunction(()=>!!document.querySelector('#sqRes .scr-nwl .sit'),null,{timeout:15000});
     // the landing: what started trading, with its day and the offering's price, and the way to all of it
-    let r=await pg.evaluate(()=>{const s=[...document.querySelectorAll('#sqRes .scr-sec')].find(x=>x.querySelector('h3').textContent==='חדש בבורסה'); return {rows:[...s.querySelectorAll('.sit')].map(x=>x.dataset.open+' '+x.textContent.replace(/\s+/g,' ').trim()),all:!!s.querySelector('[data-scr="new"]'),first:document.querySelector('#sqRes .scr-sec h3').textContent}});
-    assert.equal(r.rows.length,1); assert.match(r.rows[0],new RegExp('^ANT .*Anthropic, PBC ?ANT .*הנפקה '+dS(day(3)).replace('.','\\.')+' · מחיר ההנפקה \\$83\\.00')); assert.ok(r.all); assert.ok(['עומדות הכי טוב בכללים שלך','מה חסר בתיק'].includes(r.first),'2.12 (the owner: "כן, לבנות"): what the portfolio lacks and what stands best by the rules come first: '+r.first);
+    let r=await pg.evaluate(()=>{const s=[...document.querySelectorAll('#sqRes .scr-sec')].find(x=>x.querySelector('h2').textContent==='חדש בבורסה'); return {rows:[...s.querySelectorAll('.sit')].map(x=>x.dataset.open+' '+x.textContent.replace(/\s+/g,' ').trim()),all:!!s.querySelector('[data-scr="new"]'),first:document.querySelector('#sqRes .scr-sec h2').textContent}});
+    assert.equal(r.rows.length,1); assert.match(r.rows[0],new RegExp('^ANT .*Anthropic, PBC ?ANT .*הנפקה '+dS(day(3)).replace('.','\\.')+' · מחיר ההנפקה \\$83\\.00')); assert.ok(r.all); assert.ok(['לפי הכללים שלך','מה חסר בתיק'].includes(r.first),'2.12 (the owner: "כן, לבנות"): what the portfolio lacks and what stands best by the rules come first: '+r.first);
     assert.ok(await noSide(),'the landing on a phone');
     await pg.click('#sqRes [data-scr="new"]'); await pg.waitForSelector('#sqRes .scr-lh');
     r=await pg.evaluate(()=>({h:document.querySelector('#sqRes .scr-lh h3').textContent,rows:[...document.querySelectorAll('#sqRes .scr-ls .sit')].map(x=>x.dataset.open),up:[...document.querySelectorAll('#sqRes .scr-upc li')].map(x=>x.textContent.replace(/\s+/g,' ').trim()),note:document.querySelector('#sqRes>.note').textContent}));
