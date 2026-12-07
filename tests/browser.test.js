@@ -159,7 +159,17 @@ test('navigation: a bottom bar on a phone and a tablet, the menu at the side on 
   {const {ctx,pg}=await open(390); let s=await st(pg);
     assert.equal(s.bar,'flex'); assert.equal(s.edge,'none'); assert.equal(s.cur,'overview');
     await pg.click('#botbar [data-bb="mine"]'); s=await st(pg); assert.equal(s.page,'mine'); assert.equal(s.cur,'mine');
-    assert.deepEqual(s.bb,['overview','mine','plan','news','search'],'2.12 (the owner: "5 יעדים, חדשות בסרגל")');
+    assert.deepEqual(s.bb,['overview','mine','plan','news','search','more'],'2.12 (the owner: "5 יעדים, חדשות בסרגל"); 7.12 the menu after them');
+    // 7.12 (the owner: "לחצן כלשהו שלא משנה איפה אני"): the menu opens from a screen that is not the home, also scrolled down;
+    // Escape, the scrim and a pick close it, and the focus goes back to the button
+    const mm=()=>pg.evaluate(()=>{const b=document.querySelector('#botbar [data-bb="more"]'), r=b.getBoundingClientRect(); return {exp:b.getAttribute('aria-expanded'),ctl:b.getAttribute('aria-controls'),h:r.height,w:r.width,inView:r.bottom<=innerHeight&&r.top>=0,focus:document.activeElement===b,inBar:document.getElementById('tabsbar').contains(document.activeElement)}});
+    await pg.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight)); await pg.waitForTimeout(300);
+    let m=await mm(); assert.ok(m.inView&&m.h>=44&&m.w>=44,'the menu button in view, 44px: '+JSON.stringify(m)); assert.equal(m.exp,'false'); assert.equal(m.ctl,'tabsbar');
+    await pg.click('#botbar [data-bb="more"]'); await pg.waitForTimeout(400); s=await st(pg); m=await mm(); assert.ok(s.menu,'the menu opens on התיק'); assert.equal(m.exp,'true'); assert.ok(m.inBar,'the focus is in the menu');
+    await pg.keyboard.press('Escape'); await pg.waitForTimeout(400); s=await st(pg); m=await mm(); assert.ok(!s.menu,'Escape closes it'); assert.equal(m.exp,'false'); assert.ok(m.focus,'the focus is back on the button');
+    await pg.click('#botbar [data-bb="more"]'); await pg.waitForTimeout(400); await pg.mouse.click(40,300); await pg.waitForTimeout(400); s=await st(pg); m=await mm(); assert.ok(!s.menu,'a tap beside it closes it'); assert.ok(m.focus,'and the focus is back on the button');
+    await pg.click('#botbar [data-bb="more"]'); await pg.waitForTimeout(400); await pg.click('#tab_plan'); await pg.waitForTimeout(400); s=await st(pg); assert.equal(s.page,'plan'); assert.ok(!s.menu,'a pick closes it');
+    await pg.click('#botbar [data-bb="mine"]'); await pg.waitForTimeout(300); s=await st(pg);
     assert.deepEqual(s.row,['אחזקות','פיזור','בקרה וסיכון','מבט לאחור'],'the place\'s screens');
     // a screen of a place marks its place: מבט לאחור is in התיק, with its reports and journal beside it; לוח מסחר is in מחקר
     await tab(pg,'history'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.page,'history'); assert.equal(s.cur,'mine');
@@ -176,7 +186,9 @@ test('navigation: a bottom bar on a phone and a tablet, the menu at the side on 
     const lay=await pg.evaluate(()=>{const bb=document.getElementById('botbar').getBoundingClientRect().top, f=document.getElementById('chatFab').getBoundingClientRect(); return {bb,fab:f.bottom}});
     assert.ok(lay.fab<=lay.bb,'the chat button sits above the bar');
     assert.deepEqual(pg.errs,[]); await ctx.close()}
-  {const {ctx,pg}=await open(820); const s=await st(pg); assert.equal(s.bar,'flex','the bar on a tablet too (28.10)'); assert.equal(s.edge,'none'); assert.ok(!s.menu); await ctx.close()}
+  {const {ctx,pg}=await open(820); let s=await st(pg); assert.equal(s.bar,'flex','the bar on a tablet too (28.10)'); assert.equal(s.edge,'none'); assert.ok(!s.menu);
+    await tab(pg,'news'); await pg.waitForTimeout(300); await pg.click('#botbar [data-bb="more"]'); await pg.waitForTimeout(400); s=await st(pg); assert.ok(s.menu,'the menu on a tablet');
+    await pg.click('#navclose'); await pg.waitForTimeout(400); s=await st(pg); assert.ok(!s.menu,'the X closes it'); assert.equal(s.focus,'more'); assert.deepEqual(pg.errs,[]); await ctx.close()}
   {const {ctx,pg}=await open(1280); let s=await st(pg); assert.ok(s.menu); assert.equal(s.edge,'none'); assert.equal(s.bar,'none');
     const ox=await pg.evaluate(()=>{const sb=document.getElementById('tabsbar').getBoundingClientRect(), h=document.getElementById('hero').getBoundingClientRect(); return h.right<=sb.left&&document.documentElement.scrollWidth<=innerWidth+1});
     assert.ok(ox,'the content sits beside the menu, no sideways scroll'); await ctx.close()}
