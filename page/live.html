@@ -4185,12 +4185,13 @@ body.hidenum .ovsl .os-ils,body.hidenum .ovsl .hp-m{filter:blur(7px);user-select
   body.home-clean[data-page="overview"] #kindRow .kt-v{font-size:22px!important;font-weight:600!important;letter-spacing:-.02em!important;color:var(--ink)!important}
   body.home-clean[data-page="overview"] #kindRow .kt-p{font-size:12px!important;font-weight:500!important}
   body.home-clean[data-page="overview"] #kindRow .kt-bar{display:none!important}
-  /* the holdings: a white card of plain rows (a round logo, the name, the value) */
+  /* the holdings: a white card of plain rows (a logo, the name, the value); 7.12 (the owner: "את האייקונים במסך הבית תהפוך
+     למרובעים כמו האייקונים שבמחקר"): the logo a rounded square as everywhere else, not a circle */
   html body.home-clean[data-page="overview"] #holdSec#holdSec{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
   body.home-clean[data-page="overview"] #hHold{font-size:16px!important;font-weight:600!important}
   body.home-clean[data-page="overview"] #holdSub{font-size:12px!important;color:var(--muted)!important}
   body.home-clean[data-page="overview"] #holdSec .panel.scroll{border:1px solid var(--line)!important;border-radius:8px!important;padding:4px 15px!important;background:var(--surface)!important}
-  body.home-clean[data-page="overview"] #holdSec .lg{width:32px!important;height:32px!important;border-radius:50%!important;font-size:9px!important}
+  body.home-clean[data-page="overview"] #holdSec .lg{width:32px!important;height:32px!important;border-radius:27%!important;font-size:9px!important}
   body.home-clean[data-page="overview"] #holdSec tbody .sym{font-size:14px!important;font-weight:500!important}
   body.home-clean[data-page="overview"] #holdSec tbody td{font-size:12px}
   body.home-clean[data-page="overview"] #holdSec tbody td .n{font-weight:500}
@@ -21784,6 +21785,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.47',at:'2026-12-07',k:'change',t:'לוגואים מרובעים בדף הבית',d:'ברשימת הניירות בדף הבית, הלוגו של כל נייר הוא עכשיו ריבוע עם פינות מעוגלות, כמו במחקר ובשאר האתר, ולא עיגול.',go:'ov'},
   {v:'2026-12-07.46',at:'2026-12-07',k:'add',t:'דף המניה: חצים למעבר בין הלשוניות',d:'בטלפון, בדף של מניה, שני חצים בצדי מלבן המחיר, כמו בכרטיס של דף הבית: השמאלי עובר ללשונית הבאה (החברה, דוח, אנליסטים, חדשות), הימני לקודמת. ההחלקה לצד עובדת כמו קודם.',go:'srch'},
   {v:'2026-12-07.45',at:'2026-12-07',k:'change',t:'חדשות: הכותרת עצמה, והתנועה מאז',d:'כתבה שעוד לא תורגמה מופיעה עם הכותרת שלה כפי שפורסמה, במקום "ידיעה מ-Yahoo על…". ליד מניה שבתיק כתוב כמה היא מהתיק ואיך זזה מאז יום הפרסום. ב"נוגע לתיק": הכותרת האחרונה על כל מניה, מה פורסם ביממה האחרונה על מניה שזזה חזק, וספירת הידיעות של היום כוללת גם כתבות שעוד לא נקראו. מספר ההתראות מופיע פעם אחת, בלשונית. הציון של המודל ("מכל 100") ירד מראש המסך ונשאר בלוח הציונים שבתחתית.',go:'news'},
   {v:'2026-12-07.44',at:'2026-12-07',k:'change',t:'העוגה בכרטיס "פיזור" קטנה מעט',d:'בדף הבית, העוגה בכרטיס "פיזור" קטנה קצת, כדי שלא תמלא את הכרטיס עד הקצה.',go:'ov'},
