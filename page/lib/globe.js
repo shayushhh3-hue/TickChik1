@@ -80,7 +80,12 @@ function create(host,opts){
   var S={dist:3.4,fit:3.4,user:false,rx:0.42,ry:-1.95,vx:0,vy:0,drag:false,idle:0,anim:null,w:1,h:1,t0:performance.now(),frame:0,visible:true,dirty:true};
   // the distance at which the whole globe fits the stage, whatever its shape: 86% of the narrower field of view
   function fitDist(){var v=cam.fov*D2R/2, hf=Math.atan(Math.tan(v)*cam.aspect), a=0.86*Math.min(v,hf); return Math.max(1.8,Math.min(9,1/Math.sin(a)))}
-  function clampD(d){return Math.max(Math.max(1.28,S.fit*0.34),Math.min(S.fit*1.6,d))}
+  function nearD(){return Math.max(1.28,S.fit*0.34)}
+  function clampD(d){return Math.max(nearD(),Math.min(S.fit*1.6,d))}
+  // 7.12 (the owner: "ממש זום אין"): nearer than this the picture of the earth blurs and the lines grow thick, so a further step in hands the same
+  // place to the page (it shows it on the flat map, drawn sharp close in)
+  var deepT=0;
+  function inTo(d){var m=nearD(); if(d<m&&S.dist<=m*1.005&&opts.onDeep&&performance.now()-deepT>1500){deepT=performance.now(); try{opts.onDeep({lat:S.rx/D2R,lon:((-S.ry/D2R-90)%360+540)%360-180,span:2*(S.dist-1)*Math.tan(cam.fov*D2R/2)/D2R})}catch(e){}} return clampD(d)}
   // the earth
   var M=maps(small?1536:2048), tex=new T.CanvasTexture(M.map), ltex=new T.CanvasTexture(M.lights); tex.anisotropy=Math.min(4,R.capabilities.getMaxAnisotropy());
   var earthMat=new T.ShaderMaterial({uniforms:{map:{value:tex},lights:{value:ltex},sun:{value:new T.Vector3(-0.55,0.55,0.65).normalize()}},
@@ -110,14 +115,14 @@ function create(host,opts){
     var n=Math.max(24,Math.round(ang*40)), alt=0.025+Math.min(0.2,ang*0.13)+(lift||0)*0.5, pts=[];
     for(var i=0;i<=n;i++){var t=i/n, s=Math.sin(ang), p=new T.Vector3().copy(A).multiplyScalar(Math.sin((1-t)*ang)/s).add(new T.Vector3().copy(B).multiplyScalar(Math.sin(t*ang)/s)); p.normalize().multiplyScalar(1.002+Math.sin(Math.PI*t)*alt); pts.push(p)}
     return new T.TubeGeometry(new T.CatmullRomCurve3(pts),Math.min(96,n*2),(small?0.0072:0.0058)*S.fit/3.4,5,false)}
-  function setData(D){clear(); D=D||{};
+  function setData(D){clear(); S.mf=0; D=D||{};
     (D.arcs||[]).forEach(function(a,i){var g=arcGeo(a.from,a.to,a.lift); if(!g)return;
       var m=new T.ShaderMaterial({uniforms:{color:{value:col(a.color)},time:{value:0},dashed:{value:a.dashed?1:0},alpha:{value:a.alpha==null?0.95:a.alpha},speed:{value:reduce?0:(a.speed||1)}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
         vertexShader:arcMatProto.vertexShader,fragmentShader:arcMatProto.fragmentShader});
       var mesh=new T.Mesh(g,m); mesh.userData={id:a.id,group:a.group||null,base:m.uniforms.alpha.value,quiet:!!a.quiet,tags:a.tags||null}; arcsG.add(mesh); ARCS.push(mesh)});
     (D.points||[]).forEach(function(p){var pos=v3(T,p.lat,p.lon,1.006), sp=new T.Sprite(new T.SpriteMaterial({map:spriteTex,color:col(p.color),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
       var sz=(p.size||1)*(small?0.05:0.042); sp.scale.set(sz,sz,1); sp.position.copy(pos); marks.add(sp);
-      var it={id:p.id,kind:p.kind,lat:p.lat,lon:p.lon,pos:pos,sp:sp,group:p.group||null,quiet:!!p.quiet,off:false}; ITEMS.push(it);
+      var it={id:p.id,kind:p.kind,lat:p.lat,lon:p.lon,pos:pos,sp:sp,sz:sz,group:p.group||null,quiet:!!p.quiet,off:false}; ITEMS.push(it);
       if(p.halo&&p.halo!=='none'){var hc=p.halo==='up'?'#22c55e':p.halo==='down'?'#ef4444':p.halo==='ev'?(p.color||'#fde68a'):'#94a3b8';
         // 22.11: "idle" (the market is closed, or no fresh price): one grey ring that does not move, so a close is never
         // drawn as a move that is happening now
@@ -133,14 +138,14 @@ function create(host,opts){
   var P=new Map(), pinch=0, down=null;
   function onDown(e){if(e.button!=null&&e.button>0)return; P.set(e.pointerId,{x:e.clientX,y:e.clientY}); try{cv.setPointerCapture(e.pointerId)}catch(x){} S.drag=true; S.anim=null; S.idle=performance.now(); down={x:e.clientX,y:e.clientY,t:performance.now()}; if(P.size===2){var a=[...P.values()]; pinch=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}}
   function onMove(e){if(!P.has(e.pointerId))return; var o=P.get(e.pointerId), dx=e.clientX-o.x, dy=e.clientY-o.y; P.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(P.size===2){var a=[...P.values()], d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y); if(pinch>0){S.dist=clampD(S.dist*pinch/d); S.user=true} pinch=d; S.dirty=true; return}
+    if(P.size===2){var a=[...P.values()], d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y); if(pinch>0){S.dist=inTo(S.dist*pinch/d); S.user=true} pinch=d; S.dirty=true; return}
     var k=0.0042*(S.dist-0.85)/2.6; S.vy=dx*k; S.vx=dy*k; S.ry+=S.vy; S.rx=Math.max(-1.25,Math.min(1.25,S.rx+S.vx)); S.dirty=true}
   function onUp(e){var was=P.has(e.pointerId); P.delete(e.pointerId); if(P.size<2)pinch=0; if(P.size===0)S.drag=false; S.idle=performance.now();
     if(was&&down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<6&&performance.now()-down.t<500){S.vx=S.vy=0; pick(e.clientX,e.clientY)} down=null}
   cv.addEventListener('pointerdown',onDown); cv.addEventListener('pointermove',onMove); cv.addEventListener('pointerup',onUp); cv.addEventListener('pointercancel',onUp);
-  cv.addEventListener('wheel',function(e){e.preventDefault(); S.dist=clampD(S.dist*(1+Math.sign(e.deltaY)*Math.min(0.12,Math.abs(e.deltaY)/600))); S.user=true; S.idle=performance.now(); S.dirty=true},{passive:false});
+  cv.addEventListener('wheel',function(e){e.preventDefault(); S.dist=inTo(S.dist*(1+Math.sign(e.deltaY)*Math.min(0.12,Math.abs(e.deltaY)/600))); S.user=true; S.idle=performance.now(); S.dirty=true},{passive:false});
   // 24.11: a double click (or a double tap) comes closer
-  cv.addEventListener('dblclick',function(e){e.preventDefault(); S.anim=null; S.dist=clampD(S.dist*0.7); S.user=true; S.idle=performance.now(); S.dirty=true});
+  cv.addEventListener('dblclick',function(e){e.preventDefault(); S.anim=null; S.dist=inTo(S.dist*0.7); S.user=true; S.idle=performance.now(); S.dirty=true});
   var CL=ctryLay(lay);
   lay.addEventListener('click',function(e){var b=e.target.closest('[data-tgid]'); if(b&&opts.onPick){var it=ITEMS.find(function(x){return x.id===b.getAttribute('data-tgid')}); opts.onPick(it?{id:it.id,kind:it.kind}:{id:b.getAttribute('data-tgid')})}});
   var tmp=new T.Vector3();
@@ -179,19 +184,21 @@ function create(host,opts){
     world.rotation.set(S.rx,S.ry,0); cam.position.set(0,0,S.dist); cam.lookAt(0,0,0); world.updateMatrixWorld();
     // 22.11: how close the viewer is (far, near): the page shows more detail when near (the events of one place apart)
     var lv=S.dist<S.fit*0.8?1:0; if(lv!==(S.lvl||0)&&!S.anim){S.lvl=lv; if(opts.onLevel)try{opts.onLevel(lv)}catch(e){}}
+    // 7.12 (the owner: the events hide the map): a point and its rings keep their size on the screen as the viewer comes closer
+    var mf=Math.min(1,(S.dist-1)/(S.fit-1)); if(mf!==S.mf){S.mf=mf; ITEMS.forEach(function(it){it.sp.scale.set(it.sz*mf,it.sz*mf,1)})}
     ARCS.forEach(function(m){m.material.uniforms.time.value=t; var u=m.userData; if(u.g0!=null){var k=Math.max(0,Math.min(1,(now-u.g0)/650)), n=m.geometry.index?m.geometry.index.count:m.geometry.attributes.position.count; if(k>=1){m.geometry.setDrawRange(0,Infinity); u.g0=null} else m.geometry.setDrawRange(0,Math.floor(n*k/3)*3)}});
-    HALOS.forEach(function(h){var f=reduce||h.idle?0.5:((t*0.55+h.ph)%1), s=(1+f*1.8)*h.s; h.m.scale.set(s,s,s); h.m.material.opacity=0.85*(1-f)});
+    HALOS.forEach(function(h){var f=reduce||h.idle?0.5:((t*0.55+h.ph)%1), s=(1+f*1.8)*h.s*S.mf; h.m.scale.set(s,s,s); h.m.material.opacity=0.85*(1-f)});
     R.render(scene,cam); if(S.frame%2===0||S.drag||S.anim||S.dirty){var bx=placeLabels(); ctryPlace(CL,S.dist<S.fit*0.8,function(c){if(!c.p3)c.p3=v3(T,c.lat,c.lon,1.004); var s=screenOf({pos:c.p3}); return s.front>0.35?s:null},bx||[],S.w,S.h)} S.dirty=false;
     var zz=Math.round(S.fit/S.dist*10)/10; if(zz!==S.zz){S.zz=zz; if(opts.onZoom)try{opts.onZoom(zz)}catch(e){}}}
   resize(); raf=requestAnimationFrame(loop);
   cv.addEventListener('webglcontextlost',function(e){e.preventDefault(); if(opts.onLost)opts.onLost()});
   function destroy(){cancelAnimationFrame(raf); if(ro)ro.disconnect(); if(io)io.disconnect(); clear(); [earth,atm].forEach(function(m){m.geometry.dispose(); m.material.dispose()}); tex.dispose(); ltex.dispose(); spriteTex.dispose(); R.dispose(); cv.remove(); lay.remove()}
-  return {setData:setData,focus:focus,highlight:highlight,resize:resize,destroy:destroy,zoom:function(f){S.dist=clampD(S.dist*f); S.user=true; S.idle=performance.now(); S.dirty=true},
+  return {setData:setData,focus:focus,highlight:highlight,resize:resize,destroy:destroy,zoom:function(f){S.dist=inTo(S.dist*f); S.user=true; S.idle=performance.now(); S.dirty=true},
     state:function(){return {rx:S.rx,ry:S.ry,dist:S.dist,lvl:S.lvl||0,items:ITEMS.length,arcs:ARCS.length,arcsOn:ARCS.filter(function(m){return m.visible}).length,itemsOn:ITEMS.filter(function(i){return !i.off}).length,labels:LBL.filter(function(l){return l.shown}).length}},screenOf:function(id){var it=ITEMS.find(function(x){return x.id===id}); return it?screenOf(it):null}};
 }
 // ---- 19.11 the flat map (the owner: "not as a ball, as a world map, to see every event at once"): the same land, borders
 // and lights on one plane, from 78°N to 58°S; zoom and pan; the same interface as the globe. Canvas only: no three.js ----
-var LAT_T=78, LAT_B=-58, FLATBG=null;
+var LAT_T=78, LAT_B=-58, FLATBG=null, ZMAX=40;   // 7.12: up to 40 times the whole world (it was 8)
 function flatBg(){if(FLATBG)return FLATBG; var M=maps(2048), W=M.W, H=W/2, c=document.createElement('canvas'); c.width=W; c.height=H; var g=c.getContext('2d'); g.drawImage(M.map,0,0);
   var t=document.createElement('canvas'); t.width=W; t.height=H; var q=t.getContext('2d'); q.drawImage(M.lights,0,0); q.globalCompositeOperation='multiply'; q.fillStyle='#ffb45e'; q.fillRect(0,0,W,H);
   g.globalCompositeOperation='lighter'; g.globalAlpha=0.9; g.drawImage(t,0,0); g.globalAlpha=1; g.globalCompositeOperation='source-over';
@@ -216,7 +223,7 @@ function createFlat(host,opts){
     S.small=w<760; cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); cv.style.width=w+'px'; cv.style.height=h+'px'; apply(); LBL.forEach(function(l){l.w=0}); S.dirty=true}
   var ro=typeof ResizeObserver==='function'?new ResizeObserver(resize):null; if(ro)ro.observe(host); else window.addEventListener('resize',resize);
   var io=typeof IntersectionObserver==='function'?new IntersectionObserver(function(es){S.visible=es.some(function(e){return e.isIntersecting})}):null; if(io)io.observe(host);
-  function zoomAt(f,cx,cy){var ns=Math.max(S.fit,Math.min(S.fit*8,S.s*f)); if(ns===S.s)return; S.tx=cx-(cx-S.tx)*ns/S.s; S.ty=cy-(cy-S.ty)*ns/S.s; S.s=ns; clampT(); S.dirty=true}
+  function zoomAt(f,cx,cy){var ns=Math.max(S.fit,Math.min(S.fit*ZMAX,S.s*f)); if(ns===S.s)return; S.tx=cx-(cx-S.tx)*ns/S.s; S.ty=cy-(cy-S.ty)*ns/S.s; S.s=ns; clampT(); S.dirty=true}
   var P=new Map(), pinch=0, down=null;
   cv.addEventListener('pointerdown',function(e){if(e.button!=null&&e.button>0)return; P.set(e.pointerId,{x:e.clientX,y:e.clientY}); try{cv.setPointerCapture(e.pointerId)}catch(x){} S.drag=true; S.anim=null; down={x:e.clientX,y:e.clientY,t:performance.now()};
     if(P.size===2){var a=[...P.values()]; pinch=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}});
@@ -245,7 +252,7 @@ function createFlat(host,opts){
     S.dirty=true}
   function highlight(groups,o){S.hl=groups==null?null:new Set([].concat(groups)); S.tag=(o&&o.tag)||null; applyHl(); if(o&&o.grow&&!reduce)growArcs()}
   // a place to the middle when the map is closer than the whole world; at the whole world everything is in view already
-  function focus(lat,lon,dist){if(S.w<2||S.h<2){if(dist==='fit'){S.z=1; S.cLat=lat; S.cLon=lon} return} var ts=dist==='fit'?S.fit:typeof dist==='number'?Math.max(S.fit,Math.min(S.fit*8,S.fit*dist)):S.s;
+  function focus(lat,lon,dist){if(S.w<2||S.h<2){if(dist==='fit'||typeof dist==='number'){S.z=dist==='fit'?1:Math.max(1,Math.min(ZMAX,dist)); S.cLat=lat; S.cLon=lon} return} var ts=dist==='fit'?S.fit:typeof dist==='number'?Math.max(S.fit,Math.min(S.fit*ZMAX,S.fit*dist)):S.s;
     if(ts<=S.fit*1.02&&dist!=='fit'&&S.s<=S.fit*1.02)return;
     var tx=S.w/2-(lon+180)/360*B.W*ts, ty=S.h/2-(LAT_T-lat)/(LAT_T-LAT_B)*B.sh*ts; S.anim={t0:performance.now(),ms:reduce?1:650,s0:S.s,tx0:S.tx,ty0:S.ty,s1:ts,tx1:tx,ty1:ty}; S.dirty=true}
   function placeLabels(){var boxes=[]; LBL.forEach(function(l){if(!l.w){l.w=l.el.offsetWidth||60; l.h=l.el.offsetHeight||22}});
@@ -253,10 +260,19 @@ function createFlat(host,opts){
       if(ok&&l.pr<100)for(var i=0;i<boxes.length;i++){var b=boxes[i]; if(bx.x<b.x+b.w+3&&bx.x+bx.w+3>b.x&&bx.y<b.y+b.h+2&&bx.y+bx.h+2>b.y){ok=false; break}}
       if(ok){boxes.push(bx); l.el.style.transform='translate('+Math.round(bx.x)+'px,'+Math.round(bx.y)+'px)'; if(!l.shown){l.el.hidden=false; l.shown=true}} else if(l.shown){l.el.hidden=true; l.shown=false}}); return boxes}
   var CMAP={up:'#22c55e',down:'#ef4444',flat:'#94a3b8'}, CL=ctryLay(lay);
+  // 7.12 (the owner: "ממש זום אין"): close in, the picture of the land would blur, so the land and the borders are drawn as
+  // lines, only the countries in view
+  var LV=null;
+  function landV(){if(!LV)LV=polys(TOPO).map(function(p){var b=[180,90,-180,-90]; p.rings.forEach(function(r){r.forEach(function(q){if(q[0]<b[0])b[0]=q[0]; if(q[1]<b[1])b[1]=q[1]; if(q[0]>b[2])b[2]=q[0]; if(q[1]>b[3])b[3]=q[1]})}); return {rings:p.rings,b:b}});
+    var k=B.W*S.s, lo0=-S.tx/k*360-180, lo1=(S.w-S.tx)/k*360-180, la1=LAT_T+S.ty/(B.sh*S.s)*(LAT_T-LAT_B), la0=LAT_T-(S.h-S.ty)/(B.sh*S.s)*(LAT_T-LAT_B);
+    ctx.fillStyle='#0d1440'; ctx.fillRect(0,0,S.w,S.h); ctx.fillStyle='#1b2358'; ctx.strokeStyle='rgba(167,150,255,0.45)'; ctx.lineWidth=1;
+    LV.forEach(function(p){var b=p.b; if(b[2]<lo0||b[0]>lo1||b[3]<la0||b[1]>la1)return; ctx.beginPath();
+      p.rings.forEach(function(r){var last=null; r.forEach(function(q,j){var x=X(q[0]), y=Y(q[1]); if(j===0||Math.abs(q[0]-last)>180)ctx.moveTo(x,y); else ctx.lineTo(x,y); last=q[0]}); ctx.closePath()});
+      ctx.fill('evenodd'); ctx.stroke()})}
   function growArcs(){var t0=performance.now(), i=0; ARCS.forEach(function(a){if(!a.on)return; a.g0=t0+(i++)*380}); S.dirty=true}
   function qpath(c,x1,y1,cx,cy,x2,y2,u){c.moveTo(x1,y1); if(u>=1){c.quadraticCurveTo(cx,cy,x2,y2); return} for(var k=1;k<=24;k++){var v=u*k/24, w=1-v; c.lineTo(w*w*x1+2*w*v*cx+v*v*x2,w*w*y1+2*w*v*cy+v*v*y2)}}
   function draw(t){ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,S.w,S.h);
-    ctx.drawImage(B.c,0,B.sy,B.W,B.sh,S.tx,S.ty,B.W*S.s,B.sh*S.s);
+    if(S.s<S.fit*2.5)ctx.drawImage(B.c,0,B.sy,B.W,B.sh,S.tx,S.ty,B.W*S.s,B.sh*S.s); else landV();
     var mw=B.W*S.s, lw=S.small?2:1.7;
     ARCS.forEach(function(a){if(!a.on)return; var gu=1; if(a.g0!=null){gu=Math.max(0,Math.min(1,(performance.now()-a.g0)/650)); if(gu>=1)a.g0=null} if(gu<=0)return; var on=true, x1=X(a.lo1), y1=Y(a.la1), x2=X(a.lo2), y2=Y(a.la2), d=Math.hypot(x2-x1,y2-y1), cx=(x1+x2)/2, cy=(y1+y2)/2-Math.min(S.h*0.16,d*0.22);
       [0,a.lo2>180?-mw:a.lo2<-180?mw:0].forEach(function(off,k){if(k===1&&!off)return; ctx.globalAlpha=(on?a.alpha:0.1)*0.28; ctx.strokeStyle=a.c; ctx.lineWidth=lw*3.2; ctx.setLineDash([]);
@@ -264,7 +280,7 @@ function createFlat(host,opts){
         ctx.globalAlpha=on?a.alpha:0.1; ctx.lineWidth=lw; if(a.dashed){ctx.setLineDash([7,6]); ctx.lineDashOffset=reduce?0:-(t*26)%13} ctx.beginPath(); qpath(ctx,x1+off,y1,cx+off,cy,x2+off,y2,gu); ctx.stroke(); ctx.setLineDash([]);
         if(!reduce&&on&&!a.dashed&&gu>=1){var u=(t*0.28+a.ph)%1, bx=(1-u)*(1-u)*x1+2*(1-u)*u*cx+u*u*x2+off, by=(1-u)*(1-u)*y1+2*(1-u)*u*cy+u*u*y2; ctx.globalAlpha=0.95; ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(bx,by,lw*1.3,0,6.283); ctx.fill()}})});
     ctx.globalAlpha=1;
-    ITEMS.forEach(function(it){if(it.off)return; var x=X(it.lon), y=Y(it.lat); if(x<-20||x>S.w+20||y<-20||y>S.h+20)return; var on=!S.hl||!it.group||S.hl.has(it.group), r=(S.small?3.4:3)*it.size*Math.min(1.6,Math.sqrt(S.s/S.fit));
+    ITEMS.forEach(function(it){if(it.off)return; var x=X(it.lon), y=Y(it.lat); if(x<-20||x>S.w+20||y<-20||y>S.h+20)return; var on=!S.hl||!it.group||S.hl.has(it.group), r=(S.small?3.4:3)*it.size;   // 7.12: the same size at every zoom, so close in the map shows between the points
       if(it.halo){var hc=it.halo==='ev'?it.c:(CMAP[it.halo]||CMAP.flat), idle=it.halo==='idle'; for(var k=0;k<(idle?1:2);k++){var f=reduce||idle?0.5:((t*0.55+k*0.5)%1); ctx.globalAlpha=0.85*(1-f)*(on?1:0.4); ctx.strokeStyle=hc; ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(x,y,r*(1.6+f*2.4),0,6.283); ctx.stroke()}}
       var g=ctx.createRadialGradient(x,y,0,x,y,r*2.4); g.addColorStop(0,it.c); g.addColorStop(0.45,it.c); g.addColorStop(1,'rgba(0,0,0,0)'); ctx.globalAlpha=on?1:0.3; ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r*2.4,0,6.283); ctx.fill()});
     ctx.globalAlpha=1}

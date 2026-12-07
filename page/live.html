@@ -4737,7 +4737,7 @@ html,body{overflow-x:clip}
 .wi-zoom button{width:36px;height:36px;border-radius:10px;border:1px solid rgb(167 139 250 / .5);background:rgb(13 12 40 / .75);color:#f4f2ff;font:inherit;font-size:18px;cursor:pointer;display:grid;place-items:center}
 .wi-legend{position:absolute;inset-block-end:8px;inset-inline-start:10px;inset-inline-end:10px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:#d9d4ff;z-index:2;pointer-events:none}
 .wi-legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-inline-end:5px;border-radius:2px}
-.wi-legend i.dash{border-top-style:dashed} .wi-legend i.ring{width:10px;height:10px;border:2px solid;border-radius:50%}
+.wi-legend i.dash{border-top-style:dashed} .wi-legend i.dot{width:9px;height:9px;border:0;border-radius:50%} .wi-legend i.ring{width:10px;height:10px;border:2px solid;border-radius:50%}
 .wi-msg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#e9e6ff;font-size:14px;line-height:1.6;z-index:3;pointer-events:none}
 .wi-msg[hidden]{display:none}
 .wi-msg .b{pointer-events:auto}
@@ -5819,7 +5819,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
                   <div class="wi-globe" id="wiGlobe" tabindex="0" aria-label="המפה. המקשים + ו-− מקרבים ומרחיקים, 0 חוזר לכל התיק. הרשימה של האירועים נמצאת ליד המפה."></div>
                   <div class="wi-zoom" role="group" aria-label="קירוב המפה"><button type="button" data-wiz="in" aria-label="קירוב">+<span>קירוב</span></button><output class="wi-zl" id="wiZl" aria-live="polite" title="כמה המפה מקורבת">×1</output><button type="button" data-wiz="out" aria-label="הרחקה">−<span>הרחקה</span></button><button type="button" data-wiz="home" aria-label="חזרה לכל התיק">⌖<span>התיק</span></button></div>
                   <div class="wi-lm" id="wiLm" role="group" aria-label="אילו קשרים לצייר"><span>קשרים:</span><button type="button" data-wilm="focus" aria-pressed="true" title="רק של מה שנבחר; לפני בחירה, הקשרים הישירים של האירועים המובילים">ממוקד</button><button type="button" data-wilm="direct" aria-pressed="false" title="כל הקשרים הישירים">ישירים</button><button type="button" data-wilm="all" aria-pressed="false" title="כל הקשרים, גם העקיפים">הכול</button></div>
-                  <div class="wi-legend" aria-hidden="true"><span><i style="border-color:#4ade80"></i>השפעה חיובית אפשרית</span><span><i style="border-color:#f87171"></i>שלילית</span><span><i style="border-color:#94a3b8"></i>לא ברור</span><span><i class="dash" style="border-color:#c4bdf5"></i>עקיפה</span><span><i class="ring" style="border-color:#4ade80"></i>הילה: התנועה בשוק עכשיו (אפורה כשהמסחר סגור)</span></div>
+                  <div class="wi-legend" aria-hidden="true"><span><i class="dot" style="background:#ef4444"></i>מגה אירוע</span><span><i class="dot" style="background:#f59e0b"></i>בינוני</span><span><i class="dot" style="background:#fde68a"></i>שגרתי</span><span><i style="border-color:#4ade80"></i>השפעה חיובית אפשרית</span><span><i style="border-color:#f87171"></i>שלילית</span><span><i style="border-color:#94a3b8"></i>לא ברור</span><span><i class="dash" style="border-color:#c4bdf5"></i>עקיפה</span><span><i class="ring" style="border-color:#4ade80"></i>הילה: התנועה בשוק עכשיו (אפורה כשהמסחר סגור)</span></div>
                   <div class="wi-msg" id="wiMsg" role="status" hidden></div>
                 </div>
                 <aside class="wi-card" id="wiEv" aria-labelledby="wiEvH"><h4 id="wiEvH">אירועי השפעה <small id="wiEvS"></small></h4><ul class="wi-list" id="wiEvL"></ul></aside>
@@ -19056,6 +19056,8 @@ const WI_HZ={short:'קצר: ימים עד שבועות',mid:'בינוני: שב�
 const WI_HOW={direct:'נושא הכתבה',supplier:'ספקית',customer:'לקוחה',competitor:'מתחרה',sector:'דרך הענף',macro:'דרך המאקרו',fund:'הקרן מחזיקה במניה',indirect:'קשר עקיף'};
 const WI_LOC={hq:'מטה החברה',country:'לפי המדינה',region:'לפי האזור',market:'לפי הבורסה, לא מטה החברה',fix:'נקבע ביד מנהל'}, WI_LSRC={fmp:'לפי הפרופיל של החברה (FMP)',list:'לפי רשימת המטות של האתר',fix:'תיקון של מנהל'};
 const WI_COL={pos:'#4ade80',neg:'#f87171',mixed:'#fbbf24',unclear:'#94a3b8'}, WI_ST={new:'חדש',update:'עודכן'};
+// 7.12 (the owner: "אם זה מגה אירוע אז באדום"): an event's point by its size, as its card says it: mega red, medium orange, routine yellow
+const wiVol=e=>e.vol||({crit:'mega',imp:'mid'})[e.level]||'routine', WI_VOLC={mega:'#ef4444',mid:'#f59e0b',routine:'#fde68a'}, wiVolC=e=>WI_VOLC[wiVol(e)];
 const WI_BASIS={facts:'נשען על עובדה מפרטי הנכס, שנבדקה מול המקור',article:'הנכס מוזכר בכתבה עצמה',knowledge:'ידע כללי של המנתח, לא עובדה מפרטי הנכס',structure:'עובדה של מבנה: אחזקות הקרן שפורסמו',reading:'נכתב בקריאת הכתבה; ניתוח נפרד לנכס עוד לא נעשה',hand:'נקבע ביד מנהל'};
 const WI_BY={reading:'הסקה של קריאת הכתבה',analysis:'ניתוח נפרד של הנכס',structure:'אחזקות הקרן'}, WI_VS={same:'באותו כיוון',opposite:'בכיוון ההפוך',flat:'כמעט בלי תנועה',wait:'עוד לא ידוע',none:''};
 const WI_NT={ev:'אירוע',cty:'מדינה',fac:'גורם כלכלי',sec:'ענף',co:'חברה',as:'הנכס שלי'}, WI_SIG={named:'מוזכר בקריאה',listed:'הכתבה ברשימת הכתבות של הנייר',peers:'מתחרה של נושא הכתבה',holds:'אחזקה של הקרן',ch:'תחום משותף',hand:'ביד מנהל'};
@@ -19154,7 +19156,7 @@ async function wiGlobe(){
   if(WIMP.G||WIMP.gTried)return WIMP.G; WIMP.gTried=true; const host=wiSub('globe'); if(!host)return null;
   try{if(window.__tcLib){await window.__tcLib('three'); await window.__tcLib('globe')} if(!window.TCGlobe||!window.THREE)throw new Error('הספרייה לא נטענה');
     if(!window.TCGlobe.supported())throw new Error('הדפדפן לא תומך בגרפיקה תלת־ממדית (WebGL)');
-    WIMP.G=window.TCGlobe.create(host,{label:'גלובוס: האירועים והקשרים שלהם לתיק',onPick:wiPick,onLevel:wiLevel,onZoom:wiZoomShow,onLost:()=>{WIMP.gFail='הגרפיקה של הגלובוס נעצרה בדפדפן. רענון הדף יחזיר אותה; בינתיים מוצגת המפה השטוחה.'; WIMP.view='flat'; wiFlat()}})}
+    WIMP.G=window.TCGlobe.create(host,{label:'גלובוס: האירועים והקשרים שלהם לתיק',onPick:wiPick,onLevel:wiLevel,onZoom:wiZoomShow,onDeep:wiDeep,onLost:()=>{WIMP.gFail='הגרפיקה של הגלובוס נעצרה בדפדפן. רענון הדף יחזיר אותה; בינתיים מוצגת המפה השטוחה.'; WIMP.view='flat'; wiFlat()}})}
   catch(e){WIMP.gFail='הגלובוס לא זמין כאן ('+(e.message||e)+'). מוצגת המפה השטוחה במקומו.'; WIMP.view='flat'; wiFlat()}
   wiRender(); return WIMP.G}
 function wiOpen(){
@@ -19214,13 +19216,13 @@ function wiGlobeData(){
   // the events by place: three or more in one cell of four degrees are one point until the viewer is near
   const cells=new Map(); for(const e of E){if(!e.loc)continue; const k=Math.round(e.loc.lat/4)+','+Math.round(e.loc.lon/4); if(!cells.has(k))cells.set(k,[]); cells.get(k).push(e)}
   WIMP.clu={}; const nLab=near?(small?6:12):(small?3:6), selK=WIMP.sel&&WIMP.sel.t==='ev'?WIMP.sel.k:null;
-  for(const [ck,M] of cells){if(M.length>=3&&!near){const la=M.reduce((t,e)=>t+e.loc.lat,0)/M.length, lo=M.reduce((t,e)=>t+e.loc.lon,0)/M.length, id='c:'+ck, crit=M.some(e=>e.level==='crit'); WIMP.clu[ck]=M.map(e=>e.k);
+  for(const [ck,M] of cells){if(M.length>=3&&!near){const la=M.reduce((t,e)=>t+e.loc.lat,0)/M.length, lo=M.reduce((t,e)=>t+e.loc.lon,0)/M.length, id='c:'+ck; WIMP.clu[ck]=M.map(e=>e.k);
       for(const e of M)place.set('ev:'+e.k,{lat:la,lon:lo});
-      pts.push({id,kind:'cluster',lat:la,lon:lo,color:crit?'#f59e0b':'#fde68a',size:1.7+Math.min(1,M.length/8),halo:'ev',label:{cls:'ev cl',priority:45,aria:`${M.length} אירועים ב${M[0].loc.name||'מקום אחד'}`,html:`<b>${M.length} אירועים</b><small>${esc(M[0].loc.name||'')} · לחיצה מקרבת</small>`}})}
+      pts.push({id,kind:'cluster',lat:la,lon:lo,color:wiVolC(M.find(e=>wiVol(e)==='mega')||M.find(e=>wiVol(e)==='mid')||M[0]),size:1.7+Math.min(1,M.length/8),halo:'ev',label:{cls:'ev cl',priority:45,aria:`${M.length} אירועים ב${M[0].loc.name||'מקום אחד'}`,html:`<b>${M.length} אירועים</b><small>${esc(M[0].loc.name||'')} · לחיצה מקרבת</small>`}})}
     else for(const e of M)place.set('ev:'+e.k,jit(e.loc.lat,e.loc.lon))}
   E.forEach((e,i)=>{if(!e.loc)return; const p=place.get('ev:'+e.k), ek=e.k, inClu=Object.values(WIMP.clu).some(Ks=>Ks.includes(ek));
     const far=all&&!e.mine;   // an event of the world that reaches no asset of the viewer: smaller, and lit only when critical
-    if(!inClu)pts.push({id:'e:'+ek,kind:'event',lat:p.lat,lon:p.lon,color:e.level==='crit'?'#f59e0b':far&&e.level!=='imp'?'#a8b3c7':'#fde68a',size:far?0.8+0.25*(+e.s||1):1+0.35*(+e.s||1),group:ek,halo:far?(e.level==='crit'||i<nLab?'ev':'none'):e.level==='crit'||e.level==='imp'||i<nLab?'ev':'none',
+    if(!inClu)pts.push({id:'e:'+ek,kind:'event',lat:p.lat,lon:p.lon,color:wiVolC(e),size:far?0.8+0.25*(+e.s||1):1+0.35*(+e.s||1),group:ek,halo:far?(e.level==='crit'||i<nLab?'ev':'none'):e.level==='crit'||e.level==='imp'||i<nLab?'ev':'none',
       label:i<nLab||ek===selK||(WIMP.time==='now'&&wiNewOf(e)&&!far)?{cls:'ev'+(WIMP.time==='now'&&wiNewOf(e)?' fresh':''),priority:ek===selK?100:WIMP.time==='now'&&wiNewOf(e)?65:(all&&e.mine?55:40)-i,html:`<b>${esc(e.he)}</b><small>${esc(WI_CAT[e.cat]||'')}${e.past?' · '+esc(wiDay(e.day)):e.last?' · '+esc(wiAgo(e.last)):''}${all&&e.mine?' · נוגע לתיק':''}</small>`}:{cls:'ev',priority:2,quiet:true,html:`<b>${esc(e.he)}</b>`}});
     const seenArc=new Set(), arc=(a,b,dir,dashed,id,tag,direct)=>{if(!a||!b||close(a,b))return; if(lm==='direct'&&!direct)return; const o=seenArc.has(id)?arcs.find(x=>x.id===ek+'|'+id):null; if(o){if(tag&&o.tags&&!o.tags.includes(tag))o.tags.push(tag); return} seenArc.add(id);
       arcs.push({id:ek+'|'+id,from:a,to:b,color:WI_COL[dir]||WI_COL.unclear,dashed,group:ek,tags:tag?[tag]:null,quiet:lm==='focus',dr:!!direct,lift:(arcs.length%3)*0.03,alpha:0.95})};
@@ -19589,14 +19591,19 @@ async function wiFix(body,btn){if(btn)btn.disabled=true; WIMP.admMsg='';
 function wiFromLegacy(kind,key){WIMP.legacy=true; if(kind==='ev'&&WIMP.time==='now'&&(WIMP.view==='globe'||WIMP.view==='flat')&&wiR()){const e=WIMP.me&&(WIMP.me.events||[]).find(x=>x.k===key); if(e){WIMP.mode='me'; WIMP.legacy=false; wiSelect({t:'ev',k:key}); return true}} return false}
 const wiScrollEl=()=>WIMP.legacy?$('ixMap'):$('wiStage');
 // the globe opens facing the portfolio: the middle of the holdings' places, by their weight (once per view and mode)
-function wiHome(force){const G=wiR(), d=wiD(); if(!G||!d)return; const key=WIMP.mode+'|'+WIMP.view+'|'+WIMP.time; if(!force&&WIMP.homed===key)return;
+function wiHome(force){const G=wiR(), d=wiD(); if(!G||!d)return; const key=WIMP.mode+'|'+WIMP.view+'|'+WIMP.time;
+  if(WIMP.deep&&WIMP.view==='flat'){const c=WIMP.deep; WIMP.deep=null; WIMP.homed=key; G.focus(c.lat,c.lon,c.z); return}
+  if(!force&&WIMP.homed===key)return;
   const L=WIMP.mode==='me'?wiAssets().filter(a=>a.loc).map(a=>({lat:a.loc.lat,lon:a.loc.lon,w:Math.max(1,a.w||1)})):((d.events||[]).filter(e=>e.loc).slice(0,40).map(e=>({lat:e.loc.lat,lon:e.loc.lon,w:1})));
   if(!L.length)return; WIMP.homed=key; let x=0,y=0,z=0,W=0; for(const p of L){const la=p.lat*Math.PI/180, lo=p.lon*Math.PI/180; x+=Math.cos(la)*Math.cos(lo)*p.w; y+=Math.cos(la)*Math.sin(lo)*p.w; z+=Math.sin(la)*p.w; W+=p.w}
   const lat=Math.atan2(z,Math.hypot(x,y))*180/Math.PI, lon=Math.atan2(y,x)*180/Math.PI; G.focus(Math.max(-35,Math.min(50,lat)),lon,'fit')}
-function wiSetView(v){if(v===WIMP.view)return; const was=WIMP.view; WIMP.view=v; WIMP.legacy=false; if(v!=='hist')try{localStorage.setItem('tr_wiview',v)}catch(e){}
+// 7.12 (the owner: "ממש זום אין לתוך המפה"): closer than the globe can go, the same place on the flat map, as close as the
+// globe was (it takes about 136 degrees of latitude at ×1); the view chosen on this device stays the globe
+function wiDeep(c){WIMP.deep={lat:c.lat,lon:c.lon,z:Math.min(40,Math.max(2,136/Math.max(1,c.span)))}; wiSetView('flat',true)}
+function wiSetView(v,auto){if(v===WIMP.view)return; const was=WIMP.view; WIMP.view=v; WIMP.legacy=false; if(v!=='hist'&&!auto)try{localStorage.setItem('tr_wiview',v)}catch(e){}
   WIMP.net.sig=''; WIMP.net.pick=null; WIMP.net.pickH='';
   if(v==='hist'){wiRender(); wiHistEnter(); return}
-  wiRender(); if(v==='net')return; if(wiR()){wiR()._sig=null; wiRender(); wiSelApply(true)} else wiViz()}
+  wiRender(); if(v==='net')return; if(wiR()){wiR()._sig=null; wiRender(); wiSelApply(!auto)} else wiViz()}
 
 document.addEventListener('click',ev=>{const t=ev.target; if(!t||!t.closest||!t.closest('#wi,#wiSheet'))return;
   if(t.closest('[data-wireset]')){wiReset(); return}
@@ -21373,6 +21380,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.15',at:'2026-12-07',k:'change',t:'מפת ההשפעה: זום עמוק, ואירוע לפי הצבע שלו',d:'במפה אפשר להתקרב עד פי 40, והגבולות נשארים חדים. הנקודות של האירועים לא גדלות כשמתקרבים, כך שהן לא מסתירות את המפה. בגלובוס, קירוב מעבר לקצה עובר לבד למפה באותו מקום. הצבע של אירוע הוא העוצמה שלו: מגה אירוע באדום, בינוני בכתום, שגרתי בצהוב.',go:'nx'},
   {v:'2026-12-07.14',at:'2026-12-07',k:'change',t:'פחות התראות: רק מה שבאמת נוגע לתיק',d:'היו 150 התראות בשישה ימים. רובן נוצרו מכותרת שאף אחד לא קרא, רק כי שם של מניה שלך הופיע בה, או מידיעה על חברה כלשהי שנוגעת לתיק רק דרך קרן מדד רחבה (כמו SPY או VOO). התראות כאלה כבר לא נוצרות, והקיימות ירדו מהרשימה. הידיעות עצמן נשארות בחדשות. התראות "חשובה" ו"קריטית", עדכונים על חברה שבתיק ואירועים שבחרת לעקוב אחריהם נשארים כמו שהיו.',go:'news'},
   {v:'2026-12-07.13',at:'2026-12-07',k:'change',t:'הרשימה המלאה של ההתראות: שורה לכל התראה',d:'ב"לכל ההתראות" כל התראה הוצגה פתוחה במלואה, עם כל ההסברים והכפתורים, כך שהרשימה הייתה ארוכה מאוד. עכשיו כל התראה היא שורה אחת: הכותרת, הרמה, על מי היא משפיעה ומתי. לחיצה על שורה פותחת את ההתראה המלאה, ו"הבא" שם עובר להתראה הבאה ברשימה.',go:'news'},
   {v:'2026-12-07.12',at:'2026-12-07',k:'add',t:'פתיחה למסך החדשות',d:'כשנכנסים לחדשות, הסמל שלהן מצטייר כמו בפתיחת האתר: הטבעות, ואז החץ שיוצא מהמרכז. בכל כניסה לחדשות; הקשה או מקש מדלגים, ועם "פחות תנועה" אין פתיחה.',go:'news'},
