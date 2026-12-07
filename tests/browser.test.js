@@ -5643,10 +5643,12 @@ test('7.12 the phone\'s home swipes between four cards: the value, פיזור, �
     const {ctx,pg}=await open(W,{home:null});
     const r=await pg.evaluate(()=>{const s=document.getElementById('ovSw'), ot=document.getElementById('ovTabs');
       return {cards:[...s.children].filter(c=>!c.hidden&&c.offsetParent).map(c=>c.id||c.className), h:[...new Set([...s.children].map(c=>Math.round(c.getBoundingClientRect().height)))].length,
-        slices:document.querySelectorAll('#ovSlMix .hp-s').length, st:document.getElementById('ovSlSt').textContent, sq:document.querySelectorAll('#ovHeat .ht').length, links:document.querySelectorAll('#ovSw .ovsl [data-sec],#ovSw .ovsl [tabindex]').length,
+        slices:document.querySelectorAll('#ovSlMix .hp-s').length, st:document.getElementById('ovSlSt').textContent, stName:document.getElementById('ovSlSt').getAttribute('aria-label'), stBox:document.querySelectorAll('#ovSlSt .sx-box .sx-r').length, sq:document.querySelectorAll('#ovHeat .ht').length, links:document.querySelectorAll('#ovSw .ovsl [data-sec],#ovSw .ovsl [tabindex]').length,
         pills:[...ot.children].filter(b=>b.offsetParent).map(b=>b.textContent.trim()), fit:ot.scrollWidth<=ot.clientWidth+1, here:ot.querySelector('.ov-here').dataset.tab}});
     assert.deepEqual(r.cards,['worth','ovSlMix','ovSlSt','ovSlPf']); assert.equal(r.h,1,'the four cards stand at one height');
-    assert.ok(r.slices>=2,'the pie: '+r.slices); assert.match(r.st,/מי הזיז את התיק/); assert.match(r.st,/ניירות עלו/,'7.12: how many rose and fell'); assert.ok(r.sq>=2,'the heat map: '+r.sq); assert.equal(r.links,0,'no links of their own inside a card');
+    assert.ok(r.slices>=2,'the pie: '+r.slices); assert.match(r.st,/מי הזיז את התיק/); assert.match(r.st,/ניירות עלו/,'7.12: how many rose and fell');
+    // 7.12 (the owner: "כאילו מישהו כתב שורה אחר שורה"): who moved it in a box of its own, and the card's name says the day's move in words
+    assert.ok(r.stBox>=1,'the movers in their box: '+r.stBox); assert.match(r.stName,/^מה קורה בתיק: ביום המסחר האחרון התיק (עלה|ירד) [\d.]+%\. לפתוח את המסך המלא$/,r.stName); assert.ok(r.sq>=2,'the heat map: '+r.sq); assert.equal(r.links,0,'no links of their own inside a card');
     assert.deepEqual(r.pills,['סקירה','פיזור','מה קורה בתיק','התיק שלי']); assert.ok(r.fit,'the four pills in one row at '+W+'px'); assert.equal(r.here,'overview');
     // 7.12 (the owner chose "חץ בצד הכרטיס"): an arrow at the card's side, 44px, named by the card it leads to; none back on the first
     const ar=()=>pg.evaluate(()=>['ovSwN','ovSwP'].map(id=>{const b=document.getElementById(id), r=b.getBoundingClientRect(); return {on:!b.hidden&&!!b.offsetParent,w:Math.round(r.width),h:Math.round(r.height),l:b.getAttribute('aria-label')}}));

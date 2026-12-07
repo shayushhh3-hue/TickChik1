@@ -4096,10 +4096,7 @@ html body.home-clean[data-page="overview"] #ovTabs>button:not(#_#_#_#_){padding-
 .ovsl .os-i{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px}
 .ovsl .os-i i{flex:none;width:12px;height:12px;border-radius:4px}
 .ovsl .os-i .hp-n{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ovsl .os-m,.ovsl .os-k,.ovsl .os-mk{font-size:13px;color:var(--ink2)}
-.ovsl .os-v{font-size:26px;font-weight:600;line-height:1.15} .ovsl .os-v .os-p{font-size:15px;font-weight:500}
-.ovsl .st-mv .os-r{display:grid;grid-template-columns:24px minmax(44px,auto) 64px minmax(40px,1fr) auto;align-items:center;gap:8px}
-.ovsl .st-mv .os-r>.n:last-child{font-weight:600;font-size:14px;text-align:end;min-width:64px}
+.ovsl .os-m,.ovsl .os-k{font-size:13px;color:var(--ink2)}
 .ovsl .os-go{align-self:flex-end;font-size:14px;font-weight:600;color:var(--vio-ink)}
 /* 7.12 (the owner: "תראה את המידע סימטרי ביחס למלבן בכל המלבנים"): each card's parts spread over its whole height, the
    title on top and the way to the screen at the bottom; a pie slice or a name can be pressed; more under פיזור and מה קורה בתיק */
@@ -4115,9 +4112,34 @@ body.home-clean[data-page="overview"] .ovsl:not([hidden]){justify-content:space-
 .ovsl .os-g>span{display:inline-flex;align-items:center;gap:6px} .ovsl .os-g i{flex:none;width:10px;height:10px;border-radius:3px} .ovsl .os-g .over{font-weight:700}
 .ovsl .os-br{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden;background:var(--sunk)}
 .ovsl .os-br i{display:block;height:100%} .ovsl .os-br i.up{background:var(--gain)} .ovsl .os-br i.down{background:var(--loss)} .ovsl .os-br i.fl{background:var(--line)}
-.ovsl .os-ts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.ovsl .os-t{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:12px;background:var(--surface)}
-.ovsl .os-t .os-tk,.ovsl .os-t .os-tp{font-size:12px;color:var(--ink2)} .ovsl .os-t .os-ils{font-size:16px;font-weight:600}
+/* 7.12 (the owner: "הנתונים נראה לא נגישים וזה כאילו מישהו כתב שורה אחר שורה"): מה קורה בתיק in boxes, as the home's
+   summary card: the day's move large on the lavender (as the value) with its percent in a soft pill; who moved it in a
+   white box, the name over its percent, with how many rose and fell at the box's foot; the market and the dollar as white
+   tiles side by side, and the week and the month as tiles. One arrow to a figure (the percent's), the sign on the amount.
+   It stands at the value card's height (the four cards share the tallest one's) */
+#ovSlSt .sx-hero{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+#ovSlSt .sx-hero>.os-ils{font-size:30px;font-weight:700;line-height:1.1;letter-spacing:-.01em}
+#ovSlSt .sx-pill{display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px;font-size:15px;font-weight:600;line-height:1.4}
+#ovSlSt .sx-pill.up{background:var(--ok-bg);color:var(--ok-ink)} #ovSlSt .sx-pill.down{background:var(--crit-bg);color:var(--crit-ink)}
+#ovSlSt .sx-box{display:flex;flex-direction:column;gap:2px;padding:8px 12px 10px;border-radius:14px;background:var(--surface)}
+#ovSlSt .sx-box>.os-k{font-weight:600}
+#ovSlSt .st-mv.sx-mv{gap:0}
+#ovSlSt .sx-r{display:grid;grid-template-columns:24px minmax(64px,auto) minmax(32px,1fr) minmax(60px,auto);align-items:center;gap:10px;min-height:33px;border-top:1px solid var(--line)}
+#ovSlSt .sx-r:first-child{border-top:0}
+#ovSlSt .sx-s{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}
+#ovSlSt .sx-s .n{font-size:12px;font-weight:500}
+#ovSlSt .sx-r>.os-ils{font-size:14px;font-weight:700;text-align:end}
+#ovSlSt .sx-br{display:flex;flex-direction:column;gap:5px;margin-top:2px;padding-top:8px;border-top:1px solid var(--line)}
+#ovSlSt .sx-brk{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600}
+#ovSlSt .sx-brk .sx-fl{color:var(--ink2);font-weight:500}
+#ovSlSt .os-br{height:10px;border-radius:5px}
+#ovSlSt .sx-ts{display:flex;gap:8px}
+#ovSlSt .sx-t{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:1px;padding:5px 8px;border-radius:12px;background:var(--surface)}
+#ovSlSt .sx-tk{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ovSlSt .sx-t>.n:not(.sx-tp){font-size:15px;font-weight:700}
+#ovSlSt .sx-tp{font-size:12px;font-weight:500}
+#ovSlSt .sx-tl{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px}
+#ovSlSt .sx-tl>.os-ils{font-size:15px;font-weight:700}
 /* 7.12 (the owner: "תקטין את הכיתוב ותצמצם את הרווחים מעט מעט, ואז תגדיל יותר את הדיאגרמת עוגה"): on פיזור the words and
    gaps a little smaller, and the pie takes the card's free height instead of gaps between the parts; the names stay 44px */
 body.home-clean[data-page="overview"] #ovSlMix:not([hidden]){gap:6px}
@@ -8090,17 +8112,20 @@ function ovSlides(m){const a=$('ovSlMix'), b=$('ovSlSt'); if(!a||!b)return; OVPI
     setH(a,`<span class="os-h"><b>פיזור</b><span>ממה התיק מורכב</span></span><svg class="hpie-svg os-pie${OVPIE_SEL?' sel':''}" viewBox="-8 -8 216 216" aria-hidden="true" focusable="false">${hpieSvgH(I.items,I.tot,OVPIE_SEL)}</svg><span class="os-l">${top.map(it=>`<button type="button" class="os-i" data-hpie="${esc(it.key)}" aria-pressed="${OVPIE_SEL===it.key}"><i style="background:${it.col}" aria-hidden="true"></i><span class="hp-n" dir="auto">${esc(it.name)}</span><span class="n">${pct(it.f*100)}</span></button>`).join('')}</span>${grp}<span class="os-f">${more>0?`<span class="os-m">ועוד ${more}</span>`:'<span></span>'}<button type="button" class="os-go">לפיזור המלא ‹</button></span>`);
     if(fk){const x=[...a.querySelectorAll('button[data-hpie]')].find(e=>e.dataset.hpie===fk); if(x&&x!==document.activeElement)try{x.focus({preventScroll:true})}catch(e){}}}
   let W=null; try{W=whyMove(m,Q,P,S.rules||{})}catch(e){} b.hidden=!W; if(!W)return;
-  const ar=v=>v>0?'▲ ':v<0?'▼ ':'', mA=v=>`<span class="n os-ils ${v>=0?'up':'down'}">${ar(v)}${sgn(v)}</span>`, pA=v=>`<span class="n ${v>=0?'up':'down'}">${ar(v)}${esc(spct(v,2))}</span>`;
+  const ar=v=>v>0?'▲ ':v<0?'▼ ':'', mA=(v,a)=>`<span class="n os-ils ${v>=0?'up':'down'}">${a?ar(v):''}${sgn(v)}</span>`, pA=v=>`<span class="n ${v>=0?'up':'down'}">${ar(v)}${esc(spct(v,2))}</span>`;
   const it=W.items.slice(0,5), mx=Math.max(...it.map(i=>Math.abs(i.ils)))||1; let B={none:true}; try{B=stateBench(m,Q)}catch(e){}
   // 7.12 (the owner: "ב- מה קורה בתיק... גם תוסיף במלבן שלו למטה עוד דברים"): how many rose and fell, the dollar, and the
   // last week and month without deposits (periodMove, as the full screen's "שבוע" and "חודש"; left out when the deposits
   // of the period are not known, so a deposit is never shown as a gain)
   const br=W.breadth||{n:0}, fx=W.fx&&!W.fx.unknown&&W.fx.to>0?W.fx:null; let T=[];
   try{const dn=HS?depTotal():null; T=[['שבוע',7],['חודש',30]].map(([l,d])=>{const k=stateKey(DY,d), M=k?periodMove(m,DY,k,Q.usdIls,dn):null; if(!M||M.change==null||M.dep==null||!(M.vThen>0))return '';
-    const v=M.change-M.dep, p=v/M.vThen*100; return `<span class="os-t"><span class="os-tk">${l} · מ-${esc(dmy(k))}</span>${mA(v)}<span class="n os-tp ${p>=0?'up':'down'}">${esc(spct(p,2))}</span></span>`}).filter(Boolean)}catch(e){T=[]}
-  const brH=br.n>=2?`<span class="os-b"><span class="os-k">${br.up===1?'נייר אחד עלה':br.up+' ניירות עלו'} · ${br.down===1?'אחד ירד':br.down+' ירדו'}${br.flat?' · '+br.flat+' בלי שינוי':''}</span><span class="os-br" aria-hidden="true">${[['up',br.up],['fl',br.flat],['down',br.down]].filter(x=>x[1]>0).map(([c,v])=>`<i class="${c}" style="width:${(v/br.n*100).toFixed(1)}%"></i>`).join('')}</span></span>`:'';
-  const mkH=[B.none?'':`<span class="os-mk">השוק: ${[B.us?`<bdi>${esc(B.us.name)}</bdi> ${pA(B.us.pct)}`:'',B.il?`<bdi>${esc(B.il.name)}</bdi> ${pA(B.il.pct)}`:''].filter(Boolean).join(' · ')}</span>`,fx?`<span class="os-mk">הדולר: <span class="n">₪${fx.to.toFixed(3)}</span> ${pA(fx.pct)}</span>`:''].filter(Boolean).join('');
-  setH(b,`<span class="os-h"><b>מה קורה בתיק</b><span>יום המסחר האחרון</span></span>${W.has?`<span class="os-v">${mA(W.ils)} <span class="os-p">${pA(W.pct)}</span></span>`:'<span class="os-m">אין שינוי יומי: חסרים מחירי סגירה קודמים.</span>'}${it.length?`<span class="os-b"><span class="os-k">מי הזיז את התיק</span><span class="st-mv">${it.map(i=>`<span class="os-r">${logoHtml(i.sym)}<b class="sym">${esc(lab(i.sym))}</b><span class="n mv-p ${i.pct>=0?'up':'down'}">${esc(spct(i.pct,2))}</span><span class="mv-b" aria-hidden="true"><i class="${i.ils>=0?'up':'down'}" style="width:${Math.max(4,Math.abs(i.ils)/mx*100).toFixed(1)}%"></i></span>${mA(i.ils)}</span>`).join('')}</span></span>`:''}${mkH?`<span class="os-b">${mkH}</span>`:''}${brH}${T.length?`<span class="os-b"><span class="os-k">לאורך זמן, בלי הפקדות</span><span class="os-ts">${T.join('')}</span></span>`:''}<span class="os-go">למסך המלא ‹</span>`)}
+    const v=M.change-M.dep, p=v/M.vThen*100; return `<span class="sx-t"><span class="sx-tk">${l} · מ-${esc(dmy(k))}</span><span class="sx-tl">${mA(v,1)}<span class="n sx-tp ${p>=0?'up':'down'}">${esc(spct(p,2))}</span></span></span>`}).filter(Boolean)}catch(e){T=[]}
+  const brH=br.n>=2?`<span class="sx-br"><span class="sx-brk"><span class="up">▲ ${br.up===1?'נייר אחד עלה':br.up+' ניירות עלו'}</span>${br.flat?`<span class="sx-fl">${br.flat} בלי שינוי</span>`:''}<span class="down">${br.down===1?'אחד ירד':br.down+' ירדו'} ▼</span></span><span class="os-br" aria-hidden="true">${[['up',br.up],['fl',br.flat],['down',br.down]].filter(x=>x[1]>0).map(([c,v])=>`<i class="${c}" style="width:${(v/br.n*100).toFixed(1)}%"></i>`).join('')}</span></span>`:'';
+  const tl=(k,v)=>`<span class="sx-t"><span class="sx-tk">${k}</span>${v}</span>`;
+  const mkT=[!B.none&&B.us?tl(`<bdi>${esc(B.us.name)}</bdi>`,pA(B.us.pct)):'',!B.none&&B.il?tl(`<bdi>${esc(B.il.name)}</bdi>`,pA(B.il.pct)):'',fx?tl(`דולר <span class="n">₪${fx.to.toFixed(3)}</span>`,pA(fx.pct)):''].filter(Boolean);
+  // the card is one button: its name says the day's move in words (the amount stays out, as the page can hide amounts)
+  b.setAttribute('aria-label',`מה קורה בתיק: ${W.has?`ביום המסחר האחרון התיק ${W.pct>=0?'עלה':'ירד'} ${Math.abs(W.pct).toFixed(2)}%`:'אין שינוי יומי'}. לפתוח את המסך המלא`);
+  setH(b,`<span class="os-h"><b>מה קורה בתיק</b><span>יום המסחר האחרון</span></span>${W.has?`<span class="sx-hero">${mA(W.ils)}<span class="n sx-pill ${W.pct>=0?'up':'down'}">${ar(W.pct)}${esc(spct(W.pct,2))}</span></span>`:'<span class="os-m">אין שינוי יומי: חסרים מחירי סגירה קודמים.</span>'}${it.length||brH?`<span class="sx-box">${it.length?`<span class="os-k">מי הזיז את התיק</span><span class="st-mv sx-mv">${it.map(i=>`<span class="sx-r">${logoHtml(i.sym)}<span class="sx-s"><b class="sym">${esc(lab(i.sym))}</b>${pA(i.pct)}</span><span class="mv-b" aria-hidden="true"><i class="${i.ils>=0?'up':'down'}" style="width:${Math.max(4,Math.abs(i.ils)/mx*100).toFixed(1)}%"></i></span>${mA(i.ils)}</span>`).join('')}</span>`:''}${brH}</span>`:''}${mkT.length?`<span class="sx-ts">${mkT.join('')}</span>`:''}${T.length?`<span class="os-b"><span class="os-k">לאורך זמן, בלי הפקדות</span><span class="sx-ts">${T.join('')}</span></span>`:''}<span class="os-go">למסך המלא ‹</span>`)}
 // a slice or a name on the פיזור card is taken here, before the card's own tap (data-tab) opens the screen
 // 7.12 (the owner: "אם נוגעים מחוץ לעיגול זה חוזר לסכום של סך הכול"): with a slice chosen, a tap anywhere else (the card, or
 // outside it) brings back the value of the whole; on the card it does only that, elsewhere the tap goes on as usual, and
@@ -21789,6 +21814,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.49',at:'2026-12-07',k:'change',t:'בדף הבית: "מה קורה בתיק" מסודר בקופסאות',d:'הכרטיס "מה קורה בתיק" כבר לא שורות טקסט אחת אחרי השנייה. השינוי של היום גדול למעלה, והאחוז לידו בתווית צבעונית. מי הזיז את התיק בקופסה לבנה: שם הנייר והאחוז שלו, פס לפי הגודל והסכום, ומתחת כמה ניירות עלו וכמה ירדו. השוק והדולר באריחים זה לצד זה, והשבוע והחודש (בלי הפקדות) באריחים מתחת.',go:'ov'},
   {v:'2026-12-07.48',at:'2026-12-07',k:'add',t:'תבניות שחוזרות: גם מחברות קטנות',d:'אירועים נדירים (התראה על מחיקה מהמסחר, איחור בדוח, תיקון דוחות, החלפת רואה חשבון, פריצת סייבר, פיטורים, מחיקת שווי) נאספים עכשיו מכל השוק האמריקאי, לא רק מ-400 הגדולות, כדי שיהיו להם הרבה יותר מקרים. חברות שכבר לא נסחרות לא נכללות. מתמלא בלילות הקרובים.',go:'nx'},
   {v:'2026-12-07.47',at:'2026-12-07',k:'change',t:'לוגואים מרובעים בדף הבית',d:'ברשימת הניירות בדף הבית, הלוגו של כל נייר הוא עכשיו ריבוע עם פינות מעוגלות, כמו במחקר ובשאר האתר, ולא עיגול.',go:'ov'},
   {v:'2026-12-07.46',at:'2026-12-07',k:'add',t:'דף המניה: חצים למעבר בין הלשוניות',d:'בטלפון, בדף של מניה, שני חצים בצדי מלבן המחיר, כמו בכרטיס של דף הבית: השמאלי עובר ללשונית הבאה (החברה, דוח, אנליסטים, חדשות), הימני לקודמת. ההחלקה לצד עובדת כמו קודם.',go:'srch'},
