@@ -3642,7 +3642,8 @@ test('9.11 a security\'s page: "לקנייה" / "למכירה" open a small box 
   const P0=store.getDoc('portfolio/main').data, H0=store.getDoc('history/main');
   try{const {ctx,pg}=await open(390); await tab(pg,'search'); await pg.waitForTimeout(600);
     await pg.fill('#sq','MSFT'); await pg.waitForTimeout(700); await pg.click('#sqRes [data-open="MSFT"]'); await pg.waitForSelector('#secPage [data-sectrade]',{timeout:10000});
-    assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#secPage [data-sectrade]')].map(b=>b.textContent)),['לקנייה','למכירה']);
+    assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#secPage [data-sectrade]')].map(b=>b.textContent)),['לרשום קנייה','לרשום מכירה']);   /* 7.12: the words say it records */
+    assert.ok(await pg.evaluate(()=>{const [b,s]=[...document.querySelectorAll('#secPage [data-sectrade]')].map(getComputedStyle); return b.color===s.color&&b.borderTopColor===s.borderTopColor}),'7.12: buy and sell look the same (no green / red, which read as an order)');
     const px=store.getDoc('quotes/latest').data.prices.MSFT, q0=P0.positions.filter(p=>p.sym==='MSFT').reduce((a,p)=>a+ +p.qty,0);
     await pg.click('#secPage [data-sectrade="sell"]'); await pg.waitForSelector('#trBox:not([hidden]) #trQty');
     assert.equal(await pg.evaluate(()=>document.body.dataset.page),'search','stays on the page');
