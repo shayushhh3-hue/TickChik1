@@ -16,6 +16,8 @@ var CITIES=[[139.69,35.68,4],[77.21,28.61,4],[121.47,31.23,4],[-46.63,-23.55,4],
   [28.05,-26.20,2],[18.42,-33.92,1],[31.03,-29.86,1],[36.82,-1.29,1],[39.27,-6.79,1],[32.58,0.35,1],[38.74,9.03,1],[32.56,15.50,1],[13.19,32.89,1],[10.18,36.81,1],[3.06,36.75,1],[-7.59,33.57,2],[-6.83,34.02,1],[-17.47,14.72,1],[-4.03,5.36,1],[-0.19,5.60,1],[7.40,9.08,1],[8.52,12.00,1],[15.27,-4.32,2],[13.23,-8.84,1],[29.92,31.20,1],[31.02,-17.83,1],[47.52,-18.91,1],[30.06,-1.95,1]];
 
 var D2R=Math.PI/180;
+// 7.12 (the owner: "המפה היא כזה של מצב לילה", option א): by day the land is white on a lavender sea, without lights and stars
+function day(){return document.documentElement.getAttribute('data-theme')!=='dark'}
 function v3(T,lat,lon,r){var p=(90-lat)*D2R, t=(lon+180)*D2R; return new T.Vector3(-r*Math.sin(p)*Math.cos(t),r*Math.cos(p),r*Math.sin(p)*Math.sin(t))}
 // TopoJSON: the arcs decoded once (quantized and delta-encoded), the rings of every country
 function decodeArcs(topo){var tr=topo.transform, sx=tr?tr.scale[0]:1, sy=tr?tr.scale[1]:1, tx=tr?tr.translate[0]:0, ty=tr?tr.translate[1]:0;
@@ -25,22 +27,22 @@ function polys(topo){var A=decodeArcs(topo), out=[];
   topo.objects.countries.geometries.forEach(function(g){var P=g.type==='Polygon'?[g.arcs]:g.type==='MultiPolygon'?g.arcs:[]; P.forEach(function(rs){out.push({id:g.id,name:(g.properties||{}).name||'',rings:rs.map(ring)})})});
   return out}
 // the earth's two maps, drawn once: the colours (oceans, land, borders, a faint grid) and the lights
-var MAPS=null;
-function maps(W){if(MAPS&&MAPS.W===W)return MAPS; var H=W/2, P=polys(TOPO);
+var MAPS={};
+function maps(W){var dy=day(), key=W+(dy?'d':'n'); if(MAPS[key])return MAPS[key]; var H=W/2, P=polys(TOPO);
   var c=document.createElement('canvas'); c.width=W; c.height=H; var g=c.getContext('2d');
-  var oc=g.createLinearGradient(0,0,0,H); oc.addColorStop(0,'#0a0d2e'); oc.addColorStop(0.5,'#0d1440'); oc.addColorStop(1,'#0a0d2e'); g.fillStyle=oc; g.fillRect(0,0,W,H);
+  var oc=g.createLinearGradient(0,0,0,H); oc.addColorStop(0,'#0a0d2e'); oc.addColorStop(0.5,'#0d1440'); oc.addColorStop(1,'#0a0d2e'); g.fillStyle=dy?'#E6E1FA':oc; g.fillRect(0,0,W,H);
   var X=function(lon){return (lon+180)/360*W}, Y=function(lat){return (90-lat)/180*H};
-  g.strokeStyle='rgba(140,130,255,0.07)'; g.lineWidth=1; for(var lo=-180;lo<=180;lo+=15){g.beginPath(); g.moveTo(X(lo),0); g.lineTo(X(lo),H); g.stroke()} for(var la=-75;la<=75;la+=15){g.beginPath(); g.moveTo(0,Y(la)); g.lineTo(W,Y(la)); g.stroke()}
+  g.strokeStyle=dy?'rgba(124,58,237,0.07)':'rgba(140,130,255,0.07)'; g.lineWidth=1; for(var lo=-180;lo<=180;lo+=15){g.beginPath(); g.moveTo(X(lo),0); g.lineTo(X(lo),H); g.stroke()} for(var la=-75;la<=75;la+=15){g.beginPath(); g.moveTo(0,Y(la)); g.lineTo(W,Y(la)); g.stroke()}
   function path(rings){g.beginPath(); rings.forEach(function(r){var last=null; r.forEach(function(p,k){var x=X(p[0]), y=Y(p[1]); if(k===0||last!==null&&Math.abs(p[0]-last)>180)g.moveTo(x,y); else g.lineTo(x,y); last=p[0]}); g.closePath()})}
-  g.fillStyle='#1b2358'; P.forEach(function(p){path(p.rings); g.fill('evenodd')});
-  g.strokeStyle='rgba(167,150,255,0.30)'; g.lineWidth=Math.max(0.6,W/4096); P.forEach(function(p){path(p.rings); g.stroke()});
+  g.fillStyle=dy?'#FFFFFF':'#1b2358'; P.forEach(function(p){path(p.rings); g.fill('evenodd')});
+  g.strokeStyle=dy?'rgba(124,58,237,0.40)':'rgba(167,150,255,0.30)'; g.lineWidth=Math.max(0.6,W/4096); P.forEach(function(p){path(p.rings); g.stroke()});
   // the lights: a warm glow per city, a few smaller ones around the big ones (a fixed seed: the same picture every time)
   var l=document.createElement('canvas'); l.width=W; l.height=H; var q=l.getContext('2d'); q.fillStyle='#000'; q.fillRect(0,0,W,H); q.globalCompositeOperation='lighter';
   var seed=7; function rnd(){seed=(seed*16807)%2147483647; return seed/2147483647}
   function glow(x,y,r,a){var gr=q.createRadialGradient(x,y,0,x,y,r); gr.addColorStop(0,'rgba(255,255,255,'+a+')'); gr.addColorStop(0.35,'rgba(255,255,255,'+(a*0.45)+')'); gr.addColorStop(1,'rgba(255,255,255,0)'); q.fillStyle=gr; q.fillRect(x-r,y-r,r*2,r*2)}
   var k=W/2048;
-  CITIES.forEach(function(cv){var x=X(cv[0]), y=Y(cv[1]), w=cv[2]; glow(x,y,(3+w*2.2)*k,0.55+w*0.1); for(var i=0;i<w*5;i++){var a=rnd()*6.283, d=(2+rnd()*(4+w*4))*k; glow(x+Math.cos(a)*d,y+Math.sin(a)*d*0.8,(1.2+rnd()*1.8)*k,0.25+rnd()*0.3)}});
-  MAPS={W:W,map:c,lights:l}; return MAPS}
+  if(!dy)CITIES.forEach(function(cv){var x=X(cv[0]), y=Y(cv[1]), w=cv[2]; glow(x,y,(3+w*2.2)*k,0.55+w*0.1); for(var i=0;i<w*5;i++){var a=rnd()*6.283, d=(2+rnd()*(4+w*4))*k; glow(x+Math.cos(a)*d,y+Math.sin(a)*d*0.8,(1.2+rnd()*1.8)*k,0.25+rnd()*0.3)}});
+  return MAPS[key]={W:W,map:c,lights:l}}
 
 // 24.11 (the owner: "the countries' names only when zooming in"): one point per country (the middle of its largest land),
 // its name in Hebrew where the site has one; shown only when the viewer is close, the larger countries first, never over a
@@ -88,19 +90,19 @@ function create(host,opts){
   function inTo(d){var m=nearD(); if(d<m&&S.dist<=m*1.005&&opts.onDeep&&performance.now()-deepT>1500){deepT=performance.now(); try{opts.onDeep({lat:S.rx/D2R,lon:((-S.ry/D2R-90)%360+540)%360-180,span:2*(S.dist-1)*Math.tan(cam.fov*D2R/2)/D2R})}catch(e){}} return clampD(d)}
   // the earth
   var M=maps(small?1536:2048), tex=new T.CanvasTexture(M.map), ltex=new T.CanvasTexture(M.lights); tex.anisotropy=Math.min(4,R.capabilities.getMaxAnisotropy());
-  var earthMat=new T.ShaderMaterial({uniforms:{map:{value:tex},lights:{value:ltex},sun:{value:new T.Vector3(-0.55,0.55,0.65).normalize()}},
+  var earthMat=new T.ShaderMaterial({uniforms:{map:{value:tex},lights:{value:ltex},sun:{value:new T.Vector3(-0.55,0.55,0.65).normalize()},day:{value:0}},
     vertexShader:'varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){vUv=uv;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.0);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
-    fragmentShader:'uniform sampler2D map;uniform sampler2D lights;uniform vec3 sun;varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){vec3 b=texture2D(map,vUv).rgb;float l=texture2D(lights,vUv).r;vec3 n=normalize(vN);float d=max(dot(n,sun),0.0);float rim=pow(1.0-max(dot(n,normalize(vV)),0.0),2.6);vec3 c=b*(0.62+0.75*d)+vec3(1.0,0.70,0.36)*l*(1.05-0.45*d)+vec3(0.50,0.38,0.98)*rim*0.6;gl_FragColor=vec4(c,1.0);}'});
+    fragmentShader:'uniform sampler2D map;uniform sampler2D lights;uniform vec3 sun;uniform float day;varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){vec3 b=texture2D(map,vUv).rgb;float l=texture2D(lights,vUv).r;vec3 n=normalize(vN);float d=max(dot(n,sun),0.0);float rim=pow(1.0-max(dot(n,normalize(vV)),0.0),2.6);vec3 c=b*(0.62+0.75*d)+vec3(1.0,0.70,0.36)*l*(1.05-0.45*d)+vec3(0.50,0.38,0.98)*rim*0.6;vec3 cd=mix(b*(0.93+0.07*d),vec3(0.78,0.72,1.0),rim*0.5);gl_FragColor=vec4(mix(c,cd,day),1.0);}'});
   var earth=new T.Mesh(new T.SphereGeometry(1,small?64:96,small?48:64),earthMat); world.add(earth);
   // the atmosphere: a violet rim behind the globe
-  var atm=new T.Mesh(new T.SphereGeometry(1.13,64,48),new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.BackSide,
+  var atm=new T.Mesh(new T.SphereGeometry(1.13,64,48),new T.ShaderMaterial({uniforms:{day:{value:0}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.BackSide,
     vertexShader:'varying vec3 vN;void main(){vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-    fragmentShader:'varying vec3 vN;void main(){float i=pow(max(0.72-dot(vN,vec3(0.0,0.0,1.0)),0.0),2.2);gl_FragColor=vec4(0.48,0.40,1.0,1.0)*i*1.25;}'}));
+    fragmentShader:'uniform float day;varying vec3 vN;void main(){float i=pow(max(0.72-dot(vN,vec3(0.0,0.0,1.0)),0.0),2.2);gl_FragColor=day>0.5?vec4(0.49,0.36,0.93,min(1.0,i*0.32)):vec4(0.48,0.40,1.0,1.0)*i*1.25;}'}));
   scene.add(atm);
   // a few stars
-  (function(){var n=small?260:520, p=new Float32Array(n*3), s=11; function r(){s=(s*16807)%2147483647; return s/2147483647}
+  var stars=(function(){var n=small?260:520, p=new Float32Array(n*3), s=11; function r(){s=(s*16807)%2147483647; return s/2147483647}
     for(var i=0;i<n;i++){var u=r()*2-1, a=r()*6.283, d=18+r()*20, q=Math.sqrt(1-u*u); p[i*3]=q*Math.cos(a)*d; p[i*3+1]=u*d; p[i*3+2]=q*Math.sin(a)*d}
-    var g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(p,3)); scene.add(new T.Points(g,new T.PointsMaterial({color:0xb9b4ff,size:small?0.07:0.06,transparent:true,opacity:0.55,depthWrite:false})))})();
+    var g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(p,3)); var o=new T.Points(g,new T.PointsMaterial({color:0xb9b4ff,size:small?0.07:0.06,transparent:true,opacity:0.55,depthWrite:false})); scene.add(o); return o})();
   // ---- the things on the globe ----
   var marks=new T.Group(), arcsG=new T.Group(); world.add(arcsG); world.add(marks);
   var spriteTex=(function(){var c=document.createElement('canvas'); c.width=c.height=64; var g=c.getContext('2d'), gr=g.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(0.25,'rgba(255,255,255,0.85)'); gr.addColorStop(0.55,'rgba(255,255,255,0.25)'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; g.fillRect(0,0,64,64); return new T.CanvasTexture(c)})();
@@ -115,18 +117,18 @@ function create(host,opts){
     var n=Math.max(24,Math.round(ang*40)), alt=0.025+Math.min(0.2,ang*0.13)+(lift||0)*0.5, pts=[];
     for(var i=0;i<=n;i++){var t=i/n, s=Math.sin(ang), p=new T.Vector3().copy(A).multiplyScalar(Math.sin((1-t)*ang)/s).add(new T.Vector3().copy(B).multiplyScalar(Math.sin(t*ang)/s)); p.normalize().multiplyScalar(1.002+Math.sin(Math.PI*t)*alt); pts.push(p)}
     return new T.TubeGeometry(new T.CatmullRomCurve3(pts),Math.min(96,n*2),(small?0.0072:0.0058)*S.fit/3.4,5,false)}
-  function setData(D){clear(); S.mf=0; D=D||{};
+  function setData(D){clear(); S.mf=0; D=D||{}; var dy=day(), BL=dy?T.NormalBlending:T.AdditiveBlending;
     (D.arcs||[]).forEach(function(a,i){var g=arcGeo(a.from,a.to,a.lift); if(!g)return;
-      var m=new T.ShaderMaterial({uniforms:{color:{value:col(a.color)},time:{value:0},dashed:{value:a.dashed?1:0},alpha:{value:a.alpha==null?0.95:a.alpha},speed:{value:reduce?0:(a.speed||1)}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+      var m=new T.ShaderMaterial({uniforms:{color:{value:col(a.color)},time:{value:0},dashed:{value:a.dashed?1:0},alpha:{value:a.alpha==null?0.95:a.alpha},speed:{value:reduce?0:(a.speed||1)}},transparent:true,depthWrite:false,blending:BL,
         vertexShader:arcMatProto.vertexShader,fragmentShader:arcMatProto.fragmentShader});
       var mesh=new T.Mesh(g,m); mesh.userData={id:a.id,group:a.group||null,base:m.uniforms.alpha.value,quiet:!!a.quiet,tags:a.tags||null}; arcsG.add(mesh); ARCS.push(mesh)});
-    (D.points||[]).forEach(function(p){var pos=v3(T,p.lat,p.lon,1.006), sp=new T.Sprite(new T.SpriteMaterial({map:spriteTex,color:col(p.color),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
+    (D.points||[]).forEach(function(p){var pos=v3(T,p.lat,p.lon,1.006), sp=new T.Sprite(new T.SpriteMaterial({map:spriteTex,color:col(p.color),transparent:true,depthWrite:false,blending:BL}));
       var sz=(p.size||1)*(small?0.05:0.042); sp.scale.set(sz,sz,1); sp.position.copy(pos); marks.add(sp);
       var it={id:p.id,kind:p.kind,lat:p.lat,lon:p.lon,pos:pos,sp:sp,sz:sz,group:p.group||null,quiet:!!p.quiet,off:false}; ITEMS.push(it);
-      if(p.halo&&p.halo!=='none'){var hc=p.halo==='up'?'#22c55e':p.halo==='down'?'#ef4444':p.halo==='ev'?(p.color||'#fde68a'):'#94a3b8';
+      if(p.halo&&p.halo!=='none'){var hc=p.halo==='up'?(dy?'#16a34a':'#22c55e'):p.halo==='down'?(dy?'#dc2626':'#ef4444'):p.halo==='ev'?(p.color||'#fde68a'):dy?'#64748b':'#94a3b8';
         // 22.11: "idle" (the market is closed, or no fresh price): one grey ring that does not move, so a close is never
         // drawn as a move that is happening now
-        for(var k=0;k<(p.halo==='idle'?1:2);k++){var rg=new T.Mesh(new T.RingGeometry(0.018,0.024,48),new T.MeshBasicMaterial({color:col(hc),transparent:true,opacity:0.8,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending}));
+        for(var k=0;k<(p.halo==='idle'?1:2);k++){var rg=new T.Mesh(new T.RingGeometry(0.018,0.024,48),new T.MeshBasicMaterial({color:col(hc),transparent:true,opacity:0.8,side:T.DoubleSide,depthWrite:false,blending:BL}));
           rg.position.copy(v3(T,p.lat,p.lon,1.004)); rg.lookAt(v3(T,p.lat,p.lon,2)); marks.add(rg); HALOS.push({m:rg,ph:k*0.5,s:(p.size||1),idle:p.halo==='idle'})}}
       if(p.label){var el=document.createElement('button'); el.type='button'; el.className='tg-l '+(p.label.cls||''); el.innerHTML=p.label.html; el.setAttribute('data-tgid',p.id); if(p.label.aria)el.setAttribute('aria-label',p.label.aria);
         el.tabIndex=-1; el.style.transform='translate(-9999px,-9999px)'; lay.appendChild(el); LBL.push({el:el,it:it,pr:p.label.priority||0,w:0,h:0,shown:true,quiet:!!p.label.quiet,off:false})}});
@@ -190,19 +192,23 @@ function create(host,opts){
     HALOS.forEach(function(h){var f=reduce||h.idle?0.5:((t*0.55+h.ph)%1), s=(1+f*1.8)*h.s*S.mf; h.m.scale.set(s,s,s); h.m.material.opacity=0.85*(1-f)});
     R.render(scene,cam); if(S.frame%2===0||S.drag||S.anim||S.dirty){var bx=placeLabels(); ctryPlace(CL,S.dist<S.fit*0.8,function(c){if(!c.p3)c.p3=v3(T,c.lat,c.lon,1.004); var s=screenOf({pos:c.p3}); return s.front>0.35?s:null},bx||[],S.w,S.h)} S.dirty=false;
     var zz=Math.round(S.fit/S.dist*10)/10; if(zz!==S.zz){S.zz=zz; if(opts.onZoom)try{opts.onZoom(zz)}catch(e){}}}
+  // the mode changes while the globe is open: the earth's picture, its glow and the stars follow (the page sets the points again)
+  function theme(){var dy=day(); if(dy===S.day)return; S.day=dy; M=maps(small?1536:2048); tex.image=M.map; tex.needsUpdate=true; ltex.image=M.lights; ltex.needsUpdate=true;
+    earthMat.uniforms.day.value=atm.material.uniforms.day.value=dy?1:0; atm.material.blending=dy?T.NormalBlending:T.AdditiveBlending; atm.material.needsUpdate=true; stars.visible=!dy; S.dirty=true}
+  theme(); var mo=new MutationObserver(theme); mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   resize(); raf=requestAnimationFrame(loop);
   cv.addEventListener('webglcontextlost',function(e){e.preventDefault(); if(opts.onLost)opts.onLost()});
-  function destroy(){cancelAnimationFrame(raf); if(ro)ro.disconnect(); if(io)io.disconnect(); clear(); [earth,atm].forEach(function(m){m.geometry.dispose(); m.material.dispose()}); tex.dispose(); ltex.dispose(); spriteTex.dispose(); R.dispose(); cv.remove(); lay.remove()}
+  function destroy(){cancelAnimationFrame(raf); mo.disconnect(); if(ro)ro.disconnect(); if(io)io.disconnect(); clear(); [earth,atm].forEach(function(m){m.geometry.dispose(); m.material.dispose()}); tex.dispose(); ltex.dispose(); spriteTex.dispose(); R.dispose(); cv.remove(); lay.remove()}
   return {setData:setData,focus:focus,highlight:highlight,resize:resize,destroy:destroy,zoom:function(f){S.dist=inTo(S.dist*f); S.user=true; S.idle=performance.now(); S.dirty=true},
     state:function(){return {rx:S.rx,ry:S.ry,dist:S.dist,lvl:S.lvl||0,items:ITEMS.length,arcs:ARCS.length,arcsOn:ARCS.filter(function(m){return m.visible}).length,itemsOn:ITEMS.filter(function(i){return !i.off}).length,labels:LBL.filter(function(l){return l.shown}).length}},screenOf:function(id){var it=ITEMS.find(function(x){return x.id===id}); return it?screenOf(it):null}};
 }
 // ---- 19.11 the flat map (the owner: "not as a ball, as a world map, to see every event at once"): the same land, borders
 // and lights on one plane, from 78°N to 58°S; zoom and pan; the same interface as the globe. Canvas only: no three.js ----
-var LAT_T=78, LAT_B=-58, FLATBG=null, ZMAX=40;   // 7.12: up to 40 times the whole world (it was 8)
-function flatBg(){if(FLATBG)return FLATBG; var M=maps(2048), W=M.W, H=W/2, c=document.createElement('canvas'); c.width=W; c.height=H; var g=c.getContext('2d'); g.drawImage(M.map,0,0);
+var LAT_T=78, LAT_B=-58, FLATBG={}, ZMAX=40;   // 7.12: up to 40 times the whole world (it was 8)
+function flatBg(){var dy=day(); if(FLATBG[dy])return FLATBG[dy]; var M=maps(2048), W=M.W, H=W/2, c=document.createElement('canvas'); c.width=W; c.height=H; var g=c.getContext('2d'); g.drawImage(M.map,0,0);
   var t=document.createElement('canvas'); t.width=W; t.height=H; var q=t.getContext('2d'); q.drawImage(M.lights,0,0); q.globalCompositeOperation='multiply'; q.fillStyle='#ffb45e'; q.fillRect(0,0,W,H);
   g.globalCompositeOperation='lighter'; g.globalAlpha=0.9; g.drawImage(t,0,0); g.globalAlpha=1; g.globalCompositeOperation='source-over';
-  FLATBG={c:c,W:W,H:H,sy:(90-LAT_T)/180*H,sh:(LAT_T-LAT_B)/180*H}; return FLATBG}
+  return FLATBG[dy]={c:c,W:W,H:H,sy:(90-LAT_T)/180*H,sh:(LAT_T-LAT_B)/180*H}}
 function createFlat(host,opts){
   opts=opts||{}; var reduce=false; try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
   var B=flatBg(), cv=document.createElement('canvas'); cv.className='tg-cv tg-flat'; cv.setAttribute('role','img'); cv.setAttribute('aria-label',opts.label||'מפת העולם');
@@ -259,13 +265,13 @@ function createFlat(host,opts){
     LBL.slice().sort(function(a,b){return b.pr-a.pr}).forEach(function(l){var x=X(l.it.lon), y=Y(l.it.lat), ok=!l.off&&x>-10&&x<S.w+10&&y>-10&&y<S.h+10, bx={x:x-l.w/2,y:y-l.h-8,w:l.w,h:l.h};
       if(ok&&l.pr<100)for(var i=0;i<boxes.length;i++){var b=boxes[i]; if(bx.x<b.x+b.w+3&&bx.x+bx.w+3>b.x&&bx.y<b.y+b.h+2&&bx.y+bx.h+2>b.y){ok=false; break}}
       if(ok){boxes.push(bx); l.el.style.transform='translate('+Math.round(bx.x)+'px,'+Math.round(bx.y)+'px)'; if(!l.shown){l.el.hidden=false; l.shown=true}} else if(l.shown){l.el.hidden=true; l.shown=false}}); return boxes}
-  var CMAP={up:'#22c55e',down:'#ef4444',flat:'#94a3b8'}, CL=ctryLay(lay);
+  var CMAP={up:'#22c55e',down:'#ef4444',flat:'#94a3b8'}, CMAPD={up:'#16a34a',down:'#dc2626',flat:'#64748b'}, CL=ctryLay(lay);
   // 7.12 (the owner: "ממש זום אין"): close in, the picture of the land would blur, so the land and the borders are drawn as
   // lines, only the countries in view
   var LV=null;
   function landV(){if(!LV)LV=polys(TOPO).map(function(p){var b=[180,90,-180,-90]; p.rings.forEach(function(r){r.forEach(function(q){if(q[0]<b[0])b[0]=q[0]; if(q[1]<b[1])b[1]=q[1]; if(q[0]>b[2])b[2]=q[0]; if(q[1]>b[3])b[3]=q[1]})}); return {rings:p.rings,b:b}});
     var k=B.W*S.s, lo0=-S.tx/k*360-180, lo1=(S.w-S.tx)/k*360-180, la1=LAT_T+S.ty/(B.sh*S.s)*(LAT_T-LAT_B), la0=LAT_T-(S.h-S.ty)/(B.sh*S.s)*(LAT_T-LAT_B);
-    ctx.fillStyle='#0d1440'; ctx.fillRect(0,0,S.w,S.h); ctx.fillStyle='#1b2358'; ctx.strokeStyle='rgba(167,150,255,0.45)'; ctx.lineWidth=1;
+    ctx.fillStyle=S.day?'#E6E1FA':'#0d1440'; ctx.fillRect(0,0,S.w,S.h); ctx.fillStyle=S.day?'#FFFFFF':'#1b2358'; ctx.strokeStyle=S.day?'rgba(124,58,237,0.45)':'rgba(167,150,255,0.45)'; ctx.lineWidth=1;
     LV.forEach(function(p){var b=p.b; if(b[2]<lo0||b[0]>lo1||b[3]<la0||b[1]>la1)return; ctx.beginPath();
       p.rings.forEach(function(r){var last=null; r.forEach(function(q,j){var x=X(q[0]), y=Y(q[1]); if(j===0||Math.abs(q[0]-last)>180)ctx.moveTo(x,y); else ctx.lineTo(x,y); last=q[0]}); ctx.closePath()});
       ctx.fill('evenodd'); ctx.stroke()})}
@@ -281,7 +287,7 @@ function createFlat(host,opts){
         if(!reduce&&on&&!a.dashed&&gu>=1){var u=(t*0.28+a.ph)%1, bx=(1-u)*(1-u)*x1+2*(1-u)*u*cx+u*u*x2+off, by=(1-u)*(1-u)*y1+2*(1-u)*u*cy+u*u*y2; ctx.globalAlpha=0.95; ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(bx,by,lw*1.3,0,6.283); ctx.fill()}})});
     ctx.globalAlpha=1;
     ITEMS.forEach(function(it){if(it.off)return; var x=X(it.lon), y=Y(it.lat); if(x<-20||x>S.w+20||y<-20||y>S.h+20)return; var on=!S.hl||!it.group||S.hl.has(it.group), r=(S.small?3.4:3)*it.size;   // 7.12: the same size at every zoom, so close in the map shows between the points
-      if(it.halo){var hc=it.halo==='ev'?it.c:(CMAP[it.halo]||CMAP.flat), idle=it.halo==='idle'; for(var k=0;k<(idle?1:2);k++){var f=reduce||idle?0.5:((t*0.55+k*0.5)%1); ctx.globalAlpha=0.85*(1-f)*(on?1:0.4); ctx.strokeStyle=hc; ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(x,y,r*(1.6+f*2.4),0,6.283); ctx.stroke()}}
+      if(it.halo){var CM=S.day?CMAPD:CMAP, hc=it.halo==='ev'?it.c:(CM[it.halo]||CM.flat), idle=it.halo==='idle'; for(var k=0;k<(idle?1:2);k++){var f=reduce||idle?0.5:((t*0.55+k*0.5)%1); ctx.globalAlpha=0.85*(1-f)*(on?1:0.4); ctx.strokeStyle=hc; ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(x,y,r*(1.6+f*2.4),0,6.283); ctx.stroke()}}
       var g=ctx.createRadialGradient(x,y,0,x,y,r*2.4); g.addColorStop(0,it.c); g.addColorStop(0.45,it.c); g.addColorStop(1,'rgba(0,0,0,0)'); ctx.globalAlpha=on?1:0.3; ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r*2.4,0,6.283); ctx.fill()});
     ctx.globalAlpha=1}
   var raf=0;
@@ -292,8 +298,10 @@ function createFlat(host,opts){
     draw((now-S.t0)/1000); if(S.dirty||moving){var bx=placeLabels(); ctryPlace(CL,S.s>=S.fit*1.9,function(c){return {x:X(c.lon),y:Y(c.lat)}},bx||[],S.w,S.h)} S.dirty=false;
     var zz=Math.round(S.s/S.fit*10)/10; if(zz!==S.zz){S.zz=zz; if(opts.onZoom)try{opts.onZoom(zz)}catch(e){}}
     var lv=S.s>=S.fit*1.9?1:0; if(lv!==(S.lvl||0)&&!S.anim){S.lvl=lv; if(opts.onLevel)try{opts.onLevel(lv)}catch(e){}}}
+  function theme(){var dy=day(); if(dy===S.day)return; S.day=dy; B=flatBg(); S.dirty=true}
+  theme(); var mo=new MutationObserver(theme); mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   resize(); raf=requestAnimationFrame(loop);
-  function destroy(){cancelAnimationFrame(raf); if(ro)ro.disconnect(); if(io)io.disconnect(); LBL.forEach(function(l){l.el.remove()}); cv.remove(); lay.remove()}
+  function destroy(){cancelAnimationFrame(raf); mo.disconnect(); if(ro)ro.disconnect(); if(io)io.disconnect(); LBL.forEach(function(l){l.el.remove()}); cv.remove(); lay.remove()}
   return {setData:setData,focus:focus,highlight:highlight,resize:resize,destroy:destroy,flat:true,
     zoom:function(f){zoomAt(1/f,S.w/2,S.h/2)},   // the globe's distance factor: below 1 is closer
     state:function(){return {flat:true,s:Math.round(S.s/S.fit*100)/100,lvl:S.lvl||0,items:ITEMS.length,arcs:ARCS.length,arcsOn:ARCS.filter(function(a){return a.on}).length,itemsOn:ITEMS.filter(function(i){return !i.off}).length,labels:LBL.filter(function(l){return l.shown}).length}},

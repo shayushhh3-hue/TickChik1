@@ -4753,8 +4753,8 @@ html,body{overflow-x:clip}
   .botbar .bb-fab[aria-current="page"] .fab-c{box-shadow:0 4px 12px rgb(124 58 237 / .32),0 0 0 2px var(--surface),0 0 0 4px #C4B5FD!important}
 }
 /* 19.11 TikChik WORLD IMPACT: the globe in the middle, the portfolio at the start, the events at the end, the assets, the
-   indices and the history under them; one column on a phone, the globe first. The stage is a dark screen in both themes
-   (a globe at night); the cards are the site's own. Green and red keep one meaning each: on a line, the possible direction
+   indices and the history under them; one column on a phone, the globe first. The stage is a globe at night in the dark
+   theme, and lavender and white by day (7.12, below); the cards are the site's own. Green and red keep one meaning each: on a line, the possible direction
    of an effect; around an asset (the halo), its actual move in the market today. */
 .wi{display:flex;flex-direction:column;gap:12px;padding:0 14px;container-type:inline-size;container-name:wi}
 .wi[hidden]{display:none}
@@ -4987,6 +4987,20 @@ html[data-theme="dark"] .wi-past{background:#422c06;color:#fde68a;border-color:#
 .wi-k.fr{border-color:#f59e0b;color:#92400e} .wi-k.fr[aria-pressed="true"]{background:#fef3c7} html[data-theme="dark"] .wi-k.fr{color:#fde68a} html[data-theme="dark"] .wi-k.fr[aria-pressed="true"]{background:#422c06}
 .wi-tag.fresh{background:#f59e0b;color:#1c1300}
 .tg-l.ev.fresh{border-color:#f59e0b;box-shadow:0 0 0 3px rgb(245 158 11 / .35),0 4px 14px rgb(0 0 0 / .4)}
+/* 7.12 (the owner: "המפה היא כזה של מצב לילה", option א): by day the globe and the flat map are a lavender sea with white land,
+   as the home screen; the network and the history keep the night. The colours of the points, the lines and the legend are
+   these variables (wiGlobeData reads them), one set for each mode */
+.wi-stage{--wi-mega:#ef4444;--wi-mid:#f59e0b;--wi-routine:#fde68a;--wi-pos:#4ade80;--wi-neg:#f87171;--wi-mixed:#fbbf24;--wi-unclear:#94a3b8;--wi-ind:#c4bdf5;--wi-asset:#c4b5fd;--wi-index:#93c5fd;--wi-co:#94a3b8}
+html:not([data-theme="dark"]) .wi-stage:not(.net):not(.hist){--wi-mega:#dc2626;--wi-mid:#ea580c;--wi-routine:#ca8a04;--wi-pos:#16a34a;--wi-neg:#dc2626;--wi-mixed:#d97706;--wi-unclear:#64748b;--wi-ind:#8b5cf6;--wi-asset:#7c3aed;--wi-index:#2563eb;--wi-co:#64748b;background:var(--sunk);border-color:var(--line)}
+html:not([data-theme="dark"]) .wi-stage:not(.net):not(.hist) .tg-l{color:var(--ink);background:rgb(255 255 255 / .94);border-color:rgb(124 58 237 / .35);box-shadow:0 4px 14px rgb(20 18 46 / .12)} html:not([data-theme="dark"]) .wi-stage:not(.net):not(.hist) .tg-l small{color:var(--ink2)}
+html:not([data-theme="dark"]) .wi-stage:not(.net):not(.hist) .tg-l .up{color:var(--gain)} html:not([data-theme="dark"]) .wi-stage:not(.net):not(.hist) .tg-l .down{color:var(--loss)} html:not([data-theme="dark"]) .wi-stage:not(.net):not(.hist) .tg-l .flat{color:var(--ink2)}
+html:not([data-theme="dark"]) .wi-stage:not(.net):not(.hist) .tg-l.as{border-color:rgb(124 58 237 / .6)} html:not([data-theme="dark"]) .wi-stage:not(.net):not(.hist) .tg-l.as.up{box-shadow:0 0 0 1px rgb(22 163 74 / .55),0 4px 14px rgb(20 18 46 / .12)} html:not([data-theme="dark"]) .wi-stage:not(.net):not(.hist) .tg-l.as.down{box-shadow:0 0 0 1px rgb(220 38 38 / .55),0 4px 14px rgb(20 18 46 / .12)}
+html:not([data-theme="dark"]) .wi-stage:not(.net):not(.hist) .tg-l.ev{background:#fff;border-color:rgb(217 119 6 / .85);box-shadow:0 0 0 3px rgb(245 158 11 / .16),0 4px 14px rgb(20 18 46 / .12)} html:not([data-theme="dark"]) .wi-stage:not(.net):not(.hist) .tg-l.ev b{color:var(--ink)}
+html:not([data-theme="dark"]) .wi-stage:not(.net):not(.hist) .tg-l.ev.fresh{border-color:#d97706;box-shadow:0 0 0 3px rgb(245 158 11 / .35),0 4px 14px rgb(20 18 46 / .12)}
+html:not([data-theme="dark"]) .wi-stage:not(.net):not(.hist) .tg-l.co{background:rgb(255 255 255 / .88);border-color:rgb(100 116 139 / .45)} html:not([data-theme="dark"]) .wi-stage:not(.net):not(.hist) .tg-l.ix{border-color:rgb(37 99 235 / .5)} html:not([data-theme="dark"]) .wi-stage:not(.net):not(.hist) .tg-l.sel{outline-color:#d97706}
+html:not([data-theme="dark"]) .wi-stage:not(.net):not(.hist) .tg-c{color:var(--ink2);text-shadow:0 0 3px #fff,0 0 6px #fff}
+html:not([data-theme="dark"]) .wi-stage:not(.net):not(.hist) .wi-zoom button{background:rgb(255 255 255 / .92);border-color:rgb(124 58 237 / .3);color:var(--ink)} html:not([data-theme="dark"]) .wi-stage:not(.net):not(.hist) .wi-zl{color:#92400e;background:rgb(255 255 255 / .92)}
+html:not([data-theme="dark"]) .wi-stage:not(.net):not(.hist) .wi-legend{color:var(--ink2)} html:not([data-theme="dark"]) .wi-stage:not(.net):not(.hist) .wi-msg{color:var(--ink)}
 .wi-tl{display:flex;align-items:center;gap:8px} .wi-tl[hidden]{display:none}
 .wi-tl-r{flex:1;display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:600;color:var(--ink2)} .wi-tl input{width:100%;accent-color:var(--accent);min-height:28px}
 .wi-regs[hidden]{display:none}
@@ -5978,7 +5992,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
                 <div class="wi-stage" id="wiStage">
                   <div class="wi-globe" id="wiGlobe" tabindex="0" role="group" aria-label="המפה. המקשים + ו-− מקרבים ומרחיקים, 0 חוזר לכל התיק. הרשימה של האירועים נמצאת ליד המפה."></div>
                   <div class="wi-zoom" role="group" aria-label="קירוב המפה"><button type="button" data-wiz="in" aria-label="קירוב">+<span>קירוב</span></button><span class="wi-zl" id="wiZl" title="כמה המפה מקורבת">×1</span><button type="button" data-wiz="out" aria-label="הרחקה">−<span>הרחקה</span></button><button type="button" data-wiz="home" aria-label="חזרה לכל התיק">⌖<span>התיק</span></button></div>
-                  <div class="wi-legend" aria-hidden="true"><span><i class="dot" style="background:#ef4444"></i>מגה אירוע</span><span><i class="dot" style="background:#f59e0b"></i>בינוני</span><span><i class="dot" style="background:#fde68a"></i>שגרתי</span><span><i style="border-color:#4ade80"></i>השפעה חיובית אפשרית</span><span><i style="border-color:#f87171"></i>שלילית</span><span><i style="border-color:#94a3b8"></i>לא ברור</span><span><i class="dash" style="border-color:#c4bdf5"></i>עקיפה</span><span><i class="ring" style="border-color:#4ade80"></i>הילה: התנועה בשוק עכשיו (אפורה כשהמסחר סגור)</span></div>
+                  <div class="wi-legend" aria-hidden="true"><span><i class="dot" style="background:var(--wi-mega)"></i>מגה אירוע</span><span><i class="dot" style="background:var(--wi-mid)"></i>בינוני</span><span><i class="dot" style="background:var(--wi-routine)"></i>שגרתי</span><span><i style="border-color:var(--wi-pos)"></i>השפעה חיובית אפשרית</span><span><i style="border-color:var(--wi-neg)"></i>שלילית</span><span><i style="border-color:var(--wi-unclear)"></i>לא ברור</span><span><i class="dash" style="border-color:var(--wi-ind)"></i>עקיפה</span><span><i class="ring" style="border-color:var(--wi-pos)"></i>הילה: התנועה בשוק עכשיו (אפורה כשהמסחר סגור)</span></div>
                   <div class="wi-msg" id="wiMsg" role="status" hidden></div>
                 </div>
                 <aside class="wi-card" id="wiEv" aria-labelledby="wiEvH"><h4 id="wiEvH">אירועי השפעה <small id="wiEvS"></small></h4><ul class="wi-list" id="wiEvL"></ul><p class="wi-note">הכיוון הוא השערה מקריאת החדשות, לא תחזית ולא המלצה.</p></aside>
@@ -19289,7 +19303,7 @@ const WI_HOW={direct:'נושא הכתבה',supplier:'ספקית',customer:'לק�
 const WI_LOC={hq:'מטה החברה',country:'לפי המדינה',region:'לפי האזור',market:'לפי הבורסה, לא מטה החברה',fix:'נקבע ביד מנהל'}, WI_LSRC={fmp:'לפי הפרופיל של החברה (FMP)',list:'לפי רשימת המטות של האתר',fix:'תיקון של מנהל'};
 const WI_COL={pos:'#4ade80',neg:'#f87171',mixed:'#fbbf24',unclear:'#94a3b8'}, WI_ST={new:'חדש',update:'עודכן'};
 // 7.12 (the owner: "אם זה מגה אירוע אז באדום"): an event's point by its size, as its card says it: mega red, medium orange, routine yellow
-const wiVol=e=>e.vol||({crit:'mega',imp:'mid'})[e.level]||'routine', WI_VOLC={mega:'#ef4444',mid:'#f59e0b',routine:'#fde68a'}, wiVolC=e=>WI_VOLC[wiVol(e)];
+const wiVol=e=>e.vol||({crit:'mega',imp:'mid'})[e.level]||'routine';
 const WI_BASIS={facts:'נשען על עובדה מפרטי הנכס, שנבדקה מול המקור',article:'הנכס מוזכר בכתבה עצמה',knowledge:'ידע כללי של המנתח, לא עובדה מפרטי הנכס',structure:'עובדה של מבנה: אחזקות הקרן שפורסמו',reading:'נכתב בקריאת הכתבה; ניתוח נפרד לנכס עוד לא נעשה',hand:'נקבע ביד מנהל'};
 const WI_BY={reading:'הסקה של קריאת הכתבה',analysis:'ניתוח נפרד של הנכס',structure:'אחזקות הקרן'}, WI_VS={same:'באותו כיוון',opposite:'בכיוון ההפוך',flat:'כמעט בלי תנועה',wait:'עוד לא ידוע',none:''};
 const WI_NT={ev:'אירוע',cty:'מדינה',fac:'גורם כלכלי',sec:'ענף',co:'חברה',as:'הנכס שלי'}, WI_SIG={named:'מוזכר בקריאה',listed:'הכתבה ברשימת הכתבות של הנייר',peers:'מתחרה של נושא הכתבה',holds:'אחזקה של הקרן',ch:'תחום משותף',hand:'ביד מנהל'};
@@ -19434,31 +19448,31 @@ function wiReset(){WIMP.time='now'; WIMP.past={from:'',to:'',d:null,shape:null,b
 function wiGlobeData(){
   // 24.11: all = the whole world's events (a user's scope): more of them, the ones that reach the portfolio drawn as before,
   // the others quieter, each with a line to the companies it names (shown when the event is chosen)
-  const d=wiD(); if(!d)return {points:[],arcs:[]}; const K=WIMP.kind, me=WIMP.mode==='me', all=me&&d.scope==='world', E=K==='idx'?[]:wiEvents().slice(0,me&&!all?60:150), pts=[], arcs=[], occ=new Map(), place=new Map(), seenA=new Set(), small=wiSmall(), near=WIMP.lvl>=1, lm=WIMP.lm;
+  const d=wiD(); if(!d)return {points:[],arcs:[]}; const cs=getComputedStyle($('wiStage')), C=k=>cs.getPropertyValue('--wi-'+k).trim(), K=WIMP.kind, me=WIMP.mode==='me', all=me&&d.scope==='world', E=K==='idx'?[]:wiEvents().slice(0,me&&!all?60:150), pts=[], arcs=[], occ=new Map(), place=new Map(), seenA=new Set(), small=wiSmall(), near=WIMP.lvl>=1, lm=WIMP.lm;
   const jit=(lat,lon)=>{const k=Math.round(lat*3)+','+Math.round(lon*3), n=occ.get(k)||0; occ.set(k,n+1); if(!n)return {lat,lon}; const a=n*2.39996, r=1.2+0.5*Math.floor(n/5); return {lat:Math.max(-85,Math.min(85,lat+Math.sin(a)*r)),lon:lon+Math.cos(a)*r/Math.max(0.35,Math.cos(lat*Math.PI/180))}};
   const nodes=d.nodes||{}, close=(a,b)=>a&&b&&Math.abs(a.lat-b.lat)<2.5&&Math.abs(a.lon-b.lon)<2.5;
   if(me){for(const a of wiAssets()){if(!a.loc||K==='idx'||K==='ev'||(K==='stock'&&a.kind!=='stock')||(K==='fund'&&a.kind!=='fund'))continue; const p=jit(a.loc.lat,a.loc.lon); place.set(a.id,p); if(a.kind==='fund')place.set('co:'+a.sym,p);
       const cls=a.halo==='up'?'up':a.halo==='down'?'down':'flat', shut=a.halo==='idle'&&a.chg!=null;
-      pts.push({id:'a:'+a.sym,kind:'asset',lat:p.lat,lon:p.lon,color:'#c4b5fd',size:1.15+Math.min(1.1,(a.w||0)/18),halo:a.halo,
+      pts.push({id:'a:'+a.sym,kind:'asset',lat:p.lat,lon:p.lon,color:C('asset'),size:1.15+Math.min(1.1,(a.w||0)/18),halo:a.halo,
         label:{cls:'as '+cls,priority:60+(a.w||0),aria:`${lab(a.sym)} ${a.chg==null?'':a.chg+'%'}${shut?' (סגירה)':''}`,html:`${logoHtml(a.sym)}<b dir="ltr">${esc(lab(a.sym))}</b>${a.chg==null?'':wiPctH(a.chg)}`}})}}
   if(K==='all'||K==='idx')for(const x of (d.indices||[])){if(!x.loc||x.state==='none')continue; const p=jit(x.loc.lat,x.loc.lon), h=x.chg==null||x.state!=='delayed'?'idle':x.chg>0.05?'up':x.chg<-0.05?'down':'flat';
-    pts.push({id:'i:'+x.k,kind:'index',lat:p.lat,lon:p.lon,color:'#93c5fd',size:0.9,halo:K==='idx'?h:'none',label:{cls:'ix',priority:K==='idx'?80:20,html:`<b>${esc(x.name)}</b>${wiPctH(x.chg,2)}`}})}
+    pts.push({id:'i:'+x.k,kind:'index',lat:p.lat,lon:p.lon,color:C('index'),size:0.9,halo:K==='idx'?h:'none',label:{cls:'ix',priority:K==='idx'?80:20,html:`<b>${esc(x.name)}</b>${wiPctH(x.chg,2)}`}})}
   const coPt=(id,ek)=>{if(place.has(id))return place.get(id); const n=nodes[id]; if(!n||!n.loc)return null; const p=jit(n.loc.lat,n.loc.lon); place.set(id,p);
-    if(!seenA.has(id)){seenA.add(id); const s=id.slice(id.indexOf(':')+1); pts.push({id:'n:'+id,kind:'company',lat:p.lat,lon:p.lon,color:'#94a3b8',size:0.62,group:ek,quiet:lm!=='all',label:{cls:'co',priority:4,quiet:true,html:`<b dir="ltr">${esc(s)}</b>`}})} return p};
+    if(!seenA.has(id)){seenA.add(id); const s=id.slice(id.indexOf(':')+1); pts.push({id:'n:'+id,kind:'company',lat:p.lat,lon:p.lon,color:C('co'),size:0.62,group:ek,quiet:lm!=='all',label:{cls:'co',priority:4,quiet:true,html:`<b dir="ltr">${esc(s)}</b>`}})} return p};
   const L=new Map((d.links||[]).map(l=>[(l.ek||'')+'|'+l.id,l]));
   // the events by place: three or more in one cell of four degrees are one point until the viewer is near
   const cells=new Map(); for(const e of E){if(!e.loc)continue; const k=Math.round(e.loc.lat/4)+','+Math.round(e.loc.lon/4); if(!cells.has(k))cells.set(k,[]); cells.get(k).push(e)}
   WIMP.clu={}; const nLab=near?(small?6:12):(small?3:6), selK=WIMP.sel&&WIMP.sel.t==='ev'?WIMP.sel.k:null;
   for(const [ck,M] of cells){if(M.length>=3&&!near){const la=M.reduce((t,e)=>t+e.loc.lat,0)/M.length, lo=M.reduce((t,e)=>t+e.loc.lon,0)/M.length, id='c:'+ck; WIMP.clu[ck]=M.map(e=>e.k);
       for(const e of M)place.set('ev:'+e.k,{lat:la,lon:lo});
-      pts.push({id,kind:'cluster',lat:la,lon:lo,color:wiVolC(M.find(e=>wiVol(e)==='mega')||M.find(e=>wiVol(e)==='mid')||M[0]),size:1.7+Math.min(1,M.length/8),halo:'ev',label:{cls:'ev cl',priority:45,aria:`${M.length} אירועים ב${M[0].loc.name||'מקום אחד'}`,html:`<b>${M.length} אירועים</b><small>${esc(M[0].loc.name||'')} · לחיצה מקרבת</small>`}})}
+      pts.push({id,kind:'cluster',lat:la,lon:lo,color:C(wiVol(M.find(e=>wiVol(e)==='mega')||M.find(e=>wiVol(e)==='mid')||M[0])),size:1.7+Math.min(1,M.length/8),halo:'ev',label:{cls:'ev cl',priority:45,aria:`${M.length} אירועים ב${M[0].loc.name||'מקום אחד'}`,html:`<b>${M.length} אירועים</b><small>${esc(M[0].loc.name||'')} · לחיצה מקרבת</small>`}})}
     else for(const e of M)place.set('ev:'+e.k,jit(e.loc.lat,e.loc.lon))}
   E.forEach((e,i)=>{if(!e.loc)return; const p=place.get('ev:'+e.k), ek=e.k, inClu=Object.values(WIMP.clu).some(Ks=>Ks.includes(ek));
     const far=all&&!e.mine;   // an event of the world that reaches no asset of the viewer: smaller, and lit only when critical
-    if(!inClu)pts.push({id:'e:'+ek,kind:'event',lat:p.lat,lon:p.lon,color:wiVolC(e),size:far?0.8+0.25*(+e.s||1):1+0.35*(+e.s||1),group:ek,halo:far?(e.level==='crit'||i<nLab?'ev':'none'):e.level==='crit'||e.level==='imp'||i<nLab?'ev':'none',
+    if(!inClu)pts.push({id:'e:'+ek,kind:'event',lat:p.lat,lon:p.lon,color:C(wiVol(e)),size:far?0.8+0.25*(+e.s||1):1+0.35*(+e.s||1),group:ek,halo:far?(e.level==='crit'||i<nLab?'ev':'none'):e.level==='crit'||e.level==='imp'||i<nLab?'ev':'none',
       label:i<nLab||ek===selK||(WIMP.time==='now'&&wiNewOf(e)&&!far)?{cls:'ev'+(WIMP.time==='now'&&wiNewOf(e)?' fresh':''),priority:ek===selK?100:WIMP.time==='now'&&wiNewOf(e)?65:(all&&e.mine?55:40)-i,html:`<b>${esc(e.he)}</b><small>${esc(WI_CAT[e.cat]||'')}${e.past?' · '+esc(wiDay(e.day)):e.last?' · '+esc(wiAgo(e.last)):''}${all&&e.mine?' · נוגע לתיק':''}</small>`}:{cls:'ev',priority:2,quiet:true,html:`<b>${esc(e.he)}</b>`}});
     const seenArc=new Set(), arc=(a,b,dir,dashed,id,tag,direct)=>{if(!a||!b||close(a,b))return; if(lm==='direct'&&!direct)return; const o=seenArc.has(id)?arcs.find(x=>x.id===ek+'|'+id):null; if(o){if(tag&&o.tags&&!o.tags.includes(tag))o.tags.push(tag); return} seenArc.add(id);
-      arcs.push({id:ek+'|'+id,from:a,to:b,color:WI_COL[dir]||WI_COL.unclear,dashed,group:ek,tags:tag?[tag]:null,quiet:lm==='focus',dr:!!direct,lift:(arcs.length%3)*0.03,alpha:0.95})};
+      arcs.push({id:ek+'|'+id,from:a,to:b,color:C(dir)||C('unclear'),dashed,group:ek,tags:tag?[tag]:null,quiet:lm==='focus',dr:!!direct,lift:(arcs.length%3)*0.03,alpha:0.95})};
     if(me){for(const pa of (e.paths||[])){if(K==='stock'||K==='fund'){const a=wiAssets().find(x=>x.sym===pa.to); if(a&&a.kind!==K)continue}
         // the places along the path: the event, a country, a company, the asset; a factor or a sector has no place, and the
         // line over it is drawn dashed (an indirect step)
@@ -19493,7 +19507,7 @@ function wiRender(){const w=$('wi'); if(!w)return; const d=wiD(), me=WIMP.mode==
       else if(!wiEvents().length&&WIMP.kind!=='idx')t=past?'לא נשמר אירוע עם קשר לנכס בתיק בטווח התאריכים הזה.':wiAll()?(d.world&&d.world.off?'חדשות העולם כבויות באתר כרגע.':d.world&&!d.world.read?'חדשות העולם עוד לא נקראו. הן נאספות ונקראות כל 20 דקות; בינתיים מוצג מה שנוגע לתיק.':'אין אירועים בעולם בטווח ובמסננים שנבחרו.'):me?'אין כרגע אירוע עם קשר עסקי מוסבר לנכס בתיק, בטווח ובמסננים שנבחרו.':'אין אירועים בטווח שנבחר.';
       if(WIMP.gFail&&!wiR())t=WIMP.gFail} wiPut(msg,t?`<span>${esc(t)}</span>`:''); msg.hidden=!t}
   // the globe is drawn again only when what it shows changed (the news screen renders often; the globe keeps turning meanwhile)
-  {const R=wiR(); if(R){const sig=[WIMP.mode,WIMP.scope,WIMP.time,WIMP.kind,WIMP.lm,WIMP.lvl,WIMP.tl,!!WIMP.onlyNew,JSON.stringify(WIMP.f),d?d.at:'',d&&d.from||'',wiSmall(),WIMP.sel&&WIMP.sel.t==='ev'?WIMP.sel.k:''].join('|'); if(sig!==R._sig){R._sig=sig; try{R.setData(wiGlobeData()); wiSelApply(false); wiHome(false)}catch(e){console.error(e)}}}}
+  {const R=wiR(); if(R){const sig=[WIMP.mode,WIMP.scope,WIMP.time,WIMP.kind,WIMP.lm,WIMP.lvl,WIMP.tl,!!WIMP.onlyNew,JSON.stringify(WIMP.f),d?d.at:'',d&&d.from||'',wiSmall(),document.documentElement.dataset.theme,WIMP.sel&&WIMP.sel.t==='ev'?WIMP.sel.k:''].join('|'); if(sig!==R._sig){R._sig=sig; try{R.setData(wiGlobeData()); wiSelApply(false); wiHome(false)}catch(e){console.error(e)}}}}
   if(V==='net')try{wiNetDraw()}catch(e){console.error(e)} if(V==='hist')try{wiHistDraw()}catch(e){console.error(e)}
   wiPfRender(d); wiEvRender(d); wiIdxRender(d); wiAdmRender(d); wiRegsRender();
   {const b=$('wiBottom'); if(b)b.hidden=past||V==='hist'}
@@ -21230,7 +21244,7 @@ function themeApply(){
   try{const m=document.querySelector('meta[name=theme-color]'); if(m)m.setAttribute('content',dark?'#07071A':'#FFFFFF')}catch(e){}   // 19.11: the day's ground is white (the Figma look, 17.11), and the browser's bar with it
   for(const b of document.querySelectorAll('[data-themeset]'))b.setAttribute('aria-pressed',String(b.dataset.themeset===v));
   const t=$('btnTheme'); if(t){const l=dark?'מצב יום':'מצב לילה', s=$('themeLbl'); if(s)s.textContent=l; else t.setAttribute('aria-label',l)}
-  if(was!==r.dataset.theme){try{if(SEC)drawSec()}catch(e){}}
+  if(was!==r.dataset.theme){try{if(SEC)drawSec()}catch(e){} try{if(wiR())wiRender()}catch(e){}}   // 7.12: the impact map's points take the mode's colours
 }
 function themeSet(v){UXS('tr_theme',v); themeApply(); try{useAdd('theme:'+v)}catch(e){} try{uiPush()}catch(e){}}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-themeset]'); if(b){themeSet(b.dataset.themeset);return}
@@ -21615,6 +21629,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.31',at:'2026-12-07',k:'change',t:'מפת ההשפעה במצב יום',d:'במצב יום הגלובוס והמפה השטוחה בחדשות היו כהים כמו בלילה. עכשיו הים בלבנדר בהיר, היבשות לבנות, והתוויות לבנות עם כתב כהה, כמו בדף הבית. במצב לילה לא השתנה דבר.',go:'news'},
   {v:'2026-12-07.30',at:'2026-12-07',k:'change',t:'בדף הבית: חץ בצד הכרטיס',d:'קשה היה לדעת שאפשר להחליק בין הכרטיסים בראש דף הבית. עכשיו יש חץ סגול בצד השמאלי של הכרטיס, שמעביר לכרטיס הבא (פיזור, מה קורה בתיק, התיק שלי), וחץ בצד הימני שמחזיר לקודם. בכרטיס הראשון אין חץ אחורה, ובאחרון אין חץ קדימה.',go:'ov'},
   {v:'2026-12-07.29',at:'2026-12-07',k:'change',t:'הסרגל התחתון: מחקר באמצע',d:'בסרגל התחתון בטלפון ובטאבלט מופיעים עכשיו: בית, תיק, מחקר באמצע ובולט יותר, חדשות ותפריט. תוכנית ויעד נמצאת בתפריט.',go:'srch'},
   {v:'2026-12-07.28',at:'2026-12-07',k:'change',t:'גם בתיק, במעקב ובלוח מסחר: השם למעלה',d:'בשלושת המסכים האלה הכותרת הייתה מתחת ללשוניות. עכשיו היא מעליהן, כמו בכל שאר המסכים.',go:'mine'},
