@@ -28,13 +28,13 @@ export const PAT_HE={
   supply_shock:'פגיעה בשרשרת אספקה',commodity_shock:'זעזוע במחיר סחורה',disaster:'אסון טבע',peer_ipo:'הנפקה של חברה אחרת'};
 export const PATTERNS=Object.keys(PAT_HE);
 // 7.12: the patterns of the history of events alone (server/evhist.js, the companies' own filings): not offered to the reader
-export const HIST_HE={bankruptcy:'פשיטת רגל או הסדר נושים',restatement:'תיקון של דוחות כספיים קודמים',delisting:'התראה על מחיקה מהמסחר',impairment:'מחיקת שווי של נכסים',
+export const HIST_HE={bankruptcy:'פשיטת רגל או הסדר נושים',restatement:'תיקון של דוחות כספיים קודמים',delisting:'הודעה על הרישום למסחר (מעבר בורסה או התראה)',impairment:'מחיקת שווי של נכסים',
   deal_end:'ביטול של הסכם מהותי',auditor_change:'החלפת רואה החשבון המבקר',agreement:'הסכם מהותי חדש',activist:'משקיע אקטיביסט קנה נתח',late_filing:'איחור בהגשת דוח',
-  earn_up:'דוח רבעוני שהשוק קיבל בעלייה',earn_down:'דוח רבעוני שהשוק קיבל בירידה',board_change:'שינוי בהנהלה או בדירקטוריון',
+  earn_up:'דוח רבעוני שהשוק קיבל בעלייה',earn_down:'דוח רבעוני שהשוק קיבל בירידה',board_change:'שינוי בהנהלה או בדירקטוריון',share_issue:'הנפקת מניות שלא בציבור (לרוב ברכישה)',
   rate_cut_big:'הורדת ריבית חדה (חצי אחוז ומעלה)',rate_hike_big:'העלאת ריבית חדה (חצי אחוז ומעלה)'};
 // the side a pattern is on, for the page's grouping (good, bad, either); what the market really did is measured beside it
 const NEG=['earn_miss','guide_down','exec_scandal','product_fail','legal_hit','analyst_down','capital_raise','layoffs','cyber','strike','rate_hike','tariff','sanction','war_up','supply_shock','commodity_shock','disaster',
-  'bankruptcy','restatement','delisting','impairment','deal_end','late_filing','earn_down','rate_hike_big'];
+  'bankruptcy','restatement','impairment','deal_end','late_filing','earn_down','rate_hike_big'];
 const POS=['earn_beat','guide_up','deal_target','contract_win','product_launch','legal_win','analyst_up','buyback_div','rate_cut','war_down','activist','earn_up','rate_cut_big'];
 export const PAT_DIR=Object.fromEntries([...NEG.map(k=>[k,'neg']),...POS.map(k=>[k,'pos'])]);
 export const ROLE_HE={ceo:'מנכ״ל',exec:'בכיר או מייסד',politician:'שחקן פוליטי',regulator:'רגולטור או בנק מרכזי',investor:'משקיע או אנליסט',public:'דמות ציבורית',org:'החברה או הגוף עצמו'};

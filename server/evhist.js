@@ -19,7 +19,7 @@ export const HIST='research/impacthist', FED_DOC=HIST+'/_fed';
 const DAY=864e5, sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // an 8-K's items, the most telling first: a quarterly report (2.02) carries what came with it, except the four that outweigh it
 const ITEM_PAT=[['1.03','bankruptcy'],['4.02','restatement'],['3.01','delisting'],['1.05','cyber'],['2.02','earn'],['2.06','impairment'],['1.02','deal_end'],['2.05','layoffs'],
-  ['4.01','auditor_change'],['3.02','capital_raise'],['5.02','board_change'],['1.01','agreement']];
+  ['4.01','auditor_change'],['3.02','share_issue'],['5.02','board_change'],['1.01','agreement']];
 // filings that are about the company but may be the company's own about another (its stake, its offer): checked on the filing
 const ABOUT={'SC 13D':'activist','SCHEDULE 13D':'activist','SC TO-T':'deal_target'};
 const FORM_PAT={...ABOUT,'NT 10-K':'late_filing','NT 10-Q':'late_filing'};
@@ -68,9 +68,9 @@ export async function evhistTask(store,{fetch:f=globalThis.fetch,now=new Date(),
     try{if(!cik){store.setDoc(HIST+'/'+sym,{sym,at:now.toISOString(),cases:[],why:'no SEC number'},{silent:true}); continue}
       const sub=await secSubmissions(cik,{fetch:f}), R=(sub&&sub.filings&&sub.filings.recent)||{}, skip=new Set();
       for(let i=0;i<(R.form||[]).length;i++)if(ABOUT[R.form[i]]){const acc=R.accessionNumber[i]; try{if(!await aboutIt(cik,acc,f))skip.add(acc)}catch(e){skip.add(acc)} await sleep(150)}
-      const C=await bars(sym.replace('.','-'),{fetch:f,range:'10y'}); if(C.d.length<250)throw new Error('prices: '+C.d.length+' days');
-      const cases=companyCases(sub,C,SPX,{skip});
-      store.setDoc(HIST+'/'+sym,{sym,cik,at:now.toISOString(),from:C.d[0],cases},{silent:true}); st.companies++; st.cases+=cases.length}
+      // a company listed less than a year: nothing to measure yet, asked again in a month
+      const C=await bars(sym.replace('.','-'),{fetch:f,range:'10y'}), young=C.d.length<250, cases=young?[]:companyCases(sub,C,SPX,{skip});
+      store.setDoc(HIST+'/'+sym,{sym,cik,at:now.toISOString(),from:C.d[0]||null,cases,...(young?{why:'prices: '+C.d.length+' days'}:{})},{silent:true}); st.companies++; st.cases+=cases.length}
     catch(e){st.fail++; st.first=st.first||sym+': '+e.message; if(st.fail>=5&&!st.companies)break}
     await sleep(pause)}
   // the book again, and its patterns on the open record (no securities in them)
