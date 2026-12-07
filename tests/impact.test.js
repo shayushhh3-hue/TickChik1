@@ -459,6 +459,7 @@ test('24.11 the alerts follow the engine: an alert only where the engine found a
   const lm=K(U.lm); assert.deepEqual(lm.map(a=>a.k),['ev:defense-budget']); assert.match(lm[0].relWhy,/ממשלת ארה״ב/); assert.equal(lm[0].conf,'high');
   // Meta: the EU rules, at the engine's low confidence (general knowledge, not a fact of Meta's business)
   const me=K(U.me).find(a=>a.k==='ev:eu-ai-rules'); assert.ok(me); assert.equal(me.conf,'low'); assert.ok(!K(U.me).some(a=>a.k==='ev:memory-prices'));
-  // the memory fund: through Micron, by its holdings
+  // the memory fund: through Micron, by its holdings (24.5% of the fund: no broad fund, so the alert stays on 7.12)
+  assert.equal(K(U.dr)[0].holds[0].tot,24.5);
   assert.deepEqual(keys(U.dr),['ev:memory-prices']); assert.equal(K(U.dr)[0].holds[0].how,'fund');
 });

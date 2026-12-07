@@ -1800,9 +1800,8 @@ test('reading now: the articles on the screen, read at once; only the asker\'s o
   const A={title:'JPMorgan names new head of payments unit',pub:'Reuters',link:'https://x/jpm1',at:iso,syms:['JPM'],seen:iso}, B={title:'Coca-Cola raises dividend',pub:'AP',link:'https://x/ko1',at:iso,syms:['KO'],seen:iso};
   const ia=newsId(A.link), ib=newsId(B.link);
   s.setDoc('research/news',{items:[A,B],updatedAt:iso},{silent:true}); s.setDoc('research/newsx',{by:{[ia]:{...ruleRead(A),at:iso},[ib]:{...ruleRead(B),at:iso}},gen:[],updatedAt:iso},{silent:true});
-  // before: an alert from the headline alone, with the article's own headline as its title
-  let P=pulseUpdate(s,null,{now}).doc.items; const r0=P.find(a=>(a.arts||[]).some(z=>z.id===ia));
-  assert.ok(r0&&r0.rules&&r0.title==='JPMorgan names new head of payments unit',JSON.stringify(P.map(a=>[a.k,a.title,a.rules])));
+  // before: no alert from the headline alone (7.12: a headline nobody read made most of the alerts)
+  let P=pulseUpdate(s,null,{now}).doc.items; assert.ok(!P.some(a=>a.rules||(a.arts||[]).some(z=>z.id===ia)),JSON.stringify(P.map(a=>[a.k,a.title,a.rules])));
   const asked=[]; const ask=async prompt=>{asked.push(prompt); return JSON.stringify([{i:0,he:'ג׳יי.פי מורגן מינתה ראש חדש לתחום התשלומים',what:'הבנק מינה מנהל חדש ליחידת התשלומים.',type:'management',level:'imp',dir:'unclear',cert:'fact',kind:'news',
     aff:[{sym:'JPM',how:'direct',dir:'unclear',why:'המינוי בבנק עצמו'}],sectors:['Finance'],themes:[],regions:['us'],occ:null,fac:[],secx:[],macro:false,unknown:'מה ישתנה ביחידה.',more:'',ev:'jpm-payments-head'}])};
   // a partner who holds KO only may not have JPM's article read; bad ids are dropped
@@ -1811,7 +1810,7 @@ test('reading now: the articles on the screen, read at once; only the asker\'s o
   const x=s.getDoc('research/newsx').data.by[ia]; assert.equal(x.he,'ג׳יי.פי מורגן מינתה ראש חדש לתחום התשלומים'); assert.ok(!x.rules); assert.equal(x.ev,'jpm-payments-head');
   assert.equal((await newsxReadNow(s,[ia],{ask,now})).read,0,'read already: nothing again'); assert.equal(asked.length,1);
   // after: one alert, the read one, in Hebrew; the headline-only one gone
-  P=pulseUpdate(s,null,{now}).doc.items; const on=P.filter(a=>(a.arts||[]).some(z=>z.id===ia)||a.k===r0.k);
+  P=pulseUpdate(s,null,{now}).doc.items; const on=P.filter(a=>(a.arts||[]).some(z=>z.id===ia)||a.rules);
   assert.equal(on.length,1,JSON.stringify(on.map(a=>[a.k,a.title]))); assert.equal(on[0].title,'ג׳יי.פי מורגן מינתה ראש חדש לתחום התשלומים'); assert.ok(!on[0].rules);
   // the daily cap
   s.setDoc('research/newsx',{...s.getDoc('research/newsx').data,by:{...s.getDoc('research/newsx').data.by,[ib]:{...ruleRead(B),at:iso}}},{silent:true});
@@ -1845,7 +1844,7 @@ test('pulse: levels by rules from importance, relevance and confidence; one aler
   // OPEC, through the energy sector (30% of the portfolio: XOM and CVX are not named), important in itself: a portfolio update, with the sector's share and path
   assert.equal(A['ev:opec-cut'].lv,'upd'); assert.equal(A['ev:opec-cut'].rel,'mid'); assert.equal(A['ev:opec-cut'].conf,'low'); assert.deepEqual(A['ev:opec-cut'].secs.map(x=>x.g+':'+x.w),['Energy:30']); assert.equal(A['ev:opec-cut'].fac[0].k,'oil');
   // an opinion about a holding is never more than a portfolio update; a reading by rules neither
-  assert.equal(A['ev:ko-op'].lv,'upd'); assert.equal(A[Object.keys(A).find(k=>k.startsWith('rd:KO:'))].lv,'upd'); assert.equal(A[Object.keys(A).find(k=>k.startsWith('rd:KO:'))].conf,'low');
+  assert.equal(A['ev:ko-op'].lv,'upd'); assert.ok(!Object.keys(A).some(k=>k.startsWith('rd:')),'7.12: no alert from a reading by rules');
   // nothing about securities not held, whatever their level
   assert.ok(!A['ev:tiny']&&!A['ev:jpm']); assert.equal(r.fresh.length,r.doc.items.length,'all new');
   assert.ok(A['ev:nvda-cut'].hist[0].why==='new'&&A['ev:nvda-cut'].at===iso);
@@ -2204,7 +2203,7 @@ test('1.11 alerts: articles read by the rules about the same company on the same
   const A=[1,2,3].map(i=>({title:'Meta news '+i,pub:'Yahoo',link:'https://x/meta'+i,at:iso(i),syms:['META'],seen:iso(i)}));
   s.setDoc('research/news',{items:A,updatedAt:iso(0)},{silent:true}); s.setDoc('research/newsx',{by:Object.fromEntries(A.map(a=>[newsId(a.link),{...ruleRead(a),at:iso(0)}])),gen:[],updatedAt:iso(0)},{silent:true});
   const E=eventsOf(s,{now}); assert.equal(E.length,1,'one event for the day'); assert.equal(E[0].arts.length,3); assert.match(E[0].k,/^rd:META:/);
-  const P=pulseUpdate(s,null,{now}).doc.items.filter(a=>a.holds.some(h=>h.sym==='META')); assert.equal(P.length,1,'one alert, three sources'); assert.equal(P[0].n,3);
+  assert.equal(pulseUpdate(s,null,{now}).doc.items.length,0,'7.12: and no alert from it until it is read');
 });
 
 test('5.11 while Yahoo refuses the server its company data, it is not asked again for three days; then one try; an answer clears the pause',async()=>{
@@ -2667,12 +2666,13 @@ test('pulse 10.11: market news through a broad fund is an indirect link, not cri
     // an opinion kept critical by an old rule, its articles gone: the rules of now bring it down
     {k:'ev:old-op',kind:'opinion',lv:'crit',lvWhy:'old',imp:'high',rel:'high',conf:'mid',at:h1,up:h1,ver:1,hist:[],holds:[{sym:'VOO',link:'direct',how:'direct'}],dir:'neg',cert:'interp'}]});
   const A=Object.fromEntries(pulseUpdate(s,null,{now}).doc.items.map(a=>[a.k,a]));
-  assert.notEqual(A['ev:cpi'].lv,'crit','inflation is not critical because an index fund holds the market'); assert.equal(A['ev:cpi'].rel,'mid');
-  assert.ok(A['ev:cpi'].holds.some(h=>h.sym==='VOO'&&h.link==='indirect'&&h.how==='fund')); assert.match(A['ev:cpi'].relWhy,/קרן רחבה/);
+  // 7.12: inflation reaches the portfolio only through the index fund: an update at most, so no alert at all (the old one goes too)
+  assert.ok(!A['ev:cpi'],'inflation is no alert because an index fund holds the market');
   assert.equal(A['ev:nv'].lv,'crit','news about a held company itself stays critical');
   assert.equal(A['ev:voo'].lv,'crit','news about the fund itself (its symbol in the headline) is direct');
   assert.ok(A['ev:nv'].holds.some(h=>h.sym==='VOO'&&h.link==='indirect'&&h.how==='fund'),'a fund kept from before as direct is the fund\'s link now');
-  assert.equal(A['ev:old-op'].lv,'upd','a kept opinion is not critical'); assert.equal(A['ev:old-op'].rel,'mid'); assert.ok(A['ev:old-op'].holds.every(h=>h.link==='indirect'));
+  // a kept opinion comes down to an update, and an update reached only through the index fund is no alert (7.12): gone, not left critical
+  assert.ok(!A['ev:old-op'],'a kept opinion is not critical');
   _setKinds(null); _setSectors({});
 });
 

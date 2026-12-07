@@ -135,7 +135,7 @@ export function engineLinks(e,HD,R){const H=new Map(HD.pos.map(h=>[h.sym,h])), d
   for(const [sym,r] of Object.entries(R||{})){const h=H.get(sym); if(!h||!r||(r.rel!=='direct'&&r.rel!=='indirect'))continue;
     const via=((r.via||[]).find(v=>String(v).startsWith('sec:'))||'').slice(4)||null;
     const L={sym,w:h.w,how:r.rel==='direct'?'direct':r.src==='structure'?'fund':(['supplier','customer','competitor'].includes(r.how)?r.how:'rel'),dir:r.dir||'unclear',why:r.mech||'',via,rules:!!e.x.rules,cert:e.x.cert||'interp',
-      conf:r.conf||'low',confWhy:r.confWhy||'',pending:!!r.pending,fact:r.fact||''};
+      conf:r.conf||'low',confWhy:r.confWhy||'',pending:!!r.pending,fact:r.fact||'',...(r.tot!=null?{tot:r.tot}:{})};
     (r.rel==='direct'?direct:indirect).push(L)}
   return {direct,indirect,secs:[],usd:null,macro:!!e.x.macro,followed:[],engine:true};
 }
@@ -401,6 +401,13 @@ export function material(old,c){
 const WHY_HE={new:'התראה חדשה',level:'הרמה עלתה',dir:'כיוון ההשפעה האפשרי השתנה',hold:'אחזקה נוספת שלך נוגעת לאירוע',fact:'מה שהיה הערכה או פרשנות דווח כעובדה',stage:'מצב האירוע השתנה',dev:'כתבה חדשה על אירוע שאתה עוקב אחריו',ipo:'נייר חדש נוסף לרשימת השבוע'};
 const NOT_NEWS=new Set(['mkt','cal','thesis','insider','ipo']);
 const asFund=h=>h&&h.link==='direct'&&h.how!=='fund'&&isFund(h.sym)&&!h.measured?{...h,link:'indirect',how:'fund'}:h;
+// 7.12 (the owner, on 150 alerts in six days: "כל כך הרבה מלל ובלאגן", and "כן, לבדוק" to cutting them): no alert from a
+// headline nobody read (a word of the title matched a holding: about one a stock a day, 99 of the 150, all "לידיעה"), and
+// no update reached only through a broad index fund (every big company reaches it: 22 more). Both stay in the news; an
+// event the person follows is kept, and so is anything above "לידיעה"
+// a fund whose holdings the event touches make 10% of it or more (a memory fund and Micron) is no broad fund: kept
+const viaFundOnly=a=>{const H=(a.holds||[]).map(asFund); return H.length>0&&H.every(h=>h.link!=='direct'&&(h.how==='fund'||isFund(h.sym))&&!(h.tot>=10))};
+export const pulseNoise=a=>!!a&&!NOT_NEWS.has(a.kind)&&!a.followedEv&&(!!a.rules||(a.lv==='upd'&&viaFundOnly(a)));
 export function pulseUpdate(store,u,{now=new Date(),save=true}={}){
   const pa=pathsOf(u), iso=now.toISOString(), old=store.getDoc(pa.pulse), D=old.exists&&old.data?old.data:{items:[]};
   const C=pulseCompute(store,u,{now}), byK=new Map((D.items||[]).filter(a=>a&&a.kind!=='thesis'&&a.kind!=='insider').map(a=>[a.k,a])), fresh=[];   // 17.11: the thesis alerts kept from before are dropped
@@ -428,11 +435,11 @@ export function pulseUpdate(store,u,{now=new Date(),save=true}={}){
       if(LV3[lv]<LV3[o.lv])byK.set(k,{...o,holds,rel,lv,lvWhy:r?r.why:o.lvWhy})}}
   // kept for 30 days from the last development; at most 150
   const from=new Date(now.getTime()-30*DAY).toISOString();
-  const items=[...byK.values()].filter(a=>(a.up||a.at)>=from).sort((a,b)=>(b.up||b.at)<(a.up||a.at)?-1:1).slice(0,150);
+  const items=[...byK.values()].filter(a=>(a.up||a.at)>=from&&!pulseNoise(a)).sort((a,b)=>(b.up||b.at)<(a.up||a.at)?-1:1).slice(0,150);
   const doc={items,updatedAt:iso,on:C.pr.on,hasPf:C.HD.pos.length>0,wOk:C.HD.wOk,prefs:{lv:C.pr.lv,sens:C.pr.sens,icons:C.pr.icons},rules:LEVEL_RULES.map(r=>({lv:r.lv,why:r.why}))};
   // written (and the open pages told) only when something in it changed
   if(save){const strip=d=>JSON.stringify({...d,updatedAt:null}); if(!old.exists||strip(old.data||{})!==strip(doc))store.setDoc(pa.pulse,doc)}
-  return {doc,fresh,pr:C.pr,HD:C.HD};
+  return {doc,fresh:fresh.filter(a=>!pulseNoise(a)),pr:C.pr,HD:C.HD};
 }
 // every person: the owner, then each partner and admin, each from their own documents
 export function pulseTask(store,{now=new Date(),log=()=>{}}={}){
