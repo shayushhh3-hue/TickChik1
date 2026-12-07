@@ -197,6 +197,13 @@ body.hidenum .hpie .hp-m{filter:blur(7px)}
    The "למה?" button keeps its look and takes a 44px finger */
 html body .chip[aria-pressed="true"]:focus-visible,html body [role="tab"][aria-selected="true"]:focus-visible,html body .btn.pri:focus-visible{outline:2px solid var(--ink)!important;outline-offset:2px!important}
 #bSoon#bSoon[hidden]{display:none!important}
+/* 7.12 (the design review): the chips, the small buttons, the link buttons, "בדקתי" and the header's icons keep their look
+   and take a 44px finger, by an invisible margin around them (the pattern of .whybtn); buttons only: a span.chip holds
+   its own × button, which the margin would cover */
+:where(button:is(.chip,.btn.sm,.lnk,.dk-ack,.dk-go,.dhd-b)){position:relative}
+:where(button:is(.chip,.btn.sm))::after{content:"";position:absolute;inset:-7px 0}
+:where(button:is(.lnk,.dk-ack,.dk-go))::after{content:"";position:absolute;inset:-10px -2px}
+:where(button.dhd-b)::after{content:"";position:absolute;inset:-4px}
 html body :is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden],[type=color],[type=file]),textarea,select):not(:focus){border-color:var(--field-line)!important}
 .whybtn{position:relative} .whybtn::after{content:'';position:absolute;inset:-11px -2px}
 
@@ -5966,7 +5973,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
         <p class="ix-sum" id="ixSum" role="status" hidden></p>
         <div id="ixBody">
           <div class="ix-kpis" id="ixKpis" hidden></div>
-          <section class="ix-col ix-stx" id="ixStx" aria-labelledby="ixStH" hidden><div class="ix-ch"><h3 id="ixStH">מה קורה למניות שלך</h3><span class="ix-chs">לחיצה: לדף המניה</span></div>
+          <section class="ix-col ix-stx" id="ixStx" aria-labelledby="ixStH" hidden><div class="ix-ch"><h3 id="ixStH">מה קורה למניות שלך</h3></div>
             <ul class="ix-sl" id="ixStList"></ul><button type="button" class="btn sm ix-more" id="ixStMore" aria-expanded="false" hidden></button></section>
           <div class="ix-grid">
             <section class="ix-col ix-al" aria-labelledby="ixAlH"><div class="ix-ch"><h3 id="ixAlH">מה נוגע לתיק <span class="ix-n" id="ixAlN" hidden></span></h3><button type="button" class="lnk" data-ixall="1">הצג הכל ›</button></div><div class="ix-alist" id="ixAlList"></div></section>
@@ -8071,11 +8078,10 @@ function render(){
     else{de.textContent='—'; de.className='v'; if(kvf||one)dd.textContent=kvf?'ההפקדות נספרות לכל התיק; בתצוגת "הכל"':'ההפקדות נשמרות לכל החשבונות יחד; בתצוגת "הכל"'; else dd.innerHTML=(dpPart?'ההפקדות הרשומות חלקיות':'אין רישום הפקדות')+fillB}
     try{histAnsFill(m,mH,dp)}catch(e){console.error(e)}}
   $('kFx').textContent=Q.usdIls.toFixed(3); $('kFxD').textContent=Q.fxLabel||'';
-  // 4.11: צ׳יקו says in one sentence what the numbers above add up to (from the same numbers; nothing new, no advice)
-  try{const el=$('quickSay'); if(el){const L=[]; let dp=null, y=null; if(acct==='all'&&!(mH.fund||mH.stock)){try{const dt=HS?depTotal():0; if(dt>0)dp=m.total-dt}catch(e){} try{if(HS){const r=resultOf(seriesMap(),monthsOf('year',ilDay().slice(0,4))); if(r.ok&&r.pct!=null&&r.have.length)y=r.pct}}catch(e){}}
-    if(dp!=null)L.push(dp>=0?`התיק שווה ${ils(dp)} יותר ממה שהפקדת`:`התיק שווה ${ils(-dp)} פחות ממה שהפקדת`);
-    else if(mH.cost)L.push(mH.pnl>=0?`הניירות שווים ${ils(mH.pnl)} יותר ממה שעלו לך`:`הניירות שווים ${ils(-mH.pnl)} פחות ממה שעלו לך`);
-    if(y!=null){const yl=(($('kYtdK')||{}).textContent||'מתחילת השנה').trim(); L.push(`${yl} התיק ${y>=0?'עלה':'ירד'} ${Math.abs(y).toFixed(1)}%`)}
+  // 4.11: צ׳יקו says in one sentence what the numbers above add up to (from the same numbers; nothing new, no advice).
+  // 7.12 (the design review; the owner: each thing is said once): only what the screen does not show already; the money
+  // against the deposits is in the card above, the year in its tile
+  try{const el=$('quickSay'); if(el){const L=[];
     if(m.usdPct>=30)L.push(`${pct(m.usdPct,0)} ממנו בדולרים, ולכן גם השער מזיז אותו`);
     el.hidden=!L.length; if(L.length)el.innerHTML=`<span><b>צ׳יקו:</b> ${esc(L.join('; '))}.</span>${L.length>1?'<button type="button" class="lnk qs-more" data-qsmore>יותר</button>':''}`}}catch(e){}
 
@@ -10473,10 +10479,10 @@ function renderAlerts(L,nAck,nDay,A,m){
 // how many critical, the first in words) or what to do, or that all is well; its count also on the filter "דורש טיפול"
 function alAnsFill(A,L){const box=$('alAns'); if(!box)return;
   const R=(A||[]).filter(a=>(a[0]==='crit'||a[0]==='warn')&&!HOMECAT.has(a[1])&&!ackd(a)).sort((a,b)=>(b[0]==='crit')-(a[0]==='crit')), nc=R.filter(a=>a[0]==='crit').length;
-  const T=(L||[]).filter(x=>x.cat!=='חדשות'&&(x.sev==='crit'||x.sev==='warn'||x.sev==='rep')).length, txt=a=>{try{const d=document.createElement('div'); d.innerHTML=fShortH(a); return d.textContent.replace(/\s+/g,' ').trim()}catch(e){return ''}};
+  const T=(L||[]).filter(x=>x.cat!=='חדשות'&&(x.sev==='crit'||x.sev==='warn'||x.sev==='rep')).length;
   const pn=$('alPillNeed'); if(pn)pn.textContent='דורש טיפול'+(R.length+T?' · '+(R.length+T):'');
   if(noPf()){box.hidden=true; return} box.hidden=false;
-  if(R.length){const t0=txt(R[0]); box.innerHTML=`<div class="ma-k"><span>דורש טיפול</span>${nc?`<span class="ma-tag">${nc===1?'קריטית אחת':nc+' קריטיות'}</span>`:''}</div><div class="ma-v sm">${R.length===1?'חריגה אחת מהכללים':R.length+' חריגות מהכללים'}</div>${t0?`<div class="ma-l">${esc(t0.length>90?t0.slice(0,88)+'…':t0)}${R.length>1?` · ועוד ${R.length-1}`:''}</div>`:''}<div class="ma-ac"><button type="button" class="btn sm pri" data-aljump="alRulesSec">לטפל עכשיו</button></div>`; return}
+  if(R.length){box.innerHTML=`<div class="ma-k"><span>דורש טיפול</span>${nc?`<span class="ma-tag">${nc===1?'קריטית אחת':nc+' קריטיות'}</span>`:''}</div><div class="ma-v sm">${R.length===1?'חריגה אחת מהכללים':R.length+' חריגות מהכללים'}</div><div class="ma-ac"><button type="button" class="btn sm pri" data-aljump="alRulesSec">לטפל עכשיו</button></div>`; return}
   if(T){box.innerHTML=`<div class="ma-k"><span>דורש טיפול</span></div><div class="ma-v sm">${T===1?'דבר אחד לעשות':T+' דברים לעשות'}</div><div class="ma-l">התיק עומד בכל הכללים שקבעת.</div><div class="ma-ac"><button type="button" class="btn sm pri" data-aljump="alTodoSec">למה לעשות</button></div>`; return}
   box.innerHTML='<div class="ma-k"><span>דורש טיפול</span></div><div class="ma-v sm">אין משהו דחוף</div><div class="ma-l">התיק עומד בכל הכללים שקבעת, ואין משימה פתוחה.</div>'}
 document.addEventListener('click',ev=>{const t=ev.target; if(!t||!t.closest)return;
@@ -19791,7 +19797,7 @@ function renderImpact(){const box=$('ixBody'); if(!box)return; const pr=plPrefs(
       el.hidden=false; setH(el,`<b>${per}: ${I.length?(I.length===1?'ידיעה חשובה אחת':I.length+' ידיעות חשובות')+' על המניות שלך':(E.length===1?'ידיעה אחת':E.length+' ידיעות')+' על המניות שלך, בלי ידיעה חשובה במיוחד'}.</b>${top?` הבולטת: <button type="button" class="lnk" data-ixopen="${esc(top.k)}">${esc(top.title)}</button>${who.length?` (${esc(who.join(', '))})`:''}.`:''}${S0&&S0.L.length>1?` הכי הרבה ידיעות על ${esc(S0.sym)} (${S0.L.length}), ${ixToneWord(S0.dirs)}.`:''}`)}}}
   {const el=$('ixLoad'); if(el){const NL=hp&&pr.on&&PULSE?newsLoad():null; el.hidden=!NL; if(NL)setH(el,`<span class="av chiko" aria-hidden="true" style="width:22px;height:22px;vertical-align:middle;margin-inline-end:6px"></span><span class="nl nl-${NL.k}"><b>יום ${NL.he}</b> בחדשות על התיק:</span> ${NL.n===1?'ידיעה אחת':NL.n+' ידיעות'} היום${NL.imp?`, ${NL.imp===1?'אחת חשובה':NL.imp+' חשובות'}`:''}. <span class="nm">ביום רגיל בשבוע האחרון: ${NL.avg<1?'פחות מאחת':'כ-'+Math.round(NL.avg)}.</span>`)}}
   {const n=$('ixAlN'); if(n){n.textContent=F.un.length?`${F.un.length} חדשות`:''; n.hidden=!F.un.length; n.setAttribute('aria-label',`${F.un.length} שלא נקראו מתוך ${F.L.length}`)}
-    const el=$('ixAlList'); if(el){const nn=(($('rtAl')||{}).clientWidth||0)>=760?5:3, L=F.L.slice().sort(plSort).slice(0,nn); setH(el,L.length?L.map(ixCard).join('')+(F.L.length>nn?`<button type="button" class="btn sm ix-more" data-ixall="1">לכל ${F.L.length} ההתראות${F.un.length?` (${F.un.length} חדשות)`:''} ›</button>`:''):`<div class="empty">${hp&&pr.on?(PULSE?`אין התראות ב${IX_RL[IXR]==='כל התקופה'?'תקופה':IX_RL[IXR]+' האחרונים'}. זה טוב: התראה מופיעה רק כשיש קשר מבוסס לתיק.`:'ההתראות עוד לא חושבו.'):'אין התראות אישיות בלי תיק.'}</div>`)}}
+    const el=$('ixAlList'); if(el){const nn=(($('rtAl')||{}).clientWidth||0)>=760?5:3, L=F.L.slice().sort(plSort).slice(0,nn); setH(el,L.length?L.map(ixCard).join('')+(F.L.length>nn?`<button type="button" class="btn sm ix-more" data-ixall="1">לכל ${F.L.length} ההתראות${F.un.length?` (${F.un.length} חדשות)`:''} ›</button>`:''):`<div class="empty">${hp&&pr.on?(PULSE?`אין התראות ב${IX_RL[IXR]==='כל התקופה'?'תקופה':IX_RL[IXR]+' האחרונים'}. זה טוב: התראה מופיעה רק כשיש קשר מבוסס לתיק.`:'עוד אין ידיעות על המניות שלך.'):'אין התראות אישיות בלי תיק.'}</div>`)}}
   // the holdings the period touches: each a way into "מה קורה למניה"
   {const sx=$('ixStx'); if(sx){const S=hp&&pr.on?ixStocks(m):[], wide=(($('rtAl')||{}).clientWidth||0)>=760, n0=wide?6:4, nn=IXSTALL?S.length:n0; sx.hidden=!S.length;
     if(S.length){setH($('ixStList'),S.slice(0,nn).map(ixStRow).join('')); const mo=$('ixStMore'); if(mo){mo.hidden=S.length<=n0; mo.textContent=IXSTALL?'להציג פחות':`עוד ${S.length-nn} מניות ›`; mo.setAttribute('aria-expanded',String(IXSTALL))}}}}
@@ -21479,6 +21485,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.20',at:'2026-12-07',k:'change',t:'כל דבר נאמר פעם אחת, וכפתורים קטנים נוחים יותר ללחיצה',d:'צ׳יקו במבט לאחור כבר לא חוזר על הסכום מול ההפקדות ועל התשואה של השנה, שמופיעים בכרטיס ובאריח שמעליו. בכרטיס "דורש טיפול" בהתראות יש מספר וכפתור, והחריגה עצמה מופיעה פעם אחת ברשימה שמתחת. בחדשות, רשימה ריקה אומרת "עוד אין ידיעות על המניות שלך". ולכפתורים הקטנים (בחירות, "בדקתי", קישורים, הסמלים בראש הדף) יש שטח לחיצה גדול יותר, בלי לשנות את המראה שלהם.',go:'hist'},
   {v:'2026-12-07.19',at:'2026-12-07',k:'change',t:'דף נייר: "לרשום קנייה" ו"לרשום מכירה"',d:'הכפתורים "לקנייה" ו"למכירה" נראו כמו כפתורי מסחר, בירוק ובאדום. הם רק רושמים בתיק קנייה או מכירה שעשית אצל הברוקר. עכשיו הם נקראים "לרשום קנייה" ו"לרשום מכירה", בצבע רגיל.',go:'srch'},
   {v:'2026-12-07.18',at:'2026-12-07',k:'fix',t:'בלי כרטיסים ריקים, והמקום נשמר אחרי "בדקתי"',d:'"בשבועיים הקרובים" בדף הבית ו"ירידה מהשיא" במבט לאחור לא מוצגים כשאין בהם מה להראות. בחדשות, כשאין עדיין ידיעות על המניות שלך, כתוב רק את זה. אחרי "בדקתי" בהתראות נשארים באותה רשימה, ולכפתורים הסגולים יש מסגרת ברורה כשמגיעים אליהם במקלדת.',go:'ov'},
   {v:'2026-12-07.17',at:'2026-12-07',k:'change',t:'בקרה וסיכון ומחקר שוק: מסודר יותר, התוכן למעלה',d:'הפס העליון (החשבון, "תיק צ׳יק" והפעמון) נשאר רק בבית, ובשאר המסכים התוכן מתחיל בראש המסך. בבקרה וסיכון: מתחת לציון באות החריגות מהכללים, אחריהן מה לעשות, ומדד הבריאות מקופל. כל דבר נאמר פעם אחת. במחקר שוק: בלי המשפט שחוזר על "אין לך" בענפים, והלשוניות והרשימות לא נחתכות. ונגישות: "קריטי" כתוב במילה, הציון מוקרא במילים, וכפתורי "למה?" גדולים יותר.',go:'risk'},
