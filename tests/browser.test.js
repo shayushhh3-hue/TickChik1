@@ -1481,6 +1481,7 @@ test('the top of the page: three buttons; "קרנות" next to the accounts show
     // "קרנות": the value, the day, the profit and the rows of the funds only. 19.11: on a phone the tiles are in the clean card (the
     // default since 11.11); the mosaic home has hidden them since 10.11 (the owner)
     await pg.evaluate(()=>document.querySelector('[data-homeset="clean"]').click()); await pg.waitForTimeout(600);
+    await pg.click('#kComp');   // 7.12: the split is behind "ממה מורכב השווי"
     await pg.click('#kindRow [data-kv="fund"]'); await pg.waitForTimeout(400);
     const f=await pg.evaluate(()=>({k:document.getElementById('kTotK').textContent,tot:document.getElementById('kTotal').textContent,d:document.getElementById('kTotalD').textContent,
       pressed:[...document.querySelectorAll('#acctChips .chip,#kindRow [data-kv]')].filter(x=>x.getAttribute('aria-pressed')==='true').map(x=>x.querySelector('.kt-k')?x.querySelector('.kt-k').textContent:x.textContent),
@@ -3847,13 +3848,15 @@ test('11.11 the phone\'s home as the owner\'s mock-up ("כרטיס נקי", chos
     const r=await pg.evaluate(()=>{const R=e=>e.getBoundingClientRect(), w=document.querySelector('.worth'), v=R(document.getElementById('kTotal')), c=R(document.getElementById('wChart')), kr=document.getElementById('kindRow'), ot=document.getElementById('ovTabs'), ib=document.getElementById('insightBar'), bx=document.getElementById('bento');
       return {clean:document.body.classList.contains('home-clean'),bento:document.body.classList.contains('bento-on'),pressed:document.querySelector('[data-homeset="clean"]').getAttribute('aria-pressed'),saved:localStorage.getItem('tr_home'),
         violet:getComputedStyle(w).backgroundColor==='rgb(91, 33, 182)',beside:c.width>R(w).width*0.8&&c.top>=v.bottom-2,right:Math.round(R(w).right-v.right),
-        kind:kr===document.getElementById('holdSec').firstElementChild&&kr.offsetHeight>0&&kr.querySelectorAll('.kt').length>=2,soon:document.getElementById('bSoon').previousElementSibling===ib&&document.getElementById('bSoon').offsetHeight>0,insight:!ib.offsetHeight,
+        kind:kr.previousElementSibling===document.getElementById('kComp')&&kr.closest('.worth')===w&&!kr.offsetHeight&&kr.querySelectorAll('.kt').length>=2,/* 7.12: in the value's card, shut */soon:document.getElementById('bSoon').previousElementSibling===ib&&document.getElementById('bSoon').offsetHeight>0,insight:!ib.offsetHeight,
         tabs:ot.nextElementSibling===w&&R(ot).bottom<=R(w).top&&R(ot).top>=R(document.getElementById('dHd')).bottom-1?[...ot.querySelectorAll('button')].filter(x=>x.offsetHeight>=30).map(x=>x.dataset.tab+(x.getAttribute('aria-current')==='page'?'*':'')):[],
         head:!!document.querySelector('.worth .wtop #acctSel'),after:bx.previousElementSibling===document.getElementById('holdSec')&&!bx.hidden,pills:[...document.querySelectorAll('#rows tr.hrow td:nth-child(6) .n')].filter(x=>x.offsetHeight>0).length,
         ox:document.documentElement.scrollWidth>innerWidth+1}});
     assert.ok(r.clean&&!r.bento&&r.pressed==='true'&&r.saved==='clean','the choice: '+JSON.stringify(r));
     assert.ok(!r.violet&&r.beside&&r.right<40,'12.11: a plain card, the value at its right and the chart under it, the card\'s width: '+JSON.stringify(r));
-    assert.ok(r.kind&&r.soon&&r.insight&&r.head,'12.11: the split at the holdings\' head, the coming two weeks where "מה קרה היום בתיק?" was (1.12: removed from the home), the accounts in the card\'s head: '+JSON.stringify(r));
+    {await pg.click('#kComp'); const o=await pg.evaluate(()=>({exp:document.getElementById('kComp').getAttribute('aria-expanded'),h:document.getElementById('kindRow').offsetHeight,focus:document.activeElement.id}));
+      assert.ok(o.exp==='true'&&o.h>0&&o.focus==='kComp','7.12 "ממה מורכב השווי" opens the split in the card, the focus stays: '+JSON.stringify(o))}
+    assert.ok(r.kind&&r.soon&&r.insight&&r.head,'12.11 (7.12: in the value\'s card, behind a button): the split, the coming two weeks where "מה קרה היום בתיק?" was (1.12: removed from the home), the accounts in the card\'s head: '+JSON.stringify(r));
     // 17.11 (the owner's Figma): the views are pills right under the header, over the value, "סקירה" first and chosen (12.11: four tiles under the card, "הוסף נכסים" the fourth)
     assert.deepEqual(r.tabs,['overview*','state'],'the views as pills between the header and the value: '+JSON.stringify(r));
     assert.ok(r.after&&r.pills>0&&!r.ox,'the tiles after the holdings, each holding\'s share a pill, no sideways scroll: '+JSON.stringify(r));
@@ -3876,7 +3879,7 @@ test('11.11 "כרטיס נקי" chosen on another device: the style that arrives
     const {ctx,pg}=await open(390,{keepUi:true}); await pg.waitForFunction(()=>document.body.classList.contains('home-clean'),null,{timeout:15000}); await pg.waitForTimeout(400);
     const r=await pg.evaluate(()=>{const w=document.querySelector('.worth'), ot=document.getElementById('ovTabs'), kr=document.getElementById('kindRow');
       return {saved:localStorage.getItem('tr_home'),tabsOverValue:!ot.closest('.worth')&&ot.nextElementSibling===w,soonUnderInsight:document.getElementById('bSoon').previousElementSibling===document.getElementById('insightBar')&&document.getElementById('bSoon').offsetHeight>0,
-        kindInCard:kr.parentElement===document.getElementById('holdSec')&&kr.offsetHeight>0,acctInHead:!!document.querySelector('.worth .wtop #acctSel'),after:document.getElementById('bento').previousElementSibling===document.getElementById('holdSec'),
+        kindInCard:kr.parentElement===w&&kr.previousElementSibling===document.getElementById('kComp')&&!document.getElementById('kComp').hidden,acctInHead:!!document.querySelector('.worth .wtop #acctSel'),after:document.getElementById('bento').previousElementSibling===document.getElementById('holdSec'),
         pressed:document.querySelector('[data-homeset="clean"]').getAttribute('aria-pressed')}});
     // 17.11 (the owner's Figma): the views are out of the card, right over the value (12.11: under it, in the pane); the coming two weeks under "מה קרה היום בתיק?"
     assert.deepEqual(r,{saved:'clean',tabsOverValue:true,soonUnderInsight:true,kindInCard:true,acctInHead:true,after:true,pressed:'true'},'the whole clean card, not half of it');

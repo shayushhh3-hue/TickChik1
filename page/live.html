@@ -5057,6 +5057,20 @@ html body .pane #sqRes .scr-pe .chip[hidden]{display:none!important}
 .sres .hd button{min-height:44px;padding:0 8px;display:inline-flex;align-items:center}
 .scr-all,.scr-bk,.scr-tiny{min-height:44px}
 html body #secPage .stabs button,html body #secPage .sectools .ccsw.ccsw button{min-height:44px!important}
+
+/* 7.12 "ממה מורכב השווי" (the owner, after the design review): on the phone's clean home the stocks / funds / cash tiles
+   are in the value's card, behind one button (they were at the head of the holdings, far from the value they split). Shut by
+   default; the tiles keep their own buttons (only the stocks, only the funds). The dollars' tile is not a part of the sum and
+   stays out, as before */
+#kComp{display:none}
+html body.home-clean[data-page="overview"] .worth #kComp:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px;width:auto;min-height:44px;margin:8px 16px 0;padding:0;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:14px;font-weight:600;color:var(--accent-ink);cursor:pointer;text-align:start}
+html body.home-clean[data-page="overview"] .worth #kComp svg{width:18px;height:18px;flex:none}
+@media (prefers-reduced-motion:no-preference){html:not(.a11y-rm) body.home-clean .worth #kComp svg{transition:transform .15s ease-out}}
+html body.home-clean[data-page="overview"] .worth #kComp[aria-expanded="true"] svg{transform:rotate(180deg)}
+html body.home-clean[data-page="overview"] .worth #kComp:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:8px}
+html body.home-clean[data-page="overview"] .worth #kComp[aria-expanded="false"]+#kindRow#kindRow{display:none!important}
+html body.home-clean[data-page="overview"] .worth #kComp+#kindRow#kindRow{margin:4px 16px 16px!important;padding:0!important;border:0!important}
+html body.home-clean[data-page="overview"] .worth #kindRow .kt{background:var(--surface)!important}
 /* 7.12 depth (the owner: "לשפר עיצובית ... תלת מימד"; the design review: two levels, not three). Only the home's summary card
    is lifted: a soft shade under it by day, a thin light edge by night (a dark shade on a dark page is not seen); every other
    card stays flat with its thin border, so the one lifted thing is the first thing read. No light sheen inside the card: it
@@ -5178,6 +5192,7 @@ html body.home-clean[data-page="overview"] .worth .wtop .kchips:not(.okmini) .st
         </div>
         <div class="wch-h" id="wchH"><span class="wch-r" id="wChR" aria-live="polite"></span><div class="wch-rg" role="group" aria-label="טווח הגרף"><button type="button" data-wr="0.25">שבוע</button><button type="button" data-wr="1">חודש</button><button type="button" data-wr="3"><span class="wr-l">3 חודשים</span><span class="wr-s">3 ח׳</span></button><button type="button" data-wr="6">6 חודשים</button><button type="button" data-wr="12">שנה</button><button type="button" data-wr="24">שנתיים</button><button type="button" data-wr="0">הכל</button></div></div>
         <div class="wch-n" id="wChN" hidden></div>
+        <button type="button" id="kComp" aria-expanded="false" aria-controls="kindRow" hidden>ממה מורכב השווי<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></button>
         <div class="kchips"><button class="status" id="kStatus" type="button" hidden></button><button class="status trust" id="kTrust" type="button" hidden title="האם המחירים עדכניים? לפרטים"></button><button class="status trust" id="kNews" type="button" hidden title="האם החדשות עדכניות? לפרטים"></button></div>
       </div>
       <div class="ktiles" id="kindRow" role="group" aria-label="מניות, קרנות ומזומן"></div>
@@ -9514,7 +9529,9 @@ function homeArrange(){const ph=PHONE.matches, cl=ph&&homeStyle()==='clean', as=
   try{kOkSync()}catch(e){}
   if(cl){{const wc=$('wChart'), wh=$('wchH'); if(wc&&wh&&wc.nextElementSibling!==wh)wc.after(wh)} if(as&&wt&&as.parentElement!==wt)wt.append(as); if(ot&&w&&ot.nextElementSibling!==w)w.before(ot);   // 17.11 (the owner's Figma): the views right under the header, over the value
     if(so&&ib&&so.previousElementSibling!==ib)ib.after(so);   // 22.11 fix: the 17.11 comment above was written in the middle of the line and swallowed this statement, so the coming two weeks stayed under the holdings
-    if(kr&&hs&&kr.parentElement!==hs)hs.prepend(kr); if(bx&&hs&&bx.previousElementSibling!==hs)hs.after(bx); return}
+    {const kc=$('kComp'); if(kc){kc.hidden=false; if(kr&&kc.nextElementSibling!==kr)kc.after(kr)}}   // 7.12: in the value's card, behind "ממה מורכב השווי"
+    if(bx&&hs&&bx.previousElementSibling!==hs)hs.after(bx); return}
+  {const kc=$('kComp'); if(kc)kc.hidden=true}
   if(so&&bx&&so.parentElement!==bx)bx.prepend(so);
   if(ot&&mt&&ot.previousElementSibling!==mt)mt.after(ot); if(as&&ot&&as.parentElement!==ot)ot.prepend(as);
   if(kr&&qa&&(kr.parentElement===w||kr.parentElement===hs)){if(ph)qa.before(kr); else qa.after(kr)}
@@ -9559,6 +9576,7 @@ function eyeOn(){let v=false; try{v=localStorage.getItem('tr_hidenum')==='1'}cat
 // the account circle moves from the corner into the header, next to the wordmark, when the site's runtime adds it
 // 9.11 (the owner): on the home screen the four actions come right under the value card (the chart), the tiles after them
 document.addEventListener('change',ev=>{if(ev.target&&ev.target.id==='acctSel'){const b=document.querySelector(`#acctChips .chip[data-a="${CSS.escape(ev.target.value)}"]`); if(b)b.click()}});
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('#kComp'); if(b)b.setAttribute('aria-expanded',String(b.getAttribute('aria-expanded')!=='true'))});   // 7.12: the focus stays on the button
 (function kindsBoot(){const mv=()=>{const k=$('kindRow'), q=$('quickActs'); if(k&&q&&k.previousElementSibling!==q){q.after(k); k.classList.add('inpane')}}; if(document.readyState==='loading')addEventListener('DOMContentLoaded',mv); else mv()})();
 // 9.11 (the owner's choice, option A): on a phone the home is the value in the middle, the chart in a card of its own with
 // its ranges on top, three small cards under it (the news, what to check, the week), the stocks and the funds, then the
@@ -21294,6 +21312,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.2',at:'2026-12-07',k:'change',t:'ממה מורכב השווי',d:'בכרטיס שווי התיק יש עכשיו כפתור "ממה מורכב השווי". הוא פותח את החלוקה למניות, קרנות ומזומן, עם הסכום והאחוז של כל אחד, ישר מתחת לשווי. החלוקה הזו ישבה עד היום בראש רשימת ההחזקות.',go:'ov'},
   {v:'2026-12-07.1',at:'2026-12-07',k:'change',t:'עיצוב: עומק לכרטיס השווי, וכפתורים שנלחצים',d:'כרטיס שווי התיק בבית מורם מעל שאר הדף, כדי שזה הדבר הראשון שהעין פוגשת. כפתורים נלחצים פנימה מתחת לאצבע. במסך הכניסה הלוגו נכנס בתנועה קלה. מי שביקש פחות תנועה לא יראה את התנועות. וגם: התקופה שנבחרה בגרף בולטת יותר בלילה, והסימן הקטן ליד "שווי התיק" מוקרא לקורא מסך במילים.',go:'ov'},
   {v:'2026-12-06.8',at:'2026-12-06',k:'change',t:'עדכון המחירים והנתונים מושהה',d:'בעל האתר השהה בינתיים את עדכון המחירים, הדוחות, נתוני האנליסטים והחדשות. המספרים באתר נשארים כפי שהיו ברגע ההשהיה, עד שהעדכון יחזור. חיפוש נייר, הוספה לתיק וכל מה שאתה מקליד בעצמך עובדים כרגיל.',go:'ov'},
   {v:'2026-12-06.7',at:'2026-12-06',k:'fix',t:'מחקר: שמות הענפים בטלפון צר',d:'במסך צר במיוחד, שמות של ענפים כמו "טכנולוגיה" ו"תקשורת" נשברו באמצע המילה. עכשיו הסמל מופיע מעל השם, והשם נשאר שלם.',go:'srch'},
