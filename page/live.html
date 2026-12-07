@@ -5143,9 +5143,11 @@ body.home-clean[data-page="overview"] #holdSec .sec-v{display:none}
 /* 2.12 (the owner: "a logo that describes the sector"): a sector card leads with its emblem, a solid glyph on a tile of
    the sector's own colour; the name and the count under it */
 html body .scr-cat.scr-cat{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:10px!important;padding:12px!important;min-height:0!important}
-html body .scr-cat.scr-cat .scr-ic.scr-emb{width:44px!important;height:44px!important;margin:0!important;border-radius:13px;background:var(--sb);color:var(--sf);display:grid!important;place-items:center;box-shadow:inset 0 -2px 0 rgb(0 0 0 / .14)}
+html body .scr-cat.scr-cat .scr-ic.scr-emb{width:44px!important;height:44px!important;margin:0!important;border-radius:13px;background:var(--sb);color:var(--sf);display:grid!important;place-items:center;box-shadow:none}
+/* 7.12 (the owner, on the sectors' icons): one colour for all, the page's own: the glyph in the accent on the card's surface
+   (it was a colour per sector, twelve, none of them the page's, and the yellow and orange pulled the eye to what is not held) */
+html body .scr-cat.scr-cat .scr-ic.scr-emb{--sb:var(--surface);--sf:var(--accent-ink)} html body .scr-cat.scr-cat.miss .scr-ic.scr-emb{--sb:var(--tile)}
 html body .scr-cat.scr-cat .scr-ic.scr-emb svg{width:24px;height:24px;color:inherit;margin:0}
-html body .scr-cat.scr-cat.miss .scr-ic.scr-emb{opacity:.55}
 /* on a phone the emblem beside the name: twelve sectors in about half the height */
 @media (max-width:759px){html body .scr-cat.scr-cat{flex-direction:row!important;align-items:center!important;padding:10px!important} html body .scr-cat.scr-cat .scr-ic.scr-emb{width:40px!important;height:40px!important;border-radius:12px}}
 /* 6.12: under 360px the name beside the symbol had no room and broke mid-word ("טכנולוגי/ה"); there the symbol sits over the name */
@@ -5196,6 +5198,9 @@ html body.home-clean[data-page="overview"] .worth #kComp+#kindRow#kindRow{margin
 html body.home-clean[data-page="overview"] .worth #kindRow .kt{background:var(--surface)!important}
 /* 7.12: the screens' rows of tabs fit a 360px phone (20px between pills left the plan's third one cut) */
 html body .chips.subtabs.subtabs.subtabs{gap:8px!important}
+/* 7.12: research's five tabs fit a 390px phone (391px with 14px inside each; "לוח מסחר" was cut at the edge) */
+html body .chips.subtabs.subtabs.subtabs .chip.chip.chip{padding-inline:10px!important}
+html body .scr-sub{margin:14px 0 8px;font-size:14px;font-weight:600;color:var(--ink2)}
 /* 7.12 depth (the owner: "לשפר עיצובית ... תלת מימד"; the design review: two levels, not three). Only the home's summary card
    is lifted: a soft shade under it by day, a thin light edge by night (a dark shade on a dark page is not seen); every other
    card stays flat with its thin border, so the one lifted thing is the first thing read. No light sheen inside the card: it
@@ -16655,19 +16660,19 @@ const SCR_DUO={
 // 2.12 (the owner: "a logo that describes the sector, not the companies' logos"): every sector its own emblem, a solid
 // glyph on a tile of its own colour (the site's group colours, GCOL, and the charts' tokens); the glyph dark on a light tile
 const SCR_EMB={
-  tech:['#7C3AED','#fff','<path fill-rule="evenodd" d="M7 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm3 5v4h4v-4z" fill="currentColor"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],
-  health:['#10B981','#fff','<path d="M12 21s-8.5-5-8.5-11.2A4.6 4.6 0 0 1 12 7.1a4.6 4.6 0 0 1 8.5 2.7C20.5 16 12 21 12 21z" fill="currentColor"/><path d="M5 12.2h3.2l1.6-3 3 6 1.6-3H19" stroke="var(--sb)" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'],
-  fin:['#2DD4BF','#07071A','<path d="M12 2.5l9.5 5.5h-19z" fill="currentColor"/><path d="M3 9.5h18V11H3zM5 12.5h2.6v5.5H5zM10.7 12.5h2.6v5.5h-2.6zM16.4 12.5H19v5.5h-2.6zM2.5 19.5h19V22h-19z" fill="currentColor"/>'],
-  cons:['#C084FC','#07071A','<path d="M5 8h14l-1.2 12.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9z" fill="currentColor"/><path d="M9 10V7a3 3 0 0 1 6 0v3" stroke="var(--sb)" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M9 8V7a3 3 0 0 1 6 0v1" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>'],
-  ind:['#A1A1AA','#07071A','<path d="M2 21V11l6 3.5V11l6 3.5V5.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V21z" fill="currentColor"/><path d="M5 17h2.2v2H5zM10.4 17h2.2v2h-2.2zM15.8 17H18v2h-2.2z" fill="var(--sb)"/>'],
-  energy:['#F59E0B','#07071A','<path d="M12 2c1.4 4.3 6.5 6 6.5 11.8a6.5 6.5 0 0 1-13 0c0-3.3 1.8-5 2.6-7.6 1.3 1.5 2.4 2.4 3.8 2.8C12 6.3 11 4 12 2z" fill="currentColor"/><path d="M12 21a3 3 0 0 0 3-3c0-2.1-1.7-3-2.1-4.8-.9 1.1-1.7 1.8-2.7 2A3 3 0 0 0 12 21z" fill="var(--sb)"/>'],
-  re:['#6366F1','#fff','<path d="M3 11.2L12 3.5l9 7.7V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20z" fill="currentColor"/><path d="M9.8 21.5V16a2.2 2.2 0 0 1 4.4 0v5.5z" fill="var(--sb)"/>'],
-  util:['#0D9488','#fff','<path d="M13.5 2L4.5 13.6h6.3L9.6 22l9.9-12.3h-6.4z" fill="currentColor"/>'],
-  mat:['#FCD34D','#07071A','<path d="M7 4h10l4.5 5.2L12 20.5 2.5 9.2z" fill="currentColor"/><path d="M2.8 9.2h18.4M12 9.2V20M8.6 4.2L12 9.2l3.4-5" stroke="var(--sb)" stroke-width="1.5" fill="none" stroke-linejoin="round"/>'],
-  tel:['#0EA5E9','#07071A','<circle cx="12" cy="12" r="2.7" fill="currentColor"/><path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5 5a9.9 9.9 0 0 0 0 14M19 5a9.9 9.9 0 0 1 0 14" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/>'],
-  il:['#4F46E5','#fff','<path d="M12 3l8 13.5H4zM12 21L4 7.5h16z" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round"/>'],
-  etf:['#5B21B6','#fff','<path d="M12 2.5l9.5 5-9.5 5-9.5-5z" fill="currentColor"/><path d="M2.5 12.3l9.5 5 9.5-5M2.5 16.6l9.5 5 9.5-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>']};
-const scrDuo=k=>{const e=SCR_EMB[k]; return e?`<span class="scr-ic scr-emb" aria-hidden="true" style="--sb:${e[0]};--sf:${e[1]}"><svg viewBox="0 0 24 24" fill="none">${e[2]}</svg></span>`:`<span class="scr-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none">${SCR_DUO[k]||''}</svg></span>`};
+  tech:['<path fill-rule="evenodd" d="M7 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm3 5v4h4v-4z" fill="currentColor"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'],
+  health:['<path d="M12 21s-8.5-5-8.5-11.2A4.6 4.6 0 0 1 12 7.1a4.6 4.6 0 0 1 8.5 2.7C20.5 16 12 21 12 21z" fill="currentColor"/><path d="M5 12.2h3.2l1.6-3 3 6 1.6-3H19" stroke="var(--sb)" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'],
+  fin:['<path d="M12 2.5l9.5 5.5h-19z" fill="currentColor"/><path d="M3 9.5h18V11H3zM5 12.5h2.6v5.5H5zM10.7 12.5h2.6v5.5h-2.6zM16.4 12.5H19v5.5h-2.6zM2.5 19.5h19V22h-19z" fill="currentColor"/>'],
+  cons:['<path d="M5 8h14l-1.2 12.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9z" fill="currentColor"/><path d="M9 10V7a3 3 0 0 1 6 0v3" stroke="var(--sb)" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M9 8V7a3 3 0 0 1 6 0v1" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>'],
+  ind:['<path d="M2 21V11l6 3.5V11l6 3.5V5.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V21z" fill="currentColor"/><path d="M5 17h2.2v2H5zM10.4 17h2.2v2h-2.2zM15.8 17H18v2h-2.2z" fill="var(--sb)"/>'],
+  energy:['<path d="M12 2c1.4 4.3 6.5 6 6.5 11.8a6.5 6.5 0 0 1-13 0c0-3.3 1.8-5 2.6-7.6 1.3 1.5 2.4 2.4 3.8 2.8C12 6.3 11 4 12 2z" fill="currentColor"/><path d="M12 21a3 3 0 0 0 3-3c0-2.1-1.7-3-2.1-4.8-.9 1.1-1.7 1.8-2.7 2A3 3 0 0 0 12 21z" fill="var(--sb)"/>'],
+  re:['<path d="M3 11.2L12 3.5l9 7.7V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20z" fill="currentColor"/><path d="M9.8 21.5V16a2.2 2.2 0 0 1 4.4 0v5.5z" fill="var(--sb)"/>'],
+  util:['<path d="M13.5 2L4.5 13.6h6.3L9.6 22l9.9-12.3h-6.4z" fill="currentColor"/>'],
+  mat:['<path d="M7 4h10l4.5 5.2L12 20.5 2.5 9.2z" fill="currentColor"/><path d="M2.8 9.2h18.4M12 9.2V20M8.6 4.2L12 9.2l3.4-5" stroke="var(--sb)" stroke-width="1.5" fill="none" stroke-linejoin="round"/>'],
+  tel:['<circle cx="12" cy="12" r="2.7" fill="currentColor"/><path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5 5a9.9 9.9 0 0 0 0 14M19 5a9.9 9.9 0 0 1 0 14" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/>'],
+  il:['<path d="M12 3l8 13.5H4zM12 21L4 7.5h16z" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round"/>'],
+  etf:['<path d="M12 2.5l9.5 5-9.5 5-9.5-5z" fill="currentColor"/><path d="M2.5 12.3l9.5 5 9.5-5M2.5 16.6l9.5 5 9.5-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>']};
+const scrDuo=k=>{const e=SCR_EMB[k]; return e?`<span class="scr-ic scr-emb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none">${e[0]}</svg></span>`:`<span class="scr-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none">${SCR_DUO[k]||''}</svg></span>`};
 const scrIc=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 function scrFx(){return (typeof Q!=='undefined'&&Q&&Q.usdIls)||(ALLQ&&ALLQ.fx)||3.6}
 function scrCapUsd(it){return it.t==='T'?(it.cap>0?it.cap/scrFx():0):(+it.cap||0)}
@@ -16719,8 +16724,11 @@ function scrHome(row){
     // 7.12 (the owner: "מבולגן"): what is missing is said once, by the sectors' "אין לך"; the score on a line of its own
     if(top.length)out+=sec('לפי הכללים שלך','',`<div class="sres scr-fitl">${top.map(r=>srRow(r.it,`<b class="scr-fit ${r.f.score>=80?'hi':r.f.score>=65?'mid':'lo'}" aria-hidden="true">${r.f.score}/100</b><span class="vh">ציון ${r.f.score} מתוך 100 לפי הכללים שלך</span>`)).join('')}</div><p class="scr-disc">לפי המחירים של היום. לא המלצה.</p><button type="button" class="lnk scr-all" data-tab="fit">לכל הדירוג ›</button>`);
     else if(gapP)out+=sec('מה חסר בתיק','',gapP)}
-  out+=sec('ענפים','',`<div class="scr-cg">${SCR_CATS.map(c=>{const mine=mineN[c[0]]||0, miss=missAll.includes(c[0]);
-    return `<button type="button" class="scr-cat${miss?' miss':''}" data-scr="${c[0]}">${scrDuo(c[0])}<span class="sc-t"><b>${c[1]}</b>${mine?`<i>${mine} בתיק שלך</i>`:miss?'<i class="no">אין לך</i>':''}</span></button>`}).join('')}</div>`);
+  // 7.12 (the owner): every sector says held or not, by the shares held (two said nothing); "ישראליות" and "תעודות סל" are
+  // not sectors and sit apart, with a count only (an index fund is neither, so "אין לך" there could mislead)
+  const catB=c=>{const mine=mineN[c[0]]||0, miss=!mine&&!!c[2]&&shares.length>0;
+    return `<button type="button" class="scr-cat${miss?' miss':''}" data-scr="${c[0]}">${scrDuo(c[0])}<span class="sc-t"><b>${c[1]}</b>${mine?`<i>${mine} בתיק שלך</i>`:miss?'<i class="no">אין לך</i>':''}</span></button>`};
+  out+=sec('ענפים','',`<div class="scr-cg">${SCR_CATS.filter(c=>c[2]).map(catB).join('')}</div><h3 class="scr-sub">קבוצות נוספות</h3><div class="scr-cg">${SCR_CATS.filter(c=>!c[2]).map(catB).join('')}</div>`);
   // the companies like the ones held: their peers that are neither held nor watched; one row, the rest behind "עוד"
   const H=new Set(held.map(skey)), W=new Set(wmarks()), pe=[];
   for(const it of held){if(it.t!=='S')continue; const r=(RS&&RS.companies&&RS.companies[it.sym])||RSX[it.sym]||null; for(const s of ((r&&r.peers)||[])){if(pe.length>=8)break; if(H.has(s)||W.has(s)||pe.some(x=>x.sym===s))continue; let x=null; try{x=itemOf(s)}catch(e){} if(x&&x.t==='S'&&x.sym===s)pe.push(x)}}
@@ -21576,6 +21584,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.27',at:'2026-12-07',k:'change',t:'מחקר: הענפים בצבע אחד, ושורה בכל ענף',d:'הסמלים של הענפים במחקר בצבע אחד, הסגול של האתר, במקום 12 צבעים. כל ענף אומר אם יש לך בו מניות ("3 בתיק שלך" או "אין לך"), גם חומרי גלם ותקשורת, שלא אמרו את זה עד היום. "ישראליות" ו"תעודות סל" עברו לשורה משלהן, "קבוצות נוספות". וגם: חמש הלשוניות בראש המחקר נכנסות עכשיו בטלפון.',go:'srch'},
   {v:'2026-12-07.26',at:'2026-12-07',k:'add',t:'בדף הבית: מחליקים בין שווי התיק, פיזור, מה קורה בתיק והתיק שלי',d:'בטלפון, הכרטיס של שווי התיק הוא הראשון מתוך ארבעה. החלקה שמאלה מביאה את "פיזור" (העוגה של התיק וששת הניירות הגדולים), עוד החלקה את "מה קורה בתיק" (כמה התיק זז ביום המסחר האחרון, מי הזיז אותו, ומה עשה השוק), ואחריו "התיק שלי" (מפת החום של הניירות). הגלולות למעלה מראות באיזה כרטיס אתה ועוברות אליו. לחיצה על כרטיס פותחת את המסך המלא שלו.',go:'ov'},
   {v:'2026-12-07.25',at:'2026-12-07',k:'fix',t:'נעילת חודש: המקלדת נשארת על "לנעול"',d:'כשנפתח החלון של נעילת החודש בתוכנית, הדף צייר אותו מחדש מיד, והמקום של המקלדת נפל ממנו. עכשיו הוא נשאר על "לנעול", או על הכפתור שהיית עליו.',go:'plan'},
   {v:'2026-12-07.24',at:'2026-12-07',k:'change',t:'הלשוניות בראש כל מסך נראות אותו דבר',d:'בטלפון, הלשוניות בראש כל מסך יושבות עכשיו על פס לבן אחד בולט, והלשונית שבחרת צבועה בסגול. קודם כל מסך הציג אותן אחרת. וכותרת המסך גדולה יותר, עם סמל לידה שמראה במה המסך עוסק.',go:'mine'},
