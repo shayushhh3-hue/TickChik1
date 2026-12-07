@@ -2433,7 +2433,6 @@ html[data-bg="none"] #pgBg,html.a11y-hc #pgBg,html:not([data-bg="page"]) #pgIc,h
 html body .pill-nav button,html body .hccy .chip{min-height:44px}
 html body .wtop .eye{min-width:44px;min-height:44px}
 @media (max-width:759px){html body .pill-nav{-webkit-mask-image:linear-gradient(to left,transparent,#000 28px);mask-image:linear-gradient(to left,transparent,#000 28px)}}
-html body .pane .ix-trust.ix-trust button.lnk.tr-go.tr-go{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:var(--vio-ink);text-decoration:underline;text-underline-offset:3px}
 .verbar.verbar{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
 /* 2.12 (the audit): the account switch beside the home's tabs as wide as its words (a select at 100% pushed "מבט לאחור" out of sight) */
 html body .ovtabs .acctsel:not([hidden]){width:auto!important;min-width:88px;max-width:200px}
@@ -2677,13 +2676,13 @@ html[data-theme="dark"] .qa-b{border-color:rgb(139 92 246 / .35)}
 .nx.read{opacity:.78} .nx.lv-crit{border-inline-start:4px solid #B91C1C} .nx.lv-imp{border-inline-start:4px solid #B45309} .nx.lv-watch{border-inline-start:4px solid #1D4ED8} .nx.lv-info{border-inline-start:4px solid #94A3B8}
 .nx-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
 .nx-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;background:var(--sunk);color:var(--ink2)}
-.nx-tag.lv-crit{background:rgb(185 28 28 / .12);color:#B91C1C} .nx-tag.lv-imp{background:rgb(180 83 9 / .14);color:#B45309} .nx-tag.lv-watch{background:rgb(29 78 216 / .12);color:#1D4ED8}
+.nx-tag.lv-crit{background:rgb(185 28 28 / .12);color:#B91C1C} .nx-tag.lv-imp{background:rgb(180 83 9 / .14);color:#92400E} .nx-tag.lv-watch{background:rgb(29 78 216 / .12);color:#1D4ED8}
 .nx-tag.d-pos{background:rgb(16 185 129 / .14);color:var(--ok-ink)} .nx-tag.d-neg{background:rgb(239 68 68 / .12);color:var(--loss)} .nx-tag.d-mixed{background:rgb(245 158 11 / .16);color:#92400E} .nx-tag.d-unclear{background:var(--sunk);color:var(--muted)}
 .nx-tag.c-fact{background:rgb(16 185 129 / .12);color:var(--ok-ink)} .nx-tag.c-interp{background:rgb(99 102 241 / .14);color:#3730A3} .nx-tag.c-est{background:rgb(148 163 184 / .22);color:#334155}
 html[data-theme="dark"] .nx-tag.lv-crit{color:#FCA5A5} html[data-theme="dark"] .nx-tag.lv-imp{color:#FCD34D} html[data-theme="dark"] .nx-tag.lv-watch{color:#93C5FD} html[data-theme="dark"] .nx-tag.d-mixed{color:#FCD34D} html[data-theme="dark"] .nx-tag.c-interp{color:#C7D2FE} html[data-theme="dark"] .nx-tag.c-est{color:#CBD5E1}
 .nx-acts{margin-inline-start:auto;display:inline-flex;gap:2px}
 .nx-ib{font:inherit;font-size:14px;line-height:1;background:none;border:0;color:var(--muted);cursor:pointer;padding:4px 6px;border-radius:8px} .nx-ib:hover{background:var(--sunk);color:var(--ink)} .nx-ib[aria-pressed="true"]{color:#F59E0B}
-.nx h3{margin:0;font-size:16px;line-height:1.4;font-weight:600}
+.nx :is(h3,h4.nw-t){margin:0;font-size:16px;line-height:1.4;font-weight:600}
 .nx .nx-orig{font-size:12.5px;color:var(--muted);direction:ltr;text-align:start;unicode-bidi:plaintext;line-height:1.4}
 .nx .nx-what{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .nx .nx-rules{font-size:12px;color:var(--muted)} .nx .nx-imp{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink)} .nx .nx-imp b{color:var(--vio-ink)}
@@ -2718,7 +2717,7 @@ html[data-theme="dark"] .nx-tag.lv-crit{color:#FCA5A5} html[data-theme="dark"] .
 @keyframes nxhalo{0%,100%{box-shadow:inset 0 0 0 1px rgb(var(--hc) / .9),0 0 0 2px rgb(var(--hc)),0 0 0 4px rgb(var(--hc) / .22),0 0 12px 2px rgb(var(--hc) / .35)}50%{box-shadow:inset 0 0 0 1px rgb(var(--hc) / .9),0 0 0 2px rgb(var(--hc)),0 0 0 3px rgb(var(--hc) / .08),0 0 4px 0 rgb(var(--hc) / .15)}}
 @media (prefers-reduced-motion:reduce){.lg.nx-crit,.lg.nx-imp{animation:none}}
 .nx-secl{display:flex;flex-direction:column;gap:8px;margin-top:8px}
-@media (max-width:640px){.nx{padding:12px 13px} .nx h3{font-size:15px}}
+@media (max-width:640px){.nx{padding:12px 13px} .nx :is(h3,h4.nw-t){font-size:15px}}
 .hwb{display:none}
 .nx-wi{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--sunk);font-size:13px} .nx-wi .chip{min-height:28px;padding:2px 10px;font-size:12.5px} .nx-wir{flex-basis:100%;line-height:1.55} .nx-wir:empty{display:none}
 .liveal{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:14px} .liveal label:not(.check){display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13.5px} .liveal input[type=number]{width:110px}
@@ -2800,7 +2799,7 @@ html[data-theme="dark"] .stv-links a,html[data-theme="dark"] .stv-links .lnk{col
 .nw-heads,.nw-mine,.nw-cg{display:flex;flex-direction:column;gap:8px;min-width:0}
 .nw-cats:not(.chips){display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:10px}
 .nw-h{margin:6px 0 0;font-size:15px;font-weight:600;color:var(--ink)} .nw-cgh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.nwc{gap:8px} .nwc.hero h3{font-size:19px} .nwc.snap{border-style:dashed}
+.nwc{gap:8px} .nwc.hero h4.nw-t{font-size:19px} .nwc.snap{border-style:dashed}
 .nw-vis{position:absolute;top:12px;inset-inline-end:12px;display:flex} .nw-vis .lg{width:28px;height:28px;border-radius:8px;box-shadow:0 0 0 2px var(--surface)} .nw-vis .lg+.lg{margin-inline-start:-8px}
 .nwc:has(.nw-vis) .nw-meta{padding-inline-end:76px}
 .nw-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
@@ -2809,7 +2808,7 @@ html[data-theme="dark"] .stv-links a,html[data-theme="dark"] .stv-links .lnk{col
 html[data-theme="dark"] .nw-k.k-opinion{color:#FDBA74} html[data-theme="dark"] .nw-k.k-analysis{color:#C7D2FE} html[data-theme="dark"] .nw-k.k-pr{color:#A5F3FC} html[data-theme="dark"] .nw-k.k-social{color:#CBD5E1}
 .nw-cat{font:inherit;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--accent-ink);cursor:pointer}
 .nw-src{min-width:0;overflow-wrap:anywhere}
-.nwc h3{margin:0;font-size:16px;line-height:1.4;font-weight:600}
+.nwc :is(h3,h4.nw-t){margin:0;font-size:16px;line-height:1.4;font-weight:600}
 .nw-sum{margin:0;font-size:14px;line-height:1.55;color:var(--ink2)} .nwc .nw-o{font-size:12px}
 .nw-why{margin:0;font-size:12.5px;color:var(--vio-ink);font-weight:600}
 .nw-ents{display:flex;flex-wrap:wrap;gap:6px}
@@ -2823,8 +2822,8 @@ html[data-theme="dark"] .nw-k.k-opinion{color:#FDBA74} html[data-theme="dark"] .
 .nw-cd>summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;align-items:center;gap:10px;min-height:44px} .nw-cd>summary::-webkit-details-marker{display:none}
 .nw-cd>summary::after{content:"";width:8px;height:8px;border-inline-end:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-inline-start:auto;flex:none}
 .nw-cd[open]>summary::after{transform:rotate(-135deg)}
-.nw-cs{display:flex;flex-direction:column;gap:3px;min-width:0} .nw-cs b{font-size:14.5px;line-height:1.4} .nw-cm{font-size:12px;color:var(--muted)}
-.nw-cb{display:flex;flex-direction:column;gap:8px;padding:0 12px 12px} .nw-cb h3{display:none}
+.nw-cs{display:flex;flex-direction:column;gap:3px;min-width:0} .nw-cs b{font-size:14.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden} .nw-cm{font-size:12px;color:var(--muted)}
+.nw-cb{display:flex;flex-direction:column;gap:8px;padding:0 12px 12px} .nw-cb h4.nw-t{display:none}
 /* the markets' strip and צ׳יקו's summary */
 .mk-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;-webkit-overflow-scrolling:touch} .mk-row::-webkit-scrollbar{display:none} .mk-row[hidden]{display:none}
 .mk-i{flex:none;display:grid;grid-template-columns:auto auto;grid-template-areas:"n n" "v c" "s s";gap:1px 8px;align-items:baseline;text-align:start;font:inherit;color:var(--ink);padding:7px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surface);cursor:pointer;min-height:44px}
@@ -3116,7 +3115,7 @@ html[data-theme="dark"] .nw-tr{color:#86EFAC} html[data-theme="dark"] .nw-tr.off
 .nx-pend{margin:0;display:flex;align-items:center;gap:8px;font-size:13.5px;line-height:1.5;color:var(--vio-ink);font-weight:600} .nx-pend.fail,.nx-pend.cap,.nx-pend.off{color:var(--ink2);font-weight:500}
 .nx-spin{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid rgb(124 58 237 / .25);border-top-color:#7C3AED;animation:nxspin .9s linear infinite} @keyframes nxspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.nx-spin{animation:none}}
-.ix-chip.d-pos{border-color:rgb(34 197 94 / .55)} .ix-chip.d-pos span{color:var(--gain)} .ix-chip.d-neg{border-color:rgb(239 68 68 / .55)} .ix-chip.d-neg span{color:var(--loss)} .ix-chip.d-mixed span{color:#D97706}
+.ix-chip.d-pos{border-color:rgb(34 197 94 / .55)} .ix-chip.d-pos span{color:var(--gain)} .ix-chip.d-neg{border-color:rgb(239 68 68 / .55)} .ix-chip.d-neg span{color:var(--loss)} .ix-chip.d-mixed span{color:#B45309}
 #imG .imb circle{fill:var(--surface);stroke-width:1.8} #imG .imb text{font-size:12px;font-weight:600} #imG .ime.dim .imb{opacity:.25}
 #imG .imn.t-co.d-pos rect,#imG .imn.t-hold.d-pos rect{stroke:var(--gain)} #imG .imn.t-co.d-neg rect,#imG .imn.t-hold.d-neg rect{stroke:var(--loss)} #imG .imn.t-co.d-mixed rect,#imG .imn.t-hold.d-mixed rect{stroke:#D97706}
 #imG .imn.t-co.d-pos rect,#imG .imn.t-co.d-neg rect,#imG .imn.t-co.d-mixed rect{stroke-width:2} .ixs-qs .ix-q{flex:1 1 220px} .ixs-ask .ix-av{width:30px!important;height:30px!important;box-shadow:none}
@@ -3644,33 +3643,19 @@ body.hidenum .kline .kl-v{filter:blur(7px);user-select:none}
 .ix-top-head .ix-title h2{margin:0;font-size:21px;font-weight:600;line-height:1.2;color:var(--ink)}
 .ix-top-head .ix-title div>span{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
 .ix-top-head .sub{font-size:13px}
-.ix-trust{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;padding:12px 14px;margin:0 0 14px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
-.ix-trust .tr-v{grid-row:1 / span 2;font-size:28px;font-weight:600;line-height:1;color:var(--vio-ink);min-width:64px;text-align:center}
-.ix-trust .tr-v small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:4px}
-.ix-trust .tr-t{font-size:15px;font-weight:600;color:var(--ink);line-height:1.4}
-.ix-trust .tr-s{font-size:13px;color:var(--ink2);line-height:1.5}
-.ix-trust .tr-bar{grid-column:1 / -1;display:flex;height:6px;border-radius:99px;overflow:hidden;background:var(--sunk);margin-top:6px}
-.ix-trust .tr-bar i{display:block;background:var(--accent)}
 html body .pane .al-more.al-more{min-height:44px!important;margin-top:8px}
-html body .pane .ix-trust.ix-trust button.lnk.tr-go.tr-go{grid-column:1 / -1;justify-self:start;min-height:44px!important;font-size:14px;display:inline-flex;align-items:center}
-.ix-trust details{grid-column:1 / -1;margin-top:4px;font-size:13px;color:var(--ink2);line-height:1.55}
-.ix-trust summary{cursor:pointer;color:var(--vio-ink);font-weight:600;min-height:32px;display:inline-flex;align-items:center}
-.ix-trust.wait .tr-v{font-size:20px;color:var(--muted)}
 .ix-sum{margin:2px 0 14px;font-size:15.5px;line-height:1.6;color:var(--ink2)} .ix-sum b{color:var(--ink)}
 .ix-sum .lnk{font:inherit;font-weight:600;color:var(--vio-ink);background:none;border:0;padding:0;margin:0;text-align:start;text-decoration:underline;text-underline-offset:3px;cursor:pointer;display:inline}
-/* a stock: its tone and its headline */
+/* a stock: its newest headline */
 .ix-s{border-inline-start:1px solid var(--line)!important} .ix-s.lv-crit{border-inline-start:4px solid var(--loss)!important}
 .ix-s .ix-s2{font-size:13.5px}
 .ix-s .ix-hl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px;line-height:1.5;color:var(--ink);font-weight:600;text-align:start}
-.ix-s .ix-tone{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
-.ix-s .ix-tbar{display:flex;flex:0 0 72px;height:6px;border-radius:99px;overflow:hidden;background:var(--sunk)}
-.ix-s .ix-tbar i{display:block} .ix-s .ix-tbar .p{background:var(--gain)} .ix-s .ix-tbar .n{background:var(--loss)} .ix-s .ix-tbar .m{background:#D97706}
 /* an alert: the headline first */
 .ix-a h4{font-size:16px;line-height:1.45}
 .ix-a .ix-at{font-size:13px}
 .ix-load{font-size:13.5px;line-height:1.55}
 /* the news: a card reads as a headline, what happened and what it means for you; the rest is under "עוד" */
-#rtNews .nwc h3{font-size:18px;line-height:1.4}
+#rtNews .nwc h4.nw-t{font-size:18px;line-height:1.4}
 #rtNews .nw-sum{font-size:15.5px;line-height:1.65;color:var(--ink)}
 #rtNews .nw-meta{font-size:13px;gap:6px}
 #rtNews .nw-acts .nw-b{min-height:44px}
@@ -4888,7 +4873,6 @@ html[data-theme="dark"] .wi-tag.new{background:#422c06;color:#fde68a} html[data-
 .wi-ixc{flex:0 0 auto;scroll-snap-align:start;min-height:56px;min-width:100px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--accent-soft);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
 .wi-ixc b{font-size:12.5px;font-weight:600;white-space:nowrap} .wi-ixc .v{font-size:16px;font-weight:700} .wi-ixc small{font-size:11px;color:var(--ink2);white-space:nowrap}
 .wi-ixc[aria-pressed="true"]{border-color:var(--vio-ink);box-shadow:inset 0 0 0 1px var(--vio-ink)} .wi-ixc:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.wi-ixs .wi-ixn{flex:0 0 auto;align-self:center;margin:0;max-width:240px;white-space:normal}
 .wi-ixg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .wi-ix{display:flex;flex-direction:column;gap:3px;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--bg)}
 .wi-ix b{font-size:12.5px} .wi-ix .v{font-size:17px;font-weight:800;direction:ltr;text-align:start}
@@ -5151,7 +5135,7 @@ html body section.nxsec.map-on .rt-p{display:none!important}
 details.nwi{display:block} details.nwi>*+*{margin-top:6px} details.nwi>summary{cursor:pointer;list-style:none;min-height:44px;align-items:center} details.nwi>summary::-webkit-details-marker{display:none}
 details.nwi>summary::after{content:"▾";margin-inline-start:auto;color:var(--vio-ink)} details.nwi[open]>summary::after{content:"▴"} details.nwi>summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:8px}
 /* a holding: two lines, its name, then the day, the news and their tone (the chevron says it opens) */
-.ix-s{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:10px;row-gap:6px} .ix-s .ix-s1{flex:1 1 100%} .ix-s .ix-s2{flex:1 1 auto} .ix-s .ix-s4{flex:0 1 auto;margin-top:0} .ix-s .ix-go{font-size:20px;line-height:1}
+.ix-s{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:10px;row-gap:6px} .ix-s .ix-s1{flex:1 1 100%} .ix-s .ix-s2{flex:1 1 auto} .ix-s .ix-s4{flex:0 1 auto;margin-top:0} .ix-s .ix-hl{flex:1 1 100%} .ix-s .ix-go{font-size:20px;line-height:1}
 .ix-a h4 .ix-ttl{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:start;cursor:pointer;display:block;width:100%} .ix-a h4 .ix-ttl:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
 /* 1.12 (the owner: "הכל"): a security's report box with no report and an empty journal are a line, not a card */
 html body .pane :is(.repbox.rp-none,.sec-jrn.sj-none){border:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:10px 0!important;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
@@ -5995,7 +5979,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
   <div class="pane" data-pane="news" hidden>
     <section aria-labelledby="hNewsT" class="nxsec">
       <!-- 10.11 (the owner): the screen's head is the impact's: the mark, "ההשפעה על התיק", "הדופק של תיק ההשקעות שלך", over
-           both tabs; under it how right the page's guesses of direction were (#ixTrust) -->
+           both tabs (7.12: how right the guesses of direction were is in the scoreboard at the foot, #nsSec) -->
       <div class="ix-top-head"><div class="ix-title"><span class="ix-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/><path d="M12 12l7-7M16 5h3v3"/></svg></span><div><h2 id="hNewsT">חדשות</h2><span>הדופק של תיק ההשקעות שלך</span></div></div><span class="sub" id="newsFresh"></span><button type="button" class="ib-set" id="nxSetB" data-anav="set:nwSetSec" aria-label="הגדרות החדשות"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>
       <!-- 2.12 (the owner: "בלי מלא גלילה"): the tabs first; the map is the third tab's panel (it was the top of the screen, 10.11) -->
       <div class="rt-tabs" role="tablist" aria-label="חדשות">
@@ -6050,7 +6034,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
               <div class="wi-views wi-seg" role="group" aria-label="צורת התצוגה"><button type="button" class="wi-mode" data-wiview="globe" aria-pressed="true">גלובוס</button><button type="button" class="wi-mode" data-wiview="flat" aria-pressed="false">מפה</button><button type="button" class="wi-mode" data-wiview="net" aria-pressed="false">רשת</button><button type="button" class="wi-mode" data-wiview="hist" aria-pressed="false">היסטוריה</button></div>
               <div class="wi-past" id="wiPast" role="status" hidden></div>
               <!-- 7.12 (the owner: "ננגיש בצורה מטורפת", "all the world's main indices on the map"): the indices were folded at the bottom; now a row over the map, each one turns the map to its exchange -->
-              <section class="wi-ixbar" id="wiIxBar" aria-labelledby="wiIxH"><h4 id="wiIxH" class="vh">מדדי העולם. לחיצה על מדד מראה אותו על המפה</h4><div class="wi-ixs" id="wiIxs"></div></section>
+              <section class="wi-ixbar" id="wiIxBar" aria-labelledby="wiIxH"><h4 id="wiIxH" class="vh">מדדי העולם. לחיצה על מדד מראה אותו על המפה</h4><div class="wi-ixs" id="wiIxs"></div><p class="wi-note" id="wiIxN" hidden></p></section>
               <div class="wi-grid">
                 <div class="wi-stage" id="wiStage">
                   <div class="wi-globe" id="wiGlobe" tabindex="0" role="group" aria-label="המפה. המקשים + ו-− מקרבים ומרחיקים, 0 חוזר לכל התיק. הרשימה של האירועים נמצאת ליד המפה."></div>
@@ -6087,7 +6071,6 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
             </section>
             </details>
           </div></details>
-      <div class="ix-trust" id="ixTrust" hidden></div>
       <div id="rtNews" class="rt-p" role="tabpanel" aria-labelledby="rtTabNews" hidden>
         
         <div class="nw-search"><label class="vh" for="nxQ">חיפוש בחדשות</label><input type="search" id="nxQ" name="tc-news" data-nofill data-lpignore="true" data-1p-ignore data-form-type="other" placeholder="חיפוש בחדשות על הניירות שלך" autocomplete="off" enterkeyhint="search"><button type="button" class="btn sm" id="nxFiltBtn" aria-expanded="false" aria-controls="nxFilt">סינון <span id="nxFiltN"></span></button></div>
@@ -6109,8 +6092,9 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
         <div class="nw-cats chips" id="nxCats" role="group" aria-label="קטגוריות" hidden></div>
         <div class="nw-active" id="nwActive" hidden></div>
         <div class="newsfeed" id="newsFeed"><div class="empty">החדשות נטענות…</div></div>
+        <p class="vh" role="status" id="nxLive"></p>
         <p class="note" id="nxStat" hidden></p>
-        <p class="note" id="nxNote">כאן רק חדשות שנוגעות לתיק שלך: על הניירות שבתיק ובמעקב, ועל הענפים שלהם. כל כתבה נקראת פעם אחת על ידי צ׳יקו: מה קרה ואת מי זה עשוי להזיז. אין כאן תחזית מחיר או המלצה.</p>
+        <p class="note" id="nxNote">כאן רק חדשות שנוגעות לתיק שלך: על הניירות שבתיק ובמעקב, ועל הענפים שלהם. אין כאן תחזית מחיר או המלצה.</p>
       </div>
       <div id="rtAl" class="rt-p ix" role="tabpanel" aria-labelledby="rtTabAl" hidden>
         <div class="m-ans" id="nxAns" role="group" aria-label="הכי נוגע לתיק עכשיו" hidden></div>
@@ -6125,7 +6109,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
           <section class="ix-col ix-stx" id="ixStx" aria-labelledby="ixStH" hidden><div class="ix-ch"><h3 id="ixStH">מה קורה למניות שלך</h3></div>
             <ul class="ix-sl" id="ixStList"></ul><button type="button" class="btn sm ix-more" id="ixStMore" aria-expanded="false" hidden></button></section>
           <div class="ix-grid">
-            <section class="ix-col ix-al" aria-labelledby="ixAlH"><div class="ix-ch"><h3 id="ixAlH">מה נוגע לתיק <span class="ix-n" id="ixAlN" hidden></span></h3><button type="button" class="lnk" data-ixall="1">הצג הכל ›</button></div><div class="ix-alist" id="ixAlList"></div></section>
+            <section class="ix-col ix-al" aria-labelledby="ixAlH"><div class="ix-ch"><h3 id="ixAlH">מה נוגע לתיק</h3></div><div class="ix-alist" id="ixAlList"></div></section>
             <section class="ix-col ix-ch2" aria-labelledby="ixChH"><h3 class="vh" id="ixChH">צ׳יקו</h3>
               <div class="ix-me"><span class="chiko ix-av" aria-hidden="true"></span><div class="ix-bub">היי! איך אוכל לעזור?<small>שאל על האירועים, על המניות שלך או על התיק</small></div></div>
               <div class="ix-qs" id="ixQs"></div>
@@ -11364,7 +11348,7 @@ function bidiFix(root){
     const p=n.parentElement; if(!p||!n.isConnected||p.closest(BIDI_SKIP))continue; let R=bidiRanges(s); if(!R.length)continue;
     R=R.filter(([x,y])=>!(x===0&&LN.test(nb(n,p,true)))&&!(y===s.length&&LN.test(nb(n,p,false)))); if(!R.length)continue;
     const F=document.createDocumentFragment(); let k=0;
-    for(const [a,b] of R){if(a>k)F.append(s.slice(k,a)); const e=document.createElement('bdi'); e.textContent=s.slice(a,b); F.append(e); k=b}
+    for(const [a,b] of R){if(a>k)F.append(s.slice(k,a)); const e=document.createElement('bdi'); e.textContent=s.slice(a,b); if(/[A-Za-z]/.test(e.textContent))e.lang='en'; F.append(e); k=b}   // 7.12: an English word in an English voice
     if(k<s.length)F.append(s.slice(k)); n.replaceWith(F)}}
 document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#skipLink')))return;
   const x=[document.getElementById('hero'),document.querySelector('[data-pane]:not([hidden])')].find(el=>el&&el.offsetParent); if(!x)return;
@@ -16191,7 +16175,7 @@ const plSort=(a,b)=>(plUnread(b)-plUnread(a))||(PL_LVR[b.lv]-PL_LVR[a.lv])||(Str
 const plByK=k=>(PULSE&&PULSE.items||[]).find(a=>a.k===k)||null;
 // the counts: on the tab, on the menu, in "חיבור למציאות"
 // 1.11: the badge counts the important unread alerts (critical and important); the updates are inside, not on the tab
-function plCount(){const un=plDedup(plItems()).filter(plUnread), im=un.filter(a=>a.lv==='crit'||a.lv==='imp'), n=$('rtAlN'); if(n){n.hidden=!im.length; n.textContent=im.length>99?'99+':String(im.length); n.title=un.length>im.length?`ועוד ${un.length-im.length} עדכונים`:''; n.classList.toggle('crit',im.some(a=>a.lv==='crit'))}
+function plCount(){const un=plDedup(plItems()).filter(plUnread), im=un.filter(a=>a.lv==='crit'||a.lv==='imp'), n=$('rtAlN'); if(n){n.hidden=!im.length; n.innerHTML=(im.length>99?'99+':String(im.length))+'<span class="vh"> חשובות שלא נקראו</span>'; n.title=un.length>im.length?`ועוד ${un.length-im.length} עדכונים`:''; n.classList.toggle('crit',im.some(a=>a.lv==='crit'))}
   clearTimeout(plCount.t); plCount.t=setTimeout(()=>{try{chicoNudge()}catch(e){}},1500);
   return im.length}
 // the measured move of a holding since the alert's first article (a fact from the saved prices, never said to be caused)
@@ -16596,7 +16580,7 @@ function rsSrcLine(st){const f=st.fh, d=st.fund, L=[];
   {const x=st.dates; if(x)L.push(`ימי פרסום הדוחות מה-SEC: ${x.dated} מתוך ${x.tried}${x.stopped?' · נעצר: '+esc(String(x.stopped)):''}${x.first?' · '+esc(String(x.first).slice(0,120)):''}`)}
   {const x=st.divs; if(x)L.push(`דיבידנדים קדימה: ${x.planned} מתוך ${x.tried} (Nasdaq ${x.nasdaq}, Yahoo ${x.yahoo})${x.stopped?' · נעצר: '+esc(String(x.stopped)):''}${x.first?' · '+esc(String(x.first).slice(0,120)):''}`)}
   {const x=RSST&&RSST.news; if(x)L.push(`כתבות: ${x.ok} מתוך ${x.of} ניירות, ${x.items} כתבות${x.first?' · '+esc(String(x.first).slice(0,100)):''}`)}
-  {const x=RSST&&RSST.newsx; if(x)L.push(`קריאת הכתבות: ${x.ai?`${x.read} נקראו ב-${x.batches} קריאות, ${x.gen} כלליות חדשות, ${x.waiting} ממתינות`:'לא פעילה (אין מפתח Anthropic בשרת)'}${x.arc?` · בארכיון ${x.arc.n}`:''}${x.first?' · '+esc(String(x.first).slice(0,100)):''}`)}
+  {const x=RSST&&RSST.newsx; if(x)L.push(`קריאת הכתבות: ${x.ai?`${x.read} נקראו ב-${x.batches} קריאות, ${x.gen} כלליות חדשות, ${x.waiting} ממתינות`:'כבויה'}${x.arc?` · בארכיון ${x.arc.n}`:''}${x.first?' · '+esc(String(x.first).slice(0,100)):''}`)}
   {const x=RSST&&RSST.x; L.push(x&&x.token?`X: ${x.ok} ניירות, ${x.kept} פוסטים נשמרו${x.stopped?' · נעצר: '+esc(String(x.stopped)):''}${x.first?' · '+esc(String(x.first).slice(0,100)):''}`:'X: לא מחובר (אין X_BEARER_TOKEN בשרת; קריאה מ-X דורשת תוכנית בתשלום של X)')}
   return ' '+L.join(' · ')+'.'}
 function rsEmptyHtml(){return `<div class="empty">נתוני החברות (דוחות, אנליסטים, תאריכי דוחות ודיבידנדים) נמשכים ממקור חיצוני בלילה, בימים ג׳ עד ש׳ ב-01:15, לכל הניירות שבתיק ובמעקב. עדיין אין כאלה כאן, ולכן אין דירוג.</div><div class="rsStatus"></div>`}
@@ -18302,6 +18286,14 @@ function nxMark(id,what,on){const st=NEWSST=nxState(); st[what]=st[what]||{}; co
   for(const k of ids){if(on)st[what][k]=new Date().toISOString(); else delete st[what][k]} nxSave()}
 // the share's move since the article (a measured fact, not the cause): the last saved price before the article against today's
 function nxMove(sym,at){try{const d=isoDay(Date.parse(at)); const days=Object.keys((DY&&DY.points)||{}).filter(k=>k<=d).sort(); for(let i=days.length-1;i>=0;i--){const q=DY.points[days[i]].px; const p0=q&&+q[sym]; if(p0>0){const p1=+(Q.prices||{})[sym]; if(p1>0&&days[i]!==isoDay(Date.now()))return {pct:(p1/p0-1)*100,from:days[i]}; break}}}catch(e){} return null}
+// 7.12 (the owner: "לשפר את הפן החדשותי"; the reading is off): an article's title is its Hebrew reading, else its headline as
+// published (an English one in one <bdi>, read in an English voice); the generic "ידיעה מ-Yahoo על …" said nothing of what happened
+function nxTitleH(it){const x=it&&it.x; if(x&&!x.rules&&x.he)return esc(x.he); const t=String((it&&it.title)||'').trim(); if(!t)return esc(nxPendTitle(nwSymsOf(it||{}),it&&it.pub)); return /[\u0590-\u05FF]/.test(t)?esc(t):`<bdi lang="en" dir="ltr">${esc(t)}</bdi>`}
+// the articles that name a security since a moment, newest first
+function nxOfSym(sym,from){let A=[]; try{A=newsAll()}catch(e){} return A.filter(it=>it.src!=='x'&&String(it.at||it.seen||'')>=from&&nwSymsOf(it).includes(sym))}
+// the share's measured move since the article's day (today's, when it came out today): a fact beside the article, not its cause
+function nxMvH(sym,at,p){const mv=nxMove(sym,at), d=mv?mv.pct:p&&p.dayPct!=null?p.dayPct:null; if(d==null)return '';
+  return `${mv?'מאז יום הפרסום':'היום'} <span class="${d<0?'down':'up'}" dir="ltr"><span aria-hidden="true">${d<0?'▼':'▲'}</span><span class="vh">${d<0?'ירידה של ':'עלייה של '}</span>${Math.abs(d).toFixed(1)}%</span>`}
 function nxEvents(all){const E=new Map(); for(const it of all){const k=it.x&&it.x.ev?it.x.ev:'id:'+it.id; const e=E.get(k)||{k,items:[]}; e.items.push(it); E.set(k,e)} return E}
 // 30.10: two parts of the card, used by the stories too: the record from the archive, and the line "לתיק שלך"
 function nxTrackH(it,rel){const x=it.x;
@@ -18504,7 +18496,7 @@ function nwImpactH(it,rel){const x=it.x; if(!x||x.rules&&!(it.syms||[]).some(k=>
   // a holding in a sector the event touches, not named
   const ex=[]; if(m&&m.pos)for(const s of (x.secx&&x.secx.length?x.secx:(x.sectors||[]).map(g=>({g,dir:'unclear'})))){for(const p of m.pos)if(!seen.has(p.sym)&&nxSecOf(p.sym)===s.g&&ex.length<3){seen.add(p.sym); ex.push({sym:p.sym,how:'sector',dir:s.dir||'unclear',g:s.g,p,expo:true})}}
   // 30.10: not read by צ׳יקו yet: no way is invented; the reader is asked to explain it now
-  if(x.rules)return `<section class="nwi" aria-label="על מי זה משפיע, ולמה"><div class="nwi-hd"><b>על מי זה משפיע, ולמה</b>${R.some(r=>r.p)?`<span>נוגע ב${R.filter(r=>r.p).slice(0,3).map(r=>`-<bdi>${esc(r.sym)}</bdi>`).join(' וב')} שבתיק שלך.</span>`:''}</div>${nxPendH([it.id])}</section>`;
+  if(x.rules)return `<section class="nwi" aria-label="על מי זה משפיע, ולמה"><div class="nwi-hd"><b>על מי זה משפיע, ולמה</b>${R.some(r=>r.p)?`<span>נוגע ב${R.filter(r=>r.p).slice(0,3).map(r=>{const v=nxMvH(r.sym,at,r.p); return `-<bdi>${esc(r.sym)}</bdi> (${pct(r.p.w,1)} מהתיק${v?', '+v:''})`}).join(' וב')}.</span>`:''}</div>${nxPendH([it.id])}</section>`;
   const row=r=>chRowH(x,r,{at,sure:CH_SURE[x.cert]||CH_SURE.est});
   let rows=R.slice(0,4).map(row).join('')+ex.map(row).join('');
   const more=R.length>4?`<p class="nwi-n nm">ועוד ${R.length-4===1?'חברה אחת':(R.length-4)+' חברות'} בקריאה: ${R.slice(4,10).map(r=>esc(r.sym)).join(', ')}.</p>`:'';
@@ -18541,20 +18533,20 @@ function nwCard(z,E,o={}){
       ${imp?`<p class="nx-row"><b>לתיק שלך:</b> ${imp}</p>`:''}${z.rel?nxTrackH(it,z.rel)+nxWhatIfH(it,z.rel):''}
       ${x&&(x.fac||[]).length?`<p class="nx-row"><b>גורמים כלכליים:</b> ${x.fac.map(f=>`${esc(NX_THEME[f.k]||f.k)} ${f.move==='up'?'↑':f.move==='down'?'↓':''}${f.why?' ('+esc(f.why)+')':''}`).join('; ')}</p>`:''}
       ${x&&x.unknown?`<p class="nx-row"><b>מה לא ידוע:</b> ${glWrap(esc(x.unknown))}</p>`:''}${x&&x.more?`<p class="nx-row"><b>רקע:</b> ${glWrap(esc(x.more))}</p>`:''}
-      <p class="nx-row"><b>המקור:</b> <span class="srcref"><bdi>${esc(it.pub||'לא ידוע')}</bdi></span>${it.at||it.seen?`, ${esc(dmy(it.at||it.seen))}`:''}. הנתונים מגיעים משם; כאן מוצגת הקריאה של צ׳יקו.</p>
+      <p class="nx-row"><b>המקור:</b> <span class="srcref"><bdi>${esc(it.pub||'לא ידוע')}</bdi></span>${it.at||it.seen?`, ${esc(dmy(it.at||it.seen))}`:''}. הנתונים מגיעים משם${x&&!x.rules?'; כאן מוצגת הקריאה של צ׳יקו':''}.</p>
       <p class="nx-row"><b>במקור:</b> <span class="nx-orig">${esc(it.title)}</span>${it.prevTitle?` <span class="nm">(כותרת קודמת: <bdi>${esc(it.prevTitle)}</bdi>)</span>`:''}${it.sum?` <span class="nx-orig">${esc(it.sum)}</span>`:''}</p>
       ${others.length?`<p class="nx-row"><b>עוד על אותו אירוע:</b> ${others.map(q=>`<span class="srcref"><bdi>${esc(q.pub||'מקור')}</bdi></span>`).join(' · ')}</p>`:''}
-      ${x?`<p class="nx-row nm chsay">${x.rules?'קריאה אוטומטית לפי מילים בכותרת; צ׳יקו יקרא את הכתבה במלואה בהמשך.':(x.rd==='full'?`הקריאה בעברית: צ׳יקו, מהכתבה המלאה ב-${esc(it.pub||'מקור')}.`:`הקריאה בעברית: צ׳יקו, מהכותרת והתקציר בלבד (${esc(it.pub||'המקור')} לא אפשר לקרוא את הכתבה עצמה).`)} לא תחזית ולא המלצה.</p>`:''}
+      ${x?`<p class="nx-row nm chsay">${x.rules?(NXD&&NXD.ai===false?'קריאה אוטומטית לפי מילים בכותרת.':'קריאה אוטומטית לפי מילים בכותרת; צ׳יקו יקרא את הכתבה במלואה בהמשך.'):(x.rd==='full'?`הקריאה בעברית: צ׳יקו, מהכתבה המלאה ב-${esc(it.pub||'מקור')}.`:`הקריאה בעברית: צ׳יקו, מהכותרת והתקציר בלבד (${esc(it.pub||'המקור')} לא אפשר לקרוא את הכתבה עצמה).`)} לא תחזית ולא המלצה.</p>`:''}
       ${folH?`<div class="nx-row"><b>לעקוב אחרי:</b>${folH}</div>`:''}
     </details>`;
-  const acts=`<div class="nw-acts">${x&&it.src!=='x'?`<button type="button" class="nw-b" data-chiko="art:${esc(it.id)}">שאל את צ׳יקו</button>`:''}<button type="button" class="nw-b nw-sv" data-nxsave="${esc(it.id)}" aria-pressed="${saved}">${saved?'★ שמור':'☆ לשמור'}</button></div>${STORY_OPEN.has(evk)?storyH(evk):''}`;
+  const acts=`<div class="nw-acts">${x&&it.src!=='x'?`<button type="button" class="nw-b" data-chiko="art:${esc(it.id)}" aria-describedby="nxt-${esc(it.id)}">שאל את צ׳יקו</button>`:''}<button type="button" class="nw-b nw-sv" data-nxsave="${esc(it.id)}" aria-pressed="${saved}" aria-label="לשמור" aria-describedby="nxt-${esc(it.id)}"><span aria-hidden="true">${saved?'★':'☆'}</span> ${saved?'שמור':'לשמור'}</button></div>${STORY_OPEN.has(evk)?storyH(evk):''}`;
   const body=`<div class="nw-meta">${meta}</div>
-    <h3>${x&&!x.rules?esc(x.he):/[\u0590-\u05FF]/.test(it.title||'')?esc(it.title):esc(nxPendTitle(nwSymsOf(it),it.pub,it.title))}</h3>
+    <h4 class="nw-t" id="nxt-${esc(it.id)}">${nxTitleH(it)}</h4>
     ${x&&!x.rules?`<p class="nw-sum">${glWrap(esc(x.what))}</p>`:''}
     ${fol.length?`<p class="nw-why">במעקב שלך: ${[...new Set(fol.map(([k,v])=>NW_FK[k].he(v)))].slice(0,3).map(esc).join(', ')}</p>`:''}
     ${impH||(x&&!x.rules?'':it.src!=='x'?nxPendH([it.id]):'')}${ents.trim()?`<div class="nw-ents">${ents}</div>`:''}${acts}${more}`;
   const vis=lg.length?`<div class="nw-vis" aria-hidden="true">${lg.map(k=>logoHtml(k)).join('')}</div>`:'';
-  if(o.compact)return `<article class="nwc nw-c lv-${lv}${read?' read':''}" data-nid="${esc(it.id)}" data-ev="${esc(evk)}"><details class="nw-cd"><summary><span class="nw-cs"><b>${x&&!x.rules?esc(x.he):/[\u0590-\u05FF]/.test(it.title||'')?esc(it.title):esc(nxPendTitle(nwSymsOf(it),it.pub))}</b><span class="nw-cm"><span class="nw-k k-${kind}">${esc(NX_KIND[kind])}</span> <bdi>${esc(it.pub||'')}</bdi>${it.at?' · '+agoH(it.at):''}</span></span></summary><div class="nw-cb">${body}</div></details></article>`;
+  if(o.compact)return `<article class="nwc nw-c lv-${lv}${read?' read':''}" data-nid="${esc(it.id)}" data-ev="${esc(evk)}"><details class="nw-cd"><summary><span class="nw-cs"><b>${nxTitleH(it)}</b><span class="nw-cm">${x?`<span class="vh">${NX_LV[lv]||''}. </span>`:''}${lg.length?`<bdi>${lg.map(esc).join(', ')}</bdi> · `:`<span class="nw-k k-${kind}">${esc(NX_KIND[kind])}</span> `}<bdi>${esc(it.pub||'')}</bdi>${it.at?' · '+agoH(it.at):''}</span></span></summary><div class="nw-cb">${body}</div></details></article>`;
   return `<article class="nx nwc lv-${lv}${read?' read':''}${o.hero?' hero':''}" data-nid="${esc(it.id)}" data-ev="${esc(evk)}">${vis}${body}</article>`;
 }
 // ---- 31.10: "מילון המשקיע": the financial terms that appear in the readings, the stories and the daily picture, each a
@@ -18702,7 +18694,7 @@ function evFollowH(all){
     const x=lead&&lead.x, syms=[...new Set(T.flatMap(o=>nwSymsOf(o.it)))].filter(k=>SECKEY.test(k)).slice(0,6), secs=[...new Set(T.flatMap(o=>(o.it.x.sectors||[])))].slice(0,4);
     const row=o=>`<li class="${o.dev?'dev':'rep'}${o.at>(f.seen||f.at)&&o.at>f.at&&o.dev?' new':''}"><span class="ev-t">${dmy(o.at)} ${hm(o.at)}</span><span class="ev-w">${o.dev?`<b>${esc(o.it.x.he)}</b> ${glWrap(esc(o.it.x.what||''))}`:`<span class="nm">אותו דבר, מקור נוסף: ${esc(o.it.x.he)}</span>`}${o.it.x.st&&o.it.x.st!=='unknown'?` <span class="nx-tag st-${o.it.x.st}">${ST_STAGE[o.it.x.st]}</span>`:''} <span class="srcref"><bdi>${esc(o.it.pub||'מקור')}</bdi></span></span></li>`;
     return `<article class="nx nwc ev-f${f.off?' off':''}" data-evf="${esc(ev)}"><div class="nw-meta"><span class="nx-tag st-${stg}">${ST_STAGE[stg]}</span>${fresh.length?`<span class="nx-tag lv-imp">${fresh.length===1?'התפתחות חדשה':fresh.length+' התפתחויות חדשות'}</span>`:''}<span class="nw-src">${f.off?'הפסקת לעקוב '+dmy(f.off):'במעקב מ-'+dmy(f.at)}${T.length?' · '+(devs.length===1?'התפתחות אחת':devs.length+' התפתחויות')+(T.length>devs.length?', '+(T.length-devs.length)+' חזרות':''):''}</span></div>
-      <h3>${esc((x&&x.he)||f.title||ev)}</h3><p class="nw-sum">${glWrap(esc(f.what||(x&&x.what)||''))}</p>
+      <h4 class="nw-t">${esc((x&&x.he)||f.title||ev)}</h4><p class="nw-sum">${glWrap(esc(f.what||(x&&x.what)||''))}</p>
       ${syms.length||secs.length?`<div class="nw-ents">${syms.map(k=>`<button type="button" class="nw-e" data-gosec="${esc(k)}">${logoHtml(k,'xs')}<b>${esc(k)}</b></button>`).join('')}${secs.map(g=>`<button type="button" class="nw-e t" data-nwset="sec:${esc(g)}">${esc(NX_SEC_HE[g]||g)}</button>`).join('')}</div>`:''}
       ${T.length?`<ol class="ev-tl">${T.map(row).join('')}</ol>`:'<p class="note" style="margin:0">הכתבות על האירוע כבר לא ברשימה של השבוע האחרון. ההתפתחות הבאה תופיע כאן כשתתפרסם.</p>'}
       <div class="nw-acts">${evFolBtn(ev,lead)}${lead?`<button type="button" class="nw-b" data-story="${esc(ev)}" aria-expanded="${STORY_OPEN.has(ev)}">${STORY_OPEN.has(ev)?'לסגור את הסיפור':'הסיפור מאחורי הכותרת'}</button><button type="button" class="nw-b" data-imopen="ev:${esc(ev)}">מפת השפעה</button><button type="button" class="nw-b" data-chiko="ev:${esc(ev)}">שאל את צ׳יקו</button>`:''}</div>${STORY_OPEN.has(ev)?storyH(ev):''}</article>`};
@@ -18714,12 +18706,12 @@ function evFreshN(){try{let n=0; for(const [ev,f] of Object.entries(evFol())){if
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-evfol]'); if(!b)return; evFolSet(b.dataset.evfol,!evFolOn(b.dataset.evfol))});
 // a saved or read article that is no longer in the week the site keeps: its short copy
 function nwSnapCard(id,s,read){return `<article class="nx nwc lv-${s.lv||'info'} snap${read?' read':''}" data-nid="${esc(id)}"><div class="nw-meta"><span class="nw-k k-${s.k||'news'}">${esc(NX_KIND[s.k]||'ידיעה')}</span><span class="nw-src"><bdi>${esc(s.p||'')}</bdi>${s.a?' · '+dmy(s.a):''}</span></div>
-  <h3>${esc(s.t||s.o)}</h3>${s.w?`<p class="nw-sum">${esc(s.w)}</p>`:''}<p class="note" style="margin:0">הכתבה כבר לא ברשימה של השבוע האחרון; נשמר כאן העותק הקצר.</p>
+  <h4 class="nw-t">${esc(s.t||s.o)}</h4>${s.w?`<p class="nw-sum">${esc(s.w)}</p>`:''}<p class="note" style="margin:0">הכתבה כבר לא ברשימה של השבוע האחרון; נשמר כאן העותק הקצר.</p>
   <div class="nw-acts">${s.l?``:''}<button type="button" class="nw-b nw-sv" data-nxsave="${esc(id)}" aria-pressed="${!!(nxState().saved||{})[id]}">${(nxState().saved||{})[id]?'★ שמור':'☆ לשמור'}</button></div></article>`}
 // the tabs of "חיבור למציאות": the news and the personal alerts (with the count of the unread)
 function rtTabsSync(){if(RTT==null)RTT=hasPf()?'al':'news';
   const map=!!document.querySelector('section.nxsec.map-on'); for(const b of document.querySelectorAll('.rt-tabs [data-rt]')){const on=!map&&b.dataset.rt===RTT; b.setAttribute('aria-selected',String(on)); b.tabIndex=on?0:-1}
-  const n=$('rtNews'), a=$('rtAl'); if(n)n.hidden=RTT!=='news'; if(a)a.hidden=RTT!=='al'; try{ixTrustRender()}catch(e){}}
+  const n=$('rtNews'), a=$('rtAl'); if(n)n.hidden=RTT!=='news'; if(a)a.hidden=RTT!=='al';}
 function rtGo(t){RTT=t==='al'?'al':'news'; {const x=document.querySelector('section.nxsec'); if(x)x.classList.remove('map-on')}   /* 2.12: a panel chosen, the map's tab is left (before the tabs are synced) */ try{localStorage.setItem('tr_rtt',RTT)}catch(e){} renderNewsX()}
 function nwFiltFill(all){
   const sel=(id,opts,cur)=>{const el=$(id); if(!el)return; const h=opts.map(([v,l])=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`).join(''); if(el.__h!==h){el.innerHTML=h; el.__h=h} el.value=cur};
@@ -18910,19 +18902,33 @@ function dailyH(L,E,F){
   try{if(!prev||!prev.at||Date.now()-Date.parse(prev.at)>60*60e3){const s2=NEWSST=nxState(); s2.daily={at:new Date().toISOString(),evs:top.map(by),up:trends.filter(t=>t.state==='up').map(t=>t.k)}; nxSave()}}catch(e){}
   return h}
 document.addEventListener('toggle',ev=>{const d=ev.target; if(!d||d.id!=='nwDaily')return; UXS('tr_daily',d.open?'1':'0'); try{uiPush()}catch(e){}},true);
-function renderNewsX(){
+// 7.12 (the accessibility review): the feed is drawn anew on every press; the open parts and the focus come back where they
+// were, and a change of view or filter says how many articles it shows
+let NXLK=null;
+function renderNewsX(){const box=$('newsFeed'); if(!box||RTT==='al')return renderNewsX0();
+  const a=document.activeElement, c=a&&a!==box&&box.contains(a)?a.closest('[data-nid]'):null, nid=c&&c.dataset.nid;
+  const ak=c&&['data-nxsave','data-chiko','data-imopen','data-story','data-nwfol','data-nwset','data-gosec'].find(n=>a.hasAttribute(n)), av=ak&&a.getAttribute(ak), di=c&&a.tagName==='SUMMARY'?[...c.querySelectorAll('details')].indexOf(a.parentElement):-1;
+  const O=[...box.querySelectorAll('[data-nid] details[open]')].map(d=>{const k=d.closest('[data-nid]'); return [k.dataset.nid,[...k.querySelectorAll('details')].indexOf(d)]}), lk=JSON.stringify([NWV,NWF]);
+  renderNewsX0();
+  const C=id=>{try{return box.querySelector(`[data-nid="${CSS.escape(id)}"]`)}catch(e){return null}};
+  for(const [id,i] of O){const k=C(id), d=k&&k.querySelectorAll('details')[i]; if(d)d.open=true}
+  const now=document.activeElement; if(nid&&(!now||now===document.body||!now.isConnected)){const k=C(nid); let e=null; try{e=k&&(ak?k.querySelector(`[${ak}="${CSS.escape(av)}"]`):di>=0?(k.querySelectorAll('details')[di]||{}).firstElementChild:null)}catch(x){} if(e&&e.getClientRects().length)try{e.focus({preventScroll:true})}catch(x){}}
+  if(NXLK!==null&&lk!==NXLK){const l=$('nxLive'), n=box.querySelectorAll('[data-nid]').length; if(l)l.textContent=n?`מוצגות ${n===1?'כתבה אחת':n+' כתבות'}`:'אין כתבות בתצוגה הזאת'}
+  NXLK=lk}
+function renderNewsX0(){
   rtTabsSync(); try{plCount()}catch(e){} try{rtMarkets()}catch(e){}
+  // 7.12: the articles' ids first, on the alerts' tab too: the day's count there is of the articles
+  const raw=((NEWSD&&NEWSD.items)||[]).concat((XD&&XD.items)||[]); if(raw.some(it=>it&&it.link&&!NXID.has(it.link))){nxIds(raw).then(ok=>{if(ok)try{if(document.body.dataset.page==='news')renderNewsX()}catch(e){}})}
   if(RTT==='al'){try{renderImpact()}catch(e){console.error(e)} return}
   try{ixMapTop()}catch(e){console.error(e)}   // 10.11: the map is over both tabs
   const box=$('newsFeed'), fr=$('newsFresh'); if(!box)return;
-  const raw=((NEWSD&&NEWSD.items)||[]).concat((XD&&XD.items)||[]); if(raw.some(it=>it&&it.link&&!NXID.has(it.link))){nxIds(raw).then(ok=>{if(ok)try{if(document.body.dataset.page==='news')renderNewsX()}catch(e){}})}
   const m=(()=>{try{return mAllNow()}catch(e){return null}})(), F=nwPrefs(), st=nxState();
   // 1.11: the news tab carries only what touches the portfolio: an article naming a holding or a watched security, or
   // about a sector the portfolio holds. The world's news (the daily picture, the markets, the categories, the calendar)
   // lives in the management's global news model
   const all=newsAll().map(it=>({it,rel:m&&m.pos&&m.pos.length?newsRel(it,m):null,mine:(()=>{try{const r=newsRel(it,m||{pos:[]}); return !!(r&&(r.hits.length||r.secs.length))}catch(e){return false}})()})).filter(z=>z.mine);
   if(NWV==='cal')NWV='top';
-  if(fr)fr.textContent=(NXD&&NXD.updatedAt?`עודכן ${ago(NXD.updatedAt)}`:NEWSD&&NEWSD.updatedAt?'כתבות עודכנו '+ago(NEWSD.updatedAt):'')+(NXD&&NXD.ai===false?' · הקריאה של צ׳יקו לא פעילה':'');
+  if(fr)fr.textContent=(NXD&&NXD.updatedAt?`עודכן ${ago(NXD.updatedAt)}`:NEWSD&&NEWSD.updatedAt?'כתבות עודכנו '+ago(NEWSD.updatedAt):'')+(NXD&&NXD.ai===false?' · הכותרות כפי שפורסמו, בלי תרגום':'');
   {const n=Object.keys(st.saved||{}).length, e=$('nxSavedN'); if(e)e.textContent=n?String(n):''}
   {const n=NWV==='events'?0:evFreshN(), e=$('nxEvN'); if(e)e.textContent=n?String(n):''}
   nwFiltFill(all);
@@ -18985,11 +18991,12 @@ async function nxStatusLine(){const el=$('nxStat'); if(!el)return; if(!(MGR()&&w
   if(NXST===null||Date.now()-NXST.at>60e3){NXST={at:Date.now(),d:null}; try{const r=await fetch('/api/research/status',{credentials:'same-origin'}); if(r.ok)NXST.d=await r.json()}catch(e){}}
   const d=NXST.d; if(!d){el.hidden=true;return} const n=d.news, x=d.newsx, xx=d.x, L=[];
   L.push(n?`איסוף כתבות: ${dmy(n.at)} ${hm(n.at)}, ${n.ok} מתוך ${n.of} ניירות, ${n.items} כתבות${n.stopped?' · נעצר: '+esc(String(n.stopped)):''}${n.first?' · שגיאה: '+esc(String(n.first).slice(0,140)):''}`:'איסוף כתבות: עוד לא רץ אף פעם');
-  L.push(x?`קריאה: ${dmy(x.at)} ${hm(x.at)}, ${x.ai?`${x.read} נקראו ב-${x.batches} קריאות, ${x.gen||0} כלליות חדשות, ${x.waiting} ממתינות`:'לא פעילה (אין מפתח Anthropic בשרת)'}${x.stopped?' · נעצר: '+esc(String(x.stopped)):''}${x.first?' · שגיאה: '+esc(String(x.first).slice(0,140)):''}`:'קריאה: עוד לא רצה אף פעם');
+  L.push(x?`קריאה: ${dmy(x.at)} ${hm(x.at)}, ${x.ai?`${x.read} נקראו ב-${x.batches} קריאות, ${x.gen||0} כלליות חדשות, ${x.waiting} ממתינות`:'כבויה'}${x.stopped?' · נעצר: '+esc(String(x.stopped)):''}${x.first?' · שגיאה: '+esc(String(x.first).slice(0,140)):''}`:'קריאה: עוד לא רצה אף פעם');
   L.push(xx&&xx.token?`X: ${dmy(xx.at)} ${hm(xx.at)}, ${xx.kept} פוסטים${xx.first?' · '+esc(String(xx.first).slice(0,100)):''}`:'X: לא מחובר');
   el.hidden=false; el.innerHTML=`<b>לבעל האתר:</b> ${L.join(' · ')} <button type="button" class="btn sm" data-rsrun="news">לאסוף ולקרוא עכשיו</button>`}
 function renderNews(){try{renderNewsX()}catch(e){console.error(e)} try{nxStatusLine()}catch(e){}}
-function rtSay(t){try{const m=$('toastMsg'), u=$('toastUndo'), b=$('toast'); if(!m||!b)return; m.textContent=t; if(u)u.hidden=true; b.hidden=false; clearTimeout(rtSay.t); rtSay.t=setTimeout(()=>{b.hidden=true; if(u)u.hidden=false},2600)}catch(e){}}
+// 7.12: shown first, then said (a live region that appears with its words is not always read)
+function rtSay(t){try{const m=$('toastMsg'), u=$('toastUndo'), b=$('toast'); if(!m||!b)return; if(u)u.hidden=true; b.hidden=false; m.textContent=''; setTimeout(()=>{m.textContent=t},60); clearTimeout(rtSay.t); rtSay.t=setTimeout(()=>{b.hidden=true; if(u)u.hidden=false},2600)}catch(e){}}
 document.addEventListener('click',ev=>{const t=ev.target; if(!t.closest)return;
   const rt=t.closest('[data-rt]'); if(rt){if(document.body.dataset.page!=='news')showTab('news',true); rtGo(rt.dataset.rt); return}
   const v=t.closest('[data-nxv]'); if(v){NWV=v.dataset.nxv; NWLIM=30; renderNewsX(); return}
@@ -18999,10 +19006,10 @@ document.addEventListener('click',ev=>{const t=ev.target; if(!t.closest)return;
   const cl=t.closest('[data-nwclr]'); if(cl){const k=cl.dataset.nwclr; if(k==='all')NWF={...NWF0}; else if(k==='lv')NWF.lv=[]; else if(k==='range'){NWF.range='all';NWF.from='';NWF.to=''} else if(k==='unread')NWF.unread=false; else if(k==='view')NWV='top'; else NWF[k]=''; NWLIM=30; nwSaveF(); renderNewsX(); return}
   const lv=t.closest('#nwLv [data-nwlv]'); if(lv){const k=lv.dataset.nwlv, S2=new Set(NWF.lv); S2.has(k)?S2.delete(k):S2.add(k); NWF.lv=[...S2]; nwSaveF(); renderNewsX(); return}
   if(t.closest('#nxFiltBtn')){const p=$('nxFilt'), b=$('nxFiltBtn'); p.hidden=!p.hidden; b.setAttribute('aria-expanded',String(!p.hidden)); return}
-  if(t.closest('[data-nwmore]')){NWLIM+=30; renderNewsX(); return}
+  if(t.closest('[data-nwmore]')){const n=document.querySelectorAll('#newsFeed [data-nid]').length; NWLIM+=30; renderNewsX(); const c=document.querySelectorAll('#newsFeed [data-nid]')[n]; if(c){c.tabIndex=-1; try{c.focus({preventScroll:true})}catch(e){}} return}
   if(t.closest('[data-nwhistclr]')){const st=NEWSST=nxState(); st.hist=[]; nxSave(); renderNewsX(); return}
   const fo=t.closest('[data-nwfol]'); if(fo){const [k,...r]=fo.dataset.nwfol.split(':'); if(nwFollow(k,r.join(':'))){const on=fo.getAttribute('aria-pressed')!=='true'; fo.setAttribute('aria-pressed',String(on)); fo.textContent=(on?'✓ ':'+ ')+NW_FK[k].he(r.join(':'))} return}
-  const sv=t.closest('[data-nxsave]'); if(sv){const id=sv.dataset.nxsave, on=sv.getAttribute('aria-pressed')!=='true'; nwSaveToggle(id,on); if(document.body.dataset.page==='news')renderNewsX(); else{sv.setAttribute('aria-pressed',String(on)); sv.textContent=on?'★ שמור':'☆ לשמור'} return}
+  const sv=t.closest('[data-nxsave]'); if(sv){const id=sv.dataset.nxsave, on=sv.getAttribute('aria-pressed')!=='true'; nwSaveToggle(id,on); if(document.body.dataset.page==='news')renderNewsX(); else{sv.setAttribute('aria-pressed',String(on)); sv.innerHTML=`<span aria-hidden="true">${on?'★':'☆'}</span> ${on?'שמור':'לשמור'}`} return}
   const op=t.closest('[data-nwopen]'); if(op){nwOpened(op.dataset.nwopen); const a=op.closest('[data-nid]'); if(a)a.classList.add('read'); setTimeout(()=>{try{render()}catch(e){}},50); return}
   const nd=t.closest('[data-nxsym]'); if(nd){showTab('news',true); RTT='news'; NWF={...NWF0,sym:nd.dataset.nxsym}; NWV='latest'; renderNewsX(); return}
   // an article opened ("עוד", or a short one opened in place) counts as read, and goes to the history
@@ -19078,19 +19085,16 @@ const IX_RL={'1':'24 שעות','7':'7 ימים','30':'30 ימים','90':'90 ימ
 // before the event's day against the close of the next trading day after it (the daily closes the page keeps). A move of
 // less than 0.3% says nothing and is not counted; the market's own move is not taken out (said so)
 const TR_MIN=0.3;
-// 30.11 (the audit: two figures for one model on one screen, 42% on top and 51 of 100 at the foot): the card on top says
-// the model's record itself (research/newsscore, the figure of the card at the foot) and leads to it. The older measure
-// (the last 30 days of this portfolio's own alerts, against the next day's close) is gone: one definition
-function ixTrustRender(){const el=$('ixTrust'); if(!el)return; const D=NSC, h5=D&&D.h&&D.h[5]; if(!h5||!(h5.n>=20)){el.hidden=true; return} el.hidden=false; el.classList.remove('wait');
-  const v=h5.nRel?h5.hitRel:h5.hit;
-  setH(el,`<span class="tr-v">${v}<small>מכל 100</small></span><span class="tr-t">${nsSay(v)}</span><span class="tr-s">כמה פעמים המניה הלכה לכיוון שהמודל אמר, 5 ימי מסחר אחרי הידיעה. ניחוש הוא 50.</span><span class="tr-bar" role="img" aria-label="${v} מכל 100"><i style="width:${Math.max(0,Math.min(100,v))}%"></i></span><button type="button" class="lnk tr-go" data-nsgo="1">לפירוט: איפה הוא צודק ואיפה לא</button>`)}
-document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[data-nsgo]')))return; const s=$('nsSec'), t=$('hNs'); if(!s||s.hidden)return; try{s.scrollIntoView({block:'start',behavior:'smooth'})}catch(x){} if(t){t.tabIndex=-1; setTimeout(()=>{try{t.focus({preventScroll:true})}catch(x){}},350)}});
 function ixItems(){let L=plItems(); if(IXR!=='all'){const from=new Date(Date.now()-(+IXR)*864e5).toISOString(); L=L.filter(a=>(a.up||a.at)>=from)} return plDedup(L)}
 // 4.11: the news load on the portfolio: today's events (not price moves) against the daily average of the week before,
 // in a word and in the two numbers it comes from
 const NL_HE={calm:'רגוע',normal:'רגיל',busy:'ער',storm:'סוער'};
-function newsLoad(){const L=plDedup(plItems()).filter(a=>a.kind!=='mkt'), dOf=a=>{try{return isoDay(Date.parse(a.at||a.up||0))}catch(e){return ''}}, today=isoDay(Date.now()), by={}, imp={};
-  for(const a of L){const d=dOf(a); by[d]=(by[d]||0)+1; if(a.lv==='crit'||a.lv==='imp')imp[d]=(imp[d]||0)+1}
+// 7.12: counted from the articles that name a holding, read or not (with the reading off the alerts knew nothing new, and
+// the line said "0 ידיעות היום" beside a fresh article); one an event a day, an article not read yet on its own
+function newsLoad(){const held=new Set(((P&&P.positions)||[]).map(p=>p.sym)), dOf=it=>{try{return isoDay(Date.parse(it.at||it.seen||0))}catch(e){return ''}}, today=isoDay(Date.now()), by={}, imp={}, seen=new Set();
+  let A=[]; try{A=newsAll()}catch(e){}
+  for(const it of A){if(it.src==='x'||!nwSymsOf(it).some(k=>held.has(k)))continue; const d=dOf(it), k=d+'|'+((it.x&&it.x.ev)||it.id); if(seen.has(k))continue; seen.add(k);
+    by[d]=(by[d]||0)+1; if(it.x&&!it.x.rules&&(it.x.level==='crit'||it.x.level==='imp'))imp[d]=(imp[d]||0)+1}
   let tot=0; for(let i=1;i<=7;i++)tot+=by[isoDay(Date.now()-i*864e5)]||0; const avg=tot/7, n=by[today]||0, r=avg>0?n/avg:n>0?2:1;
   const k=n===0&&avg<0.5?'calm':r<0.6?'calm':r<1.4?'normal':r<2.2?'busy':'storm';
   return {k,he:NL_HE[k],n,imp:imp[today]||0,avg:Math.round(avg*10)/10,ratio:Math.round(r*10)/10}}
@@ -19269,17 +19273,15 @@ const IX_DWN={pos:['חיובי','חיוביים'],neg:['שלילי','שלילי�
 const ixDwH=(dir,n)=>{const w=IX_DW[dir]||IX_DW.unclear; return `<span class="ix-dw ${w[0]}"><span aria-hidden="true">${w[1]}</span> ${n!=null?`${n} ${(IX_DWN[dir]||IX_DWN.unclear)[n>1?1:0]}`:w[2]}</span>`};
 const ixDayH=p=>p&&p.dayPct!=null?`<span class="ix-sd ${p.dayPct>=0?'up':'down'}"><span aria-hidden="true">${p.dayPct>=0?'▲':'▼'}</span> ${p.dayPct>=0?'עלתה':'ירדה'} ${Math.abs(p.dayPct).toFixed(1)}% היום</span>`:'';
 // one holding in the list: a button, the whole card
-function ixStRow(o){const p=o.p, ev=o.L.filter(z=>z.a.kind!=='mkt').length, nm=p&&p.name&&p.name!==o.sym?p.name:'', d=o.dirs;
-  // 10.11: the tone of the stock's news in one bar and one phrase, and its leading headline, instead of three counted pills
-  const tot=(d.pos||0)+(d.neg||0)+(d.mixed||0), bar=tot?`<span class="ix-tbar" aria-hidden="true">${[['p',d.pos],['n',d.neg],['m',d.mixed]].filter(x=>x[1]).map(([c,v])=>`<i class="${c}" style="width:${(v/tot*100).toFixed(1)}%"></i>`).join('')}</span>`:'';
+function ixStRow(o){const p=o.p, ev=o.L.filter(z=>z.a.kind!=='mkt').length, nm=p&&p.name&&p.name!==o.sym?p.name:'';
+  // 7.12 (the review: "רובן לרעה" was a guess of readings, and the reading is off): the newest headline about the stock, as published
+  const nw=nxOfSym(o.sym,new Date(Date.now()-7*864e5).toISOString())[0];
   const what=ev?(ev===1?'ידיעה אחת':`${ev} ידיעות`):o.quiet?'לא נמצאה ידיעה':'עובדות מהשוק';
   return `<li><button type="button" class="ix-s lv-${o.top?o.top.lv:'q'}${o.quiet?' q':''}" data-ixst="${esc(o.sym)}">
     <span class="ix-s1">${logoHtml(o.sym,'xs')}<b><bdi>${esc(o.sym)}</bdi></b><span class="ix-sn">${esc(nm)}</span>${p?`<span class="ix-sw">${pct(p.w,1)} מהתיק</span>`:'<span class="ix-sw nm">לא בתיק · במעקב</span>'}</span>
-    <span class="ix-s2">${ixDayH(p)}<span class="ix-se">${what}</span></span>
-    <span class="ix-s4">${tot?`<span class="ix-tone">${bar}<span>${ixToneWord(d)}</span></span>`:''}<span class="ix-go" aria-hidden="true"><span class="vh">לפרטים </span>›</span></span></button></li>`}
-// the way most of a stock's news leans, in words (the readings' guess of direction, not a measure)
-function ixToneWord(d){const p=d.pos||0, n=d.neg||0, m=d.mixed||0, t=p+n+m; if(!t)return 'כיוון לא ברור';
-  return n>=p*1.5&&n>=m?'רובן לרעה':p>=n*1.5&&p>=m?'רובן לטובה':'מעורבות'}
+    <span class="ix-s2">${ixDayH(p)}<span class="ix-se">${what}${nw?` · האחרונה ${esc(agoH(nw.at||nw.seen))}`:''}</span></span>
+    ${nw?`<span class="ix-hl">${nxTitleH(nw)}</span>`:''}<span class="ix-s4"><span class="ix-go" aria-hidden="true"><span class="vh">לפרטים </span>›</span></span></button></li>`}
+
 // a word before a headline that reaches the share not directly: through whom
 function ixViaH(z){const k=z&&z.k; if(!k||k.t==='direct'||z.a.kind==='mkt')return ''; const t=k.t==='sec'?`דרך ענף ${NX_SEC_HE[k.s.g]||k.s.g}`:IX_HOWF[k.h.how]?`${IX_HOWF[k.h.how]} של החברה שבחדשות`:'דרך הענף';
   return `<span class="ix-via">${esc(t)}:</span> `}
@@ -19393,7 +19395,7 @@ function ixGraphText(G){if(!G||!G.center||G.nodes.length<2)return '<p class="nm"
 // 10.11 (the owner): the impact map at the top of the screen, over both tabs: open unless the person closed it, drawn
 // from whichever tab is open, and how right the guesses were under it
 function ixMapTop(){const d=$('ixMapD'); if(d&&!IXMAPINIT){IXMAPINIT=true; let v=null; try{v=localStorage.getItem('tr_ixmap')}catch(e){} d.open=v!=='0'}
-  try{ixDraw()}catch(e){console.error(e)} try{ixTrustRender()}catch(e){} try{wiOpen()}catch(e){console.error(e)}}
+  try{ixDraw()}catch(e){console.error(e)} try{wiOpen()}catch(e){console.error(e)}}
 // ===================== 19.11 TikChik WORLD IMPACT =====================
 // What in the world touches the portfolio: the events, their relation to each holding, the markets and the history. The data
 // come from the server already cut to the viewer (/api/impact: the viewer's own portfolio; an admin's whole world from
@@ -19674,7 +19676,7 @@ function wiEvRender(d){const L=$('wiEvL'), S=$('wiEvS'), H=$('wiEvH'); if(!L)ret
   const cap=Math.min(E.length,all?60:40), si=sel&&sel.t==='ev'?E.findIndex(e=>e.k===sel.k)+1:0, n=Math.min(cap,Math.max(WIMP.evN||5,si)), nm=Z=>Z.slice(0,2).map(i=>`<bdi>${esc(lab(i.sym||i))}</bdi>`).join(', ')+(Z.length>2?` ועוד ${Z.length-2}`:'');
   wiPut(L,head+E.slice(0,n).map(e=>{const I=(e.impacts||[]).filter(i=>!as||i.sym===as), one=as&&I[0], D=I.filter(i=>i.rel==='direct'), X=I.filter(i=>i.rel!=='direct');
     const who=WIMP.mode==='world'?((e.cos||[]).length?nm(e.cos):''):as?'':D.length?nm(D)+(X.length?` · ${X.length} בעקיפין`:''):X.length?'בעקיפין: '+nm(X):'';
-    const dir=(one&&one.dir)||e.dir||'unclear'; return `<li><button type="button" class="wi-row wi-evr" data-wiev="${esc(e.k)}"${sel&&sel.t==='ev'&&sel.k===e.k?' aria-current="true"':''}><i class="dd ${esc(dir)}" aria-hidden="true"></i><span class="vh">${esc(WI_DIR[dir]||'')}: </span><span class="nm"><b>${esc(e.he)}</b>
+    const dir=(one&&one.dir)||e.dir||'unclear'; return `<li><button type="button" class="wi-row wi-evr" data-wiev="${esc(e.k)}"${sel&&sel.t==='ev'&&sel.k===e.k?' aria-current="true"':''}><i class="dd ${esc(dir)}" aria-hidden="true"></i><span class="vh">${esc(WI_DIR[dir]||'')}, ${({mega:'מגה אירוע',mid:'אירוע בינוני'})[wiVol(e)]||'אירוע שגרתי'}: </span><span class="nm"><b>${esc(e.he)}</b>
       <small>${WIMP.time==='now'&&wiNewOf(e)?'<span class="wi-tag fresh">✨ חדש מאז הביקור</span> ':''}${esc(WI_CAT[e.cat]||'')} · ${e.past?esc(wiDay(e.day)):esc(wiAgo(e.last||e.first))}${e.nPubs>1?` · ${e.nPubs} מקורות`:''}</small>${who?`<small>${who}</small>`:''}${one&&one.mech?`<small class="wi-why">${esc(one.mech)}</small>`:''}</span></button></li>`}).join('')
     +(cap>n?`<li class="wi-more"><button type="button" class="wi-k" data-wimore="${n}">עוד ${Math.min(10,cap-n)} אירועים <small>(נשארו ${cap-n})</small></button></li>`:''))}
 function wiSpark(c,{w=120,h=34}={}){if(!Array.isArray(c)||c.length<3)return ''; const lo=Math.min(...c), hi=Math.max(...c), r=hi-lo||1, up=c[c.length-1]>=c[0];
@@ -19686,9 +19688,9 @@ async function wiIdxSpark(ks){if(!db||WIMP.ixc._busy)return; WIMP.ixc._busy=true
       try{const s=await db.doc('quotes/c_IDX_'+k).get(); const x=s.exists?s.data():null; if(x&&Array.isArray(x.c))WIMP.ixc[k]=x.c.slice(-30).map(Number).filter(v=>v>0)}catch(e){}}}
   finally{WIMP.ixc._busy=false} for(const el of document.querySelectorAll('#wiSheet [data-wisp]'))el.innerHTML=wiSpark(WIMP.ixc[el.dataset.wisp])}
 function wiIdxRender(d){const B=$('wiIxs'); if(!B)return; const I=((WIMP.mode==='world'?d:WIMP.me)||{}).indices||[], sk=WIMP.sel&&WIMP.sel.t==='ix'?WIMP.sel.k:'', none=I.filter(x=>x.state==='none');
+  {const n=$('wiIxN'); if(n){n.hidden=!none.length; n.textContent=none.length?`${none.length===1?'מדד אחד':none.length+' מדדים'} בלי נתון כרגע: ${none.map(x=>x.name).join(', ')}.`:''}}   // 7.12: under the row, not as its last item
   if(!I.length){wiPut(B,'<p class="wi-note">אין נתוני מדדים.</p>'); return}
-  wiPut(B,I.filter(x=>x.state!=='none').map(x=>`<button type="button" class="wi-ixc" data-wiix="${esc(x.k)}" aria-pressed="${x.k===sk}" aria-label="${esc(wiIxSay(x))}. מראה אותו על המפה"><b>${esc(x.name)}</b><span class="v">${x.chg==null?'—':wiPctH(x.chg,2)}</span><small>${esc(x.he||'')}</small></button>`).join('')+
-    (none.length?`<p class="wi-note wi-ixn">אין נתון כרגע: ${esc(none.map(x=>x.name).join(', '))}.</p>`:''))}
+  wiPut(B,I.filter(x=>x.state!=='none').map(x=>`<button type="button" class="wi-ixc" data-wiix="${esc(x.k)}" aria-pressed="${x.k===sk}" aria-label="${esc(wiIxSay(x))}. מראה אותו על המפה"><b>${esc(x.name)}</b><span class="v">${x.chg==null?'—':wiPctH(x.chg,2)}</span><small>${esc(x.he||'')}</small></button>`).join(''))}
 
 // ---- choosing a thing: the globe turns to it, its lines are drawn, and its card opens ----
 function wiPick(p){if(!p){if(WIMP.sel){WIMP.sel=null; wiSelApply(true); wiSheet(); wiEvRender(wiD()); wiPfRender(wiD()); wiRender()} return}
@@ -20047,11 +20049,16 @@ window.__wi={state:()=>({mode:WIMP.mode,scope:WIMP.scope,view:WIMP.view,time:WIM
 // 17.11 (the owner's proposal 4, "חדשות"): the phone's answer card, what in the news touches the portfolio now: the
 // holdings that moved 3% or more today and whether a news item explains it, else the important items of the period,
 // else that it is quiet. The map is a tab of its own ("מפת השפעה") instead of the first half screen
+// 7.12: what was published on the day's movers in the last 24 hours, as published: a fact beside the move, never its explanation
+function nxMoverNewsH(mv){const from=new Date(Date.now()-864e5).toISOString();
+  for(const p of mv){const L=nxOfSym(p.sym,from); if(!L.length)continue; const it=L[0], n=L.length-1;
+    return `<span>פורסם על <bdi>${esc(p.sym)}</bdi>: ${nxTitleH(it)} <span class="nm">· <bdi>${esc(it.pub||'')}</bdi> · ${esc(agoH(it.at||it.seen))}${n?` · ועוד ${n===1?'ידיעה אחת':n+' ידיעות'}`:''}</span></span>`}
+  return `<span>לא פורסמה ב-24 השעות האחרונות ידיעה על ${mv.map(p=>`<bdi>${esc(p.sym)}</bdi>`).join(', ')}.</span>`}
 function nxAnsFill(m,S,F){const box=$('nxAns'); if(!box)return; if(!hasPf()){box.hidden=true; return}
   const mv=((m&&m.pos)||[]).filter(p=>p.dayPct!=null&&Math.abs(p.dayPct)>=3).sort((a,b)=>Math.abs(b.dayPct)-Math.abs(a.dayPct)).slice(0,3);
   const E=((F&&F.L)||[]).filter(a=>a.kind!=='mkt'), I=E.filter(a=>a.lv==='crit'||a.lv==='imp'), top=E.slice().sort(plSort)[0], hd='<div class="ma-k"><span>הכי נוגע לתיק עכשיו</span></div>';
-  if(mv.length){const dn=mv.every(p=>p.dayPct<0), up=mv.every(p=>p.dayPct>0), ex=mv.filter(p=>{const o=(S||[]).find(x=>x.sym===p.sym); return o&&!o.quiet&&o.L.some(z=>z.a.kind!=='mkt')}).length;
-    box.innerHTML=hd+`<div class="ma-v sm">${esc((L=>L.length>1?L.slice(0,-1).join(', ')+' ו-'+L[L.length-1]:L[0])(mv.map(p=>lab(p.sym))))} ${mv.length===1?(dn?'ירדה':'עלתה'):(dn?'ירדו':up?'עלו':'זזו')} היום</div><div class="ma-l">${mv.map(p=>`<span class="n" dir="ltr">${esc(lab(p.sym))} <span class="${p.dayPct<0?'down':'up'}">${p.dayPct<0?'▼ −':'▲ +'}${Math.abs(p.dayPct).toFixed(1)}%</span></span>`).join(' · ')}</div><div class="ma-l">${ex?(ex===mv.length?'יש ידיעות שנוגעות לתנועה.':'יש ידיעה על חלק מהן.'):'לא נמצאה ידיעה שמסבירה את התנועה.'}</div>`}
+  if(mv.length){const dn=mv.every(p=>p.dayPct<0), up=mv.every(p=>p.dayPct>0);
+    box.innerHTML=hd+`<div class="ma-v sm">${esc((L=>L.length>1?L.slice(0,-1).join(', ')+' ו-'+L[L.length-1]:L[0])(mv.map(p=>lab(p.sym))))} ${mv.length===1?(dn?'ירדה':'עלתה'):(dn?'ירדו':up?'עלו':'זזו')} היום</div><div class="ma-l">${mv.map(p=>`<span class="n" dir="ltr">${esc(lab(p.sym))} <span class="${p.dayPct<0?'down':'up'}"><span aria-hidden="true">${p.dayPct<0?'▼':'▲'}</span> ${p.dayPct<0?'−':'+'}${Math.abs(p.dayPct).toFixed(1)}%</span></span>`).join(' · ')}</div><div class="ma-l">${nxMoverNewsH(mv)}</div>`}
   else if(top)box.innerHTML=hd+`<div class="ma-v sm">${I.length?(I.length===1?'ידיעה חשובה אחת':I.length+' ידיעות חשובות'):(E.length===1?'ידיעה אחת':E.length+' ידיעות')} על המניות שלך</div><div class="ma-l"><button type="button" class="lnk" data-ixopen="${esc(top.k)}">${esc(top.title)}</button></div>`;
   else box.innerHTML=hd+'<div class="ma-v sm">שקט בחדשות על התיק</div><div class="ma-l">אין תנועה חריגה ואין ידיעה חשובה על המניות שלך.</div>';
   box.hidden=false}
@@ -20073,12 +20080,10 @@ function renderImpact(){const box=$('ixBody'); if(!box)return; const pr=plPrefs(
   {const el=$('ixSum'); if(el){const E=F.L.filter(a=>a.kind!=='mkt'), I=E.filter(a=>a.lv==='crit'||a.lv==='imp'), top=E.slice().sort(plSort)[0];
     if(!hp||!pr.on||!PULSE||!E.length)el.hidden=true;
     else{const per=IXR==='all'?'בכל התקופה':IXR==='1'?'ב-24 השעות האחרונות':`ב-${IXR} הימים האחרונים`, who=top?[...new Set((top.holds||[]).filter(h=>h.link==='direct').map(h=>h.sym))].slice(0,3):[];
-      // the stock with the most news, and which way most of it leans (a guess of the readings, said as such)
-      const S0=(()=>{try{return ixStocks(m).filter(o=>o.p&&o.L.length).sort((x,y)=>y.L.length-x.L.length)[0]}catch(e){return null}})();
-      el.hidden=false; setH(el,`<b>${per}: ${I.length?(I.length===1?'ידיעה חשובה אחת':I.length+' ידיעות חשובות')+' על המניות שלך':(E.length===1?'ידיעה אחת':E.length+' ידיעות')+' על המניות שלך, בלי ידיעה חשובה במיוחד'}.</b>${top?` הבולטת: <button type="button" class="lnk" data-ixopen="${esc(top.k)}">${esc(top.title)}</button>${who.length?` (${esc(who.join(', '))})`:''}.`:''}${S0&&S0.L.length>1?` הכי הרבה ידיעות על ${esc(S0.sym)} (${S0.L.length}), ${ixToneWord(S0.dirs)}.`:''}`)}}}
+
+      el.hidden=false; setH(el,`<b>${per}: ${I.length?(I.length===1?'ידיעה חשובה אחת':I.length+' ידיעות חשובות')+' על המניות שלך':(E.length===1?'ידיעה אחת':E.length+' ידיעות')+' על המניות שלך, בלי ידיעה חשובה במיוחד'}.</b>${top?` הבולטת: <button type="button" class="lnk" data-ixopen="${esc(top.k)}">${esc(top.title)}</button>${who.length?` (${esc(who.join(', '))})`:''}.`:''}`)}}}
   {const el=$('ixLoad'); if(el){const NL=hp&&pr.on&&PULSE?newsLoad():null; el.hidden=!NL; if(NL)setH(el,`<span class="av chiko" aria-hidden="true" style="width:22px;height:22px;vertical-align:middle;margin-inline-end:6px"></span><span class="nl nl-${NL.k}"><b>יום ${NL.he}</b> בחדשות על התיק:</span> ${NL.n===1?'ידיעה אחת':NL.n+' ידיעות'} היום${NL.imp?`, ${NL.imp===1?'אחת חשובה':NL.imp+' חשובות'}`:''}. <span class="nm">ביום רגיל בשבוע האחרון: ${NL.avg<1?'פחות מאחת':'כ-'+Math.round(NL.avg)}.</span>`)}}
-  {const n=$('ixAlN'); if(n){n.textContent=F.un.length?`${F.un.length} חדשות`:''; n.hidden=!F.un.length; n.setAttribute('aria-label',`${F.un.length} שלא נקראו מתוך ${F.L.length}`)}
-    const el=$('ixAlList'); if(el){const nn=(($('rtAl')||{}).clientWidth||0)>=760?5:3, L=F.L.slice().sort(plSort).slice(0,nn); setH(el,L.length?L.map(ixCard).join('')+(F.L.length>nn?`<button type="button" class="btn sm ix-more" data-ixall="1">לכל ${F.L.length} ההתראות${F.un.length?` (${F.un.length} חדשות)`:''} ›</button>`:''):`<div class="empty">${hp&&pr.on?(PULSE?`אין התראות ב${IX_RL[IXR]==='כל התקופה'?'תקופה':IX_RL[IXR]+' האחרונים'}. זה טוב: התראה מופיעה רק כשיש קשר מבוסס לתיק.`:'עוד אין ידיעות על המניות שלך.'):'אין התראות אישיות בלי תיק.'}</div>`)}}
+  {const el=$('ixAlList'); if(el){const nn=(($('rtAl')||{}).clientWidth||0)>=760?5:3, L=F.L.slice().sort(plSort).slice(0,nn); setH(el,L.length?L.map(ixCard).join('')+`<button type="button" class="btn sm ix-more" data-ixall="1">לכל ${F.L.length} ההתראות ›</button>`:`<div class="empty">${hp&&pr.on?(PULSE?`אין התראות ב${IX_RL[IXR]==='כל התקופה'?'תקופה':IX_RL[IXR]+' האחרונים'}. זה טוב: התראה מופיעה רק כשיש קשר מבוסס לתיק.`:'עוד אין ידיעות על המניות שלך.'):'אין התראות אישיות בלי תיק.'}</div>`)}}
   // the holdings the period touches: each a way into "מה קורה למניה"
   {const sx=$('ixStx'); if(sx){const S=hp&&pr.on?ixStocks(m):[], wide=(($('rtAl')||{}).clientWidth||0)>=760, n0=wide?6:4, nn=IXSTALL?S.length:n0; sx.hidden=!S.length;
     if(S.length){setH($('ixStList'),S.slice(0,nn).map(ixStRow).join('')); const mo=$('ixStMore'); if(mo){mo.hidden=S.length<=n0; mo.textContent=IXSTALL?'להציג פחות':`עוד ${S.length-nn} מניות ›`; mo.setAttribute('aria-expanded',String(IXSTALL))}}}}
@@ -20086,11 +20091,11 @@ function renderImpact(){const box=$('ixBody'); if(!box)return; const pr=plPrefs(
   if(IXV==='world')IXV='pf';   // 1.11: the world view moved to the management's global news model
   ixMapTop()
   {const t=$('ixTl'); if(t)setH(t,ixTimeline(F.L))}
-  ixChiko(); try{ixTrustRender()}catch(e){}}
+  ixChiko();}
 document.addEventListener('click',ev=>{const t=ev.target; if(!t.closest)return;
   const r=t.closest('#ixRange [data-ixr]'); if(r){IXR=r.dataset.ixr; try{localStorage.setItem('tr_ixr',IXR)}catch(e){} IXZ={k:1,x:0,y:0}; renderImpact(); return}
-  if(t.closest('[data-ixall]')){IXFULL=true; PLF='all'; renderImpact(); try{$('rtAl').scrollIntoView({block:'start'})}catch(e){} return}
-  if(t.closest('[data-ixback]')){const was=IXST; IXFULL=false; IXST=null; renderImpact(); if(was)try{const b=document.querySelector(`#ixStList [data-ixst="${CSS.escape(was)}"]`); if(b){b.scrollIntoView({block:'center'}); b.focus({preventScroll:true})}}catch(e){} return}
+  if(t.closest('[data-ixall]')){IXFULL=true; PLF='all'; renderImpact(); try{$('rtAl').scrollIntoView({block:'start'})}catch(e){} {const h=$('plHead'); if(h){h.tabIndex=-1; try{h.focus({preventScroll:true})}catch(e){}}} return}
+  if(t.closest('[data-ixback]')){const was=IXST; IXFULL=false; IXST=null; renderImpact(); if(was)try{const b=document.querySelector(`#ixStList [data-ixst="${CSS.escape(was)}"]`); if(b){b.scrollIntoView({block:'center'}); b.focus({preventScroll:true})}}catch(e){} else try{const b=document.querySelector('#ixAlList [data-ixall]'); if(b){b.scrollIntoView({block:'center'}); b.focus({preventScroll:true})}}catch(e){} return}
   // 1.11: "מה קורה למניה" leads to the stock's own page (the long sheet is gone)
   {const s2=t.closest('[data-ixst]'); if(s2&&SECKEY.test(s2.dataset.ixst)){try{if(!$('imView').hidden)imClose()}catch(e){} goSec(s2.dataset.ixst); return}}
   const st=t.closest('[data-ixst]'); if(st){IXST=st.dataset.ixst; IXFULL=false; try{if(!$('imView').hidden)imClose()}catch(e){} if(document.body.dataset.page!=='news'){try{showTab('news',true)}catch(e){}} if($('rtAl')&&$('rtAl').hidden){try{rtGo('al')}catch(e){}} renderImpact(); try{$('rtAl').scrollIntoView({block:'start'}); $('ixSvH').focus({preventScroll:true})}catch(e){} return}
@@ -21767,6 +21772,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.45',at:'2026-12-07',k:'change',t:'חדשות: הכותרת עצמה, והתנועה מאז',d:'כתבה שעוד לא תורגמה מופיעה עם הכותרת שלה כפי שפורסמה, במקום "ידיעה מ-Yahoo על…". ליד מניה שבתיק כתוב כמה היא מהתיק ואיך זזה מאז יום הפרסום. ב"נוגע לתיק": הכותרת האחרונה על כל מניה, מה פורסם ביממה האחרונה על מניה שזזה חזק, וספירת הידיעות של היום כוללת גם כתבות שעוד לא נקראו. מספר ההתראות מופיע פעם אחת, בלשונית. הציון של המודל ("מכל 100") ירד מראש המסך ונשאר בלוח הציונים שבתחתית.',go:'news'},
   {v:'2026-12-07.44',at:'2026-12-07',k:'change',t:'העוגה בכרטיס "פיזור" קטנה מעט',d:'בדף הבית, העוגה בכרטיס "פיזור" קטנה קצת, כדי שלא תמלא את הכרטיס עד הקצה.',go:'ov'},
   {v:'2026-12-07.43',at:'2026-12-07',k:'change',t:'דף המניה: רקע חדש',d:'בדף של מניה יש פס סגול רך מאחורי הלשוניות, השם והמחיר, והמחיר במלבן לבן מעליו. הציור שברקע נשאר, אבל חלש ומטושטש, כך שלא מתבלבלים בינו לבין הגרף של המניה.',go:'srch'},
   {v:'2026-12-07.42',at:'2026-12-07',k:'add',t:'דף המניה: מעבר בין הלשוניות בהחלקה',d:'בטלפון, בדף של מניה, החלקה לצד עוברת ללשונית הבאה או הקודמת (סקירה, החברה, דוח, אנליסטים, חדשות), כמו הכרטיסים בדף הבית. מלבן המחיר עודכן: פינות ועומק כמו בדף הבית, מחיר גדול יותר, וחץ ליד השינוי היומי כך שהכיוון ברור גם בלי צבע.',go:'srch'},
@@ -22158,7 +22164,7 @@ try{refreshBack()}catch(e){}
     try{db.doc('research/pressure_track').onSnapshot(s=>{PTRACK=s.exists?s.data():null; try{renderPress()}catch(e){}},()=>{})}catch(e){}}
   else try{renderPress()}catch(e){}   // a partner: the part is not offered
   // 29.11: the news model's record (everyone), and its last calls (the owner)
-  try{db.doc('research/newsscore').onSnapshot(s=>{NSC=s.exists?s.data():null; try{renderNs()}catch(e){console.error(e)} try{ixTrustRender()}catch(e){}},()=>{})}catch(e){}
+  try{db.doc('research/newsscore').onSnapshot(s=>{NSC=s.exists?s.data():null; try{renderNs()}catch(e){console.error(e)}},()=>{})}catch(e){}
   if(OWNER)try{db.doc('research/newsscore_own').onSnapshot(s=>{NSO=s.exists?s.data():null; try{renderNs()}catch(e){}},()=>{})}catch(e){}
   db.doc('research/newsx').onSnapshot(s=>{NXD=s.exists?s.data():null; try{renderNewsChip()}catch(e){} try{for(const x of Object.values((NXD&&NXD.by)||{}))if(x){x.he=factFix(x.he); x.what=factFix(x.what); if(x.more)x.more=factFix(x.more)}}catch(e){} try{if(document.body.dataset.page==='news')renderNews()}catch(e){} try{renderLater()}catch(e){} try{newsCount()}catch(e){}},fail);
   $('repKind').value=RK;$('repKind').addEventListener('change',e=>{RK=e.target.value;RP='';try{localStorage.setItem('repKind',RK)}catch(x){};fillPeriods()});
