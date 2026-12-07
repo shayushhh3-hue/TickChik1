@@ -5190,6 +5190,22 @@ html body.home-clean[data-page="overview"] .worth .wtop .kchips:not(.okmini) .st
 html body.home-clean[data-page="overview"] .worth .wtop .kchips:not(.okmini) .status>:not(svg){display:block!important;position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;font-size:12px!important}
 html body.home-clean[data-page="overview"] .worth .wtop .kchips:not(.okmini) .status::after{content:"✓"/""}
 html body.home-clean[data-page="overview"] .worth .wtop .kchips:not(.okmini) .status:is(.warn,.bad)::after{content:"!"/""}
+/* 7.12 (the owner: "שמבחינת הכרטיסיות שתמיד ממעל לדף יהיה איזשהי בליטה מסוימת או רקע כלשהו", "אולי להגדיל כותרת",
+   "ליד כל כותרת איזה אייקון יפה שמסביר מה זה הדף"): on the phone every screen's top row of tabs sits on one raised tray
+   with the chosen tab filled (it was underlined text on some screens, loose pills on others, a cut white strip on the plan);
+   every screen's title one size, with its icon beside it (the icons were there, hidden on the phone since 17.11).
+   :not(#_#_#_) lifts these over the older per-screen rules, which reach two ids */
+@media (max-width:759px){
+  html body :is(.pane>.pgrows,.pane>.subtabs,.rt-tabs,#ovTabs,#secPage .stabs,.al-pills):not(#_#_#_){gap:4px!important;padding:4px!important;background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:999px!important;box-shadow:0 6px 16px -8px rgb(20 18 46 / .28)!important;overflow-x:auto!important;scrollbar-width:none;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html body .al-pills:not(#_#_#_){-webkit-mask-image:none!important;mask-image:none!important}   /* its fade was for loose pills; on the tray it cut the edge */
+  html body :is(.pane>.pgrows,.pane>.subtabs):not(#_#_#_){top:8px!important;margin:6px 0 14px!important}
+  html body :is(.pane>.pgrows .chip,.pane>.subtabs .chip,.rt-tabs [role="tab"],#ovTabs button,#secPage .stabs button,.al-pills button):not(#_#_#_){flex:1 0 auto!important;justify-content:center;min-height:44px!important;padding:6px 14px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--ink2)!important;font-weight:600!important;box-shadow:none!important}
+  html body :is(.pane>.pgrows .chip,.pane>.subtabs .chip,.rt-tabs [role="tab"],#ovTabs button,#secPage .stabs button,.al-pills button):is([aria-pressed="true"],[aria-selected="true"],[aria-current="page"],.ov-here):not(#_#_#_){background:var(--accent)!important;color:#fff!important;box-shadow:0 2px 8px rgb(124 58 237 / .3)!important}
+  html body :is(.pg-t,#hNewsT,#hAlT,#hMine,#hWatch,#hCal):not(#_#_#_){font-size:24px!important;font-weight:700!important;letter-spacing:-.01em;line-height:1.2}
+  html body :is(.pghead .pg-ic,.sec-h:has(>#hMine,>#hWatch,>#hCal)>.sec-ic,#hAlT>.sec-ic,.ix-top-head .ix-logo):not(#_#_#_){display:inline-grid!important;place-items:center;width:40px!important;height:40px!important;flex:none;border-radius:12px!important;background:var(--accent-soft)!important;background-image:none!important;color:var(--vio-ink,var(--accent-ink))!important;box-shadow:none!important}
+  html body :is(.pghead .pg-ic,.sec-h:has(>#hMine,>#hWatch,>#hCal)>.sec-ic,#hAlT>.sec-ic,.ix-top-head .ix-logo):not(#_#_#_) svg{width:22px!important;height:22px!important;stroke:currentColor!important}
+}
+#hAlT>.sec-ic{vertical-align:middle;margin-inline-end:10px}
 </style>
 
 <div class="stbub" id="stBub" role="group" aria-label="התראות מעל צ׳יקו" hidden></div>
@@ -5785,7 +5801,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
        the holdings not yet read (a tap opens the item and what it may mean for the stock), and what to do -->
   <div class="pane" data-pane="alerts" hidden>
     <section class="al-scr" aria-labelledby="hAlT">
-      <div class="al-head"><h2 id="hAlT">התראות</h2><span class="sub">מה קרה בתיק ומה מחכה לך, במקום אחד</span><button type="button" class="ib-set" id="alSetB" aria-label="הגדרות ההתראות" aria-controls="alSetD"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>
+      <div class="al-head"><h2 id="hAlT"><span class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>התראות</h2><span class="sub">מה קרה בתיק ומה מחכה לך, במקום אחד</span><button type="button" class="ib-set" id="alSetB" aria-label="הגדרות ההתראות" aria-controls="alSetD"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>
       <nav class="pill-nav al-pills" aria-label="סינון הדף"><button type="button" data-alv="all" aria-pressed="true">הכל</button><button type="button" data-alv="need" aria-pressed="false" id="alPillNeed">דורש טיפול</button><button type="button" data-alv="px" aria-pressed="false">מחירים</button><button type="button" data-alv="soon" aria-pressed="false">בקרוב</button></nav>
       <div class="m-ans" id="alAns" role="group" aria-label="דורש טיפול" hidden></div>
       <!-- 11.11 (the owner): every alert here, as an inbox by urgency (no icons over צ׳יקו, no stories): a row opens the alert -->
@@ -17714,7 +17730,7 @@ function subTabs(t){const g=navGroup(t),list=(NAVROW[g]?NAVROW[g](t):NAVG[g])||[
   if(t==='overview'){const r0=pane.querySelector(':scope>.subtabs'); if(r0)r0.remove(); pageHead(t); return}   // 10.11: the home has its own row of views (#ovTabs)
   let row=pane.querySelector(':scope>.subtabs,:scope>.pgrows>.subtabs');
   if(list.length<2){if(row)row.remove(); pageHead(t); return}
-  if(!row){row=document.createElement('div');row.className='chips subtabs';row.setAttribute('role','group');row.setAttribute('aria-label','חלקי '+(HEADL[g]||g));pane.prepend(row)}
+  if(!row){row=document.createElement('div');row.className='chips subtabs';row.setAttribute('role','group');row.setAttribute('aria-label','חלקי '+(HEADL[g]||{mine:'התיק'}[g]||g));pane.prepend(row)}
   pageHead(t);
   const chip=(x,l,pot)=>{const on=x===t&&(pot==null||potSel()===pot); return `<button type="button" class="chip${pot==='new'?' potnew':''}" data-tab="${x}"${pot!=null?` data-pot="${esc(pot)}"`:''} aria-pressed="${on}">${l}</button>`};
   // 11.11 (the owner): the savings goals are one tab here ("חסכונות לפי מטרה", opening on "החסכונות שלי"); a goal of its
@@ -17730,7 +17746,7 @@ function subTabs(t){const g=navGroup(t),list=(NAVROW[g]?NAVROW[g](t):NAVG[g])||[
 // screens and the parts were three boxes over the first card. The foot is an element of its own so it still stays at the
 // top while scrolling (9.11); the two read as one card. The holdings' card takes the value line into its own heading
 const PGH={search:['מחקר שוק','חיפוש, קטגוריות, מה זז היום, דירוג והשוואה','hSearch'],plan:['תוכנית ויעד','מה לעשות בהפקדה הבאה, לאן התיק מגיע, והחסכונות לפי מטרה','hPlan'],
-  risk:['בקרה וסיכון','האם התיק עומד בכללים שלך','hCtl'],history:['מבט לאחור','איך התיק התקדם לאורך זמן, הדוחות ויומן ההשקעות','hHist'],state:['מה קורה בתיק','מה זז בתיק היום, השבוע והחודש, ולמה','hCtl'],
+  risk:['בקרה וסיכון','האם התיק עומד בכללים שלך','hCtl'],history:['מבט לאחור','איך התיק התקדם לאורך זמן, הדוחות ויומן ההשקעות','hHist'],state:['מה קורה בתיק','מה זז בתיק היום, השבוע והחודש, ולמה','hState'],
   settings:['הגדרות','הפרופיל, הפרטיות, החדשות, החשבונות והכללים','hSet'],mix:['פיזור','איך התיק מחולק: קבוצות, יעדים, חשיפות ורווח לפי נייר','hMix']};
 PGH.reports=PGH.journal=PGH.history; PGH.watch=PGH.calendar=null;   // as before: מניות במעקב and לוח מסחר have heads of their own
 const PGI={hPlan:'M9 6h11M9 12h11M9 18h11M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2',hCtl:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 8v5M12 16v.5',hHist:'M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 8v4l3 2',hMix:'M12 3a9 9 0 1 0 9 9h-9zM12 3v9h9'};
@@ -21489,6 +21505,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.24',at:'2026-12-07',k:'change',t:'הלשוניות בראש כל מסך נראות אותו דבר',d:'בטלפון, הלשוניות בראש כל מסך יושבות עכשיו על פס לבן אחד בולט, והלשונית שבחרת צבועה בסגול. קודם כל מסך הציג אותן אחרת. וכותרת המסך גדולה יותר, עם סמל לידה שמראה במה המסך עוסק.',go:'mine'},
   {v:'2026-12-07.23',at:'2026-12-07',k:'add',t:'כפתור "תפריט" בכל מסך',d:'בטלפון ובטאבלט יש עכשיו בסרגל התחתון כפתור "תפריט" (☰). הוא פותח מכל מסך את הרשימה של כל האתר. סוגרים אותה ב-✕, בלחיצה מחוץ לה או במעבר למסך אחר.',go:'mine'},
   {v:'2026-12-07.22',at:'2026-12-07',k:'change',t:'דף נייר: "קנייה" בירוק ו"מכירה" באדום',d:'הכפתורים בדף נייר נקראים עכשיו "קנייה" ו"מכירה", בירוק ובאדום. הם רושמים בתיק קנייה או מכירה שעשית.',go:'srch'},
   {v:'2026-12-07.21',at:'2026-12-07',k:'change',t:'במבט לאחור: כל אחוז אומר מה הוא מודד',d:'במבט לאחור יש שלושה אחוזים שונים, וכל אחד מחושב אחרת. האחוז הראשי הוא בכרטיס למעלה: כמה התיק שווה מול מה שהפקדת. באריח של השנה כתוב עכשיו "בלי השפעת ההפקדות", ובהשוואה למדדים כתוב שהתשואה שם מחושבת לפי היום שבו נכנסה כל הפקדה.',go:'hist'},

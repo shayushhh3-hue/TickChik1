@@ -3698,7 +3698,7 @@ test('9.11 the tabs at the top of a screen follow the scroll (home: a thin row);
     assert.ok(h.h===0,'9.11: on the phone\'s home the four actions are gone (the bar below leads to the screens): '+JSON.stringify(h));
     await tab(pg,'history'); await pg.waitForTimeout(600); await pg.evaluate(()=>window.scrollTo(0,2200)); await pg.waitForTimeout(400);
     const r=await pg.evaluate(()=>{const p=document.querySelector('[data-pane="history"]'), g=p.querySelector(':scope>.pgrows').getBoundingClientRect(), s=p.querySelector(':scope>.pgrows>.subtabs').getBoundingClientRect(), n=p.querySelector(':scope>.pgrows>.ptnav').getBoundingClientRect(); return {g:g.top,s:s.top,sb:s.bottom,n:n.top,y:scrollY}});
-    assert.ok(r.y>1000&&Math.abs(r.g)<2&&r.s>=0&&r.s<12,'the screens row at the top (11.11: the opening card\'s foot stays): '+JSON.stringify(r)); assert.ok(r.n>=r.sb-1&&r.n<r.sb+12,'the parts row right under it: '+JSON.stringify(r));
+    assert.ok(r.y>1000&&r.g>=-1&&r.g<12&&r.s>=0&&r.s<12,'the screens row at the top (11.11: the opening card\'s foot stays; 7.12: its tray floats 8px under the edge): '+JSON.stringify(r)); assert.ok(r.n>=r.sb-1&&r.n<r.sb+12,'the parts row right under it: '+JSON.stringify(r));
     await pg.reload(); await pg.waitForFunction(()=>document.body.dataset.page==='history',null,{timeout:30000});
     const p2=await ctx.newPage(); await p2.goto(U); await p2.waitForFunction(()=>!!document.body.dataset.page,null,{timeout:30000});
     assert.equal(await p2.evaluate(()=>document.body.dataset.page),'overview','another open: home again');
