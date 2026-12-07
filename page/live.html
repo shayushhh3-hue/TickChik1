@@ -17717,10 +17717,9 @@ addEventListener('resize',()=>{try{stickH()}catch(e){}},{passive:true});
 {let qaRaf=0; addEventListener('scroll',()=>{if(qaRaf)return; qaRaf=requestAnimationFrame(()=>{qaRaf=0; const q=document.getElementById('quickActs'); if(!q||q.offsetParent===null)return;
   let m=document.getElementById('qaMark'); if(!m){m=document.createElement('div'); m.id='qaMark'; m.setAttribute('aria-hidden','true'); q.before(m)}
   q.classList.toggle('stuck',m.getBoundingClientRect().top<-8)})},{passive:true})}
-// 7.12 (the owner: "עם הלוגו של החדשות שמצטייר, כמו בפתיחה"): the news screen opens with its mark drawing itself, once per tab,
-// about 1.45 s, on the page's colour. A tap, a key or the wheel ends it at once; none with "reduce motion" (the phone's or the site's)
+// 7.12 (the owner: "עם הלוגו של החדשות שמצטייר, כמו בפתיחה"): the news screen opens with its mark drawing itself, on every
+// entry (7.12: "שאני לוחץ חדשות תעשה את הסרטון"; it was once per tab), about 1.45 s, on the page's colour. A tap, a key or the wheel ends it at once; none with "reduce motion" (the phone's or the site's)
 function nxIntro(){
-  try{if(sessionStorage.getItem('tr_nxintro')==='1')return; sessionStorage.setItem('tr_nxintro','1')}catch(e){}
   try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
   if(document.documentElement.classList.contains('a11y-rm')||/HeadlessChrome|Playwright/.test(navigator.userAgent)||window.__tcNoIntro)return;
   const el=document.createElement('div'), EV=['pointerdown','keydown','wheel']; let done=false; el.className='nx-intro'; el.setAttribute('aria-hidden','true');
@@ -21375,7 +21374,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
   {v:'2026-12-07.13',at:'2026-12-07',k:'change',t:'הרשימה המלאה של ההתראות: שורה לכל התראה',d:'ב"לכל ההתראות" כל התראה הוצגה פתוחה במלואה, עם כל ההסברים והכפתורים, כך שהרשימה הייתה ארוכה מאוד. עכשיו כל התראה היא שורה אחת: הכותרת, הרמה, על מי היא משפיעה ומתי. לחיצה על שורה פותחת את ההתראה המלאה, ו"הבא" שם עובר להתראה הבאה ברשימה.',go:'news'},
-  {v:'2026-12-07.12',at:'2026-12-07',k:'add',t:'פתיחה למסך החדשות',d:'כשנכנסים לחדשות, הסמל שלהן מצטייר כמו בפתיחת האתר: הטבעות, ואז החץ שיוצא מהמרכז. פעם אחת בכל ביקור; הקשה או מקש מדלגים, ועם "פחות תנועה" אין פתיחה.',go:'news'},
+  {v:'2026-12-07.12',at:'2026-12-07',k:'add',t:'פתיחה למסך החדשות',d:'כשנכנסים לחדשות, הסמל שלהן מצטייר כמו בפתיחת האתר: הטבעות, ואז החץ שיוצא מהמרכז. בכל כניסה לחדשות; הקשה או מקש מדלגים, ועם "פחות תנועה" אין פתיחה.',go:'news'},
   {v:'2026-12-07.11',at:'2026-12-07',k:'fix',t:'הסימן ליד "שווי התיק" מוביל להסבר',d:'לחיצה על ה-! (או על ה-✓) ליד "שווי התיק" לא עשתה כלום, כי ההסבר יושב במסך "בקרה וסיכון". עכשיו היא עוברת לשם ופותחת את ההסבר: אילו מחירים לא עדכניים ולמה. הסימן הזה מדבר על המחירים והחדשות, ולא על מה שכתוב בכרטיס "לבדוק".',go:'ov'},
   {v:'2026-12-07.10',at:'2026-12-07',k:'fix',t:'התראות: "למה זה נוגע לתיק שלך" במשפט אחד',d:'בהתראה, המשפט שמסביר למה הידיעה נוגעת לתיק התפרק לשלוש שורות סביב שם המניה (למשל "GS" לבד בשורה, ו", 11% מהתיק" מתחת). עכשיו הוא נקרא כמשפט אחד.',go:'news'},
   {v:'2026-12-07.9',at:'2026-12-07',k:'change',t:'אייקון חדש לאפליקציה',d:'האייקון של האתר כשמוסיפים אותו למסך הבית, ומסך הפתיחה של האפליקציה, הם עכשיו הסימן הסגול שרואים בכניסה, במקום הכחול-זהב הישן. בטלפון שכבר התקין את האתר האייקון יכול להתחלף רק אחרי כמה ימים, או אחרי הסרה והוספה מחדש.',go:'ov'},
