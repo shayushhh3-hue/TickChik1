@@ -5630,7 +5630,7 @@ test('7.12 the phone\'s home swipes between four cards: the value, פיזור, �
         slices:document.querySelectorAll('#ovSlMix .hp-s').length, st:document.getElementById('ovSlSt').textContent, sq:document.querySelectorAll('#ovHeat .ht').length, links:document.querySelectorAll('#ovSw .ovsl [data-sec],#ovSw .ovsl [tabindex]').length,
         pills:[...ot.children].filter(b=>b.offsetParent).map(b=>b.textContent.trim()), fit:ot.scrollWidth<=ot.clientWidth+1, here:ot.querySelector('.ov-here').dataset.tab}});
     assert.deepEqual(r.cards,['worth','ovSlMix','ovSlSt','ovSlPf']); assert.equal(r.h,1,'the four cards stand at one height');
-    assert.ok(r.slices>=2,'the pie: '+r.slices); assert.match(r.st,/מי הזיז את התיק/); assert.ok(r.sq>=2,'the heat map: '+r.sq); assert.equal(r.links,0,'nothing to press inside a card: the card is the button');
+    assert.ok(r.slices>=2,'the pie: '+r.slices); assert.match(r.st,/מי הזיז את התיק/); assert.match(r.st,/ניירות עלו/,'7.12: how many rose and fell'); assert.ok(r.sq>=2,'the heat map: '+r.sq); assert.equal(r.links,0,'no links of their own inside a card');
     assert.deepEqual(r.pills,['סקירה','פיזור','מה קורה בתיק','התיק שלי']); assert.ok(r.fit,'the four pills in one row at '+W+'px'); assert.equal(r.here,'overview');
     // 7.12 (the owner chose "חץ בצד הכרטיס"): an arrow at the card's side, 44px, named by the card it leads to; none back on the first
     const ar=()=>pg.evaluate(()=>['ovSwN','ovSwP'].map(id=>{const b=document.getElementById(id), r=b.getBoundingClientRect(); return {on:!b.hidden&&!!b.offsetParent,w:Math.round(r.width),h:Math.round(r.height),l:b.getAttribute('aria-label')}}));
@@ -5648,7 +5648,18 @@ test('7.12 the phone\'s home swipes between four cards: the value, פיזור, �
     await pg.click('#ovTabs>[data-tab="state"]'); await pg.waitForTimeout(900);
     assert.deepEqual(await pg.evaluate(()=>{const s=document.getElementById('ovSw').getBoundingClientRect(), c=document.getElementById('ovSlSt').getBoundingClientRect(); return [document.body.dataset.page,Math.abs(c.left-s.left)<20]}),['overview',true]);
     await pg.click('#ovSlSt'); await pg.waitForTimeout(500); assert.equal(await pg.evaluate(()=>document.body.dataset.page),'state');
-    await tab(pg,'overview'); await pg.waitForTimeout(300); await pg.click('#ovTabs>[data-tab="mix"]'); await pg.waitForTimeout(900); await pg.click('#ovSlMix'); await pg.waitForTimeout(500);
+    await tab(pg,'overview'); await pg.waitForTimeout(300); await pg.click('#ovTabs>[data-tab="mix"]'); await pg.waitForTimeout(900);
+    // 7.12 (the owner: "תייצר אופציה שאפשר ללחוץ על כל פלח בדיאגרמת העוגה"): a slice or a name is marked and written in the middle, the
+    // card stays; a second press lets it go; the names are 44px buttons and the keyboard's focus stays on the one pressed
+    const pie=()=>pg.evaluate(()=>{const a=document.getElementById('ovSlMix'), on=[...a.querySelectorAll('.os-i[aria-pressed="true"]')].map(b=>b.dataset.hpie);
+      return {page:document.body.dataset.page,on,sel:a.querySelector('.os-pie').classList.contains('sel'),mid:a.querySelector('.os-pie .hp-c1')?.textContent||'',focus:document.activeElement?.dataset?.hpie||null,h:Math.min(...[...a.querySelectorAll('.os-i')].map(b=>b.getBoundingClientRect().height))}});
+    const k0=await pg.evaluate(()=>document.querySelector('#ovSlMix .os-i').dataset.hpie);
+    await pg.evaluate(k=>[...document.querySelectorAll('#ovSlMix .hp-s')].find(x=>x.dataset.hpie===k).dispatchEvent(new MouseEvent('click',{bubbles:true})),k0); await pg.waitForTimeout(200);
+    {const p=await pie(); assert.equal(p.page,'overview','a slice does not leave the home'); assert.deepEqual(p.on,[k0]); assert.ok(p.sel&&p.mid.length>0,JSON.stringify(p)); assert.ok(p.h>=44,'the names: '+p.h)}
+    await pg.click('#ovSlMix .os-i[data-hpie="'+k0+'"]'); await pg.waitForTimeout(200);
+    {const p=await pie(); assert.deepEqual([p.page,p.on,p.sel,p.focus],['overview',[],false,k0],'a second press lets it go: '+JSON.stringify(p))}
+    assert.match(await pg.evaluate(()=>document.getElementById('ovSlMix').textContent),/לפי הקבוצות שלך/);
+    await pg.click('#ovSlMix .os-go'); await pg.waitForTimeout(500);
     assert.equal(await pg.evaluate(()=>document.body.dataset.page),'mix','"אם אני נכנס לפיזור... מעביר אותי לפיזור הגדול"');
     assert.ok(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)); assert.deepEqual(pg.errs,[]); await ctx.close();
   }

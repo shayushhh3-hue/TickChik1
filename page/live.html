@@ -4088,8 +4088,8 @@ html body.home-clean[data-page="overview"] #ovTabs>button:not(#_#_#_#_){padding-
 .ovsl{--heat-0:color-mix(in oklab,var(--line) 70%,var(--surface))} .ovsl .os-heat{flex:none;display:block}
 .ovsl .os-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--ink2)}
 .ovsl .os-h b{font-size:16px;font-weight:600;color:var(--ink)}
-.ovsl .os-pie{width:min(250px,74%);margin:0 auto}
-.ovsl .os-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+.ovsl .os-pie{width:min(190px,58%);margin:0 auto}
+.ovsl .os-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
 .ovsl .os-i{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px}
 .ovsl .os-i i{flex:none;width:12px;height:12px;border-radius:4px}
 .ovsl .os-i .hp-n{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -4097,7 +4097,24 @@ html body.home-clean[data-page="overview"] #ovTabs>button:not(#_#_#_#_){padding-
 .ovsl .os-v{font-size:26px;font-weight:600;line-height:1.15} .ovsl .os-v .os-p{font-size:15px;font-weight:500}
 .ovsl .st-mv .os-r{display:grid;grid-template-columns:24px minmax(44px,auto) 64px minmax(40px,1fr) auto;align-items:center;gap:8px}
 .ovsl .st-mv .os-r>.n:last-child{font-weight:600;font-size:14px;text-align:end;min-width:64px}
-.ovsl .os-go{margin-top:auto;align-self:flex-end;font-size:14px;font-weight:600;color:var(--vio-ink)}
+.ovsl .os-go{align-self:flex-end;font-size:14px;font-weight:600;color:var(--vio-ink)}
+/* 7.12 (the owner: "תראה את המידע סימטרי ביחס למלבן בכל המלבנים"): each card's parts spread over its whole height, the
+   title on top and the way to the screen at the bottom; a pie slice or a name can be pressed; more under פיזור and מה קורה בתיק */
+body.home-clean[data-page="overview"] .ovsl:not([hidden]){justify-content:space-between;gap:8px}
+.ovsl .os-b{display:flex;flex-direction:column;gap:6px}
+.ovsl button.os-i{min-height:44px;width:100%;padding:0 8px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;font-size:14px;text-align:start;cursor:pointer;box-sizing:border-box}
+.ovsl button.os-i[aria-pressed="true"]{background:var(--surface);box-shadow:inset 0 0 0 2px var(--accent);font-weight:700}
+.ovsl button.os-i:focus-visible,.ovsl button.os-go:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.ovsl .os-f{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ovsl button.os-go{min-height:44px;padding:0 4px;border:0;background:none;font-family:inherit;cursor:pointer}
+.ovsl .os-gb{height:10px}
+.ovsl .os-g{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}
+.ovsl .os-g>span{display:inline-flex;align-items:center;gap:6px} .ovsl .os-g i{flex:none;width:10px;height:10px;border-radius:3px} .ovsl .os-g .over{font-weight:700}
+.ovsl .os-br{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden;background:var(--sunk)}
+.ovsl .os-br i{display:block;height:100%} .ovsl .os-br i.up{background:var(--gain)} .ovsl .os-br i.down{background:var(--loss)} .ovsl .os-br i.fl{background:var(--line)}
+.ovsl .os-ts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ovsl .os-t{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:12px;background:var(--surface)}
+.ovsl .os-t .os-tk,.ovsl .os-t .os-tp{font-size:12px;color:var(--ink2)} .ovsl .os-t .os-ils{font-size:16px;font-weight:600}
 body.hidenum .ovsl .os-ils,body.hidenum .ovsl .hp-m{filter:blur(7px);user-select:none}
 /* 17.11 (the owner: "it looks bad, you hardly changed anything"): the phone home in the layout of his Figma "Dashboard" */
 .dhd{display:none}
@@ -5398,7 +5415,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
       </div>
       <!-- 7.12 (the owner: "בדף הבית שאני גולל שמאלה, מופיע פיזור, ואחרי שאני גולל עוד שמאלה, אז מה קורה בתיק... ואז אם אני
            נכנס לפיזור... הוא מעביר אותי לפיזור הגדול"): on the phone's home more cards beside the value (and "ותוסיף גם את התיק שלי"); a tap opens the screen -->
-      <button type="button" class="ovsl" id="ovSlMix" data-tab="mix" hidden></button><button type="button" class="ovsl" id="ovSlSt" data-tab="state" hidden></button><button type="button" class="ovsl" id="ovSlPf" data-tab="mine" hidden></button>
+      <div class="ovsl" id="ovSlMix" data-tab="mix" role="group" aria-label="פיזור" hidden></div><button type="button" class="ovsl" id="ovSlSt" data-tab="state" hidden></button><button type="button" class="ovsl" id="ovSlPf" data-tab="mine" hidden></button>
       </div>
       <!-- 7.12 (the owner: "קשה להבין בתור משתמש שאפשר לעשות את זה", then "אפשרות 1: חץ בצד הכרטיס"): an arrow on each side of
            the cards, half outside them, to the card before and the next; none past the ends -->
@@ -8045,14 +8062,35 @@ document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest||!t.cl
 // beside the value on the phone's home. פיזור: the pie of "ממה התיק מורכב" (no slice chosen) and the six largest. מה קורה
 // בתיק: the last trading day's move, who moved it and the market, from whyMove and stateBench as on its own screen. Each
 // card is a button to its full screen (data-tab); figures the page already has, nothing new
-function ovSlides(m){const a=$('ovSlMix'), b=$('ovSlSt'); if(!a||!b)return;
+// 7.12 (the owner: "תייצר אופציה שאפשר ללחוץ על כל פלח בדיאגרמת העוגה", "תוסיף עוד משהו קצת למטה שימלא את המלבן"): a press
+// on a slice or a name marks it and writes it in the middle, a second press (or on the pie's middle) lets it go; under the
+// names the split by the person's own groups, as "פיזור לפי הקבוצות שלך". A tap elsewhere on the card opens the screen
+var OVPIE_SEL=null, OVPIE_M=null;
+function ovSlides(m){const a=$('ovSlMix'), b=$('ovSlSt'); if(!a||!b)return; OVPIE_M=m;
   const I=hpieItems(m); a.hidden=!I;
-  if(I){const top=I.items.slice(0,6), more=I.items.length-top.length;
-    setH(a,`<span class="os-h"><b>פיזור</b><span>ממה התיק מורכב</span></span><svg class="hpie-svg os-pie" viewBox="-10 -10 220 220" aria-hidden="true" focusable="false">${hpieSvgH(I.items,I.tot,null)}</svg><span class="os-l">${top.map(it=>`<span class="os-i"><i style="background:${it.col}" aria-hidden="true"></i><span class="hp-n" dir="auto">${esc(it.name)}</span><span class="n">${pct(it.f*100)}</span></span>`).join('')}</span>${more>0?`<span class="os-m">ועוד ${more}</span>`:''}<span class="os-go">לפיזור המלא ‹</span>`)}
+  if(I){if(OVPIE_SEL&&!I.items.some(x=>x.key===OVPIE_SEL))OVPIE_SEL=null;
+    const top=I.items.slice(0,6), more=I.items.length-top.length, f=document.activeElement, fk=f&&a.contains(f)&&f.dataset?f.dataset.hpie:null;
+    const gs=Object.keys(GROUPS).map(k=>({id:k,val:((m.groups||{})[k]||{}).val||0})).filter(g=>g.val>0).sort((x,y)=>y.val-x.val), gt=gs.reduce((t,g)=>t+g.val,0), cap=+((S&&S.rules)||{}).maxGroup||0;
+    const grp=gt>0?`<span class="os-b"><span class="os-k">לפי הקבוצות שלך</span><span class="mixbar os-gb" aria-hidden="true">${gs.map(g=>`<i style="width:${(g.val/gt*100).toFixed(2)}%;background:${GCOL[g.id]||'#94A3B8'}"></i>`).join('')}</span><span class="os-g">${gs.slice(0,3).map(g=>{const w=g.val/gt*100, over=cap>0&&g.id!=='cash'&&w>cap; return `<span><i style="background:${GCOL[g.id]||'#94A3B8'}" aria-hidden="true"></i>${esc(GROUPS[g.id])} <span class="n${over?' over':''}">${pct(w)}${over?' ▲':''}</span></span>`}).join('')}${gs.length>3?`<span>ועוד ${gs.length-3}</span>`:''}</span></span>`:'';
+    setH(a,`<span class="os-h"><b>פיזור</b><span>ממה התיק מורכב</span></span><svg class="hpie-svg os-pie${OVPIE_SEL?' sel':''}" viewBox="-10 -10 220 220" aria-hidden="true" focusable="false">${hpieSvgH(I.items,I.tot,OVPIE_SEL)}</svg><span class="os-l">${top.map(it=>`<button type="button" class="os-i" data-hpie="${esc(it.key)}" aria-pressed="${OVPIE_SEL===it.key}"><i style="background:${it.col}" aria-hidden="true"></i><span class="hp-n" dir="auto">${esc(it.name)}</span><span class="n">${pct(it.f*100)}</span></button>`).join('')}</span>${grp}<span class="os-f">${more>0?`<span class="os-m">ועוד ${more}</span>`:'<span></span>'}<button type="button" class="os-go">לפיזור המלא ‹</button></span>`);
+    if(fk){const x=[...a.querySelectorAll('button[data-hpie]')].find(e=>e.dataset.hpie===fk); if(x&&x!==document.activeElement)try{x.focus({preventScroll:true})}catch(e){}}}
   let W=null; try{W=whyMove(m,Q,P,S.rules||{})}catch(e){} b.hidden=!W; if(!W)return;
   const ar=v=>v>0?'▲ ':v<0?'▼ ':'', mA=v=>`<span class="n os-ils ${v>=0?'up':'down'}">${ar(v)}${sgn(v)}</span>`, pA=v=>`<span class="n ${v>=0?'up':'down'}">${ar(v)}${esc(spct(v,2))}</span>`;
   const it=W.items.slice(0,5), mx=Math.max(...it.map(i=>Math.abs(i.ils)))||1; let B={none:true}; try{B=stateBench(m,Q)}catch(e){}
-  setH(b,`<span class="os-h"><b>מה קורה בתיק</b><span>יום המסחר האחרון</span></span>${W.has?`<span class="os-v">${mA(W.ils)} <span class="os-p">${pA(W.pct)}</span></span>`:'<span class="os-m">אין שינוי יומי: חסרים מחירי סגירה קודמים.</span>'}${it.length?`<span class="os-k">מי הזיז את התיק</span><span class="st-mv">${it.map(i=>`<span class="os-r">${logoHtml(i.sym)}<b class="sym">${esc(lab(i.sym))}</b><span class="n mv-p ${i.pct>=0?'up':'down'}">${esc(spct(i.pct,2))}</span><span class="mv-b" aria-hidden="true"><i class="${i.ils>=0?'up':'down'}" style="width:${Math.max(4,Math.abs(i.ils)/mx*100).toFixed(1)}%"></i></span>${mA(i.ils)}</span>`).join('')}</span>`:''}${B.none?'':`<span class="os-mk">השוק: ${[B.us?`<bdi>${esc(B.us.name)}</bdi> ${pA(B.us.pct)}`:'',B.il?`<bdi>${esc(B.il.name)}</bdi> ${pA(B.il.pct)}`:''].filter(Boolean).join(' · ')}</span>`}<span class="os-go">למסך המלא ‹</span>`)}
+  // 7.12 (the owner: "ב- מה קורה בתיק... גם תוסיף במלבן שלו למטה עוד דברים"): how many rose and fell, the dollar, and the
+  // last week and month without deposits (periodMove, as the full screen's "שבוע" and "חודש"; left out when the deposits
+  // of the period are not known, so a deposit is never shown as a gain)
+  const br=W.breadth||{n:0}, fx=W.fx&&!W.fx.unknown&&W.fx.to>0?W.fx:null; let T=[];
+  try{const dn=HS?depTotal():null; T=[['שבוע',7],['חודש',30]].map(([l,d])=>{const k=stateKey(DY,d), M=k?periodMove(m,DY,k,Q.usdIls,dn):null; if(!M||M.change==null||M.dep==null||!(M.vThen>0))return '';
+    const v=M.change-M.dep, p=v/M.vThen*100; return `<span class="os-t"><span class="os-tk">${l} · מ-${esc(dmy(k))}</span>${mA(v)}<span class="n os-tp ${p>=0?'up':'down'}">${esc(spct(p,2))}</span></span>`}).filter(Boolean)}catch(e){T=[]}
+  const brH=br.n>=2?`<span class="os-b"><span class="os-k">${br.up===1?'נייר אחד עלה':br.up+' ניירות עלו'} · ${br.down===1?'אחד ירד':br.down+' ירדו'}${br.flat?' · '+br.flat+' בלי שינוי':''}</span><span class="os-br" aria-hidden="true">${[['up',br.up],['fl',br.flat],['down',br.down]].filter(x=>x[1]>0).map(([c,v])=>`<i class="${c}" style="width:${(v/br.n*100).toFixed(1)}%"></i>`).join('')}</span></span>`:'';
+  const mkH=[B.none?'':`<span class="os-mk">השוק: ${[B.us?`<bdi>${esc(B.us.name)}</bdi> ${pA(B.us.pct)}`:'',B.il?`<bdi>${esc(B.il.name)}</bdi> ${pA(B.il.pct)}`:''].filter(Boolean).join(' · ')}</span>`,fx?`<span class="os-mk">הדולר: <span class="n">₪${fx.to.toFixed(3)}</span> ${pA(fx.pct)}</span>`:''].filter(Boolean).join('');
+  setH(b,`<span class="os-h"><b>מה קורה בתיק</b><span>יום המסחר האחרון</span></span>${W.has?`<span class="os-v">${mA(W.ils)} <span class="os-p">${pA(W.pct)}</span></span>`:'<span class="os-m">אין שינוי יומי: חסרים מחירי סגירה קודמים.</span>'}${it.length?`<span class="os-b"><span class="os-k">מי הזיז את התיק</span><span class="st-mv">${it.map(i=>`<span class="os-r">${logoHtml(i.sym)}<b class="sym">${esc(lab(i.sym))}</b><span class="n mv-p ${i.pct>=0?'up':'down'}">${esc(spct(i.pct,2))}</span><span class="mv-b" aria-hidden="true"><i class="${i.ils>=0?'up':'down'}" style="width:${Math.max(4,Math.abs(i.ils)/mx*100).toFixed(1)}%"></i></span>${mA(i.ils)}</span>`).join('')}</span></span>`:''}${mkH?`<span class="os-b">${mkH}</span>`:''}${brH}${T.length?`<span class="os-b"><span class="os-k">לאורך זמן, בלי הפקדות</span><span class="os-ts">${T.join('')}</span></span>`:''}<span class="os-go">למסך המלא ‹</span>`)}
+// a slice or a name on the פיזור card is taken here, before the card's own tap (data-tab) opens the screen
+document.addEventListener('click',ev=>{const a=$('ovSlMix'), t=ev.target; if(!a||!t||!t.closest||!a.contains(t))return;
+  const sl=t.closest('[data-hpie]'), mid=!sl&&OVPIE_SEL&&t.closest('.os-pie'); if(!sl&&!mid)return;
+  ev.stopPropagation(); ev.preventDefault(); OVPIE_SEL=sl&&OVPIE_SEL!==sl.dataset.hpie?sl.dataset.hpie:null;
+  try{ovSlides(OVPIE_M)}catch(x){console.error(x)}},true);
 var OVHEAT='';
 function ovSlPf(m){const c=$('ovSlPf'); if(!c)return; const L=((m&&m.pos)||[]).filter(p=>p&&p.sym&&p.val>0.5), tot=L.reduce((t,p)=>t+p.val,0); c.hidden=!L.length||!(tot>0); if(c.hidden)return;
   const n=L.length; c.setAttribute('aria-label',`התיק שלי: ${n===1?'נייר אחד':n+' ניירות'}. לפתוח את התיק שלי`);
@@ -21683,6 +21721,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.38',at:'2026-12-07',k:'add',t:'הכרטיסים בדף הבית: עוגה לחיצה ועוד מידע',d:'בכרטיס "פיזור" אפשר ללחוץ על כל פלח בעוגה, או על שם הנייר מתחתיה, והנייר יודגש עם האחוז שלו מהתיק. מתחת נוספה החלוקה לפי הקבוצות שלך. בכרטיס "מה קורה בתיק" נוספו: כמה ניירות עלו וכמה ירדו, הדולר, והשינוי בשבוע ובחודש בלי הפקדות. בכל הכרטיסים המידע פרוש על כל הגובה.',go:'ov'},
   {v:'2026-12-07.37',at:'2026-12-07',k:'change',t:'"מה החברה עושה" קצר וברור יותר',d:'בדף של מניה, הכרטיס "מה החברה עושה" מסודר עכשיו בשורות: מה היא מוכרת, למי, מאיפה הכסף ומה משפיע עליה, כל אחת עם תשובה קצרה. המתחרות הן כפתורים גדולים שקל ללחוץ עליהם, והשורה "הסבר, לא המלצה" מופיעה גם בטלפון.',go:'srch'},
   {v:'2026-12-07.36',at:'2026-12-07',k:'change',t:'מפת השפעה אישית קריאה יותר',d:'במפת ההשפעה האישית, בסוף לשונית מפת ההשפעה, השמות כבר לא יושבים על נקודות או זה על זה, והם גדולים יותר. כל אירוע צבוע ומסומן לפי הכיוון האפשרי שלו: ▲ ירוק, ▼ אדום, ◆ כתום, • אפור. קודם כל אירוע היה אדום, גם ידיעה טובה. הקווים עבים יותר.',go:'news'},
   {v:'2026-12-07.35',at:'2026-12-07',k:'add',t:'כל המדדים הגדולים של העולם על המפה',d:'במפת ההשפעה מופיעים עכשיו המדדים המרכזיים של העולם, כל אחד בבורסה שלו: S&P 500, נאסד״ק, דאו, ראסל 2000, ת״א 35 ו-125, סין, הונג קונג, טייוואן, יפן, קוריאה, הודו, גרמניה, בריטניה וצרפת, עם השינוי של היום. שורת מדדים מעל המפה: לחיצה על מדד מסובבת את המפה אליו ופותחת את הפרטים שלו.',go:'news'},
