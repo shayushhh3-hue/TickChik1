@@ -837,6 +837,13 @@ test('חיבור למציאות, the personal alerts: three levels by rules, one
     // the map, a tap away: its tab opens it, drawn for its room
     // 7.12: the round map of the links is folded under the globe's screen
     await pg.click('#rtTabMap'); await pg.waitForTimeout(250); await pg.click('#ixOldD > summary'); await pg.waitForTimeout(150); assert.ok(await pg.evaluate(()=>document.getElementById('ixMapD').open&&document.getElementById('ixCv').getBoundingClientRect().height>100),'the map opens');
+    // 7.12 (the owner: "צריך לשפר את מפת ההשפעה האישית"): no name on another point or on another name; an event in its direction's shape
+    {const lay=await pg.evaluate(()=>{const ov=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1, T=[...document.querySelectorAll('#ixG text.ixl')], P=[...document.querySelectorAll('#ixG .ixc')], bad=[], onPt=[];
+      for(const t of T){const b=t.getBoundingClientRect(); for(const c of P)if(c.parentNode.dataset.ixn!==t.dataset.ixn&&ov(b,c.getBoundingClientRect()))onPt.push(t.textContent+' on '+c.parentNode.dataset.ixn); for(const u of T)if(u.dataset.ixn!==t.dataset.ixn&&ov(b,u.getBoundingClientRect()))bad.push(t.textContent+' on '+u.textContent)}
+      return {names:T.length,bad,onPt,mark:(document.querySelector('#ixG [data-ixn="ev:ev:nvda-q3-report"] .ixd')||{}).textContent}});
+    assert.ok(lay.names>3,JSON.stringify(lay)); assert.deepEqual(lay.bad,[],'no name on another name');
+    // a crowded corner may leave a name over a point (names are drawn over the points, with a halo); it was eight on the owner's map
+    assert.ok(lay.onPt.length<=1,'names on points: '+lay.onPt); assert.equal(lay.mark,'▲','the event of a beat, upward')}
     // a point on the map: its short card; the period changes the figures
     await pg.evaluate(()=>window.__ix.sel('h:NVDA')); await pg.waitForTimeout(150); assert.match(await pg.evaluate(()=>document.getElementById('ixTip').textContent),/NVDA · [\d.]+% מהתיק/);
     assert.ok(await pg.evaluate(()=>!!document.querySelector('#ixTip [data-ixst="NVDA"]')),'the holding\'s card on the map leads to its story');

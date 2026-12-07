@@ -2959,12 +2959,14 @@ html[data-theme="dark"] .ix-kv.rel-high{color:#4ADE80} html[data-theme="dark"] .
 .ix-views{display:flex;gap:6px;flex-wrap:wrap} .ix-views [role="tab"]{font:inherit;font-size:13px;font-weight:600;padding:0 14px;min-height:34px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink2);cursor:pointer}
 .ix-views [aria-selected="true"]{background:rgb(124 58 237 / .14);border-color:#8B5CF6;color:var(--vio-ink)}
 .ix-exp{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center} .ix-exp svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.ix-cv{position:relative;border-radius:16px;overflow:hidden;touch-action:pan-y;background:radial-gradient(circle at 50% 50%,rgb(124 58 237 / .14),transparent 62%),radial-gradient(circle at 1px 1px,var(--line) 1px,transparent 0) 0 0/20px 20px;aspect-ratio:760/540;max-height:560px;cursor:grab} .ix-cv.narrow{aspect-ratio:420/520;max-height:none}
+.ix-cv{position:relative;border-radius:16px;overflow:hidden;touch-action:pan-y;background:radial-gradient(circle at 50% 50%,rgb(124 58 237 / .14),transparent 62%),radial-gradient(circle at 1px 1px,var(--line) 1px,transparent 0) 0 0/20px 20px;aspect-ratio:760/540;max-height:560px;cursor:grab} .ix-cv.narrow{aspect-ratio:420/600;max-height:none}
 html[data-theme="dark"] .ix-cv{background:radial-gradient(circle at 50% 50%,rgb(124 58 237 / .28),transparent 60%),radial-gradient(circle at 1px 1px,rgb(148 163 184 / .14) 1px,transparent 0) 0 0/20px 20px,#0B1024}
 .ix-cv svg{width:100%;height:100%;display:block}
 #ixG .ixn{cursor:pointer} #ixG .ixn:focus{outline:none} #ixG .ixn:focus-visible .ixc,#ixG .ixn.sel .ixc{stroke:#fff;stroke-width:3} #ixG .ixi{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-#ixG .ixls text{cursor:pointer} #ixG .ixl{font-size:12.5px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--bg,#fff);stroke-width:3px} #ixG .ixl.b{font-size:15px;font-weight:600}
+#ixG .ixls text{cursor:pointer} #ixG .ixl{font-size:14px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--bg,#fff);stroke-width:3px} #ixG .ixl.b{font-size:15.5px;font-weight:600}
 html[data-theme="dark"] #ixG .ixl{stroke:#0B1024} #ixG .ix-e{opacity:.75}
+.ix-cv.narrow #ixG .ixl{font-size:16.5px} .ix-cv.narrow #ixG .ixl.b{font-size:18px}
+#ixG .ixd{fill:#fff;font-size:19px;font-weight:700;pointer-events:none} html[data-theme="dark"] #ixG .ixd{fill:#0B1024} .ix-leg .ixk{font-style:normal;font-weight:700}
 .ix-leg{position:absolute;inset-inline-start:10px;bottom:10px;display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink2);background:rgb(255 255 255 / .6);padding:6px 8px;border-radius:10px;backdrop-filter:blur(4px)}
 html[data-theme="dark"] .ix-leg{background:rgb(11 16 36 / .6)} .ix-leg span{display:flex;align-items:center;gap:6px} .ix-leg i{width:9px;height:9px;border-radius:50%}
 .ix-z{position:absolute;inset-inline-end:10px;bottom:10px;display:flex;flex-direction:column;gap:6px} .ix-cv.narrow .ix-z{top:8px;bottom:auto} .ix-cv.narrow .ix-z button{width:32px;height:32px;font-size:16px}
@@ -6028,12 +6030,12 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
               <div class="ix-ch"><h3 id="ixMapH">מפת השפעה אישית</h3><span class="ix-mh"><button type="button" class="ix-tb" id="ixTxtB" aria-pressed="false" aria-controls="ixTxt">המפה במילים</button></span></div>
               <div class="ix-views" id="ixViews" role="tablist" aria-label="תצוגת המפה"><button type="button" role="tab" data-ixv="pf" aria-selected="true">תיק שלי</button><button type="button" role="tab" data-ixv="ev" aria-selected="false">אירוע</button><button type="button" role="tab" data-ixv="co" aria-selected="false">חברה</button></div>
               <div class="ix-cv" id="ixCv"><svg id="ixSvg" viewBox="0 0 760 540" role="group" aria-labelledby="ixMapH"><g id="ixG"></g></svg>
-                <div class="ix-leg" aria-hidden="true"><span><i style="background:#EF4444"></i>אירוע</span><span><i style="background:#22C55E"></i>גורם כלכלי</span><span><i style="background:#3B82F6"></i>ענף</span><span><i style="background:#F59E0B"></i>חברה</span><span><i style="background:#8B5CF6"></i>החזקה בתיק</span></div>
+                <div class="ix-leg" aria-hidden="true"><span>אירוע: <b class="ixk" style="color:var(--gain)">▲</b>חיובי <b class="ixk" style="color:var(--loss)">▼</b>שלילי <b class="ixk" style="color:#D97706">◆</b>מעורב <b class="ixk" style="color:#64748B">•</b>לא ברור</span><span><i style="background:#14B8A6"></i>גורם כלכלי</span><span><i style="background:#3B82F6"></i>ענף</span><span><i style="background:#F59E0B"></i>חברה</span><span><i style="background:#8B5CF6"></i>החזקה בתיק</span></div>
                 <div class="ix-z" role="group" aria-label="הגדלה והקטנה"><button type="button" id="ixZin" aria-label="הגדלה">+</button><button type="button" id="ixZout" aria-label="הקטנה">−</button><button type="button" id="ixFit" aria-label="חזרה לגודל המקורי">⤢</button></div>
                 <div class="ix-empty" id="ixEmpty" hidden></div></div>
               <div class="ix-txt" id="ixTxt" hidden></div>
               <details class="ix-key"><summary>איך לקרוא את המפה</summary>
-                <ul class="ix-keyl"><li><i class="kd" style="background:#7C3AED"></i><b>במרכז:</b> התיק שלך (או האירוע, החברה או העולם, לפי התצוגה)</li><li><i class="kd" style="background:#EF4444"></i><b>אירוע:</b> ידיעה שנקראה. הילה גדולה: אירוע קריטי</li><li><i class="kd" style="background:#22C55E"></i><b>גורם כלכלי:</b> מחיר, שער או ריבית שהאירוע עשוי להזיז (השערה: ↑ עלייה, ↓ ירידה)</li><li><i class="kd" style="background:#3B82F6"></i><b>ענף:</b> הענף שהאירוע נוגע בו</li><li><i class="kd" style="background:#F59E0B"></i><b>חברה</b></li><li><i class="kd" style="background:#8B5CF6"></i><b>החזקה בתיק:</b> עם האחוז שלה מהתיק</li></ul>
+                <ul class="ix-keyl"><li><i class="kd" style="background:#7C3AED"></i><b>במרכז:</b> התיק שלך (או האירוע, החברה או העולם, לפי התצוגה)</li><li><i class="kd" style="background:#64748B"></i><b>אירוע:</b> ידיעה שנקראה. הצבע והסימן שבתוכה הם הכיוון האפשרי: ▲ ירוק חיובי, ▼ אדום שלילי, ◆ כתום מעורב, • אפור לא ברור. הילה גדולה: אירוע קריטי</li><li><i class="kd" style="background:#14B8A6"></i><b>גורם כלכלי:</b> מחיר, שער או ריבית שהאירוע עשוי להזיז (השערה: ↑ עלייה, ↓ ירידה)</li><li><i class="kd" style="background:#3B82F6"></i><b>ענף:</b> הענף שהאירוע נוגע בו</li><li><i class="kd" style="background:#F59E0B"></i><b>חברה</b></li><li><i class="kd" style="background:#8B5CF6"></i><b>החזקה בתיק:</b> עם האחוז שלה מהתיק</li></ul>
                 <ul class="ix-keyl"><li><i class="kl" style="border-color:var(--gain)"></i>קו ירוק: השפעה חיובית אפשרית</li><li><i class="kl" style="border-color:var(--loss)"></i>קו אדום: השפעה שלילית אפשרית</li><li><i class="kl" style="border-color:#D97706"></i>קו כתום: השפעה מעורבת</li><li><i class="kl" style="border-color:#8B5CF6"></i>קו סגול: גורם כלכלי שהאירוע עשוי להזיז (השערה)</li><li><i class="kl" style="border-color:#64748B"></i>קו אפור: כיוון לא ברור</li><li><i class="kl"></i>קו מלא: קשר ישיר (החברה עצמה בחדשות)</li><li><i class="kl ds"></i>קו מקווקו: קשר עקיף (ספקית, לקוחה, מתחרה, ענף)</li><li><i class="kl dt"></i>קו מנוקד: קשר חלש</li></ul>
                 <p class="nm" style="margin:0">לגעת בנקודה או בשם שלה מציג פרטים. הכיוון הוא השערה מהקריאה של החדשות, לא מדידה ולא תחזית.</p></details>
               <div class="ix-tip" id="ixTip" aria-live="polite" hidden></div>
@@ -19067,18 +19069,18 @@ function ixGraph(m){
 // the rings: the distance from the middle; each ring evenly around, turned so each point sits near the points it hangs on
 function ixLayout(G,W,H){const adj=new Map(G.nodes.map(n=>[n.id,[]])); for(const e of G.edges){if(adj.has(e.from)&&adj.has(e.to)){adj.get(e.from).push(e.to); adj.get(e.to).push(e.from)}}
   const d=new Map([[G.center,0]]), Q2=[G.center]; while(Q2.length){const id=Q2.shift(); for(const x of adj.get(id)||[])if(!d.has(x)){d.set(x,d.get(id)+1); Q2.push(x)}}
-  const maxD=Math.min(3,Math.max(1,...G.nodes.map(n=>d.has(n.id)?d.get(n.id):3))), cx=W/2, cy=H/2, Rx=W/2-(W<600?64:100), Ry=H/2-56, ang=new Map([[G.center,0]]);   // an ellipse, to use the whole frame
+  const maxD=Math.min(3,Math.max(1,...G.nodes.map(n=>d.has(n.id)?d.get(n.id):3))), cx=W/2, cy=H/2-(W<600?22:0), Rx=W/2-(W<600?64:100), Ry=H/2-56-(W<600?22:0), ang=new Map([[G.center,0]]);   // an ellipse, to use the whole frame
   for(const n of G.nodes){const r=Math.min(3,d.has(n.id)?d.get(n.id):3); n.ring=r}
   const c=G.nodes.find(n=>n.id===G.center); if(c){c.x=cx; c.y=cy}
-  for(let r=1;r<=3;r++){const L=G.nodes.filter(n=>n.ring===r); if(!L.length)continue; const f=maxD===1?0.82:maxD===2?(r===1?0.5:0.95):(r===1?0.38:r===2?0.69:0.98);
+  for(let r=1;r<=3;r++){const L=G.nodes.filter(n=>n.ring===r); if(!L.length)continue; const f=maxD===1?0.82:maxD===2?(r===1?0.55:1):(r===1?0.5:r===2?0.78:1);
     const want=L.map(n=>{const P=(adj.get(n.id)||[]).filter(x=>ang.has(x)&&x!==G.center); if(!P.length)return null; let sx=0, sy=0; for(const x of P){sx+=Math.cos(ang.get(x)); sy+=Math.sin(ang.get(x))} return Math.atan2(sy,sx)});
     const order=L.map((n,i)=>({n,a:want[i]==null?i/L.length*2*Math.PI:want[i]})).sort((p,q)=>p.a-q.a), step=2*Math.PI/L.length;
     let base=0; {let sx=0, sy=0; order.forEach((o,i)=>{const t=o.a-i*step; sx+=Math.cos(t); sy+=Math.sin(t)}); base=Math.atan2(sy,sx)+(r===1&&L.length===1?-Math.PI/2:0)}
     order.forEach((o,i)=>{const a=base+i*step; ang.set(o.n.id,a); o.n.x=cx+Rx*f*Math.cos(a); o.n.y=cy+Ry*f*Math.sin(a)})}}
-const IX_COL={ev:'#EF4444',fac:'#22C55E',sec:'#3B82F6',co:'#F59E0B',hold:'#8B5CF6',reg:'#14B8A6',pf:'#7C3AED',world:'#7C3AED'};
+const IX_COL={ev:'#EF4444',fac:'#14B8A6',sec:'#3B82F6',co:'#F59E0B',hold:'#8B5CF6',reg:'#14B8A6',pf:'#7C3AED',world:'#7C3AED'};
 function ixDraw(){const svg=$('ixSvg'), g=$('ixG'); if(!svg||!g)return; let m=null; try{m=mAllNow()}catch(e){}
   // a phone: a standing frame, so the points and their names stay readable
-  const cv=$('ixCv'); if(cv)cv.hidden=IXTXT; const narrow=!!cv&&cv.clientWidth>0&&cv.clientWidth<560, W=narrow?420:760, H=narrow?520:540, G=ixGraph(m); IXG=G; IXWH=[W,H]; svg.setAttribute('viewBox',`0 0 ${W} ${H}`); if(cv)cv.classList.toggle('narrow',narrow);
+  const cv=$('ixCv'); if(cv)cv.hidden=IXTXT; const narrow=!!cv&&cv.clientWidth>0&&cv.clientWidth<560, W=narrow?420:760, H=narrow?600:540, G=ixGraph(m); IXG=G; IXWH=[W,H]; svg.setAttribute('viewBox',`0 0 ${W} ${H}`); if(cv)cv.classList.toggle('narrow',narrow);
   for(const b of document.querySelectorAll('#ixViews [data-ixv]'))b.setAttribute('aria-selected',String(b.dataset.ixv===IXV));
   // 30.10: the map in words instead of the drawing, for a screen reader or whoever reads better than looks
   {const tx=$('ixTxt'), tb=$('ixTxtB'); if(tb)tb.setAttribute('aria-pressed',String(IXTXT)); if(tx){tx.hidden=!IXTXT; if(IXTXT)setH(tx,ixGraphText(G))} if(IXTXT){const t2=$('ixTip'); if(t2)t2.hidden=true; return}}
@@ -19087,16 +19089,36 @@ function ixDraw(){const svg=$('ixSvg'), g=$('ixG'); if(!svg||!g)return; let m=nu
   ixLayout(G,W,H); const byId=new Map(G.nodes.map(n=>[n.id,n]));
   const eH=G.edges.map(e=>{const a=byId.get(e.from), b=byId.get(e.to); if(!a||!b)return ''; const col=e.dir==='pos'?'var(--gain)':e.dir==='neg'?'var(--loss)':e.dir==='mixed'?'#D97706':e.dir==='up'||e.dir==='down'?'#8B5CF6':'#64748B';
     const direct=e.direct||e.kind==='direct'||e.kind==='fact'||e.dir==='none', weak=e.weak||e.kind==='exposure'||e.conf==='low';
-    return `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${col}" stroke-width="${direct?2.2:1.5}"${weak?' stroke-dasharray="2 5"':direct?'':' stroke-dasharray="6 5"'} class="ix-e"/>`}).join('');
-  const lines=t=>{const w=String(t||'').split(/\s+/), L=['']; for(const x of w){if((L[L.length-1]+' '+x).trim().length>15&&L[L.length-1])L.push(x); else L[L.length-1]=(L[L.length-1]+' '+x).trim(); if(L.length>2)break} if(L.length>2){L.length=2; L[1]=imCut(L[1],14)} return L};
-  // the points first, then all the names over them, so no point hides a name
-  const lab=[], nH=G.nodes.map(n=>{const big=n.id===G.center, r=big?(narrow?28:34):(narrow?18:22), col=n.held?IX_COL.hold:IX_COL[n.t]||'#94A3B8', lb=n.t==='hold'||n.held?`${n.label}${n.w!=null?' · '+pct(n.w,0):''}`:n.label, L=lines(lb), sel=IXSEL===n.id, crit=n.t==='ev'&&(n.lv==='crit'||(n.e&&n.e.x&&n.e.x.level==='crit')), sc=narrow?0.82:1;
-    if(big)lab.push(L.map((t,i)=>`<text x="${n.x.toFixed(1)}" y="${(n.y+r+18+i*16).toFixed(1)}" text-anchor="middle" direction="rtl" class="ixl b" data-ixn="${esc(n.id)}">${esc(t)}</text>`).join(''));
-    else{const a=Math.atan2(n.y-H/2,n.x-W/2), dx=Math.cos(a), dy=Math.sin(a), side=!narrow&&Math.abs(dx)>0.5, x=side?n.x+(dx>0?1:-1)*(r+8):n.x, an=side?(dx>0?'end':'start'):'middle';
-      const y0=side?n.y+4-(L.length-1)*7.5:dy>0?n.y+r+16:n.y-r-8-(L.length-1)*15;
-      lab.push(L.map((t,i)=>`<text x="${x.toFixed(1)}" y="${(y0+i*15).toFixed(1)}" text-anchor="${an}" direction="rtl" class="ixl" data-ixn="${esc(n.id)}">${esc(t)}</text>`).join(''))}
-    return `<g class="ixn t-${n.t}${sel?' sel':''}${crit?' crit':''}" data-ixn="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(IM_COL_HE[n.t]||'התיק')}${crit?' קריטי':''}: ${esc(lb)}"><circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${r+16}" fill="transparent" class="ixh"/><circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${r+(crit?9:6)}" fill="${col}" opacity="${crit?'.3':'.16'}"/><circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${r}" fill="${col}" class="ixc"/>
-      <path d="${IX_IC[n.held?'hold':n.t]||IX_IC.co}" transform="translate(${(n.x-(big?15:11)*sc).toFixed(1)},${(n.y-(big?15:11)*sc).toFixed(1)}) scale(${((big?1.25:0.92)*sc).toFixed(2)})" class="ixi"/></g>`}).join('');
+    return `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${col}" stroke-width="${direct?3:weak?1.6:2}"${weak?' stroke-dasharray="2 5"':direct?'':' stroke-dasharray="6 5"'} class="ix-e"/>`}).join('');
+  // 7.12 (the owner: "צריך לשפר את מפת ההשפעה האישית"): an event in the colour and the shape of its possible direction (every
+  // event was red, a loss's colour); the names short and larger, each in the first free place around its point: on no point,
+  // on no other name, not under the legend or the zoom, inside the frame
+  const M=narrow?13:16, fz=narrow?16.5:14, lh=fz*1.2, rad=n=>n.id===G.center?(narrow?28:34):(narrow?18:22),
+    DV={pos:['var(--gain)','▲','חיובי אפשרי'],neg:['var(--loss)','▼','שלילי אפשרי'],mixed:['#D97706','◆','מעורב'],unclear:['#64748B','•','כיוון לא ברור']},
+    lbOf=n=>n.t==='hold'||n.held?`${n.label}${n.w!=null?' · '+pct(n.w,0):''}`:n.label;
+  const lines=t=>{const w=String(t||'').split(/\s+/).filter(Boolean), L=['']; let i=0; for(;i<w.length;i++){const c=(L[L.length-1]+' '+w[i]).trim(); if(c.length>M&&L[L.length-1]){if(L.length===2)break; L.push(w[i])} else L[L.length-1]=c}
+    for(let j=0;j<L.length;j++)L[j]=imCut(L[j],M+1); if(i<w.length&&!L[1].endsWith('…'))L[1]=L[1].replace(/[\s,.:;–-]+$/,'')+'…'; return L.filter(Boolean)};
+  const bx=(x0,y0,w,h)=>({x0,y0,x1:x0+w,y1:y0+h}), ar=(p,q)=>Math.max(0,Math.min(p.x1,q.x1)-Math.max(p.x0,q.x0))*Math.max(0,Math.min(p.y1,q.y1)-Math.max(p.y0,q.y0));
+  const pts=G.nodes.map(n=>{const r=rad(n)+5; return {id:n.id,...bx(n.x-r,n.y-r,2*r,2*r)}}), used=[];
+  {const c=cv&&cv.getBoundingClientRect(); if(c&&c.width){const k=Math.max(W/c.width,H/c.height), ox=(c.width-W/k)/2, oy=(c.height-H/k)/2;
+    for(const el of cv.querySelectorAll('.ix-leg,.ix-z')){const r=el.getBoundingClientRect(); if(r.width)used.push(bx((r.left-c.left-ox)*k-4,(r.top-c.top-oy)*k-4,r.width*k+8,r.height*k+8))}}}
+  // the names' real widths, in the page's own font (an estimate let one name sit on another)
+  const mc=ixDraw.mc||(ixDraw.mc=document.createElement('canvas').getContext('2d')), ff=getComputedStyle(svg).fontFamily, tw=(t,f)=>{if(!mc)return t.length*f*0.6; mc.font=`600 ${f}px ${ff}`; return mc.measureText(t).width};
+  const place=(n,L0)=>{const big=n.id===G.center, L=L0||lines(lbOf(n)), f=big?fz*1.1:fz, r=rad(n), w=Math.max(...L.map(t=>tw(t,f)))+8, h=L.length*f*1.2+4, g=5, dn=n.y>=H/2, rt=n.x>=W/2, d=r*0.75;
+    const C=e=>{const c=e*0.7; return [['m',n.x-w/2,n.y+r+g+e],['m',n.x-w/2,n.y-r-g-h-e],['e',n.x+r+g+e,n.y-h/2],['s',n.x-r-g-w-e,n.y-h/2],['e',n.x+d+c,n.y+d+c],['s',n.x-d-w-c,n.y+d+c],['e',n.x+d+c,n.y-d-h-c],['s',n.x-d-w-c,n.y-d-h-c]]};
+    // away from the middle first: below a point under it, above one over it; the outer side before the inner
+    const P=[dn?0:1,dn?1:0,rt?2:3,rt?3:2,dn?(rt?4:5):(rt?6:7),dn?(rt?5:4):(rt?7:6),dn?(rt?6:7):(rt?4:5),dn?(rt?7:6):(rt?5:4)];
+    // a crowded corner: the same places a little further out, before a name may touch another
+    let best=null, bs=Infinity; for(const e of [0,fz,fz*2])for(const i of P){if(!bs)break; const [an,x0,y0]=C(e)[i], q=bx(x0,y0,w,h); let sc=((Math.max(0,-q.x0)+Math.max(0,q.x1-W))*h+(Math.max(0,-q.y0)+Math.max(0,q.y1-H))*w)*4;
+      for(const p of pts)if(p.id!==n.id)sc+=ar(q,p); for(const u of used)sc+=ar(q,u); if(sc<bs){bs=sc; best={an,q}}}
+    if(bs&&!L0&&L.length>1){const t=L.join(' ').replace(/…$/,''); return place(n,[t.length>M+1?t.slice(0,M).replace(/[s,.:;–-]+$/,'')+'…':t])}
+    used.push(best.q); const {an,q}=best, x=an==='m'?q.x0+w/2:an==='e'?q.x0:q.x1;
+    return L.map((t,i)=>`<text x="${x.toFixed(1)}" y="${(q.y0+2+f*0.95+i*f*1.2).toFixed(1)}" text-anchor="${an==='m'?'middle':an==='e'?'end':'start'}" direction="rtl" class="ixl${big?' b':''}" data-ixn="${esc(n.id)}">${esc(t)}</text>`).join('')};
+  // the middle first, then the holdings by weight, then the rest as they come
+  const lab=[...G.nodes].sort((p,q)=>(q.id===G.center)-(p.id===G.center)||((q.t==='hold'||!!q.held)-(p.t==='hold'||!!p.held))||((q.w||0)-(p.w||0))).map(n=>place(n));
+  const nH=G.nodes.map(n=>{const big=n.id===G.center, r=rad(n), ev=n.t==='ev', dv=ev?DV[(n.a&&n.a.dir)||(n.e&&n.e.x&&n.e.x.dir)]||DV.unclear:null, col=ev?dv[0]:n.held?IX_COL.hold:IX_COL[n.t]||'#94A3B8', lb=lbOf(n), sel=IXSEL===n.id, crit=ev&&(n.lv==='crit'||(n.e&&n.e.x&&n.e.x.level==='crit')), sc=narrow?0.82:1;
+    return `<g class="ixn t-${n.t}${sel?' sel':''}${crit?' crit':''}" data-ixn="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(IM_COL_HE[n.t]||'התיק')}${crit?' קריטי':''}${ev?', '+esc(dv[2]):''}: ${esc(lb)}"><circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${r+16}" fill="transparent" class="ixh"/><circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${r+(crit?9:6)}" fill="${col}" opacity="${crit?'.3':'.16'}"/><circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${r}" fill="${col}" class="ixc"/>
+      ${ev?`<text x="${n.x.toFixed(1)}" y="${n.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" class="ixd">${dv[1]}</text>`:`<path d="${IX_IC[n.held?'hold':n.t]||IX_IC.co}" transform="translate(${(n.x-(big?15:11)*sc).toFixed(1)},${(n.y-(big?15:11)*sc).toFixed(1)}) scale(${((big?1.25:0.92)*sc).toFixed(2)})" class="ixi"/>`}</g>`}).join('');
   g.innerHTML=eH+nH+`<g class="ixls" aria-hidden="true">${lab.join('')}</g>`; ixApply(); ixTip()}
 function ixApply(){const g=$('ixG'); if(g)g.setAttribute('transform',`translate(${IXZ.x},${IXZ.y}) scale(${IXZ.k})`)}
 function ixZoom(f){const k=Math.max(0.5,Math.min(2.6,IXZ.k*f)), s=k/IXZ.k, cx=IXWH[0]/2, cy=IXWH[1]/2; IXZ={k,x:cx-(cx-IXZ.x)*s,y:cy-(cy-IXZ.y)*s}; ixApply()}
@@ -21659,6 +21681,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.36',at:'2026-12-07',k:'change',t:'מפת השפעה אישית קריאה יותר',d:'במפת ההשפעה האישית, בסוף לשונית מפת ההשפעה, השמות כבר לא יושבים על נקודות או זה על זה, והם גדולים יותר. כל אירוע צבוע ומסומן לפי הכיוון האפשרי שלו: ▲ ירוק, ▼ אדום, ◆ כתום, • אפור. קודם כל אירוע היה אדום, גם ידיעה טובה. הקווים עבים יותר.',go:'news'},
   {v:'2026-12-07.35',at:'2026-12-07',k:'add',t:'כל המדדים הגדולים של העולם על המפה',d:'במפת ההשפעה מופיעים עכשיו המדדים המרכזיים של העולם, כל אחד בבורסה שלו: S&P 500, נאסד״ק, דאו, ראסל 2000, ת״א 35 ו-125, סין, הונג קונג, טייוואן, יפן, קוריאה, הודו, גרמניה, בריטניה וצרפת, עם השינוי של היום. שורת מדדים מעל המפה: לחיצה על מדד מסובבת את המפה אליו ופותחת את הפרטים שלו.',go:'news'},
   {v:'2026-12-07.34',at:'2026-12-07',k:'change',t:'מתחת למפת ההשפעה: רשימה קצרה',d:'מתחת למפה הופיעו 40 אירועים בבת אחת, עם תגיות בכל שורה. עכשיו מופיעים 5 אירועים, וכפתור "עוד" מוסיף 10 בכל פעם. כל שורה אומרת מה קרה, מתי ובאילו ניירות שלך זה נוגע, והפרטים המלאים נמצאים בלחיצה על האירוע. "הנכסים שלך" מקופל בטלפון.',go:'news'},
   {v:'2026-12-07.33',at:'2026-12-07',k:'fix',t:'התאריכים בגרף ההיסטוריה',d:'בגרף של התצוגה היסטוריה במפת ההשפעה, התאריכים בקצוות היו חתוכים. עכשיו התאריך הראשון והאחרון מופיעים במלואם.',go:'news'},
