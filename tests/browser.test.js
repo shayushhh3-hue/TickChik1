@@ -4096,6 +4096,14 @@ test('17.11 a security\'s page in tabs on a phone (the owner: "the scroll feels 
       await sw(120,'#secPage .top h2'); await pg.waitForTimeout(200); assert.equal((await info(pg)).cur,'rp','a swipe to the right: the next tab');
       await sw(-120,'#secPage .top h2'); await pg.waitForTimeout(200); assert.equal((await info(pg)).cur,'co','to the left: the one before');
       await sw(120,'#secPage .stabs'); await pg.waitForTimeout(200); assert.equal((await info(pg)).cur,'co','not on the tabs\' row');
+      // 7.12 (the owner: "חצים כמו בדף הבית"): the arrows at the sides of the price box, named by their tab, none past the ends
+      const ar=()=>pg.evaluate(()=>[...document.querySelectorAll('#secPage .big .st-ar')].map(a=>a.hidden?'-':a.getAttribute('aria-label')));
+      assert.deepEqual(await ar(),['ללשונית הקודמת: סקירה','ללשונית הבאה: דוח']);
+      await pg.click('#secPage .st-ar[data-std="1"]'); await pg.waitForTimeout(200); assert.equal((await info(pg)).cur,'rp','the left arrow: the next tab');
+      await pg.click('#secPage .st-ar[data-std="-1"]'); await pg.waitForTimeout(200); await pg.click('#secPage .st-ar[data-std="-1"]'); await pg.waitForTimeout(200);
+      assert.equal((await info(pg)).cur,'ov','the right arrow: the one before'); assert.deepEqual(await ar(),['-','ללשונית הבאה: החברה'],'none before the first');
+      assert.ok(await pg.evaluate(()=>document.activeElement.matches('.st-ar.st-n')),'the keyboard\'s focus moves to the arrow that stays');
+      await pg.click('#secPage .stabs [data-stab="co"]'); await pg.waitForTimeout(200);
       await pg.keyboard.press('Home'); await pg.waitForTimeout(200); assert.equal((await info(pg)).cur,'ov'); await pg.click('#secPage .stsum-r[data-stgo="an"]'); await pg.waitForTimeout(300); r=await info(pg); assert.equal(r.cur,'an'); assert.ok(r.v.an&&!r.v.chart);
       // the page drawn again (a price arrives) keeps the tab; another security starts at the overview, with no dots it was not given
       await pg.evaluate(()=>window.__srch.open('NVDA')); await pg.waitForTimeout(400); assert.equal((await info(pg)).cur,'an','the tab is kept');
