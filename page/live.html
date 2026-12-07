@@ -8487,7 +8487,10 @@ function pmRender(st,MON,X){
     h+=`<div class="pm-close" role="group" aria-label="יתרת סגירה"><span>יתרת סגירה</span><span class="v n">${v<0?'−':''}${ils(Math.abs(v),2)}</span></div><div class="pm-lkd"><span>🔒 ${at?'ננעל ב-'+esc(dmy(at)):'נעול'}</span>${canWrite?`<button type="button" class="lnk" data-pa="pmOpenAsk" data-ym="${M.ym}">לפתוח לשינויים</button>`:''}</div>`}
   else if(M.fut)h+=`<div class="pm-row"><div class="t"><span>יתרה צפויה בסוף החודש</span><small>לפי המחירים של היום</small></div><span class="pm-amt">${M.close<0?'−':''}${ils(Math.abs(M.close),2)}</span></div>`;
   else{const G=pmGaps(M), n=M.bought.length, kn=M.bought.filter(x=>pmAcct(x)).length;
-    h+=`<div class="pm-row"><div class="t"><span>${M.cur?'יתרה עכשיו':'יתרה בסוף החודש'}</span>${M.cur&&M.plan.length?`<small>${M.d||!(B>0)?'אחרי הקניות שנשארו':`אחרי ההפקדה של ${ils(B)} והקניות שנשארו`}: ${ils(M.close)}</small>`:''}</div><span class="pm-amt">${(M.cur?M.now:M.close)<0?'−':''}${ils(Math.abs(M.cur?M.now:M.close),M.cur?0:2)}</span></div>`;
+    // 7.12 (the owner: the numbers that repeat): this month's balance now is the figure on top ("יש לך ... להשקעה"); the card
+    // keeps only what will be left, when something is still to be bought
+    h+=M.cur?(M.plan.length?`<div class="pm-row"><div class="t"><span>יישאר בסוף החודש</span><small>${M.d||!(B>0)?'אחרי הקניות שנשארו':`אחרי ההפקדה של ${ils(B)} והקניות שנשארו`}</small></div><span class="pm-amt">${M.close<0?'−':''}${ils(Math.abs(M.close))}</span></div>`:'')
+      :`<div class="pm-row"><div class="t"><span>יתרה בסוף החודש</span></div><span class="pm-amt">${M.close<0?'−':''}${ils(Math.abs(M.close),2)}</span></div>`;
     h+=`<div class="pm-lock"><h4>נעילת ${esc(nm)}<small>${M.cur?'בסוף החודש':'החודש נגמר'}</small></h4><ul class="pm-chk">`
       +(M.d?'<li class="ok"><span class="i" aria-hidden="true">✓</span>ההפקדה סומנה</li>':'')
       +(n&&kn===n?`<li class="ok"><span class="i" aria-hidden="true">✓</span>${n===1?'הקנייה משויכת לחשבון':n+' קניות משויכות לחשבון'}</li>`:'')
@@ -21312,6 +21315,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.3',at:'2026-12-07',k:'change',t:'תוכנית ההפקדה: היתרה נאמרת פעם אחת',d:'כרטיס החודש כבר לא חוזר על היתרה של עכשיו, שמופיעה בראש המסך ("יש לך ... להשקעה"). במקומה הוא מראה רק כמה יישאר בסוף החודש, אחרי ההפקדה והקניות שעוד לא סומנו.',go:'plan'},
   {v:'2026-12-07.2',at:'2026-12-07',k:'change',t:'ממה מורכב השווי',d:'בכרטיס שווי התיק יש עכשיו כפתור "ממה מורכב השווי". הוא פותח את החלוקה למניות, קרנות ומזומן, עם הסכום והאחוז של כל אחד, ישר מתחת לשווי. החלוקה הזו ישבה עד היום בראש רשימת ההחזקות.',go:'ov'},
   {v:'2026-12-07.1',at:'2026-12-07',k:'change',t:'עיצוב: עומק לכרטיס השווי, וכפתורים שנלחצים',d:'כרטיס שווי התיק בבית מורם מעל שאר הדף, כדי שזה הדבר הראשון שהעין פוגשת. כפתורים נלחצים פנימה מתחת לאצבע. במסך הכניסה הלוגו נכנס בתנועה קלה. מי שביקש פחות תנועה לא יראה את התנועות. וגם: התקופה שנבחרה בגרף בולטת יותר בלילה, והסימן הקטן ליד "שווי התיק" מוקרא לקורא מסך במילים.',go:'ov'},
   {v:'2026-12-06.8',at:'2026-12-06',k:'change',t:'עדכון המחירים והנתונים מושהה',d:'בעל האתר השהה בינתיים את עדכון המחירים, הדוחות, נתוני האנליסטים והחדשות. המספרים באתר נשארים כפי שהיו ברגע ההשהיה, עד שהעדכון יחזור. חיפוש נייר, הוספה לתיק וכל מה שאתה מקליד בעצמך עובדים כרגיל.',go:'ov'},
