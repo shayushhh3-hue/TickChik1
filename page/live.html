@@ -4824,6 +4824,10 @@ html,body{overflow-x:clip}
 .wi-evr .dd{width:10px;height:10px;border-radius:50%;flex:none;margin-top:5px;background:#94a3b8}
 .wi-evr .dd.pos{background:var(--gain)} .wi-evr .dd.neg{background:var(--loss)} .wi-evr .dd.mixed{background:#d97706}
 .wi-evr .nm b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.wi-evr .nm small{font-size:12.5px} .wi-evr .nm small .wi-tag{font-size:12px}
+.wi-more{display:flex;justify-content:center;padding-top:4px} .wi-more .wi-k{min-height:44px;color:var(--vio-ink);font-weight:700} .wi-more small{font-weight:500;color:var(--ink2)}
+.wi-pfd>summary{list-style:none;min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer} .wi-pfd>summary::-webkit-details-marker{display:none}
+.wi-pfd>summary h4{flex:1} .wi-pfd>summary::after{content:"▾";color:var(--vio-ink)} .wi-pfd[open]>summary::after{content:"▴"}
 .wi-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
 .wi-tag{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--sunk,rgb(124 58 237 / .08));color:var(--ink2);white-space:nowrap}
 .wi-tag.new{background:#fef3c7;color:#92400e} .wi-tag.upd{background:#dbeafe;color:#1e40af} .wi-tag.cat{background:var(--accent-soft);color:var(--vio-ink)} .wi-tag.sym{direction:ltr;background:rgb(124 58 237 / .12);color:var(--vio-ink)}
@@ -6001,7 +6005,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
                   <div class="wi-msg" id="wiMsg" role="status" hidden></div>
                 </div>
                 <aside class="wi-card" id="wiEv" aria-labelledby="wiEvH"><h4 id="wiEvH">אירועי השפעה <small id="wiEvS"></small></h4><ul class="wi-list" id="wiEvL"></ul><p class="wi-note">הכיוון הוא השערה מקריאת החדשות, לא תחזית ולא המלצה.</p></aside>
-                <aside class="wi-card" id="wiPf" aria-labelledby="wiPfH"><h4 id="wiPfH">הנכסים שלך <small id="wiPfS"></small></h4><div id="wiPfB"></div></aside>
+                <aside class="wi-card" id="wiPf" aria-labelledby="wiPfH"><details class="wi-pfd" id="wiPfD" open><summary><h4 id="wiPfH">הנכסים שלך <small id="wiPfS"></small></h4></summary><div id="wiPfB"></div></details></aside>
               </div>
               <details class="wi-fold" id="wiBottom"><summary>מדדי השוק, ועל הנתונים</summary>
                 <section class="wi-card" aria-labelledby="wiIxH"><h4 id="wiIxH">מדדי שוק <small id="wiIxS"></small></h4><div class="wi-ixs" id="wiIxs"></div></section>
@@ -19530,7 +19534,8 @@ function wiFiltFill(d){const box=$('wiFilt'); if(!box||!d)return; const F=(d&&d.
   // 7.12: everything chosen inside "סינון" is counted on its button (the kinds, the region, the lines and the time line moved in)
   const n=['cc','reg','sec','cat','s','dir','conf'].filter(k=>WIMP.f[k]).length+(WIMP.f.t!=='7'?1:0)+(WIMP.kind!=='all'?1:0)+(WIMP.reg?1:0)+(WIMP.lm!=='focus'?1:0)+(WIMP.tl!=null?1:0), N=$('wiFiltN'); if(N)N.textContent=n?String(n):'';
   const B=$('wiFiltB'); if(B)B.setAttribute('aria-label',n?`סינון, ${n} פעילים`:'סינון')}
-function wiPfRender(d){const B=$('wiPfB'), S=$('wiPfS'); if(!B)return;
+function wiPfRender(d){const B=$('wiPfB'), S=$('wiPfS'), PD=$('wiPfD'); if(!B)return;
+  if(PD&&!PD.dataset.w){PD.dataset.w='1'; if((($('wi')||{}).clientWidth||innerWidth)<1008)PD.open=false} if(PD&&WIMP.sel&&WIMP.sel.t==='as')PD.open=true;
   if(WIMP.mode==='world'){const s=(d&&d.stats)||{}; if(S)S.textContent='כל העולם'; B.innerHTML=`<p class="wi-note">תצוגת ניהול: כל האירועים והקשרים של המנוע, לא תיק של אדם. ${s.events!=null?`${s.events} אירועים, ${s.links} קשרים בין חוליות, ${s.rels||0} קשרים לנכסים (${s.none||0} נבדקו ונדחו, ${s.wait||0} ממתינים), ${s.aliases} איחודים.`:''}</p>`; return}
   const A=(WIMP.me&&WIMP.me.assets)||wiAssets(), E=(()=>{const s=WIMP.sel; WIMP.sel=null; const x=wiEvents(); WIMP.sel=s; return x})(), cnt=new Map(wiAssets().map(a=>[a.sym,E.filter(e=>(e.touches||[]).includes(a.sym)).length]));
   if(!A.length){B.innerHTML='<p class="wi-note">אין ניירות בתיק עדיין.</p>'; if(S)S.textContent=''; return}
@@ -19542,13 +19547,17 @@ function wiEvRender(d){const L=$('wiEvL'), S=$('wiEvS'), H=$('wiEvH'); if(!L)ret
   if(H&&H.firstChild)H.firstChild.textContent=past?'אירועי התקופה ':'אירועי השפעה ';
   const all=wiAll();
   if(S)S.textContent=WIMP.mode==='world'?(E.length?E.length+' באירועי העולם':''):all&&!as?(E.length?`${E.length} בעולם · ${E.filter(e=>e.mine).length} נוגעים לתיק`:''):(E.length?E.length+(as?' נוגעים ל-'+lab(as):' נוגעים לתיק'):'');
-  if(!d){L.innerHTML=''; return}
+  if(!d){wiPut(L,''); return}
   const head=as?`<li class="wi-selb"><span>מוצגים רק האירועים של <b dir="ltr">${esc(lab(as))}</b></span><button type="button" class="wi-fixb" data-wix="1">לכל האירועים</button></li>`:'';
-  if(!E.length){L.innerHTML=head+`<li class="wi-note">${WIMP.mode==='world'?'אין אירועים בטווח.':all&&!as?'אין אירועים בעולם בטווח ובמסננים שנבחרו.':as?'לא נמצא אירוע עם קשר עסקי מוסבר לנייר הזה בטווח שנבחר.':past?'לא נשמר אירוע עם קשר לתיק בטווח התאריכים הזה.':'אין אירוע עם קשר עסקי מוסבר לנכס שלך בטווח שנבחר.'}</li>`; return}
-  L.innerHTML=head+E.slice(0,all?60:40).map(e=>{const I=(e.impacts||[]).filter(i=>!as||i.sym===as), one=as&&I[0], T=WIMP.mode==='world'?(e.cos||[]).slice(0,4).map(s=>`<span class="wi-tag sym">${esc(s)}</span>`).join(''):I.slice(0,4).map(i=>`<span class="wi-tag sym${i.rel==='direct'?'':' ind'}" title="${i.rel==='direct'?'קשר ישיר':'קשר עקיף'} · ביטחון ${esc(WI_C[i.conf]||'')}">${esc(lab(i.sym))}${i.rel==='direct'?'':' ⋯'}</span>`).join('');
+  if(!E.length){wiPut(L,head+`<li class="wi-note">${WIMP.mode==='world'?'אין אירועים בטווח.':all&&!as?'אין אירועים בעולם בטווח ובמסננים שנבחרו.':as?'לא נמצא אירוע עם קשר עסקי מוסבר לנייר הזה בטווח שנבחר.':past?'לא נשמר אירוע עם קשר לתיק בטווח התאריכים הזה.':'אין אירוע עם קשר עסקי מוסבר לנכס שלך בטווח שנבחר.'}</li>`); return}
+  // 7.12 (the owner: "זה ממש לא נגיש וגלילה אין סופית"): five events, ten more on request; a row says what, when and whose. The tags
+  // (an index fund on almost every row, "⋯" for indirect, "לפי כותרת") are in the event's card, in words
+  const cap=Math.min(E.length,all?60:40), si=sel&&sel.t==='ev'?E.findIndex(e=>e.k===sel.k)+1:0, n=Math.min(cap,Math.max(WIMP.evN||5,si)), nm=Z=>Z.slice(0,2).map(i=>`<bdi>${esc(lab(i.sym||i))}</bdi>`).join(', ')+(Z.length>2?` ועוד ${Z.length-2}`:'');
+  wiPut(L,head+E.slice(0,n).map(e=>{const I=(e.impacts||[]).filter(i=>!as||i.sym===as), one=as&&I[0], D=I.filter(i=>i.rel==='direct'), X=I.filter(i=>i.rel!=='direct');
+    const who=WIMP.mode==='world'?((e.cos||[]).length?nm(e.cos):''):as?'':D.length?nm(D)+(X.length?` · ${X.length} בעקיפין`:''):X.length?'בעקיפין: '+nm(X):'';
     const dir=(one&&one.dir)||e.dir||'unclear'; return `<li><button type="button" class="wi-row wi-evr" data-wiev="${esc(e.k)}"${sel&&sel.t==='ev'&&sel.k===e.k?' aria-current="true"':''}><i class="dd ${esc(dir)}" aria-hidden="true"></i><span class="vh">${esc(WI_DIR[dir]||'')}: </span><span class="nm"><b>${esc(e.he)}</b>
-      <small>${esc(WI_CAT[e.cat]||'')} · ${e.past?esc(wiDay(e.day)):esc(wiAgo(e.last||e.first))}${e.nPubs>1?` · ${e.nPubs} מקורות`:''}</small>${one&&one.mech?`<small class="wi-why">${esc(one.mech)}</small>`:''}
-      <span class="wi-tags">${WIMP.time==='now'&&wiNewOf(e)?'<span class="wi-tag fresh">✨ חדש מאז הביקור</span>':e.status==='new'?'<span class="wi-tag new">חדש</span>':e.status==='update'?'<span class="wi-tag upd">עודכן</span>':''}${T}${WIMP.mode==='me'&&!as?(e.said||[]).filter(c=>!c.mine).slice(0,3).map(c=>`<span class="wi-tag co" title="מוזכרת בכתבה; לא בתיק שלך">${esc(c.sym)}</span>`).join(''):''}${I.length&&I.every(i=>i.pending)?'<span class="wi-tag">ממתין לניתוח הנכס</span>':''}${e.rules?'<span class="wi-tag">לפי כותרת</span>':''}${e.legacy?'<span class="wi-tag">המנוע הקודם</span>':''}</span></span></button></li>`}).join('')}
+      <small>${WIMP.time==='now'&&wiNewOf(e)?'<span class="wi-tag fresh">✨ חדש מאז הביקור</span> ':''}${esc(WI_CAT[e.cat]||'')} · ${e.past?esc(wiDay(e.day)):esc(wiAgo(e.last||e.first))}${e.nPubs>1?` · ${e.nPubs} מקורות`:''}</small>${who?`<small>${who}</small>`:''}${one&&one.mech?`<small class="wi-why">${esc(one.mech)}</small>`:''}</span></button></li>`}).join('')
+    +(cap>n?`<li class="wi-more"><button type="button" class="wi-k" data-wimore="${n}">עוד ${Math.min(10,cap-n)} אירועים <small>(נשארו ${cap-n})</small></button></li>`:''))}
 function wiSpark(c,{w=120,h=34}={}){if(!Array.isArray(c)||c.length<3)return ''; const lo=Math.min(...c), hi=Math.max(...c), r=hi-lo||1, up=c[c.length-1]>=c[0];
   const pts=c.map((v,i)=>`${(i/(c.length-1)*w).toFixed(1)},${(h-2-(v-lo)/r*(h-4)).toFixed(1)}`).join(' ');
   return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--muted)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`}
@@ -19887,6 +19896,7 @@ document.addEventListener('click',ev=>{const t=ev.target; if(!t||!t.closest||!t.
   if(t.closest('[data-whall]')){WIMP.hist.all=!WIMP.hist.all; wiHistDraw(); return}
   if(t.closest('#wiHGo')){const P=WIMP.past, f=($('wiHFrom')||{}).value||'', to=($('wiHTo')||{}).value||''; P.from=f&&to&&f>to?to:f; P.to=to; wiPastLoad(); return}
   const hp=t.closest('[data-wihp]'); if(hp){const kk=hp.dataset.wihp; WIMP.hist.pick=!kk||WIMP.hist.pick===kk?null:kk; wiHistDraw(); return}
+  const mo=t.closest('[data-wimore]'); if(mo){const n=+mo.dataset.wimore; WIMP.evN=n+10; wiEvRender(wiD()); const R=$('wiEvL').querySelectorAll('[data-wiev]'); if(R[n])R[n].focus(); wiSay('נוספו '+(R.length-n)+' אירועים'); return}
   const e=t.closest('[data-wiev]'); if(e){wiSelect({t:'ev',k:e.dataset.wiev}); return}
   const a=t.closest('[data-wias]'); if(a){wiSelect({t:'as',sym:a.dataset.wias}); return}
   if(t.closest('[data-wix]')){const s=WIMP.sel; WIMP.sel=null; WIMP.net.focus=null; wiSelApply(false); wiSheet(); wiRender(); if(t.closest('#wiSheet'))wiBack(s); return}
@@ -21634,6 +21644,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.34',at:'2026-12-07',k:'change',t:'מתחת למפת ההשפעה: רשימה קצרה',d:'מתחת למפה הופיעו 40 אירועים בבת אחת, עם תגיות בכל שורה. עכשיו מופיעים 5 אירועים, וכפתור "עוד" מוסיף 10 בכל פעם. כל שורה אומרת מה קרה, מתי ובאילו ניירות שלך זה נוגע, והפרטים המלאים נמצאים בלחיצה על האירוע. "הנכסים שלך" מקופל בטלפון.',go:'news'},
   {v:'2026-12-07.33',at:'2026-12-07',k:'fix',t:'התאריכים בגרף ההיסטוריה',d:'בגרף של התצוגה היסטוריה במפת ההשפעה, התאריכים בקצוות היו חתוכים. עכשיו התאריך הראשון והאחרון מופיעים במלואם.',go:'news'},
   {v:'2026-12-07.32',at:'2026-12-07',k:'change',t:'גם הרשת וההיסטוריה במצב יום',d:'במפת ההשפעה בחדשות גם התצוגות רשת והיסטוריה מופיעות עכשיו בצבעי יום: רקע לבנדר בהיר, כרטיסים לבנים וכתב כהה. במצב לילה לא השתנה דבר.',go:'news'},
   {v:'2026-12-07.31',at:'2026-12-07',k:'change',t:'מפת ההשפעה במצב יום',d:'במצב יום הגלובוס והמפה השטוחה בחדשות היו כהים כמו בלילה. עכשיו הים בלבנדר בהיר, היבשות לבנות, והתוויות לבנות עם כתב כהה, כמו בדף הבית. במצב לילה לא השתנה דבר.',go:'news'},

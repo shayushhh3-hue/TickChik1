@@ -4205,6 +4205,8 @@ test('19.11 TikChik WORLD IMPACT (22.11 the correction): four views, one asset a
     t.diagnostic('the globe: '+(s.gFail?'the flat map instead ('+s.gFail+')':'WebGL, '+s.globe.arcs+' lines, '+s.globe.items+' points'));
     assert.ok(['globe','flat'].includes(s.view),'the globe, or without WebGL the flat map in its place: '+s.view); assert.ok(s.globe&&s.globe.items>=12,JSON.stringify(s.globe));
     // the panels: the portfolio, the events (only those with a relation to a holding), the indices, the freshness in words
+    // 7.12: "הנכסים שלך" is folded where it sits under the map; open it to read it
+    await pg.evaluate(()=>{document.getElementById('wiPfD').open=true});
     const v=await pg.evaluate(()=>({pf:document.getElementById('wiPfB').innerText.replace(/\s+/g,' '),ix:document.getElementById('wiIxs').textContent.replace(/\s+/g,' '),now:document.getElementById('wiNowL').textContent,adm:!document.querySelector('[data-wimode="world"]').hidden,
       views:[...document.querySelectorAll('#wi [data-wiview]')].map(b=>b.textContent),reset:document.getElementById('wiReset').hidden,dirty:window.__wi.state().dirty}));
     let E=await evs(pg); for(const k of ['ev:nvda-q3-report','ev:msft-eu-probe','ev:ko-cfo','ev:fed-hold'])assert.ok(E.includes(k),k+' in '+E);
@@ -4275,6 +4277,7 @@ test('19.11 TikChik WORLD IMPACT (22.11 the correction): four views, one asset a
     // the history: a range of dates, what was said then and what followed; today's data are not in it; and the way back
     await pg.click('#wi [data-wiview="hist"]'); await pg.waitForFunction(()=>{const x=window.__wi.state(); return x.view==='hist'&&x.time==='past'&&x.past.n!=null&&!!document.getElementById('wiHEv')&&/סמיכות בזמן אינה סיבתיות/.test(document.getElementById('wiHEv').textContent)},null,{timeout:15000});
     await pg.click('#wiHAs [data-whas="NVDA"]'); await pg.waitForFunction(()=>!!document.querySelector('#wiHChart svg polyline'),null,{timeout:10000});
+    while(await pg.$('#wiEvL [data-wimore]'))await pg.click('#wiEvL [data-wimore]'); // 7.12: the list shows five, "עוד" the rest
     let h=await pg.evaluate(()=>({banner:document.getElementById('wiPast').innerText.replace(/\s+/g,' '),bottom:document.getElementById('wiBottom').hidden,list:document.getElementById('wiEvL').innerText,chart:!!document.querySelector('#wiHChart svg polyline'),sym:(document.querySelector('#wiHAs [aria-pressed="true"]')||{}).textContent,past:window.__wi.state().past}));
     assert.match(h.banner,/מוצג העבר:.*הנתונים של היום אינם מעורבים/); assert.match(h.banner,/חזרה להיום/); assert.equal(h.bottom,true,'today\'s cards are put away'); assert.match(h.list,/הזמנת שרתים בהיקף ענק/); assert.equal(h.chart,true,'the line of the closes'); assert.ok(h.past.from<h.past.to,'the range: '+JSON.stringify(h.past));
     // one day alone: that day's events only; a day with none says so
@@ -4713,6 +4716,9 @@ test('24.11 TikChik WORLD, the whole world: a button beside "התיק שלי" sh
     await pg.click('[data-wiscope="all"]');
     await pg.waitForFunction(()=>window.__wi.state().scope==='all'&&[...document.querySelectorAll('#wiEvL [data-wiev]')].some(b=>b.dataset.wiev==='ev:toyota-raises-forecast-wt'),null,{timeout:20000});
     const v=await pg.evaluate(()=>({sum:document.getElementById('wiSum').innerText,evS:document.getElementById('wiEvS').innerText,pressed:[...document.querySelectorAll('.wi-modes [aria-pressed="true"]')].map(b=>b.textContent.trim()),foot:document.getElementById('wiFoot').textContent}));
+    // 7.12 (the owner: "גלילה אין סופית"): five rows, then "עוד" adds ten; the focus goes to the first new row
+    assert.equal((await keys()).length,5,'five at first'); assert.match(await pg.textContent('#wiEvL [data-wimore]'),/עוד \d+ אירועים/);
+    await pg.click('#wiEvL [data-wimore]'); assert.equal(await pg.evaluate(()=>document.activeElement===document.querySelectorAll('#wiEvL [data-wiev]')[5]),true,'the focus on the first new row');
     const allK=await keys();
     assert.match(v.sum,/אירועים בעולם/,v.sum); assert.match(v.sum,/לתיק שלך/,v.sum); assert.match(v.evS,/בעולם · \d+ נוגעים לתיק/,v.evS); assert.ok(v.pressed.includes('כל העולם')&&!v.pressed.includes('התיק שלי'),v.pressed.join());
     assert.ok(allK.length>mineK.length&&mineK.every(k=>allK.includes(k))&&allK.includes('ev:vw-closes-plants-wt'),'the portfolio\'s events and the world\'s: '+allK.join()); assert.match(v.foot,/מוצגים אירועים מכל העולם/,v.foot);
@@ -4727,7 +4733,7 @@ test('24.11 TikChik WORLD, the whole world: a button beside "התיק שלי" sh
     // back to the portfolio: remembered on the device, and the list is the portfolio's again
     await pg.$eval('[data-wimode="me"]',b=>b.click());
     await pg.waitForFunction(()=>window.__wi.state().scope==='me'&&window.__wi.state().events>0&&![...document.querySelectorAll('#wiEvL [data-wiev]')].some(b=>b.dataset.wiev==='ev:toyota-raises-forecast-wt'),null,{timeout:20000});
-    assert.equal(await pg.evaluate(()=>localStorage.getItem('tr_wiscope')),'me'); assert.deepEqual((await keys()).sort(),mineK.slice().sort(),'exactly the portfolio\'s view as it was');
+    assert.equal(await pg.evaluate(()=>localStorage.getItem('tr_wiscope')),'me'); assert.deepEqual((await keys()).slice(0,mineK.length),mineK,'exactly the portfolio\'s view as it was');
   }finally{if(ctx)await ctx.close().catch(()=>{}); back(); try{impactTask(store)}catch(e){}}
 });
 
