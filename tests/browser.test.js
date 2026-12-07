@@ -4088,6 +4088,13 @@ test('17.11 a security\'s page in tabs on a phone (the owner: "the scroll feels 
       if(process.env.SHOT_DIR){for(const tb of ['ov','co','rp','an','nw'])for(const th of ['light','dark']){await pg.click('#secPage .stabs [data-stab="'+tb+'"]'); await pg.evaluate(t=>{document.documentElement.dataset.theme=t},th); await pg.waitForTimeout(350); await pg.screenshot({path:process.env.SHOT_DIR+'/stab-'+tb+'-'+th+'.png',fullPage:true})} await pg.evaluate(()=>{document.documentElement.dataset.theme='light'})}
       // the arrows move between the tabs; a row of the overview opens its tab
       await pg.click('#secPage .stabs [data-stab="ov"]'); await pg.waitForTimeout(300); await pg.focus('#secPage .stabs [data-stab="ov"]'); await pg.keyboard.press('ArrowLeft'); await pg.waitForTimeout(200); assert.equal((await info(pg)).cur,'co','the left arrow: the next tab');
+      // 7.12 (the owner: "גלילה מהצד"): a sideways swipe moves between the tabs, as the home's cards: the finger to the right
+      // brings the next tab, to the left the one before; a swipe on the tabs' own row moves nothing
+      const sw=(dx,sel)=>pg.evaluate(([dx,sel])=>{const el=document.querySelector(sel), r=el.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2, T=(x,y)=>new Touch({identifier:1,target:el,clientX:x,clientY:y});
+        el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[T(x,y)],changedTouches:[T(x,y)]})); el.dispatchEvent(new TouchEvent('touchend',{bubbles:true,touches:[],changedTouches:[T(x+dx,y+6)]}))},[dx,sel]);
+      await sw(120,'#secPage .top h2'); await pg.waitForTimeout(200); assert.equal((await info(pg)).cur,'rp','a swipe to the right: the next tab');
+      await sw(-120,'#secPage .top h2'); await pg.waitForTimeout(200); assert.equal((await info(pg)).cur,'co','to the left: the one before');
+      await sw(120,'#secPage .stabs'); await pg.waitForTimeout(200); assert.equal((await info(pg)).cur,'co','not on the tabs\' row');
       await pg.keyboard.press('Home'); await pg.waitForTimeout(200); assert.equal((await info(pg)).cur,'ov'); await pg.click('#secPage .stsum-r[data-stgo="an"]'); await pg.waitForTimeout(300); r=await info(pg); assert.equal(r.cur,'an'); assert.ok(r.v.an&&!r.v.chart);
       // the page drawn again (a price arrives) keeps the tab; another security starts at the overview, with no dots it was not given
       await pg.evaluate(()=>window.__srch.open('NVDA')); await pg.waitForTimeout(400); assert.equal((await info(pg)).cur,'an','the tab is kept');

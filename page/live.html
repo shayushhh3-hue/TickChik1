@@ -971,6 +971,12 @@ html body .srch:focus-within{outline:2px solid var(--accent);outline-offset:1px}
 #secPage.st-on>.stp{display:none}
 #secPage.st-on[data-stcur="ov"]>.stp[data-stp="ov"],#secPage.st-on[data-stcur="co"]>.stp[data-stp="co"],#secPage.st-on[data-stcur="rp"]>.stp[data-stp="rp"],#secPage.st-on[data-stcur="an"]>.stp[data-stp="an"],#secPage.st-on[data-stcur="nw"]>.stp[data-stp="nw"]{display:contents}
 #secPage.st-on .abx,#secPage.st-on .nqc,#secPage.st-on .repbox,#secPage.st-on .ancard{margin-top:0}
+/* 7.12 (the owner: "לעבור בין דף המניה, לאנליסטים ומה החברה עושה באמצעות גלילה מהצד"): a tab reached by a sideways swipe
+   slides in from the side it came from; the name and the price stay where they are */
+@keyframes stIn{from{opacity:0;transform:translateX(var(--stx,0))}}
+@media (prefers-reduced-motion:no-preference){#secPage.st-sl>.stp>*{--stx:-28px;animation:stIn .22s ease-out} #secPage.st-sr>.stp>*{--stx:28px;animation:stIn .22s ease-out}}
+/* 7.12 (the owner: "מלבן נכון עיצובית ונגישותית למחיר עצמו"): the day's change says its direction by an arrow too, not by colour alone */
+.secp .chg b{display:inline-flex;align-items:center;gap:5px} .secp .chg .pxar{flex:none;width:9px;height:9px;fill:currentColor} .secp .chg.down .pxar{transform:rotate(180deg)}
 /* the price alert's bell by the name; the bookmark keeps its place after it */
 .secp .top .secbell+.secmark{margin-inline-start:0} .secp .top .secbell svg{width:21px;height:21px}
 @media (max-width:640px){#secPage .top{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"lg t bl mk";column-gap:10px} #secPage .top .secbell{grid-area:bl}}
@@ -4471,7 +4477,8 @@ body.hidenum .ovsl .os-ils,body.hidenum .ovsl .hp-m{filter:blur(7px);user-select
   html body #secPage .sectrade{display:flex!important;gap:10px!important;margin:0 0 12px!important;flex-wrap:nowrap!important}
   html body #secPage .sectrade .btn{flex:1!important;min-height:44px!important}
   html body #secPage .sectrade .nm{display:none!important}
-  html body #secPage .big:not(.bigf){background:var(--accent-soft)!important;border-radius:8px!important;padding:16px!important;margin:0 0 12px!important;border:0!important;box-shadow:none!important}
+  html body #secPage .big:not(.bigf){background:var(--accent-soft)!important;border-radius:16px!important;padding:16px 18px!important;margin:0 0 12px!important;border:0!important;box-shadow:var(--lift)!important}
+  html body #secPage .big:not(.bigf) .pxrow .v{font-size:32px} html body #secPage .big:not(.bigf) .chg b{font-size:16px;padding:5px 12px} html body #secPage .big:not(.bigf) .chg small{font-size:13px;color:var(--ink2)}
   html body #secPage .sec-jrn.sec-jrn,html body #secPage .secask{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:8px!important;padding:12px 16px!important;margin:0 0 10px!important;box-shadow:none!important}
   html body #secPage .sec-jrn h3{font-size:15px!important;font-weight:600!important;margin:0 0 2px!important}
   html body #secPage .sec-jrn .acts{margin-top:6px!important}
@@ -17207,7 +17214,7 @@ function secPriceBlock(it,pr,on,fx){
   const oc=pr.ccy&&pr.ccy!=='PTS'&&pr.ccy!=='USD'&&pr.ccy!=='ILS', ort=oc&&Q&&Q.rates&&Q.rates[pr.ccy]&&Q.rates[pr.ccy].rate>0?Q.rates[pr.ccy].rate:0;
   const up=pr.chg!=null&&pr.chg>=0, when=esc(pr.label||''), conv=pr.ccy==='PTS'?'':oc?(ort?pf('בשקלים',ils(pr.px*ort,2),'לפי שער '+ort):''):pr.ccy==='USD'&&fx?pf('בשקלים',ils(pr.px*fx,2),'לפי שער '+fx):pr.ccy==='ILS'&&fx?pf('בדולרים','$'+(pr.px/fx).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),'לפי שער '+fx):'';
   const upd=pf('עדכון המחיר <span class="tag mkt">נתון שוק</span>',when||'—',pr.ws?(on?`מחיר בעיכוב מ-${esc(pr.src||'Yahoo Finance')} · הנייר במעקב, והמחיר יתעדכן עם שאר המחירים`:`מחיר בעיכוב מ-${esc(pr.src||'Yahoo Finance')} · הוסף למעקב ויתעדכן עם שאר המחירים`):pr.daily?(on?'מחיר יומי · המחיר השעתי יגיע בעדכון הבא':'מחיר יומי · הוסף למעקב ויתעדכן כל שעה'):'מתעדכן כל שעה בימי מסחר');
-  return `<div class="big"><div class="pxrow"><span class="v">${fmtPx(pr.px,pr.ccy)}</span>${pr.chg!=null?`<span class="chg ${up?'up':'down'}"><b>${spct(pr.chg*100)}</b><small>${pr.today?'היום':'ביום המסחר האחרון'}</small></span>`:''}</div>
+  return `<div class="big"><div class="pxrow"><span class="v">${fmtPx(pr.px,pr.ccy)}</span>${pr.chg!=null?`<span class="chg ${up?'up':'down'}"><b><svg class="pxar" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 9.5 9h-9z"/></svg>${spct(pr.chg*100)}</b><small>${pr.today?'היום':'ביום המסחר האחרון'}</small></span>`:''}</div>
     <div class="pxfacts">${conv}${pf(pr.ccy==='PTS'?'יחידה':'מטבע ובורסה',pr.ccy==='PTS'?'נקודות מדד':pr.ccy==='ILS'?'שקל':oc?(CCYHE[pr.ccy]||pr.ccy):'דולר',pr.ccy==='PTS'?'':exch)}${upd}</div></div>`}
 // ---- 1.11 (14): the comparison: two to four securities, the same figures side by side (the price over a period chosen
 // to fit, the market value, the valuation, growth, profitability, debt, cash flow, the analysts, the risk figures, the
@@ -17392,6 +17399,14 @@ document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest)return
 // the arrows move between the tabs (the page reads right to left: the left arrow is the next tab)
 document.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return; const b=e.target&&e.target.closest&&e.target.closest('.stabs[role="tablist"] [data-stab]'); if(!b)return;
   const A=[...b.parentElement.querySelectorAll('[data-stab]')], i=A.indexOf(b), n=e.key==='Home'?0:e.key==='End'?A.length-1:(i+(e.key==='ArrowLeft'?1:-1)+A.length)%A.length; e.preventDefault(); stSet(A[n].dataset.stab,{quiet:true}); try{A[n].focus()}catch(x){}});
+// 7.12 (the owner: "לעבור בין דף המניה, לאנליסטים ומה החברה עושה באמצעות גלילה מהצד", as on the home): on a phone a
+// sideways swipe moves to the next tab or the one before, as the home's cards: the finger to the right brings the tab on
+// the left (the next one), to the left the one before. Not from the chart, the tabs, or a row that scrolls sideways itself
+function stStep(d){const pg=$('secPage'); if(!pg||!pg.classList.contains('st-on'))return false; const A=[...pg.querySelectorAll('.stabs [data-stab]')], b=A[A.findIndex(x=>x.dataset.stab===pg.dataset.stcur)+d]; if(!b)return false;
+  stSet(b.dataset.stab); pg.classList.remove('st-sl','st-sr'); void pg.offsetWidth; pg.classList.add(d>0?'st-sl':'st-sr'); clearTimeout(stStep.t); stStep.t=setTimeout(()=>pg.classList.remove('st-sl','st-sr'),400); return true}
+{let sx=null, sy=null; const own=t=>{for(let e=t;e&&e.id!=='secPage';e=e.parentElement){if(e.matches('canvas,input,textarea,select,.stabs')||(e.scrollWidth>e.clientWidth+2&&/auto|scroll/.test(getComputedStyle(e).overflowX)))return true} return false};
+  document.addEventListener('touchstart',e=>{const t=e.target; sx=null; if(e.touches.length!==1||!t||!t.closest||!t.closest('#secPage.st-on')||own(t))return; sx=e.touches[0].clientX; sy=e.touches[0].clientY},{passive:true});
+  document.addEventListener('touchend',e=>{if(sx==null)return; const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy; sx=null; if(Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx)*0.6)return; stStep(dx>0?1:-1)},{passive:true})}
 document.addEventListener('toggle',e=>{const d=e.target; if(d&&d.classList&&d.classList.contains('sthold'))SECHOLD=d.open},true);
 // a phone's overview: the holding in one row (what it is worth, the gain or loss against the price paid, and the worst
 // of the person's rules as a tag); the row opens to the figures and the rules as they were
@@ -21746,6 +21761,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.42',at:'2026-12-07',k:'add',t:'דף המניה: מעבר בין הלשוניות בהחלקה',d:'בטלפון, בדף של מניה, החלקה לצד עוברת ללשונית הבאה או הקודמת (סקירה, החברה, דוח, אנליסטים, חדשות), כמו הכרטיסים בדף הבית. מלבן המחיר עודכן: פינות ועומק כמו בדף הבית, מחיר גדול יותר, וחץ ליד השינוי היומי כך שהכיוון ברור גם בלי צבע.',go:'srch'},
   {v:'2026-12-07.41',at:'2026-12-07',k:'add',t:'תבניות שחוזרות: אירועים רעים וטובים, וכמה הזיזו את המניה',d:'בלוח הציונים של המודל: לכל סוג אירוע (פשיטת רגל, תיקון דוחות, פריצת סייבר, פיטורים, משקיע אקטיביסט, הצעת רכש, דוח רבעוני, החלטת ריבית ועוד) כמה המניה זזה מעבר לשוק ביום האירוע ובחודש שאחריו. נלמד מדיווחי 400 החברות הגדולות בארה״ב ב-10 השנים האחרונות ומהחלטות הריבית של הפד מאז 1982. מתמלא בלילות הקרובים.',go:'nx'},
   {v:'2026-12-07.40',at:'2026-12-07',k:'change',t:'עוגה גדולה יותר בכרטיס "פיזור"',d:'בדף הבית, בכרטיס "פיזור", הכיתוב והרווחים קטנים מעט, והעוגה גדולה יותר וממלאת את המקום. אחרי לחיצה על פלח, נגיעה בכל מקום מחוץ לעיגול מחזירה לשווי התיק כולו.',go:'ov'},
   {v:'2026-12-07.39',at:'2026-12-07',k:'change',t:'מפת השפעה אישית: בלי שמות האירועים',d:'במפת ההשפעה האישית האירועים מופיעים כנקודה צבועה לפי הכיוון (▲ ▼ ◆ •) בלי השם שלהם, כדי שיהיה פחות מלל. נגיעה בנקודה מציגה את האירוע. המניות שלך, הענפים והגורמים הכלכליים מופיעים עם השם.',go:'news'},
