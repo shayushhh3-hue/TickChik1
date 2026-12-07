@@ -3245,7 +3245,7 @@ html[data-theme="dark"] .pl-nw.up{color:#7DD3FC}
 section[data-mvv="hold"] [data-mvp]:not([data-mvp="hold"]):not([data-mvp="type"]),section[data-mvv="hold"]:not([data-add="1"]) [data-mvp="type"],section[data-mvv="up"] [data-mvp]:not([data-mvp="up"]),section[data-mvv="type"] [data-mvp]:not([data-mvp="type"]),section[data-mvv="sell"] [data-mvp]:not([data-mvp="sell"]){display:none!important}
 /* 29.11 the add page ("חיפוש או בחירת נייר"): a view of its own: only its head, its step and nothing of the holdings */
 html body [data-pane="mine"] section:not([data-mvv="add"]) [data-mvp="add"]{display:none!important}
-html body [data-pane="mine"] section[data-mvv="add"] [data-mvp]:not([data-mvp="add"]):not([data-mvp="type"]),html body [data-pane="mine"] section[data-mvv="add"]>.row,html body [data-pane="mine"] section[data-mvv="add"]>#pfWho,html body [data-pane="mine"] section[data-mvv="add"]>#mvTabs,html body [data-pane="mine"] section[data-mvv="add"]>#mvMsg,html body [data-pane="mine"] section[data-mvv="add"]>.acts{display:none!important}
+html body [data-pane="mine"] section[data-mvv="add"] [data-mvp]:not([data-mvp="add"]):not([data-mvp="type"]),html body [data-pane="mine"] section[data-mvv="add"]>.row,html body [data-pane="mine"]:has(>section[data-mvv="add"])>.row,html body [data-pane="mine"] section[data-mvv="add"]>#pfWho,html body [data-pane="mine"] section[data-mvv="add"]>#mvTabs,html body [data-pane="mine"] section[data-mvv="add"]>#mvMsg,html body [data-pane="mine"] section[data-mvv="add"]>.acts{display:none!important}
 html body [data-pane="mine"] section[data-mvv="add"]:not([data-addst="1"]) [data-mvp="type"],html body [data-pane="mine"] section[data-mvv="add"]:not([data-addst="1"]) #addNext,html body [data-pane="mine"] section[data-mvv="add"]:not([data-addst="2"]) #addRev,html body [data-pane="mine"] section[data-mvv="add"]:not([data-addst="3"]) #addDone{display:none!important}
 html body [data-pane="mine"] section[data-mvv="add"] #addNext[hidden]{display:none!important}
 section[data-mvv="add"] #pickBox>summary{display:none}
@@ -3356,7 +3356,7 @@ html[data-theme="dark"] .pane>.pghead{box-shadow:0 0 0 1px rgb(139 92 246 / .14)
 .pg-tx{flex:1 1 180px;min-width:0}
 .pg-t{margin:0;font-size:22px;font-weight:600;line-height:1.2}
 .pg-s{margin:3px 0 0;font-size:14px;color:var(--muted);line-height:1.45;max-width:none}
-.pghead .kline,[data-pane="mine"] section>.row .kline{margin:0;background:var(--surface);border-color:var(--line)}
+.pghead .kline,[data-pane="mine"] section>.row .kline,[data-pane="mine"]>.row .kline{margin:0;background:var(--surface);border-color:var(--line)}
 .pgrows>.subtabs{display:flex;gap:2px;padding:4px;margin:0;background:var(--sunk);border:0;border-radius:999px;align-self:stretch;max-width:none}
 .pgrows>.subtabs .chip{flex:1 0 auto;justify-content:center;border:0;background:transparent;min-height:40px;padding-inline:14px;font-size:14px;font-weight:600;color:var(--ink2);border-radius:999px;white-space:nowrap}
 .pgrows>.subtabs .chip[aria-pressed="true"]{background:var(--grad,var(--accent));color:#fff;box-shadow:0 2px 8px rgb(124 58 237 / .25)}
@@ -4291,8 +4291,8 @@ body.hidenum .ovsl .os-ils,body.hidenum .ovsl .hp-m{filter:blur(7px);user-select
   html body table.ladder.ladder>tbody>tr>td[colspan]::before{content:none!important}
   html body .panel:has(>table.ladder)>.row{padding:12px 10px 0!important;flex-wrap:wrap!important;row-gap:2px!important}
   /* 17.11 proposal 1, "התיק שלי": one card on top, a filter by account, eight holdings and "show all", the export behind ⋯, the cash in one line, one "+ הוספה" */
-  html body [data-pane="mine"] section>.row{display:flex!important;align-items:center;justify-content:space-between;gap:8px;position:relative;flex-wrap:wrap}
-  html body [data-pane="mine"] section>.row .kline,html body #addManT,html body #pfTot{display:none!important}
+  html body [data-pane="mine"] section>.row,html body [data-pane="mine"]>.row{display:flex!important;align-items:center;justify-content:space-between;gap:8px;position:relative;flex-wrap:wrap}
+  html body [data-pane="mine"] section>.row .kline,html body [data-pane="mine"]>.row .kline,html body #addManT,html body #pfTot{display:none!important}
   html body #mineAdd{display:inline-flex!important;align-items:center;gap:6px;min-height:40px;border-radius:20px!important;padding:0 16px!important;margin-inline-start:auto}
   html body .mine-addm{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgb(20 18 46 / .14);padding:6px;min-width:240px;display:flex;flex-direction:column}
   html body .mine-addm[hidden]{display:none!important}
@@ -4675,8 +4675,8 @@ body.hidenum .ovsl .os-ils,body.hidenum .ovsl .hp-m{filter:blur(7px);user-select
   html body[data-page="mine"] [data-pane="mine"] td.pfsum{position:relative;padding-inline-end:44px!important}
   html body[data-page="mine"] [data-pane="mine"] .pf-dots{position:absolute;inset-inline-end:0;top:2px;width:36px;height:36px;border-radius:50%;border:0;background:var(--accent-soft);color:var(--accent-ink);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
   html body[data-page="mine"] [data-pane="mine"] td.pfsum.secl{cursor:pointer}
-  html body[data-page="mine"] [data-pane="mine"] section>.row{display:flex!important;align-items:center;justify-content:space-between;gap:8px;position:relative;flex-wrap:wrap}
-  html body[data-page="mine"] [data-pane="mine"] section>.row .kline,html body[data-page="mine"] #addManT,html body[data-page="mine"] #pfTot{display:none!important}
+  html body[data-page="mine"] [data-pane="mine"] section>.row,html body[data-page="mine"] [data-pane="mine"]>.row{display:flex!important;align-items:center;justify-content:space-between;gap:8px;position:relative;flex-wrap:wrap}
+  html body[data-page="mine"] [data-pane="mine"] section>.row .kline,html body[data-page="mine"] [data-pane="mine"]>.row .kline,html body[data-page="mine"] #addManT,html body[data-page="mine"] #pfTot{display:none!important}
   html body[data-page="mine"] #mineAdd{display:inline-flex!important;align-items:center;gap:6px;min-height:40px;border-radius:20px!important;padding:0 16px!important;margin-inline-start:auto}
   html body[data-page="mine"] .mine-addm{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgb(20 18 46 / .14);padding:6px;min-width:240px;display:flex;flex-direction:column}
   html body[data-page="mine"] .mine-addm[hidden]{display:none!important}
@@ -17831,7 +17831,10 @@ PGH.reports=PGH.journal=PGH.history; PGH.watch=PGH.calendar=null;   // as before
 const PGI={hPlan:'M9 6h11M9 12h11M9 18h11M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2',hCtl:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 8v5M12 16v.5',hHist:'M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 8v4l3 2',hMix:'M12 3a9 9 0 1 0 9 9h-9zM12 3v9h9'};
 const KLINE_P=['risk','state','plan','forecast','pots'];   // the screens whose base is the portfolio's value (the holdings: in their card)
 function pageHead(t){const pane=document.querySelector(`[data-pane="${t}"]`); if(!pane||t==='overview')return;
-  if(t==='mine'){const k=$('kLine'), row=pane.querySelector(':scope>section>.row'); if(k&&row&&k.parentElement!==row)row.appendChild(k); return}
+  // 7.12 (the owner: "כן, תעביר"): התיק שלי, מניות במעקב and לוח מסחר have heads of their own, in their first card, under the
+  // tabs; the head moves over the tabs, where every other screen has its name (once foldBoot gave it its icon: .sec-h)
+  {const h=$({mine:'hMine',watch:'hWatch',calendar:'hCal'}[t]||'_'), r=h&&h.parentElement; if(r&&r.classList.contains('sec-h')&&r.parentElement!==pane)pane.prepend(r)}
+  if(t==='mine'){const k=$('kLine'), h=$('hMine'), row=h&&h.parentElement; if(k&&row&&k.parentElement!==row)row.appendChild(k); return}
   const P=(t in PGH)?PGH[t]:PGH[navGroup(t)]; if(!P)return;
   const sub=pane.querySelector(':scope>.subtabs,:scope>.pgrows>.subtabs'), pt=pane.querySelector(':scope>.ptnav,:scope>.pgrows>.ptnav'), rn=t==='risk'?$('riskNav'):null;
   let h=pane.querySelector(':scope>.pghead'), r=pane.querySelector(':scope>.pgrows');
@@ -21584,6 +21587,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.28',at:'2026-12-07',k:'change',t:'גם בתיק, במעקב ובלוח מסחר: השם למעלה',d:'בשלושת המסכים האלה הכותרת הייתה מתחת ללשוניות. עכשיו היא מעליהן, כמו בכל שאר המסכים.',go:'mine'},
   {v:'2026-12-07.27',at:'2026-12-07',k:'change',t:'מחקר: הענפים בצבע אחד, ושורה בכל ענף',d:'הסמלים של הענפים במחקר בצבע אחד, הסגול של האתר, במקום 12 צבעים. כל ענף אומר אם יש לך בו מניות ("3 בתיק שלך" או "אין לך"), גם חומרי גלם ותקשורת, שלא אמרו את זה עד היום. "ישראליות" ו"תעודות סל" עברו לשורה משלהן, "קבוצות נוספות". וגם: חמש הלשוניות בראש המחקר נכנסות עכשיו בטלפון.',go:'srch'},
   {v:'2026-12-07.26',at:'2026-12-07',k:'add',t:'בדף הבית: מחליקים בין שווי התיק, פיזור, מה קורה בתיק והתיק שלי',d:'בטלפון, הכרטיס של שווי התיק הוא הראשון מתוך ארבעה. החלקה שמאלה מביאה את "פיזור" (העוגה של התיק וששת הניירות הגדולים), עוד החלקה את "מה קורה בתיק" (כמה התיק זז ביום המסחר האחרון, מי הזיז אותו, ומה עשה השוק), ואחריו "התיק שלי" (מפת החום של הניירות). הגלולות למעלה מראות באיזה כרטיס אתה ועוברות אליו. לחיצה על כרטיס פותחת את המסך המלא שלו.',go:'ov'},
   {v:'2026-12-07.25',at:'2026-12-07',k:'fix',t:'נעילת חודש: המקלדת נשארת על "לנעול"',d:'כשנפתח החלון של נעילת החודש בתוכנית, הדף צייר אותו מחדש מיד, והמקום של המקלדת נפל ממנו. עכשיו הוא נשאר על "לנעול", או על הכפתור שהיית עליו.',go:'plan'},
