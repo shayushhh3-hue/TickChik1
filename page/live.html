@@ -977,6 +977,12 @@ html body .srch:focus-within{outline:2px solid var(--accent);outline-offset:1px}
 @media (prefers-reduced-motion:no-preference){#secPage.st-sl>.stp>*{--stx:-28px;animation:stIn .22s ease-out} #secPage.st-sr>.stp>*{--stx:28px;animation:stIn .22s ease-out}}
 /* 7.12 (the owner: "מלבן נכון עיצובית ונגישותית למחיר עצמו"): the day's change says its direction by an arrow too, not by colour alone */
 .secp .chg b{display:inline-flex;align-items:center;gap:5px} .secp .chg .pxar{flex:none;width:9px;height:9px;fill:currentColor} .secp .chg.down .pxar{transform:rotate(180deg)}
+/* 7.12 (the owner, of three options: "שילוב של ב' וג'"): a security's page has a soft violet band behind the tabs, the name and
+   the price, the price box white on it; the drawing behind every screen (#tcBack) stays here faint and soft, so it is
+   not read as the share's own chart */
+html body[data-page="search"].sec-open.sec-open{background:linear-gradient(180deg,color-mix(in oklab,var(--accent) 17%,var(--bg)) 0,color-mix(in oklab,var(--accent) 12%,var(--bg)) 300px,var(--bg) 470px) no-repeat,var(--bg)!important}
+body[data-page="search"].sec-open #tcBack{opacity:.4!important;filter:blur(2.5px)} html[data-theme="dark"] body[data-page="search"].sec-open #tcBack{opacity:.3!important}
+html body #secPage .big:not(.bigf):not(#_#_){background:var(--surface)!important}
 /* the price alert's bell by the name; the bookmark keeps its place after it */
 .secp .top .secbell+.secmark{margin-inline-start:0} .secp .top .secbell svg{width:21px;height:21px}
 @media (max-width:640px){#secPage .top{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"lg t bl mk";column-gap:10px} #secPage .top .secbell{grid-area:bl}}
@@ -21761,6 +21767,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.43',at:'2026-12-07',k:'change',t:'דף המניה: רקע חדש',d:'בדף של מניה יש פס סגול רך מאחורי הלשוניות, השם והמחיר, והמחיר במלבן לבן מעליו. הציור שברקע נשאר, אבל חלש ומטושטש, כך שלא מתבלבלים בינו לבין הגרף של המניה.',go:'srch'},
   {v:'2026-12-07.42',at:'2026-12-07',k:'add',t:'דף המניה: מעבר בין הלשוניות בהחלקה',d:'בטלפון, בדף של מניה, החלקה לצד עוברת ללשונית הבאה או הקודמת (סקירה, החברה, דוח, אנליסטים, חדשות), כמו הכרטיסים בדף הבית. מלבן המחיר עודכן: פינות ועומק כמו בדף הבית, מחיר גדול יותר, וחץ ליד השינוי היומי כך שהכיוון ברור גם בלי צבע.',go:'srch'},
   {v:'2026-12-07.41',at:'2026-12-07',k:'add',t:'תבניות שחוזרות: אירועים רעים וטובים, וכמה הזיזו את המניה',d:'בלוח הציונים של המודל: לכל סוג אירוע (פשיטת רגל, תיקון דוחות, פריצת סייבר, פיטורים, משקיע אקטיביסט, הצעת רכש, דוח רבעוני, החלטת ריבית ועוד) כמה המניה זזה מעבר לשוק ביום האירוע ובחודש שאחריו. נלמד מדיווחי 400 החברות הגדולות בארה״ב ב-10 השנים האחרונות ומהחלטות הריבית של הפד מאז 1982. מתמלא בלילות הקרובים.',go:'nx'},
   {v:'2026-12-07.40',at:'2026-12-07',k:'change',t:'עוגה גדולה יותר בכרטיס "פיזור"',d:'בדף הבית, בכרטיס "פיזור", הכיתוב והרווחים קטנים מעט, והעוגה גדולה יותר וממלאת את המקום. אחרי לחיצה על פלח, נגיעה בכל מקום מחוץ לעיגול מחזירה לשווי התיק כולו.',go:'ov'},
