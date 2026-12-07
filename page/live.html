@@ -15962,7 +15962,9 @@ function plCenter(){
   if(PLF==='crit'||PLF==='imp'||PLF==='upd')L=L.filter(a=>a.lv===PLF); else if(PLF==='unread')L=L.filter(plUnread); else if(PLF==='saved')L=L.filter(a=>(plSt()[a.k]||{}).s);
   L.sort(plSort);
   const nu=L.filter(plUnread), rd=L.filter(a=>!plUnread(a));
-  setH(box,(L.length?'':'<div class="empty">אין התראות בסינון הזה.</div>')+(nu.length?`<h3 class="nx-grp">חדשות ועדכונים <span class="agn">${nu.length}</span></h3>`+nu.map(a=>plCard(a)).join(''):'')+(rd.length?`<h3 class="nx-grp">קודמות <span class="agn">${rd.length}</span></h3>`+rd.map(a=>plCard(a)).join(''):''));
+  // 7.12 (the owner: "תקפל את ההתראות ברשימה המלאה"): a row each, as in התראות (150 alerts drawn whole were about 160 phone
+  // screens); a tap opens the whole alert in its window, and "הבא" there goes down this list
+  setH(box,(L.length?'':'<div class="empty">אין התראות בסינון הזה.</div>')+(nu.length?`<h3 class="nx-grp">חדשות ועדכונים <span class="agn">${nu.length}</span></h3><div class="al-list">${nu.map(alRow).join('')}</div>`:'')+(rd.length?`<h3 class="nx-grp">קודמות <span class="agn">${rd.length}</span></h3><div class="al-list">${rd.map(alRow).join('')}</div>`:''));
 }
 // 11.11 (the owner: "all the alerts in התראות, and not as Instagram stories"): no icons over צ׳יקו any more (the round
 // logos with their halo); the alerts are an inbox in התראות, by urgency. The critical banner stays
@@ -16018,7 +16020,7 @@ document.addEventListener('click',ev=>{const t=ev.target; if(!t||!t.closest)retu
   if(t.closest('[data-ipoall]')){try{plClose()}catch(e){} try{showTab('search')}catch(e){} try{setSV('search')}catch(e){} SEC=null; SQ=''; try{const i=$('sq'); if(i)i.value=''; $('sqx').hidden=true}catch(e){} try{loadSymDb().then(()=>{try{scrOpen('new')}catch(e){}})}catch(e){}}},true);
 document.addEventListener('click',ev=>{const t=ev.target; if(!t.closest)return;
   const f=t.closest('[data-alf]'); if(f){ALF=f.dataset.alf; renderAlertInbox(); return}
-  const r=t.closest('[data-alopen]'); if(r){plOpen(r.dataset.alopen,[...document.querySelectorAll('#alInbox [data-alopen]')].map(x=>x.dataset.alopen)); return}
+  const r=t.closest('[data-alopen]'); if(r){plOpen(r.dataset.alopen,[...(r.closest('#plList')||$('alInbox')||document).querySelectorAll('[data-alopen]')].map(x=>x.dataset.alopen)); return}
   if(t.closest('#alReadAll')){for(const a of plItems())if(plUnread(a))plSet(a.k,'r',a.ver||1); try{plRender(mAllNow())}catch(e){} return}});
 function stPlace(){}   // 11.11: no icons over צ׳יקו to place
 // a critical alert: a banner at the top, once per version, not in the quiet hours (unless allowed)
@@ -21366,6 +21368,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.13',at:'2026-12-07',k:'change',t:'הרשימה המלאה של ההתראות: שורה לכל התראה',d:'ב"לכל ההתראות" כל התראה הוצגה פתוחה במלואה, עם כל ההסברים והכפתורים, כך שהרשימה הייתה ארוכה מאוד. עכשיו כל התראה היא שורה אחת: הכותרת, הרמה, על מי היא משפיעה ומתי. לחיצה על שורה פותחת את ההתראה המלאה, ו"הבא" שם עובר להתראה הבאה ברשימה.',go:'news'},
   {v:'2026-12-07.12',at:'2026-12-07',k:'add',t:'פתיחה למסך החדשות',d:'כשנכנסים לחדשות, הסמל שלהן מצטייר כמו בפתיחת האתר: הטבעות, ואז החץ שיוצא מהמרכז. פעם אחת בכל ביקור; הקשה או מקש מדלגים, ועם "פחות תנועה" אין פתיחה.',go:'news'},
   {v:'2026-12-07.11',at:'2026-12-07',k:'fix',t:'הסימן ליד "שווי התיק" מוביל להסבר',d:'לחיצה על ה-! (או על ה-✓) ליד "שווי התיק" לא עשתה כלום, כי ההסבר יושב במסך "בקרה וסיכון". עכשיו היא עוברת לשם ופותחת את ההסבר: אילו מחירים לא עדכניים ולמה. הסימן הזה מדבר על המחירים והחדשות, ולא על מה שכתוב בכרטיס "לבדוק".',go:'ov'},
   {v:'2026-12-07.10',at:'2026-12-07',k:'fix',t:'התראות: "למה זה נוגע לתיק שלך" במשפט אחד',d:'בהתראה, המשפט שמסביר למה הידיעה נוגעת לתיק התפרק לשלוש שורות סביב שם המניה (למשל "GS" לבד בשורה, ו", 11% מהתיק" מתחת). עכשיו הוא נקרא כמשפט אחד.',go:'news'},

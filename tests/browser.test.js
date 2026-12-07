@@ -850,16 +850,21 @@ test('חיבור למציאות, the personal alerts: three levels by rules, one
     // 10.11: a short card says what happened in a line, not "על המפה" (the map is below it); no map button on the cards
     assert.equal(await pg.evaluate(()=>document.querySelectorAll('#ixAlList [data-ixmap]').length),0); assert.ok(await pg.evaluate(()=>document.querySelectorAll('#ixAlList .ix-aw').length>0),'what happened, in a line');
     await pg.click('#ixRange [data-ixr="7"]'); await pg.click('[data-ixall]'); await pg.waitForTimeout(250);
-    const c=await pg.evaluate(()=>({cards:[...document.querySelectorAll('#plList .pl')].map(a=>({k:a.dataset.plk,lv:a.querySelector('.pl-lv').textContent,un:a.classList.contains('un')})),grp:[...document.querySelectorAll('#plList .nx-grp')].map(h=>h.textContent.replace(/\s+/g,' ').trim())}));
+    const c=await pg.evaluate(()=>({cards:[...document.querySelectorAll('#plList .al-row')].map(a=>({k:a.dataset.alopen,lv:a.querySelector('.al-lv').textContent,un:a.classList.contains('un')})),grp:[...document.querySelectorAll('#plList .nx-grp')].map(h=>h.textContent.replace(/\s+/g,' ').trim())}));
     assert.ok(c.cards.some(x=>x.k==='ev:nvda-q3-report'&&!x.un),'still in the center, read'); assert.ok(c.grp.some(g=>/^קודמות/.test(g)));
     // the levels filter; mark unread again
-    await pg.click('#plLv [data-plf="crit"]'); await pg.waitForTimeout(200); assert.ok((await pg.evaluate(()=>[...document.querySelectorAll('#plList .pl-lv')].map(x=>x.textContent))).every(x=>x==='התראה קריטית'));
-    await pg.click('#plLv [data-plf="all"]'); await pg.click('#plList [data-plk="ev:nvda-q3-report"] [data-plread]'); await pg.waitForTimeout(200);
-    assert.ok(await pg.evaluate(()=>document.querySelector('#plList [data-plk="ev:nvda-q3-report"]').classList.contains('un')),'unread again');
+    await pg.click('#plLv [data-plf="crit"]'); await pg.waitForTimeout(200); assert.ok((await pg.evaluate(()=>[...document.querySelectorAll('#plList .al-lv')].map(x=>x.textContent))).every(x=>x==='קריטית'));
+    // 7.12 (the owner: "תקפל את ההתראות ברשימה המלאה"): a row each; the alert opens whole in its window
+    await pg.click('#plLv [data-plf="all"]'); assert.equal(await pg.evaluate(()=>document.querySelectorAll('#plList .pl').length),0,'no alert drawn whole in the list');
+    await pg.click('#plList [data-alopen="ev:nvda-q3-report"]'); await pg.waitForTimeout(200); assert.equal(await pg.evaluate(()=>document.getElementById('plSheet').hidden),false);
     // the timeline: when published, when the alert was made
-    await pg.click('#plList [data-plk="ev:nvda-q3-report"] details.pl-more>summary'); await pg.waitForTimeout(150);
-    const tl=await pg.evaluate(()=>[...document.querySelectorAll('#plList [data-plk="ev:nvda-q3-report"] .pl-tl li')].map(l=>l.textContent.replace(/\s+/g,' ')));
+    await pg.click('#plSheet [data-plk="ev:nvda-q3-report"] details.pl-more>summary'); await pg.waitForTimeout(150);
+    const tl=await pg.evaluate(()=>[...document.querySelectorAll('#plSheet [data-plk="ev:nvda-q3-report"] .pl-tl li')].map(l=>l.textContent.replace(/\s+/g,' ')));
     assert.ok(tl.some(x=>/פורסם: Reuters/.test(x))&&tl.some(x=>/פורסם: CNBC/.test(x))&&tl.some(x=>/נוצרה ההתראה/.test(x)),JSON.stringify(tl));
+    // unread again, for the home's list below (the list has no such button any more): the mark taken off in the viewer's document
+    await pg.click('#plShX'); await pg.waitForTimeout(1000);
+    {const s=store.getDoc('news/state').data, p={...(s.pl||{})}; p['ev:nvda-q3-report']={...p['ev:nvda-q3-report'],r:null}; store.setDoc('news/state',{...s,pl:p},{silent:true})}
+    await pg.reload(); await pg.waitForFunction(()=>/[₪$]\d/.test(document.getElementById('kTotal')?.textContent||''),null,{timeout:60000}); await pg.waitForTimeout(600);
     // the home: the alert in the list, with a way to it
     await tab(pg,'overview'); await pg.waitForTimeout(500);
     const h=await pg.evaluate(()=>(window.__model.alerts().items||[]).filter(i=>/^news:/.test(i.key)).map(i=>[i.sev,i.key])); assert.ok(h.some(x=>x[1]==='news:nvda-q3-report'&&x[0]==='crit'),JSON.stringify(h));
@@ -872,7 +877,7 @@ test('חיבור למציאות, the personal alerts: three levels by rules, one
     assert.ok(Object.entries(R).filter(([k])=>k==='p2@example.com').every(([,r])=>r.doc.items.every(a=>(a.holds||[]).every(h=>h.sym==='KO'))));
     assert.deepEqual(pg.errs,[]); await ctx.close();
     {const {ctx,pg}=await open(390,{who:'p2'}); await tab(pg,'news'); await pg.click('[data-rt="al"]'); await pg.waitForTimeout(400); await pg.click('[data-ixall]'); await pg.waitForTimeout(200);
-      const L=await pg.evaluate(()=>({t:[...document.querySelectorAll('#plList .pl h3')].map(h=>h.textContent),raw:JSON.stringify(window.__nx.pulse()||{})}));
+      const L=await pg.evaluate(()=>({t:[...document.querySelectorAll('#plList .al-t')].map(h=>h.textContent),raw:JSON.stringify(window.__nx.pulse()||{})}));
       assert.ok(L.t.some(x=>/קוקה-קולה/.test(x)),JSON.stringify(L.t)); assert.ok(!/NVDA|MSFT/.test(L.raw),'nothing of the owner\'s holdings'); assert.deepEqual(pg.errs,[]); await ctx.close()}
   }finally{rtRestore(N0,X0,ST0,PU0)}
 });
@@ -952,7 +957,7 @@ test('the impact map: opened from an article and from an alert; the chain with a
     await pg.fill('#imQ','MSFT'); await pg.waitForTimeout(400); assert.ok(await pg.evaluate(()=>document.querySelectorAll('#imG .imn.hit').length>=1));
     await pg.keyboard.press('Escape'); await pg.keyboard.press('Escape'); await pg.waitForTimeout(200); assert.equal(await pg.evaluate(()=>document.getElementById('imView').hidden),true);
     // from an alert
-    await pg.click('[data-rt="al"]'); await pg.waitForTimeout(300); await pg.click('[data-ixall]'); await pg.waitForTimeout(200); await pg.click('#plList [data-plk="ev:nvda-q3-report"] [data-imopen]'); await pg.waitForTimeout(500);
+    await pg.click('[data-rt="al"]'); await pg.waitForTimeout(300); await pg.click('[data-ixall]'); await pg.waitForTimeout(200); await pg.click('#plList [data-alopen="ev:nvda-q3-report"]'); await pg.waitForTimeout(200); await pg.click('#plSheet [data-imopen]'); await pg.waitForTimeout(500);
     assert.ok(await pg.evaluate(()=>document.getElementById('imView').hidden&&document.getElementById('ixMapD').open&&document.querySelector('#ixViews [aria-selected="true"]').dataset.ixv==='ev'),'the alert\'s map button lands on the round map');
     await pg.evaluate(()=>window.__im.open('pf',{ev:'nvda-q3-report'})); await pg.waitForTimeout(500);
     assert.ok(await pg.evaluate(()=>!document.getElementById('imView').hidden&&document.querySelectorAll('#imG [data-imn="h:NVDA"]').length===1));
@@ -1002,11 +1007,13 @@ test('before a report: the portfolio update says what the analysts expect, the p
   const {pulseUpdate}=await import('../server/pulse.js'); const r=pulseUpdate(store,null,{}); const a=r.doc.items.find(x=>x.k===`rep:NVDA:${d}`); assert.ok(a&&a.lv==='upd','a report coming: a portfolio update');
   try{
     const {ctx,pg}=await open(390); await tab(pg,'news'); await pg.click('[data-rt="al"]'); await pg.waitForTimeout(400); await pg.click('[data-ixall]'); await pg.waitForTimeout(200);
-    const v=await pg.evaluate(k=>{const b=document.querySelector(`#plList [data-plk="${k}"]`); return {h:b.querySelector('h3').textContent,t:b.innerText,note:[...b.querySelectorAll('p.note')].map(p=>p.textContent).join(' ')}},`rep:NVDA:${d}`);
+    await pg.click(`#plList [data-alopen="rep:NVDA:${d}"]`); await pg.waitForTimeout(200);
+    const v=await pg.evaluate(k=>{const b=document.querySelector(`#plSheet [data-plk="${k}"]`); return {h:b.querySelector('h3').textContent,t:b.innerText,note:[...b.querySelectorAll('p.note')].map(p=>p.textContent).join(' ')}},`rep:NVDA:${d}`);
     assert.match(v.h,/^NVDA מפרסמת דוח /); assert.match(v.t,/רווח למניה \$1\.25, הכנסות \$54\.1 מיליארד/);
     assert.match(v.t,/הרווח מול הצפי: \u200e?\+6% · \u200e?\+10%/); assert.match(v.t,/סביב 4 הדוחות האחרונים המניה זזה בממוצע ±6\.2%/); assert.match(v.t,/תזוזה כזו היא בערך ±₪/);
     assert.match(v.note,/לא תחזית לדוח הזה/,'the card\'s closing line (17.11, the owner: the explanations, p.note, are not shown on a phone; a wider screen shows it)');
     assert.equal(await pg.evaluate(()=>[...document.querySelectorAll('#stBub .stc')].some(b=>/מפרסמת דוח/.test(b.getAttribute('aria-label')))),false,'a portfolio update is not an icon over צ׳יקו');
+    await pg.click('#plShX'); await pg.waitForTimeout(200);
     await tab(pg,'overview'); await pg.waitForTimeout(300);
     assert.match(await pg.evaluate(()=>document.getElementById('soonList').textContent),/בממוצע ±6\.2% סביב הדוח/,'on the home\'s two weeks too');
     assert.deepEqual(pg.errs,[]); await ctx.close();
