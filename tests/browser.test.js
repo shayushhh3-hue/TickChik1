@@ -5605,3 +5605,27 @@ test('5.12 "בטל" after a purchase is marked or cancelled and the note\'s time
     assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close(); for(const [p,d] of Object.entries(keep)){if(d.exists)store.setDoc(p,d.data,{silent:true}); else store.deleteDoc(p)}}
 });
+
+test('7.12 the phone\'s home swipes between four cards: the value, פיזור, מה קורה בתיק and התיק שלי; the pills say which and move to it, a tap on a card opens its screen (the owner: "בדף הבית שאני גולל שמאלה, מופיע פיזור", "ותוסיף גם את התיק שלי")',T,async t=>{
+  if(skip())return t.skip('no browser');
+  for(const W of [390,360]){
+    const {ctx,pg}=await open(W,{home:null});
+    const r=await pg.evaluate(()=>{const s=document.getElementById('ovSw'), ot=document.getElementById('ovTabs');
+      return {cards:[...s.children].filter(c=>!c.hidden&&c.offsetParent).map(c=>c.id||c.className), h:[...new Set([...s.children].map(c=>Math.round(c.getBoundingClientRect().height)))].length,
+        slices:document.querySelectorAll('#ovSlMix .hp-s').length, st:document.getElementById('ovSlSt').textContent, sq:document.querySelectorAll('#ovHeat .ht').length, links:document.querySelectorAll('#ovSw .ovsl [data-sec],#ovSw .ovsl [tabindex]').length,
+        pills:[...ot.children].filter(b=>b.offsetParent).map(b=>b.textContent.trim()), fit:ot.scrollWidth<=ot.clientWidth+1, here:ot.querySelector('.ov-here').dataset.tab}});
+    assert.deepEqual(r.cards,['worth','ovSlMix','ovSlSt','ovSlPf']); assert.equal(r.h,1,'the four cards stand at one height');
+    assert.ok(r.slices>=2,'the pie: '+r.slices); assert.match(r.st,/מי הזיז את התיק/); assert.ok(r.sq>=2,'the heat map: '+r.sq); assert.equal(r.links,0,'nothing to press inside a card: the card is the button');
+    assert.deepEqual(r.pills,['סקירה','פיזור','מה קורה בתיק','התיק שלי']); assert.ok(r.fit,'the four pills in one row at '+W+'px'); assert.equal(r.here,'overview');
+    // a swipe to the second card marks its pill
+    await pg.evaluate(()=>{const s=document.getElementById('ovSw'), c=document.getElementById('ovSlMix'); s.scrollTo({left:c.offsetLeft-s.children[0].offsetLeft})}); await pg.waitForTimeout(400);
+    assert.equal(await pg.evaluate(()=>document.querySelector('#ovTabs .ov-here').dataset.tab),'mix');
+    // a pill moves to its card and stays on the home; a tap on the card opens the full screen
+    await pg.click('#ovTabs>[data-tab="state"]'); await pg.waitForTimeout(900);
+    assert.deepEqual(await pg.evaluate(()=>{const s=document.getElementById('ovSw').getBoundingClientRect(), c=document.getElementById('ovSlSt').getBoundingClientRect(); return [document.body.dataset.page,Math.abs(c.left-s.left)<20]}),['overview',true]);
+    await pg.click('#ovSlSt'); await pg.waitForTimeout(500); assert.equal(await pg.evaluate(()=>document.body.dataset.page),'state');
+    await tab(pg,'overview'); await pg.waitForTimeout(300); await pg.click('#ovTabs>[data-tab="mix"]'); await pg.waitForTimeout(900); await pg.click('#ovSlMix'); await pg.waitForTimeout(500);
+    assert.equal(await pg.evaluate(()=>document.body.dataset.page),'mix','"אם אני נכנס לפיזור... מעביר אותי לפיזור הגדול"');
+    assert.ok(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)); assert.deepEqual(pg.errs,[]); await ctx.close();
+  }
+});
