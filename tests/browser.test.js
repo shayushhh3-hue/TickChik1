@@ -404,7 +404,7 @@ test('the simple home: one to-do list, the prices\' trust mark, the same total i
       const r=await pg.evaluate(()=>({chip:document.getElementById('kTrust').textContent,row:document.getElementById('dkTrust').className,txt:document.getElementById('dkTrust').textContent,side:!document.getElementById('sideMore')}));
       assert.match(r.chip,/המחירים עדכניים/); assert.match(r.row,/ok/); assert.match(r.txt,/קרנות: מחיר רשמי מ-/); assert.ok(r.side,'no "עוד נתונים" button any more (28.10)');
       await pg.click('#kTrust'); await pg.waitForTimeout(500);
-      assert.ok(await pg.evaluate(()=>document.querySelector('#dkTrust details').open),'the chip opens the details');
+      assert.ok(await pg.evaluate(()=>{const d=document.querySelector('#dkTrust details'); return d.open&&!!d.offsetParent}),'the chip opens the details, on the screen they are on (7.12)');
       assert.deepEqual(pg.errs,[]); await ctx.close();
     }
   }finally{store.setDoc('quotes/latest',Q0,{silent:true}); if(M0.exists)store.setDoc('system/mail',M0.data,{silent:true}); store.setDoc('settings/main',S0,{silent:true})}
@@ -5542,8 +5542,8 @@ test('7.12 the "!" (or ✓) beside "שווי התיק" leads to the prices\' bar
   if(skip())return t.skip('no browser');
   const {ctx,pg}=await open(390,{home:null});
   try{await pg.waitForSelector('#kTrust:not([hidden])',{timeout:12000}); await pg.click('#kTrust'); await pg.waitForTimeout(700);
-    const r=await pg.evaluate(()=>{const t=document.getElementById('dkTrust'); return {page:document.body.dataset.page,vis:!!(t&&t.offsetParent),focus:!!t&&document.activeElement===t,shut:!!(t&&t.querySelector('details:not([open])'))}});
-    assert.ok(r.page==='risk'&&r.vis&&r.focus&&!r.shut,JSON.stringify(r)); assert.deepEqual(pg.errs,[]);
+    const r=await pg.evaluate(()=>{const t=document.getElementById('dkTrust'); return {page:document.body.dataset.page,vis:!!(t&&t.offsetParent),focus:!!t&&t.contains(document.activeElement),open:!!t&&(t.classList.contains('open')||!!t.querySelector('details[open]'))}});
+    assert.ok(r.page==='risk'&&r.vis&&r.focus&&r.open,JSON.stringify(r)); assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close()}
 });
 test('5.12 "בטל" after a purchase is marked or cancelled and the note\'s time ring, a pill that slides, grey shapes while the portfolio loads',T,async t=>{

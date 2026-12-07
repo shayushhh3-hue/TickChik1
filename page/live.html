@@ -10359,7 +10359,10 @@ function renderDesk(m,A){
   {const nr=L.filter(x=>x.key&&!DESK_REP.has(x.key)); nr.forEach(x=>DESK_REP.add(x.key)); if(nr.length)try{chime('sys')}catch(e){}}   // a new company report: the sound the banner had
   const hr=new Date().getHours(), gw=hr<5?'לילה טוב':hr<12?'בוקר טוב':hr<17?'צהריים טובים':hr<21?'ערב טוב':'לילה טוב', nm=(S.name||'').trim();
   const h=`<div class="dk-h">${todIconH(hr)}<h2 id="hDesk">${gw}${nm?', '+esc(nm):''}${(()=>{try{return bdayToday(S.profile&&S.profile.birth)?(nm?', ויום הולדת שמח!':' ויום הולדת שמח!'):''}catch(e){return ''}})()}</h2><span class="sub">${esc(Q.priceLabel||'')}${Q.updatedAt?(Q.priceLabel?' · ':'')+'עודכן '+ago(Q.updatedAt):''}</span></div>${depLineH()}${benchLineH()}${deskStatusH(T)}${todoH(L,nAck,{fold:true})}<p class="dk-more"><button class="btn sm" type="button" data-tab="risk">לבקרה המלאה, לכללים ולגרפים ›</button></p>`;
-  const el=$('desk'); el.className='panel desk '+st; setH(el,h);
+  // 7.12 (accessibility): a redraw keeps what was opened (the details) and the focus (the prices' "למה?", a summary, a control
+  // with an id) instead of shutting them and dropping the focus to the page
+  const el=$('desk'), fa=document.activeElement, fin=el.contains(fa), fk=fin?(fa.matches('[data-dtwhy]')?'[data-dtwhy]':fa.id?'#'+CSS.escape(fa.id):''):'', fs=fin&&fa.matches('summary')?[...el.querySelectorAll('summary')].indexOf(fa):-1, op=[...el.querySelectorAll('details')].map(d=>d.open);
+  el.className='panel desk '+st; if(setH(el,h)){el.querySelectorAll('details').forEach((d,i)=>{if(op[i])d.open=true}); const n=fk?el.querySelector(fk):fs>=0?el.querySelectorAll('summary')[fs]:null; if(n)n.focus({preventScroll:true})}
   try{renderAlerts(L,nAck,($('alToday')&&!$('alToday').hidden)?$('alToday').querySelectorAll('.tdl').length:0,A,m)}catch(e){console.error(e)}
   try{riskAnsFill()}catch(e){console.error(e)}
 }
@@ -21257,9 +21260,11 @@ document.addEventListener('click',ev=>{
 });
 // 7.12 (the owner: the "!" beside "שווי התיק"): the prices' and the news' bars sit in "בקרה וסיכון", not in "סקירה", so a tap on
 // the chip went to a screen where they are hidden and nothing seemed to happen. Now it goes to the bar's own screen, opens
-// it, and the focus moves there with the reader
+// it by its own "למה?" (DTOPEN, which a redraw keeps; the desk is redrawn whenever its HTML differs, so a class or an
+// attribute added from here would be wiped with the focus), and the focus moves to that button
 function dkGo(id){const e=$(id), p=e&&e.closest('[data-pane]'); showTab(p?p.dataset.pane:'overview',true);
-  setTimeout(()=>{const t=$(id); if(!t)return; const d=t.querySelector('details'); if(d)d.open=true; t.scrollIntoView({behavior:'smooth',block:'center'}); t.tabIndex=-1; t.focus({preventScroll:true}); uxLit(t)},60)}
+  setTimeout(()=>{const t=$(id); if(!t)return; const w=t.querySelector('[data-dtwhy]'), d=t.querySelector('details'); if(w){if(!DTOPEN)w.click()} else if(d)d.open=true;
+    t.scrollIntoView({behavior:'smooth',block:'center'}); const f=w||(d&&d.querySelector('summary')); if(f)f.focus({preventScroll:true})},60)}
 const uxLit=el=>{if(!el)return; el.classList.remove('uxlit'); void el.offsetWidth; el.classList.add('uxlit'); setTimeout(()=>el.classList.remove('uxlit'),2400)};
 
 // ---- "לאן להגיע?": every screen and the parts people look for, by the words they would type ----
