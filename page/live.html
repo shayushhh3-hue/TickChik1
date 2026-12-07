@@ -4115,6 +4115,17 @@ body.home-clean[data-page="overview"] .ovsl:not([hidden]){justify-content:space-
 .ovsl .os-ts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ovsl .os-t{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:12px;background:var(--surface)}
 .ovsl .os-t .os-tk,.ovsl .os-t .os-tp{font-size:12px;color:var(--ink2)} .ovsl .os-t .os-ils{font-size:16px;font-weight:600}
+/* 7.12 (the owner: "תקטין את הכיתוב ותצמצם את הרווחים מעט מעט, ואז תגדיל יותר את הדיאגרמת עוגה"): on פיזור the words and
+   gaps a little smaller, and the pie takes the card's free height instead of gaps between the parts; the names stay 44px */
+body.home-clean[data-page="overview"] #ovSlMix:not([hidden]){gap:6px}
+#ovSlMix .os-pie{flex:1 1 0;width:100%;min-height:170px;max-height:260px;margin:0}
+#ovSlMix .os-l{gap:0 6px}
+#ovSlMix button.os-i{gap:6px;padding:0 6px;font-size:13px}
+#ovSlMix .os-i i{width:10px;height:10px;border-radius:3px}
+#ovSlMix .os-b{gap:4px}
+#ovSlMix .os-k,#ovSlMix .os-m,#ovSlMix .os-g{font-size:12px}
+#ovSlMix .os-gb{height:8px}
+#ovSlMix .os-g{gap:2px 12px}
 body.hidenum .ovsl .os-ils,body.hidenum .ovsl .hp-m{filter:blur(7px);user-select:none}
 /* 17.11 (the owner: "it looks bad, you hardly changed anything"): the phone home in the layout of his Figma "Dashboard" */
 .dhd{display:none}
@@ -8063,7 +8074,7 @@ document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest||!t.cl
 // בתיק: the last trading day's move, who moved it and the market, from whyMove and stateBench as on its own screen. Each
 // card is a button to its full screen (data-tab); figures the page already has, nothing new
 // 7.12 (the owner: "תייצר אופציה שאפשר ללחוץ על כל פלח בדיאגרמת העוגה", "תוסיף עוד משהו קצת למטה שימלא את המלבן"): a press
-// on a slice or a name marks it and writes it in the middle, a second press (or on the pie's middle) lets it go; under the
+// on a slice or a name marks it and writes it in the middle, a second press (or a tap anywhere off the ring and the names) lets it go; under the
 // names the split by the person's own groups, as "פיזור לפי הקבוצות שלך". A tap elsewhere on the card opens the screen
 var OVPIE_SEL=null, OVPIE_M=null;
 function ovSlides(m){const a=$('ovSlMix'), b=$('ovSlSt'); if(!a||!b)return; OVPIE_M=m;
@@ -8072,7 +8083,7 @@ function ovSlides(m){const a=$('ovSlMix'), b=$('ovSlSt'); if(!a||!b)return; OVPI
     const top=I.items.slice(0,6), more=I.items.length-top.length, f=document.activeElement, fk=f&&a.contains(f)&&f.dataset?f.dataset.hpie:null;
     const gs=Object.keys(GROUPS).map(k=>({id:k,val:((m.groups||{})[k]||{}).val||0})).filter(g=>g.val>0).sort((x,y)=>y.val-x.val), gt=gs.reduce((t,g)=>t+g.val,0), cap=+((S&&S.rules)||{}).maxGroup||0;
     const grp=gt>0?`<span class="os-b"><span class="os-k">לפי הקבוצות שלך</span><span class="mixbar os-gb" aria-hidden="true">${gs.map(g=>`<i style="width:${(g.val/gt*100).toFixed(2)}%;background:${GCOL[g.id]||'#94A3B8'}"></i>`).join('')}</span><span class="os-g">${gs.slice(0,3).map(g=>{const w=g.val/gt*100, over=cap>0&&g.id!=='cash'&&w>cap; return `<span><i style="background:${GCOL[g.id]||'#94A3B8'}" aria-hidden="true"></i>${esc(GROUPS[g.id])} <span class="n${over?' over':''}">${pct(w)}${over?' ▲':''}</span></span>`}).join('')}${gs.length>3?`<span>ועוד ${gs.length-3}</span>`:''}</span></span>`:'';
-    setH(a,`<span class="os-h"><b>פיזור</b><span>ממה התיק מורכב</span></span><svg class="hpie-svg os-pie${OVPIE_SEL?' sel':''}" viewBox="-10 -10 220 220" aria-hidden="true" focusable="false">${hpieSvgH(I.items,I.tot,OVPIE_SEL)}</svg><span class="os-l">${top.map(it=>`<button type="button" class="os-i" data-hpie="${esc(it.key)}" aria-pressed="${OVPIE_SEL===it.key}"><i style="background:${it.col}" aria-hidden="true"></i><span class="hp-n" dir="auto">${esc(it.name)}</span><span class="n">${pct(it.f*100)}</span></button>`).join('')}</span>${grp}<span class="os-f">${more>0?`<span class="os-m">ועוד ${more}</span>`:'<span></span>'}<button type="button" class="os-go">לפיזור המלא ‹</button></span>`);
+    setH(a,`<span class="os-h"><b>פיזור</b><span>ממה התיק מורכב</span></span><svg class="hpie-svg os-pie${OVPIE_SEL?' sel':''}" viewBox="-2 -2 204 204" aria-hidden="true" focusable="false">${hpieSvgH(I.items,I.tot,OVPIE_SEL)}</svg><span class="os-l">${top.map(it=>`<button type="button" class="os-i" data-hpie="${esc(it.key)}" aria-pressed="${OVPIE_SEL===it.key}"><i style="background:${it.col}" aria-hidden="true"></i><span class="hp-n" dir="auto">${esc(it.name)}</span><span class="n">${pct(it.f*100)}</span></button>`).join('')}</span>${grp}<span class="os-f">${more>0?`<span class="os-m">ועוד ${more}</span>`:'<span></span>'}<button type="button" class="os-go">לפיזור המלא ‹</button></span>`);
     if(fk){const x=[...a.querySelectorAll('button[data-hpie]')].find(e=>e.dataset.hpie===fk); if(x&&x!==document.activeElement)try{x.focus({preventScroll:true})}catch(e){}}}
   let W=null; try{W=whyMove(m,Q,P,S.rules||{})}catch(e){} b.hidden=!W; if(!W)return;
   const ar=v=>v>0?'▲ ':v<0?'▼ ':'', mA=v=>`<span class="n os-ils ${v>=0?'up':'down'}">${ar(v)}${sgn(v)}</span>`, pA=v=>`<span class="n ${v>=0?'up':'down'}">${ar(v)}${esc(spct(v,2))}</span>`;
@@ -8087,10 +8098,14 @@ function ovSlides(m){const a=$('ovSlMix'), b=$('ovSlSt'); if(!a||!b)return; OVPI
   const mkH=[B.none?'':`<span class="os-mk">השוק: ${[B.us?`<bdi>${esc(B.us.name)}</bdi> ${pA(B.us.pct)}`:'',B.il?`<bdi>${esc(B.il.name)}</bdi> ${pA(B.il.pct)}`:''].filter(Boolean).join(' · ')}</span>`,fx?`<span class="os-mk">הדולר: <span class="n">₪${fx.to.toFixed(3)}</span> ${pA(fx.pct)}</span>`:''].filter(Boolean).join('');
   setH(b,`<span class="os-h"><b>מה קורה בתיק</b><span>יום המסחר האחרון</span></span>${W.has?`<span class="os-v">${mA(W.ils)} <span class="os-p">${pA(W.pct)}</span></span>`:'<span class="os-m">אין שינוי יומי: חסרים מחירי סגירה קודמים.</span>'}${it.length?`<span class="os-b"><span class="os-k">מי הזיז את התיק</span><span class="st-mv">${it.map(i=>`<span class="os-r">${logoHtml(i.sym)}<b class="sym">${esc(lab(i.sym))}</b><span class="n mv-p ${i.pct>=0?'up':'down'}">${esc(spct(i.pct,2))}</span><span class="mv-b" aria-hidden="true"><i class="${i.ils>=0?'up':'down'}" style="width:${Math.max(4,Math.abs(i.ils)/mx*100).toFixed(1)}%"></i></span>${mA(i.ils)}</span>`).join('')}</span></span>`:''}${mkH?`<span class="os-b">${mkH}</span>`:''}${brH}${T.length?`<span class="os-b"><span class="os-k">לאורך זמן, בלי הפקדות</span><span class="os-ts">${T.join('')}</span></span>`:''}<span class="os-go">למסך המלא ‹</span>`)}
 // a slice or a name on the פיזור card is taken here, before the card's own tap (data-tab) opens the screen
-document.addEventListener('click',ev=>{const a=$('ovSlMix'), t=ev.target; if(!a||!t||!t.closest||!a.contains(t))return;
-  const sl=t.closest('[data-hpie]'), mid=!sl&&OVPIE_SEL&&t.closest('.os-pie'); if(!sl&&!mid)return;
-  ev.stopPropagation(); ev.preventDefault(); OVPIE_SEL=sl&&OVPIE_SEL!==sl.dataset.hpie?sl.dataset.hpie:null;
-  try{ovSlides(OVPIE_M)}catch(x){console.error(x)}},true);
+// 7.12 (the owner: "אם נוגעים מחוץ לעיגול זה חוזר לסכום של סך הכול"): with a slice chosen, a tap anywhere else (the card, or
+// outside it) brings back the value of the whole; on the card it does only that, elsewhere the tap goes on as usual, and
+// "לפיזור המלא" still opens the screen. The card is drawn again after the tap, so the target is not replaced mid-way
+document.addEventListener('click',ev=>{const a=$('ovSlMix'), t=ev.target; if(!a||!t||!t.closest)return;
+  const inA=a.contains(t), sl=inA?t.closest('[data-hpie]'):null; if(!sl&&!OVPIE_SEL)return;
+  if(sl||(inA&&!t.closest('.os-go'))){ev.stopPropagation(); ev.preventDefault()}
+  OVPIE_SEL=sl&&OVPIE_SEL!==sl.dataset.hpie?sl.dataset.hpie:null;
+  setTimeout(()=>{try{ovSlides(OVPIE_M)}catch(x){console.error(x)}},0)},true);
 var OVHEAT='';
 function ovSlPf(m){const c=$('ovSlPf'); if(!c)return; const L=((m&&m.pos)||[]).filter(p=>p&&p.sym&&p.val>0.5), tot=L.reduce((t,p)=>t+p.val,0); c.hidden=!L.length||!(tot>0); if(c.hidden)return;
   const n=L.length; c.setAttribute('aria-label',`התיק שלי: ${n===1?'נייר אחד':n+' ניירות'}. לפתוח את התיק שלי`);
@@ -21723,6 +21738,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-07.40',at:'2026-12-07',k:'change',t:'עוגה גדולה יותר בכרטיס "פיזור"',d:'בדף הבית, בכרטיס "פיזור", הכיתוב והרווחים קטנים מעט, והעוגה גדולה יותר וממלאת את המקום. אחרי לחיצה על פלח, נגיעה בכל מקום מחוץ לעיגול מחזירה לשווי התיק כולו.',go:'ov'},
   {v:'2026-12-07.39',at:'2026-12-07',k:'change',t:'מפת השפעה אישית: בלי שמות האירועים',d:'במפת ההשפעה האישית האירועים מופיעים כנקודה צבועה לפי הכיוון (▲ ▼ ◆ •) בלי השם שלהם, כדי שיהיה פחות מלל. נגיעה בנקודה מציגה את האירוע. המניות שלך, הענפים והגורמים הכלכליים מופיעים עם השם.',go:'news'},
   {v:'2026-12-07.38',at:'2026-12-07',k:'add',t:'הכרטיסים בדף הבית: עוגה לחיצה ועוד מידע',d:'בכרטיס "פיזור" אפשר ללחוץ על כל פלח בעוגה, או על שם הנייר מתחתיה, והנייר יודגש עם האחוז שלו מהתיק. מתחת נוספה החלוקה לפי הקבוצות שלך. בכרטיס "מה קורה בתיק" נוספו: כמה ניירות עלו וכמה ירדו, הדולר, והשינוי בשבוע ובחודש בלי הפקדות. בכל הכרטיסים המידע פרוש על כל הגובה.',go:'ov'},
   {v:'2026-12-07.37',at:'2026-12-07',k:'change',t:'"מה החברה עושה" קצר וברור יותר',d:'בדף של מניה, הכרטיס "מה החברה עושה" מסודר עכשיו בשורות: מה היא מוכרת, למי, מאיפה הכסף ומה משפיע עליה, כל אחת עם תשובה קצרה. המתחרות הן כפתורים גדולים שקל ללחוץ עליהם, והשורה "הסבר, לא המלצה" מופיעה גם בטלפון.',go:'srch'},

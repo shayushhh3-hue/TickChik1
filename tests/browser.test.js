@@ -5658,6 +5658,13 @@ test('7.12 the phone\'s home swipes between four cards: the value, פיזור, �
     {const p=await pie(); assert.equal(p.page,'overview','a slice does not leave the home'); assert.deepEqual(p.on,[k0]); assert.ok(p.sel&&p.mid.length>0,JSON.stringify(p)); assert.ok(p.h>=44,'the names: '+p.h)}
     await pg.click('#ovSlMix .os-i[data-hpie="'+k0+'"]'); await pg.waitForTimeout(200);
     {const p=await pie(); assert.deepEqual([p.page,p.on,p.sel,p.focus],['overview',[],false,k0],'a second press lets it go: '+JSON.stringify(p))}
+    // 7.12 (the owner: "תגדיל יותר את הדיאגרמת עוגה", "אם נוגעים מחוץ לעיגול זה חוזר לסכום של סך הכול"): the pie takes the free height; with
+    // a slice chosen, a tap off the ring (on the card or outside it) brings back the value of the whole and stays on the home
+    assert.ok(await pg.evaluate(()=>document.querySelector('#ovSlMix .os-pie').getBoundingClientRect().height)>=200,'the pie fills the card');
+    for(const off of ['card','page']){
+      await pg.click('#ovSlMix .os-i[data-hpie="'+k0+'"]'); await pg.waitForTimeout(200); assert.deepEqual((await pie()).on,[k0]);
+      if(off==='card')await pg.click('#ovSlMix .os-h'); else await pg.evaluate(()=>document.body.dispatchEvent(new MouseEvent('click',{bubbles:true}))); await pg.waitForTimeout(200);
+      const p=await pie(); assert.deepEqual([p.page,p.on,p.sel],['overview',[],false],off+': '+JSON.stringify(p)); assert.match(p.mid,/שווי התיק/)}
     assert.match(await pg.evaluate(()=>document.getElementById('ovSlMix').textContent),/לפי הקבוצות שלך/);
     await pg.click('#ovSlMix .os-go'); await pg.waitForTimeout(500);
     assert.equal(await pg.evaluate(()=>document.body.dataset.page),'mix','"אם אני נכנס לפיזור... מעביר אותי לפיזור הגדול"');
