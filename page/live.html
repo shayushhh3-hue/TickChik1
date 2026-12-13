@@ -10179,7 +10179,7 @@ function renderTrend(){
   if(!HS||!P||!Q)return;
   const mAll=mAllNow(), depNow=depTotal(), today=ilDay();
   const MR=monthSeries().filter(r=>!r.now&&!r.miss&&r.src!=='day'&&r.dep!=null&&!r.asOf&&r.val>0);   // 2.12 (the audit): no month before the portfolio had a value
-  const pts=MR.map(r=>{const d=new Date(+r.ym.slice(0,4),+r.ym.slice(5),0);return {t:+d,ym:r.ym,label:`סוף ${MSHORT[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`,exc:r.by.exc,blink:r.by.blink,by:r.by,val:r.val,dep:r.dep,est:r.src==='est'||!!r.est,up:r.src==='up'}});
+  const pts=MR.map(r=>{const d=new Date(+r.ym.slice(0,4),+r.ym.slice(5),0);return {t:+d,ym:r.ym,label:`סוף ${MSHORT[d.getMonth()]} ${d.getFullYear()}`,exc:r.by.exc,blink:r.by.blink,by:r.by,val:r.val,dep:r.dep,est:r.src==='est'||!!r.est,up:r.src==='up'}});
   const lastT=pts.length?pts[pts.length-1].t:0;
   for(const k of Object.keys((DY&&DY.points)||{}).sort()){ if(k===today)continue; const x=DY.points[k], t=+new Date(k+'T12:00:00'); if(t>lastT)pts.push({t,label:dmyy(k),exc:x.exc,blink:x.blink,by:x.by||{exc:x.exc,blink:x.blink},val:x.v,dep:x.dep}) }
   const byNow=Object.fromEntries(acctIds().map(a=>[a,model(P,Q,a).total])), ex=byNow.exc||0, bl=byNow.blink||0;
@@ -10198,7 +10198,7 @@ function renderTrend(){
   // 25.10: the home chart's months: every whole month the page knows (also those without a known deposit total, and a
   // month known from one saved day), not only the ones the deposits chart can use; and today
   TPW=monthSeries().filter(r=>!r.now&&!r.miss&&!r.asOf&&r.val>0).map(r=>{const d=new Date(+r.ym.slice(0,4),+r.ym.slice(5),0);
-    return {t:+d,ym:r.ym,label:`סוף ${MSHORT[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`,by:r.by,val:r.val,dep:r.dep}}).concat([pts[pts.length-1]]);
+    return {t:+d,ym:r.ym,label:`סוף ${MSHORT[d.getMonth()]} ${d.getFullYear()}`,by:r.by,val:r.val,dep:r.dep}}).concat([pts[pts.length-1]]);
   setTimeout(()=>{try{renderWChart()}catch(e){}},0);
   const W=cw('chart3'),sm=W<480,H=sm?230:260,L=sm?46:58,Rm=sm?64:74,T=14,Bm=30, t0=pts[0].t, t1=pts[pts.length-1].t;
   const tk3=niceTicks(Math.min(...TPD.map(p=>Math.min(p.val,p.dep)))*0.96,Math.max(...TPD.map(p=>Math.max(p.val,p.dep)))*1.03,3), minV=tk3[0], maxV=tk3[tk3.length-1];
@@ -21928,6 +21928,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-13.3',at:'2026-12-13',k:'fix',t:'תאריך ברור מתחת לגרף',d:'"מאז סוף נוב׳ 26" נקרא כמו 26 בנובמבר. עכשיו השנה כתובה במלואה: "מאז סוף נוב׳ 2026".',go:'ov'},
   {v:'2026-12-13.2',at:'2026-12-13',k:'change',t:'פחות כפילויות: רשימת "לעשות", הרווח, התפריט והבית',d:'ב"דברים לעשות" נשארו רק הכללים והתוכנית; החדשות במסך החדשות. כשחסר מחיר קנייה לחלק מהניירות, כתוב ליד הרווח על כמה ניירות הוא. בטלפון התפריט לא חוזר על ארבעת המסכים שבסרגל התחתון. בבית, החצים עברו מהגרף אל ליד השווי, והסימן "!" ירד מהכרטיס.',go:'ov'},
   {v:'2026-12-13.1',at:'2026-12-13',k:'fix',t:'סוף שבוע: "שישי 11.12" במקום "היום"',d:'כשהבורסה סגורה, השינוי היומי בבית, בתיק ובחדשות נקרא בשם יום המסחר שלו. התראה על תנועה חדה כבר לא אומרת "היום" אחרי כמה ימים. בבקרה וסיכון, תיק שעומד בכללים כבר לא נתקע על "ממתין". ובחדשות, שמות וכותרות באנגלית נחתכים בסוף ולא בהתחלה.',go:'ov'},
   {v:'2026-12-07.53',at:'2026-12-07',k:'change',t:'דף המניה: חצים דקים',d:'החצים בצדי מלבן המחיר הם עכשיו קו דק ואפור, בלי העיגול הסגול.',go:'srch'},
