@@ -4080,6 +4080,8 @@ body.home-clean[data-page="overview"] .ovsw::-webkit-scrollbar{display:none}
 body.home-clean[data-page="overview"] .ovsw-w{position:relative}
 body.home-clean[data-page="overview"] .ovsw-a:not([hidden]){display:grid;place-items:center;position:absolute;top:calc(50% - 8px);width:44px;height:44px;margin:-22px 0 0;padding:0;border:0;background:none;color:#fff;cursor:pointer;z-index:2}
 .ovsw-n{left:-22px} .ovsw-p{right:-22px}
+body.home-clean[data-page="overview"] .ovsw-a:not([hidden]){top:60px;margin:0}
+@media (max-width:1199px){html body #tabsbar :is(#tab_overview,#tab_mine,#tab_news,#tab_search){display:none!important}}
 .ovsw-a>span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent);box-shadow:0 2px 8px rgb(124 58 237 / .35)}
 .ovsw-a svg{width:18px;height:18px}
 .ovsw-a:focus-visible{outline:none} .ovsw-a:focus-visible>span{outline:3px solid var(--focus);outline-offset:2px}
@@ -6617,7 +6619,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
     <section aria-labelledby="hMine" data-mvv="hold">
       <div class="row"><h2 id="hMine">התיק שלי</h2><span class="saved" id="pfSaved" role="status"></span><button type="button" class="btn sm pri mine-add" id="mineAdd" aria-expanded="false" aria-controls="mineAddM" aria-haspopup="menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>הוספה</button><div class="mine-addm" id="mineAddM" role="menu" aria-label="הוספה לתיק" hidden><button type="button" role="menuitem" data-mineadd="pick">חיפוש או בחירת נייר</button><button type="button" role="menuitem" data-mineadd="up">העלאת דוח או צילום מסך</button><button type="button" role="menuitem" data-mineadd="sell">רישום קנייה או מכירה</button></div></div>
       <p class="note" id="pfWho"></p>
-      <div class="dvtabs mvtabs" id="mvTabs" role="tablist" aria-label="מה עושים בתיק"><button type="button" class="chip" role="tab" data-mv="hold" aria-pressed="true" aria-selected="true">האחזקות <span class="dv-n" id="mvN"></span></button><button type="button" class="chip" role="tab" data-mv="up" aria-pressed="false" aria-selected="false">העלאת דוחות</button><button type="button" class="chip" role="tab" data-mv="sell" aria-pressed="false" aria-selected="false">ביצוע פעולות</button></div>
+      <div class="dvtabs mvtabs" id="mvTabs" role="tablist" aria-label="מה עושים בתיק"><button type="button" class="chip" role="tab" data-mv="hold" aria-pressed="true" aria-selected="true">הניירות <span class="dv-n" id="mvN"></span></button><button type="button" class="chip" role="tab" data-mv="up" aria-pressed="false" aria-selected="false">העלאת דוחות</button><button type="button" class="chip" role="tab" data-mv="sell" aria-pressed="false" aria-selected="false">ביצוע פעולות</button></div>
       <p class="mvmsg" id="mvMsg" role="status" hidden></p>
       <div class="m-ans" id="mineAns" data-mvp="hold" role="group" aria-label="שווי התיק" hidden></div>
       <!-- 29.11 (the owner: "תוסיף בתוך התיק שלי את מפת החום, תצוגה במרובעים של חברות שאני מחזיק בהם"): every security held, a
@@ -9923,13 +9925,13 @@ function renderKpis(m){const el=$('kKpis'), pk=$('kPnlK'); if(!el)return; if(!m|
   // 11.11 (the owner): the profit against the cost always there; with no cost known, one tap to the form that fills it in
   // 17.11 (the owner): the profit against the cost on a line of its own, right under the value
   {const RZ=m.fund||m.stock?0:realizedView(), nP=(m.pos||[]).length, part=m.cost>0&&m.missingCost?`<span class="kpi-part">רק ${nP-m.missingCost} מתוך ${nP} ניירות: לשאר אין מחיר קנייה</span><button type="button" class="kpi-add" data-tab="mine">להוסיף עלויות</button>`:'',
-      pH=m.cost>0?cell('רווח מול עלות',sgn(m.pnl+RZ),RZ?'כולל מכירות':spct(m.pnlPct),(m.pnl+RZ)>=0?'up':'down'):`<div class="kpi"><span class="kpi-k">רווח מול עלות</span><button type="button" class="kpi-add" data-tab="mine">להוסיף עלויות</button></div>`;
+      pH=m.cost>0?cell(m.missingCost?`רווח על ${nP-m.missingCost} מתוך ${nP} ניירות`:'רווח מול עלות',sgn(m.pnl+RZ),RZ?'כולל מכירות':spct(m.pnlPct),(m.pnl+RZ)>=0?'up':'down'):`<div class="kpi"><span class="kpi-k">רווח מול עלות</span><button type="button" class="kpi-add" data-tab="mine">להוסיף עלויות</button></div>`;
     // 29.11 (the owner): under it, how much of the profit is the securities' own and how much is the dollar's rate since the
     // purchases (fxSplit: only when the dollar cost of most of the dollar part is known)
     let sp=null; try{sp=m.cost>0?fxSplit(m):null}catch(e){}
     const pX=sp&&Math.abs(sp.fx)>=1?`<span class="kpi-x">מתוך זה: מהניירות עצמם <b class="n ${sp.px>=0?'up':'down'}">${sgn(sp.px)}</b> · משער הדולר <b class="n ${sp.fx>=0?'up':'down'}">${sgn(sp.fx)}</b>${Math.abs(RZ)>=1?` · ממכירות <b class="n ${RZ>=0?'up':'down'}">${sgn(RZ)}</b>`:''} ${whyBtn('fxsplit','מה זה אומר?')}</span>`:'';
     // 1.12 (the owner: "לכווץ"): one line, the value; what it covers, the costs to add and the split fold under it
-    const more=part+pX, pF=more?pH.replace(/<\/div>$/,`<details class="kpi-more"${PNLOPEN?' open':''}><summary>${part?`על ${nP-m.missingCost} מתוך ${nP} ניירות`:'פירוט'}</summary>${more}</details></div>`):pH;
+    const more=part+pX, pF=more?pH.replace(/<\/div>$/,`<details class="kpi-more"${PNLOPEN?' open':''}><summary>פירוט</summary>${more}</details></div>`):pH;
     if(pk){pk.hidden=false; setH(pk,pF)} else C.push(pF)}
   // "למה?" lives in the day's cell; it is taken out before the row is drawn again (else the drawing would drop it)
   const w=$('kWhy'), dl=document.querySelector('.worth .dayline'); if(w&&dl&&el.contains(w))dl.appendChild(w);
@@ -10787,7 +10789,7 @@ function renderDesk(m,A){
   const need=L.filter(x=>x.sev==='crit'||x.sev==='warn'||x.sev==='rep'), st=L.some(x=>x.sev==='crit')?'crit':need.length?'warn':'ok';
   {const nr=L.filter(x=>x.key&&!DESK_REP.has(x.key)); nr.forEach(x=>DESK_REP.add(x.key)); if(nr.length)try{chime('sys')}catch(e){}}   // a new company report: the sound the banner had
   const hr=new Date().getHours(), gw=hr<5?'לילה טוב':hr<12?'בוקר טוב':hr<17?'צהריים טובים':hr<21?'ערב טוב':'לילה טוב', nm=(S.name||'').trim();
-  const h=`<div class="dk-h">${todIconH(hr)}<h2 id="hDesk">${gw}${nm?', '+esc(nm):''}${(()=>{try{return bdayToday(S.profile&&S.profile.birth)?(nm?', ויום הולדת שמח!':' ויום הולדת שמח!'):''}catch(e){return ''}})()}</h2><span class="sub">${esc(Q.priceLabel||'')}${Q.updatedAt?(Q.priceLabel?' · ':'')+'עודכן '+ago(Q.updatedAt):''}</span></div>${depLineH()}${benchLineH()}${todoH(L.filter(x=>x.sev!=='tip'),nAck,{fold:true})}${deskStatusH(T)}<p class="dk-more"><button class="btn sm" type="button" data-tab="risk">לבקרה המלאה, לכללים ולגרפים ›</button></p>`;
+  const h=`<div class="dk-h">${todIconH(hr)}<h2 id="hDesk">${gw}${nm?', '+esc(nm):''}${(()=>{try{return bdayToday(S.profile&&S.profile.birth)?(nm?', ויום הולדת שמח!':' ויום הולדת שמח!'):''}catch(e){return ''}})()}</h2><span class="sub">${esc(Q.priceLabel||'')}${Q.updatedAt?(Q.priceLabel?' · ':'')+'עודכן '+ago(Q.updatedAt):''}</span></div>${depLineH()}${benchLineH()}${todoH(L.filter(x=>x.sev!=='tip'&&x.cat!=='חדשות'),nAck,{fold:true})}${deskStatusH(T)}<p class="dk-more"><button class="btn sm" type="button" data-tab="risk">לבקרה המלאה, לכללים ולגרפים ›</button></p>`;
   // 7.12 (accessibility): a redraw keeps what was opened (the details) and the focus (the prices' "למה?", a summary, a control
   // with an id) instead of shutting them and dropping the focus to the page
   const el=$('desk'), fa=document.activeElement, fin=el.contains(fa), fk=fin?(fa.matches('[data-dtwhy]')?'[data-dtwhy]':fa.id?'#'+CSS.escape(fa.id):''):'', fs=fin&&fa.matches('summary')?[...el.querySelectorAll('summary')].indexOf(fa):-1, op=[...el.querySelectorAll('details')].map(d=>d.open);
@@ -21784,7 +21786,7 @@ function nwHealth(){const N=typeof NEWSD!=='undefined'?NEWSD:null, X=typeof NXD!
   return {st,t,d,read,waiting,at}}
 const nwChip=H=>`${niH(H.st==='ok'?'ok':'warn')}<span>${esc(H.t)}</span>`;
 function nwHealthH(H){if(!H)return ''; return `<div class="dk-trust ${H.st==='ok'?'ok':'warn'}${H.st==='bad'?' bad':''}" id="dkNews">${niH(H.st==='ok'?'ok':'warn','dt-ic')}<div class="dt-b"><b>${esc(H.t)}</b><span class="dt-s">${esc(H.d)}</span></div></div>`}
-function renderNewsChip(){const el=$('kNews'); if(!el)return; const H=noPf()?null:nwHealth(); if(!H){el.hidden=true; try{kOkSync()}catch(e){} return} el.hidden=false; el.className='status trust'+(H.st==='ok'?'':' warn')+(H.st==='bad'?' bad':''); setH(el,nwChip(H)); try{kOkSync()}catch(e){}}
+function renderNewsChip(){const el=$('kNews'); if(!el)return; const H=noPf()?null:nwHealth(); if(!H||H.st==='bad'){el.hidden=true; try{kOkSync()}catch(e){} return} el.hidden=false; el.className='status trust'+(H.st==='ok'?'':' warn')+(H.st==='bad'?' bad':''); setH(el,nwChip(H)); try{kOkSync()}catch(e){}}
 function renderTrustChip(T){const el=$('kTrust'); if(!el)return; if(!T||noPf()){el.hidden=true; kOkSync(); return} el.hidden=false; el.className='status trust'+(T.ok?'':' warn'); setH(el,trustChip(T)); kOkSync()}
 // 9.11 (the owner): when the prices and the news are both up to date the chips shrink to one ✓ beside "שווי התיק" (the
 // chip keeps its words for a screen reader and still opens the details); anything late is a chip under the chart, as before
@@ -21926,6 +21928,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-13.2',at:'2026-12-13',k:'change',t:'פחות כפילויות: רשימת "לעשות", הרווח, התפריט והבית',d:'ב"דברים לעשות" נשארו רק הכללים והתוכנית; החדשות במסך החדשות. כשחסר מחיר קנייה לחלק מהניירות, כתוב ליד הרווח על כמה ניירות הוא. בטלפון התפריט לא חוזר על ארבעת המסכים שבסרגל התחתון. בבית, החצים עברו מהגרף אל ליד השווי, והסימן "!" ירד מהכרטיס.',go:'ov'},
   {v:'2026-12-13.1',at:'2026-12-13',k:'fix',t:'סוף שבוע: "שישי 11.12" במקום "היום"',d:'כשהבורסה סגורה, השינוי היומי בבית, בתיק ובחדשות נקרא בשם יום המסחר שלו. התראה על תנועה חדה כבר לא אומרת "היום" אחרי כמה ימים. בבקרה וסיכון, תיק שעומד בכללים כבר לא נתקע על "ממתין". ובחדשות, שמות וכותרות באנגלית נחתכים בסוף ולא בהתחלה.',go:'ov'},
   {v:'2026-12-07.53',at:'2026-12-07',k:'change',t:'דף המניה: חצים דקים',d:'החצים בצדי מלבן המחיר הם עכשיו קו דק ואפור, בלי העיגול הסגול.',go:'srch'},
   {v:'2026-12-07.52',at:'2026-12-07',k:'fix',t:'"מה קורה בתיק" באייפון: על כל הרוחב',d:'באייפון, הקופסה של "מי הזיז את התיק" והאריחים של השוק והדולר היו צרים, הפסים נראו כמו נקודות, והיו חורים גדולים בין החלקים. עכשיו כל חלק על כל רוחב הכרטיס, והגובה הנוסף מתחלק בין השינוי של היום לשורות. התיקון חל גם על הכרטיס "התיק שלי".',go:'ov'},

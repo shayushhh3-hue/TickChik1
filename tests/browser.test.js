@@ -1872,7 +1872,7 @@ test('a stock typed by hand beside the statement: its own row, and removing it l
   // "התיק שלי" opens on the holdings when there are any; adding by hand is its own tab, and an add shows the table
   assert.equal(await pg.evaluate(()=>document.querySelector('[data-pane="mine"] section').dataset.mvv),'hold');
   // 11.11: adding by hand is inside the holdings: three tabs. 17.11 (proposal 1): on the phone "+ הוספה" opens it in place
-  assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#mvTabs [data-mv]')].map(b=>b.textContent.replace(/\d+/g,'').trim())),['האחזקות','העלאת דוחות','ביצוע פעולות']);
+  assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#mvTabs [data-mv]')].map(b=>b.textContent.replace(/\d+/g,'').trim())),['הניירות','העלאת דוחות','ביצוע פעולות']);
   assert.equal(await pg.evaluate(()=>document.getElementById('addManT').getAttribute('aria-expanded')),'false');
   await pg.click('#mineAdd'); await pg.click('[data-mineadd="pick"]'); await pg.waitForTimeout(150);
   // 29.11 (the owner): a page of its own, with its steps; nothing of the holdings on it
@@ -3864,7 +3864,7 @@ test('11.11 the home on a phone as tiles ("לוח פסיפס", the owner\'s choi
     {const [h,...o]=r.tabs; assert.ok(r.tabsTop<24&&h&&h.t==='סקירה'&&h.here&&o.length===1&&o.every(x=>!x.here&&x.bg===o[0].bg&&x.ink===o[0].ink)&&h.bg!==o[0].bg,'the views at the top of the card, as pills: '+JSON.stringify(r))}
     assert.ok(r.top>=0&&r.top<70&&r.right<40,'the value under them, at the right: '+JSON.stringify(r)); assert.ok(r.under,'the figures under the value, over the chart');
     // 17.11 (the owner): the profit against the cost on a line of its own, right under the value; today and the week under it
-    assert.equal(r.kpis[0],'רווח מול עלות'); assert.equal(r.kpis[1],'היום'); assert.match(r.kpis[2],/^(שבוע|30 יום|ב-\d+ ימים|מאז \d+\.\d+(\.\d+)?)$/);
+    assert.match(r.kpis[0],/^רווח (מול עלות|על \d+ מתוך \d+ ניירות)$/); assert.match(r.kpis[1],/^(היום|\S+ \d+\.\d+)$/); assert.match(r.kpis[2],/^(שבוע|30 יום|ב-\d+ ימים|מאז \d+\.\d+(\.\d+)?)$/);
     assert.deepEqual([r.mix,r.mon],[false,false],'11.11 (the owner): no ring of the split ("פיזור" in the card goes there) and no chip of the days beside "שווי התיק"');
     assert.match(r.ck,/^(לבדוק · .+|אין מה לבדוק\..*)/,'one thing to check, or none: '+r.ck); assert.ok(r.go&&r.go.anav,'it leads somewhere');
     assert.equal(r.small,0,'every tile and button at least 44px tall'); assert.equal(r.gap,12,'12px under the card'); assert.equal(r.ox,false);
