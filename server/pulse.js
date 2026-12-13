@@ -330,7 +330,7 @@ export function mktAlerts(store,P,S,Q,HD,now=new Date()){
     // 5.11 was a new alert again on the morning of 6.11, "ירדה היום")
     const md=String(((Q.meta||{})[h.sym]||{}).date||'')||today, word=md<today?`ב-${+md.slice(8)}.${+md.slice(5,7)}`:'היום';
     out.push({...base,occ:md,k:`mv:${h.sym}:${md}:${d>0?'u':'d'}`,lv:big?'crit':relOf(h)==='high'?'imp':'upd',lvWhy:big?`תנועה חריגה במיוחד (פי שניים מהסף שקבעת) באחזקה משמעותית`:`תנועה של יותר מ-${mv}% ביום, הסף שקבעת${relOf(h)==='high'?'':'; אחזקה קטנה, ולכן עדכון ולא התראה חשובה'}`,
-      title:`${h.sym} ${d>0?'עלתה':'ירדה'} ${word} ${d>0?'+':'−'}${Math.abs(d).toFixed(1)}%`,what:`מ-${pv} ל-${px}. תנועת מחיר מדודה; היא לא אומרת למה.`,dir:d>0?'pos':'neg',imp:'high',rel:relOf(h),relWhy:relW(h),
+      title:`${h.sym} ${d>0?'עלתה':'ירדה'} ${Math.abs(d).toFixed(1)}% ${word}`,what:`מ-${pv} ל-${px}. תנועת מחיר מדודה; היא לא אומרת למה.`,dir:d>0?'pos':'neg',imp:'high',rel:relOf(h),relWhy:relW(h),
       holds:[{sym:h.sym,w:h.w,how:'direct',dir:d>0?'pos':'neg',why:`תנועת המחיר ${word}`,link:'direct',measured:Math.round(d*100)/100}],first:at,mk:{t:'move',pct:Math.round(d*100)/100,from:pv,to:px,mv}})}
   for(const [k,t] of Object.entries((S&&S.pxAlerts)||{})){if(!t)continue; const px=+(Q.prices||{})[k]||+(Q.prices||{})[k.replace(/^TLV:/,'')]; if(!(px>0))continue; const sym=k.replace(/^TLV:/,''), h=H.get(k)||H.get(sym);
     for(const [dk,lim] of [['up',+t.above],['down',+t.below]]){if(!(lim>0)||(dk==='up'?px<lim:px>lim))continue;

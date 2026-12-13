@@ -2334,7 +2334,7 @@ test('6.11 a big day is one alert, on its own trading day: the US close of 5.11 
   s.setDoc('quotes/latest',{prices:{SOXX:131.9},prev:{SOXX:150.14},meta:{SOXX:{src:'yahoo',date:'2026-11-05'}},usdIls:3.2,updatedAt:'2026-11-06T07:00:00Z'});
   const H=liveHits(s,{now:new Date('2026-11-06T07:05:00Z')}); assert.equal(H[0].key,'move:SOXX:2026-11-05:down'); assert.match(H[0].text,/^SOXX ירדה ב-5\.11 −12\.1%/);
   const A=mktAlerts(s,s.getDoc('portfolio/main').data,{},s.getDoc('quotes/latest').data,{pos:[{sym:'SOXX',w:13.1}]},new Date('2026-11-06T07:05:00Z'));
-  assert.equal(A[0].k,'mv:SOXX:2026-11-05:d'); assert.equal(A[0].title,'SOXX ירדה ב-5.11 −12.1%'); assert.equal(A[0].occ,'2026-11-05');
+  assert.equal(A[0].k,'mv:SOXX:2026-11-05:d'); assert.equal(A[0].title,'SOXX ירדה 12.1% ב-5.11'); assert.equal(A[0].occ,'2026-11-05');
   // yesterday's list had it: today it is not sent again
   s.setDoc('alerts/live',{date:'2026-11-05',sent:['move:SOXX:2026-11-05:down'],lastAt:'2026-11-05T21:00:00Z'},{silent:true});
   const sent=[]; await liveTask(s,{now:new Date('2026-11-06T07:05:00Z'),send:async(...a)=>{sent.push(a)},push:async()=>{}});
