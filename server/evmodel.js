@@ -162,22 +162,27 @@ export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='res
 // called. Three ranges: the event's day (`d0`; not for a quarterly report, whose side IS that day's move), the five
 // trading days after it (`w`), the twenty after it (`m`); both start the day AFTER the event, when it is already known.
 // `up`: of 100 calls, how many were called up; `hit`: how many went the way called; `avg`: the average gain that way, in %.
+// `key`: a pattern cut by a condition known at the event's close (how hard the day was, which way, how large the company):
+// each cut is learned and called by itself, and never tested on the day it was cut by.
+// 14.12, found on the first run: the 400 are TODAY's largest, the companies that rose more than the index over these years,
+// so after any event of theirs, whatever its kind, the twenty days drift up a little (about 0.3%, 0.8% among the first
+// hundred). A call "up" that gains so little is the choice of companies, not the event; and today's size is no cut.
 // `t`: the average gain of the calls in its own standard errors (beyond 2 is unlikely to be chance). A pattern of the
 // whole market is measured by the index's plain return, which rises on most months anyway: kept out of the total.
 // shortcut: cases of one day and of one company are counted as independent, so `t` is somewhat generous; cluster by
 // day before anybody relies on a t between 2 and 3
 const BT_H={d0:P=>P.ar[0], w:P=>P.ar.length>=6?P.ar.slice(1,6).reduce((a,b)=>a+b,0):null, m:P=>P.ar.length>=21?P.ar.slice(1,21).reduce((a,b)=>a+b,0):null};
 const mst=L=>{const n=L.length, m=L.reduce((a,b)=>a+b,0)/n, v=n>1?L.reduce((a,b)=>a+(b-m)*(b-m),0)/(n-1):0; return {n,m,t:v>0?m/Math.sqrt(v/n):0}};
-export function patBacktest(cases,{minN=20,tMin=2}={}){
-  const G={}; for(const c of cases||[])if(c&&c.p&&/^\d{4}-\d\d-\d\d$/.test(c.d||'')&&Array.isArray(c.ar)&&c.ar.length)(G[c.p]=G[c.p]||[]).push(c);
+export function patBacktest(cases,{minN=20,tMin=2,key=c=>c.p}={}){
+  const G={}; for(const c of cases||[])if(c&&c.p&&/^\d{4}-\d\d-\d\d$/.test(c.d||'')&&Array.isArray(c.ar)&&c.ar.length){const k=key(c); if(k)(G[k]=G[k]||[]).push(c)}
   const pats={}, all={d0:[],w:[],m:[]};
-  for(const [p,L] of Object.entries(G)){const wide=WIDE.has(p)||/^rate_/.test(p), years=[...new Set(L.map(c=>+c.d.slice(0,4)))].sort();
-    for(const h of Object.keys(BT_H)){if(h==='d0'&&/^earn_/.test(p))continue; const gains=[]; let ups=0;
+  for(const [k,L] of Object.entries(G)){const p=L[0].p, cut=k!==p, wide=WIDE.has(p)||/^rate_/.test(p), years=[...new Set(L.map(c=>+c.d.slice(0,4)))].sort();
+    for(const h of Object.keys(BT_H)){if(h==='d0'&&(cut||/^earn_/.test(p)))continue; const gains=[]; let ups=0;
       for(const y of years){const tr=L.filter(c=>c.d<(y-1)+'-12-01').map(BT_H[h]).filter(v=>v!=null); if(tr.length<minN)continue;
         const s=mst(tr); if(Math.abs(s.t)<tMin)continue; const sg=s.m>0?1:-1;
         for(const c of L)if(+c.d.slice(0,4)===y){const v=BT_H[h](c); if(v!=null){gains.push(sg*v); if(sg>0)ups++}}}
       if(gains.length<minN)continue; const s=mst(gains);
-      (pats[p]=pats[p]||{he:PAT_HE[p]||HIST_HE[p]||p,n:L.length,...(wide?{wide:true}:{})})[h]={n:s.n,up:Math.round(ups/s.n*100),hit:Math.round(gains.filter(v=>v>0).length/s.n*100),avg:r2(s.m),t:r2(s.t)};
+      (pats[k]=pats[k]||{he:PAT_HE[p]||HIST_HE[p]||p,n:L.length,...(wide?{wide:true}:{})})[h]={n:s.n,up:Math.round(ups/s.n*100),hit:Math.round(gains.filter(v=>v>0).length/s.n*100),avg:r2(s.m),t:r2(s.t)};
       if(!wide)all[h].push(...gains)}}
   const tot={}; for(const [h,L] of Object.entries(all))if(L.length){const s=mst(L); tot[h]={n:s.n,hit:Math.round(L.filter(v=>v>0).length/s.n*100),avg:r2(s.m),t:r2(s.t)}}
   return {minN,tMin,cases:Object.values(G).reduce((a,L)=>a+L.length,0),pats,tot};

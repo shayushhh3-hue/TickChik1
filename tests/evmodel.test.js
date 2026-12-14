@@ -176,6 +176,9 @@ test('the patterns tested on the past: learned only from the years before, calle
   for(const h of ['d0','w','m']){const r=(R.pats.board_change||{})[h]; if(r)assert.ok(Math.abs(r.t)<2,'noise called by chance in some year scores as a coin, and its t says so')}
   assert.equal(R.pats.cyber,undefined,'no look ahead: a year is never tested by itself');
   assert.ok(R.pats.agreement.m.hit<60&&R.pats.agreement.m.n>=200,'called up from the first years, wrong after the turn: the test shows it');
+  // a cut by the day's own side: learned and called per cut, and never tested on that day
+  const K=patBacktest(cases,{key:c=>c.p+'|'+(c.ar[0]>=0?'up':'dn')});
+  assert.ok(K.pats['bankruptcy|up'].m.hit>85&&K.pats['bankruptcy|dn'].m.up===0); assert.equal(K.pats['bankruptcy|up'].d0,undefined); assert.equal(K.pats['bankruptcy|up'].he,'פשיטת רגל או הסדר נושים');
   const E=patBacktest(Array.from({length:200},(_,i)=>({p:'earn_up',d:(2015+i%10)+'-03-15',sd:1,ar:[3,...Array.from({length:20},(_,k)=>0.2+(i+k)%3*0.01)]})));
   assert.equal(E.pats.earn_up.d0,undefined,"a report's side is its own day: that day is no test"); assert.equal(E.pats.earn_up.w.hit,100);
   const F=patBacktest(Array.from({length:200},(_,i)=>({p:'rate_cut',d:(2000+i%10)+'-03-15',sd:1,ar:Array.from({length:21},(_,k)=>0.2+(i+k)%3*0.01)})));
