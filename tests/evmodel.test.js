@@ -4,7 +4,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Store} from '../server/store.js';
-import {anchorDay, arPath, durationOf, halfLife, patOf, cleanPat, cleanWho, modelBook, attachOf, durOf, srcKindOf, volOf, PATTERNS, PAT_HE} from '../server/evmodel.js';
+import {anchorDay, arPath, durationOf, halfLife, patOf, cleanPat, cleanWho, modelBook, patBacktest, attachOf, durOf, srcKindOf, volOf, PATTERNS, PAT_HE} from '../server/evmodel.js';
 import {intraMove, intraTask, intraKey, INTRA_DOC} from '../server/intraday.js';
 import {cleanX, newsPrompt, newsArchive, arcOutcomes, newsScore, ARC} from '../server/newsx.js';
 
@@ -158,4 +158,26 @@ test('7.12 the history of events: filings and the Fed into cases, the book by si
   const s2=new Store(':memory:'); s2.setDoc('research/secmap',{map:{AAA:1},updatedAt:now.toISOString()});
   const st2=await evhistTask(s2,{fetch:async u=>u.includes('/chart/AAA')?{ok:false,status:429}:u.includes('efts')?J({hits:{hits:[]}}):f(u),now,syms:['AAA'],pause:0});
   assert.equal(st2.fail,1); assert.equal(s2.getDoc(HIST+'/AAA').exists,false); assert.equal(st2.left,1);
+});
+
+test('the patterns tested on the past: learned only from the years before, called only when clear', () => {
+  // a seeded noise, so the test is the same every run
+  let x=7; const rnd=()=>{x=(x*1103515245+12345)%2147483648; return x/2147483648-0.5};
+  const mk=(p,y,i,drift)=>({p,d:y+'-'+String(1+i%12).padStart(2,'0')+'-15',sd:1,ar:Array.from({length:21},(_,k)=>(k?drift(y):0)+rnd()*2)});
+  const cases=[];
+  for(let y=2015;y<=2024;y++)for(let i=0;i<40;i++){
+    cases.push(mk('bankruptcy',y,i,()=>-0.3));                 // drifts down every year
+    cases.push(mk('board_change',y,i,()=>0));                  // noise: never called
+    cases.push(mk('agreement',y,i,yy=>yy<2020?0.3:-0.3))}      // turned over in 2020: the past misleads
+  for(let i=0;i<40;i++)cases.push(mk('cyber',2024,i,()=>-0.3));   // one year only: nothing before it to learn from
+  const R=patBacktest(cases);
+  assert.equal(R.cases,cases.length);
+  assert.equal(R.pats.bankruptcy.m.n,360,'nine tested years; the first year only teaches'); assert.equal(R.pats.bankruptcy.m.up,0,'called down'); assert.ok(R.pats.bankruptcy.m.hit>85&&R.pats.bankruptcy.m.avg>5&&R.pats.bankruptcy.m.t>10);
+  for(const h of ['d0','w','m']){const r=(R.pats.board_change||{})[h]; if(r)assert.ok(Math.abs(r.t)<2,'noise called by chance in some year scores as a coin, and its t says so')}
+  assert.equal(R.pats.cyber,undefined,'no look ahead: a year is never tested by itself');
+  assert.ok(R.pats.agreement.m.hit<60&&R.pats.agreement.m.n>=200,'called up from the first years, wrong after the turn: the test shows it');
+  const E=patBacktest(Array.from({length:200},(_,i)=>({p:'earn_up',d:(2015+i%10)+'-03-15',sd:1,ar:[3,...Array.from({length:20},(_,k)=>0.2+(i+k)%3*0.01)]})));
+  assert.equal(E.pats.earn_up.d0,undefined,"a report's side is its own day: that day is no test"); assert.equal(E.pats.earn_up.w.hit,100);
+  const F=patBacktest(Array.from({length:200},(_,i)=>({p:'rate_cut',d:(2000+i%10)+'-03-15',sd:1,ar:Array.from({length:21},(_,k)=>0.2+(i+k)%3*0.01)})));
+  assert.ok(F.pats.rate_cut.wide&&F.pats.rate_cut.m.n&&!F.tot.m,'the whole market is kept out of the total');
 });

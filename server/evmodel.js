@@ -145,14 +145,42 @@ export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='res
     if(pat&&WIDE.has(pat)&&!direct.length){const il=(it.regions||[]).length===1&&it.regions[0]==='israel', bk=il?'IDX:TA125':'IDX:SPX', day=anchorDay(it.at,il), key=(it.ev||it.id)+'|'+bk+'|'+day;
       if(day&&!seen.has(key)){seen.add(key); put(pat,arPath(cl(bk),null,day,{post}))}}}
   // 7.12: the history of events (server/evhist.js): cases measured the same way, from the companies' filings and the Fed
-  let past=0; for(const r of store.listDocs(hist))for(const c of ((r.data||{}).cases||[]))if(c&&c.p&&c.sd>0&&Array.isArray(c.ar)&&c.ar.length){put(c.p,c); past++; if(!first||c.d<first)first=c.d}
+  let past=0; const PC=[]; for(const r of store.listDocs(hist))for(const c of ((r.data||{}).cases||[]))if(c&&c.p&&c.sd>0&&Array.isArray(c.ar)&&c.ar.length){put(c.p,c); PC.push(c); past++; if(!first||c.d<first)first=c.d}
   const pats={}; for(const [k,L] of Object.entries(G)){if(L.length<minN)continue;
     const z=[]; for(let i=0;i<=post;i++){const W=L.filter(P=>P.ar[i]!=null); if(W.length<minN)break; z.push(r2(W.reduce((t,P)=>t+Math.abs(P.ar[i])/P.sd,0)/W.length))}
     const W5=L.filter(P=>P.ar.length>=5), W20=L.filter(P=>P.ar.length>=20), avg=(W,f)=>W.length?r2(W.reduce((t,P)=>t+f(P),0)/W.length):null, car=n=>P=>P.ar.slice(0,n).reduce((t,v)=>t+v,0);
     pats[k]={he:PAT_HE[k]||HIST_HE[k]||k,n:L.length,z0:z[0],up:Math.round(L.filter(P=>P.ar[0]>0).length/L.length*100),ar1:avg(L,P=>P.ar[0]),...(W5.length>=minN?{n5:W5.length,car5:avg(W5,car(5))}:{}),
       ...(W20.length>=minN?{n20:W20.length,car20:avg(W20,car(20))}:{}),hl:halfLife(z.slice(0,11)),days:Math.min(10,z.length-1),wide:WIDE.has(k),...(PAT_DIR[k]?{dir:PAT_DIR[k]}:{})}}
   const att={}; for(const [k,L] of Object.entries(A))if(L.length>=minAtt)att[k]={n:L.length,z:r2(med(L))};
-  return {at:now.toISOString(),since:first||null,cases:cases+past,past,minN,pats,att};
+  return {at:now.toISOString(),since:first||null,cases:cases+past,past,minN,pats,att,...(past?{bt:patBacktest(PC)}:{})};   // 14.12: the patterns tested on the past (below)
+}
+
+// ---- 14.12 (the owner: "צריך לבחון את המודל על העתיד ולהבין אם הוא מדייק"): the patterns tested on the past, walking
+// forward. For every year, the direction of each pattern is learned ONLY from the cases that ended before it (a gap of a
+// month, so no case's twenty days reach into the tested year), and called only when it is clear (the average beyond two
+// of its own standard errors, from `minN` cases); then every case of that year is a call: right when it went the way
+// called. Three ranges: the event's day (`d0`; not for a quarterly report, whose side IS that day's move), the five
+// trading days after it (`w`), the twenty after it (`m`); both start the day AFTER the event, when it is already known.
+// `up`: of 100 calls, how many were called up; `hit`: how many went the way called; `avg`: the average gain that way, in %.
+// `t`: the average gain of the calls in its own standard errors (beyond 2 is unlikely to be chance). A pattern of the
+// whole market is measured by the index's plain return, which rises on most months anyway: kept out of the total.
+// shortcut: cases of one day and of one company are counted as independent, so `t` is somewhat generous; cluster by
+// day before anybody relies on a t between 2 and 3
+const BT_H={d0:P=>P.ar[0], w:P=>P.ar.length>=6?P.ar.slice(1,6).reduce((a,b)=>a+b,0):null, m:P=>P.ar.length>=21?P.ar.slice(1,21).reduce((a,b)=>a+b,0):null};
+const mst=L=>{const n=L.length, m=L.reduce((a,b)=>a+b,0)/n, v=n>1?L.reduce((a,b)=>a+(b-m)*(b-m),0)/(n-1):0; return {n,m,t:v>0?m/Math.sqrt(v/n):0}};
+export function patBacktest(cases,{minN=20,tMin=2}={}){
+  const G={}; for(const c of cases||[])if(c&&c.p&&/^\d{4}-\d\d-\d\d$/.test(c.d||'')&&Array.isArray(c.ar)&&c.ar.length)(G[c.p]=G[c.p]||[]).push(c);
+  const pats={}, all={d0:[],w:[],m:[]};
+  for(const [p,L] of Object.entries(G)){const wide=WIDE.has(p)||/^rate_/.test(p), years=[...new Set(L.map(c=>+c.d.slice(0,4)))].sort();
+    for(const h of Object.keys(BT_H)){if(h==='d0'&&/^earn_/.test(p))continue; const gains=[]; let ups=0;
+      for(const y of years){const tr=L.filter(c=>c.d<(y-1)+'-12-01').map(BT_H[h]).filter(v=>v!=null); if(tr.length<minN)continue;
+        const s=mst(tr); if(Math.abs(s.t)<tMin)continue; const sg=s.m>0?1:-1;
+        for(const c of L)if(+c.d.slice(0,4)===y){const v=BT_H[h](c); if(v!=null){gains.push(sg*v); if(sg>0)ups++}}}
+      if(gains.length<minN)continue; const s=mst(gains);
+      (pats[p]=pats[p]||{he:PAT_HE[p]||HIST_HE[p]||p,n:L.length,...(wide?{wide:true}:{})})[h]={n:s.n,up:Math.round(ups/s.n*100),hit:Math.round(gains.filter(v=>v>0).length/s.n*100),avg:r2(s.m),t:r2(s.t)};
+      if(!wide)all[h].push(...gains)}}
+  const tot={}; for(const [h,L] of Object.entries(all))if(L.length){const s=mst(L); tot[h]={n:s.n,hit:Math.round(L.filter(v=>v>0).length/s.n*100),avg:r2(s.m),t:r2(s.t)}}
+  return {minN,tMin,cases:Object.values(G).reduce((a,L)=>a+L.length,0),pats,tot};
 }
 
 // ---- one event against one asset, for the page: the attachment and the duration, each said with what it rests on ----
