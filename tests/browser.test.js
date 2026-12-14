@@ -4232,7 +4232,7 @@ test('19.11 TikChik WORLD IMPACT (22.11 the correction): four views, one asset a
     let s=await ready(pg);
     // 14.12: the three sizes over the map filter the events everywhere, and bring them back
     {const sh=()=>pg.evaluate(()=>window.__wi.state().shown), n0=await sh(), V=['mega','mid','routine']; for(const v of V)await pg.click('#wiVols [data-wivol="'+v+'"]'); assert.equal(await sh(),0,'the three sizes off leave no event');
-      for(const v of V)await pg.click('#wiVols [data-wivol="'+v+'"]'); assert.equal(await sh(),n0,'and on again, every event is back'); assert.equal((await pg.evaluate(()=>window.__wi.state())).dirty,false,'nothing is left changed')}
+      for(const v of V)await pg.click('#wiVols [data-wivol="'+v+'"]'); assert.equal(await sh(),n0,'and on again, every event is back'); assert.equal((await pg.evaluate(()=>window.__wi.state())).dirty,false,'nothing is left changed')} assert.ok(await pg.locator('#wiPfB .wi-mg').count()>=1,'14.12: a security touched by a mega event says so in its row');
     assert.equal(s.mode,'me'); assert.equal(s.time,'now'); assert.equal(s.assets,12,'every holding'); assert.ok(s.events>=4,JSON.stringify(s));
     t.diagnostic('the globe: '+(s.gFail?'the flat map instead ('+s.gFail+')':'WebGL, '+s.globe.arcs+' lines, '+s.globe.items+' points'));
     assert.ok(['globe','flat'].includes(s.view),'the globe, or without WebGL the flat map in its place: '+s.view); assert.ok(s.globe&&s.globe.items>=12,JSON.stringify(s.globe));
@@ -4243,7 +4243,7 @@ test('19.11 TikChik WORLD IMPACT (22.11 the correction): four views, one asset a
       views:[...document.querySelectorAll('#wi [data-wiview]')].map(b=>b.textContent),reset:document.getElementById('wiReset').hidden,dirty:window.__wi.state().dirty}));
     let E=await evs(pg); for(const k of ['ev:nvda-q3-report','ev:msft-eu-probe','ev:ko-cfo','ev:fed-hold'])assert.ok(E.includes(k),k+' in '+E);
     assert.ok(!E.includes('ev:acme-widget'),'a deal of two companies nobody holds is not the portfolio\'s'); assert.ok(!E.includes('ev:opec-cut'),'22.11: an event of a sector alone, with no relation to a holding, is not shown');
-    assert.match(v.pf,/MSFT\s*2 אירועים נוגעים/,'7.12: the assets the events touch, most first: '+v.pf); assert.match(v.ix,/S&P 500/); assert.doesNotMatch(v.now,/זמן אמת/,'the fixture\'s prices are not live, and are not called so'); assert.equal(v.adm,true,'the owner has the management\'s view');
+    assert.match(v.pf,/MSFT\s*מגה\s*2 אירועים נוגעים · 1 בינוני/,'7.12: the assets the events touch, most first: '+v.pf); assert.match(v.ix,/S&P 500/); assert.doesNotMatch(v.now,/זמן אמת/,'the fixture\'s prices are not live, and are not called so'); assert.equal(v.adm,true,'the owner has the management\'s view');
     assert.deepEqual(v.views,['גלובוס','מפה','רשת','היסטוריה']); assert.equal(v.reset,true,'nothing to put back yet'); assert.equal(v.dirty,false);
     // 24.11 (the owner): the world in regions with their number of events, a press takes the map closer there; the zoom said
     // in numbers; the countries' names only when close
