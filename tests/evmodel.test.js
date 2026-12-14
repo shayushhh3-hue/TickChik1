@@ -4,7 +4,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Store} from '../server/store.js';
-import {anchorDay, arPath, durationOf, halfLife, patOf, cleanPat, cleanWho, modelBook, patBacktest, attachOf, durOf, srcKindOf, volOf, PATTERNS, PAT_HE} from '../server/evmodel.js';
+import {anchorDay, arPath, durationOf, halfLife, patOf, cleanPat, cleanWho, modelBook, patBacktest, patSizeTest, attachOf, durOf, srcKindOf, volOf, PATTERNS, PAT_HE} from '../server/evmodel.js';
 import {intraMove, intraTask, intraKey, INTRA_DOC} from '../server/intraday.js';
 import {cleanX, newsPrompt, newsArchive, arcOutcomes, newsScore, ARC} from '../server/newsx.js';
 
@@ -187,6 +187,12 @@ test('the patterns tested on the past: learned only from the years before, calle
   assert.ok(K.pats['bankruptcy|up'].m.hit>85&&K.pats['bankruptcy|dn'].m.up===0); assert.equal(K.pats['bankruptcy|up'].d0,undefined); assert.equal(K.pats['bankruptcy|up'].he,'פשיטת רגל או הסדר נושים');
   const E=patBacktest(Array.from({length:200},(_,i)=>({p:'earn_up',d:(2015+i%10)+'-03-15',sd:1,ar:[3,...Array.from({length:20},(_,k)=>0.2+(i+k)%3*0.01)]})));
   assert.equal(E.pats.earn_up.d0,undefined,"a report's side is its own day: that day is no test"); assert.equal(E.pats.earn_up.w.hit,100);
+  // the size of the day: a report three usual days large either way, a board change a day like any
+  const Z=[]; for(let y=2015;y<=2024;y++)for(let i=0;i<40;i++){const d=y+'-'+String(1+i%12).padStart(2,'0')+'-15', u=rnd();
+    Z.push({p:u>0?'earn_up':'earn_down',d,sd:2,ar:[u*12,...Array.from({length:20},()=>rnd()*4)]},{p:'board_change',d,sd:2,ar:Array.from({length:21},()=>rnd()*4.6)})}
+  const SZ=patSizeTest(Z); assert.equal(SZ.earn.n,360,'one pattern for a report, whichever its side; the first year only teaches'); assert.equal(SZ.earn_up,undefined);
+  assert.ok(SZ.earn.x>1.8&&SZ.earn.x<2.7&&SZ.earn.cover>70&&SZ.earn.cover<90&&SZ.earn.gain>10&&SZ.earn.x5<1.6,JSON.stringify(SZ.earn));
+  assert.ok(SZ.board_change.x>0.6&&SZ.board_change.x<1.3&&SZ.board_change.big<10&&Math.abs(SZ.board_change.gain)<10,JSON.stringify(SZ.board_change));
   const F=patBacktest(Array.from({length:200},(_,i)=>({p:'rate_cut',d:(2000+i%10)+'-03-15',sd:1,ar:Array.from({length:21},(_,k)=>0.2+(i+k)%3*0.01)})));
   assert.ok(F.pats.rate_cut.wide&&F.pats.rate_cut.m.n&&!F.tot.m,'the whole market is kept out of the total');
 });

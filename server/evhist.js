@@ -144,7 +144,7 @@ export async function evhistTask(store,{fetch:f=globalThis.fetch,now=new Date(),
       else{st.fail++; st.first=st.first||sym+': '+e.message; if(e.status===429||(st.fail>=5&&!st.companies))break}}
     await sleep(pause)}
   // the book again, and its patterns on the open record (no securities in them)
-  if(st.companies||st.fed){const book=modelBook(store,{now}); store.setDoc(BOOK_DOC,book,{silent:true}); store.setDoc(SCORE_DOC,{...(store.getDoc(SCORE_DOC).data||{}),pats:book.pats}); st.pats=Object.keys(book.pats).length; st.past=book.past; if(book.bt)st.bt={...book.bt.tot,sur:book.bt.sur}}
+  if(st.companies||st.fed){const book=modelBook(store,{now}); store.setDoc(BOOK_DOC,book,{silent:true}); store.setDoc(SCORE_DOC,{...(store.getDoc(SCORE_DOC).data||{}),pats:book.pats}); st.pats=Object.keys(book.pats).length; st.past=book.past; if(book.bt)st.bt={...book.bt.tot,sur:book.bt.sur,size:book.bt.size}}
   st.left=big.filter(s=>stale(s,refreshDays)).length+wide.filter(s=>stale(s,wideDays)).length; st.wide=wide.length; st.found=W.at?'done':Object.keys(W.done).length+' searches';
   log(`event history: ${st.companies} companies, ${st.cases} cases${st.fed?`, the Fed: ${st.fed} rate changes`:''}; ${st.left} companies left (${st.wide} smaller ones with a rare event, their search ${st.found}); ${st.pats??'-'} patterns from ${st.past??'-'} past cases${st.bt?'; tested on the past: '+JSON.stringify(st.bt):''}${st.fail?`; failed ${st.fail}: ${st.first}`:''}`);
   return st}

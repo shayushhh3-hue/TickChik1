@@ -152,7 +152,7 @@ export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='res
     pats[k]={he:PAT_HE[k]||HIST_HE[k]||k,n:L.length,z0:z[0],up:Math.round(L.filter(P=>P.ar[0]>0).length/L.length*100),ar1:avg(L,P=>P.ar[0]),...(W5.length>=minN?{n5:W5.length,car5:avg(W5,car(5))}:{}),
       ...(W20.length>=minN?{n20:W20.length,car20:avg(W20,car(20))}:{}),hl:halfLife(z.slice(0,11)),days:Math.min(10,z.length-1),wide:WIDE.has(k),...(PAT_DIR[k]?{dir:PAT_DIR[k]}:{})}}
   const att={}; for(const [k,L] of Object.entries(A))if(L.length>=minAtt)att[k]={n:L.length,z:r2(med(L))};
-  return {at:now.toISOString(),since:first||null,cases:cases+past,past,minN,pats,att,...(past?{bt:{...patBacktest(PC),sur:patBacktest(PC.filter(c=>c.s),{key:c=>'earn|'+c.s+'|'+(c.ar[0]>=0?'up':'dn')}).pats}}:{})};   // 14.12: the patterns tested on the past (below)
+  return {at:now.toISOString(),since:first||null,cases:cases+past,past,minN,pats,att,...(past?{bt:{...patBacktest(PC),size:patSizeTest(PC),sur:patBacktest(PC.filter(c=>c.s),{key:c=>'earn|'+c.s+'|'+(c.ar[0]>=0?'up':'dn')}).pats}}:{})};   // 14.12: the patterns tested on the past (below)
 }
 
 // ---- 14.12 (the owner: "צריך לבחון את המודל על העתיד ולהבין אם הוא מדייק"): the patterns tested on the past, walking
@@ -187,6 +187,27 @@ export function patBacktest(cases,{minN=20,tMin=2,key=c=>c.p}={}){
   const tot={}; for(const [h,L] of Object.entries(all))if(L.length){const s=mst(L); tot[h]={n:s.n,hit:Math.round(L.filter(v=>v>0).length/s.n*100),avg:r2(s.m),t:r2(s.t)}}
   return {minN,tMin,cases:Object.values(G).reduce((a,L)=>a+L.length,0),pats,tot};
 }
+
+// ---- 14.12 (the owner: "כן, תמשיך ל-4"): the SIZE of the event's day said in advance, tested the same way. For every year,
+// from the cases that ended before it: the pattern's usual size (the median, in the share's own usual days) and the range
+// eight of ten of its days fell in (signed); then on that year's cases: `x` how many usual days the day really was (the
+// median; a usual day's own median is 0.67 of its spread, so 1 is "a day like any"), `big` of 100 beyond two usual days,
+// `cover` of 100 inside the range said (80 is a range that keeps its word), `gain` how much closer the size said was than
+// "a usual day", in percent, and `x5` the same `x` for the five days after. A quarterly report is one pattern here (its
+// side is not known before). Found on the first run (21,458 cases): a report's day is 3.1 usual days, half of them beyond
+// two, the range held 81 of 100, and by the days after it is a usual share again; every other kind of filing is a day
+// like any (0.7 to 1.3)
+const NORM_MED=0.674, qt=(L,q)=>{const S=L.slice().sort((a,b)=>a-b); return S[Math.min(S.length-1,Math.floor(q*S.length))]};
+export function patSizeTest(cases,{minN=20}={}){
+  const G={}; for(const c of cases||[])if(c&&c.p&&c.sd>0&&/^\d{4}-\d\d-\d\d$/.test(c.d||'')&&Array.isArray(c.ar)&&c.ar.length){const p=/^earn_/.test(c.p)?'earn':c.p; (G[p]=G[p]||[]).push(c)}
+  const out={}, c5=c=>c.ar.length>=6?Math.abs(c.ar.slice(1,6).reduce((a,b)=>a+b,0))/(c.sd*Math.sqrt(5)):null;
+  for(const [p,L] of Object.entries(G)){const T=[];
+    for(const y of [...new Set(L.map(c=>+c.d.slice(0,4)))].sort()){const z=L.filter(c=>c.d<(y-1)+'-12-01').map(c=>c.ar[0]/c.sd); if(z.length<minN)continue;
+      const mz=qt(z.map(Math.abs),0.5), lo=qt(z,0.1), hi=qt(z,0.9);
+      for(const c of L)if(+c.d.slice(0,4)===y){const v=c.ar[0]/c.sd, a=Math.abs(c.ar[0]); T.push({x:Math.abs(v),in:v>=lo&&v<=hi,e:Math.abs(a-mz*c.sd),e0:Math.abs(a-NORM_MED*c.sd),x5:c5(c)})}}
+    if(T.length<minN)continue; const s=f=>T.reduce((t,r)=>t+f(r),0), F=T.map(r=>r.x5).filter(v=>v!=null);
+    out[p]={n:T.length,x:r2(qt(T.map(r=>r.x),0.5)/NORM_MED),big:Math.round(T.filter(r=>r.x>2).length/T.length*100),cover:Math.round(T.filter(r=>r.in).length/T.length*100),gain:Math.round((1-s(r=>r.e)/s(r=>r.e0))*100),...(F.length>=minN?{x5:r2(qt(F,0.5)/NORM_MED)}:{})}}
+  return out}
 
 // ---- one event against one asset, for the page: the attachment and the duration, each said with what it rests on ----
 const lvOf=z=>z>=2?'strong':z>=1.2?'mid':'weak';
