@@ -5443,6 +5443,21 @@ html body [data-pane="ratings"] .panel:has(>#evList)>h3{margin:0;font-size:16px;
 .rt-evx[hidden]{display:none}
 .rt-evx>summary{padding-block:12px;font-weight:600;color:var(--accent-ink);cursor:pointer;border-top:1px solid var(--line)}
 /* research's five tabs on a phone narrower than 390px (they were cut at 360) */
+/* 14.12 (the owner, on the review's proposal: "כן, תבנה"): on the phone the group's screens and the screen's parts were one
+   row that scrolled, the parts first and the chosen screen hidden, so every screen seemed to have tabs of its own. Now two
+   rows: the group's screens on the tray, always the same ones in the same order; the parts of the chosen screen under it,
+   as small pills. Only where a screen has parts: a row with the group's screens alone is as it was */
+@media (max-width:759px){
+  html body .pane>.pgrows:has(>.ptnav:not([hidden]) .chip,>#riskNav:not([hidden]) .chip):not(#_#_#_#_){flex-direction:column!important;align-items:stretch!important;gap:4px!important;padding:4px 4px 8px!important;border-radius:28px!important;overflow:hidden!important;-webkit-mask-image:none!important;mask-image:none!important}   /* both rows on the one tray: under a row that floats alone the page showed through while scrolling */
+  html body .pane>.pgrows:has(>.ptnav:not([hidden]) .chip,>#riskNav:not([hidden]) .chip)>:is(.subtabs,.ptnav,#riskNav):not([hidden]):not(#_#_#_#_){display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none;margin:0!important}
+  html body .pane>.pgrows>:is(.subtabs,.ptnav,#riskNav):not(#_#_#_#_)::-webkit-scrollbar{display:none}
+  html body .pane>.pgrows:has(>.ptnav:not([hidden]) .chip,>#riskNav:not([hidden]) .chip)>.subtabs:not([hidden]):not(#_#_#_#_){gap:4px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+  html body .pane>.pgrows:has(>.ptnav:not([hidden]) .chip,>#riskNav:not([hidden]) .chip)>.subtabs .chip:is([aria-pressed="true"],[aria-selected="true"]):not(#_#_#_#_){display:inline-flex!important}
+  html body .pane>.pgrows>:is(.ptnav,#riskNav):not([hidden]):not(#_#_#_#_){gap:4px!important;padding:0 4px!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+  html body .pane>.pgrows>:is(.ptnav,#riskNav) .chip:not(#_#_#_#_){flex:0 0 auto!important;min-height:36px!important;padding:6px 11px!important;background:var(--accent-soft)!important;color:var(--accent-ink)!important;font-size:13.5px!important;font-weight:500!important;box-shadow:none!important;position:relative}
+  html body .pane>.pgrows>:is(.ptnav,#riskNav) .chip:not(#_#_#_#_)::after{content:"";position:absolute;inset:-4px 0}   /* 36px to the eye, 44px to the finger */
+  html body .pane>.pgrows>:is(.ptnav,#riskNav) .chip:is([aria-pressed="true"],[aria-selected="true"]):not(#_#_#_#_){background:var(--accent)!important;color:#fff!important;font-weight:600!important}
+}
 @media (max-width:389px){html body :is([data-pane="search"],[data-pane="watch"],[data-pane="ratings"],[data-pane="compare"],[data-pane="calendar"])>.pgrows:not(#_#_#_#_#_){gap:2px!important}
   html body :is([data-pane="search"],[data-pane="watch"],[data-pane="ratings"],[data-pane="compare"],[data-pane="calendar"])>.pgrows .chip:not(#_#_#_#_#_){padding-inline:7px!important}}
 </style>
@@ -18079,7 +18094,8 @@ window.__srch={find:q=>findSyms(q),load:loadSymDb,open:openSec};
 const TABS=['overview','alerts','mix','search','fit','plan','forecast','pots','history','reports','ratings','watch','news','risk','state','settings','mine','calendar','journal','compare'];
 // 2.12 (the owner: "5 יעדים, חדשות בסרגל"): five places, every screen in one of them
 const NAVG={overview:['overview','state'],alerts:['alerts'],mine:['mine','mix','risk','history','reports','journal'],plan:['plan','forecast','pots'],news:['news'],search:['search','watch','ratings','compare','calendar'],settings:['settings']};
-const NAVROW={mine:t=>['history','reports','journal'].includes(t)?['mine','mix','risk','history','reports','journal']:['mine','mix','risk','history']};   // דוחות and יומן show beside מבט לאחור only
+const HFAM=['history','reports','journal'];
+const NAVROW={mine:t=>HFAM.includes(t)&&!PHONE.matches?['mine','mix','risk','history','reports','journal']:['mine','mix','risk','history']};   // דוחות and יומן show beside מבט לאחור only
 const SUBL={overview:'סקירה',mine:'אחזקות',mix:'פיזור',calendar:'לוח מסחר',journal:'יומן ההשקעות',compare:'השוואה',news:'חדשות',plan:'מה לעשות בהפקדה הבאה',forecast:'יעד ותרחישים',pots:'חסכונות לפי מטרה',risk:'בקרה וסיכון',state:'מה קורה בתיק',search:'מחקר שוק',fit:'מניות במעקב',ratings:'דירוג',watch:'מניות במעקב',history:'מבט לאחור',reports:'דוחות'};
 const HEADL={alerts:'התראות',mix:'פיזור',news:'חדשות',search:'מחקר שוק',watch:'מניות במעקב',plan:'תוכנית ויעד',history:'מבט לאחור',settings:'הגדרות'};
 const navGroup=t=>{for(const g in NAVG)if(NAVG[g].includes(t))return g;return t};
@@ -18092,7 +18108,7 @@ function subTabs(t){const g=navGroup(t),list=(NAVROW[g]?NAVROW[g](t):NAVG[g])||[
   if(list.length<2){if(row)row.remove(); pageHead(t); return}
   if(!row){row=document.createElement('div');row.className='chips subtabs';row.setAttribute('role','group');row.setAttribute('aria-label','חלקי '+(HEADL[g]||{mine:'התיק'}[g]||g));pane.prepend(row)}
   pageHead(t);
-  const chip=(x,l,pot)=>{const on=x===t&&(pot==null||potSel()===pot); return `<button type="button" class="chip${pot==='new'?' potnew':''}" data-tab="${x}"${pot!=null?` data-pot="${esc(pot)}"`:''} aria-pressed="${on}">${l}</button>`};
+  const chip=(x,l,pot)=>{const on=(x===t||(x==='history'&&HFAM.includes(t)&&PHONE.matches))&&(pot==null||potSel()===pot); return `<button type="button" class="chip${pot==='new'?' potnew':''}" data-tab="${x}"${pot!=null?` data-pot="${esc(pot)}"`:''} aria-pressed="${on}">${l}</button>`};
   // 11.11 (the owner): the savings goals are one tab here ("חסכונות לפי מטרה", opening on "החסכונות שלי"); a goal of its
   // own is a tab inside that page (#potTabs)
   // 7.12 (the owner): the plan's row was cut on a phone (484px of tabs in 358): short names in the row only; the screen's
@@ -18157,7 +18173,17 @@ function ptSet(t,k){const P=PARTS[t]; if(!P)return; if(t==='settings')try{for(co
   let nav=pane.querySelector(':scope>.ptnav,:scope>.pgrows>.ptnav'); if(!nav){nav=document.createElement('div'); nav.className='ptnav'; nav.setAttribute('role','tablist'); nav.setAttribute('aria-label','החלקים של המסך'); const sub=pane.querySelector(':scope>.subtabs,:scope>.pgrows>.subtabs'); sub?sub.after(nav):pane.prepend(nav); try{pageHead(t)}catch(e){}}
   nav.innerHTML=live.map(x=>`<button type="button" class="chip" role="tab" data-pt="${t}:${x}" aria-pressed="${x===k}" aria-selected="${x===k}">${P[x][0]}</button>`).join('');
   let all=false; try{all=localStorage.getItem('tr_pt_all')==='1'}catch(e){}   // every part at once (the page's own tests of each screen)
-  for(const sec of ptSecs(t)){const o=ptOf(t,sec); if(o)sec.classList.toggle('pt-off',!all&&o!==k)}}
+  if(t==='journal'&&PHONE.matches)all=true;   // 14.12: on the phone the journal is one page, the DNA under the entries (its row of two went to make room for the look back's parts)
+  for(const sec of ptSecs(t)){const o=ptOf(t,sec); if(o)sec.classList.toggle('pt-off',!all&&o!==k)}
+  try{histRow(t)}catch(e){}}
+// 14.12: on the phone מבט לאחור, דוחות and יומן share one row of parts under the portfolio's four screens: the look back's
+// four parts, then דוחות and יומן. A part pressed from דוחות or יומן opens the look back on that part
+function histRow(t){if(!HFAM.includes(t)||!PHONE.matches)return; const pane=document.querySelector(`[data-pane="${t}"]`); if(!pane)return;
+  let nav=pane.querySelector(':scope>.ptnav,:scope>.pgrows>.ptnav'); if(!nav){nav=document.createElement('div'); nav.className='ptnav'; nav.setAttribute('role','tablist'); nav.setAttribute('aria-label','החלקים של מבט לאחור'); const sub=pane.querySelector(':scope>.subtabs,:scope>.pgrows>.subtabs'); sub?sub.after(nav):pane.prepend(nav); try{pageHead(t)}catch(e){}}
+  const P=PARTS.history, own=t==='history'?[...nav.querySelectorAll('[data-pt]')].map(b=>b.dataset.pt.split(':')[1]):Object.keys(P), k=PTV.history, b=(a,on,l)=>`<button type="button" class="chip" role="tab" ${a} aria-pressed="${on}" aria-selected="${on}">${l}</button>`;
+  nav.innerHTML=(own.length?own:Object.keys(P)).filter(x=>P[x]).map(x=>b(t==='history'?`data-pt="history:${x}"`:`data-tab="history" data-hpt="${x}"`,t==='history'&&x===k,P[x][0])).join('')+b('data-tab="reports"',t==='reports','דוחות')+b('data-tab="journal"',t==='journal','יומן');
+  chipIntoView(nav)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.ptnav [data-hpt]'); if(!b)return; PTV.history=b.dataset.hpt; try{localStorage.setItem('tr_ptv',JSON.stringify(PTV))}catch(x){}},true);
 // every scroll to a place on these screens (a link from the home steps, a check's "go there") opens its part first
 try{const _siv=Element.prototype.scrollIntoView; Element.prototype.scrollIntoView=function(...a){try{const fd=this.closest&&this.closest('details.pl-fd:not([open])'); if(fd)fd.open=true}catch(e){} try{if(this.closest&&this.closest('.so-off'))for(const x of document.querySelectorAll('.so-off'))x.classList.remove('so-off')}catch(e){} try{ptReveal(this)}catch(e){} try{stReveal(this)}catch(e){} try{revealUp(this)}catch(e){} return _siv.apply(this,a)}}catch(e){}
 function ptReveal(el){if(!el||!el.closest)return; try{plUnfold(el)}catch(e){} {const dp=el.closest('[data-dvp].dv-off'); if(dp)try{dvSet(dp.dataset.dvp.split(' ').find(k=>DVK.includes(k))||'month')}catch(e){}} const pane=el.closest('[data-pane]'); if(!pane)return; const t=pane.dataset.pane; if(!PARTS[t])return; const sec=el.closest('section[aria-labelledby]'); const blk=el.closest('[data-ptid]'), k=blk?ptOf(t,blk):sec?ptOf(t,sec):null; if(k&&PTV[t]!==k)ptSet(t,k)}
@@ -18227,7 +18253,7 @@ function showTab(t,user){const y0=window.scrollY;
   for(const s of document.querySelectorAll('[data-pane]'))s.hidden=s.dataset.pane!==t;
   try{if(t!=='plan'&&t!=='forecast'&&t!=='history')scrShow(t)}catch(e){}   // 5.12: the parts that waited for this screen (those three draw themselves a few lines down)
   if(t!=='mine')try{addPgLeave()}catch(e){}   // 29.11: the add page, once saved, closes when the screen is left
-  try{subTabs(t)}catch(e){} try{if(PARTS[t])ptSet(t,PTV[t])}catch(e){}
+  try{subTabs(t)}catch(e){} try{if(PARTS[t])ptSet(t,PTV[t])}catch(e){} try{if(t==='reports')histRow(t)}catch(e){}
   try{stickH()}catch(e){}
   try{localStorage.setItem('tab',t)}catch(e){}
   if(t==='plan'||t==='forecast'||t==='history'){try{render()}catch(e){} try{if(PARTS[t])ptSet(t,PTV[t])}catch(e){}}   // 5.11: a part filled by the render (the accounts' look back) is offered once it has content
@@ -21938,6 +21964,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-14.2',at:'2026-12-14',k:'change',t:'לשוניות קבועות בתיק ובתוכנית',d:'בטלפון: השורה העליונה תמיד אותה שורה בכל מסכי האזור (אחזקות, פיזור, בקרה וסיכון, מבט לאחור; ובתוכנית: ההפקדה הבאה, יעד ותרחישים, חסכונות). החלקים של המסך שבו אתה נמצאים בשורה שנייה מתחתיה. דוחות ויומן נמצאים עכשיו בשורה של "מבט לאחור", וטביעת האצבע (DNA) מופיעה ביומן, מתחת לרשומות.',go:'hist'},
   {v:'2026-12-14.1',at:'2026-12-14',k:'fix',t:'סדר במסכים: יעד, לוח מסחר, דירוג ומעקב',d:'בטלפון: ב"היעד שלי" השווי אחרי מס והרווח נטו כתובים פעם אחת, בכרטיס העליון. בלוח המסחר וב"פרופיל התיק" הטקסט כבר לא נוגע בקצה הכרטיס. במעקב, שם ארוך באנגלית נחתך בסופו ולא בתחילתו. שדה החיפוש ושדות היומן גבוהים יותר, נוח ללחיצה.',go:'goal'},
   {v:'2026-12-13.3',at:'2026-12-13',k:'fix',t:'תאריך ברור מתחת לגרף',d:'"מאז סוף נוב׳ 26" נקרא כמו 26 בנובמבר. עכשיו השנה כתובה במלואה: "מאז סוף נוב׳ 2026".',go:'ov'},
   {v:'2026-12-13.2',at:'2026-12-13',k:'change',t:'פחות כפילויות: רשימת "לעשות", הרווח, התפריט והבית',d:'ב"דברים לעשות" נשארו רק הכללים והתוכנית; החדשות במסך החדשות. כשחסר מחיר קנייה לחלק מהניירות, כתוב ליד הרווח על כמה ניירות הוא. בטלפון התפריט לא חוזר על ארבעת המסכים שבסרגל התחתון. בבית, החצים עברו מהגרף אל ליד השווי, והסימן "!" ירד מהכרטיס.',go:'ov'},

@@ -2172,7 +2172,7 @@ test('1.11 the journal: a trade from the statement written up with its reason, a
   const D=await rtData(); await rtSet(D); store.deleteDoc('journal/main');
   const {ctx,pg}=await open(390);
   try{
-    await tab(pg,'history'); await pg.waitForTimeout(300); await pg.evaluate(()=>document.querySelector('[data-pane="history"] .subtabs [data-tab="journal"]').click()); await pg.waitForTimeout(500);
+    await tab(pg,'history'); await pg.waitForTimeout(300); await pg.evaluate(()=>document.querySelector('[data-pane="history"] .pgrows [data-tab="journal"]').click()); await pg.waitForTimeout(500);
     const read=()=>pg.evaluate(()=>({page:document.body.dataset.page,txt:document.getElementById('jrnBox').innerText.replace(/\s+/g,' '),n:document.querySelectorAll('#jrnBox .jrn-e').length,ox:document.documentElement.scrollWidth>innerWidth+1,inWrap:!!document.getElementById('jrnBox').closest('.wrap')}));
     let r=await read(); assert.equal(r.page,'journal'); assert.ok(r.inWrap); assert.equal(r.ox,false,'no sideways scroll'); assert.match(r.txt,/היומן ריק/); assert.match(r.txt,/תנועות מהדוחות שעוד לא ביומן \(1\)/); assert.match(r.txt,/קנייה MSFT 2 יח׳ ב-470/);
     // the trade from the statement: the form is filled, the reason is the person's
@@ -2247,7 +2247,7 @@ test('1.11 the comparison: two to four securities side by side, the same figures
 
 test('1.11 the investor DNA: eight areas of facts from the holdings, the statements, the journal and the theses; the stated profile against the numbers; צ׳יקו carries a brief with every question',T,async t=>{
   if(skip())return t.skip('no browser');
-  const {ctx,pg}=await open(390); await tab(pg,'history'); await pg.waitForTimeout(300); await pg.evaluate(()=>document.querySelector('[data-pane="history"] .subtabs [data-tab="journal"]').click()); await pg.waitForTimeout(800);
+  const {ctx,pg}=await open(390); await tab(pg,'history'); await pg.waitForTimeout(300); await pg.evaluate(()=>document.querySelector('[data-pane="history"] .pgrows [data-tab="journal"]').click()); await pg.waitForTimeout(800);
   if(process.env.SHOT)await pg.locator('#dnaSec').screenshot({path:process.env.SHOT});
   const r=await pg.evaluate(()=>({cards:[...document.querySelectorAll('#dnaBox .dna-c')].map(c=>({h:c.querySelector('h3').textContent,txt:c.innerText.replace(/\s+/g,' ')})),ox:document.documentElement.scrollWidth>innerWidth+1,person:window.__person(),focus:window.__focus('dna')}));
   assert.equal(r.ox,false,'no sideways scroll'); assert.deepEqual(r.cards.map(c=>c.h),['סוגי חברות','ענפים','רמת הסיכון בפועל','אופק ההשקעה','דפוסי קנייה ומכירה','תגובה לירידות','התאמה בין ההחלטות למטרות','שינויים לאורך זמן']);
@@ -3188,7 +3188,7 @@ test('4.11 the long screens in parts: one part at a time, the choice kept, a lin
   assert.deepEqual(f.chips,['היעד שלי','תרחישים','דיבידנדים','מחשבונים']); assert.ok(f.h<5000,'the goal screen on a phone: '+f.h);
   await pg.click('[data-pane="forecast"] .ptnav [data-pt="forecast:calc"]'); await pg.evaluate(()=>document.getElementById('inGoal').scrollIntoView()); await pg.waitForTimeout(200);
   assert.equal(await pg.evaluate(()=>!!document.getElementById('inGoal').offsetParent),true,'a scroll to a field opens its part');
-  await tab(pg,'history'); await pg.waitForTimeout(300); assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('[data-pane="history"] .ptnav .chip')].map(c=>c.textContent)),['מבט מהיר','לאורך זמן','עמלות ומס','לפי חשבון']);
+  await tab(pg,'history'); await pg.waitForTimeout(300); assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('[data-pane="history"] .ptnav .chip')].map(c=>c.textContent)),['מבט מהיר','לאורך זמן','עמלות ומס','לפי חשבון','דוחות','יומן']);   // 14.12: the look back's row of parts holds דוחות and יומן too on a phone
   // 5.11: the accounts' look back is its own part, not under each of the others
   {const v=await pg.evaluate(()=>{const b=document.getElementById('backWrap'), on=()=>!!b.offsetParent&&b.getBoundingClientRect().height>0, out=[]; for(const k of ['quick','time','cost','acct']){document.querySelector(`[data-pt="history:${k}"]`).click(); out.push(on())} return out});
     assert.deepEqual(v,[false,false,false,true])}
@@ -3257,9 +3257,11 @@ test('5.11 the crowded screens in parts like the control screen: the deposit pla
   // the journal
   await tab(pg,'journal'); await pg.waitForTimeout(500);
   const j=()=>pg.evaluate(()=>[!!document.getElementById('jrnBox').offsetParent,!!document.getElementById('dnaBox').offsetParent,[...document.querySelectorAll('[data-pane="journal"] .ptnav [data-pt]')].map(b=>b.textContent).join('|')]);
-  assert.deepEqual(await j(),[true,false,'היומן שלי|טביעת האצבע שלי (DNA)']);
-  await pg.click('[data-pt="journal:dna"]'); assert.deepEqual((await j()).slice(0,2),[false,true]);
-  await pg.evaluate(()=>document.getElementById('jrnBox').scrollIntoView()); assert.deepEqual((await j()).slice(0,2),[true,false]);
+  // 14.12 (the owner, the tabs' proposal): on the phone the journal is one page, the DNA under the entries; its row holds the look back's parts
+  assert.deepEqual(await j(),[true,true,'']);
+  assert.deepEqual(await pg.evaluate(()=>[[...document.querySelectorAll('[data-pane="journal"] .subtabs .chip')].map(c=>(c.getAttribute('aria-pressed')==='true'?'*':'')+c.textContent).join('|'),[...document.querySelectorAll('[data-pane="journal"] .ptnav .chip')].map(c=>(c.getAttribute('aria-pressed')==='true'?'*':'')+c.textContent).join('|')]),['אחזקות|פיזור|בקרה וסיכון|*מבט לאחור','מבט מהיר|לאורך זמן|עמלות ומס|לפי חשבון|דוחות|*יומן']);
+  await pg.click('[data-pane="journal"] .ptnav [data-hpt="cost"]'); await pg.waitForTimeout(500);
+  assert.deepEqual(await pg.evaluate(()=>[document.body.dataset.page,[...document.querySelectorAll('[data-pane="history"] .ptnav [aria-pressed="true"]')].map(c=>c.textContent).join('|')]),['history','עמלות ומס'],'a part pressed from the journal opens the look back on it');
   assert.equal(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'no sideways scroll');
   assert.deepEqual(pg.errs,[]); await ctx.close();
 });
@@ -3691,7 +3693,7 @@ test('9.11 a security\'s page: "לקנייה" / "למכירה" open a small box 
     // 24.11: the month's row in the monthly table says the sale
     assert.match(await pg.evaluate(()=>document.querySelector('#monRows tr').textContent.replace(/s+/g,' ')),/מכירה: ?MSFT 1 יח׳/,'the sale under its month');
     // 24.11: and both wait in the journal for their reason
-    await pg.evaluate(()=>document.querySelector('[data-pane="history"] .subtabs [data-tab="journal"]').click()); await pg.waitForTimeout(600);
+    await pg.evaluate(()=>document.querySelector('[data-pane="history"] .pgrows [data-tab="journal"]').click()); await pg.waitForTimeout(600);
     const jr=await pg.evaluate(()=>document.getElementById('jrnBox').textContent.replace(/s+/g,' '));
     assert.match(jr,/תנועות שעוד לא ביומן \(\d+\)/); assert.match(jr,/מכירה MSFT 1 יח׳/,'the sale waits: '+jr.slice(0,300)); assert.match(jr,/קנייה TSLA 2 יח׳/);
     assert.deepEqual(pg.errs,[]); await ctx.close();
@@ -3708,7 +3710,7 @@ test('9.11 the tabs at the top of a screen follow the scroll (home: a thin row);
     assert.ok(h.h===0,'9.11: on the phone\'s home the four actions are gone (the bar below leads to the screens): '+JSON.stringify(h));
     await tab(pg,'history'); await pg.waitForTimeout(600); await pg.evaluate(()=>window.scrollTo(0,2200)); await pg.waitForTimeout(400);
     const r=await pg.evaluate(()=>{const p=document.querySelector('[data-pane="history"]'), g=p.querySelector(':scope>.pgrows').getBoundingClientRect(), s=p.querySelector(':scope>.pgrows>.subtabs').getBoundingClientRect(), n=p.querySelector(':scope>.pgrows>.ptnav').getBoundingClientRect(); return {g:g.top,s:s.top,sb:s.bottom,n:n.top,y:scrollY}});
-    assert.ok(r.y>1000&&r.g>=-1&&r.g<12&&r.s>=0&&r.s<12,'the screens row at the top (11.11: the opening card\'s foot stays; 7.12: its tray floats 8px under the edge): '+JSON.stringify(r)); assert.ok(r.n>=r.sb-1&&r.n<r.sb+12,'the parts row right under it: '+JSON.stringify(r));
+    assert.ok(r.y>1000&&r.g>=-1&&r.g<12&&r.s>=0&&r.s<16,'the screens row at the top (11.11: the opening card\'s foot stays; 7.12: its tray floats 8px under the edge): '+JSON.stringify(r)); assert.ok(r.n>=r.sb-1&&r.n<r.sb+12,'the parts row right under it: '+JSON.stringify(r));
     await pg.reload(); await pg.waitForFunction(()=>document.body.dataset.page==='history',null,{timeout:30000});
     const p2=await ctx.newPage(); await p2.goto(U); await p2.waitForFunction(()=>!!document.body.dataset.page,null,{timeout:30000});
     assert.equal(await p2.evaluate(()=>document.body.dataset.page),'overview','another open: home again');
@@ -3750,7 +3752,7 @@ test('9.11 the control said short: a finding is its subject as a title and one s
     assert.ok(d.all>0&&d.empty===0&&d.tod&&!d.x,JSON.stringify(d));
     await pg.evaluate(()=>window.scrollTo(0,1800)); await pg.waitForTimeout(400);
     const s=await pg.evaluate(()=>{const p=document.querySelector('[data-pane="risk"]'), g=p.querySelector(':scope>.pgrows').getBoundingClientRect(), a=p.querySelector(':scope>.pgrows>.subtabs').getBoundingClientRect(), b=document.getElementById('riskNav').getBoundingClientRect(); return {a:a.bottom,b:b.top,at:a.top,g:g.top}});
-    assert.ok(Math.abs(s.g)<2&&s.at<12&&s.b>=s.a-1,'the parts row under the screens row, not over it: '+JSON.stringify(s));
+    assert.ok(s.g>=-1&&s.g<12&&s.at<16&&s.b>=s.a-1,'the parts row under the screens row, not over it: '+JSON.stringify(s));
     const P0=store.getDoc('alerts/pulse'); const sym=store.getDoc('portfolio/main').data.positions[0].sym;
     store.setDoc('alerts/pulse',{...(P0.exists?P0.data:{}),items:[...((P0.exists&&P0.data.items)||[]),{k:'ev:zz-ctl',kind:'news',lv:'crit',title:'ידיעת בדיקה לבקרה',at:new Date().toISOString(),holds:[{sym,link:'direct',w:10,dir:'neg'}],dir:'neg',relWhy:'x'}]});
     try{await pg.reload(); await pg.waitForFunction(()=>!!document.querySelector('#desk [data-anav="pl:ev:zz-ctl"]'),null,{timeout:30000});
