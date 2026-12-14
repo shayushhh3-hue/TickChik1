@@ -132,7 +132,7 @@ test('7.12 the history of events: filings and the Fed into cases, the book by si
   const chart=c=>({chart:{result:[{meta:{gmtoffset:0},timestamp:D.map(d=>Math.floor(d.getTime()/1000)),indicators:{quote:[{close:c}]}}]}});
   const fed='d,v\n'+Array.from({length:22},(_,i)=>`${iso[300+i*150]},${i%2?5:5.25}`).join('\n');
   const at=i=>iso[i]+'T15:00:00.000Z';
-  const sub={filings:{recent:{form:['8-K','8-K','SC 13D','SC 13D','4','8-K'],items:['2.02,9.01','1.05','','','','3.01'],accessionNumber:['a1','a2','a3','a4','a5','a6'],acceptanceDateTime:[at(5000),at(5050),at(5100),at(5100),at(5100),at(5150)],
+  const sub={sic:'3674',filings:{recent:{form:['8-K','8-K','SC 13D','SC 13D','4','8-K'],items:['2.02,9.01','1.05','','','','3.01'],accessionNumber:['a1','a2','a3','a4','a5','a6'],acceptanceDateTime:[at(5000),at(5050),at(5100),at(5100),at(5100),at(5150)],
     filingDate:[iso[5000],iso[5050],iso[5100],iso[5100],iso[5100],iso[5150]]}}};
   // sixteen quarters of earnings per share, the last ending a month before the report: steady, then a jump (and a later
   // restatement of it, which the day did not know)
@@ -148,6 +148,7 @@ test('7.12 the history of events: filings and the Fed into cases, the book by si
   const st=await evhistTask(s,{fetch:f,now,syms:['AAA','ZZZ'],pause:0});
   assert.equal(st.companies,2); assert.equal(st.fed,21); assert.equal(st.left,0,'a company with no SEC number, or no prices, is not asked again for months');
   assert.equal(st.wide,2); assert.equal(st.gone,1); assert.equal(s.getDoc(HIST+'/GONE').data.why,'no prices'); assert.ok(s.getDoc(HIST+'/_wide').data.at,'every search done');
+  assert.equal(s.getDoc(HIST+'/AAA').data.sic,'3674','the industry is kept, for the links between companies');
   const C=s.getDoc(HIST+'/AAA').data.cases; assert.deepEqual(C.map(c=>c.p),['earn_up','cyber','activist','listing_move'],'the 13D about another company is left out; a large company: a listing notice is a move');
   assert.deepEqual(s.getDoc(HIST+'/SML').data.cases.map(c=>c.p),['cyber','delisting'],'a smaller company: the rare patterns alone, and its listing notice is a warning');
   assert.equal(C[0].ar[0],6.5,'six percent on a day the index lost half of one'); assert.equal(C[0].ar.length,21); assert.equal(C[0].s,'hi','the report carries its surprise'); assert.equal(C[1].s,undefined);
