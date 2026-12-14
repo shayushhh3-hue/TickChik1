@@ -8043,7 +8043,8 @@ function alertsOf(m){
   if(+R.usdCap>0&&m.total>0&&m.usdPct>+R.usdCap){A.push(['crit','מטבע',`החשיפה לדולר היא ${pct(m.usdPct)} מהתיק, מעל התקרה של ${pct(+R.usdCap,0)} שקבעת.`,['דולר']]);const u=A[A.length-1];
     u.why={src:'rule',rows:[['הכלל שלך',`עד ${nn(pct(+R.usdCap,0))} מהתיק בדולרים`],['בפועל',`${nn(pct(m.usdPct))} · ${nn(ils(m.usdPct/100*m.total))}`],['שער הדולר',nn(Q.usdIls.toFixed(3))]],tab:'settings',tl:'לשנות את התקרה'};u.each=[{key:'usd:cap',text:u[2]}]}
   const tsum=Object.values(S.targets).reduce((s,x)=>s+(+x||0),0);
-  if(tsum>0) for(const k in GROUPS){const d=m.groups[k].w-(+S.targets[k]||0); if(Math.abs(d)>=R.drift){A.push(['warn','סטייה',`${GROUPS[k]} ${d>0?'מעל':'מתחת'} ליעד ב-${Math.abs(d).toFixed(1)} נקודות אחוז (${ils(Math.abs(d)/100*m.total)}).`,[GROUPS[k]]]);A[A.length-1].why=whyDrift(k,d,m)}}
+  if(tsum>0) for(const k in GROUPS){const d=m.groups[k].w-(+S.targets[k]||0); if(d>0&&k!=='cash'&&!(k==='etf'||k==='il')&&m.groups[k].w>R.maxGroup)continue;   /* 14.12: a group over its ceiling already has its "ריכוז" alert; "מעל ליעד" beside it said the same thing twice */
+    if(Math.abs(d)>=R.drift){A.push(['warn','סטייה',`${GROUPS[k]} ${d>0?'מעל':'מתחת'} ליעד ב-${Math.abs(d).toFixed(1)} נקודות אחוז (${ils(Math.abs(d)/100*m.total)}).`,[GROUPS[k]]]);A[A.length-1].why=whyDrift(k,d,m)}}
   try{const H=planHoldAsk(), L=[...H.add.map(x=>`קנית ${lab(x.sym)}`),...H.drop.map(x=>`מכרת את ${lab(x.sym)}`)]; if(L.length){
     A.push(['warn','תוכנית',`${L.join(', ')}. ${H.add.length&&H.drop.length?'להוסיף או להוריד מתוכנית ההפקדה?':H.add.length?'להוסיף לתוכנית ההפקדה?':'להוריד מתוכנית ההפקדה?'}`,[...H.add,...H.drop].map(x=>lab(x.sym))]);
     const u=A[A.length-1]; u.why={src:'plan',rows:[...H.add.map(x=>[lab(x.sym),'בתיק, ולא באף מסלול של התוכנית']),...H.drop.map(x=>[lab(x.sym),`נמכר, ועדיין בתור של מסלול ה${trkHe(x.trk)}`])],tab:'plan',tl:'לתוכנית ההפקדה'};
@@ -13488,7 +13489,7 @@ function renderCompass(pts,e,unreal){
   const box=$('goalCompass'); if(!box)return; const goal=Math.max(0,+S.goal||0), yrs=+S.years||0, rate=+S.ratePct||0, mo=MTOT(), start=pts[0].val, tr=Math.max(0,+S.taxPct||0)/100;
   const L=pots(), potH=L.length?`<div class="cmp-pots"><h4>חסכונות לפי מטרה</h4><ul>${L.map(pt=>{let V=null; try{V=potValue(pt)}catch(x){} if(!V)return ''; const gap=V.tgt?Math.max(0,V.tgt-V.total):null;
     return `<li><b>${esc(pt.name||'חיסכון')}</b>: ${ils(V.total)}${V.tgt?` מתוך ${ils(V.tgt)} (${pct(V.pctT||0,0)})${gap?`, חסר ${ils(gap)}`:', ביעד'}`:' (בלי יעד)'}${pt.date?` · עד ${potDayTxt(pt.date)}`:''}${V.atDate!=null?` · לפי ההנחות: ${ils(V.atDate)} במועד`:''} <button type="button" class="lnk" data-tab="pots" data-pot="${esc(pt.id)}">לפתוח</button></li>`}).join('')}</ul></div>`:'';
-  if(!goal){box.hidden=false; box.innerHTML=`<h3>מצפן המטרות</h3><p class="note keep" style="margin:0">קבע יעד למעלה ("היעד שלי, אחרי מס") כדי לראות כמה ממנו כבר יש ומה הפער.</p>${potH}`; return}
+  if(!goal){box.hidden=!potH; box.innerHTML=potH?`<h3>מצפן המטרות</h3>${potH}`:''; return}   /* 14.12: "עוד לא קבעת יעד" is said once, in the goal's card */
   const netNow=start-Math.max(0,+(EXPM&&EXPM.pnl)||0)*tr, pNow=Math.max(0,Math.min(100,netNow/goal*100)), end=e.net, gap=goal-end, k=goalMonths(start,mo,rate,unreal,goal), need=needMonthly(start,yrs,rate,unreal,goal);
   const plus=(d)=>{const r=Math.pow(1+rate/100,1/12)-1; let v=0; for(let i=1;i<=yrs*12;i++)v=v*(1+r)+d; return v*(1-tr)};
   box.hidden=false; box.innerHTML=`<h3>מצפן המטרות</h3>
@@ -21964,6 +21965,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-14.3',at:'2026-12-14',k:'fix',t:'חריגה אחת, התראה אחת',d:'קבוצה שעברה את התקרה שלה הופיעה פעמיים בבקרה ובהתראות: פעם כ"ריכוז" ופעם כ"סטייה" מהיעד. עכשיו היא מופיעה פעם אחת, כריכוז. ב"יעד ותרחישים", כשעוד אין יעד, זה כתוב פעם אחת ולא גם ב"מצפן המטרות".',go:'risk'},
   {v:'2026-12-14.2',at:'2026-12-14',k:'change',t:'לשוניות קבועות בתיק ובתוכנית',d:'בטלפון: השורה העליונה תמיד אותה שורה בכל מסכי האזור (אחזקות, פיזור, בקרה וסיכון, מבט לאחור; ובתוכנית: ההפקדה הבאה, יעד ותרחישים, חסכונות). החלקים של המסך שבו אתה נמצאים בשורה שנייה מתחתיה. דוחות ויומן נמצאים עכשיו בשורה של "מבט לאחור", וטביעת האצבע (DNA) מופיעה ביומן, מתחת לרשומות.',go:'hist'},
   {v:'2026-12-14.1',at:'2026-12-14',k:'fix',t:'סדר במסכים: יעד, לוח מסחר, דירוג ומעקב',d:'בטלפון: ב"היעד שלי" השווי אחרי מס והרווח נטו כתובים פעם אחת, בכרטיס העליון. בלוח המסחר וב"פרופיל התיק" הטקסט כבר לא נוגע בקצה הכרטיס. במעקב, שם ארוך באנגלית נחתך בסופו ולא בתחילתו. שדה החיפוש ושדות היומן גבוהים יותר, נוח ללחיצה.',go:'goal'},
   {v:'2026-12-13.3',at:'2026-12-13',k:'fix',t:'תאריך ברור מתחת לגרף',d:'"מאז סוף נוב׳ 26" נקרא כמו 26 בנובמבר. עכשיו השנה כתובה במלואה: "מאז סוף נוב׳ 2026".',go:'ov'},

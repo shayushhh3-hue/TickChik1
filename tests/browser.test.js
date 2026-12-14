@@ -368,7 +368,7 @@ test('the simple home: one to-do list, the prices\' trust mark, the same total i
       assert.ok(!r.cats.some(c=>['ריכוז','סטייה','ירידה','מטבע','נעים יחד','חפיפה'].includes(c)),'no rule alerts on the home page: '+JSON.stringify(r.cats));
       const ctl=await pg.evaluate(()=>{const b=document.querySelector('#tab_risk');   /* 10.11: בקרה left the bottom bar for התראות; its count is on its item in the menu */ return {n:b.querySelector('.bbadge')?.textContent,lbl:b.getAttribute('aria-description'),chip:!document.getElementById('kStatus').hidden,
         order:[...document.querySelector('[data-pane="overview"]').children].filter(x=>!x.hidden&&x.offsetParent).map(x=>x.id).filter(Boolean).slice(0,4)}});
-      assert.equal(ctl.n,'3'); assert.equal(ctl.lbl,'בבקרה: 2 חריגות ונושא אחד לבדיקה'); assert.equal(ctl.chip,false,'no chip of them at the top');
+      assert.equal(ctl.n,'2'); assert.equal(ctl.lbl,'בבקרה: 2 חריגות');   /* 14.12: the group over its ceiling is one alert; "מעל ליעד" for the same group is not a second one */ assert.equal(ctl.chip,false,'no chip of them at the top');
       assert.deepEqual(ctl.order.filter(x=>x!=='soonSec').slice(0,2),['bento','holdSec'],'11.11 (the owner, "לוח פסיפס"): the tiles, then the holdings in a tile of their own. '+'10.11: the stocks/funds tiles left the home (each group heading has its sum). '+'10.11 (the owner): the holdings right under the chart, then the stocks and the funds. Before: '+'4.11 (9.11: the stocks and the funds, then the holdings; the four actions are gone on a phone): the four actions, the coming two weeks when something is coming, then the holdings (what happened today is in the value card since 31.10): '+JSON.stringify(ctl.order));
       {const o=await pg.evaluate(()=>{const C=[...document.querySelector('[data-pane="overview"]').children].map(x=>x.id); return [C.indexOf('holdSec'),C.indexOf('soonSec')]}); assert.ok(o[0]>=0&&o[1]>o[0],'10.11 (the owner): the coming two weeks under the holdings, at the bottom: '+JSON.stringify(o))}
       // 31.10: the day in three lines at the top: what the portfolio did and who moved it, the news, what needs doing
@@ -2303,7 +2303,7 @@ test('1.11 completions: the X-ray names the common factors and direct against in
     await pg.waitForTimeout(1500); const ym=new Date().toISOString().slice(0,7); const mk=(store.getDoc('settings/main').data.hsc||{})[ym]; assert.ok(typeof mk==='number'&&Math.abs(mk-H.score)<=5,'one mark a month, in the account: '+mk+' vs '+H.score);
     // the goals compass: no goal yet, then a goal
     await tab(pg,'forecast'); await pg.waitForTimeout(500);
-    let c=await pg.evaluate(()=>document.getElementById('goalCompass').innerText.replace(/\s+/g,' ')); assert.match(c,/קבע יעד למעלה/);
+    let c=await pg.evaluate(()=>document.getElementById('goalCompass').innerText.replace(/\s+/g,' ')); assert.doesNotMatch(c,/קבע יעד למעלה/,'14.12: with no goal the compass does not repeat the goal card\'s "עוד לא קבעת יעד"');
     await pg.click('[data-goalset]'); await pg.waitForTimeout(300);   // 17.11 (proposal 12): the assumptions open from "לקבוע סכום יעד"
     await pg.fill('#inGoal','300000'); await pg.dispatchEvent('#inGoal','change'); await pg.waitForTimeout(600);
     c=await pg.evaluate(()=>document.getElementById('goalCompass').innerText.replace(/\s+/g,' '));
