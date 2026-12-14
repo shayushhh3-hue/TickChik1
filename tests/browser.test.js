@@ -3260,7 +3260,8 @@ test('5.11 the crowded screens in parts like the control screen: the deposit pla
   await tab(pg,'journal'); await pg.waitForTimeout(500);
   const j=()=>pg.evaluate(()=>[!!document.getElementById('jrnBox').offsetParent,!!document.getElementById('dnaBox').offsetParent,[...document.querySelectorAll('[data-pane="journal"] .ptnav [data-pt]')].map(b=>b.textContent).join('|')]);
   // 14.12 (the owner, the tabs' proposal): on the phone the journal is one page, the DNA under the entries; its row holds the look back's parts
-  assert.deepEqual(await j(),[true,true,'']);
+  assert.deepEqual(await j(),[true,false,''],'14.12 (the design review): the DNA is folded under its title');
+  await pg.click('#dnaSec .fold-b'); assert.deepEqual(await j(),[true,true,'']);
   assert.deepEqual(await pg.evaluate(()=>[[...document.querySelectorAll('[data-pane="journal"] .subtabs .chip')].map(c=>(c.getAttribute('aria-pressed')==='true'?'*':'')+c.textContent).join('|'),[...document.querySelectorAll('[data-pane="journal"] .ptnav .chip')].map(c=>(c.getAttribute('aria-pressed')==='true'?'*':'')+c.textContent).join('|')]),['אחזקות|פיזור|בקרה וסיכון|*מבט לאחור','מבט מהיר|לאורך זמן|עמלות ומס|לפי חשבון|דוחות|*יומן']);
   await pg.click('[data-pane="journal"] .ptnav [data-hpt="cost"]'); await pg.waitForTimeout(500);
   assert.deepEqual(await pg.evaluate(()=>[document.body.dataset.page,[...document.querySelectorAll('[data-pane="history"] .ptnav [aria-pressed="true"]')].map(c=>c.textContent).join('|')]),['history','עמלות ומס'],'a part pressed from the journal opens the look back on it');
