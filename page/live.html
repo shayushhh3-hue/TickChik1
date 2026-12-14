@@ -219,6 +219,16 @@ html body :is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden],
 @media (max-width:760px){.worth{margin:6px 10px 10px}}
 /* the value over time, in the value card: drag a finger (or the mouse, or the arrows) along it to read any point */
 .ix-sn,.ix-hl{unicode-bidi:plaintext}
+/* 14.12 (the review): a watched security's English name was cut at its start ("…obil Holdings Corporation") */
+#candList .wc .wt .wn{unicode-bidi:plaintext}
+@media (max-width:760px){
+  /* the phone's answer card already says the value after tax and the net gain: the two tiles that repeat them go */
+  html body [data-pane="forecast"] .m-ans:not([hidden])+.strip>.cell:nth-child(-n+2):not(#_#_){display:none!important}
+  /* the phone's panel has no padding: the trading calendar's lines and the portfolio profile's labels touched the card's edge */
+  html body #calBox.panel:not(#_#_),html body .panel:has(>#profRows):not(#_#_){padding:14px 16px!important}
+  /* fields and menu rows under 44px: the search field, the journal's fields, a report's download menu */
+  html body :is(#sq,.dlm button,[data-pane="journal"] :is(input,select)):not(#_#_){min-height:44px}
+}
 .wch{margin-top:12px} .wch[hidden]{display:none} .wch-rg[hidden],.wch-rg button[hidden]{display:none!important}
 .wch-h{display:flex;flex-direction:column;gap:6px}
 /* one line, always the same height: the text changes under the finger, and the chart must not move under it */
@@ -21928,6 +21938,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-14.1',at:'2026-12-14',k:'fix',t:'סדר במסכים: יעד, לוח מסחר, דירוג ומעקב',d:'בטלפון: ב"היעד שלי" השווי אחרי מס והרווח נטו כתובים פעם אחת, בכרטיס העליון. בלוח המסחר וב"פרופיל התיק" הטקסט כבר לא נוגע בקצה הכרטיס. במעקב, שם ארוך באנגלית נחתך בסופו ולא בתחילתו. שדה החיפוש ושדות היומן גבוהים יותר, נוח ללחיצה.',go:'goal'},
   {v:'2026-12-13.3',at:'2026-12-13',k:'fix',t:'תאריך ברור מתחת לגרף',d:'"מאז סוף נוב׳ 26" נקרא כמו 26 בנובמבר. עכשיו השנה כתובה במלואה: "מאז סוף נוב׳ 2026".',go:'ov'},
   {v:'2026-12-13.2',at:'2026-12-13',k:'change',t:'פחות כפילויות: רשימת "לעשות", הרווח, התפריט והבית',d:'ב"דברים לעשות" נשארו רק הכללים והתוכנית; החדשות במסך החדשות. כשחסר מחיר קנייה לחלק מהניירות, כתוב ליד הרווח על כמה ניירות הוא. בטלפון התפריט לא חוזר על ארבעת המסכים שבסרגל התחתון. בבית, החצים עברו מהגרף אל ליד השווי, והסימן "!" ירד מהכרטיס.',go:'ov'},
   {v:'2026-12-13.1',at:'2026-12-13',k:'fix',t:'סוף שבוע: "שישי 11.12" במקום "היום"',d:'כשהבורסה סגורה, השינוי היומי בבית, בתיק ובחדשות נקרא בשם יום המסחר שלו. התראה על תנועה חדה כבר לא אומרת "היום" אחרי כמה ימים. בבקרה וסיכון, תיק שעומד בכללים כבר לא נתקע על "ממתין". ובחדשות, שמות וכותרות באנגלית נחתכים בסוף ולא בהתחלה.',go:'ov'},
