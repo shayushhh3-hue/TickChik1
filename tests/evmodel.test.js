@@ -184,7 +184,8 @@ test('the patterns tested on the past: learned only from the years before, calle
   const R=patBacktest(cases);
   assert.equal(R.cases,cases.length);
   assert.equal(R.pats.bankruptcy.m.n,360,'nine tested years; the first year only teaches'); assert.equal(R.pats.bankruptcy.m.up,0,'called down'); assert.ok(R.pats.bankruptcy.m.hit>85&&R.pats.bankruptcy.m.avg>5&&R.pats.bankruptcy.m.t>10);
-  for(const h of ['d0','w','m']){const r=(R.pats.board_change||{})[h]; if(r)assert.ok(Math.abs(r.t)<2,'noise called by chance in some year scores as a coin, and its t says so')}
+  for(const h of ['d0','w','m']){const r=(R.pats.board_change||{})[h]; if(r)assert.ok(!r.ok&&r.hit<60,'noise called by chance in some year scores as a coin, and is no finding')}
+  assert.ok(R.tests>=5&&R.bar>2.4&&R.bar<3&&R.pats.bankruptcy.m.ok,'the bar rises with the number of tests; a real drift passes it');
   assert.equal(R.pats.cyber,undefined,'no look ahead: a year is never tested by itself');
   assert.ok(R.pats.agreement.m.hit<60&&R.pats.agreement.m.n>=200,'called up from the first years, wrong after the turn: the test shows it');
   // a cut by the day's own side: learned and called per cut, and never tested on that day
@@ -198,6 +199,15 @@ test('the patterns tested on the past: learned only from the years before, calle
   const SZ=patSizeTest(Z); assert.equal(SZ.earn.n,360,'one pattern for a report, whichever its side; the first year only teaches'); assert.equal(SZ.earn_up,undefined);
   assert.ok(SZ.earn.x>1.8&&SZ.earn.x<2.7&&SZ.earn.cover>70&&SZ.earn.cover<90&&SZ.earn.gain>10&&SZ.earn.x5<1.6,JSON.stringify(SZ.earn));
   assert.ok(SZ.board_change.x>0.6&&SZ.board_change.x<1.3&&SZ.board_change.big<10&&Math.abs(SZ.board_change.gain)<10,JSON.stringify(SZ.board_change));
+  // 14.12: forty cases of one day are one piece of evidence: a year's single day that went one way is not learned from
+  const ONE=[]; for(let y=2015;y<=2024;y++)for(let i=0;i<40;i++)ONE.push({p:'layoffs',d:y+'-06-15',sd:1,ar:Array.from({length:21},()=>y%2?0.3:-0.1)});
+  assert.equal(patBacktest(ONE).pats.layoffs,undefined,'400 cases on ten days: ten proofs, not clear enough to call');
+  // the five days before: the run-up is on the path, and a cut by it is tested on the event's own day too
+  const dz=Array.from({length:80},(_,i)=>new Date(Date.UTC(2026,0,5+i)).toISOString().slice(0,10)), up5={d:dz,c:dz.map((_,i)=>100*Math.pow(1.01,Math.max(0,Math.min(5,i-64))))};
+  assert.ok(Math.abs(arPath(up5,null,dz[70]).ru-5)<0.05,'five days of 1% before the day'); assert.equal(arPath({d:dz.slice(0,4),c:[1,1,1,1]},null,dz[3]).ru,undefined);
+  const RU=[]; for(let y=2015;y<=2024;y++)for(let i=0;i<60;i++){const ru=i%2?3:-3; RU.push({p:'agreement',d:y+'-'+String(1+i%12).padStart(2,'0')+'-'+String(1+i%28).padStart(2,'0'),sd:1,ru,ar:[(ru>0?-1:1)+rnd()*2,...Array.from({length:20},()=>rnd()*2)]})}
+  const PR=patBacktest(RU,{key:c=>c.p+'|'+(c.ru>0?'up':'dn'),d0:true});
+  assert.ok(PR.pats['agreement|up'].d0.up===0&&PR.pats['agreement|up'].d0.ok&&PR.pats['agreement|dn'].d0.up===100&&PR.pats['agreement|dn'].d0.hit>80,JSON.stringify(PR.pats));
   const F=patBacktest(Array.from({length:200},(_,i)=>({p:'rate_cut',d:(2000+i%10)+'-03-15',sd:1,ar:Array.from({length:21},(_,k)=>0.2+(i+k)%3*0.01)})));
   assert.ok(F.pats.rate_cut.wide&&F.pats.rate_cut.m.n&&!F.tot.m,'the whole market is kept out of the total');
 });

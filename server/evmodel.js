@@ -97,7 +97,9 @@ export function arPath(C,B,day,{pre=60,post=20}={}){
   let sd=null; if(P.length>=10){const m=P.reduce((t,v)=>t+v,0)/P.length; sd=Math.sqrt(P.reduce((t,v)=>t+(v-m)*(v-m),0)/P.length)}
   const A=[]; for(let i=i0;i<d.length&&i<=i0+post;i++){const v=ar(i); if(v==null)break; A.push(r2(v))}
   let vr=null; if(Array.isArray(C.v)){const pv=C.v.slice(Math.max(0,i0-20),i0).map(Number).filter(v=>v>0); if(pv.length>=10){const av=pv.reduce((t,v)=>t+v,0)/pv.length; vr=A.map((_,k)=>+C.v[i0+k]>0?r2(C.v[i0+k]/av):null)}}
-  return {day0:d[i0],sd:sd>0?r2(sd):null,ar:A,vr};
+  // 14.12: the five days BEFORE the day (their abnormal returns, summed): was the news already in the price?
+  const ru=P.length>=5?r2(P.slice(-5).reduce((t,v)=>t+v,0)):null;
+  return {day0:d[i0],sd:sd>0?r2(sd):null,ar:A,vr,...(ru!=null?{ru}:{})};
 }
 // how long the effect lasted for this asset: a day is "on" while the abnormal return is beyond one and a half of the
 // asset's usual day, or the volume beyond one and a half of its usual. The effect ends at the last such day before two
@@ -154,7 +156,8 @@ export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='res
   const att={}; for(const [k,L] of Object.entries(A))if(L.length>=minAtt)att[k]={n:L.length,z:r2(med(L))};
   // 14.12: the range eight of ten report days fell in, in the share's usual days (tested on the past below: it held 81 of 100)
   const EZ=PC.filter(c=>/^earn_/.test(c.p)).map(c=>c.ar[0]/c.sd), size=EZ.length>=200?{earn:{n:EZ.length,lo:r2(qt(EZ,0.1)),hi:r2(qt(EZ,0.9))}}:null;
-  return {at:now.toISOString(),since:first||null,cases:cases+past,past,minN,pats,att,...(size?{size}:{}),...(past?{bt:{...patBacktest(PC),size:patSizeTest(PC),sur:patBacktest(PC.filter(c=>c.s),{key:c=>'earn|'+c.s+'|'+(c.ar[0]>=0?'up':'dn')}).pats}}:{})};   // 14.12: the patterns tested on the past (below)
+  return {at:now.toISOString(),since:first||null,cases:cases+past,past,minN,pats,att,...(size?{size}:{}),...(past?{bt:{...patBacktest(PC),size:patSizeTest(PC),sur:patBacktest(PC.filter(c=>c.s),{key:c=>'earn|'+c.s+'|'+(c.ar[0]>=0?'up':'dn')}).pats,
+    pre:patBacktest(PC.filter(c=>c.ru!=null),{key:c=>c.p+'|'+runOf(c),d0:true})}}:{})};   // 14.12: the patterns tested on the past (below)
 }
 
 // ---- 14.12 (the owner: "צריך לבחון את המודל על העתיד ולהבין אם הוא מדייק"): the patterns tested on the past, walking
@@ -171,23 +174,36 @@ export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='res
 // hundred). A call "up" that gains so little is the choice of companies, not the event; and today's size is no cut.
 // `t`: the average gain of the calls in its own standard errors (beyond 2 is unlikely to be chance). A pattern of the
 // whole market is measured by the index's plain return, which rises on most months anyway: kept out of the total.
-// shortcut: cases of one day and of one company are counted as independent, so `t` is somewhat generous; cluster by
-// day before anybody relies on a t between 2 and 3
+// 14.12 (the owner: "כן, תתחיל"): `t` counts the cases of one day as ONE piece of evidence (the standard error is of the
+// days' sums, not of the cases: a day the whole market's reports fell on is not forty proofs), both when a direction is
+// learned and when it is scored. And with dozens of patterns and three ranges tested at once, a t of 2 comes up by chance:
+// `bar` is the t a result must pass for all `tests` together to stay within one false find in twenty (Bonferroni), and
+// `ok` marks the results beyond it. Only those are a finding.
+// `d0:true`: the cut was known BEFORE the event's day (the run-up), so the day itself is tested too (not a report's: its
+// side is that day).
+// shortcut: one company's overlapping twenty-day windows are still counted apart, so the month's `t` stays a little
+// generous; cluster by company and month if a month's result ever sits just over the bar
+// the run-up of a case: the five days before against five usual days: 'up' / 'dn' beyond one, else 'flat'
+const runOf=c=>{const z=c.ru/(c.sd*Math.sqrt(5)); return z>=1?'up':z<=-1?'dn':'flat'};
+// the t a two-sided chance of p is beyond (Abramowitz-Stegun 26.2.23, good to 0.0005)
+const zOf=p=>{const t=Math.sqrt(-2*Math.log(p/2)); return t-(2.515517+0.802853*t+0.010328*t*t)/(1+1.432788*t+0.189269*t*t+0.001308*t*t*t)};
 const BT_H={d0:P=>P.ar[0], w:P=>P.ar.length>=6?P.ar.slice(1,6).reduce((a,b)=>a+b,0):null, m:P=>P.ar.length>=21?P.ar.slice(1,21).reduce((a,b)=>a+b,0):null};
-const mst=L=>{const n=L.length, m=L.reduce((a,b)=>a+b,0)/n, v=n>1?L.reduce((a,b)=>a+(b-m)*(b-m),0)/(n-1):0; return {n,m,t:v>0?m/Math.sqrt(v/n):0}};
-export function patBacktest(cases,{minN=20,tMin=2,key=c=>c.p}={}){
+const mst=(L,D)=>{const n=L.length, m=L.reduce((a,b)=>a+b,0)/n, S=new Map(); L.forEach((x,i)=>{const k=D?D[i]:i; S.set(k,(S.get(k)||0)+x-m)});
+  let q=0; for(const s of S.values())q+=s*s; const se=S.size>1?Math.sqrt(q*S.size/(S.size-1))/n:0; return {n,m,t:se>0?m/se:0}};
+export function patBacktest(cases,{minN=20,tMin=2,key=c=>c.p,d0=false}={}){
   const G={}; for(const c of cases||[])if(c&&c.p&&/^\d{4}-\d\d-\d\d$/.test(c.d||'')&&Array.isArray(c.ar)&&c.ar.length){const k=key(c); if(k)(G[k]=G[k]||[]).push(c)}
-  const pats={}, all={d0:[],w:[],m:[]};
+  const pats={}, all={d0:[[],[]],w:[[],[]],m:[[],[]]}; let tests=0;
   for(const [k,L] of Object.entries(G)){const p=L[0].p, cut=k!==p, wide=WIDE.has(p)||/^rate_/.test(p), years=[...new Set(L.map(c=>+c.d.slice(0,4)))].sort();
-    for(const h of Object.keys(BT_H)){if(h==='d0'&&(cut||/^earn_/.test(p)))continue; const gains=[]; let ups=0;
-      for(const y of years){const tr=L.filter(c=>c.d<(y-1)+'-12-01').map(BT_H[h]).filter(v=>v!=null); if(tr.length<minN)continue;
-        const s=mst(tr); if(Math.abs(s.t)<tMin)continue; const sg=s.m>0?1:-1;
-        for(const c of L)if(+c.d.slice(0,4)===y){const v=BT_H[h](c); if(v!=null){gains.push(sg*v); if(sg>0)ups++}}}
-      if(gains.length<minN)continue; const s=mst(gains);
+    for(const h of Object.keys(BT_H)){if(h==='d0'&&((cut&&!d0)||/^earn_/.test(p)))continue; const gains=[], days=[]; let ups=0;
+      for(const y of years){const T=L.filter(c=>c.d<(y-1)+'-12-01'&&BT_H[h](c)!=null); if(T.length<minN)continue;
+        const s=mst(T.map(BT_H[h]),T.map(c=>c.d)); if(Math.abs(s.t)<tMin)continue; const sg=s.m>0?1:-1;
+        for(const c of L)if(+c.d.slice(0,4)===y){const v=BT_H[h](c); if(v!=null){gains.push(sg*v); days.push(c.d); if(sg>0)ups++}}}
+      if(gains.length<minN)continue; const s=mst(gains,days); if(!wide)tests++;
       (pats[k]=pats[k]||{he:PAT_HE[p]||HIST_HE[p]||p,n:L.length,...(wide?{wide:true}:{})})[h]={n:s.n,up:Math.round(ups/s.n*100),hit:Math.round(gains.filter(v=>v>0).length/s.n*100),avg:r2(s.m),t:r2(s.t)};
-      if(!wide)all[h].push(...gains)}}
-  const tot={}; for(const [h,L] of Object.entries(all))if(L.length){const s=mst(L); tot[h]={n:s.n,hit:Math.round(L.filter(v=>v>0).length/s.n*100),avg:r2(s.m),t:r2(s.t)}}
-  return {minN,tMin,cases:Object.values(G).reduce((a,L)=>a+L.length,0),pats,tot};
+      if(!wide){all[h][0].push(...gains); all[h][1].push(...days)}}}
+  const bar=tests?r2(zOf(0.05/tests)):null; for(const r of Object.values(pats))if(!r.wide)for(const h of Object.keys(BT_H))if(r[h]&&r[h].t>=bar)r[h].ok=true;   // beyond the bar the way CALLED: calls that lost are no finding
+  const tot={}; for(const [h,[L,D]] of Object.entries(all))if(L.length){const s=mst(L,D); tot[h]={n:s.n,hit:Math.round(L.filter(v=>v>0).length/s.n*100),avg:r2(s.m),t:r2(s.t)}}
+  return {minN,tMin,cases:Object.values(G).reduce((a,L)=>a+L.length,0),pats,tot,tests,bar};
 }
 
 // ---- 14.12 (the owner: "כן, תמשיך ל-4"): the SIZE of the event's day said in advance, tested the same way. For every year,

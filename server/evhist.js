@@ -16,6 +16,7 @@ import {SCORE_DOC} from './newsx.js';
 import {fhKey, fhPastEarnings} from './finnhub.js';
 
 export const HIST='research/impacthist', FED_DOC=HIST+'/_fed';
+const VER=2;   // 14.12: what a company's document holds (2: the cases' run-up); an older one is measured again at the job's usual pace
 const DAY=864e5, sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // an 8-K's items, the most telling first: a quarterly report (2.02) carries what came with it, except the four that outweigh it
 const ITEM_PAT=[['1.03','bankruptcy'],['4.02','restatement'],['3.01','listing'],['1.05','cyber'],['2.02','earn'],['2.06','impairment'],['1.02','deal_end'],['2.05','layoffs'],
@@ -68,7 +69,7 @@ export function companyCases(sub,C,B,{skip=new Set(),wide=false,sur=[]}={}){
     // shortcut: a day beyond 50% (a tiny share bought out) is held at 50, so one case does not carry a pattern's average
     // a report's surprise: the last quarter that ended before it, within a hundred days
     const q=p0==='earn'?sur.filter(x=>x.e<day&&dd(day,x.e)<=100).pop():null;
-    out.push({p,d:P.day0,sd:P.sd,ar:P.ar.map(v=>Math.max(-50,Math.min(50,v))),...(q?{s:q.s}:{})})}
+    out.push({p,d:P.day0,sd:P.sd,ar:P.ar.map(v=>Math.max(-50,Math.min(50,v))),...(P.ru!=null?{ru:P.ru}:{}),...(q?{s:q.s}:{})})}   // ru: the five days before (evmodel.js runOf), on a case as its company is measured again
   return out}
 
 // the Fed's target (FRED: DFEDTAR to 15.12.2008, then the range's top, DFEDTARU): every change is a case on the S&P 500; half
@@ -138,13 +139,13 @@ export async function evhistTask(store,{fetch:f=globalThis.fetch,now=new Date(),
   const ciks=await secCiks(store,{fetch:f,now:now.getTime()});
   const W=await discover(store,{fetch:f,now,ciks,until:t0+Math.min(3*60e3,budgetMs/2)});
   // the 400 first (every pattern), then the rest of the market with a rare event (those patterns alone)
-  const TK=/^[A-Z][A-Z.\-]{0,5}$/, stale=(s,days)=>{const d=store.getDoc(HIST+'/'+s).data; return !d||now-Date.parse(d.at)>days*DAY};
+  const TK=/^[A-Z][A-Z.\-]{0,5}$/, stale=(s,days)=>{const d=store.getDoc(HIST+'/'+s).data; return !d||d.v!==VER||now-Date.parse(d.at)>days*DAY};
   const big=(syms||defaultUniverse()).filter(s=>TK.test(s)), BIG=new Set(big), wide=Object.keys(W.ciks).filter(s=>!BIG.has(s)&&TK.test(s));
   // the analysts' estimates of the reports that came out: once a day, when Finnhub's key is set
   const est=store.getDoc(EST_DOC).data; if(fhKey()&&(!est||now-Date.parse(est.at)>20*36e5))try{st.est=keepEstimates(store,await fhPastEarnings({fetch:f,now}),big,now)}catch(e){st.first='estimates: '+e.message}
   const due=[...big.filter(s=>stale(s,refreshDays)),...wide.filter(s=>stale(s,wideDays))].slice(0,per);
   for(const sym of due){if(Date.now()-t0>budgetMs)break; const isWide=!BIG.has(sym), cik=isWide?W.ciks[sym]:ciks[sym]||ciks[sym.replace(/[.\-]/g,'')];
-    try{if(!cik){store.setDoc(HIST+'/'+sym,{sym,at:now.toISOString(),cases:[],why:'no SEC number'},{silent:true}); continue}
+    try{if(!cik){store.setDoc(HIST+'/'+sym,{sym,v:VER,at:now.toISOString(),cases:[],why:'no SEC number'},{silent:true}); continue}
       const sub=await secSubmissions(cik,{fetch:f}), R=(sub&&sub.filings&&sub.filings.recent)||{}, skip=new Set();
       for(let i=0;i<(R.form||[]).length;i++)if(ABOUT[R.form[i]]&&!isWide){const acc=R.accessionNumber[i]; try{if(!await aboutIt(cik,acc,f))skip.add(acc)}catch(e){skip.add(acc)} await sleep(150)}
       // a company listed less than a year: nothing to measure yet, asked again in a month
@@ -154,13 +155,14 @@ export async function evhistTask(store,{fetch:f=globalThis.fetch,now=new Date(),
       // companies, 6,932 reports): on the day a company's report moved it beyond two usual days, the others of its industry
       // moved 0.7% the same way (a gap of 1.5% between a jump and a drop), and nothing of that gap was left for the days
       // after; a 'hi' surprise was followed by 0.8-1.1% more in its industry over the next twenty days than a 'lo' one
-      store.setDoc(HIST+'/'+sym,{sym,cik,...(sub&&sub.sic?{sic:String(sub.sic)}:{}),at:now.toISOString(),from:C.d[0]||null,cases,...(isWide?{wide:true}:{}),...(young?{why:'prices: '+C.d.length+' days'}:{})},{silent:true}); st.companies++; st.cases+=cases.length}
+      store.setDoc(HIST+'/'+sym,{sym,v:VER,cik,...(sub&&sub.sic?{sic:String(sub.sic)}:{}),at:now.toISOString(),from:C.d[0]||null,cases,...(isWide?{wide:true}:{}),...(young?{why:'prices: '+C.d.length+' days'}:{})},{silent:true}); st.companies++; st.cases+=cases.length}
     // a share Yahoo no longer has (it left trading) waits its months like any; asked too often, the run stops asking
-    catch(e){if(e.status===404){store.setDoc(HIST+'/'+sym,{sym,cik,at:now.toISOString(),cases:[],...(isWide?{wide:true}:{}),why:'no prices'},{silent:true}); st.gone=(st.gone||0)+1}
+    catch(e){if(e.status===404){store.setDoc(HIST+'/'+sym,{sym,v:VER,cik,at:now.toISOString(),cases:[],...(isWide?{wide:true}:{}),why:'no prices'},{silent:true}); st.gone=(st.gone||0)+1}
       else{st.fail++; st.first=st.first||sym+': '+e.message; if(e.status===429||(st.fail>=5&&!st.companies))break}}
     await sleep(pause)}
   // the book again, and its patterns on the open record (no securities in them)
-  if(st.companies||st.fed){const book=modelBook(store,{now}); store.setDoc(BOOK_DOC,book,{silent:true}); store.setDoc(SCORE_DOC,{...(store.getDoc(SCORE_DOC).data||{}),pats:book.pats}); st.pats=Object.keys(book.pats).length; st.past=book.past; if(book.bt)st.bt={...book.bt.tot,sur:book.bt.sur,size:book.bt.size}}
+  if(st.companies||st.fed){const book=modelBook(store,{now}); store.setDoc(BOOK_DOC,book,{silent:true}); store.setDoc(SCORE_DOC,{...(store.getDoc(SCORE_DOC).data||{}),pats:book.pats}); st.pats=Object.keys(book.pats).length; st.past=book.past; if(book.bt){const ok=B=>Object.fromEntries(Object.entries(B.pats).map(([k,r])=>[k,Object.fromEntries(['d0','w','m'].filter(h=>r[h]&&r[h].ok).map(h=>[h,r[h]]))]).filter(([,r])=>Object.keys(r).length));
+      st.bt={...book.bt.tot,tests:book.bt.tests,bar:book.bt.bar,held:Object.keys(ok(book.bt)),sur:book.bt.sur,size:book.bt.size,pre:{cases:book.bt.pre.cases,tests:book.bt.pre.tests,bar:book.bt.pre.bar,held:ok(book.bt.pre)}}}}
   st.left=big.filter(s=>stale(s,refreshDays)).length+wide.filter(s=>stale(s,wideDays)).length; st.wide=wide.length; st.found=W.at?'done':Object.keys(W.done).length+' searches';
   log(`event history: ${st.companies} companies, ${st.cases} cases${st.fed?`, the Fed: ${st.fed} rate changes`:''}${st.est!=null?`, analysts' estimates kept: ${st.est} new`:''}; ${st.left} companies left (${st.wide} smaller ones with a rare event, their search ${st.found}); ${st.pats??'-'} patterns from ${st.past??'-'} past cases${st.bt?'; tested on the past: '+JSON.stringify(st.bt):''}${st.fail?`; failed ${st.fail}: ${st.first}`:''}`);
   return st}
