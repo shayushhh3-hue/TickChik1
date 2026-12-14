@@ -16,7 +16,7 @@ import {SCORE_DOC} from './newsx.js';
 import {fhKey, fhPastEarnings} from './finnhub.js';
 
 export const HIST='research/impacthist', FED_DOC=HIST+'/_fed';
-const VER=2;   // 14.12: what a company's document holds (2: the cases' run-up); an older one is measured again at the job's usual pace
+export const VER=2;   // 14.12: what a company's document holds (2: the cases' run-up); an older one is measured again at the job's usual pace
 const DAY=864e5, sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // an 8-K's items, the most telling first: a quarterly report (2.02) carries what came with it, except the four that outweigh it
 const ITEM_PAT=[['1.03','bankruptcy'],['4.02','restatement'],['3.01','listing'],['1.05','cyber'],['2.02','earn'],['2.06','impairment'],['1.02','deal_end'],['2.05','layoffs'],
@@ -119,13 +119,15 @@ export async function discover(store,{fetch:f,now,ciks,until}){
 
 // Yahoo's daily closes; a refusal keeps its status (404: the share left trading; 429: asked too often). `from` asks by dates:
 // a long range is answered in quarters, not days
-async function bars(t,{fetch:f,from=null,range='10y'}){
+export async function bars(t,{fetch:f,from=null,range='10y'}){
   const span=from?`period1=${Math.floor(Date.parse(from)/1000)}&period2=${Math.floor(Date.now()/1000)}`:'range='+range;
   const r=await f(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(t)}?${span}&interval=1d`,{headers:{'user-agent':'Mozilla/5.0 (compatible; tik-chik/1.0)'},signal:AbortSignal.timeout(20000)});
   if(!r.ok)throw Object.assign(new Error('Yahoo HTTP '+r.status),{status:r.status});
   const res=((((await r.json())||{}).chart||{}).result||[])[0]; if(!res)throw Object.assign(new Error('Yahoo: no result'),{status:404});
   const off=+(res.meta||{}).gmtoffset||0, ts=res.timestamp||[], cl=((res.indicators||{}).quote||[{}])[0].close||[], d=[], c=[];
   ts.forEach((s,i)=>{if(cl[i]>0){d.push(new Date((s+off)*1000).toISOString().slice(0,10)); c.push(cl[i])}}); return {d,c}}
+// the book again, and its patterns on the open record (no securities in them); also after Tel Aviv's history (ilhist.js)
+export function rebook(store,now){const book=modelBook(store,{now}); store.setDoc(BOOK_DOC,book,{silent:true}); store.setDoc(SCORE_DOC,{...(store.getDoc(SCORE_DOC).data||{}),pats:book.pats}); return book}
 export async function evhistTask(store,{fetch:f=globalThis.fetch,now=new Date(),log=()=>{},syms=null,per=80,pause=600,budgetMs=7*60e3,refreshDays=30,wideDays=90}={}){
   const t0=Date.now(), st={companies:0,cases:0,fail:0};
   // the S&P 500 by day since 1982: the benchmark of every company's case and the subject of the Fed's
@@ -161,7 +163,7 @@ export async function evhistTask(store,{fetch:f=globalThis.fetch,now=new Date(),
       else{st.fail++; st.first=st.first||sym+': '+e.message; if(e.status===429||(st.fail>=5&&!st.companies))break}}
     await sleep(pause)}
   // the book again, and its patterns on the open record (no securities in them)
-  if(st.companies||st.fed){const book=modelBook(store,{now}); store.setDoc(BOOK_DOC,book,{silent:true}); store.setDoc(SCORE_DOC,{...(store.getDoc(SCORE_DOC).data||{}),pats:book.pats}); st.pats=Object.keys(book.pats).length; st.past=book.past; if(book.bt){const ok=B=>Object.fromEntries(Object.entries(B.pats).map(([k,r])=>[k,Object.fromEntries(['d0','w','m'].filter(h=>r[h]&&r[h].ok).map(h=>[h,r[h]]))]).filter(([,r])=>Object.keys(r).length));
+  if(st.companies||st.fed){const book=rebook(store,now); st.pats=Object.keys(book.pats).length; st.past=book.past; if(book.bt){const ok=B=>Object.fromEntries(Object.entries(B.pats).map(([k,r])=>[k,Object.fromEntries(['d0','w','m'].filter(h=>r[h]&&r[h].ok).map(h=>[h,r[h]]))]).filter(([,r])=>Object.keys(r).length));
       st.bt={...book.bt.tot,tests:book.bt.tests,bar:book.bt.bar,held:Object.keys(ok(book.bt)),sur:book.bt.sur,size:book.bt.size,pre:{cases:book.bt.pre.cases,tests:book.bt.pre.tests,bar:book.bt.pre.bar,held:ok(book.bt.pre)}}}}
   st.left=big.filter(s=>stale(s,refreshDays)).length+wide.filter(s=>stale(s,wideDays)).length; st.wide=wide.length; st.found=W.at?'done':Object.keys(W.done).length+' searches';
   log(`event history: ${st.companies} companies, ${st.cases} cases${st.fed?`, the Fed: ${st.fed} rate changes`:''}${st.est!=null?`, analysts' estimates kept: ${st.est} new`:''}; ${st.left} companies left (${st.wide} smaller ones with a rare event, their search ${st.found}); ${st.pats??'-'} patterns from ${st.past??'-'} past cases${st.bt?'; tested on the past: '+JSON.stringify(st.bt):''}${st.fail?`; failed ${st.fail}: ${st.first}`:''}`);

@@ -31,7 +31,10 @@ export const PATTERNS=Object.keys(PAT_HE);
 export const HIST_HE={bankruptcy:'פשיטת רגל או הסדר נושים',restatement:'תיקון של דוחות כספיים קודמים',delisting:'התראה על מחיקה מהמסחר',listing_move:'מעבר בורסה או שינוי ברישום למסחר',impairment:'מחיקת שווי של נכסים',
   deal_end:'ביטול של הסכם מהותי',auditor_change:'החלפת רואה החשבון המבקר',agreement:'הסכם מהותי חדש',activist:'משקיע אקטיביסט קנה נתח',late_filing:'איחור בהגשת דוח',
   earn_up:'דוח רבעוני שהשוק קיבל בעלייה',earn_down:'דוח רבעוני שהשוק קיבל בירידה',board_change:'שינוי בהנהלה או בדירקטוריון',share_issue:'הנפקת מניות שלא בציבור (לרוב ברכישה)',
-  rate_cut_big:'הורדת ריבית חדה (חצי אחוז ומעלה)',rate_hike_big:'העלאת ריבית חדה (חצי אחוז ומעלה)'};
+  rate_cut_big:'הורדת ריבית חדה (חצי אחוז ומעלה)',rate_hike_big:'העלאת ריבית חדה (חצי אחוז ומעלה)',
+  // 14.12: Tel Aviv's own patterns (server/ilhist.js, the companies' reports on Maya against TA-125), never mixed with the American ones
+  il_earn_up:'ת״א: דוח כספי שהשוק קיבל בעלייה',il_earn_down:'ת״א: דוח כספי שהשוק קיבל בירידה',il_exec_change:'ת״א: מנכ״ל מונה או סיים',il_legal:'ת״א: תביעה או כתב אישום',il_deal_target:'ת״א: הצעת רכש לחברה',
+  il_restatement:'ת״א: תיקון של דוחות כספיים',il_late_filing:'ת״א: איחור או ארכה בהגשת דוח',il_guide:'ת״א: הערכת רווח של החברה',il_control:'ת״א: העברת שליטה',il_merger:'ת״א: מיזוג'};
 // 14.12 (the owner: "כן, תבנה את החיבור"): a news pattern with too few cases of its own is answered by the history's pattern
 // of the same event (the company's own filing of it); the page names what was measured. Reports are not tied: the
 // history's side of a report is the market's own answer, not better or worse than expected
@@ -39,8 +42,8 @@ export const PAT_NEAR={exec_change:'board_change',contract_win:'agreement'};
 export const patStatOf=(book,pat)=>{const P=book&&book.pats; return (pat&&P&&(P[pat]||P[PAT_NEAR[pat]]))||null};
 // the side a pattern is on, for the page's grouping (good, bad, either); what the market really did is measured beside it
 const NEG=['earn_miss','guide_down','exec_scandal','product_fail','legal_hit','analyst_down','capital_raise','layoffs','cyber','strike','rate_hike','tariff','sanction','war_up','supply_shock','commodity_shock','disaster',
-  'bankruptcy','restatement','delisting','impairment','deal_end','late_filing','earn_down','rate_hike_big'];
-const POS=['earn_beat','guide_up','deal_target','contract_win','product_launch','legal_win','analyst_up','buyback_div','rate_cut','war_down','activist','earn_up','rate_cut_big'];
+  'bankruptcy','restatement','delisting','impairment','deal_end','late_filing','earn_down','rate_hike_big','il_earn_down','il_legal','il_restatement','il_late_filing'];
+const POS=['earn_beat','guide_up','deal_target','contract_win','product_launch','legal_win','analyst_up','buyback_div','rate_cut','war_down','activist','earn_up','rate_cut_big','il_earn_up','il_deal_target'];
 export const PAT_DIR=Object.fromEntries([...NEG.map(k=>[k,'neg']),...POS.map(k=>[k,'pos'])]);
 export const ROLE_HE={ceo:'מנכ״ל',exec:'בכיר או מייסד',politician:'שחקן פוליטי',regulator:'רגולטור או בנק מרכזי',investor:'משקיע או אנליסט',public:'דמות ציבורית',org:'החברה או הגוף עצמו'};
 export const ROLES=Object.keys(ROLE_HE);
@@ -199,7 +202,7 @@ export function patBacktest(cases,{minN=20,tMin=2,key=c=>c.p,d0=false}={}){
   const G={}; for(const c of cases||[])if(c&&c.p&&/^\d{4}-\d\d-\d\d$/.test(c.d||'')&&Array.isArray(c.ar)&&c.ar.length){const k=key(c); if(k)(G[k]=G[k]||[]).push(c)}
   const pats={}, all={d0:[[],[]],w:[[],[]],m:[[],[]]}; let tests=0;
   for(const [k,L] of Object.entries(G)){const p=L[0].p, cut=k!==p, wide=WIDE.has(p)||/^rate_/.test(p), years=[...new Set(L.map(c=>+c.d.slice(0,4)))].sort();
-    for(const h of Object.keys(BT_H)){if(h==='d0'&&((cut&&!d0)||/^earn_/.test(p)))continue; const gains=[], days=[]; let ups=0;
+    for(const h of Object.keys(BT_H)){if(h==='d0'&&((cut&&!d0)||/^(il_)?earn_/.test(p)))continue; const gains=[], days=[]; let ups=0;
       for(const y of years){const T=L.filter(c=>c.d<(y-1)+'-12-01'&&BT_H[h](c)!=null); if(T.length<minN)continue;
         const s=mst(T.map(BT_H[h]),T.map(c=>c.d)); if(Math.abs(s.t)<tMin)continue; const sg=s.m>0?1:-1;
         for(const c of L)if(+c.d.slice(0,4)===y){const v=BT_H[h](c); if(v!=null){gains.push(sg*v); days.push(c.d); if(sg>0)ups++}}}
@@ -222,7 +225,7 @@ export function patBacktest(cases,{minN=20,tMin=2,key=c=>c.p,d0=false}={}){
 // like any (0.7 to 1.3)
 const NORM_MED=0.674, qt=(L,q)=>{const S=L.slice().sort((a,b)=>a-b); return S[Math.min(S.length-1,Math.floor(q*S.length))]};
 export function patSizeTest(cases,{minN=20}={}){
-  const G={}; for(const c of cases||[])if(c&&c.p&&c.sd>0&&/^\d{4}-\d\d-\d\d$/.test(c.d||'')&&Array.isArray(c.ar)&&c.ar.length){const p=/^earn_/.test(c.p)?'earn':c.p; (G[p]=G[p]||[]).push(c)}
+  const G={}; for(const c of cases||[])if(c&&c.p&&c.sd>0&&/^\d{4}-\d\d-\d\d$/.test(c.d||'')&&Array.isArray(c.ar)&&c.ar.length){const p=c.p.replace(/^((?:il_)?earn)_.*/,'$1'); (G[p]=G[p]||[]).push(c)}
   const out={}, c5=c=>c.ar.length>=6?Math.abs(c.ar.slice(1,6).reduce((a,b)=>a+b,0))/(c.sd*Math.sqrt(5)):null;
   for(const [p,L] of Object.entries(G)){const T=[];
     for(const y of [...new Set(L.map(c=>+c.d.slice(0,4)))].sort()){const z=L.filter(c=>c.d<(y-1)+'-12-01').map(c=>c.ar[0]/c.sd); if(z.length<minN)continue;

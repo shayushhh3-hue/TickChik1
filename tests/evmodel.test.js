@@ -208,6 +208,7 @@ test('the patterns tested on the past: learned only from the years before, calle
   const RU=[]; for(let y=2015;y<=2024;y++)for(let i=0;i<60;i++){const ru=i%2?3:-3; RU.push({p:'agreement',d:y+'-'+String(1+i%12).padStart(2,'0')+'-'+String(1+i%28).padStart(2,'0'),sd:1,ru,ar:[(ru>0?-1:1)+rnd()*2,...Array.from({length:20},()=>rnd()*2)]})}
   const PR=patBacktest(RU,{key:c=>c.p+'|'+(c.ru>0?'up':'dn'),d0:true});
   assert.ok(PR.pats['agreement|up'].d0.up===0&&PR.pats['agreement|up'].d0.ok&&PR.pats['agreement|dn'].d0.up===100&&PR.pats['agreement|dn'].d0.hit>80,JSON.stringify(PR.pats));
+  assert.equal(patSizeTest(Z.map(c=>({...c,p:'il_'+c.p}))).il_earn.n,360,"Tel Aviv's reports are one pattern of their own");
   const F=patBacktest(Array.from({length:200},(_,i)=>({p:'rate_cut',d:(2000+i%10)+'-03-15',sd:1,ar:Array.from({length:21},(_,k)=>0.2+(i+k)%3*0.01)})));
   assert.ok(F.pats.rate_cut.wide&&F.pats.rate_cut.m.n&&!F.tot.m,'the whole market is kept out of the total');
 });
@@ -216,4 +217,27 @@ test("a news pattern with no cases of its own takes the history's pattern of the
   const b={pats:{board_change:{n:9},contract_win:{n:5},agreement:{n:7}}};
   assert.equal(patStatOf(b,'exec_change').n,9); assert.equal(patStatOf(b,'contract_win').n,5,'its own cases come first');
   assert.equal(patStatOf(b,'legal_hit'),null); assert.equal(patStatOf(null,'exec_change'),null);
+// 14.12 Tel Aviv's history of events (server/ilhist.js): the companies' reports on Maya against TA-125
+test("14.12 Tel Aviv's history of events: Maya's reports into cases of their own patterns, asked politely", async()=>{
+  const {ilhistTask, ilCases, IL_DOC, IL_GROUPS}=await import('../server/ilhist.js'); const {HIST}=await import('../server/evhist.js');
+  const D=[]; for(let t=Date.parse('2019-01-01T12:00:00Z');D.length<1500;t+=864e5){const d=new Date(t); if(d.getUTCDay()>=1&&d.getUTCDay()<=5)D.push(d.toISOString().slice(0,10))}
+  const chart=c=>({ok:true,status:200,json:async()=>({chart:{result:[{meta:{gmtoffset:0},timestamp:D.map(d=>Date.parse(d+'T12:00:00Z')/1000),indicators:{quote:[{close:c}]}}]}})});
+  const share=D.map((_,i)=>(100+(i%2)*0.5)*(i>=1000?1.06:1)), asked=[];
+  const f=async(u,o)=>{if(u.includes('/chart/'))return u.includes('TA125')?chart(D.map(()=>2000)):u.includes('AAA.TA')?chart(share):{ok:false,status:404};
+    const b=JSON.parse(o.body); asked.push(b); const co=[{mainSecurityId:111}];
+    const J=b.itemId!==137?[]:b.formId?[{publishDate:D[1000]+'T09:00:00',title:'דוח רבעון 1',companies:co},{publishDate:D[1001]+'T09:00:00',title:'דוח רבעון 1 - תיקון',companies:co},{publishDate:D[1000]+'T09:00:00',title:'דוח רבעון 1',companies:[{mainSecurityId:null}]}]
+      :b.eventsIds[0]===601?[{publishDate:D[1200]+'T18:00:00',title:'מינוי מנכ"ל',companies:co},{publishDate:D[1200]+'T18:05:00',title:'חדל לכהן כמנכ"ל',companies:co}]:[];
+    return {ok:true,status:200,headers:{get:()=>String(J.length)},json:async()=>J}};
+  const s=new Store(':memory:'), now=new Date(D[1499]+'T20:00:00Z'), o={fetch:f,now,pause:0,mayaPause:0};
+  assert.equal((await ilhistTask(s,o)).companies,0,'without the exchange\'s list nothing is asked'); assert.equal(asked.length,0);
+  s.setDoc('research/ilsyms',{stocks:[['AAA','א','א','',111],['BBB','ב','ב','',222]]});
+  const st=await ilhistTask(s,o); assert.equal(asked.length,IL_GROUPS.length*2,'each kind of event for each index, once'); assert.ok(asked.every(b=>b.limit===30&&b.fromDate==='2016-01-01'&&b.groupId===2));
+  assert.equal(st.companies,1); assert.equal(st.cases,2); const doc=s.getDoc(HIST+'/TLV_AAA').data, C=doc.cases;
+  assert.equal(doc.sym,'TLV:AAA'); assert.equal(C[0].p,'il_earn_up','the report filed again is not a second report'); assert.equal(C[0].d,D[1000]); assert.ok(C[0].ar[0]>5&&C[0].ru!=null);
+  assert.equal(C[1].p,'il_exec_change'); assert.equal(C[1].d,D[1201],'after the close: the next session; two notices of one day are one event');
+  const st2=await ilhistTask(s,o); assert.equal(asked.length,IL_GROUPS.length*2,'a finished sweep is not asked again within the week'); assert.equal(st2.companies,0);
+  const st3=await ilhistTask(s,{...o,now:new Date(+now+8*864e5)}); assert.equal(asked.length,IL_GROUPS.length*4); assert.equal(asked[asked.length-1].fromDate,D[1499],'a week later: from the day the last sweep reached'); assert.equal(st3.companies,0);
+  const s2=new Store(':memory:'); s2.setDoc('research/ilsyms',{stocks:[['AAA','א','א','',111]]}); let n=0;
+  const st4=await ilhistTask(s2,{...o,fetch:async()=>{n++; return {ok:false,status:403}}}); assert.equal(n,1,'a refusal stops the run'); assert.match(st4.first,/Maya HTTP 403/); assert.equal(s2.getDoc(IL_DOC).data.cur['earn:ת930|137'].off,0);
+  assert.equal(ilCases([['2030-01-01T10:00','legal']],{d:D,c:share},{d:D,c:D.map(()=>2000)}).length,0,'no close on or after the day');
 });
