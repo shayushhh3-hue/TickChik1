@@ -13,6 +13,7 @@ import {secCiks, secSubmissions, secUA} from './fundamentals.js';
 import {arPath, anchorDay, modelBook, BOOK_DOC} from './evmodel.js';
 import {defaultUniverse} from './research.js';
 import {SCORE_DOC} from './newsx.js';
+import {fhKey, fhPastEarnings} from './finnhub.js';
 
 export const HIST='research/impacthist', FED_DOC=HIST+'/_fed';
 const DAY=864e5, sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -88,6 +89,19 @@ async function aboutIt(cik,acc,f){
 // shortcut: a company no longer traded has no free price history (Yahoo drops it, Stooq refuses scripts), so most
 // bankruptcies and delistings stay out; a keyed source of delisted prices would bring them in
 export const WIDE_DOC=HIST+'/_wide';
+// ---- 14.12 (the owner: "כן, תתחיל"): the analysts' estimates, kept from now on. No free source keeps years of them (the
+// surprise above is the company's own past), but Finnhub's calendar gives the last four months for every company in one
+// call: each report's earnings per share and revenue beside what was expected. Kept per company and report day, as first
+// seen (a later correction was not known on the day); in a year this is a real surprise to test the patterns by.
+// Nothing reads it yet: with one quarter kept there is nothing to test
+export const EST_DOC=HIST+'/_est';
+export function keepEstimates(store,past,syms,now=new Date()){
+  const by={...((store.getDoc(EST_DOC).data||{}).by||{})}; let added=0;
+  for(const s of syms){const S=s.toUpperCase(), rows=past[S]||past[S.replace(/-/g,'.')]||[];
+    for(const x of rows){if(!x||!x.date||x.eps==null||x.est==null||(by[s]&&by[s][x.date]))continue;
+      by[s]={...by[s],[x.date]:{a:x.eps,e:x.est,...(x.rev>0&&x.revE>0?{rev:x.rev,revE:x.revE}:{})}}; added++}}
+  store.setDoc(EST_DOC,{at:now.toISOString(),src:'Finnhub earnings calendar',n:Object.values(by).reduce((a,o)=>a+Object.keys(o).length,0),by},{silent:true});
+  return added}
 const FTS=[['1.03','8-K'],['4.02','8-K'],['3.01','8-K'],['1.05','8-K'],['2.06','8-K'],['2.05','8-K'],['4.01','8-K'],[null,'NT 10-K'],[null,'NT 10-Q']];
 export async function discover(store,{fetch:f,now,ciks,until}){
   const W=store.getDoc(WIDE_DOC).data||{done:{},ciks:{}}; if(W.at&&now-Date.parse(W.at)>30*DAY){W.done={}; delete W.at}
@@ -126,6 +140,8 @@ export async function evhistTask(store,{fetch:f=globalThis.fetch,now=new Date(),
   // the 400 first (every pattern), then the rest of the market with a rare event (those patterns alone)
   const TK=/^[A-Z][A-Z.\-]{0,5}$/, stale=(s,days)=>{const d=store.getDoc(HIST+'/'+s).data; return !d||now-Date.parse(d.at)>days*DAY};
   const big=(syms||defaultUniverse()).filter(s=>TK.test(s)), BIG=new Set(big), wide=Object.keys(W.ciks).filter(s=>!BIG.has(s)&&TK.test(s));
+  // the analysts' estimates of the reports that came out: once a day, when Finnhub's key is set
+  const est=store.getDoc(EST_DOC).data; if(fhKey()&&(!est||now-Date.parse(est.at)>20*36e5))try{st.est=keepEstimates(store,await fhPastEarnings({fetch:f,now}),big,now)}catch(e){st.first='estimates: '+e.message}
   const due=[...big.filter(s=>stale(s,refreshDays)),...wide.filter(s=>stale(s,wideDays))].slice(0,per);
   for(const sym of due){if(Date.now()-t0>budgetMs)break; const isWide=!BIG.has(sym), cik=isWide?W.ciks[sym]:ciks[sym]||ciks[sym.replace(/[.\-]/g,'')];
     try{if(!cik){store.setDoc(HIST+'/'+sym,{sym,at:now.toISOString(),cases:[],why:'no SEC number'},{silent:true}); continue}
@@ -146,5 +162,5 @@ export async function evhistTask(store,{fetch:f=globalThis.fetch,now=new Date(),
   // the book again, and its patterns on the open record (no securities in them)
   if(st.companies||st.fed){const book=modelBook(store,{now}); store.setDoc(BOOK_DOC,book,{silent:true}); store.setDoc(SCORE_DOC,{...(store.getDoc(SCORE_DOC).data||{}),pats:book.pats}); st.pats=Object.keys(book.pats).length; st.past=book.past; if(book.bt)st.bt={...book.bt.tot,sur:book.bt.sur,size:book.bt.size}}
   st.left=big.filter(s=>stale(s,refreshDays)).length+wide.filter(s=>stale(s,wideDays)).length; st.wide=wide.length; st.found=W.at?'done':Object.keys(W.done).length+' searches';
-  log(`event history: ${st.companies} companies, ${st.cases} cases${st.fed?`, the Fed: ${st.fed} rate changes`:''}; ${st.left} companies left (${st.wide} smaller ones with a rare event, their search ${st.found}); ${st.pats??'-'} patterns from ${st.past??'-'} past cases${st.bt?'; tested on the past: '+JSON.stringify(st.bt):''}${st.fail?`; failed ${st.fail}: ${st.first}`:''}`);
+  log(`event history: ${st.companies} companies, ${st.cases} cases${st.fed?`, the Fed: ${st.fed} rate changes`:''}${st.est!=null?`, analysts' estimates kept: ${st.est} new`:''}; ${st.left} companies left (${st.wide} smaller ones with a rare event, their search ${st.found}); ${st.pats??'-'} patterns from ${st.past??'-'} past cases${st.bt?'; tested on the past: '+JSON.stringify(st.bt):''}${st.fail?`; failed ${st.fail}: ${st.first}`:''}`);
   return st}

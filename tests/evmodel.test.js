@@ -139,6 +139,11 @@ test('7.12 the history of events: filings and the Fed into cases, the book by si
   const qd=k=>new Date(Date.parse(iso[5000])-30*864e5-k*91*864e5).toISOString().slice(0,10);
   const eps=Array.from({length:16},(_,k)=>({start:qd(k+1),end:qd(k),val:k?1+(k%3)*0.02:2,filed:qd(k-0.3),form:'10-Q'})).concat({start:qd(1),end:qd(0),val:0.5,filed:qd(-9),form:'10-Q/A'});
   assert.deepEqual(epsSurprises(eps).pop(),{e:qd(0),s:'hi'}); assert.deepEqual(epsSurprises([]),[]);
+  // 14.12 the analysts' estimates are kept as first seen: a report with no estimate is left out, a later correction changes nothing
+  {const {keepEstimates, EST_DOC}=await import('../server/evhist.js'), es=new Store(':memory:');
+    assert.equal(keepEstimates(es,{AAA:[{date:'2026-10-29',eps:2,est:1.8,rev:50,revE:48},{date:'2026-07-30',eps:1,est:null}],'BRK.B':[{date:'2026-11-02',eps:5,est:4}]},['AAA','BRK-B','ZZZ']),2);
+    assert.equal(keepEstimates(es,{AAA:[{date:'2026-10-29',eps:2.1,est:1.9}]},['AAA']),0);
+    const E=es.getDoc(EST_DOC).data; assert.deepEqual(E.by.AAA,{'2026-10-29':{a:2,e:1.8,rev:50,revE:48}}); assert.deepEqual(E.by['BRK-B'],{'2026-11-02':{a:5,e:4}}); assert.equal(E.n,2)}
   // the full-text search: two smaller companies with a listing notice (one no longer traded), and one with no ticker today
   const fts={hits:{hits:['0000000002','0000000003','0000000009'].map(c=>({_source:{ciks:[c],items:['3.01','9.01']}}))}};
   const J=v=>({ok:true,status:200,json:async()=>v,text:async()=>typeof v==='string'?v:JSON.stringify(v)});
