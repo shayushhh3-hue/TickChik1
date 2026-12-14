@@ -29,10 +29,33 @@ export function filingPat(form,items){
 // 7.12 (the owner: "כן, להוסיף", to the smaller companies): the patterns that are rare among the largest companies, gathered
 // from the whole market (`wide`): their quarterly reports and board changes would change what the large companies' figures say
 export const RARE=new Set(['bankruptcy','restatement','delisting','cyber','impairment','layoffs','auditor_change','late_filing']);
+// ---- 14.12 (the owner: "אני רוצה לשפר את המודל שכן יהיה צודק"): how much a quarterly report surprised. No free source keeps the
+// analysts' estimates of ten years, so the surprise is the old measure (the seasonal random walk): the quarter's earnings
+// per share against the same quarter a year before, less the company's usual such change, in units of its spread over
+// the eight quarters before; beyond one spread it is 'hi' or 'lo', else 'mid'. From the company's own figures at the SEC
+// (XBRL, no key), each quarter at its FIRST filed value: a later restatement was not known on the day.
+// On the first run (8,953 reports, 2016-2026): a 'hi' report gained 1% more than a 'lo' one against the index over the
+// twenty days after (and 1.3% on the day); after 'hi' with a rise on the day the share was up in 55 of 100
+// shortcut: a fourth quarter is the year less its first three (EPS is nearly additive); a company whose year is not
+// reported so has no surprise for that quarter
+const dd=(a,b)=>(Date.parse(a)-Date.parse(b))/DAY;
+export function epsSurprises(rows){
+  const M=new Map(); for(const x of rows||[]){if(!x||!x.start||!x.end||x.val==null)continue; const k=x.start+'|'+x.end, o=M.get(k); if(!o||x.filed<o.filed)M.set(k,x)}
+  const all=[...M.values()], q=all.filter(x=>{const n=dd(x.end,x.start); return n>=80&&n<=100}), E=new Map(q.map(x=>[x.end,+x.val]));
+  for(const y of all){const n=dd(y.end,y.start); if(n<350||n>380||E.has(y.end))continue; const three=q.filter(x=>x.start>=y.start&&x.end<y.end); if(three.length===3)E.set(y.end,y.val-three.reduce((a,x)=>a+x.val,0))}
+  const Q=[...E].map(([e,v])=>({e,v})).sort((a,b)=>a.e<b.e?-1:1), yr=i=>{for(let j=i-1;j>=0;j--){const n=dd(Q[i].e,Q[j].e); if(n>=350&&n<=380)return Q[j]; if(n>380)break} return null};
+  const D=Q.map((x,i)=>{const p=yr(i); return p?x.v-p.v:null}), out=[];
+  Q.forEach((x,i)=>{if(D[i]==null)return; const prev=[]; for(let j=i-1;j>=0&&prev.length<8;j--)if(D[j]!=null)prev.push(D[j]); if(prev.length<4)return;
+    const m=prev.reduce((a,b)=>a+b,0)/prev.length, sd=Math.sqrt(prev.reduce((a,b)=>a+(b-m)*(b-m),0)/(prev.length-1)); if(!(sd>0))return; const z=(D[i]-m)/sd; out.push({e:x.e,s:z>=1?'hi':z<=-1?'lo':'mid'})});
+  return out}
+async function secEps(cik,f){
+  for(const tag of ['EarningsPerShareDiluted','EarningsPerShareBasic']){const r=await f(`https://data.sec.gov/api/xbrl/companyconcept/CIK${String(cik).padStart(10,'0')}/us-gaap/${tag}.json`,{headers:{'user-agent':secUA(),accept:'application/json'},signal:AbortSignal.timeout(20000)});
+    if(r.status===404)continue; if(!r.ok)throw new Error('SEC EPS HTTP '+r.status); const U=(await r.json()).units||{}; return U['USD/shares']||Object.values(U)[0]||[]}
+  return []}
 // the cases of one company: its filings against its closes (C) and the S&P 500's (B). A quarterly report's side is the
 // market's own answer on its day (said so on the page); `skip`: filings that turned out to be about another company. A
 // listing notice (3.01) of a large company is mostly a move of exchange; of a small one, a warning that it may be delisted
-export function companyCases(sub,C,B,{skip=new Set(),wide=false}={}){
+export function companyCases(sub,C,B,{skip=new Set(),wide=false,sur=[]}={}){
   const R=sub&&sub.filings&&sub.filings.recent; if(!R||!Array.isArray(R.form))return [];
   const out=[], seen=new Set();
   for(let i=0;i<R.form.length;i++){let p0=filingPat(R.form[i],(R.items||[])[i]); if(p0==='listing')p0=wide?'delisting':'listing_move';
@@ -42,7 +65,9 @@ export function companyCases(sub,C,B,{skip=new Set(),wide=false}={}){
     const P=arPath(C,B,day); if(!P||!(P.sd>0)||P.sd>15||!P.ar.length||Date.parse(P.day0)-Date.parse(day)>7*DAY)continue;
     const p=p0==='earn'?(P.ar[0]>=0?'earn_up':'earn_down'):p0, k=p+'|'+P.day0; if(seen.has(k))continue; seen.add(k);
     // shortcut: a day beyond 50% (a tiny share bought out) is held at 50, so one case does not carry a pattern's average
-    out.push({p,d:P.day0,sd:P.sd,ar:P.ar.map(v=>Math.max(-50,Math.min(50,v)))})}
+    // a report's surprise: the last quarter that ended before it, within a hundred days
+    const q=p0==='earn'?sur.filter(x=>x.e<day&&dd(day,x.e)<=100).pop():null;
+    out.push({p,d:P.day0,sd:P.sd,ar:P.ar.map(v=>Math.max(-50,Math.min(50,v))),...(q?{s:q.s}:{})})}
   return out}
 
 // the Fed's target (FRED: DFEDTAR to 15.12.2008, then the range's top, DFEDTARU): every change is a case on the S&P 500; half
@@ -107,14 +132,15 @@ export async function evhistTask(store,{fetch:f=globalThis.fetch,now=new Date(),
       const sub=await secSubmissions(cik,{fetch:f}), R=(sub&&sub.filings&&sub.filings.recent)||{}, skip=new Set();
       for(let i=0;i<(R.form||[]).length;i++)if(ABOUT[R.form[i]]&&!isWide){const acc=R.accessionNumber[i]; try{if(!await aboutIt(cik,acc,f))skip.add(acc)}catch(e){skip.add(acc)} await sleep(150)}
       // a company listed less than a year: nothing to measure yet, asked again in a month
-      const C=await bars(sym.replace('.','-'),{fetch:f,range:'10y'}), young=C.d.length<250, cases=young?[]:companyCases(sub,C,SPX,{skip,wide:isWide});
+      const C=await bars(sym.replace('.','-'),{fetch:f,range:'10y'}), young=C.d.length<250; let sur=[]; if(!isWide&&!young)try{sur=epsSurprises(await secEps(cik,f))}catch(e){}   // no surprise: the cases are kept without it
+      const cases=young?[]:companyCases(sub,C,SPX,{skip,wide:isWide,sur});
       store.setDoc(HIST+'/'+sym,{sym,cik,at:now.toISOString(),from:C.d[0]||null,cases,...(isWide?{wide:true}:{}),...(young?{why:'prices: '+C.d.length+' days'}:{})},{silent:true}); st.companies++; st.cases+=cases.length}
     // a share Yahoo no longer has (it left trading) waits its months like any; asked too often, the run stops asking
     catch(e){if(e.status===404){store.setDoc(HIST+'/'+sym,{sym,cik,at:now.toISOString(),cases:[],...(isWide?{wide:true}:{}),why:'no prices'},{silent:true}); st.gone=(st.gone||0)+1}
       else{st.fail++; st.first=st.first||sym+': '+e.message; if(e.status===429||(st.fail>=5&&!st.companies))break}}
     await sleep(pause)}
   // the book again, and its patterns on the open record (no securities in them)
-  if(st.companies||st.fed){const book=modelBook(store,{now}); store.setDoc(BOOK_DOC,book,{silent:true}); store.setDoc(SCORE_DOC,{...(store.getDoc(SCORE_DOC).data||{}),pats:book.pats}); st.pats=Object.keys(book.pats).length; st.past=book.past; if(book.bt)st.bt=book.bt.tot}
+  if(st.companies||st.fed){const book=modelBook(store,{now}); store.setDoc(BOOK_DOC,book,{silent:true}); store.setDoc(SCORE_DOC,{...(store.getDoc(SCORE_DOC).data||{}),pats:book.pats}); st.pats=Object.keys(book.pats).length; st.past=book.past; if(book.bt)st.bt={...book.bt.tot,sur:book.bt.sur}}
   st.left=big.filter(s=>stale(s,refreshDays)).length+wide.filter(s=>stale(s,wideDays)).length; st.wide=wide.length; st.found=W.at?'done':Object.keys(W.done).length+' searches';
   log(`event history: ${st.companies} companies, ${st.cases} cases${st.fed?`, the Fed: ${st.fed} rate changes`:''}; ${st.left} companies left (${st.wide} smaller ones with a rare event, their search ${st.found}); ${st.pats??'-'} patterns from ${st.past??'-'} past cases${st.bt?'; tested on the past: '+JSON.stringify(st.bt):''}${st.fail?`; failed ${st.fail}: ${st.first}`:''}`);
   return st}

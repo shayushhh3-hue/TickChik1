@@ -152,7 +152,7 @@ export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='res
     pats[k]={he:PAT_HE[k]||HIST_HE[k]||k,n:L.length,z0:z[0],up:Math.round(L.filter(P=>P.ar[0]>0).length/L.length*100),ar1:avg(L,P=>P.ar[0]),...(W5.length>=minN?{n5:W5.length,car5:avg(W5,car(5))}:{}),
       ...(W20.length>=minN?{n20:W20.length,car20:avg(W20,car(20))}:{}),hl:halfLife(z.slice(0,11)),days:Math.min(10,z.length-1),wide:WIDE.has(k),...(PAT_DIR[k]?{dir:PAT_DIR[k]}:{})}}
   const att={}; for(const [k,L] of Object.entries(A))if(L.length>=minAtt)att[k]={n:L.length,z:r2(med(L))};
-  return {at:now.toISOString(),since:first||null,cases:cases+past,past,minN,pats,att,...(past?{bt:patBacktest(PC)}:{})};   // 14.12: the patterns tested on the past (below)
+  return {at:now.toISOString(),since:first||null,cases:cases+past,past,minN,pats,att,...(past?{bt:{...patBacktest(PC),sur:patBacktest(PC.filter(c=>c.s),{key:c=>'earn|'+c.s+'|'+(c.ar[0]>=0?'up':'dn')}).pats}}:{})};   // 14.12: the patterns tested on the past (below)
 }
 
 // ---- 14.12 (the owner: "צריך לבחון את המודל על העתיד ולהבין אם הוא מדייק"): the patterns tested on the past, walking

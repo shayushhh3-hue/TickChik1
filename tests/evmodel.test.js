@@ -119,7 +119,7 @@ test('6.12 PULL_OFF: the health of the data says "off" for what was paused, so n
 
 // 7.12 the history of events (server/evhist.js): the companies' SEC filings and the Fed's rate changes, measured the same way
 test('7.12 the history of events: filings and the Fed into cases, the book by side with the day and the month', async()=>{
-  const {filingPat, rateChanges, evhistTask, HIST, FED_DOC}=await import('../server/evhist.js');
+  const {filingPat, rateChanges, evhistTask, epsSurprises, HIST, FED_DOC}=await import('../server/evhist.js');
   const {SCORE_DOC}=await import('../server/newsx.js');
   assert.equal(filingPat('8-K','2.02,9.01'),'earn'); assert.equal(filingPat('8-K','2.02,1.05'),'cyber','a cyber attack outweighs the report');
   assert.equal(filingPat('8-K','5.02'),'board_change'); assert.equal(filingPat('8-K','9.01'),null); assert.equal(filingPat('8-K/A','1.05'),null,'an amendment is not news');
@@ -134,18 +134,23 @@ test('7.12 the history of events: filings and the Fed into cases, the book by si
   const at=i=>iso[i]+'T15:00:00.000Z';
   const sub={filings:{recent:{form:['8-K','8-K','SC 13D','SC 13D','4','8-K'],items:['2.02,9.01','1.05','','','','3.01'],accessionNumber:['a1','a2','a3','a4','a5','a6'],acceptanceDateTime:[at(5000),at(5050),at(5100),at(5100),at(5100),at(5150)],
     filingDate:[iso[5000],iso[5050],iso[5100],iso[5100],iso[5100],iso[5150]]}}};
+  // sixteen quarters of earnings per share, the last ending a month before the report: steady, then a jump (and a later
+  // restatement of it, which the day did not know)
+  const qd=k=>new Date(Date.parse(iso[5000])-30*864e5-k*91*864e5).toISOString().slice(0,10);
+  const eps=Array.from({length:16},(_,k)=>({start:qd(k+1),end:qd(k),val:k?1+(k%3)*0.02:2,filed:qd(k-0.3),form:'10-Q'})).concat({start:qd(1),end:qd(0),val:0.5,filed:qd(-9),form:'10-Q/A'});
+  assert.deepEqual(epsSurprises(eps).pop(),{e:qd(0),s:'hi'}); assert.deepEqual(epsSurprises([]),[]);
   // the full-text search: two smaller companies with a listing notice (one no longer traded), and one with no ticker today
   const fts={hits:{hits:['0000000002','0000000003','0000000009'].map(c=>({_source:{ciks:[c],items:['3.01','9.01']}}))}};
   const J=v=>({ok:true,status:200,json:async()=>v,text:async()=>typeof v==='string'?v:JSON.stringify(v)});
   const f=async u=>u.includes('efts.sec.gov')?J(fts):u.includes('%5EGSPC')?J(chart(px(false))):(u.includes('/chart/AAA?')||u.includes('/chart/SML?'))?J(chart(px(true))):u.includes('fredgraph')?J(fed)
-    :u.includes('submissions')?J(sub):u.includes('/a3-index')?J('ACME (Subject) <acronym>CIK</acronym>: <a>0000000001</a>'):u.includes('/a4-index')?J('OTHER (Subject) CIK: 0000000009'):{ok:false,status:404};
+    :u.includes('submissions')?J(sub):u.includes('companyconcept')&&u.includes('Diluted')?J({units:{'USD/shares':eps}}):u.includes('/a3-index')?J('ACME (Subject) <acronym>CIK</acronym>: <a>0000000001</a>'):u.includes('/a4-index')?J('OTHER (Subject) CIK: 0000000009'):{ok:false,status:404};
   const s=new Store(':memory:'), now=new Date('2020-02-01T12:00:00Z'); s.setDoc('research/secmap',{map:{AAA:1,SML:2,GONE:3},updatedAt:now.toISOString()}); s.setDoc(SCORE_DOC,{at:'x',h:{5:{n:3}}});
   const st=await evhistTask(s,{fetch:f,now,syms:['AAA','ZZZ'],pause:0});
   assert.equal(st.companies,2); assert.equal(st.fed,21); assert.equal(st.left,0,'a company with no SEC number, or no prices, is not asked again for months');
   assert.equal(st.wide,2); assert.equal(st.gone,1); assert.equal(s.getDoc(HIST+'/GONE').data.why,'no prices'); assert.ok(s.getDoc(HIST+'/_wide').data.at,'every search done');
   const C=s.getDoc(HIST+'/AAA').data.cases; assert.deepEqual(C.map(c=>c.p),['earn_up','cyber','activist','listing_move'],'the 13D about another company is left out; a large company: a listing notice is a move');
   assert.deepEqual(s.getDoc(HIST+'/SML').data.cases.map(c=>c.p),['cyber','delisting'],'a smaller company: the rare patterns alone, and its listing notice is a warning');
-  assert.equal(C[0].ar[0],6.5,'six percent on a day the index lost half of one'); assert.equal(C[0].ar.length,21);
+  assert.equal(C[0].ar[0],6.5,'six percent on a day the index lost half of one'); assert.equal(C[0].ar.length,21); assert.equal(C[0].s,'hi','the report carries its surprise'); assert.equal(C[1].s,undefined);
   assert.ok(s.getDoc(FED_DOC).data.cases.every(c=>/^rate_(cut|hike)$/.test(c.p)));
   // the book: five cases of a pattern make it, with its side, the day and the month
   s.setDoc(HIST+'/BBB',{cases:Array.from({length:5},(_,i)=>({p:'cyber',d:iso[4000+i*30],sd:1,ar:Array.from({length:21},(_,k)=>k?-0.1:-3)}))});
