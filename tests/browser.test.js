@@ -174,7 +174,9 @@ test('navigation: a bottom bar on a phone and a tablet, the menu at the side on 
     assert.deepEqual(s.row,['אחזקות','פיזור','בקרה וסיכון','מבט לאחור'],'the place\'s screens');
     // a screen of a place marks its place: מבט לאחור is in התיק, with its reports and journal beside it; לוח מסחר is in מחקר
     await tab(pg,'history'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.page,'history'); assert.equal(s.cur,'mine');
-    assert.deepEqual(s.row,['אחזקות','פיזור','בקרה וסיכון','מבט לאחור','דוחות','יומן ההשקעות']);
+    // 14.12: on the phone the screens row is the same four everywhere; דוחות and יומן are in the look back's row of parts
+    assert.deepEqual(s.row,['אחזקות','פיזור','בקרה וסיכון','מבט לאחור']);
+    assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('[data-pane="history"] .ptnav .chip')].map(c=>c.textContent).slice(-2)),['דוחות','יומן']);
     await tab(pg,'calendar'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.cur,'search');
     await pg.click('#botbar [data-bb="news"]'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.page,'news'); assert.equal(s.cur,'news');
     await tab(pg,'state'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.cur,'overview'); assert.deepEqual(s.row,['סקירה','מה קורה בתיק']);
@@ -3755,9 +3757,9 @@ test('9.11 the control said short: a finding is its subject as a title and one s
     assert.ok(s.g>=-1&&s.g<12&&s.at<16&&s.b>=s.a-1,'the parts row under the screens row, not over it: '+JSON.stringify(s));
     const P0=store.getDoc('alerts/pulse'); const sym=store.getDoc('portfolio/main').data.positions[0].sym;
     store.setDoc('alerts/pulse',{...(P0.exists?P0.data:{}),items:[...((P0.exists&&P0.data.items)||[]),{k:'ev:zz-ctl',kind:'news',lv:'crit',title:'ידיעת בדיקה לבקרה',at:new Date().toISOString(),holds:[{sym,link:'direct',w:10,dir:'neg'}],dir:'neg',relWhy:'x'}]});
-    try{await pg.reload(); await pg.waitForFunction(()=>!!document.querySelector('#desk [data-anav="pl:ev:zz-ctl"]'),null,{timeout:30000});
-      await pg.evaluate(()=>document.querySelector('#desk [data-anav="pl:ev:zz-ctl"]').click()); await pg.waitForTimeout(500);
-      assert.ok(await pg.evaluate(()=>!document.getElementById('plSheet').hidden&&/ידיעת בדיקה לבקרה/.test(document.getElementById('plShB').textContent)),'"להתראה" opens the alert')}
+    // 13.12 (the owner's review, "פחות כפילויות"): "דברים לעשות" keeps the rules and the plan; a news item is on the news screen, not here
+    try{await pg.reload(); await pg.waitForFunction(()=>!!document.querySelector('#desk .dk-h'),null,{timeout:30000}); await pg.waitForTimeout(800);
+      assert.equal(await pg.evaluate(()=>document.querySelectorAll('#desk [data-anav="pl:ev:zz-ctl"]').length),0,'a news item is not among "דברים לעשות"')}
     finally{store.setDoc('alerts/pulse',P0.exists?P0.data:{items:[]})}
     assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close()}
