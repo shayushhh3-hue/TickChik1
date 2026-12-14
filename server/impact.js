@@ -36,7 +36,7 @@ import {CC, CC_HE, REG_CC, countryPt, regionPt, marketPt, hqOf, INDEX_MKT} from 
 import {REL_DOC, relsFor, relTask, cardsOf, universeOf, relStatus} from './impactrel.js';
 import {worldNames, ccOfSym, worldStatus, WORLD_DOC, WORLD_SYMS_DOC} from './worldnews.js';
 import {INTRA_DOC, intraKey} from './intraday.js';
-import {BOOK_DOC, PAT_HE, ROLE_HE, VOL_HE, SRC_HE, ATT_HE, patOf, srcKindOf, volOf, whoKey, anchorDay, attachOf, durOf} from './evmodel.js';
+import {BOOK_DOC, PAT_HE, ROLE_HE, VOL_HE, SRC_HE, ATT_HE, patOf, srcKindOf, volOf, whoKey, anchorDay, attachOf, durOf, patStatOf} from './evmodel.js';
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -490,7 +490,7 @@ export function impactForUser(store,u,{now=new Date(),days=7,limit=40,scope='me'
     out.push({k:e.k,he:e.he,what:e.what,chg:e.chg||'',eco:e.eco||'',more:e.more,unknown:e.unknown,cats:e.cats,cat:e.cat,catHe:CAT_HE[e.cat],type:e.type,level:e.level,kind:e.kind,cert:e.cert,st:e.st,stHe:e.stHe,
       occ:e.occ,first:e.first,last:e.last,got:e.seen||null,status:o?(o.status||'same'):'new',upd:o&&o.upd||null,cc:e.cc,regions:e.regions,loc:e.loc,dir:e.dir,s:e.s,conf:e.conf,confWhy:e.confWhy,hz:e.hz,hzWhy:e.hzWhy,rules:e.rules,
       nArt:e.nArt,nPubs:e.nPubs,srcRel:e.srcRel,src:e.src.map(s=>({pub:s.pub,tier:s.tier,n:s.n})),evidence:evidenceOf(e,(e.named||[]).filter(z=>mine.has(z.sym))),dups:(e.dups||[]).length,hist:(o&&o.hist||[]).slice(-6),
-      pat:e.pat,patHe:e.patHe,patStat:(e.pat&&BOOK&&BOOK.pats&&BOOK.pats[e.pat])||null,who:e.who||[],srcKind:e.srcKind,srcHe:SRC_HE[e.srcKind]||'',vol:e.vol,volHe:VOL_HE[e.vol]||'',
+      pat:e.pat,patHe:e.patHe,patStat:patStatOf(BOOK,e.pat),who:e.who||[],srcKind:e.srcKind,srcHe:SRC_HE[e.srcKind]||'',vol:e.vol,volHe:VOL_HE[e.vol]||'',
       facs:(e.facs||[]).map(f=>({k:f.k,he:FAC_HE[f.k]||f.k,move:f.move,why:f.why})),said,found,impacts,checked,touches:uniq(impacts.map(i=>i.sym)),paths,rel:relScore(impacts,bySym),
       ...(all?{mine:impacts.length>0,world:!!e.world,others:e.others||[],secs:(e.secs||[]).map(s=>({g:s.g,he:SEC_HE[s.g]||s.g,dir:s.dir,why:s.why}))}:{})})}
   // the portfolio's view: by the weight of the relation; the whole world: by the event's own level, the newest first (an

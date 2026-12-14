@@ -32,6 +32,11 @@ export const HIST_HE={bankruptcy:'פשיטת רגל או הסדר נושים',re
   deal_end:'ביטול של הסכם מהותי',auditor_change:'החלפת רואה החשבון המבקר',agreement:'הסכם מהותי חדש',activist:'משקיע אקטיביסט קנה נתח',late_filing:'איחור בהגשת דוח',
   earn_up:'דוח רבעוני שהשוק קיבל בעלייה',earn_down:'דוח רבעוני שהשוק קיבל בירידה',board_change:'שינוי בהנהלה או בדירקטוריון',share_issue:'הנפקת מניות שלא בציבור (לרוב ברכישה)',
   rate_cut_big:'הורדת ריבית חדה (חצי אחוז ומעלה)',rate_hike_big:'העלאת ריבית חדה (חצי אחוז ומעלה)'};
+// 14.12 (the owner: "כן, תבנה את החיבור"): a news pattern with too few cases of its own is answered by the history's pattern
+// of the same event (the company's own filing of it); the page names what was measured. Reports are not tied: the
+// history's side of a report is the market's own answer, not better or worse than expected
+export const PAT_NEAR={exec_change:'board_change',contract_win:'agreement'};
+export const patStatOf=(book,pat)=>{const P=book&&book.pats; return (pat&&P&&(P[pat]||P[PAT_NEAR[pat]]))||null};
 // the side a pattern is on, for the page's grouping (good, bad, either); what the market really did is measured beside it
 const NEG=['earn_miss','guide_down','exec_scandal','product_fail','legal_hit','analyst_down','capital_raise','layoffs','cyber','strike','rate_hike','tariff','sanction','war_up','supply_shock','commodity_shock','disaster',
   'bankruptcy','restatement','delisting','impairment','deal_end','late_filing','earn_down','rate_hike_big'];

@@ -4,7 +4,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Store} from '../server/store.js';
-import {anchorDay, arPath, durationOf, halfLife, patOf, cleanPat, cleanWho, modelBook, patBacktest, patSizeTest, attachOf, durOf, srcKindOf, volOf, PATTERNS, PAT_HE} from '../server/evmodel.js';
+import {anchorDay, arPath, durationOf, halfLife, patOf, cleanPat, cleanWho, modelBook, patBacktest, patSizeTest, attachOf, durOf, patStatOf, srcKindOf, volOf, PATTERNS, PAT_HE} from '../server/evmodel.js';
 import {intraMove, intraTask, intraKey, INTRA_DOC} from '../server/intraday.js';
 import {cleanX, newsPrompt, newsArchive, arcOutcomes, newsScore, ARC} from '../server/newsx.js';
 
@@ -210,4 +210,10 @@ test('the patterns tested on the past: learned only from the years before, calle
   assert.ok(PR.pats['agreement|up'].d0.up===0&&PR.pats['agreement|up'].d0.ok&&PR.pats['agreement|dn'].d0.up===100&&PR.pats['agreement|dn'].d0.hit>80,JSON.stringify(PR.pats));
   const F=patBacktest(Array.from({length:200},(_,i)=>({p:'rate_cut',d:(2000+i%10)+'-03-15',sd:1,ar:Array.from({length:21},(_,k)=>0.2+(i+k)%3*0.01)})));
   assert.ok(F.pats.rate_cut.wide&&F.pats.rate_cut.m.n&&!F.tot.m,'the whole market is kept out of the total');
+});
+
+test("a news pattern with no cases of its own takes the history's pattern of the same event",()=>{
+  const b={pats:{board_change:{n:9},contract_win:{n:5},agreement:{n:7}}};
+  assert.equal(patStatOf(b,'exec_change').n,9); assert.equal(patStatOf(b,'contract_win').n,5,'its own cases come first');
+  assert.equal(patStatOf(b,'legal_hit'),null); assert.equal(patStatOf(null,'exec_change'),null);
 });
