@@ -11973,7 +11973,9 @@ function repBlock(k,rs){
   {const H4=[E.res].concat(old.map(x=>{const o=x.sum||repSumOf(x); return o&&o.eps?o.eps.res:null})).filter(Boolean).slice(0,4), n4=H4.length, ups=H4.filter(x=>x==='up').length;
     if(n4>=2)did.push(row(ups*2>n4?'good':ups===0?'bad':'flat','היא בדרך כלל מרוויחה יותר מהצפי?',ups===n4?'כן, בכל הדוחות האחרונים':ups*2>n4?'כן, ברוב הדוחות':ups===0?'לא, באף אחד מהאחרונים':'לפעמים',
       `<span class="rq-m" dir="ltr" role="img" aria-label="${H4.slice().reverse().map(x=>REPRES[x]).join(', ')}">${H4.slice().reverse().map(x=>icH(x==='up'?'good':x==='down'?'bad':'flat',x)).join('')}</span>`,`${ups} מ-${n4} האחרונים מעל הצפי`,'rep'))}
-  if(rs&&rs.next&&rs.next>=today){const dn=daysTo(rs.next); ahead.push(row('info','מתי הדוח הבא?',dn<=0?'היום':dn===1?'מחר':`בעוד ${dn} ימים`,B(dmy(rs.next)),rs.nextEst?'תאריך משוער':'','cal'))}
+  if(rs&&rs.next&&rs.next>=today){const dn=daysTo(rs.next); ahead.push(row('info','מתי הדוח הבא?',dn<=0?'היום':dn===1?'מחר':`בעוד ${dn} ימים`,B(dmy(rs.next)),rs.nextEst?'תאריך משוער':'','cal'));
+    // 14.12: the range eight of ten report days fell in (the history of events by this share's usual day): a fact about the past
+    const g=rs.erx&&rs.erx.rng; if(g&&g.lo<0&&g.hi>0)ahead.push(row('info','כמה היא עשויה לזוז ביום הדוח?','ב-8 מכל 10 דוחות בעבר',`<span dir="ltr">−${Math.abs(g.lo).toFixed(1)}%</span> עד <span dir="ltr">+${g.hi.toFixed(1)}%</span>`,'מול המדד · כך היה בעבר, לא תחזית','mv'))}
   {const nx=S.nx&&S.nx.now!=null?S.nx.now:(rs&&rs.est&&rs.est.date>=today&&rs.est.eps!=null?rs.est.eps:null);
     if(nx!=null){const d=E.a>0&&nx>0?(nx/E.a-1)*100:null, mv=S.nx&&S.nx.was!=null&&S.nx.res&&S.nx.res!=='in'?`הצפי ${S.nx.res==='down'?'ירד':'עלה'} אחרי הדוח`:'';
       ahead.push(row('info','מה מצפים ממנה בפעם הבאה?',d!=null?(Math.abs(d)<1?'להרוויח בערך אותו דבר':d>0?'להרוויח יותר':'להרוויח פחות'):nx<0?'הפסד':'רווח',`${B(repEps(nx,c))} למניה`,[d!=null&&Math.abs(d)>=1?`${spH(d,d>0?'up':'down')} מהרבעון הזה`:'',mv].filter(Boolean).join(' · '),'tgt'))}}
@@ -21969,6 +21971,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-14.6',at:'2026-12-14',k:'add',t:'לפני דוח: בכמה המניה זזה בדרך כלל',d:'ב"דירוג ודוחות", בדוח של מניה אמריקאית, תחת "מה הלאה": הטווח שבו המניה זזה ביום הדוח ב-8 מכל 10 דוחות בעבר, מול המדד. זו עובדה על העבר, לא תחזית, והכיוון לא ידוע. הטווח נרשם לפני כל דוח ונבדק אחריו, כדי שנדע אם הוא מחזיק.',go:'rate'},
   {v:'2026-12-14.5',at:'2026-12-14',k:'change',t:'חריגה קטנה היא "לבדיקה", לא קריטית',d:'נייר, קבוצה או חשיפה לדולר שעברו את התקרה שלך בעד נקודת אחוז אחת מסומנים "לבדיקה". מעבר לזה, חריגה כמו קודם. השינוי היומי כתוב בשתי ספרות בכל המסכים, ו"הבא ברשימה שלך" מופיע תחת "תוכנית".',go:'risk'},
   {v:'2026-12-14.4',at:'2026-12-14',k:'fix',t:'ליטושים אחרי ביקורת עיצוב ונגישות',d:'"הבא ברשימה שלך" לא מופיע על נייר שכבר עבר את התקרה שלך. במעקב, הלשונית נקראת "המעקב שלי והמתאימים" (האתר לא ממליץ). בטלפון: טביעת האצבע (DNA) מקופלת מתחת ליומן, הטקסט כבר לא נוגע בקצה הכרטיס במזומן, ביומן, בדוחות השמורים ובדירוג, וברשימת הדוחות רק הכפתור שבכרטיס העליון מלא.',go:'watch'},
   {v:'2026-12-14.3',at:'2026-12-14',k:'fix',t:'חריגה אחת, התראה אחת',d:'קבוצה שעברה את התקרה שלה הופיעה פעמיים בבקרה ובהתראות: פעם כ"ריכוז" ופעם כ"סטייה" מהיעד. עכשיו היא מופיעה פעם אחת, כריכוז. ב"יעד ותרחישים", כשעוד אין יעד, זה כתוב פעם אחת ולא גם ב"מצפן המטרות".',go:'risk'},

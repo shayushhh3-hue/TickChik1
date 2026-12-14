@@ -2121,6 +2121,27 @@ test('a share\'s moves around its earnings releases: from the close before to th
   assert.equal(erxPass(s,['NVDA','MSFT'],{now:new Date('2026-09-01T00:00:00Z')}),1); assert.equal(s.getDoc('research/latest').data.companies.NVDA.erx.n,2);
 });
 
+test('before a report: the range eight of ten report days fell in, written down ahead and checked after the report', async()=>{
+  const {erxPass,sizeLog,SIZE_LOG}=await import('../server/research.js'); const {BOOK_DOC}=await import('../server/evmodel.js');
+  // weekdays from June; the share moves 1% up and down against a flat index, so its usual day is 1
+  const d=[], c=[], b=[]; let px=100; for(let t=Date.UTC(2026,5,1);d.length<80;t+=864e5){const day=new Date(t).toISOString().slice(0,10), wd=new Date(t).getUTCDay(); if(wd===0||wd===6)continue; px*=d.length%2?1.01:0.99; d.push(day); c.push(px); b.push(100)}
+  const upto=n=>({d:d.slice(0,n),c:c.slice(0,n)}), R=[{date:d[20],src:'8-K'},{date:d[40],src:'8-K'}];
+  const s=new Store(':memory:'); s.setDoc('quotes/c_IDX_SPX',{d,c:b}); s.setDoc('quotes/c_NVDA',upto(60)); s.setDoc('research/newsscore',{h:{5:{n:3}}});
+  s.setDoc('research/latest',{companies:{NVDA:{repDates:R,next:d[61],nextHour:'amc'},MSFT:{repDates:R,next:d[75]}}}); s.setDoc('quotes/c_MSFT',upto(60));
+  const now=new Date(d[59]+'T12:00:00Z');
+  erxPass(s,['NVDA','MSFT'],{now}); assert.equal(s.getDoc('research/latest').data.companies.NVDA.erx.rng,undefined,'no book yet: no range is said');
+  s.setDoc(BOOK_DOC,{size:{earn:{n:9000,lo:-4,hi:4.5}}}); erxPass(s,['NVDA','MSFT'],{now});
+  const g=s.getDoc('research/latest').data.companies.NVDA.erx.rng; assert.ok(g.lo<-3.5&&g.lo>-4.5&&g.hi>4&&g.hi<5&&g.n===9000,JSON.stringify(g));
+  let z=sizeLog(s,['NVDA','MSFT'],{now}); assert.equal(z.added,1,'a report five days ahead or fewer; the one in three weeks waits'); assert.equal(sizeLog(s,['NVDA','MSFT'],{now}).added,0,'said once');
+  const it0=s.getDoc(SIZE_LOG).data.items['NVDA|'+d[61]]; assert.equal(it0.hour,'amc'); assert.equal(it0.lo,g.lo);
+  // the report came after the close of d[61]; the next session the share fell 9%: outside the range
+  const c2=c.slice(); for(let i=62;i<c2.length;i++)c2[i]=c2[i]*0.91/1.0; s.setDoc('quotes/c_NVDA',{d:d.slice(0,66),c:c2.slice(0,66)});
+  const later=new Date(d[65]+'T12:00:00Z'); z=sizeLog(s,['NVDA'],{now:later}); assert.equal(z.scored,0,'no release filed around that day yet: not checked');
+  s.setDoc('research/latest',{companies:{NVDA:{...s.getDoc('research/latest').data.companies.NVDA,repDates:[{date:d[61],src:'8-K'},...R]}}});
+  z=sizeLog(s,['NVDA'],{now:later}); assert.equal(z.scored,1); const it=s.getDoc(SIZE_LOG).data.items['NVDA|'+d[61]]; assert.ok(it.r<-8&&it.in===false,JSON.stringify(it)); assert.equal(it.lo,it0.lo,'the range said is never changed');
+  const open=s.getDoc('research/newsscore').data; assert.deepEqual(open.sizeLive,{n:1,in:0,since:d[61]}); assert.equal(open.h[5].n,3,'the open record keeps the rest; it gets the count alone, no security');
+});
+
 // ---- 1.11 (12): the insiders' filings (form 4) ----
 const F4=(o={})=>`<?xml version="1.0"?><ownershipDocument><periodOfReport>${o.date||'2026-10-28'}</periodOfReport><issuer><issuerCik>1045810</issuerCik><issuerName>NVIDIA CORP</issuerName><issuerTradingSymbol>NVDA</issuerTradingSymbol></issuer>
 <reportingOwner><reportingOwnerId><rptOwnerCik>1</rptOwnerCik><rptOwnerName>${o.name||'Huang Jen Hsun'}</rptOwnerName></reportingOwnerId><reportingOwnerRelationship><isDirector>${o.dir?1:0}</isDirector><isOfficer>${o.off===false?0:1}</isOfficer><isTenPercentOwner>0</isTenPercentOwner><officerTitle>${o.title||'President and CEO'}</officerTitle></reportingOwnerRelationship></reportingOwner>

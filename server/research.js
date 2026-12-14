@@ -15,6 +15,7 @@ import {fhKey,fhMetrics,fhRecs,fhEarnings,fhTarget,fhEarningsCal,fhEarningsCalSy
 import {nasdaqDivs,yahooDivs,divPlan} from './divs.js';
 import {findingsOf, factsOf, explainReport, reportsMail, repSum} from './explain.js';
 import {aboutPass} from './about.js';
+import {arPath, BOOK_DOC} from './evmodel.js';
 
 const UA='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
 const MODS='financialData,defaultKeyStatistics,summaryDetail,calendarEvents,recommendationTrend,price,earnings,earningsHistory,earningsTrend';
@@ -291,7 +292,7 @@ export async function researchTask(store,{log=()=>{},fetch:f=globalThis.fetch,no
   if(cand.some(it=>it&&got[it.sym])){const items=cand.map(it=>{const v=it&&got[it.sym]; if(!v)return it; const o={...it}; for(const k of ['beta','de','dy','fpe','pe','pm','roe','price','chg52'])if(v[k]!=null)o[k]=v[k]; return o});
     store.setDoc('research/candidates',{...C.data,items,source:SOURCE,updatedAt:iso})}
   // 30.10: how far each held or followed share moved around its last earnings releases (for the card before the next one)
-  let erxN=0; try{erxN=erxPass(store,[...new Set([...held,...watched])],{now})}catch(e){log('report moves failed: '+(e&&e.message||e))}
+  let erxN=0; try{erxN=erxPass(store,[...new Set([...held,...watched])],{now}); const z=sizeLog(store,[...new Set([...held,...watched])],{now}); if(z.added||z.scored)log(`report day ranges: ${z.added} said, ${z.scored} checked; so far ${z.in} of ${z.n} inside`)}catch(e){log('report moves failed: '+(e&&e.message||e))}
   if(ok>0){try{store.setMeta('yhCoPause','null')}catch(e){}}   // Yahoo answered: no pause
   const st={at:iso,ok,none,fail,of:order.length,yhPause:yhPause&&yhPause.until||null,fund,fh:fhs,fmp:fms,nq:nqs,dates:sd,divs:dvs,erx:erxN,held:heldGot.length,reports:fresh.length,stopped,first,seconds:Math.round((Date.now()-t0)/1000),only:!!only};
   store.setMeta('researchStatus',JSON.stringify(st));
@@ -431,11 +432,40 @@ export function erxOf(repDates,ser,{today=new Date().toISOString().slice(0,10),m
   const abs=moves.map(m=>Math.abs(m.pct));
   return {n:moves.length,avgAbs:Math.round(abs.reduce((a,b)=>a+b,0)/abs.length*100)/100,maxAbs:Math.max(...abs),up:moves.filter(m=>m.pct>0).length,moves,at:today};
 }
+// 14.12 (the owner: "כן, תבנה"): before a report, the range the share's report day fell in eight times of ten: the range of
+// all the reports in the history of events (the book's `size`, in usual days) by this share's own usual day against the
+// index. A fact about the past, said so on the page; and every range said is kept and checked (sizeLog, below)
+const closesDoc=(store,k)=>{const d=store.getDoc('quotes/c_'+String(k).replace(':','_')); return d.exists&&d.data&&Array.isArray(d.data.d)&&d.data.d.length>=12?d.data:null};
+const benchDoc=store=>closesDoc(store,'IDX:SPX')||closesDoc(store,'SPY');
+export function rngOf(store,ser,bench=benchDoc(store)){
+  const sz=((store.getDoc(BOOK_DOC).data||{}).size||{}).earn; if(!sz||!ser||!Array.isArray(ser.d)||ser.d.length<30)return null;
+  const P=arPath(ser,bench,ser.d[ser.d.length-1]); if(!P||!(P.sd>0))return null; const r1=v=>Math.round(v*10)/10;
+  return {lo:r1(sz.lo*P.sd),hi:r1(sz.hi*P.sd),n:sz.n}}
+// ---- the live record of those ranges. A range is written down while the report is still ahead (five days or fewer) and
+// never changed; after the report's session it is checked against what the share did that session against the index.
+// The record names securities (research/impact*: the management's alone); its count alone goes on the open record.
+// A date that moved after the range was said is not a report's day: checked only when a release was filed around it.
+// shortcut: when the hour of the report is not known, the larger of the day's and the next day's move is the report's
+export const SIZE_LOG='research/impactsize';
+export function sizeLog(store,keys,{now=new Date()}={}){
+  const today=now.toISOString().slice(0,10), L=(store.getDoc('research/latest').data||{}).companies||{}, bench=benchDoc(store);
+  const items={...((store.getDoc(SIZE_LOG).data||{}).items||{})}, plus=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10); let added=0, scored=0;
+  for(const k of keys){const c=L[k]||store.getDoc(docKey(k)).data||{}, g=c.erx&&c.erx.rng; if(!g||!c.next||c.next<today||c.next>plus(today,5)||items[k+'|'+c.next])continue;
+    items[k+'|'+c.next]={sym:k,day:c.next,hour:c.nextHour||(c.est&&c.est.date===c.next&&c.est.hour)||null,lo:g.lo,hi:g.hi,at:now.toISOString()}; added++}
+  for(const [id,x] of Object.entries(items)){if(x.r!=null||x.off||x.day>=today)continue; const c=L[x.sym]||store.getDoc(docKey(x.sym)).data||{}, ser=closesDoc(store,x.sym);
+    const filed=(c.repDates||[]).some(r=>r&&r.src==='8-K'&&r.date>=plus(x.day,-1)&&r.date<=plus(x.day,1)), old=today>plus(x.day,12);
+    const at=d=>{const P=ser&&arPath(ser,bench,d,{post:0}); return P&&P.ar.length&&P.day0<=plus(d,4)?P.ar[0]:null};
+    const a=x.hour==='amc'?null:at(x.day), b=x.hour==='bmo'?null:at(plus(x.day,1)), r=a==null?b:b==null?a:Math.abs(b)>Math.abs(a)?b:a;
+    if(!filed||r==null||(x.hour!=='bmo'&&b==null)){if(old){items[id]={...x,off:true}; scored++} continue}
+    items[id]={...x,r,in:r>=x.lo&&r<=x.hi}; scored++}
+  const done=Object.values(items).filter(x=>x.r!=null), sum={n:done.length,in:done.filter(x=>x.in).length,since:done.map(x=>x.day).sort()[0]||null};
+  if(added||scored){store.setDoc(SIZE_LOG,{items,updatedAt:now.toISOString()},{silent:true}); const S=store.getDoc('research/newsscore').data||{}; store.setDoc('research/newsscore',{...S,sizeLive:sum},{silent:true})}
+  return {added,scored,...sum}}
 export function erxPass(store,keys,{now=new Date()}={}){
   const today=now.toISOString().slice(0,10), L=store.getDoc('research/latest'), comp=L.exists&&L.data&&L.data.companies?{...L.data.companies}:null; let n=0, touched=false;
   for(const k of keys){const p=docKey(k), d=store.getDoc(p), doc=d.exists?d.data:null, c=comp&&comp[k];
     const dates=(c&&c.repDates)||(doc&&doc.repDates)||[]; if(!dates.length)continue;
-    const ser=store.getDoc('quotes/c_'+String(k).replace(':','_')); const e=erxOf(dates,ser.exists?ser.data:null,{today}); if(!e)continue; n++;
+    const ser=store.getDoc('quotes/c_'+String(k).replace(':','_')); const e=erxOf(dates,ser.exists?ser.data:null,{today}); if(!e)continue; n++; const rng=rngOf(store,ser.data); if(rng)e.rng=rng;
     if(doc)store.setDoc(p,{...doc,erx:e},{silent:true});
     if(c){comp[k]={...c,erx:e}; touched=true}}
   if(touched)store.setDoc('research/latest',{...L.data,companies:comp});
