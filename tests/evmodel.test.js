@@ -217,6 +217,8 @@ test("a news pattern with no cases of its own takes the history's pattern of the
   const b={pats:{board_change:{n:9},contract_win:{n:5},agreement:{n:7}}};
   assert.equal(patStatOf(b,'exec_change').n,9); assert.equal(patStatOf(b,'contract_win').n,5,'its own cases come first');
   assert.equal(patStatOf(b,'legal_hit'),null); assert.equal(patStatOf(null,'exec_change'),null);
+});
+
 // 14.12 Tel Aviv's history of events (server/ilhist.js): the companies' reports on Maya against TA-125
 test("14.12 Tel Aviv's history of events: Maya's reports into cases of their own patterns, asked politely", async()=>{
   const {ilhistTask, ilCases, IL_DOC, IL_GROUPS}=await import('../server/ilhist.js'); const {HIST}=await import('../server/evhist.js');
