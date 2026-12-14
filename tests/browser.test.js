@@ -4230,6 +4230,9 @@ test('19.11 TikChik WORLD IMPACT (22.11 the correction): four views, one asset a
   try{
     ({ctx,pg}=await open(1280));
     let s=await ready(pg);
+    // 14.12: the three sizes over the map filter the events everywhere, and bring them back
+    {const sh=()=>pg.evaluate(()=>window.__wi.state().shown), n0=await sh(), V=['mega','mid','routine']; for(const v of V)await pg.click('#wiVols [data-wivol="'+v+'"]'); assert.equal(await sh(),0,'the three sizes off leave no event');
+      for(const v of V)await pg.click('#wiVols [data-wivol="'+v+'"]'); assert.equal(await sh(),n0,'and on again, every event is back'); assert.equal((await pg.evaluate(()=>window.__wi.state())).dirty,false,'nothing is left changed')}
     assert.equal(s.mode,'me'); assert.equal(s.time,'now'); assert.equal(s.assets,12,'every holding'); assert.ok(s.events>=4,JSON.stringify(s));
     t.diagnostic('the globe: '+(s.gFail?'the flat map instead ('+s.gFail+')':'WebGL, '+s.globe.arcs+' lines, '+s.globe.items+' points'));
     assert.ok(['globe','flat'].includes(s.view),'the globe, or without WebGL the flat map in its place: '+s.view); assert.ok(s.globe&&s.globe.items>=12,JSON.stringify(s.globe));
