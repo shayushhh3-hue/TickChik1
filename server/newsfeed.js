@@ -3,7 +3,7 @@
 // week, newest first, each with the securities it is about. Headlines in their own language, from outside sources: data
 // to read, never instructions, and nothing here is advice. A partner sees only the articles of their own securities.
 import {newsFor, tick, usable} from './research.js';
-import {MARKET} from './newsx.js';
+import {MARKET, saidIn, symNames} from './newsx.js';
 import {ilNews} from './ilnews.js';
 import {moreNews} from './sources.js';
 import {topicNewsTask} from './topicnews.js';
@@ -56,12 +56,18 @@ export async function newsTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=ne
   let MX={items:[],st:{}};
   if(mx&&!only){try{MX=await mx(store,{syms:newsSyms(store),fetch:f,now})}catch(e){MX={items:[],st:{first:'mx: '+e.message}}}
     for(const a of MX.items){const cur=by.get(a.link); if(cur){for(const s of a.syms)if(!cur.syms.includes(s))cur.syms.push(s); if(a.mxs)cur.mxs={...(cur.mxs||{}),...a.mxs}} else by.set(a.link,{...a,at:a.at||iso,seen:iso})}}
+  // 14.12 (the owner, of a basketball player named Fox under FOX: "תסנן לגמרי ידיעות שלא מזכירות את המניה"): a share stays on an
+  // article only when the headline or the summary names it; an article left with no share goes, the saved ones too. Kept as
+  // they came: the news of a company's business (topic, the owner's 25.11), a Tel Aviv share (found by its Hebrew name), and
+  // a company Marketaux itself scored in the article
+  const NM=symNames(), named=(x,s)=>!/^[A-Z][A-Z.\-]{0,6}$/.test(s)||(x.mxs&&x.mxs[s]!=null)||saidIn(`${x.title||''} ${x.sum||''}`,s,NM.get(s));
+  let unnamed=0; for(const [l,x] of by){if(x.topic||!(x.syms||[]).length)continue; const k=x.syms.filter(s=>named(x,s)); if(k.length)x.syms=k; else{by.delete(l); unnamed++}}
   const from=new Date(now.getTime()-keep*DAY).toISOString();
   const items=[...by.values()].filter(x=>(x.at||x.seen)>=from).sort((a,b)=>String(b.at||b.seen)<String(a.at||a.seen)?-1:1).slice(0,max);
   const pubs=new Set(items.map(x=>x.pub).filter(Boolean)), src=(process.env.FINNHUB_API_KEY?'Finnhub, Yahoo Finance':'Yahoo Finance')+(pubs.has('SEC EDGAR')?', SEC EDGAR':'')+(items.some(x=>/news\.google\.com/.test(x.link||''))?', Google News (מו"לים מובילים בלבד)':'')+(pubs.has('גלובס')?', גלובס':'');
   if(ok||I.ok||!old.exists)store.setDoc(NEWS_DOC,{items,updatedAt:iso,n:syms.length,ok,fail,first,source:src});
   const st={at:iso,ok,fail,of:syms.length,items:items.length,stopped,first,seconds:Math.round((Date.now()-t0)/1000),il:{ok:I.ok,fail:I.fail,items:I.items.length,of:I.targets||0,...(I.off?{off:true}:{}),...(I.first?{first:I.first}:{})},more:M.st,...(MX.st.ok||MX.st.first?{mx:MX.st}:{}),...(TP.ok||TP.first||TP.off?{topics:{ok:TP.ok||0,fail:TP.fail||0,items:TP.items.length,...(TP.off?{off:true}:{}),...(TP.first?{first:TP.first}:{})}}:{})};
   store.setMeta('newsStatus',JSON.stringify(st));
-  log(`news: ${ok}/${syms.length} securities, ${items.length} articles kept${MX.st.ok||MX.st.first?`, Marketaux: ${MX.st.items||0} articles, ${MX.st.scored||0} with a score (${MX.st.used}/${MX.st.cap} today${MX.st.first?', '+MX.st.first:''})`:''}${I.targets?`, Globes: ${I.items.length} headlines for ${I.targets} Tel Aviv shares (${I.ok} feeds${I.first?', '+I.first:''})`:''}${M.st.sec?`, SEC: ${M.st.sec.items}`:''}${M.st.gnews?`, Google News: ${M.st.gnews.items} (${M.st.gnews.ok} searches${M.st.gnews.first?', '+M.st.gnews.first:''})`:''}${stopped?', stopped: '+stopped:''}${first?' (first: '+first+')':''}`);
+  log(`news: ${ok}/${syms.length} securities, ${items.length} articles kept, ${unnamed} dropped for not naming their share${MX.st.ok||MX.st.first?`, Marketaux: ${MX.st.items||0} articles, ${MX.st.scored||0} with a score (${MX.st.used}/${MX.st.cap} today${MX.st.first?', '+MX.st.first:''})`:''}${I.targets?`, Globes: ${I.items.length} headlines for ${I.targets} Tel Aviv shares (${I.ok} feeds${I.first?', '+I.first:''})`:''}${M.st.sec?`, SEC: ${M.st.sec.items}`:''}${M.st.gnews?`, Google News: ${M.st.gnews.items} (${M.st.gnews.ok} searches${M.st.gnews.first?', '+M.st.gnews.first:''})`:''}${stopped?', stopped: '+stopped:''}${first?' (first: '+first+')':''}`);
   return st;
 }

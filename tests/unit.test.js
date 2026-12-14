@@ -1365,14 +1365,15 @@ test('news feed: the articles of everybody\'s securities, merged by link, kept a
   assert.deepEqual(newsSyms(s),['KO','MSFT','NVDA'],'US securities of the owner, the guests and the watch lists; Tel Aviv has no article source');
   process.env.FINNHUB_API_KEY='k'; const {_resetFh}=await import('../server/finnhub.js'); _resetFh();
   const now=new Date('2026-10-28T10:00:00Z'), f=async u=>{u=String(u); const m=u.match(/symbol=([A-Z]+)/); const k=m?m[1]:'';
-    if(u.includes('/company-news'))return Response.json([{headline:k+' rises',url:'https://n.com/'+k,source:'N',datetime:Date.parse('2026-10-28T08:00:00Z')/1000,summary:'why'},{headline:'Market wrap',url:'https://n.com/wrap',source:'W',datetime:Date.parse('2026-10-20T08:00:00Z')/1000}]);
+    if(u.includes('/company-news'))return Response.json([{headline:'$'+k+' rises',url:'https://n.com/'+k,source:'N',datetime:Date.parse('2026-10-28T08:00:00Z')/1000,summary:'why'},{headline:'Market wrap',url:'https://n.com/wrap',source:'W',datetime:Date.parse('2026-10-20T08:00:00Z')/1000}]);
     return new Response('',{status:404})};
   const st=await newsTask(s,{fetch:f,now,budgetMs:60e3,market:[]}); assert.equal(st.ok,3); assert.equal(st.items,3,'three of the day, the old wrap dropped');
   const d=s.getDoc('research/news').data; const wrap=d.items.find(x=>x.link==='https://n.com/wrap'); assert.ok(!wrap,'older than a week: gone');
   assert.deepEqual(d.items.map(x=>x.link).sort(),['https://n.com/KO','https://n.com/MSFT','https://n.com/NVDA']); assert.equal(d.items.find(x=>x.link==='https://n.com/KO').sum,'why');
   // the same article about two securities: one item, both symbols
-  const f2=async u=>{u=String(u); if(u.includes('/company-news'))return Response.json([{headline:'Big tech',url:'https://n.com/tech',source:'T',datetime:Date.parse('2026-10-28T09:00:00Z')/1000}]); return new Response('',{status:404})};
+  const f2=async u=>{u=String(u); if(u.includes('/company-news'))return Response.json([{headline:'NVDA, MSFT and Coca-Cola lead',url:'https://n.com/tech',source:'T',datetime:Date.parse('2026-10-28T09:00:00Z')/1000},{headline:"Report: Spurs' De'Aaron Fox (hamstring) to miss multiple weeks",url:'https://n.com/fox',source:'Reuters',datetime:Date.parse('2026-10-28T09:00:00Z')/1000}]); return new Response('',{status:404})};
   await newsTask(s,{fetch:f2,now,budgetMs:60e3,market:[]}); const d2=s.getDoc('research/news').data, tech=d2.items.find(x=>x.link==='https://n.com/tech'); assert.deepEqual(tech.syms.sort(),['KO','MSFT','NVDA']); assert.equal(d2.items.length,4,'the earlier ones stay');
+  assert.ok(!d2.items.find(x=>x.link==='https://n.com/fox'),'14.12: an article that names none of the shares it came under is not kept');
   // a partner (u2: KO and MSFT) does not see NVDA's article
   s.setDoc('data/users/u2/settings',{},{silent:true});
   const pv=partnerView(s,{id:'u2',role:'partner'},'research/news',d2); assert.deepEqual(pv.items.map(x=>x.link).sort(),['https://n.com/KO','https://n.com/MSFT','https://n.com/tech']); assert.deepEqual(pv.items.find(x=>x.link==='https://n.com/tech').syms.sort(),['KO','MSFT']);
@@ -1679,6 +1680,7 @@ test('the plain reading by rules: when Claude cannot read, every article still g
   const f=ruleRead({title:'Fed holds rates steady',syms:[]}); assert.equal(f.type,'macro_rates'); assert.equal(f.macro,true); assert.equal(f.level,'watch');
   assert.equal(ruleRead({title:'Coca-Cola faces lawsuit over labels',syms:['KO']}).dir,'neg');
   {const fx=ruleRead({title:"Report: Spurs' De'Aaron Fox (hamstring) to miss multiple weeks",pub:'Reuters',syms:['FOX']}); assert.equal(fx.level,'info','an article that names none of its shares is not "חשוב"'); assert.equal(fx.aff[0].said,false)}
+  {const {saidIn}=await import('../server/newsx.js'); assert.equal(saidIn('Fox Corp to buy a streaming service','FOX','Fox Corporation'),true,'a short name counts with the word after it'); assert.equal(saidIn("Spurs' De'Aaron Fox to miss weeks",'FOX','Fox Corporation'),false)}
   assert.equal(ruleRead({title:'JPMorgan names new head of payments unit',syms:['JPM']}).he,'JPMorgan names new head of payments unit','a headline the rules cannot place stays the article\'s own, not "JPM: אחר"');
   // a run without Claude: read by rules; then with Claude: read again
   const s=new Store(':memory:'), now=new Date('2026-10-29T20:00:00Z'), iso=now.toISOString();

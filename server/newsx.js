@@ -237,7 +237,8 @@ export function saidIn(text,sym,name){
   for(const a of (NM_ALIAS[tk]||[])){const cs=/[A-Z]/.test(a[0]||''); if(new RegExp(`${B0}${reEsc(a)}${B1}`,cs?'':'i').test(t))return true}
   const W=String(name||'').replace(/[,.]/g,' ').split(/\s+/).filter(Boolean); if(!W.length)return false;
   if(NM_GENERIC.test(W[0])){const ph=W.slice(0,W.length>2&&/^(of|&|and)$/i.test(W[1])?3:2).join(' '); return ph.split(' ').length>=2&&ph.length>=8&&new RegExp(`${B0}${reEsc(ph)}${B1}`,'i').test(t)}
-  const k=W[0]; if(k.length<4)return false;
+  // 14.12: a name under four letters (Fox) is a common word alone; it counts with the word after it ("Fox Corp"), in its own case
+  const k=W[0]; if(k.length<4)return !!W[1]&&new RegExp(`${B0}${reEsc(k)} ${reEsc(W[1].slice(0,4))}`).test(t);
   return new RegExp(`${B0}${reEsc(k)}${B1}`,NM_AMBIG.test(k)?'':'i').test(t);
 }
 // Claude reads a batch; the answers by article index. Nothing is written for an article that got no usable answer
