@@ -366,6 +366,8 @@ export async function newsxTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=n
   // 30.10: what Claude did not read (no key, a refused or broken answer, or more than this run's share) gets a plain
   // reading by rules from the headline, said to be one, so the screen is never empty because of the reader; Claude's
   // reading replaces it in a later run
+  // 14.12: a saved reading by the rules of an article that names none of its shares comes down to information too
+  for(const a of news){const c=by[a.id]; if(c&&c.rules&&c.level!=='info'&&(a.syms||[]).length){const x=ruleRead(a); if(x&&x.level==='info')by[a.id]={...c,level:'info'}}}
   st.rules=0; for(const a of todo){if(by[a.id])continue; const x=ruleRead(a); if(x){by[a.id]=x; st.rules++}}
   // 29.10: every reading goes to the archive (the less important ones are not shown, but kept: with what the share did
   // after, they are the record a future model can learn from), then the shares' moves after the older ones
@@ -617,12 +619,16 @@ export function ruleRead(a){
   // 2.12: Marketaux's score of the company in the article, when there is one, says the direction instead of the words
   const mx=a.mxs||{}, sd=s=>mxDir(mx[s]), mds=[...new Set(syms.map(sd).filter(Boolean))], dir=mds.length===1?mds[0]:mds.length>1?'mixed':wdir, byMx=!!mds.length;
   // 25.11: a headline of a price move only is information, never an event of its own
-  const level=moveHead(a.title)?'info':syms.length?(BIG.test(t)?'imp':['earnings','guidance','ma','rating','legal','regulation','management'].includes(type)?'imp':'watch'):macro?'watch':'info';
+  // 14.12 (the owner, of a basketball player named Fox under FOX: "למה הבאת את הידיעה הזאת?"): an article that only sat in a
+  // share's feed and names none of its shares is information, never "חשוב": its kind was guessed from words ("to miss")
+  // shortcut: a company whose name is under four letters (Fox) is named only by its ticker, upgrade if its real news is missed
+  const aff=syms.map(sym=>({sym,how:'direct',dir:sd(sym)||dir,why:'הכתבה עליה',said:saidIn(t,sym,symNames().get(sym))})), named=aff.some(z=>z.said);
+  const level=moveHead(a.title)||(syms.length&&!named)?'info':syms.length?(BIG.test(t)?'imp':['earnings','guidance','ma','rating','legal','regulation','management'].includes(type)?'imp':'watch'):macro?'watch':'info';
   const who=syms.length?syms.join(', ')+': ':'';
   // 30.10: a headline the rules cannot place ("other") stays the article's own, which says more than "JPM: אחר"
   return {he:type==='other'?String(a.title||'').slice(0,90):`${who}${TYPE_HE[type]}${DIR_HE[dir]?', '+DIR_HE[dir]:''}`.slice(0,80),what:`לפי הכותרת במקור (${a.pub||'מקור חיצוני'}). הקריאה המלאה של צ׳יקו עוד לא נעשתה; זו קריאה אוטומטית ${byMx?'והכיוון לפי ציון הסנטימנט של Marketaux':'לפי מילים בכותרת'}.`,
     // 22.11: said = the headline or the summary names the company; a company the article was only listed under is not named
-    type,level,dir,cert:'est',kind:kindOf(a),aff:syms.map(sym=>({sym,how:'direct',dir:sd(sym)||dir,why:'הכתבה עליה',said:saidIn(t,sym,symNames().get(sym))})),sectors:SEC_OF[type]||[],themes:THEME_OF[type]||[],regions:regionsOf(t),occ:null,
+    type,level,dir,cert:'est',kind:kindOf(a),aff,sectors:SEC_OF[type]||[],themes:THEME_OF[type]||[],regions:regionsOf(t),occ:null,
     // the middle links by the kind of event only, said to be so: no direction for the factor, a reason that says it is a rule
     fac:(THEME_OF[type]||[]).slice(0,2).map(k=>({k,move:'unclear',why:'לפי סוג האירוע (קריאה אוטומטית), לא מתוך הכתבה'})),
     secx:(SEC_OF[type]||[]).map(g=>({g,via:(THEME_OF[type]||[])[0]||null,dir:'unclear',why:'ענף שאירוע מהסוג הזה נוגע לו בדרך כלל (קריאה אוטומטית)'})),
