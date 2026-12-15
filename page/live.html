@@ -2900,7 +2900,21 @@ html[data-theme="dark"] .nw-k.k-opinion{color:#FDBA74} html[data-theme="dark"] .
 .th-ev{margin:0;padding-inline-start:16px;display:flex;flex-direction:column;gap:5px;font-size:13.5px;line-height:1.5} .th-ev li.d-neg{border-inline-start:3px solid var(--loss);padding-inline-start:8px;list-style:none;margin-inline-start:-16px} .th-ev li.d-pos{border-inline-start:3px solid var(--gain);padding-inline-start:8px;list-style:none;margin-inline-start:-16px}
 .pl-th{padding:10px 12px;border-radius:12px;background:rgb(124 58 237 / .07);border:1px solid rgb(124 58 237 / .25);font-size:13.5px;line-height:1.55}
 /* 31.10: the economic calendar */
-.eco-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px} .eco-ctl select,.eco-ctl input[type=search]{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-height:38px} .eco-ctl input[type=search]{flex:1;min-width:160px}
+.eco-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.eco-mx{margin:0 0 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.eco-mx[hidden]{display:none}
+.eco-mx>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 14px;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;list-style:none}
+.eco-mx>summary::-webkit-details-marker{display:none}
+.eco-mx>summary::after{content:'▾';color:var(--tile-ink)}
+.eco-mx[open]>summary::after{content:'▴'}
+.eco-mxb{padding:0 12px 12px}
+.eco-mxg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:760px){.eco-mxg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.eco-mxt{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;background:var(--tile);min-width:0}
+.eco-mxk{font-size:13px;font-weight:600;color:var(--ink);line-height:1.35}
+.eco-mxv{font-size:22px;font-weight:700;color:var(--tile-ink);line-height:1.2}
+.eco-mxc,.eco-mxs{font-size:12px;color:var(--ink2);line-height:1.4}
+.eco-mxn{margin:8px 0 0;font-size:12px;color:var(--ink2)} .eco-ctl select,.eco-ctl input[type=search]{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-height:38px} .eco-ctl input[type=search]{flex:1;min-width:160px}
 .eco-i{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin-bottom:8px} .eco-i.hl{border-color:var(--vio-ink);box-shadow:0 0 0 3px rgb(124 58 237 / .15)} .eco-i.past{opacity:.7}
 .eco-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px} .eco-h b{font-size:15px} .eco-imp{font-size:10px;letter-spacing:1px;color:var(--vio-ink)} .eco-m{display:flex;flex-wrap:wrap;gap:4px} .eco-d{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink2)}
 /* 31.10: the daily picture at the top of the news: five parts in a grid on a wide screen, one under the other on a phone */
@@ -6255,6 +6269,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
         <div class="chips nx-views" id="nxViews" role="group" aria-label="תצוגה"><button type="button" class="chip" data-nxv="top" aria-pressed="true">ראשי</button><button type="button" class="chip" data-nxv="latest" aria-pressed="false">אחרונות</button><button type="button" class="chip" data-nxv="imp" aria-pressed="false">חשובות</button><button type="button" class="chip" data-nxv="saved" aria-pressed="false">שמורות <span class="dv-n" id="nxSavedN"></span></button></div>
         <div class="nw-cats chips" id="nxCats" role="group" aria-label="קטגוריות" hidden></div>
         <div class="nw-active" id="nwActive" hidden></div>
+        <details class="eco-mx" id="ecoMx" hidden><summary>מצב המשק</summary><div class="eco-mxb" id="ecoMxB"></div></details>
         <div class="newsfeed" id="newsFeed"><div class="empty">החדשות נטענות…</div></div>
         <p class="vh" role="status" id="nxLive"></p>
         <p class="note" id="nxStat" hidden></p>
@@ -19089,6 +19104,11 @@ const ECO_CAT={earnings:'דוחות חברות',rates:'ריבית',inflation:'א
 let CALV=null, CALQ='', CALR='', CALC='', CALSV=false, CALID='';
 const calSaved=()=>(nxState().cal)||{};
 const WD_HE=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+// 15.12: "מצב המשק" (ECO.macro, server/ecocal.js macroNow): six numbers of the economy in a folded card over the news,
+// each with what it was before, its source and its day; no reading of them (the owner: "כן, להציג")
+function ecoMxDraw(){const el=$('ecoMx'), MX=((ECO&&ECO.macro)||[]).filter(m=>m&&Number.isFinite(m.v)); if(!el)return; el.hidden=!MX.length; if(!MX.length)return;
+  const f=(m,x)=>pct(x,m.per==='d'?2:1);
+  $('ecoMxB').innerHTML=`<div class="eco-mxg">${MX.map(m=>`<div class="eco-mxt"><span class="eco-mxk">${esc(m.name)}</span><span class="eco-mxv">${f(m,m.v)}</span><span class="eco-mxc">${m.prev==null?'':m.prev===m.v?'בלי שינוי':(m.v>m.prev?'עלה מ-':'ירד מ-')+f(m,m.prev)+(m.since?' ב-'+dmy(m.since):'')}</span><span class="eco-mxs">${esc(m.src||'')} · ${m.per==='m'?'לחודש '+esc(m.d.slice(5,7)+'/'+m.d.slice(0,4)):dmy(m.d)}${m.note?' · '+esc(m.note):''}</span></div>`).join('')}</div><p class="eco-mxn">הנתון האחרון שפורסם ומה היה לפניו. מתעדכן כל בוקר. בלי פרשנות, לא המלצה.</p>`}
 function ecoCalH(){
   const E=(ECO&&ECO.items)||[], today=isoDay(Date.now()); if(CALV==null){CALV=UXK('tr_calv'); if(!['day','week','month'].includes(CALV))CALV='week'}
   const end=CALV==='day'?today:isoDay(Date.now()+(CALV==='week'?7:31)*864e5), start=today;   // "החודש": the 31 days ahead
@@ -22032,6 +22052,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-15.10',at:'2026-12-15',k:'add',t:'מצב המשק: שישה מספרים במסך החדשות',d:'בחדשות, בלשונית "כל החדשות", יש עכשיו כרטיס מקופל "מצב המשק": ריבית הפד, האינפלציה והאבטלה בארה״ב, תשואת אג״ח ארה״ב ל-10 שנים, ריבית בנק ישראל והאינפלציה בישראל. ליד כל מספר כתוב מה היה לפניו, מה המקור ומתי פורסם. מתעדכן כל בוקר, בלי פרשנות.',go:'news'},
   {v:'2026-12-15.9',at:'2026-12-15',k:'fix',t:'שמירה שנכשלה נאמרת, והדף מנסה שוב',d:'כששמירה לא מצליחה (למשל בלי חיבור) מופיעה הודעה, והתוכנית וההגדרות נשמרות שוב לבד אחרי כמה שניות. וכשחסר מחיר לנייר שבתיק, הדף כבר לא כותב שהתיק עומד בכל הכללים.',go:'ov'},
   {v:'2026-12-15.8',at:'2026-12-15',k:'fix',t:'נגישות: מסך החדשות קריא יותר',d:'המונה של הידיעות החשובות שלא נקראו כתוב עכשיו בסגול על לבן, והוא קריא יותר. הכותרות "חדשות" ו"התראות" מסומנות ככותרת הראשית של המסך, כמו בשאר המסכים, כדי שקורא מסך ימצא אותן. הצהרת הנגישות עודכנה.',go:'news'},
   {v:'2026-12-15.7',at:'2026-12-15',k:'fix',t:'הפקדה בדולרים: לפי השער של היום שלה',d:'הפקדה ומשיכה בדולרים שנקראו מדוח הומרו בחלק מהמסכים לפי שער הדולר של היום, ולכן "מול ההפקדות" זז עם הדולר. עכשיו כל אחת מומרת לפי השער של היום שבו נעשתה.',go:'hist'},
@@ -22448,7 +22469,7 @@ try{refreshBack()}catch(e){}
   try{db.doc('research/etf').onSnapshot(s=>{ETFD=s.exists?s.data():null; try{if(['risk','state'].includes(document.body.dataset.page))render()}catch(e){}
     // a held fund without its holdings yet: the server is asked once a visit (it reads at most once in ten minutes)
     try{if(!LOCAL&&!etfAsked&&P&&(P.positions||[]).some(p=>isF(p.sym)&&!((ETFD&&ETFD.by)||{})[p.sym])){etfAsked=true; fetch('/api/etf/refresh',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','x-tc':'1'},body:'{}'}).catch(()=>{})}}catch(e){}},()=>{})}catch(e){}
-  try{db.doc('research/ecocal').onSnapshot(s=>{ECO=s.exists?s.data():null; try{if(document.body.dataset.page==='news')renderNewsX()}catch(e){}},()=>{})}catch(e){}
+  try{db.doc('research/ecocal').onSnapshot(s=>{ECO=s.exists?s.data():null; try{ecoMxDraw()}catch(e){} try{if(document.body.dataset.page==='news')renderNewsX()}catch(e){}},()=>{})}catch(e){}
   // 25.11: the exchange's calendar of trading days (research/ilsched): the trading calendar, the coming two weeks and "open now" follow it
   try{db.doc('research/ilsched').onSnapshot(s=>{const d=s.exists?s.data():null, was=ILSCHED&&ILSCHED.updatedAt; ILSCHED=d&&d.days&&d.from&&d.to?d:null; if((ILSCHED&&ILSCHED.updatedAt)!==was){try{render()}catch(e){} try{if(document.body.dataset.page==='calendar')renderCal()}catch(e){}}},()=>{})}catch(e){}
   // 8.11: the pressure gauge and its record: the owner's alone (the access matrix refuses everybody else)

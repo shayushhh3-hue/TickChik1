@@ -638,11 +638,15 @@ test('31.10 the news that explains, follows and teaches: the story behind the he
   store.setDoc('research/ecocal',{items:[{id:'fomc-x',d:day(1),time:'14:00',tz:'America/New_York',region:'us',cat:'rates',name:'החלטת הריבית של הפד (FOMC)',who:'הפד',imp:3,est:false,desc:'ההחלטה.',src:'הלוח הרשמי של הפד',url:'https://www.federalreserve.gov/'},
     {id:'rep-NVDA-x',d:day(3),time:'אחרי הסגירה',tz:'America/New_York',region:'us',cat:'earnings',name:'דוח כספי: NVIDIA',sym:'NVDA',who:'NVIDIA',imp:2,est:false,desc:'הדוח.',src:'לוח הדוחות של Finnhub'},
     {id:'us-cpi-x',d:day(12),time:'08:30',tz:'America/New_York',region:'us',cat:'inflation',name:'מדד המחירים לצרכן בארה״ב',who:'BLS',imp:3,est:true,desc:'האינפלציה.',src:'BLS, לפי הקצב הרגיל'},
-    {id:'il-cpi-x',d:day(40),time:'18:30',tz:'Asia/Jerusalem',region:'israel',cat:'inflation',name:'מדד המחירים לצרכן בישראל',who:'הלמ״ס',imp:2,est:true,desc:'',src:'הלמ״ס'}],updatedAt:new Date().toISOString(),missing:[{k:'boi',name:'החלטות הריבית של בנק ישראל',why:'אין מקור'}]},{silent:true});
+    {id:'il-cpi-x',d:day(40),time:'18:30',tz:'Asia/Jerusalem',region:'israel',cat:'inflation',name:'מדד המחירים לצרכן בישראל',who:'הלמ״ס',imp:2,est:true,desc:'',src:'הלמ״ס'}],updatedAt:new Date().toISOString(),missing:[{k:'boi',name:'החלטות הריבית של בנק ישראל',why:'אין מקור'}],macro:[{k:'il-rate',region:'israel',name:'ריבית בנק ישראל',v:3.25,prev:3.5,since:'2026-09-03',d:'2026-12-15',per:'d',src:'בנק ישראל'},{k:'il-cpi',region:'israel',name:'אינפלציה שנתית בישראל',v:1.1,prev:1.6,d:'2026-10-01',per:'m',src:'הלמ״ס'}]},{silent:true});
   store.deleteDoc('research/stories'); store.deleteDoc('news/state');
   const {ctx,pg}=await open(390);
   try{
     await tab(pg,'news'); await pg.click('[data-rt="news"]'); await pg.waitForFunction(()=>document.querySelectorAll('#newsFeed .nwc, #newsFeed .nw-c').length>=2,null,{timeout:15000});
+    // 15.12: "מצב המשק": a folded card over the news with the economy's numbers, each with the one before it and its source
+    {const mx=await pg.evaluate(()=>{const e=document.getElementById('ecoMx'); const was=e.open; e.querySelector('summary').click(); return {hidden:e.hidden,was,open:e.open,h:e.querySelector('summary').getBoundingClientRect().height,t:e.innerText}});
+      assert.ok(!mx.hidden&&!mx.was&&mx.open&&mx.h>=44,'shown, folded until opened, a summary one can tap'); assert.match(mx.t,/ריבית בנק ישראל[\s\S]*3\.25%[\s\S]*ירד מ-3\.50%[\s\S]*בנק ישראל/); assert.match(mx.t,/1\.1%[\s\S]*לחודש 10\/2026/); assert.match(mx.t,/לא המלצה/);
+      await pg.evaluate(()=>{document.getElementById('ecoMx').open=false})}
     // 1.11: the news tab is the portfolio's: no daily world picture, no markets strip, no categories, no calendar view
     const w=await pg.evaluate(()=>({daily:!!document.getElementById('nwDaily'),mk:!!document.getElementById('mktRow'),cats:document.getElementById('nxCats').hidden,cal:!!document.querySelector('#nxViews [data-nxv="cal"]'),tab:document.getElementById('rtTabNews').textContent}));
     assert.deepEqual(w,{daily:false,mk:false,cats:true,cal:false,tab:'כל החדשות'});   // 17.11 (proposal 4): the tab's name (it was "החדשות שלי")
