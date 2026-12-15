@@ -17,6 +17,11 @@ export const REGIONS={us:'ארה״ב',israel:'ישראל',europe:'אירופה',
 export const MISSING=[{k:'boi',name:'החלטות הריבית של בנק ישראל',why:'לוח ההחלטות של בנק ישראל לא נקרא עדיין (אין מקור מובנה); אפשר להוסיף כשיהיה'},{k:'speech',name:'נאומים של נגידי בנקים מרכזיים',why:'אין מקור לוח מאומת'},{k:'regulation',name:'החלטות רגולטוריות מתוכננות',why:'אין מקור לוח מאומת'}];
 // the FOMC's 2026 meetings (the decision is on the second day), from the Fed's published calendar
 export const FOMC_2026=['2026-01-28','2026-03-18','2026-04-29','2026-06-17','2026-07-29','2026-09-16','2026-10-28','2026-12-09'];
+// 15.12: the 2027 meetings, read from the same page on 15.12.2026 (its last update: 9.12.2026). The page says each day is
+// tentative until confirmed at the meeting before it, and marks 26-27 October "Monetary Policy Strategy Meeting"
+export const FOMC_2027=['2027-01-27','2027-03-17','2027-04-28','2027-06-09','2027-07-28','2027-09-15','2027-10-27','2027-11-17'];
+export const FOMC=[...FOMC_2026,...FOMC_2027];
+const FOMC_NOTE={'2027-10-27':' בלוח הפד הישיבה הזו מסומנת כישיבת אסטרטגיה של המדיניות המוניטרית.'};
 const iso=d=>d.toISOString().slice(0,10);
 const dow=s=>new Date(s+'T12:00:00Z').getUTCDay();   // 0 Sunday … 5 Friday, 6 Saturday
 const shiftOffWeekend=(s,back)=>{let d=new Date(s+'T12:00:00Z'); while([0,6].includes(d.getUTCDay()))d=new Date(d.getTime()+(back?-1:1)*DAY); return iso(d)};
@@ -35,9 +40,9 @@ export function macroItems(now=new Date(),months=3){
         desc:'קצב הצמיחה של הכלכלה האמריקאית ברבעון שהסתיים, באומדן הראשון.',src:'BEA, לפי הקצב הרגיל (סוף החודש הראשון של הרבעון); המועד המדויק בלוח BEA',url:'https://www.bea.gov/news/schedule'})}
     out.push({id:`il-cpi-${ym}`,d:shiftOffWeekend(`${ym}-15`,true),time:'18:30',tz:'Asia/Jerusalem',region:'israel',cat:'inflation',name:`מדד המחירים לצרכן בישראל (${pad(prevM)}/${prevY})`,who:'הלשכה המרכזית לסטטיסטיקה',imp:2,est:true,
       desc:'האינפלציה בישראל לחודש הקודם. נוגע לריבית בנק ישראל ולאג״ח צמודות.',src:'הלמ״ס, לפי הקצב הרגיל (ה-15 בחודש, 18:30; מוקדם יותר כשה-15 בשישי או בשבת)',url:'https://www.cbs.gov.il/he/Pages/default.aspx'})}
-  for(const d of FOMC_2026){const m=+d.slice(5,7), y=+d.slice(0,4); if(y<y0||(y===y0&&m<m0)||(y===y0&&m>m0+months))continue;
+  for(const d of FOMC){const m=+d.slice(5,7), y=+d.slice(0,4), ahead=(y-y0)*12+m-m0; if(ahead<0||ahead>months)continue;   // the same months ahead as the rest, across the year's end
     out.push({id:`fomc-${d}`,d,time:'14:00',tz:'America/New_York',region:'us',cat:'rates',name:'החלטת הריבית של הפד (FOMC)',who:'הפדרל ריזרב',imp:3,est:false,timeEst:true,
-      desc:'הוועדה לשוק הפתוח מפרסמת את החלטת הריבית ואת ההודעה; מסיבת העיתונאים של היו״ר אחריה. המועד מהלוח שהפד פרסם ל-2026; השעה לפי הנוהג.',src:'הלוח הרשמי של הפד ל-2026 (federalreserve.gov)',url:'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm'})}
+      desc:'הוועדה לשוק הפתוח מפרסמת את החלטת הריבית ואת ההודעה; מסיבת העיתונאים של היו״ר אחריה. המועד מהלוח שהפד פרסם ל-'+y+'; השעה לפי הנוהג.'+(FOMC_NOTE[d]||''),src:'הלוח הרשמי של הפד ל-'+y+' (federalreserve.gov)',url:'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm'})}
   return out;
 }
 // the companies' coming reports, as the research run keeps them (research/latest): every security it knows, with the hour
@@ -82,12 +87,12 @@ export async function macroNow({fetch:f=globalThis.fetch,now=new Date(),log=()=>
 export function ecocalBuild(store,{now=new Date()}={}){
   const from=iso(new Date(now.getTime()-7*DAY));   // the last week stays, so "what was this week" reads too
   const items=[...earningsItems(store,now),...macroItems(now)].filter(i=>i.d>=from).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(b.imp-a.imp));
-  return {items,updatedAt:now.toISOString(),sources:{earnings:'לוח הדוחות של Finnhub (דרך ריצת המחקר)',fomc:'הלוח הרשמי של הפד ל-2026',us_macro:'BLS ו-BEA, מועדים משוערים לפי הקצב הרגיל',il_cpi:'הלמ״ס, מועד משוער לפי הקצב הרגיל'},missing:MISSING,fomcUntil:FOMC_2026[FOMC_2026.length-1]};
+  return {items,updatedAt:now.toISOString(),sources:{earnings:'לוח הדוחות של Finnhub (דרך ריצת המחקר)',fomc:'הלוח הרשמי של הפד (federalreserve.gov)',us_macro:'BLS ו-BEA, מועדים משוערים לפי הקצב הרגיל',il_cpi:'הלמ״ס, מועד משוער לפי הקצב הרגיל'},missing:MISSING,fomcUntil:FOMC[FOMC.length-1]};
 }
 export async function ecocalTask(store,{log=()=>{},now=new Date(),fetch=globalThis.fetch}={}){
   const doc=ecocalBuild(store,{now}), old=(store.getDoc(ECO_DOC).data||{}).macro||[], got=await macroNow({fetch,now,log}).catch(()=>[]);
   doc.macro=MACRO_KEYS.map(k=>got.find(x=>x.k===k)||old.find(x=>x&&x.k===k)).filter(Boolean); store.setDoc(ECO_DOC,doc);
   const n=doc.items.length, e=doc.items.filter(i=>i.cat==='earnings').length; log(`ecocal: ${n} events (${e} reports, ${n-e} macro); the Fed's calendar runs to ${doc.fomcUntil}; the economy's numbers: ${got.length} of ${MACRO_KEYS.length} read`);
-  if(now.toISOString().slice(0,10)>doc.fomcUntil)log('ecocal: the FOMC calendar needs next year\'s dates (server/ecocal.js FOMC_2026)');
+  if(now.toISOString().slice(0,10)>doc.fomcUntil)log('ecocal: the FOMC calendar needs next year\'s dates (server/ecocal.js FOMC)');
   return {n,reports:e};
 }
