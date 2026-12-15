@@ -7655,7 +7655,15 @@ const I18N_OK=c=>typeof c==='string'&&/^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(c);
 // the PDF and Excel libraries: inside the page in Claude; on the site, files of their own, loaded on the first need
 const libNeed=n=>{try{return window.__tcLib?window.__tcLib(n).catch(()=>{}):Promise.resolve()}catch(e){return Promise.resolve()}};
 const noBdi=x=>x.includes('<bdi')?x.replace(/<\/?bdi>/g,''):x;
-const setH=(el,h)=>{if(!el)return false; if(I18N.on?el.__h===h:noBdi(el.innerHTML)===noBdi(h))return false; el.__h=h; el.innerHTML=h; return true};
+// 15.12 (the audit, P1-5): a part drawn again while the focus is inside it used to drop the focus to the page's top (a
+// keyboard or a screen reader started over). The focus goes back to the same control (by id), or to the one of the same security, or to the control standing
+// where it stood ("קניתי" becomes "ביטול" of the same row); never from a button into a text field (a phone's keyboard)
+const FOCQ='button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])', isTxt=x=>!!x&&(x.tagName==='TEXTAREA'||x.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|range)$/.test(x.type));
+const setH=(el,h)=>{if(!el)return false; if(I18N.on?el.__h===h:noBdi(el.innerHTML)===noBdi(h))return false;
+  let f=null; try{const x=document.activeElement; if(x&&x!==el&&x!==document.body&&el.contains(x))f={id:x.id,sym:x.dataset.sym||'',ix:[...el.querySelectorAll(FOCQ)].indexOf(x),txt:isTxt(x)}}catch(e){}
+  el.__h=h; el.innerHTML=h;
+  if(f)try{const L=el.querySelectorAll(FOCQ), t=(f.id&&el.querySelector('#'+CSS.escape(f.id)))||(f.sym&&[...L].find(e=>e.dataset.sym===f.sym))||(f.ix>=0?L[Math.min(f.ix,L.length-1)]:null); if(t&&(f.txt||!isTxt(t)))t.focus({preventScroll:true})}catch(e){}
+  return true};
 const LRM='\u200E'; // keeps a leading + or − on the left of its number inside Hebrew text
 const sgn=(x,d=0)=>LRM+(Math.round(Math.abs(+x||0)*Math.pow(10,d))===0?'':(x>=0?'+':'−'))+ils(Math.abs(x),d);   // 6.11: a zero has no sign
 const dlr=(x,d=0)=>'$'+Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}), sgnDlr=(x,d=0)=>LRM+(x>=0?'+':'−')+dlr(Math.abs(x),d);
@@ -8426,7 +8434,13 @@ function skelSync(){const w=document.querySelector('.wrap'), on=!(P&&Q)&&!(PFK&&
     let k=0; const go=()=>{try{const n=g.isConnected&&[...g.children].find(x=>x.matches(ON)); if(g.isConnected&&(!n||n===o)&&++k<20){requestAnimationFrame(go);return} if(!n||n===o||!n.offsetParent||!n.animate)return; const r1=n.getBoundingClientRect(), G1=g.getBoundingClientRect(), dx=(r0.left-G0.left)-(r1.left-G1.left), dy=(r0.top-G0.top)-(r1.top-G1.top), cs=getComputedStyle(n);
       if(!dx||Math.abs(dx)>400||Math.abs(dy)>3||(cs.backgroundImage==='none'&&/^(transparent|rgba\(0, 0, 0, 0\))$/.test(cs.backgroundColor)))return;
       n.animate([{transform:`translateX(${dx}px)`},{transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'})}catch(e){}}; requestAnimationFrame(go)}catch(e){}},true)})();
-function render(){
+// 15.12 (the audit, P1-5): the same for a whole drawing of the page: whatever part was drawn again (many write their
+// HTML themselves), a focus that fell to the page's top goes back to the control, or to the one standing in its place
+function focKey(){try{const x=document.activeElement; if(!x||x===document.body)return null; const c=x.parentElement&&x.parentElement.closest('[id]'); return {el:x,id:x.id,sym:x.dataset.sym||'',cid:c?c.id:'',ix:c?[...c.querySelectorAll(FOCQ)].indexOf(x):-1,txt:isTxt(x)}}catch(e){return null}}
+function focBack(k){try{if(!k||(document.activeElement!==document.body&&document.activeElement))return; if(document.contains(k.el)&&k.el.offsetParent&&!k.el.disabled){k.el.focus({preventScroll:true}); return}
+  const c=k.cid&&$(k.cid), L=c?[...c.querySelectorAll(FOCQ)].filter(e=>e.offsetParent):[], t=(k.id&&$(k.id))||(k.sym&&L.find(e=>e.dataset.sym===k.sym))||(k.ix>=0&&L.length?L[Math.min(k.ix,L.length-1)]:null); if(t&&(k.txt||!isTxt(t)))t.focus({preventScroll:true})}catch(e){}}
+function render(){const k=focKey(); try{return render0()}finally{focBack(k)}}
+function render0(){
   try{if(!render.cb&&P&&HS&&Q&&DY){render.cb=true; setTimeout(()=>{cashBackOffer().catch(()=>{})},4000)}}catch(e){}
   setTimeout(()=>{try{riskNavSync()}catch(e){}},0); rulesAutoApply();
   try{const w=document.querySelector('.wrap'), was=w.classList.contains('nopf'); w.classList.toggle('nopf',PFK&&(!P||!((P.positions||[]).length||(P.cash||[]).length))); if(was!==w.classList.contains('nopf'))pxLine()}catch(e){}
@@ -22066,6 +22080,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-15.13',at:'2026-12-15',k:'fix',t:'נגישות: המיקוד נשאר במקום אחרי פעולה',d:'אחרי לחיצה על כפתור, המיקוד של המקלדת וקורא המסך כבר לא קופץ לראש הדף. הוא נשאר על הכפתור, או על הכפתור שהחליף אותו באותה שורה.',go:'plan'},
   {v:'2026-12-15.12',at:'2026-12-15',k:'fix',t:'נגישות: עברנו על כל המסכים',d:'לכל מסך יש עכשיו כותרת ראשית, גם ב"התיק שלי", ב"מניות במעקב" וב"לוח מסחר". כפתורים שהשם שלהם לקורא מסך היה שונה ממה שכתוב עליהם ("ביטול", "לצפייה", טווחי הזמן בגרף) מתחילים עכשיו במה שכתוב עליהם. חלקים מקופלים נפתחים במקלדת גם אחרי שמסובבים את הטלפון. הטקסט האפור בדפי העזרה והאבטחה כהה יותר.',go:'mine'},
   {v:'2026-12-15.11',at:'2026-12-15',k:'fix',t:'"היום" אחרי קנייה, ומכירה בלי קנייה רשומה',d:'נייר שנקנה היום כבר לא מקבל את כל התנועה של היום: היום שלו מתחיל במחיר שבו נקנה. מכירה שאין לה קנייה רשומה בהיסטוריה מופיעה עכשיו בהתראות, כי הרווח ממנה לא נספר. ובבקרת הסיכון, המזומן בדולרים נספר כמו בדף הבית.',go:'ov'},
   {v:'2026-12-15.10',at:'2026-12-15',k:'add',t:'מצב המשק: שישה מספרים במסך החדשות',d:'בחדשות, בלשונית "כל החדשות", יש עכשיו כרטיס מקופל "מצב המשק": ריבית הפד, האינפלציה והאבטלה בארה״ב, תשואת אג״ח ארה״ב ל-10 שנים, ריבית בנק ישראל והאינפלציה בישראל. ליד כל מספר כתוב מה היה לפניו, מה המקור ומתי פורסם. מתעדכן כל בוקר, בלי פרשנות.',go:'news'},
