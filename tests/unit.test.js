@@ -3106,7 +3106,8 @@ test('15.12 the audit: the brakes count an IPv6 /64 as one address, and a job st
 // 15.12: the Fed's 2027 calendar: the months ahead cross the year's end, and no further than the other items go
 test('the Fed\'s calendar runs through 2027: in December the January and March decisions are there, April is not yet, and the October meeting carries the page\'s note',async()=>{
   const {macroItems,FOMC}=await import('../server/ecocal.js');
-  const ids=macroItems(new Date('2026-12-15T10:00:00Z')).filter(i=>i.cat==='rates').map(i=>i.id);
+  const F=macroItems(new Date('2026-12-15T10:00:00Z')).filter(i=>i.cat==='rates'), ids=F.map(i=>i.id);
+  assert.deepEqual(F.map(i=>i.est),[false,false,true],'the meeting that was and the coming one are confirmed; the one after it is estimated until the coming one confirms it'); assert.match(F[2].src,/טנטטיבי/); assert.doesNotMatch(F[1].src,/טנטטיבי/);
   assert.deepEqual(ids,['fomc-2026-12-09','fomc-2027-01-27','fomc-2027-03-17'],'the current month and three ahead, across the year\'s end; April is a month too far');
   const oct=macroItems(new Date('2027-09-01T10:00:00Z')).find(i=>i.id==='fomc-2027-10-27'); assert.match(oct.desc,/ל-2027/); assert.match(oct.desc,/ישיבת אסטרטגיה/); assert.match(oct.src,/2027/);
   assert.equal(FOMC.length,16); assert.deepEqual([...FOMC].sort(),FOMC,'in order'); assert.equal(FOMC[FOMC.length-1],'2027-11-17');

@@ -40,9 +40,12 @@ export function macroItems(now=new Date(),months=3){
         desc:'קצב הצמיחה של הכלכלה האמריקאית ברבעון שהסתיים, באומדן הראשון.',src:'BEA, לפי הקצב הרגיל (סוף החודש הראשון של הרבעון); המועד המדויק בלוח BEA',url:'https://www.bea.gov/news/schedule'})}
     out.push({id:`il-cpi-${ym}`,d:shiftOffWeekend(`${ym}-15`,true),time:'18:30',tz:'Asia/Jerusalem',region:'israel',cat:'inflation',name:`מדד המחירים לצרכן בישראל (${pad(prevM)}/${prevY})`,who:'הלשכה המרכזית לסטטיסטיקה',imp:2,est:true,
       desc:'האינפלציה בישראל לחודש הקודם. נוגע לריבית בנק ישראל ולאג״ח צמודות.',src:'הלמ״ס, לפי הקצב הרגיל (ה-15 בחודש, 18:30; מוקדם יותר כשה-15 בשישי או בשבת)',url:'https://www.cbs.gov.il/he/Pages/default.aspx'})}
-  for(const d of FOMC){const m=+d.slice(5,7), y=+d.slice(0,4), ahead=(y-y0)*12+m-m0; if(ahead<0||ahead>months)continue;   // the same months ahead as the rest, across the year's end
-    out.push({id:`fomc-${d}`,d,time:'14:00',tz:'America/New_York',region:'us',cat:'rates',name:'החלטת הריבית של הפד (FOMC)',who:'הפדרל ריזרב',imp:3,est:false,timeEst:true,
-      desc:'הוועדה לשוק הפתוח מפרסמת את החלטת הריבית ואת ההודעה; מסיבת העיתונאים של היו״ר אחריה. המועד מהלוח שהפד פרסם ל-'+y+'; השעה לפי הנוהג.'+(FOMC_NOTE[d]||''),src:'הלוח הרשמי של הפד ל-'+y+' (federalreserve.gov)',url:'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm'})}
+  // 15.12 (the owner: "תסמן את מועדי הפד כמועד משוער"): the Fed's page says each day is tentative until confirmed at the
+  // meeting before it, so the coming meeting is confirmed and every one after it is estimated until its turn comes
+  const nextF=FOMC.find(x=>x>=iso(now));
+  for(const d of FOMC){const m=+d.slice(5,7), y=+d.slice(0,4), ahead=(y-y0)*12+m-m0, est=!!nextF&&d>nextF; if(ahead<0||ahead>months)continue;   // the same months ahead as the rest, across the year's end
+    out.push({id:`fomc-${d}`,d,time:'14:00',tz:'America/New_York',region:'us',cat:'rates',name:'החלטת הריבית של הפד (FOMC)',who:'הפדרל ריזרב',imp:3,est,timeEst:true,
+      desc:'הוועדה לשוק הפתוח מפרסמת את החלטת הריבית ואת ההודעה; מסיבת העיתונאים של היו״ר אחריה. המועד מהלוח שהפד פרסם ל-'+y+'; השעה לפי הנוהג.'+(est?' הפד מאשר כל מועד סופית בישיבה שלפניו.':'')+(FOMC_NOTE[d]||''),src:'הלוח הרשמי של הפד ל-'+y+' (federalreserve.gov)'+(est?'; המועד טנטטיבי עד שיאושר בישיבה שלפניו':''),url:'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm'})}
   return out;
 }
 // the companies' coming reports, as the research run keeps them (research/latest): every security it knows, with the hour
