@@ -3070,6 +3070,7 @@ test('the economy\'s numbers: every source becomes a number with its day and the
   let cbs=true;
   const body=u=>u.includes('DFEDTARU')?'observation_date,DFEDTARU\n2026-01-01,4\n2026-01-02,4.25\n2026-01-03,4.25'
     :u.includes('CPIAUCSL')?'observation_date,CPIAUCSL\n2025-01-01,100\n2025-02-01,100\n2026-01-01,102\n2026-02-01,103.1'
+    :u.includes('A191RL1Q225SBEA')?'observation_date,A191RL1Q225SBEA\n2025-10-01,2.2\n2026-01-01,4.3'
     :u.includes('UNRATE')?'observation_date,UNRATE\n2026-01-01,4.1\n2026-02-01,4.0'
     :u.includes('DGS10')?'observation_date,DGS10\n2026-02-01,4.8\n2026-02-02,.\n2026-02-03,4.9\n2026-02-04,.'
     :u.includes('boi.gov.il')?'SERIES_CODE,TIME_PERIOD,OBS_VALUE\nX,2026-01-01,3.5\nX,2026-01-02,3.25\nX,2026-01-03,3.25'
@@ -3077,16 +3078,16 @@ test('the economy\'s numbers: every source becomes a number with its day and the
   const fetch=async u=>u.includes('cbs.gov.il')&&!cbs?{ok:false,status:503,text:async()=>''}:{ok:true,status:200,text:async()=>body(u)};
   await ecocalTask(store,{fetch,now:new Date('2026-02-10T05:00:00Z')});
   const M=Object.fromEntries(docs[ECO_DOC].macro.map(m=>[m.k,m]));
-  assert.deepEqual(Object.keys(M),MACRO_KEYS,'all six, in their order');
+  assert.deepEqual(Object.keys(M),MACRO_KEYS,'all of them, in their order');
   assert.deepEqual([M['us-rate'].v,M['us-rate'].prev,M['us-rate'].since],[4.25,4,'2026-01-02'],'a rate: the number before its last change and the day it changed');
   assert.deepEqual([M['us-cpi'].v,M['us-cpi'].prev,M['us-cpi'].d],[3.1,2,'2026-02-01'],'the index as its change over twelve months');
-  assert.deepEqual([M['us-jobs'].v,M['us-jobs'].prev],[4,4.1]);
+  assert.deepEqual([M['us-jobs'].v,M['us-jobs'].prev],[4,4.1]); assert.deepEqual([M['us-gdp'].v,M['us-gdp'].prev,M['us-gdp'].d,M['us-gdp'].per],[4.3,2.2,'2026-01-01','q'],'the growth of the quarter');
   assert.deepEqual([M['us-10y'].v,M['us-10y'].prev,M['us-10y'].d],[4.9,4.8,'2026-02-03'],'a day with no number is passed over');
   assert.deepEqual([M['il-rate'].v,M['il-rate'].prev,M['il-rate'].since],[3.25,3.5,'2026-01-02']);
   assert.deepEqual([M['il-cpi'].v,M['il-cpi'].prev,M['il-cpi'].d],[1.1,1.6,'2026-01-01']);
   cbs=false; const logs=[]; await ecocalTask(store,{fetch,now:new Date('2026-02-11T05:00:00Z'),log:m=>logs.push(m)});
   assert.equal(docs[ECO_DOC].macro.find(m=>m.k==='il-cpi').v,1.1,'the source that failed keeps its last number');
-  assert.ok(logs.some(l=>/il-cpi failed/.test(l))&&logs.some(l=>/5 of 6 read/.test(l)),'and the log says which one');
+  assert.ok(logs.some(l=>/il-cpi failed/.test(l))&&logs.some(l=>/6 of 7 read/.test(l)),'and the log says which one');
 });
 
 test('15.12 the audit: the brakes count an IPv6 /64 as one address, and a job still running from its last turn is not started beside itself',async()=>{

@@ -62,7 +62,7 @@ export function earningsItems(store,now=new Date(),days=75){
 // addresses, no key: FRED's chart CSV (as server/evhist.js reads the Fed's history), the Bank of Israel's SDMX series
 // and the CBS's price-index API. Each number carries its day, the one before it and its source; nothing here says
 // whether a number is good or bad. A source that fails keeps the number of the last run, with its own day.
-export const MACRO_KEYS=['us-rate','us-cpi','us-jobs','us-10y','il-rate','il-cpi'];
+export const MACRO_KEYS=['us-rate','us-cpi','us-jobs','us-gdp','us-10y','il-rate','il-cpi'];
 const UA={'user-agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'};
 const get=async(f,u)=>{const r=await f(u,{headers:UA,signal:AbortSignal.timeout(20000)}); if(!r.ok)throw new Error('HTTP '+r.status); return r.text()};
 // a CSV's dated numbers, oldest first, by the names of its two columns (FRED writes "." for a day with no number)
@@ -81,6 +81,9 @@ export async function macroNow({fetch:f=globalThis.fetch,now=new Date(),log=()=>
     {k:'us-rate',region:'us',cat:'rates',name:'ריבית הפד',note:'הגבול העליון של הטווח',per:'d',src:'הפדרל ריזרב, דרך FRED',run:async()=>stepOf(await fred('DFEDTARU'))},
     {k:'us-cpi',region:'us',cat:'inflation',name:'אינפלציה שנתית בארה״ב',per:'m',src:'BLS, דרך FRED',run:async()=>yoyOf(await fred('CPIAUCSL'))},
     {k:'us-jobs',region:'us',cat:'jobs',name:'אבטלה בארה״ב',per:'m',src:'BLS, דרך FRED',run:async()=>lastOf(await fred('UNRATE'))},
+    // 15.12 (the owner: "תוסיף גם תמ"ג, שער הדולר ומדד הפחד"): the US growth is read here; the dollar and the VIX are the site's own
+    // live figures in quotes/latest, so the page and the management centre show those, never a second number of the morning
+    {k:'us-gdp',region:'us',cat:'growth',name:'צמיחת התמ״ג בארה״ב',note:'קצב שנתי, מול הרבעון הקודם',per:'q',src:'BEA, דרך FRED',run:async()=>lastOf(await fred('A191RL1Q225SBEA'))},
     {k:'us-10y',region:'us',cat:'rates',name:'תשואת אג״ח ארה״ב ל-10 שנים',per:'d',src:'משרד האוצר של ארה״ב, דרך FRED',run:async()=>lastOf(await fred('DGS10'))},
     {k:'il-rate',region:'israel',cat:'rates',name:'ריבית בנק ישראל',per:'d',src:'בנק ישראל',run:async()=>stepOf(csvRows(await get(f,'https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/BOI.STATISTICS/BR/1.0/MNT_RIB_BOI_D?format=csv&startPeriod='+from),'TIME_PERIOD','OBS_VALUE'))},
     {k:'il-cpi',region:'israel',cat:'inflation',name:'אינפלציה שנתית בישראל',per:'m',src:'הלמ״ס',run:async()=>{const D=JSON.parse(await get(f,'https://api.cbs.gov.il/index/data/price?id=120010&format=json&download=false&last=14')).month[0].date, a=D[0], b=D[1];
