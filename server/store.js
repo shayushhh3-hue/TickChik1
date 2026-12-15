@@ -115,6 +115,9 @@ export function access(user,p){
   if(seg[0]==='data'&&seg[1]==='users')return seg[2]===user.id?'rw':'';
   // each person's list of symbols is theirs alone; the price job reads them on the server, not through this matrix
   if(seg[0]==='watch')return seg[1]===user.id?'rw':'';
+  // 15.12 (the audit): seen/<uid> says which securities a person holds and system/consist the owner's totals; ACCESS.md: an admin sees no one's holdings
+  if(seg[0]==='seen')return '';
+  if(p==='system/consist')return isOwner(user)?'rw':'';
   if(seg[0]==='research'&&seg[1]==='newsarc')return isOwner(user)?'rw':'';   // 2.12: the owner's alone, as its comment always said
   if(seg[0]==='research'&&seg[1]==='newsscore_own')return isOwner(user)?'rw':'';   // 29.11: the model's last calls name the securities: the owner's alone   // the archive of the readings about everybody's securities: the owner's alone
   if(seg[0]==='research'&&/^pressure/.test(seg[1]||''))return isOwner(user)?'rw':'';   // 8.11: the pressure gauge and its record: the owner's alone until it is calibrated

@@ -1069,3 +1069,20 @@ test('the last saves can be undone: the newest three kept, one put back and take
   assert.deepEqual(W.map(w=>w[0]),['portfolio','history','undo'],'written: the portfolio, the history, the list'); assert.equal(G.dDirty,false);
   assert.deepEqual(G.PF_UNDO.items.map(x=>x.at),['2026-12-03','2026-12-02'],'taken off the list');
 });
+
+// 15.12 (the audit): a dollar purchase from an account that holds only shekels does not leave dollars below zero
+test('15.12 the cash of an account: a side that went below zero is covered by the other, the total unchanged',()=>{
+  const mk=(anchor,marks)=>load(['cashLedger'],{Q:{usdIls:3.7},PLD:{},cashAnchor:()=>({...anchor,at:0}),ledgerMarks:()=>marks,markEff:()=>1,acctCcy:()=>'ILS',secCcy:s=>s==='KO'?'ILS':'USD',fxAtMoment:()=>3.7,isoOK:()=>0}).cashLedger('a');
+  let L=mk({ils:1000,usd:0},[{x:{sym:'RKLB',paidIls:160},dep:false}]); assert.equal(L.usd,0); assert.equal(L.ils,840); assert.equal(L.now,840);
+  L=mk({ils:100,usd:0},[{x:{sym:'RKLB',paidIls:160},dep:false}]); assert.equal(L.ils,0); assert.ok(L.usd<0,'nothing left to cover with: the gap stays in sight'); assert.equal(L.now,-60);
+  L=mk({ils:0,usd:100},[{x:{sym:'KO',paidIls:185},dep:false}]); assert.equal(L.ils,0); assert.equal(L.usd,50); assert.equal(L.now,185);
+  L=mk({ils:500,usd:20},[{x:{sym:'RKLB',paidIls:37},dep:false}]); assert.equal(L.ils,500); assert.equal(L.usd,10);
+});
+
+// 15.12 (the audit): $1,000 put in at 3.40, read from the statement and marked in the plan, is one deposit when the dollar is 3.20
+test('15.12 the plan\'s deposits beside the statement\'s: a dollar deposit is matched at its own day, not at today\'s rate',()=>{
+  const hs={accounts:[{ccy:'USD',deposits:[{date:'2026-11-03',amount:1000}]}]}, G=dep=>({HS:hs,usdRate:()=>3.2,fxOnDay:()=>null,allDep:()=>[dep],markDay:d=>d.day,planCovered:()=>false,depUsd:d=>d.usd!=null?d.usd:null});
+  assert.deepEqual(load(['planExtraList'],G({day:'2026-11-03',amount:3400,usd:1000})).planExtraList(hs),[],'the plan kept the dollars');
+  assert.deepEqual(load(['planExtraList'],{...G({day:'2026-11-03',amount:3400}),fxOnDay:()=>({fx:3.4})}).planExtraList(hs),[],'the day\'s rate is known');
+  assert.equal(load(['planExtraList'],G({day:'2026-11-03',amount:5000,usd:1470})).planExtraList(hs).length,1,'another deposit stays');
+});

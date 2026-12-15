@@ -2993,6 +2993,20 @@ test('1.12 the build: every library whole, nothing of them left in the page',asy
   const page=fs.readFileSync(path.join(root,'site','index.html'),'utf8'); assert.ok(!page.includes('pdfobjectnewwindow'),'no library code in the page');
   for(const f of fs.readdirSync(path.join(root,'site','lib')).filter(f=>f.endsWith('.js'))){const src=fs.readFileSync(path.join(root,'site','lib',f),'utf8');
     assert.doesNotThrow(()=>new vm.Script(src),f+' parses'); assert.ok(!/\tTLV\t/.test(src),f+' holds no part of the list of securities')}
+  // 15.12 (the audit): the page's own scripts parse whole, and no function is declared twice (the later one silently wins: plMeasured)
+  for(const m of page.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*\btype=)[^>]*>([\s\S]*?)<\/script>/g))assert.doesNotThrow(()=>new vm.Script(m[1]),'a script of the page parses');
+  const fn=(fs.readFileSync(path.join(root,'page','live.html'),'utf8').match(/^(?:async )?function [\w$]+/gm)||[]).map(s=>s.replace('async ','')), twice=fn.filter((s,i)=>fn.indexOf(s)!==i);
+  assert.deepEqual(twice,[],'a function declared twice');
+});
+test('15.12 the audit: hiding the sums replaces every sum of money and leaves percentages and quantities',()=>{
+  const HN_RE=new Function(PAGE.slice(PAGE.indexOf('// ---- hidenum:start'),PAGE.indexOf('// ---- hidenum:end'))+';return HN_RE')(), h=s=>s.replace(HN_RE,'₪•••');
+  assert.equal(h('‎+₪1,847 (+8.1%)'),'‎+₪••• (+8.1%)'); assert.equal(h('₪24.7K'),'₪•••'); assert.equal(h('−$43.20'),'−₪•••'); assert.equal(h('₪-160'),'₪•••'); assert.equal(h('1,200 ₪'),'₪•••');
+  assert.equal(h('6 יחידות, 16.4%'),'6 יחידות, 16.4%'); assert.equal(h('S&P 500'),'S&P 500');
+});
+test('15.12 the audit: an admin reads no one\'s list of securities and not the owner\'s consistency check',()=>{
+  const a={id:'a',role:'admin'}, o={id:'o',role:'owner'};
+  for(const u of [a,o,{id:'f',role:'friend'}])for(const p of ['seen/o','seen/a','seen/f'])assert.equal(access(u,p),'',u.role+' '+p);
+  assert.equal(access(a,'system/consist'),''); assert.equal(access(o,'system/consist'),'rw'); assert.equal(access(a,'system/mail'),'rw');
 });
 
 test('2.12 Marketaux: an article per company with its score; the direction of an unread article from the score; the day cap; a partner sees only their own scores', async()=>{

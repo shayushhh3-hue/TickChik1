@@ -7187,6 +7187,10 @@ function cashLedger(a){const A=cashAnchor(a), fx=(Q&&+Q.usdIls)||0, r2=v=>Math.r
     const r=inUsd?(+m.x.fx>0?+m.x.fx:fxAtMoment(e)):0, own=m.dep&&inUsd&&m.x.usd!=null&&+m.x.usd>0?+m.x.usd:null; if(own!=null){usd+=own; since.push({...m,e,usd:own,fx:r})} else if(inUsd&&r>0){usd+=amt/r; since.push({...m,e,usd:amt/r,fx:r})} else{ils+=amt; since.push({...m,e,ils:amt})}}
   {const live=new Set([...((PLD&&PLD.purchases)||[]),...((PLD&&PLD.idx&&PLD.idx.purchases)||[])].map(x=>x.id));
    for(const r of (PLD&&PLD.cashBack)||[]){if(!r||r.acct!==a||live.has(r.pid)||!(isoOK(r.at)>A.at))continue; if(r.usd!=null){usd+=+r.usd||0; since.push({x:r,back:true,e:r.at,usd:+r.usd||0})} else{ils+=+r.ils||0; since.push({x:r,back:true,e:r.at,ils:+r.ils||0})}}}
+  // 15.12 (the audit): a dollar purchase from an account that holds shekels left dollars below zero beside untouched shekels
+  // ("בלינק ‎−$43"); the broker changes the money, so the missing side is taken from the other. The account's total is the same.
+  // shortcut: changed at today's rate, not the purchase day's; exact only if the purchase kept the rate it was changed at
+  if(fx>0){if(usd<0&&ils>0){const t=Math.min(ils,-usd*fx); ils-=t; usd+=t/fx} else if(ils<0&&usd>0){const t=Math.min(usd*fx,-ils); usd-=t/fx; ils+=t}}
   since.sort((p,q)=>p.e<q.e?-1:1); return {anchor:A,ils:r2(ils),usd:r2(usd),fx,now:r2(ils+usd*fx),since}}
 const ledgerAll=()=>{let ils=0, usd=0, now=0; for(const a of acctIds()){const L=cashLedger(a); ils+=L.ils; usd+=L.usd; now+=L.now} return {ils:Math.round(ils*100)/100,usd:Math.round(usd*100)/100,now:Math.round(now*100)/100}};
 const acctTrk=a=>{try{if(!tracksApart())return ''; return a===trackAcct('stocks')?'stocks':a===trackAcct('idx')?'idx':''}catch(e){return ''}};
@@ -7251,10 +7255,10 @@ function planRingH(st,done,total){if(st.fixed||!total)return '';
 // the plan's deposits that the history does not hold yet, each with its day (a history deposit within 10 days and 2% of the
 // amount is the same money; so is a month of a table uploaded from an app that describes it, see planCovered)
 function planExtraList(hs=HS){
-  const H=[]; for(const A of (hs&&hs.accounts)||[])for(const d of A.deposits||[])if(+d.amount>0)H.push({day:d.date,ils:+d.amount*((d.ccy||A.ccy)==='USD'?usdRate():1)});
+  const H=[]; for(const A of (hs&&hs.accounts)||[])for(const d of A.deposits||[])if(+d.amount>0){const us=(d.ccy||A.ccy)==='USD', f=us?(((typeof fxOnDay==='function'?fxOnDay(String(d.date||'').slice(0,10)):null)||{}).fx||usdRate()):1; H.push({day:d.date,ils:+d.amount*f,usd:us?+d.amount:null})}   // 15.12 (the audit): a dollar deposit at its own day's rate, and matched in dollars when the plan kept them: at today's rate a move of the dollar made one deposit count twice
   const used=new Set(), out=[];
   for(const d of allDep()){if(d.tid)continue; const day=markDay(d), amt=+d.amount||0; if(day&&planCovered(day,amt,hs))continue;
-    const i=day?H.findIndex((h,j)=>!used.has(j)&&Math.abs(new Date(h.day)-new Date(day))<=10*864e5&&Math.abs(h.ils-amt)<=Math.max(1,amt*0.02)):-1;
+    const u=typeof depUsd==='function'?depUsd(d):null, i=day?H.findIndex((h,j)=>!used.has(j)&&Math.abs(new Date(h.day)-new Date(day))<=10*864e5&&(Math.abs(h.ils-amt)<=Math.max(1,amt*0.02)||(h.usd!=null&&u!=null&&Math.abs(h.usd-u)<=Math.max(1,u*0.02)))):-1;
     if(i>=0)used.add(i); else out.push({day,amt})}
   return out;
 }
@@ -10056,7 +10060,21 @@ function renderMonChip(m){
   el.title=`כמה השתנו הניירות שב${acct==='all'?'תיק':'חשבון '+acctName(acct)} מאז ${dmy(r.key)}, לפי המחיר והשער של אותו יום מול היום. בלי הפקדות ובלי מזומן.`;
 }
 // the eye on the card: the sums blurred, for a screen someone else can see; remembered in this browser
-function eyeOn(){let v=false; try{v=localStorage.getItem('tr_hidenum')==='1'}catch(e){} document.body.classList.toggle('hidenum',v); const b=$('kEye'); if(b){b.setAttribute('aria-pressed',String(v)); b.setAttribute('aria-label',v?'להציג את הסכומים':'להסתיר את הסכומים'); b.title=b.getAttribute('aria-label')}
+// 15.12 (the audit): "להסתיר את הסכומים" hid only the elements a style named, and most sums stayed in sight (the day's change,
+// the profit, the chart's axis, whole screens). Now every sum of money in the page's text is replaced while the mode is on,
+// also in what is drawn later; turning it off puts the text back. Percentages and quantities stay.
+// ---- hidenum:start
+const HN_RE=/[₪$]\s?[-−+]?\d[\d,.]*[KMkm]?|[-−+]?\d[\d,.]*\s?[KMkm]?\s?[₪$]/g;
+// ---- hidenum:end
+const HN={m:new Map(),o:null};
+function hnNode(n){const p=n.parentNode; if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName))return; const t=n.nodeValue; HN_RE.lastIndex=0; if(!HN_RE.test(t))return; HN.m.set(n,t); n.nodeValue=t.replace(HN_RE,'₪•••')}
+function hnMask(r){if(r.nodeType===3)return hnNode(r); if(r.nodeType!==1)return; const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT), L=[]; let n; while((n=w.nextNode()))L.push(n); L.forEach(hnNode)}
+function hnSync(v){
+  if(!v){if(HN.o){HN.o.disconnect(); HN.o=null} for(const [n,t] of HN.m)if(n.isConnected)n.nodeValue=t; HN.m.clear(); return}
+  hnMask(document.body); if(HN.o||typeof MutationObserver!=='function')return;
+  HN.o=new MutationObserver(L=>{for(const m of L){if(m.type==='characterData')hnNode(m.target); else m.addedNodes.forEach(hnMask)}});
+  HN.o.observe(document.body,{subtree:true,childList:true,characterData:true})}
+function eyeOn(){let v=false; try{v=localStorage.getItem('tr_hidenum')==='1'}catch(e){} document.body.classList.toggle('hidenum',v); hnSync(v); const b=$('kEye'); if(b){b.setAttribute('aria-pressed',String(v)); b.setAttribute('aria-label',v?'להציג את הסכומים':'להסתיר את הסכומים'); b.title=b.getAttribute('aria-label')}
   for(const c of document.querySelectorAll('[data-hidenum]'))c.setAttribute('aria-pressed',String(c.dataset.hidenum===(v?'1':'0')))}
 (function eyeBoot(){const on=eyeOn;
   document.addEventListener('click',ev=>{const c=ev.target.closest&&ev.target.closest('[data-hidenum]');
@@ -12369,7 +12387,7 @@ const chicoSt=()=>{const c=(S&&S.chico)||{}, n=chicoN(); return {pro:c.pro!==fal
 function chicoSet(o){if(!canWrite||!S)return; S.chico={...((S&&S.chico)||{}),...o}; dirty=true; S_SEQ++; clearTimeout(timer); timer=setTimeout(save,700)}
 // 6.11: the moves an event card speaks of, from the site's own prices (the article's number is often from the middle of the
 // trading day): the held companies it names and the index it mentions, when the event is about the last US trading day
-function plMeasured(a,m){try{if(!Q||!Q.usDate)return ''; const t=Date.parse(a.first||a.at||a.up||((a.arts||[])[0]||{}).at||''); if(!isFinite(t))return '';
+function plMeasuredTxt(a,m){try{if(!Q||!Q.usDate)return ''; const t=Date.parse(a.first||a.at||a.up||((a.arts||[])[0]||{}).at||''); if(!isFinite(t))return '';
     let d=new Date(t); const ny=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(d), hh=+(ny.find(x=>x.type==='hour')||{}).value||0, mi=+(ny.find(x=>x.type==='minute')||{}).value||0;
     let day=tzDay('America/New_York',d); if(hh*60+mi<570){d=new Date(t-864e5); day=tzDay('America/New_York',d)}
     for(let i=0;i<3&&[0,6].includes(new Date(day+'T12:00:00Z').getUTCDay());i++)day=isoAdd(day,-1);
@@ -12383,7 +12401,7 @@ function chicoInsights(){const out=[]; if(!hasPf())return out; let m=null; try{m
   const add=x=>{if(!out.some(y=>y.k===x.k))out.push(x)};
   // 1. the personal alerts not read: an event, one that touches several holdings, a thesis to check
   try{for(const a of plItems().filter(plUnread).filter(a=>a.lv==='crit'||a.lv==='imp').sort((a,b)=>PL_LVR[b.lv]-PL_LVR[a.lv]).slice(0,4)){const H=(a.holds||[]), multi=new Set(H.map(h=>h.sym)).size>=2;
-    add({k:'pl:'+a.k,kind:a.kind==='thesis'?'thesis':multi?'multi':'event',lv:a.lv,what:a.title,whatMore:[a.what||'',plMeasured(a,m)].filter(Boolean).join(' '),whyNow:a.lvWhy||'התראה חדשה שעוד לא נקראה',why:a.relWhy||(H.length?`נוגע ב-${H.map(h=>h.sym).join(', ')}`:'נוגע לענף שלך'),
+    add({k:'pl:'+a.k,kind:a.kind==='thesis'?'thesis':multi?'multi':'event',lv:a.lv,what:a.title,whatMore:[a.what||'',plMeasuredTxt(a,m)].filter(Boolean).join(' '),whyNow:a.lvWhy||'התראה חדשה שעוד לא נקראה',why:a.relWhy||(H.length?`נוגע ב-${H.map(h=>h.sym).join(', ')}`:'נוגע לענף שלך'),
       impact:H.length?H.slice(0,4).map(h=>`${h.sym}${h.w!=null?' ('+pct(h.w,1)+' מהתיק)':''}: ${h.dir==='pos'?'השפעה חיובית אפשרית':h.dir==='neg'?'השפעה שלילית אפשרית':'כיוון לא ברור'}${h.link==='indirect'?', בעקיפין':''}`).join(' · '):'לא נמדדה השפעה',
       check:'לקרוא את ההתראה ואת שרשרת ההשפעה, ולבדוק את משקל ההחזקות שנוגעות',src:(a.arts||[]).slice(0,3).map(z=>z.pub).filter(Boolean),cert:a.cert==='fact'?'עובדה מדווחת':a.cert==='est'?'הערכה':'פרשנות',limits:a.unknown||'כיוון ההשפעה הוא השערה מהקריאה, לא מדידה',nav:{t:'pl:'+a.k,l:'להתראה'}})}}catch(e){}
   // 6.11: a share split applied to the units (the price fell by the ratio; the worth did not)
@@ -21992,6 +22010,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-15.1',at:'2026-12-15',k:'fix',t:'"להסתיר את הסכומים" מסתיר עכשיו הכול',d:'עד היום הוסתר רק שווי התיק, והשינוי היומי, הרווח וציר הגרף נשארו גלויים. עכשיו כל סכום כסף בכל מסך מוחלף בנקודות. אחוזים וכמויות נשארים. בנוסף: קנייה של נייר דולרי מחשבון שיש בו רק שקלים כבר לא מציגה יתרת דולר שלילית, והפקדה דולרית שמופיעה גם בדוח וגם בתוכנית נספרת פעם אחת גם כשהשער זז.',go:'ov'},
   {v:'2026-12-14.12',at:'2026-12-14',k:'add',t:'תבניות שחוזרות: גם מהבורסה בתל אביב',d:'ב"לוח הציונים של המודל" נוספות תבניות מדיווחי מאיה של חברות ת״א 125 ו-SME60: דוח כספי, החלפת מנכ״ל, תביעה, הצעת רכש ועוד, מול מדד ת״א 125. הן מתמלאות בלילות הקרובים ומסומנות "ת״א". עובדות עבר, לא תחזית.',go:'news'},
   {v:'2026-12-14.11',at:'2026-12-14',k:'add',t:'מפת ההשפעה: עבר גם להחלפת בכיר ולחוזה גדול',d:'אירוע של החלפת מנכ״ל או בכיר, או של חוזה או לקוח גדול, מראה עכשיו מה קרה למניות אחרי דיווחי חברות דומים בעבר (שינוי בהנהלה, הסכם מהותי). השורה אומרת על איזה סוג דיווח נמדד. עובדות עבר, לא תחזית.',go:'news'},
   {v:'2026-12-14.10',at:'2026-12-14',k:'change',t:'חדשות: רק ידיעות שמזכירות את המניה',d:'ידיעה על מניה אמריקאית נשארת ברשימה רק אם הכותרת או התקציר שלה מזכירים את החברה או את הסימול. ידיעות שהמקור שייך למניה בלי להזכיר אותה, כמו הכתבה על שחקן הכדורסל Fox, יורדות מהרשימה. חדשות על תחום העיסוק של החברה נשארות כמו קודם.',go:'news'},
