@@ -18302,7 +18302,9 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 // it was left; the open menu closes. Nothing is written while going back, or before the page has chosen its first screen
 let NAVQ=null, NAV_ON=false;
 try{history.scrollRestoration='manual'}catch(e){}
-function navUrl(st){const t=st&&st.sec?'search':(st&&st.tab)||'overview'; return location.pathname+location.search+(t==='overview'?'':'#'+t)}
+// 15.12 (the audit, P2-5): a security's page has an address of its own (#sec-NVDA): a reload stays on it, and it can be sent
+function navUrl(st){const t=st&&st.sec?'sec-'+encodeURIComponent(st.sec):(st&&st.tab)||'overview'; return location.pathname+location.search+(t==='overview'?'':'#'+t)}
+const navHashSec=()=>{try{const m=/^#sec-(.{1,40})$/.exec(location.hash||''), k=m?decodeURIComponent(m[1]):''; return /^[\w.:^=\-]{1,24}$/.test(k)?k:''}catch(e){return ''}};
 function navWant(x,y0){if(!NAV_ON)return; if(!NAVQ){NAVQ={y0:y0!=null?y0:window.scrollY}; Promise.resolve().then(navFlush)} Object.assign(NAVQ,x)}
 function navFlush(){const q=NAVQ; NAVQ=null; if(!q||!NAV_ON)return; try{const cur=history.state||{}, page=document.body.dataset.page||'overview';
   const st={tab:page, sec:page==='search'&&SEC?SEC:null, cat:page==='search'&&!SEC&&SCR?SCR.k:null};
@@ -18313,7 +18315,7 @@ function navFlush(){const q=NAVQ; NAVQ=null; if(!q||!NAV_ON)return; try{const cu
 // 11.11: the browser tab says the screen ("התראות · תיק צ׳יק", a security by its symbol), so the history's entries have names
 const NAV_T0=document.title||'תיק צ׳יק';
 function navTitle(){try{const t=document.body.dataset.page||'overview'; let l=''; if(t==='search'&&SEC){let it=null; try{it=itemOf(SEC)}catch(e){} l=(it&&(it.sym||it.name))||SEC} else if(t!=='overview')l=SUBL[t]||HEADL[t]||(((document.getElementById('tab_'+t)||{}).textContent)||'').trim(); document.title=l?l+' · תיק צ׳יק':NAV_T0}catch(e){}}
-function navHashTab(){const t=(location.hash||'').slice(1); return TABS.includes(t)?t:''}
+function navHashTab(){const t=(location.hash||'').slice(1); return TABS.includes(t)?t:navHashSec()?'search':''}
 window.addEventListener('popstate',e=>{const st=e.state||{}, t=st.sec?'search':(st.tab||navHashTab()||'overview'); NAVQ=null;
   try{setNav(false)}catch(x){}
   NAV_ON=false;
@@ -18611,7 +18613,7 @@ const m2=()=>{try{return mAllNow()}catch(e){return {usdPct:0}}};
 // 30.10: "מה אם" from a reading: what a move of the holdings it names would do to the portfolio, at today's prices.
 // Arithmetic on the holdings, the same as the stress test's; a scenario chosen by the viewer, never a forecast
 function nxWhatIfH(it,rel){const H0=rel.hits.filter(h=>h.held), Hd=H0.filter(h=>h.how==='direct'), H=Hd.length?Hd:H0.slice(0,1); if(!H.length&&!rel.secs.length)return '';
-  const dir=it.x?it.x.dir:'unclear', steps=dir==='pos'?[-10,5,10,20]:dir==='neg'?[-20,-10,-5,10]:[-10,-5,5,10], tgt=H.length?'h:'+H.map(h=>h.sym).join(','):'g:'+rel.secs.map(z=>z.g).join(',');
+  const dir=it.x?it.x.dir:'unclear', steps=[-10,-5,5,10], tgt=H.length?'h:'+H.map(h=>h.sym).join(','):'g:'+rel.secs.map(z=>z.g).join(',');
   const lab2=H.length?H.map(h=>lab(h.sym)).join(' ו-'):'הענף ('+rel.secs.map(z=>NX_SEC_HE[z.g]||z.g).join(', ')+')';
   return `<div class="nx-wi" data-nxwi="${esc(tgt)}"><b>מה אם?</b> ${esc(lab2)} ${steps.map(v=>`<button type="button" class="chip" data-nxwiv="${v}">${v>0?'+':'−'}${Math.abs(v)}%</button>`).join('')}<span class="nx-wir" aria-live="polite"></span></div>`}
 function nxWhatIf(tgt,v){const m=mAllNow(); if(!m||!(m.total>0))return '';
@@ -18658,6 +18660,8 @@ const NX_CATS=[
   {k:'crypto',l:'קריפטו',m:(x,it)=>it.cat==='crypto'||nxHas(x,['crypto'])},
   {k:'israel',l:'ישראל',m:x=>(x.regions||[]).includes('israel')||nxHas(x,['israel','boi'])}];
 const NX_CAT_L=Object.fromEntries(NX_CATS.map(c=>[c.k,c.l]));
+// 15.12 (the audit, P2-2): a reading that did not come from the whole article says so on the closed card too
+const nxReadTag=x=>!x||x.rd==='full'?'':`<span class="nw-k">${x.rules?'נקרא מהכותרת בלבד':'נקרא מהכותרת והתקציר'}</span>`;
 const nxKindOf=it=>it.src==='x'?'social':(it.x&&it.x.kind)||'news';
 const nxCatsOf=it=>{const x=it.x; if(!x)return []; return NX_CATS.filter(c=>{try{return c.m(x,it)}catch(e){return false}}).map(c=>c.k)};
 const NX_LVR={crit:3,imp:2,watch:1,info:0};
@@ -18812,7 +18816,7 @@ function nwCard(z,E,o={}){
   // 10.11: the card's top line is its importance and where and when; the kind, the publisher's badge and the category are under "עוד"
   // 25.11: an article gathered by what a held company does (server/topicnews.js), not by its name: said so, with the phrase
   const kindH=`<span class="nw-k k-${kind}">${esc(it.pub==='Federal Reserve'?'הודעה רשמית של הפד':NX_KIND[kind])}</span>${trust}${cats[0]?`<button type="button" class="nw-cat" data-nwset="cat:${cats[0]}">${esc(NX_CAT_L[cats[0]])}</button>`:''}${it.topic?`<span class="nw-k" title="הכתבה לא מזכירה בהכרח את הנייר שלך. היא נאספה כי היא עוסקת בתחום שהחברה פועלת בו; אם יש קשר לנייר, המנוע מסביר אותו במפת ההשפעה.">נאספה לפי תחום העיסוק · <bdi dir="ltr">${esc(it.topic)}</bdi></span>`:''}`;
-  const meta=`${x?`<span class="nx-tag lv-${lv}">${NX_LV[lv]}</span>`:'<span class="nx-tag">עוד לא נקרא</span>'}<span class="nw-src"><bdi>${esc(it.pub||'מקור')}</bdi>${when?' · '+when:''}${it.upd?` · עודכן ${dmy(it.upd)} ${hm(it.upd)}`:''}</span>`;
+  const meta=`${x?`<span class="nx-tag lv-${lv}">${NX_LV[lv]}</span>${nxReadTag(x)}`:'<span class="nx-tag">עוד לא נקרא</span>'}<span class="nw-src"><bdi>${esc(it.pub||'מקור')}</bdi>${when?' · '+when:''}${it.upd?` · עודכן ${dmy(it.upd)} ${hm(it.upd)}`:''}</span>`;
   const impH=it.src!=='x'?nwImpactH(it,z.rel):'';
   const entsS=`${(impH?[]:syms).map(k=>{const h=held.get(k), ok=SECKEY.test(k); return `<${ok?'button type="button"':'span'} class="nw-e${h?' held':''}"${ok?` data-gosec="${esc(k)}"`:''}>${logoHtml(k,'xs')}<b>${esc(k)}</b>${h?` <span class="n">בתיק ${pct(h.w,0)}</span>`:''}</${ok?'button':'span'}>`}).join('')}`, ents=entsS, entsT=`${((x&&x.sectors)||[]).slice(0,3).map(g=>`<button type="button" class="nw-e t" data-nwset="sec:${esc(g)}">${esc(NX_SEC_HE[g]||g)}</button>`).join('')}${((x&&x.regions)||[]).slice(0,2).map(r=>`<span class="nw-e t r">${esc(NX_REG[r]||r)}</span>`).join('')}`;
   const imp=z.rel&&z.rel.hits&&z.rel.hits.some(h=>h.held)?nxImp(it,z.rel):'';
@@ -22091,6 +22095,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-15.15',at:'2026-12-15',k:'change',t:'חדשות: דעה אינה אירוע, וכתוב ממה נקרא',d:'טור דעה כבר לא נספר כאירוע שנוגע לתיק; הוא נשאר בחדשות ומסומן "דעה". על כל כרטיס כתוב אם הקריאה היא מהכותרת בלבד או מהכותרת והתקציר. כפתורי "מה אם" שווים עכשיו למעלה ולמטה. ולדף של נייר יש כתובת משלו, כך שרענון נשאר בו.',go:'news'},
   {v:'2026-12-15.14',at:'2026-12-15',k:'add',t:'מצב המשק: למה כל מספר נוגע לי',d:'בכרטיס "מצב המשק" שבחדשות נוסף הסבר מקופל, "למה זה נוגע לי": שורה קצרה על כל אחד מששת הנתונים, מה הוא מזיז בשוק ובתיק. הסבר רקע, לא המלצה.',go:'news'},
   {v:'2026-12-15.13',at:'2026-12-15',k:'fix',t:'נגישות: המיקוד נשאר במקום אחרי פעולה',d:'אחרי לחיצה על כפתור, המיקוד של המקלדת וקורא המסך כבר לא קופץ לראש הדף. הוא נשאר על הכפתור, או על הכפתור שהחליף אותו באותה שורה.',go:'plan'},
   {v:'2026-12-15.12',at:'2026-12-15',k:'fix',t:'נגישות: עברנו על כל המסכים',d:'לכל מסך יש עכשיו כותרת ראשית, גם ב"התיק שלי", ב"מניות במעקב" וב"לוח מסחר". כפתורים שהשם שלהם לקורא מסך היה שונה ממה שכתוב עליהם ("ביטול", "לצפייה", טווחי הזמן בגרף) מתחילים עכשיו במה שכתוב עליהם. חלקים מקופלים נפתחים במקלדת גם אחרי שמסובבים את הטלפון. הטקסט האפור בדפי העזרה והאבטחה כהה יותר.',go:'mine'},
@@ -22453,10 +22458,11 @@ try{newsDot();sideMore()}catch(e){}
 // 9.11 (the owner): a new open of the site starts at home; a reload, or the phone bringing back a tab it had put to sleep,
 // keeps the screen (sessionStorage lives as long as the tab). A link to a screen (#news from a notification) still opens it
 {let t=(location.hash||'').slice(1), fresh=true; try{fresh=!sessionStorage.getItem('tc_open'); sessionStorage.setItem('tc_open','1')}catch(e){}
+  if(navHashSec())t='search';
   if(!TABS.includes(t)){t=''; if(!fresh){try{t=localStorage.getItem('tab')||''}catch(e){}}} showTab(t||'overview')}
 // 11.11: the first screen is the history's current entry, and its address says which (a reload keeps it); from here on
 // every screen opened is an entry (navWant)
-try{const p=document.body.dataset.page||'overview'; history.replaceState({tab:p},'',navUrl({tab:p}))}catch(e){}
+try{const p=document.body.dataset.page||'overview', k=p==='search'?navHashSec():'', st=k?{tab:p,sec:k}:{tab:p}; history.replaceState(st,'',navUrl(st)); if(k)openSec(k,{fromHistory:true})}catch(e){}
 NAV_ON=true; navTitle();
 try{const w=sessionStorage.getItem('wiped');if(w){sessionStorage.removeItem('wiped');showTab('settings');$('wipeState').textContent=wipeMsg(w==='ok');try{$('wipePanel').scrollIntoView({block:'center'})}catch(e){}}}catch(e){}
 try{i18nBoot()}catch(e){}

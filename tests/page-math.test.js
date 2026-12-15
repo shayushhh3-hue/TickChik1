@@ -1137,3 +1137,8 @@ test('15.12 the audit: a security bought on the day of the prices starts its day
   const O=load(['realizedOf','orphanSales'],{HS:null}).orphanSales({accounts:[{trades:[{date:'2026-01-01',sym:'A',qty:5,px:10},{date:'2026-02-01',sym:'A',qty:-8,px:12},{date:'2026-02-02',sym:'B',qty:-1,px:5},{date:'2026-02-03',sym:'C',div:true,total:3}]}]});
   assert.deepEqual(O.map(x=>[x.sym,x.qty]),[['A',3],['B',1]]);
 });
+
+test('15.12 the audit: a reading that is not of the whole article says what it was read from',()=>{
+  const {nxReadTag}=load(['nxReadTag'],{});
+  assert.equal(nxReadTag({rd:'full'}),''); assert.match(nxReadTag({rules:true}),/מהכותרת בלבד/); assert.match(nxReadTag({rd:'head'}),/מהכותרת והתקציר/);
+});

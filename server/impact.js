@@ -254,7 +254,10 @@ export function buildEvents(store,{now=new Date(),days=7,visible=null,visKey=nul
   const alias=aliasesOf(groups,{fix:FX}), byK=new Map(groups.map(g=>[g.k,g]));
   // an alias joins the articles into its root's group
   for(const [from,to] of Object.entries(alias)){const a=byK.get(from), b=byK.get(to); if(!a||!b||a===b)continue; b.arts.push(...a.arts); b.ai=b.ai||a.ai; byK.delete(from)}
-  for(const g of byK.values())g.arts.sort((p,q)=>((p.x.rules?1:0)-(q.x.rules?1:0))||((LV[q.x.level]||0)-(LV[p.x.level]||0))||(String(q.a.at||q.a.seen)<String(p.a.at||p.a.seen)?-1:1));
+  // 15.12 (the audit, P2-1): an opinion column is not an event: a group that holds opinions alone is dropped (the article
+  // stays in the news, marked "דעה"), and an opinion never leads a group (its direction is not the event's)
+  for(const [k,g] of byK)if(g.arts.every(z=>z.x.kind==='opinion'))byK.delete(k);
+  for(const g of byK.values())g.arts.sort((p,q)=>((p.x.kind==='opinion'?1:0)-(q.x.kind==='opinion'?1:0))||((p.x.rules?1:0)-(q.x.rules?1:0))||((LV[q.x.level]||0)-(LV[p.x.level]||0))||(String(q.a.at||q.a.seen)<String(p.a.at||p.a.seen)?-1:1));
   for(const g of byK.values()){g.x=g.arts[0].x; g.lead=g.arts[0].a; g.ai=g.arts.some(z=>!z.x.rules);
     g.st=(g.arts.slice().sort((p,q)=>String(q.a.at||q.a.seen)<String(p.a.at||p.a.seen)?-1:1).find(z=>z.x.st&&z.x.st!=='unknown')||{x:{}}).x.st||'unknown'}
   const PE=new Map((PV.events||[]).map(e=>[e.k,e])), prevOf=k=>PE.get(k)||PE.get(Object.keys(alias).find(a=>alias[a]===k))||null;

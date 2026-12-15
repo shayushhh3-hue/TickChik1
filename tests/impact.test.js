@@ -62,7 +62,7 @@ const asker=ANS=>async(prompt,batch)=>JSON.stringify(batch.flatMap((b,i)=>b.pair
 
 test('the engine: one event per thing (two keys and two publishers joined), the sixteen categories, the places, the sources and their reliability',()=>{
   const s=mk(); fixture(s);
-  const st=impactTask(s,{now:at}); assert.ok(st.events>=6,'events: '+st.events);
+  const st=impactTask(s,{now:at}); assert.ok(st.events>=5,'events: '+st.events);
   const D=s.getDoc(IMPACT_DOC).data, E=k=>D.events.find(e=>e.k===k)||D.events.find(e=>e.k===D.alias[k]);
   // the two Fed keys are one event with both publishers; NVIDIA's two keys of one report too
   // the root of a join is the event seen first (the Fed's "unchanged" came half an hour before "holds")
@@ -75,9 +75,9 @@ test('the engine: one event per thing (two keys and two publishers joined), the 
   // NVIDIA's report is placed at its headquarters (the site's list, said so); the Fed in Washington; OPEC in Riyadh
   const nv=E('ev:nvda-q3-report'); assert.equal(nv.loc.how,'hq'); assert.equal(nv.loc.src,'list'); assert.equal(Math.round(nv.loc.lat),37);
   assert.equal(E('ev:fed-hold-nov').loc.name,'ארה״ב'); assert.equal(E('ev:opec-cut').loc.cc,'SA');
-  // the reliability: a newswire high, an opinion site low; the opinion's own event keeps a low confidence
+  // the reliability: a newswire high, an opinion site low; 15.12 (the audit): an opinion alone is not an event
   assert.equal(srcTier('Reuters'),'high'); assert.equal(srcTier('Motley Fool'),'low'); assert.equal(srcTier('Business Wire'),'official'); assert.equal(srcTier('Some Blog'),'mid');
-  const op=E('ev:tsm-buy-op'); assert.equal(op.srcRel,'low'); assert.equal(op.conf,'low');
+  assert.equal(E('ev:tsm-buy-op'),undefined,'a column of opinion alone makes no event');
   // every link says its direction, strength, confidence, reliability, direct or not, horizon, why and on what it rests
   for(const e of D.events)for(const l of e.links){for(const k of ['dir','s','conf','rel','direct','hz','why','basis'])assert.ok(l[k]!==undefined,e.k+' '+l.id+' '+k); assert.ok(Array.isArray(l.arts))}
   // the chain: event -> country -> factor -> sector -> company (OPEC: Saudi Arabia, oil up, energy, Chevron)
@@ -159,7 +159,7 @@ test('the user\'s view: only what has a relation to their own assets; a company 
 
 test('the admin\'s view and hand: everything with what is weak; a correction changes the next build and is audited; joins and parts by hand',()=>{
   const s=mk(), U=fixture(s); impactTask(s,{now:at});
-  const W=impactWorld(s,{now:at}); assert.ok(W.events.length>=6); assert.ok(W.diag.weak.some(w=>w.k==='ev:tsm-buy-op'),'the opinion\'s link is weak');
+  const W=impactWorld(s,{now:at}); assert.ok(W.events.length>=5); assert.ok(!W.events.some(e=>e.k==='ev:tsm-buy-op'),'the opinion is not among the events');
   assert.ok(W.diag.dups.some(d=>d.k==='ev:fed-rates-unchanged'&&d.joined.includes('ev:fed-hold-nov'))); assert.ok(W.diag.stale.some(x=>x.sym==='CVX'),'Chevron has no fresh price');
   // 22.11: the relations to assets, with what waits and what is weak: OPEC and Exxon wait for the analysis (a channel in common
   // sent the pair to be examined; it made no link); without a key the admin is told so
@@ -434,7 +434,7 @@ test('the API: a partner cannot reach the global graph by any route; their view 
     assert.ok(r.j.events.every(e=>e.impacts.every(i=>i.sym==='AAPL')));
     // the admin: the world, the corrections with "edit", the log; a run by "system"
     assert.equal((await req('a','POST','/api/login',{email:'adm@x.co',password:'password1'})).status,200);
-    r=await req('a','GET','/api/admin/impact'); assert.equal(r.status,200); assert.equal(r.j.mode,'world'); assert.ok(r.j.events.length>=6); assert.ok(r.j.diag.rel===null||typeof r.j.diag.rel==='object');
+    r=await req('a','GET','/api/admin/impact'); assert.equal(r.status,200); assert.equal(r.j.mode,'world'); assert.ok(r.j.events.length>=5); assert.ok(r.j.diag.rel===null||typeof r.j.diag.rel==='object');
     // an admin without the permission for personal detail: the events and the counts, not which assets are held on the site
     assert.equal(r.j.relsShown,false); assert.ok(r.j.events.every(e=>!Object.keys(e.rels).length&&!e.listed.length&&e.arts.every(a=>!a.syms.length))); assert.deepEqual(r.j.diag.weakRel,[]); assert.ok(r.j.diag.nWeakRel>=1);
     assert.equal((await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'})).status,200); {const w=await req('o','GET','/api/admin/impact'); assert.equal(w.j.relsShown,true); assert.equal(w.j.events.find(e=>e.k==='ev:nvda-q3-report').rels.NVDA.rel,'direct')}
