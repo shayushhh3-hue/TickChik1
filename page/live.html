@@ -17039,7 +17039,8 @@ function scrHome(row){
     if(!pool&&typeof FIT!=='undefined'&&!FIT&&!FITTRIED&&!SCRFIT){SCRFIT=true; try{Promise.all([loadSymDb(),loadFit()]).then(()=>{FITTRIED=true; if(!SQ.trim()&&!SEC&&!SCR&&document.body.dataset.page==='search')srchRender()})}catch(e){}}
     const top=pool&&pool.pick?pool.pick.slice(0,5):[];
     // 7.12 (the owner: "מבולגן"): what is missing is said once, by the sectors' "אין לך"; the score on a line of its own
-    if(top.length)out+=sec('לפי הכללים שלך','',`<div class="sres scr-fitl">${top.map(r=>srRow(r.it,`<b class="scr-fit ${r.f.score>=80?'hi':r.f.score>=65?'mid':'lo'}" aria-hidden="true">${r.f.score}/100</b><span class="vh">ציון ${r.f.score} מתוך 100 לפי הכללים שלך</span>`)).join('')}</div><p class="scr-disc">לפי המחירים של היום. לא המלצה.</p><button type="button" class="lnk scr-all" data-tab="fit">לכל הדירוג ›</button>`);
+    // 15.12 (the audit, P0-12): no named security with a score here until a lawyer has read the ranking; it is shown only to whoever asks for it
+    if(top.length)out+=sec('לפי הכללים שלך','',`<p class="scr-disc">ניירות מדורגים לפי הכללים שקבעת. לא המלצה.</p><button type="button" class="lnk scr-all" data-tab="fit">להציג את הדירוג ›</button>`);
     else if(gapP)out+=sec('מה חסר בתיק','',gapP)}
   // 7.12 (the owner): every sector says held or not, by the shares held (two said nothing); "ישראליות" and "תעודות סל" are
   // not sectors and sit apart, with a count only (an index fund is neither, so "אין לך" there could mislead)
@@ -22019,6 +22020,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-15.4',at:'2026-12-15',k:'change',t:'הדירוג מוצג רק למי שמבקש',d:'מסך המחקר כבר לא נפתח עם ניירות וציונים. מי שרוצה לראות את הדירוג לפי הכללים שלו לוחץ "להציג את הדירוג".',go:'srch'},
   {v:'2026-12-15.3',at:'2026-12-15',k:'change',t:'משתמש חדש בוחר את בית ההשקעות שלו',d:'מי שעוד לא הוסיף תיק בוחר את בית ההשקעות שלו מרשימה לפני ההעלאה, ולא מקבל שני חשבונות מוכנים מראש. למי שכבר יש תיק, דבר לא השתנה.',go:'mine'},
   {v:'2026-12-15.2',at:'2026-12-15',k:'fix',t:'שני מכשירים לא דורסים זה את זה',d:'שמירה ממכשיר שהנתונים בו ישנים כבר לא מוחקת את מה שנשמר במכשיר אחר. הדף מודיע, נטען מחדש, וצריך לחזור על השינוי האחרון.',go:'ov'},
   {v:'2026-12-15.1',at:'2026-12-15',k:'fix',t:'"להסתיר את הסכומים" מסתיר עכשיו הכול',d:'עד היום הוסתר רק שווי התיק, והשינוי היומי, הרווח וציר הגרף נשארו גלויים. עכשיו כל סכום כסף בכל מסך מוחלף בנקודות. אחוזים וכמויות נשארים. בנוסף: קנייה של נייר דולרי מחשבון שיש בו רק שקלים כבר לא מציגה יתרת דולר שלילית, והפקדה דולרית שמופיעה גם בדוח וגם בתוכנית נספרת פעם אחת גם כשהשער זז.',go:'ov'},
