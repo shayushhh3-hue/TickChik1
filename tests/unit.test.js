@@ -3088,3 +3088,17 @@ test('the economy\'s numbers: every source becomes a number with its day and the
   assert.equal(docs[ECO_DOC].macro.find(m=>m.k==='il-cpi').v,1.1,'the source that failed keeps its last number');
   assert.ok(logs.some(l=>/il-cpi failed/.test(l))&&logs.some(l=>/5 of 6 read/.test(l)),'and the log says which one');
 });
+
+test('15.12 the audit: the brakes count an IPv6 /64 as one address, and a job still running from its last turn is not started beside itself',async()=>{
+  const {ipKey}=await import('../server/index.js');
+  assert.equal(ipKey('1.2.3.4'),'1.2.3.4'); assert.equal(ipKey('::ffff:1.2.3.4'),'::ffff:1.2.3.4'); assert.equal(ipKey(undefined),'?');
+  assert.equal(ipKey('2001:db8:1:2:aaaa:bbbb:cccc:dddd'),ipKey('2001:DB8:1:2::7'),'the same /64'); assert.notEqual(ipKey('2001:db8:1:2::7'),ipKey('2001:db8:1:3::7'));
+  assert.equal(ipKey('::1'),'0:0:0:0::/64');
+  const {startJobs}=await import('../server/jobs.js');
+  let on=0, most=0, runs=0; const slow={name:'slowtest',when:()=>false,run:async()=>{on++; runs++; most=Math.max(most,on); await new Promise(ok=>setTimeout(ok,250)); on--}};
+  const J=startJobs(new Store(':memory:'),{log(){},every:1e9,limits:{slowtest:40},schedule:[slow],paused:null});
+  try{J.run('slowtest','t'); await new Promise(ok=>setTimeout(ok,90)); J.run('slowtest','t'); await new Promise(ok=>setTimeout(ok,60));
+    assert.equal(most,1,'never two at once'); assert.equal(runs,1,'the second turn was dropped');
+    await new Promise(ok=>setTimeout(ok,200)); J.run('slowtest','t'); await new Promise(ok=>setTimeout(ok,30)); assert.equal(runs,2,'after it ended it runs again')}
+  finally{J.stop(); await new Promise(ok=>setTimeout(ok,300))}
+});

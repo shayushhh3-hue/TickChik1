@@ -109,14 +109,17 @@ export const LIMIT={evhist:9*60e3,ilhist:8*60e3,intra:3*60e3,ipos:3*60e3,consist
 // 9.11: onRun(entry) hears every step of every run (server/admin/runs.js, "יומן ביצועים"): queued by hand, started, done,
 // failed, still running past its limit (and its end after that), and a due run dropped because the same job already waited
 export function startJobs(store,{log=console.log,every=20000,dataDir,limits=LIMIT,fallback=12*60e3,schedule=SCHEDULE,onRun=()=>{},paused=pullOff()?PULLS:null}={}){
-  const done=new Set(), L={}, lane=n=>L[n]||(L[n]={queue:[],busy:false,cur:null}); let RID=0;
+  const done=new Set(), alive=new Set(), L={}, lane=n=>L[n]||(L[n]={queue:[],busy:false,cur:null}); let RID=0;
   const note=e=>{try{onRun({kind:'job',...e})}catch(x){}};
   const brief=v=>{if(!v||typeof v!=='object')return null; const k=Object.entries(v).filter(([,x])=>typeof x==='number'||typeof x==='string'&&x.length<40).slice(0,4).map(([a,b])=>`${a}: ${b}`); return k.length?k.join(' · '):null};
   const pumpLane=async ln=>{const Q=lane(ln);
-    if(Q.busy||!Q.queue.length)return; Q.busy=true; const j=Q.queue.shift(); const t0=Date.now(), ms=limits[j.name]||fallback; let to; const run=(++RID).toString(36)+t0.toString(36);
+    if(Q.busy||!Q.queue.length)return;
+    // 15.12 (the audit, P1-10): a job that ran past its limit is still running; its next turn is dropped, not started beside it
+    if(alive.has(Q.queue[0].name)){const d=Q.queue.shift(); log(`job ${d.name} is still running from its last turn; this turn is dropped`); note({name:d.name,state:'skipped',note:'הריצה הקודמת עדיין רצה'}); return pumpLane(ln)}
+    Q.busy=true; const j=Q.queue.shift(); const t0=Date.now(), ms=limits[j.name]||fallback; let to; const run=(++RID).toString(36)+t0.toString(36);
     Q.cur=j.name; note({name:j.name,state:'started',run,by:j.by||null});
     try{log(`job ${j.name} started`);
-      const p=Promise.resolve().then(()=>j.run(store,{dataDir,log:(...a)=>log(`[${j.name}]`,...a)}));   // a job that answers at once (the restore test) is a run like any
+      const p=Promise.resolve().then(()=>j.run(store,{dataDir,log:(...a)=>log(`[${j.name}]`,...a)})); alive.add(j.name); p.then(()=>alive.delete(j.name),()=>alive.delete(j.name));   // a job that answers at once (the restore test) is a run like any
       const r=await Promise.race([p.then(v=>({v})),new Promise(ok=>{to=setTimeout(()=>ok('late'),ms)})]);
       log(r==='late'?`job ${j.name} still running after ${Math.round(ms/60e3)} minutes; the queue goes on`:`job ${j.name} done in ${Math.round((Date.now()-t0)/1000)}s`);
       if(r!=='late'){jobNote(store,j.name,{ok:true,ms:Date.now()-t0}); note({name:j.name,state:'done',run,ms:Date.now()-t0,note:brief(r.v),by:j.by||null})}

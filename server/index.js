@@ -78,6 +78,10 @@ const log=(...a)=>console.log(new Date().toISOString().slice(11,19),...a);
 // 6.12 (the owner: "תכבה גם את צ'יקו"): AI_OFF=1 on the server and nothing here asks Claude at all. Every caller already
 // has its way without a key (צ׳יקו says it is off, the readings go by rules), so the key is dropped once, before any of them
 export const aiOff=(e=process.env)=>/^(1|on|true|yes)$/i.test(String(e.AI_OFF||'').trim());
+// 15.12 (the audit, P1-7): one IPv6 customer holds a whole /64, so the brakes count it as one address (a new address for
+// every guess used to pass them); an IPv4 address, also written inside IPv6, is itself
+export const ipKey=ip=>{ip=String(ip||'?'); if(!ip.includes(':')||/^::ffff:\d+\.\d+\.\d+\.\d+$/i.test(ip))return ip; const [a,b='']=ip.split('::'), h=a?a.split(':'):[], t=b?b.split(':'):[];
+  return [...h,...Array(Math.max(0,8-h.length-t.length)).fill('0'),...t].slice(0,4).join(':').toLowerCase()+'::/64'};
 export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMail}={}){
   if(aiOff())delete env.ANTHROPIC_API_KEY;
   const app=express();
@@ -95,7 +99,9 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   let CSPM={mode:'report',at:0}; const cspMode=()=>{const t=Date.now(); if(t-CSPM.at>60e3){try{CSPM={mode:cspState(store,{env}).mode,at:t}}catch(e){CSPM.at=t}} return CSPM.mode};
   app.use((req,res,next)=>{res.setHeader('x-content-type-options','nosniff'); res.setHeader('x-frame-options','DENY'); res.setHeader('referrer-policy','strict-origin-when-cross-origin'); res.setHeader('permissions-policy','camera=(), microphone=(), geolocation=(), payment=(), usb=()');
     if(PROD)res.setHeader('strict-transport-security','max-age=15552000; includeSubDomains'); res.setHeader(cspMode()==='enforce'?'content-security-policy':'content-security-policy-report-only',CSP); next()});
-  app.post('/api/csp-report',express.json({type:()=>true,limit:'20kb'}),(req,res)=>{try{const r=(req.body&&(req.body['csp-report']||req.body))||{}; const L=JSON.parse(store.getMeta('cspReports')||'[]');
+  // 15.12 (the audit, P1-8): this address answers before the limiter of /api (a browser's report carries no header of ours), so it has its own: 20 a minute an address
+  const CR=new Map();
+  app.post('/api/csp-report',(req,res,next)=>{const k=ipKey(req.ip), t=Date.now(); if(CR.size>5000)CR.clear(); let c=CR.get(k); if(!c||t-c.t>60e3){c={t,n:0}; CR.set(k,c)} if(++c.n>20)return res.status(204).end(); next()},express.json({type:()=>true,limit:'20kb'}),(req,res)=>{try{const r=(req.body&&(req.body['csp-report']||req.body))||{}; const L=JSON.parse(store.getMeta('cspReports')||'[]');
     const item={at:new Date().toISOString(),directive:String(r['violated-directive']||r['effective-directive']||r.effectiveDirective||'').slice(0,80),blocked:String(r['blocked-uri']||r.blockedURL||'').slice(0,160),doc:String(r['document-uri']||r.documentURL||'').replace(/^https?:\/\/[^/]+/,'').slice(0,80),ua:String(req.headers['user-agent']||'').slice(0,60)};
     item.who=createHash('sha256').update(String(req.ip||'?')).digest('hex').slice(0,12); void L; if(cspReport(store,item,{env,onRevert:it=>{CSPM.at=0; runLog(store,{kind:'incident',state:'failed',name:'csp',he:'מדיניות תוכן (CSP)',note:`הדפדפן חסם ${it.directive} ← ${it.blocked||'inline'} בדף ${it.doc||'/'}; המדיניות חזרה למצב דיווח בלבד ל-7 ימים`,link:'/admin#security'})}}))CSPM.at=0}catch(e){} res.status(204).end()});
   // 2.12 (the security review): 14MB was read on every route before any check; now only where files and backups come
@@ -134,7 +140,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   // 1.12 (the security review): a success used to clear the address's count, so 11 guesses at one account and a sign-in to
   // one's own started over, without end. Now the address's count only runs out with time, and each account has its own:
   // 8 misses in 15 minutes stop guessing at that account from anywhere (its own success clears it)
-  const brake=req=>{const ip=req.ip||'?', now=Date.now(), L=(tries.get(ip)||[]).filter(t=>now-t<10*60*1000); tries.set(ip,L); return {over:L.length>=12,miss:()=>L.push(now),clear:()=>{}}};
+  const brake=req=>{const ip=ipKey(req.ip), now=Date.now(), L=(tries.get(ip)||[]).filter(t=>now-t<10*60*1000); tries.set(ip,L); return {over:L.length>=12,miss:()=>L.push(now),clear:()=>{}}};
   // 2.12 (the security review): 8 misses at an account from anywhere locked its owner out too (anyone who knew the address
   // could keep the owner away). Now 8 misses stop that account from that address; the account as a whole stops only after
   // 60 misses in 15 minutes (from many addresses), and its own success from an address clears that address's count
@@ -144,7 +150,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   const TOO_MANY={error:{code:'rate_limited',message:'יותר מדי ניסיונות. נסה שוב בעוד כמה דקות.'}};
   app.post('/api/login',(req,res)=>{
     const b0=brake(req); if(b0.over)return res.status(429).json(TOO_MANY);
-    const {email,password}=req.body||{}; const ab=acctBrake(email,req.ip); if(ab.over)return res.status(429).json(TOO_MANY); const u=store.userByEmail(email);
+    const {email,password}=req.body||{}; const ab=acctBrake(email,ipKey(req.ip)); if(ab.over)return res.status(429).json(TOO_MANY); const u=store.userByEmail(email);
     const b={miss:()=>{b0.miss();ab.miss()},clear:()=>ab.clear()};
     const ev={email,ip:req.ip,ua:req.headers['user-agent']};
     if(!u||!store.checkPassword(u,password)){b.miss(); authEvent(store,{...ev,user:u,ok:false,reason:u?'bad_password':'unknown_email'}); return res.status(401).json({error:{code:'bad_login',message:'המייל או הסיסמה לא נכונים.'}})}
@@ -719,6 +725,8 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===path.resolve(process.argv[1
   const siteDir=path.join(ROOT,'site'); try{buildSite(ROOT)}catch(e){log('build failed:',e.message)}
   const app=createApp({store,siteDir}); app.locals.squeezeSite();
   if(!PERSIST)log('WARNING: no Railway Volume is attached to this service: the data is lost at every deploy');
+  // 15.12 (the audit, P1-10): a promise nobody waited for that failed is written to the log, and the server goes on
+  process.on('unhandledRejection',e=>log('unhandled rejection:',e&&e.stack||e));
   app.listen(PORT,()=>log(`תיק צ׳יק listening on ${PORT}, data in ${dbFile}, ${store.users().length} user(s)`));
   // 9.11 "יומן ביצועים": every run, every manual run and every new version, with alerts (server/admin/runs.js)
   runsSetup({push:pushTo,canSystem:u=>canMc(u,'system')});

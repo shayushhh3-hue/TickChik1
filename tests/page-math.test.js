@@ -1115,3 +1115,11 @@ test('15.12 the audit: a dollar deposit or withdrawal read from a statement is c
   near(F({Q:{usdIls:2.5}}).monthFlow('2026-03',[]),1000*3.6,'today\'s rate moves nothing');
   near(F({BENCH_D:null}).monthFlow('2026-03',[]),1000*3.0,'no series: today\'s rate, as before');
 });
+
+test('15.12 the audit: with a holding that has no price nothing says the portfolio meets all the rules',()=>{
+  const T=g=>load(['pxBlind','rulesOkT'],{P:{positions:[{sym:'A',qty:1},{sym:'B',qty:2}]},Q:{prices:{A:1,B:2}},...g}).rulesOkT('התיק עומד בכל הכללים שלך. אין פעולה נדרשת.');
+  assert.equal(T({}),'התיק עומד בכל הכללים שלך. אין פעולה נדרשת.');
+  assert.equal(T({Q:{prices:{A:1}}}),'התיק לא נבדק מול כל הכללים, כי חסרים מחירים.');
+  assert.equal(T({Q:null}),'התיק לא נבדק מול כל הכללים, כי חסרים מחירים.');
+  assert.equal(T({P:null}),'התיק עומד בכל הכללים שלך. אין פעולה נדרשת.','no portfolio: the callers say that themselves');
+});

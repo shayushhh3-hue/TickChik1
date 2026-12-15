@@ -8135,7 +8135,7 @@ function alertsOf(m){
   // 29.10: the news that touches the holdings (the levels and kinds the viewer chose), once per event
   try{for(const a of nxAlerts(m)){a.why={src:'analysis',rows:[['מה קרה',esc(newsAll().find(it=>it.id===a.nx)?.x?.what||'')],['מקור','כתבה חיצונית, כפי שצ׳יקו קרא אותה; לא תחזית ולא המלצה']],tab:'news',tl:'לידיעה ולמה היא נוגעת לתיק'}; A.push(a)}}catch(e){}
   const AF=A.filter(a=>notifOn(a[1]));
-  if(!AF.some(a=>a[0]!=='info')) AF.unshift(['ok','תקין',AF.length<A.length?'אין התראות בקטגוריות שבחרת להציג.':'התיק עומד בכל הכללים שקבעת.']);
+  if(!AF.some(a=>a[0]!=='info')) AF.unshift(['ok','תקין',AF.length<A.length?'אין התראות בקטגוריות שבחרת להציג.':rulesOkT('התיק עומד בכל הכללים שקבעת.')]);
   return AF;
 }
 // ---- the next steps for a new portfolio: allocation targets, the rules, a monthly plan ----
@@ -9167,7 +9167,7 @@ async function savePlan(){
   if(pSaving){pTimer=setTimeout(savePlan,400);return}
   pSaving=true;$('planSaved').textContent='שומר…'; const seq=P_SEQ;
   try{await pset('plan',JSON.parse(JSON.stringify(PLD))); if(seq===P_SEQ)pDirty=false; else{clearTimeout(pTimer);pTimer=setTimeout(savePlan,300)} $('planSaved').textContent='נשמר'}
-  catch(e){if(e&&e.code==='invalid_argument'){canWrite=false;render();$('planSaved').textContent='אין הרשאת עריכה'}else $('planSaved').textContent='השמירה נכשלה, נסה שוב'}
+  catch(e){if(e&&e.code==='invalid_argument'){canWrite=false;render();$('planSaved').textContent='אין הרשאת עריכה'}else{$('planSaved').textContent='השמירה נכשלה, מנסה שוב'; clearTimeout(pTimer); pTimer=setTimeout(savePlan,10000)}}
   pSaving=false;
 }
 let PX=null;
@@ -10845,7 +10845,7 @@ function renderDesk(m,A){
     const up=m.dayIls>=0, top=m.pos.filter(p=>p.dayPct!=null&&(up?p.dayIls>0:p.dayIls<0)).sort((a,b)=>up?b.dayIls-a.dayIls:a.dayIls-b.dayIls).slice(0,2);
     s=`ביום המסחר האחרון התיק ${up?'עלה':'ירד'}${top.length?`, בעיקר בגלל ${top.map(p=>symH(p.sym)).join(' ו-')}`:''}.`}
   else s=`התיק שווה ${nn(ils(m.total))}.`;
-  if(!nC&&!nW)s+=' הוא עומד בכל הכללים שקבעת.';
+  if(!nC&&!nW)s+=rulesOkT(' הוא עומד בכל הכללים שקבעת.');
   try{const ib=$('insightBar'), sb=$('insightSub'); if(ib&&sb){const t=document.createElement('div'); t.innerHTML=s; let plain=t.textContent.replace(/\s+/g,' ').trim();
     const n=nC+nW; if(n)plain+=` ${n===1?'נושא אחד לבדיקה':n+' נושאים לבדיקה'}.`;
     // 28.10: a visitor who was away two days or more first reads what changed since (the value, the biggest mover)
@@ -10888,15 +10888,18 @@ function alAnsFill(A,L){const box=$('alAns'); if(!box)return;
   const pn=$('alPillNeed'); if(pn)pn.textContent='דורש טיפול'+(R.length+T?' · '+(R.length+T):'');
   if(noPf()){box.hidden=true; return} box.hidden=false;
   if(R.length){box.innerHTML=`<div class="ma-k"><span>דורש טיפול</span>${nc?`<span class="ma-tag">${nc===1?'קריטית אחת':nc+' קריטיות'}</span>`:''}</div><div class="ma-v sm">${R.length===1?'חריגה אחת מהכללים':R.length+' חריגות מהכללים'}</div><div class="ma-ac"><button type="button" class="btn sm pri" data-aljump="alRulesSec">לטפל עכשיו</button></div>`; return}
-  if(T){box.innerHTML=`<div class="ma-k"><span>דורש טיפול</span></div><div class="ma-v sm">${T===1?'דבר אחד לעשות':T+' דברים לעשות'}</div><div class="ma-l">התיק עומד בכל הכללים שקבעת.</div><div class="ma-ac"><button type="button" class="btn sm pri" data-aljump="alTodoSec">למה לעשות</button></div>`; return}
-  box.innerHTML='<div class="ma-k"><span>דורש טיפול</span></div><div class="ma-v sm">אין משהו דחוף</div><div class="ma-l">התיק עומד בכל הכללים שקבעת, ואין משימה פתוחה.</div>'}
+  if(T){box.innerHTML=`<div class="ma-k"><span>דורש טיפול</span></div><div class="ma-v sm">${T===1?'דבר אחד לעשות':T+' דברים לעשות'}</div><div class="ma-l">${rulesOkT('התיק עומד בכל הכללים שקבעת.')}</div><div class="ma-ac"><button type="button" class="btn sm pri" data-aljump="alTodoSec">למה לעשות</button></div>`; return}
+  box.innerHTML=rulesOkT('<div class="ma-k"><span>דורש טיפול</span></div><div class="ma-v sm">אין משהו דחוף</div><div class="ma-l">התיק עומד בכל הכללים שקבעת, ואין משימה פתוחה.</div>')}
 document.addEventListener('click',ev=>{const t=ev.target; if(!t||!t.closest)return;
   const v=t.closest('[data-alv]'); if(v){const s=document.querySelector('section.al-scr'); if(s)s.dataset.alv=v.dataset.alv; for(const b of document.querySelectorAll('[data-alv]'))b.setAttribute('aria-pressed',String(b===v)); return}
   const j=t.closest('[data-aljump]'); if(j){const s=document.querySelector('section.al-scr'); if(s&&s.dataset.alv&&s.dataset.alv!=='all'){s.dataset.alv='all'; for(const b of document.querySelectorAll('[data-alv]'))b.setAttribute('aria-pressed',String(b.dataset.alv==='all'))} const el=$(j.dataset.aljump); if(el)try{el.scrollIntoView({block:'start',behavior:'smooth'})}catch(e){} return}
   if(t.closest('#alSetB')){const d=$('alSetD'); if(d){d.open=true; try{d.scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}} return}});
+// 15.12 (the audit, P1-6): while a holding has no price the rules cannot all be checked, so nothing says they are all met
+function pxBlind(){try{return !!(P&&(P.positions||[]).some(p=>+p.qty>0&&(!Q||(Q.prices||{})[p.sym]==null)))}catch(e){return false}}
+function rulesOkT(t){return pxBlind()?t.replace(/עומד בכל הכללים (שקבעת|שלך)/,'לא נבדק מול כל הכללים, כי חסרים מחירים').replace(' אין פעולה נדרשת.',''):t}
 function alRules(A){const el=$('alRules'); if(!el)return;
   const R=(A||[]).filter(a=>(a[0]==='crit'||a[0]==='warn')&&!HOMECAT.has(a[1])&&!ackd(a)).sort((a,b)=>(b[0]==='crit')-(a[0]==='crit'));
-  if(!R.length){setH(el,noPf()?'<p class="al-empty">החריגות יופיעו כאן אחרי שתוסיף את התיק.</p>':`<div class="dk-top ok"><b>${niH('ok')}התיק עומד בכל הכללים שקבעת.</b></div>`); return}
+  if(!R.length){setH(el,noPf()?'<p class="al-empty">החריגות יופיעו כאן אחרי שתוסיף את התיק.</p>':`<div class="dk-top ok"><b>${niH('ok')}${rulesOkT('התיק עומד בכל הכללים שקבעת.')}</b></div>`); return}
   const li=a=>{const n=alertNav(a); return `<li class="${a[0]}">${catIconH(a[1],a[0])}<span><span class="dk-cat">${esc(catL(a[1]))}</span> ${fShortH(a)}<span class="dk-btns">${n?`<button type="button" class="dk-go" data-anav="${esc(n.t)}">${esc(n.l)} ›</button>`:''}${canWrite?`<button type="button" class="dk-ack" data-ack="${esc(ackSig(a))}" aria-label="סמן שבדקתי: ${esc(a[1])}" title="הנושא יורד מהרשימה עד שמשהו בו ישתנה, או לשבוע">בדקתי</button>`:''}</span></span></li>`};
   setH(el,`<div class="dk-top"><b>${R.length===1?'חריגה אחת':R.length+' חריגות'}${R.some(a=>a[0]==='crit')?`, מהן ${R.filter(a=>a[0]==='crit').length} קריטיות`:''}</b><ol>${R.map(li).join('')}</ol></div>`)}
 function alSoon(){const el=$('alSoon'); if(!el)return; let L=[]; try{L=soonEvents(new Date())}catch(e){}
@@ -11351,7 +11354,7 @@ function anaBottom(F,issues){
   L.push(`התיק שווה ${ils(m.total)}`+(m.cost?`, ${sgn(m.pnl)} (${spct(m.pnlPct)}) מול מחיר הקנייה`:'')+(F.top3.length>=3?`, ושלושת הניירות הגדולים הם ${pct(F.top3w)} ממנו`:'')+'.');
   if(crit.length)L.push(`יש ${crit.length===1?'חריגה אחת':crit.length+' חריגות'} ${rulesDefault()?'מהכללים (ברירת המחדל של הדף)':'מהכללים שקבעת'}. הבולטת: ${crit[0].lead}`);
   else if(warn.length)L.push(`אין חריגות מהכללים, ויש ${warn.length===1?'נושא אחד':warn.length+' נושאים'} לבדיקה. הראשון: ${warn[0].lead}`);
-  else L.push('התיק עומד בכל הכללים שקבעת.');
+  else L.push(rulesOkT('התיק עומד בכל הכללים שקבעת.'));
   if(!(F.tsum>0))L.push('לא הוגדרו יעדי הקצאה, ולכן עוד אין בדיקה מול תוכנית.');
   else{const off=F.groups.filter(g=>g.off); L.push(off.length?`${off.length===1?'קבוצה אחת רחוקה':off.length+' קבוצות רחוקות'} מהיעד שקבעת.`:'ההקצאה קרובה ליעדים שקבעת.')}
   return L.join(' ');
@@ -11390,7 +11393,7 @@ function anaDayDet(F,issues){
     L.push(`ביום המסחר האחרון התיק ${up?'עלה':'ירד'} ב-${Math.abs(m.dayPct).toFixed(2)}% (${ils(Math.abs(m.dayIls))})${top.length?`, בעיקר בגלל ${top.map(p=>lab(p.sym)).join(' ו-')}`:''}.`)}
   else L.push(`התיק שווה ${ils(m.total)}. אין עדיין נתון של שינוי יומי.`);
   const crit=issues.filter(i=>i.sev==='crit'), warn=issues.filter(i=>i.sev==='warn');
-  L.push(crit.length?`${crit.length===1?'חריגה אחת':crit.length+' חריגות'} מהכללים שלך. הבולטת: ${crit[0].lead}`:warn.length?`אין חריגות; ${warn.length===1?'נושא אחד':warn.length+' נושאים'} לבדיקה. הראשון: ${warn[0].lead}`:'התיק עומד בכל הכללים שקבעת.');
+  L.push(crit.length?`${crit.length===1?'חריגה אחת':crit.length+' חריגות'} מהכללים שלך. הבולטת: ${crit[0].lead}`:warn.length?`אין חריגות; ${warn.length===1?'נושא אחד':warn.length+' נושאים'} לבדיקה. הראשון: ${warn[0].lead}`:rulesOkT('התיק עומד בכל הכללים שקבעת.'));
   if(F.soon.length)L.push(`דוחות כספיים בשבועיים הקרובים: ${F.soon.map(x=>lab(x.s)+' '+dmy(x.c.next)).join(', ')}.`);
   return {lines:L,action:crit.length?'כן':'לא',reason:crit.length?'יש חריגה מהכללים שקבעת.':'אין חריגה מהכללים שקבעת.'};
 }
@@ -13613,7 +13616,7 @@ async function save(){
   if(saving){timer=setTimeout(save,400);return}
   saving=true;$('saved').textContent='שומר…'; const seq=S_SEQ;
   try{await pset('settings',JSON.parse(JSON.stringify(S))); if(seq===S_SEQ)dirty=false; else{clearTimeout(timer);timer=setTimeout(save,300)} $('saved').textContent='נשמר'}
-  catch(e){if(e&&e.code==='invalid_argument'){canWrite=false;fillInputs();$('saved').textContent='אין הרשאת עריכה'}else $('saved').textContent='השמירה נכשלה, נסה שוב'}
+  catch(e){if(e&&e.code==='invalid_argument'){canWrite=false;fillInputs();$('saved').textContent='אין הרשאת עריכה'}else{$('saved').textContent='השמירה נכשלה, מנסה שוב'; clearTimeout(timer); timer=setTimeout(save,10000)}}
   saving=false;
 }
 document.addEventListener('input',ev=>{
@@ -13745,10 +13748,13 @@ function pd(name){
   return {onSnapshot(fn){const v=lsGet(name);setTimeout(()=>fn({exists:!!v,data:()=>v||undefined,metadata:{hasPendingWrites:false}}),0);return()=>{}},
     async set(d){lsSet(name,d)}, async update(d){lsSet(name,merge(lsGet(name)||{},d))}};
 }
+let PSET_SAID=0;
 async function pset(name,data){
   if(LOCAL){lsSet(name,data);return}
   try{await db.doc(PATHS[name]).set(data)}
   catch(e){if(!OWNER&&e&&e.code==='invalid_argument'){LOCAL=true;lsSet(name,data);whoNote();return}
+    // 15.12 (the audit, P1-1, P1-9): a save that failed is said, whatever the caller does with the error (once in 20 seconds)
+    if(e&&e.code!=='conflict'&&e.code!=='invalid_argument'&&Date.now()-PSET_SAID>20000){PSET_SAID=Date.now(); try{rtSay('השמירה לא הצליחה. בדוק את החיבור ונסה שוב')}catch(x){}}
     // the server refused a save made from an older version: say so and open the page again on what is saved now
     if(e&&e.code==='conflict'){try{rtSay('הנתונים השתנו במכשיר אחר. הדף נטען מחדש, והשינוי האחרון לא נשמר')}catch(x){} setTimeout(()=>location.reload(),3500)}
     throw e}
@@ -15873,7 +15879,7 @@ const hasPf=()=>!!(P&&((P.positions||[]).length||(P.cash||[]).length));
 function botStatus(){
   if(!hasPf())return 'עוד אין כאן תיק. אעזור לך להעלות אותו ולהבין מה הוא אומר.';
   const A=LAST_A||[], c=A.filter(a=>a[0]==='crit'&&!ackd(a)).length, w=A.filter(a=>a[0]==='warn'&&!ackd(a)).length;
-  return c?`יש ${cntH(c,'חריגה אחת','חריגות')} מהכללים שלך${w?' ו'+(w===1?'נושא אחד':'-'+w+' נושאים')+' לבדיקה':''}.`:w?`אין חריגות, ${cntH(w,'נושא אחד','נושאים')} לבדיקה.`:'התיק עומד בכל הכללים שלך. אין פעולה נדרשת.'}
+  return c?`יש ${cntH(c,'חריגה אחת','חריגות')} מהכללים שלך${w?' ו'+(w===1?'נושא אחד':'-'+w+' נושאים')+' לבדיקה':''}.`:w?`אין חריגות, ${cntH(w,'נושא אחד','נושאים')} לבדיקה.`:rulesOkT('התיק עומד בכל הכללים שלך. אין פעולה נדרשת.')}
 const greetW=()=>{const hr=new Date().getHours();return hr<5?'לילה טוב':hr<12?'בוקר טוב':hr<17?'צהריים טובים':hr<21?'ערב טוב':'לילה טוב'};
 function botTip(){
   const el=$('botTip'); if(!el||!SETK)return; const today=isoDay(Date.now()); let seen=''; try{seen=localStorage.getItem('tr_bot_tip')||''}catch(e){}
@@ -22026,6 +22032,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-15.9',at:'2026-12-15',k:'fix',t:'שמירה שנכשלה נאמרת, והדף מנסה שוב',d:'כששמירה לא מצליחה (למשל בלי חיבור) מופיעה הודעה, והתוכנית וההגדרות נשמרות שוב לבד אחרי כמה שניות. וכשחסר מחיר לנייר שבתיק, הדף כבר לא כותב שהתיק עומד בכל הכללים.',go:'ov'},
   {v:'2026-12-15.8',at:'2026-12-15',k:'fix',t:'נגישות: מסך החדשות קריא יותר',d:'המונה של הידיעות החשובות שלא נקראו כתוב עכשיו בסגול על לבן, והוא קריא יותר. הכותרות "חדשות" ו"התראות" מסומנות ככותרת הראשית של המסך, כמו בשאר המסכים, כדי שקורא מסך ימצא אותן. הצהרת הנגישות עודכנה.',go:'news'},
   {v:'2026-12-15.7',at:'2026-12-15',k:'fix',t:'הפקדה בדולרים: לפי השער של היום שלה',d:'הפקדה ומשיכה בדולרים שנקראו מדוח הומרו בחלק מהמסכים לפי שער הדולר של היום, ולכן "מול ההפקדות" זז עם הדולר. עכשיו כל אחת מומרת לפי השער של היום שבו נעשתה.',go:'hist'},
   {v:'2026-12-15.6',at:'2026-12-15',k:'fix',t:'רווח ממכירה בדולרים: לפי השער של יום המכירה',d:'רווח ממכירה, דיבידנד ועמלה בדולרים הומרו לשקלים לפי שער הדולר של היום, ולכן זזו בכל יום עם הדולר. עכשיו כל אחד מהם מומר לפי השער של היום שבו קרה. "רווח מול עלות" יכול להשתנות מעט בגלל זה.',go:'ov'},
