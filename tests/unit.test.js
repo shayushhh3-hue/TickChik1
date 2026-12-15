@@ -1377,6 +1377,13 @@ test('news feed: the articles of everybody\'s securities, merged by link, kept a
   // a partner (u2: KO and MSFT) does not see NVDA's article
   s.setDoc('data/users/u2/settings',{},{silent:true});
   const pv=partnerView(s,{id:'u2',role:'partner'},'research/news',d2); assert.deepEqual(pv.items.map(x=>x.link).sort(),['https://n.com/KO','https://n.com/MSFT','https://n.com/tech']); assert.deepEqual(pv.items.find(x=>x.link==='https://n.com/tech').syms.sort(),['KO','MSFT']);
+  // 15.12: with a reader, an article that does not name its share is put to it once: a yes keeps the share on it, a no is remembered
+  {const f3=async u=>{u=String(u); const k=(u.match(/symbol=([A-Z]+)/)||[])[1]; if(u.includes('/company-news'))return Response.json(k==='NVDA'?[{headline:'Chipmaker wins a large data-center order',url:'https://n.com/chip',source:'R',datetime:Date.parse('2026-10-28T09:30:00Z')/1000},{headline:"Report: Spurs' De'Aaron Fox (hamstring) to miss multiple weeks",url:'https://n.com/fox',source:'Reuters',datetime:Date.parse('2026-10-28T09:00:00Z')/1000}]:[]); return new Response('',{status:404})};
+    const asks=[], rel=async p=>{asks.push(p); const n=(p.match(/"i":/g)||[]).length-1; return JSON.stringify(Array.from({length:n},(_,i)=>({i,about:/Chipmaker/.test(p.split('ITEMS:')[1].split('"i":')[i+1])})))};
+    await newsTask(s,{fetch:f3,now,budgetMs:60e3,market:[],rel}); const d3=s.getDoc('research/news').data, chip=d3.items.find(x=>x.link==='https://n.com/chip');
+    assert.ok(chip&&chip.rel.includes('NVDA'),'the reader said it is about the company: kept, and marked'); assert.ok(!d3.items.find(x=>x.link==='https://n.com/fox'),'the reader said no: dropped'); assert.equal(asks.length,1);
+    const {ruleRead}=await import('../server/newsx.js'); assert.equal(ruleRead(chip).aff[0].said,true,'the reader\'s yes counts as named');
+    await newsTask(s,{fetch:f3,now,budgetMs:60e3,market:[],rel}); assert.equal(asks.length,1,'nothing is asked twice'); assert.ok(s.getDoc('research/news').data.items.find(x=>x.link==='https://n.com/chip'))}
   delete process.env.FINNHUB_API_KEY;
 });
 

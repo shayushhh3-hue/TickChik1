@@ -52,12 +52,12 @@ Return JSON only: an array with one item per company, in order: {"i":0,"q":["","
 
 COMPANIES:
 ${JSON.stringify(A)}`}
-async function askModel(prompt,{fetch:f,log}){
+export async function askModel(prompt,{fetch:f,log,feature='topics'}){
   const key=process.env.ANTHROPIC_API_KEY, url=(process.env.ANTHROPIC_BASE_URL||'https://api.anthropic.com')+'/v1/messages', model=pickModel(), t0=Date.now();
   const r=await f(url,{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json'},body:JSON.stringify({model,max_tokens:aiThinks(model)?16000:6000,...(aiEffort(model)?{output_config:{effort:'low'}}:{}),messages:[{role:'user',content:prompt}]}),signal:AbortSignal.timeout(aiThinks(model)?180000:90000)})
-    .catch(e=>{aiMeter({feature:'topics',model,ms:Date.now()-t0,ok:false,code:e&&e.name==='TimeoutError'?'timeout':'network'}); throw e});
-  if(!r.ok){aiMeter({feature:'topics',model,ms:Date.now()-t0,ok:false,code:'HTTP '+r.status}); throw new Error('HTTP '+r.status)}
-  const j=await r.json(); aiMeter({feature:'topics',model:j.model||model,usage:j.usage,ms:Date.now()-t0,ok:true,addModel:true});
+    .catch(e=>{aiMeter({feature,model,ms:Date.now()-t0,ok:false,code:e&&e.name==='TimeoutError'?'timeout':'network'}); throw e});
+  if(!r.ok){aiMeter({feature,model,ms:Date.now()-t0,ok:false,code:'HTTP '+r.status}); throw new Error('HTTP '+r.status)}
+  const j=await r.json(); aiMeter({feature,model:j.model||model,usage:j.usage,ms:Date.now()-t0,ok:true,addModel:true});
   return ((j.content||[]).find(x=>x.type==='text')||{}).text||''}
 // the topics of the companies that have facts and no topics yet (or whose facts changed, or after 45 days): a few a run
 export async function topicsTask(store,{syms=[],fetch:f=globalThis.fetch,now=new Date(),ask=null,max=8,log=()=>{}}={}){

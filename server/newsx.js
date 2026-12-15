@@ -623,7 +623,7 @@ export function ruleRead(a){
   // 14.12 (the owner, of a basketball player named Fox under FOX: "למה הבאת את הידיעה הזאת?"): an article that only sat in a
   // share's feed and names none of its shares is information, never "חשוב": its kind was guessed from words ("to miss")
   // shortcut: a company whose name is under four letters (Fox) is named only by its ticker, upgrade if its real news is missed
-  const aff=syms.map(sym=>({sym,how:'direct',dir:sd(sym)||dir,why:'הכתבה עליה',said:saidIn(t,sym,symNames().get(sym))})), named=aff.some(z=>z.said);
+  const aff=syms.map(sym=>({sym,how:'direct',dir:sd(sym)||dir,why:'הכתבה עליה',said:saidIn(t,sym,symNames().get(sym))||(a.rel||[]).includes(sym)})), named=aff.some(z=>z.said);
   const level=moveHead(a.title)||(syms.length&&!named)?'info':syms.length?(BIG.test(t)?'imp':['earnings','guidance','ma','rating','legal','regulation','management'].includes(type)?'imp':'watch'):macro?'watch':'info';
   const who=syms.length?syms.join(', ')+': ':'';
   // 30.10: a headline the rules cannot place ("other") stays the article's own, which says more than "JPM: אחר"
