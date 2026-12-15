@@ -679,7 +679,7 @@ test('planned money in and out: months left, a share of today\'s value, past dat
 // ---- 21.10 (2): "האם אני עושה טוב?" and the tax if sold today ----
 test('the same deposits in the index: each on its own day, S&P 500 at that day\'s dollar, the yearly return with the timing of the money',()=>{
   const G2={...G,HS:null,PLD:{deposits:[],purchases:[],idx:{deposits:[],purchases:[]}},BENCH_D:null,S:{taxPct:25},DY:null};
-  const B=load(['serAt','xirr','depFlows','benchFlows','benchPx','benchCompare','allDep','usdRate','depNet','markDay','planExtraList','planCovered','upMonths','fxOfMonth','savedBefore','upCovers','depUp','depTotal','planDepExtra','ilDay','acctIds','stmtDay','coveredBy','planOpen'],G2);
+  const B=load(['serAt','xirr','depFlows','benchFlows','benchPx','benchCompare','allDep','usdRate','fxDay','depNet','markDay','planExtraList','planCovered','upMonths','fxOfMonth','savedBefore','upCovers','depUp','depTotal','planDepExtra','ilDay','acctIds','stmtDay','coveredBy','planOpen'],G2);
   // the close on a day, or the last one before it
   const s={d:['2026-01-02','2026-01-05','2026-01-09'],c:[10,11,12]};
   assert.equal(B.serAt(s,'2026-01-01'),null); assert.deepEqual(B.serAt(s,'2026-01-07'),{d:'2026-01-05',c:11}); assert.deepEqual(B.serAt(s,'2026-02-01'),{d:'2026-01-09',c:12});
@@ -1104,4 +1104,14 @@ test('15.12 the audit: a dollar sale, dividend and fee are carried to shekels at
   near(F().realizedIls(A,2.5),500*3.6,'today\'s rate moves nothing that already happened');
   near(F({BENCH_D:null}).realizedIls(A,3.0),500*3.0,'no series: today\'s rate, as before');
   near(F().realizedOf(A.trades.filter(t=>!t.div&&t.ccy!=='ILS')),500,'in dollars, unchanged');
+});
+
+test('15.12 the audit: a dollar deposit or withdrawal read from a statement is counted at its own day\'s rate on every screen',()=>{
+  const bench={fx:{d:['2026-01-01','2026-03-01'],c:[3.2,3.6]}};
+  const HS={depIlsNow:10000,accounts:[{acct:'blink',ccy:'USD',monthly:[],deposits:[{date:'2026-01-10',amount:-100},{date:'2026-03-05',amount:1000}]}]};
+  const F=g=>load(['serAt','fxDay','usdRate','depNet','upMonths','fxOfMonth','upCovers','monthFlow'],{BENCH_D:bench,benchLoad(){},HS,Q:{usdIls:3.0},DY:null,PLD:{deposits:[]},...g});
+  near(F().depNet(),10000-100*3.2,'the withdrawal, at January\'s rate');
+  near(F().monthFlow('2026-03',[]),1000*3.6,'the deposit, at March\'s rate');
+  near(F({Q:{usdIls:2.5}}).monthFlow('2026-03',[]),1000*3.6,'today\'s rate moves nothing');
+  near(F({BENCH_D:null}).monthFlow('2026-03',[]),1000*3.0,'no series: today\'s rate, as before');
 });

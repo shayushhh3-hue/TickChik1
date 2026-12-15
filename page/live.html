@@ -7040,7 +7040,7 @@ const dateBack=(d,today)=>{const md=d.slice(4), b=(+d.slice(0,4)-1)+(md==='-02-2
 // without being taken off it (newer ones are taken off when saved, and marked inDep)
 function depNet(){
   if(!HS)return 0; let w=0;
-  for(const A of HS.accounts||[])for(const d of A.deposits||[])if(+d.amount<0&&!d.inDep)w+=Math.abs(+d.amount)*((d.ccy||A.ccy)==='USD'?usdRate():1);
+  for(const A of HS.accounts||[])for(const d of A.deposits||[])if(+d.amount<0&&!d.inDep)w+=Math.abs(+d.amount)*((d.ccy||A.ccy)==='USD'?fxDay(d.date,usdRate()):1);   // 15.12 (P0-4): at its own day's rate
   return Math.round(((+HS.depIlsNow||0)-w)*100)/100;
 }
 // a deposit or a purchase ticked in the plan is already inside a statement dated on or after the day it was ticked
@@ -7310,7 +7310,7 @@ function planCovered(day,amt,hs=HS){
 function depUp(){
   if(!HS)return 0; let t=0;
   for(const A of HS.accounts||[])for(const r of A.monthly||[]){if(!r||r.flow==null||savedBefore(r.ym,r.at))continue;
-    const own=(A.deposits||[]).filter(d=>upCovers(r,d)).reduce((x,d)=>x+(+d.amount||0)*(((d.ccy||A.ccy)==='USD')?usdRate():1),0);
+    const own=(A.deposits||[]).filter(d=>upCovers(r,d)).reduce((x,d)=>x+(+d.amount||0)*(((d.ccy||A.ccy)==='USD')?fxDay(d.date,usdRate()):1),0);
     t+=(+r.flow)*(r.ccy==='USD'?(fxOfMonth(r.ym)||usdRate()):1)-own}
   return Math.round(t*100)/100;
 }
@@ -7490,7 +7490,7 @@ function costBasis(P,Q,hs=HS){
 // (research/bench: daily for five years, weekly before), not at today's, so a move of the dollar since does not re-price a
 // sale, a dividend or a fee that is already history. shortcut: the profit in dollars at the sale day's rate, the cost is
 // not re-rated at the purchase day's; today's rate when the day or the series is not known
-const fxDay=(day,fx)=>{try{if(!BENCH_D)benchLoad(); const x=day&&serAt(BENCH_D&&BENCH_D.fx,String(day).slice(0,10)); if(x&&x.c>0)return x.c}catch(e){} return fx};
+function fxDay(day,fx){try{if(!BENCH_D)benchLoad(); const x=day&&serAt(BENCH_D&&BENCH_D.fx,String(day).slice(0,10)); if(x&&x.c>0)return x.c}catch(e){} return fx}
 const manualReal=(A,fx)=>(A.manual||[]).filter(x=>x&&x.side==='sell'&&(x.realIls!=null||x.real!=null)).reduce((t,x)=>t+(x.realIls!=null?+x.realIls:(+x.real)*(x.ccy==='ILS'?1:fxDay(x.date,fx))),0);
 // 24.11 (the owner): what the sales realized, for the account on screen (all the accounts in "הכל"): a sale is money that came
 // in, so the profit against the cost keeps it instead of losing the profit of what was sold
@@ -7568,7 +7568,7 @@ function monthFlow(ym,plan=planExtraList(),only){
   const U=upMonths(); let t=0;
   for(const A of (HS&&HS.accounts)||[]){if(only&&A.acct!==only)continue; const r0=U[A.acct]&&U[A.acct][ym], r=r0&&r0.flow!=null?r0:null;
     if(r)t+=r.flow*(r.ccy==='USD'?(fxOfMonth(ym)||usdRate()):1);
-    for(const d of A.deposits||[])if(d&&String(d.date).slice(0,7)===ym&&!upCovers(r,d))t+=(+d.amount||0)*(((d.ccy||A.ccy)==='USD')?usdRate():1)}
+    for(const d of A.deposits||[])if(d&&String(d.date).slice(0,7)===ym&&!upCovers(r,d))t+=(+d.amount||0)*(((d.ccy||A.ccy)==='USD')?fxDay(d.date,usdRate()):1)}
   for(const x of plan)if(String(x.day).slice(0,7)===ym)t+=x.amt;
   if(!only&&typeof potFlowList==='function')for(const x of potFlowList())if(String(x.day).slice(0,7)===ym)t+=+x.amt;
   return Math.round(t*100)/100;
@@ -22026,6 +22026,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-15.7',at:'2026-12-15',k:'fix',t:'הפקדה בדולרים: לפי השער של היום שלה',d:'הפקדה ומשיכה בדולרים שנקראו מדוח הומרו בחלק מהמסכים לפי שער הדולר של היום, ולכן "מול ההפקדות" זז עם הדולר. עכשיו כל אחת מומרת לפי השער של היום שבו נעשתה.',go:'hist'},
   {v:'2026-12-15.6',at:'2026-12-15',k:'fix',t:'רווח ממכירה בדולרים: לפי השער של יום המכירה',d:'רווח ממכירה, דיבידנד ועמלה בדולרים הומרו לשקלים לפי שער הדולר של היום, ולכן זזו בכל יום עם הדולר. עכשיו כל אחד מהם מומר לפי השער של היום שבו קרה. "רווח מול עלות" יכול להשתנות מעט בגלל זה.',go:'ov'},
   {v:'2026-12-15.5',at:'2026-12-15',k:'add',t:'חדשות: צ׳יקו בודק אם הידיעה באמת על החברה',d:'ידיעה שהגיעה תחת מניה אמריקאית בלי להזכיר אותה נבדקת עכשיו בידי צ׳יקו לפי הכותרת והתקציר: אם היא עוסקת בחברה היא נשארת, ואם רק השם דומה היא יורדת. כל ידיעה נבדקת פעם אחת, עד תקרה יומית.',go:'news'},
   {v:'2026-12-15.4',at:'2026-12-15',k:'change',t:'הדירוג מוצג רק למי שמבקש',d:'מסך המחקר כבר לא נפתח עם ניירות וציונים. מי שרוצה לראות את הדירוג לפי הכללים שלו לוחץ "להציג את הדירוג".',go:'srch'},
