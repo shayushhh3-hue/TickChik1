@@ -2915,7 +2915,15 @@ html[data-theme="dark"] .nw-k.k-opinion{color:#FDBA74} html[data-theme="dark"] .
 .eco-mxk{font-size:13px;font-weight:600;color:var(--ink);line-height:1.35}
 .eco-mxv{font-size:22px;font-weight:700;color:var(--tile-ink);line-height:1.2}
 .eco-mxc,.eco-mxs{font-size:12px;color:var(--ink2);line-height:1.4}
-.eco-mxn{margin:8px 0 0;font-size:12px;color:var(--ink2)} .eco-ctl select,.eco-ctl input[type=search]{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-height:38px} .eco-ctl input[type=search]{flex:1;min-width:160px}
+.eco-mxn{margin:8px 0 0;font-size:12px;color:var(--ink2)}
+.eco-mxw{margin:8px 0 0;border-top:1px solid var(--line)}
+.eco-mxw>summary::-webkit-details-marker{display:none}
+.eco-mxw>summary::after{content:'▾'}
+.eco-mxw[open]>summary::after{content:'▴'}
+.eco-mxw>summary{display:flex;align-items:center;justify-content:space-between;list-style:none;min-height:44px;font-size:14px;font-weight:600;color:var(--tile-ink);cursor:pointer}
+.eco-mxw ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.eco-mxw li{font-size:13px;line-height:1.5;color:var(--ink2)}
+.eco-mxw li b{display:block;color:var(--ink)} .eco-ctl select,.eco-ctl input[type=search]{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-height:38px} .eco-ctl input[type=search]{flex:1;min-width:160px}
 .eco-i{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin-bottom:8px} .eco-i.hl{border-color:var(--vio-ink);box-shadow:0 0 0 3px rgb(124 58 237 / .15)} .eco-i.past{opacity:.7}
 .eco-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px} .eco-h b{font-size:15px} .eco-imp{font-size:10px;letter-spacing:1px;color:var(--vio-ink)} .eco-m{display:flex;flex-wrap:wrap;gap:4px} .eco-d{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink2)}
 /* 31.10: the daily picture at the top of the news: five parts in a grid on a wide screen, one under the other on a phone */
@@ -19134,9 +19142,12 @@ const calSaved=()=>(nxState().cal)||{};
 const WD_HE=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
 // 15.12: "מצב המשק" (ECO.macro, server/ecocal.js macroNow): six numbers of the economy in a folded card over the news,
 // each with what it was before, its source and its day; no reading of them (the owner: "כן, להציג")
+// 15.12: why each number touches an investor, folded under the tiles: what it moves, never what to do (the owner, after asking
+// "איזה משפיע עליי בתור משקיע": "תשאיר את הכול ותכניס הכול אחלה נתונים ואחלה מידע")
+const ECO_MX_WHY={'us-rate':'מזיזה את כל השוק האמריקאי ואת הדולר. ריבית גבוהה מכבידה בעיקר על מניות צמיחה וטכנולוגיה.','us-cpi':'לפיה הפד מחליט על הריבית. אינפלציה גבוהה מהצפוי מרחיקה הורדות ריבית.','us-jobs':'הפד מסתכל גם עליה. אבטלה שעולה מהר מעידה על האטה ומקרבת הורדות ריבית.','us-10y':'הריבית שהשוק עצמו קובע לטווח ארוך. כשהיא עולה, מחירי אג״ח יורדים ומניות נמדדות מולה.','il-rate':'משפיעה על השקל, על המניות בתל אביב ועל מה שפיקדון או קרן כספית נותנים.','il-cpi':'שוחקת את כוח הקנייה של המזומן ושל הרווח. לפיה בנק ישראל מחליט על הריבית.'};
 function ecoMxDraw(){const el=$('ecoMx'), MX=((ECO&&ECO.macro)||[]).filter(m=>m&&Number.isFinite(m.v)); if(!el)return; el.hidden=!MX.length; if(!MX.length)return;
   const f=(m,x)=>pct(x,m.per==='d'?2:1);
-  $('ecoMxB').innerHTML=`<div class="eco-mxg">${MX.map(m=>`<div class="eco-mxt"><span class="eco-mxk">${esc(m.name)}</span><span class="eco-mxv">${f(m,m.v)}</span><span class="eco-mxc">${m.prev==null?'':m.prev===m.v?'בלי שינוי':(m.v>m.prev?'עלה מ-':'ירד מ-')+f(m,m.prev)+(m.since?' ב-'+dmy(m.since):'')}</span><span class="eco-mxs">${esc(m.src||'')} · ${m.per==='m'?'לחודש '+esc(m.d.slice(5,7)+'/'+m.d.slice(0,4)):dmy(m.d)}${m.note?' · '+esc(m.note):''}</span></div>`).join('')}</div><p class="eco-mxn">הנתון האחרון שפורסם ומה היה לפניו. מתעדכן כל בוקר. בלי פרשנות, לא המלצה.</p>`}
+  $('ecoMxB').innerHTML=`<div class="eco-mxg">${MX.map(m=>`<div class="eco-mxt"><span class="eco-mxk">${esc(m.name)}</span><span class="eco-mxv">${f(m,m.v)}</span><span class="eco-mxc">${m.prev==null?'':m.prev===m.v?'בלי שינוי':(m.v>m.prev?'עלה מ-':'ירד מ-')+f(m,m.prev)+(m.since?' ב-'+dmy(m.since):'')}</span><span class="eco-mxs">${esc(m.src||'')} · ${m.per==='m'?'לחודש '+esc(m.d.slice(5,7)+'/'+m.d.slice(0,4)):dmy(m.d)}${m.note?' · '+esc(m.note):''}</span></div>`).join('')}</div><p class="eco-mxn">הנתון האחרון שפורסם ומה היה לפניו. מתעדכן כל בוקר. בלי פרשנות, לא המלצה.</p>${MX.some(m=>ECO_MX_WHY[m.k])?`<details class="eco-mxw"${(($('ecoMxB').querySelector('.eco-mxw'))||{}).open?' open':''}><summary>למה זה נוגע לי</summary><ul>${MX.filter(m=>ECO_MX_WHY[m.k]).map(m=>`<li><b>${esc(m.name)}</b>${esc(ECO_MX_WHY[m.k])}</li>`).join('')}</ul><p class="eco-mxn">נתוני רקע שמסבירים תנועות בשוק. הם לא אומרים מה יקרה ולא מה לעשות.</p></details>`:''}`}
 function ecoCalH(){
   const E=(ECO&&ECO.items)||[], today=isoDay(Date.now()); if(CALV==null){CALV=UXK('tr_calv'); if(!['day','week','month'].includes(CALV))CALV='week'}
   const end=CALV==='day'?today:isoDay(Date.now()+(CALV==='week'?7:31)*864e5), start=today;   // "החודש": the 31 days ahead
@@ -22080,6 +22091,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-15.14',at:'2026-12-15',k:'add',t:'מצב המשק: למה כל מספר נוגע לי',d:'בכרטיס "מצב המשק" שבחדשות נוסף הסבר מקופל, "למה זה נוגע לי": שורה קצרה על כל אחד מששת הנתונים, מה הוא מזיז בשוק ובתיק. הסבר רקע, לא המלצה.',go:'news'},
   {v:'2026-12-15.13',at:'2026-12-15',k:'fix',t:'נגישות: המיקוד נשאר במקום אחרי פעולה',d:'אחרי לחיצה על כפתור, המיקוד של המקלדת וקורא המסך כבר לא קופץ לראש הדף. הוא נשאר על הכפתור, או על הכפתור שהחליף אותו באותה שורה.',go:'plan'},
   {v:'2026-12-15.12',at:'2026-12-15',k:'fix',t:'נגישות: עברנו על כל המסכים',d:'לכל מסך יש עכשיו כותרת ראשית, גם ב"התיק שלי", ב"מניות במעקב" וב"לוח מסחר". כפתורים שהשם שלהם לקורא מסך היה שונה ממה שכתוב עליהם ("ביטול", "לצפייה", טווחי הזמן בגרף) מתחילים עכשיו במה שכתוב עליהם. חלקים מקופלים נפתחים במקלדת גם אחרי שמסובבים את הטלפון. הטקסט האפור בדפי העזרה והאבטחה כהה יותר.',go:'mine'},
   {v:'2026-12-15.11',at:'2026-12-15',k:'fix',t:'"היום" אחרי קנייה, ומכירה בלי קנייה רשומה',d:'נייר שנקנה היום כבר לא מקבל את כל התנועה של היום: היום שלו מתחיל במחיר שבו נקנה. מכירה שאין לה קנייה רשומה בהיסטוריה מופיעה עכשיו בהתראות, כי הרווח ממנה לא נספר. ובבקרת הסיכון, המזומן בדולרים נספר כמו בדף הבית.',go:'ov'},
