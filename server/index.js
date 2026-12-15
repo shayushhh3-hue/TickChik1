@@ -740,7 +740,7 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===path.resolve(process.argv[1
   // a first copy right away when today has none (a new server, or after an update)
   if(PERSIST)try{const st=backupStatus(store,{dataDir:DATA_DIR}); if(!st.files.some(f=>f.name.includes(new Date().toISOString().slice(0,10)))){const r=backupNow(store,{dataDir:DATA_DIR}); log('backup at start:',path.basename(r.file))}}catch(e){log('backup at start failed:',e.message)}
   // 31.10: the economic calendar, built at start when it is a day old or missing (a cheap build from what is kept)
-  {const c=store.getDoc('research/ecocal'); const age=c.exists&&c.data.updatedAt?Date.now()-new Date(c.data.updatedAt).getTime():Infinity; if(age>20*36e5)setTimeout(()=>{try{ecocalTask(store,{log})}catch(e){log('ecocal at start failed:',e.message)}},3000)}
+  {const c=store.getDoc('research/ecocal'); const age=c.exists&&c.data.updatedAt?Date.now()-new Date(c.data.updatedAt).getTime():Infinity; if(age>20*36e5||!(c.data.macro||[]).length)setTimeout(()=>{try{ecocalTask(store,{log})}catch(e){log('ecocal at start failed:',e.message)}},3000)}
   // 24.11: the new listings, when the list is missing or a day old (a new version, a server that was down at its hour)
   if(env.JOBS!=='0'&&ipoStale(store)){const t=setTimeout(()=>{const j=app.locals.jobs; if(j)j.run('ipos'); else ipoTask(store,{log}).catch(e=>log('new listings at start failed:',e&&e.message||e))},25000); if(t&&t.unref)t.unref()}
   // no prices yet (a new server, or an import without them), or prices older than a quarter hour (a deploy): fetch them now

@@ -430,12 +430,12 @@ test('the global news model: articles of one event are one event; regions, topic
   s.setDoc('research/news',{items:[]},{silent:true});
   s.setDoc('research/newsx',{updatedAt:at.toISOString(),gen:A,by:{[newsId(A[0].link)]:x({ev:'fed',he:'הפד הותיר את הריבית',level:'crit'}),[newsId(A[1].link)]:x({ev:'fed',he:'הפד הותיר',rules:true}),
     [newsId(A[2].link)]:x({ev:'oil',he:'הנפט עלה',regions:['middle_east'],themes:['oil'],sectors:['Energy'],dir:'pos',aff:[{sym:'XOM',how:'direct',dir:'pos'}]}),[newsId(A[3].link)]:x({ev:'old',he:'ישן'})}},{silent:true});
-  s.setDoc('research/ecocal',{items:[{d:new Date(at.getTime()+864e5).toISOString().slice(0,10),name:'מדד המחירים',cat:'inflation',region:'us',imp:3}]},{silent:true});   // tomorrow (a fixed day passed)
+  s.setDoc('research/ecocal',{items:[{d:new Date(at.getTime()+864e5).toISOString().slice(0,10),name:'מדד המחירים',cat:'inflation',region:'us',imp:3}],macro:[{k:'il-rate',name:'ריבית בנק ישראל',v:3.25,prev:3.5,d:'2026-12-15',per:'d'}]},{silent:true});   // tomorrow (a fixed day passed)
   const M=worldModel(s,{days:3,at});
   assert.deepEqual(M.events.map(e=>e.k),['fed','oil'],'one event per key, the old one out of the window');
   const fed=M.events[0]; assert.equal(fed.n,2); assert.equal(fed.pubs.length,2); assert.equal(fed.he,'הפד הותיר את הריבית','Claude\'s reading stands for it'); assert.equal(fed.level,'crit');
   assert.deepEqual(M.regions.map(r=>r.r),['us','middle_east']); assert.equal(M.sectors.find(x=>x.s==='Energy').lean,'pos'); assert.equal(M.companies.find(c=>c.sym==='XOM').direct,1);
-  assert.equal(M.ahead[0].name,'מדד המחירים'); assert.match(M.ahead[0].watch,/ריבית/); assert.match(M.goal,/רק את מה שנוגע לתיק שלו/);
+  assert.equal(M.ahead[0].name,'מדד המחירים'); assert.match(M.ahead[0].watch,/ריבית/); assert.match(M.goal,/רק את מה שנוגע לתיק שלו/); assert.equal(M.macro[0].v,3.25,'the economy\'s numbers come with the calendar');
   assert.equal(M.quality.read,3); assert.equal(M.quality.rules,1);
   // the brief: a made-up number is flagged; then the cache; without a key, refused in words
   let calls=0; const ask=async({system,prompt})=>{calls++; assert.match(system,/אין תחזית מחיר/); assert.match(prompt,/^MODEL:/); return JSON.stringify({headline:'הפד במרכז',developments:[{t:'הפד הותיר את הריבית, 2 מקורות',ev:[0,99],sure:'fact'}],regions:[],sectors:[],ahead:[],scenarios:[{if:'אם',then:'אז',likely:'zzz'}],limits:'רק 4321 כתבות'})};

@@ -49,14 +49,45 @@ export function earningsItems(store,now=new Date(),days=75){
       desc:`${c.name||k} אמורה לפרסם את הדוח הרבעוני${when?', '+when:''}.${c.est&&c.est.eps!=null?` צפי האנליסטים לרווח למניה: ${c.est.eps}.`:''}`,src:c.nextEst?'מועד משוער (לפי הקצב של הדוחות הקודמים)':'לוח הדוחות של Finnhub',url:c.ir||null})}
   return out;
 }
+// 15.12: "מצב המשק": the six numbers that describe the economy as they stand today, beside the calendar that says when
+// the next ones come (the owner: "איך מכניסים אינדיקטורים כלליים שמתארים את מצב המשק", "כן, לבנות"). Free public
+// addresses, no key: FRED's chart CSV (as server/evhist.js reads the Fed's history), the Bank of Israel's SDMX series
+// and the CBS's price-index API. Each number carries its day, the one before it and its source; nothing here says
+// whether a number is good or bad. A source that fails keeps the number of the last run, with its own day.
+export const MACRO_KEYS=['us-rate','us-cpi','us-jobs','us-10y','il-rate','il-cpi'];
+const UA={'user-agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'};
+const get=async(f,u)=>{const r=await f(u,{headers:UA,signal:AbortSignal.timeout(20000)}); if(!r.ok)throw new Error('HTTP '+r.status); return r.text()};
+// a CSV's dated numbers, oldest first, by the names of its two columns (FRED writes "." for a day with no number)
+export const csvRows=(csv,dk,vk)=>{const L=String(csv).trim().split(/\r?\n/).map(l=>l.split(',')), di=L[0].indexOf(dk), vi=L[0].indexOf(vk);
+  return di<0||vi<0?[]:L.slice(1).filter(c=>/^\d{4}-\d\d-\d\d$/.test(c[di])&&c[vi]!==''&&Number.isFinite(+c[vi])).map(c=>({d:c[di],v:+c[vi]})).sort((a,b)=>a.d<b.d?-1:1)};
+const lastOf=R=>({v:R[R.length-1].v,d:R[R.length-1].d,prev:R.length>1?R[R.length-2].v:null});
+// a rate moves in steps: the number before its last change, and the day it changed
+export const stepOf=R=>{const a=R[R.length-1]; let i=R.length-1; while(i>0&&R[i-1].v===a.v)i--; return {v:a.v,d:a.d,prev:i>0?R[i-1].v:null,since:i>0?R[i].d:null}};
+// a price index as its change over twelve months, in percent to one place; a month with no month a year back has none
+export const yoyOf=R=>{const at=i=>{const a=R[i], y=a&&R.find(x=>x.d===(+a.d.slice(0,4)-1)+a.d.slice(4)); return a&&y?Math.round((a.v/y.v-1)*1000)/10:null};
+  return {v:at(R.length-1),d:R[R.length-1].d,prev:at(R.length-2)}};
+export async function macroNow({fetch:f=globalThis.fetch,now=new Date(),log=()=>{}}={}){
+  const from=iso(new Date(now.getTime()-3*366*DAY));
+  const fred=async id=>csvRows(await get(f,`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}&cosd=${from}`),'observation_date',id);
+  const S=[
+    {k:'us-rate',region:'us',cat:'rates',name:'ריבית הפד',note:'הגבול העליון של הטווח',per:'d',src:'הפדרל ריזרב, דרך FRED',run:async()=>stepOf(await fred('DFEDTARU'))},
+    {k:'us-cpi',region:'us',cat:'inflation',name:'אינפלציה שנתית בארה״ב',per:'m',src:'BLS, דרך FRED',run:async()=>yoyOf(await fred('CPIAUCSL'))},
+    {k:'us-jobs',region:'us',cat:'jobs',name:'אבטלה בארה״ב',per:'m',src:'BLS, דרך FRED',run:async()=>lastOf(await fred('UNRATE'))},
+    {k:'us-10y',region:'us',cat:'rates',name:'תשואת אג״ח ארה״ב ל-10 שנים',per:'d',src:'משרד האוצר של ארה״ב, דרך FRED',run:async()=>lastOf(await fred('DGS10'))},
+    {k:'il-rate',region:'israel',cat:'rates',name:'ריבית בנק ישראל',per:'d',src:'בנק ישראל',run:async()=>stepOf(csvRows(await get(f,'https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/BOI.STATISTICS/BR/1.0/MNT_RIB_BOI_D?format=csv&startPeriod='+from),'TIME_PERIOD','OBS_VALUE'))},
+    {k:'il-cpi',region:'israel',cat:'inflation',name:'אינפלציה שנתית בישראל',per:'m',src:'הלמ״ס',run:async()=>{const D=JSON.parse(await get(f,'https://api.cbs.gov.il/index/data/price?id=120010&format=json&download=false&last=14')).month[0].date, a=D[0], b=D[1];
+      return {v:a.percentYear,d:`${a.year}-${pad(a.month)}-01`,prev:b&&Number.isFinite(b.percentYear)?b.percentYear:null}}}];
+  return (await Promise.all(S.map(async({run,...m})=>{try{const x=await run(); if(!Number.isFinite(x.v))throw new Error('no number'); return {...m,...x}}catch(e){log(`macro: ${m.k} failed: ${e.message}`); return null}}))).filter(Boolean);
+}
 export function ecocalBuild(store,{now=new Date()}={}){
   const from=iso(new Date(now.getTime()-7*DAY));   // the last week stays, so "what was this week" reads too
   const items=[...earningsItems(store,now),...macroItems(now)].filter(i=>i.d>=from).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(b.imp-a.imp));
   return {items,updatedAt:now.toISOString(),sources:{earnings:'לוח הדוחות של Finnhub (דרך ריצת המחקר)',fomc:'הלוח הרשמי של הפד ל-2026',us_macro:'BLS ו-BEA, מועדים משוערים לפי הקצב הרגיל',il_cpi:'הלמ״ס, מועד משוער לפי הקצב הרגיל'},missing:MISSING,fomcUntil:FOMC_2026[FOMC_2026.length-1]};
 }
-export async function ecocalTask(store,{log=()=>{},now=new Date()}={}){
-  const doc=ecocalBuild(store,{now}); store.setDoc(ECO_DOC,doc);
-  const n=doc.items.length, e=doc.items.filter(i=>i.cat==='earnings').length; log(`ecocal: ${n} events (${e} reports, ${n-e} macro); the Fed's calendar runs to ${doc.fomcUntil}`);
+export async function ecocalTask(store,{log=()=>{},now=new Date(),fetch=globalThis.fetch}={}){
+  const doc=ecocalBuild(store,{now}), old=(store.getDoc(ECO_DOC).data||{}).macro||[], got=await macroNow({fetch,now,log}).catch(()=>[]);
+  doc.macro=MACRO_KEYS.map(k=>got.find(x=>x.k===k)||old.find(x=>x&&x.k===k)).filter(Boolean); store.setDoc(ECO_DOC,doc);
+  const n=doc.items.length, e=doc.items.filter(i=>i.cat==='earnings').length; log(`ecocal: ${n} events (${e} reports, ${n-e} macro); the Fed's calendar runs to ${doc.fomcUntil}; the economy's numbers: ${got.length} of ${MACRO_KEYS.length} read`);
   if(now.toISOString().slice(0,10)>doc.fomcUntil)log('ecocal: the FOMC calendar needs next year\'s dates (server/ecocal.js FOMC_2026)');
   return {n,reports:e};
 }

@@ -68,7 +68,7 @@ export function worldModel(store,{days=3,at=new Date()}={}){
   const quality={articles:A.length,read:read.length,ai:ai.length,rules:read.length-ai.length,waiting:XS?XS.waiting:null,events:events.length,singleSource:events.filter(e=>e.single).length,
     multiSource:events.filter(e=>e.pubs.length>=3).length,pubs:Object.entries(pubs).map(([p,n])=>({p,n})).sort((a,b)=>b.n-a.n).slice(0,12),
     facts:events.filter(e=>e.cert==='fact').length,interp:events.filter(e=>e.cert==='interp').length,est:events.filter(e=>e.cert==='est').length};
-  return {days,from,at:at.toISOString(),updatedAt:X.updatedAt||null,events:events.slice(0,80),regions,themes,sectors,companies,markets,ahead,quality,
+  return {days,from,at:at.toISOString(),updatedAt:X.updatedAt||null,events:events.slice(0,80),regions,themes,sectors,companies,markets,macro:Array.isArray(C.macro)?C.macro:[],ahead,quality,
     goal:'מודל החדשות העולמי של TikChik: התמונה הרחבה של מה שקורה בעולם, בשווקים, באזורים ובענפים, להנהלה בלבד. כך תיק צ׳יק עצמו נשאר קל ומציג למשתמש רק את מה שנוגע לתיק שלו: הכתבות על הניירות שלו, ההתראות שלו, ומפת ההשפעה על ההחזקות והענפים שלו.'};
 }
 
