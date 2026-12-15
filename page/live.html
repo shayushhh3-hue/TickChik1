@@ -131,6 +131,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16p
 .n{font-family:var(--mono);font-weight:600;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;display:inline-block}
 h1{font-size:15px;font-weight:600;line-height:1.2;margin:0}
 h2{font-family:var(--display);font-size:19px;font-weight:600;margin:0;text-wrap:balance;letter-spacing:0;line-height:1.3}
+:is(#hMine,#hWatch,#hCal){font-family:var(--display);font-size:19px;font-weight:600;text-wrap:balance;letter-spacing:0;line-height:1.3}   /* 15.12: these titles are their screen's h1; the h2 look is kept */
 /* 30.10: one scale for the whole site: a card's title 19px, a secondary title 16px, a title inside a card 15px, and a
    key number 18px bold. Green and red are for gains and losses (and the warnings' own colors); actions are violet. */
 h3{font-size:15px;font-weight:600;margin:0}
@@ -6328,7 +6329,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
   </div>
   <div class="pane" data-pane="watch" hidden>
     <section aria-labelledby="hWatch">
-      <div class="row"><h2 id="hWatch">מניות במעקב</h2><span class="sub" id="candFresh"></span></div>
+      <div class="row"><h1 id="hWatch">מניות במעקב</h1><span class="sub" id="candFresh"></span></div>
       <div class="chips" id="wView" role="group" aria-label="תצוגה" style="align-self:flex-start"><button type="button" class="chip" data-wv="mine" aria-pressed="true">המעקב שלי והמתאימים</button><button type="button" class="chip" data-wv="all" aria-pressed="false">כל הדירוג</button></div>
       <div id="wMine">
       <div class="rhero" id="candHero"></div>
@@ -6515,7 +6516,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
 
   <div class="pane" data-pane="calendar" hidden>
     <section aria-labelledby="hCal">
-      <div class="row"><h2 id="hCal">לוח מסחר</h2><span class="sub" id="calSub"></span></div>
+      <div class="row"><h1 id="hCal">לוח מסחר</h1><span class="sub" id="calSub"></span></div>
       <div class="panel cal" id="calBox"></div>
     </section>
   </div>
@@ -6669,15 +6670,15 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
 
   <div class="pane" data-pane="mine" hidden>
     <section aria-labelledby="hMine" data-mvv="hold">
-      <div class="row"><h2 id="hMine">התיק שלי</h2><span class="saved" id="pfSaved" role="status"></span><button type="button" class="btn sm pri mine-add" id="mineAdd" aria-expanded="false" aria-controls="mineAddM" aria-haspopup="menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>הוספה</button><div class="mine-addm" id="mineAddM" role="menu" aria-label="הוספה לתיק" hidden><button type="button" role="menuitem" data-mineadd="pick">חיפוש או בחירת נייר</button><button type="button" role="menuitem" data-mineadd="up">העלאת דוח או צילום מסך</button><button type="button" role="menuitem" data-mineadd="sell">רישום קנייה או מכירה</button></div></div>
+      <div class="row"><h1 id="hMine">התיק שלי</h1><span class="saved" id="pfSaved" role="status"></span><button type="button" class="btn sm pri mine-add" id="mineAdd" aria-expanded="false" aria-controls="mineAddM" aria-haspopup="menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>הוספה</button><div class="mine-addm" id="mineAddM" role="menu" aria-label="הוספה לתיק" hidden><button type="button" role="menuitem" data-mineadd="pick">חיפוש או בחירת נייר</button><button type="button" role="menuitem" data-mineadd="up">העלאת דוח או צילום מסך</button><button type="button" role="menuitem" data-mineadd="sell">רישום קנייה או מכירה</button></div></div>
       <p class="note" id="pfWho"></p>
       <div class="dvtabs mvtabs" id="mvTabs" role="tablist" aria-label="מה עושים בתיק"><button type="button" class="chip" role="tab" data-mv="hold" aria-pressed="true" aria-selected="true">הניירות <span class="dv-n" id="mvN"></span></button><button type="button" class="chip" role="tab" data-mv="up" aria-pressed="false" aria-selected="false">העלאת דוחות</button><button type="button" class="chip" role="tab" data-mv="sell" aria-pressed="false" aria-selected="false">ביצוע פעולות</button></div>
       <p class="mvmsg" id="mvMsg" role="status" hidden></p>
       <div class="m-ans" id="mineAns" data-mvp="hold" role="group" aria-label="שווי התיק" hidden></div>
       <!-- 29.11 (the owner: "תוסיף בתוך התיק שלי את מפת החום, תצוגה במרובעים של חברות שאני מחזיק בהם"): every security held, a
            square as big as its share of the portfolio, coloured by its move of the day; a press opens its page -->
-      <section class="heat" id="heatSec" data-mvp="hold" aria-labelledby="hHeat" hidden>
-        <div class="heat-h"><h3 id="hHeat">מפת החום</h3><span class="heat-s" id="heatSub"></span>
+      <section class="heat" id="heatSec" data-mvp="hold" aria-labelledby="hHeatMap" hidden>
+        <div class="heat-h"><h3 id="hHeatMap">מפת החום</h3><span class="heat-s" id="heatSub"></span>
           <div class="heat-k" role="group" aria-label="מה להציג במפה"><button type="button" class="chip" data-heatk="all" aria-pressed="true">הכל</button><button type="button" class="chip" data-heatk="stock" aria-pressed="false">מניות</button><button type="button" class="chip" data-heatk="fund" aria-pressed="false">קרנות</button></div></div>
         <div class="heat-m" id="heatMap" role="group" aria-label="האחזקות לפי גודל ושינוי"></div>
         <div class="heat-l" aria-hidden="true"><span class="n">−25%</span><i class="heat-g"></i><span class="n">+25%</span><span id="heatNote">ממחיר העלות</span></div>
@@ -8372,7 +8373,9 @@ function mixAnsFill(m,gs,cap,tot){const box=$('mixAns'); if(!box)return; const t
 function foldSec(s){if(!s||s.classList.contains('fold1'))return; s.classList.add('fold1'); const r=s.querySelector(':scope>.row'); if(!r)return;
   // 7.12 (the accessibility review): the heading keeps its level and a button inside it opens the part (a row with
   // role="button" hid the heading from a screen reader's list of headings)
-  try{if(matchMedia('(max-width:759px)').matches){const h=r.querySelector('h2,h3'); if(h&&!h.querySelector('.fold-b')){const b=document.createElement('button'); b.type='button'; b.className='fold-b'; b.setAttribute('aria-expanded','false'); while(h.firstChild)b.appendChild(h.firstChild); h.appendChild(b)}}}catch(e){}}
+  foldBtn(s)}
+function foldBtn(s){const r=s&&s.querySelector(':scope>.row'); try{if(r&&matchMedia('(max-width:759px)').matches){const h=r.querySelector('h2,h3'); if(h&&!h.querySelector('.fold-b')){const b=document.createElement('button'); b.type='button'; b.className='fold-b'; b.setAttribute('aria-expanded',String(s.classList.contains('open'))); while(h.firstChild)b.appendChild(h.firstChild); h.appendChild(b)}}}catch(e){}}
+try{matchMedia('(max-width:759px)').addEventListener('change',e=>{if(e.matches)for(const s of document.querySelectorAll('section.fold1'))foldBtn(s)})}catch(e){}   // 15.12: also when the page narrows after it opened
 function foldTog(el){const s=el.closest('section.fold1'); if(s){const on=!s.classList.contains('open'); s.classList.toggle('open',on); const r=s.querySelector(':scope>.row'); if(r&&r.hasAttribute('aria-expanded'))r.setAttribute('aria-expanded',String(on)); {const fb=r&&r.querySelector('.fold-b'); if(fb)fb.setAttribute('aria-expanded',String(on))} return}
   const li=el.closest('.xr-fac li'); if(li){const on=!li.classList.contains('open'); li.classList.toggle('open',on); li.setAttribute('aria-expanded',String(on))}}
 document.addEventListener('click',ev=>{const t=ev.target; if(!t||!t.closest)return; if(t.closest('section.fold1>.row')||t.closest('.xr-fac li'))foldTog(t)});
@@ -8983,13 +8986,13 @@ function pmRender(st,MON,X){
   // the deposit
   {const a=st.apart?st.acct:trackAcct(TRACK), to=a&&a!=='all'?`ל${acctName(a)}`:'לחשבונות';
     const q=pmDq(B), right=M.d?`<span class="pm-ok">✓ הופקד</span><span class="pm-amt in">${M.d.usd!=null?`+$${(+M.d.usd).toFixed(2)} <small class="nm">(${ils(+M.d.amount||0)})</small>`:'+'+ils(M.dep,2)}</span>`:M.fut?`<span class="pm-amt">${ils(B,2)}</span>`:wr?`<span class="pm-dq" role="group" aria-label="כמה הפקדת, ובאיזה מטבע"><input type="number" id="pmDqAmt" class="pm-dqa" inputmode="decimal" min="0" step="any" value="${q.amt>0?q.amt:''}" aria-label="סכום ההפקדה ב${q.ccy==='USD'?'דולרים':'שקלים'}"><span class="pm-dqc" role="group" aria-label="מטבע"><button type="button" data-pmdq="ILS" aria-pressed="${q.ccy!=='USD'}" aria-label="בשקלים">₪</button><button type="button" data-pmdq="USD" aria-pressed="${q.ccy==='USD'}" aria-label="בדולרים">$</button></span><button type="button" class="btn sm pri" data-pa="pmDep" data-ym="${M.ym}">סימנתי שהפקדתי</button>${q.ccy==='USD'&&q.fx>0?`<small class="pm-dqr">שער היום ${q.fx.toFixed(3)}</small>`:''}</span>`:`<span class="nm">לא סומנה</span>`;
-    h+=`<div class="pm-row"><div class="t"><span>הפקדה חודשית${M.fut?' · מתוכננת':''}</span><small>${esc(to)}</small></div><div class="e" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${right}${M.d&&wr&&!M.d.tid?`<button type="button" class="lnk" data-pa="pmDep" data-ym="${M.ym}" aria-label="לבטל את הסימון של ההפקדה">ביטול</button>`:''}</div></div>`}
+    h+=`<div class="pm-row"><div class="t"><span>הפקדה חודשית${M.fut?' · מתוכננת':''}</span><small>${esc(to)}</small></div><div class="e" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${right}${M.d&&wr&&!M.d.tid?`<button type="button" class="lnk" data-pa="pmDep" data-ym="${M.ym}" aria-label="ביטול הסימון של ההפקדה">ביטול</button>`:''}</div></div>`}
   for(const x of M.on)h+=`<div class="pm-row"><div class="t"><span>הפקדה חד-פעמית</span><small>${esc(x.note||'')}</small></div><span class="pm-amt in">+${ils(+x.amount||0,2)}</span></div>`;
   // the purchases: the logo square beside the name, the account, the day, the amount
   const live=x=>st.fixed||PL.items.some(it=>it.sym===x.sym&&it.status==='done'&&(!it.pid||it.pid===x.id));
   const rowB=x=>{const a=pmAcct(x), day=x.at?ilDay(x.at):'', fix=PMFIX===x.id&&wr;
     return `<li class="pm-buy">${logoHtml(x.sym,'pm-lg')}<div class="t"><b><bdi>${esc(lab(x.sym))}</bdi>${a?`<span class="pm-ac">${esc(acctName(a))}</span>`:'<span class="pm-ac no">חשבון לא ידוע</span>'}</b><small>${day?esc(dmyY(day))+' · ':''}נקנה${x.tid?(/^a/.test(x.id||'')?' · לפי קנייה שרשומה בתיק':' · מדוח החשבון'):''}</small>${fix?`<span class="pm-fix"><label for="pmFixSel">מאיזה חשבון נקנה</label><select id="pmFixSel" data-fixid="${esc(x.id)}"><option value="">לבחור…</option>${acctIds().map(z=>`<option value="${esc(z)}">${esc(acctName(z))}</option>`).join('')}</select></span>`:''}</div>
-      ${PMPX===x.id&&wr&&!x.tid?pmPxForm(x,day):''}<div class="e"><span class="pm-amt${a?'':' warn'}">−${ils(+x.paidIls||0,2)}</span>${wr&&!x.tid?`<button type="button" class="lnk" data-pa="pmPx" data-id="${esc(x.id)}" aria-expanded="${PMPX===x.id}" aria-label="לעדכן את המחיר או התאריך של ${esc(lab(x.sym))}">${PMPX===x.id?'סגירה':'עדכון מחיר ותאריך'}</button>`:''}${wr&&(!x.tid||/^a/.test(x.id||''))&&live(x)?`<button type="button" class="lnk" data-pa="pmUnbuy" data-sym="${esc(x.sym)}" data-ym="${M.ym}" aria-label="לבטל את הקנייה של ${esc(lab(x.sym))}">ביטול</button>`:''}</div></li>`};
+      ${PMPX===x.id&&wr&&!x.tid?pmPxForm(x,day):''}<div class="e"><span class="pm-amt${a?'':' warn'}">−${ils(+x.paidIls||0,2)}</span>${wr&&!x.tid?`<button type="button" class="lnk" data-pa="pmPx" data-id="${esc(x.id)}" aria-expanded="${PMPX===x.id}" aria-label="לעדכן את המחיר או התאריך של ${esc(lab(x.sym))}">${PMPX===x.id?'סגירה':'עדכון מחיר ותאריך'}</button>`:''}${wr&&(!x.tid||/^a/.test(x.id||''))&&live(x)?`<button type="button" class="lnk" data-pa="pmUnbuy" data-sym="${esc(x.sym)}" data-ym="${M.ym}" aria-label="ביטול הקנייה של ${esc(lab(x.sym))}">ביטול</button>`:''}</div></li>`};
   const rowP=sym=>{const c=st.cost[sym], short=M.cur&&c>M.now+0.005;
     return `<li class="pm-buy">${logoHtml(sym,'pm-lg')}<div class="t"><b><bdi>${esc(lab(sym))}</bdi></b><small>${M.cur?'לקנות החודש':'מתוכנן'}${short?` · חסרים ${ils(c-M.now,2)}`:''}</small></div>
       <div class="e"><span class="pm-amt" style="color:var(--ink2)">${c!=null?ils(c,2):'—'}</span>${M.cur&&wr&&!short&&c!=null?`<button type="button" class="btn sm" data-pa="pmBuy" data-sym="${esc(sym)}" data-ym="${M.ym}" aria-label="סימנתי שקניתי ${esc(lab(sym))}">קניתי</button>`:''}</div></li>`};
@@ -12797,8 +12800,8 @@ function renderCatalog(){
   $('catSub').textContent=CAT.length?`${rows.length} דוחות · מהחדש לישן`:'';
   {const hd=$('catHead'), KN={week:'דוחות שבועיים',month:'דוחות חודשיים',quarter:'דוחות רבעוניים',year:'דוחות שנתיים',all:'כל הדוחות'}; if(hd)hd.textContent=PH&&rows.length?`${KN[cf]||'דוחות'} · ${rows.length}`:''}
   {const ar=document.querySelector('#arcPanel>.row'); if(ar&&PH&&!ar.hasAttribute('role')){ar.setAttribute('role','button'); ar.tabIndex=0; ar.setAttribute('aria-expanded','false')}}
-  const h=rows.length?rows.map(c=>`<li class="${c.cur?'cur':''}${PH&&c.kind===cf&&cf!=='year'?' same':''}"><span class="ci ${c.kind}" aria-hidden="true">${CAT_ICON[c.kind]||''}</span><button type="button" class="am" data-rv="${CAT.indexOf(c)}" aria-label="צפייה ב${esc(c.title)}, ${esc(c.period)}"><b>${esc(c.title)}</b><span>${esc(c.period)}</span></button>
-    <button type="button" class="btn sm pri rvb" data-rv="${CAT.indexOf(c)}" aria-label="צפייה ב${esc(c.title)}, ${esc(c.period)}">לצפייה</button>${dlH(c)}</li>`).join('')
+  const h=rows.length?rows.map(c=>`<li class="${c.cur?'cur':''}${PH&&c.kind===cf&&cf!=='year'?' same':''}"><span class="ci ${c.kind}" aria-hidden="true">${CAT_ICON[c.kind]||''}</span><button type="button" class="am" data-rv="${CAT.indexOf(c)}" aria-label="לצפייה ב${esc(c.title)}, ${esc(c.period)}"><b>${esc(c.title)}</b><span>${esc(c.period)}</span></button>
+    <button type="button" class="btn sm pri rvb" data-rv="${CAT.indexOf(c)}" aria-label="לצפייה ב${esc(c.title)}, ${esc(c.period)}">לצפייה</button>${dlH(c)}</li>`).join('')
     :'<li class="aempty">אין עדיין נתונים לדוחות.</li>';
   setH(el,h);
 }
@@ -17507,7 +17510,7 @@ function cmpH(){
     ${more?`<form class="cmp-add" id="cmpAdd"><input list="cmpSyms" id="cmpIn" placeholder="סימול, למשל AAPL" maxlength="14" autocomplete="off" aria-label="סימול להוספה" style="text-transform:uppercase"><datalist id="cmpSyms">${[...held,...W].map(k=>`<option value="${esc(k)}">${esc(lab(k))}</option>`).join('')}</datalist><button type="submit" class="btn sm">להוסיף</button></form>`:''}
     ${quick.length&&more?`<div class="cmp-q"><span class="cmp-ql" id="cmpQL">מהתיק והמעקב:</span><div class="cmp-qr" role="group" aria-labelledby="cmpQL">${quick.map(k=>`<button type="button" class="cq" data-cmpadd="${esc(k)}" aria-label="להוסיף את ${esc(k)} להשוואה">${logoHtml(k,'sm')}<span dir="ltr">${sy(k)}</span>${x24}<path d="M12 5v14M5 12h14"/></svg></button>`).join('')}</div></div>`:''}</section>`;
   if(F.length<2)return `${pick}<p class="note keep cmp-0">בחר לפחות שני ניירות. ההשוואה לא אומרת מה עדיף.</p>`;
-  const rng=`<div class="cmp-rng" role="group" aria-label="תקופת המחיר">${CMP_RNG.map(([k,l,s])=>`<button type="button" data-cmprng="${k}" aria-pressed="${CMP.rng===k}" aria-label="${l}"><span class="rg-lng">${l}</span><span class="rg-sht" aria-hidden="true">${s}</span></button>`).join('')}</div>`;
+  const rng=`<div class="cmp-rng" role="group" aria-label="תקופת המחיר">${CMP_RNG.map(([k,l,s])=>`<button type="button" data-cmprng="${k}" aria-pressed="${CMP.rng===k}" aria-label="${s===l?l:s+', '+l}"><span class="rg-lng">${l}</span><span class="rg-sht" aria-hidden="true">${s}</span></button>`).join('')}</div>`;
   const funds=F.filter(f=>f.isFund); const rows=CMP_ROWS.filter(([id])=>!(funds.length===F.length&&['pe','fpe','revg','epsg','gm','om','pm','roe','de','cr','fcfm','rating','up','next','rep'].includes(id)));
   const groups=[]; for(const r of rows){const g=r[5]; let G=groups[groups.length-1]; if(!G||G.g!==g){G={g,R:[]}; groups.push(G)} G.R.push(r)}
   // "more" and "less" per row, among those that have the figure; a lone figure is not a comparison
@@ -17582,7 +17585,7 @@ function renderSec0(){SECHOV=-1;
   const hTools=`<div class="sectools">${(pr?pr.ccy==='USD':!(it.t==='T'||k.startsWith('TLV:')||it.w))&&it.t!=='I'&&!ilm?`<div class="ccsw" role="group" aria-label="מטבע הגרף"><button type="button" data-seccc="usd" aria-pressed="${SECCC!=='ils'}">בדולרים</button><button type="button" data-seccc="ils" aria-pressed="${SECCC==='ils'}">בשקלים</button></div>`:''}<button type="button" class="btn sm" data-cmpgo="${esc(k)}">להשוות לנייר אחר ⇄</button></div>`, hTrade=`${canWrite&&it.t!=='I'&&!ilIdx(k)?`<div class="sectrade" role="group" aria-label="לרשום פעולה בתיק"><button type="button" class="btn" data-sectrade="buy" data-k="${esc(k)}" aria-expanded="${!!(TRX&&TRX.k===k&&TRX.side==='buy')}">קנייה</button>${pos.length?`<button type="button" class="btn" data-sectrade="sell" data-k="${esc(k)}" aria-expanded="${!!(TRX&&TRX.k===k&&TRX.side==='sell')}">מכירה</button>`:''}<span class="nm">רישום בתיק שלך (לא ביצוע בבורסה)</span></div><div id="trBox" class="trbox" hidden></div>`:''}`;
   const hChart=`<p class="chline" id="secRead" aria-live="polite"></p>
     <canvas id="secChart" tabindex="0" role="slider" aria-label="גרף המחיר: בחירת יום בחיצים" aria-describedby="secRead" aria-valuemin="0"></canvas>
-    <div class="chips rng" role="group" aria-label="טווח הגרף">${RNG.map(r=>`<button type="button" class="chip" data-rng="${r[0]}" aria-pressed="${SECRNG===r[0]}" aria-label="${r[1]}"><span class="rg-lng">${r[1]}</span><span class="rg-sht" aria-hidden="true">${r[2]}</span></button>`).join('')}</div><p class="note" id="secChartNote"></p>`;
+    <div class="chips rng" role="group" aria-label="טווח הגרף">${RNG.map(r=>`<button type="button" class="chip" data-rng="${r[0]}" aria-pressed="${SECRNG===r[0]}" aria-label="${r[2]===r[1]?r[1]:r[2]+', '+r[1]}"><span class="rg-lng">${r[1]}</span><span class="rg-sht" aria-hidden="true">${r[2]}</span></button>`).join('')}</div><p class="note" id="secChartNote"></p>`;
   const hAsk=`<div class="secask"><button type="button" class="btn" data-ana="sec" data-sym="${esc(k)}"><span class="av chiko" aria-hidden="true"></span><span>צ׳יקו, הסבר לי את הנייר הזה</span></button><span class="sub">מה זה, מה המספרים אומרים ומה המקום שלו בתיק שלך. לא המלצה.</span></div>`, hNote=`<p class="note">נתון שוק = מהבורסה. נתון פיננסי = מהדוחות של החברה. דעת אנליסטים = מקור חיצוני. ניתוח = חישוב של הדף. הכלל שלך = מה שהגדרת בהגדרות. הדף לא נותן המלצות קנייה או מכירה.</p>`;
   const [pxA,pxB]=secPriceParts(it,pr,on,fx);
   const hAb=tryH(()=>secAbout(it,k,rs)), hPos=it.t==='I'?'':tryH(()=>secPosStrip(it,k,rs)), hAn=tryH(()=>secAnalysts(it,k,rs,pr)), hRp=it.t!=='E'&&!ilm&&!wsFar(k)?repBlock(rs&&rs.twinOf||k,rs):'', hNw=nxSecBlock(k), hMine=it.t==='I'?'':secMine(it,on), hJrn=tryH(()=>secJournal(it));
@@ -22063,6 +22066,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-15.12',at:'2026-12-15',k:'fix',t:'נגישות: עברנו על כל המסכים',d:'לכל מסך יש עכשיו כותרת ראשית, גם ב"התיק שלי", ב"מניות במעקב" וב"לוח מסחר". כפתורים שהשם שלהם לקורא מסך היה שונה ממה שכתוב עליהם ("ביטול", "לצפייה", טווחי הזמן בגרף) מתחילים עכשיו במה שכתוב עליהם. חלקים מקופלים נפתחים במקלדת גם אחרי שמסובבים את הטלפון. הטקסט האפור בדפי העזרה והאבטחה כהה יותר.',go:'mine'},
   {v:'2026-12-15.11',at:'2026-12-15',k:'fix',t:'"היום" אחרי קנייה, ומכירה בלי קנייה רשומה',d:'נייר שנקנה היום כבר לא מקבל את כל התנועה של היום: היום שלו מתחיל במחיר שבו נקנה. מכירה שאין לה קנייה רשומה בהיסטוריה מופיעה עכשיו בהתראות, כי הרווח ממנה לא נספר. ובבקרת הסיכון, המזומן בדולרים נספר כמו בדף הבית.',go:'ov'},
   {v:'2026-12-15.10',at:'2026-12-15',k:'add',t:'מצב המשק: שישה מספרים במסך החדשות',d:'בחדשות, בלשונית "כל החדשות", יש עכשיו כרטיס מקופל "מצב המשק": ריבית הפד, האינפלציה והאבטלה בארה״ב, תשואת אג״ח ארה״ב ל-10 שנים, ריבית בנק ישראל והאינפלציה בישראל. ליד כל מספר כתוב מה היה לפניו, מה המקור ומתי פורסם. מתעדכן כל בוקר, בלי פרשנות.',go:'news'},
   {v:'2026-12-15.9',at:'2026-12-15',k:'fix',t:'שמירה שנכשלה נאמרת, והדף מנסה שוב',d:'כששמירה לא מצליחה (למשל בלי חיבור) מופיעה הודעה, והתוכנית וההגדרות נשמרות שוב לבד אחרי כמה שניות. וכשחסר מחיר לנייר שבתיק, הדף כבר לא כותב שהתיק עומד בכל הכללים.',go:'ov'},
