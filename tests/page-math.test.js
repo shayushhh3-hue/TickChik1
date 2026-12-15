@@ -12,7 +12,7 @@ const dayAgo=k=>new Date(Date.now()-k*864e5).toLocaleDateString('en-CA',{timeZon
 const G={P:null,Q:null,HS:null,DY:null,DRAFT:null,PLD:null,S:null,NAMEOF:{},FUNDOF:{},
   acctIds:()=>['exc','blink'], acctCcy:a=>a==='blink'?'USD':'ILS'};
 const F=load(['GROUPS','NAMEOF','isFundLike','effGroup','allDep','ilDay','usdRate','depNet','stmtDay','markDay','coveredBy','planOpen','planDepExtra','depTotal','feesOf',
-  'planAdj','resetAdj','mAllNow','model','planDeposit','project','ymAdd','entered','resultOf','realizedOf','CR_DAY','crisisInfo','historyWithTx',
+  'planAdj','resetAdj','mAllNow','realBuys','model','planDeposit','project','ymAdd','entered','resultOf','realizedOf','CR_DAY','crisisInfo','historyWithTx',
   'numOr','ymNow','upMonths','fxOfMonth','savedBefore','upCovers','planCovered','planExtraList','depUp','monthSeries','acctOpens','pots','potOutQ','potOutSnap','potFlowRec','potFlowList','potFlowTotal','monRows','seriesMap','depBumps','dailyBumped','dateBack','knownDay','ccyOfPos','rateOf','CCYHE','CCYSYM','fmtPx','pxLag','pxLagInfo','dayOfIso','HDAY',
   'fxAvg','costBasis','fxDay','realizedIls','divNetIls','decompOf','dollarCost','monthFlow','planActual','DIV_WH','divHistory'],G,['allBuy']);
 const plan=(deposits=[],purchases=[])=>{G.PLD={deposits,purchases,idx:{deposits:[],purchases:[]}}};
@@ -1122,4 +1122,18 @@ test('15.12 the audit: with a holding that has no price nothing says the portfol
   assert.equal(T({Q:{prices:{A:1}}}),'התיק לא נבדק מול כל הכללים, כי חסרים מחירים.');
   assert.equal(T({Q:null}),'התיק לא נבדק מול כל הכללים, כי חסרים מחירים.');
   assert.equal(T({P:null}),'התיק עומד בכל הכללים שלך. אין פעולה נדרשת.','no portfolio: the callers say that themselves');
+});
+
+test('15.12 the audit: a security bought on the day of the prices starts its day at the price paid; a sale with no purchase is listed',()=>{
+  const keep={P:G.P,Q:G.Q,HS:G.HS};
+  try{
+    G.P={positions:[{sym:'X',acct:'blink',ccy:'USD',qty:10,costIls:3000,group:'tech'}],cash:[]}; G.Q={prices:{X:110},prev:{X:100},usdIls:3,usDate:'2026-12-15',ilDate:'2026-12-15'}; G.HS=null;
+    near(F.model(G.P,G.Q,'all').pos[0].dayIls,10*10*3,'nothing bought today: the whole move');
+    G.HS={accounts:[{acct:'blink',ccy:'USD',trades:[{date:'2026-12-15',sym:'X',qty:4,px:108}]}]};
+    near(F.model(G.P,G.Q,'all').pos[0].dayIls,6*10*3+4*2*3,'four of them bought today at 108');
+    G.HS={accounts:[{acct:'blink',ccy:'USD',trades:[{date:'2026-12-14',sym:'X',qty:4,px:108}]}]};
+    near(F.model(G.P,G.Q,'all').pos[0].dayIls,300,'bought yesterday: the whole move');
+  }finally{Object.assign(G,keep)}
+  const O=load(['realizedOf','orphanSales'],{HS:null}).orphanSales({accounts:[{trades:[{date:'2026-01-01',sym:'A',qty:5,px:10},{date:'2026-02-01',sym:'A',qty:-8,px:12},{date:'2026-02-02',sym:'B',qty:-1,px:5},{date:'2026-02-03',sym:'C',div:true,total:3}]}]});
+  assert.deepEqual(O.map(x=>[x.sym,x.qty]),[['A',3],['B',1]]);
 });

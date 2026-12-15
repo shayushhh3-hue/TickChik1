@@ -7510,6 +7510,8 @@ const manualReal=(A,fx)=>(A.manual||[]).filter(x=>x&&x.side==='sell'&&(x.realIls
 // 24.11 (the owner): what the sales realized, for the account on screen (all the accounts in "הכל"): a sale is money that came
 // in, so the profit against the cost keeps it instead of losing the profit of what was sold
 function realizedView(){try{if(!HS||!Q)return 0; const fx=+Q.usdIls||0; let t=0; for(const A of HS.accounts||[]){if(acct!=='all'&&A.acct!==acct)continue; t+=realizedIls(A,fx)} return Math.abs(t)<0.5?0:Math.round(t*100)/100}catch(e){return 0}}
+// 15.12 (the audit, P1-3): the sales whose purchase the history does not hold
+function orphanSales(hs=HS){const out=[]; try{for(const A of (hs&&hs.accounts)||[])realizedOf((A.trades||[]).filter(t=>!t.div),null,out)}catch(e){} return out}
 function realizedIls(A,fx){
   const tr=(A.trades||[]).filter(t=>!t.div); if(!tr.length)return (+A.realizedUsd||0)*fx+(typeof manualReal==='function'?manualReal(A,fx):0);
   const il=t=>(t.ccy||(A.ccy==='USD'?'USD':''))==='ILS';
@@ -7926,12 +7928,12 @@ function pxBoot(){
 window.__pxd={fire:pxFire,auto:pxAuto,open:mktOpen,us:usOpen,il:ilOpen,state:()=>({mcp:!!MCP,pxf:PXF,off:PXOFF,q:PXQ})};
 
 // ---- pure model -------------------------------------------------------
-const planAdj=()=>{const o=planOpen(); return {dep:o.deps.reduce((t,d)=>t+(+d.amount||0),0),buys:o.buys.map(x=>({sym:x.sym,paid:+x.paidIls||0,qty:+x.qty>0?+x.qty:1,...(o.inCash&&o.inCash.includes(x)?{inCash:1}:{})})),...(o.spent!=null?{spent:o.spent}:{}),...resetAdj(acctIds(),true)}};   // 25.11: a reset account's cash is the plan's figure (resetAdj)
+const planAdj=()=>{const o=planOpen(); return {dep:o.deps.reduce((t,d)=>t+(+d.amount||0),0),buys:o.buys.map(x=>({sym:x.sym,paid:+x.paidIls||0,qty:+x.qty>0?+x.qty:1,day:markDay(x),...(o.inCash&&o.inCash.includes(x)?{inCash:1}:{})})),...(o.spent!=null?{spent:o.spent}:{}),...resetAdj(acctIds(),true)}};   // 25.11: a reset account's cash is the plan's figure (resetAdj)
 // 25.11 (the owner: the plan and the portfolio's value, one balance): one account's view had the statement's cash alone,
 // while the plan's box of that account, and the whole portfolio's value, also had what was marked in the plan since. An
 // account's view now counts the marks that are its own: its deposits, the purchases' money that left it, and the units
 // ticked for securities it holds. The accounts' views add up to the whole portfolio's
-function planAdjFor(a){try{const ids=acctIds(); if(!PLD||!ids.includes(a))return null; const sum=(L,f)=>L.reduce((t,x)=>t+(+f(x)||0),0), B=(x,O)=>({sym:x.sym,paid:+x.paidIls||0,qty:+x.qty>0?+x.qty:1,...(O&&O.inCash&&O.inCash.includes(x)?{inCash:1}:{})});
+function planAdjFor(a){try{const ids=acctIds(); if(!PLD||!ids.includes(a))return null; const sum=(L,f)=>L.reduce((t,x)=>t+(+f(x)||0),0), B=(x,O)=>({sym:x.sym,paid:+x.paidIls||0,qty:+x.qty>0?+x.qty:1,day:markDay(x),...(O&&O.inCash&&O.inCash.includes(x)?{inCash:1}:{})});
   if(tracksApart()){let dep=0, spent=0; const buys=[]; for(const t of ['stocks','idx']){const o=trackOpen(t); if(trackAcct(t)===a){dep+=sum(o.deps,d=>d.amount); spent+=sum(o.cash,x=>x.paidIls)} for(const x of o.buys)if(buyAcct(x)===a)buys.push(B(x))}
     return {dep,buys,spent,...resetAdj([a])}}
   const O=planOpen(); return {dep:sum(O.deps.filter(d=>depAcct(d)===a),d=>d.amount),buys:O.buys.filter(x=>buyAcct(x)===a).map(x=>B(x,O)),...resetAdj([a])}}catch(e){return null}}
@@ -7968,7 +7970,11 @@ function model(P,Q,acct,adj){
     if(cI==null)m.noCost=true; else{const c=cut&&p.qty>0?cI*q/p.qty:cI; m.cost+=c;m.costVal+=val; if(p.costIls==null)m.costEst=true}
   }
   let spent=0;
-  if(adj)for(const b of adj.buys){const m=by[b.sym]; if(!m)continue; const q=b.qty||1; m.qty+=q; m.val+=q*m.pxIls; if(m.dayPct!=null)m.dayIls+=q*(m.pxIls-m.pxIls/(1+m.dayPct/100)); m.cost+=b.paid; m.costVal+=q*m.pxIls; m.planQty=Math.round(((m.planQty||0)+q)*1e4)/1e4; if(!b.inCash)spent+=b.paid}
+  if(adj)for(const b of adj.buys){const m=by[b.sym]; if(!m)continue; const q=b.qty||1; m.qty+=q; m.val+=q*m.pxIls; if(m.dayPct!=null)m.dayIls+=b.day&&b.paid>0&&b.day===(m.ccy==='ILS'?Q.ilDate:Q.usDate)?q*m.pxIls-b.paid:q*(m.pxIls-m.pxIls/(1+m.dayPct/100)); m.cost+=b.paid; m.costVal+=q*m.pxIls; m.planQty=Math.round(((m.planQty||0)+q)*1e4)/1e4; if(!b.inCash)spent+=b.paid}
+  // 15.12 (the audit, P1-2): what was bought on the day the prices are of did not make that day's whole move: its day
+  // starts at the price paid (a purchase read from a statement or written in the page; a ticked one, above).
+  // shortcut: the day of the mark in Israel against the market's day, so a purchase after midnight of a US session is not caught
+  try{for(const b of realBuys(ymNow())){const m=by[b.sym]; if(!m||m.dayPct==null||(acct!=='all'&&b.acct!==acct)||b.ccy!==m.ccy||!(b.px>0)||b.day!==(m.ccy==='ILS'?Q.ilDate:Q.usDate))continue; m.dayIls-=Math.min(b.qty,m.qty)*(b.px-m.px/(1+m.dayPct/100))*(m.pxIls/m.px)}}catch(e){}
   const pos=Object.values(by).sort((a,b)=>b.val-a.val);
   let cash=0,usd=0;
   for(const c of P.cash||[]){ if(acct!=='all'&&c.acct!==acct)continue; const v=c.ccy==='USD'?c.amount*fx:c.amount; cash+=v; if(c.ccy==='USD')usd+=v }
@@ -8135,6 +8141,7 @@ function alertsOf(m){
         :((e.ai&&e.ai.findings&&e.ai.findings.length?e.ai.findings:e.find)||[]).slice(0,4).map((x,i)=>[i?'':'הממצאים',esc(x)]).concat(e.ai&&e.ai.explain?[['הסבר',esc(e.ai.explain)]]:[]),tab:'search',tl:'לדף המניה ולניתוח הדוח'}; a.each=[{key:e.key,text:t}]}}catch(x){}
     const weak=m.pos.filter(p=>RS.companies[p.sym]).map(p=>({s:p.sym,f:finScore(RS.companies[p.sym])})).filter(x=>x.f&&x.f.score<35).map(x=>x.s); if(weak.length){A.push(rich('warn','דירוג','ציון פיננסי נמוך (E) לפי הדוחות:',weak,weak));A[A.length-1].why={src:'analysis',rows:[['מה זה','ציון מ-0 עד 100 שהדף מחשב מהדוחות הכספיים של החברה. ציון מתחת ל-35 מסומן E.'],['מה זה לא','לא נתון שוק, ולא המלצה לקנות או למכור.']],tab:'ratings',tl:'לפירוט הציון'}}}
   {const es=earlySales(), recent=es.filter(x=>(Date.now()-new Date(x.date))/864e5<=45); if(recent.length){A.push(rich('warn','מדיניות',`נמכרו לפני שעברו ${S.rules.minHoldMonths} חודשים מהקנייה:`,recent.map(x=>x.sym)));A[A.length-1].why={src:'rule',rows:[['הכלל שלך',`להחזיק כל נייר ${S.rules.minHoldMonths} חודשים לפחות`]].concat(recent.slice(0,6).map(x=>[symH(x.sym),`נמכר ב-${dmy(x.date)}, אחרי ${nn(x.h.toFixed(1))} חודשים`])),tab:'history',tl:'לפירוט הפעולות'}} else if(es.length)A.push(['info','מדיניות',`מאז תחילת השנה בוצעו ${es.length} מכירות לפני שעברו ${S.rules.minHoldMonths} חודשים מהקנייה. הפירוט בלשונית מבט לאחור.`])}
+  {const o=[...new Set(orphanSales().map(x=>lab(x.sym)))]; if(o.length)A.push(['info','חסר',`${o.length===1?'למכירה של '+o[0]:'למכירות של '+o.slice(0,6).join(', ')+(o.length>6?' ועוד '+(o.length-6):'')} אין קנייה רשומה בהיסטוריה, ולכן הרווח ${o.length===1?'ממנה':'מהן'} לא נכלל ב"רווח מול עלות".`,o])}
   if(m.missingCost) A.push(['info','חסר',`ל-${m.missingCost} ניירות אין מחיר קנייה, ולכן הרווח וההפסד שלהם לא מחושבים.`]);
   try{const cr=crisisInfo(m); if(cr){const L=crisisLines(m,cr,A), t=cr.day?`התיק ירד היום ${Math.abs(cr.day.pct).toFixed(1)}% (${ils(Math.abs(cr.day.ils))})${cr.market?`; ${cr.breadth.down} מתוך ${cr.breadth.n} ניירות ירדו, תנועה של השוק כולו`:cr.one?`; ${lab(cr.top[0].sym)} אחראי ל-${pct(cr.share,0)} מהירידה`:''}.`:`התיק נמוך ב-${cr.peak.pct.toFixed(1)}% מהשיא של ${dmy(cr.peak.date)} (${ils(Math.abs(cr.peak.ils))}).`;
     A.push(['info','שוק',t,[]]); const a=A[A.length-1]; a.why={src:'analysis',rows:L.map(x=>[x[0],esc(x[1])]),tab:'risk',tl:'לסיכון ולכללים'}; a.each=[{key:'mkt:'+isoDay(Date.now()),text:t}]}}catch(e){}
@@ -11081,13 +11088,15 @@ const SEC_HE={'Technology':'טכנולוגיה','Information Technology':'טכנ
   'Health Care':'בריאות','Healthcare':'בריאות','Consumer Discretionary':'צריכה מחזורית','Consumer Cyclical':'צריכה מחזורית','Consumer Staples':'צריכה בסיסית',
   'Consumer Defensive':'צריכה בסיסית','Industrials':'תעשייה','Energy':'אנרגיה','Utilities':'תשתיות','Telecommunications':'תקשורת','Communication Services':'תקשורת',
   'Real Estate':'נדל״ן','REITs':'נדל״ן','Basic Materials':'חומרים','Materials':'חומרים','Miscellaneous':'אחר'};
+// 15.12 (the audit, P1-4): the cash's dollars in shekels for the view of m, from the ledger, as the home counts them
+function cashUsdIls(m){try{const fx=(Q&&+Q.usdIls)||0; return (m.acct&&m.acct!=='all'?[m.acct]:acctIds()).reduce((t,a)=>t+cashLedger(a).usd*fx,0)}catch(e){return null}}
 function exposures(m,P,Q,secOf){
   const T=m.total; if(!(T>0))return null;
   const pos=m.pos.slice().sort((a,b)=>b.val-a.val), inv=pos.reduce((t,p)=>t+p.val,0), W=v=>v/T*100;
   const cashBy={ILS:0,USD:0}; for(const c of P.cash||[]){if(m.acct&&m.acct!=='all'&&c.acct!==m.acct)continue; const v=c.ccy==='USD'?(+c.amount||0)*Q.usdIls:(+c.amount||0); cashBy[c.ccy==='USD'?'USD':'ILS']+=v}
   // 30.10: the cash of the model also holds what was deposited in the expansion plan and not yet spent (ticked there, not yet
   // in a statement): shekels, since the plan's deposits are in shekels. Without it the currency view was short by that amount.
-  {const extra=(+m.cash||0)-cashBy.ILS-cashBy.USD; if(Math.abs(extra)>0.005)cashBy.ILS+=extra}
+  {const u=typeof cashUsdIls==='function'?cashUsdIls(m):null; if(u!=null&&u>=0&&u<=(+m.cash||0)+0.005){cashBy.USD=u; cashBy.ILS=(+m.cash||0)-u} else{const extra=(+m.cash||0)-cashBy.ILS-cashBy.USD; if(Math.abs(extra)>0.005)cashBy.ILS+=extra}}
   const top=n=>pos.slice(0,n).reduce((t,p)=>t+W(p.val),0);
   const conc={n:pos.length,top1:pos[0]?{sym:pos[0].sym,w:W(pos[0].val)}:null,top3:top(3),top5:top(5),
     nEff:inv>0?1/pos.reduce((t,p)=>t+(p.val/inv)**2,0):0};   // "as many equal holdings as": 1/sum of squared weights, holdings only
@@ -11137,6 +11146,7 @@ function stressRun(m,P,Q,sc){
   const rows=m.pos.map(p=>{const c=f(p)||0, d=p.val*c/100; return {sym:p.sym,name:p.name,group:p.group,ccy:p.ccy,val:p.val,chg:c,d,after:p.val+d}});
   // cash keeps its value, except dollars when the scenario is the dollar
   let usdCash=0; for(const c of P.cash||[]){if(m.acct&&m.acct!=='all'&&c.acct!==m.acct)continue; if(c.ccy==='USD')usdCash+=(+c.amount||0)*Q.usdIls}
+  {const u=typeof cashUsdIls==='function'?cashUsdIls(m):null; if(u!=null&&u>=0&&u<=(+m.cash||0)+0.005)usdCash=u}
   const cashD=sc.kind==='usd'?usdCash*sc.pct/100:0, d=rows.reduce((t,r)=>t+r.d,0)+cashD;
   const missing=[...new Set((P.positions||[]).filter(p=>(m.acct==='all'||!m.acct||p.acct===m.acct)&&(Q.prices||{})[p.sym]==null).map(p=>p.sym))];
   const hit=rows.filter(r=>r.d!==0).sort((a,b)=>a.d-b.d);
@@ -14340,11 +14350,12 @@ async function spUndo(key){const rec=P&&P.splits&&P.splits[key]; if(!rec||rec.un
   try{await pset('portfolio',P2); P=P2;
     try{render()}catch(e){} try{if(SEC===rec.sym)renderSec()}catch(e){}}catch(e){console.error(e)}}
 // rate(day), when given, carries each sale's profit to another currency at its own day's rate
-function realizedOf(trades,rate){
+// orph, when given, collects the sales (or their parts) that no purchase in the list covers: they add nothing to the profit
+function realizedOf(trades,rate,orph){
   const lots={}; let real=0;
   for(const t0 of trades.slice().sort((a,b)=>a.date<b.date?-1:1)){const F=typeof spF==='function'?spF(t0.sym,t0.date):1, t=F===1?t0:{...t0,qty:t0.qty*F,px:(t0.px||0)/F}; const L=lots[t.sym]=lots[t.sym]||[];
     if(t.qty>0)L.push({q:t.qty,px:t.px||0});
-    else if(t.qty<0){let q=-t.qty; while(q>1e-9&&L.length){const lot=L[0], take=Math.min(q,lot.q); real+=take*((t.px||0)-lot.px)*(rate?rate(t.date):1); lot.q-=take; q-=take; if(lot.q<=1e-9)L.shift()}}}
+    else if(t.qty<0){let q=-t.qty; while(q>1e-9&&L.length){const lot=L[0], take=Math.min(q,lot.q); real+=take*((t.px||0)-lot.px)*(rate?rate(t.date):1); lot.q-=take; q-=take; if(lot.q<=1e-9)L.shift()} if(orph&&q>1e-6)orph.push({sym:t.sym,qty:q,date:t.date})}}
   return Math.round(real*100)/100;
 }
 // the transactions read from the files go into the viewer's own history document, deduplicated against what is already there
@@ -22052,6 +22063,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-15.11',at:'2026-12-15',k:'fix',t:'"היום" אחרי קנייה, ומכירה בלי קנייה רשומה',d:'נייר שנקנה היום כבר לא מקבל את כל התנועה של היום: היום שלו מתחיל במחיר שבו נקנה. מכירה שאין לה קנייה רשומה בהיסטוריה מופיעה עכשיו בהתראות, כי הרווח ממנה לא נספר. ובבקרת הסיכון, המזומן בדולרים נספר כמו בדף הבית.',go:'ov'},
   {v:'2026-12-15.10',at:'2026-12-15',k:'add',t:'מצב המשק: שישה מספרים במסך החדשות',d:'בחדשות, בלשונית "כל החדשות", יש עכשיו כרטיס מקופל "מצב המשק": ריבית הפד, האינפלציה והאבטלה בארה״ב, תשואת אג״ח ארה״ב ל-10 שנים, ריבית בנק ישראל והאינפלציה בישראל. ליד כל מספר כתוב מה היה לפניו, מה המקור ומתי פורסם. מתעדכן כל בוקר, בלי פרשנות.',go:'news'},
   {v:'2026-12-15.9',at:'2026-12-15',k:'fix',t:'שמירה שנכשלה נאמרת, והדף מנסה שוב',d:'כששמירה לא מצליחה (למשל בלי חיבור) מופיעה הודעה, והתוכנית וההגדרות נשמרות שוב לבד אחרי כמה שניות. וכשחסר מחיר לנייר שבתיק, הדף כבר לא כותב שהתיק עומד בכל הכללים.',go:'ov'},
   {v:'2026-12-15.8',at:'2026-12-15',k:'fix',t:'נגישות: מסך החדשות קריא יותר',d:'המונה של הידיעות החשובות שלא נקראו כתוב עכשיו בסגול על לבן, והוא קריא יותר. הכותרות "חדשות" ו"התראות" מסומנות ככותרת הראשית של המסך, כמו בשאר המסכים, כדי שקורא מסך ימצא אותן. הצהרת הנגישות עודכנה.',go:'news'},
