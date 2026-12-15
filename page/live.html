@@ -13737,7 +13737,10 @@ function pd(name){
 async function pset(name,data){
   if(LOCAL){lsSet(name,data);return}
   try{await db.doc(PATHS[name]).set(data)}
-  catch(e){if(!OWNER&&e&&e.code==='invalid_argument'){LOCAL=true;lsSet(name,data);whoNote();return}throw e}
+  catch(e){if(!OWNER&&e&&e.code==='invalid_argument'){LOCAL=true;lsSet(name,data);whoNote();return}
+    // the server refused a save made from an older version: say so and open the page again on what is saved now
+    if(e&&e.code==='conflict'){try{rtSay('הנתונים השתנו במכשיר אחר. הדף נטען מחדש, והשינוי האחרון לא נשמר')}catch(x){} setTimeout(()=>location.reload(),3500)}
+    throw e}
 }
 // Prices: the shared quotes, plus the statement price for a security the quotes do not cover yet.
 function mergeQ(){
@@ -22010,6 +22013,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-15.2',at:'2026-12-15',k:'fix',t:'שני מכשירים לא דורסים זה את זה',d:'שמירה ממכשיר שהנתונים בו ישנים כבר לא מוחקת את מה שנשמר במכשיר אחר. הדף מודיע, נטען מחדש, וצריך לחזור על השינוי האחרון.',go:'ov'},
   {v:'2026-12-15.1',at:'2026-12-15',k:'fix',t:'"להסתיר את הסכומים" מסתיר עכשיו הכול',d:'עד היום הוסתר רק שווי התיק, והשינוי היומי, הרווח וציר הגרף נשארו גלויים. עכשיו כל סכום כסף בכל מסך מוחלף בנקודות. אחוזים וכמויות נשארים. בנוסף: קנייה של נייר דולרי מחשבון שיש בו רק שקלים כבר לא מציגה יתרת דולר שלילית, והפקדה דולרית שמופיעה גם בדוח וגם בתוכנית נספרת פעם אחת גם כשהשער זז.',go:'ov'},
   {v:'2026-12-14.12',at:'2026-12-14',k:'add',t:'תבניות שחוזרות: גם מהבורסה בתל אביב',d:'ב"לוח הציונים של המודל" נוספות תבניות מדיווחי מאיה של חברות ת״א 125 ו-SME60: דוח כספי, החלפת מנכ״ל, תביעה, הצעת רכש ועוד, מול מדד ת״א 125. הן מתמלאות בלילות הקרובים ומסומנות "ת״א". עובדות עבר, לא תחזית.',go:'news'},
   {v:'2026-12-14.11',at:'2026-12-14',k:'add',t:'מפת ההשפעה: עבר גם להחלפת בכיר ולחוזה גדול',d:'אירוע של החלפת מנכ״ל או בכיר, או של חוזה או לקוח גדול, מראה עכשיו מה קרה למניות אחרי דיווחי חברות דומים בעבר (שינוי בהנהלה, הסכם מהותי). השורה אומרת על איזה סוג דיווח נמדד. עובדות עבר, לא תחזית.',go:'news'},

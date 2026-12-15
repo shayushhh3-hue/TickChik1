@@ -3036,3 +3036,20 @@ test('2.12 Firecrawl: an article whose site refuses the server is read through F
   process.env.FIRECRAWL_DAY_CAP='1'; assert.equal(await fcArticle('https://site.test/b',{fetch:f,env,now}),null,'the day cap'); delete process.env.FIRECRAWL_DAY_CAP;
   assert.equal(await fcArticle('https://site.test/c',{fetch:f,env:{},now:new Date('2026-12-03T10:00:00Z')}),null); assert.equal(sent,1,'no key: nothing sent');
 });
+
+test('15.12 the audit: a save made from an older version of a document is refused, not written over the newer one',async()=>{
+  const {srv,req}=await startApp();
+  try{
+    assert.equal((await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'})).status,200);
+    const p='/api/db/doc?path=plan/main', v=u=>'&base='+encodeURIComponent(u);
+    let r=await req('o','PUT',p,{n:1}); assert.equal(r.status,200); const v1=r.j.updatedAt; assert.ok(v1,'a save answers with the version it made');
+    assert.equal((await req('o','GET',p)).j.updatedAt,v1,'a read gives the same version');
+    await new Promise(ok=>setTimeout(ok,5));
+    r=await req('o','PUT',p+v(v1),{n:2}); assert.equal(r.status,200,'a save from the version in hand'); const v2=r.j.updatedAt; assert.notEqual(v2,v1);
+    r=await req('o','PUT',p+v(v1),{n:3}); assert.equal(r.status,409,'the other device, still at the first version'); assert.equal(r.j.error.code,'conflict');
+    assert.equal((await req('o','GET',p)).j.data.n,2,'what was saved is still there');
+    assert.equal((await req('o','PUT',p,{n:4})).status,200,'a save that names no version goes through, as before');
+    r=await req('o','PATCH',p,{m:1}); assert.ok(r.j.updatedAt,'a partial save answers with its version too');
+    assert.equal((await req('o','PUT','/api/db/doc?path=plan/none'+v(v1),{n:1})).status,200,'a document that is not there yet');
+  }finally{srv.close()}
+});

@@ -297,13 +297,19 @@ export async function boot(){
       for(let i=0;i<q.length;i+=40){const part=q.slice(i,i+40); if(part.length===1){one(part[0][0]).then(part[0][1].ok,part[0][1].no); continue}
         call('GET','/db/docs?paths='+enc(part.map(x=>x[0]).join(','))).then(r=>{for(const [k,w] of part){const x=r&&r.docs&&r.docs[k]; if(x&&x.s===200&&x.b&&!x.b.later)w.ok(x.b); else one(k).then(w.ok,w.no)}},()=>{for(const [k,w] of part)one(k).then(w.ok,w.no)})}},0)}
     let w=BQ.get(p); if(!w){w={}; w.pr=new Promise((ok,no)=>{w.ok=ok; w.no=no}); BQ.set(p,w)} return w.pr};
+  // 15.12 (the audit): the user's own four documents are saved with the version they were read at, one save of a document at a
+  // time; the server refuses a save made from an older version (409), and the page then reads the document again
+  const VER=new Map(), WQ=new Map(), VERP=/(^|\/)(portfolio|plan|history|settings)(\/main)?$/;
+  const saw=(p,r)=>{if(r&&r.updatedAt&&VERP.test(p)&&!(VER.get(p)>r.updatedAt))VER.set(p,r.updatedAt); return r};
+  const wrote=(p,r)=>{if(r&&r.updatedAt&&VERP.test(p))VER.set(p,r.updatedAt)};
+  const inTurn=(p,f)=>{const pr=(WQ.get(p)||Promise.resolve()).then(f,f); WQ.set(p,pr); return pr};
   const docRef=p=>{const id=p.slice(p.lastIndexOf('/')+1); return {
     id, path:p,
-    get:async()=>snap(id,(await pref(p))||await read(p)),
-    set:async d=>{await call('PUT','/db/doc?path='+enc(p),d)},
-    update:async d=>{await call('PATCH','/db/doc?path='+enc(p),d)},
+    get:async()=>snap(id,saw(p,(await pref(p))||await read(p))),
+    set:d=>inTurn(p,async()=>{const b=VER.get(p); try{wrote(p,await call('PUT','/db/doc?path='+enc(p)+(b?'&base='+enc(b):''),d))}catch(e){if(e&&e.code==='conflict')for(const f of (DOC_L.get(p)||[]))f(); throw e}}),
+    update:d=>inTurn(p,async()=>{wrote(p,await call('PATCH','/db/doc?path='+enc(p),d))}),
     delete:async()=>{await call('DELETE','/db/doc?path='+enc(p))},
-    onSnapshot:(cb,onErr)=>{let live=true, seq=0, tries=0; const load=async()=>{const n=++seq; try{const r=(n===1&&await pref(p))||await read(p); tries=0; if(live&&n===seq){tell(p,true);cb(snap(id,r))}}catch(e){if(live&&n===seq){tell(p,false,e); if(onErr)onErr(e); retry(e,tries++,load,()=>live)}}};
+    onSnapshot:(cb,onErr)=>{let live=true, seq=0, tries=0; const load=async()=>{const n=++seq; try{const r=saw(p,(n===1&&await pref(p))||await read(p)); tries=0; if(live&&n===seq){tell(p,true);cb(snap(id,r))}}catch(e){if(live&&n===seq){tell(p,false,e); if(onErr)onErr(e); retry(e,tries++,load,()=>live)}}};
       load(); const off=addL(DOC_L,p,load); return()=>{live=false;off()}},
     collection:c=>colRef(p+'/'+c)
   }};

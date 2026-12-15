@@ -324,7 +324,9 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     CHARTS.set(key,pr); return pr};
   app.put('/api/db/doc',needUser,(req,res)=>{const p=String(req.query.path||''); if(badPath(p)||p.split('/').length%2)return res.status(400).json({error:{code:'invalid_argument',message:'bad path'}});
     if(!canWrite(req.user,p))return res.status(403).json({error:{code:'permission_denied',message:'no access'}}); const s=JSON.stringify(req.body); if(s.length>2e6)return res.status(413).json({error:{code:'too_large',message:'document too large'}});
-    store.setDoc(p,req.body); res.json({ok:true}); if(/(^|\/)portfolio(\/main)?$/.test(p))researchSoon(p)});
+    // 15.12 (the audit): a save that names the version it was made from is refused when the document has changed since (another device), not written over it
+    const base=String(req.query.base||''); if(base){const cur=store.getDoc(p); if(cur.exists&&cur.updatedAt!==base)return res.status(409).json({error:{code:'conflict',message:'הנתונים השתנו במכשיר אחר'}})}
+    res.json({ok:true,updatedAt:store.setDoc(p,req.body)}); if(/(^|\/)portfolio(\/main)?$/.test(p))researchSoon(p)});
   // a portfolio saved: the figures for its securities (reports, analysts, the dates of reports and dividends) come within
   // minutes, not tomorrow night; the first portfolio on the server also starts the ranking's universe
   let rsTimer=null;
@@ -337,7 +339,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     else if(missing.length){queueResearch(missing); log(`portfolio saved (${p}); research queued for ${missing.length} new securit${missing.length===1?'y':'ies'}: ${missing.slice(0,8).join(', ')}`); J.run('research-new')}
   }catch(e){log('research after save failed:',e&&e.message||e)}},20000)}
   app.patch('/api/db/doc',needUser,(req,res)=>{const p=String(req.query.path||''); if(badPath(p)||p.split('/').length%2)return res.status(400).json({error:{code:'invalid_argument',message:'bad path'}});
-    if(!canWrite(req.user,p))return res.status(403).json({error:{code:'permission_denied',message:'no access'}}); store.updateDoc(p,req.body); res.json({ok:true})});
+    if(!canWrite(req.user,p))return res.status(403).json({error:{code:'permission_denied',message:'no access'}}); res.json({ok:true,updatedAt:store.updateDoc(p,req.body)})});
   app.delete('/api/db/doc',needUser,(req,res)=>{const p=String(req.query.path||''); if(badPath(p)||p.split('/').length%2)return res.status(400).json({error:{code:'invalid_argument',message:'bad path'}});
     if(!canWrite(req.user,p))return res.status(403).json({error:{code:'permission_denied',message:'no access'}}); store.deleteDoc(p); res.json({ok:true})});
   app.get('/api/db/list',needUser,(req,res)=>{const p=String(req.query.path||''); if(badPath(p)||p.split('/').length%2===0)return res.status(400).json({error:{code:'invalid_argument',message:'bad collection'}});

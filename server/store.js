@@ -33,8 +33,8 @@ export class Store{
   getDoc(p){const r=this.db.prepare('select data, updated_at from docs where path=?').get(p); return r?{exists:true,data:JSON.parse(r.data),updatedAt:r.updated_at,id:p.slice(p.lastIndexOf('/')+1)}:{exists:false,data:null,id:p.slice(p.lastIndexOf('/')+1)}}
   setDoc(p,data,{silent=false}={}){const i=p.lastIndexOf('/'); const now=new Date().toISOString();
     this.db.prepare('insert into docs(path,coll,id,data,updated_at) values(?,?,?,?,?) on conflict(path) do update set data=excluded.data, updated_at=excluded.updated_at').run(p,p.slice(0,i),p.slice(i+1),JSON.stringify(data===undefined?null:data),now);
-    if(!silent)this.emit({op:'set',path:p,at:now})}
-  updateDoc(p,data){const cur=this.getDoc(p); this.setDoc(p,deepMerge(cur.exists?cur.data:{},data))}
+    if(!silent)this.emit({op:'set',path:p,at:now}); return now}
+  updateDoc(p,data){const cur=this.getDoc(p); return this.setDoc(p,deepMerge(cur.exists?cur.data:{},data))}
   deleteDoc(p){const r=this.db.prepare('delete from docs where path=?').run(p); if(r.changes)this.emit({op:'delete',path:p,at:new Date().toISOString()})}
   // the documents of one collection (direct children only), optionally sorted by a top-level field
   listDocs(coll,{orderBy=null,dir='asc',limit=0,where=null}={}){
