@@ -1086,3 +1086,12 @@ test('15.12 the plan\'s deposits beside the statement\'s: a dollar deposit is ma
   assert.deepEqual(load(['planExtraList'],{...G({day:'2026-11-03',amount:3400}),fxOnDay:()=>({fx:3.4})}).planExtraList(hs),[],'the day\'s rate is known');
   assert.equal(load(['planExtraList'],G({day:'2026-11-03',amount:5000,usd:1470})).planExtraList(hs).length,1,'another deposit stays');
 });
+
+test('15.12 the audit: a new user is not given the owner\'s two accounts; whoever has data or a choice keeps theirs',()=>{
+  const ids=g=>load(['acctKnown','acctDflt','acctIds'],{BROKERS:{my:{},exc:{},blink:{},meitav:{}},S:{},P:null,HS:null,PFK:true,...g}).acctIds();
+  assert.deepEqual(ids({}),['my'],'the portfolio is read and there is nothing: one neutral account');
+  assert.deepEqual(ids({PFK:false}),['exc','blink'],'before the portfolio is read nothing changes');
+  assert.deepEqual(ids({HS:{accounts:[{acct:'exc'}]}}),['exc','blink'],'an emptied portfolio with a history keeps the two');
+  assert.deepEqual(ids({P:{positions:[{acct:'blink'}],cash:[]}}),['blink'],'what holds data');
+  assert.deepEqual(ids({S:{accts:['meitav']}}),['meitav'],'the choice');
+});

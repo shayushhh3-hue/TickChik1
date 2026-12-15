@@ -6687,7 +6687,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
         <div class="dup tx" id="txBox" hidden></div>
         <div class="dup tx" id="monBox" hidden></div>
         <details><summary class="sub" style="cursor:pointer">עוד אפשרויות ועזרה</summary>
-          <div class="form" style="margin-top:10px"><label for="upAcct">החשבון שאליו שייכים הקבצים<select id="upAcct"><option value="auto">זיהוי אוטומטי</option><option value="exc">אקסלנס</option><option value="blink">בלינק</option></select></label></div>
+          <div class="form" style="margin-top:10px"><label for="upAcct">החשבון שאליו שייכים הקבצים<select id="upAcct"><option value="auto">זיהוי אוטומטי</option></select></label></div>
           <label class="check" for="upQuick" style="margin-top:10px"><input type="checkbox" id="upQuick">קריאה מהירה בלבד, בלי בדיקה: עלולות להיות יותר טעויות בכמויות ובסימולים. בלי הסימון, הטבלה מתמלאת מקריאה מהירה, ובמקביל המנוע המעמיק של צ׳יקו קורא את הדוח ומתקן אותה.</label>
           <label for="upText" style="margin-top:10px">הדבקת טקסט הדוח במקום קובץ<textarea id="upText" style="min-height:64px"></textarea></label>
           <button class="btn" id="btnReadText" type="button" style="margin-top:8px">קרא את הטקסט</button>
@@ -6948,8 +6948,9 @@ const ACCTS={all:'הכל',exc:'אקסלנס',blink:'בלינק'};
 // ---- v132: any brokerage, several at once. BROKERS is the list to choose from (Israeli investment houses, banks, foreign
 // brokers); the person's accounts are chosen in the settings (S.accts) and ACCTS is rebuilt from them on every drawing,
 // so the chips, the portfolio table, the cash, the upload and the reports all follow. exc and blink stay the default. ----
+// "my" is the account of a user who has not chosen an investment house yet; it is not in the list to choose from
 const BROKERS={
-  exc:{name:'אקסלנס',en:'Excellence',ccy:'ILS'},blink:{name:'בלינק',en:'Blink',ccy:'USD',frac:true},
+  my:{name:'החשבון שלי',en:'My account',ccy:'ILS'},exc:{name:'אקסלנס',en:'Excellence',ccy:'ILS'},blink:{name:'בלינק',en:'Blink',ccy:'USD',frac:true},
   meitav:{name:'מיטב',en:'Meitav',ccy:'ILS'},psagot:{name:'פסגות',en:'Psagot',ccy:'ILS'},ibi:{name:'IBI',en:'IBI',ccy:'ILS'},altshuler:{name:'אלטשולר שחם',en:'Altshuler Shaham',ccy:'ILS'},more:{name:'מור',en:'More',ccy:'ILS'},analyst:{name:'אנליסט',en:'Analyst',ccy:'ILS'},harel:{name:'הראל',en:'Harel',ccy:'ILS'},migdal:{name:'מגדל',en:'Migdal',ccy:'ILS'},clal:{name:'כלל',en:'Clal',ccy:'ILS'},yelin:{name:'ילין לפידות',en:'Yelin Lapidot',ccy:'ILS'},infinity:{name:'אינפיניטי',en:'Infinity',ccy:'ILS'},
   poalim:{name:'בנק הפועלים',en:'Bank Hapoalim',ccy:'ILS'},leumi:{name:'בנק לאומי',en:'Bank Leumi',ccy:'ILS'},discount:{name:'בנק דיסקונט',en:'Discount Bank',ccy:'ILS'},mizrahi:{name:'מזרחי טפחות',en:'Mizrahi Tefahot',ccy:'ILS'},fibi:{name:'הבינלאומי',en:'First International Bank',ccy:'ILS'},jerusalem:{name:'בנק ירושלים',en:'Bank of Jerusalem',ccy:'ILS'},onezero:{name:'One Zero',en:'One Zero',ccy:'ILS'},
   ibkr:{name:'Interactive Brokers',en:'Interactive Brokers',ccy:'USD',frac:true},schwab:{name:'Charles Schwab',en:'Charles Schwab',ccy:'USD',frac:true},etoro:{name:'eToro',en:'eToro',ccy:'USD',frac:true},fidelity:{name:'Fidelity',en:'Fidelity',ccy:'USD',frac:true},robinhood:{name:'Robinhood',en:'Robinhood',ccy:'USD',frac:true},revolut:{name:'Revolut',en:'Revolut',ccy:'USD',frac:true},traderep:{name:'Trade Republic',en:'Trade Republic',ccy:'USD',frac:true},degiro:{name:'DEGIRO',en:'DEGIRO',ccy:'USD'},saxo:{name:'Saxo',en:'Saxo Bank',ccy:'USD'},webull:{name:'Webull',en:'Webull',ccy:'USD',frac:true}};
@@ -6960,10 +6961,15 @@ function acctCcy(a){return (S&&S.acctCcy&&S.acctCcy[a])||(BROKERS[a]&&BROKERS[a]
 function acctFrac(a){return !!(BROKERS[a]&&BROKERS[a].frac)}
 function acctKnown(a){return !!(BROKERS[a]||(S&&S.acctNames&&S.acctNames[a]))}
 // the accounts in use: the ones chosen in the settings (exc and blink until a choice is made), plus any that already hold data
+// 15.12 (the audit): a new user (the portfolio is read, and there is no choice, no holding, no cash, no history) is not
+// given the owner's two accounts: one neutral account until they choose their own
+let PFK=false;
+function acctDflt(){let hs=false; try{hs=!!(HS&&(HS.accounts||[]).length)}catch(e){} return PFK&&!hs?['my']:['exc','blink']}
+function acctFresh(){const i=acctIds(); return i.length===1&&i[0]==='my'}
 function acctIds(){
-  const ch=S&&Array.isArray(S.accts)&&S.accts.length?S.accts.filter(acctKnown):['exc','blink'];
+  const ch=S&&Array.isArray(S.accts)&&S.accts.length?S.accts.filter(acctKnown):[];
   const used=[...((P&&P.positions)||[]),...((P&&P.cash)||[])].map(x=>x&&x.acct).filter(Boolean);
-  const ids=[...new Set([...ch,...used])]; return ids.length?ids:['exc','blink'];
+  const ids=[...new Set([...ch,...used])]; return ids.length?ids:acctDflt();
 }
 function acctsSync(){for(const k of Object.keys(ACCTS))delete ACCTS[k]; ACCTS.all='הכל'; for(const a of acctIds())ACCTS[a]=acctName(a)}
 function acctPick(p){const ids=acctIds(); if(p==null){const u=$('upAcct'); p=u?u.value:''} return ids.includes(p)?p:ids[0]}
@@ -6990,7 +6996,8 @@ document.addEventListener('click',ev=>{
     const id='c_'+nm.toLowerCase().replace(/[^a-z0-9א-ת]+/g,'_').slice(0,20); S.acctNames=Object.assign({},S.acctNames||{},{[id]:nm}); S.acctCcy=Object.assign({},S.acctCcy||{},{[id]:($('acctOtherCcy')||{}).value==='USD'?'USD':'ILS'});
     acctSet([...acctIds(),id]); return}
 });
-document.addEventListener('change',ev=>{const el=ev.target; if(!el||!el.dataset||!el.dataset.acctadd||!canWrite)return; const a=el.dataset.acctadd, ids=acctIds();
+document.addEventListener('change',ev=>{const el=ev.target; if(el&&el.id==='upAcct'&&canWrite&&el.value!=='my'&&BROKERS[el.value]&&!acctIds().includes(el.value)){acctSet([el.value]); return}
+  if(!el||!el.dataset||!el.dataset.acctadd||!canWrite)return; const a=el.dataset.acctadd, ids=acctIds();
   if(el.checked){if(!ids.includes(a))acctSet([...ids,a])} else {if(acctHasData(a)||ids.length<=1){el.checked=true;return} acctSet(ids.filter(x=>x!==a))}});
 window.__accts={ids:acctIds,name:acctName,ccy:acctCcy,set:acctSet,brokers:()=>Object.keys(BROKERS)};
 const DEF={goal:0,monthly:500,monthlyIdx:0,years:10,ratePct:6,taxPct:25,minFeeIls:0,fractional:true,policy:'',targets:{},depDay:0,taxMonth:4,taxDay:30,taxDone:0,bench:['SPX','TA125'],
@@ -8151,7 +8158,6 @@ function renderOb(){
   setH($('obList'),h);
 }
 // ---- render -----------------------------------------------------------
-let PFK=false;
 // the spread of the portfolio by group, on the home screen: from the same groups the control uses (the cap is the user's own)
 // Chiko's card: the one thing that stands out today, from the same checks as the alerts (facts, not a model's answer)
 function renderAnaNow(m){
@@ -14075,7 +14081,7 @@ function renderMine(force){
     <td class="pfx">${canWrite&&p.sym&&!ilIdx(p.sym)?`<button class="btn sm pf-trade" type="button" data-rowtrade="${i}" data-rside="buy" aria-label="קנייה של ${nv(p.sym)}">קנייה</button>${+p.qty>0?`<button class="btn sm pf-trade" type="button" data-rowtrade="${i}" data-rside="sell" aria-label="מכירה של ${nv(p.sym)}">מכירה</button>`:''}`:''}<button class="btn sm pf-more" type="button" data-pfmore="${i}" aria-expanded="false" aria-label="עוד פרטים על ${nv(p.sym)||'השורה'}">עוד</button><button class="btn sm" type="button" data-pfdel="${i}" aria-label="הסר את ${nv(p.sym)||'השורה'}"${dis}>הסר</button></td>
     <td class="pfsum${p.sym&&SECKEY.test(p.sym)?' secl':''}"${p.sym&&SECKEY.test(p.sym)?` data-sec="${nv(p.sym)}"`:''}>${p.sym?`<button type="button" class="pf-dots" data-pfdots="${i}" aria-expanded="false" aria-label="פעולות על ${nv(p.sym)}">⋯</button>${logoHtml(p.sym)}<span class="ps-t"><span class="ps-h"><b>${nv(p.sym)}</b><span class="ps-d" aria-hidden="true">·</span><span>${+p.qty?fmtQ(+p.qty):'0'}</span><span class="ps-d" aria-hidden="true">·</span><span>${esc(acctName(p.acct))}</span>${fl?`<span class="flag">${fl}</span>`:''}</span>${p.name?`<span class="ps-n">${nv(p.name)}</span>`:''}</span>${pfLine(p)}`:''}</td></tr>`}).join(''):'<tr><td colspan="10" class="empty">עדיין אין אחזקות. העלה דוח או הוסף שורה.</td></tr>';
   {const cf=$('cashForm'); if(cf){const ids=acctIds(), key=ids.join('|'); if(cf.dataset.key!==key){cf.dataset.key=key; cf.innerHTML=ids.flatMap(a=>[['ILS','שקלים'],['USD','דולרים']].map(([c,l])=>`<label for="c_${esc(a)}_${c}">${esc(acctName(a))}, ${l}<input type="number" id="c_${esc(a)}_${c}" data-cash="${esc(a)}:${c}" step="0.01"></label>`)).join('')}}
-   const u=$('upAcct'); if(u){const cur=u.value, key='a|'+acctIds().join('|'); if(u.dataset.key!==key){u.dataset.key=key; u.innerHTML='<option value="auto">זיהוי אוטומטי</option>'+acctOpts(); u.value=[...u.options].some(o=>o.value===cur)?cur:'auto'}}}
+   const u=$('upAcct'); if(u){const cur=u.value, key='a|'+acctIds().join('|'); if(u.dataset.key!==key){u.dataset.key=key; u.innerHTML=acctFresh()?'<option value="my">בחר את בית ההשקעות שלך</option>'+BROKER_GROUPS.map(([t,l])=>`<optgroup label="${t}">${l.map(a=>`<option value="${a}">${esc(BROKERS[a].name)}</option>`).join('')}</optgroup>`).join(''):'<option value="auto">זיהוי אוטומטי</option>'+acctOpts(); u.value=[...u.options].some(o=>o.value===cur)?cur:'auto'}}}
   for(const el of document.querySelectorAll('[data-cash]')){const [a,c]=el.dataset.cash.split(':');el.value=(DRAFT.cash[a]&&DRAFT.cash[a][c])||''}
   renderDup(); renderTx(); try{pickInit()}catch(e){}
   for(const id of ['btnRead','btnReadText','btnAddRow','btnPfSave','btnPfReset','upAcct','btnList','btnWipe','btnWipeYes','btnPickAdd','btnPickSkip','pickAcct'])$(id).disabled=!canWrite;
@@ -22013,6 +22019,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-15.3',at:'2026-12-15',k:'change',t:'משתמש חדש בוחר את בית ההשקעות שלו',d:'מי שעוד לא הוסיף תיק בוחר את בית ההשקעות שלו מרשימה לפני ההעלאה, ולא מקבל שני חשבונות מוכנים מראש. למי שכבר יש תיק, דבר לא השתנה.',go:'mine'},
   {v:'2026-12-15.2',at:'2026-12-15',k:'fix',t:'שני מכשירים לא דורסים זה את זה',d:'שמירה ממכשיר שהנתונים בו ישנים כבר לא מוחקת את מה שנשמר במכשיר אחר. הדף מודיע, נטען מחדש, וצריך לחזור על השינוי האחרון.',go:'ov'},
   {v:'2026-12-15.1',at:'2026-12-15',k:'fix',t:'"להסתיר את הסכומים" מסתיר עכשיו הכול',d:'עד היום הוסתר רק שווי התיק, והשינוי היומי, הרווח וציר הגרף נשארו גלויים. עכשיו כל סכום כסף בכל מסך מוחלף בנקודות. אחוזים וכמויות נשארים. בנוסף: קנייה של נייר דולרי מחשבון שיש בו רק שקלים כבר לא מציגה יתרת דולר שלילית, והפקדה דולרית שמופיעה גם בדוח וגם בתוכנית נספרת פעם אחת גם כשהשער זז.',go:'ov'},
   {v:'2026-12-14.12',at:'2026-12-14',k:'add',t:'תבניות שחוזרות: גם מהבורסה בתל אביב',d:'ב"לוח הציונים של המודל" נוספות תבניות מדיווחי מאיה של חברות ת״א 125 ו-SME60: דוח כספי, החלפת מנכ״ל, תביעה, הצעת רכש ועוד, מול מדד ת״א 125. הן מתמלאות בלילות הקרובים ומסומנות "ת״א". עובדות עבר, לא תחזית.',go:'news'},
