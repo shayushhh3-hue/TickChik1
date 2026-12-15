@@ -5495,6 +5495,14 @@ html body [data-pane="ratings"] .panel:has(>#evList)>h3{margin:0;font-size:16px;
 }
 @media (max-width:389px){html body :is([data-pane="search"],[data-pane="watch"],[data-pane="ratings"],[data-pane="compare"],[data-pane="calendar"])>.pgrows:not(#_#_#_#_#_){gap:2px!important}
   html body :is([data-pane="search"],[data-pane="watch"],[data-pane="ratings"],[data-pane="compare"],[data-pane="calendar"])>.pgrows .chip:not(#_#_#_#_#_){padding-inline:7px!important}}
+/* 15.12 (the audit, P3): what a scan on a phone found under 44px in the plan, the research and the menu; and a name in
+   English that was cut at its start (the span takes its text's own direction, so the three dots come at its end) */
+html body [data-pane="plan"] .trk.trk,html body [data-pane="plan"] #pmCard :is(.pm-once,.pm-chk .lnk){min-height:44px!important}
+#pmCard .pm-ccy button,.pm-dq .pm-dqc button,.sbx button,.addrev-l input,.addpg-t .btn,#goQ,#candList .btn.sm,#candList summary{min-height:44px!important}
+/* a link that stands on a line of its own is a button to a thumb: 44px (the inline ones keep the 24px of 17.11) */
+html body .pane button.lnk.lnk:is(.pc-set,.scr-all,#candPrefsB){display:inline-flex!important;align-items:center;min-height:44px!important}
+.sbclose{width:44px;height:44px}
+.wn[dir="auto"]{text-align:right}
 </style>
 
 <div class="stbub" id="stBub" role="group" aria-label="התראות מעל צ׳יקו" hidden></div>
@@ -10503,7 +10511,7 @@ function renderCands(m){
     const was=wp&&wp.px[c.sym]>0&&c.price>0?(c.price/wp.px[c.sym]-1)*100:null;
     const tags=(was!=null&&Math.abs(was)>=0.5?`<span class="tag" style="background:var(--info-bg);color:var(--info-ink)">מאז הביקור הקודם (${dmy(wp.at)}): <bdi>${spct(was)}</bdi></span>`:'')+(r.isNew?`<span class="tag new">אין בתיק בכלל</span>`:'')+(r.w>=mg?`<span class="tag crit">הקבוצה כבר מעל הסף</span>`:'')+(warn?`<span class="tag warn">${esc(warn)}</span>`:'');
     return `<article class="wc"${SECKEY.test(c.sym)?` data-card="${esc(c.sym)}"`:''} style="--gc:${r.color}">
-      <div class="wh"><div class="wt secl" data-sec="${esc(c.sym)}" role="link" tabindex="0" title="פתח את דף הנייר">${logoHtml(c.sym,'s')}<span class="sym">${esc(lab(c.sym))}</span><span class="wn">${esc(c.name||'')}</span><span class="ws"><b>${esc(r.lab)}</b></span></div>
+      <div class="wh"><div class="wt secl" data-sec="${esc(c.sym)}" role="link" tabindex="0" title="פתח את דף הנייר">${logoHtml(c.sym,'s')}<span class="sym">${esc(lab(c.sym))}</span><span class="wn" dir="auto">${esc(c.name||'')}</span><span class="ws"><b>${esc(r.lab)}</b></span></div>
         <div class="rg"><div class="ring ${tier}" style="--p:${Math.max(0,Math.min(100,r.score))}" role="img" aria-label="התאמה ${r.score} מתוך 100"><b>${r.score}</b></div><span>לפי הכללים</span></div></div>
       <div class="wfacts">${f('מחיר',c.price!=null?'<span class="n">$'+(+c.price).toFixed(2)+'</span>':'—')}${f('מול לפני שנה',c.chg52!=null?'<span class="n">'+spct(c.chg52,0)+'</span>':'—',c.chg52!=null?(c.chg52>=0?'up':'down'):'')}${f('דיבידנד',c.dy>0?'<span class="n">'+pct(c.dy)+'</span>':'—')}${f('ביטא',c.beta!=null?'<span class="n">'+(+c.beta).toFixed(2)+'</span>':'—')}${f(c.fpe!=null?'מכפיל קדימה':'מכפיל',r.pe!=null?'<span class="n">'+(+r.pe).toFixed(1)+'</span>':'—')}${f('איכות פיננסית',gr?`<span class="gr ${gr}">${gr}</span>`:'—')}</div>
       <div class="wfit"><div class="wl"><span>${esc(r.lab)} בתיק</span><b class="n">${mon?pct(r.w)+' ← '+pct(r.after):pct(r.w)}</b></div>
@@ -16060,7 +16068,7 @@ function wcCardH(r,m,pv,mg){const pc=x=>x==null?'':`<small class="${x>=0?'up':'d
       +(wmarks().includes(r.k)?'<span class="tag an">סימנת</span>':'');
     const sk=SECKEY.test(r.k);
     return `<article class="wc"${sk?` data-card="${esc(r.k)}"`:''} style="--gc:${GCOL[f.g]||'#64748B'}">
-      <div class="wh"><div class="wt${sk?' secl':''}"${sk?` data-sec="${esc(r.k)}" role="link" tabindex="0" title="לדף הנייר"`:''}>${logoHtml(r.k,'s')}<span class="sym">${esc(it.t==='T'?(it.name||it.sym):it.sym)}</span><span class="wn">${esc(it.t==='T'?'':(it.name||c.name||''))}</span><span class="ws"><b>${esc(GROUPS[f.g]||'')}</b></span></div>
+      <div class="wh"><div class="wt${sk?' secl':''}"${sk?` data-sec="${esc(r.k)}" role="link" tabindex="0" title="לדף הנייר"`:''}>${logoHtml(r.k,'s')}<span class="sym">${esc(it.t==='T'?(it.name||it.sym):it.sym)}</span><span class="wn" dir="auto">${esc(it.t==='T'?'':(it.name||c.name||''))}</span><span class="ws"><b>${esc(GROUPS[f.g]||'')}</b></span></div>
         <div class="rg"><div class="ring ${tier}" style="--p:${Math.max(0,Math.min(100,f.score))}" role="img" aria-label="התאמה ${f.score} מתוך 100"><b>${f.score}</b></div><span>לפי הכללים</span></div></div>
       <div class="wfacts">${fc('מחיר',p?`<span class="n">${fmtPx(p.px,p.ccy)}</span>${pc(p.chg)}`:'—')}${fc('מול לפני שנה',c.chg52!=null?'<span class="n">'+spct(c.chg52,0)+'</span>':'—',c.chg52!=null?(c.chg52>=0?'up':'down'):'')}${fc('דיבידנד',c.dy>0?'<span class="n">'+pct(c.dy)+'</span>':'—')}${fc('ביטא',c.beta!=null?'<span class="n">'+(+c.beta).toFixed(2)+'</span>':'—')}${fc(c.fpe!=null?'מכפיל קדימה':'מכפיל',f.pe!=null?'<span class="n">'+(+f.pe).toFixed(1)+'</span>':'—')}${fc('איכות פיננסית',gr?`<span class="gr ${gr}">${gr}</span>`:'—')}</div>
       ${tags?`<div class="wtags">${tags}</div>`:''}
@@ -16070,7 +16078,7 @@ function wcCardH(r,m,pv,mg){const pc=x=>x==null?'':`<small class="${x>=0?'up':'d
     </article>`}
 function wcFundH(r){const f=r.f, tier=f.score>=70?'hi':f.score>=50?'mid':'lo', p=priceOf(r.k), fc=(l,x)=>`<span class="fc"><i>${l}</i><b>${x}</b></span>`;
   const sk=SECKEY.test(r.k);
-  return `<article class="wc"${sk?` data-card="${esc(r.k)}"`:''} style="--gc:${GCOL[r.g]||'#64748B'}"><div class="wh"><div class="wt${sk?' secl':''}"${sk?` data-sec="${esc(r.k)}" role="link" tabindex="0" title="לדף הנייר"`:''}>${logoHtml(r.k,'s')}<span class="sym">${esc(r.sym)}</span><span class="wn">${esc(r.name)}</span><span class="ws"><b>${esc(r.g?GROUPS[r.g]||'':'')}</b></span></div>
+  return `<article class="wc"${sk?` data-card="${esc(r.k)}"`:''} style="--gc:${GCOL[r.g]||'#64748B'}"><div class="wh"><div class="wt${sk?' secl':''}"${sk?` data-sec="${esc(r.k)}" role="link" tabindex="0" title="לדף הנייר"`:''}>${logoHtml(r.k,'s')}<span class="sym">${esc(r.sym)}</span><span class="wn" dir="auto">${esc(r.name)}</span><span class="ws"><b>${esc(r.g?GROUPS[r.g]||'':'')}</b></span></div>
     <div class="rg"><div class="ring ${tier}" style="--p:${Math.max(0,Math.min(100,f.score))}" role="img" aria-label="התאמה ${f.score} מתוך 100"><b>${f.score}</b></div><span>לפי הכללים</span></div></div>
     <div class="wfacts">${fc('מחיר',p?`<span class="n">${fmtPx(p.px,p.ccy)}</span>`:'—')}${fc('סוג',esc(FUNDK[r.kind]||''))}</div>
     ${f.held||f.why.length?`<div class="wtags">${f.held?'<span class="tag">בתיק</span>':''}${f.why.slice(0,2).map(w=>`<span class="tag" style="background:var(--info-bg);color:var(--info-ink)">${esc(w)}</span>`).join('')}</div>`:''}
@@ -16377,7 +16385,7 @@ function myWatchHtml(m){
     const rs=(RS&&RS.companies&&RS.companies[it.sym])||RSX[k]||null, c=figs[k]||null, f=(()=>{try{return fitScore(k,c||{},m)}catch(e){return null}})(), dn=rs&&rs.next?daysTo(rs.next):null, part=!c;
     const tier=f?(f.score>=80?'hi':f.score>=65?'mid':'lo'):'', sk=SECKEY.test(k);
     return `<article class="wc mine"${sk?` data-card="${esc(k)}"`:''} style="--gc:${f?(GCOL[f.g]||'#64748B'):'var(--accent)'}">
-      <div class="wh"><div class="wt${sk?' secl':''}"${sk?` data-sec="${esc(k)}" role="link" tabindex="0" title="לדף הנייר"`:''}>${logoHtml(k,'s')}<span class="sym">${esc(it.t==='T'?(it.name||it.sym):it.sym)}</span><span class="wn">${esc(it.t==='T'?(it.he||''):(it.name||''))}</span><span class="ws"><b>${h?'בתיק שלך':'במעקב'}</b></span></div>
+      <div class="wh"><div class="wt${sk?' secl':''}"${sk?` data-sec="${esc(k)}" role="link" tabindex="0" title="לדף הנייר"`:''}>${logoHtml(k,'s')}<span class="sym">${esc(it.t==='T'?(it.name||it.sym):it.sym)}</span><span class="wn" dir="auto">${esc(it.t==='T'?(it.he||''):(it.name||''))}</span><span class="ws"><b>${h?'בתיק שלך':'במעקב'}</b></span></div>
         ${f?`<div class="rg"><div class="ring ${tier}${part?' part':''}" style="--p:${Math.max(0,Math.min(100,f.score))}" role="img" aria-label="התאמה ${part?'חלקית ':''}${f.score} מתוך 100"><b>${f.score}</b></div><span>${part?'התאמה חלקית':'התאמה'}</span></div>`:''}</div>
       <div class="wfacts">${fc('מחיר',p?`<span class="n">${fmtPx(p.px,p.ccy)}</span>${pc(p.chg)}`:'—')}${fc('מאז שסימנת',since!=null?'<span class="n">'+spct(since)+'</span>':'—',since!=null?(since>=0?'up':'down'):'')}${fc('הדוח הבא',rs&&rs.next?'<span class="n">'+dmy(rs.next)+'</span>'+(dn!=null&&dn>=0&&dn<=7?' <small>בקרוב</small>':''):'—')}${fc('דיבידנד',rs&&rs.div&&rs.div.ex?'<span class="n">אקס '+dmy(rs.div.ex)+'</span>':c&&c.dy>0?'<span class="n">'+pct(c.dy)+'</span>':'—')}</div>
       <div class="wfit"><span class="sub">${f&&!part?`פיזור ${f.div} · איכות ${f.q} · תמחור ${f.val}`:f?`פיזור ${f.div} מתוך ${f.W.div} לפי הקבוצה "${GROUPS[f.g]||f.g}" (${pct(f.w,0)} מהתיק${f.over?', מעל הסף':''}). איכות, תמחור וצמיחה באמצע הסולם עד שיגיעו נתוני החברה.`:''}</span><div class="acts" style="justify-content:flex-start">${sk?`<button type="button" class="btn sm" data-anav="sec:${esc(k)}">לדף הנייר ›</button>`:''}<button type="button" class="btn sm" data-wmark="${esc(k)}" aria-label="להסיר מהמעקב">הסרה מהמעקב</button></div></div>
@@ -22102,6 +22110,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-15.99',at:'2026-12-15',k:'fix',t:'בטלפון: כפתורים נוחים יותר לאצבע, ושמות שלא נחתכים בהתחלה',d:'כפתורי המטבע והמסלול בתוכנית, שורות התפריט, והכפתורים ברשימת המעקב גבוהים עכשיו 44 פיקסלים. שם ארוך באנגלית ברשימת המעקב נחתך בסופו ולא בתחילתו.',go:'plan'},
   {v:'2026-12-15.17',at:'2026-12-15',k:'add',t:'מצב המשק: תמ״ג, שער הדולר ומדד הפחד',d:'לכרטיס "מצב המשק" שבחדשות נוספו שלושה נתונים: צמיחת התמ״ג בארה״ב, שער הדולר ומדד הפחד (VIX). הדולר ומדד הפחד הם אותם מספרים חיים שמופיעים בשאר האתר. לכל אחד יש שורה ב"למה זה נוגע לי".',go:'news'},
   {v:'2026-12-15.16',at:'2026-12-15',k:'fix',t:'נגישות: סדר הכותרות בכל המסכים',d:'בחלק מהמסכים הכותרות קפצו מהכותרת הראשית ישר לרמה שלישית, וקורא מסך הציג את מבנה הדף לא נכון. עכשיו הסדר רציף בכל המסכים: בחדשות, בהתראות, בפיזור, בלוח המסחר, בהתיק שלי, בהגדרות, בדוחות ובמה קורה בתיק. המראה לא השתנה.',go:'news'},
   {v:'2026-12-15.15',at:'2026-12-15',k:'change',t:'חדשות: דעה אינה אירוע, וכתוב ממה נקרא',d:'טור דעה כבר לא נספר כאירוע שנוגע לתיק; הוא נשאר בחדשות ומסומן "דעה". על כל כרטיס כתוב אם הקריאה היא מהכותרת בלבד או מהכותרת והתקציר. כפתורי "מה אם" שווים עכשיו למעלה ולמטה. ולדף של נייר יש כתובת משלו, כך שרענון נשאר בו.',go:'news'},
