@@ -72,6 +72,7 @@ html[data-theme="dark"] #tcGate .bgx .vol{opacity:.34} html[data-theme="dark"] #
 #tcGate input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--g-field-line,#8D8AAE);border-radius:10px;background:var(--g-field);color:var(--g-ink)}
 #tcGate input:focus{outline:2px solid var(--g-accent-ink);outline-offset:1px;border-color:var(--g-accent-ink)}
 #tcGate input[type=email]{direction:ltr;text-align:left}
+#tcGate .agree{display:flex;gap:10px;align-items:flex-start;min-height:44px;margin-top:12px;line-height:1.45} #tcGate .agree input{width:22px;min-height:22px;height:22px;flex:none;margin:1px 0 0;padding:0;accent-color:var(--g-accent)} #tcGate .agree a{color:var(--g-accent-ink)}
 #tcGate .btn{display:block;width:100%;min-height:44px;margin-top:14px;border:0;background:var(--g-accent);color:#fff;border-radius:10px;padding:9px 16px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 #tcGate .btn:focus-visible,#tcGate .lnk:focus-visible{outline:2px solid var(--g-accent-ink);outline-offset:3px}
 #tcGate .btn:disabled{opacity:.6;cursor:default}
@@ -199,6 +200,7 @@ function showGate(kind,x={}){
       <label for="tcPass">סיסמה (8 תווים לפחות)</label><input id="tcPass" type="password" autocomplete="new-password" minlength="8" required>
       <label for="tcPass2">הסיסמה שוב</label><input id="tcPass2" type="password" autocomplete="new-password" minlength="8" required>
       <label for="tcCode">קוד הזמנה</label><input id="tcCode" class="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required value="${esc(x.code||INVITE)}">
+      <label for="tcAgree" class="agree"><input id="tcAgree" type="checkbox" required><span>קראתי ואני מסכים ל<a href="terms.html" target="_blank" rel="noopener">תנאי השימוש והפרטיות</a>. האתר נותן מידע, לא ייעוץ השקעות.</span></label>
       <button class="btn" type="submit">הרשמה</button><p class="err" id="tcErr" role="alert">${esc(x.err||'')}</p></form>
       <p class="alt">כבר יש לך חשבון? <button type="button" class="lnk" id="tcToLog">כניסה</button></p>
       <p class="note">כל משתמש רואה רק את התיק של עצמו. התיק שלך לא גלוי למשתמשים אחרים.</p></div>`;
@@ -209,8 +211,9 @@ function showGate(kind,x={}){
       if(pw.length<8){er.textContent='סיסמה של 8 תווים לפחות.';return}
       if(pw!==v('tcPass2')){er.textContent='שתי הסיסמאות לא זהות.';return}
       if(!v('tcCode').trim()){er.textContent='צריך קוד הזמנה מבעל הדף.';return}
+      if(!document.getElementById('tcAgree').checked){er.textContent='כדי להירשם צריך לאשר את תנאי השימוש והפרטיות.';document.getElementById('tcAgree').focus();return}
       b.disabled=true;
-      try{await call('POST','/register',{email:v('tcEmail'),password:pw,code:v('tcCode')}); location.replace(location.pathname)}
+      try{await call('POST','/register',{email:v('tcEmail'),password:pw,code:v('tcCode'),agree:true}); location.replace(location.pathname)}
       catch(e){b.disabled=false; er.textContent=e.message||'ההרשמה לא הצליחה.'}});
     return;
   }

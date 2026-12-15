@@ -185,7 +185,7 @@ test('sign-in, documents, permissions, partners, live changes, export',async()=>
 test('sign-up with the invite code',async()=>{
   const {store,srv,req,jar}=await startApp();
   try{
-    const reg=(who,body)=>req(who,'POST','/api/register',body);
+    const reg=(who,body)=>req(who,'POST','/api/register',{agree:true,...body});
     // closed until the owner sets a code
     assert.equal((await req('x','GET','/api/me')).j.signup,false);
     let r=await reg('a',{email:'new@example.com',password:'new-pass-123',code:'ANYTHING'}); assert.equal(r.status,403); assert.equal(r.j.error.code,'closed');
@@ -193,6 +193,8 @@ test('sign-up with the invite code',async()=>{
     assert.equal((await req('a','GET','/api/invite')).status,403,'only the owner sees the code');
     r=await req('o','POST','/api/invite',{}); const code=r.j.code; assert.match(code,/^[A-Z0-9]{8}$/);
     assert.equal((await req('x','GET','/api/me')).j.signup,true);
+    // 15.12 (the audit): no account without agreeing to the terms
+    r=await reg('a',{email:'new@example.com',password:'new-pass-123',code,agree:false}); assert.equal(r.status,400); assert.equal(r.j.error.code,'no_consent'); assert.equal(store.userByEmail?!!store.userByEmail('new@example.com'):false,false);
     // a wrong code, a short password, a taken address
     r=await reg('a',{email:'new@example.com',password:'new-pass-123',code:'WRONG123'}); assert.equal(r.j.error.code,'bad_code');
     r=await reg('a',{email:'new@example.com',password:'short',code}); assert.equal(r.j.error.code,'short_password');

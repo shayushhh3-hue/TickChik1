@@ -161,15 +161,18 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   const invite=()=>{try{const v=JSON.parse(store.getMeta('invite')||'null');return v&&v.code?v:null}catch(e){return null}};
   const norm=c=>String(c||'').trim().toUpperCase().replace(/[\s-]/g,'');
   const sameCode=(a,b)=>{const x=createHash('sha256').update(norm(a)).digest(), y=createHash('sha256').update(norm(b)).digest(); return timingSafeEqual(x,y)};
+  const TERMS_V='brief-2026-12-15';   // the text of site/terms.html that a sign-up agrees to; change it when that text changes
   app.post('/api/register',(req,res)=>{
     const b=brake(req); if(b.over)return res.status(429).json(TOO_MANY);
     const inv=invite(); if(!inv)return res.status(403).json({error:{code:'closed',message:'ההרשמה סגורה כרגע. בקש מבעל הדף קוד הזמנה.'}});
-    const {email,password,code,name}=req.body||{};
+    const {email,password,code,name,agree}=req.body||{};
+    // 15.12 (the audit, P0-11): no account without agreeing to the terms; which text was agreed to is kept with the sign-up's record
+    if(agree!==true)return res.status(400).json({error:{code:'no_consent',message:'כדי להירשם צריך לאשר את תנאי השימוש והפרטיות.'}});
     if(!sameCode(code,inv.code)){b.miss();return res.status(403).json({error:{code:'bad_code',message:'קוד ההזמנה לא נכון.'}})}
     let u; try{u=store.addUser({email,name:String(name||'').slice(0,60),password,role:'friend',mustChange:false})}
     catch(e){if(e.message!=='exists')b.miss(); return res.status(400).json({error:{code:e.message,message:{bad_email:'כתובת מייל לא תקינה.',short_password:'סיסמה של 8 תווים לפחות.',exists:'הכתובת כבר רשומה. אפשר להיכנס איתה.'}[e.message]||e.message}})}
     b.clear(); const sid=store.newSession(u.id,req.headers['user-agent']); setCookie(res,sid,30*86400);
-    log('new sign-up:',u.id); audit(store,{user:u,action:'user.register',target:u.id,detail:{via:'invite'},ip:req.ip});
+    log('new sign-up:',u.id); audit(store,{user:u,action:'user.register',target:u.id,detail:{via:'invite',terms:TERMS_V},ip:req.ip});
     sendMail({subject:'תיק צ׳יק – נרשם משתמש חדש',text:`${u.email} נרשם לאתר עם קוד ההזמנה.\nאפשר לראות ולהסיר משתמשים בעמוד "משתמשים ושותפים".`,html:`<p dir="rtl"><b>${mesc(u.email)}</b> נרשם לאתר עם קוד ההזמנה.</p><p dir="rtl">אפשר לראות ולהסיר משתמשים בעמוד "משתמשים ושותפים".</p>`}).catch(()=>{});
     res.json({ok:true,me:me(u)});
   });
