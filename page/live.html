@@ -2802,7 +2802,7 @@ html[data-theme="dark"] .stv-links a,html[data-theme="dark"] .stv-links .lnk{col
 .rt-tabs [role="tab"][aria-selected="true"]{background:var(--grad,var(--accent));color:#fff}
 .rt-tabs [role="tab"]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .rt-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:rgb(124 58 237 / .16);color:var(--vio-ink);font-size:12px;font-weight:600}
-.rt-n.crit{background:#B91C1C;color:#fff} .rt-tabs [aria-selected="true"] .rt-n{background:rgb(255 255 255 / .28);color:#fff}
+.rt-n.crit{background:#B91C1C;color:#fff} .rt-tabs [aria-selected="true"] .rt-n{background:#fff;color:#6D28D9} /* 15.12: white on the tab's violet was 3.4:1; ת״י 5568 asks 4.5:1 */
 .rt-p{display:flex;flex-direction:column;gap:12px;min-width:0} .rt-p[hidden]{display:none}
 .nw-search{display:flex;gap:8px;align-items:center} .nw-search input{flex:1;min-width:0;font:inherit;font-size:15px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);min-height:44px}
 .nw-search input:focus{outline:2px solid var(--focus);outline-offset:1px} .nw-search .btn{min-height:44px;white-space:nowrap}
@@ -3658,7 +3658,7 @@ body.hidenum .kline .kl-v{filter:blur(7px);user-select:none}
    for everyone, no switch. The text is 15px and up, the secondary 13px, every target 44px */
 .ix-top-head{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin:0 0 12px}
 .ix-top-head .ix-title{display:flex;align-items:center;gap:12px}
-.ix-top-head .ix-title h2{margin:0;font-size:21px;font-weight:600;line-height:1.2;color:var(--ink)}
+.ix-top-head .ix-title :is(h1,h2){font-family:var(--display);text-wrap:balance;margin:0;font-size:21px;font-weight:600;line-height:1.2;color:var(--ink)}
 .ix-top-head .ix-title div>span{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
 .ix-top-head .sub{font-size:13px}
 html body .pane .al-more.al-more{min-height:44px!important;margin-top:8px}
@@ -3695,7 +3695,7 @@ html body .pane .al-more.al-more{min-height:44px!important;margin-top:8px}
 }
 /* 10.11 התראות: three sections, each a heading and its list; the day's rows as on the home (a row each, 46px) */
 .al-scr{display:flex;flex-direction:column;gap:18px}
-.al-head h2{margin:0;font-size:22px;font-weight:600} .al-head .sub{display:block;margin-top:2px;font-size:14px}
+.al-head :is(h1,h2){font-family:var(--display);text-wrap:balance;line-height:1.3;margin:0;font-size:22px;font-weight:600} .al-head .sub{display:block;margin-top:2px;font-size:14px}
 .al-sec{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
 .al-sec h3{margin:0 0 8px;font-size:17px;font-weight:600}
 .al-sh{display:flex;align-items:center;justify-content:space-between;gap:10px} .al-sh .lnk,.al-more .lnk{min-height:44px;font:inherit;font-weight:600;color:var(--vio-ink);background:none;border:0;padding:0 4px;cursor:pointer}
@@ -6077,7 +6077,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
        the holdings not yet read (a tap opens the item and what it may mean for the stock), and what to do -->
   <div class="pane" data-pane="alerts" hidden>
     <section class="al-scr" aria-labelledby="hAlT">
-      <div class="al-head"><h2 id="hAlT"><span class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>התראות</h2><span class="sub">מה קרה בתיק ומה מחכה לך, במקום אחד</span><button type="button" class="ib-set" id="alSetB" aria-label="הגדרות ההתראות" aria-controls="alSetD"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>
+      <div class="al-head"><h1 id="hAlT"><span class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>התראות</h1><span class="sub">מה קרה בתיק ומה מחכה לך, במקום אחד</span><button type="button" class="ib-set" id="alSetB" aria-label="הגדרות ההתראות" aria-controls="alSetD"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>
       <nav class="pill-nav al-pills" aria-label="סינון הדף"><button type="button" data-alv="all" aria-pressed="true">הכל</button><button type="button" data-alv="need" aria-pressed="false" id="alPillNeed">דורש טיפול</button><button type="button" data-alv="px" aria-pressed="false">מחירים</button><button type="button" data-alv="soon" aria-pressed="false">בקרוב</button></nav>
       <div class="m-ans" id="alAns" role="group" aria-label="דורש טיפול" hidden></div>
       <!-- 11.11 (the owner): every alert here, as an inbox by urgency (no icons over צ׳יקו, no stories): a row opens the alert -->
@@ -6142,7 +6142,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
     <section aria-labelledby="hNewsT" class="nxsec">
       <!-- 10.11 (the owner): the screen's head is the impact's: the mark, "ההשפעה על התיק", "הדופק של תיק ההשקעות שלך", over
            both tabs (7.12: how right the guesses of direction were is in the scoreboard at the foot, #nsSec) -->
-      <div class="ix-top-head"><div class="ix-title"><span class="ix-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/><path d="M12 12l7-7M16 5h3v3"/></svg></span><div><h2 id="hNewsT">חדשות</h2><span>הדופק של תיק ההשקעות שלך</span></div></div><span class="sub" id="newsFresh"></span><button type="button" class="ib-set" id="nxSetB" data-anav="set:nwSetSec" aria-label="הגדרות החדשות"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>
+      <div class="ix-top-head"><div class="ix-title"><span class="ix-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/><path d="M12 12l7-7M16 5h3v3"/></svg></span><div><h1 id="hNewsT">חדשות</h1><span>הדופק של תיק ההשקעות שלך</span></div></div><span class="sub" id="newsFresh"></span><button type="button" class="ib-set" id="nxSetB" data-anav="set:nwSetSec" aria-label="הגדרות החדשות"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>
       <!-- 2.12 (the owner: "בלי מלא גלילה"): the tabs first; the map is the third tab's panel (it was the top of the screen, 10.11) -->
       <div class="rt-tabs" role="tablist" aria-label="חדשות">
         <button type="button" role="tab" id="rtTabAl" data-rt="al" aria-selected="true" aria-controls="rtAl">נוגע לתיק <span class="rt-n" id="rtAlN" hidden></span></button>
@@ -22026,6 +22026,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-15.8',at:'2026-12-15',k:'fix',t:'נגישות: מסך החדשות קריא יותר',d:'המונה של הידיעות החשובות שלא נקראו כתוב עכשיו בסגול על לבן, והוא קריא יותר. הכותרות "חדשות" ו"התראות" מסומנות ככותרת הראשית של המסך, כמו בשאר המסכים, כדי שקורא מסך ימצא אותן. הצהרת הנגישות עודכנה.',go:'news'},
   {v:'2026-12-15.7',at:'2026-12-15',k:'fix',t:'הפקדה בדולרים: לפי השער של היום שלה',d:'הפקדה ומשיכה בדולרים שנקראו מדוח הומרו בחלק מהמסכים לפי שער הדולר של היום, ולכן "מול ההפקדות" זז עם הדולר. עכשיו כל אחת מומרת לפי השער של היום שבו נעשתה.',go:'hist'},
   {v:'2026-12-15.6',at:'2026-12-15',k:'fix',t:'רווח ממכירה בדולרים: לפי השער של יום המכירה',d:'רווח ממכירה, דיבידנד ועמלה בדולרים הומרו לשקלים לפי שער הדולר של היום, ולכן זזו בכל יום עם הדולר. עכשיו כל אחד מהם מומר לפי השער של היום שבו קרה. "רווח מול עלות" יכול להשתנות מעט בגלל זה.',go:'ov'},
   {v:'2026-12-15.5',at:'2026-12-15',k:'add',t:'חדשות: צ׳יקו בודק אם הידיעה באמת על החברה',d:'ידיעה שהגיעה תחת מניה אמריקאית בלי להזכיר אותה נבדקת עכשיו בידי צ׳יקו לפי הכותרת והתקציר: אם היא עוסקת בחברה היא נשארת, ואם רק השם דומה היא יורדת. כל ידיעה נבדקת פעם אחת, עד תקרה יומית.',go:'news'},
