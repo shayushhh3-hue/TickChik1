@@ -1142,3 +1142,8 @@ test('15.12 the audit: a reading that is not of the whole article says what it w
   const {nxReadTag}=load(['nxReadTag'],{});
   assert.equal(nxReadTag({rd:'full'}),''); assert.match(nxReadTag({rules:true}),/מהכותרת בלבד/); assert.match(nxReadTag({rd:'head'}),/מהכותרת והתקציר/);
 });
+
+test('15.12 model: a portfolio document without a holdings list, and cash kept as text, still add up', ()=>{
+  const m=F.model({cash:[{acct:'exc',amount:'100',ccy:'ILS'},{acct:'exc',amount:'50',ccy:'ILS'}]},{usdIls:3.7,prices:{}},'all');
+  assert.equal(m.total,150); assert.equal(m.cash,150);
+});

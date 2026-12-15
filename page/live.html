@@ -7968,7 +7968,7 @@ function model(P,Q,acct,adj){
   const by={}; let noRate=[];
   // units moved to a savings goal kept apart from the portfolio ("חיסכון נפרד") are not in it: not in its value, mix, alerts or reports
   const OUT=typeof potOutQ==='function'?potOutQ(P):null;
-  for(const p of P.positions){
+  for(const p of P.positions||[]){
     if(acct!=='all'&&p.acct!==acct)continue;
     const px=prices[p.sym]; if(px==null)continue;
     const cut=OUT?(OUT.get(p)||0):0, q=p.qty-cut; if(cut&&!(q>1e-9))continue;
@@ -7995,7 +7995,7 @@ function model(P,Q,acct,adj){
   try{for(const b of realBuys(ymNow())){const m=by[b.sym]; if(!m||m.dayPct==null||(acct!=='all'&&b.acct!==acct)||b.ccy!==m.ccy||!(b.px>0)||b.day!==(m.ccy==='ILS'?Q.ilDate:Q.usDate))continue; m.dayIls-=Math.min(b.qty,m.qty)*(b.px-m.px/(1+m.dayPct/100))*(m.pxIls/m.px)}}catch(e){}
   const pos=Object.values(by).sort((a,b)=>b.val-a.val);
   let cash=0,usd=0;
-  for(const c of P.cash||[]){ if(acct!=='all'&&c.acct!==acct)continue; const v=c.ccy==='USD'?c.amount*fx:c.amount; cash+=v; if(c.ccy==='USD')usd+=v }
+  for(const c of P.cash||[]){ if(acct!=='all'&&c.acct!==acct)continue; const a=+c.amount||0, v=c.ccy==='USD'?a*fx:a; cash+=v; if(c.ccy==='USD')usd+=v }   // 15.12: a sum kept as text was joined, not added
   const baseCash=cash; if(adj)cash+=adj.dep-(adj.spent!=null?adj.spent:spent);   // 24.11: apart, the purchases' money is counted by the track's own account (planOpen)
   // 25.11 (the owner: one balance on every screen): with an account reset in the plan, the cash is the plan's own figure
   // (every account as its box says it), so the home, the value and the plan cannot say two things

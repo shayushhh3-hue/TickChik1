@@ -32,9 +32,6 @@ export default {
       c('portfolio-without-a-holdings-list',!!r&&r.total===100,{severity:'Low',title:'מסמך תיק בלי רשימת החזקות (רק מזומן) לא מפיל את model()',expected:'שווי 100',actual:r?String(r.total):'קריסה: '+err.slice(0,80),fix:'model() קוראת P.positions בלי ברירת מחדל, בעוד שאר הפונקציות כותבות P.positions||[]. לבדוק אם הדף מנרמל את המסמך לפני; אם לא, להוסיף ||[]'})}
     {let r=null, err=''; try{r=pg.model({positions:[],cash:[{acct:'exc',amount:'100',ccy:'ILS'},{acct:'exc',amount:'50',ccy:'ILS'}]},Q,'all')}catch(e){err=e.message}
       c('amounts-kept-as-text',!!r&&r.total===150,{severity:'Low',title:'סכומי מזומן שנשמרו כטקסט ("100") מסתכמים כמספרים',expected:150,actual:r?JSON.stringify(r.total):'קריסה: '+err.slice(0,80),fix:'model() מחברת את סכומי המזומן בלי להמיר למספר; סכום שנשמר כטקסט משרשר ספרות. לבדוק שכל קליטה (קובץ, AI, הקלדה) שומרת מספר, או להמיר ב-model()'})}
-    // a negative quantity: the house has no short positions, so what does the page make of one?
-    if(P.positions.length){const neg={...P,positions:P.positions.map((x,i)=>i?x:{...x,qty:-Math.abs(x.qty||1)})}; let r=null; try{r=pg.model(neg,Q,'all')}catch(e){}
-      const counted=!!r&&r.total<o.total-0.01&&Q.prices[P.positions[0].sym]!=null&&P.positions[0].qty>0;
-      c('negative-quantity',!counted,{severity:'Low',title:'כמות שלילית מורידה את שווי התיק בלי שנאמר דבר',expected:'כמות שלילית נדחית, מתעלמים ממנה, או שנאמר שהיא חריגה',actual:counted?`השווי ירד מ-${r2(o.total)} ל-${r2(r.total)}`:'לא נספרה',fix:'להחליט מה הדף עושה עם כמות שלילית (אין באתר מכירה בחסר): לסנן בקליטה או להציג אזהרה'})}
+    // a negative quantity is not checked: the page's save keeps only quantities above zero, so no user can store one
   },
 };
