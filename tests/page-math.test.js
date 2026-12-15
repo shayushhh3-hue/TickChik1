@@ -14,7 +14,7 @@ const G={P:null,Q:null,HS:null,DY:null,DRAFT:null,PLD:null,S:null,NAMEOF:{},FUND
 const F=load(['GROUPS','NAMEOF','isFundLike','effGroup','allDep','ilDay','usdRate','depNet','stmtDay','markDay','coveredBy','planOpen','planDepExtra','depTotal','feesOf',
   'planAdj','resetAdj','mAllNow','model','planDeposit','project','ymAdd','entered','resultOf','realizedOf','CR_DAY','crisisInfo','historyWithTx',
   'numOr','ymNow','upMonths','fxOfMonth','savedBefore','upCovers','planCovered','planExtraList','depUp','monthSeries','acctOpens','pots','potOutQ','potOutSnap','potFlowRec','potFlowList','potFlowTotal','monRows','seriesMap','depBumps','dailyBumped','dateBack','knownDay','ccyOfPos','rateOf','CCYHE','CCYSYM','fmtPx','pxLag','pxLagInfo','dayOfIso','HDAY',
-  'fxAvg','costBasis','realizedIls','divNetIls','decompOf','dollarCost','monthFlow','planActual','DIV_WH','divHistory'],G,['allBuy']);
+  'fxAvg','costBasis','fxDay','realizedIls','divNetIls','decompOf','dollarCost','monthFlow','planActual','DIV_WH','divHistory'],G,['allBuy']);
 const plan=(deposits=[],purchases=[])=>{G.PLD={deposits,purchases,idx:{deposits:[],purchases:[]}}};
 plan();
 
@@ -1094,4 +1094,14 @@ test('15.12 the audit: a new user is not given the owner\'s two accounts; whoeve
   assert.deepEqual(ids({HS:{accounts:[{acct:'exc'}]}}),['exc','blink'],'an emptied portfolio with a history keeps the two');
   assert.deepEqual(ids({P:{positions:[{acct:'blink'}],cash:[]}}),['blink'],'what holds data');
   assert.deepEqual(ids({S:{accts:['meitav']}}),['meitav'],'the choice');
+});
+
+test('15.12 the audit: a dollar sale, dividend and fee are carried to shekels at their own day\'s rate, not today\'s',()=>{
+  const bench={fx:{d:['2026-01-01','2026-03-01','2026-06-01'],c:[3.2,3.6,3.0]}};
+  const A={acct:'blink',ccy:'USD',trades:[{date:'2026-01-05',sym:'X',qty:10,px:100},{date:'2026-03-02',sym:'X',qty:-10,px:150,fee:2},{date:'2026-03-03',sym:'X',div:true,total:10},{date:'2026-03-02',sym:'L',ccy:'ILS',qty:1,px:5}]};
+  const F=g=>load(['serAt','fxDay','manualReal','realizedOf','realizedIls','divNetIls','feesOf'],{BENCH_D:bench,benchLoad(){},...g});
+  near(F().realizedIls(A,3.0),500*3.6,'the sale\'s day'); near(F().divNetIls(A,3.0),10*3.6); near(F().feesOf(A,3.0).ils,2*3.6);
+  near(F().realizedIls(A,2.5),500*3.6,'today\'s rate moves nothing that already happened');
+  near(F({BENCH_D:null}).realizedIls(A,3.0),500*3.0,'no series: today\'s rate, as before');
+  near(F().realizedOf(A.trades.filter(t=>!t.div&&t.ccy!=='ILS')),500,'in dollars, unchanged');
 });

@@ -7435,9 +7435,9 @@ function monthSeriesOf(a){
 function feesOf(A,fx){
   const per=+A.feeUsdPerTrade||0, trades=[]; let own=0;
   for(const t of A.trades||[]){if(t.div)continue; const il=t.ccy==='ILS', vol=Math.abs(+t.qty||0)*(+t.px||0)*(il?1:fx);
-    const fee=t.fee!=null&&isFinite(+t.fee)?(+t.fee)*(il?1:fx):t.feeIls!=null?+t.feeIls:(per&&!il?per*fx:0);
+    const fd=il?1:fxDay(t.date,fx), fee=t.fee!=null&&isFinite(+t.fee)?(+t.fee)*fd:t.feeIls!=null?+t.feeIls:(per&&!il?per*fd:0);
     if(t.fee!=null||t.feeIls!=null)own++; trades.push({ym:String(t.date||'').slice(0,7),fee,vol})}
-  const sep=(A.fees||[]).map(f=>({ym:String(f.date||'').slice(0,7),fee:(+f.amount||0)*(f.ccy==='USD'?fx:1)})), rows=sep.reduce((s,f)=>s+f.fee,0);
+  const sep=(A.fees||[]).map(f=>({ym:String(f.date||'').slice(0,7),fee:(+f.amount||0)*(f.ccy==='USD'?fxDay(f.date,fx):1)})), rows=sep.reduce((s,f)=>s+f.fee,0);
   const tr=trades.reduce((s,x)=>s+x.fee,0);
   return {ils:tr+rows,trades,sep,tradeIls:tr,rowsIls:rows,per,own,known:per>0||own>0||rows>0};
 }
@@ -7486,20 +7486,25 @@ function costBasis(P,Q,hs=HS){
 // dollar rate; an account with no trades keeps the number its statement gave (realizedUsd)
 // 6.11: a sale written by hand (A.manual) carries its own result, from the purchase price that was written with it
 // 24.11: the sale's own shekel result when it was kept (realIls: the proceeds less the shekel cost of the units sold), else its result in its currency
-const manualReal=(A,fx)=>(A.manual||[]).filter(x=>x&&x.side==='sell'&&(x.realIls!=null||x.real!=null)).reduce((t,x)=>t+(x.realIls!=null?+x.realIls:(+x.real)*(x.ccy==='ILS'?1:fx)),0);
+// 15.12 (the audit, P0-3): what was earned in dollars is carried to shekels at the dollar's rate of the day it happened
+// (research/bench: daily for five years, weekly before), not at today's, so a move of the dollar since does not re-price a
+// sale, a dividend or a fee that is already history. shortcut: the profit in dollars at the sale day's rate, the cost is
+// not re-rated at the purchase day's; today's rate when the day or the series is not known
+const fxDay=(day,fx)=>{try{if(!BENCH_D)benchLoad(); const x=day&&serAt(BENCH_D&&BENCH_D.fx,String(day).slice(0,10)); if(x&&x.c>0)return x.c}catch(e){} return fx};
+const manualReal=(A,fx)=>(A.manual||[]).filter(x=>x&&x.side==='sell'&&(x.realIls!=null||x.real!=null)).reduce((t,x)=>t+(x.realIls!=null?+x.realIls:(+x.real)*(x.ccy==='ILS'?1:fxDay(x.date,fx))),0);
 // 24.11 (the owner): what the sales realized, for the account on screen (all the accounts in "הכל"): a sale is money that came
 // in, so the profit against the cost keeps it instead of losing the profit of what was sold
 function realizedView(){try{if(!HS||!Q)return 0; const fx=+Q.usdIls||0; let t=0; for(const A of HS.accounts||[]){if(acct!=='all'&&A.acct!==acct)continue; t+=realizedIls(A,fx)} return Math.abs(t)<0.5?0:Math.round(t*100)/100}catch(e){return 0}}
 function realizedIls(A,fx){
   const tr=(A.trades||[]).filter(t=>!t.div); if(!tr.length)return (+A.realizedUsd||0)*fx+(typeof manualReal==='function'?manualReal(A,fx):0);
   const il=t=>(t.ccy||(A.ccy==='USD'?'USD':''))==='ILS';
-  return realizedOf(tr.filter(t=>!il(t)))*fx+realizedOf(tr.filter(il))+(typeof manualReal==='function'?manualReal(A,fx):0);
+  return realizedOf(tr.filter(t=>!il(t)),d=>fxDay(d,fx))+realizedOf(tr.filter(il))+(typeof manualReal==='function'?manualReal(A,fx):0);
 }
 // an account's dividends, net, in shekels: the dividend rows among its trades (the amount received, which is after the
 // tax; a reinvestment's own price times its units when no amount is shown); else the totals its statement gave
 function divNetIls(A,fx){
   const d=(A.trades||[]).filter(t=>t.div); if(!d.length)return ((+A.divGrossUsd||0)-(+A.divTaxUsd||0))*fx;
-  return d.reduce((s,t)=>{const amt=+t.total>0?+t.total:(+t.qty||0)*(+t.px||0); return s+amt*((t.ccy||(A.ccy==='USD'?'USD':''))==='ILS'?1:fx)},0);
+  return d.reduce((s,t)=>{const amt=+t.total>0?+t.total:(+t.qty||0)*(+t.px||0); return s+amt*((t.ccy||(A.ccy==='USD'?'USD':''))==='ILS'?1:fxDay(t.date,fx))},0);
 }
 // Where the result came from, on the same basis as the headline: m is the portfolio today as the screen shows it (with the
 // plan's open marks, mAllNow), dep the money put in as the screen counts it (depTotal), buys the plan's open purchases.
@@ -14313,11 +14318,12 @@ async function spUndo(key){const rec=P&&P.splits&&P.splits[key]; if(!rec||rec.un
   P2.splits[key]={...rec,undone:new Date().toISOString()};
   try{await pset('portfolio',P2); P=P2;
     try{render()}catch(e){} try{if(SEC===rec.sym)renderSec()}catch(e){}}catch(e){console.error(e)}}
-function realizedOf(trades){
+// rate(day), when given, carries each sale's profit to another currency at its own day's rate
+function realizedOf(trades,rate){
   const lots={}; let real=0;
   for(const t0 of trades.slice().sort((a,b)=>a.date<b.date?-1:1)){const F=typeof spF==='function'?spF(t0.sym,t0.date):1, t=F===1?t0:{...t0,qty:t0.qty*F,px:(t0.px||0)/F}; const L=lots[t.sym]=lots[t.sym]||[];
     if(t.qty>0)L.push({q:t.qty,px:t.px||0});
-    else if(t.qty<0){let q=-t.qty; while(q>1e-9&&L.length){const lot=L[0], take=Math.min(q,lot.q); real+=take*((t.px||0)-lot.px); lot.q-=take; q-=take; if(lot.q<=1e-9)L.shift()}}}
+    else if(t.qty<0){let q=-t.qty; while(q>1e-9&&L.length){const lot=L[0], take=Math.min(q,lot.q); real+=take*((t.px||0)-lot.px)*(rate?rate(t.date):1); lot.q-=take; q-=take; if(lot.q<=1e-9)L.shift()}}}
   return Math.round(real*100)/100;
 }
 // the transactions read from the files go into the viewer's own history document, deduplicated against what is already there
@@ -22020,6 +22026,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-15.6',at:'2026-12-15',k:'fix',t:'רווח ממכירה בדולרים: לפי השער של יום המכירה',d:'רווח ממכירה, דיבידנד ועמלה בדולרים הומרו לשקלים לפי שער הדולר של היום, ולכן זזו בכל יום עם הדולר. עכשיו כל אחד מהם מומר לפי השער של היום שבו קרה. "רווח מול עלות" יכול להשתנות מעט בגלל זה.',go:'ov'},
   {v:'2026-12-15.5',at:'2026-12-15',k:'add',t:'חדשות: צ׳יקו בודק אם הידיעה באמת על החברה',d:'ידיעה שהגיעה תחת מניה אמריקאית בלי להזכיר אותה נבדקת עכשיו בידי צ׳יקו לפי הכותרת והתקציר: אם היא עוסקת בחברה היא נשארת, ואם רק השם דומה היא יורדת. כל ידיעה נבדקת פעם אחת, עד תקרה יומית.',go:'news'},
   {v:'2026-12-15.4',at:'2026-12-15',k:'change',t:'הדירוג מוצג רק למי שמבקש',d:'מסך המחקר כבר לא נפתח עם ניירות וציונים. מי שרוצה לראות את הדירוג לפי הכללים שלו לוחץ "להציג את הדירוג".',go:'srch'},
   {v:'2026-12-15.3',at:'2026-12-15',k:'change',t:'משתמש חדש בוחר את בית ההשקעות שלו',d:'מי שעוד לא הוסיף תיק בוחר את בית ההשקעות שלו מרשימה לפני ההעלאה, ולא מקבל שני חשבונות מוכנים מראש. למי שכבר יש תיק, דבר לא השתנה.',go:'mine'},
