@@ -2113,7 +2113,9 @@ test('the health of the data: each source with the last time it worked; bad only
 test('the scheduler notes each job\'s run for the health page',async()=>{
   const {startJobs}=await import('../server/jobs.js'); const s=new Store(':memory:');
   const J=startJobs(s,{log:()=>{},every:1e9,schedule:[{name:'good',when:()=>false,run:async()=>{}},{name:'bad',when:()=>false,run:async()=>{throw new Error('it broke')}}]});
-  J.run('good'); J.run('bad'); await new Promise(r=>setTimeout(r,200)); J.stop();
+  J.run('good'); J.run('bad');
+  // 15.12: the two runs took 64 to 185ms on a quiet machine, so a fixed wait of 200ms failed on a busy one: wait for the second run's note, up to 5s
+  for(let i=0;i<500&&!(JSON.parse(s.getMeta('jobs')||'{}').bad&&s.getMeta('health'));i++)await new Promise(r=>setTimeout(r,10)); J.stop();
   const M=JSON.parse(s.getMeta('jobs')); assert.equal(M.good.ok,true); assert.equal(M.bad.ok,false); assert.match(M.bad.err,/it broke/);
   assert.ok(s.getMeta('health'),'the health was read after the runs');
 });
