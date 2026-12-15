@@ -1,0 +1,38 @@
+# The synthetic user lab (.claude/skills/tikchik-synthetic-user-lab), by hand only: Actions -> synthetic user lab ->
+# Run workflow. It does not start on a push (Railway's "Wait for CI" waits for every run on a pushed commit) and not
+# on a schedule (nobody asked for the minutes). The lab starts its own server inside the job and reaches nothing else.
+name: synthetic user lab
+on:
+  workflow_dispatch:
+    inputs:
+      level:
+        description: 'smoke, 2 (40 users) or 3 (all 200 users and the whole load ladder)'
+        required: true
+        default: 'smoke'
+        type: choice
+        options: ['smoke', '2', '3']
+jobs:
+  lab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      TZ: Asia/Jerusalem
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium && sudo apt-get install -y --no-install-recommends fonts-noto-core fonts-dejavu-core fonts-freefont-ttf
+      - run: npm run lab -- run --level ${{ inputs.level }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab-report
+          path: |
+            .claude/skills/tikchik-synthetic-user-lab/reports/history/*/report.md
+            .claude/skills/tikchik-synthetic-user-lab/reports/history/*/report.json
+            .claude/skills/tikchik-synthetic-user-lab/reports/history/*/findings.json
+            .claude/skills/tikchik-synthetic-user-lab/reports/history/*/court-brief.md
+            .claude/skills/tikchik-synthetic-user-lab/reports/history/*/court.json

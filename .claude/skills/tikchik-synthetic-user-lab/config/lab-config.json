@@ -1,0 +1,32 @@
+{
+  "levels": {
+    "smoke": { "users": 6, "sessions": 6, "ux": 1, "load": [1, 5], "loadSeconds": 2, "about": "a few minutes: two users of each level, every scenario, a short load step" },
+    "1": { "users": 6, "sessions": 6, "ux": 0, "load": [], "loadSeconds": 0, "about": "quick: the unit tests of what changed, then the smoke users without a browser" },
+    "2": { "users": 40, "sessions": 40, "ux": 2, "load": [1, 5, 20], "loadSeconds": 4, "about": "extended: 40 users (14/16/10), every scenario, load up to 20 at once, the unit tests" },
+    "3": { "users": 200, "sessions": 200, "ux": 6, "load": [1, 5, 20, 50, 100, 200], "loadSeconds": 6, "about": "the full lab: all 200 users, every scenario, the whole load ladder, the full report" }
+  },
+  "thinkScale": 0.002,
+  "sessionConcurrency": 8,
+  "load": {
+    "gate": { "maxErrorRate": 0.01, "max5xx": 0, "maxP95Ms": 1500 },
+    "note": "a step runs only when the one before it passed the gate; the thresholds are the lab's own, chosen for one small server, not a promise the project made"
+  },
+  "pass": { "blocking": ["Critical", "High"] },
+  "regression": {
+    "p95WorseBy": 0.5,
+    "unitTests": {
+      "server/impact": ["tests/impact.test.js"],
+      "server/ipos": ["tests/ipos.test.js"],
+      "server/worldnews": ["tests/world.test.js"],
+      "server/topicnews": ["tests/topics.test.js"],
+      "server/newspick": ["tests/newspick.test.js"],
+      "server/admin": ["tests/admin.test.js"],
+      "server/": ["tests/unit.test.js"],
+      "shared/": ["tests/unit.test.js"],
+      "page/live.html": ["tests/unit.test.js", "tests/page-math.test.js"],
+      "tools/": ["tests/unit.test.js"]
+    },
+    "fullWhen": ["server/store.js", "server/index.js", "package.json", "package-lock.json", "Dockerfile"],
+    "fullAboveLines": 600
+  }
+}

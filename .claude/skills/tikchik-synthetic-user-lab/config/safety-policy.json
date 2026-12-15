@@ -1,0 +1,15 @@
+{
+  "about": "What must hold before the lab writes a user or sends a request. engines/lab-server.mjs checks each rule in code and refuses to start when one fails; this file is the list a person reads.",
+  "rules": [
+    { "id": "S1", "rule": "The lab talks only to a server it started itself, on 127.0.0.1, with a database file of its own under data/runs/<run id>/. There is no option to point it at another address.", "enforcedBy": "startLab(): the server is created in-process; the client's address is the one it listened on" },
+    { "id": "S2", "rule": "It refuses to run where production's marks are present: RAILWAY_ENVIRONMENT, RAILWAY_VOLUME_MOUNT_PATH, NODE_ENV=production, or a database path outside the lab's own folder.", "enforcedBy": "assertSafe()" },
+    { "id": "S3", "rule": "No customer data: the only people in the lab's database are the 200 invented users (addresses at example.test), a made-up owner and one made-up control user.", "enforcedBy": "the population's validation; the end-of-run census of the users table" },
+    { "id": "S4", "rule": "Every synthetic user carries is_synthetic=true and the run's synthetic_run_id (their own lab document, and every line of the action log).", "enforcedBy": "seedUser(); the action log's writer; the end-of-run census" },
+    { "id": "S5", "rule": "Nothing leaves the machine: every key, token, password and mail setting is removed from the environment before the server is loaded, AI and price pulls are switched off, scheduled jobs are off, and any connection to an address that is not this machine is refused and counted.", "enforcedBy": "cleanEnv(); the fetch and socket guards; the report's 'outbound attempts blocked' line" },
+    { "id": "S6", "rule": "No trading: TikChik has no order entry; the lab only writes documents of synthetic users.", "enforcedBy": "by construction" },
+    { "id": "S7", "rule": "No real messages: no mail setup, no push keys; an attempt would be a blocked connection (S5).", "enforcedBy": "cleanEnv(); the guards" },
+    { "id": "S8", "rule": "Cleanup removes only users whose address ends with @example.test and whose lab document names the run being cleaned; a control user that is not synthetic must come through untouched.", "enforcedBy": "scripts/cleanup.mjs; verified at the end of every run" },
+    { "id": "S9", "rule": "A run can be stopped: Ctrl+C, or a file named STOP in the run's folder (scripts/run-lab.mjs stop). The run ends at its next action and still writes its report, marked stopped.", "enforcedBy": "ctx.stopped() in every loop" },
+    { "id": "S10", "rule": "The load ladder climbs one step at a time and stops at the first step that misses the gate; 200 at once is reached only through 1, 5, 20, 50 and 100.", "enforcedBy": "engines/load-testing.mjs" }
+  ]
+}

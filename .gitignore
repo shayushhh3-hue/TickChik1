@@ -10,3 +10,7 @@ site/lib/
 .env.*
 !.env.example
 site/gate.html
+# the synthetic user lab: its runs' databases, its reports and the generated population stay on the machine
+.claude/skills/tikchik-synthetic-user-lab/reports/history/*
+!.claude/skills/tikchik-synthetic-user-lab/reports/history/.gitkeep
+.claude/skills/tikchik-synthetic-user-lab/personas/population.json

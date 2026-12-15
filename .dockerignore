@@ -2,3 +2,4 @@ node_modules
 .git
 site/index.html
 *.log
+.claude
