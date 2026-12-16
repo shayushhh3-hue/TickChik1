@@ -5706,3 +5706,15 @@ test('7.12 the phone\'s home swipes between four cards: the value, פיזור, �
     assert.ok(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)); assert.deepEqual(pg.errs,[]); await ctx.close();
   }
 });
+
+test('16.12 (the court, T-10): over the page\'s default rules a holding is "לבדיקה"; over a rule the person set it is "חריגה"',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const S0=store.getDoc('settings/main').data;
+  const lv=async rulesAt=>{store.setDoc('settings/main',{...S0,rulesOk:false,rulesAt,rulesAuto:undefined,rules:{...S0.rules,maxPos:10,maxGroup:40,stopLoss:15,drift:5,minHoldMonths:12}},{silent:true});
+    const {ctx,pg}=await open(390); await pg.waitForFunction(()=>window.__model.alerts().ready,null,{timeout:15000});
+    const r=await pg.evaluate(()=>window.__model.alerts().items.filter(i=>i.cat==='ריכוז').map(i=>i.sev)); await ctx.close(); return r};
+  try{
+    const def=await lv(undefined); assert.ok(def.length,'a holding over the default cap'); assert.ok(def.every(s=>s==='warn'),'over a default it is a thing to check: '+def);
+    const mine=await lv(new Date().toISOString()); assert.ok(mine.includes('crit'),'over a rule the person set: '+mine);
+  }finally{store.setDoc('settings/main',S0,{silent:true})}
+});

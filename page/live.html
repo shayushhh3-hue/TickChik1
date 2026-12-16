@@ -8142,7 +8142,8 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#ta
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#taxDoneBtn'); if(!b||!canWrite)return; try{const tx=taxDue(); if(tx){S.taxDone=tx.year; changed()}}catch(x){}});
 function alertsOf(m){
   const R=S.rules, stale=Q.updatedAt?Math.floor((Date.now()-new Date(Q.updatedAt))/864e5):null;
-  const ov=(w,cap)=>w-cap>1?'crit':'warn';   /* 14.12 (the owner): 15.2% against 15% was "קריטי"; up to a point over is a thing to check */
+  const own=rulesOwn();
+  const ov=(w,cap)=>own&&w-cap>1?'crit':'warn';   /* 14.12 (the owner): 15.2% against 15% was "קריטי"; up to a point over is a thing to check */
   const A=[]; const rich=(sev,cat,lead,items,short)=>[sev,cat,lead+' '+items.join(' · ')+'.',short||items.map(x=>x.split(' ')[0]),{lead,items}];
   {const big=m.pos.filter(p=>(p.w>R.maxPos&&!(typeof isIdx==='function'&&isIdx(p.sym)))); if(big.length)A.push([ov(Math.max(...big.map(p=>p.w)),R.maxPos),'ריכוז',big.length===1?`${lab(big[0].sym)} הוא ${pct(big[0].w)} מהתיק, מעל הסף של ${pct(R.maxPos,0)} לנייר בודד.`:'',big.map(p=>lab(p.sym))]); if(big.length>1)A[A.length-1]=rich(ov(Math.max(...big.map(p=>p.w)),R.maxPos),'ריכוז',`${big.length} ניירות מעל הסף של ${pct(R.maxPos,0)} לנייר בודד:`,big.map(p=>`${lab(p.sym)} ${pct(p.w)}`)); if(big.length){A[A.length-1].why=whyPos(big,m);A[A.length-1].each=big.map(p=>({key:'pos:'+p.sym,text:`${lab(p.sym)} הוא ${pct(p.w)} מהתיק, מעל הסף של ${pct(R.maxPos,0)} לנייר בודד.`}))}}
   for(const k in GROUPS){const g=m.groups[k]; if(k!=='cash'&&!(k==='etf'||k==='il')&&g.w>R.maxGroup){A.push([ov(g.w,R.maxGroup),'ריכוז',`${GROUPS[k]} היא ${pct(g.w)} מהתיק, מעל הסף של ${pct(R.maxGroup,0)} לקבוצה.`,[GROUPS[k]]]);A[A.length-1].why=whyGrp(g,m);A[A.length-1].each=[{key:'group:'+k,text:A[A.length-1][2]}]}}
@@ -8623,7 +8624,7 @@ function render0(){
     const dc=DC&&DC[p.sym], uc=dc&&dc.cost>0?dc.cost:null, ud=uc!=null?dc.val-dc.cost:null, udp=uc?ud/uc*100:null, ap=dc&&dc.est?'≈':'';
     const pnlU=ud==null?'<span class="n">—</span>':`<span class="n ${ud>=0?'up':'down'}">${ap}${sgnDlr(ud)} (${spct(udp)})</span>`;
     const pl=secPl(p,DC||{}), dOwn=dayOwn(p);   // 29.11 (the owner): the security's own profit and its own day, the same in both views
-    const fl=((p.w>R.maxPos&&!(typeof isIdx==='function'&&isIdx(p.sym)))?'<span class="flag crit">ריכוז</span>':'')+(dp!=null&&dp<=-R.stopLoss?'<span class="flag">ירידה</span>':'');
+    const fl=((p.w>R.maxPos&&!(typeof isIdx==='function'&&isIdx(p.sym)))?'<span class="flag'+(rulesOwn()?' crit':'')+'">ריכוז</span>':'')+(dp!=null&&dp<=-R.stopLoss?'<span class="flag">ירידה</span>':'');
     const pxs=fmtPx(p.px,p.ccy), old=(Q.stale||{})[p.sym];
     const lk=SECKEY.test(p.sym), hid='hd-'+String(p.sym).replace(/[^A-Za-z0-9]/g,'_');
     // 10.11 (the owner): a holding is a short row; a tap (or Enter) opens all its numbers in place, like the bank's app.
@@ -10713,6 +10714,7 @@ async function doUndo(){const f=undoFn, go=undoGo; undoFn=null; undoGo=false; cl
 // a person's own rule (rulesAt) is never touched. The note says it is the page's default by the count
 const defMaxPos=n=>n<=3?40:n<=5?30:n<=8?20:n<=12?15:10;
 const rulesDefault=()=>!!S&&!S.rulesAt&&Object.keys(DEF.rules).every(k=>(k==='maxPos'&&S.rulesAuto)||+((S.rules||{})[k])===+DEF.rules[k]);
+function rulesOwn(){try{return !!(S&&S.rulesOk)||!rulesDefault()}catch(e){return true}}   // 16.12 (the court, T-10): over a rule the person set or confirmed is "חריגה"; over the page's default only "לבדיקה" ("מעט התראות, רק כשכלל שלך נחצה")
 function rulesAutoApply(){try{if(!S||S.rulesAt||!P)return; const n=new Set(((P.positions)||[]).map(p=>p.sym).filter(Boolean)).size; if(!n)return; const was=+(S.rules||{}).maxPos; if(S.rulesAuto||was===+DEF.rules.maxPos){const sug=defMaxPos(n); if(S.rules.maxPos!==sug||S.rulesAuto!==n){S.rules.maxPos=sug; S.rulesAuto=n}}}catch(e){}}
 function rulesNote(){if(!rulesDefault())return ''; const R=S.rules;
   return `<div class="rl-def"><p>הכללים עדיין ברירת המחדל של הדף${S.rulesAuto?` (לפי ${S.rulesAuto} ניירות בתיק)`:''}: עד ${pct(R.maxPos,0)} לנייר, עד ${pct(R.maxGroup,0)} לקבוצה, ירידה של ${pct(R.stopLoss,0)} מהעלות. מתאים לך?</p><div class="ana-navs"><button type="button" class="btn sm" data-rules="go">לכללים בהגדרות</button>${canWrite?'<button type="button" class="btn sm" data-rules="mine">אלה הכללים שלי</button>':''}</div></div>`}
@@ -10984,7 +10986,7 @@ function alAnsFill(A,L){const box=$('alAns'); if(!box)return;
   const T=(L||[]).filter(x=>x.cat!=='חדשות'&&(x.sev==='crit'||x.sev==='warn'||x.sev==='rep')).length;
   const pn=$('alPillNeed'); if(pn)pn.textContent='דורש טיפול'+(R.length+T?' · '+(R.length+T):'');
   if(noPf()){box.hidden=true; return} box.hidden=false;
-  if(R.length){box.innerHTML=`<div class="ma-k"><span>דורש טיפול</span>${nc?`<span class="ma-tag">${nc===1?'קריטית אחת':nc+' קריטיות'}</span>`:''}</div><div class="ma-v sm">${R.length===1?'חריגה אחת מהכללים':R.length+' חריגות מהכללים'}</div><div class="ma-ac"><button type="button" class="btn sm pri" data-aljump="alRulesSec">לטפל עכשיו</button></div>`; return}
+  if(R.length){box.innerHTML=`<div class="ma-k"><span>דורש טיפול</span>${nc?`<span class="ma-tag">${nc===1?'קריטית אחת':nc+' קריטיות'}</span>`:''}</div><div class="ma-v sm">${R.length===1?'חריגה אחת מהכללים':R.length+' חריגות מהכללים'}</div><div class="ma-ac"><button type="button" class="btn sm pri" data-aljump="alRulesSec">לפרטים</button></div>`; return}
   if(T){box.innerHTML=`<div class="ma-k"><span>דורש טיפול</span></div><div class="ma-v sm">${T===1?'דבר אחד לעשות':T+' דברים לעשות'}</div><div class="ma-l">${rulesOkT('התיק עומד בכל הכללים שקבעת.')}</div><div class="ma-ac"><button type="button" class="btn sm pri" data-aljump="alTodoSec">למה לעשות</button></div>`; return}
   box.innerHTML=rulesOkT('<div class="ma-k"><span>דורש טיפול</span></div><div class="ma-v sm">אין משהו דחוף</div><div class="ma-l">התיק עומד בכל הכללים שקבעת, ואין משימה פתוחה.</div>')}
 document.addEventListener('click',ev=>{const t=ev.target; if(!t||!t.closest)return;
@@ -12608,9 +12610,9 @@ function renderRules(m){
   const chip=k=>`<span class="rs ${k}">${{ok:'תקין',warn:'לבדיקה',crit:'חריגה',na:'אין נתונים',unset:'לא הוגדר'}[k]}</span>`;
   const row=(name,lim,act,k)=>rows.push(`<tr><td>${name}</td><td>${lim}</td><td>${act}</td><td>${chip(k)}</td></tr>`);
   const big=m.pos.filter(p=>(p.w>R.maxPos&&!(typeof isIdx==='function'&&isIdx(p.sym)))), top=m.pos[0];
-  if(top)row('נייר בודד',`עד ${nn(pct(R.maxPos,0))}`,`הגדול ביותר: ${symH(top.sym)} ${nn(pct(top.w))}${big.length>1?` · ${big.length} ניירות מעל הסף`:''}`,big.length?'crit':'ok');
+  if(top)row('נייר בודד',`עד ${nn(pct(R.maxPos,0))}`,`הגדול ביותר: ${symH(top.sym)} ${nn(pct(top.w))}${big.length>1?` · ${big.length} ניירות מעל הסף`:''}`,big.length?(rulesOwn()?'crit':'warn'):'ok');
   const tg=Object.keys(GROUPS).filter(k=>k!=='cash').map(k=>m.groups[k]).sort((a,b)=>b.w-a.w)[0];
-  if(tg&&tg.val>0)row('קבוצה אחת',`עד ${nn(pct(R.maxGroup,0))}`,`הגדולה ביותר: ${esc(GROUPS[tg.id])} ${nn(pct(tg.w))}`,tg.w>R.maxGroup?'crit':'ok');
+  if(tg&&tg.val>0)row('קבוצה אחת',`עד ${nn(pct(R.maxGroup,0))}`,`הגדולה ביותר: ${esc(GROUPS[tg.id])} ${nn(pct(tg.w))}`,tg.w>R.maxGroup?(rulesOwn()?'crit':'warn'):'ok');
   const DCr=dcOf(m), wc=m.pos.filter(p=>p.cost>0).map(p=>({p,d:plPct(p,DCr)})).filter(x=>x.d!=null).sort((a,b)=>a.d-b.d), dn=wc.filter(x=>x.d<=-R.stopLoss);
   if(m.pos.length)row('ירידה מהעלות',`בדיקה מ-${nn(pct(R.stopLoss,0))}`,!wc.length?'אין מחירי קנייה לחישוב':wc[0].d<0?`הירידה הגדולה: ${symH(wc[0].p.sym)} ${nn(spct(wc[0].d),'down')}${dn.length>1?` · ${dn.length} ניירות מעבר לסף`:''}`:'אין נייר מתחת למחיר הקנייה',!wc.length?'na':dn.length?'warn':'ok');
   if(+R.minHoldMonths>0){const es=HS?earlySales().filter(x=>(Date.now()-new Date(x.date))/864e5<=45):[];
@@ -17511,7 +17513,7 @@ function secMine(it,on){
   if(!p){const amt=(S&&+S.monthly)||0,pr=priceOf(skey(it)),w=m&&m.total>0&&amt?amt/(m.total+amt)*100:null;
     let tiles='',rules='';
     if(w!=null){tiles=`<div class="mine3">${tile('אם תקנה בסכום ההפקדה החודשית',pct(w,1)+' מהתיק',ils(amt)+' מתוך '+ils(m.total+amt))}${R.maxPos?tile('התקרה שלך לנייר אחד',pct(R.maxPos,0)+' מהתיק',w>R.maxPos?'קנייה כזו תחרוג מהתקרה':'יש מקום'):''}</div>`;
-      if(R.maxPos)rules=`<div class="rules">${rule(w>R.maxPos?'crit':'ok',`קנייה בסכום ההפקדה החודשית תביא את ${name} ל-${pct(w,1)} מהתיק שלך.`,w>R.maxPos?`זה מעל ${pct(R.maxPos,0)}, התקרה שקבעת לנייר אחד.`:`קבעת שנייר אחד לא יעבור ${pct(R.maxPos,0)}, אז יש מקום.`)}</div>`}
+      if(R.maxPos)rules=`<div class="rules">${rule(w>R.maxPos?(rulesOwn()?'crit':'warn'):'ok',`קנייה בסכום ההפקדה החודשית תביא את ${name} ל-${pct(w,1)} מהתיק שלך.`,w>R.maxPos?`זה מעל ${pct(R.maxPos,0)}, ${rulesOwn()?'התקרה שקבעת':'ברירת המחדל של הדף'} לנייר אחד.`:`${rulesOwn()?'קבעת ש':'ברירת המחדל של הדף היא ש'}נייר אחד לא יעבור ${pct(R.maxPos,0)}, אז יש מקום.`)}</div>`}
     return head+`<p class="note" style="margin:0 0 8px">${m?`${name} לא בתיק שלך.`:'עוד אין תיק להשוות אליו.'}${on?' הנייר ברשימת המעקב שלך.':''}${it.t==='E'?' תעודת סל: אין לה דוחות כספיים ודירוג אנליסטים.':''}</p>`+tiles+rules}
   // held: three figures, then the viewer's rules as sentences
   const dayCls=p.dayPct==null?'':p.dayPct>=0?'up':'down';
@@ -17525,8 +17527,8 @@ function secMine(it,on){
   // first, in bold; then the line the person set, and whether there is room or it is over
   if(p.cost>0&&R.stopLoss){const dp=plPct(p), hit=dp<=-R.stopLoss;
     rules.push(rule(hit?'warn':'ok',dp>=0?`${name} ברווח של ${pct(dp,1)} מאז שקנית.`:`${name} ירד ${pct(Math.abs(dp),1)} מאז שקנית.`,hit?`זה עבר את ${pct(R.stopLoss,0)}, הירידה שביקשת לבדוק.`:`ביקשת לבדוק אותו אם ירד ${pct(R.stopLoss,0)} מהמחיר שקנית${dp<0?', וזה עוד לא שם':''}.`))}
-  if(R.maxPos&&!(typeof isIdx==='function'&&isIdx(p.sym)))rules.push(rule((p.w>R.maxPos&&!(typeof isIdx==='function'&&isIdx(p.sym)))?'crit':'ok',`${name} הוא ${pct(p.w,1)} מהתיק שלך.`,(p.w>R.maxPos&&!(typeof isIdx==='function'&&isIdx(p.sym)))?`זה מעל ${pct(R.maxPos,0)}, התקרה שקבעת לנייר אחד.`:`קבעת שנייר אחד לא יעבור ${pct(R.maxPos,0)}, אז יש מקום.`));
-  const g=m.groups[p.group]; if(g&&p.group!=='cash'&&R.maxGroup)rules.push(rule(g.w>R.maxGroup?'crit':'ok',`יש לך ${pct(g.w,1)} מהתיק ב${esc(GROUPS[p.group]||'קבוצה הזאת')}.`,g.w>R.maxGroup?`זה מעל ${pct(R.maxGroup,0)}, התקרה שקבעת לקבוצה אחת.`:`קבעת שקבוצה אחת לא תעבור ${pct(R.maxGroup,0)}, אז יש מקום.`));
+  if(R.maxPos&&!(typeof isIdx==='function'&&isIdx(p.sym)))rules.push(rule((p.w>R.maxPos&&!(typeof isIdx==='function'&&isIdx(p.sym)))?(rulesOwn()?'crit':'warn'):'ok',`${name} הוא ${pct(p.w,1)} מהתיק שלך.`,(p.w>R.maxPos&&!(typeof isIdx==='function'&&isIdx(p.sym)))?`זה מעל ${pct(R.maxPos,0)}, ${rulesOwn()?'התקרה שקבעת':'ברירת המחדל של הדף'} לנייר אחד.`:`${rulesOwn()?'קבעת ש':'ברירת המחדל של הדף היא ש'}נייר אחד לא יעבור ${pct(R.maxPos,0)}, אז יש מקום.`));
+  const g=m.groups[p.group]; if(g&&p.group!=='cash'&&R.maxGroup)rules.push(rule(g.w>R.maxGroup?(rulesOwn()?'crit':'warn'):'ok',`יש לך ${pct(g.w,1)} מהתיק ב${esc(GROUPS[p.group]||'קבוצה הזאת')}.`,g.w>R.maxGroup?`זה מעל ${pct(R.maxGroup,0)}, ${rulesOwn()?'התקרה שקבעת':'ברירת המחדל של הדף'} לקבוצה אחת.`:`${rulesOwn()?'קבעת ש':'ברירת המחדל של הדף היא ש'}קבוצה אחת לא תעבור ${pct(R.maxGroup,0)}, אז יש מקום.`));
   return rules.length?head+`<div class="rules">${rules.join('')}</div>`:'';   // 5.11: the figures are in "האחזקה שלך" above the report
 }
 // 5.11: the price block in two (the owner's swap): the big price with the day's move right under the name, above the chart;
@@ -22180,6 +22182,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-16.25',at:'2026-12-16',k:'change',t:'מעל כללי ברירת המחדל: "לבדיקה", לא "חריגה"',d:'כל עוד הכללים הם ברירת המחדל של הדף ולא כללים שקבעת או אישרת, נייר או קבוצה מעל הסף מסומנים "לבדיקה" ולא "חריגה" אדומה, בכל המסכים. בדף המניה כתוב "ברירת המחדל של הדף" במקום "התקרה שקבעת", ובכרטיס "דורש טיפול" הכפתור הוא "לפרטים".',go:'rules'},
   {v:'2026-12-16.24',at:'2026-12-16',k:'add',t:'ציור גם בתוכנית, בהתראות ובהגדרות',d:'כמו בסקירה: בראש "תוכנית ויעד" לוח חודשי, צנצנת עם מטבע ומדרגות עד הדגל; בראש "התראות" פעמון וקו שחוצה את הסף; בראש "הגדרות" גלגלי שיניים ומתגים. הציור נשאר גם כשעוברים לשונית באותו מסך.',go:'plan'},
   {v:'2026-12-16.23',at:'2026-12-16',k:'add',t:'ציור בראש התיק, החדשות ומחקר השוק',d:'כמו בסקירה: בראש "התיק שלי" תיק ומטבעות, בראש "חדשות" עיתון וגלובוס, ובראש "מחקר שוק" זכוכית מגדלת על גרף. בערב הרקע מתכהה.',go:'hold'},
   {v:'2026-12-16.22',at:'2026-12-16',k:'change',t:'לפני דוח: טווח של 9 מכל 10',d:'ב"דירוג ודוחות", לפני דוח של מניה אמריקאית, הטווח שבו המניה זזה ביום הדוח הוא עכשיו הטווח של 9 מכל 10 דוחות בעבר, במקום 8 מכל 10. הוא רחב יותר, וכך הוא אמור להחזיק ב-9 מכל 10 דוחות. בנוסף נרשם לפני כל דוח של אחת מ-400 החברות הגדולות בארה"ב כמה השוק עצמו מצפה שהמניה תזוז, לפי מחירי האופציות, כדי לבדוק אחרי עונת הדוחות איזה טווח מדויק יותר. זה עוד לא מוצג.',go:'rate'},
