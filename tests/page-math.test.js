@@ -27,7 +27,7 @@ test('model: value, weights, dollars, cash, cost, the day', ()=>{
   const ms=m.pos.find(p=>p.sym==='MSFT'); near(ms.val,700); near(ms.w,700/1360*100); near(ms.pnlPct??0,0);
   assert.equal(m.pos.find(p=>p.sym==='1159250').group,'il','an Israeli security number is an Israeli holding');
   near(m.cost,900); near(m.pnl,(700+350)-900); assert.equal(m.missingCost,1,'KO has no cost');
-  near(m.dayIls,2*5*3.5); near(m.dayPct,35/(1225-35)*100);
+  near(m.dayIls,2*5*3.5); near(m.dayPct,35/(1360-35)*100);   // 16.12: against yesterday's whole portfolio, the cash too (it was the holdings alone: 1225)
   near(Object.values(m.groups).reduce((t,g)=>t+g.w,0),100,1e-6);
   assert.equal(m.acct,'all');
   const b=F.model(G.P,G.Q,'blink'); near(b.total,175+35); assert.equal(b.acct,'blink');

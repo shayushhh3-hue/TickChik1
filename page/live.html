@@ -8025,7 +8025,7 @@ function model(P,Q,acct,adj){
   let cashFx=0, usdCash=0;
   if(fxOk){for(const p of pos){if(p.ccy!=='USD'||p.dayPct==null)continue; const y=p.px/(1+p.dayPct/100); p.dayFx=p.qty*y*dfx; p.dayIls+=p.dayFx}
     for(const c of P.cash||[]){if((acct!=='all'&&c.acct!==acct)||c.ccy!=='USD')continue; usdCash+=+c.amount||0} cashFx=usdCash*dfx}
-  const dayFx=fxOk?pos.reduce((s,p)=>s+(p.dayFx||0),0)+cashFx:0, dayIls=pos.reduce((s,p)=>s+p.dayIls,0)+cashFx, dayBase=inv-(dayIls-cashFx)+(fxOk?usdCash*fp.rate:0);
+  const dayFx=fxOk?pos.reduce((s,p)=>s+(p.dayFx||0),0)+cashFx:0, dayIls=pos.reduce((s,p)=>s+p.dayIls,0)+cashFx, dayBase=total-dayIls;   // 16.12 (the audit; the owner: "כן, לשנות"): yesterday's whole portfolio, the shekel cash too (it was the holdings and the dollar cash, so a portfolio with much cash showed a larger day than its value moved)
   return {acct,dayIls,dayFx,dayFxOk:fxOk,dayPct:dayBase>0?dayIls/dayBase*100:null,hasDay:pos.some(p=>p.dayPct!=null),pos,groups,cash,baseCash,zeroed,total,usdPct:total?usd/total*100:0,cost,pnl:costVal-cost,pnlPct:cost?(costVal-cost)/cost*100:0,missingCost:pos.filter(p=>p.noCost).length,noRate};
 }
 function planDeposit(m,targets,budget){
@@ -22128,6 +22128,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-16.6',at:'2026-12-16',k:'change',t:'אחוז השינוי היומי מחושב מול כל התיק',d:'אחוז השינוי היומי של התיק מחושב עכשיו מול השווי של כל התיק אתמול, כולל המזומן בשקלים. קודם המזומן בשקלים לא נכלל, ולכן בתיק עם הרבה מזומן האחוז יצא גדול מהתזוזה האמיתית. הסכום בשקלים לא השתנה.',go:'ov'},
   {v:'2026-12-16.5',at:'2026-12-16',k:'add',t:'ציור ביומן הריק',d:'כשעוד אין רשומות ביומן, מופיע מעל ההסבר ציור קטן של מחברת ועיפרון, בצבעי האתר, ביום ובלילה.',go:'jrn'},
   {v:'2026-12-16.4',at:'2026-12-16',k:'fix',t:'שני מכשירים פתוחים: בלי טעינה מחדש סתם',d:'מי שהאתר פתוח אצלו בטלפון ובמחשב קיבל מדי פעם הודעה שהנתונים השתנו במכשיר אחר, והדף נטען מחדש, גם כשרק עבר בין מסכים. עכשיו שינוי בהגדרות משני מכשירים מתמזג בשקט. בתיק, בתוכנית ובהיסטוריה ההגנה נשארת כמו שהייתה.',go:'ov'},
   {v:'2026-12-16.3',at:'2026-12-16',k:'fix',t:'היומן, טווח ארוך בדף נייר, ורענון בלי חיבור',d:'היומן נפתח גם כשהמחירים עוד לא נטענו. בדף נייר, טווח ארוך מהמחירים שיש (למשל 5 שנים לנייר עם שנה של מחירים) כתוב עכשיו "מאז" והתאריך הראשון. רענון בלי חיבור לאינטרנט אומר שאין חיבור, ולא מציג דף שגיאה. מי שמוחק חשבון: נמחקים גם רשימת הניירות שראה, השימוש בצ׳יקו והמכשירים שלו.',go:'mine'},
