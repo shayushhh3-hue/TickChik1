@@ -233,12 +233,12 @@ test("14.12 Tel Aviv's history of events: Maya's reports into cases of their own
   const s=new Store(':memory:'), now=new Date(D[1499]+'T20:00:00Z'), o={fetch:f,now,pause:0,mayaPause:0};
   assert.equal((await ilhistTask(s,o)).companies,0,'without the exchange\'s list nothing is asked'); assert.equal(asked.length,0);
   s.setDoc('research/ilsyms',{stocks:[['AAA','א','א','',111],['BBB','ב','ב','',222]]});
-  const st=await ilhistTask(s,o); assert.equal(asked.length,IL_GROUPS.length*2,'each kind of event for each index, once'); assert.ok(asked.every(b=>b.limit===30&&b.fromDate==='2016-01-01'&&b.groupId===2));
+  const st=await ilhistTask(s,o); assert.equal(asked.filter(b=>b.formId!=='ת077').length,IL_GROUPS.length*2,'each kind of event for each index, once'); assert.equal(asked.filter(b=>b.formId==='ת077').length,2,'the holdings lists: once for each index'); assert.ok(asked.filter(b=>b.formId!=='ת077').every(b=>b.limit===30&&b.fromDate==='2016-01-01'&&b.groupId===2));
   assert.equal(st.companies,1); assert.equal(st.cases,2); const doc=s.getDoc(HIST+'/TLV_AAA').data, C=doc.cases;
   assert.equal(doc.sym,'TLV:AAA'); assert.equal(C[0].p,'il_earn_up','the report filed again is not a second report'); assert.equal(C[0].d,D[1000]); assert.ok(C[0].ar[0]>5&&C[0].ru!=null);
   assert.equal(C[1].p,'il_exec_change'); assert.equal(C[1].d,D[1201],'after the close: the next session; two notices of one day are one event');
-  const st2=await ilhistTask(s,o); assert.equal(asked.length,IL_GROUPS.length*2,'a finished sweep is not asked again within the week'); assert.equal(st2.companies,0);
-  const st3=await ilhistTask(s,{...o,now:new Date(+now+8*864e5)}); assert.equal(asked.length,IL_GROUPS.length*4); assert.equal(asked[asked.length-1].fromDate,D[1499],'a week later: from the day the last sweep reached'); assert.equal(st3.companies,0);
+  const st2=await ilhistTask(s,o); assert.equal(asked.filter(b=>b.formId!=='ת077').length,IL_GROUPS.length*2,'a finished sweep is not asked again within the week'); assert.equal(st2.companies,0);
+  const st3=await ilhistTask(s,{...o,now:new Date(+now+8*864e5)}); assert.equal(asked.filter(b=>b.formId!=='ת077').length,IL_GROUPS.length*4); assert.equal(asked.filter(b=>b.formId==='ת077').length,2,'the holdings lists: once a month'); assert.equal(asked[asked.length-1].fromDate,D[1499],'a week later: from the day the last sweep reached'); assert.equal(st3.companies,0);
   const s2=new Store(':memory:'); s2.setDoc('research/ilsyms',{stocks:[['AAA','א','א','',111]]}); let n=0;
   const st4=await ilhistTask(s2,{...o,fetch:async()=>{n++; return {ok:false,status:403}}}); assert.equal(n,1,'a refusal stops the run'); assert.match(st4.first,/Maya HTTP 403/); assert.equal(s2.getDoc(IL_DOC).data.cur['earn:ת930|137'].off,0);
   assert.equal(ilCases([['2030-01-01T10:00','legal']],{d:D,c:share},{d:D,c:D.map(()=>2000)}).length,0,'no close on or after the day');
@@ -269,4 +269,12 @@ test('16.12 the stakes\' links: when the holder moves hard, what the held one do
   assert.ok(own.length>=6,'the holder\'s jumps are found'); assert.ok(own.every(c=>c.w>=0.9&&c.pr==='OWN>HLD'),'the held one followed in the days after');
   const T=linkTest([...own,...own.map(c=>({...c,d:c.d.replace('2020','2021')})),...own.map(c=>({...c,d:c.d.replace('2020','2022')}))]);
   assert.ok(T.own.w.hit===100&&T.own.w.avg>=0.9); assert.equal(T.own.pairs,1); assert.equal(T.held,undefined,'too few days the held one moved');
+});
+
+test('16.12 Tel Aviv\'s stakes: a holder of 5% or more, matched by its number at the registrar, from Maya\'s ת077', async()=>{
+  const {stakeOf}=await import('../server/ilhist.js');
+  const row=(i,id,p)=>`<TEXTAREA id=Row${i}Field4 STD-FieldAlias="HolderName" readonly>x</TEXTAREA><SPAN id=Row${i}Field24 dir=ltr FieldAlias="ShiurAhzakaBehon" STD-FieldAlias="EquityHoldingPercentage">${p}</SPAN><SPAN id=Row${i}Field40 STD-FieldAlias="IDNumber">${id}</SPAN>`;
+  const html=`<p>מספר ברשם: <b>513834606</b></p>`+row(0,'520036120','3.1')+row(1,'520036120','2.4')+row(2,'012345678','40')+row(3,'520040007','34.88')+row(4,'520017450','4.9')+row(5,'513834606','9');
+  assert.deepEqual(stakeOf(html),{reg:'513834606',hold:[['520036120',5.5],['520040007',34.88]]},'rows of one holder summed; a person, under 5%, the company itself: out');
+  assert.deepEqual(stakeOf('<p>nothing</p>'),{reg:null,hold:[]});
 });

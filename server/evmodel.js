@@ -260,8 +260,9 @@ export function patSizeTest(cases,{minN=20}={}){
 // ---- 16.12: the stakes' links (evhist.js linkCases): when the holder moved hard ('own') and when the held one did ('held'):
 // how many such days and pairs, and the other's move that day (`d0`), the five days after (`w`) and the twenty after (`m`),
 // signed by the mover's day: `hit` of 100 the same way, `avg` in %, `t` with a day's cases as one piece of evidence
+// `m`: own, held; Tel Aviv's il_own, il_held and il_ctl_ (a stake of 20% and more)
 export function linkTest(L,{minN=20}={}){const out={};
-  for(const m of ['own','held']){const X=L.filter(c=>c.m===m); if(X.length<minN)continue; const D=X.map(c=>c.d), f=k=>{const s=mst(X.map(c=>c[k]),D); return {avg:r2(s.m),hit:Math.round(X.filter(c=>c[k]>0).length/X.length*100),t:r2(s.t)}};
+  for(const m of new Set(L.map(c=>c.m))){const X=L.filter(c=>c.m===m); if(X.length<minN)continue; const D=X.map(c=>c.d), f=k=>{const s=mst(X.map(c=>c[k]),D); return {avg:r2(s.m),hit:Math.round(X.filter(c=>c[k]>0).length/X.length*100),t:r2(s.t)}};
     out[m]={n:X.length,pairs:new Set(X.map(c=>c.pr)).size,d0:f('a0'),w:f('w'),m:f('mo')}}
   return out}
 export const END_K=[0,1,2,3,5,10,20,...FAR];

@@ -95,11 +95,11 @@ async function partiesOf(cik,acc,f){
 const r2=v=>Math.round(v*100)/100, shift=(d,n)=>new Date(Date.parse(d)+n*DAY).toISOString().slice(0,10);
 const arSer=(X,bm)=>{const R=new Map(), w=[]; for(let i=1;i<X.d.length;i++){const a=+X.c[i-1], b=+X.c[i], j=bm.get(X.d[i]), p=bm.get(X.d[i-1]); if(!(a>0&&b>0&&j>0&&p>0))continue;
   const r=(b/a-j/p)*100; R.set(X.d[i],{r,i,sd:w.length>=20?Math.sqrt(w.reduce((t,v)=>t+v*v,0)/w.length):null}); w.push(r); if(w.length>60)w.shift()} return R};
-export function linkCases(O,H,B,{from,to,pr}){
+export function linkCases(O,H,B,{from,to,pr,tag=''}){
   const bm=new Map(B.d.map((d,i)=>[d,+B.c[i]])), lo=shift(from,-365), hi=shift(to,365), S={own:arSer(O,bm),held:arSer(H,bm)}, X={own:O,held:H}, out=[];
   for(const [m,n] of [['own','held'],['held','own']])for(const [d,x] of S[m]){if(d<lo||d>hi||!(x.sd>0)||Math.abs(x.r)<2*x.sd)continue; const y=S[n].get(d); if(!y||!(y.sd>0)||y.sd>15)continue;
     const sum=(a,b)=>{let t=0; for(let k=a;k<b;k++){const v=S[n].get(X[n].d[y.i+k]); if(!v)return null; t+=Math.max(-50,Math.min(50,v.r))} return t}, w=sum(1,6), mo=sum(1,21), s=x.r>0?1:-1; if(mo==null)continue;
-    out.push({pr,m,d,z:r2(s*y.r/y.sd),a0:r2(s*y.r),w:r2(s*w),mo:r2(s*mo)})}
+    out.push({pr,m:tag+m,d,z:r2(s*y.r/y.sd),a0:r2(s*y.r),w:r2(s*w),mo:r2(s*mo)})}
   return out}
 
 // the companies of the whole market with a rare event since 2016: SEC's full-text search, a year and an item at a time (it
