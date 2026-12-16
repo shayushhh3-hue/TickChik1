@@ -12,7 +12,7 @@ const dayAgo=k=>new Date(Date.now()-k*864e5).toLocaleDateString('en-CA',{timeZon
 const G={P:null,Q:null,HS:null,DY:null,DRAFT:null,PLD:null,S:null,NAMEOF:{},FUNDOF:{},
   acctIds:()=>['exc','blink'], acctCcy:a=>a==='blink'?'USD':'ILS'};
 const F=load(['GROUPS','NAMEOF','isFundLike','effGroup','allDep','ilDay','usdRate','depNet','stmtDay','markDay','coveredBy','planOpen','planDepExtra','depTotal','feesOf',
-  'planAdj','resetAdj','mAllNow','realBuys','model','planDeposit','project','ymAdd','entered','resultOf','realizedOf','CR_DAY','crisisInfo','historyWithTx',
+  'planAdj','resetAdj','mAllNow','realBuys','model','planDeposit','project','ymAdd','entered','resultOf','realizedOf','CR_DAY','crisisInfo','txBag','txUse','historyWithTx',
   'numOr','ymNow','upMonths','fxOfMonth','savedBefore','upCovers','planCovered','planExtraList','depUp','monthSeries','acctOpens','pots','potOutQ','potOutSnap','potFlowRec','potFlowList','potFlowTotal','monRows','seriesMap','depBumps','dailyBumped','dateBack','knownDay','ccyOfPos','rateOf','CCYHE','CCYSYM','fmtPx','pxLag','pxLagInfo','dayOfIso','HDAY',
   'fxAvg','costBasis','fxDay','realizedIls','divNetIls','decompOf','dollarCost','monthFlow','planActual','DIV_WH','divHistory'],G,['allBuy']);
 const plan=(deposits=[],purchases=[])=>{G.PLD={deposits,purchases,idx:{deposits:[],purchases:[]}}};
@@ -283,6 +283,19 @@ test('the plan chart\'s real part: the money in and the holdings at cost, month 
   // no history: one point, today, from the portfolio
   G.HS=null; const C=F.planActual(F.mAllNow()); assert.deepEqual(C.map(r=>[r.ym,r.ad,r.ai]),[[cur,0,8750]]);
   G.P=null; G.Q=null;
+});
+
+test('16.12 the audit: two equal deposits or purchases of one statement are two, and reading it again adds none', ()=>{
+  G.Q={usdIls:3.5,prices:{},prev:{}}; G.HS={depIlsNow:0,accounts:[],monthly:[]}; G.DY=null;
+  const tx=[{acct:'exc',date:'2026-07-01',side:'deposit',amount:1000,ccy:'ILS'},{acct:'exc',date:'2026-07-01',side:'deposit',amount:1000,ccy:'ILS'},
+    {acct:'exc',date:'2026-07-02',side:'buy',sym:'TEVA',qty:10,px:50,ccy:'ILS'},{acct:'exc',date:'2026-07-02',side:'buy',sym:'TEVA',qty:10,px:50,ccy:'ILS'},
+    {acct:'blink',date:'2026-07-01',side:'deposit',amount:1000,ccy:'USD'},{acct:'exc',date:'2026-07-03',side:'fee',amount:5,ccy:'ILS'},{acct:'exc',date:'2026-07-03',side:'fee',amount:5,ccy:'ILS'}];
+  G.DRAFT={tx}; let hx=F.historyWithTx(); G.HS=hx.H; const E=()=>G.HS.accounts.find(a=>a.acct==='exc');
+  assert.equal(E().deposits.length,2,'two deposits of 1,000 on one day'); assert.equal(E().trades.length,2,'two equal purchases'); assert.equal(E().fees.length,2);
+  assert.equal(G.HS.depIlsNow,2000+3500,'both shekel deposits and the dollar one counted');
+  G.DRAFT={tx}; hx=F.historyWithTx(); G.HS=hx.H; assert.equal(E().deposits.length,2,'the same statement again: nothing more'); assert.equal(E().trades.length,2); assert.equal(G.HS.depIlsNow,5500);
+  G.DRAFT={tx:[tx[0],tx[2]]}; hx=F.historyWithTx(); G.HS=hx.H; assert.equal(E().deposits.length,2,'an overlapping statement with one of them: still two');
+  G.DRAFT=null; G.HS=null; G.Q=null;
 });
 
 test('dividends received: a cash one is kept, its tax too; per security gross, tax, net and where the net went', ()=>{

@@ -14422,6 +14422,11 @@ function realizedOf(trades,rate,orph){
   return Math.round(real*100)/100;
 }
 // the transactions read from the files go into the viewer's own history document, deduplicated against what is already there
+// 16.12 (the audit, P1): two equal rows of one statement are two deposits or two purchases (the same day, the same sum), not
+// one; a row is matched once against what is already kept, so the same statement read again (or two that overlap) still
+// adds nothing: each kind of row is kept as many times as the most any one statement showed it
+function txBag(a,k){const m=new Map(); for(const x of a||[]){const y=k(x); m.set(y,(m.get(y)||0)+1)} return m}
+function txUse(m,k){const n=m.get(k)||0; if(n>0){m.set(k,n-1);return true} return false}
 function historyWithTx(){
   const T=DRAFT.tx||[], MO=DRAFT.monthly||{}; if(!T.length&&!Object.values(MO).some(r=>r&&r.length))return null;
   const H=HS?JSON.parse(JSON.stringify(HS)):{accounts:[],depIlsNow:0,monthly:[]}; H.accounts=H.accounts||[]; let added=0, months=0; const flows=[];
@@ -14430,19 +14435,19 @@ function historyWithTx(){
   for(const ac of acctIds()){const mine=T.filter(t=>t.acct===ac), mrows=MO[ac]||[]; if(!mine.length&&!mrows.length)continue;
     let A=H.accounts.find(x=>x.acct===ac); if(!A){A=H.accounts[H.accounts.length]={acct:ac,ccy:acctCcy(ac),trades:[],deposits:[],realizedUsd:0,divGrossUsd:0,divTaxUsd:0,source:'דוחות וצילומים שהועלו בדף'}}
     A.trades=A.trades||[]; A.deposits=A.deposits||[];
-    const tk=t=>[t.date,t.sym,+(+t.qty).toFixed(4),Math.round((+t.px||0)*100)].join('|')+(t.div&&!(+t.qty)?'|'+Math.round((+t.total||0)*100):''), have=new Set(A.trades.map(tk)), dk=d=>d.date+'|'+Math.round(+d.amount), haveD=new Set(A.deposits.map(dk));
+    const tk=t=>[t.date,t.sym,+(+t.qty).toFixed(4),Math.round((+t.px||0)*100)].join('|')+(t.div&&!(+t.qty)?'|'+Math.round((+t.total||0)*100):''), have=txBag(A.trades,tk), dk=d=>d.date+'|'+Math.round(+d.amount)+'|'+(d.ccy||A.ccy||''), haveD=txBag(A.deposits,dk), fk=x=>x.date+'|'+Math.round(+x.amount*100)+'|'+x.ccy, haveF=txBag(A.fees||[],fk);
     for(const t of mine){
       if(t.side==='buy'||t.side==='sell'||t.side==='div'){let qty=t.qty!=null?t.qty:(t.amount&&t.px?t.amount/t.px:null);
         // a dividend paid in cash: no units, its amount is what came in (kept with qty 0, so nothing counts it as a holding)
         if(!(qty>0)){if(t.side==='div'&&+t.amount>0)qty=0; else continue}
         const px=qty>0?(t.px!=null?t.px:(t.amount&&qty?t.amount/qty:0)):0;
         const r={date:t.date,sym:t.sym,qty:t.side==='sell'?-qty:qty,px:Math.round(px*10000)/10000,ccy:t.ccy}; if(t.side==='div')r.div=true; if(t.amount!=null)r.total=t.amount; if(t.fee!=null)r.fee=t.fee; if(t.side==='div'&&t.tax!=null)r.tax=t.tax;
-        if(!have.has(tk(r))){A.trades.push(r);have.add(tk(r));added++}}
-      else if(t.side==='deposit'&&t.amount>0){const d={date:t.date,amount:t.amount,ccy:t.ccy}, ils=t.ccy==='USD'?t.amount*dayFx(t.date):t.amount; if(!haveD.has(dk(d))){A.deposits.push(d);haveD.add(dk(d));added++;H.depIlsNow=Math.round(((+H.depIlsNow||0)+ils)*100)/100;flows.push({acct:ac,date:t.date,ils})}}
+        if(!txUse(have,tk(r))){A.trades.push(r);added++}}
+      else if(t.side==='deposit'&&t.amount>0){const d={date:t.date,amount:t.amount,ccy:t.ccy}, ils=t.ccy==='USD'?t.amount*dayFx(t.date):t.amount; if(!txUse(haveD,dk(d))){A.deposits.push(d);added++;H.depIlsNow=Math.round(((+H.depIlsNow||0)+ils)*100)/100;flows.push({acct:ac,date:t.date,ils})}}
       // a withdrawal comes off the money put in (inDep: already taken off depIlsNow)
-      else if(t.side==='withdraw'&&t.amount>0){const d={date:t.date,amount:-t.amount,ccy:t.ccy,inDep:true}, ils=t.ccy==='USD'?t.amount*dayFx(t.date):t.amount; if(!haveD.has(dk(d))){A.deposits.push(d);haveD.add(dk(d));added++;H.depIlsNow=Math.round(((+H.depIlsNow||0)-ils)*100)/100;flows.push({acct:ac,date:t.date,ils:-ils})}}
+      else if(t.side==='withdraw'&&t.amount>0){const d={date:t.date,amount:-t.amount,ccy:t.ccy,inDep:true}, ils=t.ccy==='USD'?t.amount*dayFx(t.date):t.amount; if(!txUse(haveD,dk(d))){A.deposits.push(d);added++;H.depIlsNow=Math.round(((+H.depIlsNow||0)-ils)*100)/100;flows.push({acct:ac,date:t.date,ils:-ils})}}
       // a fee row is kept as a record, once, so reading the same statement again does not count it twice
-      else if(t.side==='fee'&&t.amount>0){A.fees=A.fees||[]; const f={date:t.date,amount:t.amount,ccy:t.ccy==='USD'?'USD':'ILS'}, fk=x=>x.date+'|'+Math.round(+x.amount*100)+'|'+x.ccy; if(!A.fees.some(x=>fk(x)===fk(f))){A.fees.push(f);added++}}
+      else if(t.side==='fee'&&t.amount>0){A.fees=A.fees||[]; const f={date:t.date,amount:t.amount,ccy:t.ccy==='USD'?'USD':'ILS'}; if(!txUse(haveF,fk(f))){A.fees.push(f);added++}}
       // a currency conversion is kept as a record: it is not money in or out (a later read that shows the amount received
       // completes it)
       else if(t.side==='fx'&&t.amount>0&&t.toCcy&&t.toCcy!==t.ccy){A.fx=A.fx||[]; const f={date:t.date,amount:t.amount,ccy:t.ccy,toCcy:t.toCcy,...(t.toAmount!=null?{toAmount:t.toAmount}:{}),...(t.px!=null?{rate:t.px}:{})}, xk=x=>x.date+'|'+Math.round(+x.amount)+'|'+x.ccy+'>'+x.toCcy;
@@ -14989,8 +14994,8 @@ async function readStatement0(J){
   const rk=p=>JSON.stringify([canonSym(p.sym,p.name),String(p.name||p.sym||''),+p.qty||0,ccyOf(p),numN(p.costIls),numN(p.px),p.group||'',p.acct||'']);
   const tkey=t=>[t.date,t.side,t.sym||'',t.qty!=null?(+t.qty).toFixed(4):'',t.amount!=null?Math.round(+t.amount):'',t.side==='fx'?(t.ccy||'')+'>'+(t.toCcy||''):''].join('|'), txK=a=>a.map(tkey).sort().join(',');
   // a statement's transactions join the ones waiting to be saved for its account (none twice); the keys that were added
-  function mergeTx(ac,txs){if(!DRAFT)DRAFT=draftFromP(); const have=new Set((DRAFT.tx||[]).filter(t=>t.acct===ac).map(tkey)), added=[];
-    for(const t of txs){const k=tkey(t); if(have.has(k))continue; have.add(k); added.push(k); (DRAFT.tx=DRAFT.tx||[]).push({...t,acct:ac})} return added}
+  function mergeTx(ac,txs){if(!DRAFT)DRAFT=draftFromP(); const have=txBag((DRAFT.tx||[]).filter(t=>t.acct===ac),tkey), added=[];
+    for(const t of txs){const k=tkey(t); if(txUse(have,k))continue; added.push(k); (DRAFT.tx=DRAFT.tx||[]).push({...t,acct:ac})} return added}
   const isoOf=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v)?v:null;
   // deposits and withdrawals waiting to be saved that came after a statement's date: its cash does not have them yet
   function reflow(ac){const asOf=(DRAFT.asOf||{})[ac], c=DRAFT.cash[ac]; if(!asOf||!c)return; const put=(k,v)=>{c[k]=Math.round((+c[k]+v)*100)/100};
@@ -22149,6 +22154,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-16.18',at:'2026-12-16',k:'fix',t:'שתי הפקדות או קניות זהות באותו יום',d:'כשבדוח יש שתי הפקדות באותו סכום ובאותו יום, או שתי קניות זהות, האתר שומר עכשיו את שתיהן. קודם הוא שמר רק אחת, וההפקדות והאחזקות יצאו קטנות מדי. דוח שמועלה שוב עדיין לא מוסיף כלום.',go:'mine'},
   {v:'2026-12-16.17',at:'2026-12-16',k:'add',t:'איורים במסכים הריקים',d:'במקומות שעוד אין בהם כלום (אין תיק, אין כתבות שמורות, אין דיבידנדים, מחכים לריצת הלילה) יש עכשיו איור קטן במקום שורה יבשה. גם כשמגיעים ליעד, כשכל הקבוצות ביעד וביום שנועלים חודש בתוכנית.',go:'plan'},
   {v:'2026-12-16.16',at:'2026-12-16',k:'fix',t:'הפקדה דולרית ישנה בשער של היום שלה',d:'הפקדה בדולרים מדוח ישן, מלפני שהתחלת להשתמש באתר, נספרת עכשיו בשקלים לפי שער הדולר של יום ההפקדה, ולא לפי השער של היום. קודם, כשהדולר ירד מאז, ההפקדה נראתה קטנה מדי והרווח מול ההפקדות נראה גדול ממה שהוא באמת.',go:'mine'},
   {v:'2026-12-16.15',at:'2026-12-16',k:'change',t:'הדירוג "מה מתאים לתיק" חזר',d:'המניות והקרנות שמדורגות לפי כמה הן מתאימות לתיק שלך חזרו למסך המעקב ולמחקר, וצ׳יקו שוב עונה מתוך הדירוג. זה דירוג לפי הכללים שלך, לא המלצה.',go:'watch'},
