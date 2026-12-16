@@ -303,13 +303,21 @@ export async function boot(){
   // 15.12 (the audit): the user's own four documents are saved with the version they were read at, one save of a document at a
   // time; the server refuses a save made from an older version (409), and the page then reads the document again
   const VER=new Map(), WQ=new Map(), VERP=/(^|\/)(portfolio|plan|history|settings)(\/main)?$/;
-  const saw=(p,r)=>{if(r&&r.updatedAt&&VERP.test(p)&&!(VER.get(p)>r.updatedAt))VER.set(p,r.updatedAt); return r};
-  const wrote=(p,r)=>{if(r&&r.updatedAt&&VERP.test(p))VER.set(p,r.updatedAt)};
+  // 16.12: the settings are also written by the page itself (the open screen, the map's view), so two open devices met a
+  // refusal on every such save, and the page was opened again for nothing. A refused save of the settings is joined instead:
+  // only the keys this page changed since it last read them are put on what is saved now (KEPT holds that last reading)
+  const KEPT=new Map(), SETP=/(^|\/)settings(\/main)?$/, js=x=>JSON.stringify(x===undefined?null:x);
+  const saw=(p,r)=>{if(r&&r.updatedAt&&VERP.test(p)&&!(VER.get(p)>r.updatedAt)){VER.set(p,r.updatedAt); if(SETP.test(p))KEPT.set(p,js(r.data||{}))} return r};
+  const wrote=(p,r,d)=>{if(r&&r.updatedAt&&VERP.test(p)){VER.set(p,r.updatedAt); if(d&&SETP.test(p))KEPT.set(p,js(d))}};
+  const put=(p,d)=>{const b=VER.get(p); return call('PUT','/db/doc?path='+enc(p)+(b?'&base='+enc(b):''),d)};
+  const join=async(p,d)=>{const old=JSON.parse(KEPT.get(p)||'{}'), cur=await call('GET','/db/doc?path='+enc(p)), m={...((cur&&cur.data)||{})}; VER.set(p,cur&&cur.updatedAt);
+    for(const k of new Set([...Object.keys(old),...Object.keys(d||{})]))if(js(old[k])!==js(d[k])){if(d[k]===undefined)delete m[k]; else m[k]=d[k]}
+    wrote(p,await put(p,m),m)};
   const inTurn=(p,f)=>{const pr=(WQ.get(p)||Promise.resolve()).then(f,f); WQ.set(p,pr); return pr};
   const docRef=p=>{const id=p.slice(p.lastIndexOf('/')+1); return {
     id, path:p,
     get:async()=>snap(id,saw(p,(await pref(p))||await read(p))),
-    set:d=>inTurn(p,async()=>{const b=VER.get(p); try{wrote(p,await call('PUT','/db/doc?path='+enc(p)+(b?'&base='+enc(b):''),d))}catch(e){if(e&&e.code==='conflict')for(const f of (DOC_L.get(p)||[]))f(); throw e}}),
+    set:d=>inTurn(p,async()=>{try{wrote(p,await put(p,d),d)}catch(e){if(!(e&&e.code==='conflict'))throw e; let ok=false; if(SETP.test(p))try{await join(p,d); ok=true}catch(x){} for(const f of (DOC_L.get(p)||[]))f(); if(!ok)throw e}}),
     update:d=>inTurn(p,async()=>{wrote(p,await call('PATCH','/db/doc?path='+enc(p),d))}),
     delete:async()=>{await call('DELETE','/db/doc?path='+enc(p))},
     onSnapshot:(cb,onErr)=>{let live=true, seq=0, tries=0; const load=async()=>{const n=++seq; try{const r=saw(p,(n===1&&await pref(p))||await read(p)); tries=0; if(live&&n===seq){tell(p,true);cb(snap(id,r))}}catch(e){if(live&&n===seq){tell(p,false,e); if(onErr)onErr(e); retry(e,tries++,load,()=>live)}}};

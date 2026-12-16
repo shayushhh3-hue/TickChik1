@@ -675,7 +675,9 @@ test('31.10 the news that explains, follows and teaches: the story behind the he
       const r=pulseUpdate(store,u,{}); const a=r.doc.items.find(x=>x.ev==='fed-hold'); assert.ok(a&&a.followedEv&&a.lv==='upd','a followed event alerts a person without a portfolio: '+JSON.stringify(r.doc.items.map(x=>x.k))); assert.match(a.lvWhy,/לעקוב/);
       store.deleteDoc(`data/users/${u.id}/newsst`); store.deleteDoc(`data/users/${u.id}/pulse`)}
     // stop following: it stays below, and can be followed again
-    await pg.evaluate(()=>document.querySelector('#newsFeed .ev-f [data-evfol]').click()); await pg.waitForTimeout(1300);
+    await pg.evaluate(()=>document.querySelector('#newsFeed .ev-f [data-evfol]').click());
+    // 16.12: the save reached the server 0.9 to 1.5 s after the click (measured), so a fixed 1.3 s failed now and then: wait for it, up to 6 s
+    for(let i=0;i<60&&!((store.getDoc('news/state').data.follow||{})['nvda-q3-report']||{}).off;i++)await pg.waitForTimeout(100); await pg.waitForTimeout(300);
     assert.ok((store.getDoc('news/state').data.follow||{})['nvda-q3-report'].off,'stopped, kept'); assert.match(await pg.evaluate(()=>document.getElementById('newsFeed').innerText),/הפסקת לעקוב/);
     const ov=await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1); assert.ok(ov,'no sideways scroll on a phone');
     assert.deepEqual(pg.errs,[]);
