@@ -4,7 +4,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Store} from '../server/store.js';
-import {anchorDay, arPath, durationOf, halfLife, patOf, cleanPat, cleanWho, modelBook, patBacktest, patSizeTest, attachOf, durOf, patStatOf, srcKindOf, volOf, PATTERNS, PAT_HE} from '../server/evmodel.js';
+import {anchorDay, arPath, durationOf, halfLife, patOf, cleanPat, cleanWho, modelBook, patBacktest, patSizeTest, attachOf, durOf, patStatOf, patEndTest, endHe, srcKindOf, volOf, PATTERNS, PAT_HE} from '../server/evmodel.js';
 import {intraMove, intraTask, intraKey, INTRA_DOC} from '../server/intraday.js';
 import {cleanX, newsPrompt, newsArchive, arcOutcomes, newsScore, ARC} from '../server/newsx.js';
 
@@ -242,4 +242,19 @@ test("14.12 Tel Aviv's history of events: Maya's reports into cases of their own
   const s2=new Store(':memory:'); s2.setDoc('research/ilsyms',{stocks:[['AAA','א','א','',111]]}); let n=0;
   const st4=await ilhistTask(s2,{...o,fetch:async()=>{n++; return {ok:false,status:403}}}); assert.equal(n,1,'a refusal stops the run'); assert.match(st4.first,/Maya HTTP 403/); assert.equal(s2.getDoc(IL_DOC).data.cur['earn:ת930|137'].off,0);
   assert.equal(ilCases([['2030-01-01T10:00','legal']],{d:D,c:share},{d:D,c:D.map(()=>2000)}).length,0,'no close on or after the day');
+});
+
+test('16.12 when an event ends: the move to a year after, a share that keeps drifting, the pattern\'s measured end', ()=>{
+  // a jump on day 30, then a quiet half a percent a day the same way: the loud day is over, the drift is not
+  const m={[days[30]]:6}; for(let i=31;i<80;i++)m[days[i]]=0.5; const C=series(m), P=arPath(C,flat,days[30]);
+  const d=durationOf(P); assert.equal(d.state,'drift'); assert.equal(d.react,1); assert.match(durOf(null,null,C,flat,days[30]).he,/ממשיכה לזוז באותו כיוון/);
+  assert.equal(durationOf(arPath(series({[days[30]]:6}),flat,days[30])).state,'done','no drift after: done as before');
+  const F=arPath(C,flat,days[10],{far:true}); assert.equal(F.lc.length,2,'40 and 60 days after; 120 is beyond the closes'); assert.equal(arPath(C,flat,days[10]).lc,undefined);
+  // 100 cases of a pattern that goes on for ten days the way of its day, and 100 of one that stops on its day
+  const day=i=>new Date(Date.parse('2016-01-04T12:00:00Z')+i*3*864e5).toISOString().slice(0,10), mk=(p,i,go)=>{const s=i%2?1:-1, n=(i%3-1)*0.1, ar=[3*s];
+    for(let k=1;k<=20;k++)ar.push((go&&k<=10?s*0.3:0)+n); const c20=ar.reduce((a,b)=>a+b,0); return {p,d:day(i),sd:1,ar,lc:[0,1,2,3].map(j=>c20+((i+j)%3-1)*0.2)}};
+  const Z=[]; for(let i=0;i<100;i++){Z.push(mk('agreement',i,true)); Z.push(mk('layoffs',i+100,false))}
+  const E=patEndTest(Z); assert.equal(E.pats.agreement.d,10,'the move added up to day 10, not after'); assert.ok(!E.pats.agreement.lng&&!E.pats.agreement.rev);
+  assert.equal(E.pats.layoffs.d,0,'nothing added after the day'); assert.equal(E.pats.agreement.upto,250);
+  assert.match(endHe({d:10,n:100}),/נגמרת בדרך כלל אחרי כ-10 ימי מסחר/); assert.match(endHe({d:250,n:9,lng:true}),/עדיין זזה/);
 });

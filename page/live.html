@@ -18514,7 +18514,9 @@ const nsSay=v=>v>=57?'המודל צודק ברוב הפעמים.':v>=53?'המו�
 // month in percent; the history of the companies' filings and the Fed's rates (server/evhist.js) beside the site's readings
 function nsPats(D){const P=Object.entries((D&&D.pats)||{}).map(([k,s])=>({k,...s})).filter(s=>s.ar1!=null); if(!P.length)return '';
   const pc=v=>v==null?'—':`<b class="n ${v>0?'up':v<0?'down':''}" dir="ltr">${v>0?'+':''}${(+v).toFixed(1)}%</b>`;
-  const li=s=>`<li><span class="ns-pn">${esc(s.he||s.k)}</span><span class="ns-pv">ביום ${pc(s.ar1)} · בחודש ${pc(s.car20)} · ${Number(s.n).toLocaleString('en-US')} פעמים${s.wide?' · המדד עצמו':''}</span></li>`;
+  // 16.12 (the owner: "מתי כל אירוע נגמר בגרף"): the last day the move still went on beyond chance, over the pattern's past cases
+  const endT=e=>!e?'':e.lng?` · עדיין נמשך אחרי ${e.d} ימי מסחר`:e.d?` · נגמר אחרי כ-${e.d} ימי מסחר`:' · נגמר ביום האירוע';
+  const li=s=>`<li><span class="ns-pn">${esc(s.he||s.k)}</span><span class="ns-pv">ביום ${pc(s.ar1)} · בחודש ${pc(s.car20)} · ${Number(s.n).toLocaleString('en-US')} פעמים${s.wide?' · המדד עצמו':''}${endT(s.end)}</span></li>`;
   const G=[['neg','אירועים רעים',(a,b)=>a.ar1-b.ar1],['pos','אירועים טובים',(a,b)=>b.ar1-a.ar1],['mix','תלוי באירוע',(a,b)=>Math.abs(b.ar1)-Math.abs(a.ar1)]]
     .map(([d,h,o])=>{const L=P.filter(s=>(s.dir||'mix')===d).sort(o); return L.length?`<details class="ns-how"><summary>${h} (${L.length})</summary><ul class="ns-by ns-pat">${L.map(li).join('')}</ul></details>`:''}).join('');
   return `<h3 class="ns-h">תבניות שחוזרות</h3><p class="ns-so">בממוצע, כמה המניה זזה מעבר לשוק (<bdi>S&amp;P 500</bdi>) ביום האירוע ובחודש המסחר שמתחיל בו. מדיווחי החברות ל-SEC מאז 2016 (400 הגדולות בארה״ב, ואירועים נדירים גם מחברות קטנות), מהחלטות הריבית של הפד מאז 1982 ומהידיעות שהאתר קרא. שורות שמתחילות ב"ת״א": מדיווחי מאיה של חברות ת״א 125 ו-SME60, מול מדד ת״א 125. חברות שכבר לא נסחרות לא נכללות: אין להן מחירים ממקור חינמי. עובדות עבר, לא תחזית.</p>${G}`}
@@ -22142,6 +22144,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-16.14',at:'2026-12-16',k:'add',t:'מתי כל אירוע נגמר',d:'ב"תבניות שחוזרות" כתוב עכשיו ליד כל סוג אירוע כמה ימי מסחר המניה המשיכה לזוז בגללו, עד שנה אחרי. במגה אירוע שהמניה ממשיכה לזוז בו לאט באותו כיוון, הניתוח של הידיעה אומר שההשפעה עוד לא נגמרה.',go:'news'},
   {v:'2026-12-16.13',at:'2026-12-16',k:'change',t:'הדירוג "מה מתאים לתיק" הושהה',d:'עד שעורך דין יבדוק אותו, האתר לא מדרג ניירות וקרנות בשמם לפי כמה הם מתאימים לתיק. במסך המעקב מופיעים רק הניירות שסימנת, ובמחקר אין קישור לדירוג. צ׳יקו מסביר מה חסר בתיק לפי קבוצות ויעדים, בלי לנקוב בשמות ניירות.',go:'watch'},
   {v:'2026-12-16.12',at:'2026-12-16',k:'change',t:'מספר רווח אחד בכרטיס הבית',d:'בכרטיס "שווי התיק" הרווח הראשי הוא "רווח מול עלות". השורה שמתחת לגרף נשארת, אבל עכשיו היא שורת הסבר על הגרף: בצבע הטקסט ובלי אחוז, כדי שלא ייראו שני מספרי רווח שונים זה ליד זה.',go:'ov'},
   {v:'2026-12-16.11',at:'2026-12-16',k:'fix',t:'שלושה תיקונים קטנים מהביקורת',d:'בלוח הציונים של מודל החדשות כתוב עכשיו ליד כל אחוז על כמה ידיעות הוא מבוסס. למי שעוד לא הוסיף תיק: במסך "בקרה וסיכון" כתוב שהבדיקה תופיע אחרי הוספת התיק (במקום "ממתין"), והתיבה הריקה מתחת למסך הפתיחה הוסרה.',go:'news'},

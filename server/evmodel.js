@@ -96,7 +96,11 @@ export function anchorDay(iso,il=false){
 // the benchmark did not trade that day), `sd` the spread of the same over the days before (the asset's usual day), and
 // `vr[k]` the volume against the twenty days before ----
 const r2=v=>Math.round(v*100)/100;
-export function arPath(C,B,day,{pre=60,post=20}={}){
+// 16.12 (the owner: "צריך להבין מתי כל אירוע נגמר בגרף, מגה אירוע יכול להיות שממשיך הרבה מאוד זמן"): with `far`, `lc` is the
+// abnormal move summed from the day to day 40, 60, 120 and 250 (about a year of trading; each day held within ±50%), as far
+// as the closes reach. patEndTest reads it
+export const FAR=[40,60,120,250];
+export function arPath(C,B,day,{pre=60,post=20,far=false}={}){
   if(!C||!Array.isArray(C.d)||!Array.isArray(C.c)||!day)return null; const d=C.d, c=C.c, i0=d.findIndex(x=>x>=day); if(i0<1)return null;
   const bi=B&&Array.isArray(B.d)?new Map(B.d.map((x,i)=>[x,i])):null;
   const ar=i=>{const a=+c[i-1], b=+c[i]; if(!(a>0&&b>0))return null; let r=(b/a-1)*100;
@@ -107,7 +111,10 @@ export function arPath(C,B,day,{pre=60,post=20}={}){
   let vr=null; if(Array.isArray(C.v)){const pv=C.v.slice(Math.max(0,i0-20),i0).map(Number).filter(v=>v>0); if(pv.length>=10){const av=pv.reduce((t,v)=>t+v,0)/pv.length; vr=A.map((_,k)=>+C.v[i0+k]>0?r2(C.v[i0+k]/av):null)}}
   // 14.12: the five days BEFORE the day (their abnormal returns, summed): was the news already in the price?
   const ru=P.length>=5?r2(P.slice(-5).reduce((t,v)=>t+v,0)):null;
-  return {day0:d[i0],sd:sd>0?r2(sd):null,ar:A,vr,...(ru!=null?{ru}:{})};
+  const lc=[]; if(far){let s=0, k=0, ok=true; for(const K of FAR){for(;k<=K;k++){const v=i0+k<d.length?ar(i0+k):null; if(v==null){ok=false; break} s+=Math.max(-50,Math.min(50,v))} if(!ok)break; lc.push(r2(s))}}
+  // mu: the asset's own average day before (its trend), so a share that was already rising is not "still moving" after
+  const mu=P.length>=10?r2(P.reduce((t,v)=>t+v,0)/P.length):0;
+  return {day0:d[i0],sd:sd>0?r2(sd):null,ar:A,vr,mu,...(ru!=null?{ru}:{}),...(lc.length?{lc}:{})};
 }
 // how long the effect lasted for this asset: a day is "on" while the abnormal return is beyond one and a half of the
 // asset's usual day, or the volume beyond one and a half of its usual. The effect ends at the last such day before two
@@ -117,8 +124,13 @@ export function durationOf(P,{k=1.5}={}){
   if(!P||!P.ar.length)return {state:'wait'}; if(!(P.sd>0))return {state:'none'};
   const on=i=>Math.abs(P.ar[i])>=k*P.sd||!!(P.vr&&P.vr[i]>=1.5), n=P.ar.length;
   if(!on(0))return {state:'quiet',days:0};
-  let last=0; for(let i=1;i<n;i++){if(on(i))last=i; else if(i-last>=2)return {state:'done',days:last+1}}
-  return {state:'on',days:n};
+  let last=0, i=1; for(;i<n;i++){if(on(i))last=i; else if(i-last>=2)break}
+  if(i>=n)return {state:'on',days:n};
+  // 16.12: `drift`: the loud days are over, but since then the share kept moving the same way beyond two of its usual
+  // spreads for that many days (beyond its own trend before), as a mega event does for weeks or months; `react`: the loud days
+  const m=n-1-last, S0=P.ar.slice(0,last+1).reduce((t,v)=>t+v,0), S1=P.ar.slice(last+1).reduce((t,v)=>t+v,0)-(P.mu||0)*m;
+  if(m>=10&&S0*S1>0&&Math.abs(S1)>=2*P.sd*Math.sqrt(m))return {state:'drift',days:n,react:last+1};
+  return {state:'done',days:last+1};
 }
 // the half-life of a pattern's abnormal move: z[k] is the average size of the abnormal return on day k in units of the
 // asset's usual day (a usual day is about 0.8). The first day (with a part of a day, by a straight line) on which the
@@ -156,16 +168,17 @@ export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='res
       if(day&&!seen.has(key)){seen.add(key); put(pat,arPath(cl(bk),null,day,{post}))}}}
   // 7.12: the history of events (server/evhist.js): cases measured the same way, from the companies' filings and the Fed
   let past=0; const PC=[]; for(const r of store.listDocs(hist))for(const c of ((r.data||{}).cases||[]))if(c&&c.p&&c.sd>0&&Array.isArray(c.ar)&&c.ar.length){put(c.p,c); PC.push(c); past++; if(!first||c.d<first)first=c.d}
+  const EN=past?patEndTest(PC):null, endOf=k=>{const e=EN&&EN.pats[k]; return e?{end:{d:e.d,n:e.n,...(e.lng?{lng:true}:{}),...(e.rev?{rev:true}:{})}}:{}};   // 16.12: how long it lasts
   const pats={}; for(const [k,L] of Object.entries(G)){if(L.length<minN)continue;
     const z=[]; for(let i=0;i<=post;i++){const W=L.filter(P=>P.ar[i]!=null); if(W.length<minN)break; z.push(r2(W.reduce((t,P)=>t+Math.abs(P.ar[i])/P.sd,0)/W.length))}
     const W5=L.filter(P=>P.ar.length>=5), W20=L.filter(P=>P.ar.length>=20), avg=(W,f)=>W.length?r2(W.reduce((t,P)=>t+f(P),0)/W.length):null, car=n=>P=>P.ar.slice(0,n).reduce((t,v)=>t+v,0);
     pats[k]={he:PAT_HE[k]||HIST_HE[k]||k,n:L.length,z0:z[0],up:Math.round(L.filter(P=>P.ar[0]>0).length/L.length*100),ar1:avg(L,P=>P.ar[0]),...(W5.length>=minN?{n5:W5.length,car5:avg(W5,car(5))}:{}),
-      ...(W20.length>=minN?{n20:W20.length,car20:avg(W20,car(20))}:{}),hl:halfLife(z.slice(0,11)),days:Math.min(10,z.length-1),wide:WIDE.has(k),...(PAT_DIR[k]?{dir:PAT_DIR[k]}:{})}}
+      ...(W20.length>=minN?{n20:W20.length,car20:avg(W20,car(20))}:{}),hl:halfLife(z.slice(0,11)),days:Math.min(10,z.length-1),wide:WIDE.has(k),...(PAT_DIR[k]?{dir:PAT_DIR[k]}:{}),...endOf(k)}}
   const att={}; for(const [k,L] of Object.entries(A))if(L.length>=minAtt)att[k]={n:L.length,z:r2(med(L))};
   // 14.12: the range eight of ten report days fell in, in the share's usual days (tested on the past below: it held 81 of 100)
   const EZ=PC.filter(c=>/^earn_/.test(c.p)).map(c=>c.ar[0]/c.sd), size=EZ.length>=200?{earn:{n:EZ.length,lo:r2(qt(EZ,0.1)),hi:r2(qt(EZ,0.9))}}:null;
   return {at:now.toISOString(),since:first||null,cases:cases+past,past,minN,pats,att,...(size?{size}:{}),...(past?{bt:{...patBacktest(PC),size:patSizeTest(PC),sur:patBacktest(PC.filter(c=>c.s),{key:c=>'earn|'+c.s+'|'+(c.ar[0]>=0?'up':'dn')}).pats,
-    pre:patBacktest(PC.filter(c=>c.ru!=null),{key:c=>c.p+'|'+runOf(c),d0:true})}}:{})};   // 14.12: the patterns tested on the past (below)
+    pre:patBacktest(PC.filter(c=>c.ru!=null),{key:c=>c.p+'|'+runOf(c),d0:true}),end:EN}}:{})};   // 14.12: the patterns tested on the past (below)
 }
 
 // ---- 14.12 (the owner: "צריך לבחון את המודל על העתיד ולהבין אם הוא מדייק"): the patterns tested on the past, walking
@@ -235,6 +248,32 @@ export function patSizeTest(cases,{minN=20}={}){
     out[p]={n:T.length,x:r2(qt(T.map(r=>r.x),0.5)/NORM_MED),big:Math.round(T.filter(r=>r.x>2).length/T.length*100),cover:Math.round(T.filter(r=>r.in).length/T.length*100),gain:Math.round((1-s(r=>r.e)/s(r=>r.e0))*100),...(F.length>=minN?{x5:r2(qt(F,0.5)/NORM_MED)}:{})}}
   return out}
 
+// ---- 16.12 (the owner: "צריך להבין מתי כל אירוע נגמר בגרף"): how long a pattern's move goes on, measured, up to a year of
+// trading. The move of each case is signed by its own day (a rise on the day is +), and summed to day 1, 2, 3, 5, 10, 20, 40,
+// 60, 120 and 250; each stretch between two of those (the move added in it) is tested over the pattern's cases, less what
+// any event of the same group added in that stretch (today's largest companies drift up after any day; the index rises in
+// most months). The event "ended" after the last stretch that still added beyond chance (the same Bonferroni bar as above,
+// over all the stretches of all the patterns); `lng`: the last stretch measured still added, so it goes on beyond it;
+// `rev`: what it added after the day was against the day's move (it gave back); `car`: the move by the end, signed by the
+// day, in %. A single case cannot say this (a year of a share's usual days hides any drift); a pattern's hundreds can
+export const END_K=[0,1,2,3,5,10,20,...FAR];
+const carK=(c,k)=>{if(k<=20)return c.ar.length>k?c.ar.slice(0,k+1).reduce((a,b)=>a+b,0):null; const v=c.lc?c.lc[FAR.indexOf(k)]:null; return v==null?null:v};
+export function patEndTest(cases,{minN=30}={}){
+  const G={}; for(const c of cases||[])if(c&&c.p&&/^\d{4}-\d\d-\d\d$/.test(c.d||'')&&Array.isArray(c.ar)&&c.ar.length&&c.ar[0])(G[c.p]=G[c.p]||[]).push(c);
+  const grp=p=>/^rate_/.test(p)?'fed':/^il_/.test(p)?'il':'us', base={};
+  for(const [p,L] of Object.entries(G))for(const c of L)for(let j=1;j<END_K.length;j++){const a=carK(c,END_K[j-1]), b=carK(c,END_K[j]); if(a==null||b==null)break; const B=base[grp(p)+j]=base[grp(p)+j]||[0,0]; B[0]+=b-a; B[1]++}
+  const S={}; let tests=0;
+  for(const [p,L] of Object.entries(G)){if(L.length<minN)continue; const R=[];
+    for(let j=1;j<END_K.length;j++){const B=base[grp(p)+j], g=[], D=[], car=[];
+      for(const c of L){const a=carK(c,END_K[j-1]), b=carK(c,END_K[j]); if(a==null||b==null)continue; const s=c.ar[0]>0?1:-1; g.push(s*(b-a-B[0]/B[1])); D.push(c.d); car.push(s*b)}
+      if(g.length<minN)break; const st=mst(g,D); tests++; R.push({k:END_K[j],n:st.n,add:r2(st.m),t:r2(st.t),car:r2(car.reduce((x,y)=>x+y,0)/car.length)})}
+    if(R.length)S[p]={n:L.length,R}}
+  const bar=tests?r2(zOf(0.05/tests)):null, pats={};
+  for(const [p,{n,R}] of Object.entries(S)){const i=R.map(r=>Math.abs(r.t)>=bar).lastIndexOf(true), e=i<0?null:R[i], add=R.slice(0,i+1).filter(r=>Math.abs(r.t)>=bar).reduce((t,r)=>t+r.add,0);
+    pats[p]={n,d:e?e.k:0,lng:i>=0&&i===R.length-1,...(add<0?{rev:true}:{}),car:e?e.car:r2(L0(G[p])),upto:R[R.length-1].k,R}}
+  return {tests,bar,pats}}
+const L0=L=>L.reduce((t,c)=>t+Math.abs(c.ar[0]),0)/L.length;
+
 // ---- one event against one asset, for the page: the attachment and the duration, each said with what it rests on ----
 const lvOf=z=>z>=2?'strong':z>=1.2?'mid':'weak';
 export function attachOf(book,sym,{who=[],how='direct',rel='direct',s=1}={}){
@@ -245,9 +284,12 @@ export function attachOf(book,sym,{who=[],how='direct',rel='direct',s=1}={}){
   return {lv:rel==='direct'?'strong':s>=2?'mid':'weak',by:'rule',why:'לפי סוג הקשר; עוד אין מספיק אירועים קודמים למדידה'};
 }
 const daysHe=n=>n===1?'יום מסחר אחד':`${n} ימי מסחר`;
+export const endHe=e=>!e?'':e.lng?`בתבנית הזו המניה עדיין זזה מעבר לרגיל גם אחרי ${daysHe(e.d)} (${e.n} אירועים קודמים)`
+  :e.d===0?`בתבנית הזו ההשפעה נגמרת בדרך כלל ביום האירוע עצמו (${e.n} אירועים קודמים)`:`בתבנית הזו ההשפעה נגמרת בדרך כלל אחרי כ-${daysHe(e.d)} (${e.n} אירועים קודמים)`;
 export function durOf(book,pat,C,B,day){
-  const P=arPath(C,B,day), d=durationOf(P), ps=pat&&book&&book.pats?book.pats[pat]:null;
-  const he=d.state==='done'?`דעכה אחרי ${daysHe(d.days)}`:d.state==='on'?(d.days>=21?'נמשכת יותר מחודש מסחר':`עדיין פעילה (${daysHe(d.days)} עד כה)`):d.state==='quiet'?'לא נראתה תגובה חריגה':'עוד לא נמדד';
-  const typ=ps&&ps.hl!=null?`בתבנית הזו התגובה נחלשת בחצי אחרי ${ps.hl<1?'פחות מיום מסחר':'כ-'+daysHe(Math.round(ps.hl))} (${ps.n} אירועים קודמים)`:'';
+  const P=arPath(C,B,day,{post:250}), d=durationOf(P), ps=patStatOf(book,pat);
+  const he=d.state==='done'?`דעכה אחרי ${daysHe(d.days)}`:d.state==='drift'?`התגובה החריפה דעכה אחרי ${daysHe(d.react)}, אבל המניה ממשיכה לזוז באותו כיוון (${daysHe(d.days)} עד כה)`
+    :d.state==='on'?(d.days>=251?'נמשכת יותר משנת מסחר':`עדיין פעילה (${daysHe(d.days)} עד כה)`):d.state==='quiet'?'לא נראתה תגובה חריגה':'עוד לא נמדד';
+  const typ=ps&&ps.end?endHe(ps.end):ps&&ps.hl!=null?`בתבנית הזו התגובה נחלשת בחצי אחרי ${ps.hl<1?'פחות מיום מסחר':'כ-'+daysHe(Math.round(ps.hl))} (${ps.n} אירועים קודמים)`:'';
   return {state:d.state,days:d.days==null?null:d.days,he,typ,...(P&&P.sd?{z0:P.ar.length?r2(Math.abs(P.ar[0])/P.sd):null,day0:P.day0}:{})};
 }

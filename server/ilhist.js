@@ -49,9 +49,9 @@ export function ilCases(rows,C,B){
   const out=[], seen=new Set();
   for(const [t,pat] of (rows||[]).slice().sort((a,b)=>a[0]<b[0]?-1:1)){let day=String(t).slice(0,10); if(!/^\d{4}-\d\d-\d\d$/.test(day))continue;
     if(String(t).slice(11,16)>='17:25')day=new Date(Date.parse(day+'T12:00:00Z')+DAY).toISOString().slice(0,10);
-    const P=arPath(C,B,day); if(!P||!(P.sd>0)||P.sd>15||!P.ar.length||Date.parse(P.day0)-Date.parse(day)>7*DAY)continue;
+    const P=arPath(C,B,day,{far:true}); if(!P||!(P.sd>0)||P.sd>15||!P.ar.length||Date.parse(P.day0)-Date.parse(day)>7*DAY)continue;
     const p='il_'+(pat==='earn'?(P.ar[0]>=0?'earn_up':'earn_down'):pat), k=(pat==='earn'?'earn':p)+'|'+P.day0; if(seen.has(k))continue; seen.add(k);
-    out.push({p,d:P.day0,sd:P.sd,ar:P.ar.map(v=>Math.max(-50,Math.min(50,v))),...(P.ru!=null?{ru:P.ru}:{})})}
+    out.push({p,d:P.day0,sd:P.sd,ar:P.ar.map(v=>Math.max(-50,Math.min(50,v))),...(P.ru!=null?{ru:P.ru}:{}),...(P.lc?{lc:P.lc}:{})})}
   return out}
 
 export async function ilhistTask(store,{fetch:f=globalThis.fetch,now=new Date(),log=()=>{},per=40,pause=600,budgetMs=6*60e3,refreshDays=30,mayaPause=1500}={}){
