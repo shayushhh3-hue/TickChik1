@@ -2605,7 +2605,11 @@ test('the home chart: the value over months, a range to choose, a cursor that re
       assert.equal(await pg.evaluate(()=>document.querySelector('[data-wr="0"]').getAttribute('aria-pressed')),'true')}
     else assert.match(r0,/^מאז /,'no range buttons, and the line says since when');
     const box=await (await pg.$('#wChS')).boundingBox(); await pg.mouse.move(box.x+box.width*0.15,box.y+box.height/2,{steps:3}); await pg.waitForTimeout(150);
-    const r1=await pg.evaluate(()=>document.getElementById('wChR').textContent); assert.match(r1,/: ₪[\d,]+ · מאז \u200e?[+−-]₪/,'the cursor reads a point: '+r1);
+    const r1=await pg.evaluate(()=>document.getElementById('wChR').textContent); assert.match(r1,/: ₪[\d,]+ · מאז [▲▼] ₪[\d,]+/,'the cursor reads a point: '+r1);
+    // 16.12 (the court, T-11): the first point reads the same change as the line about the whole range: without the deposits made since, and says so
+    await pg.mouse.move(0,0); await pg.waitForTimeout(150); const s0=await pg.evaluate(()=>document.getElementById('wChR').textContent);
+    await pg.mouse.move(box.x+1,box.y+box.height/2,{steps:2}); await pg.waitForTimeout(150); const s1=await pg.evaluate(()=>document.getElementById('wChR').textContent), num=x=>(x.match(/[▲▼] ₪([\d,]+)/)||[])[1];
+    assert.ok(num(s0)&&num(s0)===num(s1)&&/ · מאז /.test(s1)&&(!/מעבר להפקדות/.test(s0)||/מעבר להפקדות/.test(s1)),'the first point as the whole range: '+s0+' | '+s1);
     await pg.focus('#wChS'); await pg.keyboard.press('ArrowRight'); assert.match(await pg.evaluate(()=>document.getElementById('wChR').textContent),/: ₪[\d,]+/);
     if(process.env.SHOT)await (await pg.$('#hero .worth')).screenshot({path:process.env.SHOT});
     assert.deepEqual(pg.errs,[]);
@@ -3875,7 +3879,7 @@ test('11.11 the home on a phone as tiles ("לוח פסיפס", the owner\'s choi
     {const [h,...o]=r.tabs; assert.ok(r.tabsTop<24&&h&&h.t==='סקירה'&&h.here&&o.length===1&&o.every(x=>!x.here&&x.bg===o[0].bg&&x.ink===o[0].ink)&&h.bg!==o[0].bg,'the views at the top of the card, as pills: '+JSON.stringify(r))}
     assert.ok(r.top>=0&&r.top<70&&r.right<40,'the value under them, at the right: '+JSON.stringify(r)); assert.ok(r.under,'the figures under the value, over the chart');
     // 17.11 (the owner): the profit against the cost on a line of its own, right under the value; today and the week under it
-    assert.match(r.kpis[0],/^רווח (מול עלות|על \d+ מתוך \d+ ניירות)$/); assert.match(r.kpis[1],/^(היום|\S+ \d+\.\d+)$/); assert.match(r.kpis[2],/^(שבוע|30 יום|ב-\d+ ימים|מאז \d+\.\d+(\.\d+)?)$/);
+    assert.match(r.kpis[0],/^רווח (מול עלות|על \d+ מתוך \d+ ניירות)$/); assert.match(r.kpis[1],/^(היום|\S+ \d+\.\d+)$/); assert.equal(r.kpis.length,2,'16.12 (the court, T-11): no week figure, one coloured profit figure: '+r.kpis);
     assert.deepEqual([r.mix,r.mon],[false,false],'11.11 (the owner): no ring of the split ("פיזור" in the card goes there) and no chip of the days beside "שווי התיק"');
     assert.match(r.ck,/^(לבדוק · .+|אין מה לבדוק\..*)/,'one thing to check, or none: '+r.ck); assert.ok(r.go&&r.go.anav,'it leads somewhere');
     assert.equal(r.small,0,'every tile and button at least 44px tall'); assert.equal(r.gap,12,'12px under the card'); assert.equal(r.ox,false);

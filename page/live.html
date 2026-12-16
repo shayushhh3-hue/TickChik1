@@ -5247,7 +5247,6 @@ body.home-clean[data-page="overview"] #holdSec .sec-v{display:none}
   html body.home-clean[data-page="overview"] .worth .wgrid .wv.wv>#kKpis{order:1} html body.home-clean[data-page="overview"] .worth .wgrid .wv.wv>#kPnlK{order:2}
   html body.home-clean[data-page="overview"] .worth :is(#kKpis,#kPnlK).kpis:not([hidden]){display:flex!important;flex-direction:column!important;gap:6px!important;margin:0!important}
   html body.home-clean[data-page="overview"] .worth :is(#kKpis,#kPnlK) .kpi{display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;gap:2px 6px!important;width:100%;flex-basis:auto!important}
-  html body.home-clean[data-page="overview"] .worth #kKpis>.kpi:nth-child(2){display:none!important}   /* the week (or the 30 days) is not on the card */
   html body.home-clean[data-page="overview"] .worth :is(#kKpis,#kPnlK) .kpi-k{order:0!important;margin-inline-end:auto!important;font-size:14px!important;font-weight:400!important;color:var(--ink2)!important}
   html body.home-clean[data-page="overview"] .worth :is(#kKpis,#kPnlK) .kpi-s{order:1!important}
   html body.home-clean[data-page="overview"] .worth :is(#kKpis,#kPnlK) .kpi-v{order:2!important}
@@ -10065,15 +10064,7 @@ var PNLOPEN=false; document.addEventListener('toggle',e=>{const t=e.target; if(t
 function renderKpis(m){const el=$('kKpis'), pk=$('kPnlK'); if(!el)return; if(!m||!m.pos||!m.pos.length){el.hidden=true; if(pk)pk.hidden=true; return}
   const cell=(k,v,s,c)=>`<div class="kpi"><span class="kpi-k">${k}</span><span class="kpi-v n ${c||''}">${v}</span>${s?`<span class="kpi-s n ${c||''}">${s}</span>`:''}</div>`, C=[];
   {const dk=(typeof dayShortW==='function'?dayShortW():'היום'); C.push(m.dayPct!=null?cell(dk,sgn(m.dayIls),spct(m.dayPct,2),m.dayIls>=0?'up':'down'):cell(dk,'—'))}
-  let r=null; try{r=monChipCalc(m)}catch(e){}
-  // no 30 days yet: the week, from the values the chart draws (the whole portfolio only); a dash only when neither is known
-  // the same rule as the chart's "שבוע" (wPts): the saved days, from the one just before a quarter of a month ago, to now
-  const wk=(()=>{try{if(acct!=='all')return null; const all=mAllNow(); if(!all||Math.abs((all.total||0)-(m.total||0))>1)return null;
-    const L=(TP||[]).filter(p=>+p.val>0&&isFinite(+p.val)); if(L.length<2)return null; const from=Date.now()-0.25*30.44*864e5, i=L.findIndex(p=>p.t>=from); if(i<0)return null;
-    const a=L[Math.max(0,i-1)], z=L[L.length-1]; if(!(+a.val>0)||a===z)return null; const dp=a.dep!=null&&z.dep!=null?+z.dep-+a.dep:0, d=+z.val-+a.val-dp;
-    return {d,p:d/+a.val*100,k:Date.now()-a.t>10*864e5?'מאז '+dmy(ilDay(a.t)):'שבוע'}}catch(e){return null}})();
-  // 11.11 (the owner): today and the week under the value (the 30 days only when the week is not known, as for one account)
-  C.push(wk?cell(wk.k,sgn(wk.d),spct(wk.p),wk.d>=0?'up':'down'):r&&isFinite(r.ret)?cell(r.since?`ב-${r.days} ימים`:'30 יום',spct(r.ret,1),'',r.ret>=0?'up':'down'):'');
+  // 16.12 (the court, T-11): no week (or 30 days) figure under the value; the card's one coloured profit figure is "רווח מול עלות" (on a phone it was hidden since 1.12)
   // 11.11 (the owner): the profit against the cost always there; with no cost known, one tap to the form that fills it in
   // 17.11 (the owner): the profit against the cost on a line of its own, right under the value
   {const RZ=m.fund||m.stock?0:realizedView(), nP=(m.pos||[]).length, part=m.cost>0&&m.missingCost?`<span class="kpi-part">רק ${nP-m.missingCost} מתוך ${nP} ניירות: לשאר אין מחיר קנייה</span><button type="button" class="kpi-add" data-tab="mine">להוסיף עלויות</button>`:'',
@@ -10292,7 +10283,8 @@ function wRead(i){
   const p=P0[i], px=WCP.x(p.t), py=WCP.y(p.v); $('wChCl').setAttribute('x1',px); $('wChCl').setAttribute('x2',px); $('wChCd').setAttribute('cx',px); $('wChCd').setAttribute('cy',py);
   {const t=$('wChTt'), b=$('wChTb'); if(t&&b){t.textContent=`${wLab(p)}  ·  ${ils(p.v)}`; const w=(t.getComputedTextLength?t.getComputedTextLength():t.textContent.length*6.5)+18, bx=Math.max(WCP.L,Math.min(WCP.W-WCP.R-w,px-w/2)), by=py-34>WCP.T?py-34:py+14;
     b.setAttribute('x',bx); b.setAttribute('y',by); b.setAttribute('width',w); t.setAttribute('x',bx+w/2); t.setAttribute('y',by+11)}}
-  const ch=z.v-p.v; el.innerHTML=`${esc(wLab(p))}: <b class="n">${ils(p.v)}</b>`+(i<P0.length-1?` · מאז <span class="${ch>=0?'up':'down'} n">${sgn(ch)}</span>`:'');
+  const dp=p.dep!=null&&z.dep!=null?z.dep-p.dep:null, ch=z.v-p.v-(dp||0);   // 16.12 (the court, T-11): a deposit is not growth; in the text's colour, as the line about the whole range
+  el.innerHTML=`${esc(wLab(p))}: <b class="n">${ils(p.v)}</b>`+(i<P0.length-1?` · מאז <b>${ch>=0?'▲':'▼'} <span class="n">${ils(Math.abs(ch))}</span></b>${dp!=null&&Math.abs(dp)>=1?' מעבר להפקדות':''}`:'');
 }
 function wAt(ev){if(!WCP)return; const svg=$('wChS'), r=svg.getBoundingClientRect(), cx=((ev.touches?ev.touches[0].clientX:ev.clientX)-r.left)*(WCP.W/r.width);
   let bi=0,bd=Infinity; WCP.P.forEach((p,i)=>{const dd=Math.abs(WCP.x(p.t)-cx); if(dd<bd){bd=dd;bi=i}}); WCI=bi; wRead(bi)}
@@ -22186,6 +22178,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-16.28',at:'2026-12-16',k:'change',t:'בסקירה: מספר רווח אחד',d:'במחשב ירד המספר "מאז" שליד "רווח מול עלות" (בטלפון הוא כבר לא הופיע). בגרף, נקודה שבוחרים מראה את השינוי מאז בלי ההפקדות, כמו השורה שמעל הגרף.',go:'ov'},
   {v:'2026-12-16.27',at:'2026-12-16',k:'add',t:'ציור גם בפיזור, בבקרה ובמבט לאחור',d:'עכשיו בכל הלשוניות של "התיק שלי": בראש "פיזור" עוגה ומלבנים של החלוקה, בראש "בקרה וסיכון" מד סיכון ורשימת כללים, ובראש "מבט לאחור" שעון, ציר זמן ויומן.',go:'mix'},
   {v:'2026-12-16.26',at:'2026-12-16',k:'change',t:'מסך הפתיחה: הכפתור למעלה',d:'למי שעוד אין תיק: "הוסף תיק עכשיו" נמצא עכשיו מעל ארבעת השלבים, כך שבטלפון רואים אותו בלי לגלול. לידו נוסף "להוסיף ידנית", שפותח את ההקלדה של הניירות.',go:'ov'},
   {v:'2026-12-16.25',at:'2026-12-16',k:'change',t:'מעל כללי ברירת המחדל: "לבדיקה", לא "חריגה"',d:'כל עוד הכללים הם ברירת המחדל של הדף ולא כללים שקבעת או אישרת, נייר או קבוצה מעל הסף מסומנים "לבדיקה" ולא "חריגה" אדומה, בכל המסכים. בדף המניה כתוב "ברירת המחדל של הדף" במקום "התקרה שקבעת", ובכרטיס "דורש טיפול" הכפתור הוא "לפרטים".',go:'rules'},
