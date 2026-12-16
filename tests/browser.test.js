@@ -5734,3 +5734,23 @@ test('16.12 (the court, T-12): a new person sees the button to add a portfolio, 
   assert.equal(await pg.evaluate(()=>[document.body.dataset.page,(document.querySelector('[data-pane="mine"] section')||{dataset:{}}).dataset.add].join()),'mine,1','typing by hand opens');
   assert.deepEqual(pg.errs,[]); await ctx.close();
 });
+
+test('16.12 (the court, T-05): a save refused because the sign-in ran out waits, and is sent after signing in again in the same page; nothing typed is lost',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const J0=store.getDoc('journal/main'); store.deleteDoc('journal/main');
+  const {ctx,pg}=await open(390);
+  try{
+    await tab(pg,'history'); await pg.waitForTimeout(300); await pg.evaluate(()=>document.querySelector('[data-pane="history"] .pgrows [data-tab="journal"]').click()); await pg.waitForTimeout(500);
+    await pg.evaluate(()=>{window.__same=1; document.querySelector('#jrnBox .jrn-new').open=true});
+    await pg.fill('#jrnForm [data-j="why"]','EXPIRED-SESSION draft'); await ctx.clearCookies();
+    await pg.evaluate(()=>document.getElementById('jrnForm').requestSubmit()); await pg.waitForSelector('#tcLogin',{timeout:20000});   // the sign-in may already cover the page (another request met the 401 first)
+    // the page's other requests meet the sign-in meanwhile: it is not drawn again over what is being typed
+    await pg.fill('#tcEmail','owner@example.com'); await pg.waitForTimeout(4000); assert.equal(await pg.inputValue('#tcEmail'),'owner@example.com','the sign-in is not redrawn');
+    await pg.fill('#tcPass','owner-pass-123'); await pg.click('#tcLogin button');
+    await pg.waitForFunction(()=>!document.getElementById('tcGate'),null,{timeout:10000});
+    assert.equal(await pg.evaluate(()=>window.__same),1,'the page was not opened again');
+    let E=[]; for(let i=0;i<40&&!E.length;i++){await pg.waitForTimeout(250); E=((store.getDoc('journal/main').data||{}).entries)||[]}
+    assert.equal(E.length,1,'the entry reached the server'); assert.match(JSON.stringify(E[0]),/EXPIRED-SESSION draft/);
+    assert.equal(await pg.evaluate(()=>document.querySelectorAll('#jrnBox .jrn-e').length),1); assert.deepEqual(pg.errs,[]);
+  }finally{await ctx.close(); if(J0.exists)store.setDoc('journal/main',J0.data,{silent:true}); else store.deleteDoc('journal/main')}
+});

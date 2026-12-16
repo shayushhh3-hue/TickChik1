@@ -24,7 +24,9 @@ async function call(method,url,body,signal){
   if(r.ok)return j;
   const code=(j&&j.error&&j.error.code)||(r.status===401||r.status===403?'not_granted':r.status===429?'rate_limited':r.status===413?'too_large':r.status>=500?'upstream_error':'invalid_argument');
   const err={code,message:(j&&j.error&&j.error.message)||('HTTP '+r.status),status:r.status};
-  if(r.status===401&&url!=='/login'&&url!=='/me')setTimeout(()=>showGate('login',{err:'החיבור פג. היכנס שוב.'}),0);
+  // 16.12 (the court, T-05): the sign-in ran out in the middle of a visit. The sign-in is drawn once (a retry no longer draws it
+  // again over what is being typed), and signing in again as the same person returns to the page as it was (see held)
+  if(r.status===401&&url!=='/login'&&url!=='/me'){const back=document.activeElement; setTimeout(()=>{if(!document.getElementById('tcLogin'))showGate('login',{err:'החיבור פג. היכנס שוב.',again:back||true})},0)}
   throw err;
 }
 
@@ -157,7 +159,9 @@ function showGate(kind,x={}){
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(document.getElementById('tcEmail').value.trim()))return bad('tcEmail','כתובת המייל לא תקינה. בדוק שהקלדת אותה עד הסוף.');
       b.disabled=true;
       const cb=document.getElementById('tcCodeBox'), otp=document.getElementById('tcOtp');
-      try{const r=await call('POST','/login',{email:document.getElementById('tcEmail').value,password:document.getElementById('tcPass').value,...(cb.hidden?{}:{code:otp.value})}); if(NEXT_ADMIN&&r&&r.me&&r.me.mc){location.href='/admin';return} location.reload()}
+      try{const r=await call('POST','/login',{email:document.getElementById('tcEmail').value,password:document.getElementById('tcPass').value,...(cb.hidden?{}:{code:otp.value})}); if(NEXT_ADMIN&&r&&r.me&&r.me.mc){location.href='/admin';return}
+        if(x.again&&r&&r.me&&window.__tc&&r.me.id===window.__tc.id&&!r.me.mustChange){hideGate(); relogged(); try{x.again.focus&&x.again.focus()}catch(e){} return}   // the same person: no reload, the waiting saves go now
+        location.reload()}
       catch(e){b.disabled=false; if(e.code==='need_code'||e.code==='bad_code'){cb.hidden=false; otp.value=''; setTimeout(()=>{try{otp.focus()}catch(x){}},20)}
         if(e.code==='need_code'||e.code==='bad_code')document.getElementById('tcErr').textContent=e.message||'הכניסה לא הצליחה.'; else bad(e.code==='bad_login'?'tcPass':'tcEmail',e.message||'הכניסה לא הצליחה.')}});
     return;
@@ -263,6 +267,13 @@ function stream(){
 // the page shows a line while a document it follows has failed to load, and hides it once that document loads
 const tell=(path,ok,e)=>{try{window.dispatchEvent(new CustomEvent('tc-load',{detail:{path,ok,code:e&&e.code}}))}catch(x){}};
 const retry=(e,i,load,alive)=>{if(i>=3||!e||e.code==='not_granted'||e.code==='permission_denied'||e.code==='cancelled')return; setTimeout(()=>{if(alive())load()},[5000,20000,60000][i])};
+// 16.12 (the court, T-05): a save refused because the sign-in ran out (401) waits here until the same person signs in again in
+// this page, and is then sent; leaving the page meanwhile asks first. It used to fail, and the reload after signing in lost it
+let HELD=0, RELOG=null, RELOG_OK=null;
+const relogWait=()=>RELOG||(RELOG=new Promise(ok=>{RELOG_OK=ok}));
+function relogged(){const f=RELOG_OK; RELOG=null; RELOG_OK=null; if(f)f(); if(ES&&ES.readyState===2){ES=null; stream()}}
+const held=async f=>{try{return await f()}catch(e){if(!(e&&e.status===401))throw e; HELD++; try{await relogWait(); return await f()}finally{HELD--}}};
+addEventListener('beforeunload',e=>{if(HELD>0){e.preventDefault(); e.returnValue=''}});
 const addL=(map,k,f)=>{const s=map.get(k)||new Set(); s.add(f); map.set(k,s); return()=>{s.delete(f)}};
 
 export async function boot(){
@@ -317,8 +328,8 @@ export async function boot(){
   const docRef=p=>{const id=p.slice(p.lastIndexOf('/')+1); return {
     id, path:p,
     get:async()=>snap(id,saw(p,(await pref(p))||await read(p))),
-    set:d=>inTurn(p,async()=>{try{wrote(p,await put(p,d),d)}catch(e){if(!(e&&e.code==='conflict'))throw e; let ok=false; if(SETP.test(p))try{await join(p,d); ok=true}catch(x){} for(const f of (DOC_L.get(p)||[]))f(); if(!ok)throw e}}),
-    update:d=>inTurn(p,async()=>{wrote(p,await call('PATCH','/db/doc?path='+enc(p),d))}),
+    set:d=>inTurn(p,async()=>{try{wrote(p,await held(()=>put(p,d)),d)}catch(e){if(!(e&&e.code==='conflict'))throw e; let ok=false; if(SETP.test(p))try{await join(p,d); ok=true}catch(x){} for(const f of (DOC_L.get(p)||[]))f(); if(!ok)throw e}}),
+    update:d=>inTurn(p,async()=>{wrote(p,await held(()=>call('PATCH','/db/doc?path='+enc(p),d)))}),
     delete:async()=>{await call('DELETE','/db/doc?path='+enc(p))},
     onSnapshot:(cb,onErr)=>{let live=true, seq=0, tries=0; const load=async()=>{const n=++seq; try{const r=saw(p,(n===1&&await pref(p))||await read(p)); tries=0; if(live&&n===seq){tell(p,true);cb(snap(id,r))}}catch(e){if(live&&n===seq){tell(p,false,e); if(onErr)onErr(e); retry(e,tries++,load,()=>live)}}};
       load(); const off=addL(DOC_L,p,load); return()=>{live=false;off()}},
