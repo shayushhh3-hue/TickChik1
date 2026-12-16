@@ -233,12 +233,12 @@ test("14.12 Tel Aviv's history of events: Maya's reports into cases of their own
   const s=new Store(':memory:'), now=new Date(D[1499]+'T20:00:00Z'), o={fetch:f,now,pause:0,mayaPause:0};
   assert.equal((await ilhistTask(s,o)).companies,0,'without the exchange\'s list nothing is asked'); assert.equal(asked.length,0);
   s.setDoc('research/ilsyms',{stocks:[['AAA','א','א','',111],['BBB','ב','ב','',222]]});
-  const st=await ilhistTask(s,o); assert.equal(asked.filter(b=>b.formId!=='ת077').length,IL_GROUPS.length*2,'each kind of event for each index, once'); assert.equal(asked.filter(b=>b.formId==='ת077').length,2,'the holdings lists: once for each index'); assert.ok(asked.filter(b=>b.formId!=='ת077').every(b=>b.limit===30&&b.fromDate==='2016-01-01'&&b.groupId===2));
+  const st=await ilhistTask(s,o); assert.equal(asked.filter(b=>b.formId!=='ת077').length,IL_GROUPS.length*2,'each kind of event for each index, once'); assert.equal(asked.filter(b=>b.formId==='ת077').length,1,'the holdings lists: one question for every company, in an index or not'); assert.ok(asked.filter(b=>b.formId==='ת077').every(b=>b.itemId==null)); assert.ok(asked.filter(b=>b.formId!=='ת077').every(b=>b.limit===30&&b.fromDate==='2016-01-01'&&b.groupId===2));
   assert.equal(st.companies,1); assert.equal(st.cases,2); const doc=s.getDoc(HIST+'/TLV_AAA').data, C=doc.cases;
   assert.equal(doc.sym,'TLV:AAA'); assert.equal(C[0].p,'il_earn_up','the report filed again is not a second report'); assert.equal(C[0].d,D[1000]); assert.ok(C[0].ar[0]>5&&C[0].ru!=null);
   assert.equal(C[1].p,'il_exec_change'); assert.equal(C[1].d,D[1201],'after the close: the next session; two notices of one day are one event');
   const st2=await ilhistTask(s,o); assert.equal(asked.filter(b=>b.formId!=='ת077').length,IL_GROUPS.length*2,'a finished sweep is not asked again within the week'); assert.equal(st2.companies,0);
-  const st3=await ilhistTask(s,{...o,now:new Date(+now+8*864e5)}); assert.equal(asked.filter(b=>b.formId!=='ת077').length,IL_GROUPS.length*4); assert.equal(asked.filter(b=>b.formId==='ת077').length,2,'the holdings lists: once a month'); assert.equal(asked[asked.length-1].fromDate,D[1499],'a week later: from the day the last sweep reached'); assert.equal(st3.companies,0);
+  const st3=await ilhistTask(s,{...o,now:new Date(+now+8*864e5)}); assert.equal(asked.filter(b=>b.formId!=='ת077').length,IL_GROUPS.length*4); assert.equal(asked.filter(b=>b.formId==='ת077').length,1,'the holdings lists: once a month'); assert.equal(asked[asked.length-1].fromDate,D[1499],'a week later: from the day the last sweep reached'); assert.equal(st3.companies,0);
   const s2=new Store(':memory:'); s2.setDoc('research/ilsyms',{stocks:[['AAA','א','א','',111]]}); let n=0;
   const st4=await ilhistTask(s2,{...o,fetch:async()=>{n++; return {ok:false,status:403}}}); assert.equal(n,1,'a refusal stops the run'); assert.match(st4.first,/Maya HTTP 403/); assert.equal(s2.getDoc(IL_DOC).data.cur['earn:ת930|137'].off,0);
   assert.equal(ilCases([['2030-01-01T10:00','legal']],{d:D,c:share},{d:D,c:D.map(()=>2000)}).length,0,'no close on or after the day');
@@ -277,4 +277,26 @@ test('16.12 Tel Aviv\'s stakes: a holder of 5% or more, matched by its number at
   const html=`<p>מספר ברשם: <b>513834606</b></p>`+row(0,'520036120','3.1')+row(1,'520036120','2.4')+row(2,'012345678','40')+row(3,'520040007','34.88')+row(4,'520017450','4.9')+row(5,'513834606','9');
   assert.deepEqual(stakeOf(html),{reg:'513834606',hold:[['520036120',5.5],['520040007',34.88]]},'rows of one holder summed; a person, under 5%, the company itself: out');
   assert.deepEqual(stakeOf('<p>nothing</p>'),{reg:null,hold:[]});
+});
+
+test('16.12 Tel Aviv\'s stakes end to end: every listed company\'s list, a 30% holder by its number, each step resumed', async()=>{
+  const {ilStakes, STAKE_DOC, ILLK_DOC}=await import('../server/ilhist.js');
+  const D=[]; let t=Date.parse('2020-01-06T12:00:00Z'); while(D.length<1500){const d=new Date(t); if(d.getUTCDay()%6)D.push(d.toISOString().slice(0,10)); t+=864e5}
+  const mk=g=>{const c=[100]; for(let i=1;i<D.length;i++)c.push(c[i-1]*(1+g(i)/100)); return c}, b=i=>i%2?0.3:-0.3;
+  const chart=c=>({ok:true,status:200,json:async()=>({chart:{result:[{meta:{gmtoffset:0},timestamp:D.map(d=>Date.parse(d+'T12:00:00Z')/1000),indicators:{quote:[{close:c}]}}]}})});
+  // windows-1255: the Hebrew letters are 0xE0..0xFA
+  const enc=s=>Buffer.from([...s].map(ch=>{const c=ch.charCodeAt(0); return c>=0x5D0&&c<=0x5EA?c-0x5D0+0xE0:c}));
+  const doc=(reg,id,p)=>`<p>מספר ברשם: ${reg}</p><SPAN id=Row0Field24 STD-FieldAlias="EquityHoldingPercentage">${p}</SPAN><SPAN id=Row0Field40 STD-FieldAlias="IDNumber">${id}</SPAN>`;
+  const at=D[1400], files={'a.htm':doc('520000001','520000002','3'),'b.htm':doc('520000002','520000001','30')}; let yahoo=0, n=0;
+  const f=async(u,o)=>{n++; if(u.includes('/chart/')){if(++yahoo===1)return {ok:false,status:429}; return chart(u.includes('TA125')?D.map(()=>2000):u.includes('AAA.TA')?mk(i=>i%50===0?5:b(i)):mk(i=>i%50===0?2:b(i)))}
+    if(u.startsWith('https://mayafiles'))return {ok:true,status:200,arrayBuffer:async()=>enc(files[u.split('/').pop()])};
+    const J=[['111','a.htm'],['222','b.htm'],['999','c.htm']].map(([id,url])=>({reporterSecurityId:id,publishDate:at+'T10:00:00',attachments:[{fileType:'htm',url}]})); return {ok:true,status:200,json:async()=>J}};
+  const s=new Store(':memory:'), SYM=new Map([[111,'AAA'],[222,'BBB']]), o={fetch:f,now:new Date(D[1499]+'T20:00:00Z'),pause:0,SYM}, go=max=>ilStakes(s,{...o,max,until:Date.now()+60e3});
+  const s1=await go(1); assert.equal(s1.asked,1); assert.equal(s1.left,2,'two listed companies; the third has no share on the exchange'); assert.equal(s.getDoc(ILLK_DOC).data,null);
+  const s2=await go(10); assert.equal(s2.read,2); assert.equal(s2.left,0); assert.deepEqual(s.getDoc(STAKE_DOC).data.got['222'].hold,[['520000001',30]]);
+  assert.equal(s2.pend,1,'Yahoo refused: the pair waits for the next run'); assert.ok(s.getDoc(ILLK_DOC).data.run);
+  const s3=await go(10); assert.equal(s3.asked,0,'nothing asked of Maya again'); assert.equal(s3.pairs,1); const L=s.getDoc(ILLK_DOC).data;
+  assert.deepEqual(L.pairs.map(x=>x.slice(0,3)),[['AAA','BBB',30]],'AAA holds 30% of BBB, matched by its number; 3% is no pair'); assert.equal(L.run,undefined);
+  const own=L.lk.filter(c=>c.m==='il_ctl_own'); assert.ok(own.length>=5&&own.every(c=>c.pr==='TLV:AAA>TLV:BBB'&&c.a0>1),'a stake of 30% is control; the held one moved with the holder');
+  const s4=await go(10); assert.equal(s4.pairs,undefined,'measured this week: not again');
 });

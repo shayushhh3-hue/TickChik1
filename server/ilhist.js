@@ -54,14 +54,19 @@ export function ilCases(rows,C,B){
     out.push({p,d:P.day0,sd:P.sd,ar:P.ar.map(v=>Math.max(-50,Math.min(50,v))),...(P.ru!=null?{ru:P.ru}:{}),...(P.lc?{lc:P.lc}:{})})}
   return out}
 
-// ---- 16.12 (the owner: "תוסיף גם את ההחזקות בבורסה של תל אביב"): the stakes between Tel Aviv companies, from each company's
-// own list of its interested parties on Maya (form ת077, "מצבת החזקות בעלי עניין"). Every holder is named with its number at
-// the registrar of companies and the report's head carries the reporting company's own number, so a holder that is itself
-// one of the swept companies is matched by number, never by name. A holder of 5% or more of the equity (its rows summed)
-// and the company make a pair, measured by evhist.js linkCases against TA-125 and kept in _illk as il_own / il_held.
-// The same polite reader as the sweep: Maya's questions of one run stay within its hundred and twenty.
+// ---- 16.12 (the owner: "תוסיף גם את ההחזקות בבורסה של תל אביב", then "תוסיף גם את ההחזקות של חברות שלא במדדים"): the stakes
+// between companies of the Tel Aviv exchange, from each company's own list of its interested parties on Maya (form ת077,
+// "מצבת החזקות בעלי עניין"), for every company with a share on the exchange (research/ilsyms), in an index or not. Every
+// holder is named with its number at the registrar of companies and the report's head carries the reporting company's own
+// number, so a holder that is itself a listed company is matched by number, never by name; a private holder has no price
+// and stays out. A holder of 5% or more of the equity (its rows summed) and the company make a pair, measured by evhist.js
+// linkCases against TA-125 and kept in _illk as il_own / il_held, 20% and more apart (il_ctl_).
+// The same polite reader as the sweep: Maya's questions of one run stay within its hundred and twenty, and the list, the
+// reading and the measuring each go on in the next run from where a run stopped.
 // shortcut: each company's latest list only, the stake taken to have stood the three years before it; a pyramid that
 // changed hands earlier is measured as if it held. Read a list a year back per company if a result sits near the bar
+// shortcut: the lists are paged newest first, so one published between two runs moves the pages by one; at worst a
+// company's list is missed until next month's
 export const STAKE_DOC=HIST+'/_ilstake', ILLK_DOC=HIST+'/_illk', FILES='https://mayafiles.tase.co.il/';
 export function stakeOf(html){
   const reg=(/מספר ברשם:?\s*(\d{9})/.exec(String(html).replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' '))||[])[1]||null, rows=new Map();
@@ -70,30 +75,35 @@ export function stakeOf(html){
   return {reg,hold:Object.entries(H).filter(([id,p])=>p>=5&&id!==reg).map(([id,p])=>[id,Math.round(p*100)/100])}}
 export async function ilStakes(store,{fetch:f,now,until,pause=1500,max=60,SYM}){
   const S=store.getDoc(STAKE_DOC).data||{}; S.last=S.last||{}; S.got=S.got||{}; const st={asked:0,read:0}, H={'user-agent':UA,referer:'https://maya.tase.co.il/'}, out=()=>st.asked>=max||Date.now()>until;
-  try{if(!S.at||now-Date.parse(S.at)>30*DAY){const from=new Date(now-200*DAY).toISOString().slice(0,10), to=now.toISOString().slice(0,10);   // the lists of the last half year, once a month
-      for(const item of IL_ITEMS)for(let off=0;;off+=30){if(out())throw new Error('');
-        const r=await f(MAYA,{method:'POST',headers:{...H,accept:'application/json','content-type':'application/json','accept-language':'he-IL'},body:JSON.stringify({groupId:2,itemId:item,formId:'ת077',fromDate:from,toDate:to,limit:30,offset:off}),signal:AbortSignal.timeout(40000)}); st.asked++;
+  try{if(!S.at||now-Date.parse(S.at)>30*DAY){const q=S.q=S.q||{from:new Date(now-200*DAY).toISOString().slice(0,10),to:now.toISOString().slice(0,10),off:0};   // every company's lists of the last half year, once a month
+      for(;;){if(out())throw new Error('');
+        const r=await f(MAYA,{method:'POST',headers:{...H,accept:'application/json','content-type':'application/json','accept-language':'he-IL'},body:JSON.stringify({formId:'ת077',fromDate:q.from,toDate:q.to,limit:30,offset:q.off}),signal:AbortSignal.timeout(40000)}); st.asked++;
         if(!r.ok)throw new Error('Maya HTTP '+r.status); const J=await r.json(); if(!Array.isArray(J))throw new Error('Maya: not a list');
-        for(const x of J){const id=+(x&&x.reporterSecurityId), u=(((x&&x.attachments)||[]).find(a=>a&&a.fileType==='htm')||{}).url, at=String(x&&x.publishDate||'').slice(0,10); if(id&&u&&(!S.last[id]||S.last[id].at<=at))S.last[id]={at,u}}
-        await sleep(pause); if(J.length<30)break}
-      S.at=now.toISOString()}
+        for(const x of J){const id=+(x&&x.reporterSecurityId), u=(((x&&x.attachments)||[]).find(a=>a&&a.fileType==='htm')||{}).url, at=String(x&&x.publishDate||'').slice(0,10); if(id&&u&&SYM.has(id)&&(!S.last[id]||S.last[id].at<=at))S.last[id]={at,u}}
+        q.off+=J.length; await sleep(pause); if(J.length<30)break}
+      S.at=now.toISOString(); delete S.q}
     for(const [id,x] of Object.entries(S.last)){if(S.got[id]&&S.got[id].u===x.u)continue; if(out())break;
       const r=await f(FILES+x.u,{headers:H,signal:AbortSignal.timeout(40000)}); st.asked++; if(!r.ok)throw new Error('Maya files HTTP '+r.status);
       S.got[id]={u:x.u,at:x.at,...stakeOf(new TextDecoder('windows-1255').decode(Buffer.from(await r.arrayBuffer())))}; st.read++; await sleep(pause)}}
   catch(e){if(e.message)st.first=e.message}
   store.setDoc(STAKE_DOC,S,{silent:true});
-  st.left=Object.keys(S.last).filter(id=>!S.got[id]||S.got[id].u!==S.last[id].u).length; const L=store.getDoc(ILLK_DOC).data;
-  // the pairs and their days, once every list is read: again after a new list, and once a week for the days that were added
-  if(!S.at||st.left||(L&&!st.read&&now-Date.parse(L.at)<7*DAY)||Date.now()>until)return st;
+  st.left=Object.keys(S.last).filter(id=>!S.got[id]||S.got[id].u!==S.last[id].u).length; if(!S.at||st.left)return st;
+  // the pairs and their days, once every list is read: again after a new list is read and once a week for the days added;
+  // a measure that ran out of time goes on in the next run (`run`)
+  const L=store.getDoc(ILLK_DOC).data||{}; if(L.at&&!L.run&&!st.read&&now-Date.parse(L.at)<7*DAY)return st;
   const byReg=new Map(Object.entries(S.got).filter(([,g])=>g.reg).map(([id,g])=>[g.reg,+id])), P=[];
   for(const [hid,g] of Object.entries(S.got))for(const [reg,p] of g.hold||[]){const oid=byReg.get(reg); if(oid&&oid!==+hid&&SYM.has(oid)&&SYM.has(+hid))P.push([SYM.get(oid),SYM.get(+hid),p,g.at])}
-  const CL=new Map(), cl=async s=>{if(!CL.has(s)){CL.set(s,await bars(s.replace(/\./g,'-')+'.TA',{fetch:f,range:'10y'})); await sleep(600)} return CL.get(s)}, lk=[];
+  const R=(!st.read&&L.run)||{done:{},lk:[]}, CL=new Map(), key=([o,h])=>'TLV:'+o+'>TLV:'+h;
+  const cl=async s=>{if(!CL.has(s)){let v=null; try{v=await bars(s.replace(/\./g,'-')+'.TA',{fetch:f,range:'10y'})}catch(e){if(e.status===429)throw e} CL.set(s,v); await sleep(600)} const v=CL.get(s); if(!v)throw new Error('no prices'); return v};
   try{const TA=await bars('^TA125.TA',{fetch:f,range:'10y'});
     // found on the first read (16.12): most holders of 5-20% are insurers and investment houses holding their savers' money, not
     // owners; 20% and more is told apart (il_ctl_), the pyramid the owner asked about
-    for(const [o,h,p,at] of P){if(Date.now()>until)return st; try{lk.push(...linkCases(await cl(o),await cl(h),TA,{from:new Date(Date.parse(at)-3*365*DAY).toISOString().slice(0,10),to:at,pr:'TLV:'+o+'>TLV:'+h,tag:p>=20?'il_ctl_':'il_'}))}catch(e){if(e.status===429)return st}}}
-  catch(e){st.first=st.first||e.message; return st}
-  store.setDoc(ILLK_DOC,{at:now.toISOString(),pairs:P,lk},{silent:true}); st.pairs=P.length; st.lk=lk.length; return st}
+    for(const x of P){const [o,h,p,at]=x, pr=key(x); if(R.done[pr])continue; if(Date.now()>until)break;
+      try{R.lk.push(...linkCases(await cl(o),await cl(h),TA,{from:new Date(Date.parse(at)-3*365*DAY).toISOString().slice(0,10),to:at,pr,tag:p>=20?'il_ctl_':'il_'}))}catch(e){if(e.status===429)break} R.done[pr]=1}}
+  catch(e){st.first=st.first||e.message}
+  const all=P.every(x=>R.done[key(x)]); store.setDoc(ILLK_DOC,all?{at:now.toISOString(),pairs:P,lk:R.lk}:{...L,run:R},{silent:true});
+  if(all){st.pairs=P.length; st.lk=R.lk.length} else st.pend=P.filter(x=>!R.done[key(x)]).length;
+  return st}
 
 export async function ilhistTask(store,{fetch:f=globalThis.fetch,now=new Date(),log=()=>{},per=40,pause=600,budgetMs=6*60e3,refreshDays=30,mayaPause=1500}={}){
   const t0=Date.now(), st={companies:0,cases:0,fail:0};
@@ -116,5 +126,5 @@ export async function ilhistTask(store,{fetch:f=globalThis.fetch,now=new Date(),
   let sk={}; if(!sw.first)try{sk=await ilStakes(store,{fetch:f,now,until:t0+budgetMs,pause:mayaPause,max:Math.max(0,120-sw.asked),SYM})}catch(e){sk={first:e.message}}
   if(st.companies||sk.pairs!=null){const book=rebook(store,now); st.pats=Object.keys(book.pats).filter(k=>k.startsWith('il_')).length}
   st.left=ids.filter(stale).length;
-  log(`israeli event history: Maya asked ${sw.asked} times, ${sw.added} reports new${sw.left?`, ${sw.left} sweeps not finished`:''}; ${st.companies} companies, ${st.cases} cases; ${st.left} companies left of ${ids.length}${st.pats!=null?`; ${st.pats} Tel Aviv patterns`:''}; stakes: ${sk.read||0} lists read, ${sk.left??'-'} left${sk.pairs!=null?`, ${sk.pairs} pairs, ${sk.lk} hard days`:''}${sk.first?` (${sk.first})`:''}${st.fail||st.first?`; failed ${st.fail}: ${st.first}`:''}`);
+  log(`israeli event history: Maya asked ${sw.asked} times, ${sw.added} reports new${sw.left?`, ${sw.left} sweeps not finished`:''}; ${st.companies} companies, ${st.cases} cases; ${st.left} companies left of ${ids.length}${st.pats!=null?`; ${st.pats} Tel Aviv patterns`:''}; stakes: ${sk.read||0} lists read, ${sk.left??'-'} left${sk.pairs!=null?`, ${sk.pairs} pairs, ${sk.lk} hard days`:''}${sk.pend?`, ${sk.pend} pairs still to measure`:''}${sk.first?` (${sk.first})`:''}${st.fail||st.first?`; failed ${st.fail}: ${st.first}`:''}`);
   return st}
