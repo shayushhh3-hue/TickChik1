@@ -277,10 +277,13 @@ export function linkTest(L,{minN=20,minPairs=20}={}){const out={};
 // day after the reaction to day 5 (w) and 20 (m), less the same for every report kept (the largest companies drift up after
 // any day), signed by the side; `hit` of 100 the way said, `t` with a day's reports as one piece of evidence, `ok` beyond
 // the Bonferroni bar over the sides and horizons tested
-export function estTest(L,{minN=30}={}){
+// the groups and their pre-registered side; 16.12 also the facts an AI read from the report's press release (earnread.js).
+// d0: how many of 100 went the side on the reaction day itself, said only: the market's day is known when a case is named
+export const EST_G=[['beat',1,c=>c.q>=0.05],['miss',-1,c=>c.q<0]];
+export function estTest(L,{minN=30,groups=EST_G}={}){
   const S=(c,k)=>c.ar.length>k?c.ar.slice(1,k+1).reduce((a,b)=>a+b,0):null, H={w:5,m:20}, base={}, out={}; let tests=0;
   for(const [h,k] of Object.entries(H)){const V=L.map(c=>S(c,k)).filter(v=>v!=null); base[h]=V.length?V.reduce((a,b)=>a+b,0)/V.length:0}
-  for(const [g,sg] of [['beat',1],['miss',-1]]){const X=L.filter(c=>sg>0?c.q>=0.05:c.q<0); if(X.length<minN)continue; out[g]={n:X.length};
+  for(const [g,sg,pick] of groups){const X=L.filter(pick); if(X.length<minN)continue; out[g]={n:X.length,d0:Math.round(X.filter(c=>sg*c.ar[0]>0).length/X.length*100)};
     for(const [h,k] of Object.entries(H)){const Y=X.filter(c=>S(c,k)!=null); if(Y.length<minN)continue; const v=Y.map(c=>sg*(S(c,k)-base[h])), s=mst(v,Y.map(c=>c.d)); tests++;
       out[g][h]={hit:Math.round(v.filter(x=>x>0).length/v.length*100),avg:r2(s.m),t:r2(s.t)}}}
   const bar=r2(zOf(0.05/Math.max(1,tests))); for(const o of Object.values(out))for(const h of ['w','m'])if(o[h]&&o[h].t>=bar)o[h].ok=true;

@@ -359,3 +359,32 @@ test('16.12 the analysts\' surprise: Nasdaq\'s last four reports kept, joined to
   const T=estTest(L); assert.equal(T.beat.n,100); assert.equal(T.miss.n,50);
   assert.ok(T.beat.m.ok&&T.beat.m.avg>1&&T.miss.m.ok&&T.miss.m.hit>60,JSON.stringify(T)); assert.equal(estTest(L.map((c,i)=>({...c,ar:c.ar.map((v,k)=>k?((i*13)%7-3)*0.04:v)}))).beat.m.ok,undefined,'no drift: no finding');
 });
+
+// 16.12 (the owner: "כן, להתחיל"): the reports' press releases read by AI, a pilot a year back: the release found in a
+// filing's index, sent once in a batch, the answer kept by the report's day, joined to its case and tested by sides set before
+test('16.12 the press releases read by AI: found in the index, sent once in a batch, the answer kept, joined and tested', async()=>{
+  const {releaseOf, earnReadTask, READ_DOC, READ_G}=await import('../server/earnread.js'); const {estTest}=await import('../server/evmodel.js'); const {HIST}=await import('../server/evhist.js');
+  assert.equal(releaseOf('<tr><td><a href="/Archives/edgar/data/1/9/a8k.htm">a8k.htm</a></td><td>8-K</td></tr><tr><td scope="row"><a href="/Archives/edgar/data/1/9/ex991.htm">ex991.htm</a></td><td scope="row">EX-99.1</td></tr>'),'/Archives/edgar/data/1/9/ex991.htm');
+  assert.equal(releaseOf('<tr><td><a href="/a.htm">a</a></td><td>8-K</td></tr>'),null);
+  const now=new Date('2026-12-16T12:00:00Z'), s=new Store(':memory:'); s.setDoc('research/secmap',{map:{AAA:1},updatedAt:now.toISOString()});
+  s.setDoc(HIST+'/AAA',{sym:'AAA',cases:[{p:'earn_up',d:'2026-11-03',sd:1,ar:[2,0.5,0.1]}]});
+  const sent=[], key0=process.env.ANTHROPIC_API_KEY; process.env.ANTHROPIC_API_KEY='test';
+  const J=x=>({ok:true,status:200,json:async()=>x,text:async()=>typeof x==='string'?x:JSON.stringify(x)});
+  const f=async(u,o={})=>{
+    if(/submissions/.test(u))return J({filings:{recent:{form:['8-K','10-Q'],items:['2.02,9.01',''],acceptanceDateTime:['2026-11-02T21:05:00.000Z','2026-11-02T21:00:00.000Z'],filingDate:['2026-11-02','2026-11-02'],accessionNumber:['0000000001-26-000001','0000000001-26-000002']}}});
+    if(/-index\.htm$/.test(u))return J('<tr><td><a href="/Archives/edgar/data/1/000000000126000001/ex991.htm">x</a></td><td>EX-99.1</td></tr>');
+    if(/ex991\.htm$/.test(u))return J('<p>'+'AAA raises its full-year outlook. '.repeat(30)+'</p>');
+    if(/batches$/.test(u)){sent.push(JSON.parse(o.body)); return J({id:'b1',processing_status:'in_progress'})}
+    if(/batches\/b1$/.test(u))return J({processing_status:'ended',results_url:'https://api.example/results/b1'});
+    if(/results\/b1$/.test(u))return J(JSON.stringify({custom_id:'r0',result:{type:'succeeded',message:{model:'claude-haiku-5-5',usage:{input_tokens:900,output_tokens:12},content:[{type:'text',text:'{"guidance":"raised","tone":"positive"}'}]}}})+'\n');
+    return {ok:false,status:404,json:async()=>({}),text:async()=>''}};
+  try{const a=await earnReadTask(s,{fetch:f,now,pause:0}); assert.equal(a.sent,1); assert.equal(sent[0].requests.length,1,'the 10-Q is not a report\'s release');
+    const p=sent[0].requests[0].params; assert.equal(p.model,'claude-haiku-5-5'); assert.ok(/raises its full-year outlook/.test(p.messages[0].content)); assert.equal(p.output_config.format.type,'json_schema');
+    const b=await earnReadTask(s,{fetch:f,now,pause:0}); assert.equal(b.read,1); assert.equal(b.open,0); assert.equal(b.n,1,'joined to its case'); assert.equal(sent.length,1,'nothing asked twice');
+    assert.deepEqual(Object.values(s.getDoc(READ_DOC).data.by.AAA),[{g:'raised',t:'positive'}]);
+  }finally{if(key0==null)delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY=key0}
+  // the sides set before: a raised outlook drifting up passes; with no drift nothing does
+  const L=[...Array(80)].map((_,i)=>({d:'2026-'+String(1+i%11).padStart(2,'0')+'-'+String(1+i%27).padStart(2,'0'),g:i<40?'raised':'kept',t:'neutral',ar:[0.5,...Array(20).fill((i<40?0.3:0)+((i*13)%7-3)*0.04)]}));
+  const T=estTest(L,{groups:READ_G}); assert.ok(T.guide_up&&T.guide_up.m.ok,JSON.stringify(T)); assert.equal(T.guide_up.d0,100); assert.equal(T.guide_down,undefined);
+  assert.equal(estTest(L.map(c=>({...c,g:'kept'})),{groups:READ_G}).guide_up,undefined);
+});
