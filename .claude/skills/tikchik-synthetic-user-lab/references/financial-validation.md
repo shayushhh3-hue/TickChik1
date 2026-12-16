@@ -50,18 +50,25 @@ account's statement (thirty days back). It is saved through the API, read back, 
 - the portfolio = the holdings, with the units bought after the statement, + that cash;
 - one more deposit of ₪1,234 raises the value, the cash and the money put in by 1,234 and moves the profit by 0;
 - one more purchase lowers the cash by what was paid and moves the value only by the price less what was paid;
-- the profit of a sale is first in, first out.
+- the profit of a sale is first in, first out;
+- an opening point later than the statement (six days after it) opens the cash again, and only marks after it count:
+  the cash typed by hand (to the minute: of two deposits written on that day, the one before the typing is in the
+  figure and the one after it is added), "the cash already includes what I marked", and a reset of the deposits'
+  account to ₪0. The units of a purchase wait for a statement whatever the opening point, so the holdings stay.
 
 On 15.12.2026 the scenario was shown to bite: with the page changed on purpose (a purchase added to the cash; a
-statement covering nothing; the last lot sold first) it failed for 112 to 189 of the 200 users each time.
+statement covering nothing; the last lot sold first) it failed for 112 to 189 of the 200 users each time. On
+16.12.2026 the same was done for the three opening points (the typing's stamp ignored; "already includes" opening
+nothing; a reset keeping the old figure): 129 to 200 users failed each time.
 
 ## What is not covered yet
 
 - **A sale made through the page** (its money into the account's cash, the value not dropping), **a locked month**, and
   **a deposit read from a statement and marked in the plan being one deposit**: flows of the page, not one function.
 - **Dividends** (`divNetIls`), and the rate "of its own day" for a recorded sale.
-- **An opening point other than a statement**: a cash figure typed by hand, "the cash already includes what I marked",
-  a reset to ₪0; **two tracks buying from two accounts**; a dollar deposit that keeps its own dollars.
+- **Two tracks buying from two accounts** (each track's balance its own account's cash), a reset of a whole track,
+  a purchase cancelled after the cash was known to hold it (its money coming back), a dollar deposit that keeps its
+  own dollars, a one-time deposit into a chosen account.
 - **Tax estimates.**
 - **Israeli mutual funds** priced in agorot and carried by an index.
 - **The day's change** (`dayIls`, `dayFx`): the lab's market has a previous close but the check is not written.

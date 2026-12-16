@@ -107,7 +107,8 @@ The verdict fails on a Critical or High finding. Low findings are recorded and d
 - Prices, the dollar and the news are the lab's fixed inventions. Price sources, news gathering, AI readings, mail and
   push are off, so nothing about them is tested here; the report lists them under "מה לא נבדק".
 - The deposit plan and the cash (`scenarios/plan-and-cash`) cover the cash ledger against the statement and the marks,
-  one cash figure on every screen, a deposit not being profit, a purchase, and realised profit first in, first out.
+  one cash figure on every screen, a deposit not being profit, a purchase, realised profit first in, first out, and the
+  three opening points that are not a statement (cash typed by hand, "already includes", a reset to ₪0).
   Not covered: a sale made through the page, a locked month, a statement read twice, tax estimates, dividends.
 - The browser part checks that screens open, fit the width and show no raw values; it does not judge design, wording
   or full accessibility.
