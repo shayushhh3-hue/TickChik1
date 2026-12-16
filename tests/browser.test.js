@@ -137,7 +137,7 @@ async function open(W=390,{who='owner',route=null,prompts=false,keepUi=false,par
   await login();
   for(let i=0;i<2;i++){const r=await pg.waitForFunction(()=>{const f=document.getElementById('tcLogin'); if(!f)return 'ok'; const e=document.getElementById('tcErr'); return e&&/\S/.test(e.textContent)&&!f.querySelector('button').disabled?'err':false},null,{timeout:15000}).then(h=>h.jsonValue()).catch(()=>'gone');
     if(r!=='err')break; await login()}
-  try{await pg.waitForFunction(who==='new'||who==='n2'||who==='r3'||who==='r4'||who==='r5'||who==='nw'?()=>!!document.querySelector('.wrap.nopf'):()=>/[₪$]\d/.test(document.getElementById('kTotal')?.textContent||''),null,{timeout:60000})}   // in shekels or, by the account's choice, in dollars   // the first page in a fresh runner builds the font cache
+  try{await pg.waitForFunction(who==='new'||who==='n2'||who==='r3'||who==='r4'||who==='r5'||who==='nw'?()=>!!document.querySelector('.wrap.nopf'):()=>/[₪$][\d•]/.test(document.getElementById('kTotal')?.textContent||''),null,{timeout:60000})}   // in shekels or, by the account's choice, in dollars   // the first page in a fresh runner builds the font cache
   catch(e){   // what the page showed instead, so a failure in CI says why without the full log
     const d=await pg.evaluate(()=>({url:location.href,gate:!!document.getElementById('tcGate'),gateTxt:(document.getElementById('tcGate')?.textContent||'').replace(/\s+/g,' ').slice(0,160),
       kTotal:document.getElementById('kTotal')?.textContent,loadErr:document.getElementById('loadErr')&&!document.getElementById('loadErr').hidden?document.getElementById('loadErr').textContent.slice(0,160):'',
@@ -701,7 +701,7 @@ test('חיבור למציאות, the news: the portfolio\'s news with search, fi
     let L=await pg.evaluate(()=>[...document.querySelectorAll('#newsFeed .nwc h4')].map(h=>h.textContent)); assert.ok(L.includes('האיחוד האירופי פתח בחקירה נגד מיקרוסופט')&&L.length<=2,JSON.stringify(L));
     await pg.fill('#nxQ','AAPL'); await pg.waitForTimeout(400); L=await pg.evaluate(()=>[...document.querySelectorAll('#newsFeed .nwc h4')].map(h=>h.textContent)); assert.deepEqual(L,['האם הגיע הזמן לקנות את אפל?']);
     // the kind of content: an opinion says so, a company's release says so, an updated article says when
-    const k=await pg.evaluate(()=>{const a=document.querySelector('#newsFeed .nwc'); return {k:a.querySelector('.nw-k').textContent,cls:a.querySelector('.nw-k').className}});
+    const k=await pg.evaluate(()=>{const a=document.querySelector('#newsFeed .nwc'); const e=a.querySelector('.nw-k[class*=" k-"]'); return {k:e.textContent,cls:e.className}});   // 15.12: the first .nw-k may be what the reading was read from
     assert.deepEqual(k,{k:'דעה',cls:'nw-k k-opinion'}); await pg.fill('#nxQ',''); await pg.waitForTimeout(300);
     await pg.click('#nxFiltBtn'); await pg.selectOption('#nwKind','pr'); await pg.waitForTimeout(250);
     // the only company release in the data is about a company outside the portfolio: the filter is said, and nothing shows
@@ -2927,7 +2927,7 @@ test('a partner reads like the owner: several reports at once, prices on request
   const sent=bodies.slice(n0); assert.equal(sent.length,6); assert.ok(sent[5].at-sent[0].at<1000,'the three reads run at the same time, as the owner\'s do');
   assert.equal(await pg.evaluate(()=>/ממתין לתורו/.test(document.getElementById('upProg').textContent)),false,'no file waits for its turn');
   await pg.waitForFunction(()=>/הסתיימה הקריאה של 3 קבצים/.test(document.getElementById('upState').textContent),null,{timeout:30000});
-  assert.deepEqual((await R.rows()).filter(r=>r.acct==='exc').map(r=>r.sym+':'+r.qty).sort(),['MSFT:3','NVDA:6'],'the newest report holds the holdings');
+  assert.deepEqual((await R.rows()).filter(r=>r.acct==='my').map(r=>r.sym+':'+r.qty).sort(),['MSFT:3','NVDA:6'],'the newest report holds the holdings');   // 16.12: a new user's account is their own ("החשבון שלי"), not the owner's broker
   // prices: a partner may ask for a refresh on the site, as the owner may (on open, when the prices are old and a market is open, it is asked for by itself)
   assert.equal(await pg.evaluate(()=>window.__pxd.state().mcp),true);
   if(!await pg.evaluate(()=>!!window.__pxd.state().pxf))assert.equal(await pg.evaluate(()=>window.__pxd.fire('click')),true);
@@ -2949,19 +2949,19 @@ test('deposits, conversions and monthly results without holdings: kept in the hi
   await pick('flows.csv','Date,Action,Amount\n2026-04-01,FLOWSCREEN,600\n'); await idle();
   let st=await pg.evaluate(()=>document.getElementById('upState').textContent);
 
-  assert.match(st,/זוהו 2 הפקדות בחשבון אקסלנס/); assert.match(st,/המרות המט״ח נשמרות בהיסטוריה של חשבון אקסלנס, והן לא נספרות כהפקדה/);
+  assert.match(st,/זוהו 2 הפקדות בחשבון החשבון שלי/); assert.match(st,/המרות המט״ח נשמרות בהיסטוריה של חשבון החשבון שלי, והן לא נספרות כהפקדה/);   // 16.12: a new user's own account
   const tx=await pg.evaluate(()=>document.getElementById('txBox').innerText);
   assert.match(tx,/המרת מט״ח/); assert.match(tx,/₪94\.92 לדולרים/); assert.match(tx,/\$187\.58 לשקלים \(₪690\.3\)/);
   // a table of monthly results
   await pick('returns.csv','Month,Value,Return,Deposits\nMONTHLY,10100,1%,10000\n2,10302,2%,0\n3,15000,-1.5%,5000\n'); await idle();
   st=await pg.evaluate(()=>document.getElementById('upState').textContent);
-  assert.match(st,/טבלת התשואות של חשבון אקסלנס \(.+\) תישמר בהיסטוריה/);
+  assert.match(st,/טבלת התשואות של חשבון החשבון שלי \(.+\) תישמר בהיסטוריה/);
   assert.equal(await pg.evaluate(()=>document.querySelectorAll('#monBox tbody tr').length),4,'the table read, before it is saved');
   // saved with no holdings in the table
   await pg.evaluate(()=>document.getElementById('btnPfSave').click());
   await pg.waitForFunction(()=>/נשמר בהיסטוריה/.test(document.getElementById('pfSaved').textContent),null,{timeout:15000});
   assert.match(await pg.evaluate(()=>document.getElementById('pfSaved').textContent),/נוספו 4 פעולות להיסטוריה\. נשמרו 4 חודשים מטבלת התשואות\. עוד אין כאן רשימת אחזקות/);
-  const H=store.getDoc(`data/users/${R5}/history`).data, A=H.accounts.find(a=>a.acct==='exc');
+  const H=store.getDoc(`data/users/${R5}/history`).data, A=H.accounts.find(a=>a.acct==='my');
   assert.equal(A.deposits.length,2); assert.equal(H.depIlsNow,700,'the two deposits; the conversions are not money in'); assert.equal(A.fx.length,2); assert.equal(A.fx.find(x=>x.ccy==='USD').toAmount,690.3);
   assert.equal(A.monthly.length,4); assert.equal(A.monthly.filter(r=>r.part).length,1,'the current month is only "so far"');
   // the history tab: the monthly table, newest first, with the app's own returns
@@ -3591,7 +3591,7 @@ test('9.11 a security\'s page: the watch mark is a bookmark at the top-left (fil
   const {ctx,pg}=await open(390); await tab(pg,'search'); await pg.waitForTimeout(600);
   await pg.fill('#sq','MSFT'); await pg.waitForTimeout(700); await pg.click('#sqRes [data-open="MSFT"]'); await pg.waitForTimeout(1500);
   const v=await pg.evaluate(()=>{const b=document.getElementById('secMark'), r=b.getBoundingClientRect(), top=document.querySelector('#secPage .top').getBoundingClientRect(); return {back:!!document.getElementById('secBack'),mark:{on:b.classList.contains('on'),pressed:b.getAttribute('aria-pressed'),label:b.getAttribute('aria-label'),w:Math.round(r.width),leftish:r.left<top.left+top.width/2,svg:!!b.querySelector('svg')},hash:location.hash,state:history.state&&history.state.sec}});
-  assert.equal(v.back,false,'no back button'); assert.ok(v.mark.svg&&v.mark.w>=40,'a bookmark icon'); assert.ok(v.mark.leftish,'at the left of the page'); assert.equal(v.state,'MSFT','a history entry'); assert.equal(v.hash,'#search');
+  assert.equal(v.back,false,'no back button'); assert.ok(v.mark.svg&&v.mark.w>=40,'a bookmark icon'); assert.ok(v.mark.leftish,'at the left of the page'); assert.equal(v.state,'MSFT','a history entry'); assert.equal(v.hash,'#sec-MSFT');   // 15.12: a security's page has its own address
   // 9.11: the security page is the whole screen: the research heading, the parts row and the search box are not shown over it
   const vis=id=>pg.evaluate(id=>{const el=document.getElementById(id)||document.querySelector(id); return !!el&&!!el.offsetParent},id);
   assert.equal(await vis('hSearch'),false,'no heading over the page'); assert.equal(await vis('srchBox'),false,'no search box over the page'); assert.equal(await vis('[data-pane="search"]>.pgrows'),false,'no parts row over the page'); assert.equal(await vis('[data-pane="search"]>.pghead'),false,'11.11: nor the opening card');

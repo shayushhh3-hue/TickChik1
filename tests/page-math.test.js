@@ -1093,6 +1093,7 @@ test('15.12 the audit: a new user is not given the owner\'s two accounts; whoeve
   assert.deepEqual(ids({PFK:false}),['exc','blink'],'before the portfolio is read nothing changes');
   assert.deepEqual(ids({HS:{accounts:[{acct:'exc'}]}}),['exc','blink'],'an emptied portfolio with a history keeps the two');
   assert.deepEqual(ids({P:{positions:[{acct:'blink'}],cash:[]}}),['blink'],'what holds data');
+  assert.deepEqual(ids({HS:{accounts:[{acct:'my'}]}}),['my'],'16.12: a new user whose first file held deposits alone keeps their own account');
   assert.deepEqual(ids({S:{accts:['meitav']}}),['meitav'],'the choice');
 });
 
