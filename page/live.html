@@ -11883,7 +11883,7 @@ function anaSugg(){const el=$('anaSugg'); if(!el)return; const on=!!SAMPLE&&!SAM
   if(chicoHist().length&&!ANA_TURNS.length)L.push({k:'hist',t:'להמשיך שיחה קודמת'});
   if(!hasPf()){L.push({k:'start',t:'איך מתחילים?'})}
   else{L.push({k:'explain',t:'הסבר את התיק שלי'},{k:'analyze',t:'נתח לי את התיק'});
-    if(on)try{const H=healthOf(mAllNow()); if(H)L.push({k:'q',q:'מדד הבריאות של התיק שלי הוא '+H.score+'. מה מוריד אותו ומה אפשר לעשות כדי להעלות אותו?',t:'מה מוריד את מדד הבריאות?'})}catch(e){}
+    if(on)try{const H=healthOf(mAllNow()); if(H)L.push({k:'q',q:'מדד הבריאות של התיק שלי הוא '+H.score+'. מה מוריד אותו?',t:'מה מוריד את מדד הבריאות?'})}catch(e){}
     try{const m=mAllNow(); if(m&&m.hasDay&&m.dayPct!=null&&Math.abs(m.dayPct)>=WHY_FLAT)L.push({k:'why',t:m.dayIls<0?'למה התיק ירד היום?':'למה התיק עלה היום?'})}catch(e){}
     if(on){const plan=MTOT()>0;
       L.push({k:'day',t:'סכם לי את היום'},{k:'q',q:'מה הסיכון הכי גדול בתיק שלי?',t:'מה הסיכון הכי גדול?'});
@@ -14201,6 +14201,7 @@ function renderMine(force){
    const u=$('upAcct'); if(u){const cur=u.value, key='a|'+acctIds().join('|'); if(u.dataset.key!==key){u.dataset.key=key; u.innerHTML=acctFresh()?'<option value="my">בחר את בית ההשקעות שלך</option>'+BROKER_GROUPS.map(([t,l])=>`<optgroup label="${t}">${l.map(a=>`<option value="${a}">${esc(BROKERS[a].name)}</option>`).join('')}</optgroup>`).join(''):'<option value="auto">זיהוי אוטומטי</option>'+acctOpts(); u.value=[...u.options].some(o=>o.value===cur)?cur:acctFresh()?'my':'auto'}}}   // 16.12: a new user's list has no "auto": the choice was left empty, and a file read without choosing was refused ("לא הצלחתי לזהות")
   for(const el of document.querySelectorAll('[data-cash]')){const [a,c]=el.dataset.cash.split(':');el.value=(DRAFT.cash[a]&&DRAFT.cash[a][c])||''}
   renderDup(); renderTx(); try{pickInit()}catch(e){}
+  {const a=$('pickAcct'), key='a|'+acctIds().join('|'); if(a&&a.options.length&&a.dataset.key!==key){const v=a.value; a.dataset.key=key; a.innerHTML=acctOpts(); if([...a.options].some(o=>o.value===v))a.value=v}}   // 16.12 (the court, T-19): drawn once, it could be drawn before the portfolio was read, with the owner's two accounts for a new user
   for(const id of ['btnRead','btnReadText','btnAddRow','btnPfSave','btnPfReset','upAcct','btnList','btnWipe','btnWipeYes','btnPickAdd','btnPickSkip','pickAcct'])$(id).disabled=!canWrite;
   whoNote(); try{mineDeck()}catch(e){console.error(e)}
 }
@@ -22178,6 +22179,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-16.31',at:'2026-12-16',k:'fix',t:'חשבון חדש: "החשבון שלי" גם בבחירת ניירות',d:'למי שעוד אין תיק, ברשימה "החשבון שבו הניירות" הופיעו לפעמים "אקסלנס" ו"בלינק". עכשיו מופיע "החשבון שלי".',go:'pick'},
+  {v:'2026-12-16.30',at:'2026-12-16',k:'change',t:'מדד הבריאות: שאלה בלי דחיפה',d:'השאלה המוכנה לצ׳יקו ליד מדד הבריאות שואלת רק מה מוריד אותו, בלי "מה אפשר לעשות כדי להעלות אותו".',go:'health'},
   {v:'2026-12-16.29',at:'2026-12-16',k:'fix',t:'החיבור פג באמצע: מה שכתבת לא נמחק',d:'אם החיבור פג בזמן שמירה, מופיע מסך הכניסה. אחרי שנכנסים שוב, הדף נשאר כמו שהיה והשמירה נשלחת. קודם הדף נטען מחדש, ומה שעוד לא נשמר נמחק. מסך הכניסה גם לא מתאפס באמצע ההקלדה.',go:'jrn'},
   {v:'2026-12-16.28',at:'2026-12-16',k:'change',t:'בסקירה: מספר רווח אחד',d:'במחשב ירד המספר "מאז" שליד "רווח מול עלות" (בטלפון הוא כבר לא הופיע). בגרף, נקודה שבוחרים מראה את השינוי מאז בלי ההפקדות, כמו השורה שמעל הגרף.',go:'ov'},
   {v:'2026-12-16.27',at:'2026-12-16',k:'add',t:'ציור גם בפיזור, בבקרה ובמבט לאחור',d:'עכשיו בכל הלשוניות של "התיק שלי": בראש "פיזור" עוגה ומלבנים של החלוקה, בראש "בקרה וסיכון" מד סיכון ורשימת כללים, ובראש "מבט לאחור" שעון, ציר זמן ויומן.',go:'mix'},

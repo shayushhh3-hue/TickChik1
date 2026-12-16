@@ -5754,3 +5754,11 @@ test('16.12 (the court, T-05): a save refused because the sign-in ran out waits,
     assert.equal(await pg.evaluate(()=>document.querySelectorAll('#jrnBox .jrn-e').length),1); assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close(); if(J0.exists)store.setDoc('journal/main',J0.data,{silent:true}); else store.deleteDoc('journal/main')}
 });
+
+test('16.12 (the court, T-19): a new user\'s wizard offers "החשבון שלי", never the owner\'s two accounts, on every load',T,async t=>{
+  if(skip())return t.skip('no browser');
+  for(const prompts of [true,false,true]){const {ctx,pg}=await open(390,{who:'new',prompts});
+    try{await tab(pg,'mine'); await pg.waitForTimeout(2500);
+      const o=await pg.evaluate(()=>[...document.getElementById('pickAcct').options].map(x=>x.textContent));
+      assert.deepEqual(o,['החשבון שלי'],'a load with prompts '+prompts+': '+o); assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}
+});
