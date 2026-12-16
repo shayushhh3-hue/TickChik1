@@ -1302,7 +1302,7 @@ body.home-clean .wrap.skel #kKpis[hidden],body.home-clean .wrap.skel #kPnlK[hidd
 .wsteps li{counter-increment:w;background:var(--sunk);border-radius:var(--r);padding:14px;font-size:13.5px;line-height:1.55;color:var(--ink2)}
 .wsteps li::before{content:counter(w);display:flex;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-weight:600;font-size:13px;align-items:center;justify-content:center;margin-bottom:8px}
 .wsteps b{display:block;color:var(--ink)}
-.welcome .btn.pri{font-size:15px;padding:10px 20px}
+.welcome .btn.pri{font-size:15px;padding:10px 20px} .welcome .row2 .btn{min-height:44px}   /* 16.12 (the court, T-12): the welcome's buttons too are 44px */
 #welcome{display:none} .nopf #welcome{display:flex}
 .obnext{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;border-inline-start:4px solid var(--accent);background:var(--accent-soft)} .obnext>div:first-child{flex:1;min-width:220px;font-size:13.5px;line-height:1.55}
 .nopf [data-pane="overview"]>:not(#welcome),.nopf .hero .main,.nopf .hero .tapewrap,.nopf #acctChips{display:none}
@@ -5662,14 +5662,16 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
     <section class="panel welcome" id="welcome" aria-labelledby="hWelcome">
       <h2 id="hWelcome">התיק שלך. עכשיו גם ברור לך מה קורה בו.</h2>
       <p class="lead">לא צריך להיות מומחה בשוק ההון כדי להבין את ההשקעות שלך.</p>
-      <p>בית ההשקעות מראה לך מה יש לך. תיק צ׳יק מראה מה זה אומר: כמה התיק שווה, מה הזיז אותו, והאם הוא עומד בכללים שקבעת לעצמך. ארבעה שלבים, כעשר דקות:</p>
+      <p>בית ההשקעות מראה לך מה יש לך. תיק צ׳יק מראה מה זה אומר: כמה התיק שווה, מה הזיז אותו, והאם הוא עומד בכללים שקבעת לעצמך.</p>
+      <!-- 16.12 (the court, T-12): the buttons before the steps, so a new person sees them on a phone's first screen -->
+      <div class="row2" style="justify-content:flex-start"><button class="btn pri" type="button" data-tab="mine">הוסף תיק עכשיו</button><button class="btn" type="button" data-uxgo="type">להוסיף ידנית</button><button class="btn" type="button" data-uxgo="tour">סיור של דקה באתר</button></div>
+      <p>ארבעה שלבים, כעשר דקות:</p>
       <ol class="wsteps">
         <li><b>הוסף תיק</b>צילום מסך מהאפליקציה של בית ההשקעות, קובץ PDF או אקסל, או הקלדה של כמה שורות.</li>
         <li><b>בדוק ושמור</b>הדף מראה מה זיהה; אתה מאשר, מתקן אם צריך, ושומר.</li>
         <li><b>קבע כללים</b>כמה מותר לנייר אחד ולקבוצה אחת, ומאיזו ירידה כדאי לבדוק.</li>
         <li><b>קבל תמונת מצב</b>הסקירה אומרת מה השתנה, למה, והאם צריך לעשות משהו.</li>
       </ol>
-      <div class="row2" style="justify-content:flex-start"><button class="btn pri" type="button" data-tab="mine">הוסף תיק עכשיו</button><button class="btn" type="button" data-uxgo="tour">סיור של דקה באתר</button></div>
       <p class="note">התיק שלך גלוי רק לך. מה נשמר ומה נשלח מפורט בהגדרות, בחלק "פרטיות ונתונים".</p>
     </section>
       <button type="button" class="insight" id="insightBar" hidden><span class="av chiko in-av" aria-hidden="true"></span><span class="in-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6" fill="currentColor" fill-opacity=".22" stroke="none"/><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.1.9 1.8V16h5.2v-.3c0-.7.3-1.3.9-1.8A6 6 0 0 0 12 3z"/></svg></span><span class="in-t"><b>מה קרה היום</b><span id="insightSub"></span><span class="in-why" aria-hidden="true">למה?</span></span><span class="in-go" aria-hidden="true">‹</span></button>
@@ -22058,6 +22060,7 @@ document.addEventListener('click',ev=>{
     if(k==='news'){newsOpen(); return}
     if(k==='newsx'){newsSeen(); try{render()}catch(e){} return}
     if(k==='tour'){tourStart(); return}
+    if(k==='type'){showTab('mine',true); mvGo('type'); return}   // 16.12 (the court, T-12): the welcome's "להוסיף ידנית" opens the typing in the holdings
     if(k==='goq'){goOpen(); return}
     return}
   const x=ev.target.closest&&ev.target.closest('[data-uxx]'); if(x){UXS(x.dataset.uxx,new Date().toISOString()); try{render()}catch(e){} return}
@@ -22182,6 +22185,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-16.26',at:'2026-12-16',k:'change',t:'מסך הפתיחה: הכפתור למעלה',d:'למי שעוד אין תיק: "הוסף תיק עכשיו" נמצא עכשיו מעל ארבעת השלבים, כך שבטלפון רואים אותו בלי לגלול. לידו נוסף "להוסיף ידנית", שפותח את ההקלדה של הניירות.',go:'ov'},
   {v:'2026-12-16.25',at:'2026-12-16',k:'change',t:'מעל כללי ברירת המחדל: "לבדיקה", לא "חריגה"',d:'כל עוד הכללים הם ברירת המחדל של הדף ולא כללים שקבעת או אישרת, נייר או קבוצה מעל הסף מסומנים "לבדיקה" ולא "חריגה" אדומה, בכל המסכים. בדף המניה כתוב "ברירת המחדל של הדף" במקום "התקרה שקבעת", ובכרטיס "דורש טיפול" הכפתור הוא "לפרטים".',go:'rules'},
   {v:'2026-12-16.24',at:'2026-12-16',k:'add',t:'ציור גם בתוכנית, בהתראות ובהגדרות',d:'כמו בסקירה: בראש "תוכנית ויעד" לוח חודשי, צנצנת עם מטבע ומדרגות עד הדגל; בראש "התראות" פעמון וקו שחוצה את הסף; בראש "הגדרות" גלגלי שיניים ומתגים. הציור נשאר גם כשעוברים לשונית באותו מסך.',go:'plan'},
   {v:'2026-12-16.23',at:'2026-12-16',k:'add',t:'ציור בראש התיק, החדשות ומחקר השוק',d:'כמו בסקירה: בראש "התיק שלי" תיק ומטבעות, בראש "חדשות" עיתון וגלובוס, ובראש "מחקר שוק" זכוכית מגדלת על גרף. בערב הרקע מתכהה.',go:'hold'},

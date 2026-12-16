@@ -5718,3 +5718,15 @@ test('16.12 (the court, T-10): over the page\'s default rules a holding is "לב
     const mine=await lv(new Date().toISOString()); assert.ok(mine.includes('crit'),'over a rule the person set: '+mine);
   }finally{store.setDoc('settings/main',S0,{silent:true})}
 });
+
+test('16.12 (the court, T-12): a new person sees the button to add a portfolio, and a way to type it, on a phone\'s first screen',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const {ctx,pg}=await open(390,{who:'new'}); await pg.evaluate(()=>scrollTo(0,0)); await pg.waitForTimeout(400);
+  const r=await pg.evaluate(()=>{const R=s=>{const e=document.querySelector(s); return e&&e.getClientRects().length?e.getBoundingClientRect():null}, bb=R('#botbar');
+    return {lim:Math.min(innerHeight,bb&&bb.top>0?bb.top:innerHeight),add:R('#welcome [data-tab="mine"]'),man:R('#welcome [data-uxgo="type"]'),top:R('#welcome')}});
+  assert.ok(r.add&&r.add.bottom<=r.lim,`the button ends at ${r.add&&Math.round(r.add.bottom)}, the screen at ${Math.round(r.lim)} (the panel starts at ${r.top&&Math.round(r.top.top)})`);
+  assert.ok(r.add.height>=44&&r.man&&r.man.height>=44&&r.man.bottom<=r.lim,'both at least 44px, both on the first screen: '+JSON.stringify({add:[r.add.height,r.add.bottom],man:r.man&&[r.man.height,r.man.bottom],lim:r.lim}));
+  await pg.click('#welcome [data-uxgo="type"]'); await pg.waitForTimeout(600);
+  assert.equal(await pg.evaluate(()=>[document.body.dataset.page,(document.querySelector('[data-pane="mine"] section')||{dataset:{}}).dataset.add].join()),'mine,1','typing by hand opens');
+  assert.deepEqual(pg.errs,[]); await ctx.close();
+});
