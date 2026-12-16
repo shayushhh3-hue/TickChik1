@@ -83,6 +83,8 @@ export async function yahooChart(ticker,{fetch:f=timedFetch,range='10d'}={}){
 // exchange's own disclosure site (an interface its pages use, not a documented one): the fund's details, read defensively
 // for the redemption price, its date and the day's change, so a renamed field is logged rather than mistaken for a price.
 // the US index a fund follows, from its name (Hebrew or English): its value moves with that index between official prices
+// 16.12 (the audit): a fund hedged against the dollar moves with its index alone
+export const fxHedged=name=>/מנוטרל|מגודר|hedg/i.test(String(name||''));
 export const trackOf=name=>{const n=String(name||''); return /nasdaq|נאסד|ndx/i.test(n)&&/100/.test(n)?'NDX':/s&p|אס.?אנד.?פי/i.test(n)&&/500/.test(n)?'SPX':/dow|דאו/i.test(n)?'DJI':/russell|ראסל/i.test(n)?'RUT':''};
 export const isIlFund=sym=>/^5\d{6}$/.test(String(sym||''));
 // 24.11: a plain request. With the extra headers (x-maya-with, referer, no-cache) Maya stopped answering at all (a timeout)
@@ -355,14 +357,14 @@ export function buildQuotesDoc({prev:old={},fetched,symbols,positions=[],now=new
       // carried from its official price to now by that index (from the US close before the price day; overnight by its
       // future) and by the dollar, marked as an estimate beside the official price and its date
       const B=q.base, b=B&&fetched.bench&&fetched.bench[B.k], fxN=fetched.fx&&fetched.fx.live&&fetched.fx.live.px>0?fetched.fx.live.px:(fetched.fx&&fetched.fx.boi?fetched.fx.boi.rate:0);
-      const lvl=b&&b.px>0?b.px*(b.fut&&b.fut.px>0&&b.fut.prev>0&&b.fut.date>b.date?b.fut.px/b.fut.prev:1):0, r=B&&lvl>0&&fxN>0?(lvl/B.idx)*(fxN/B.fx):0;
+      const lvl=b&&b.px>0?b.px*(b.fut&&b.fut.px>0&&b.fut.prev>0&&b.fut.date>b.date?b.fut.px/b.fut.prev:1):0, hg=fxHedged(nm), r=B&&lvl>0&&fxN>0?(lvl/B.idx)*(hg?1:fxN/B.fx):0;
       // 4.11: the day's change of an estimated fund is the day's change of its index and of the dollar, not the whole way
       // from its official price (which can be several days old): the official price as "yesterday" made a week's move look
       // like one day's
-      const fxP=fetched.fx&&fetched.fx.live&&fetched.fx.live.prev>0?fetched.fx.live.prev:fxN, dayR=b&&b.px>0&&b.prev>0?(b.fut&&b.fut.px>0&&b.fut.prev>0&&b.fut.date>b.date?b.fut.px/b.fut.prev:b.px/b.prev)*(fxN>0&&fxP>0?fxN/fxP:1):0;
+      const fxP=fetched.fx&&fetched.fx.live&&fetched.fx.live.prev>0?fetched.fx.live.prev:fxN, dayR=b&&b.px>0&&b.prev>0?(b.fut&&b.fut.px>0&&b.fut.prev>0&&b.fut.date>b.date?b.fut.px/b.fut.prev:b.px/b.prev)*(!hg&&fxN>0&&fxP>0?fxN/fxP:1):0;
       if(r>0&&Math.abs(r-1)<0.25&&Math.abs(r-1)>0.0002){prices[sym]=round(q.px*r,4); if(dayR>0&&Math.abs(dayR-1)<0.2)prevC[sym]=round(q.px*r/dayR,4); else delete prevC[sym];
         meta[sym].est={nav:round(q.px,4),pct:round((r-1)*100,3),idx:B.idx,idxDate:B.idxDate,fx:B.fx,lvl:round(lvl,2),fxNow:round(fxN,4)};
-        stale[sym]=`הערכה לפי ${BENCH[B.k].name} ושער הדולר · מחיר רשמי ${q.closeDate?dm(q.closeDate):''}`.trim()}
+        stale[sym]=`הערכה לפי ${BENCH[B.k].name}${hg?'':' ושער הדולר'} · מחיר רשמי ${q.closeDate?dm(q.closeDate):''}`.trim()}
       else{prices[sym]=round(q.px,4); if(q.prev>0&&Math.abs(q.px/q.prev-1)<0.2)prevC[sym]=round(q.prev,4); else delete prevC[sym]}   // no previous price of this answer: no day's change (an old one would span days)
       continue}
     // 4.11: a new price with an old "previous" made a change of several days look like one: no previous, no day's change

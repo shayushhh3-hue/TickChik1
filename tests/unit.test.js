@@ -481,6 +481,10 @@ test('prices: a fund that follows a US index is carried from its official price 
   const e=buildQuotesDoc({prev:{},fetched:all,symbols:['5129283'],now:new Date('2026-10-20T07:00:00Z')});
   assert.ok(Math.abs(e.prices['5129283']-3.736*(20604/20000)*0.99)<1e-3,'no price of ours: Maya\'s agorot in shekels');
   assert.equal(trackOf('מור מחקה NASDAQ100'),'NDX'); assert.equal(trackOf('הראל כספית מגמת ריבית'),'');
+  // 16.12 (the audit): a fund hedged against the dollar is carried by its index alone (the dollar fell 1%, the fund did not)
+  all.quotes['5129283'].name='הראל מחקה NASDAQ 100 מנוטרלת מט"ח'; all.bench={NDX:{px:20400,prev:20300,date:'2026-10-19'}};
+  const hd=buildQuotesDoc({prev:{prices:{'5129283':373}},fetched:all,symbols:['5129283'],now:new Date('2026-10-20T10:00:00Z')});
+  assert.ok(Math.abs(hd.prices['5129283']-373.6*1.02)<1e-3,'no dollar in a hedged fund'); assert.match(hd.stale['5129283'],/^הערכה לפי נאסד״ק 100 · מחיר רשמי 15.10$/);
 });
 
 test('prices: Maya is asked on every interface, with no cache-buster (24.11: Maya refuses ?_= with a 403), and the newest price wins',async()=>{

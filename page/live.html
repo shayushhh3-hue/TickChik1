@@ -13918,12 +13918,22 @@ function trRender(){const box=$('trBox'), row=$('trBoxRow'), show=!!TRX&&(TRX.ho
 // price now in shekels, is read in agorot (÷100), and the sum says so
 const trAg=T=>{if(!T||T.ccy!=='ILS'||T.pxIn===''||!(T.px>0))return false; const r=+T.pxIn/T.px; return r>40&&r<250};
 function trVals(){const T=TRX; if(!T)return null; const q=+(T.q||0), ag=trAg(T), px=+(T.pxIn!==''?T.pxIn:(T.px||0))/(ag?100:1); const h=trHeld(T.sym,T.acct)[0]||null; return {T,q,px,ag,amt:q*px,h,have:h?+h.qty:0,avg:h?slAvg(h):null}}
+// 16.12 (the audit): a purchase larger than the account's cash in the security's currency left that cash at zero and the rest
+// unpaid, so the portfolio's value rose by the rest (₪400 in the account, a $180 share: +₪674). The broker changes the money,
+// so the rest is taken from the account's other currency, as cashLedger does. Returns what the account's cash still lacks,
+// in the purchase's currency: money the page was never told of, said before the save (buyCashNote).
+// shortcut: changed at today's rate, not the purchase day's; exact once purchases keep the rate they were changed at
+function buyCash(cash,acct,cc,amt){const fx=(Q&&+Q.usdIls)||0, g=c=>cash.find(z=>z&&z.acct===acct&&z.ccy===c), own=g(cc), o=g(cc==='ILS'?'USD':'ILS'); let left=amt-(own?+own.amount||0:0); if(own)own.amount=slR(Math.max(0,(+own.amount||0)-amt));
+  if(left>0&&fx>0&&o&&+o.amount>0){const r=cc==='USD'?fx:1/fx, t=Math.min(+o.amount,left*r); o.amount=slR(+o.amount-t); left-=t/r}
+  return left>0.005?slR(left):0}
+function buyCashNote(acct,cc,amt,show){const s=buyCash(JSON.parse(JSON.stringify(P&&Array.isArray(P.cash)?P.cash:[])),acct,cc,amt), n=esc(acctName(acct));
+  return s?`במזומן של ${n} חסרים ${slB(slAmt(s,show))} לקנייה הזו. המזומן ירד לאפס, ושווי התיק יעלה בסכום שחסר. הפקדת כסף? רשום את ההפקדה.`:`המזומן ב${n} ירד ב-${slB(slAmt(amt,show))}.`}
 function trCalc(){const v=trVals(), out=$('trSum'), btn=$('trSave'); if(!v||!out)return; const {T,q,px,amt,have,avg}=v, sell=T.side==='sell'; let ok=false, H='';
   if(q>0&&px>0){if(sell&&q>have+1e-9)H=`יש לך ${+have.toFixed(4)} יחידות בחשבון הזה.`;
     else{ok=true; H=(v.ag?`<span class="nm">המחיר הוזן באגורות: ${+T.pxIn} אג׳ = ${slB(slAmt(px,T.ccy))} ליחידה.</span>`:'')+`<b>סה״כ ${slB(slAmt(amt,T.ccy))}</b>`;
       if(sell&&avg!=null){const g=amt-q*avg; H+=` · <span class="${g>=0?'up':'down'}">${g>=0?'רווח':'הפסד'} של ${slB(slAmt(Math.abs(g),T.ccy))} (${slB(spct(g/(q*avg)*100,1))})</span>`}
       else if(!sell){const a2=avg!=null?(avg*have+amt)/(have+q):null; H+=` · ${have?`אחרי הקנייה: ${+(have+q).toFixed(4)} יחידות${a2!=null?`, מחיר ממוצע ${slB(slAmt(a2,T.ccy))}`:''}`:'אחזקה חדשה בתיק'}`}
-      H+=T.ccy==='ILS'||T.ccy==='USD'?`<span class="nm">המזומן ב${esc(acctName(T.acct))} ${sell?'יעלה':'ירד'} ב-${slB(slAmt(amt,T.ccy))}.</span>`:`<span class="nm">המזומן בחשבון לא ישתנה: הוא רשום בשקלים ובדולרים, והעסקה ב-${esc(CCYHE[T.ccy]||T.ccy)}.</span>`}}
+      H+=T.ccy==='ILS'||T.ccy==='USD'?`<span class="nm">${sell?`המזומן ב${esc(acctName(T.acct))} יעלה ב-${slB(slAmt(amt,T.ccy))}.`:buyCashNote(T.acct,T.ccy,amt,T.ccy)}</span>`:`<span class="nm">המזומן בחשבון לא ישתנה: הוא רשום בשקלים ובדולרים, והעסקה ב-${esc(CCYHE[T.ccy]||T.ccy)}.</span>`}}
   out.innerHTML=H; if(btn)btn.disabled=!ok}
 async function trSave(){const v=trVals(); if(!v||!canWrite)return; const {T,q,px,amt}=v, sell=T.side==='sell', m=$('trMsg');
   if(dDirty){m.textContent='יש שינויים בתיק שלי שלא נשמרו. שמור אותם קודם.'; return} if(!(q>0&&px>0))return;
@@ -13938,7 +13948,7 @@ async function trSave(){const v=trVals(); if(!v||!canWrite)return; const {T,q,px
   if(sell){const f=q/(+x.qty); cutIls=x.costIls!=null?+x.costIls*f:null; if(x.costUsd!=null)x.costUsd=slR(+x.costUsd*(1-f)); if(x.costIls!=null)x.costIls=slR(+x.costIls*(1-f)); x.qty=slR(+x.qty-q,6); cash.amount=slR((+cash.amount||0)+amt)}
   else{if(!x){const g=(()=>{try{return groupOf(T.sym)}catch(e){return null}})(); x={sym:T.sym,name:T.name,acct:T.acct,qty:0,ccy:T.ccy,costIls:T.ccy==='ILS'?0:(fx?0:null),costUsd:T.ccy==='USD'?0:null,px:null,group:g||(T.ccy==='ILS'?'il':T.t==='E'?'etf':'tech')}; P2.positions.push(x)}
     if(T.ccy==='ILS'){x.costIls=slR((+x.costIls||0)+amt)} else {if(x.costUsd!=null)x.costUsd=slR(+x.costUsd+amt); if(x.costIls!=null&&fx)x.costIls=slR(+x.costIls+amt*fx)}
-    x.qty=slR(+x.qty+q,6); cash.amount=slR(Math.max(0,(+cash.amount||0)-amt))}
+    x.qty=slR(+x.qty+q,6); if(cashOn)buyCash(P2.cash,T.acct,cc,amt)}
   x.qAt=ilDay(); P2.positions=P2.positions.filter(z=>+z.qty>1e-9); P2.updatedAt=new Date().toISOString();
   const H=HS?cl(HS):{accounts:[],depIlsNow:0,monthly:[]}; H.accounts=H.accounts||[]; let A=H.accounts.find(z=>z.acct===T.acct); if(!A){A={acct:T.acct,ccy:acctCcy(T.acct),deposits:[],trades:[],snapshots:[]}; H.accounts.push(A)}
   const rec={id:Date.now().toString(36),date:T.d,sym:T.sym,side:sell?'sell':'buy',qty:q,px:slR(px,6),amt:slR(amt),ccy:T.ccy,fx:fx||null,at:new Date().toISOString()};
@@ -13991,7 +14001,7 @@ function slCalc(){const v0=slVals(), nb=$('slNow'); if(v0&&nb){const px=slNowPx(
       +(gI!=null?(g>0?` · מס רווחי הון משוער (25%): ${slB(ils(gI*0.25))}, נטו כ-${slB(ils(gI*0.75))}`:g<0?' · הפסד כזה אפשר לקזז מול רווחים שמומשו באותה שנה':''):'')
       +`<span class="nm">${left>0?`נשארות ${+left.toFixed(4)} יחידות`:'כל האחזקה נמכרת'} · המזומן ב${esc(acctName(p.acct))} יעלה ב-${slB(slAmt(amt,c))}. המס הוא הערכה; מה שקובע הוא הדוח השנתי של הבנק.</span>`; ok=true}
   else{const avg=slAvg(p), q2=+p.qty+q, a2=avg!=null?(avg*+p.qty+amt)/q2:null;
-    H=`${slB(slAmt(amt/q,c))} ליחידה · אחרי הקנייה: ${+q2.toFixed(4)} יחידות${a2!=null?`, מחיר ממוצע ${slB(slAmt(a2,c))}`:''}<span class="nm">המזומן ב${esc(acctName(p.acct))} ירד ב-${slB(slAmt(amt,c))}.</span>`; ok=true}
+    H=`${slB(slAmt(amt/q,c))} ליחידה · אחרי הקנייה: ${+q2.toFixed(4)} יחידות${a2!=null?`, מחיר ממוצע ${slB(slAmt(a2,c))}`:''}<span class="nm">${buyCashNote(p.acct,c==='ILS'?'ILS':'USD',amt,c)}</span>`; ok=true}
   out.innerHTML=H; if(btn)btn.disabled=!ok||!canWrite}
 async function slSave(){const v=slVals(); if(!v||!canWrite)return; const st=$('slState'); const {p,c,q,amt,bp,d,sell}=v;
   if(dDirty){st.textContent='יש שינויים בטבלת האחזקות שלא נשמרו. שמור אותם קודם (בלשונית "האחזקות").'; return}
@@ -14003,7 +14013,7 @@ async function slSave(){const v=slVals(); if(!v||!canWrite)return; const st=$('s
   const cutIls=sell&&x.costIls!=null?+x.costIls*f:null;   // 24.11: the shekel cost of the units sold
   if(sell){if(x.costUsd!=null)x.costUsd=slR(+x.costUsd*(1-f)); if(x.costIls!=null)x.costIls=slR(+x.costIls*(1-f)); x.qty=slR(+x.qty-q,6); cash.amount=slR((+cash.amount||0)+amt)}
   else{const avgOk=slAvg(x)!=null||(x.costUsd==null&&x.costIls==null&&+x.qty===0); if(c==='ILS'){if(x.costIls!=null)x.costIls=slR(+x.costIls+amt)} else {if(x.costUsd!=null)x.costUsd=slR(+x.costUsd+amt); if(x.costIls!=null&&fx)x.costIls=slR(+x.costIls+amt*fx)}
-    x.qty=slR(+x.qty+q,6); cash.amount=slR(Math.max(0,(+cash.amount||0)-amt))}
+    x.qty=slR(+x.qty+q,6); buyCash(P2.cash,x.acct,c==='ILS'?'ILS':'USD',amt)}
   x.qAt=ilDay(); P2.positions=P2.positions.filter(z=>+z.qty>1e-9); P2.updatedAt=new Date().toISOString();
   const H=HS?cl(HS):{accounts:[],depIlsNow:0,monthly:[]}; H.accounts=H.accounts||[]; let A=H.accounts.find(z=>z.acct===x.acct); if(!A){A={acct:x.acct,ccy:acctCcy(x.acct),deposits:[],trades:[],snapshots:[]}; H.accounts.push(A)}
   const rec={id:Date.now().toString(36),date:d,sym:x.sym,side:sell?'sell':'buy',qty:q,px:slR(amt/q,6),amt:slR(amt),ccy:c,fx:fx||null,at:new Date().toISOString()};
@@ -22112,6 +22122,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-16.2',at:'2026-12-16',k:'fix',t:'קנייה גדולה מהמזומן, וקרן מנוטרלת מט״ח',d:'קנייה שנרשמת בדף ואין לה מספיק מזומן במטבע של הנייר לוקחת את היתר מהמטבע השני של החשבון, ולא מעלה את שווי התיק. אם חסר כסף גם שם, הדף אומר כמה לפני השמירה. קרן מנוטרלת מט״ח מוערכת לפי המדד בלבד, בלי שער הדולר.',go:'mine'},
   {v:'2026-12-16.1',at:'2026-12-16',k:'fix',t:'משתמש חדש: קריאת דוח בלי לבחור בית השקעות',d:'מי שנרשם והעלה דוח בלי לבחור קודם בית השקעות קיבל הודעה שהחשבון לא זוהה. עכשיו הדוח נקרא לחשבון שלו. ומי שהעלה דוח של הפקדות בלבד רואה אותן בהיסטוריה.',go:'mine'},
   {v:'2026-12-15.18',at:'2026-12-15',k:'fix',t:'בטלפון: כפתורים נוחים יותר לאצבע, ושמות שלא נחתכים בהתחלה',d:'כפתורי המטבע והמסלול בתוכנית, שורות התפריט, והכפתורים ברשימת המעקב גבוהים עכשיו 44 פיקסלים. שם ארוך באנגלית ברשימת המעקב נחתך בסופו ולא בתחילתו.',go:'plan'},
   {v:'2026-12-15.17',at:'2026-12-15',k:'add',t:'מצב המשק: תמ״ג, שער הדולר ומדד הפחד',d:'לכרטיס "מצב המשק" שבחדשות נוספו שלושה נתונים: צמיחת התמ״ג בארה״ב, שער הדולר ומדד הפחד (VIX). הדולר ומדד הפחד הם אותם מספרים חיים שמופיעים בשאר האתר. לכל אחד יש שורה ב"למה זה נוגע לי".',go:'news'},

@@ -1148,3 +1148,12 @@ test('15.12 model: a portfolio document without a holdings list, and cash kept a
   const m=F.model({cash:[{acct:'exc',amount:'100',ccy:'ILS'},{acct:'exc',amount:'50',ccy:'ILS'}]},{usdIls:3.7,prices:{}},'all');
   assert.equal(m.total,150); assert.equal(m.cash,150);
 });
+
+// 16.12 (the audit): a purchase written in the page, larger than the cash in the security's currency (₪400, a $180 share)
+test('16.12 a purchase beyond the cash in its own currency takes the rest from the other, and says what is still missing',()=>{
+  const slR=(x,d=2)=>Math.round(x*Math.pow(10,d))/Math.pow(10,d), {buyCash}=load(['buyCash'],{Q:{usdIls:3.7},slR});
+  let c=[{acct:'a',ccy:'ILS',amount:1000},{acct:'a',ccy:'USD',amount:0},{acct:'b',ccy:'ILS',amount:5000}]; assert.equal(buyCash(c,'a','USD',180),0); assert.equal(c[0].amount,334); assert.equal(c[1].amount,0); assert.equal(c[2].amount,5000,'another account is not touched');
+  c=[{acct:'a',ccy:'ILS',amount:400},{acct:'a',ccy:'USD',amount:0}]; assert.equal(buyCash(c,'a','USD',180),71.89); assert.equal(c[0].amount,0);
+  c=[{acct:'a',ccy:'USD',amount:200}]; assert.equal(buyCash(c,'a','USD',180),0); assert.equal(c[0].amount,20);
+  c=[{acct:'a',ccy:'ILS',amount:100},{acct:'a',ccy:'USD',amount:100}]; assert.equal(buyCash(c,'a','ILS',285),0); assert.equal(c[0].amount,0); assert.equal(c[1].amount,50);
+});
