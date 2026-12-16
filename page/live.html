@@ -15967,6 +15967,8 @@ function anaStartHtml(){
 
 // ---- refresh: reload the page and its data; warns first when something is not saved yet ----
 function refreshPage(force){
+  // 16.12 (the audit): a refresh loads the page again, and without a connection that left the browser's error page
+  if(navigator.onLine===false){try{rtSay('אין חיבור לאינטרנט. הדף לא רוענן.')}catch(e){} return}
   const busy=dDirty||upBusy||dirty||pDirty||saving||pSaving;
   if(busy&&!force){offerUndo(upBusy?'צ׳יקו עדיין קורא את הקבצים. לרענן בכל זאת?':'יש שינויים שעוד לא נשמרו. לרענן בכל זאת?',()=>refreshPage(true),9000,'לרענן');return}
   const b=$('btnRefresh'); if(b){b.disabled=true;b.classList.add('spin')}
@@ -17385,6 +17387,7 @@ function dnaTrades(){const out=[]; for(const a of (HS&&HS.accounts)||[])for(cons
 function dnaMonths(){const ids=acctIds(), rows=((HS&&HS.monthly)||[]).filter(r=>r&&/^\d{4}-\d\d$/.test(r.ym)).map(r=>({ym:r.ym,v:ids.reduce((t,a)=>t+(+r[a]||0),0),dep:+r.dep||0})).sort((a,b)=>a.ym<b.ym?-1:1).filter(r=>r.v>0);
   for(let i=1;i<rows.length;i++){const d=(rows[i].dep||0)-(rows[i-1].dep||0); rows[i].chg=rows[i-1].v>0?((rows[i].v-Math.max(0,d))/rows[i-1].v-1)*100:null} return rows}
 function dnaOf(){
+  if(!P||!Q)return null;   // 16.12 (the audit): the journal opened before the prices arrived threw here (model reads Q.usdIls)
   const m=mAllNow(); if(!m||!(m.total>0))return null; const secOf=k=>{try{const it=itemOf(k); return (it&&it.sec)||''}catch(e){return ''}};
   let E=null; try{E=exposures(m,P,Q,secOf)}catch(e){} const figs=fitFigs(), pos=m.pos, W=f=>pos.filter(f).reduce((t,p)=>t+p.w,0);
   const fund=p=>{const it=itemOf(p.sym); return !!(it&&(it.t==='E'||it.t==='F'||it.t==='I'))||isF(p.sym)}, fg=p=>figs[p.sym]||{}, cap=p=>{const it=itemOf(p.sym); return it&&it.cap>0?it.cap:null};
@@ -18002,7 +18005,9 @@ function secReadout(pts,base,last,hp,freq,X){const el=$('secRead');if(!el)return
       ...tr.map(t=>`${t.side==='buy'?'קנית':'מכרת'} ${nn(Math.abs(t.q))} יח׳ ב-${F(t.px)}`),...near.map(e=>esc(e.l))].filter(Boolean).join(' · ');
   }else{if(row&&row.dataset.base!=null){row.innerHTML=row.dataset.base; row.classList.remove('hov'); if(X.pxNow){const v=row.querySelector('.v'); if(v)v.textContent=fmtPx(X.pxNow,ccy)}}
     const chAll=last[1]/base-1, hi=pts[X.iHi||0]||last, top=hi===last, fromHi=last[1]/hi[1]-1;
-    H=[`${RNGIN[SECRNG]||''} ${B(sg(chAll),cls(chAll))}`,`שיא ${B(F(hi[1]))} (${D(hi[0])})`,top||Math.abs(fromHi)<0.0005?'':`${B('−'+pa(fromHi),'down')} מהשיא`].filter(Boolean).join(' · ')
+    // 16.12 (the audit): a range longer than the prices kept said "ב-5 שנים" over one year of prices: it names its first day
+    const rShort=(({'1w':5,'1m':30,'3m':91,'6m':182,'1y':365,'5y':1826})[SECRNG]||0)*864e5*0.7>last[0]-pts[0][0];
+    H=[`${rShort?'מאז '+D(pts[0][0]):RNGIN[SECRNG]||''} ${B(sg(chAll),cls(chAll))}`,`שיא ${B(F(hi[1]))} (${D(hi[0])})`,top||Math.abs(fromHi)<0.0005?'':`${B('−'+pa(fromHi),'down')} מהשיא`].filter(Boolean).join(' · ')
       +((MY.trades||[]).length?`<br><small class="trkey">${MY.trades.some(t=>t.side==='buy')?'<span class="trm b" aria-hidden="true">ק</span> קנית':''}${MY.trades.some(t=>t.side==='buy')&&MY.trades.some(t=>t.side!=='buy')?' · ':''}${MY.trades.some(t=>t.side!=='buy')?'<span class="trm s" aria-hidden="true">מ</span> מכרת':''} · לחיצה על יום בגרף מראה את הפעולה</small>`:'')
       +(X.fxNo?'<br><small>שער הדולר לפי ימים עוד לא נטען, ולכן הגרף בדולרים.</small>':'')}
   el.innerHTML=H}
@@ -22122,6 +22127,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-16.3',at:'2026-12-16',k:'fix',t:'היומן, טווח ארוך בדף נייר, ורענון בלי חיבור',d:'היומן נפתח גם כשהמחירים עוד לא נטענו. בדף נייר, טווח ארוך מהמחירים שיש (למשל 5 שנים לנייר עם שנה של מחירים) כתוב עכשיו "מאז" והתאריך הראשון. רענון בלי חיבור לאינטרנט אומר שאין חיבור, ולא מציג דף שגיאה. מי שמוחק חשבון: נמחקים גם רשימת הניירות שראה, השימוש בצ׳יקו והמכשירים שלו.',go:'mine'},
   {v:'2026-12-16.2',at:'2026-12-16',k:'fix',t:'קנייה גדולה מהמזומן, וקרן מנוטרלת מט״ח',d:'קנייה שנרשמת בדף ואין לה מספיק מזומן במטבע של הנייר לוקחת את היתר מהמטבע השני של החשבון, ולא מעלה את שווי התיק. אם חסר כסף גם שם, הדף אומר כמה לפני השמירה. קרן מנוטרלת מט״ח מוערכת לפי המדד בלבד, בלי שער הדולר.',go:'mine'},
   {v:'2026-12-16.1',at:'2026-12-16',k:'fix',t:'משתמש חדש: קריאת דוח בלי לבחור בית השקעות',d:'מי שנרשם והעלה דוח בלי לבחור קודם בית השקעות קיבל הודעה שהחשבון לא זוהה. עכשיו הדוח נקרא לחשבון שלו. ומי שהעלה דוח של הפקדות בלבד רואה אותן בהיסטוריה.',go:'mine'},
   {v:'2026-12-15.18',at:'2026-12-15',k:'fix',t:'בטלפון: כפתורים נוחים יותר לאצבע, ושמות שלא נחתכים בהתחלה',d:'כפתורי המטבע והמסלול בתוכנית, שורות התפריט, והכפתורים ברשימת המעקב גבוהים עכשיו 44 פיקסלים. שם ארוך באנגלית ברשימת המעקב נחתך בסופו ולא בתחילתו.',go:'plan'},

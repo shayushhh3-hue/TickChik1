@@ -482,6 +482,8 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     }
     const body={model:b.model,max_tokens:Math.max(1,Math.min(files?AI_MAX_TOKENS_FILES:AI_MAX_TOKENS,Math.floor(+b.max_tokens||1024))),messages:out};
     if(typeof b.system==='string'&&b.system)body.system=b.system.slice(0,AI_MAX_SYSTEM);
+    // 16.12 (the audit): the rules against advice are the page's text, so a call made without the page had none: this line is the server's
+    if(!files)body.system='כלל של האתר: מידע והסבר בלבד, לא ייעוץ השקעות. אין להמליץ לקנות, למכור או להחזיק נייר ערך מסוים, ואין לחזות מחירים או תשואות.'+(body.system?'\n\n'+body.system:'');
     // 3.11: the part of צ׳יקו that asks, for the AI meter only (never sent on to Anthropic)
     const feature=typeof b.feature==='string'&&/^chico_[a-z]{1,12}$/.test(b.feature)?b.feature:null;
     return {body,files,feature};

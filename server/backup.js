@@ -57,7 +57,7 @@ const FULL_MAX=22e6;
 export function ownerExport(store){
   // the owner's data only: not the partners' areas, and not their lists of symbols
   const own=(store.users().find(u=>u.role==='owner')||{}).id;
-  const docs={}; for(const [p,d] of store.allDocs()){if(p.startsWith('data/users/')||(p.startsWith('watch/')&&p!=='watch/'+own))continue; docs[p]=d}
+  const docs={}; for(const [p,d] of store.allDocs()){if(p.startsWith('data/users/')||(p.startsWith('watch/')&&p!=='watch/'+own)||(p.startsWith('seen/')&&p!=='seen/'+own))continue; /* 16.12 (the audit): nor what each of them saw (ACCESS.md) */ docs[p]=d}
   return {exportedAt:new Date().toISOString(),source:'tik-chik site, daily backup',docs};
 }
 

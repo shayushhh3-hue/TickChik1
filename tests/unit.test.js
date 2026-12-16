@@ -2618,7 +2618,7 @@ test('8.11 a partner deletes their own account: the password first, then their d
     const ck=await login('f@example.com','friend-pass-1'); assert.ok(ck,'signed in');
     let r=await post(ck,{password:'wrong-pass-123'}); assert.equal(r.status,401); assert.ok(store.userById(f.id),'still there after a wrong password');
     r=await post(ck,{password:'friend-pass-1'}); assert.equal(r.status,200); assert.match(r.headers.get('set-cookie')||'',/Max-Age=0/,'the session cookie is cleared');
-    assert.ok(!store.userById(f.id),'the user row is gone'); assert.equal(store.pathsUnder('data/users/'+f.id).length,0); assert.equal(store.getDoc('watch/'+f.id).exists,false); assert.deepEqual(JSON.parse(store.getMeta('push:'+f.id)),[]);
+    assert.ok(!store.userById(f.id),'the user row is gone'); assert.equal(store.pathsUnder('data/users/'+f.id).length,0); assert.equal(store.getDoc('watch/'+f.id).exists,false); assert.equal(store.getMeta('push:'+f.id),null,'16.12: the devices\' row goes with the account');
     assert.ok(store.db.prepare("select 1 from audit where action='user.selfdelete' and target='f@example.com'").get(),'audited');
     assert.equal((await fetch(base+'/api/me',{headers:{cookie:ck}}).then(r=>r.json())).me,null,'the session is gone');
     const ok2=await login('o@example.com','owner-pass-123'); r=await post(ok2,{password:'owner-pass-123'}); assert.equal(r.status,403); assert.ok(store.userById(o.id),'the owner stays');
@@ -3118,4 +3118,13 @@ test('the Fed\'s calendar runs through 2027: in December the January and March d
   assert.deepEqual(ids,['fomc-2026-12-09','fomc-2027-01-27','fomc-2027-03-17'],'the current month and three ahead, across the year\'s end; April is a month too far');
   const oct=macroItems(new Date('2027-09-01T10:00:00Z')).find(i=>i.id==='fomc-2027-10-27'); assert.match(oct.desc,/ל-2027/); assert.match(oct.desc,/ישיבת אסטרטגיה/); assert.match(oct.src,/2027/);
   assert.equal(FOMC.length,16); assert.deepEqual([...FOMC].sort(),FOMC,'in order'); assert.equal(FOMC[FOMC.length-1],'2027-11-17');
+});
+
+// 16.12 (the audit): what is kept about a person goes with the account, and the owner's mailed copy holds no one else's seen list
+test('16.12 removing a user removes what was kept about them; the owner\'s mailed copy leaves the others\' seen lists out',async()=>{
+  const s=new Store(':memory:'); const o=s.addUser({email:'o@example.com',password:'owner-pass-123',role:'owner'}), f=s.addUser({email:'f@example.com',password:'friend-pass-1',role:'friend'});
+  s.setDoc('seen/'+f.id,{syms:{KO:'2026-12-01'}}); s.setDoc('seen/'+o.id,{syms:{}}); s.setDoc('data/users/'+f.id+'/portfolio',{positions:[]}); s.setDoc('watch/'+f.id,{items:[]}); s.aiAdd(f.id,'2026-12-16',{calls:2}); s.setMeta('push:'+f.id,'[]');
+  const {ownerExport}=await import('../server/backup.js'), ks=Object.keys(ownerExport(s).docs); assert.ok(ks.includes('seen/'+o.id)); assert.ok(!ks.includes('seen/'+f.id));
+  s.removeUser(f.id); assert.equal(s.getDoc('seen/'+f.id).exists,false); assert.equal(s.pathsUnder('data/users/'+f.id).length,0); assert.equal(s.getDoc('watch/'+f.id).exists,false);
+  assert.equal(s.aiUsage(f.id,'2026-12-16').calls,0); assert.ok(!s.getMeta('push:'+f.id)); assert.equal(s.getDoc('seen/'+o.id).exists,true,'the owner\'s own stays');
 });
