@@ -10254,11 +10254,11 @@ const wLab=p=>p.now?'היום':p.label||dmy(isoDay(p.t));
 function wRead(i){
   const el=$('wChR'); if(!el||!WCP)return; const P0=WCP.P, a=P0[0], z=P0[P0.length-1];
   const c=$('wChC'); if(c)c.style.display=i<0?'none':'';
-  if(i<0){const ch=z.v-a.v, pc=a.v>0?ch/a.v*100:null, rg=WRE()?({0.25:'שבוע',1:'חודש',3:'3 חודשים',6:'6 חודשים',12:'שנה',24:'שנתיים'})[WRE()]:'מאז '+wLab(a);
+  if(i<0){const ch=z.v-a.v, rg=WRE()?({0.25:'שבוע',1:'חודש',3:'3 חודשים',6:'6 חודשים',12:'שנה',24:'שנתיים'})[WRE()]:'מאז '+wLab(a);
     const dep=a.dep!=null&&z.dep!=null?z.dep-a.dep:null;
     // 30.11: with deposits known, the change shown is without them, and said so (a deposit is money put in, not growth)
-    const g=dep!=null?ch-dep:ch, gp=a.v>0?g/a.v*100:null;
-    el.innerHTML=`${rg}: <b class="${g>=0?'up':'down'}">${g>=0?'▲':'▼'} <span class="n">${ils(Math.abs(g))}</span>${gp!=null?` (<span class="n">${spct(gp,1)}</span>)`:''}</b>`+(dep!=null&&Math.abs(dep)>=1?` מעבר להפקדות<span class="wr-dp"><span class="wr-sep"> · </span>${dep>0?'הפקדת':'משכת'} <span class="n">${ils(Math.abs(dep))}</span> בתקופה</span>`:'');return}
+    const g=dep!=null?ch-dep:ch;   // 16.12 (the audit; the owner: one main profit figure): a line about the chart, in the text's colour and without a percent, so the card's one coloured profit is "רווח מול עלות"
+    el.innerHTML=`${rg}: <b>${g>=0?'▲':'▼'} <span class="n">${ils(Math.abs(g))}</span></b>`+(dep!=null&&Math.abs(dep)>=1?` מעבר להפקדות<span class="wr-dp"><span class="wr-sep"> · </span>${dep>0?'הפקדת':'משכת'} <span class="n">${ils(Math.abs(dep))}</span> בתקופה</span>`:'');return}
   const p=P0[i], px=WCP.x(p.t), py=WCP.y(p.v); $('wChCl').setAttribute('x1',px); $('wChCl').setAttribute('x2',px); $('wChCd').setAttribute('cx',px); $('wChCd').setAttribute('cy',py);
   {const t=$('wChTt'), b=$('wChTb'); if(t&&b){t.textContent=`${wLab(p)}  ·  ${ils(p.v)}`; const w=(t.getComputedTextLength?t.getComputedTextLength():t.textContent.length*6.5)+18, bx=Math.max(WCP.L,Math.min(WCP.W-WCP.R-w,px-w/2)), by=py-34>WCP.T?py-34:py+14;
     b.setAttribute('x',bx); b.setAttribute('y',by); b.setAttribute('width',w); t.setAttribute('x',bx+w/2); t.setAttribute('y',by+11)}}
@@ -22138,6 +22138,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-16.12',at:'2026-12-16',k:'change',t:'מספר רווח אחד בכרטיס הבית',d:'בכרטיס "שווי התיק" הרווח הראשי הוא "רווח מול עלות". השורה שמתחת לגרף נשארת, אבל עכשיו היא שורת הסבר על הגרף: בצבע הטקסט ובלי אחוז, כדי שלא ייראו שני מספרי רווח שונים זה ליד זה.',go:'ov'},
   {v:'2026-12-16.11',at:'2026-12-16',k:'fix',t:'שלושה תיקונים קטנים מהביקורת',d:'בלוח הציונים של מודל החדשות כתוב עכשיו ליד כל אחוז על כמה ידיעות הוא מבוסס. למי שעוד לא הוסיף תיק: במסך "בקרה וסיכון" כתוב שהבדיקה תופיע אחרי הוספת התיק (במקום "ממתין"), והתיבה הריקה מתחת למסך הפתיחה הוסרה.',go:'news'},
   {v:'2026-12-16.10',at:'2026-12-16',k:'change',t:'איור לכל ענף במחקר שוק',d:'כל כרטיס של ענף הוא עכשיו איור קטן של הענף: שבב ומעגל לטכנולוגיה, לב ודופק לבריאות, בנק ומטבעות לפיננסים, וכן הלאה. הכתמים שהיו ברקע ירדו.',go:'srch'},
   {v:'2026-12-16.9',at:'2026-12-16',k:'change',t:'רקע מאויר לכרטיסי הענפים',d:'במחקר שוק, בכל כרטיס של ענף יש עכשיו כתם צבע רך עם נקודות, בסגול ובמנטה של האתר.',go:'srch'},
