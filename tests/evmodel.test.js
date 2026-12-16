@@ -4,7 +4,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Store} from '../server/store.js';
-import {anchorDay, arPath, durationOf, halfLife, patOf, cleanPat, cleanWho, modelBook, patBacktest, patSizeTest, attachOf, durOf, patStatOf, patEndTest, endHe, srcKindOf, volOf, PATTERNS, PAT_HE} from '../server/evmodel.js';
+import {anchorDay, arPath, durationOf, halfLife, patOf, cleanPat, cleanWho, modelBook, patBacktest, patSizeTest, attachOf, durOf, patStatOf, patEndTest, endHe, linkTest, srcKindOf, volOf, PATTERNS, PAT_HE} from '../server/evmodel.js';
 import {intraMove, intraTask, intraKey, INTRA_DOC} from '../server/intraday.js';
 import {cleanX, newsPrompt, newsArchive, arcOutcomes, newsScore, ARC} from '../server/newsx.js';
 
@@ -257,4 +257,16 @@ test('16.12 when an event ends: the move to a year after, a share that keeps dri
   const E=patEndTest(Z); assert.equal(E.pats.agreement.d,10,'the move added up to day 10, not after'); assert.ok(!E.pats.agreement.lng&&!E.pats.agreement.rev);
   assert.equal(E.pats.layoffs.d,0,'nothing added after the day'); assert.equal(E.pats.agreement.upto,250);
   assert.match(endHe({d:10,n:100}),/נגמרת בדרך כלל אחרי כ-10 ימי מסחר/); assert.match(endHe({d:250,n:9,lng:true}),/עדיין זזה/);
+});
+
+test('16.12 the stakes\' links: when the holder moves hard, what the held one does that day and after', async()=>{
+  const {linkCases}=await import('../server/evhist.js');
+  // 300 weekdays; the holder jumps 5% every 30 days and the held one follows by 1% the next day; the index is flat
+  const D=[]; let t=Date.parse('2020-01-06T12:00:00Z'); while(D.length<300){const d=new Date(t); if(d.getUTCDay()%6)D.push(d.toISOString().slice(0,10)); t+=864e5}
+  const mk=f=>{const c=[100]; for(let i=1;i<D.length;i++)c.push(c[i-1]*(1+f(i)/100)); return {d:D,c}}, base=i=>i%2?0.3:-0.3;
+  const O=mk(i=>i%30===0?5:base(i)), H=mk(i=>i%30===1?1:base(i)), B={d:D,c:D.map(()=>10)};
+  const L=linkCases(O,H,B,{from:D[0],to:D[299],pr:'OWN>HLD'}), own=L.filter(c=>c.m==='own');
+  assert.ok(own.length>=6,'the holder\'s jumps are found'); assert.ok(own.every(c=>c.w>=0.9&&c.pr==='OWN>HLD'),'the held one followed in the days after');
+  const T=linkTest([...own,...own.map(c=>({...c,d:c.d.replace('2020','2021')})),...own.map(c=>({...c,d:c.d.replace('2020','2022')}))]);
+  assert.ok(T.own.w.hit===100&&T.own.w.avg>=0.9); assert.equal(T.own.pairs,1); assert.equal(T.held,undefined,'too few days the held one moved');
 });

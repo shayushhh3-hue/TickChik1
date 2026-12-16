@@ -167,7 +167,8 @@ export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='res
     if(pat&&WIDE.has(pat)&&!direct.length){const il=(it.regions||[]).length===1&&it.regions[0]==='israel', bk=il?'IDX:TA125':'IDX:SPX', day=anchorDay(it.at,il), key=(it.ev||it.id)+'|'+bk+'|'+day;
       if(day&&!seen.has(key)){seen.add(key); put(pat,arPath(cl(bk),null,day,{post}))}}}
   // 7.12: the history of events (server/evhist.js): cases measured the same way, from the companies' filings and the Fed
-  let past=0; const PC=[]; for(const r of store.listDocs(hist))for(const c of ((r.data||{}).cases||[]))if(c&&c.p&&c.sd>0&&Array.isArray(c.ar)&&c.ar.length){put(c.p,c); PC.push(c); past++; if(!first||c.d<first)first=c.d}
+  let past=0; const PC=[], LK=new Map(); for(const r of store.listDocs(hist)){for(const c of ((r.data||{}).cases||[]))if(c&&c.p&&c.sd>0&&Array.isArray(c.ar)&&c.ar.length){put(c.p,c); PC.push(c); past++; if(!first||c.d<first)first=c.d}
+    for(const c of ((r.data||{}).lk||[]))if(c&&c.pr)LK.set(c.pr+'|'+c.m+'|'+c.d,c)}   // a pair of two of the 400 is measured from both sides: once
   const EN=past?patEndTest(PC):null, endOf=k=>{const e=EN&&EN.pats[k]; return e?{end:{d:e.d,n:e.n,...(e.lng?{lng:true}:{}),...(e.rev?{rev:true}:{})}}:{}};   // 16.12: how long it lasts
   const pats={}; for(const [k,L] of Object.entries(G)){if(L.length<minN)continue;
     const z=[]; for(let i=0;i<=post;i++){const W=L.filter(P=>P.ar[i]!=null); if(W.length<minN)break; z.push(r2(W.reduce((t,P)=>t+Math.abs(P.ar[i])/P.sd,0)/W.length))}
@@ -178,7 +179,7 @@ export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='res
   // 14.12: the range eight of ten report days fell in, in the share's usual days (tested on the past below: it held 81 of 100)
   const EZ=PC.filter(c=>/^earn_/.test(c.p)).map(c=>c.ar[0]/c.sd), size=EZ.length>=200?{earn:{n:EZ.length,lo:r2(qt(EZ,0.1)),hi:r2(qt(EZ,0.9))}}:null;
   return {at:now.toISOString(),since:first||null,cases:cases+past,past,minN,pats,att,...(size?{size}:{}),...(past?{bt:{...patBacktest(PC),size:patSizeTest(PC),sur:patBacktest(PC.filter(c=>c.s),{key:c=>'earn|'+c.s+'|'+(c.ar[0]>=0?'up':'dn')}).pats,
-    pre:patBacktest(PC.filter(c=>c.ru!=null),{key:c=>c.p+'|'+runOf(c),d0:true}),end:EN}}:{})};   // 14.12: the patterns tested on the past (below)
+    pre:patBacktest(PC.filter(c=>c.ru!=null),{key:c=>c.p+'|'+runOf(c),d0:true}),end:EN,...(LK.size?{link:linkTest([...LK.values()])}:{})}}:{})};   // 14.12: the patterns tested on the past (below)
 }
 
 // ---- 14.12 (the owner: "צריך לבחון את המודל על העתיד ולהבין אם הוא מדייק"): the patterns tested on the past, walking
@@ -256,6 +257,13 @@ export function patSizeTest(cases,{minN=20}={}){
 // over all the stretches of all the patterns); `lng`: the last stretch measured still added, so it goes on beyond it;
 // `rev`: what it added after the day was against the day's move (it gave back); `car`: the move by the end, signed by the
 // day, in %. A single case cannot say this (a year of a share's usual days hides any drift); a pattern's hundreds can
+// ---- 16.12: the stakes' links (evhist.js linkCases): when the holder moved hard ('own') and when the held one did ('held'):
+// how many such days and pairs, and the other's move that day (`d0`), the five days after (`w`) and the twenty after (`m`),
+// signed by the mover's day: `hit` of 100 the same way, `avg` in %, `t` with a day's cases as one piece of evidence
+export function linkTest(L,{minN=20}={}){const out={};
+  for(const m of ['own','held']){const X=L.filter(c=>c.m===m); if(X.length<minN)continue; const D=X.map(c=>c.d), f=k=>{const s=mst(X.map(c=>c[k]),D); return {avg:r2(s.m),hit:Math.round(X.filter(c=>c[k]>0).length/X.length*100),t:r2(s.t)}};
+    out[m]={n:X.length,pairs:new Set(X.map(c=>c.pr)).size,d0:f('a0'),w:f('w'),m:f('mo')}}
+  return out}
 export const END_K=[0,1,2,3,5,10,20,...FAR];
 const carK=(c,k)=>{if(k<=20)return c.ar.length>k?c.ar.slice(0,k+1).reduce((a,b)=>a+b,0):null; const v=c.lc?c.lc[FAR.indexOf(k)]:null; return v==null?null:v};
 export function patEndTest(cases,{minN=30}={}){
