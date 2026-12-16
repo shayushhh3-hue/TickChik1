@@ -123,7 +123,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   // "sensitive", which only the owner gives). Before, any admin could reset the owner's password and sign in as the owner
   const needP=p=>(req,res,next)=>canMc(req.user,p)?next():res.status(403).json({error:{code:'permission_denied',message:'אין הרשאה לפעולה הזו.'}});
   const coOwner=u=>!!u&&(u.role==='owner'||(u.role==='admin'&&canMc(u,'sensitive')));
-  const mayTouch=(actor,t,{password=false}={})=>!!actor&&!!t&&(t.role==='owner'?actor.role==='owner'&&actor.id===t.id:t.role==='admin'||password?coOwner(actor):canMc(actor,'users'));
+  const mayTouch=(actor,t)=>!!actor&&!!t&&(t.role==='owner'?actor.role==='owner'&&actor.id===t.id:t.role==='admin'?coOwner(actor):canMc(actor,'users'));
   const noTouch=res=>res.status(403).json({error:{code:'permission_denied',message:'רק הבעלים יכולים לשנות את החשבון הזה.'}});
   // state-changing calls must come from the page itself (a custom header no cross-site form can send)
   app.use('/api',(req,res,next)=>{if(req.method!=='GET'&&req.headers['x-tc']!=='1')return res.status(403).json({error:{code:'invalid_argument',message:'missing header'}});next()});
@@ -275,7 +275,9 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   // ---- users (the owner opens the door) ----
   app.get('/api/users',needP('users'),(req,res)=>res.json({users:store.users()}));
   app.post('/api/users',needP('users'),(req,res)=>{try{const u=store.addUser({...req.body,role:'friend',mustChange:true}); audit(store,{user:req.user,action:'user.add',target:u.id,detail:{email:u.email},ip:req.ip}); res.json({user:me(u)})}catch(e){res.status(400).json({error:{code:e.message,message:{bad_email:'כתובת מייל לא תקינה.',short_password:'סיסמה של 8 תווים לפחות.',exists:'הכתובת כבר רשומה.'}[e.message]||e.message}})}});
-  app.post('/api/users/:id/password',needP('users'),(req,res)=>{if(!mayTouch(req.user,store.userById(req.params.id),{password:true}))return noTouch(res); try{store.setPassword(req.params.id,(req.body||{}).password,{mustChange:true});store.endSessions(req.params.id); audit(store,{user:req.user,action:'user.password',target:req.params.id,ip:req.ip}); res.json({ok:true})}catch(e){res.status(400).json({error:{code:e.message,message:'סיסמה של 8 תווים לפחות.'}})}});
+  // 16.12 (the audit): no one sets another person's password, the owner neither: that was a way to sign in as a partner
+  // and read his portfolio, against the terms ("התיק שלך גלוי רק לך"). A forgotten password is reset by its owner, by e-mail
+  // (/api/forgot); one's own is changed with the old one (/api/password)
   // 31.10: an admin runs the site as the owner does: roles too. There is still one owner, whose role nobody changes
   app.post('/api/users/:id/role',needP('users'),(req,res)=>{
     {const t=store.userById(req.params.id); if(t&&t.role!=='owner'&&(!mayTouch(req.user,t)||((req.body||{}).role==='admin'&&!coOwner(req.user))))return noTouch(res)}   // 11.11: an admin is made by an owner
