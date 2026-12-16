@@ -6105,7 +6105,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
   <div class="pane" data-pane="search" hidden>
     <section aria-labelledby="hSearch" style="display:flex;flex-direction:column;gap:12px">
       <h2 id="hSearch">מחקר שוק</h2>
-      <div class="chips" id="srchView" role="group" aria-label="תצוגה"><button type="button" class="chip" data-sv="search" aria-pressed="true">חיפוש נייר</button><button type="button" class="chip" data-tab="fit">מה מתאים לתיק שלי ›</button></div>
+      <div class="chips" id="srchView" role="group" aria-label="תצוגה"><button type="button" class="chip" data-sv="search" aria-pressed="true">חיפוש נייר</button></div>
 
       <div class="srch" id="srchBox"><svg class="duo" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="currentColor" fill-opacity=".15"/><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><input id="sq" aria-controls="sqHist" aria-expanded="false" type="text" name="tc-search" data-nofill data-lpignore="true" data-1p-ignore data-form-type="other" placeholder="שם, סימול או מספר: לאומי, NVDA, ת״א 35" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="חיפוש נייר" aria-keyshortcuts="/ Control+K"><kbd class="sq-k" aria-hidden="true">/</kbd><button type="button" id="sqx" aria-label="נקה" hidden>×</button></div>
       <p class="vh" id="sqSay" role="status"></p>
@@ -10494,6 +10494,8 @@ let CD=null, candFilter='';
 function renderCands(m){
   const box=$('candList'); if(!box)return; try{renderWPrefs()}catch(e){}
   const mine=myWatchHtml(m);
+  {const v=$('wView'); if(v)v.hidden=FIT_HOLD}
+  if(FIT_HOLD){$('candHero').innerHTML=mine?`<div class="bn">${wmarks().length}</div><div><b>הניירות שסימנת למעקב.</b></div>`:`<div><b>עוד אין כאן ניירות במעקב.</b><p>בחיפוש, "למעקב" בדף של נייר מוסיף אותו לכאן.</p></div>`; $('candChips').innerHTML=''; $('candFresh').textContent=''; $('candNote').textContent=''; box.innerHTML=mine; return}
   {const pool=candPool(m); if(pool&&pool.pick.length){renderCandsP(m,pool,mine);return}}
   if(!CD||!Array.isArray(CD.items)||!CD.items.length){
     // no ranking data yet: the person's own list, and why there is nothing under it
@@ -11518,7 +11520,7 @@ function anaFactsAI(F,issues,checks){
     goal:F.gl?{goal_after_tax:ils(F.gl.goal),today_after_tax:ils(F.gl.netNow),progress:pct(F.gl.pct,0),eta:F.gl.k===0?'כבר הגיע':F.gl.k==null?'לא בתוך 60 שנה':anaStrip(whenH(F.gl.k))}:null,
     investor_profile:hasRisk()?RISK[riskOf()]:null,
     // the fit rankings (the page's own arithmetic on the person's rules and targets): what could fit, and why. Not advice
-    could_fit:(()=>{try{if(!FIT&&FITLOAD===null&&db)loadFit().then(()=>{}); if(!FIT||!SYMDB)return {note:'הדירוג עוד לא נטען בדף הזה; לפתוח פעם אחת את "מה מתאים לתיק שלי" במחקר'}; const figs=fitFigs(), held=new Set(m.pos.map(p=>p.sym));
+    could_fit:FIT_HOLD?{note:'הדף לא מדרג כרגע ניירות לפי התאמה לתיק. אם שואלים מה יכול להתאים, אל תנקוב בשם של נייר או קרן: הסבר רק במונחים כלליים מה חסר או עודף בתיק לפי הקבוצות, היעדים והכללים שהמשתמש קבע, ואמור שבחירת ניירות היא החלטה שלו או של בעל רישיון.'}:(()=>{try{if(!FIT&&FITLOAD===null&&db)loadFit().then(()=>{}); if(!FIT||!SYMDB)return {note:'הדירוג עוד לא נטען בדף הזה; לפתוח פעם אחת את "מה מתאים לתיק שלי" במחקר'}; const figs=fitFigs(), held=new Set(m.pos.map(p=>p.sym));
         const st=Object.keys(figs).map(k=>{const it=itemOf(k); if(!it||it.t==='E'||held.has(it.sym))return null; const f=fitScore(k,figs[k],m); return {k,it,f}}).filter(Boolean).sort((a,b)=>b.f.score-a.f.score).slice(0,8);
         const fu=fitFunds(m).filter(r=>!r.f.held).slice(0,6);
         return {basis:'דירוג התאמה שהדף חישב מהכללים, היעדים וסוג המשקיע; לא המלצה לקנות או למכור. מותר לומר "יכול להתאים" ו"משלים פער", אסור "ממליץ" או "כדאי לקנות"',
@@ -17136,7 +17138,7 @@ function scrHome(row){
     const top=pool&&pool.pick?pool.pick.slice(0,5):[];
     // 7.12 (the owner: "מבולגן"): what is missing is said once, by the sectors' "אין לך"; the score on a line of its own
     // 15.12 (the audit, P0-12): no named security with a score here until a lawyer has read the ranking; it is shown only to whoever asks for it
-    if(top.length)out+=sec('לפי הכללים שלך','',`<p class="scr-disc">ניירות מדורגים לפי הכללים שקבעת. לא המלצה.</p><button type="button" class="lnk scr-all" data-tab="fit">להציג את הדירוג ›</button>`);
+    if(top.length&&!FIT_HOLD)out+=sec('לפי הכללים שלך','',`<p class="scr-disc">ניירות מדורגים לפי הכללים שקבעת. לא המלצה.</p><button type="button" class="lnk scr-all" data-tab="fit">להציג את הדירוג ›</button>`);
     else if(gapP)out+=sec('מה חסר בתיק','',gapP)}
   // 7.12 (the owner): every sector says held or not, by the shares held (two said nothing); "ישראליות" and "תעודות סל" are
   // not sectors and sit apart, with a count only (an index fund is neither, so "אין לך" there could mislead)
@@ -18034,8 +18036,10 @@ document.addEventListener('keydown',e=>{if(!e.target||e.target.id!=='secChart'||
   e.preventDefault(); SECHOV=i; drawSec()});
 // ---- "what fits my portfolio": every security with figures, ranked by the viewer's own rules (not a buy call) ----
 let FIT=null, FITLOAD=null, SV='search', FITG='', FITHELD=false, FITN=10, FITK='stock';   // 30.11: ten at first (it was sixty: 38 phone-screens)
-let WV='mine'; try{if(localStorage.getItem('tr_wv')==='all')WV='all'}catch(e){}
-function wvSet(v){WV=v==='all'?'all':'mine'; try{localStorage.setItem('tr_wv',WV)}catch(e){} const a=$('wAll'), b=$('wMine'); if(a)a.hidden=WV!=='all'; if(b)b.hidden=WV==='all'; for(const x of document.querySelectorAll('#wView [data-wv]'))x.setAttribute('aria-pressed',String(x.dataset.wv===WV));
+// 16.12 (the audit P0-1; the owner: "כן, להסיר"): no named securities ranked by fit until a lawyer has read the ranking. To bring it back: false
+const FIT_HOLD=true;
+let WV='mine'; try{if(!FIT_HOLD&&localStorage.getItem('tr_wv')==='all')WV='all'}catch(e){}
+function wvSet(v){WV=v==='all'&&!FIT_HOLD?'all':'mine'; try{localStorage.setItem('tr_wv',WV)}catch(e){} const a=$('wAll'), b=$('wMine'); if(a)a.hidden=WV!=='all'; if(b)b.hidden=WV==='all'; for(const x of document.querySelectorAll('#wView [data-wv]'))x.setAttribute('aria-pressed',String(x.dataset.wv===WV));
   if(WV==='all'){try{renderFit(); Promise.all([loadSymDb(),loadFit(),loadAllQ()]).then(()=>{try{renderFit()}catch(e){}})}catch(e){}} else{try{renderCands(mAllNow())}catch(e){}}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#wView [data-wv]'); if(b)wvSet(b.dataset.wv)});
 try{const v=localStorage.getItem('tr_fitk'); if(['stock','fund','all'].includes(v))FITK=v}catch(e){}
@@ -18387,7 +18391,7 @@ function showTab(t,user){const y0=window.scrollY;
   if(t==='news'&&document.body.dataset.page!=='news'&&!document.getElementById('introSplash'))try{nxIntro()}catch(e){}   // not over the entry's own
   if(t==='search'&&user&&SEC&&document.body.dataset.page==='search'){closeSec(); return}
   if(t==='search'&&user&&!SEC&&SCR){if(document.body.dataset.page==='search'){scrClose(); return} SCR=null}   // 17.11: from a list, the tab's tap is the way to the landing   // 9.11: the tab's own tap, from the security page, is the way back to the landing
-  if(t==='fit'){t='watch'; try{WV='all'; localStorage.setItem('tr_wv','all')}catch(e){}}   // 4.11: one screen for the watch list and the fit
+  if(t==='fit'){t='watch'; if(!FIT_HOLD)try{WV='all'; localStorage.setItem('tr_wv','all')}catch(e){}}   // 4.11: one screen for the watch list and the fit
   if(!TABS.includes(t))t='overview';
   try{if(document.body.dataset.page!==t){USE_SEEN.clear(); useAdd('tab:'+t); evNav(document.body.dataset.page,t)}}catch(e){}
   if(document.body.dataset.page!==t)navWant({tab:t},y0);   // 11.11: an entry in the browser's history (navFlush)
@@ -22138,6 +22142,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-16.13',at:'2026-12-16',k:'change',t:'הדירוג "מה מתאים לתיק" הושהה',d:'עד שעורך דין יבדוק אותו, האתר לא מדרג ניירות וקרנות בשמם לפי כמה הם מתאימים לתיק. במסך המעקב מופיעים רק הניירות שסימנת, ובמחקר אין קישור לדירוג. צ׳יקו מסביר מה חסר בתיק לפי קבוצות ויעדים, בלי לנקוב בשמות ניירות.',go:'watch'},
   {v:'2026-12-16.12',at:'2026-12-16',k:'change',t:'מספר רווח אחד בכרטיס הבית',d:'בכרטיס "שווי התיק" הרווח הראשי הוא "רווח מול עלות". השורה שמתחת לגרף נשארת, אבל עכשיו היא שורת הסבר על הגרף: בצבע הטקסט ובלי אחוז, כדי שלא ייראו שני מספרי רווח שונים זה ליד זה.',go:'ov'},
   {v:'2026-12-16.11',at:'2026-12-16',k:'fix',t:'שלושה תיקונים קטנים מהביקורת',d:'בלוח הציונים של מודל החדשות כתוב עכשיו ליד כל אחוז על כמה ידיעות הוא מבוסס. למי שעוד לא הוסיף תיק: במסך "בקרה וסיכון" כתוב שהבדיקה תופיע אחרי הוספת התיק (במקום "ממתין"), והתיבה הריקה מתחת למסך הפתיחה הוסרה.',go:'news'},
   {v:'2026-12-16.10',at:'2026-12-16',k:'change',t:'איור לכל ענף במחקר שוק',d:'כל כרטיס של ענף הוא עכשיו איור קטן של הענף: שבב ומעגל לטכנולוגיה, לב ודופק לבריאות, בנק ומטבעות לפיננסים, וכן הלאה. הכתמים שהיו ברקע ירדו.',go:'srch'},

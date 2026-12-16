@@ -558,7 +558,7 @@ test('Israeli securities in the search: Tel Aviv shares in Hebrew, the indices, 
     await pg.evaluate(()=>document.querySelector('#candPrefs [data-wpx="ind"]').click()); await pg.waitForTimeout(1800);
     const w=store.getDoc('settings/main').data.wpref; assert.deepEqual(w,{focus:['dv'],excl:['ind']});
     const after=await pg.evaluate(()=>({n:document.querySelectorAll('#candList article, #candList .wc').length,txt:document.getElementById('candList').textContent,note:document.getElementById('candPrefs').textContent}));
-    assert.ok(!/Exxon|XOM/.test(after.txt),'a group left out is not suggested'); assert.ok(after.n<=n0); assert.match(after.note,/דיבידנד שוקלים בערך כפול/); assert.match(after.note,/לא המלצה לקנות/);
+    assert.ok(!/Exxon|XOM/.test(after.txt),'a group left out is not suggested'); assert.ok(!/יכול להתאים/.test(after.txt),'16.12: no ranking on hold (FIT_HOLD)'); assert.ok(after.n<=n0); assert.match(after.note,/דיבידנד שוקלים בערך כפול/); assert.match(after.note,/לא המלצה לקנות/);
     assert.ok(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)); assert.deepEqual(pg.errs,[]); await ctx.close();
     // the exchange's own list (with its key on the server): every fund by its Hebrew name
     store.setDoc('research/ilsyms',{stocks:[['LUMI','לאומי','בנק לאומי','בנקים',604611]],funds:[['5130638','הראל מחקה ת"א 90','מניות','ישראל','0B']],indices:[],updatedAt:new Date().toISOString()},{silent:true});
@@ -2386,6 +2386,7 @@ test('1.11 dividends: declared apart from expected and paid, the income by the q
 
 test('1.11 the finder: criteria of my own over the ranking (kept on the device), each row with why it was found and what contradicts it; a find is not a recommendation',T,async t=>{
   if(skip())return t.skip('no browser');
+  return t.skip('16.12: the ranking is on hold (FIT_HOLD) until a lawyer has read it (the audit, P0-1)');
   const {ctx,pg}=await open(390); await pg.evaluate(()=>{try{localStorage.removeItem('tr_fitc')}catch(e){}});
   // 4.11: "מה מתאים לתיק" is the watch screen's full ranking, in the watch list's cards
   await tab(pg,'fit'); await pg.waitForTimeout(300); assert.equal(await pg.evaluate(()=>document.body.dataset.page),'watch'); await pg.waitForFunction(()=>document.querySelectorAll('#fitBox2 .wc').length>=2,null,{timeout:20000}).catch(()=>{});
