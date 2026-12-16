@@ -11,7 +11,7 @@ import {ROOT} from '../../engines/lab-server.mjs';
 import {rng, hashSeed} from '../../personas/persona-generator.mjs';
 import {oracle} from '../financial-calculations/index.mjs';
 
-const WANT=['cashLedger','ledgerAll','mAllNow','depTotal','realizedOf','planAdjFor','model','acctIds','acctCcy'];
+const WANT=['cashLedger','ledgerAll','mAllNow','depTotal','realizedOf','planAdjFor','model','acctIds','acctCcy','buyBack','tracksApart'];
 let PG=null;
 // the page's functions with everything they call, found by running them: a name the page adds tomorrow is picked up by itself
 export async function planFns(){
@@ -23,15 +23,15 @@ export async function planFns(){
     setup(G,{positions:[{sym:'A',acct:'exc',ccy:'USD',qty:1,costIls:1}],cash:[{acct:'exc',ccy:'ILS',amount:1}]},{usdIls:3.7,prices:{A:1},prev:{}},{deposits:[{id:'d',month:'2020-01',amount:1,at:'2020-01-05T09:00:00.000Z'}],purchases:[{id:'p',sym:'A',paidIls:1,qty:1,fx:3.7,at:'2020-01-06T09:00:00.000Z'}]},'2019-12-01',['exc','blink']);
     // run(fn): fn(F) with the page's functions; a name one portfolio's path needs and the others did not is added and fn runs again
     const run=fn=>{for(let i=0;i<200;i++){try{return fn(build())}catch(e){const m=/^(\w+) is not defined/.exec(e.message); if(!m||names.includes(m[1])||m[1] in G)throw e; try{grab(m[1]); names.push(m[1])}catch(x){G[m[1]]=null}}} throw new Error('the page functions did not load')};
-    run(F=>{F.ledgerAll(); F.mAllNow(); F.depTotal(); F.planAdjFor('exc'); F.realizedOf([])});
+    run(F=>{F.ledgerAll(); F.mAllNow(); F.depTotal(); F.planAdjFor('exc'); F.realizedOf([]); F.tracksApart(); F.buyBack([G.PLD.purchases[0]],'stocks'); delete G.PLD.cashBack});
     PG={ok:true,G,run};
   }catch(e){PG={ok:false,why:String(e&&e.message||e)}}
   return PG;
 }
 // the globals as the page holds them for one user: every account's statement is of one day (the opening point of its cash)
 function setup(G,P,Q,plan,stmtDay,ids,open={}){
-  G.Q=Q; G.P={...P,asOf:Object.fromEntries(ids.map(a=>[a,stmtDay])),...(open.figT?{figT:open.figT,cashAt:Object.fromEntries(Object.keys(open.figT).map(a=>[a,open.figT[a].slice(0,10)]))}:{})}; G.HS={accounts:[],depIlsNow:0,monthly:[]}; G.S={planAcct:{stocks:'all',idx:'all'}};
-  G.PLD={start:'',opening:0,mode:'cheap',items:[],...plan,...(open.cashOk?{cashOk:open.cashOk}:{}),...(open.acctZero?{acctZero:open.acctZero}:{}),idx:{start:'',opening:0,mode:'manual',items:[],deposits:[],purchases:[]}};
+  G.Q=Q; G.P={...P,asOf:Object.fromEntries(ids.map(a=>[a,stmtDay])),...(open.figT?{figT:open.figT,cashAt:Object.fromEntries(Object.keys(open.figT).map(a=>[a,open.figT[a].slice(0,10)]))}:{})}; G.HS={accounts:[],depIlsNow:0,monthly:[]}; G.S={planAcct:{stocks:'all',idx:'all'},...(open.S||{})};
+  G.PLD={start:'',opening:0,mode:'cheap',items:[],...plan,...(open.cashOk?{cashOk:open.cashOk}:{}),...(open.acctZero?{acctZero:open.acctZero}:{}),idx:{start:'',opening:0,mode:'manual',items:[],deposits:open.idxDeps||[],purchases:open.idxBuys||[]}};
 }
 const iso=(base,days,h=9)=>{const d=new Date(base.getTime()+days*864e5); d.setUTCHours(h,0,0,0); return d.toISOString()};
 const r2=v=>Math.round(v*100)/100, near=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=Math.max(0.05,Math.abs(b)*1e-9);
@@ -112,6 +112,26 @@ export default {
         const mm=F.mAllNow(); if(!near(mm.cash,W.now))bad.push(`מזומן בשווי התיק: ${r2(mm.cash)} (צפוי ${r2(W.now)})`); if(!near(mm.total,inv+W.now))bad.push(`שווי התיק: ${r2(mm.total)} (צפוי ${r2(inv+W.now)})`);
         c('opening-point-'+id,!bad.length,{title:`נקודת פתיחה: ${he}. המזומן מתחיל ממנה, ורק מה שסומן אחריה נוסף או יורד`,expected:'כל החשבונות ושווי התיק תואמים',actual:bad.join('; ')||'תואם',evidence:{...ev,openingPoint:T.slice(0,16),account:id==='reset-to-zero'?O.depA:'כל החשבונות'},fix:'cashAnchor / zeroOf / markEff ב-page/live.html'})}
       setup(G,P,Q,plan,M.stmtDay,ids)}
+    // both houses as the user's accounts, for the three cases below
+    const TWO={accts:['exc','blink']}, plan0={deposits:saved.deposits,purchases:saved.purchases};
+    // two tracks that buy from two accounts: a track's marks move its own account's cash and never the other's
+    {const S2={...TWO,planAcct:{stocks:'exc',idx:'blink'}}, half=(L,k)=>L.filter((x,i)=>i%2===k), dI=half(M.deposits,1).map(d=>({...d,fx:Q.usdIls})), tr={deposits:strip(half(M.deposits,0)),purchases:strip(half(M.purchases,0))}, o2={S:S2,idxDeps:strip(dI),idxBuys:strip(half(M.purchases,1))};
+      setup(G,P,Q,tr,M.stmtDay,['exc','blink'],o2); const id2=F.acctIds(); setup(G,P,Q,tr,M.stmtDay,id2,o2);
+      const by=Object.fromEntries(id2.map(a=>[a,{ils:0,usd:0}])); for(const x of P.cash||[])by[x.acct][x.ccy==='USD'?'usd':'ils']+=+x.amount||0;
+      const put=(a,L,B)=>{const us=F.acctCcy(a)==='USD'; for(const d of L)if(d.after){if(us)by[a].usd+=d.amount/(d.fx||Q.usdIls); else by[a].ils+=d.amount} for(const x of B)if(x.after){if(x.usdSec)by[a].usd-=x.paidIls/x.fx; else by[a].ils-=x.paidIls}};
+      put('exc',half(M.deposits,0),half(M.purchases,0)); put('blink',dI,half(M.purchases,1));
+      const bad=[]; let tot=0; if(!F.tracksApart())bad.push('המסלולים לא נפרדים'); for(const a of id2){const w=by[a].ils+by[a].usd*Q.usdIls, L=F.cashLedger(a); tot+=w; if(!near(L.now,w))bad.push(`${a}: ${L.now} (צפוי ${r2(w)})`)} const mm=F.mAllNow(); if(!near(mm.cash,tot))bad.push(`מזומן בשווי התיק: ${r2(mm.cash)} (צפוי ${r2(tot)})`);
+      c('two-tracks-two-accounts',!bad.length,{title:'שני מסלולים שקונים משני חשבונות: סימון במסלול מזיז רק את המזומן של החשבון שלו',expected:'מניות מאקסלנס, מדדים מבלינק; כל חשבון תואם',actual:bad.join('; ')||'תואם',evidence:ev,fix:'markAcct / ledgerMarks / trackAcct ב-page/live.html'})}
+    // a deposit into a chosen account, and a dollar deposit: its dollars are kept as they were, not worked back from shekels
+    {const at=iso(new Date(),-2), one={once:true,day:at.slice(0,10),month:at.slice(0,7),at,ent:at}, ex=[{id:'lo0',...one,amount:800,acct:'exc'},{id:'lo1',...one,amount:777,usd:200,acct:'blink'}], pl={...plan0,deposits:[...plan0.deposits,...ex]};
+      setup(G,P,Q,pl,M.stmtDay,['exc','blink'],{S:TWO}); const id2=F.acctIds(); setup(G,P,Q,pl,M.stmtDay,id2,{S:TWO}); const W=cashOracle(P,Q,M,id2,F.acctCcy), us=F.acctCcy('blink')==='USD';
+      W.by.exc.ils+=800; if(us)W.by.blink.usd+=200; else W.by.blink.ils+=777; const bad=[]; for(const a of id2){const w=W.by[a].ils+W.by[a].usd*Q.usdIls, L=F.cashLedger(a); if(!near(L.now,w))bad.push(`${a}: ${L.now} (צפוי ${r2(w)})`)}
+      c('deposit-into-a-chosen-account',!bad.length,{title:'הפקדה חד-פעמית לחשבון שנבחר נכנסת לחשבון הזה; הפקדה בדולרים שומרת על הדולרים שלה ($200 נשארים $200)',expected:'אקסלנס +₪800, בלינק +$200',actual:bad.join('; ')||'תואם',evidence:ev,fix:'depAcct / cashLedger (m.x.usd) ב-page/live.html'})}
+    // a purchase taken off the plan: its money is back in the cash, also when the account's cash already held it
+    {const bad=[]; for(const x of M.purchases){setup(G,P,Q,{deposits:[...plan0.deposits],purchases:plan0.purchases.map(q=>({...q}))},M.stmtDay,ids); const b0=F.ledgerAll().now, gone=G.PLD.purchases.find(q=>q.id===x.id);
+        F.buyBack([gone],'stocks'); G.PLD.purchases=G.PLD.purchases.filter(q=>q!==gone); const got=F.ledgerAll().now-b0, want=x.usdSec?x.paidIls/x.fx*Q.usdIls:x.paidIls; if(!near(got,want))bad.push(`${x.sym} ${x.after?'אחרי הדוח':'לפני הדוח'}: +${r2(got)} (צפוי +${r2(want)})`)}
+      if(M.purchases.length)c('cancelled-purchase-gives-the-money-back',!bad.length,{title:'ביטול קנייה מחזיר את הכסף ליתרה, גם כשהמזומן של החשבון כבר כלל אותה',expected:'המזומן עולה במה ששולם',actual:bad.join('; ')||'תואם',evidence:ev,fix:'buyBack / PLD.cashBack ב-page/live.html'})}
+    setup(G,P,Q,plan0,M.stmtDay,ids);
     {const got=F.realizedOf(M.trades), want=fifo(M.trades);
       c('realized-profit-first-in-first-out',near(got,want),{title:'רווח ממומש ממכירה: נכנס ראשון יוצא ראשון',expected:want,actual:got,evidence:{trades:M.trades.map(t=>`${t.date} ${t.sym} ${t.qty}@${t.px}`)}})}
     });

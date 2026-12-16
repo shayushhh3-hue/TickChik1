@@ -54,21 +54,28 @@ account's statement (thirty days back). It is saved through the API, read back, 
 - an opening point later than the statement (six days after it) opens the cash again, and only marks after it count:
   the cash typed by hand (to the minute: of two deposits written on that day, the one before the typing is in the
   figure and the one after it is added), "the cash already includes what I marked", and a reset of the deposits'
-  account to ₪0. The units of a purchase wait for a statement whatever the opening point, so the holdings stay.
+  account to ₪0. The units of a purchase wait for a statement whatever the opening point, so the holdings stay;
+- two tracks that buy from two accounts (stocks from one house, indices from the other): a track's deposits and
+  purchases move its own account's cash and never the other's;
+- a one-time deposit into a chosen account goes to that account, and a dollar deposit keeps its own dollars ($200
+  stay $200; the record carries no rate, so working them back from the shekels would give another figure);
+- a purchase taken off the plan gives its money back, whether it was marked before the statement (the cash already
+  held it) or after.
 
 On 15.12.2026 the scenario was shown to bite: with the page changed on purpose (a purchase added to the cash; a
 statement covering nothing; the last lot sold first) it failed for 112 to 189 of the 200 users each time. On
 16.12.2026 the same was done for the three opening points (the typing's stamp ignored; "already includes" opening
-nothing; a reset keeping the old figure): 129 to 200 users failed each time.
+nothing; a reset keeping the old figure): 129 to 200 users failed each time; and for a mark ignoring its track's
+account, a deposit ignoring its chosen account, a dollar deposit's own dollars ignored and a cancelled purchase's
+money not coming back: 60 to 200 users.
 
 ## What is not covered yet
 
 - **A sale made through the page** (its money into the account's cash, the value not dropping), **a locked month**, and
   **a deposit read from a statement and marked in the plan being one deposit**: flows of the page, not one function.
 - **Dividends** (`divNetIls`), and the rate "of its own day" for a recorded sale.
-- **Two tracks buying from two accounts** (each track's balance its own account's cash), a reset of a whole track,
-  a purchase cancelled after the cash was known to hold it (its money coming back), a dollar deposit that keeps its
-  own dollars, a one-time deposit into a chosen account.
+- **A reset of a whole track**, the units side of two separate tracks (`trackOpen`), a one-time deposit dated before
+  the day it was written, and a mark the owner said is or is not in the cash (`held`, `add`).
 - **Tax estimates.**
 - **Israeli mutual funds** priced in agorot and carried by an index.
 - **The day's change** (`dayIls`, `dayFx`): the lab's market has a previous close but the check is not written.
