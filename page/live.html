@@ -5319,6 +5319,9 @@ html body .pane #sqRes .scr-day[open]{padding-bottom:14px}
 html body .pane #sqRes .scr-day .scr-sec.scr-sec{background:none;border:0;border-radius:0;padding:0;margin-top:12px}
 html body .pane #sqRes .scr-sec .scr-cat.scr-cat{background-color:var(--tile)!important;border:1px solid transparent!important;box-shadow:none!important}
 html body .pane #sqRes .scr-sec .scr-cat.scr-cat.miss{background-color:transparent!important;border:1px dashed var(--line)!important}
+/* 16.12 (the owner, of three shown): a soft blot of colour with dots at the card's end; see-through tints of the page's violet and mint, so they sit on the day's and the night's ground alike */
+html body .pane #sqRes .scr-sec .scr-cat.scr-cat{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 68%22%3E%3Ccircle cx=%228%22 cy=%2262%22 r=%2240%22 fill=%22rgba(124,58,237,.12)%22/%3E%3Ccircle cx=%2230%22 cy=%229%22 r=%224%22 fill=%22rgba(45,212,191,.45)%22/%3E%3Ccircle cx=%2244%22 cy=%2261%22 r=%223%22 fill=%22rgba(124,58,237,.5)%22/%3E%3Cpath d=%22M7 12h10M12 7v10%22 stroke=%22rgba(45,212,191,.7)%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:left bottom!important;background-size:auto 100%!important}
+html body .pane #sqRes .scr-sec .scr-cat.scr-cat:nth-child(even){background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 68%22%3E%3Ccircle cx=%228%22 cy=%2262%22 r=%2240%22 fill=%22rgba(45,212,191,.12)%22/%3E%3Ccircle cx=%2230%22 cy=%229%22 r=%224%22 fill=%22rgba(124,58,237,.45)%22/%3E%3Ccircle cx=%2244%22 cy=%2261%22 r=%223%22 fill=%22rgba(45,212,191,.5)%22/%3E%3Cpath d=%22M7 12h10M12 7v10%22 stroke=%22rgba(124,58,237,.7)%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3C/svg%3E")!important}
 html body .pane #sqRes .scr-sec .scr-cat.scr-cat:hover{border-color:var(--accent)!important}
 html body .pane #sqRes .scr-sec .sres.sres{background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
 html body .pane #sqRes .scr-gap.scr-gap{background:var(--tile)!important;border:0!important;border-radius:12px!important;padding:10px 12px!important;margin:0 0 10px!important}
@@ -22134,6 +22137,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-16.9',at:'2026-12-16',k:'change',t:'רקע מאויר לכרטיסי הענפים',d:'במחקר שוק, בכל כרטיס של ענף יש עכשיו כתם צבע רך עם נקודות, בסגול ובמנטה של האתר.',go:'srch'},
   {v:'2026-12-16.8',at:'2026-12-16',k:'change',t:'ציור לכל ענף, וציור קטן במסכים ריקים',d:'במחקר שוק, לכל ענף יש עכשיו ציור משלו בצבעי האתר. ובמקום שעוד אין מה להציג, ציור קטן מחליף את התמונה של צ׳יקו.',go:'srch'},
   {v:'2026-12-16.7',at:'2026-12-16',k:'add',t:'ציורים במסכים ריקים',d:'כשאין עדיין תוכנית הגדלה, אין התראות או שהחיפוש לא מצא נייר, מופיע ציור קטן בצבעי האתר מעל ההסבר.',go:'srch'},
   {v:'2026-12-16.6',at:'2026-12-16',k:'change',t:'אחוז השינוי היומי מחושב מול כל התיק',d:'אחוז השינוי היומי של התיק מחושב עכשיו מול השווי של כל התיק אתמול, כולל המזומן בשקלים. קודם המזומן בשקלים לא נכלל, ולכן בתיק עם הרבה מזומן האחוז יצא גדול מהתזוזה האמיתית. הסכום בשקלים לא השתנה.',go:'ov'},
