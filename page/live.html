@@ -7327,7 +7327,12 @@ function upMonths(hs=HS){const U={}; for(const A of (hs&&hs.accounts)||[])for(co
 //   unticked or re-priced, and what is still to buy in it keeps the prices of the deposit's day (the deposit's cost), so
 //   the dollar's moves do not change the month. Read as "nothing recorded changes, and nothing is re-rated"; a purchase
 //   can still be added to a locked month, at the locked price. Opened only by its own action, asked once (open)
-const fxOnDay=day=>{try{const pts=(DY&&DY.points)||{}; let best=''; for(const k of Object.keys(pts))if(k<=day&&k>best&&pts[k]&&+pts[k].fx>0)best=k; if(best&&(new Date(day)-new Date(best))<=7*864e5&&best!==ilDay())return {fx:+pts[best].fx,day:best}}catch(e){} const f=(Q&&+Q.usdIls)||0; return f>0?{fx:f,day:ilDay()}:null};
+const fxOnDay=day=>{try{const pts=(DY&&DY.points)||{}; let best=''; for(const k of Object.keys(pts))if(k<=day&&k>best&&pts[k]&&+pts[k].fx>0)best=k; if(best&&(new Date(day)-new Date(best))<=7*864e5&&best!==ilDay())return {fx:+pts[best].fx,day:best}}catch(e){}
+  // 16.12 (the audit, P1): a day before the person's own saved points (an old deposit read from a statement) takes the dollar's
+  // rate of that day from research/bench (daily for five years, weekly before), not today's: at today's a dollar deposit of
+  // 2024 made profit that never was. Today's rate only when the series has nothing within ten days of that day
+  try{if(day&&day<ilDay()&&typeof BENCH_D!=='undefined'){if(!BENCH_D&&typeof benchLoad==='function')benchLoad(); const x=BENCH_D&&serAt(BENCH_D.fx,day); if(x&&x.c>0&&(new Date(day)-new Date(x.d))<=10*864e5)return {fx:+x.c,day:x.d}}}catch(e){}
+  const f=(Q&&+Q.usdIls)||0; return f>0?{fx:f,day:ilDay()}:null};
 const depUsd=d=>d&&d.usd!=null&&+d.usd>0?+d.usd:d&&+d.fx>0?(+d.amount||0)/+d.fx:null;
 function usdParts(L){let usd=0, ils=0, n=0, miss=0; for(const d of L||[]){const u=depUsd(d); if(u==null){miss++; continue} usd+=u; ils+=+d.amount||0; n++} return {usd:Math.round(usd*100)/100,ils:Math.round(ils*100)/100,n,miss}}
 const monthDep=(X,ym)=>((X&&X.deposits)||[]).find(d=>!d.once&&d.month===ym)||null;
@@ -22144,6 +22149,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-16.16',at:'2026-12-16',k:'fix',t:'הפקדה דולרית ישנה בשער של היום שלה',d:'הפקדה בדולרים מדוח ישן, מלפני שהתחלת להשתמש באתר, נספרת עכשיו בשקלים לפי שער הדולר של יום ההפקדה, ולא לפי השער של היום. קודם, כשהדולר ירד מאז, ההפקדה נראתה קטנה מדי והרווח מול ההפקדות נראה גדול ממה שהוא באמת.',go:'mine'},
   {v:'2026-12-16.15',at:'2026-12-16',k:'change',t:'הדירוג "מה מתאים לתיק" חזר',d:'המניות והקרנות שמדורגות לפי כמה הן מתאימות לתיק שלך חזרו למסך המעקב ולמחקר, וצ׳יקו שוב עונה מתוך הדירוג. זה דירוג לפי הכללים שלך, לא המלצה.',go:'watch'},
   {v:'2026-12-16.14',at:'2026-12-16',k:'add',t:'מתי כל אירוע נגמר',d:'ב"תבניות שחוזרות" כתוב עכשיו ליד כל סוג אירוע כמה ימי מסחר המניה המשיכה לזוז בגללו, עד שנה אחרי. במגה אירוע שהמניה ממשיכה לזוז בו לאט באותו כיוון, הניתוח של הידיעה אומר שההשפעה עוד לא נגמרה.',go:'news'},
   {v:'2026-12-16.13',at:'2026-12-16',k:'change',t:'הדירוג "מה מתאים לתיק" הושהה',d:'עד שעורך דין יבדוק אותו, האתר לא מדרג ניירות וקרנות בשמם לפי כמה הם מתאימים לתיק. במסך המעקב מופיעים רק הניירות שסימנת, ובמחקר אין קישור לדירוג. צ׳יקו מסביר מה חסר בתיק לפי קבוצות ויעדים, בלי לנקוב בשמות ניירות.',go:'watch'},

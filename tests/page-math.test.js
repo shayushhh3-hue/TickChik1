@@ -1107,6 +1107,15 @@ test('15.12 the audit: a dollar sale, dividend and fee are carried to shekels at
   near(F().realizedOf(A.trades.filter(t=>!t.div&&t.ccy!=='ILS')),500,'in dollars, unchanged');
 });
 
+test('16.12 the audit: an old dollar deposit, before the person\'s own saved points, takes its own day\'s rate, not today\'s',()=>{
+  const bench={fx:{d:['2024-01-01','2024-06-03','2026-12-01'],c:[3.65,3.75,3.2]}};
+  const F=g=>load(['serAt','fxOnDay'],{BENCH_D:bench,benchLoad(){},DY:{points:{'2026-12-10':{fx:3.21}}},Q:{usdIls:3.2},ilDay:()=>'2026-12-16',...g});
+  assert.deepEqual(F().fxOnDay('2024-06-05'),{fx:3.75,day:'2024-06-03'},'the series: 10,000 dollars of June 2024 are 37,500 shekels, not 32,000');
+  assert.deepEqual(F().fxOnDay('2026-12-12'),{fx:3.21,day:'2026-12-10'},'the person\'s own point still comes first');
+  assert.deepEqual(F({BENCH_D:null}).fxOnDay('2024-06-05'),{fx:3.2,day:'2026-12-16'},'no series yet: today\'s rate, as before');
+  assert.deepEqual(F().fxOnDay('2025-06-05'),{fx:3.2,day:'2026-12-16'},'nothing in the series within ten days: today\'s');
+});
+
 test('15.12 the audit: a dollar deposit or withdrawal read from a statement is counted at its own day\'s rate on every screen',()=>{
   const bench={fx:{d:['2026-01-01','2026-03-01'],c:[3.2,3.6]}};
   const HS={depIlsNow:10000,accounts:[{acct:'blink',ccy:'USD',monthly:[],deposits:[{date:'2026-01-10',amount:-100},{date:'2026-03-05',amount:1000}]}]};
