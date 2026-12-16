@@ -68,11 +68,19 @@ export function ilCases(rows,C,B){
 // shortcut: the lists are paged newest first, so one published between two runs moves the pages by one; at worst a
 // company's list is missed until next month's
 export const STAKE_DOC=HIST+'/_ilstake', ILLK_DOC=HIST+'/_illk', FILES='https://mayafiles.tase.co.il/';
+// 16.12 (the owner: "תוסיף גם את ההחזקות של חברות אמריקאיות בחברות ישראליות"): a company incorporated abroad has no number
+// here; it is kept by its English name and country (`fx`) and the American ones are counted in the log. In 26 lists of
+// TA-125 companies read that day none was American (the foreign ones were Cayman partnerships), so matching a name to an
+// American symbol and measuring it against two indices waits until the count shows there is something to measure
+const FOREIGN=/חו"ל|חו״ל|abroad|outside|overseas|foreign/i;
+export const US_RX=/ארה"ב|ארה״ב|ארצות הברית|United States|U\.S\.A|\bUSA\b|דלאוור|Delaware/i;
 export function stakeOf(html){
   const reg=(/מספר ברשם:?\s*(\d{9})/.exec(String(html).replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' '))||[])[1]||null, rows=new Map();
-  for(const m of String(html).matchAll(/id=Row(\d+)Field\d+[^>]*STD-FieldAlias="(IDNumber|EquityHoldingPercentage)"[^>]*>([^<]*)/g)){const r=rows.get(m[1])||{}; r[m[2]]=m[3].trim(); rows.set(m[1],r)}
-  const H={}; for(const r of rows.values()){const id=/^5\d{8}$/.test(r.IDNumber||'')?r.IDNumber:null, p=parseFloat(String(r.EquityHoldingPercentage||'').replace(/,/g,'')); if(id&&p>0)H[id]=(H[id]||0)+p}
-  return {reg,hold:Object.entries(H).filter(([id,p])=>p>=5&&id!==reg).map(([id,p])=>[id,Math.round(p*100)/100])}}
+  for(const m of String(html).matchAll(/id=Row(\d+)Field\d+[^>]*STD-FieldAlias="(IDNumber|EquityHoldingPercentage|HolderNameEng|CitizenshipOrAssociateTable729|CountryOfCitizenship)"[^>]*>([^<]*)/g)){const r=rows.get(m[1])||{}; r[m[2]]=m[3].trim(); rows.set(m[1],r)}
+  const H={}, F={}; for(const r of rows.values()){const id=/^5\d{8}$/.test(r.IDNumber||'')?r.IDNumber:null, p=parseFloat(String(r.EquityHoldingPercentage||'').replace(/,/g,'')); if(id&&p>0)H[id]=(H[id]||0)+p;
+    const n=(r.HolderNameEng||'').trim(); if(!id&&p>0&&n&&FOREIGN.test(r.CitizenshipOrAssociateTable729||'')){const x=F[n]=F[n]||{p:0,c:''}; x.p+=p; if(/[^_\s]/.test(r.CountryOfCitizenship||''))x.c=r.CountryOfCitizenship.trim()}}
+  const fx=Object.entries(F).filter(([,x])=>x.p>=5).map(([n,x])=>[n,x.c,Math.round(x.p*100)/100]);
+  return {reg,hold:Object.entries(H).filter(([id,p])=>p>=5&&id!==reg).map(([id,p])=>[id,Math.round(p*100)/100]),...(fx.length?{fx}:{})}}
 export async function ilStakes(store,{fetch:f,now,until,pause=1500,max=60,SYM}){
   const S=store.getDoc(STAKE_DOC).data||{}; S.last=S.last||{}; S.got=S.got||{}; const st={asked:0,read:0}, H={'user-agent':UA,referer:'https://maya.tase.co.il/'}, out=()=>st.asked>=max||Date.now()>until;
   try{if(!S.at||now-Date.parse(S.at)>30*DAY){const q=S.q=S.q||{from:new Date(now-200*DAY).toISOString().slice(0,10),to:now.toISOString().slice(0,10),off:0};   // every company's lists of the last half year, once a month
@@ -87,7 +95,9 @@ export async function ilStakes(store,{fetch:f,now,until,pause=1500,max=60,SYM}){
       S.got[id]={u:x.u,at:x.at,...stakeOf(new TextDecoder('windows-1255').decode(Buffer.from(await r.arrayBuffer())))}; st.read++; await sleep(pause)}}
   catch(e){if(e.message)st.first=e.message}
   store.setDoc(STAKE_DOC,S,{silent:true});
-  st.left=Object.keys(S.last).filter(id=>!S.got[id]||S.got[id].u!==S.last[id].u).length; if(!S.at||st.left)return st;
+  st.left=Object.keys(S.last).filter(id=>!S.got[id]||S.got[id].u!==S.last[id].u).length;
+  const FX=Object.entries(S.got).flatMap(([id,g])=>(g.fx||[]).map(x=>[...x,SYM.get(+id)||id])); st.fx=FX.length; st.us=FX.filter(x=>US_RX.test(x[1])).map(([n,,p,s])=>n+' '+p+'% '+s);
+  if(!S.at||st.left)return st;
   // the pairs and their days, once every list is read: again after a new list is read and once a week for the days added;
   // a measure that ran out of time goes on in the next run (`run`)
   const L=store.getDoc(ILLK_DOC).data||{}; if(L.at&&!L.run&&!st.read&&now-Date.parse(L.at)<7*DAY)return st;
@@ -126,5 +136,5 @@ export async function ilhistTask(store,{fetch:f=globalThis.fetch,now=new Date(),
   let sk={}; if(!sw.first)try{sk=await ilStakes(store,{fetch:f,now,until:t0+budgetMs,pause:mayaPause,max:Math.max(0,120-sw.asked),SYM})}catch(e){sk={first:e.message}}
   if(st.companies||sk.pairs!=null){const book=rebook(store,now); st.pats=Object.keys(book.pats).filter(k=>k.startsWith('il_')).length}
   st.left=ids.filter(stale).length;
-  log(`israeli event history: Maya asked ${sw.asked} times, ${sw.added} reports new${sw.left?`, ${sw.left} sweeps not finished`:''}; ${st.companies} companies, ${st.cases} cases; ${st.left} companies left of ${ids.length}${st.pats!=null?`; ${st.pats} Tel Aviv patterns`:''}; stakes: ${sk.read||0} lists read, ${sk.left??'-'} left${sk.pairs!=null?`, ${sk.pairs} pairs, ${sk.lk} hard days`:''}${sk.pend?`, ${sk.pend} pairs still to measure`:''}${sk.first?` (${sk.first})`:''}${st.fail||st.first?`; failed ${st.fail}: ${st.first}`:''}`);
+  log(`israeli event history: Maya asked ${sw.asked} times, ${sw.added} reports new${sw.left?`, ${sw.left} sweeps not finished`:''}; ${st.companies} companies, ${st.cases} cases; ${st.left} companies left of ${ids.length}${st.pats!=null?`; ${st.pats} Tel Aviv patterns`:''}; stakes: ${sk.read||0} lists read, ${sk.left??'-'} left${sk.pairs!=null?`, ${sk.pairs} pairs, ${sk.lk} hard days`:''}${sk.pend?`, ${sk.pend} pairs still to measure`:''}${sk.fx?`; foreign companies holding 5%+: ${sk.fx}, American: ${sk.us.length}${sk.us.length?' ('+sk.us.slice(0,8).join('; ')+')':''}`:''}${sk.first?` (${sk.first})`:''}${st.fail||st.first?`; failed ${st.fail}: ${st.first}`:''}`);
   return st}

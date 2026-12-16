@@ -300,3 +300,14 @@ test('16.12 Tel Aviv\'s stakes end to end: every listed company\'s list, a 30% h
   const own=L.lk.filter(c=>c.m==='il_ctl_own'); assert.ok(own.length>=5&&own.every(c=>c.pr==='TLV:AAA>TLV:BBB'&&c.a0>1),'a stake of 30% is control; the held one moved with the holder');
   const s4=await go(10); assert.equal(s4.pairs,undefined,'measured this week: not again');
 });
+
+test('16.12 a company incorporated abroad on a Tel Aviv list: kept by its English name and country, the American ones told', async()=>{
+  const {stakeOf, US_RX}=await import('../server/ilhist.js');
+  const row=(i,o)=>Object.entries(o).map(([k,v],j)=>`<SPAN id=Row${i}Field${j} STD-FieldAlias="${k}">${v}</SPAN>`).join('');
+  const html='<p>מספר ברשם: 513834606</p>'+row(0,{IDNumber:'1234567',HolderNameEng:'Acme Corp',CitizenshipOrAssociateTable729:'התאגד בחו"ל',CountryOfCitizenship:'ארה"ב',EquityHoldingPercentage:'4'})
+    +row(1,{IDNumber:'1234567',HolderNameEng:'Acme Corp',CitizenshipOrAssociateTable729:'התאגד בחו"ל',CountryOfCitizenship:'_________',EquityHoldingPercentage:'2.5'})
+    +row(2,{IDNumber:'HS-1',HolderNameEng:'Noked Long L.P',CitizenshipOrAssociateTable729:'התאגד בחו"ל',CountryOfCitizenship:'איי קיימן',EquityHoldingPercentage:'2.25'})
+    +row(3,{IDNumber:'X9195162',HolderNameEng:'Eli Ohayon',CitizenshipOrAssociateTable729:'אדם פרטי ללא אזרחות ישראלית',CountryOfCitizenship:'שוויץ',EquityHoldingPercentage:'9'});
+  assert.deepEqual(stakeOf(html),{reg:'513834606',hold:[],fx:[['Acme Corp','ארה"ב',6.5]]},'rows of one holder summed; under 5% and a person from abroad: out');
+  assert.ok(US_RX.test('ארה"ב')&&US_RX.test('United States')&&!US_RX.test('איי קיימן'));
+});
