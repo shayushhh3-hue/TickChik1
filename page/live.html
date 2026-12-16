@@ -198,7 +198,7 @@ body.hidenum .hpie .hp-m{filter:blur(7px)}
    ring went unseen (1:1): outside it, in the text colour. The fields' frames at 3:1 (they stay as they are while typed in).
    The "למה?" button keeps its look and takes a 44px finger */
 html body .chip[aria-pressed="true"]:focus-visible,html body [role="tab"][aria-selected="true"]:focus-visible,html body .btn.pri:focus-visible{outline:2px solid var(--ink)!important;outline-offset:2px!important}
-#bSoon#bSoon[hidden]{display:none!important}
+#bSoon#bSoon[hidden],#bSoon#bSoon:empty{display:none!important}   /* 16.12 (the audit): with nothing coming up (a new user) it stood as an empty box */
 .bn-what{margin:10px 0 0;padding-inline:14px;font-size:13px;line-height:1.5;color:var(--ink2)}
 /* 7.12 (the design review): the chips, the small buttons, the link buttons, "בדקתי" and the header's icons keep their look
    and take a 44px finger, by an invisible margin around them (the pattern of .whybtn); buttons only: a span.chip holds
@@ -8472,7 +8472,7 @@ function render(){const k=focKey(); try{return render0()}finally{focBack(k)}}
 function render0(){
   try{if(!render.cb&&P&&HS&&Q&&DY){render.cb=true; setTimeout(()=>{cashBackOffer().catch(()=>{})},4000)}}catch(e){}
   setTimeout(()=>{try{riskNavSync()}catch(e){}},0); rulesAutoApply();
-  try{const w=document.querySelector('.wrap'), was=w.classList.contains('nopf'); w.classList.toggle('nopf',PFK&&(!P||!((P.positions||[]).length||(P.cash||[]).length))); if(was!==w.classList.contains('nopf'))pxLine()}catch(e){}
+  try{const w=document.querySelector('.wrap'), was=w.classList.contains('nopf'); w.classList.toggle('nopf',PFK&&(!P||!((P.positions||[]).length||(P.cash||[]).length))); if(was!==w.classList.contains('nopf'))pxLine(); if(w.classList.contains('nopf')&&!lastAl)$('alerts').innerHTML='<li class="alert info"><span class="tag">אין תיק</span><span>אחרי שתוסיף את התיק, הבדיקה מול הכללים שלך תופיע כאן.</span></li>'}catch(e){}   // 16.12 (the audit): it said "ממתין" for good
   try{skelSync()}catch(e){}
   try{renderOb()}catch(e){}
   try{fabSync()}catch(e){}
@@ -18522,7 +18522,7 @@ function renderNs(){const sec=$('nsSec'), el=$('nsBody'); if(!sec||!el)return; c
   const vs=h5.nRel?'בהשוואה לשוק כולו באותם ימים':'';
   const G=Object.entries((D.by&&D.by.type)||{}).map(([k,s])=>({k,v:fair(s),n:s.n})).filter(x=>x.v!=null&&x.n>=min);
   const good=G.filter(x=>x.v>=55).sort((a,b)=>b.v-a.v).slice(0,4), bad=G.filter(x=>x.v<50).sort((a,b)=>a.v-b.v).slice(0,4);
-  const li=x=>`<li><span>${esc(T(x.k))}</span><span><b class="n">${x.v}</b> מכל 100</span></li>`;
+  const li=x=>`<li><span>${esc(T(x.k))}</span><span><b class="n">${x.v}</b> מכל 100</span><span class="ns-tn">${N(x.n)} ידיעות</span></li>`;   // 16.12 (the audit): 11 of 20 reads as 55 of 100, so the count stands beside it
   const own=OWNER&&NSO&&Array.isArray(NSO.recent)&&NSO.recent.length?`<h3 class="ns-h">בדיקות אחרונות</h3><ul class="ns-rec">${NSO.recent.slice(0,6).map(c=>`<li class="${c.hit?'ok':'no'}"><span class="ns-i" aria-hidden="true">${c.hit?'✓':'✗'}</span><span class="ns-r"><b><bdi>${esc(lab(c.sym))}</bdi></b> · המודל אמר ${c.dir==='pos'?'חיובי':'שלילי'} · ${esc(dd(c.day))}<small>${esc(c.he||'')}</small></span><span class="ns-o">${c.hit?'צדק':'טעה'}<span class="n ${c.r5>=0?'up':'down'}" dir="ltr">${c.r5>=0?'+':''}${(+c.r5).toFixed(1)}%</span></span></li>`).join('')}</ul>`:'';
   const t=(hh,l)=>{const s=D.h[hh]||{}; return s.n?`<li><span>${l}</span><span><b class="n">${fair(s)}</b> מכל 100</span><span class="ns-tn">${N(s.n)} ידיעות</span></li>`:''};
   setH(el,`<div class="ns-hero">
@@ -22138,6 +22138,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-16.11',at:'2026-12-16',k:'fix',t:'שלושה תיקונים קטנים מהביקורת',d:'בלוח הציונים של מודל החדשות כתוב עכשיו ליד כל אחוז על כמה ידיעות הוא מבוסס. למי שעוד לא הוסיף תיק: במסך "בקרה וסיכון" כתוב שהבדיקה תופיע אחרי הוספת התיק (במקום "ממתין"), והתיבה הריקה מתחת למסך הפתיחה הוסרה.',go:'news'},
   {v:'2026-12-16.10',at:'2026-12-16',k:'change',t:'איור לכל ענף במחקר שוק',d:'כל כרטיס של ענף הוא עכשיו איור קטן של הענף: שבב ומעגל לטכנולוגיה, לב ודופק לבריאות, בנק ומטבעות לפיננסים, וכן הלאה. הכתמים שהיו ברקע ירדו.',go:'srch'},
   {v:'2026-12-16.9',at:'2026-12-16',k:'change',t:'רקע מאויר לכרטיסי הענפים',d:'במחקר שוק, בכל כרטיס של ענף יש עכשיו כתם צבע רך עם נקודות, בסגול ובמנטה של האתר.',go:'srch'},
   {v:'2026-12-16.8',at:'2026-12-16',k:'change',t:'ציור לכל ענף, וציור קטן במסכים ריקים',d:'במחקר שוק, לכל ענף יש עכשיו ציור משלו בצבעי האתר. ובמקום שעוד אין מה להציג, ציור קטן מחליף את התמונה של צ׳יקו.',go:'srch'},
