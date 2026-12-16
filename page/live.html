@@ -8364,7 +8364,7 @@ function ovSlPf(m){const c=$('ovSlPf'); if(!c)return; const L=((m&&m.pos)||[]).f
   // the card in view: its pill marked, the arrows to the next and the one before named by their card (none past the ends);
   // an arrow that goes away hands the keyboard's focus to the other
   const mark=i=>{const s=$('ovSw'); if(!s)return; const K=kids(s), t=K[i]?tabOf(K[i]):'overview', f=document.activeElement, n=$('ovSwN'), p=$('ovSwP'), nm=c=>{const b=c&&pill(tabOf(c)); return b?b.textContent.trim():''};
-    for(const b of document.querySelectorAll('#ovTabs>[data-tab]:not(.ov-add)')){const h=b.dataset.tab===t; b.classList.toggle('ov-here',h); if(h)b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current')}
+    for(const b of document.querySelectorAll('#ovTabs>[data-tab]:not(.ov-add)')){const h=b.dataset.tab===t; b.classList.toggle('ov-here',h); if(h)b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current')}
     if(n){n.hidden=i>=K.length-1; n.setAttribute('aria-label','לכרטיס הבא'+(n.hidden?'':': '+nm(K[i+1])))}
     if(p){p.hidden=i<=0; p.setAttribute('aria-label','לכרטיס הקודם'+(p.hidden?'':': '+nm(K[i-1])))}
     if(f&&f.hidden&&(f===n||f===p))try{(f===n?p:n).focus({preventScroll:true})}catch(e){}};

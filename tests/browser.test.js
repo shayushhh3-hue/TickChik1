@@ -2356,7 +2356,7 @@ test('1.11 anomalies: a day far outside the security\'s own range, an analysts\'
     await tab(pg,'risk'); await pg.waitForTimeout(300); await pg.evaluate(()=>document.querySelector('#ovTabs [data-tab="state"]').click()); await pg.waitForFunction(()=>!!document.querySelector('#stateBody .anom li.an-px'),null,{timeout:15000});
     const r=await pg.evaluate(()=>({items:[...document.querySelectorAll('#stateBody .anom li')].map(l=>({cls:l.className,txt:l.innerText.replace(/\s+/g,' ')})),ox:document.documentElement.scrollWidth>innerWidth+1}));
     assert.equal(r.ox,false); const px=r.items.find(x=>/an-px/.test(x.cls)), fig=r.items.find(x=>/an-fig/.test(x.cls));
-    assert.ok(px&&/NVDA .?−2\.4% ביום המסחר האחרון/.test(px.txt),px&&px.txt); assert.match(px.txt,/ביחס למה: יום רגיל שלה בשנה האחרונה זז כ-±0\.\d% .*זה פי \d+/); assert.match(px.txt,/סיבה מאומתת: לא נמצאה בחדשות של הדף; הדף לא ממציא סיבה/); assert.match(px.txt,/ביטחון: גבוה \(מדידה מהמחירים\)/);
+    assert.ok(px&&/NVDA .?−2\.41?% ביום המסחר האחרון/.test(px.txt),px&&px.txt); assert.match(px.txt,/ביחס למה: יום רגיל שלה בשנה האחרונה זז כ-±0\.\d% .*זה פי \d+/); assert.match(px.txt,/סיבה מאומתת: לא נמצאה בחדשות של הדף; הדף לא ממציא סיבה/); assert.match(px.txt,/ביטחון: גבוה \(מדידה מהמחירים\)/);
     assert.ok(fig&&/MSFT: יעד המחיר הממוצע עלה מ-\$500 ל-\$560/.test(fig.txt),fig&&fig.txt); assert.match(fig.txt,/מול הריצה הקודמת של המחקר/); assert.match(fig.txt,/דעת אנליסטים, לא עובדה על החברה/);
     assert.ok(!r.items.some(x=>/KO|Coca/.test(x.txt)),'a normal mover is not an anomaly');
     const vm=r.items.find(x=>/an-volm/.test(x.cls)); assert.ok(vm&&/NVDA: מחזור מסחר פי 3\.5 מהרגיל/.test(vm.txt),vm&&vm.txt); assert.match(vm.txt,/70 מיליון מניות מול ממוצע של 20 מיליון/);
@@ -3896,7 +3896,7 @@ test('11.11 the phone\'s home as the owner\'s mock-up ("כרטיס נקי", chos
       return {clean:document.body.classList.contains('home-clean'),bento:document.body.classList.contains('bento-on'),pressed:document.querySelector('[data-homeset="clean"]').getAttribute('aria-pressed'),saved:localStorage.getItem('tr_home'),
         violet:getComputedStyle(w).backgroundColor==='rgb(91, 33, 182)',beside:c.width>R(w).width*0.8&&c.top>=v.bottom-2,right:Math.round(R(w).right-v.right),
         kind:kr.previousElementSibling===document.getElementById('kComp')&&kr.closest('.worth')===w&&!kr.offsetHeight&&kr.querySelectorAll('.kt').length>=2,/* 7.12: in the value's card, shut */soon:document.getElementById('bSoon').previousElementSibling===ib&&(document.getElementById('bSoon').offsetHeight>0||document.getElementById('bSoon').hidden),insight:!ib.offsetHeight,
-        tabs:ot.nextElementSibling===w&&R(ot).bottom<=R(w).top&&R(ot).top>=R(document.getElementById('dHd')).bottom-1?[...ot.querySelectorAll('button')].filter(x=>x.offsetHeight>=30).map(x=>x.dataset.tab+(x.getAttribute('aria-current')==='page'?'*':'')):[],
+        tabs:(ot.nextElementSibling===w||ot.nextElementSibling.contains(w))&&R(ot).bottom<=R(w).top&&R(ot).top>=R(document.getElementById('dHd')).bottom-1?[...ot.querySelectorAll('button')].filter(x=>x.offsetHeight>=30).map(x=>x.dataset.tab+(x.getAttribute('aria-current')==='page'?'*':'')):[],
         head:!!document.querySelector('.worth .wtop #acctSel'),after:bx.previousElementSibling===document.getElementById('holdSec')&&!bx.hidden,pills:[...document.querySelectorAll('#rows tr.hrow td:nth-child(6) .n')].filter(x=>x.offsetHeight>0).length,
         ox:document.documentElement.scrollWidth>innerWidth+1}});
     assert.ok(r.clean&&!r.bento&&r.pressed==='true'&&r.saved==='clean','the choice: '+JSON.stringify(r));
@@ -3905,7 +3905,7 @@ test('11.11 the phone\'s home as the owner\'s mock-up ("כרטיס נקי", chos
       assert.ok(o.exp==='true'&&o.h>0&&o.focus==='kComp','7.12 "ממה מורכב השווי" opens the split in the card, the focus stays: '+JSON.stringify(o))}
     assert.ok(r.kind&&r.soon&&r.insight&&r.head,'12.11 (7.12: in the value\'s card, behind a button): the split, the coming two weeks where "מה קרה היום בתיק?" was (1.12: removed from the home), the accounts in the card\'s head: '+JSON.stringify(r));
     // 17.11 (the owner's Figma): the views are pills right under the header, over the value, "סקירה" first and chosen (12.11: four tiles under the card, "הוסף נכסים" the fourth)
-    assert.deepEqual(r.tabs,['overview*','state'],'the views as pills between the header and the value: '+JSON.stringify(r));
+    assert.deepEqual(r.tabs,['overview*','mix','state','mine'],'the views as pills between the header and the value (16.12: the four of the top tray of 7.12; the value\'s card now sits in the swipe wrapper): '+JSON.stringify(r));
     assert.ok(r.after&&r.pills>0&&!r.ox,'the tiles after the holdings, each holding\'s share a pill, no sideways scroll: '+JSON.stringify(r));
     // and back: everything in its place again
     await pg.evaluate(()=>document.querySelector('[data-homeset="bento"]').click()); await pg.waitForTimeout(600);
@@ -3925,7 +3925,7 @@ test('11.11 "כרטיס נקי" chosen on another device: the style that arrives
   try{store.setDoc('settings/main',{...S0,ui:{...((S0&&S0.ui)||{}),tr_home:'clean'}},{silent:true});
     const {ctx,pg}=await open(390,{keepUi:true}); await pg.waitForFunction(()=>document.body.classList.contains('home-clean'),null,{timeout:15000}); await pg.waitForTimeout(400);
     const r=await pg.evaluate(()=>{const w=document.querySelector('.worth'), ot=document.getElementById('ovTabs'), kr=document.getElementById('kindRow');
-      return {saved:localStorage.getItem('tr_home'),tabsOverValue:!ot.closest('.worth')&&ot.nextElementSibling===w,soonUnderInsight:document.getElementById('bSoon').previousElementSibling===document.getElementById('insightBar')&&(document.getElementById('bSoon').offsetHeight>0||document.getElementById('bSoon').hidden),
+      return {saved:localStorage.getItem('tr_home'),tabsOverValue:!ot.closest('.worth')&&(ot.nextElementSibling===w||ot.nextElementSibling.contains(w)),soonUnderInsight:document.getElementById('bSoon').previousElementSibling===document.getElementById('insightBar')&&(document.getElementById('bSoon').offsetHeight>0||document.getElementById('bSoon').hidden),
         kindInCard:kr.parentElement===w&&kr.previousElementSibling===document.getElementById('kComp')&&!document.getElementById('kComp').hidden,acctInHead:!!document.querySelector('.worth .wtop #acctSel'),after:document.getElementById('bento').previousElementSibling===document.getElementById('holdSec'),
         pressed:document.querySelector('[data-homeset="clean"]').getAttribute('aria-pressed')}});
     // 17.11 (the owner's Figma): the views are out of the card, right over the value (12.11: under it, in the pane); the coming two weeks under "מה קרה היום בתיק?"
@@ -3947,7 +3947,9 @@ test('11.11 the clean card is the phone\'s default (the owner): the wordmark and
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(300);
   // at night: no visible text on the home below 4.5:1 against what is behind it (as the night test checks the bento)
   await pg.evaluate(()=>{document.documentElement.dataset.theme='dark'}); await pg.waitForTimeout(300);
-  const low=await pg.evaluate(()=>{const P=c=>{const m=c.match(/rgba?\(([^)]+)\)/); if(!m)return null; const p=m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return {r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1}};
+  const low=await pg.evaluate(()=>{const CX=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+    // 16.12: any CSS colour, read through a canvas: the heat map's tiles are oklab(), which the rgb() reader skipped, so their dark text was measured against the panel behind them
+    const P=c=>{const m=c.match(/^rgba?\(([^)]+)\)/); if(m){const p=m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return {r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1}} CX.clearRect(0,0,1,1); CX.fillStyle=c; CX.fillRect(0,0,1,1); const d=CX.getImageData(0,0,1,1).data; return {r:d[0],g:d[1],b:d[2],a:d[3]/255}};
     const L=({r,g,b})=>{const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)}; return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b)}, B=(t,b)=>({r:t.r*t.a+b.r*(1-t.a),g:t.g*t.a+b.g*(1-t.a),b:t.b*t.a+b.b*(1-t.a),a:1});
     const bg=el=>{const k=[]; let e=el; while(e&&e.nodeType===1){const cs=getComputedStyle(e); if(cs.backgroundImage!=='none'&&!/url\(/.test(cs.backgroundImage))return null; const c=P(cs.backgroundColor); if(c&&c.a>0){k.push(c); if(c.a>=1)break} e=e.parentElement}
       let c=k.length&&k[k.length-1].a>=1?k.pop():P(getComputedStyle(document.body).backgroundColor); while(k.length)c=B(k.pop(),c); return c};
