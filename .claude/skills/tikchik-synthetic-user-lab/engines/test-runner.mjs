@@ -14,7 +14,7 @@ import {compareWithPrevious} from './regression-engine.mjs';
 import {writeReport} from '../reports/templates/report.mjs';
 import {cleanupRun} from '../scripts/cleanup.mjs';
 
-export const SCENARIOS=['onboarding','portfolio-management','financial-calculations','risk-analysis','news-and-alerts','impact-analysis','security','edge-cases','user-experience'];
+export const SCENARIOS=['onboarding','portfolio-management','financial-calculations','plan-and-cash','risk-analysis','news-and-alerts','impact-analysis','security','edge-cases','user-experience'];
 export const pool=async(items,n,fn)=>{let i=0; await Promise.all(Array.from({length:Math.min(n,items.length)||1},async()=>{while(i<items.length){const k=i++; await fn(items[k],k)}}))};
 const pct=(a,p)=>{if(!a.length)return 0; const s=[...a].sort((x,y)=>x-y); return Math.round(s[Math.min(s.length-1,Math.floor(s.length*p))]*10)/10};
 export const stat=a=>({n:a.length,p50:pct(a,0.5),p95:pct(a,0.95),max:a.length?Math.round(Math.max(...a)*10)/10:0});

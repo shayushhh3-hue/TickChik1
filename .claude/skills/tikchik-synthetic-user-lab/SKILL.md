@@ -96,7 +96,7 @@ The verdict fails on a Critical or High finding. Low findings are recorded and d
 - `engines/lab-server.mjs`: the isolated server, the safety gate, the network guard, the lab's fixed market.
   `test-runner.mjs`: one run. `behavior-simulator.mjs`: visits that follow each persona. `load-testing.mjs`: the
   ladder. `regression-engine.mjs`: comparison with the run before, and the level a change calls for.
-- `scenarios/<name>/index.mjs`: nine scenarios. Each exports `{id, title, global(ctx), user(ctx, user, otherUser)}`
+- `scenarios/<name>/index.mjs`: ten scenarios. Each exports `{id, title, global(ctx), user(ctx, user, otherUser)}`
   and records results with `ctx.check(scenario, id, ok, {severity, title, expected, actual, fix})`.
 - `reports/templates/report.mjs`: findings, the verdict, the files. `scripts/`: the commands.
 - `references/testing-standards.md` (what a check must be), `financial-validation.md` (the oracle and its limits),
@@ -106,8 +106,9 @@ The verdict fails on a Critical or High finding. Low findings are recorded and d
 
 - Prices, the dollar and the news are the lab's fixed inventions. Price sources, news gathering, AI readings, mail and
   push are off, so nothing about them is tested here; the report lists them under "מה לא נבדק".
-- The deposit plan's ledger (`cashLedger`, `planState`) and the tax estimates are not covered yet: only `model()` and
-  `stressRun()` have an oracle.
+- The deposit plan and the cash (`scenarios/plan-and-cash`) cover the cash ledger against the statement and the marks,
+  one cash figure on every screen, a deposit not being profit, a purchase, and realised profit first in, first out.
+  Not covered: a sale made through the page, a locked month, a statement read twice, tax estimates, dividends.
 - The browser part checks that screens open, fit the width and show no raw values; it does not judge design, wording
   or full accessibility.
 - Load times are pessimistic: the load generator shares a process with the server.

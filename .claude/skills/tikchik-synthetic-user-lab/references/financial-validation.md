@@ -36,11 +36,32 @@ Each run keeps a fingerprint per user (`total`, `cash`, `cost`, `pnl`). The inpu
 differs from the run before means the calculation changed, and the report says for how many portfolios. When the
 change was intended, check it against the `tikchik` skill's definitions; the next run compares with the new figures.
 
+## The deposit plan and the cash (`scenarios/plan-and-cash`)
+
+Each user gets a small plan from the seed: two to four deposits and up to three purchases, dated on both sides of the
+account's statement (thirty days back). It is saved through the API, read back, and given to the page's `cashLedger`,
+`planAdj`, `model`, `depTotal` and `realizedOf`, loaded with every helper they call. The lab's own arithmetic:
+
+- an account's cash = the statement's figure + deposits marked after it − purchases marked after it; a mark before the
+  statement is already in it;
+- a deposit goes to the first shekel account, in shekels; a purchase of a dollar security takes dollars, at the rate
+  kept with the purchase; the two sides are compared apart when neither is below zero;
+- the cash ledger, the portfolio's cash and the sum of each account's own view are one figure;
+- the portfolio = the holdings, with the units bought after the statement, + that cash;
+- one more deposit of ₪1,234 raises the value, the cash and the money put in by 1,234 and moves the profit by 0;
+- one more purchase lowers the cash by what was paid and moves the value only by the price less what was paid;
+- the profit of a sale is first in, first out.
+
+On 15.12.2026 the scenario was shown to bite: with the page changed on purpose (a purchase added to the cash; a
+statement covering nothing; the last lot sold first) it failed for 112 to 189 of the 200 users each time.
+
 ## What is not covered yet
 
-- **The cash ledger and the deposit plan** (`cashLedger`, `planState`, `depTotal`): the opening point, deposits and
-  purchases after it, locked months, a deposit read from a statement and marked in the plan being one deposit.
-- **Realised profit and dividends** (`realizedView`, `divNetIls`), and the rate "of its own day" for a recorded sale.
+- **A sale made through the page** (its money into the account's cash, the value not dropping), **a locked month**, and
+  **a deposit read from a statement and marked in the plan being one deposit**: flows of the page, not one function.
+- **Dividends** (`divNetIls`), and the rate "of its own day" for a recorded sale.
+- **An opening point other than a statement**: a cash figure typed by hand, "the cash already includes what I marked",
+  a reset to ₪0; **two tracks buying from two accounts**; a dollar deposit that keeps its own dollars.
 - **Tax estimates.**
 - **Israeli mutual funds** priced in agorot and carried by an index.
 - **The day's change** (`dayIls`, `dayFx`): the lab's market has a previous close but the check is not written.
