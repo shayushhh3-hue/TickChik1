@@ -197,7 +197,7 @@ test('the patterns tested on the past: learned only from the years before, calle
   const Z=[]; for(let y=2015;y<=2024;y++)for(let i=0;i<40;i++){const d=y+'-'+String(1+i%12).padStart(2,'0')+'-15', u=rnd();
     Z.push({p:u>0?'earn_up':'earn_down',d,sd:2,ar:[u*12,...Array.from({length:20},()=>rnd()*4)]},{p:'board_change',d,sd:2,ar:Array.from({length:21},()=>rnd()*4.6)})}
   const SZ=patSizeTest(Z); assert.equal(SZ.earn.n,360,'one pattern for a report, whichever its side; the first year only teaches'); assert.equal(SZ.earn_up,undefined);
-  assert.ok(SZ.earn.x>1.8&&SZ.earn.x<2.7&&SZ.earn.cover>70&&SZ.earn.cover<90&&SZ.earn.gain>10&&SZ.earn.x5<1.6,JSON.stringify(SZ.earn));
+  assert.ok(SZ.earn.x>1.8&&SZ.earn.x<2.7&&SZ.earn.cover>82&&SZ.earn.cover<97&&SZ.earn.gain>10&&SZ.earn.x5<1.6,JSON.stringify(SZ.earn));
   assert.ok(SZ.board_change.x>0.6&&SZ.board_change.x<1.3&&SZ.board_change.big<10&&Math.abs(SZ.board_change.gain)<10,JSON.stringify(SZ.board_change));
   // 14.12: forty cases of one day are one piece of evidence: a year's single day that went one way is not learned from
   const ONE=[]; for(let y=2015;y<=2024;y++)for(let i=0;i<40;i++)ONE.push({p:'layoffs',d:y+'-06-15',sd:1,ar:Array.from({length:21},()=>y%2?0.3:-0.1)});
@@ -310,4 +310,28 @@ test('16.12 a company incorporated abroad on a Tel Aviv list: kept by its Englis
     +row(3,{IDNumber:'X9195162',HolderNameEng:'Eli Ohayon',CitizenshipOrAssociateTable729:'אדם פרטי ללא אזרחות ישראלית',CountryOfCitizenship:'שוויץ',EquityHoldingPercentage:'9'});
   assert.deepEqual(stakeOf(html),{reg:'513834606',hold:[],fx:[['Acme Corp','ארה"ב',6.5]]},'rows of one holder summed; under 5% and a person from abroad: out');
   assert.ok(US_RX.test('ארה"ב')&&US_RX.test('United States')&&!US_RX.test('איי קיימן'));
+});
+
+// 16.12 (the owner: "תמשיך לשלב 2"): the market's own expected move for a report day, from the options, beside ours
+test('16.12 report days: the straddle the evening before, the report\'s own move after the usual days are taken out, both ranges checked after', async()=>{
+  const {optParse, optLog, OPT_LOG}=await import('../server/research.js'); const {BOOK_DOC}=await import('../server/evmodel.js');
+  const s=new Store(':memory:'); s.setDoc(BOOK_DOC,{size:{earn:{n:500,lo:-4,hi:4,q:90}}}); s.setDoc('research/universe',{keys:['AAA','BBB']});
+  const chain={data:{table:{rows:[{expirygroup:'December 16, 2026'},{strike:'100.00',c_Bid:'0.10',c_Ask:'0.20',p_Bid:'0.10',p_Ask:'0.20'},
+    {expirygroup:'December 18, 2026'},{strike:'95.00',c_Bid:'6.10',c_Ask:'6.30',p_Bid:'1.00',p_Ask:'1.20'},{strike:'100.00',c_Bid:'3.00',c_Ask:'3.20',p_Bid:'2.90',p_Ask:'3.10'},{strike:'105.00',c_Bid:'--',c_Ask:'--',c_Last:'1.20',p_Bid:'6.00',p_Ask:'6.20'},
+    {expirygroup:'January 15, 2027'},{strike:'100.00',c_Bid:'3.00',c_Ask:'3.00',p_Bid:'3.00',p_Ask:'3.00'}]}}};
+  assert.deepEqual(optParse(chain,'2026-12-17'),{exp:'2026-12-18',k:100,st:6.1},'the first expiry after the report\'s session, the strike where the call and the put cost the same');
+  // the share: a usual day of 1%, and +6% on the report's day (before the open)
+  const D=[]; for(let t=Date.UTC(2026,8,1);t<=Date.UTC(2026,11,21);t+=864e5){const w=new Date(t).getUTCDay(); if(w&&w<6)D.push(new Date(t).toISOString().slice(0,10))}
+  const C=[100]; for(let i=1;i<D.length;i++)C.push(C[i-1]*(D[i]==='2026-12-17'?1.06:i%2?1.01:0.99));
+  const asked=[], f=async u=>{asked.push(u); if(/api\.nasdaq\.com\/api\/quote\/AAA\/option-chain.*fromdate=2026-12-17/.test(u))return {ok:true,status:200,json:async()=>chain};
+    if(/finance\/chart\/AAA/.test(u))return {ok:true,status:200,json:async()=>({chart:{result:[{meta:{gmtoffset:0},timestamp:D.map(d=>Date.parse(d+'T15:00:00Z')/1000),indicators:{quote:[{close:C}]}}]}})};
+    return {ok:false,status:404,json:async()=>({})}};
+  const cal=async()=>({AAA:{date:'2026-12-17',hour:'bmo'},BBB:{date:'2026-12-17',hour:'amc'},ZZZ:{date:'2026-12-17',hour:'bmo'}});
+  const a=await optLog(s,{fetch:f,now:new Date('2026-12-16T23:30:00Z'),cal,pause:0});
+  assert.equal(a.added,1,'AAA before the open tomorrow; BBB after tomorrow\'s close (its night is tomorrow); ZZZ is not of the 400'); assert.equal(asked.length,1);
+  const b=await optLog(s,{fetch:f,now:new Date('2026-12-21T23:30:00Z'),cal:async()=>({}),pause:0}), it=s.getDoc(OPT_LOG).data.items['AAA|2026-12-17'];
+  assert.equal(b.scored,1); assert.equal(it.r,6); assert.equal(it.in,false,'ours, ±4 usual days of 1%: the 6% was outside');
+  // 6.1 of 100 is σ 7.65% to Friday; Friday is a usual day (1%) taken out: σ 7.58%, nine of ten within ±12.47%
+  assert.ok(Math.abs(it.m-12.47)<0.05,String(it.m)); assert.equal(it.min,true);
+  assert.deepEqual(s.getDoc('research/newsscore').data.optLive,{n:1,since:'2026-12-17',ours:{in:0,w:8},mkt:{in:100,w:it.m*2}});
 });

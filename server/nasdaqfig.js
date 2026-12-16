@@ -2,7 +2,7 @@
 // from Nasdaq's own quote service (the same one that is the second price source and the dividends' history): the price
 // to earnings, the forward one, the dividend's yield, the analysts' one-year target and the next report's date. Only
 // what is still missing is filled, and the share says where it came from (nqAt). Held shares first, then the followed.
-const NQ_H={'user-agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',accept:'application/json, text/plain, */*',origin:'https://www.nasdaq.com',referer:'https://www.nasdaq.com/'};
+export const NQ_H={'user-agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',accept:'application/json, text/plain, */*',origin:'https://www.nasdaq.com',referer:'https://www.nasdaq.com/'};
 const num=v=>{if(v==null)return null; const s=String(typeof v==='object'?v.value:v).replace(/[$,%\s]/g,''); if(!s||/^(N\/A|NA|--|-)$/i.test(s))return null; const n=+s; return Number.isFinite(n)?n:null};
 const r2=x=>x==null?null:Math.round(x*100)/100;
 export function nasdaqSummaryParse(j){const d=j&&j.data&&j.data.summaryData; if(!d)return null;

@@ -2137,7 +2137,7 @@ test('a share\'s moves around its earnings releases: from the close before to th
   assert.equal(erxPass(s,['NVDA','MSFT'],{now:new Date('2026-09-01T00:00:00Z')}),1); assert.equal(s.getDoc('research/latest').data.companies.NVDA.erx.n,2);
 });
 
-test('before a report: the range eight of ten report days fell in, written down ahead and checked after the report', async()=>{
+test('before a report: the range nine of ten report days fell in (eight until 16.12), written down ahead and checked after the report', async()=>{
   const {erxPass,sizeLog,SIZE_LOG}=await import('../server/research.js'); const {BOOK_DOC}=await import('../server/evmodel.js');
   // weekdays from June; the share moves 1% up and down against a flat index, so its usual day is 1
   const d=[], c=[], b=[]; let px=100; for(let t=Date.UTC(2026,5,1);d.length<80;t+=864e5){const day=new Date(t).toISOString().slice(0,10), wd=new Date(t).getUTCDay(); if(wd===0||wd===6)continue; px*=d.length%2?1.01:0.99; d.push(day); c.push(px); b.push(100)}
@@ -2146,8 +2146,8 @@ test('before a report: the range eight of ten report days fell in, written down 
   s.setDoc('research/latest',{companies:{NVDA:{repDates:R,next:d[61],nextHour:'amc'},MSFT:{repDates:R,next:d[75]}}}); s.setDoc('quotes/c_MSFT',upto(60));
   const now=new Date(d[59]+'T12:00:00Z');
   erxPass(s,['NVDA','MSFT'],{now}); assert.equal(s.getDoc('research/latest').data.companies.NVDA.erx.rng,undefined,'no book yet: no range is said');
-  s.setDoc(BOOK_DOC,{size:{earn:{n:9000,lo:-4,hi:4.5}}}); erxPass(s,['NVDA','MSFT'],{now});
-  const g=s.getDoc('research/latest').data.companies.NVDA.erx.rng; assert.ok(g.lo<-3.5&&g.lo>-4.5&&g.hi>4&&g.hi<5&&g.n===9000,JSON.stringify(g));
+  s.setDoc(BOOK_DOC,{size:{earn:{n:9000,lo:-4,hi:4.5,q:90}}}); erxPass(s,['NVDA','MSFT'],{now});
+  const g=s.getDoc('research/latest').data.companies.NVDA.erx.rng; assert.ok(g.lo<-3.5&&g.lo>-4.5&&g.hi>4&&g.hi<5&&g.n===9000&&g.q===90,JSON.stringify(g));
   let z=sizeLog(s,['NVDA','MSFT'],{now}); assert.equal(z.added,1,'a report five days ahead or fewer; the one in three weeks waits'); assert.equal(sizeLog(s,['NVDA','MSFT'],{now}).added,0,'said once');
   const it0=s.getDoc(SIZE_LOG).data.items['NVDA|'+d[61]]; assert.equal(it0.hour,'amc'); assert.equal(it0.lo,g.lo);
   // the report came after the close of d[61]; the next session the share fell 9%: outside the range

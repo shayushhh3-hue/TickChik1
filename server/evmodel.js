@@ -177,7 +177,7 @@ export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='res
       ...(W20.length>=minN?{n20:W20.length,car20:avg(W20,car(20))}:{}),hl:halfLife(z.slice(0,11)),days:Math.min(10,z.length-1),wide:WIDE.has(k),...(PAT_DIR[k]?{dir:PAT_DIR[k]}:{}),...endOf(k)}}
   const att={}; for(const [k,L] of Object.entries(A))if(L.length>=minAtt)att[k]={n:L.length,z:r2(med(L))};
   // 14.12: the range eight of ten report days fell in, in the share's usual days (tested on the past below: it held 81 of 100)
-  const EZ=PC.filter(c=>/^earn_/.test(c.p)).map(c=>c.ar[0]/c.sd), size=EZ.length>=200?{earn:{n:EZ.length,lo:r2(qt(EZ,0.1)),hi:r2(qt(EZ,0.9))}}:null;
+  const EZ=PC.filter(c=>/^earn_/.test(c.p)).map(c=>c.ar[0]/c.sd), size=EZ.length>=200?{earn:{n:EZ.length,lo:r2(qt(EZ,0.05)),hi:r2(qt(EZ,0.95)),q:90}}:null;   // 16.12 (stage 2 of the plan): nine of ten, was eight
   return {at:now.toISOString(),since:first||null,cases:cases+past,past,minN,pats,att,...(size?{size}:{}),...(past?{bt:{...patBacktest(PC),size:patSizeTest(PC),sur:patBacktest(PC.filter(c=>c.s),{key:c=>'earn|'+c.s+'|'+(c.ar[0]>=0?'up':'dn')}).pats,
     pre:patBacktest(PC.filter(c=>c.ru!=null),{key:c=>c.p+'|'+runOf(c),d0:true}),end:EN,...(LK.size?{link:linkTest([...LK.values()])}:{})}}:{})};   // 14.12: the patterns tested on the past (below)
 }
@@ -243,7 +243,7 @@ export function patSizeTest(cases,{minN=20}={}){
   const out={}, c5=c=>c.ar.length>=6?Math.abs(c.ar.slice(1,6).reduce((a,b)=>a+b,0))/(c.sd*Math.sqrt(5)):null;
   for(const [p,L] of Object.entries(G)){const T=[];
     for(const y of [...new Set(L.map(c=>+c.d.slice(0,4)))].sort()){const z=L.filter(c=>c.d<(y-1)+'-12-01').map(c=>c.ar[0]/c.sd); if(z.length<minN)continue;
-      const mz=qt(z.map(Math.abs),0.5), lo=qt(z,0.1), hi=qt(z,0.9);
+      const mz=qt(z.map(Math.abs),0.5), lo=qt(z,0.05), hi=qt(z,0.95);   // 16.12: the range of nine of ten (90 keeps its word), as the book's
       for(const c of L)if(+c.d.slice(0,4)===y){const v=c.ar[0]/c.sd, a=Math.abs(c.ar[0]); T.push({x:Math.abs(v),in:v>=lo&&v<=hi,e:Math.abs(a-mz*c.sd),e0:Math.abs(a-NORM_MED*c.sd),x5:c5(c)})}}
     if(T.length<minN)continue; const s=f=>T.reduce((t,r)=>t+f(r),0), F=T.map(r=>r.x5).filter(v=>v!=null);
     out[p]={n:T.length,x:r2(qt(T.map(r=>r.x),0.5)/NORM_MED),big:Math.round(T.filter(r=>r.x>2).length/T.length*100),cover:Math.round(T.filter(r=>r.in).length/T.length*100),gain:Math.round((1-s(r=>r.e)/s(r=>r.e0))*100),...(F.length>=minN?{x5:r2(qt(F,0.5)/NORM_MED)}:{})}}

@@ -1,7 +1,7 @@
 // Analysts' views and company figures from Yahoo Finance (quoteSummary), the same source the prices come from.
 // It is not an official API: Yahoo can change or refuse it at any time. When an update fails the last values stay,
 // with their date, and the page says how old they are. Numbers in, numbers out: nothing here is advice.
-import {nasdaqPass} from './nasdaqfig.js';
+import {nasdaqPass, NQ_H} from './nasdaqfig.js';
 import {fmpPass,fmpKey} from './fmp.js';
 import {mailAllowedFor} from './mail.js';
 import {tickerFor} from '../shared/quotes.js';
@@ -11,7 +11,7 @@ import {fileURLToPath} from 'node:url';
 // the default universe for the ranking (shared/universe.json, written by the build from the page's list of securities)
 let UNI=null; export function defaultUniverse(){if(UNI)return UNI; try{UNI=JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)),'..','shared','universe.json'),'utf8')).keys||[]}catch(e){UNI=[]} return UNI}
 import {fillFundamentals,secCiks,secSubmissions,secRepDates} from './fundamentals.js';
-import {fhKey,fhMetrics,fhRecs,fhEarnings,fhTarget,fhEarningsCal,fhEarningsCalSym,fhPastEarnings,fhCompanyNews} from './finnhub.js';
+import {fhKey,fhSym,fhMetrics,fhRecs,fhEarnings,fhTarget,fhEarningsCal,fhEarningsCalSym,fhPastEarnings,fhCompanyNews} from './finnhub.js';
 import {nasdaqDivs,yahooDivs,divPlan} from './divs.js';
 import {findingsOf, factsOf, explainReport, reportsMail, repSum} from './explain.js';
 import {aboutPass} from './about.js';
@@ -293,6 +293,7 @@ export async function researchTask(store,{log=()=>{},fetch:f=globalThis.fetch,no
     store.setDoc('research/candidates',{...C.data,items,source:SOURCE,updatedAt:iso})}
   // 30.10: how far each held or followed share moved around its last earnings releases (for the card before the next one)
   let erxN=0; try{erxN=erxPass(store,[...new Set([...held,...watched])],{now}); const z=sizeLog(store,[...new Set([...held,...watched])],{now}); if(z.added||z.scored)log(`report day ranges: ${z.added} said, ${z.scored} checked; so far ${z.in} of ${z.n} inside`)}catch(e){log('report moves failed: '+(e&&e.message||e))}
+  if(!only&&!noFh)try{const z=await optLog(store,{fetch:f,now}); if(z.added||z.scored||z.first)log(`report days, options: ${z.added} said, ${z.scored} checked; so far ${z.n}${z.n?`, ours inside ${z.ours.in} of 100 (wide ${z.ours.w}%), the market's ${z.mkt.in} of 100 (wide ${z.mkt.w}%)`:''}${z.first?' (first: '+z.first+')':''}`)}catch(e){log('report days, options failed: '+(e&&e.message||e))}
   if(ok>0){try{store.setMeta('yhCoPause','null')}catch(e){}}   // Yahoo answered: no pause
   const st={at:iso,ok,none,fail,of:order.length,yhPause:yhPause&&yhPause.until||null,fund,fh:fhs,fmp:fms,nq:nqs,dates:sd,divs:dvs,erx:erxN,held:heldGot.length,reports:fresh.length,stopped,first,seconds:Math.round((Date.now()-t0)/1000),only:!!only};
   store.setMeta('researchStatus',JSON.stringify(st));
@@ -440,7 +441,7 @@ const benchDoc=store=>closesDoc(store,'IDX:SPX')||closesDoc(store,'SPY');
 export function rngOf(store,ser,bench=benchDoc(store)){
   const sz=((store.getDoc(BOOK_DOC).data||{}).size||{}).earn; if(!sz||!ser||!Array.isArray(ser.d)||ser.d.length<30)return null;
   const P=arPath(ser,bench,ser.d[ser.d.length-1]); if(!P||!(P.sd>0))return null; const r1=v=>Math.round(v*10)/10;
-  return {lo:r1(sz.lo*P.sd),hi:r1(sz.hi*P.sd),n:sz.n}}
+  return {lo:r1(sz.lo*P.sd),hi:r1(sz.hi*P.sd),n:sz.n,q:sz.q||80}}
 // ---- the live record of those ranges. A range is written down while the report is still ahead (five days or fewer) and
 // never changed; after the report's session it is checked against what the share did that session against the index.
 // The record names securities (research/impact*: the management's alone); its count alone goes on the open record.
@@ -451,16 +452,62 @@ export function sizeLog(store,keys,{now=new Date()}={}){
   const today=now.toISOString().slice(0,10), L=(store.getDoc('research/latest').data||{}).companies||{}, bench=benchDoc(store);
   const items={...((store.getDoc(SIZE_LOG).data||{}).items||{})}, plus=(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10); let added=0, scored=0;
   for(const k of keys){const c=L[k]||store.getDoc(docKey(k)).data||{}, g=c.erx&&c.erx.rng; if(!g||!c.next||c.next<today||c.next>plus(today,5)||items[k+'|'+c.next])continue;
-    items[k+'|'+c.next]={sym:k,day:c.next,hour:c.nextHour||(c.est&&c.est.date===c.next&&c.est.hour)||null,lo:g.lo,hi:g.hi,at:now.toISOString()}; added++}
+    items[k+'|'+c.next]={sym:k,day:c.next,hour:c.nextHour||(c.est&&c.est.date===c.next&&c.est.hour)||null,lo:g.lo,hi:g.hi,q:g.q||80,at:now.toISOString()}; added++}
   for(const [id,x] of Object.entries(items)){if(x.r!=null||x.off||x.day>=today)continue; const c=L[x.sym]||store.getDoc(docKey(x.sym)).data||{}, ser=closesDoc(store,x.sym);
     const filed=(c.repDates||[]).some(r=>r&&r.src==='8-K'&&r.date>=plus(x.day,-1)&&r.date<=plus(x.day,1)), old=today>plus(x.day,12);
     const at=d=>{const P=ser&&arPath(ser,bench,d,{post:0}); return P&&P.ar.length&&P.day0<=plus(d,4)?P.ar[0]:null};
     const a=x.hour==='amc'?null:at(x.day), b=x.hour==='bmo'?null:at(plus(x.day,1)), r=a==null?b:b==null?a:Math.abs(b)>Math.abs(a)?b:a;
     if(!filed||r==null||(x.hour!=='bmo'&&b==null)){if(old){items[id]={...x,off:true}; scored++} continue}
     items[id]={...x,r,in:r>=x.lo&&r<=x.hi}; scored++}
-  const done=Object.values(items).filter(x=>x.r!=null), sum={n:done.length,in:done.filter(x=>x.in).length,since:done.map(x=>x.day).sort()[0]||null};
+  const done=Object.values(items).filter(x=>x.r!=null&&x.q===90), sum={n:done.length,   // 16.12: the ranges of nine of ten only (the earlier ones were of eight)
+   in:done.filter(x=>x.in).length,since:done.map(x=>x.day).sort()[0]||null};
   if(added||scored){store.setDoc(SIZE_LOG,{items,updatedAt:now.toISOString()},{silent:true}); const S=store.getDoc('research/newsscore').data||{}; store.setDoc('research/newsscore',{...S,sizeLive:sum},{silent:true})}
   return {added,scored,...sum}}
+// ---- 16.12 (the owner: "תמשיך לשלב 2"): stage 2 of the plan. Beside our range, the market's own: what the options cost the
+// evening before a report of one of the 400 (Nasdaq's option chain, free). A call and a put at the strike where they cost
+// the same, on the first expiry after the report's session, cost about 0.8 of the move expected to that expiry (σ·√(2/π));
+// the share's usual days until the expiry are taken out, what is left is the report's own σ, and ±1.645σ is the market's
+// nine of ten. Ours is the book's range (nine of ten) by the share's usual day. Both are said before the report and checked
+// after it against the same move; the record names securities (research/impact*: the management's alone), its summary goes
+// on the open record (optLive). Logged, not shown, until it was checked (the plan's gate)
+// shortcut: the move checked is against the index while the options price the share's own, and the usual day taken out is
+// the one against the index (a little smaller): both widen the market's range a little; fine while a report day is 3+ usual days
+export const OPT_LOG='research/impactopt';
+const wdAdd=(d,n)=>{let t=Date.parse(d); for(let k=0;k<n;){t+=864e5; const w=new Date(t).getUTCDay(); if(w&&w<6)k++} return new Date(t).toISOString().slice(0,10)};
+const wdTo=(a,b)=>{let n=0; for(let t=Date.parse(a)+864e5;t<=Date.parse(b);t+=864e5){const w=new Date(t).getUTCDay(); if(w&&w<6)n++} return n};
+const nqN=v=>{const n=+String(v??'').replace(/[$,]/g,''); return n>0?n:null}, nqMid=(b,a,l)=>{b=nqN(b); a=nqN(a); return b&&a?(b+a)/2:nqN(l)};
+const MONS=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+export function optParse(j,from){let exp=null, best=null;
+  for(const r of ((((j||{}).data||{}).table||{}).rows||[])){
+    if(r.expirygroup){if(best)break; const m=String(r.expirygroup).match(/([A-Za-z]{3})[a-z]* (\d{1,2}), (\d{4})/), i=m?MONS.indexOf(m[1].toLowerCase()):-1;
+      exp=i<0?null:new Date(Date.UTC(+m[3],i,+m[2])).toISOString().slice(0,10); if(exp&&exp<from)exp=null; continue}
+    const k=nqN(r.strike), c=nqMid(r.c_Bid,r.c_Ask,r.c_Last), p=nqMid(r.p_Bid,r.p_Ask,r.p_Last); if(!exp||!k||!c||!p)continue;
+    if(!best||Math.abs(c-p)<best.g)best={exp,k,st:Math.round((c+p)*100)/100,g:Math.abs(c-p)}}
+  return best?{exp:best.exp,k:best.k,st:best.st}:null}
+export async function optLog(store,{fetch:f=globalThis.fetch,now=new Date(),max=60,pause=700,cal=fhEarningsCal}={}){
+  const iso=now.toISOString(), today=iso.slice(0,10), items={...((store.getDoc(OPT_LOG).data||{}).items||{})}, bench=benchDoc(store), r2=v=>Math.round(v*100)/100;
+  let added=0, scored=0, first=null; const {bars}=await import('./evhist.js');   // evhist imports this file
+  for(const [id,x] of Object.entries(items)){if(x.r!=null||x.off||wdAdd(x.day,1)>=today)continue;
+    let P=null; try{P=arPath(await bars(x.sym,{fetch:f,range:'6mo'}),bench,x.day,{post:1})}catch(e){first=first||x.sym+': '+e.message; if(e.status===429)break}
+    if(!P||!(P.sd>0)||P.ar.length<2||P.day0>wdAdd(x.day,1)){if(today>wdAdd(x.day,9)){items[id]={...x,off:true}; scored++} continue}
+    const [a,b]=P.ar, r=x.hour==='amc'?b:x.hour==='bmo'||x.hour==='dmh'?a:Math.abs(b)>Math.abs(a)?b:a, sd=P.sd;
+    const tot=x.st/x.k*100*Math.sqrt(Math.PI/2), m=1.645*Math.sqrt(Math.max(tot*tot-(wdTo(x.at.slice(0,10),x.exp)-1)*sd*sd,sd*sd)), lo=x.sz.lo*sd, hi=x.sz.hi*sd;
+    items[id]={...x,r:r2(r),sd:r2(sd),lo:r2(lo),hi:r2(hi),in:r>=lo&&r<=hi,m:r2(m),min:Math.abs(r)<=m}; scored++}
+  // said: a report whose first session that could move is the next one (Finnhub's calendar of everyone, the 400 of them)
+  const sz=((store.getDoc(BOOK_DOC).data||{}).size||{}).earn, w=now.getUTCDay(), nextS=w&&w<6&&now.getUTCHours()*60+now.getUTCMinutes()<13*60+30?today:wdAdd(today,1);
+  if(sz&&sz.q===90){let C={}; try{C=await cal({fetch:f,now,days:6})}catch(e){first=first||'calendar: '+e.message}
+    let asked=0; for(const k of ((store.getDoc('research/universe').data||{}).keys)||defaultUniverse()){const c=C[fhSym(k).toUpperCase()]; if(!c||!/^[A-Z][A-Z.\-]{0,6}$/.test(k)||items[k+'|'+c.date])continue;
+      if((c.hour==='amc'?wdAdd(c.date,1):c.date)!==nextS)continue; if(asked++>=max)break; if(asked>1)await new Promise(z=>setTimeout(z,pause));
+      const from=c.hour==='bmo'||c.hour==='dmh'?c.date:wdAdd(c.date,1), to=new Date(Date.parse(from)+21*864e5).toISOString().slice(0,10);
+      try{const res=await f(`https://api.nasdaq.com/api/quote/${encodeURIComponent(fhSym(k))}/option-chain?assetclass=stocks&limit=80&money=at&type=all&fromdate=${from}&todate=${to}`,{headers:NQ_H,signal:AbortSignal.timeout(12000)});
+        if(res.status===429||res.status===403){first=first||'Nasdaq HTTP '+res.status; break} if(!res.ok)continue;
+        const o=optParse(await res.json(),from); if(o){items[k+'|'+c.date]={sym:k,day:c.date,hour:c.hour||null,at:iso,...o,sz:{lo:sz.lo,hi:sz.hi}}; added++}}
+      catch(e){first=first||k+': '+e.message}}}
+  const old=new Date(now.getTime()-400*864e5).toISOString().slice(0,10); for(const [id,x] of Object.entries(items))if(x.day<old){delete items[id]; scored++}
+  const done=Object.values(items).filter(x=>x.r!=null), avg=L=>L.length?r2(L.reduce((t,v)=>t+v,0)/L.length):null, pc=v=>Math.round(v/done.length*100);
+  const sum={n:done.length,since:done.map(x=>x.day).sort()[0]||null,...(done.length?{ours:{in:pc(done.filter(x=>x.in).length),w:avg(done.map(x=>x.hi-x.lo))},mkt:{in:pc(done.filter(x=>x.min).length),w:avg(done.map(x=>2*x.m))}}:{})};
+  if(added||scored){store.setDoc(OPT_LOG,{items,updatedAt:iso},{silent:true}); const S=store.getDoc('research/newsscore').data||{}; store.setDoc('research/newsscore',{...S,optLive:sum},{silent:true})}
+  return {added,scored,first,...sum}}
 export function erxPass(store,keys,{now=new Date()}={}){
   const today=now.toISOString().slice(0,10), L=store.getDoc('research/latest'), comp=L.exists&&L.data&&L.data.companies?{...L.data.companies}:null; let n=0, touched=false;
   for(const k of keys){const p=docKey(k), d=store.getDoc(p), doc=d.exists?d.data:null, c=comp&&comp[k];
