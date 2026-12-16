@@ -18534,7 +18534,8 @@ function renderNs(){const sec=$('nsSec'), el=$('nsBody'); if(!sec||!el)return; c
   if(!D.h){setH(el,nsPats(D)); return}
   const h5=D.h[5]||{}, n5=h5.n||0, min=20, dd=s=>s?dmy(s):'', T=k=>NX_TYPE[k]||k, fair=s=>s?(s.nRel?s.hitRel:s.hit):null, N=v=>Number(v).toLocaleString('en-US');
   if(n5<min){setH(el,`<div class="ns-hero"><p class="ns-say">עוד אין מספיק בדיקות כדי לדעת כמה המודל צודק.</p><p class="ns-s">נבדקו ${n5} ידיעות. התשובה תופיע כאן אחרי ${min}.</p></div>${nsPats(D)}`); return}
-  const v=fair(h5), say=nsSay(v);
+  // 16.12: the main figure is where the page SHOWS a direction, scored walking forward (newsScore spoke); all calls until 20 such
+  const sp=D.spoke&&D.spoke.n>=min?D.spoke:null, v=fair(sp||h5), say=nsSay(v);
   const vs=h5.nRel?'בהשוואה לשוק כולו באותם ימים':'';
   const G=Object.entries((D.by&&D.by.type)||{}).map(([k,s])=>({k,v:fair(s),n:s.n})).filter(x=>x.v!=null&&x.n>=min);
   const good=G.filter(x=>x.v>=55).sort((a,b)=>b.v-a.v).slice(0,4), bad=G.filter(x=>x.v<50).sort((a,b)=>a.v-b.v).slice(0,4);
@@ -18543,9 +18544,9 @@ function renderNs(){const sec=$('nsSec'), el=$('nsBody'); if(!sec||!el)return; c
   const t=(hh,l)=>{const s=D.h[hh]||{}; return s.n?`<li><span>${l}</span><span><b class="n">${fair(s)}</b> מכל 100</span><span class="ns-tn">${N(s.n)} ידיעות</span></li>`:''};
   setH(el,`<div class="ns-hero">
       <p class="ns-say">${say}</p>
-      <p class="ns-v"><b class="n">${v}</b> מכל 100 ידיעות</p>
+      <p class="ns-v"><b class="n">${v}</b> מכל 100 ${sp?'ידיעות שבהן אמר כיוון':'ידיעות'}</p>
       <div class="ns-bar" role="img" aria-label="${v} מכל 100. ניחוש היה מגיע ל-50."><i style="width:${Math.max(0,Math.min(100,v))}%"></i><span class="ns-mid" aria-hidden="true">ניחוש: 50</span></div>
-      <p class="ns-s">כשהמודל אמר שידיעה טובה או רעה למניה, בדקנו מה קרה למניה 5 ימי מסחר אחרי${vs?', '+vs:''}. ${N(n5)} ידיעות מאז ${dd(D.since)}.</p>
+      <p class="ns-s">כשהמודל אמר שידיעה טובה או רעה למניה, בדקנו מה קרה למניה 5 ימי מסחר אחרי${vs?', '+vs:''}. ${N(sp?sp.n:n5)} ידיעות מאז ${dd(D.since)}.${sp?` כיוון הוצג ב-${sp.share} מכל 100 ידיעות; בשאר כתוב "עשוי להשפיע".`:''}</p>
     </div>
     <p class="ns-so"><b>ניחוש</b> הוא 50 מכל 100: כמו לבחור עלייה או ירידה באקראי. מודל שימושי צריך להיות מעל הקו.</p>
     <p class="ns-so"><b>מה זה עושה באתר:</b> ליד כל ידיעה כתוב כמה המודל צודק בסוג הזה. בסוג שבו הוא צודק פחות מ-55 מכל 100, ובידיעות מסוג שבו הוא חלש (למשל פרשנות במקום עובדה), לא מוצג כיוון אלא רק "עשוי להשפיע". והמודל עצמו מקבל את הציונים שלו לפני שהוא קורא, כדי לדייק.</p>
@@ -22154,6 +22155,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-16.20',at:'2026-12-16',k:'change',t:'כמה המודל צודק כשהוא אומר כיוון',d:'בלוח הציונים של מודל החדשות, המספר הראשי הוא עכשיו כמה המודל צודק בידיעות שבהן הוצג כיוון (טוב או רע למניה), ולידו בכמה ידיעות הוצג כיוון. בסוגי ידיעות שבהם הוא לא טוב מניחוש כתוב "עשוי להשפיע" בלי כיוון. כל ידיעה נבדקת לפי מה שהיה ידוע לפניה, כדי שהמספר לא ייפה את עצמו.',go:'news'},
   {v:'2026-12-16.19',at:'2026-12-16',k:'change',t:'רק אתה קובע את הסיסמה שלך',d:'בעל האתר והמנהלים כבר לא יכולים לקבוע סיסמה לחשבון של מישהו אחר, ולכן גם לא להיכנס אליו ולראות את התיק. מי ששכח סיסמה מבקש קישור לסיסמה חדשה במייל, במסך הכניסה.',go:'trust'},
   {v:'2026-12-16.18',at:'2026-12-16',k:'fix',t:'שתי הפקדות או קניות זהות באותו יום',d:'כשבדוח יש שתי הפקדות באותו סכום ובאותו יום, או שתי קניות זהות, האתר שומר עכשיו את שתיהן. קודם הוא שמר רק אחת, וההפקדות והאחזקות יצאו קטנות מדי. דוח שמועלה שוב עדיין לא מוסיף כלום.',go:'mine'},
   {v:'2026-12-16.17',at:'2026-12-16',k:'add',t:'איורים במסכים הריקים',d:'במקומות שעוד אין בהם כלום (אין תיק, אין כתבות שמורות, אין דיבידנדים, מחכים לריצת הלילה) יש עכשיו איור קטן במקום שורה יבשה. גם כשמגיעים ליעד, כשכל הקבוצות ביעד וביום שנועלים חודש בתוכנית.',go:'plan'},

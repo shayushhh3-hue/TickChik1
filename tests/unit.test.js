@@ -2921,6 +2921,21 @@ test('29.11 the record is fair (a market-wide call by its own move), names the w
   setNewsRecord(null); assert.doesNotMatch(newsPrompt([{title:'x',sum:'',syms:['NVDA']}]),/הרקורד שלך/);
 });
 
+// 16.12 (the owner: "כן, להתחיל", stage 1): how right the page is where it shows a direction, walking forward
+test('16.12 the record where a direction is shown: the page\'s own rule with only what was known before each call',async()=>{
+  const {newsScore,ARC}=await import('../server/newsx.js');
+  const s=new Store(':memory:'), o=r5=>({d0:'x',p0:1,r1:r5,r5,r20:null}), items=[];
+  // 25 product calls of one day, all wrong: none knew the others, all were shown. A month later the kind is known to be weak:
+  // its 10 calls are not shown, while 10 legal calls (a kind with no record yet) are, and are right
+  for(let i=0;i<25;i++)items.push({id:'p'+i,at:'2026-10-01T10:00:00Z',type:'product',level:'watch',cert:'interp',ev:'p'+i,aff:[{sym:'S'+i,how:'direct',dir:'pos'}],out:{['S'+i]:o(-2)}});
+  for(let i=0;i<10;i++)items.push({id:'q'+i,at:'2026-11-10T10:00:00Z',type:'product',level:'watch',cert:'interp',ev:'q'+i,aff:[{sym:'Q'+i,how:'direct',dir:'pos'}],out:{['Q'+i]:o(-2)}});
+  for(let i=0;i<10;i++)items.push({id:'l'+i,at:'2026-11-10T10:00:00Z',type:'legal',level:'imp',cert:'fact',ev:'l'+i,aff:[{sym:'L'+i,how:'direct',dir:'neg'}],out:{['L'+i]:o(-2)}});
+  s.setDoc(ARC+'/2026-11',{items});
+  const D=newsScore(s,{now:new Date('2026-11-29T10:00:00Z')});
+  assert.equal(D.h[5].n,45); assert.equal(D.spoke.n,35,'the 10 product calls after the kind was known weak are not shown'); assert.equal(D.spoke.of,45); assert.equal(D.spoke.share,78);
+  assert.equal(D.spoke.hit,29,'10 right of 35 shown: the first 25 were shown before anything was known, and they count');
+});
+
 test('30.11 the month that ended is saved for every account, from its own saved days; an earlier month only when it is missing and real; nothing is estimated',async()=>{
   const {usersMonths}=await import('../server/tasks.js'); const {Store}=await import('../server/store.js');
   const s=new Store(':memory:'); s.addUser({email:'own@x.co',password:'password1',role:'owner'}); const a=s.addUser({email:'adm@x.co',password:'password1',role:'admin'}), p=s.addUser({email:'par@x.co',password:'password1',role:'friend'}), e=s.addUser({email:'emp@x.co',password:'password1',role:'friend'});

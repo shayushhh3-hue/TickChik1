@@ -377,7 +377,7 @@ export async function newsxTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=n
   // 5.12: the book of the patterns and of the ties (server/evmodel.js), from the same archive; the closes change once a
   // night, so it is made again after six hours. The patterns (no securities in them) go on the open record
   let book=null; try{const B0=store.getDoc(BOOK_DOC).data; book=B0&&B0.at&&now-Date.parse(B0.at)<6*36e5?B0:modelBook(store,{now}); if(book!==B0){store.setDoc(BOOK_DOC,book,{silent:true}); st.book={cases:book.cases,pats:Object.keys(book.pats).length,ties:Object.keys(book.att).length}}}catch(e){st.first=st.first||'book: '+e.message}
-  try{const sc=newsScore(store,{now}), {recent,...pub}=sc; if(book)pub.pats=book.pats; store.setDoc(SCORE_DOC,pub); store.setDoc(SCORE_DOC+'_own',{at:sc.at,recent}); st.score={calls:sc.calls,hit5:(sc.h[5]||{}).hit??null}}catch(e){st.first=st.first||'score: '+e.message}
+  try{const sc=newsScore(store,{now}), {recent,...pub}=sc; if(book)pub.pats=book.pats; store.setDoc(SCORE_DOC,pub); store.setDoc(SCORE_DOC+'_own',{at:sc.at,recent}); st.score={calls:sc.calls,h5:sc.h[5]||{},sp:sc.spoke||{}}}catch(e){st.first=st.first||'score: '+e.message}
   // 30.10: a reading made meanwhile on someone's request (newsxReadNow) is kept, not written over by this run's older copy
   {const cur=store.getDoc(NEWSX_DOC).data||{}; for(const [k,v] of Object.entries(cur.by||{}))if(v&&!v.rules&&(!by[k]||by[k].rules))by[k]=v}
   // keep a week on the page: an analysis whose article is gone goes too
@@ -390,7 +390,7 @@ export async function newsxTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=n
   store.setDoc(NEWSX_DOC,{brief,by,gen:[...gen.values()].sort((a,b)=>String(b.at||b.seen)<String(a.at||a.seen)?-1:1).slice(0,genMax),updatedAt:iso,n:Object.keys(by).length,waiting,ai:st.ai,...(eco?{eco:true}:{}),arc:arc?{n:arc.n,months:arc.months,done20:arc.done20}:null,track:arc&&arc.track||null,source:'Finnhub, Yahoo Finance; הניתוח: Claude'});
   const S={...st,waiting,seconds:Math.round((Date.now()-t0)/1000)};
   store.setMeta('newsxStatus',JSON.stringify(S));
-  log(`newsx: ${st.read} articles read in ${st.batches} batches, ${st.gen} general new, ${S.waiting} waiting${st.eco?` (economical: ${st.eco.usedNow}/${st.eco.cap} today; of ${st.eco.held} articles about held shares ${st.eco.passed} stories are events, ${st.sibs||0} joined a story unread; general news for the markets' summary ${st.eco.gen.usedNow}/${st.eco.gen.cap} today, ${st.eco.gen.passed} of ${st.eco.gen.stories} stories are events)`:''}${st.stopped?', stopped: '+st.stopped:''}${st.first?' (first: '+st.first+')':''}`);
+  log(`newsx: ${st.read} articles read in ${st.batches} batches, ${st.gen} general new, ${S.waiting} waiting${st.eco?` (economical: ${st.eco.usedNow}/${st.eco.cap} today; of ${st.eco.held} articles about held shares ${st.eco.passed} stories are events, ${st.sibs||0} joined a story unread; general news for the markets' summary ${st.eco.gen.usedNow}/${st.eco.gen.cap} today, ${st.eco.gen.passed} of ${st.eco.gen.stories} stories are events)`:''}${st.score?`; record after 5 days: ${st.score.h5.hitRel??st.score.h5.hit??'-'} of 100 on ${st.score.h5.n||0} calls, where a direction is shown ${st.score.sp.hitRel??st.score.sp.hit??'-'} of 100 on ${st.score.sp.n||0} (${st.score.sp.share??'-'} of 100 shown)`:''}${st.stopped?', stopped: '+st.stopped:''}${st.first?' (first: '+st.first+')':''}`);
   return S;
 }
 
@@ -548,6 +548,16 @@ export function newsScore(store,{now=new Date(),mkt='SPY',minN=5}={}){
   const recent=calls.filter(c=>c.o.r5!=null).sort((a,b)=>a.day<b.day?1:-1).slice(0,12).map(c=>({day:c.day,sym:c.sym,dir:c.dir,type:c.type,he:c.he,r5:c.o.r5,hit:sgn(c)*c.o.r5>0}));
   const doc={at:now.toISOString(),since:first||null,items,calls:calls.length,rules,mkt:M?mkt:null,h:Object.fromEntries(H3.map(h=>[h,sum(calls,h)])),
     by:{type:by('type'),level:by('level'),cert:by('cert'),how:by('how'),dir:by('dir')},recent,minN};
+  // 16.12 (the owner: "כן, להתחיל", stage 1 of the plan: speak only where it knows): how right the page is where it SHOWS a
+  // direction. The page's own rule (live.html nsDir: a kind of event under 55 of 100, or a "how sure" / "how important" group
+  // under 50, each from 20 calls) is applied to every call with only the calls whose five days had passed before its day,
+  // and only the calls it would have shown are scored. Learned and scored on the same calls this would flatter itself
+  const fair5=c=>c.m[5]!=null&&!WIDE.has(c.how)?c.o.r5-c.m[5]:c.o.r5, S5=calls.filter(c=>c.o.r5!=null).sort((a,b)=>a.day<b.day?-1:1), GR={}, spoke=[];
+  for(let i=0,j=0;i<S5.length;i++){const c=S5[i], cut=new Date(Date.parse(c.day)-8*DAY).toISOString().slice(0,10);
+    for(;j<S5.length&&S5[j].day<=cut;j++){const x=S5[j], h=sgn(x)*fair5(x)>0?1:0; for(const k of ['type','cert','level']){const g=GR[k+'|'+x[k]]=GR[k+'|'+x[k]]||{n:0,h:0}; g.n++; g.h+=h}}
+    const low=(k,edge)=>{const g=GR[k+'|'+c[k]]; return !!g&&g.n>=20&&Math.round(g.h/g.n*100)<edge};
+    if(!low('type',55)&&!low('cert',50)&&!low('level',50))spoke.push(c)}
+  doc.spoke={...sum(spoke,5),of:S5.length,share:pct(spoke.length,S5.length)};
   // 29.11: a group of 20 calls or more right in fewer than 50 of 100 (fairly measured) is weak, from 55 strong
   const fv=s=>s.nRel?s.hitRel:s.hit; doc.weak={}; doc.strong={};
   for(const [k,G] of Object.entries(doc.by)){if(k==='dir')continue; for(const [g,s] of Object.entries(G)){if(!(s.n>=20))continue; const v=fv(s); if(v<50)(doc.weak[k]=doc.weak[k]||{})[g]=v; else if(v>=55)(doc.strong[k]=doc.strong[k]||{})[g]=v}}
