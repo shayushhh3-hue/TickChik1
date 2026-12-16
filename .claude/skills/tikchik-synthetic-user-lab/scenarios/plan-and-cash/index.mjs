@@ -67,7 +67,6 @@ export default {
   id:'plan-and-cash', title:'תוכנית ההפקדה והמזומן',
   async global(ctx){
     const no=(id,title,why)=>ctx.check('plan-and-cash',id,false,{status:'not_run',severity:'Informational',component:'page/live.html',title,actual:why});
-    no('sale-through-the-page','מכירה דרך הדף: התמורה נכנסת למזומן והשווי לא יורד','זרם של הדף (אישור, שמירת שני מסמכים), לא פונקציה אחת; כאן נבדק רק חישוב הרווח הממומש');
     no('locked-month','חודש נעול לא משתנה, גם אחרי דוח חדש','דורש את מסך התוכנית; נבדק ב-tests/browser.test.js');
     no('statement-deposit-once','הפקדה שנקראה מדוח והפקדה שסומנה בתוכנית הן הפקדה אחת','קריאת דוחות כבויה במעבדה (AI); נבדק ב-tests/page-math.test.js');
     no('tax-estimates','הערכות מס','אין למעבדה חישוב עצמאי למס; נבדק ב-tests/page-math.test.js');

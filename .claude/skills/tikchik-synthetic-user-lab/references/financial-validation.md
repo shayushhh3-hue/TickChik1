@@ -71,8 +71,10 @@ money not coming back: 60 to 200 users.
 
 ## What is not covered yet
 
-- **A sale made through the page** (its money into the account's cash, the value not dropping), **a locked month**, and
-  **a deposit read from a statement and marked in the plan being one deposit**: flows of the page, not one function.
+- **A locked month**, and **a deposit read from a statement and marked in the plan being one deposit**: flows of the
+  page, not one function. (A sale made through the page is checked in the browser scenario: a unit taken off the
+  table, "I sold" answered; the proceeds in the account's cash in the security's currency, the same value, a sale kept
+  in the history. For the few users the browser part runs, 1 to 6 by level.)
 - **Dividends** (`divNetIls`), and the rate "of its own day" for a recorded sale.
 - **A reset of a whole track**, the units side of two separate tracks (`trackOpen`), a one-time deposit dated before
   the day it was written, and a mark the owner said is or is not in the cash (`held`, `add`).

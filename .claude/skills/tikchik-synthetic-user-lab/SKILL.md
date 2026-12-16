@@ -110,7 +110,7 @@ The verdict fails on a Critical or High finding. Low findings are recorded and d
   one cash figure on every screen, a deposit not being profit, a purchase, realised profit first in, first out, and the
   three opening points that are not a statement (cash typed by hand, "already includes", a reset to ₪0), two tracks
   buying from two accounts, a deposit into a chosen account, a dollar deposit and a cancelled purchase.
-  Not covered: a sale made through the page, a locked month, a statement read twice, tax estimates, dividends.
+  A sale made through the page is checked in the browser scenario. Not covered: a locked month, a statement read twice, tax estimates, dividends.
 - The browser part checks that screens open, fit the width and show no raw values; it does not judge design, wording
   or full accessibility.
 - Load times are pessimistic: the load generator shares a process with the server.
