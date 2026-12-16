@@ -14,6 +14,7 @@ import {arPath, anchorDay, modelBook, BOOK_DOC} from './evmodel.js';
 import {defaultUniverse} from './research.js';
 import {SCORE_DOC} from './newsx.js';
 import {fhKey, fhPastEarnings} from './finnhub.js';
+import {NQ_H} from './nasdaqfig.js';
 
 export const HIST='research/impacthist', FED_DOC=HIST+'/_fed';
 export const VER=4;   // 14.12: what a company's document holds (2: the cases' run-up; 3, 16.12: the move to a year after, `lc`; 4: the stakes' links, `lk`); an older one is measured again at the job's usual pace
@@ -119,8 +120,21 @@ export function keepEstimates(store,past,syms,now=new Date()){
   for(const s of syms){const S=s.toUpperCase(), rows=past[S]||past[S.replace(/-/g,'.')]||[];
     for(const x of rows){if(!x||!x.date||x.eps==null||x.est==null||(by[s]&&by[s][x.date]))continue;
       by[s]={...by[s],[x.date]:{a:x.eps,e:x.est,...(x.rev>0&&x.revE>0?{rev:x.rev,revE:x.revE}:{})}}; added++}}
-  store.setDoc(EST_DOC,{at:now.toISOString(),src:'Finnhub earnings calendar',n:Object.values(by).reduce((a,o)=>a+Object.keys(o).length,0),by},{silent:true});
+  store.setDoc(EST_DOC,{...(store.getDoc(EST_DOC).data||{}),at:now.toISOString(),src:'Finnhub earnings calendar',n:Object.values(by).reduce((a,o)=>a+Object.keys(o).length,0),by},{silent:true});
   return added}
+// 16.12 (the owner: "תמשיך לשלב 4"): Nasdaq keeps each company's last four reports (the day, the earnings per share and the
+// analysts' consensus), free: a year back at once, so the real surprise is tested now (evmodel.js estTest), not in a year.
+// Asked once a month per company (each time brings the newest quarter); kept as first seen, beside Finnhub's
+export async function nqEstimates(store,syms,{fetch:f,now=new Date(),max=80,pause=700,until=Infinity}={}){
+  const D=store.getDoc(EST_DOC).data||{}, by={...(D.by||{})}, nq={...(D.nq||{})}, today=now.toISOString().slice(0,10), old=new Date(now.getTime()-25*DAY).toISOString().slice(0,10); let added=0, asked=0, first=null;
+  for(const s of syms){if(nq[s]&&nq[s]>old)continue; if(asked>=max||Date.now()>until)break; if(asked++)await sleep(pause);
+    try{const r=await f(`https://api.nasdaq.com/api/company/${encodeURIComponent(s.replace(/-/g,'.'))}/earnings-surprise`,{headers:NQ_H,signal:AbortSignal.timeout(12000)});
+      if(r.status===429||r.status===403){first='Nasdaq HTTP '+r.status; break} nq[s]=today; if(!r.ok)continue;
+      for(const x of (((((await r.json())||{}).data||{}).earningsSurpriseTable||{}).rows||[])){const m=String(x&&x.dateReported||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/), a=+x.eps, e=parseFloat(x.consensusForecast);
+        if(!m||!Number.isFinite(a)||!Number.isFinite(e))continue; const d=`${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`; if(by[s]&&by[s][d])continue; by[s]={...by[s],[d]:{a,e,src:'nq'}}; added++}}
+    catch(e){first=first||s+': '+e.message}}
+  if(asked)store.setDoc(EST_DOC,{...D,n:Object.values(by).reduce((a,o)=>a+Object.keys(o).length,0),by,nq},{silent:true});
+  return {added,asked,first}}
 const FTS=[['1.03','8-K'],['4.02','8-K'],['3.01','8-K'],['1.05','8-K'],['2.06','8-K'],['2.05','8-K'],['4.01','8-K'],[null,'NT 10-K'],[null,'NT 10-Q']];
 export async function discover(store,{fetch:f,now,ciks,until}){
   const W=store.getDoc(WIDE_DOC).data||{done:{},ciks:{}}; if(W.at&&now-Date.parse(W.at)>30*DAY){W.done={}; delete W.at}
@@ -164,6 +178,7 @@ export async function evhistTask(store,{fetch:f=globalThis.fetch,now=new Date(),
   const big=(syms||defaultUniverse()).filter(s=>TK.test(s)), BIG=new Set(big), wide=Object.keys(W.ciks).filter(s=>!BIG.has(s)&&TK.test(s));
   // the analysts' estimates of the reports that came out: once a day, when Finnhub's key is set
   const est=store.getDoc(EST_DOC).data; if(fhKey()&&(!est||now-Date.parse(est.at)>20*36e5))try{st.est=keepEstimates(store,await fhPastEarnings({fetch:f,now}),big,now)}catch(e){st.first='estimates: '+e.message}
+  try{const q=await nqEstimates(store,big,{fetch:f,now,until:t0+budgetMs/3}); st.nq=q.added; if(q.first)st.first=st.first||'Nasdaq estimates: '+q.first}catch(e){st.first=st.first||'Nasdaq estimates: '+e.message}
   const due=[...big.filter(s=>stale(s,refreshDays)),...wide.filter(s=>stale(s,wideDays))].slice(0,per);
   for(const sym of due){if(Date.now()-t0>budgetMs)break; const isWide=!BIG.has(sym), cik=isWide?W.ciks[sym]:ciks[sym]||ciks[sym.replace(/[.\-]/g,'')];
     try{if(!cik){store.setDoc(HIST+'/'+sym,{sym,v:VER,at:now.toISOString(),cases:[],why:'no SEC number'},{silent:true}); continue}
@@ -189,7 +204,7 @@ export async function evhistTask(store,{fetch:f=globalThis.fetch,now=new Date(),
     await sleep(pause)}
   // the book again, and its patterns on the open record (no securities in them)
   if(st.companies||st.fed){const book=rebook(store,now); st.pats=Object.keys(book.pats).length; st.past=book.past; if(book.bt){const ok=B=>Object.fromEntries(Object.entries(B.pats).map(([k,r])=>[k,Object.fromEntries(['d0','w','m'].filter(h=>r[h]&&r[h].ok).map(h=>[h,r[h]]))]).filter(([,r])=>Object.keys(r).length));
-      st.bt={...book.bt.tot,tests:book.bt.tests,bar:book.bt.bar,held:Object.keys(ok(book.bt)),sur:book.bt.sur,size:book.bt.size,pre:{cases:book.bt.pre.cases,tests:book.bt.pre.tests,bar:book.bt.pre.bar,held:ok(book.bt.pre)},...(book.bt.link?{link:book.bt.link}:{}),...(book.bt.end?{end:{bar:book.bt.end.bar,...Object.fromEntries(Object.entries(book.bt.end.pats).map(([k,e])=>[k,(e.lng?'>':'')+e.d+(e.rev?'r':'')+'/'+e.upto]))}}:{})}}}
+      st.bt={...book.bt.tot,tests:book.bt.tests,bar:book.bt.bar,held:Object.keys(ok(book.bt)),sur:book.bt.sur,...(book.bt.est?{est:book.bt.est}:{}),size:book.bt.size,pre:{cases:book.bt.pre.cases,tests:book.bt.pre.tests,bar:book.bt.pre.bar,held:ok(book.bt.pre)},...(book.bt.link?{link:book.bt.link}:{}),...(book.bt.end?{end:{bar:book.bt.end.bar,...Object.fromEntries(Object.entries(book.bt.end.pats).map(([k,e])=>[k,(e.lng?'>':'')+e.d+(e.rev?'r':'')+'/'+e.upto]))}}:{})}}}
   st.left=big.filter(s=>stale(s,refreshDays)).length+wide.filter(s=>stale(s,wideDays)).length; st.wide=wide.length; st.found=W.at?'done':Object.keys(W.done).length+' searches';
-  log(`event history: ${st.companies} companies, ${st.cases} cases${st.fed?`, the Fed: ${st.fed} rate changes`:''}${st.est!=null?`, analysts' estimates kept: ${st.est} new`:''}; ${st.left} companies left (${st.wide} smaller ones with a rare event, their search ${st.found}); ${st.pats??'-'} patterns from ${st.past??'-'} past cases${st.bt?'; tested on the past: '+JSON.stringify(st.bt):''}${st.fail?`; failed ${st.fail}: ${st.first}`:''}`);
+  log(`event history: ${st.companies} companies, ${st.cases} cases${st.fed?`, the Fed: ${st.fed} rate changes`:''}${st.est!=null?`, analysts' estimates kept: ${st.est} new`:''}${st.nq?`, from Nasdaq: ${st.nq} new`:''}; ${st.left} companies left (${st.wide} smaller ones with a rare event, their search ${st.found}); ${st.pats??'-'} patterns from ${st.past??'-'} past cases${st.bt?'; tested on the past: '+JSON.stringify(st.bt):''}${st.fail?`; failed ${st.fail}: ${st.first}`:''}`);
   return st}

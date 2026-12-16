@@ -167,7 +167,9 @@ export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='res
     if(pat&&WIDE.has(pat)&&!direct.length){const il=(it.regions||[]).length===1&&it.regions[0]==='israel', bk=il?'IDX:TA125':'IDX:SPX', day=anchorDay(it.at,il), key=(it.ev||it.id)+'|'+bk+'|'+day;
       if(day&&!seen.has(key)){seen.add(key); put(pat,arPath(cl(bk),null,day,{post}))}}}
   // 7.12: the history of events (server/evhist.js): cases measured the same way, from the companies' filings and the Fed
-  let past=0; const PC=[], LK=new Map(); for(const r of store.listDocs(hist)){for(const c of ((r.data||{}).cases||[]))if(c&&c.p&&c.sd>0&&Array.isArray(c.ar)&&c.ar.length){put(c.p,c); PC.push(c); past++; if(!first||c.d<first)first=c.d}
+  const EB=(store.getDoc(hist+'/_est').data||{}).by||{}, ES=[], d4=d=>new Date(Date.parse(d)-4*864e5).toISOString().slice(0,10);   // 16.12: the analysts' surprise of a report (estTest)
+  let past=0; const PC=[], LK=new Map(); for(const r of store.listDocs(hist)){const eb=EB[(r.data||{}).sym]; for(const c of ((r.data||{}).cases||[]))if(c&&c.p&&c.sd>0&&Array.isArray(c.ar)&&c.ar.length){put(c.p,c); PC.push(c); past++; if(!first||c.d<first)first=c.d
+      if(eb&&/^earn_/.test(c.p)){const k=Object.keys(eb).filter(d=>d<=c.d&&d>=d4(c.d)).sort().pop(), x=k&&eb[k]; if(x&&Math.abs(x.e)>=0.01)ES.push({d:c.d,ar:c.ar,q:(x.a-x.e)/Math.abs(x.e)})}}
     for(const c of ((r.data||{}).lk||[]))if(c&&c.pr)LK.set(c.pr+'|'+c.m+'|'+c.d,c)}   // a pair of two of the 400 is measured from both sides: once
   const EN=past?patEndTest(PC):null, endOf=k=>{const e=EN&&EN.pats[k]; return e?{end:{d:e.d,n:e.n,...(e.lng?{lng:true}:{}),...(e.rev?{rev:true}:{})}}:{}};   // 16.12: how long it lasts
   const pats={}; for(const [k,L] of Object.entries(G)){if(L.length<minN)continue;
@@ -178,7 +180,7 @@ export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='res
   const att={}; for(const [k,L] of Object.entries(A))if(L.length>=minAtt)att[k]={n:L.length,z:r2(med(L))};
   // 14.12: the range eight of ten report days fell in, in the share's usual days (tested on the past below: it held 81 of 100)
   const EZ=PC.filter(c=>/^earn_/.test(c.p)).map(c=>c.ar[0]/c.sd), size=EZ.length>=200?{earn:{n:EZ.length,lo:r2(qt(EZ,0.05)),hi:r2(qt(EZ,0.95)),q:90}}:null;   // 16.12 (stage 2 of the plan): nine of ten, was eight
-  return {at:now.toISOString(),since:first||null,cases:cases+past,past,minN,pats,att,...(size?{size}:{}),...(past?{bt:{...patBacktest(PC),size:patSizeTest(PC),sur:patBacktest(PC.filter(c=>c.s),{key:c=>'earn|'+c.s+'|'+(c.ar[0]>=0?'up':'dn')}).pats,
+  return {at:now.toISOString(),since:first||null,cases:cases+past,past,minN,pats,att,...(size?{size}:{}),...(past?{bt:{...patBacktest(PC),size:patSizeTest(PC),...(ES.length?{est:estTest(ES)}:{}),sur:patBacktest(PC.filter(c=>c.s),{key:c=>'earn|'+c.s+'|'+(c.ar[0]>=0?'up':'dn')}).pats,
     pre:patBacktest(PC.filter(c=>c.ru!=null),{key:c=>c.p+'|'+runOf(c),d0:true}),end:EN,...(LK.size?{link:linkTest([...LK.values()])}:{})}}:{})};   // 14.12: the patterns tested on the past (below)
 }
 
@@ -269,6 +271,20 @@ export function linkTest(L,{minN=20,minPairs=20}={}){const out={};
     out[m]={n:X.length,pairs:new Set(X.map(c=>c.pr)).size,d0:f('a0'),w:f('w'),m:f('mo')}}
   const bar=r2(zOf(0.05/Math.max(1,2*Object.keys(out).length))); for(const o of Object.values(out)){o.bar=bar; for(const h of ['w','m'])if(o.pairs>=minPairs&&Math.abs(o[h].t)>=bar)o[h].ok=true}
   return out}
+// ---- 16.12 (the owner: "תמשיך לשלב 4"): after a report, does the share keep going the way the analysts were surprised?
+// The side is said in advance (a beat of 5% or more up, a miss down: the drift found for decades elsewhere), so no year is
+// needed to learn it: each report kept with its consensus (evhist.js nqEstimates, keepEstimates) is a test. The move from the
+// day after the reaction to day 5 (w) and 20 (m), less the same for every report kept (the largest companies drift up after
+// any day), signed by the side; `hit` of 100 the way said, `t` with a day's reports as one piece of evidence, `ok` beyond
+// the Bonferroni bar over the sides and horizons tested
+export function estTest(L,{minN=30}={}){
+  const S=(c,k)=>c.ar.length>k?c.ar.slice(1,k+1).reduce((a,b)=>a+b,0):null, H={w:5,m:20}, base={}, out={}; let tests=0;
+  for(const [h,k] of Object.entries(H)){const V=L.map(c=>S(c,k)).filter(v=>v!=null); base[h]=V.length?V.reduce((a,b)=>a+b,0)/V.length:0}
+  for(const [g,sg] of [['beat',1],['miss',-1]]){const X=L.filter(c=>sg>0?c.q>=0.05:c.q<0); if(X.length<minN)continue; out[g]={n:X.length};
+    for(const [h,k] of Object.entries(H)){const Y=X.filter(c=>S(c,k)!=null); if(Y.length<minN)continue; const v=Y.map(c=>sg*(S(c,k)-base[h])), s=mst(v,Y.map(c=>c.d)); tests++;
+      out[g][h]={hit:Math.round(v.filter(x=>x>0).length/v.length*100),avg:r2(s.m),t:r2(s.t)}}}
+  const bar=r2(zOf(0.05/Math.max(1,tests))); for(const o of Object.values(out))for(const h of ['w','m'])if(o[h]&&o[h].t>=bar)o[h].ok=true;
+  return {n:L.length,since:L.map(c=>c.d).sort()[0]||null,bar,...out}}
 export const END_K=[0,1,2,3,5,10,20,...FAR];
 const carK=(c,k)=>{if(k<=20)return c.ar.length>k?c.ar.slice(0,k+1).reduce((a,b)=>a+b,0):null; const v=c.lc?c.lc[FAR.indexOf(k)]:null; return v==null?null:v};
 export function patEndTest(cases,{minN=30}={}){

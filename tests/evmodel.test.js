@@ -339,3 +339,23 @@ test('16.12 report days: the straddle the evening before, the report\'s own move
   assert.ok(Math.abs(it.m-12.47)<0.05,String(it.m)); assert.equal(it.min,true);
   assert.deepEqual(s.getDoc('research/newsscore').data.optLive,{n:1,since:'2026-12-17',ours:{in:0,w:8},mkt:{in:100,w:it.m*2}});
 });
+
+// 16.12 (the owner: "תמשיך לשלב 4"): the analysts' real surprise, a year back from Nasdaq, tested on the days after the report
+test('16.12 the analysts\' surprise: Nasdaq\'s last four reports kept, joined to the report\'s day, the drift after it tested by the side said in advance', async()=>{
+  const {nqEstimates, keepEstimates, EST_DOC}=await import('../server/evhist.js'); const {estTest}=await import('../server/evmodel.js');
+  const s=new Store(':memory:'), rows=[{dateReported:'11/2/2026',eps:2.05,consensusForecast:'1.98'},{dateReported:'7/30/2026',eps:1.91,consensusForecast:'1.88'},{dateReported:'',eps:1,consensusForecast:'1'}];
+  const asked=[], f=async u=>{asked.push(u); return /company\/AAA\/earnings-surprise/.test(u)?{ok:true,status:200,json:async()=>({data:{earningsSurpriseTable:{rows}}})}:{ok:false,status:404,json:async()=>({})}};
+  const now=new Date('2026-12-16T23:00:00Z'), q=await nqEstimates(s,['AAA','BBB'],{fetch:f,now,pause:0});
+  assert.equal(q.added,2); assert.deepEqual(s.getDoc(EST_DOC).data.by.AAA['2026-11-02'],{a:2.05,e:1.98,src:'nq'});
+  assert.equal((await nqEstimates(s,['AAA','BBB'],{fetch:f,now,pause:0})).asked,0,'once a month a company, BBB too (Nasdaq had nothing)');
+  keepEstimates(s,{AAA:[{date:'2026-11-02',eps:2.1,est:2}]},['AAA'],now); const E=s.getDoc(EST_DOC).data;
+  assert.equal(E.by.AAA['2026-11-02'].e,1.98,'first seen is kept');
+  // in the book: a report case on the day of the reaction (the next session) is joined to the report two days before it, not to an older one
+  const {HIST}=await import('../server/evhist.js'); s.setDoc(HIST+'/AAA',{sym:'AAA',cases:[{p:'earn_up',d:'2026-11-03',sd:1,ar:[4,0.1,0.1]},{p:'earn_up',d:'2026-09-15',sd:1,ar:[2,0.1]},{p:'agreement',d:'2026-11-03',sd:1,ar:[1,0]}]});
+  const B=modelBook(s,{now}); assert.equal(B.bt.est.n,1,JSON.stringify(B.bt.est)); assert.ok(E.nq.AAA,'Finnhub\'s keeping leaves Nasdaq\'s dates');
+  // 200 reports on days of their own: a beat drifts 0.1% a day after, a miss -0.1%, in line nothing; all with noise
+  const L=[]; for(let i=0;i<200;i++){const q=i%4===0?-0.03:i%4===1?0.02:0.08, g=q>=0.05?0.1:q<0?-0.1:0;
+    L.push({d:new Date(Date.UTC(2025,0,2)+i*2*864e5).toISOString().slice(0,10),q,ar:[3,...Array.from({length:20},()=>g+((i*13)%7-3)*0.04)]})}
+  const T=estTest(L); assert.equal(T.beat.n,100); assert.equal(T.miss.n,50);
+  assert.ok(T.beat.m.ok&&T.beat.m.avg>1&&T.miss.m.ok&&T.miss.m.hit>60,JSON.stringify(T)); assert.equal(estTest(L.map((c,i)=>({...c,ar:c.ar.map((v,k)=>k?((i*13)%7-3)*0.04:v)}))).beat.m.ok,undefined,'no drift: no finding');
+});
