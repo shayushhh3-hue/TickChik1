@@ -261,9 +261,13 @@ export function patSizeTest(cases,{minN=20}={}){
 // how many such days and pairs, and the other's move that day (`d0`), the five days after (`w`) and the twenty after (`m`),
 // signed by the mover's day: `hit` of 100 the same way, `avg` in %, `t` with a day's cases as one piece of evidence
 // `m`: own, held; Tel Aviv's il_own, il_held and il_ctl_ (a stake of 20% and more)
-export function linkTest(L,{minN=20}={}){const out={};
+// 16.12 (stage 3 of the plan: a link is used only where it passed): `ok` on the days after (w, m) beyond the Bonferroni bar
+// over every kind and both, on 20 pairs or more (one pair's luck is no link); the day itself (d0) comes with the mover's day,
+// it is no forecast and never marked
+export function linkTest(L,{minN=20,minPairs=20}={}){const out={};
   for(const m of new Set(L.map(c=>c.m))){const X=L.filter(c=>c.m===m); if(X.length<minN)continue; const D=X.map(c=>c.d), f=k=>{const s=mst(X.map(c=>c[k]),D); return {avg:r2(s.m),hit:Math.round(X.filter(c=>c[k]>0).length/X.length*100),t:r2(s.t)}};
     out[m]={n:X.length,pairs:new Set(X.map(c=>c.pr)).size,d0:f('a0'),w:f('w'),m:f('mo')}}
+  const bar=r2(zOf(0.05/Math.max(1,2*Object.keys(out).length))); for(const o of Object.values(out)){o.bar=bar; for(const h of ['w','m'])if(o.pairs>=minPairs&&Math.abs(o[h].t)>=bar)o[h].ok=true}
   return out}
 export const END_K=[0,1,2,3,5,10,20,...FAR];
 const carK=(c,k)=>{if(k<=20)return c.ar.length>k?c.ar.slice(0,k+1).reduce((a,b)=>a+b,0):null; const v=c.lc?c.lc[FAR.indexOf(k)]:null; return v==null?null:v};

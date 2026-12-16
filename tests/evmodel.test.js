@@ -269,6 +269,10 @@ test('16.12 the stakes\' links: when the holder moves hard, what the held one do
   assert.ok(own.length>=6,'the holder\'s jumps are found'); assert.ok(own.every(c=>c.w>=0.9&&c.pr==='OWN>HLD'),'the held one followed in the days after');
   const T=linkTest([...own,...own.map(c=>({...c,d:c.d.replace('2020','2021')})),...own.map(c=>({...c,d:c.d.replace('2020','2022')}))]);
   assert.ok(T.own.w.hit===100&&T.own.w.avg>=0.9); assert.equal(T.own.pairs,1); assert.equal(T.held,undefined,'too few days the held one moved');
+  assert.equal(T.own.w.ok,undefined,'one pair: however clear, not a link to use');
+  // 25 pairs, each on days of its own, the held one following in the week after: a link that passed; never the day itself
+  const P=[]; for(let p=0;p<25;p++)P.push(...own.map(c=>({...c,pr:'P'+p,d:c.d.replace('2020',String(1990+p)),w:c.w+(p%5-2)*0.1})));
+  const T2=linkTest(P); assert.equal(T2.own.w.ok,true,JSON.stringify(T2.own)); assert.equal(T2.own.d0.ok,undefined); assert.ok(T2.own.bar>2);
 });
 
 test('16.12 Tel Aviv\'s stakes: a holder of 5% or more, matched by its number at the registrar, from Maya\'s ת077', async()=>{
