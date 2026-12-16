@@ -8,7 +8,7 @@ import zlib from 'node:zlib';
 import {fileURLToPath} from 'node:url';
 import {randomBytes, createHash, timingSafeEqual} from 'node:crypto';
 import {sendMail, mailNote, esc as mesc, mailReady, mailFromOwnDomain, kindsOf} from './mail.js';
-import {Store, canRead, canWrite, partnerView, ownerLike, isOwner, symsOfUser, symDocOk} from './store.js';
+import {Store, canRead, canWrite, partnerView, ownerLike, isOwner, symsOfUser, symDocOk, seenOfUser} from './store.js';
 import {newsxReadNow} from './newsx.js';
 import {storyOf} from './story.js';
 import {ecocalTask, MACRO_KEYS} from './ecocal.js';
@@ -177,6 +177,10 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     if(!sameCode(code,inv.code)){b.miss();return res.status(403).json({error:{code:'bad_code',message:'קוד ההזמנה לא נכון.'}})}
     let u; try{u=store.addUser({email,name:String(name||'').slice(0,60),password,role:'friend',mustChange:false})}
     catch(e){if(e.message!=='exists')b.miss(); return res.status(400).json({error:{code:e.message,message:{bad_email:'כתובת מייל לא תקינה.',short_password:'סיסמה של 8 תווים לפחות.',exists:'הכתובת כבר רשומה. אפשר להיכנס איתה.'}[e.message]||e.message}})}
+    // 16.12 (the court, T-14): an account opened with the invite code starts with its own empty seen list. Without it, the
+    // symbols it listed before its first look were counted from 1970 and opened what had been written about them before:
+    // that somebody else holds them. (The partners the owner adds himself keep the first-look rule of 2.12.)
+    store.setDoc('seen/'+u.id,{at:{}},{silent:true});
     b.clear(); const sid=store.newSession(u.id,req.headers['user-agent']); setCookie(res,sid,30*86400);
     log('new sign-up:',u.id); audit(store,{user:u,action:'user.register',target:u.id,detail:{via:'invite',terms:TERMS_V},ip:req.ip});
     sendMail({subject:'תיק צ׳יק – נרשם משתמש חדש',text:`${u.email} נרשם לאתר עם קוד ההזמנה.\nאפשר לראות ולהסיר משתמשים בעמוד "משתמשים ושותפים".`,html:`<p dir="rtl"><b>${mesc(u.email)}</b> נרשם לאתר עם קוד ההזמנה.</p><p dir="rtl">אפשר לראות ולהסיר משתמשים בעמוד "משתמשים ושותפים".</p>`}).catch(()=>{});
@@ -719,6 +723,8 @@ export function bootstrap(store){
   if(!store.getMeta('instance'))store.setMeta('instance',randomBytes(8).toString('hex'));
   store.setMeta('serverStart',JSON.stringify(new Date().toISOString()));   // 8.11: the silence of a scheduled job is judged from here (server/health.js)
   adminSchema(store); try{const n=backfillActive(store); if(n)log(`management: ${n} past days of activity taken from the usage, AI and sign-in records`)}catch(e){log('management backfill failed:',e.message)}
+  // 16.12 (the court, T-14): an account that never had its seen list gets it now, its lists as they are (as its first look would)
+  try{for(const u of store.users())if(!store.getDoc('seen/'+u.id).exists)seenOfUser(store,u.id,symsOfUser(store,u.id))}catch(e){log('seen lists failed:',e.message)}
   mailNote(store,null);   // system/mail: whether sending is set up (the page shows it next to the consent switches)
 }
 

@@ -3141,3 +3141,16 @@ test('16.12 removing a user removes what was kept about them; the owner\'s maile
   s.removeUser(f.id); assert.equal(s.getDoc('seen/'+f.id).exists,false); assert.equal(s.pathsUnder('data/users/'+f.id).length,0); assert.equal(s.getDoc('watch/'+f.id).exists,false);
   assert.equal(s.aiUsage(f.id,'2026-12-16').calls,0); assert.ok(!s.getMeta('push:'+f.id)); assert.equal(s.getDoc('seen/'+o.id).exists,true,'the owner\'s own stays');
 });
+
+test('16.12 (the court, T-14): an account opened with the invite code starts with its own seen list: what was written before it listed a symbol stays closed',async()=>{
+  const {store,srv,req}=await startApp();
+  try{
+    await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'}); const code=(await req('o','POST','/api/invite',{})).j.code;
+    store.setDoc('research/s_QZQZ',{sym:'QZQZ',note:'written for somebody else'});
+    const r=await req('n','POST','/api/register',{agree:true,email:'n2@example.com',password:'new-pass-123',code}); assert.equal(r.status,200); const id=r.j.me.id;
+    assert.equal((await req('n','PUT','/api/db/doc?path=watch/'+id,{syms:['QZQZ'],held:[],marks:[],seen:[]})).status,200);
+    assert.equal((await req('n','GET','/api/db/doc?path=research/s_QZQZ')).j.exists,false,'written before it was listed: closed');
+    await new Promise(ok=>setTimeout(ok,5)); store.setDoc('research/s_QZQZ',{sym:'QZQZ',note:'the next run'});
+    assert.equal((await req('n','GET','/api/db/doc?path=research/s_QZQZ')).j.exists,true,'written after it was listed: open');
+  }finally{srv.close()}
+});
