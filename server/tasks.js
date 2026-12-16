@@ -35,7 +35,7 @@ export async function nightlyTask(store,{log,maxSeries=160,pull=true}={}){
   // together" and "shakes the portfolio" need a series for every one of them
   const held=((docs['portfolio/main']||{}).positions||[]).map(x=>x.sym);
   for(const p of store.pathsUnder('data/users'))if(/\/portfolio$/.test(p))for(const x of ((store.getDoc(p).data||{}).positions||[]))if(x&&x.sym)held.push(x.sym);
-  const keys=new Set(held.filter(s=>/^[A-Z][A-Z.\-]{0,5}$/.test(s)||isIlFund(s)||PROXY[s]||/^TLV:[A-Z0-9]{1,7}$/.test(s)));
+  const keys=new Set(held.filter(s=>/^[A-Z][A-Z.\-]{0,5}$/.test(s)||isIlFund(s)||PROXY[s]||/^TLV:[A-Z0-9]{1,7}$/.test(s))), heldN=keys.size;
   for(const w of store.listDocs('watch'))for(const k of ['syms','marks','held','seen'])for(const s of ((w.data||{})[k]||[]))if(/^[A-Z][A-Z.\-]{0,5}$|^TLV:[A-Z0-9]{1,7}$/.test(s))keys.add(s);
   const map=((docs['settings/main']||{}).symMap)||{};
   let ok=0, yahooOff=false, stooqOff=false; const fails=[], until=Date.now()+12*60e3; Y429=0;
@@ -59,7 +59,7 @@ export async function nightlyTask(store,{log,maxSeries=160,pull=true}={}){
     catch(e){fails.push(key+': '+e.message)}
     await new Promise(r=>setTimeout(r,yahooOff?150:600));
   }
-  log(`close series: ${ok}/${Math.min(keys.size,maxSeries)}${fails.length?'; failed: '+fails.slice(0,5).join(' | '):''}`);
+  log(`close series: ${ok}/${Math.min(keys.size,maxSeries)} (${heldN} held, ${keys.size} wanted, cap ${maxSeries})${fails.length?'; failed: '+fails.slice(0,5).join(' | '):''}`);
   // 6.11: a split the live prices did not catch, from the saved daily prices against the fresh series (shared/splits.js)
   try{reconcileSplits(store,{now,log})}catch(e){log('splits: '+(e&&e.message||e))}
   try{await confirmSplits(store,{now,log})}catch(e){}

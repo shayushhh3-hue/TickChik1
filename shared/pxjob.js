@@ -24,10 +24,10 @@ async function refreshOnce(fs,{fetch:f=timedFetch,now=new Date(),log=()=>{},reas
   const syms=new Set(positions.map(p=>p.sym).filter(Boolean));
   // under the cap, holdings come first (the owner's, then the partners'), then bookmarks, the rest of the watch lists, and
   // the securities of the savings goals (kept apart from the portfolio, priced all the same)
-  for(const k of ['held','marks','syms','pots'])for(const w of W)for(const s of ((w.data||{})[k]||[]))if(typeof s==='string'&&/^[A-Z0-9.\-^]{1,12}$/.test(s))syms.add(s);
+  let heldN=0; for(const k of ['held','marks','syms','pots']){for(const w of W)for(const s of ((w.data||{})[k]||[]))if(typeof s==='string'&&/^[A-Z0-9.\-^]{1,12}$/.test(s))syms.add(s); if(k==='held')heldN=syms.size}
   const map=(S.exists&&S.data.symMap)||{};
   const symbols=[...syms].slice(0,120);
-  log(`fetching ${symbols.length} symbols${reason?' ('+reason+')':''}`);
+  log(`fetching ${symbols.length} symbols${reason?' ('+reason+')':''}; ${heldN} held, ${syms.size} wanted, cap 120`);   // 16.12 (the court, T-09): counts only, no names; past the cap the held ones are cut too
   // 5.11: the background (indices, futures, markets) once in a quarter of an hour; the holdings every run
   // 29.11: while no market trades the background is asked every half hour
   const old=Q.exists?Q.data:{}, ctx=!old.mktsAt||now.getTime()-Date.parse(old.mktsAt)>=(anyOpen(now)?14:29)*60e3;
