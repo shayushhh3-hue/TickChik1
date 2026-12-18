@@ -3901,7 +3901,7 @@ test('11.11 the phone\'s home as the owner\'s mock-up ("כרטיס נקי", chos
       return {clean:document.body.classList.contains('home-clean'),bento:document.body.classList.contains('bento-on'),pressed:document.querySelector('[data-homeset="clean"]').getAttribute('aria-pressed'),saved:localStorage.getItem('tr_home'),
         violet:getComputedStyle(w).backgroundColor==='rgb(91, 33, 182)',beside:c.width>R(w).width*0.8&&c.top>=v.bottom-2,right:Math.round(R(w).right-v.right),
         kind:kr.previousElementSibling===document.getElementById('kComp')&&kr.closest('.worth')===w&&!kr.offsetHeight&&kr.querySelectorAll('.kt').length>=2,/* 7.12: in the value's card, shut */soon:document.getElementById('bSoon').previousElementSibling===ib&&(document.getElementById('bSoon').offsetHeight>0||document.getElementById('bSoon').hidden),insight:!ib.offsetHeight,
-        tabs:(ot.nextElementSibling===w||ot.nextElementSibling.contains(w))&&R(ot).bottom<=R(w).top&&R(ot).top>=R(document.getElementById('dHd')).bottom-1?[...ot.querySelectorAll('button')].filter(x=>x.offsetHeight>=30).map(x=>x.dataset.tab+(x.getAttribute('aria-current')==='page'?'*':'')):[],
+        tabs:ot.offsetHeight,row:getComputedStyle(document.querySelector('#ovBan .ovb-row')).display==='flex'&&getComputedStyle(document.querySelector('#ovBan .og')).display==='none',
         head:!!document.querySelector('.worth .wtop #acctSel'),after:bx.previousElementSibling===document.getElementById('holdSec')&&!bx.hidden,pills:[...document.querySelectorAll('#rows tr.hrow td:nth-child(6) .n')].filter(x=>x.offsetHeight>0).length,
         ox:document.documentElement.scrollWidth>innerWidth+1}});
     assert.ok(r.clean&&!r.bento&&r.pressed==='true'&&r.saved==='clean','the choice: '+JSON.stringify(r));
@@ -3909,8 +3909,8 @@ test('11.11 the phone\'s home as the owner\'s mock-up ("כרטיס נקי", chos
     {await pg.click('#kComp'); const o=await pg.evaluate(()=>({exp:document.getElementById('kComp').getAttribute('aria-expanded'),h:document.getElementById('kindRow').offsetHeight,focus:document.activeElement.id}));
       assert.ok(o.exp==='true'&&o.h>0&&o.focus==='kComp','7.12 "ממה מורכב השווי" opens the split in the card, the focus stays: '+JSON.stringify(o))}
     assert.ok(r.kind&&r.soon&&r.insight&&r.head,'12.11 (7.12: in the value\'s card, behind a button): the split, the coming two weeks where "מה קרה היום בתיק?" was (1.12: removed from the home), the accounts in the card\'s head: '+JSON.stringify(r));
-    // 17.11 (the owner's Figma): the views are pills right under the header, over the value, "סקירה" first and chosen (12.11: four tiles under the card, "הוסף נכסים" the fourth)
-    assert.deepEqual(r.tabs,['overview*','mix','state','mine'],'the views as pills between the header and the value (16.12: the four of the top tray of 7.12; the value\'s card now sits in the swipe wrapper): '+JSON.stringify(r));
+    // 17.11 (the owner's Figma): the views were pills over the value; 18.12 (the owner: "תוריד את המלל... בלי מלל מתחת"): no row of names; "שכל האיורים יופיעו": a drawing for each card in the greeting's band
+    assert.deepEqual([r.tabs,r.row],[0,true],'no pills; the drawings in the band: '+JSON.stringify(r));
     assert.ok(r.after&&r.pills>0&&!r.ox,'the tiles after the holdings, each holding\'s share a pill, no sideways scroll: '+JSON.stringify(r));
     // and back: everything in its place again
     await pg.evaluate(()=>document.querySelector('[data-homeset="bento"]').click()); await pg.waitForTimeout(600);
@@ -5689,29 +5689,33 @@ test('7.12 the phone\'s home swipes between four cards: the value, פיזור, �
     const r=await pg.evaluate(()=>{const s=document.getElementById('ovSw'), ot=document.getElementById('ovTabs');
       return {cards:[...s.children].filter(c=>!c.hidden&&c.offsetParent).map(c=>c.id||c.className), h:[...new Set([...s.children].map(c=>Math.round(c.getBoundingClientRect().height)))].length,
         slices:document.querySelectorAll('#ovSlMix .hp-s').length, st:document.getElementById('ovSlSt').textContent, stName:document.getElementById('ovSlSt').getAttribute('aria-label'), stBox:document.querySelectorAll('#ovSlSt .sx-box .sx-r').length, sq:document.querySelectorAll('#ovHeat .ht').length, links:document.querySelectorAll('#ovSw .ovsl [data-sec],#ovSw .ovsl [tabindex]').length,
-        pills:[...ot.children].filter(b=>b.offsetParent).map(b=>b.textContent.trim()), fit:ot.scrollWidth<=ot.clientWidth+1, here:ot.querySelector('.ov-here').dataset.tab}});
+        pills:[...ot.children].filter(b=>b.offsetParent).length, here:document.getElementById('ovSwV').textContent,
+        art:[...document.querySelectorAll('#ovBan [data-tab]')].filter(b=>b.offsetParent).map(b=>b.getAttribute('aria-label')+(b.getAttribute('aria-current')==='page'?'*':'')), artH:Math.min(...[...document.querySelectorAll('#ovBan [data-tab]')].map(b=>b.getBoundingClientRect().height))}});
     assert.deepEqual(r.cards,['worth','ovSlMix','ovSlSt','ovSlPf']); assert.equal(r.h,1,'the four cards stand at one height');
     assert.ok(r.slices>=2,'the pie: '+r.slices); assert.match(r.st,/מי הזיז את התיק/); assert.match(r.st,/ניירות עלו/,'7.12: how many rose and fell');
     // 7.12 (the owner: "כאילו מישהו כתב שורה אחר שורה"): who moved it in a box of its own, and the card's name says the day's move in words
     assert.ok(r.stBox>=1,'the movers in their box: '+r.stBox); assert.match(r.stName,/^מה קורה בתיק: ביום המסחר האחרון התיק (עלה|ירד) [\d.]+%\. לפתוח את המסך המלא$/,r.stName); assert.ok(r.sq>=2,'the heat map: '+r.sq); assert.equal(r.links,0,'no links of their own inside a card');
-    assert.deepEqual(r.pills,['סקירה','פיזור','מה קורה בתיק','התיק שלי']); assert.ok(r.fit,'the four pills in one row at '+W+'px'); assert.equal(r.here,'overview');
+    // 18.12 (the owner: "בלי מלל מתחת", then "שכל האיורים יופיעו ואיור מודגש עם צבע הוא הדף שאנחנו נמצאים בו"): no row of the views' names;
+    // in the greeting's band a drawing for each card, 44px buttons, the one in view marked (in colour); a hidden line says its name
+    assert.equal(r.pills,0,'no pills'); assert.equal(r.here,'סקירה'); assert.deepEqual(r.art,['סקירה*','פיזור','מה קורה בתיק','התיק שלי']); assert.ok(r.artH>=44,'44px: '+r.artH);
+    const band=()=>pg.evaluate(()=>[document.getElementById('ovSwV').textContent,(document.querySelector('#ovBan [aria-current="page"]')||{dataset:{}}).dataset.tab]);
     // 7.12 (the owner chose "חץ בצד הכרטיס"): an arrow at the card's side, 44px, named by the card it leads to; none back on the first
-    const ar=()=>pg.evaluate(()=>['ovSwN','ovSwP'].map(id=>{const b=document.getElementById(id), r=b.getBoundingClientRect(); return {on:!b.hidden&&!!b.offsetParent,w:Math.round(r.width),h:Math.round(r.height),l:b.getAttribute('aria-label')}}));
-    {const [n,p]=await ar(); assert.ok(n.on&&!p.on,JSON.stringify([n,p])); assert.ok(n.w>=44&&n.h>=44); assert.equal(n.l,'לכרטיס הבא: פיזור')}
+    const ar=()=>pg.evaluate(()=>['ovSwN','ovSwP'].map(id=>{const b=document.getElementById(id), r=b.getBoundingClientRect(); return {ban:!!b.closest('#ovBan'),on:!b.hidden&&!!b.offsetParent,w:Math.round(r.width),h:Math.round(r.height),l:b.getAttribute('aria-label')}}));
+    {const [n,p]=await ar(); assert.ok(n.on&&!p.on&&n.ban&&p.ban,'18.12: in the band: '+JSON.stringify([n,p])); assert.ok(n.w>=44&&n.h>=44); assert.equal(n.l,'לכרטיס הבא: פיזור')}
     await pg.click('#ovSwN'); await pg.waitForTimeout(900);
-    assert.equal(await pg.evaluate(()=>document.querySelector('#ovTabs .ov-here').dataset.tab),'mix','the arrow moves to the next card');
+    assert.deepEqual(await band(),['פיזור','mix'],'the arrow moves to the next card, its drawing marked');
     {const [n,p]=await ar(); assert.ok(n.on&&p.on); assert.equal(p.l,'לכרטיס הקודם: סקירה')}
     await pg.click('#ovSwN'); await pg.waitForTimeout(900); await pg.click('#ovSwN'); await pg.waitForTimeout(900);
     {const [n,p]=await ar(); assert.ok(!n.on&&p.on,'none forward on the last card: '+JSON.stringify([n,p]))}
     await pg.click('#ovSwP'); await pg.waitForTimeout(900); await pg.click('#ovSwP'); await pg.waitForTimeout(900);
-    // a swipe to the second card marks its pill
+    // a swipe to the second card marks its drawing
     await pg.evaluate(()=>{const s=document.getElementById('ovSw'), c=document.getElementById('ovSlMix'); s.scrollTo({left:c.offsetLeft-s.children[0].offsetLeft})}); await pg.waitForTimeout(400);
-    assert.equal(await pg.evaluate(()=>document.querySelector('#ovTabs .ov-here').dataset.tab),'mix');
-    // a pill moves to its card and stays on the home; a tap on the card opens the full screen
-    await pg.click('#ovTabs>[data-tab="state"]'); await pg.waitForTimeout(900);
+    assert.deepEqual(await band(),['פיזור','mix']);
+    // a drawing moves to its card and stays on the home; a tap on the card opens the full screen
+    await pg.click('#ovBan [data-tab="state"]'); await pg.waitForTimeout(900); assert.deepEqual(await band(),['מה קורה בתיק','state']);
     assert.deepEqual(await pg.evaluate(()=>{const s=document.getElementById('ovSw').getBoundingClientRect(), c=document.getElementById('ovSlSt').getBoundingClientRect(); return [document.body.dataset.page,Math.abs(c.left-s.left)<20]}),['overview',true]);
     await pg.click('#ovSlSt'); await pg.waitForTimeout(500); assert.equal(await pg.evaluate(()=>document.body.dataset.page),'state');
-    await tab(pg,'overview'); await pg.waitForTimeout(300); await pg.click('#ovTabs>[data-tab="mix"]'); await pg.waitForTimeout(900);
+    await tab(pg,'overview'); await pg.waitForTimeout(300); await pg.click('#ovBan [data-tab="mix"]'); await pg.waitForTimeout(900);
     // 7.12 (the owner: "תייצר אופציה שאפשר ללחוץ על כל פלח בדיאגרמת העוגה"): a slice or a name is marked and written in the middle, the
     // card stays; a second press lets it go; the names are 44px buttons and the keyboard's focus stays on the one pressed
     const pie=()=>pg.evaluate(()=>{const a=document.getElementById('ovSlMix'), on=[...a.querySelectorAll('.os-i[aria-pressed="true"]')].map(b=>b.dataset.hpie);
