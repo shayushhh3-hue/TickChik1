@@ -4207,7 +4207,7 @@ test('17.11 "מחקר שוק" (the owner: the market screener): quick lists, wha
     assert.equal(await pg.evaluate(()=>(history.state||{}).sec),first,'a tap opens it');
     await pg.keyboard.press('/'); await pg.waitForTimeout(900); assert.deepEqual(await pg.evaluate(()=>[document.getElementById('secPage').hidden,document.activeElement.id]),[true,'sq'],'"/" on a security page: back to the box');
     // "מניות במעקב": a tab of its own
-    await tab(pg,'watch'); await pg.waitForTimeout(800); r=await pg.evaluate(()=>({page:document.body.dataset.page,h:document.getElementById('hWatch').firstChild.textContent,title:document.title,sel:document.querySelector('#tabsbar [data-tab="watch"]').getAttribute('aria-selected')}));
+    await tab(pg,'watch'); await pg.waitForTimeout(800); r=await pg.evaluate(()=>({page:document.body.dataset.page,h:document.getElementById('hWatch').firstChild.textContent,title:document.title,sel:String(document.querySelector('#tabsbar [data-tab="watch"]').getAttribute('aria-current')==='page')}));
     assert.deepEqual(r,{page:'watch',h:'מניות במעקב',title:'מניות במעקב · תיק צ׳יק',sel:'true'});
     assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close(); if(AQ.exists)store.setDoc('quotes/all',AQ.data,{silent:true}); else store.deleteDoc('quotes/all')}
@@ -5811,4 +5811,24 @@ test('18.12 (the court, T-20): a value that cannot be saved is said beside its f
       assert.match(await pg.textContent('#pickState'),/גדולה מאפס ל: NVDA/,'not dropped in silence');
       assert.equal(await pg.getByLabel('כמות של NVDA').getAttribute('aria-invalid'),'true'); assert.equal(await pg.getByLabel('כמות של NVDA').getAttribute('aria-describedby'),'pickState');
       assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}
+});
+
+test('18.12 (the court, T-25): the small controls are touched over 44px; "⋯" closes on Escape; the drawer is a navigation with the page behind inert; a screen change puts the focus on its heading',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const {ctx,pg}=await open(390);
+  try{
+    await tab(pg,'mine'); await pg.waitForTimeout(600);
+    const hit=await pg.evaluate(()=>[...document.querySelectorAll('.pf-dots,.chip,.btn.sm')].filter(x=>x.getClientRects().length).slice(0,30).map(x=>{const a=getComputedStyle(x,'::after'); return [x.className,Math.min(parseFloat(a.width),parseFloat(a.height))]}).filter(([,w])=>!(w>=44)));
+    assert.deepEqual(hit,[],'every small control has a touch area of 44px');
+    const dk=await pg.locator('.pf-dots:visible').first().getAttribute('data-pfdots'), d=pg.locator('.pf-dots[data-pfdots="'+dk+'"]:visible'); await d.focus(); await pg.keyboard.press('Enter'); await pg.waitForTimeout(200);
+    assert.equal(await d.getAttribute('aria-expanded'),'true');
+    await pg.keyboard.press('Escape'); await pg.waitForTimeout(100);
+    assert.equal(await d.getAttribute('aria-expanded'),'false'); assert.equal(await d.evaluate(x=>x===document.activeElement),true,'the focus is back on "⋯"');
+    assert.deepEqual(await pg.evaluate(()=>{const n=document.querySelector('#tabsbar nav'); return [n.getAttribute('role'),document.querySelectorAll('#tabsbar [role="tab"]').length,document.querySelector('#tabsbar [aria-current="page"]').dataset.tab]}),[null,0,'mine']);
+    await pg.click('#botbar [data-bb="more"]'); await pg.waitForTimeout(300); assert.equal(await pg.evaluate(()=>document.getElementById('mainc').inert),true,'the page behind the drawer');
+    await pg.keyboard.press('Escape'); await pg.waitForTimeout(300); assert.equal(await pg.evaluate(()=>document.getElementById('mainc').inert),false);
+    await pg.click('#botbar [data-bb="overview"]'); await pg.waitForTimeout(400);
+    assert.equal(await pg.evaluate(()=>{const a=document.activeElement; return !!a&&/^H[12]$/.test(a.tagName)&&!!a.closest('[data-pane="overview"]')}),true,'the focus is on the new screen\'s heading');
+    assert.deepEqual(pg.errs,[]);
+  }finally{await ctx.close()}
 });
