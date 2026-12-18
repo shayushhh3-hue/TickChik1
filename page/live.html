@@ -4366,6 +4366,7 @@ body.hidenum .ovsl .os-ils,body.hidenum .ovsl .hp-m{filter:blur(7px);user-select
   html body .chips.subtabs.subtabs .chip{background:none!important;color:var(--muted)!important;border-radius:0!important;padding:8px 2px!important;min-height:42px!important;border:0!important;border-bottom:2px solid transparent!important;font-weight:500!important;box-shadow:none!important}
   html body .chips.subtabs.subtabs .chip:is([aria-selected="true"],[aria-pressed="true"]){color:var(--ink)!important;border-bottom-color:var(--accent)!important;font-weight:600!important;background:none!important}
   html body .botbar button .bbl{font-size:12px!important}
+  html body .botbar .bbl{overflow:clip visible}   /* 18.12 (the court, T-47): wider text spacing (WCAG 1.4.12) cut the label's bottom; the ellipsis stays sideways only */
   /* 17.11: the plan's buying choices behind one button */
   html body .hbset>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;cursor:pointer;font-size:14px;font-weight:500;color:var(--accent-ink)}
   html body .hbset>summary::-webkit-details-marker{display:none} html body .hbset>summary::after{content:"⌄";font-size:18px;line-height:1;color:var(--muted)} html body .hbset[open]>summary::after{content:"⌃"}

@@ -6005,3 +6005,13 @@ test('18.12 (the court, T-48): on a computer the account filter and the holdings
     assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close()}
 });
+
+test('18.12 (the court, T-47): with the text spacing of WCAG 1.4.12 the bottom bar\'s labels are not cut',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const {ctx,pg}=await open(390);
+  try{await pg.waitForTimeout(1200);
+    await pg.addStyleTag({content:'*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}'}); await pg.waitForTimeout(300);
+    const cut=await pg.evaluate(()=>[...document.querySelectorAll('#botbar .bbl')].filter(e=>e.offsetParent).map(e=>{const c=getComputedStyle(e); return {t:e.textContent,ov:c.overflowY,cut:c.overflowY!=='visible'&&e.scrollHeight>e.clientHeight+1}}));
+    assert.ok(cut.length>0); assert.deepEqual(cut.filter(x=>x.cut),[],JSON.stringify(cut));
+  }finally{await ctx.close()}
+});
