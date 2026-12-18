@@ -37,9 +37,12 @@ before(async()=>{
         if(mid){ev('content_block_start',{index:0,content_block:{type:'text',text:''}}); ev('content_block_delta',{index:0,delta:{type:'text_delta',text:'{"pos'}})}
         ev('message_delta',{delta:{stop_reason:'refusal',stop_details:{type:'refusal',category:cat,explanation:'x'}},usage:{output_tokens:mid?7:0}}); ev('message_stop',{}); res.end(); return}
       ev('content_block_start',{index:0,content_block:{type:'thinking',thinking:''}}); ev('content_block_stop',{index:0});
-      ev('content_block_start',{index:1,content_block:{type:'text',text:''}}); ev('content_block_delta',{index:1,delta:{type:'text_delta',text:'{"ok":'}}); ev('content_block_delta',{index:1,delta:{type:'text_delta',text:'"read"}'}});
+      ev('content_block_start',{index:1,content_block:{type:'text',text:''}}); if(said.includes('ADVFILE'))ev('content_block_delta',{index:1,delta:{type:'text_delta',text:'{"rows":[{"desc":"קנה 10 AAPL","type":"buy"}],"note":"הדוח נקרא. כדאי לקנות עוד AAPL עכשיו."}'}});
+      else{ev('content_block_delta',{index:1,delta:{type:'text_delta',text:'{"ok":'}}); ev('content_block_delta',{index:1,delta:{type:'text_delta',text:'"read"}'}})}
       ev('content_block_stop',{index:1}); ev('message_delta',{delta:{stop_reason:'end_turn'},usage:{output_tokens:50}}); ev('message_stop',{}); res.end(); return}
-    res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify({id:'m1',type:'message',content:[{type:'text',text:'{"ok":true}'}],stop_reason:'end_turn',usage:{input_tokens:100,output_tokens:20}}))});
+    // 18.12 (T-13): an answer with advice in it, as prose (ADVTEXT) or as JSON (ADVJSON)
+    const text=said.includes('ADVTEXT')?'התיק עלה 2% היום. כדאי לקנות עוד NVDA. המשקל שלה 12%.':said.includes('ADVJSON')?'{"lines":["NVDA ירדה 2.1%.","אני ממליץ למכור את KO."],"kind":"day"}':'{"ok":true}';
+    res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify({id:'m1',type:'message',content:[{type:'text',text}],stop_reason:'end_turn',usage:{input_tokens:100,output_tokens:20}}))});
   await new Promise(r=>claudeSrv.listen(0,'127.0.0.1',r));
   process.env.ANTHROPIC_BASE_URL='http://127.0.0.1:'+claudeSrv.address().port;
   process.env.ANTHROPIC_API_KEY='sk-test'; process.env.NEWS_AI='all';   // 30.11: the news are read here with the stand-in (every article, as these tests were written; the economical way is tests/newspick.test.js)
@@ -249,6 +252,28 @@ test('צ׳יקו: the server key, the model list, errors',async()=>{
 
 const yahoo=(sym,{px,closes,ccy='USD',off=-14400,lastDay='2026-10-09'})=>{const base=Date.parse(lastDay+'T20:00:00Z')/1000;const ts=closes.map((c,i)=>base-(closes.length-1-i)*86400);return {chart:{result:[{meta:{currency:ccy,symbol:sym,regularMarketPrice:px,regularMarketTime:ts[ts.length-1]+60,gmtoffset:off,chartPreviousClose:closes[0]},timestamp:ts,indicators:{quote:[{close:closes}]}}],error:null}}};
 const res=(status,body)=>new Response(typeof body==='string'?body:JSON.stringify(body),{status,headers:{'content-type':'application/json'}});
+
+
+test('צ׳יקו (the court, T-13): the server takes advice out of an answer, whatever the request said',async()=>{
+  const {srv,req}=await startApp();
+  try{
+    await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'});
+    // prose: the sentence of advice goes, the others stay, and the answer says something was taken out
+    let r=await req('o','POST','/api/ask',{model:'claude-haiku-5-5',max_tokens:100,messages:[{role:'user',content:'ADVTEXT'}]});
+    assert.equal(r.status,200); assert.equal(r.j.advice_dropped,1);
+    assert.match(r.j.content[0].text,/^התיק עלה 2% היום\. המשקל שלה 12%\./); assert.doesNotMatch(r.j.content[0].text,/כדאי לקנות/); assert.match(r.j.content[0].text,/הוסר כאן משפט/);
+    // JSON (what the page's צ׳יקו asks for): still JSON, the line of advice emptied, the rest as it was
+    r=await req('o','POST','/api/ask',{model:'claude-haiku-5-5',max_tokens:100,system:'Reply with a single JSON value and nothing else: no prose, no code fences.',messages:[{role:'user',content:'ADVJSON'}]});
+    assert.deepEqual(JSON.parse(r.j.content[0].text),{lines:['NVDA ירדה 2.1%.',''],kind:'day'}); assert.equal(r.j.advice_dropped,1);
+    // an answer without advice is passed on as it came
+    r=await req('o','POST','/api/ask',{model:'claude-haiku-5-5',max_tokens:10,messages:[{role:'user',content:'hi'}]});
+    assert.equal(r.j.content[0].text,'{"ok":true}'); assert.equal(r.j.advice_dropped,undefined);
+    // a reading of files carries the rule too (SEC-01), and its answer is checked: the row stays, the advice goes
+    r=await req('o','POST','/api/ask',{purpose:'files',model:'claude-haiku-5-5',max_tokens:1000,messages:[{role:'user',content:'ADVFILE'}]});
+    assert.equal(r.status,200); assert.match(claudeSeen[claudeSeen.length-1].body.system,/לא ייעוץ השקעות/);
+    assert.deepEqual(JSON.parse(r.j.content.find(c=>c.type==='text').text),{rows:[{desc:'קנה 10 AAPL',type:'buy'}],note:'הדוח נקרא.'});
+  }finally{srv.close()}
+});
 
 test('Claude limits: request shape, no Opus, a daily quota per partner, usage, stop cancels the call',async()=>{
   const {srv,req,base,jar}=await startApp();

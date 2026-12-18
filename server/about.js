@@ -10,6 +10,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {aiMeter} from './admin/counter.js';
 import {aiThinks, aiEffort} from './newsx.js';
+import {isAdvice} from '../shared/advice.js';
 
 const str=(x,n)=>String(x==null?'':x).replace(/\s+/g,' ').trim().slice(0,n);
 const SYM=/^[A-Z][A-Z.\-]{0,6}$/;
@@ -53,7 +54,7 @@ const numsOf=t=>(String(t).match(/\d[\d,]*(?:\.\d+)?/g)||[]).map(x=>x.replace(/,
 // what צ׳יקו wrote, held to the facts: short lines, no advice, no number that is not in the description; the shares of the
 // revenue are the ones computed above, matched by the segment's own name. null when there is no line and nothing sold
 export function cleanAbout(raw,facts){
-  const allow=new Set(numsOf(JSON.stringify(facts||{}))), ok=s=>!ADVICE.test(s)&&numsOf(s).every(n=>allow.has(n));
+  const allow=new Set(numsOf(JSON.stringify(facts||{}))), ok=s=>!ADVICE.test(s)&&!isAdvice(s,'news')&&numsOf(s).every(n=>allow.has(n));
   const item=(x,n)=>{const s=str(x,n).replace(/[.。]+$/,''); return s.length>=2&&ok(s)?s:''};
   const list=(L,max,n)=>(Array.isArray(L)?L:[]).map(x=>item(x,n)).filter(Boolean).filter((x,i,A)=>A.indexOf(x)===i).slice(0,max);
   const line=item(raw&&raw.line,190), sells=list(raw&&raw.sells,3,52), buyers=list(raw&&raw.buyers,3,52), moves=list(raw&&raw.moves,3,52);

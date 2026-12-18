@@ -25,6 +25,7 @@ import {createHash} from 'node:crypto';
 import {aiMeter} from './admin/counter.js';
 import {isFund, sectorMap} from './pulse.js';
 import {salvageArray, aiThinks, aiEffort, newsAi, newsAiMode} from './newsx.js';
+import {isAdvice} from '../shared/advice.js';
 
 export const REL_DOC='research/impactrel';
 const DAY=864e5;
@@ -185,7 +186,7 @@ export function cleanRel(raw,e,c,cd){
   if(!raw||typeof raw!=='object')return null; let rel=['direct','indirect','none'].includes(raw.rel)?raw.rel:null; if(!rel)return null;
   if(rel==='none')return {rel:'none',why:str(raw.why_none,220)||'לא נמצא מסלול עסקי מסוים בין האירוע לנכס',src:'ai'};
   const mech=str(raw.mech,420); if(mech.length<15)return {rel:'none',why:'לא ניתן הסבר למסלול; קשר בלי הסבר אינו מוצג',src:'ai',auto:true};
-  if(ADVICE.test(mech))return {rel:'none',why:'ההסבר כלל המלצה או תחזית מחיר, ונפסל',src:'ai',auto:true};
+  if(ADVICE.test(mech)||isAdvice(mech,'news'))return {rel:'none',why:'ההסבר כלל המלצה או תחזית מחיר, ונפסל',src:'ai',auto:true};
   const fact=str(raw.fact,160), grounded=fact.length>=6&&norm(c.text).includes(norm(fact)), nodes=new Set(e.nodes||[]);
   const via=(Array.isArray(raw.via)?raw.via:[]).map(v=>str(v,60)).filter(v=>nodes.has(v)&&!v.startsWith('ev:')&&v!=='co:'+c.sym&&v!=='fund:'+c.sym).filter((v,i,A)=>A.indexOf(v)===i).slice(0,3);
   let dir=DIRS.includes(raw.dir)?raw.dir:'unclear', s=[1,2,3].includes(+raw.s)?+raw.s:1, conf=CONF_OF.includes(raw.conf)?raw.conf:'low'; const hz=HZS.includes(raw.hz)?raw.hz:null, cap=[];

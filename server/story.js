@@ -7,6 +7,7 @@
 // forecast or advice, and a story never says one thing caused another only because they happened together.
 import {aiMeter} from './admin/counter.js';
 import {newsId, heFix, STAGE_HE, TYPE_HE, aiThinks, newsAi} from './newsx.js';
+import {isAdvice} from '../shared/advice.js';
 
 export const STORIES_DOC='research/stories';
 const DAY=864e5;
@@ -50,7 +51,7 @@ export function cleanStory(raw,n){
   if(!raw||typeof raw!=='object')return null; const out={headline:heFix(str(raw.headline,120))};
   const stg=['developing','pending','updated','done','unknown']; out.stage=stg.includes(raw.stage)?raw.stage:'unknown';
   let lines=0;
-  for(const [k] of PARTS){const L=(Array.isArray(raw[k])?raw[k]:[]).map(l=>{if(!l||typeof l!=='object')return null; const t=heFix(str(l.t,400)); if(!t||BAD.test(t))return null;
+  for(const [k] of PARTS){const L=(Array.isArray(raw[k])?raw[k]:[]).map(l=>{if(!l||typeof l!=='object')return null; const t=heFix(str(l.t,400)); if(!t||BAD.test(t)||isAdvice(t,'news'))return null;
       const c=CERTS.includes(l.c)?l.c:'interp', s=(Array.isArray(l.s)?l.s:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<n).slice(0,6);
       // an estimate stands where general knowledge is allowed; elsewhere it is a reading, and a fact needs a source
       const cc=c==='est'&&!['bg','why','impl','follow'].includes(k)?'interp':c==='fact'&&!s.length&&!/לא (אומרות|נמסר|ידוע|כתוב)/.test(t)?'interp':c;

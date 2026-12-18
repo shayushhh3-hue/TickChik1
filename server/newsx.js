@@ -18,6 +18,7 @@ import {fh, fhKey, fhNews} from './finnhub.js';
 import {xArticles} from './xfeed.js';
 import {fedNews} from './sources.js';
 import {coPick, worldTop} from './newspick.js';
+import {isAdvice, scrubText} from '../shared/advice.js';
 import {PATTERNS, PAT_HE, ROLES, cleanPat, cleanWho, patOf, modelBook, BOOK_DOC, anchorDay, isIL} from './evmodel.js';
 
 export const NEWSX_DOC='research/newsx';
@@ -176,16 +177,22 @@ const MV_RE=[new RegExp(`(${MV_SUBJ}\\s+${MV_VERB}(?:\\s+(?:היום|אתמול|
 export const nameFix=t=>NAME_FIX.reduce((x,[re,to])=>x.replace(re,to),String(t||''));
 export const moveScrub=t=>MV_RE.reduce((x,re)=>x.replace(re,'$1'),String(t||'')).replace(/\s+([,.;:])/g,'$1').replace(/\s{2,}/g,' ').trim();
 export const factFix=t=>moveScrub(nameFix(heFix(t)));
+// 18.12 (the court, T-13): a sentence of the reading that gives advice or the reader's own price forecast is dropped
+// (shared/advice.js, the news' way: "קנו" and "תמכור" are also reports here)
+const noAdv=t=>scrubText(t,'news').text;
 // one article's analysis as the page keeps it; null when the answer is not usable
 export function cleanX(raw,{world=false}={}){
   if(!raw||typeof raw!=='object')return null;
-  const he=factFix(str(raw.he,120)), what=factFix(str(raw.what,600)); if(!he||!what)return null;
+  let he=factFix(str(raw.he,120)); const what=noAdv(factFix(str(raw.what,600))); if(!he||!what)return null;
+  // a headline that gives advice: an opinion column keeps its reading (it is still counted as an opinion, never as an event)
+  // under a plain headline; any other reading with such a headline is not kept
+  if(isAdvice(he,'news')){if(raw.kind!=='opinion')return null; he='טור דעה. ההמלצה שבכותרת לא מובאת כאן.'}
   const type=TYPES.includes(raw.type)?raw.type:'other', level=LEVELS.includes(raw.level)?raw.level:'info', dir=DIRS.includes(raw.dir)?raw.dir:'unclear', cert=CERTS.includes(raw.cert)?raw.cert:'est';
   // 22.11: said = the company is named in the article itself (the reader's word here; analyzeBatch replaces it with a check
   // of the text the reader saw)
   // 24.11: in a reading of the world's news a company may be of any exchange, and may come without a symbol (a name only):
   // the symbol is checked afterwards (server/worldnews.js), never taken on the reader's word
-  const aff=(Array.isArray(raw.aff)?raw.aff:[]).map(x=>x&&typeof x==='object'?{sym:str(x.sym,world?16:8).toUpperCase(),how:HOWS.includes(x.how)?x.how:'sector',dir:DIRS.includes(x.dir)?x.dir:'unclear',why:str(x.why,200),...(typeof x.said==='boolean'?{said:x.said}:{}),
+  const aff=(Array.isArray(raw.aff)?raw.aff:[]).map(x=>x&&typeof x==='object'?{sym:str(x.sym,world?16:8).toUpperCase(),how:HOWS.includes(x.how)?x.how:'sector',dir:DIRS.includes(x.dir)?x.dir:'unclear',why:noAdv(str(x.why,200)),...(typeof x.said==='boolean'?{said:x.said}:{}),
       ...(world?{name:str(x.name,70),as:str(x.as,70)}:{})}:null)
     .filter(x=>x&&(TICK.test(x.sym)||(world&&(WTICK.test(x.sym)||(!x.sym&&x.name))))).filter((x,i,A)=>A.findIndex(y=>(y.sym||'~'+y.name)===(x.sym||'~'+x.name))===i).slice(0,8);
   const sectors=(Array.isArray(raw.sectors)?raw.sectors:[]).map(s=>str(s,40)).filter(s=>SECTORS.includes(s)).slice(0,4);
@@ -195,20 +202,20 @@ export function cleanX(raw,{world=false}={}){
   const kind=KINDS.includes(raw.kind)?raw.kind:'news';
   const regions=(Array.isArray(raw.regions)?raw.regions:[]).map(s=>str(s,20)).filter(s=>REGIONS.includes(s)).filter((x,i,A)=>A.indexOf(x)===i).slice(0,3);
   const occ=typeof raw.occ==='string'&&/^\d{4}-\d\d-\d\d$/.test(raw.occ)&&!isNaN(Date.parse(raw.occ))&&Date.parse(raw.occ)<Date.now()+2*DAY?raw.occ:null;
-  const fac=(Array.isArray(raw.fac)?raw.fac:[]).map(x=>x&&typeof x==='object'&&THEMES.includes(x.k)?{k:x.k,move:MOVES.includes(x.move)?x.move:'unclear',why:heFix(str(x.why,200))}:null)
+  const fac=(Array.isArray(raw.fac)?raw.fac:[]).map(x=>x&&typeof x==='object'&&THEMES.includes(x.k)?{k:x.k,move:MOVES.includes(x.move)?x.move:'unclear',why:noAdv(heFix(str(x.why,200)))}:null)
     .filter(Boolean).filter((x,i,A)=>A.findIndex(y=>y.k===x.k)===i).slice(0,3);
-  const secx=(Array.isArray(raw.secx)?raw.secx:[]).map(x=>x&&typeof x==='object'&&sectors.includes(x.g)?{g:x.g,via:fac.some(f=>f.k===x.via)?x.via:null,dir:DIRS.includes(x.dir)?x.dir:'unclear',why:heFix(str(x.why,200))}:null)
+  const secx=(Array.isArray(raw.secx)?raw.secx:[]).map(x=>x&&typeof x==='object'&&sectors.includes(x.g)?{g:x.g,via:fac.some(f=>f.k===x.via)?x.via:null,dir:DIRS.includes(x.dir)?x.dir:'unclear',why:noAdv(heFix(str(x.why,200)))}:null)
     .filter(Boolean).filter((x,i,A)=>A.findIndex(y=>y.g===x.g)===i).slice(0,4);
   for(const a of aff){const r=(Array.isArray(raw.aff)?raw.aff:[]).find(z=>z&&String(z.sym||'').toUpperCase()===a.sym); if(a.how!=='direct'&&r&&sectors.includes(r.via))a.via=r.via}
   const st=STAGES.includes(raw.st)?raw.st:'unknown';
   // 19.11: the category and the countries (both optional: an answer without them is still a reading)
   const cat=CATS.includes(raw.cat)?raw.cat:null, cc=(Array.isArray(raw.cc)?raw.cc:[]).map(s=>typeof s==='string'?s.trim().toUpperCase():'').filter(s=>CC_RE.test(s)).filter((x,i,A)=>A.indexOf(x)===i).slice(0,4);
   // 22.11: what changed in the world, and why it matters economically (both optional, one sentence each)
-  const chg=factFix(str(raw.chg,240)), eco=factFix(str(raw.eco,240));
+  const chg=noAdv(factFix(str(raw.chg,240))), eco=noAdv(factFix(str(raw.eco,240)));
   // 5.12: the pattern the event belongs to and through whom it works (both optional; server/evmodel.js)
   const pat=cleanPat(raw.pat), who=cleanWho(raw.who);
   // 25.11: a report of a price move only is information and names no company as touched, whatever the answer said
-  return {he,what,type,level:kind==='move'?'info':level,dir,cert,kind,aff:kind==='move'?[]:aff,sectors,themes,regions,occ,fac,secx,macro:raw.macro===true,unknown:str(raw.unknown,300),more:factFix(str(raw.more,400)),ev:ev||null,st,...(cat?{cat}:{}),...(cc.length?{cc}:{}),...(chg?{chg}:{}),...(eco?{eco}:{}),...(pat?{pat}:{}),...(who.length?{who}:{})};
+  return {he,what,type,level:kind==='move'?'info':level,dir,cert,kind,aff:kind==='move'?[]:aff,sectors,themes,regions,occ,fac,secx,macro:raw.macro===true,unknown:noAdv(str(raw.unknown,300)),more:noAdv(factFix(str(raw.more,400))),ev:ev||null,st,...(cat?{cat}:{}),...(cc.length?{cc}:{}),...(chg?{chg}:{}),...(eco?{eco}:{}),...(pat?{pat}:{}),...(who.length?{who}:{})};
 }
 // 22.11 WORLD IMPACT, "mentioned in the source" apart from "found by the engine": is a company named in the text the reader
 // saw (the headline, the summary, the article's body)? Its ticker as a word (a short or common-word ticker only as $T or
@@ -430,9 +437,9 @@ export function marketText(Q){if(!Q)return []; const L=[], pc=(px,pv)=>pv>0?((px
   if(Q.fxPrev&&Q.fxPrev.rate>0&&+Q.usdIls>0)L.push(`דולר/שקל: ${(+Q.usdIls).toFixed(3)} (${f(pc(+Q.usdIls,Q.fxPrev.rate))})`);
   return L}
 export function cleanBrief(raw,events,input){if(!raw||typeof raw!=='object')return null; const has=n=>input.includes(n);
-  const lines=(Array.isArray(raw.lines)?raw.lines:[]).map(l=>{if(!l||typeof l!=='object')return null; const t=heFix(str(l.t,300)); if(!t||BRIEF_BAD.test(t)||!NUMS(t).every(has))return null;
+  const lines=(Array.isArray(raw.lines)?raw.lines:[]).map(l=>{if(!l||typeof l!=='object')return null; const t=heFix(str(l.t,300)); if(!t||BRIEF_BAD.test(t)||isAdvice(t,'news')||!NUMS(t).every(has))return null;
     const ev=(Array.isArray(l.ev)?l.ev:[]).filter(i=>Number.isInteger(i)&&events[i]).slice(0,3); if(!ev.length)return null; return {t,ids:ev.map(i=>events[i].id),ev:ev.map(i=>events[i].k)}}).filter(Boolean).slice(0,5);
-  let mkt=heFix(str(raw.mkt,260)); if(mkt&&(BRIEF_BAD.test(mkt)||!NUMS(mkt).every(has)))mkt='';
+  let mkt=heFix(str(raw.mkt,260)); if(mkt&&(BRIEF_BAD.test(mkt)||isAdvice(mkt,'news')||!NUMS(mkt).every(has)))mkt='';
   return lines.length>=2?{lines,mkt}:null}
 export async function marketBrief(store,{now=new Date(),by,gen,old=null,ask=null,fetch:f=globalThis.fetch,log=()=>{},force=false}={}){
   const key=process.env.ANTHROPIC_API_KEY; if(!newsAi(ask))return null;

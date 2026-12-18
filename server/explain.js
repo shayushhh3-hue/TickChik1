@@ -6,6 +6,7 @@
 import {aiMeter} from './admin/counter.js';
 import {aiThinks} from './newsx.js';
 import {sendAllowed, wrapHtml, esc} from './mail.js';
+import {isAdvice} from '../shared/advice.js';
 
 export const bigN=(x,c)=>{if(x==null||!isFinite(x))return null; const a=Math.abs(x), sy=!c||c==='USD'?'$':c==='ILS'?'₪':c+' ';
   return (x<0?'−':'')+sy+(a>=1e9?(a/1e9).toFixed(2)+'B':a>=1e6?(a/1e6).toFixed(1)+'M':Math.round(a).toLocaleString('en-US'))};
@@ -86,7 +87,7 @@ export function factsOf(sym,name,r,headlines=[]){
 const numsOf=t=>(String(t).match(/\d[\d,]*(?:\.\d+)?/g)||[]).map(x=>x.replace(/,/g,'')).map(x=>x.replace(/\.0+$/,''));
 const ADVICE=/(כדאי|מומלץ|אני ממליץ|ממליצים)\s+(לקנות|למכור|להחזיק|להיכנס|לצאת)|הזדמנות קנייה|כדאי לקנות|כדאי למכור|תעלה|תרד|צפויה לעלות|צפויה לרדת/;
 export function cleanText(raw,facts){
-  const allow=new Set(numsOf(JSON.stringify(facts))), ok=s=>!ADVICE.test(s)&&numsOf(s).every(n=>allow.has(n)||/^(19|20)\d\d$/.test(n)||/^[1-4]$/.test(n)), dropped={n:0};
+  const allow=new Set(numsOf(JSON.stringify(facts))), ok=s=>!ADVICE.test(s)&&!isAdvice(s,'news')&&numsOf(s).every(n=>allow.has(n)||/^(19|20)\d\d$/.test(n)||/^[1-4]$/.test(n)), dropped={n:0};
   const keep=s=>{s=String(s||'').replace(/\s+/g,' ').trim(); if(!s)return ''; if(ok(s))return s; dropped.n++; return ''};
   const findings=(Array.isArray(raw&&raw.findings)?raw.findings:[]).map(keep).filter(Boolean).slice(0,5);
   const sent=(t,n)=>String(t||'').split(/(?<=[.!?])\s+/).map(keep).filter(Boolean).slice(0,n).join(' ');

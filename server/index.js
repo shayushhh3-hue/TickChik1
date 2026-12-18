@@ -31,6 +31,7 @@ import {logoStore} from './logos.js';
 import {researchTask, newsFor, tick as rsTick, usable as rsUsable, queueResearch, defaultUniverse} from './research.js';
 import {buildSite} from '../tools/build.js';
 import {ilParts} from '../shared/market.js';
+import {scrubAnswer} from '../shared/advice.js';
 import {backupStatus, backupNow, backupPeek, backupRestore} from './backup.js';
 import {benchFresh} from './bench.js';
 import {selfCheckNote} from './pxwatch.js';
@@ -440,6 +441,15 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
       return {status:502,retry:cat!=='reasoning_extraction',why:'refusal'+(cat?' ('+cat+')':''),spent:billed?{model,usage}:null,json:{error:{code:'refused',message:'צ׳יקו סירב לקרוא את הקובץ הזה.'}}}}
     return {message:{id,type:'message',role:'assistant',model,content:[{type:'text',text}],stop_reason:stop,usage}};
   }
+  // 18.12 (the court, T-13): the server's own check of what the model wrote, whatever the request said (shared/advice.js): a
+  // sentence of advice is dropped from each text block, inside a JSON answer's strings or in prose; the answer says how many
+  // (advice_dropped). A reading of files keeps a string of fewer than four words as it is: it is a statement's row, not speech
+  function noAdvice(msg,{files=false}={}){
+    if(!msg||!Array.isArray(msg.content))return 0; let n=0;
+    for(const c of msg.content)if(c&&c.type==='text'&&typeof c.text==='string'){const r=scrubAnswer(c.text,{mode:'chat',minWords:files?4:2}); if(r.dropped){c.text=r.text; n+=r.dropped}}
+    if(n){msg.advice_dropped=n; log(`ask: ${n} sentence${n>1?'s':''} of advice taken out of an answer`)}
+    return n;
+  }
   async function readFiles(req,res,body,u,day,quick){
     const ctl=new AbortController(); res.on('close',()=>{if(!res.writableEnded)ctl.abort()});
     // Railway closes a request that sends nothing for 5 minutes: after a while, the answer starts with spaces (valid JSON
@@ -458,7 +468,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     finally{clearInterval(beat)}
     if(out.aborted){log('read cancelled by the page'); aiMeter({feature:feat,model:body.model,ms:Date.now()-t0,ok:false,code:'cancelled'}); return}
     aiMeter({feature:feat,model:out.message?out.message.model:att[att.length-1],usage:out.message&&out.message.usage,ms:Date.now()-t0,ok:!!out.message,code:out.message?'':(out.why||out.status)});
-    if(out.message){count(out.message.model,out.message.usage||{});
+    if(out.message){count(out.message.model,out.message.usage||{}); noAdvice(out.message,{files:true});
       const txt=JSON.stringify({...out.message,fallbackFrom:tried}); return started?res.end(txt):res.status(200).type('application/json').send(txt)}
     // nothing was read and nothing was billed (every model answered with an error at once): the read does not count
     if(free)store.aiAdd(u.id,day,quick?{quick:-1}:{calls:-1});
@@ -489,7 +499,8 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     const body={model:b.model,max_tokens:Math.max(1,Math.min(files?AI_MAX_TOKENS_FILES:AI_MAX_TOKENS,Math.floor(+b.max_tokens||1024))),messages:out};
     if(typeof b.system==='string'&&b.system)body.system=b.system.slice(0,AI_MAX_SYSTEM);
     // 16.12 (the audit): the rules against advice are the page's text, so a call made without the page had none: this line is the server's
-    if(!files)body.system='כלל של האתר: מידע והסבר בלבד, לא ייעוץ השקעות. אין להמליץ לקנות, למכור או להחזיק נייר ערך מסוים, ואין לחזות מחירים או תשואות.'+(body.system?'\n\n'+body.system:'');
+    // 18.12 (the court, T-13, SEC-01): also on a reading of files, which skipped it, so "purpose: files" was a way around the rule
+    body.system='כלל של האתר: מידע והסבר בלבד, לא ייעוץ השקעות. אין להמליץ לקנות, למכור או להחזיק נייר ערך מסוים, ואין לחזות מחירים או תשואות.'+(body.system?'\n\n'+body.system:'');
     // 3.11: the part of צ׳יקו that asks, for the AI meter only (never sent on to Anthropic)
     const feature=typeof b.feature==='string'&&/^chico_[a-z]{1,12}$/.test(b.feature)?b.feature:null;
     return {body,files,feature};
@@ -521,7 +532,8 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     if(out.text!=null){
       try{const J=JSON.parse(out.text), us=J.usage||{}, inp=(us.input_tokens||0)+(us.cache_read_input_tokens||0)+(us.cache_creation_input_tokens||0);
         store.aiAdd(u.id,day,{input:inp,output:us.output_tokens||0}); store.aiModelAdd(day,J.model||c.body.model,{calls:1,input:inp,output:us.output_tokens||0})}catch(e){}
-      res.status(200).type('application/json').send(out.text);return}
+      let txt=out.text; try{const J=JSON.parse(out.text); if(noAdvice(J))txt=JSON.stringify(J)}catch(e){}
+      res.status(200).type('application/json').send(txt);return}
     res.status(out.status).json(forUser(u,out.json));
   });
   // the owner sees who used Claude how much (calls and tokens, today and the last 30 days)
