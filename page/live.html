@@ -15296,7 +15296,7 @@ async function readStatement0(J){
   }catch(e){
     J.failed=true;
     const c=e&&e.code; J.code=c||'';
-    st.textContent=c==='cancelled'?'הקריאה נעצרה.':c==='not_granted'?'בלי אישור לפנות לצ׳יקו אי אפשר לקרוא את הדוח אוטומטית. אפשר להזין ידנית בטבלה.':c==='rate_limited'?(window.__tc&&e&&typeof e.message==='string'&&/[\u0590-\u05FF]/.test(e.message)?e.message:'צ׳יקו ביקש להאט.'):c==='invalid_json'?'לא הצלחתי להבין את הקבצים. נסה צילום ברור יותר של רשימת האחזקות.':c==='image_rejected'||c==='images_unavailable'?'התמונות לא התקבלו. נסה צילום אחר, PDF או Excel, או הקלד את הניירות ב"הקלדה מהירה" שלמעלה.':c==='prompt_too_large'?'הדוח ארוך מדי. העלה רק את עמודי היתרות.':'הקריאה לא הצליחה. '+(e&&typeof e.message==='string'&&/[֐-׿]/.test(e.message)?e.message:'אפשר לנסות שוב או להזין ידנית.');
+    st.textContent=c==='cancelled'?'הקריאה נעצרה.':c==='not_granted'?'בלי אישור לפנות לצ׳יקו אי אפשר לקרוא את הדוח אוטומטית. אפשר להזין ידנית בטבלה.':c==='rate_limited'?(window.__tc&&e&&typeof e.message==='string'&&/[\u0590-\u05FF]/.test(e.message)?e.message:'צ׳יקו ביקש להאט.'):c==='invalid_json'?'לא הצלחתי להבין את הקבצים. נסה צילום ברור יותר של רשימת האחזקות.':c==='image_rejected'||c==='images_unavailable'?'התמונות לא התקבלו. נסה צילום אחר, PDF או Excel, או הקלד את הניירות ב"הקלדה מהירה" שלמעלה.':c==='prompt_too_large'?'הדוח ארוך מדי. העלה רק את עמודי היתרות.':c==='sampling_disabled'?'קריאת קבצים כבויה כרגע. אפשר להקליד את הניירות ב"הקלדה מהירה" שלמעלה, או בטבלה.':   /* 18.12 (the court, T-17): not the server's variable */'הקריאה לא הצליחה. '+(e&&typeof e.message==='string'&&/[֐-׿]/.test(e.message)?e.message:'אפשר לנסות שוב או להזין ידנית.');
     if(c==='rate_limited')coolStart();
   }
   upTick(false); J.ctl=null; if(/Claude/.test(J.now))J.now=''; showStaged(); renderJobs();
@@ -22362,6 +22362,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.26',at:'2026-12-18',k:'fix',t:'קריאת קבצים כבויה: הודעה ברורה',d:'כשקריאת הקבצים של צ׳יקו כבויה, ההעלאה אומרת את זה במילים פשוטות ומפנה להקלדה מהירה או לטבלה, במקום הודעה טכנית.',go:'pfedit'},
   {v:'2026-12-18.25',at:'2026-12-18',k:'add',t:'חיפוש בתוך קטגוריה במחקר שוק',d:'בתוך ענף, בתעודות הסל, בישראליות ובשאר הרשימות יש עכשיו תיבת חיפוש משלה, שמחפשת רק בתוך מה שפתוח: שם בעברית או באנגלית, או סימול. החיפוש בכל הניירות נשאר בעמוד הראשון של מחקר שוק.',go:'srch'},
   {v:'2026-12-18.24',at:'2026-12-18',k:'change',t:'לוח מסחר: הפס למעלה סגול שוב',d:'הפס שבראש לוח המסחר חזר לרקע הסגול הבהיר כמו בשאר המסכים. האיור בתוכו נשאר באפור.',go:'cal'},
   {v:'2026-12-18.23',at:'2026-12-18',k:'change',t:'לוח מסחר: גם האיור למעלה שקט',d:'הפס שבראש לוח המסחר לבן עם קו דק, והאיור בו (לוח השנה, השעון והנרות) באפור במקום סגול. נשארו רק המנטה והכתום, כמו בלוח עצמו.',go:'cal'},

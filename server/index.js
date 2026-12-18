@@ -463,6 +463,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     if(out.aborted){log('read cancelled by the page'); aiMeter({feature:feat,model:body.model,ms:Date.now()-t0,ok:false,code:'cancelled'}); return}
     aiMeter({feature:feat,model:out.message?out.message.model:att[att.length-1],usage:out.message&&out.message.usage,ms:Date.now()-t0,ok:!!out.message,code:out.message?'':(out.why||out.status)});
     if(out.message){count(out.message.model,out.message.usage||{});
+      {const us=out.message.usage||{}; log(`read: ${feat} ${out.message.model}, ${(us.input_tokens||0)+(us.cache_read_input_tokens||0)+(us.cache_creation_input_tokens||0)} tokens in, ${us.output_tokens||0} out, ${Math.round((Date.now()-t0)/1000)}s`)}   // 18.12 (the court, T-17): each upload's cost in the log
       const txt=JSON.stringify({...out.message,fallbackFrom:tried}); return started?res.end(txt):res.status(200).type('application/json').send(txt)}
     // nothing was read and nothing was billed (every model answered with an error at once): the read does not count
     if(free)store.aiAdd(u.id,day,quick?{quick:-1}:{calls:-1});
