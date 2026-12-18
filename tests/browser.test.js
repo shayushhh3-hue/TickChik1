@@ -5755,8 +5755,10 @@ test('16.12 (the court, T-05): a save refused because the sign-in ran out waits,
   }finally{await ctx.close(); if(J0.exists)store.setDoc('journal/main',J0.data,{silent:true}); else store.deleteDoc('journal/main')}
 });
 
+// 18.12: the 'new' account as new: an earlier test leaves it a portfolio; taken away for the test and put back after
+const asNew=()=>{const u=store.userByEmail('new@example.com'), keep=['portfolio','history'].map(n=>'data/users/'+u.id+'/'+n).map(p=>[p,store.getDoc(p)]); for(const [p] of keep)store.deleteDoc(p); return ()=>{for(const [p,d] of keep)if(d.exists)store.setDoc(p,d.data,{silent:true})}};
 test('16.12 (the court, T-19): a new user\'s wizard offers "החשבון שלי", never the owner\'s two accounts, on every load',T,async t=>{
-  if(skip())return t.skip('no browser');
+  if(skip())return t.skip('no browser'); const back=asNew(); t.after(back);
   for(const prompts of [true,false,true]){const {ctx,pg}=await open(390,{who:'new',prompts});
     try{await tab(pg,'mine'); await pg.waitForTimeout(2500);
       const o=await pg.evaluate(()=>[...document.getElementById('pickAcct').options].map(x=>x.textContent));
@@ -5764,7 +5766,7 @@ test('16.12 (the court, T-19): a new user\'s wizard offers "החשבון שלי"
 });
 
 test('18.12 (the court, T-05): a save refused as made from an older version keeps the change as a draft, "שמור שוב" saves it; a 400 is said and the next save reaches the server',T,async t=>{
-  if(skip())return t.skip('no browser');
+  if(skip())return t.skip('no browser'); const back=asNew(); t.after(back);
   const u=store.userByEmail('new@example.com'), P='data/users/'+u.id+'/plan', P0=store.getDoc(P);
   const {ctx,pg}=await open(390,{who:'new'});
   try{
@@ -5787,4 +5789,26 @@ test('18.12 (the court, T-05): a save refused as made from an older version keep
     for(let i=0;i<40&&store.getDoc(P).data.mark!=='AFTER-400';i++)await pg.waitForTimeout(250);
     assert.equal(store.getDoc(P).data.mark,'AFTER-400','the save after a 400 reached the server'); assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close(); if(P0.exists)store.setDoc(P,P0.data,{silent:true}); else store.deleteDoc(P)}
+});
+
+test('18.12 (the court, T-20): a value that cannot be saved is said beside its field and tied to it: the sale form, the price alert, the wizard, the sign-up',T,async t=>{
+  if(skip())return t.skip('no browser'); const back=asNew(); t.after(back);
+  const said=(pg,id)=>pg.evaluate(id=>{const i=document.getElementById(id), d=i&&i.getAttribute('aria-describedby'), m=d&&document.getElementById(d); return i&&i.getAttribute('aria-invalid')==='true'&&m?m.textContent:null},id);
+  {const {ctx,pg}=await open(390);
+    try{await tab(pg,'mine'); await pg.waitForTimeout(600); await pg.getByText('ביצוע פעולות',{exact:true}).first().click(); await pg.waitForTimeout(600);
+      await pg.waitForSelector('#slQty',{state:'attached',timeout:8000});
+      const fill=async(id,v)=>{await pg.evaluate(([id,v])=>{const i=document.getElementById(id); i.value=v; i.dispatchEvent(new Event('input',{bubbles:true}))},[id,v]); await pg.waitForTimeout(150)};
+      await fill('slQty','-3'); await fill('slAmt','100'); if(await pg.$('#slBuy'))await fill('slBuy','10');
+      assert.match(await said(pg,'slQty')||'',/גדולה מאפס/); assert.equal(await pg.evaluate(()=>document.getElementById('slSave').disabled),true);
+      await fill('slQty','1'); assert.equal(await said(pg,'slQty'),null,'fixed: the message goes');
+      await fill('slAmt','0'); assert.match(await said(pg,'slAmt')||'',/גדול מאפס/); await fill('slAmt','100');
+      await fill('slDate','2030-01-01'); assert.match(await said(pg,'slDate')||'',/אחרי היום/); assert.equal(await pg.evaluate(()=>document.getElementById('slSave').disabled),true,'a date after today is not saved');
+      assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}
+  {const {ctx,pg}=await open(390,{who:'new'});
+    try{await tab(pg,'mine'); await pg.waitForTimeout(800);
+      await pg.getByRole('button',{name:/AAPL/}).first().click(); await pg.getByRole('button',{name:/NVDA/}).first().click();
+      await pg.getByLabel('כמות של AAPL').fill('10'); await pg.getByLabel('כמות של NVDA').fill('-5'); await pg.click('#btnPickAdd'); await pg.waitForTimeout(400);
+      assert.match(await pg.textContent('#pickState'),/גדולה מאפס ל: NVDA/,'not dropped in silence');
+      assert.equal(await pg.getByLabel('כמות של NVDA').getAttribute('aria-invalid'),'true'); assert.equal(await pg.getByLabel('כמות של NVDA').getAttribute('aria-describedby'),'pickState');
+      assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}
 });

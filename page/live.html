@@ -1588,6 +1588,8 @@ td .lg.s{margin-inline-end:6px} .wt .lg.s{align-self:center}
 .prof-b input:focus-visible,.prof-b select:focus-visible{outline:2px solid var(--focus);outline-offset:0}
 .prof-more .prof-g{margin-top:2px} .prof-b input[type=date]{direction:rtl;text-align:start}
 .prof-b input[aria-invalid=true]{border-color:var(--crit-c);background:var(--crit-bg)}
+input[aria-invalid=true]{border-color:var(--crit-c)}
+.ferr{display:block;grid-column:1/-1;color:var(--crit-c);font-size:13px;margin-block-start:4px}
 .prof-b .opt{color:var(--muted);font-weight:400}
 .prof-b .note{max-width:none}
 .risk3{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -10862,7 +10864,10 @@ document.addEventListener('click',ev=>{
   const d=ev.target.closest('[data-pxdel]'); if(d){if(!canWrite)return; pxAlertSet(d.dataset.pxdel,null,null); offerUndo('התראת המחיר ל-'+pxLab(d.dataset.pxdel)+' הוסרה.',null,4000,'סגור'); return}
   const g=ev.target.closest('[data-gosec]'); if(g){goSec(g.dataset.gosec,g.dataset.sectab||g.dataset.pxopen!=null?{tab:g.dataset.sectab||null,px:g.dataset.pxopen!=null}:undefined);return}
   if(ev.target.closest('#pxAlSave')){const box=ev.target.closest('#pxAl'); if(!box||!canWrite)return; const k=box.dataset.k, a=parseFloat($('pxAbove').value), b=parseFloat($('pxBelow').value);
-    if(!(a>0)&&!(b>0)){$('pxAlState').textContent='הקלד מחיר באחד השדות.';return}
+    // 18.12 (the court, T-20): -10 was answered "הקלד מחיר באחד השדות"; now each field says what is wrong with it
+    const neg=(id,x)=>fieldMsg(id,typedIn(id)&&!(x>0)?'המחיר צריך להיות גדול מאפס.':'');
+    if([neg('pxAbove',a),neg('pxBelow',b)].some(Boolean)){$('pxAlState').textContent=''; const x=document.querySelector('#pxAl [aria-invalid=true]'); if(x)x.focus(); return}
+    if(!(a>0)&&!(b>0)){$('pxAlState').textContent=''; fieldMsg('pxAbove','הקלד מחיר באחד השדות.'); $('pxAbove').focus(); return}
     pxAlertSet(k,a,b); try{renderSec()}catch(e){} const st=$('pxAlState'); if(st)st.textContent='נשמר · '+st.textContent; return}
   if(ev.target.closest('#pxAlDel')){const box=ev.target.closest('#pxAl'); if(!box||!canWrite)return; pxAlertSet(box.dataset.k,null,null); try{renderSec()}catch(e){} return}
 });
@@ -14021,6 +14026,12 @@ function slPick(){const p=slCur(); if(!p)return; const c=p.ccy||'USD', avg=slAvg
   for(const id of ['slC1','slC2']){const e=$(id); if(e)e.textContent=slCcyS(c)}
   const b=$('slBuy'), bh=$('slBuyH'); if(b){b.value=avg!=null?slR(avg,4):''; if(bh)bh.textContent=avg!=null?`לפי מה ששמור בתיק: ${slAmt(avg,c)} ליחידה. אפשר לשנות`:(p.costIls!=null&&c!=='ILS'?`אין מחיר קנייה ב${c==='USD'?'דולרים':c}; יש עלות בשקלים: ${ils(+p.costIls/+p.qty,2)} ליחידה`:'אין מחיר קנייה שמור. כתוב אותו כדי לראות רווח או הפסד')}
   const q=$('slQty'); if(q)q.max=SELLM==='sell'?String(+p.qty):''}
+// 18.12 (the court, T-20): what to fix is said beside the field and tied to it; '' takes it away. True when something is said
+function fieldMsg(id,msg){const i=$(id); if(!i)return false; let m=document.getElementById(id+'Err');
+  if(!msg){i.removeAttribute('aria-invalid'); if(i.getAttribute('aria-describedby')===id+'Err')i.removeAttribute('aria-describedby'); if(m)m.remove(); return false}
+  if(!m){m=document.createElement('span'); m.id=id+'Err'; m.className='ferr'; m.setAttribute('aria-live','polite'); (i.closest('label')||i.closest('.pxin')||i).insertAdjacentElement('afterend',m)}
+  if(m.textContent!==msg)m.textContent=msg; i.setAttribute('aria-invalid','true'); i.setAttribute('aria-describedby',m.id); return true}
+const typedIn=id=>{const i=$(id); return !!i&&(i.value!==''||!!(i.validity&&i.validity.badInput))};
 function slVals(){const p=slCur(); if(!p)return null; const c=p.ccy||'USD', q=+(($('slQty')||{}).value||0), amt=+(($('slAmt')||{}).value||0), bp=+(($('slBuy')||{}).value||0), d=(($('slDate')||{}).value||ilDay());
   return {p,c,q,amt,bp,d,sell:SELLM==='sell'}}
 // 9.11 (the owner): "במחיר הנוכחי": the amount is the quantity times the security's price now, and follows the quantity
@@ -14033,7 +14044,11 @@ function slCalc(){const v0=slVals(), nb=$('slNow'); if(v0&&nb){const px=slNowPx(
   const pr=(()=>{try{return priceOf(p.sym)}catch(e){return null}})(), now=pr&&pr.px>0&&pr.ccy===c?pr.px:null;
   if(ah)ah.textContent=q>0&&amt>0?`= ${slAmt(amt/q,c)} ליחידה`:q>0&&now?`לפי המחיר עכשיו: כ-${slAmt(q*now,c)}`:'';
   const fx=c==='USD'?((Q&&Q.usdIls)||0):c==='ILS'?1:null;
-  if(!(q>0))H=''; else if(sell&&q>+p.qty+1e-9)H=`יש לך ${+(+p.qty).toFixed(4)} יחידות של ${esc(lab(p.sym))}${p.acct?' ב'+esc(acctName(p.acct)):''}.`;
+  // 18.12 (the court, T-20): the button stayed off without a word, and a date after today was taken
+  const bad=[fieldMsg('slQty',typedIn('slQty')&&!(q>0)?'הכמות צריכה להיות גדולה מאפס.':sell&&q>+p.qty+1e-9?`יש לך ${+(+p.qty).toFixed(4)} יחידות של ${lab(p.sym)}${p.acct?' ב'+acctName(p.acct):''}.`:''),
+    fieldMsg('slAmt',typedIn('slAmt')&&!(amt>0)?'הסכום צריך להיות גדול מאפס.':''), fieldMsg('slBuy',sell&&typedIn('slBuy')&&!(bp>0)?'מחיר הקנייה צריך להיות גדול מאפס.':''),
+    fieldMsg('slDate',v.d>ilDay()?'התאריך לא יכול להיות אחרי היום.':'')].some(Boolean);
+  if(bad||!(q>0))H='';
   else if(!(amt>0))H=''; else if(sell&&!(bp>0))H='כדי לחשב רווח או הפסד צריך את מחיר הקנייה ליחידה.';
   else if(sell){const cost=q*bp, g=amt-cost, pc=cost>0?g/cost*100:null, gI=fx?g*fx:null, left=slR(+p.qty-q,6);
     H=`<span class="${g>=0?'up':'down'}">${g>=0?'רווח':'הפסד'} של ${slB(slAmt(Math.abs(g),c))}</span>${pc!=null?` (${slB(spct(pc,1))})`:''}${gI!=null&&c!=='ILS'?` · כ-${slB(ils(Math.abs(gI)))} לפי השער של היום`:''}`
@@ -14044,7 +14059,7 @@ function slCalc(){const v0=slVals(), nb=$('slNow'); if(v0&&nb){const px=slNowPx(
   out.innerHTML=H; if(btn)btn.disabled=!ok||!canWrite}
 async function slSave(){const v=slVals(); if(!v||!canWrite)return; const st=$('slState'); const {p,c,q,amt,bp,d,sell}=v;
   if(dDirty){st.textContent='יש שינויים בטבלת האחזקות שלא נשמרו. שמור אותם קודם (בלשונית "האחזקות").'; return}
-  if(!(q>0)||!(amt>0)||(sell&&(!(bp>0)||q>+p.qty+1e-9)))return;
+  if(!(q>0)||!(amt>0)||(sell&&(!(bp>0)||q>+p.qty+1e-9))||d>ilDay())return;
   const cl=x=>x==null?null:JSON.parse(JSON.stringify(x)), P0=cl(P), H0=cl(HS), P2=cl(P), fx=c==='USD'?((Q&&Q.usdIls)||null):c==='ILS'?1:null;
   const x=P2.positions.find(z=>z.sym===p.sym&&(z.acct||'')===(p.acct||'')&&Math.abs(+z.qty-+p.qty)<1e-9); if(!x){st.textContent='האחזקה השתנתה בינתיים. נסה שוב.'; renderSell(); return}
   const f=q/(+x.qty); P2.cash=Array.isArray(P2.cash)?P2.cash:[];
@@ -14567,7 +14582,10 @@ function pickAdd(){
   for(const t of document.querySelectorAll('.pick[aria-pressed="true"]')){const sym=t.dataset.pick, q=+((t.querySelector('input')||{}).value)||0; if(!(q>0)){noQty.push(lab(sym));continue}
     const nm=([...PICKS,...PICKF].find(x=>x[0]===sym)||[sym,sym])[1];
     rows.push({acct:ac,sym,name:NAMEOF[sym]||nm,qty:q,ccy:/^TA\d+$/.test(sym)||NUMSYM.test(sym)?'ILS':'USD',costIls:null,px:null,group:groupOf(sym),src:'pick'})}
-  if(!rows.length){st.textContent=noQty.length?`כתוב כמות ל: ${noQty.join(', ')}.`:'לא סומן נייר. לחץ על לוגו, ואז כתוב כמות.';return}
+  // 18.12 (the court, T-20): a chosen security without a quantity above zero was dropped in silence when another had one
+  for(const i of document.querySelectorAll('.pick input')){if(i.closest('.pick[aria-pressed="true"]')&&!(+i.value>0)){i.setAttribute('aria-invalid','true'); i.setAttribute('aria-describedby','pickState')} else {i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby')}}
+  if(noQty.length){st.textContent=`כתוב כמות גדולה מאפס ל: ${noQty.join(', ')}.`; const i=document.querySelector('.pick input[aria-invalid=true]'); if(i)i.focus(); return}
+  if(!rows.length){st.textContent='לא סומן נייר. לחץ על לוגו, ואז כתוב כמות.';return}
   if(!DRAFT)DRAFT=draftFromP();
   const was=[], onTop=[]; for(const r of rows){const x=addManualRow(r); if(x.old!=null)was.push(`${lab(r.sym)} (${x.old} → ${r.qty})`); if(x.base>0)onTop.push(`${lab(r.sym)} (${x.base} מהדוח + ${r.qty} ידנית)`)}
   (DRAFT.seen=DRAFT.seen||{})[ac]=ilDay();
@@ -22183,6 +22201,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.3',at:'2026-12-18',k:'fix',t:'ערך שגוי: ההודעה ליד השדה',d:'בטופס המכירה והקנייה, בהתראת מחיר, בכמות באשף ובהרשמה: כמות, סכום או מחיר של אפס ומטה, או תאריך אחרי היום, נאמרים ליד השדה עצמו, עם מה לתקן. עד עכשיו הכפתור נשאר כבוי בלי הסבר, תאריך עתידי התקבל, וכמות שלילית באשף נבלעה.',go:'mine'},
   {v:'2026-12-18.2',at:'2026-12-18',k:'fix',t:'שמירה שנדחתה לא מוחקת את השינוי',d:'כשהנתונים השתנו במכשיר אחר, השינוי שלך נשמר כאן ומופיע כפתור "שמור שוב", במקום שהדף ייטען מחדש והשינוי ייעלם. ושמירה שהשרת דחה נאמרת, ולא עוברת בשקט לשמירה בדפדפן בלבד.',go:'plan'},
   {v:'2026-12-18.1',at:'2026-12-18',k:'add',t:'ציור גם בלוח המסחר, במעקב ובמה קורה בתיק',d:'בראש "לוח מסחר" לוח חודשי, שעון של שעות המסחר ושבוע נרות עם יום בלי מסחר; בראש "מניות במעקב" משקפת, רשימה עם כוכבים ותג מחיר; בראש "מה קורה בתיק" קו דופק, חץ למעלה וחץ למטה ובועה של "למה".',go:'cal'},
   {v:'2026-12-16.31',at:'2026-12-16',k:'fix',t:'חשבון חדש: "החשבון שלי" גם בבחירת ניירות',d:'למי שעוד אין תיק, ברשימה "החשבון שבו הניירות" הופיעו לפעמים "אקסלנס" ו"בלינק". עכשיו מופיע "החשבון שלי".',go:'pick'},

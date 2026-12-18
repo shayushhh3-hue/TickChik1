@@ -212,13 +212,16 @@ function showGate(kind,x={}){
     document.getElementById('tcToLog').addEventListener('click',()=>showGate('login',{email:document.getElementById('tcEmail').value}));
     f.addEventListener('submit',async ev=>{ev.preventDefault(); const b=f.querySelector('button[type=submit]'), er=document.getElementById('tcErr'); er.textContent='';
       const v=id=>document.getElementById(id).value, pw=v('tcPass');
-      if(pw.length<8){er.textContent='סיסמה של 8 תווים לפחות.';return}
-      if(pw!==v('tcPass2')){er.textContent='שתי הסיסמאות לא זהות.';return}
-      if(!v('tcCode').trim()){er.textContent='צריך קוד הזמנה מבעל הדף.';return}
-      if(!document.getElementById('tcAgree').checked){er.textContent='כדי להירשם צריך לאשר את תנאי השימוש והפרטיות.';document.getElementById('tcAgree').focus();return}
+      // 18.12 (the court, T-20): the sign-up's errors are tied to their field, as the sign-in's are
+      const bad=(id,m)=>{for(const x of f.querySelectorAll('[aria-invalid]'))x.removeAttribute('aria-invalid'); const i=document.getElementById(id); i.setAttribute('aria-invalid','true'); i.setAttribute('aria-describedby','tcErr'); er.textContent=m; setTimeout(()=>{try{i.focus()}catch(e){}},20)};
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('tcEmail').trim()))return bad('tcEmail','כתובת המייל לא תקינה. בדוק שהקלדת אותה עד הסוף.');
+      if(pw.length<8)return bad('tcPass','סיסמה של 8 תווים לפחות.');
+      if(pw!==v('tcPass2'))return bad('tcPass2','שתי הסיסמאות לא זהות.');
+      if(!v('tcCode').trim())return bad('tcCode','צריך קוד הזמנה מבעל הדף.');
+      if(!document.getElementById('tcAgree').checked)return bad('tcAgree','כדי להירשם צריך לאשר את תנאי השימוש והפרטיות.');
       b.disabled=true;
       try{await call('POST','/register',{email:v('tcEmail'),password:pw,code:v('tcCode'),agree:true}); location.replace(location.pathname)}
-      catch(e){b.disabled=false; er.textContent=e.message||'ההרשמה לא הצליחה.'}});
+      catch(e){b.disabled=false; const at={bad_email:'tcEmail',exists:'tcEmail',short_password:'tcPass',bad_code:'tcCode',closed:'tcCode',no_consent:'tcAgree'}[e.code]; if(at)bad(at,e.message||'ההרשמה לא הצליחה.'); else er.textContent=e.message||'ההרשמה לא הצליחה.'}});
     return;
   }
   if(kind==='change'){
