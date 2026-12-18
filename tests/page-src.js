@@ -5,7 +5,7 @@ export const PAGE=fs.readFileSync(new URL('../page/live.html',import.meta.url),'
 export function grab(name){
   const m=new RegExp(`(?:^|\\n)[ \\t]*((?:(?:async )?function ${name}\\()|(?:const ${name}=))`).exec(PAGE); if(!m)throw new Error('not in the page: '+name);
   const i=m.index+m[0].indexOf(m[1]);
-  for(let j=i;j<PAGE.length&&j<i+100000;j++){const c=PAGE[j]; if(c!=='}'&&c!==';')continue;
+  for(let j=i;j<PAGE.length&&j<i+300000;j++){const c=PAGE[j]; if(c!=='}'&&c!==';')continue;
     const src=PAGE.slice(i,j+1); try{new Function(src)}catch(e){continue}
     // `const a={}, b=...;` parses already after `{}`: go on while the statement goes on
     const rest=PAGE.slice(j+1).match(/^\s*(\S\S?)/); if(c==='}'&&rest&&/^[,.?:&|+\-*\/(\[]/.test(rest[1])&&!/^\/[\/*]/.test(rest[1]))continue;

@@ -4188,7 +4188,12 @@ test('17.11 "מחקר שוק" (the owner: the market screener): quick lists, wha
     await pg.goBack(); await pg.waitForTimeout(700); assert.deepEqual(await pg.evaluate(()=>[!!document.querySelector('#sqRes .scr-lh'),document.querySelector('#sqRes [data-scrf="size:m"]').getAttribute('aria-pressed')]),[true,'true'],'the list, with its filter');
     await pg.goBack(); await pg.waitForTimeout(700); assert.ok(await pg.evaluate(()=>!!document.querySelector('#sqRes .scr-cat')),'the landing');
     // the funds: the broad ones first; the leveraged only under their own kind
-    await pg.click('#sqRes [data-scr="etf"]'); await pg.waitForTimeout(500); assert.equal(await pg.evaluate(()=>document.querySelector('#sqRes .scr-ls .sit').dataset.open),'VOO');
+    await pg.click('#sqRes [data-scr="etf"]'); await pg.waitForTimeout(500);
+    // 18.12 (the owner: "אותו דבר גם לתעודות סל"): groups first, the kinds as buttons, the whole list behind one button
+    r=await pg.evaluate(()=>({g:[...document.querySelectorAll('#sqRes .scr-g h3')].map(h=>h.textContent),known:[...document.querySelectorAll('#sqRes .scr-g .scr-gl')][0]?.querySelector('.sit')?.dataset.open,kinds:[...document.querySelectorAll('#sqRes .scr-kind')].map(b=>b.dataset.scrall),list:!!document.querySelector('#sqRes .scr-ls')}));
+    assert.ok(r.g.includes('מוכרות')&&r.g.includes('לפי סוג')&&r.g.includes('זזו היום'),r.g.join(',')); assert.ok(r.kinds.includes('bonds')&&!r.kinds.includes('pop'),r.kinds.join(',')); assert.ok(!r.list,'no long list until asked');
+    await pg.click('#sqRes [data-scrall="bonds"]'); await pg.waitForTimeout(300); assert.equal(await pg.evaluate(()=>document.getElementById('scrAllH').textContent),'אג״ח','a kind opens its own list');
+    await pg.click('#sqRes .scr-fd>summary'); await pg.click('#sqRes [data-scrf="sub:pop"]'); await pg.waitForTimeout(300); assert.equal(await pg.evaluate(()=>document.querySelector('#sqRes .scr-ls .sit').dataset.open),'VOO');
     await pg.click('#sqRes .scr-bk'); await pg.waitForTimeout(500); assert.ok(await pg.evaluate(()=>!!document.querySelector('#sqRes .scr-cat')),'"מחקר שוק" in the list leads back');
     // the history under the box: on a tap, the securities seen; typing, Escape or a tap elsewhere close it
     await pg.click('#sq'); await pg.waitForTimeout(300);
