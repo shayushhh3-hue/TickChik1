@@ -5502,7 +5502,7 @@ test('29.11 the heat map in "התיק שלי": a square for every security held,
             blank:T.filter(t=>!t.innerText.trim()&&!t.querySelector('.hlgw')).length,sub:document.getElementById('heatSub').textContent,ratio:box.clientHeight/box.clientWidth}});
         assert.deepEqual(q.out,[],'nothing leaves its square'); assert.deepEqual(q.cut,[],'no name is cut');
         assert.ok(q.up.length+q.down.length>0,'the holdings with a cost are coloured by it'); assert.ok(q.up.every(x=>!/%/.test(x)||x.includes('+')),'above the cost: a plus'); assert.ok(q.down.every(x=>!/%/.test(x)||x.includes('−')),'under the cost: a minus'); assert.equal(q.same,false,'a profit and a loss never share a colour');
-        assert.equal(q.small,0,'a square too small to press is not a control'); assert.equal(q.blank,0,'no square without data (the owner)'); assert.match(q.sub,/מול העלות/); if(W<500)assert.ok(q.ratio>=0.7,'taller on a phone: '+q.ratio.toFixed(2))}
+        assert.equal(q.small,0,'a square too small to press is not a control'); assert.equal(q.blank,0,'no square without data (the owner)'); assert.match(q.sub,/מול מחיר הקנייה, במטבע של הנייר/); if(W<500)assert.ok(q.ratio>=0.7,'taller on a phone: '+q.ratio.toFixed(2))}
       await pg.click('#heatSec [data-heatk="fund"]'); const nf=await pg.locator('#heatMap .ht').count(); await pg.click('#heatSec [data-heatk="all"]'); assert.ok(nf<r.T.length,'the funds alone are fewer');
       const sym=await pg.evaluate(()=>{const t=document.querySelector('#heatMap .ht.secl'); return t&&t.dataset.sec}); await pg.click(`#heatMap .ht[data-sec="${sym}"]`); await pg.waitForFunction(s=>document.body.dataset.page==='search'&&document.title.includes(s),sym,{timeout:8000});
       assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}

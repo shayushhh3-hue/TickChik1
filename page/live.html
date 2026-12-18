@@ -8481,8 +8481,8 @@ document.addEventListener('click',ev=>{const a=$('ovSlMix'), t=ev.target; if(!a|
 var OVHEAT='';
 function ovSlPf(m){const c=$('ovSlPf'); if(!c)return; const L=((m&&m.pos)||[]).filter(p=>p&&p.sym&&p.val>0.5), tot=L.reduce((t,p)=>t+p.val,0); c.hidden=!L.length||!(tot>0); if(c.hidden)return;
   const n=L.length; c.setAttribute('aria-label',`התיק שלי: ${n===1?'נייר אחד':n+' ניירות'}. לפתוח את התיק שלי`);
-  if(!$('ovHeat')){c.innerHTML=`<span class="os-h"><b>התיק שלי</b><span>${n} ${n===1?'נייר':'ניירות'} · הצבע: מול העלות</span></span><span class="heat-m os-heat" id="ovHeat" aria-hidden="true"></span><span class="os-go">לתיק שלי ‹</span>`; OVHEAT=''}
-  else c.querySelector('.os-h span').textContent=`${n} ${n===1?'נייר':'ניירות'} · הצבע: מול העלות`;
+  if(!$('ovHeat')){c.innerHTML=`<span class="os-h"><b>התיק שלי</b><span>${n} ${n===1?'נייר':'ניירות'} · הצבע: מול מחיר הקנייה, במטבע של הנייר</span></span><span class="heat-m os-heat" id="ovHeat" aria-hidden="true"></span><span class="os-go">לתיק שלי ‹</span>`; OVHEAT=''}
+  else c.querySelector('.os-h span').textContent=`${n} ${n===1?'נייר':'ניירות'} · הצבע: מול מחיר הקנייה, במטבע של הנייר`;
   const box=$('ovHeat'), W=box.clientWidth; if(!W)return; const H=Math.round(Math.min(400,W*1.15)), key=W+'|'+L.map(p=>p.sym+':'+Math.round(p.val)+':'+heatPl(p)).join(',');
   if(key===OVHEAT)return; OVHEAT=key; box.style.height=H+'px'; heatDraw(box,L,tot,W,H,true)}
 // the pills over the cards: the one of the card in view is marked; a press on one moves to its card (on the clean card only;
@@ -14357,6 +14357,7 @@ function heatLayout(items,x,y,w,h){const out=[]; let rest=items.slice();
 // its cost, the figure every other screen calls "מהעלות" ((value − cost) / cost); green above the cost, red under it, deeper
 // to ±HEAT_CAP%. A holding with no cost is grey and says so
 const HEAT_CAP=25;
+// 18.12 (the court, T-37): the label says the currency: a dollar security against its dollar price, without the rate (the header is in shekels)
 const heatPl=p=>{const x=secPl(p); return x?x.pct:null};   // the security's own profit against its purchase price (secPl)
 // what a square shows (the owner: "תגרום לזה שיופיע פשוט בקטן יותר מהריבועים הגדולים"): the same in every square, the logo,
 // the name and the percent of profit, laid out once at one size (.hin) and scaled to the square's room, so a small square
@@ -14381,7 +14382,7 @@ function heatRender(){
   // is shown (another screen, another view of this one), and again when its width changes
   if(paneOff(box)||!box.clientWidth){HEATW=0; return}
   const n=L.length, tot=L.reduce((t,p)=>t+p.val,0), W=box.clientWidth, slim=W<520, H=Math.round(Math.max(slim?260:240,Math.min(slim?W*1.5:540,W*0.55+n*(slim?10:5)))); box.style.height=H+'px'; HEATW=W;
-  const sub=$('heatSub'); if(sub)sub.textContent=`${n} ${n===1?'נייר':'ניירות'} · הצבע: מול העלות`;
+  const sub=$('heatSub'); if(sub)sub.textContent=`${n} ${n===1?'נייר':'ניירות'} · הצבע: מול מחיר הקנייה, במטבע של הנייר`;
   if(!n||!(tot>0)){box.innerHTML=`<p class="heat-e">אין ${HEATK==='fund'?'קרנות':'מניות'} בתיק.</p>`; return}
   heatDraw(box,L,tot,W,H)}
 // card: the home's card of התיק שלי (no links, no note under the map)
@@ -22397,6 +22398,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.47',at:'2026-12-18',k:'change',t:'מפת החום: כתוב לפי איזה מטבע',d:'הצבע הוא מול מחיר הקנייה במטבע של הנייר. לכן נייר בדולר יכול להיראות בהפסד במפה כשבשקלים הוא ברווח, בגלל השער.',go:'mine'},
   {v:'2026-12-18.46',at:'2026-12-18',k:'fix',t:'במחשב: כפתורי החשבונות בתיק בעיצוב של האתר',d:'במסך התיק במחשב, הכפתורים "הכל" ושמות החשבונות וכפתור "⋯" נראים כמו בטלפון, ולא ככפתורים אפורים של הדפדפן.',go:'mine'},
   {v:'2026-12-18.45',at:'2026-12-18',k:'fix',t:'תוכנית ההפקדה: אותו סכום באותו עיגול',d:'בפירוט המזומן, הסכום הכולל מעוגל לשקלים שלמים, כמו היתרה שמעליו.',go:'plan'},
   {v:'2026-12-18.44',at:'2026-12-18',k:'fix',t:'שער הדולר: כתוב לפי איזה שער השווי',d:'ליד שער הדולר כתוב קודם שער השוק, שלפיו מחושב השווי, ובסוגריים היציג של בנק ישראל. ביומן, סימול לא מוכר מוצג כטקסט ולא ככפתור.',go:'ov'},
