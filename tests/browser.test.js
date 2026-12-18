@@ -2599,17 +2599,17 @@ test('the home chart: the value over months, a range to choose, a cursor that re
   const {ctx,pg}=await open(390);
   try{
     await pg.waitForFunction(()=>{const b=document.getElementById('wChart'); return b&&!b.hidden&&document.querySelector('#wChS path')},null,{timeout:20000});
-    const r0=await pg.evaluate(()=>document.getElementById('wChR').textContent); assert.match(r0,/^(שנה|מאז .+): [▲▼] ₪[\d,]+/);
+    const r0=await pg.evaluate(()=>document.getElementById('wChR').textContent); assert.match(r0,/^(שנה|מאז .+): [▲▼] (?:עלייה |ירידה )?₪[\d,]+/);
     assert.ok(await pg.evaluate(()=>[...document.querySelectorAll('#wChS text')].every(t=>!/^\d+\.\d+/.test(t.textContent))),'the axis names months, never days');
     // 5.11: the ranges the history does not reach are not offered; with none left the chart says since when
     if(await pg.evaluate(()=>!document.querySelector('#wchH .wch-rg').hidden)){await pg.click('[data-wr="0"]'); await pg.waitForTimeout(200);
       assert.equal(await pg.evaluate(()=>document.querySelector('[data-wr="0"]').getAttribute('aria-pressed')),'true')}
     else assert.match(r0,/^מאז /,'no range buttons, and the line says since when');
     const box=await (await pg.$('#wChS')).boundingBox(); await pg.mouse.move(box.x+box.width*0.15,box.y+box.height/2,{steps:3}); await pg.waitForTimeout(150);
-    const r1=await pg.evaluate(()=>document.getElementById('wChR').textContent); assert.match(r1,/: ₪[\d,]+ · מאז [▲▼] ₪[\d,]+/,'the cursor reads a point: '+r1);
+    const r1=await pg.evaluate(()=>document.getElementById('wChR').textContent); assert.match(r1,/: ₪[\d,]+ · מאז [▲▼] (?:עלייה |ירידה )?₪[\d,]+/,'the cursor reads a point: '+r1);
     // 16.12 (the court, T-11): the first point reads the same change as the line about the whole range: without the deposits made since, and says so
     await pg.mouse.move(0,0); await pg.waitForTimeout(150); const s0=await pg.evaluate(()=>document.getElementById('wChR').textContent);
-    await pg.mouse.move(box.x+1,box.y+box.height/2,{steps:2}); await pg.waitForTimeout(150); const s1=await pg.evaluate(()=>document.getElementById('wChR').textContent), num=x=>(x.match(/[▲▼] ₪([\d,]+)/)||[])[1];
+    await pg.mouse.move(box.x+1,box.y+box.height/2,{steps:2}); await pg.waitForTimeout(150); const s1=await pg.evaluate(()=>document.getElementById('wChR').textContent), num=x=>(x.match(/[▲▼] (?:עלייה |ירידה )?₪([\d,]+)/)||[])[1];
     assert.ok(num(s0)&&num(s0)===num(s1)&&/ · מאז /.test(s1)&&(!/מעבר להפקדות/.test(s0)||/מעבר להפקדות/.test(s1)),'the first point as the whole range: '+s0+' | '+s1);
     await pg.focus('#wChS'); await pg.keyboard.press('ArrowRight'); assert.match(await pg.evaluate(()=>document.getElementById('wChR').textContent),/: ₪[\d,]+/);
     if(process.env.SHOT)await (await pg.$('#hero .worth')).screenshot({path:process.env.SHOT});
@@ -5883,7 +5883,7 @@ test('18.12 (the court, T-21): a short range keeps the deposits line, fills noth
     const look=()=>pg.evaluate(()=>({dep:!!document.querySelector('#wChS path[stroke-dasharray="4 3"]'),cut:!!document.querySelector('#wChS path[fill="url(#wgF)"]'),r:document.getElementById('wChR').textContent}));
     const all=await look(); assert.equal(all.cut,false,'no area down to the bottom of the scale');
     for(const r of ['1','3','12']){const b=await pg.$(`[data-wr="${r}"]`); if(!b||!await b.isVisible())continue; await b.click(); await pg.waitForTimeout(250);
-      const o=await look(); assert.equal(o.cut,false,r); if(all.dep)assert.equal(o.dep,true,'the deposits line in the range '+r+': '+o.r); assert.match(o.r,/^(חודש|3 חודשים|שנה|מאז .+): [▲▼] ₪/); if(process.env.SHOT){console.log('# range',r,JSON.stringify(o)); await (await pg.$('#hero .worth')).screenshot({path:process.env.SHOT+r+'.png'})}}
+      const o=await look(); assert.equal(o.cut,false,r); if(all.dep)assert.equal(o.dep,true,'the deposits line in the range '+r+': '+o.r); assert.match(o.r,/^(חודש|3 חודשים|שנה|מאז .+): [▲▼] (?:עלייה |ירידה )?₪/); if(process.env.SHOT){console.log('# range',r,JSON.stringify(o)); await (await pg.$('#hero .worth')).screenshot({path:process.env.SHOT+r+'.png'})}}
     assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close()}
 });

@@ -7881,7 +7881,7 @@ function usStatusTxt(now){
   now=now||new Date(); const p=tzParts('America/New_York',now), day=tzDay('America/New_York',now); if(!p)return '';
   const close=NYSE_EARLY.has(day)?780:960, trades=p.wd>=1&&p.wd<=5&&!NYSE_CLOSED.has(day), o=ilMinOf(570,now), c=ilMinOf(close,now);
   if(o==null)return '';
-  if(trades&&p.t>=570&&p.t<close)return `ארה״ב: מסחר חי עד ${hmMin(c)}`;
+  if(trades&&p.t>=570&&p.t<close)return `ארה״ב: המסחר פתוח עד ${hmMin(c)}`;
   if(trades&&p.t<570)return `ארה״ב נפתחת ב-${hmMin(o)}`;
   // closed now: the next weekday that trades, in Israel's words
   for(let k=1;k<=7;k++){const d=new Date(now.getTime()+k*864e5), q=tzParts('America/New_York',d), dd=tzDay('America/New_York',d);
@@ -22413,6 +22413,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.57',at:'2026-12-18',k:'fix',t:'״המסחר פתוח״ ולא ״מסחר חי״',d:'בשעות המסחר בארה״ב, השורה העליונה אומרת שהמסחר פתוח עד שעת הסגירה. ״חי״ נאמר רק על מחירים שהתעדכנו עכשיו.',go:'ov'},
   {v:'2026-12-18.56',at:'2026-12-18',k:'change',t:'מפת החום, ההשוואה למדד והטבלאות בטלפון',d:'במפת החום, ריבוע בהפסד מסומן גם בפסים, לא רק באדום. ליד ההשוואה ל-S&P 500 בבית כתוב שהמדד בלי הדיבידנדים שלו. בטבלה רחבה בטלפון העמודה הראשונה נשארת במקום כשגוללים הצידה.',go:'mine'},
   {v:'2026-12-18.55',at:'2026-12-18',k:'change',t:'חץ אחד לכל קישור, וצ׳יקו בפינת התפריט',d:'כל קישור שמוביל הלאה מסומן ב-‹, כמו בעברית. במחשב, הכפתור של צ׳יקו יושב בפינה התחתונה של תפריט הצד ולא מכסה כפתורים בדף.',go:'ov'},
   {v:'2026-12-18.54',at:'2026-12-18',k:'add',t:'כשנכנסים לענף, הציור מוסיף עוד משהו',d:'בכותרת של כל ענף הציור ממשיך: קופץ פנימה עוד פרט של הענף (מפתח בנדל״ן, שמש באנרגיה, צלחת לוויין בתקשורת) עם כמה ניצוצות.',go:'srch'},
