@@ -5377,9 +5377,8 @@ html body .calnow{background:var(--surface)!important;border:1px solid var(--lin
 html body #calBox .calday.calday,html body #calBox .cal-soon .soon-d{background:var(--surface)!important;box-shadow:inset 0 0 0 1px var(--line)!important}
 html body #calBox .cal-soon .soon-d.now{box-shadow:inset 0 0 0 2px var(--accent)!important}
 html body #calBox .calday.calday>b:first-child,html body #calBox .cal-soon .soon-day{background:var(--sunk);color:var(--ink)}
-/* 18.12 (the owner: "תעשה אותו דבר גם לאיור למעלה בלוח מסחר"): the band over the trading board quiet too: white with a thin
-   line, the drawing's violet turned grey; mint, amber and the ringed day kept. Night mode keeps its navy band */
-body:not(.tc-ngt) .tc-band.cal-band:not(#_#_#_){background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+/* 18.12 (the owner: "תחזיר את המלבן למעלה למה שהיה לפני העדכון עם הרקע הסגול"): the trading board's band keeps the
+   lavender of every band; only the drawing inside it is grey */
 @media (min-width:760px){html body [data-pane="search"]>.pgrows.pgrows>.subtabs>.chip.chip{flex:1 1 0!important;justify-content:center;text-align:center}}   /* 7.12: on a phone equal widths cut "מניות במעקב"; there the row scrolls */
 /* 7.12 (the accessibility review of בקרה וסיכון and מחקר שוק) */
 #alerts details.ag[open] .agp{display:none}   /* the open group shows its items; the preview of them only repeats them */
@@ -22347,6 +22346,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.24',at:'2026-12-18',k:'change',t:'לוח מסחר: הפס למעלה סגול שוב',d:'הפס שבראש לוח המסחר חזר לרקע הסגול הבהיר כמו בשאר המסכים. האיור בתוכו נשאר באפור.',go:'cal'},
   {v:'2026-12-18.23',at:'2026-12-18',k:'change',t:'לוח מסחר: גם האיור למעלה שקט',d:'הפס שבראש לוח המסחר לבן עם קו דק, והאיור בו (לוח השנה, השעון והנרות) באפור במקום סגול. נשארו רק המנטה והכתום, כמו בלוח עצמו.',go:'cal'},
   {v:'2026-12-18.22',at:'2026-12-18',k:'change',t:'"מעבר להפקדות" רק כשההפקדות הרשומות מכסות את מה שנקנה',d:'אם ההפקדות הרשומות, יחד עם מה שהתיק הרוויח בעצמו ממכירות ומדיבידנדים, חסרות ביותר מ-5% מהעלות, המסך כותב כמה חסר ("חסרות הפקדות של כ-₪…") במקום להראות רווח מול הפקדות.',go:'ov'},
   {v:'2026-12-18.21',at:'2026-12-18',k:'change',t:'"מה מתאים לתיק" מוקפא שוב',d:'הדירוג של ניירות לפי התאמה לתיק לא מוצג בינתיים: לא במניות במעקב, לא בחיפוש, לא ב"לאן להגיע?" ולא בסיור. ציון של נייר מופיע רק בדף של נייר שפתחת.',go:'watch'},
