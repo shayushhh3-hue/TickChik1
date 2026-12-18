@@ -4109,7 +4109,7 @@ section[aria-labelledby="hTrend"] .legend i.lg-l2::after{background:var(--s2)}
 .pot-tpl .pt-t:hover,.pot-tpl .pt-t:focus-visible{border-color:var(--accent)}
 .pot-tpl .pt-other{display:block;margin:8px auto 0;min-height:44px;background:none;border:0;color:var(--accent-ink);font:500 15px var(--sans);cursor:pointer}
 body.hidenum .m-ans .n{filter:blur(7px);user-select:none}
-@media (min-width:760px){body:not([data-page="mine"]) :is(#mineAns,#mineAdd,#mineAddM,#pfXm,#mineAcctF,#pfAllB,.cash-ed,.cash-sum){display:none!important} #mixTabs,#mixAns,.more-h,#alAns,.al-pills,#alSetB,#nxAns,#nxSetB,.calnow .cn-k,.tcalv,.cal-soon,.calleg2,.scr-cg-all,#candPrefsB,#profAns,.cmp-more-b,#fwdAns,#fwdAsm,#riskAns,.dt-why,.dk-more2,.ana-fold,.sp-s,#histAns,.qk-why,#repAns,.cat-seg,.cat-h,#meOne,.set-gh,.vw-t,.set-nav,.set-back{display:none!important}}
+@media (min-width:760px){body:not([data-page="mine"]) :is(#mineAns,#mineAdd,#mineAddM,#pfXm,#mineAcctF,#pfAllB,.cash-ed,.cash-sum){display:none!important} #mixTabs,#mixAns,.more-h,#alAns,.al-pills,#alSetB,#nxAns,#nxSetB,.calnow .cn-k,.tcalv,.cal-soon,.calleg2,.scr-cg-all,#candPrefsB,#profAns,.cmp-more-b,#fwdAns,#fwdAsm,#riskAns,.dt-why,.dk-more2,.ana-fold,span.sp-s,#histAns,.qk-why,#repAns,.cat-seg,.cat-h,#meOne,.set-gh,.vw-t,.set-nav,.set-back{display:none!important}}
 .panel,.pane:not([data-pane="overview"]) > section.seccard,.worth,.insight,.repbox,.ancard,.nqc,.abx,.mypos,.sec-jrn,.scr-cat,.scr-mc,.scr-f,.scr-gap,.sres,.stsum,.sthold,.sqhist{border-radius:8px!important;box-shadow:none!important}
 html body .worth.worth.worth.worth{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:8px!important;box-shadow:none!important}
 html body.home-clean .bt.bt{border-radius:8px!important;background:var(--surface)!important;border:1px solid var(--line)!important;box-shadow:none!important}
@@ -5328,6 +5328,35 @@ html[data-theme="dark"] .scr-emb .t{fill:color-mix(in oklab,var(--s1) 62%,var(--
 @media (max-width:359px){html body .scr-cat.scr-cat{flex-direction:column!important;align-items:flex-start!important}}
 /* 2.12 (the owner: the tabs "מחקר שוק, דירוג, השוואה" to look right): every screen's tab row at the 44px the rest keeps */
 html body .pane>.pgrows.pgrows .chip.chip{min-height:44px!important}
+/* 18.12 (the owner: the trading board's calendar "שיהיה יפה", then "תקח את הלוח שנה מהאיור למעלה"): the month is the
+   band's calendar page: a violet top with two rings, the month's name and round arrows on it, a white page under it with
+   small rounded day squares; today mint, the chosen day ringed in violet, a day without trading amber and a short day ringed
+   in amber (the dot beside the number is gone, the square says it); the weekend faded. The chosen day and the coming days
+   are lavender cards with the date in a white badge */
+html body #calBox .calhead{position:relative;margin:22px 0 0;padding:10px 12px;border-radius:18px 18px 0 0;background:var(--v1);color:var(--on-accent)}
+html body #calBox .calhead::before,html body #calBox .calhead::after{content:"";position:absolute;top:-12px;width:9px;height:22px;border-radius:5px;background:var(--v2);box-shadow:0 0 0 3px var(--surface)}
+html body #calBox .calhead::before{inset-inline-start:24%} html body #calBox .calhead::after{inset-inline-end:24%}
+html body #calBox .calhead .cal-h{font-size:20px;margin:0;color:var(--on-accent)}
+html body #calBox .calhead button{width:44px;height:44px;border-radius:50%;border:0;background:color-mix(in oklab,var(--on-accent) 22%,transparent);color:var(--on-accent);font-size:20px;font-weight:600}
+html body #calBox .calgrid{margin-top:-12px!important;gap:6px;padding:10px;border:2px solid var(--line);border-top:0;border-radius:0 0 18px 18px;background:var(--surface);box-shadow:var(--shadow)}
+html body #calBox .calgrid .dc.dc{border:0!important;border-radius:9px!important;background:var(--line)!important;box-shadow:none!important;opacity:1!important;min-height:48px;padding:6px 2px 4px}
+html body #calBox .calgrid .dc.dc .dn{font-size:14px;font-weight:600}
+html body #calBox .calgrid .dc.dc.we{background:transparent!important;color:var(--muted)}
+html body #calBox .calgrid .dc.dc.sp-c{background:color-mix(in oklab,var(--warn-c) 30%,var(--surface))!important}
+html body #calBox .calgrid .dc.dc.sp-s{background:var(--surface)!important;box-shadow:inset 0 0 0 2px var(--warn-c)!important}
+html body #calBox .calgrid .dc.dc::after{content:none!important}
+html body #calBox .calgrid .dc.dc.today{background:color-mix(in oklab,var(--mint) 28%,var(--surface))!important} html body #calBox .calgrid .dc.dc.today .dn{color:var(--ink)!important}
+html body #calBox .calgrid .dc.dc[aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--v1)!important}
+html body #calBox .calgrid .dc.dc:hover{box-shadow:inset 0 0 0 1.5px var(--v1)!important}
+html body #calBox .calleg2 i{width:12px!important;height:12px!important;border-radius:4px!important;background:color-mix(in oklab,var(--warn-c) 30%,var(--surface))!important;border:0!important}
+html body #calBox .calleg2 i.lg-s{background:transparent!important;box-shadow:inset 0 0 0 2px var(--warn-c)}
+html body #calBox .calnow{border-radius:20px!important}
+html body #calBox .calday.calday{border:0!important;border-radius:16px!important;background:var(--accent-soft)!important;padding:12px 14px;margin-top:12px}
+html body #calBox .calday.calday>b:first-child{display:inline-block;margin-bottom:4px;padding:3px 10px;border-radius:999px;background:var(--surface);color:var(--accent-ink);font-weight:700}
+html body #calBox .cal-soon .soon-d{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px;align-items:center;max-width:none;width:auto;margin:0 0 8px;padding:10px;border:0;border-radius:16px;background:var(--accent-soft);box-shadow:none}
+html body #calBox .cal-soon .soon-d.now{box-shadow:inset 0 0 0 2px var(--accent)}
+html body #calBox .cal-soon .soon-day{margin:0;padding:8px 4px;border-radius:12px;background:var(--surface);text-align:center;font-weight:700;font-size:14px;color:var(--accent-ink)}
+html body #calBox .cal-hours{font-size:13.5px} html body #calBox .cal-hours bdi{white-space:nowrap}
 @media (min-width:760px){html body [data-pane="search"]>.pgrows.pgrows>.subtabs>.chip.chip{flex:1 1 0!important;justify-content:center;text-align:center}}   /* 7.12: on a phone equal widths cut "מניות במעקב"; there the row scrolls */
 /* 7.12 (the accessibility review of בקרה וסיכון and מחקר שוק) */
 #alerts details.ag[open] .agp{display:none}   /* the open group shows its items; the preview of them only repeats them */
@@ -10056,7 +10085,7 @@ function renderSoon(m){
   let dv=null; try{if(RS&&RS.companies&&m&&m.pos){const g=m.pos.reduce((t,p)=>{const y=(RS.companies[p.sym]||{}).dy; return t+(y>0?p.val*y/100:0)},0); if(g>0)dv=g}}catch(e){}
   if(!L.length){sec.hidden=true;return} sec.hidden=false;   // 4.11: nothing coming: no card (the dividends' year is in the plan)
   const today=ilDay(), IC={rep:'rep',ex:'div',pay:'div',dep:'dep',mkt:'mkt'};
-  const day=d=>d===today?'היום':d===isoAdd(today,1)?'מחר':`${HDAY[wdOf(d)]} ${dmy(d).slice(0,5)}`;
+  const day=d=>d===today?'היום':d===isoAdd(today,1)?'מחר':`${HDAY[wdOf(d)]} ${dmy(d).split('.').slice(0,2).join('.')}`;
   setH(box,L.length?L.map(x=>`<div class="soon-d${x.d===today?' now':''}"><b class="soon-day">${day(x.d)}</b><ul>${x.E.map(e=>`<li class="sk-${IC[e.k]}">${e.sym?`<button type="button" class="soon-e" data-gosec="${esc(e.sym)}">`:'<span class="soon-e">'}<i aria-hidden="true"></i><span>${esc(e.t)}${e.sym?` <b class="sym">${esc(lab(e.sym))}</b>`:''}${e.est?' <small>(משוער)</small>':''}${e.x?` <small>${esc(e.x)}</small>`:''}</span>${e.sym?'</button>':'</span>'}</li>`).join('')}</ul></div>`).join('')
     :'<p class="soon-none">אין דוחות, דיבידנדים או חגים בשבועיים הקרובים בניירות שלך.</p>');
   const el=$('soonDiv'); if(el){el.hidden=!dv; if(dv)el.innerHTML=`<span class="sd-ic" aria-hidden="true"></span>התיק מייצר כ-<b class="n">${ils(dv)}</b> בשנה מדיבידנדים, לפני מס (כ-<span class="n">${ils(dv/12)}</span> בחודש) <button type="button" class="hold-all" data-godiv="1">לפירוט ›</button>`}
@@ -10173,7 +10202,7 @@ function renderBento(m,A){
   if(!on)return;
   if(clean){try{ovSlides(m)}catch(e){console.error(e)} try{ovSlPf(m)}catch(e){console.error(e)} try{window.__ovSw&&window.__ovSw()}catch(e){}}
   // the coming two weeks: the first two events, how many more, and the dividends the portfolio pays in a year
-  let S=[]; try{S=soonEvents(new Date())}catch(e){} const today=ilDay(), dayW=d=>d===today?'היום':d===isoAdd(today,1)?'מחר':`${HDAY[wdOf(d)]} ${dmy(d).slice(0,5)}`;
+  let S=[]; try{S=soonEvents(new Date())}catch(e){} const today=ilDay(), dayW=d=>d===today?'היום':d===isoAdd(today,1)?'מחר':`${HDAY[wdOf(d)]} ${dmy(d).split('.').slice(0,2).join('.')}`;
   const ev=[]; for(const x of S)for(const e of x.E)if(ev.length<2)ev.push({d:x.d,e}); const nE=S.reduce((t,x)=>t+x.E.length,0);
   let dv=null; try{if(RS&&RS.companies){const g=m.pos.reduce((t,p)=>{const y=(RS.companies[p.sym]||{}).dy; return t+(y>0?p.val*y/100:0)},0); if(g>0)dv=g}}catch(e){}
   $('bSoon').hidden=!ev.length;   // 7.12: nothing coming, no tile (the dividends' year is in the plan, as on the wide screen)
@@ -11037,7 +11066,7 @@ function alRules(A){const el=$('alRules'); if(!el)return;
   setH(el,`<div class="dk-top"><b>${R.length===1?'חריגה אחת':R.length+' חריגות'}${R.some(a=>a[0]==='crit')?`, מהן ${R.filter(a=>a[0]==='crit').length} קריטיות`:''}</b><ol>${R.map(li).join('')}</ol></div>`)}
 function alSoon(){const el=$('alSoon'); if(!el)return; let L=[]; try{L=soonEvents(new Date())}catch(e){}
   if(!L.length){setH(el,'<p class="al-empty">אין דוחות, דיבידנדים, ימי הפקדה או חגים בשבועיים הקרובים בניירות שלך.</p>'); return}
-  const today=ilDay(), IC={rep:'rep',ex:'div',pay:'div',dep:'dep',mkt:'mkt'}, day=d=>d===today?'היום':d===isoAdd(today,1)?'מחר':`${HDAY[wdOf(d)]} ${dmy(d).slice(0,5)}`;
+  const today=ilDay(), IC={rep:'rep',ex:'div',pay:'div',dep:'dep',mkt:'mkt'}, day=d=>d===today?'היום':d===isoAdd(today,1)?'מחר':`${HDAY[wdOf(d)]} ${dmy(d).split('.').slice(0,2).join('.')}`;
   setH(el,L.map(x=>`<div class="soon-d${x.d===today?' now':''}"><b class="soon-day">${day(x.d)}</b><ul>${x.E.map(e=>`<li class="sk-${IC[e.k]}">${e.sym?`<button type="button" class="soon-e" data-gosec="${esc(e.sym)}">`:'<span class="soon-e">'}<i aria-hidden="true"></i><span>${esc(e.t)}${e.sym?` <b class="sym">${esc(lab(e.sym))}</b>`:''}${e.est?' <small>(משוער)</small>':''}${e.x?` <small>${bdiT(e.x)}</small>`:''}</span>${e.sym?'</button>':'</span>'}</li>`).join('')}</ul></div>`).join(''))}
 const DESK_REP=new Set();
 // ---- the portfolio assistant ("צ׳יקו", עוזר התיק): "נתח לי את התיק", the day summary and short questions ----
@@ -21040,7 +21069,7 @@ document.addEventListener('click',e=>{const t=e.target; if(!t.closest)return; if
 var TCALV='soon';
 function bdiT(s){return esc(s).replace(/(\d{1,2}:\d\d[–-]\d{1,2}:\d\d)/g,'<bdi dir="ltr">$1</bdi>')}
 function calSoonH(today){let L=[]; try{L=soonEvents(new Date())}catch(e){}
-  const T=mktDay(today), IC={rep:'rep',ex:'div',pay:'div',dep:'dep',mkt:'mkt'}, day=d=>d===today?'היום':d===isoAdd(today,1)?'מחר':`${HDAY[wdOf(d)]} ${dmy(d).slice(0,5)}`;
+  const T=mktDay(today), IC={rep:'rep',ex:'div',pay:'div',dep:'dep',mkt:'mkt'}, day=d=>d===today?'היום':d===isoAdd(today,1)?'מחר':`${HDAY[wdOf(d)]} ${dmy(d).split('.').slice(0,2).join('.')}`;
   const hours=`<p class="cal-hours"><b>היום:</b> ${mkLine('il',T.il)} · ${mkLine('us',T.us)}</p>`;
   if(!L.length)return hours+'<p class="al-empty">אין דוחות, דיבידנדים, חגים או ימים מקוצרים בשבועיים הקרובים.</p>';
   return hours+L.map(x=>`<div class="soon-d${x.d===today?' now':''}"><b class="soon-day">${day(x.d)}</b><ul>${x.E.map(e=>`<li class="sk-${IC[e.k]}">${e.sym?`<button type="button" class="soon-e" data-gosec="${esc(e.sym)}">`:'<span class="soon-e">'}<i aria-hidden="true"></i><span>${bdiT(e.t)}${e.sym?` <b class="sym">${esc(lab(e.sym))}</b>`:''}${e.est?' <small>(משוער)</small>':''}${e.x?` <small>${bdiT(e.x)}</small>`:''}</span>${e.sym?'</button>':'</span>'}</li>`).join('')}</ul></div>`).join('')}
@@ -22248,6 +22277,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.12',at:'2026-12-18',k:'change',t:'לוח מסחר: לוח שנה במראה חדש',d:'הימים הם אריחים סגולים רכים, היום מלא בסגול, יום בלי מסחר צבוע בכתום ויום מקוצר מוקף בכתום. החצים של החודש עגולים, והימים הקרובים הם כרטיסים עם התאריך בתג לבן. ובמחשב חזר ללוח יום מסחר מקוצר (כמו 24.12) שלא הופיע בו.',go:'cal'},
   {v:'2026-12-18.11',at:'2026-12-18',k:'change',t:'רשימת ענף במחקר שוק: נקייה יותר',d:'כל מניה בשורה אחת: השם בעברית כשיש, ואם לא, השם הקצר (Alphabet במקום Alphabet Inc. Class C Capital Stock), והסימול מתחת. שם הענף לא חוזר בכל שורה. הסינון והמיון מקופלים בשורה אחת שאומרת מה נבחר, ונפתחים בלחיצה.',go:'srch'},
   {v:'2026-12-18.10',at:'2026-12-18',k:'change',t:'התחזית אומרת מה היא מניחה',d:'בכרטיס "לאן התיק מגיע" כתוב עכשיו "לפני אינפלציה · זו הנחה, לא תחזית", והסכומים מעוגלים ומופיעים עם ≈. סכום של עוד 15 שנה לא ידוע עד השקל.',go:'goal'},
   {v:'2026-12-18.9',at:'2026-12-18',k:'change',t:'הענפים במחקר שוק: מלבנים כמו בראש המסכים',d:'כל ענף הוא מלבן סגול, אחד מתחת לשני, עם הציור שלו בצבעים שלו עד אמצע השם. "אין לך" מודגש. כשנכנסים לענף, אותו ציור מחכה בראש הרשימה שלו. בערב הם כחולים כהים.',go:'srch'},
