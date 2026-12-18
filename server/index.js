@@ -683,7 +683,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   // background, so a request never waits on more than its own file), and sent compressed when the browser accepts it.
   const ZC=new Map(), TYPES={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',json:'application/json; charset=utf-8',svg:'image/svg+xml',webmanifest:'application/manifest+json',txt:'text/plain; charset=utf-8'};
   const squeeze=(file,st,enc)=>{const key=file+'|'+enc, c=ZC.get(key); if(c&&c.mtime===st.mtimeMs&&c.size===st.size)return c.p;
-    const p=new Promise((ok,no)=>{const raw=fs.readFileSync(file); const done=(e,b)=>e?no(e):ok({body:b,etag:`"${enc}-${st.size.toString(16)}-${Math.floor(st.mtimeMs).toString(16)}"`});
+    const p=new Promise((ok,no)=>{const raw=fs.readFileSync(file); const done=(e,b)=>e?no(e):ok({body:b,etag:`"${enc}-${createHash('sha1').update(raw).digest('base64url').slice(0,22)}"`});
       if(enc==='br')zlib.brotliCompress(raw,{params:{[zlib.constants.BROTLI_PARAM_QUALITY]:9,[zlib.constants.BROTLI_PARAM_SIZE_HINT]:raw.length}},done); else zlib.gzip(raw,{level:9},done)});
     ZC.set(key,{mtime:st.mtimeMs,size:st.size,p}); p.catch(()=>ZC.delete(key)); return p};
   // 5.12 (speed): "/" without a session is the sign-in alone (site/gate.html, from the build), not the whole site (3 MB to
@@ -737,7 +737,13 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===path.resolve(process.argv[1
   if(!PERSIST)log('WARNING: no Railway Volume is attached to this service: the data is lost at every deploy');
   // 15.12 (the audit, P1-10): a promise nobody waited for that failed is written to the log, and the server goes on
   process.on('unhandledRejection',e=>log('unhandled rejection:',e&&e.stack||e));
-  app.listen(PORT,()=>log(`תיק צ׳יק listening on ${PORT}, data in ${dbFile}, ${store.users().length} user(s)`));
+  const server=app.listen(PORT,()=>log(`תיק צ׳יק listening on ${PORT}, data in ${dbFile}, ${store.users().length} user(s)`));
+  // 18.12 (the court, T-41): a deploy sends SIGTERM. Node, the container's first process, ignored it until the hard kill, in the
+  // middle of whatever was being saved. Now: no new connections, the requests in hand finish (5 seconds; the live streams are then
+  // cut, and the page joins the new server), the jobs stop, the database is closed
+  process.once('SIGTERM',()=>{log('SIGTERM: closing (no new requests; the ones in hand finish)'); try{app.locals.jobs&&app.locals.jobs.stop()}catch(e){}
+    const bye=()=>{try{store.close()}catch(e){} log('closed'); process.exit(0)}; server.close(bye); try{server.closeIdleConnections()}catch(e){}
+    setTimeout(()=>{try{server.closeAllConnections()}catch(e){}},5000).unref(); setTimeout(bye,9000).unref()});
   // 9.11 "יומן ביצועים": every run, every manual run and every new version, with alerts (server/admin/runs.js)
   runsSetup({push:pushTo,canSystem:u=>canMc(u,'system')});
   try{deployOnStart(store,{version:app.locals.verOf?app.locals.verOf():''})}catch(e){log('deploy log: '+e.message)}
