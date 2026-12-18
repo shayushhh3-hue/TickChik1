@@ -5762,3 +5762,29 @@ test('16.12 (the court, T-19): a new user\'s wizard offers "החשבון שלי"
       const o=await pg.evaluate(()=>[...document.getElementById('pickAcct').options].map(x=>x.textContent));
       assert.deepEqual(o,['החשבון שלי'],'a load with prompts '+prompts+': '+o); assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}
 });
+
+test('18.12 (the court, T-05): a save refused as made from an older version keeps the change as a draft, "שמור שוב" saves it; a 400 is said and the next save reaches the server',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const u=store.userByEmail('new@example.com'), P='data/users/'+u.id+'/plan', P0=store.getDoc(P);
+  const {ctx,pg}=await open(390,{who:'new'});
+  try{
+    await pg.evaluate(()=>{window.__same=1});
+    let next=null; await pg.route(/\/api\/db\/doc\?path=.*plan/,async(rt,rq)=>{if(rq.method()!=='PUT'||!next)return rt.fallback(); const [st,body]=next; next=null; await rt.fulfill({status:st,contentType:'application/json',body:JSON.stringify(body)})}); const once=(st,body)=>{next=[st,body]};
+    // 409: the draft stays, the page is not opened again, and "שמור שוב" saves it
+    await once(409,{error:{code:'conflict',message:'הנתונים השתנו במכשיר אחר'}});
+    await pg.evaluate(()=>window.__ux.pset('plan',{mark:'DRAFT-409'}).catch(()=>{}));
+    await pg.waitForFunction(()=>/השינוי שלך שמור כאן/.test(document.getElementById('toastMsg').textContent),null,{timeout:5000});
+    await pg.waitForTimeout(4000); assert.equal(await pg.evaluate(()=>window.__same),1,'the page was not opened again');
+    assert.match(await pg.evaluate(()=>localStorage.getItem('tr_draft_plan')),/DRAFT-409/);
+    assert.equal(await pg.textContent('#toastUndo'),'שמור שוב'); await pg.click('#toastUndo');
+    let d=null; for(let i=0;i<40&&!(d&&d.mark==='DRAFT-409');i++){await pg.waitForTimeout(250); d=store.getDoc(P).data}
+    assert.equal(d&&d.mark,'DRAFT-409','the draft reached the server'); assert.equal(await pg.evaluate(()=>localStorage.getItem('tr_draft_plan')),null);
+    // 400: said, and the next save is not kept in this browser only
+    await once(400,{error:{code:'invalid_argument',message:'bad'}});
+    await pg.evaluate(()=>window.__ux.pset('plan',{mark:'REFUSED'}).catch(()=>{}));
+    await pg.waitForFunction(()=>/לא נשמר: השרת דחה/.test(document.getElementById('toastMsg').textContent),null,{timeout:5000});
+    await pg.evaluate(()=>window.__ux.pset('plan',{mark:'AFTER-400'}).catch(()=>{}));
+    for(let i=0;i<40&&store.getDoc(P).data.mark!=='AFTER-400';i++)await pg.waitForTimeout(250);
+    assert.equal(store.getDoc(P).data.mark,'AFTER-400','the save after a 400 reached the server'); assert.deepEqual(pg.errs,[]);
+  }finally{await ctx.close(); if(P0.exists)store.setDoc(P,P0.data,{silent:true}); else store.deleteDoc(P)}
+});

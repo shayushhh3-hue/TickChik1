@@ -13848,11 +13848,15 @@ let PSET_SAID=0;
 async function pset(name,data){
   if(LOCAL){lsSet(name,data);return}
   try{await db.doc(PATHS[name]).set(data)}
-  catch(e){if(!OWNER&&e&&e.code==='invalid_argument'){LOCAL=true;lsSet(name,data);whoNote();return}
+  catch(e){
+    // 18.12 (the court, T-05): a refused save (400) was turned into this browser's storage for the rest of the visit, silently; now it is said
+    if(e&&e.code==='invalid_argument'){try{rtSay('לא נשמר: השרת דחה את השמירה ('+(e.message||e.status||'')+'). נסה שוב')}catch(x){}}
     // 15.12 (the audit, P1-1, P1-9): a save that failed is said, whatever the caller does with the error (once in 20 seconds)
     if(e&&e.code!=='conflict'&&e.code!=='invalid_argument'&&Date.now()-PSET_SAID>20000){PSET_SAID=Date.now(); try{rtSay('השמירה לא הצליחה. בדוק את החיבור ונסה שוב')}catch(x){}}
     // the server refused a save made from an older version: say so and open the page again on what is saved now
-    if(e&&e.code==='conflict'){try{rtSay('הנתונים השתנו במכשיר אחר. הדף נטען מחדש, והשינוי האחרון לא נשמר')}catch(x){} setTimeout(()=>location.reload(),3500)}
+    // 18.12 (the court, T-05): it was said and the page opened again, and the change was lost. The change is kept here as a draft,
+    // the screen shows what is saved now (the runtime reads it again), and "שמור שוב" puts the draft over it
+    if(e&&e.code==='conflict'){const k='draft_'+name; lsSet(k,data); try{offerUndo('לא נשמר: הנתונים השתנו במכשיר אחר. השינוי שלך שמור כאן',async()=>{const d=lsGet(k); if(!d)return; try{try{await db.doc(PATHS[name]).get()}catch(x){} await pset(name,d); localStorage.removeItem('tr_'+k); rtSay('נשמר')}catch(x){}},120000,'שמור שוב',true)}catch(x){}}
     throw e}
 }
 // Prices: the shared quotes, plus the statement price for a security the quotes do not cover yet.
@@ -22179,6 +22183,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.2',at:'2026-12-18',k:'fix',t:'שמירה שנדחתה לא מוחקת את השינוי',d:'כשהנתונים השתנו במכשיר אחר, השינוי שלך נשמר כאן ומופיע כפתור "שמור שוב", במקום שהדף ייטען מחדש והשינוי ייעלם. ושמירה שהשרת דחה נאמרת, ולא עוברת בשקט לשמירה בדפדפן בלבד.',go:'plan'},
   {v:'2026-12-18.1',at:'2026-12-18',k:'add',t:'ציור גם בלוח המסחר, במעקב ובמה קורה בתיק',d:'בראש "לוח מסחר" לוח חודשי, שעון של שעות המסחר ושבוע נרות עם יום בלי מסחר; בראש "מניות במעקב" משקפת, רשימה עם כוכבים ותג מחיר; בראש "מה קורה בתיק" קו דופק, חץ למעלה וחץ למטה ובועה של "למה".',go:'cal'},
   {v:'2026-12-16.31',at:'2026-12-16',k:'fix',t:'חשבון חדש: "החשבון שלי" גם בבחירת ניירות',d:'למי שעוד אין תיק, ברשימה "החשבון שבו הניירות" הופיעו לפעמים "אקסלנס" ו"בלינק". עכשיו מופיע "החשבון שלי".',go:'pick'},
   {v:'2026-12-16.30',at:'2026-12-16',k:'change',t:'מדד הבריאות: שאלה בלי דחיפה',d:'השאלה המוכנה לצ׳יקו ליד מדד הבריאות שואלת רק מה מוריד אותו, בלי "מה אפשר לעשות כדי להעלות אותו".',go:'health'},
@@ -22569,7 +22574,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 function sideMore(){const s=document.querySelector('.hero .side'), b=$('sideMore'); if(!s||!b)return; const open=UXK('tr_side')==='open';
   s.classList.toggle('lessm',!open); b.setAttribute('aria-expanded',String(open)); b.textContent=open?'פחות נתונים':'עוד נתונים'}
 document.addEventListener('click',ev=>{if(ev.target.closest&&ev.target.closest('#sideMore')){UXS('tr_side',UXK('tr_side')==='open'?'less':'open'); sideMore()}});
-window.__ux={use:()=>({days:USE&&USE.days,ready:USE_READY}),useSave:()=>{USE_DIRTY=true;return useSave()},facts:()=>{try{const F=anaFactsAI(anaFacts(),[],[]); return {benchmark:F.benchmark,tax:F.tax_if_sold_today,news:F.news}}catch(e){return {err:String(e&&e.message||e)}}},bench:()=>benchCompare(mAllNow()),tax:()=>taxNow(mAllNow()),trust:()=>pxTrust(mAllNow()),check:()=>selfCheck(mAllNow()),find:goFind,go:id=>goTo(GO.find(x=>x.id===id)),news:newsOpen,tour:tourStart,todo:()=>{const m=mAllNow(); return todoOf(m,alertsOf(m),pxTrust(m)).map(x=>({sev:x.sev,cat:x.cat}))}};
+window.__ux={use:()=>({days:USE&&USE.days,ready:USE_READY}),pset:(n,d)=>pset(n,d),useSave:()=>{USE_DIRTY=true;return useSave()},facts:()=>{try{const F=anaFactsAI(anaFacts(),[],[]); return {benchmark:F.benchmark,tax:F.tax_if_sold_today,news:F.news}}catch(e){return {err:String(e&&e.message||e)}}},bench:()=>benchCompare(mAllNow()),tax:()=>taxNow(mAllNow()),trust:()=>pxTrust(mAllNow()),check:()=>selfCheck(mAllNow()),find:goFind,go:id=>goTo(GO.find(x=>x.id===id)),news:newsOpen,tour:tourStart,todo:()=>{const m=mAllNow(); return todoOf(m,alertsOf(m),pxTrust(m)).map(x=>({sev:x.sev,cat:x.cat}))}};
 // ---- ux:end ----
 try{navBoot()}catch(e){}
 try{srchBoot()}catch(e){}
