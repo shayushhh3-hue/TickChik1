@@ -10992,7 +10992,7 @@ function todayH(m,A,o={}){if(!m||!m.pos||!m.pos.length)return '';
   const L=[], row=(k,t,b,go,ic)=>L.push({k,t,b,go:go||'',ic:ic||''});
   // since the last visit (two days or more): the change of the value, no more words
   try{if(VISIT_PREV&&DY&&DY.points){const today=ilDay(), days=Math.round((new Date(today)-new Date(VISIT_PREV))/864e5), key=Object.keys(DY.points).filter(k=>k<=VISIT_PREV&&DY.points[k]&&DY.points[k].v>0).sort().pop();
-    if(days>=2&&key){const v0=DY.points[key].v, dv=m.total-v0; if(Math.abs(dv)>=1)row('since',`מאז ${dmy(key).slice(0,5)}`,`${nn(sgn(dv),dv>=0?'up':'down')} <span class="tdl-s">(${spct(v0?dv/v0*100:0,1)})</span>`,' data-tab="history"','clock')}}}catch(e){}
+    if(days>=2&&key){const v0=DY.points[key].v, dv=m.total-v0; if(Math.abs(dv)>=1)row('since',`מאז ${dmy(key)}`,`${nn(sgn(dv),dv>=0?'up':'down')} <span class="tdl-s">(${spct(v0?dv/v0*100:0,1)})</span>`,' data-tab="history"','clock')}}}catch(e){}
   // the coming week: the first day with a report, a dividend or a closed market in the portfolio's securities
   try{const today=ilDay(), D=soonEvents(new Date()).find(x=>x.d>=today&&x.d<=isoAdd(today,7));
     if(D){const dw=D.d===today?'היום':D.d===isoAdd(today,1)?'מחר':`יום ${HDAY[wdOf(D.d)]}`, E=D.E.slice(0,2);
@@ -21858,7 +21858,7 @@ let USE_IO=null;
 const EVQ={nav:{},dwell:{}}; let EV_T=null, EV_AT=Date.now(), EV_TAB=null;
 // 18.12 (the court, T-29): an error on a screen goes to the server's log with the next send: the message and the screen,
 // never a sum or a symbol (the server strips digits and tickers again). At most five a minute
-function jsErr(e){try{const q=window.__jserr||(window.__jserr=[]), x={s:String(document.body.dataset.page||'').slice(0,24),m:String(e&&e.message||e).replace(/[0-9][0-9.,]*/g,'#').slice(0,120)}, k=x.s+'|'+x.m, seen=window.__jsseen||(window.__jsseen=new Set()); if(seen.has(k))return; seen.add(k); if(q.length<5)q.push(x); if(!EV_T)EV_T=setTimeout(evSend,60000)}catch(x){}}
+function jsErr(e){try{const q=window.__jserr||(window.__jserr=[]), x={s:String(document.body.dataset.page||'').slice(0,24),m:String(e&&e.message||e).replace(/[0-9][0-9.,]*/g,'#').slice(0,120)}, k=x.s+'|'+x.m, seen=window.__jsseen||(window.__jsseen=new Set()); if(seen.has(k)||/^ResizeObserver loop/.test(x.m))return;   /* the browser's own harmless notice */ seen.add(k); if(q.length<5)q.push(x); if(!EV_T)EV_T=setTimeout(evSend,60000)}catch(x){}}
 window.addEventListener('error',ev=>jsErr(ev.error||ev.message)); window.addEventListener('unhandledrejection',ev=>jsErr(ev.reason));
 function evNav(from,to){const now=Date.now(); if(EV_TAB&&document.visibilityState!=='hidden')EVQ.dwell[EV_TAB]=(EVQ.dwell[EV_TAB]||0)+Math.min(1800,Math.round((now-EV_AT)/1000));
   if(from&&to&&from!==to)EVQ.nav[from+'>'+to]=(EVQ.nav[from+'>'+to]||0)+1; EV_TAB=to; EV_AT=now; if(!EV_T)EV_T=setTimeout(evSend,60000)}
