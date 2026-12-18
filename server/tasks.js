@@ -30,6 +30,14 @@ export async function nightlyTask(store,{log,maxSeries=160,pull=true}={}){
     if(errs.length)log('page errors:',errs.slice(0,3).join(' | '));
     log(`daily point: ${await applyWrites(store,writes,p=>p==='history/daily')} write(s)`);
   }else log('no portfolio or quotes yet; the daily point waits');
+  // 18.12 (the court, T-15): every other account gets its day's point too, by the same page on its own documents, so a
+  // month has its days without the person signing in. Only its own daily is written; the store merges by the day's key
+  {let n=0, users=0; for(const u of store.users()){if(u.role==='owner')continue;
+    try{const d=partnerDocs(store,u), dp=`data/users/${u.id}/daily`; if(!d[`data/users/${u.id}/portfolio`]||!d['quotes/latest'])continue;
+      const {writes}=await withPage(d,{uid:u.id,email:u.email,owner:false,u},async pg=>{await pg.evaluate(()=>document.getElementById('tab_history').click());await pg.waitForTimeout(2500);return true});
+      const w=await applyWrites(store,writes,p=>p===dp); n+=w; if(w)users++}
+    catch(e){log(`daily point (${u.id}) failed: ${e&&e.message||e}`)}}
+    log(`daily point: ${n} write(s) for ${users} other account(s)`)}
   if(!pull){log('close series: paused (PULL_OFF)'); return}   // 6.12: the daily point is the server's own; the series are pulled
   // 25.10: everybody's holdings (the owner's and the guests'), funds and index trackers too: the control tab's "moves
   // together" and "shakes the portfolio" need a series for every one of them
