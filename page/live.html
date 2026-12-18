@@ -2474,6 +2474,10 @@ html[data-theme="dark"] #pgIc{opacity:.3}
 @media (min-width:1100px){#pgIc{inset-inline-end:28px;width:240px}}   /* 26.11 (the owner: "bigger, more prominent") */
 html[data-bg="none"] #pgBg,html.a11y-hc #pgBg,html:not([data-bg="page"]) #pgIc,html.a11y-hc #pgIc{display:none}
 @media (prefers-contrast:more),(forced-colors:active),print{#pgBg,#pgIc,.scr-emb{display:none}}
+/* 18.12 (the court, T-43): in forced colours the chosen tab or chip lost its only mark, the background; a system-colour frame says it */
+@media (forced-colors:active){[aria-pressed="true"],[aria-current]:not([aria-current="false"]),[aria-selected="true"]{outline:3px solid Highlight!important;outline-offset:-3px}}
+/* 18.12 (the court, T-44): the footer, with "לא המלצה", sits over the drawing behind the cards: the darker grey keeps it 4.5:1 there too */
+.foot{color:var(--ink2)}
 /* 2.12 (the audit): every control at least 44px (the owner's rule); tabs that do not fit fade at their end */
 html body .pill-nav button,html body .hccy .chip{min-height:44px}
 html body .wtop .eye{min-width:44px;min-height:44px}
@@ -7809,6 +7813,8 @@ const spct=(x,d=1)=>{const a=Math.abs(x).toFixed(d); return LRM+(+a===0?'':(x>=0
 const hm=iso=>{const d=new Date(iso);return isNaN(d)?'':String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const ago=iso=>{const m=Math.max(0,Math.round((Date.now()-new Date(iso))/6e4)), h=Math.round(m/60), d=Math.round(m/1440);return m<1?'עכשיו':m<60?(m===1?'לפני דקה':`לפני ${m} דקות`):m<1440?(h===1?'לפני שעה':h===2?'לפני שעתיים':`לפני ${h} שעות`):d===1?'אתמול':d===2?'לפני יומיים':`לפני ${d} ימים`};   // 1.12: "לפני 1 דקות"
 // day.month; a date from another year also carries the year (12.10.25), so last year's data never reads as this year's
+// 18.12 (the court, T-45): a screen reader hears "עלייה" or "ירידה", not "black up-pointing triangle"; ar0 where a sign follows anyway
+const arw=up=>`<span aria-hidden="true">${up?'▲':'▼'} </span><span class="vh">${up?'עלייה ':'ירידה '}</span>`, ar0=v=>v>0?'<span aria-hidden="true">▲ </span>':v<0?'<span aria-hidden="true">▼ </span>':'';
 const dmy=iso=>{if(!iso)return'';const d=new Date(iso);if(isNaN(d))return'';const y=d.getFullYear();return d.getDate()+'.'+(d.getMonth()+1)+(y!==new Date().getFullYear()?'.'+String(y).slice(2):'')};
 const dmyy=iso=>{if(!iso)return'';const d=new Date(iso);return isNaN(d)?'':d.getDate()+'.'+(d.getMonth()+1)+'.'+String(d.getFullYear()).slice(2)};
 
@@ -8444,7 +8450,7 @@ function ovSlides(m){const a=$('ovSlMix'), b=$('ovSlSt'); if(!a||!b)return; OVPI
     setH(a,`<span class="os-h"><b>פיזור</b><span>ממה התיק מורכב</span></span><svg class="hpie-svg os-pie${OVPIE_SEL?' sel':''}" viewBox="-8 -8 216 216" aria-hidden="true" focusable="false">${hpieSvgH(I.items,I.tot,OVPIE_SEL)}</svg><span class="os-l">${top.map(it=>`<button type="button" class="os-i" data-hpie="${esc(it.key)}" aria-pressed="${OVPIE_SEL===it.key}"><i style="background:${it.col}" aria-hidden="true"></i><span class="hp-n" dir="auto">${esc(it.name)}</span><span class="n">${pct(it.f*100)}</span></button>`).join('')}</span>${grp}<span class="os-f">${more>0?`<span class="os-m">ועוד ${more}</span>`:'<span></span>'}<button type="button" class="os-go">לפיזור המלא ‹</button></span>`);
     if(fk){const x=[...a.querySelectorAll('button[data-hpie]')].find(e=>e.dataset.hpie===fk); if(x&&x!==document.activeElement)try{x.focus({preventScroll:true})}catch(e){}}}
   let W=null; try{W=whyMove(m,Q,P,S.rules||{})}catch(e){} b.hidden=!W; if(!W)return;
-  const ar=v=>v>0?'▲ ':v<0?'▼ ':'', mA=(v,a)=>`<span class="n os-ils ${v>=0?'up':'down'}">${a?ar(v):''}${sgn(v)}</span>`, pA=v=>`<span class="n ${v>=0?'up':'down'}">${ar(v)}${esc(spct(v,2))}</span>`;
+  const ar=v=>v>0?'<span aria-hidden="true">▲ </span>':v<0?'<span aria-hidden="true">▼ </span>':'', mA=(v,a)=>`<span class="n os-ils ${v>=0?'up':'down'}">${a?ar(v):''}${sgn(v)}</span>`, pA=v=>`<span class="n ${v>=0?'up':'down'}">${ar(v)}${esc(spct(v,2))}</span>`;
   const it=W.items.slice(0,5), mx=Math.max(...it.map(i=>Math.abs(i.ils)))||1; let B={none:true}; try{B=stateBench(m,Q)}catch(e){}
   // 7.12 (the owner: "ב- מה קורה בתיק... גם תוסיף במלבן שלו למטה עוד דברים"): how many rose and fell, the dollar, and the
   // last week and month without deposits (periodMove, as the full screen's "שבוע" and "חודש"; left out when the deposits
@@ -8628,7 +8634,7 @@ function render0(){
   try{renderHealth(m)}catch(e){jsErr(e)}
   try{renderIdx()}catch(e){jsErr(e)}
   {const w=$('kWhy'); if(w)w.hidden=!(!mH.fund&&!mH.stock&&m.hasDay&&m.dayPct!=null&&Math.abs(m.dayPct)>=WHY_FLAT)}
-  const de=$('kDay'); de.textContent=mH.hasDay?(mH.dayIls>=0?'▲ ':'▼ ')+(HC==='usd'?dlr(Math.abs(mH.dayIls-(mH.dayFx||0))/fxV):ils(Math.abs(mH.dayIls))):'—'; de.className='v '+(mH.hasDay?(mH.dayIls>=0?'up':'down'):''); $('kDayD').textContent=mH.hasDay?`${spct(mH.dayPct,2)} ${dayShortW()}`+(HC==='usd'?' · '+sgn(mH.dayIls):HC==='both'?' · '+sgnDlr(mH.dayIls/fxV):''):''; $('hero').dataset.d=mH.hasDay?(mH.dayIls>=0?'up':'down'):''; try{dayMkt(mH)}catch(e){jsErr(e)}
+  const de=$('kDay'); de.innerHTML=mH.hasDay?ar0(mH.dayIls>=0?1:-1)+(HC==='usd'?dlr(Math.abs(mH.dayIls-(mH.dayFx||0))/fxV):ils(Math.abs(mH.dayIls))):'—'; de.className='v '+(mH.hasDay?(mH.dayIls>=0?'up':'down'):''); $('kDayD').textContent=mH.hasDay?`${spct(mH.dayPct,2)} ${dayShortW()}`+(HC==='usd'?' · '+sgn(mH.dayIls):HC==='both'?' · '+sgnDlr(mH.dayIls/fxV):''):''; $('hero').dataset.d=mH.hasDay?(mH.dayIls>=0?'up':'down'):''; try{dayMkt(mH)}catch(e){jsErr(e)}
   try{const pl=$('kDayPill'), dw=$('kDayW'); if(pl){pl.textContent=mH.hasDay?`${de.textContent} · ${spct(mH.dayPct,2)}`:''; pl.className='dpill '+(mH.hasDay?(mH.dayIls>=0?'up':'down'):'')} if(dw)dw.textContent=mH.hasDay?dayShortW():''}catch(e){jsErr(e)}
   const pe=$('kPnl'), uP=DU&&DU.cost>0?{d:DU.val-DU.cost,pct:(DU.val-DU.cost)/DU.cost*100,ap:DU.est?'≈':''}:null;
   const RZ=HC==='usd'||mH.fund||mH.stock?0:realizedView();   // 24.11 (the owner): what the sales realized stays in the profit
@@ -8683,7 +8689,7 @@ function render0(){
   const nCrit=A.filter(a=>a[0]==='crit').length, nWarn=A.filter(a=>a[0]==='warn').length, ks=$('kStatus');
   ks.hidden=true; ks.className='status'+(nCrit?' crit':nWarn?' warn':''); ks.innerHTML=niH(nCrit?'err':nWarn?'warn':'ok')+'<span>'+esc(nCrit?cntH(nCrit,'חריגה אחת','חריגות')+(nWarn?' · '+nWarn+' לבדיקה':''):nWarn?cntH(nWarn,'נושא אחד','נושאים')+' לבדיקה':'הכול תקין · אין פעולה נדרשת')+'</span>';
   // 11.11 (the owner): a change that rounds to 0.00% has no arrow and no colour (it was "▼ 0.00%" in red)
-  const chg=p=>Math.abs(p.dayPct)<0.005?`<span class="n">0.00%</span>`:`<span class="n ${p.dayPct>=0?'up':'down'}">${p.dayPct>=0?'▲':'▼'} ${Math.abs(p.dayPct).toFixed(2)}%</span>`;
+  const chg=p=>Math.abs(p.dayPct)<0.005?`<span class="n">0.00%</span>`:`<span class="n ${p.dayPct>=0?'up':'down'}">${arw(p.dayPct>=0)}${Math.abs(p.dayPct).toFixed(2)}%</span>`;
   const mv=mH.pos.filter(p=>p.dayPct!=null).sort((a,b)=>b.dayPct-a.dayPct), best=mv[0]&&mv[0].dayPct>0?mv[0]:null, worst=mv.length&&mv[mv.length-1].dayPct<0?mv[mv.length-1]:null;
   const mvNo=(up)=>mv.length?(mH.fund?(up?'אף קרן לא עלתה היום':'אף קרן לא ירדה היום'):mH.stock?(up?'אף מניה לא עלתה היום':'אף מניה לא ירדה היום'):(up?'אף נייר לא עלה היום':'אף נייר לא ירד היום')):'אין עדיין שינוי יומי';
   // 6.11: the tiles say the day their figures are of ("היום" read in the morning about the US close of the day before)
@@ -8909,7 +8915,7 @@ document.addEventListener('change',ev=>{const t=ev.target; if(!t||t.id!=='inPlan
 function hplCell(p,pl){if(!(p.cost>0)||!pl||!isFinite(pl.pct))return '<td class="hpl"><span class="hpl-t nc">אין עלות</span></td>';
   return '<td class="hpl">'+hplBar(pl)+'</td>'}
 function hplBar(pl){const up=pl.pct>=0, w=(Math.min(40,Math.abs(pl.pct))/40*50).toFixed(1);
-  return '<span class="hpl-b" aria-hidden="true"><i class="'+(up?'up':'down')+'" style="width:'+w+'%"></i></span><span class="hpl-t '+(up?'up':'down')+'"><span class="n">'+(up?'▲':'▼')+' '+spct(pl.pct,1)+'</span> מהעלות</span>'}
+  return '<span class="hpl-b" aria-hidden="true"><i class="'+(up?'up':'down')+'" style="width:'+w+'%"></i></span><span class="hpl-t '+(up?'up':'down')+'"><span class="n">'+ar0(up?1:-1)+spct(pl.pct,1)+'</span> מהעלות</span>'}
 function renderPlan(mAll){
   const st=planState(mAll), B=TM(), fee=+S.minFeeIls||0, dis=canWrite?'':' disabled';
   const act=PL.items.filter(i=>i.status!=='skip'), done=act.filter(i=>i.status==='done').length;
@@ -9906,7 +9912,7 @@ function renderState(){
     // 17.11 (proposal 15): each security a bar as long as its share of the move, its sum and its change written beside it;
     // the groups as tiles (the three that moved most, the rest together)
     const top5=items.slice(0,5), mx=Math.max(...top5.map(i=>Math.abs(i.ils)))||1, G=Object.values(gs).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)), gr=G.slice(3);
-    const GT=[...G.slice(0,3).map(g=>[g.n,g.v]),...(gr.length?[[gr.length===1?gr[0].n:'שאר הקבוצות',gr.reduce((t,g)=>t+g.v,0)]]:[])], mA=v=>`<span class="n ${v>=0?'up':'down'}">${v>0?'▲ ':v<0?'▼ ':''}${sgn(v)}</span>`;
+    const GT=[...G.slice(0,3).map(g=>[g.n,g.v]),...(gr.length?[[gr.length===1?gr[0].n:'שאר הקבוצות',gr.reduce((t,g)=>t+g.v,0)]]:[])], mA=v=>`<span class="n ${v>=0?'up':'down'}">${ar0(v)}${sgn(v)}</span>`;
     return stSec('calc','מי הזיז את התיק',`<ul class="st-mv">${top5.map(i=>`<li>${logoHtml(i.sym)}<b class="sym">${esc(lab(i.sym))}</b><span class="n mv-p ${i.pct>=0?'up':'down'}">${esc(spct(i.pct,2))}</span><span class="mv-b" aria-hidden="true"><i class="${i.ils>=0?'up':'down'}" style="width:${Math.max(4,Math.abs(i.ils)/mx*100).toFixed(1)}%"></i></span>${mA(i.ils)}</li>`).join('')}</ul>
       <h4 class="st-gh">לפי קבוצות</h4><div class="st-gt">${GT.map(([n,v])=>`<div class="st-g"><span>${esc(n)}</span>${mA(v)}</div>`).join('')}</div><p class="st-tot">סך מהמחירים: ${money(tot)}${SPER==='day'&&fxW?` · שער הדולר: ${money(fxD)} · יחד: ${money(tot+fxD)}`:''}.</p>
       ${miss.length?`<p class="note">לא נכללו (אין מחיר לתחילת התקופה): ${esc(miss.map(lab).join(', '))}.</p>`:''}${SPER!=='day'?'<p class="note">כל נייר נמדד בכמות של היום; דולרים לפי השער של היום.</p>':''}`)},'מי הזיז את התיק');
@@ -9957,7 +9963,7 @@ function renderState(){
   // period, why in one sentence, and the market beside it (from the same numbers as "תמונת מצב" and "השוק", which stay
   // in the page hidden on the phone); then who moved it; the other parts fold into rows under "עוד בדף הזה"
   const PH=(()=>{try{return matchMedia('(max-width:759px)').matches}catch(e){return false}})();
-  const ans=PH?stTry(()=>{const ar=v=>v>0?'▲ ':v<0?'▼ ':'', mA=v=>`<span class="n ${v>=0?'up':'down'}">${ar(v)}${sgn(v)}</span>`, pA=v=>`<span class="n ${v>=0?'up':'down'}">${ar(v)}${esc(spct(v,2))}</span>`;
+  const ans=PH?stTry(()=>{const ar=v=>v>0?'<span aria-hidden="true">▲ </span>':v<0?'<span aria-hidden="true">▼ </span>':'', mA=v=>`<span class="n ${v>=0?'up':'down'}">${ar(v)}${sgn(v)}</span>`, pA=v=>`<span class="n ${v>=0?'up':'down'}">${ar(v)}${esc(spct(v,2))}</span>`;
     const PL={day:'יום המסחר האחרון',week:'השבוע האחרון',month:'החודש האחרון',peak:'מהשיא'}; let v='—'; const L=[];
     if(SPER==='day'){if(W.has){v=mA(W.ils); L.push(`${esc(dayWord())} התיק ${W.ils>=0?'עלה':'ירד'} ב-${esc(pct(Math.abs(W.pct),2))}, בלי הפקדות${fxW}.`)} else L.push('אין שינוי יומי: חסרים מחירי סגירה קודמים.');
       const B=stateBench(m,Q); L.push(B.none?'השוק: אין כרגע נתוני מדד.':'השוק: '+[B.us?`${esc(B.us.name)} ${pA(B.us.pct)}`:'',B.il?`${esc(B.il.name)} ${pA(B.il.pct)}`:'',B.blend!=null?`לפי המשקלים שלך ${pA(B.blend)}`:''].filter(Boolean).join(' · '))}
@@ -10073,7 +10079,7 @@ function renderKinds(m,both){
   const dch=f=>{if(!m.hasDay)return null; const L=m.pos.filter(p=>p.dayPct!=null&&f(p)); if(!L.length)return null; const v=L.reduce((t,p)=>t+p.val,0), d=L.reduce((t,p)=>t+(p.dayIls||0),0); return v-d>0?d/(v-d)*100:null};
   const DCH={stock:dch(p=>!isF(p.sym)),fund:dch(p=>isF(p.sym))};
   const tile=(k,lab,v,bc,kv)=>{const w=T?v/T*100:0, dc=DCH[k], press=kv?` aria-pressed="${KV===kv}" data-kv="${kv}" title="${kv==='stock'?'רק המניות':'רק הקרנות'}: השווי, השינוי היומי והרווח שלהן"`:'';
-    return `<${kv?'button type="button"':'div'} class="kt" data-k="${k}"${press}><span class="kt-k">${lab}</span><span class="kt-v">${money(v)}</span><span class="kt-p"><span>${pct(w,1)}</span>${dc!=null?`<span class="kt-d ${dc>=0?'up':'down'}" title="השינוי ${esc(dayLab())}">${dc>=0?'▲':'▼'}${Math.abs(dc).toFixed(2)}%</span>`:''}</span><i class="kt-bar" style="--w:${Math.min(100,w).toFixed(1)}%;--bc:${bc}" aria-hidden="true"></i></${kv?'button':'div'}>`};
+    return `<${kv?'button type="button"':'div'} class="kt" data-k="${k}"${press}><span class="kt-k">${lab}</span><span class="kt-v">${money(v)}</span><span class="kt-p"><span>${pct(w,1)}</span>${dc!=null?`<span class="kt-d ${dc>=0?'up':'down'}" title="השינוי ${esc(dayLab())}">${arw(dc>=0)}${Math.abs(dc).toFixed(2)}%</span>`:''}</span><i class="kt-bar" style="--w:${Math.min(100,w).toFixed(1)}%;--bc:${bc}" aria-hidden="true"></i></${kv?'button':'div'}>`};
   // 5.11: a tile of nothing (no cash, or a portfolio of shares only) is left out instead of "₪0 · 0.0%"
   const L=[sv>0?tile('stock','מניות',sv,'#2DD4BF',both?'stock':null):'',fv>0?tile('fund','קרנות',fv,'#7C3AED',both?'fund':null):'',(m.cash||0)>=1?tile('cash','מזומן',m.cash,'#A1A1AA',null):''].filter(Boolean);
   if(uv>0&&T&&uv/T>0.02&&uv/T<0.98)L.push(tile('usd','בדולרים',uv,'#6366F1',null));
@@ -10380,12 +10386,12 @@ function wRead(i){
     const dep=a.dep!=null&&z.dep!=null?z.dep-a.dep:null;
     // 30.11: with deposits known, the change shown is without them, and said so (a deposit is money put in, not growth)
     const g=dep!=null?ch-dep:ch;   // 16.12 (the audit; the owner: one main profit figure): a line about the chart, in the text's colour and without a percent, so the card's one coloured profit is "רווח מול עלות"
-    el.innerHTML=`${rg}: <b>${g>=0?'▲':'▼'} <span class="n">${ils(Math.abs(g))}</span></b>`+(dep!=null&&Math.abs(dep)>=1?` מעבר להפקדות<span class="wr-dp"><span class="wr-sep"> · </span>${dep>0?'הפקדת':'משכת'} <span class="n">${ils(Math.abs(dep))}</span> בתקופה</span>`:'');return}
+    el.innerHTML=`${rg}: <b>${arw(g>=0)}<span class="n">${ils(Math.abs(g))}</span></b>`+(dep!=null&&Math.abs(dep)>=1?` מעבר להפקדות<span class="wr-dp"><span class="wr-sep"> · </span>${dep>0?'הפקדת':'משכת'} <span class="n">${ils(Math.abs(dep))}</span> בתקופה</span>`:'');return}
   const p=P0[i], px=WCP.x(p.t), py=WCP.y(p.v); $('wChCl').setAttribute('x1',px); $('wChCl').setAttribute('x2',px); $('wChCd').setAttribute('cx',px); $('wChCd').setAttribute('cy',py);
   {const t=$('wChTt'), b=$('wChTb'); if(t&&b){t.textContent=`${wLab(p)}  ·  ${ils(p.v)}`; const w=(t.getComputedTextLength?t.getComputedTextLength():t.textContent.length*6.5)+18, bx=Math.max(WCP.L,Math.min(WCP.W-WCP.R-w,px-w/2)), by=py-34>WCP.T?py-34:py+14;
     b.setAttribute('x',bx); b.setAttribute('y',by); b.setAttribute('width',w); t.setAttribute('x',bx+w/2); t.setAttribute('y',by+11)}}
   const dp=p.dep!=null&&z.dep!=null?z.dep-p.dep:null, ch=z.v-p.v-(dp||0);   // 16.12 (the court, T-11): a deposit is not growth; in the text's colour, as the line about the whole range
-  el.innerHTML=`${esc(wLab(p))}: <b class="n">${ils(p.v)}</b>`+(i<P0.length-1?` · מאז <b>${ch>=0?'▲':'▼'} <span class="n">${ils(Math.abs(ch))}</span></b>${dp!=null&&Math.abs(dp)>=1?' מעבר להפקדות':''}`:'');
+  el.innerHTML=`${esc(wLab(p))}: <b class="n">${ils(p.v)}</b>`+(i<P0.length-1?` · מאז <b>${arw(ch>=0)}<span class="n">${ils(Math.abs(ch))}</span></b>${dp!=null&&Math.abs(dp)>=1?' מעבר להפקדות':''}`:'');
 }
 function wAt(ev){if(!WCP)return; const svg=$('wChS'), r=svg.getBoundingClientRect(), cx=((ev.touches?ev.touches[0].clientX:ev.clientX)-r.left)*(WCP.W/r.width);
   let bi=0,bd=Infinity; WCP.P.forEach((p,i)=>{const dd=Math.abs(WCP.x(p.t)-cx); if(dd<bd){bd=dd;bi=i}}); WCI=bi; wRead(bi)}
@@ -14291,7 +14297,7 @@ const PFHUES=['#7C3AED','#0D9488','#2563EB','#DB2777','#D97706','#16A34A','#0891
 function pfHue(sym){let h=0; for(const c of String(sym||'').toUpperCase())h=(h*31+c.charCodeAt(0))>>>0; return PFHUES[h%PFHUES.length]}
 /* 13.11 (the owner): a small line on the card: what the holding is worth and how it moved today (only from prices we have) */
 function pfLine(p){try{if(!Q||!(+p.qty>0))return ''; const px=Q.prices&&Q.prices[p.sym]; if(!(px>0))return ''; const v=rowVal(p), pv=(Q.prev||{})[p.sym];
-  const ch=pv>0?(px/pv-1)*100:null, c=ch==null?'':`<span class="${ch>=0.005?'up':ch<=-0.005?'dn':''}">${ch>=0.005?'▲':ch<=-0.005?'▼':''} ${Math.abs(ch).toFixed(2)}% ${(typeof dayShortW==='function'?dayShortW():'היום')}</span>`;
+  const ch=pv>0?(px/pv-1)*100:null, c=ch==null?'':`<span class="${ch>=0.005?'up':ch<=-0.005?'dn':''}">${ch>=0.005?arw(true):ch<=-0.005?arw(false):''}${Math.abs(ch).toFixed(2)}% ${(typeof dayShortW==='function'?dayShortW():'היום')}</span>`;
   return `<span class="ps-v"><b>₪${Math.round(v).toLocaleString('en-US')}</b>${c}</span>`}catch(e){return ''}}
 const fmtQ=q=>Number.isInteger(q)?q.toLocaleString('en-US'):String(+q.toFixed(4));
 function renderMine(force){
@@ -14714,7 +14720,7 @@ function renderTicker(){const el=$('mktTick'); if(!el)return; const B=(Q&&Q.benc
 function renderIdx(){  const el=$('idxRow'); if(!el)return; const B=(Q&&Q.bench)||{}, sel=benchSel(), live=!!(Q&&Q.live);
   const items=sel.map(k=>{const b=B[k]; if(!b||!(b.prev>0))return `<span class="idx" title="אין עדיין נתון"><b>${esc(BENCHK[k]||k)}</b><small>—</small></span>`;
     const pc=(b.px/b.prev-1)*100, f=b.fut&&b.fut.prev>0?(b.fut.px/b.fut.prev-1)*100:null, fresh=b.date&&(Date.now()-new Date(b.date))/864e5<1.5;
-    return `<span class="idx"><b>${esc(b.name||BENCHK[k]||k)}</b><span class="n ${pc>=0?'up':'down'}">${pc>=0?'▲':'▼'} ${Math.abs(pc).toFixed(2)}%</span>${!fresh&&b.date?`<small>סגירה ${dmy(b.date)}</small>`:''}${f!=null?`<small title="החוזה העתידי על המדד: מה שהשוק מצפה לפתיחה הבאה">חוזים <span class="n ${f>=0?'up':'down'}">${f>=0?'+':'−'}${Math.abs(f).toFixed(2)}%</span></small>`:''}</span>`});
+    return `<span class="idx"><b>${esc(b.name||BENCHK[k]||k)}</b><span class="n ${pc>=0?'up':'down'}">${arw(pc>=0)}${Math.abs(pc).toFixed(2)}%</span>${!fresh&&b.date?`<small>סגירה ${dmy(b.date)}</small>`:''}${f!=null?`<small title="החוזה העתידי על המדד: מה שהשוק מצפה לפתיחה הבאה">חוזים <span class="n ${f>=0?'up':'down'}">${f>=0?'+':'−'}${Math.abs(f).toFixed(2)}%</span></small>`:''}</span>`});
   const edit=IDX_EDIT?`<span class="chips" role="group" aria-label="בחירת מדדים">${Object.keys(BENCHK).map(k=>`<button type="button" class="chip" data-bench="${k}" aria-pressed="${sel.includes(k)}"${canWrite?'':' disabled'}>${BENCHK[k]}</button>`).join('')}</span>`:'';
   try{renderTicker()}catch(e){console.error(e)}
   el.hidden=!(P&&(P.positions||[]).length)&&!IDX_EDIT; el.innerHTML=items.join('')+(canWrite?`<button type="button" class="chip" id="idxEdit" aria-expanded="${IDX_EDIT}" title="אילו מדדים להציג">${IDX_EDIT?'סגור':'מדדים'}</button>`:'')+edit;
@@ -22385,6 +22391,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.42',at:'2026-12-18',k:'fix',t:'נגישות: חצים, כף הרגל וניגודיות גבוהה',d:'קורא מסך אומר עלייה או ירידה במקום לתאר משולש. הטקסט בתחתית הדף כהה יותר. בניגודיות גבוהה של Windows יש מסגרת סביב האפשרות שנבחרה.',go:'ov'},
   {v:'2026-12-18.41',at:'2026-12-18',k:'fix',t:'קישור לנייר נפתח גם מתוך האתר',d:'קישור או כתובת עם נייר מסוים פותחים את הדף שלו גם כשהאתר כבר פתוח, ולא רק בטעינה.',go:'srch'},
   {v:'2026-12-18.40',at:'2026-12-18',k:'change',t:'ענפים בצבעים חזקים, וירושלים לישראליות',d:'כל ענף בצבע שלו, אבל באותה עוצמה כמו שאר האתר, כך שזה נראה תיק צ׳יק. בישראליות יש עכשיו ירושלים: חומת העיר העתיקה, מגדל דוד, דגל ועץ זית.',go:'srch'},
   {v:'2026-12-18.39',at:'2026-12-18',k:'fix',t:'השוואת ניירות: תנודתיות רק ממספיק נתונים',d:'כשאין מספיק מחירי סגירה יומיים בתקופה, כתוב "אין מספיק נתונים" במקום מספר. הראשון והאחרון בשורה כבר לא צבועים בירוק ובאדום.',go:'srch'},

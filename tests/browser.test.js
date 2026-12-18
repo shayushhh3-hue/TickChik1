@@ -5965,3 +5965,21 @@ test('18.12 (the court, T-54): a hash change to #sec-X opens the security, as a 
     assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close()}
 });
+
+test('18.12 (the court, T-43/44/45): the arrows are hidden from a screen reader, the footer is the darker grey, a chosen chip is framed in forced colours',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const {ctx,pg}=await open(390);
+  try{await pg.waitForTimeout(1500);
+    const r=await pg.evaluate(()=>{const d=document.getElementById('kDay'), bare=[...document.querySelectorAll('.up,.down')].filter(e=>e.offsetParent&&[...e.childNodes].some(n=>n.nodeType===3&&/[▲▼]/.test(n.textContent)));
+      return {day:d.textContent, dayHidden:!!d.querySelector('[aria-hidden="true"]'), bare:bare.length, foot:[...document.querySelectorAll('.foot')].map(e=>getComputedStyle(e).color)[0]||'', ink2:getComputedStyle(document.body).getPropertyValue('--ink2').trim()}});
+    assert.match(r.day,/[▲▼]/,'the arrow is still seen'); assert.ok(r.dayHidden,'and hidden from a screen reader');
+    assert.equal(r.bare,0,'no bare arrow in a shown change');
+    assert.notEqual(r.foot,'rgb(106, 104, 134)','the footer is not the light grey');
+    assert.deepEqual(pg.errs,[]);
+  }finally{await ctx.close()}
+  const {ctx:c2,pg:p2}=await open(1100);
+  try{await p2.emulateMedia({forcedColors:'active'}); await p2.waitForTimeout(800);
+    const o=await p2.evaluate(()=>{const e=document.querySelector('[aria-pressed="true"]'); return e?getComputedStyle(e).outlineStyle:'none'});
+    assert.equal(o,'solid','a chosen chip has a frame in forced colours');
+  }finally{await c2.close()}
+});
