@@ -1223,3 +1223,12 @@ test('18.12 (the court, T-38): the comparison\'s volatility only from the range\
   const a=W.cmpPerf('A','1y'); assert.equal(a.vol,null); assert.equal(a.volFew,true); near(a.chg,5,1e-9,'the change is still shown');
   const b=W.cmpPerf('B','1y'); assert.ok(b.vol>0); assert.equal(b.volFew,false);
 });
+
+test('18.12 (the court, T-53): a journal entry\'s unknown or odd symbol is text, a known one a security button', ()=>{
+  const W=load(['jrnEntryH'],{jrnSince:()=>'',jrn:()=>({thesis:{}}),JRN_K:{note:'הערה'},JRN_OUTE:{},canWrite:()=>'',JRN_OUT:{},dmy:()=>'1.1',esc:s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c])),
+    SYMDB:{},itemOf:k=>k==='MSFT'?{sym:'MSFT'}:null,lab:s=>s,nn:s=>s,ils:v=>'₪'+v});
+  const h=s=>{try{return W.jrnEntryH({id:'1',t:'note',at:'2026-12-01',sym:s,txt:'x'})}catch(e){return 'ERR '+e.message}};
+  assert.match(h('MSFT'),/data-gosec="MSFT"/);
+  const bad=h('<b>NV'); assert.doesNotMatch(bad,/data-gosec/); assert.match(bad,/&lt;b&gt;NV/);
+  assert.doesNotMatch(h('ZZZZ'),/data-gosec/,'not in the list');
+});

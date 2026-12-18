@@ -902,8 +902,9 @@ test('prices: the dollar\'s previous close is kept only when this run\'s rate is
   const q={px:510,prev:500,closeDate:'2026-10-12',ccy:'USD',src:'yahoo',time:'t'};
   let d=buildQuotesDoc({prev:{},fetched:{quotes:{MSFT:q},index:{},errors:[],fx:{live:{px:3.7123,prev:3.6801,prevDate:'2026-10-09'},boi:{rate:3.70,date:'2026-10-12'}}},symbols:['MSFT'],now:new Date('2026-10-12T15:00:00Z'),usOpen:true});
   assert.equal(d.usdIls,3.7123); assert.deepEqual(d.fxPrev,{rate:3.6801,date:'2026-10-09',now:3.7123});
+  assert.match(d.fxLabel,/^שער שוק \(יציג בנק ישראל 12\.10: 3\.7\)$/,'18.12 (T-59): the rate the value uses is named first');
   d=buildQuotesDoc({prev:{usdIls:3.7},fetched:{quotes:{MSFT:q},index:{},errors:[],fx:{boi:{rate:3.70,date:'2026-10-12'}}},symbols:['MSFT'],now:new Date('2026-10-12T15:00:00Z'),usOpen:true});
-  assert.equal(d.fxPrev,null,'the Bank of Israel rate has no previous close in the same answer: unknown');
+  assert.equal(d.fxPrev,null,'the Bank of Israel rate has no previous close in the same answer: unknown'); assert.match(d.fxLabel,/^יציג בנק ישראל 12\.10$/);
 });
 test('prices: the two indices are kept with their dates; a run that misses one keeps the last value',()=>{
   const q={px:510,prev:500,closeDate:'2026-10-12',ccy:'USD',src:'yahoo',time:'t'};

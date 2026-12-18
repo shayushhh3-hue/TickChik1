@@ -17555,7 +17555,7 @@ function jrnFormH(e){
     <div class="acts"><button type="submit" class="btn pri sm">${e.id?'לעדכן':'לשמור ביומן'}</button>${e.id||JRN_PRE?`<button type="button" class="btn sm" data-jrncancel="1">ביטול</button>`:''}</div></form>`}
 function jrnEntryH(e){
   const since=jrnSince(e), th=!!((jrn().thesis||{})[e.sym]||{}).why, out=e.out&&e.out.v?e.out:null;
-  return `<li class="jrn-e t-${esc(e.t)}" data-jid="${esc(e.id)}"><div class="jrn-h"><span class="nm">${dmy(e.at)}</span><span class="nx-tag jrn-t">${JRN_K[e.t]||e.t}</span>${e.sym?`<button type="button" class="lnk sym" data-gosec="${esc(e.sym)}">${esc(e.sym)}</button>`:''}${e.qty?`<span class="nm">${e.qty} יח׳${e.px?' ב-'+e.px+(e.ccy==='ILS'?' ₪':' $'):''}</span>`:e.px?`<span class="nm">מחיר ${e.px}</span>`:''}${e.from==='trade'?'<span class="nx-tag">מהדוח</span>':e.from==='own'?'<span class="nx-tag">נרשם באתר</span>':''}</div>
+  return `<li class="jrn-e t-${esc(e.t)}" data-jid="${esc(e.id)}"><div class="jrn-h"><span class="nm">${dmy(e.at)}</span><span class="nx-tag jrn-t">${JRN_K[e.t]||e.t}</span>${e.sym?(/^[\w.:^=\-]{1,24}$/.test(e.sym)&&(!SYMDB||itemOf(e.sym))?`<button type="button" class="lnk sym" data-gosec="${esc(e.sym)}">${esc(e.sym)}</button>`:`<span class="sym">${esc(e.sym)}</span>`):''}${e.qty?`<span class="nm">${e.qty} יח׳${e.px?' ב-'+e.px+(e.ccy==='ILS'?' ₪':' $'):''}</span>`:e.px?`<span class="nm">מחיר ${e.px}</span>`:''}${e.from==='trade'?'<span class="nx-tag">מהדוח</span>':e.from==='own'?'<span class="nx-tag">נרשם באתר</span>':''}</div>
     ${e.why?`<p><b>למה:</b> ${esc(e.why)}</p>`:''}${e.expect?`<p><b>ציפייה:</b> ${esc(e.expect)}</p>`:''}
     ${e.ev?`<p class="nm">אירוע: <button type="button" class="lnk" data-story="${esc(e.ev.k)}">${esc(e.ev.he||e.ev.k)}</button></p>`:''}
     ${since?`<p class="nm">מאז: המחיר ${since.px} ← ${Math.round(since.now*100)/100} (<span class="${since.pct>=0?'up':'down'}">${since.pct>=0?'+':''}${since.pct.toFixed(1)}%</span>). תנועת מחיר היא עובדה, לא ציון להחלטה.</p>`:''}
@@ -22391,6 +22391,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.44',at:'2026-12-18',k:'fix',t:'שער הדולר: כתוב לפי איזה שער השווי',d:'ליד שער הדולר כתוב קודם שער השוק, שלפיו מחושב השווי, ובסוגריים היציג של בנק ישראל. ביומן, סימול לא מוכר מוצג כטקסט ולא ככפתור.',go:'ov'},
   {v:'2026-12-18.43',at:'2026-12-18',k:'change',t:'הנקודה על "חדשות" רק לחדשות',d:'עדכונים של האתר מסומנים בנקודה על כפתור התפריט, ליד "מה חדש באתר".',go:'ov'},
   {v:'2026-12-18.42',at:'2026-12-18',k:'fix',t:'נגישות: חצים, כף הרגל וניגודיות גבוהה',d:'קורא מסך אומר עלייה או ירידה במקום לתאר משולש. הטקסט בתחתית הדף כהה יותר. בניגודיות גבוהה של Windows יש מסגרת סביב האפשרות שנבחרה.',go:'ov'},
   {v:'2026-12-18.41',at:'2026-12-18',k:'fix',t:'קישור לנייר נפתח גם מתוך האתר',d:'קישור או כתובת עם נייר מסוים פותחים את הדף שלו גם כשהאתר כבר פתוח, ולא רק בטעינה.',go:'srch'},

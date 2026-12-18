@@ -393,7 +393,8 @@ export function buildQuotesDoc({prev:old={},fetched,symbols,positions=[],now=new
   // the dollar's previous close, from the same Yahoo answer: with it the page can say how much of a day's change came from the
   // rate. Only when this run's rate is that same market rate; otherwise unknown (null), never a guess
   const fxPrev=fx.live&&fx.live.px>0&&fx.live.prev>0?{rate:round(fx.live.prev,4),date:fx.live.prevDate||null,now:round(fx.live.px,4)}:null;
-  const fxLabel=fx.boi?`יציג בנק ישראל ${dm(fx.boi.date)}${fx.live&&fx.live.px>0?' · שער שוק '+round(fx.live.px,3):''}`:fx.live?'שער שוק':(old.fxLabel||'');
+  // 18.12 (the court, T-59): the label names the rate the value uses first: the market rate when there is one, the representative beside it
+  const fxLabel=fx.live&&fx.live.px>0?`שער שוק${fx.boi?` (יציג בנק ישראל ${dm(fx.boi.date)}: ${round(fx.boi.rate,3)})`:''}`:fx.boi?`יציג בנק ישראל ${dm(fx.boi.date)}`:(old.fxLabel||'');
   // a price we hold but did not refresh this time (past the symbol cap, or nobody holds it now) is marked as old
   for(const sym of Object.keys(prices))if(!symbols.includes(sym)&&!stale[sym]){const d=(meta[sym]||{}).date; stale[sym]=d?'סגירה '+dm(d):'מחיר קודם'}
   // a close older than the market's last session is marked with its date, so the page can say which day is missing: the
