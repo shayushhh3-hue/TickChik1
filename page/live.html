@@ -8715,7 +8715,7 @@ function render0(){
     const lk=SECKEY.test(p.sym), hid='hd-'+String(p.sym).replace(/[^A-Za-z0-9]/g,'_');
     // 10.11 (the owner): a holding is a short row; a tap (or Enter) opens all its numbers in place, like the bank's app.
     // The security's page (its chart, buying and selling) is a button inside
-    const dI=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`, uC=p.cost&&p.qty>0?(uc!=null&&p.ccy==='USD'?fmtPx(uc/p.qty,'USD'):ils(p.cost/p.qty)):null;
+    const dI=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`, uC=p.cost&&p.qty>0&&!p.noCost?(uc!=null&&p.ccy==='USD'?fmtPx(uc/p.qty,'USD'):ils(p.cost/p.qty)):null;
     const op=HOPEN.has(hid), det=`<tr class="hdet" id="${hid}"${op?'':' hidden'}><td class="hd" colspan="8"><dl class="hd-g">`
       +dI('מחיר אחרון',`<span class="n">${pxs}</span>${old?` <small class="pxold">${/^מחיר קודם/.test(old)&&((Q.meta||{})[p.sym]||{}).date?'מ-'+esc(dmy(Q.meta[p.sym].date).slice(0,5)):'לא עדכני'}</small>`:''}`)
       +dI('כמות',`<span class="n">${+p.qty.toFixed(3)}</span>`)
@@ -17937,8 +17937,11 @@ function secMy(sym,CC,NAT,t0,t1){const out={avg:null,trades:[]}; if(NAT!=='USD')
   for(const A of ((typeof HS!=='undefined'&&HS&&HS.accounts)||[]))for(const x of (A.manual||[])){if(!x||x.sym!==sym||!x.date||!(+x.qty)||!(+x.px>0))continue; const day=String(x.date).slice(0,10), tm=Date.parse(day+'T12:00:00Z'); if(!(tm>=t0-864e5&&tm<=t1+864e5))continue;
     let px=+x.px; if((x.ccy||'USD')!==CC){if(x.ccy==='USD'&&CC==='ILS'){const f=serAt(fxS,day); if(!f)continue; px*=f.c} else continue} out.trades.push({t:tm,px,q:x.side==='sell'?-x.qty:+x.qty,side:x.side==='sell'?'sell':'buy'})}
   const ps=((P&&P.positions)||[]).filter(p=>p&&p.sym===sym&&+p.qty>0), q=ps.reduce((a,p)=>a+(+p.qty),0);
-  if(q>0){if(CC==='ILS'&&ps.every(p=>p.costIls!=null&&+p.costIls>0))out.avg=ps.reduce((a,p)=>a+(+p.costIls),0)/q;
-    else if(CC==='USD'&&ps.every(p=>p.costUsd!=null&&+p.costUsd>0))out.avg=ps.reduce((a,p)=>a+(+p.costUsd),0)/q
+  // 18.12 (Ori: the same security bought at Excellence and at Blink had no average): Excellence keeps a cost in shekels,
+  // Blink in dollars, so one cost was missing in either view; the other is converted at the average rate the dollars were bought at
+  let aFx=null; try{aFx=fxAvg(HS)}catch(e){} if(!(aFx>0))aFx=Q&&Q.usdIls;
+  const cIn=p=>{const i=+p.costIls>0?+p.costIls:null, u=+p.costUsd>0?+p.costUsd:null; return CC==='ILS'?(i!=null?i:u!=null&&aFx>0?u*aFx:null):(u!=null?u:i!=null&&aFx>0?i/aFx:null)};
+  if(q>0){if((CC==='ILS'||CC==='USD')&&ps.every(p=>cIn(p)!=null))out.avg=ps.reduce((a,p)=>a+cIn(p),0)/q
     // no dollar cost on the holding: the purchases in dollars from the statements, first in first out, when what is left
     // of them is the quantity held (otherwise the average is not shown rather than guessed)
     if(CC==='USD'&&out.avg==null){const lots=[]; let bad=false;
@@ -22362,6 +22365,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.27',at:'2026-12-18',k:'fix',t:'מחיר ממוצע לנייר שקנית בשני חשבונות',d:'נייר שנקנה גם באקסלנס וגם בבלינק מקבל עכשיו מחיר קנייה ממוצע אחד, מכל הקניות יחד, גם בגרף של הנייר ("הממוצע שלך"). אם לאחד החשבונות חסרה עלות, לא מוצג מחיר ליחידה במקום מספר שגוי.',go:'mine'},
   {v:'2026-12-18.26',at:'2026-12-18',k:'fix',t:'קריאת קבצים כבויה: הודעה ברורה',d:'כשקריאת הקבצים של צ׳יקו כבויה, ההעלאה אומרת את זה במילים פשוטות ומפנה להקלדה מהירה או לטבלה, במקום הודעה טכנית.',go:'pfedit'},
   {v:'2026-12-18.25',at:'2026-12-18',k:'add',t:'חיפוש בתוך קטגוריה במחקר שוק',d:'בתוך ענף, בתעודות הסל, בישראליות ובשאר הרשימות יש עכשיו תיבת חיפוש משלה, שמחפשת רק בתוך מה שפתוח: שם בעברית או באנגלית, או סימול. החיפוש בכל הניירות נשאר בעמוד הראשון של מחקר שוק.',go:'srch'},
   {v:'2026-12-18.24',at:'2026-12-18',k:'change',t:'לוח מסחר: הפס למעלה סגול שוב',d:'הפס שבראש לוח המסחר חזר לרקע הסגול הבהיר כמו בשאר המסכים. האיור בתוכו נשאר באפור.',go:'cal'},
