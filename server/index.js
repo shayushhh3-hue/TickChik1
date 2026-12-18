@@ -176,6 +176,9 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     // 15.12 (the audit, P0-11): no account without agreeing to the terms; which text was agreed to is kept with the sign-up's record
     if(agree!==true)return res.status(400).json({error:{code:'no_consent',message:'כדי להירשם צריך לאשר את תנאי השימוש והפרטיות.'}});
     if(!sameCode(code,inv.code)){b.miss();return res.status(403).json({error:{code:'bad_code',message:'קוד ההזמנה לא נכון.'}})}
+    // 18.12 (the court, T-02; the owner: up to 20 at first): a closed pilot. The owner's own account is not counted, and the
+    // partners he adds himself are his choice; PILOT_MAX in Railway changes the number
+    if(store.users().filter(x=>x.role!=='owner').length>=(+env.PILOT_MAX||20))return res.status(403).json({error:{code:'full',message:'הפיילוט מלא כרגע. אין מקום פנוי להרשמה.'}});
     let u; try{u=store.addUser({email,name:String(name||'').slice(0,60),password,role:'friend',mustChange:false})}
     catch(e){if(e.message!=='exists')b.miss(); return res.status(400).json({error:{code:e.message,message:{bad_email:'כתובת מייל לא תקינה.',short_password:'סיסמה של 8 תווים לפחות.',exists:'הכתובת כבר רשומה. אפשר להיכנס איתה.'}[e.message]||e.message}})}
     // 16.12 (the court, T-14): an account opened with the invite code starts with its own empty seen list. Without it, the

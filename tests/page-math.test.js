@@ -744,7 +744,7 @@ test('the profit against the cost, split: the prices\' part and the dollar\'s pa
 });
 
 test('"מה חדש" and "לאן להגיע?": every item is dated and versioned, and every way to a screen leads somewhere',()=>{
-  const W=load(['GO','NEWS','TABS'],{...G,$:()=>null,newsOpen:()=>{},tourStart:()=>{},offerUndo:()=>{},location:{}});
+  const W=load(['GO','NEWS','TABS'],{...G,FIT_HOLD:true,$:()=>null,newsOpen:()=>{},tourStart:()=>{},offerUndo:()=>{},location:{}});
   const ids=new Set(W.GO.map(g=>g.id));
   assert.equal(ids.size,W.GO.length,'no two with one id');
   for(const g of W.GO)assert.ok(g.fn||W.TABS.includes(g.tab),'a screen that exists: '+g.id);
@@ -1203,4 +1203,15 @@ test('18.12 (the court, T-21): a range starts on the same date that many months 
   assert.equal(load(['wFrom'],{WR:0.25}).wFrom(),new Date(n.getFullYear(),n.getMonth(),n.getDate()-7).getTime(),'a week');
   // 31 March, a month back: the last day of February
   const R=load(['wFrom'],{WR:1,Date:class extends Date{constructor(...a){super(...(a.length?a:[2026,2,31]))}}}).wFrom(); assert.equal(R,new Date(2026,1,28).getTime());
+});
+
+test('18.12 (the court, T-06): "מעבר להפקדות" only when the deposits cover the cost and the cash, less what the portfolio made itself, within 5%', ()=>{
+  const X=g=>load(['depGap','depBaseOk'],{HS:null,usdRate:()=>3.7,realizedIls:()=>0,divNetIls:()=>0,feesOf:()=>({ils:0}),...g});
+  const m={cost:10000,cash:0};
+  assert.equal(X().depBaseOk(m,6000),false,'60%: no figure'); near(X().depGap(m,6000),4000,1e-9,'the message\'s amount');
+  assert.equal(X().depBaseOk(m,9800),true,'98%: the figure');
+  // a sale's profit and a dividend paid for part of it, a fee took some: 9,000 deposited + 800 + 300 − 50 = 10,050: covered
+  const I=X({HS:{accounts:[{acct:'a'}]},realizedIls:()=>800,divNetIls:()=>300,feesOf:()=>({ils:50})});
+  near(I.depGap(m,9000),-50,1e-9); assert.equal(I.depBaseOk(m,9000),true);
+  assert.equal(X().depBaseOk({cost:0,cash:0},0),true,'nothing bought: nothing to compare');
 });

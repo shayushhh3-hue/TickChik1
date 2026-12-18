@@ -6194,7 +6194,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
   <div class="pane" data-pane="search" hidden>
     <section aria-labelledby="hSearch" style="display:flex;flex-direction:column;gap:12px">
       <h2 id="hSearch">מחקר שוק</h2>
-      <div class="chips" id="srchView" role="group" aria-label="תצוגה"><button type="button" class="chip" data-sv="search" aria-pressed="true">חיפוש נייר</button><button type="button" class="chip" data-tab="fit">מה מתאים לתיק שלי ›</button></div>
+      <div class="chips" id="srchView" role="group" aria-label="תצוגה"><button type="button" class="chip" data-sv="search" aria-pressed="true">חיפוש נייר</button></div>
 
       <div class="srch" id="srchBox"><svg class="duo" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="currentColor" fill-opacity=".15"/><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><input id="sq" aria-controls="sqHist" aria-expanded="false" type="text" name="tc-search" data-nofill data-lpignore="true" data-1p-ignore data-form-type="other" placeholder="שם, סימול או מספר: לאומי, NVDA, ת״א 35" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="חיפוש נייר" aria-keyshortcuts="/ Control+K"><kbd class="sq-k" aria-hidden="true">/</kbd><button type="button" id="sqx" aria-label="נקה" hidden>×</button></div>
       <p class="vh" id="sqSay" role="status"></p>
@@ -8640,7 +8640,7 @@ function render0(){
     if(y){yk.textContent=y.cut||y.fromZero?'מ'+ymFull(y.first):'מתחילת השנה'; ye.textContent=spct(y.pct,1); ye.className='v '+(y.pct>=0?'up':'down'); yd.textContent=sgn(y.gain)+' · בלי השפעת ההפקדות'}
     else{yk.textContent='מתחילת השנה'; ye.textContent='—'; ye.className='v'; yd.textContent=kvf?'של כל התיק, בתצוגת "הכל"':HS?'אין מספיק חודשים שמורים':'אין היסטוריה שמורה'}
     if(dp){de.textContent=sgn(dp.diff); de.className='v '+(dp.diff>=0?'up':'down'); dd.textContent=spct(dp.pct,1)+' · הופקדו '+ils(dp.dep)}
-    else{de.textContent='—'; de.className='v'; if(kvf||one)dd.textContent=kvf?'ההפקדות נספרות לכל התיק; בתצוגת "הכל"':'ההפקדות נשמרות לכל החשבונות יחד; בתצוגת "הכל"'; else dd.innerHTML=(dpPart?'ההפקדות הרשומות חלקיות':'אין רישום הפקדות')+fillB}
+    else{de.textContent='—'; de.className='v'; if(kvf||one)dd.textContent=kvf?'ההפקדות נספרות לכל התיק; בתצוגת "הכל"':'ההפקדות נשמרות לכל החשבונות יחד; בתצוגת "הכל"'; else dd.innerHTML=(dpPart?(()=>{try{return 'חסרות הפקדות של כ-'+ils(Math.round(depGap(m,depTotal())/100)*100)}catch(e){return 'ההפקדות הרשומות חלקיות'}})():'אין רישום הפקדות')+fillB}
     try{histAnsFill(m,mH,dp)}catch(e){console.error(e)}}
   $('kFx').textContent=Q.usdIls.toFixed(3); $('kFxD').textContent=Q.fxLabel||'';
   // 4.11: צ׳יקו says in one sentence what the numbers above add up to (from the same numbers; nothing new, no advice).
@@ -17280,7 +17280,7 @@ function scrHome(row){
     // 7.12 (the owner: "מבולגן"): what is missing is said once, by the sectors' "אין לך"; the score on a line of its own
     // 15.12 (the audit, P0-12): no named security with a score here until a lawyer has read the ranking; it is shown only to whoever asks for it
     if(top.length&&!FIT_HOLD)out+=sec('לפי הכללים שלך','',`<p class="scr-disc">ניירות מדורגים לפי הכללים שקבעת. לא המלצה.</p><button type="button" class="lnk scr-all" data-tab="fit">להציג את הדירוג ›</button>`);
-    else if(gapP)out+=sec('מה חסר בתיק','',gapP)}
+    else if(gapP&&!FIT_HOLD)out+=sec('מה חסר בתיק','',gapP)}   // 18.12: on hold, what is missing is the sectors' "אין לך" alone (7.12: said once)
   // 7.12 (the owner): every sector says held or not, by the shares held (two said nothing); "ישראליות" and "תעודות סל" are
   // not sectors and sit apart, with a count only (an index fund is neither, so "אין לך" there could mislead)
   const catB=c=>{const mine=mineN[c[0]]||0, miss=!mine&&!!c[2]&&shares.length>0;
@@ -18219,7 +18219,7 @@ document.addEventListener('keydown',e=>{if(!e.target||e.target.id!=='secChart'||
 // ---- "what fits my portfolio": every security with figures, ranked by the viewer's own rules (not a buy call) ----
 let FIT=null, FITLOAD=null, SV='search', FITG='', FITHELD=false, FITN=10, FITK='stock';   // 30.11: ten at first (it was sixty: 38 phone-screens)
 // 16.12 (the audit P0-1; the owner: "כן, להסיר"): no named securities ranked by fit until a lawyer has read the ranking. To bring it back: false
-const FIT_HOLD=false;   // 16.12 (the owner: "תחזיר את המניות שמתאימות לתיק שלך"): back on
+const FIT_HOLD=true;   // 18.12 (the court, T-04; the owner: "אל תחזיר מניות שמתאימות לתיק שלך (תקפיא את זה בנתיים)"): on hold again
 let WV='mine'; try{if(!FIT_HOLD&&localStorage.getItem('tr_wv')==='all')WV='all'}catch(e){}
 function wvSet(v){WV=v==='all'&&!FIT_HOLD?'all':'mine'; try{localStorage.setItem('tr_wv',WV)}catch(e){} const a=$('wAll'), b=$('wMine'); if(a)a.hidden=WV!=='all'; if(b)b.hidden=WV==='all'; for(const x of document.querySelectorAll('#wView [data-wv]'))x.setAttribute('aria-pressed',String(x.dataset.wv===WV));
   if(WV==='all'){try{renderFit(); Promise.all([loadSymDb(),loadFit(),loadAllQ()]).then(()=>{try{renderFit()}catch(e){}})}catch(e){}} else{try{renderCands(mAllNow())}catch(e){}}}
@@ -21645,7 +21645,11 @@ function benchValAt(F,k,day){const pd=benchPx(k,day); if(!pd)return null; let un
   return units*pd+miss}
 // 2.12 (the audit): the deposits kept are partial when they are under half of what the holdings cost plus the cash
 // (the rest would have to be realised profit). Then a result "against the deposits" or an index fed with them has no base
-function depBaseOk(m,dep){const need=((m&&m.cost)||0)+((m&&m.cash)||0); return !(need>0&&dep<need*0.5)}
+// 18.12 (the court, T-06; the owner left it to me: option (א), 5%): the money the holdings cost plus the cash came from the deposits and from
+// what the portfolio made on its own (sales, dividends after tax, less fees). When the deposits kept are short of that by more than 5%
+// of the cost, a result against them would rest on money that is missing (it was: under half)
+function depGap(m,dep){let inc=0; try{const fx=usdRate()||0; for(const a of ((HS&&HS.accounts)||[]))inc+=realizedIls(a,fx)+divNetIls(a,fx)-feesOf(a,fx).ils}catch(e){inc=0} return ((m&&m.cost)||0)+((m&&m.cash)||0)-dep-inc}
+function depBaseOk(m,dep){const c=(m&&m.cost)||0; return !(c>0&&depGap(m,dep)>c*0.05)}
 function benchCompare(m){
   if(!m||!HS||!Q||!Q.usdIls)return null;
   const FL=benchFlows(); if(!FL||FL.none)return FL&&FL.none?{none:true}:null;
@@ -22264,7 +22268,7 @@ const GO=[
   {id:'jrn',l:'יומן ההשקעות',k:'יומן תזה תזות החלטה החלטות למה קניתי תיעוד רשימות',tab:'journal'},
   {id:'srch',l:'מחקר שוק: חיפוש וקטגוריות',k:'חיפוש מניה נייר סימול קרן קרנות מדד מדדים ישראלי תל אביב מחקר שוק סורק קטגוריות ענף עלו ירדו',tab:'search'},
   {id:'rate',l:'דירוג ודוחות של חברות',k:'דירוג ציון דוחות כספיים רבעון חברה',tab:'ratings'},
-  {id:'fit',l:'מה מתאים לתיק (במניות במעקב)',k:'דירוג התאמה הצעות',tab:'fit'},
+  ...(FIT_HOLD?[]:[{id:'fit',l:'מה מתאים לתיק (במניות במעקב)',k:'דירוג התאמה הצעות',tab:'fit'}]),
   {id:'watch',l:'מניות במעקב',k:'מעקב רשימה מניות במעקב',tab:'watch'},
   {id:'nx',l:'חיבור למציאות: מערכת החדשות',k:'חדשות כתבות ידיעות אירועים מה קורה מציאות חיבור שוק חיפוש',fn:()=>{showTab('news',true); rtGo('news')}},
   {id:'pulse',l:'חיבור למציאות: ההתראות האישיות',k:'התראות אישיות פולס קריטי חשוב לידיעה עדכון תיק',fn:()=>{showTab('news',true); rtGo('al')}},
@@ -22340,6 +22344,9 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.22',at:'2026-12-18',k:'change',t:'"מעבר להפקדות" רק כשההפקדות הרשומות מכסות את מה שנקנה',d:'אם ההפקדות הרשומות, יחד עם מה שהתיק הרוויח בעצמו ממכירות ומדיבידנדים, חסרות ביותר מ-5% מהעלות, המסך כותב כמה חסר ("חסרות הפקדות של כ-₪…") במקום להראות רווח מול הפקדות.',go:'ov'},
+  {v:'2026-12-18.21',at:'2026-12-18',k:'change',t:'"מה מתאים לתיק" מוקפא שוב',d:'הדירוג של ניירות לפי התאמה לתיק לא מוצג בינתיים: לא במניות במעקב, לא בחיפוש, לא ב"לאן להגיע?" ולא בסיור. ציון של נייר מופיע רק בדף של נייר שפתחת.',go:'watch'},
+  {v:'2026-12-18.20',at:'2026-12-18',k:'fix',t:'הצהרת הנגישות מלאה: רכז בשם, טלפון ומייל',d:'בהצהרה יש עכשיו שם של רכז הנגישות, טלפון, מייל, ותוך כמה ימים חוזרים לפונה (14).',go:'ov'},
   {v:'2026-12-18.19',at:'2026-12-18',k:'fix',t:'מפת החום בסקירה',d:'בכרטיס ״התיק שלי״ בסקירה המפה נשארה לפעמים ריקה, כשהתיק נטען בזמן שהיה פתוח מסך אחר. עכשיו היא מצוירת כשחוזרים לסקירה.',go:'ov'},
   {v:'2026-12-18.18',at:'2026-12-18',k:'change',t:'לוח מסחר בצבעים שקטים',d:'החודש בלוח המסחר כבר לא סגול: ראש לבן, ימי מסחר בריבועים לבנים עם קו דק, והכרטיסים לבנים. צבע נשאר רק במה שחשוב: היום במנטה, בורסה סגורה ויום מקוצר בכתום, והיום שבחרת מוקף.',go:'cal'},
   {v:'2026-12-18.17',at:'2026-12-18',k:'change',t:'ישראליות במחקר שוק: קבוצות קצרות',d:'כמו בענפים ובתעודות הסל: קודם המניות הישראליות שיש לך, עוד חמש הגדולות בבורסה, כל הענפים ככפתורים עם מספר החברות בכל ענף, ומה זז היום מבין החברות ששוות יותר ממיליארד ש״ח. הרשימה המלאה נפתחת בכפתור "כל החברות" או בלחיצה על ענף.',go:'srch'},
@@ -22726,7 +22733,7 @@ const TOUR=[
   {sel:['#desk'],t:'מה לעשות עכשיו',d:'מה שצריך לעשות במקום אחד: הפקדה, דוח חדש, מחיר חסר. חריגות מהכללים שקבעת נמצאות בבקרה, והמספר על הכפתור שלה אומר כמה יש. "בדקתי" מוריד נושא מהרשימה.'},
   {sel:['#botbar [data-bb="mine"]','#tab_mine'],t:'התיק שלי: מעלים דוח',d:'כאן מעדכנים את התיק. הכי פשוט: צילום מסך של רשימת האחזקות באפליקציה (בבלינק: "ההשקעות שלי"; באקסלנס: המסך עם רשימת הניירות), או קובץ PDF או אקסל מבית ההשקעות. צ׳יקו קורא, ואתה בודק ושומר.'},
   {sel:['#quickActs','#tab_plan'],t:'ארבע פעולות',d:'הבנת התיק (הבקרה), ניתוח ביצועים (מבט לאחור), חדשות על המניות שלך והוספת נכסים. התוכנית, ההפקדה החודשית והחסכונות לפי מטרה נמצאים ב"עוד".'},
-  {sel:['#botbar [data-bb="search"]','#tab_search'],t:'מחקר',d:'חיפוש נייר, מה מתאים לתיק, הדירוג, המניות במעקב והחדשות עליהן.'},
+  {sel:['#botbar [data-bb="search"]','#tab_search'],t:'מחקר',d:'חיפוש נייר, המניות במעקב והחדשות עליהן.'},
   {sel:['#botbar [data-bb="news"]','#tab_news'],t:'חדשות',d:'מה דווח על הניירות שלך ועל השוק, ומה זה יכול לעשות לתיק.'},
   {sel:['#dHdProf','#goQ'],t:'לא מוצא משהו?',d:'בכפתור החשבון יש ההגדרות וחיפוש "לאן להגיע?": כותבים "עמלות" או "לוח מסחר" ומגיעים ישר למקום.'},
   {sel:['#chatFab'],t:'צ׳יקו',d:'שואלים במילים שלך, למשל "למה התיק ירד היום?". צ׳יקו מסביר את המספרים שבדף ולא נותן המלצות.'}];

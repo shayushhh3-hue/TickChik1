@@ -448,11 +448,11 @@ test('"האם אני עושה טוב?": the same deposits in S&P 500 and Tel Avi
       lead:document.querySelector('#benchBox .bn-lead').textContent,sub:document.getElementById('benchSub').textContent,note:document.querySelector('#benchBox .note').textContent,vals:[...document.querySelectorAll('#benchBox .bn-v b')].map(b=>b.textContent)}));
     assert.equal(r.page,'history'); assert.ok(r.top>=0&&r.top<500,'in view');
     assert.deepEqual(r.rows,['התיק שלך','S&P 500','ת״א 125']);
-    assert.match(r.lead,/אילו אותן הפקדות היו נכנסות ל-S&P 500 באותם ימים, הן היו שוות היום ₪[\d,]+/); assert.match(r.sub,/הפקדות ומשיכות · ₪21,000 · מ-/);
+    assert.match(r.lead,/אילו אותן הפקדות היו נכנסות ל-S&P 500 באותם ימים, הן היו שוות היום ₪[\d,]+/); assert.match(r.sub,/הפקדות ומשיכות · ₪23,000 · מ-/);
     assert.match(r.note,/פחות משנה, ולכן התשואה היא לכל התקופה/); assert.match(r.note,/בלי הדיבידנדים שלהם, בלי עמלות ובלי מס/); assert.match(r.note,/השוואה עובדתית, לא המלצה/);
     assert.equal(r.vals.length,9); assert.equal(await pg.evaluate(()=>[...document.querySelectorAll('#benchBox .bn-v .k')].filter(k=>k.textContent==='תשואה בתקופה').length),3,'under a year: the return for the period, for all three');
     // the same total of deposits as the hero ("מול ההפקדות")
-    assert.match(await pg.evaluate(()=>document.getElementById('kDepD').textContent),/הופקדו ₪21,000/);
+    assert.match(await pg.evaluate(()=>document.getElementById('kDepD').textContent),/הופקדו ₪23,000/);
     // the tax if sold today
     const x=await pg.evaluate(()=>({txt:document.getElementById('taxBox').textContent,cells:[...document.querySelectorAll('#taxBox > .strip .cell .k')].map(k=>k.textContent),ye:[...document.querySelectorAll('#taxBox .yend .cell .k')].map(k=>k.textContent),yeH:(document.querySelector('#taxBox .yend h3')||{}).textContent,sub:document.getElementById('taxSub').textContent}));
     assert.deepEqual(x.cells,['הרווחים','ההפסדים','הרווח אחרי קיזוז','מס משוער']); assert.deepEqual(x.ye,['מימשת השנה','הפסדים פתוחים בתיק','מס שקיזוז יכול לחסוך'],'the end of the tax year'); assert.match(x.yeH,/^סוף שנת המס \d{4}: עוד \d+ ימים$/); assert.match(x.sub,/שיעור 25% · הערכה/);
@@ -558,7 +558,7 @@ test('Israeli securities in the search: Tel Aviv shares in Hebrew, the indices, 
     await pg.evaluate(()=>document.querySelector('#candPrefs [data-wpx="ind"]').click()); await pg.waitForTimeout(1800);
     const w=store.getDoc('settings/main').data.wpref; assert.deepEqual(w,{focus:['dv'],excl:['ind']});
     const after=await pg.evaluate(()=>({n:document.querySelectorAll('#candList article, #candList .wc').length,txt:document.getElementById('candList').textContent,note:document.getElementById('candPrefs').textContent}));
-    assert.ok(!/Exxon|XOM/.test(after.txt),'a group left out is not suggested'); assert.ok(after.n<=n0); assert.match(after.note,/דיבידנד שוקלים בערך כפול/); assert.match(after.note,/לא המלצה לקנות/);
+    assert.ok(!/Exxon|XOM/.test(after.txt),'a group left out is not suggested'); assert.ok(!/יכול להתאים/.test(after.txt),'18.12: no ranking on hold (FIT_HOLD)'); assert.ok(after.n<=n0); assert.match(after.note,/דיבידנד שוקלים בערך כפול/); assert.match(after.note,/לא המלצה לקנות/);
     assert.ok(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)); assert.deepEqual(pg.errs,[]); await ctx.close();
     // the exchange's own list (with its key on the server): every fund by its Hebrew name
     store.setDoc('research/ilsyms',{stocks:[['LUMI','לאומי','בנק לאומי','בנקים',604611]],funds:[['5130638','הראל מחקה ת"א 90','מניות','ישראל','0B']],indices:[],updatedAt:new Date().toISOString()},{silent:true});
@@ -2386,6 +2386,7 @@ test('1.11 dividends: declared apart from expected and paid, the income by the q
 
 test('1.11 the finder: criteria of my own over the ranking (kept on the device), each row with why it was found and what contradicts it; a find is not a recommendation',T,async t=>{
   if(skip())return t.skip('no browser');
+  return t.skip('18.12: the ranking is on hold (FIT_HOLD, the owner)');
   const {ctx,pg}=await open(390); await pg.evaluate(()=>{try{localStorage.removeItem('tr_fitc')}catch(e){}});
   // 4.11: "מה מתאים לתיק" is the watch screen's full ranking, in the watch list's cards
   await tab(pg,'fit'); await pg.waitForTimeout(300); assert.equal(await pg.evaluate(()=>document.body.dataset.page),'watch'); await pg.waitForFunction(()=>document.querySelectorAll('#fitBox2 .wc').length>=2,null,{timeout:20000}).catch(()=>{});
@@ -4165,9 +4166,9 @@ test('17.11 "מחקר שוק" (the owner: the market screener): quick lists, wha
     assert.equal(r.pg,'מחקר שוק'); assert.match(r.bb,/^מחקר/,'the bottom bar says "מחקר" (it has room for one word)'); assert.ok(!r.nav.includes('watch'),'2.12 (the owner: "5 יעדים"): not a place of its own: '+r.nav.join(',')); assert.ok(r.sub.includes('watch'),'a screen of מחקר, in its row');
     assert.deepEqual(r.q,['up','down','bigus','bigil'],'2.12: the risers and the fallers stay (the owner); "תעודות סל" is a sector card'); {const i=r.secs.indexOf('ענפים'), f=r.secs.findIndex(x=>x==='לפי הכללים שלך'||x==='מה חסר בתיק'); assert.ok(i>=0&&(f<0||f<i),'2.12: what is missing and what stands best, then the sectors: '+r.secs.join(','))} assert.ok(r.secs.some(x=>/^(תנועות היום|התנועות של \d+\.\d+)$/.test(x)),'the day\'s moves, in the fold at the foot');
     // the ones that fit the portfolio best stay (the owner): the first of the ranking, with the way to all of it
-    await pg.waitForFunction(()=>!!document.querySelector('#sqRes .scr-sec [data-tab="fit"]'),null,{timeout:8000}).catch(()=>{});
+    await pg.waitForTimeout(400);   // 18.12 (the owner): the ranking is on hold (FIT_HOLD)
     {const f=await pg.evaluate(()=>({h:[...document.querySelectorAll('#sqRes .scr-sec h2')].map(x=>x.textContent),n:document.querySelectorAll('#sqRes .scr-fitl .sit').length,s:[...document.querySelectorAll('#sqRes .scr-fit')].map(x=>x.textContent),all:!!document.querySelector('#sqRes .scr-sec [data-tab="fit"]')}));
-      assert.ok(f.h.includes('לפי הכללים שלך'),f.h.join(',')); assert.equal(f.n+f.s.length,0,'15.12 (the audit): no security and no score on the landing'); assert.ok(f.all,'to the ranking, for whoever asks')}
+      assert.ok(!f.h.includes('לפי הכללים שלך'),f.h.join(',')); assert.equal(f.n+f.s.length,0,'15.12 (the audit): no security and no score on the landing'); assert.ok(!f.all,'18.12: no way to the ranking while it is on hold')}
     assert.equal(r.cats.length,12); assert.match(r.cats[0],/^טכנולוגיה \d+ בתיק שלך$/,'2.12: what is held, not how many companies: '+r.cats[0]); assert.match(r.cats[11],/^תעודות סל/);
     assert.ok(r.cats.slice(0,10).every(c=>/(בתיק שלך|אין לך)$/.test(c)),'7.12: every sector says held or not: '+r.cats.join(','));
     assert.ok(!r.gap&&r.cats.some(c=>/אין לך$/.test(c)),'7.12: what is missing is said once, by the sectors: '+r.gap+' '+r.cats.join(',')); assert.deepEqual(r.mv.slice(0,3),['META','AMZN','ORCL'],'the day\'s risers, the largest move first'); assert.equal(r.old,false,'the watched and the history are not on the landing'); assert.ok(r.ox);
@@ -4458,7 +4459,7 @@ test('24.11 מחקר שוק beyond the page\'s list: a share listed this week is
     await tab(pg,'search'); await pg.waitForFunction(()=>!!document.querySelector('#sqRes .scr-nwl .sit'),null,{timeout:15000});
     // the landing: what started trading, with its day and the offering's price, and the way to all of it
     let r=await pg.evaluate(()=>{const s=[...document.querySelectorAll('#sqRes .scr-sec')].find(x=>x.querySelector('h2').textContent==='חדש בבורסה'); return {rows:[...s.querySelectorAll('.sit')].map(x=>x.dataset.open+' '+x.textContent.replace(/\s+/g,' ').trim()),all:!!s.querySelector('[data-scr="new"]'),first:document.querySelector('#sqRes .scr-sec h2').textContent}});
-    assert.equal(r.rows.length,1); assert.match(r.rows[0],new RegExp('^ANT .*Anthropic, PBC ?ANT .*הנפקה '+dS(day(3)).replace('.','\\.')+' · מחיר ההנפקה \\$83\\.00')); assert.ok(r.all); assert.ok(['לפי הכללים שלך','מה חסר בתיק'].includes(r.first),'2.12 (the owner: "כן, לבנות"): what the portfolio lacks and what stands best by the rules come first: '+r.first);
+    assert.equal(r.rows.length,1); assert.match(r.rows[0],new RegExp('^ANT .*Anthropic, PBC ?ANT .*הנפקה '+dS(day(3)).replace('.','\\.')+' · מחיר ההנפקה \\$83\\.00')); assert.ok(r.all); assert.ok(['לפי הכללים שלך','מה חסר בתיק','ענפים'].includes(r.first),   /* 18.12: on hold (FIT_HOLD) the sectors come first */'2.12 (the owner: "כן, לבנות"): what the portfolio lacks and what stands best by the rules come first: '+r.first);
     assert.ok(await noSide(),'the landing on a phone');
     await pg.click('#sqRes [data-scr="new"]'); await pg.waitForSelector('#sqRes .scr-lh');
     r=await pg.evaluate(()=>({h:document.querySelector('#sqRes .scr-lh h3').textContent,rows:[...document.querySelectorAll('#sqRes .scr-ls .sit')].map(x=>x.dataset.open),up:[...document.querySelectorAll('#sqRes .scr-upc li')].map(x=>x.textContent.replace(/\s+/g,' ').trim()),note:document.querySelector('#sqRes>.note').textContent}));
@@ -5883,6 +5884,17 @@ test('18.12 (the court, T-24): the forecast\'s main card says it is before infla
     await tab(pg,'forecast'); await pg.waitForFunction(()=>{const b=document.getElementById('fwdAns'); return b&&!b.hidden&&b.querySelector('.ma-v')},null,{timeout:15000});
     const c=await pg.evaluate(()=>({v:document.querySelector('#fwdAns .ma-v').textContent,t:document.getElementById('fwdAns').textContent,val:document.getElementById('fVal').textContent}));
     assert.match(c.v,/^≈ ₪[\d,]+00$/,c.v); assert.match(c.t,/לפני אינפלציה · זו הנחה, לא תחזית/); assert.match(c.t,/רווח נטו ≈ /); assert.equal(c.val,c.v,'the tile and the card: one figure');
+    assert.deepEqual(pg.errs,[]);
+  }finally{await ctx.close()}
+});
+
+test('18.12 (the court, T-04): the fit ranking is on hold (the owner): the watch screen, the search and the tour offer no security the person did not ask about',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const {ctx,pg}=await open(390);
+  try{
+    await tab(pg,'watch'); await pg.waitForTimeout(600);
+    const w=await pg.evaluate(()=>{const p=document.querySelector('[data-pane="watch"]')||document.body; return {txt:p.innerText,view:!!(document.getElementById('wView')&&!document.getElementById('wView').hidden),fitChip:!!document.querySelector('#srchView [data-tab="fit"]')}});
+    assert.doesNotMatch(w.txt,/מתאימ|יכול להתאים/); assert.equal(w.view,false,'no "המעקב שלי והמתאימים" switch'); assert.equal(w.fitChip,false,'no "מה מתאים לתיק" in the search');
     assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close()}
 });

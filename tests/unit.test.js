@@ -3183,3 +3183,14 @@ test('18.12 (the court, T-13): the server drops advice and price forecasts: the 
   assert.equal(x.what,'ההכנסות עלו ב-20%.'); assert.equal(x.eco,'הביקוש לשבבים גבוה.');
   assert.equal(cleanX({he:'כדאי לקנות עכשיו',what:'ההכנסות עלו.'}),null);
 });
+
+test('18.12 (the court, T-02): a closed pilot: once N people are in, a sign-up is refused, said in Hebrew, and no account is made',async()=>{
+  const {store,srv,req}=await startApp(), n0=process.env.PILOT_MAX;
+  try{await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'}); const code=(await req('o','POST','/api/invite',{})).j.code;
+    process.env.PILOT_MAX=String(store.users().filter(x=>x.role!=='owner').length+1);
+    const reg=(who,email)=>req(who,'POST','/api/register',{agree:true,email,password:'pilot-pass-123',code});
+    assert.equal((await reg('p1','p1@example.com')).status,200,'the last place');
+    const r=await reg('p2','p2@example.com'); assert.equal(r.status,403); assert.equal(r.j.error.code,'full'); assert.match(r.j.error.message,/הפיילוט מלא כרגע/);
+    assert.equal(store.userByEmail('p2@example.com'),null,'no account');
+  }finally{srv.close(); if(n0==null)delete process.env.PILOT_MAX; else process.env.PILOT_MAX=n0}
+});

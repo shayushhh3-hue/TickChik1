@@ -221,7 +221,7 @@ function showGate(kind,x={}){
       if(!document.getElementById('tcAgree').checked)return bad('tcAgree','כדי להירשם צריך לאשר את תנאי השימוש והפרטיות.');
       b.disabled=true;
       try{await call('POST','/register',{email:v('tcEmail'),password:pw,code:v('tcCode'),agree:true}); location.replace(location.pathname)}
-      catch(e){b.disabled=false; const at={bad_email:'tcEmail',exists:'tcEmail',short_password:'tcPass',bad_code:'tcCode',closed:'tcCode',no_consent:'tcAgree'}[e.code]; if(at)bad(at,e.message||'ההרשמה לא הצליחה.'); else er.textContent=e.message||'ההרשמה לא הצליחה.'}});
+      catch(e){b.disabled=false; const at={bad_email:'tcEmail',exists:'tcEmail',short_password:'tcPass',bad_code:'tcCode',closed:'tcCode',full:'tcCode',no_consent:'tcAgree'}[e.code]; if(at)bad(at,e.message||'ההרשמה לא הצליחה.'); else er.textContent=e.message||'ההרשמה לא הצליחה.'}});
     return;
   }
   if(kind==='change'){

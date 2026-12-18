@@ -27,7 +27,7 @@ export function fixture(now=Date.now()){
   const positions=HOLD.map(([sym,acct,qty,ccy,group,costIls,,,name])=>({sym,name,qty,ccy,acct,group,costIls}));
   const prices=Object.fromEntries(HOLD.map(h=>[h[0],h[6]])), prev=Object.fromEntries(HOLD.map(h=>[h[0],h[7]]));
   const months=[-6,-5,-4,-3,-2,-1].map(k=>ym(now,k));
-  const deposits=[{date:lastOf(months[0]).slice(0,8)+'05',amount:18000},...months.slice(1).map(m=>({date:m+'-10',amount:600}))];
+  const deposits=[{date:lastOf(months[0]).slice(0,8)+'05',amount:20000}   /* 18.12 (the court, T-06): 18,000 left ₪1,799 of the cost without a deposit */,...months.slice(1).map(m=>({date:m+'-10',amount:600}))];
   const depSum=i=>deposits.slice(0,i+1).reduce((t,d)=>t+d.amount,0);
   const monthly=months.map((m,i)=>{const exc=Math.round((12600+i*380)*100)/100, blink=Math.round((6100+i*240)*100)/100;
     return {ym:m,exc,blink,excUsd:null,blinkUsd:Math.round(blink/usdIls*100)/100,dep:depSum(i),fx:usdIls,...(i===1?{excEst:true}:{})}});
