@@ -17,9 +17,11 @@ const subject=env=>/^https:\/\//.test(env.SITE_URL||'')?env.SITE_URL:'mailto:nor
 export function devices(store,uid){try{const L=JSON.parse(store.getMeta('push:'+uid)||'[]'); return Array.isArray(L)?L:[]}catch(e){return []}}
 export const putDevices=(store,uid,L)=>store.setMeta('push:'+uid,JSON.stringify(L.slice(-MAX_DEV)));
 // a subscription as the browser gives it: an https endpoint and its two keys
+export const PUSH_HOSTS=/^(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|([a-z0-9-]+\.)*push\.apple\.com|([a-z0-9-]+\.)*notify\.windows\.com)$/;
 export function cleanSub(s){
   if(!s||typeof s!=='object')return null; const e=String(s.endpoint||''), k=s.keys||{};
-  if(!/^https:\/\/[^\s]{10,800}$/.test(e)||!/^[A-Za-z0-9_\-=]{20,200}$/.test(String(k.p256dh||''))||!/^[A-Za-z0-9_\-=]{8,100}$/.test(String(k.auth||'')))return null;
+  // 18.12 (the court, T-57): only the browsers' own push services; any other address would have the server post wherever it was told
+  if(!/^https:\/\/[^\s]{10,800}$/.test(e)||!PUSH_HOSTS.test((()=>{try{return new URL(e).hostname}catch(x){return ''}})())||!/^[A-Za-z0-9_\-=]{20,200}$/.test(String(k.p256dh||''))||!/^[A-Za-z0-9_\-=]{8,100}$/.test(String(k.auth||'')))return null;
   return {endpoint:e,keys:{p256dh:String(k.p256dh),auth:String(k.auth)}};
 }
 export function addDevice(store,uid,sub,{ua=''}={}){const s=cleanSub(sub); if(!s)return false;

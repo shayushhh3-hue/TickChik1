@@ -91,7 +91,8 @@ export class Store{
   // days and their devices (they stayed). The sign-in log and the audit log stay: they are the site's security record
   removeUser(id){this.db.prepare('delete from sessions where uid=?').run(id); this.db.prepare('delete from users where id=?').run(id);
     for(const p of ['seen/'+id,'watch/'+id,...this.pathsUnder('data/users/'+id)])this.deleteDoc(p);
-    for(const q of ['delete from ai_usage where uid=?','delete from active_days where uid=?','delete from meta where k=?'])try{this.db.prepare(q).run(q.includes('meta')?'push:'+id:id)}catch(e){}}   // active_days is the management centre's table: absent in a bare store
+    for(const q of ['delete from ai_usage where uid=?','delete from active_days where uid=?','delete from meta where k=?'])try{this.db.prepare(q).run(q.includes('meta')?'push:'+id:id)}catch(e){}
+    for(const k of ['mail:'+id,'reset:'+id])try{this.db.prepare('delete from meta where k=?').run(k)}catch(e){}}   // 18.12 (the court, T-57, SEC-08): the mail and password-reset leftovers too   // active_days is the management centre's table: absent in a bare store
   // ---- sessions ----
   newSession(uid,ua=''){const sid=randomBytes(32).toString('base64url'); const now=Date.now(); this.db.prepare('insert into sessions(sid,uid,created_at,expires_at,ua) values(?,?,?,?,?)').run(sid,uid,new Date(now).toISOString(),new Date(now+30*864e5).toISOString(),String(ua||'').slice(0,200)); return sid}
   session(sid){if(!sid)return null; const s=this.db.prepare('select * from sessions where sid=?').get(sid); if(!s)return null; if(s.expires_at<new Date().toISOString()){this.db.prepare('delete from sessions where sid=?').run(sid);return null} return this.userById(s.uid)}

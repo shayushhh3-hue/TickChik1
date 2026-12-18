@@ -359,8 +359,9 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     const held=new Set(); for(const x of ((store.getDoc('portfolio/main').data||{}).positions||[]))if(x&&x.sym)held.add(x.sym);
     for(const q of store.pathsUnder('data/users'))if(/\/portfolio$/.test(q))for(const x of ((store.getDoc(q).data||{}).positions||[]))if(x&&x.sym)held.add(x.sym);
     const missing=[...held].filter(k=>rsUsable(k)&&!have.has(k));
-    if(rows<50){log(`portfolio saved (${p}); the ranking has ${rows} rows: a full research run is queued`); J.run('research')}
-    else if(missing.length){queueResearch(missing); log(`portfolio saved (${p}); research queued for ${missing.length} new securit${missing.length===1?'y':'ies'}: ${missing.slice(0,8).join(', ')}`); J.run('research-new')}
+    // 18.12 (the court, T-57, SEC-08): the log says how many, never whose portfolio or which securities (it outlives a deleted account)
+    if(rows<50){log(`portfolio saved; the ranking has ${rows} rows: a full research run is queued`); J.run('research')}
+    else if(missing.length){queueResearch(missing); log(`portfolio saved; research queued for ${missing.length} new securit${missing.length===1?'y':'ies'}`); J.run('research-new')}
   }catch(e){log('research after save failed:',e&&e.message||e)}},20000)}
   app.patch('/api/db/doc',needUser,(req,res)=>{const p=String(req.query.path||''); if(badPath(p)||p.split('/').length%2)return res.status(400).json({error:{code:'invalid_argument',message:'bad path'}});
     if(!canWrite(req.user,p))return res.status(403).json({error:{code:'permission_denied',message:'no access'}}); res.json({ok:true,updatedAt:store.updateDoc(p,req.body)})});

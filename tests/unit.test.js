@@ -1937,7 +1937,9 @@ test('the phone: devices kept per person, a gone one dropped; the live alerts re
   const s=new Store(':memory:'), env={};
   const k1=vapid(s,{env}), k2=vapid(s,{env}); assert.ok(k1.publicKey&&k1.privateKey); assert.deepEqual(k1,k2,'made once, then kept');
   assert.equal(cleanSub({endpoint:'http://x/y',keys:{p256dh:'a'.repeat(40),auth:'b'.repeat(16)}}),null,'https only');
-  const sub=n=>({endpoint:'https://push.example.test/'+n+'x'.repeat(10),keys:{p256dh:'B'+'a'.repeat(60),auth:'c'.repeat(22)}});
+  assert.equal(cleanSub({endpoint:'https://evil.example.com/abcdefghijk',keys:{p256dh:'B'+'a'.repeat(60),auth:'c'.repeat(22)}}),null,'18.12 (T-57): only a browser\'s push service');
+  assert.ok(cleanSub({endpoint:'https://web.push.apple.com/QAbcdefghijk',keys:{p256dh:'B'+'a'.repeat(60),auth:'c'.repeat(22)}}),'Safari\'s');
+  const sub=n=>({endpoint:'https://fcm.googleapis.com/fcm/send/'+n+'x'.repeat(10),keys:{p256dh:'B'+'a'.repeat(60),auth:'c'.repeat(22)}});
   const o=s.addUser({email:'o@example.com',password:'owner-pass-123',role:'owner'}), f=s.addUser({email:'f@example.com',password:'friend-pass-1',role:'friend'});
   assert.ok(addDevice(s,o.id,sub(1))); assert.ok(addDevice(s,o.id,sub(1)),'the same device again'); assert.equal(devices(s,o.id).length,1,'kept once');
   addDevice(s,o.id,sub(2)); assert.equal(devices(s,o.id).length,2); assert.equal(devices(s,f.id).length,0,'apart per person');
@@ -1966,9 +1968,9 @@ test('the phone through the site: the key and the devices for the signed-in pers
     await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'});
     let r=await req('o','GET','/api/push'); assert.equal(r.status,200); assert.ok(r.j.key.length>40); assert.equal(r.j.n,0);
     assert.equal((await req('o','POST','/api/push/sub',{sub:{endpoint:'javascript:alert(1)',keys:{}}})).status,400);
-    r=await req('o','POST','/api/push/sub',{sub:{endpoint:'https://push.example.test/abcdefghijk',keys:{p256dh:'B'+'a'.repeat(60),auth:'c'.repeat(22)}}}); assert.equal(r.j.n,1);
+    r=await req('o','POST','/api/push/sub',{sub:{endpoint:'https://fcm.googleapis.com/fcm/send/abcdefghijk',keys:{p256dh:'B'+'a'.repeat(60),auth:'c'.repeat(22)}}}); assert.equal(r.j.n,1);
     assert.equal((await req('o','GET','/api/push')).j.n,1);
-    r=await req('o','POST','/api/push/unsub',{endpoint:'https://push.example.test/abcdefghijk'}); assert.equal(r.j.removed,1);
+    r=await req('o','POST','/api/push/unsub',{endpoint:'https://fcm.googleapis.com/fcm/send/abcdefghijk'}); assert.equal(r.j.removed,1);
   }finally{srv.close()}
 });
 
@@ -3139,7 +3141,8 @@ test('16.12 removing a user removes what was kept about them; the owner\'s maile
   const s=new Store(':memory:'); const o=s.addUser({email:'o@example.com',password:'owner-pass-123',role:'owner'}), f=s.addUser({email:'f@example.com',password:'friend-pass-1',role:'friend'});
   s.setDoc('seen/'+f.id,{syms:{KO:'2026-12-01'}}); s.setDoc('seen/'+o.id,{syms:{}}); s.setDoc('data/users/'+f.id+'/portfolio',{positions:[]}); s.setDoc('watch/'+f.id,{items:[]}); s.aiAdd(f.id,'2026-12-16',{calls:2}); s.setMeta('push:'+f.id,'[]');
   const {ownerExport}=await import('../server/backup.js'), ks=Object.keys(ownerExport(s).docs); assert.ok(ks.includes('seen/'+o.id)); assert.ok(!ks.includes('seen/'+f.id));
-  s.removeUser(f.id); assert.equal(s.getDoc('seen/'+f.id).exists,false); assert.equal(s.pathsUnder('data/users/'+f.id).length,0); assert.equal(s.getDoc('watch/'+f.id).exists,false);
+  s.setMeta('mail:'+f.id,'x'); s.setMeta('reset:'+f.id,'y');
+  s.removeUser(f.id); assert.equal(s.getMeta('mail:'+f.id),null,'18.12 (T-57): the mail leftover'); assert.equal(s.getMeta('reset:'+f.id),null); assert.equal(s.getDoc('seen/'+f.id).exists,false); assert.equal(s.pathsUnder('data/users/'+f.id).length,0); assert.equal(s.getDoc('watch/'+f.id).exists,false);
   assert.equal(s.aiUsage(f.id,'2026-12-16').calls,0); assert.ok(!s.getMeta('push:'+f.id)); assert.equal(s.getDoc('seen/'+o.id).exists,true,'the owner\'s own stays');
 });
 
