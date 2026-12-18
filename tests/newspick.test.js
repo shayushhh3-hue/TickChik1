@@ -131,7 +131,7 @@ test('30.11 the securities\' own events, the economical way: of the articles abo
   const st2=await newsxTask(s,{now,general:null,fed:null,fetch:noNet,ask:asker,mode:'eco',genCap:0}); assert.equal(st2.read,0); assert.deepEqual(asked,[]); assert.equal(s.getDoc('research/newsx').data.by[id(BUY3)].ev,'nvda-buys-startup');
   // the day's cap is the securities' own: reached, nothing more is read (the world's list has nothing to do with it)
   const s2=mk(); s2.setDoc('portfolio/main',{positions:[{sym:'NVDA',qty:10}],cash:[]}); s2.setDoc('research/news',{items:[BUY]}); s2.setMeta('worldRead:2026-11-30','11'); asked.length=0;
-  assert.equal((await newsxTask(s2,{now,general:null,fed:null,fetch:noNet,ask:asker,mode:'eco',genCap:0,dayCap:0})).read,0); assert.equal((await newsxTask(s2,{now,general:null,fed:null,fetch:noNet,ask:asker,mode:'eco',genCap:0})).read,1,'the world\'s full list does not stop it');
+  assert.equal((await newsxTask(s2,{now,general:null,fed:null,fetch:noNet,ask:asker,mode:'eco',genCap:0,dayCap:0})).read,0); assert.equal(s2.getDoc('research/newsx').data.full,now.toISOString().slice(0,10),'18.12 (T-33): the page is told the day\'s reading is used up'); assert.equal((await newsxTask(s2,{now,general:null,fed:null,fetch:noNet,ask:asker,mode:'eco',genCap:0})).read,1,'the world\'s full list does not stop it'); assert.equal(s2.getDoc('research/newsx').data.full,undefined,'room left: not full');
   // the reading as it was (NEWS_AI=all, and a test\'s own reader by default): every article is read
   const s3=mk(); s3.setDoc('portfolio/main',{positions:[{sym:'NVDA',qty:10}],cash:[]}); s3.setDoc('research/news',{items:[BUY,BUY2,MV,TIP,OTHER,LISTED]});
   assert.equal((await newsxTask(s3,{now,general:null,fed:null,fetch:noNet,ask:asker})).read,6);
