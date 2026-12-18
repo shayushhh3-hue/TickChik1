@@ -4856,7 +4856,7 @@ test('24.11 a purchase or a sale asks about the deposit plan (in the card and th
   try{
     await tab(pg,'plan'); await pg.waitForSelector('#planAns .pc-hold',{timeout:10000});
     const card=()=>pg.evaluate(()=>document.getElementById('planAns').innerText.replace(/\s+/g,' '));
-    let c=await card(); assert.match(c,new RegExp(`קנית ${bought} להוסיף לתוכנית\?`)); assert.match(c,new RegExp(`מכרת את ${sold} היא עדיין בתור`));
+    let c=await card(); assert.match(c,new RegExp(`קנית ${bought} להוסיף לתוכנית\?`)); assert.match(c,new RegExp(`מכרת את ${sold} היא עדיין ברשימה`));
     assert.ok(await pg.evaluate(()=>[...document.querySelectorAll('#planAns .pc-hold button')].every(b=>b.getBoundingClientRect().height>=44)),'every answer a finger can press');
     // the same in the alerts of בקרה, with the way to the plan
     const al=await pg.evaluate(()=>(window.__model.alerts().items||[]).filter(i=>/^plan:/.test(i.key)).map(i=>i.key).sort());

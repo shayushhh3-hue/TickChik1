@@ -6297,7 +6297,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
               <!-- 7.12 (the owner, on a phone: "איזה מבולגן זה... כמה לחצנים"): one lavender card (how many events, the most
                    important one, the prices' time), one row (whose events, "סינון"), the view, then the map. The kinds, the
                    regions, the lines, the time line and the filters fold into "סינון"; the assets' bar was the list beside the map -->
-              <h3 id="wiH" class="vh"><span lang="en" dir="ltr">TikChik World Impact</span>: מה בעולם נוגע לתיק שלך</h3>
+              <h3 id="wiH" class="vh">השפעות בעולם: מה נוגע לתיק שלך</h3>
               <div class="wi-hero">
                 <div class="wi-sum" id="wiSum"></div>
                 <div class="wi-hf"><button type="button" class="wi-now" data-wifresh="1" id="wiNowB" aria-haspopup="dialog"><i class="wi-dot" id="wiNowD" aria-hidden="true"></i><span id="wiNowL">עכשיו</span><span class="vh">, מתי עודכנו המחירים</span></button><button type="button" class="wi-rst" id="wiReset" data-wireset="1" hidden>איפוס התצוגה</button></div>
@@ -8246,7 +8246,7 @@ function alertsOf(m){
     if(Math.abs(d)>=R.drift){A.push(['warn','סטייה',`${GROUPS[k]} ${d>0?'מעל':'מתחת'} ליעד ב-${Math.abs(d).toFixed(1)} נקודות אחוז (${ils(Math.abs(d)/100*m.total)}).`,[GROUPS[k]]]);A[A.length-1].why=whyDrift(k,d,m)}}
   try{const H=planHoldAsk(), L=[...H.add.map(x=>`קנית ${lab(x.sym)}`),...H.drop.map(x=>`מכרת את ${lab(x.sym)}`)]; if(L.length){
     A.push(['warn','תוכנית',`${L.join(', ')}. ${H.add.length&&H.drop.length?'להוסיף או להוריד מתוכנית ההפקדה?':H.add.length?'להוסיף לתוכנית ההפקדה?':'להוריד מתוכנית ההפקדה?'}`,[...H.add,...H.drop].map(x=>lab(x.sym))]);
-    const u=A[A.length-1]; u.why={src:'plan',rows:[...H.add.map(x=>[lab(x.sym),'בתיק, ולא באף מסלול של התוכנית']),...H.drop.map(x=>[lab(x.sym),`נמכר, ועדיין בתור של מסלול ה${trkHe(x.trk)}`])],tab:'plan',tl:'לתוכנית ההפקדה'};
+    const u=A[A.length-1]; u.why={src:'plan',rows:[...H.add.map(x=>[lab(x.sym),'בתיק, ולא באף מסלול של התוכנית']),...H.drop.map(x=>[lab(x.sym),`נמכר, ועדיין ברשימה של מסלול ה${trkHe(x.trk)}`])],tab:'plan',tl:'לתוכנית ההפקדה'};
     u.each=[...H.add.map(x=>({key:'plan:add:'+x.sym,text:`קנית ${lab(x.sym)}: להוסיף לתוכנית ההפקדה?`})),...H.drop.map(x=>({key:'plan:drop:'+x.sym,text:`מכרת את ${lab(x.sym)}: להוריד מתוכנית ההפקדה?`}))]}}catch(e){}
   if(pxLate()) A.push(['warn','נתונים',`המחירים עודכנו ${ago(Q.updatedAt)}, ועדכון מתוכנן לא הגיע מאז. עד העדכון הבא הבקרה מחושבת לפי המחירים האלה.`]);
   const lagged=new Set();
@@ -8325,7 +8325,7 @@ function renderOb(){
     {done:fillDone,t:'מחירי קנייה והפקדות',x:'מה כל נייר עלה לך וכמה כסף הכנסת. בלי זה אין רווח, אין "מעבר להפקדות" ואין השוואה למדדים.',b:'<button class="btn sm pri" type="button" data-tab="mine" data-goid="fillWiz">להשלים</button>'},
     {done:tsum>0,t:'יעדי הקצאה',x:'כמה אחוז מהתיק לכל קבוצה. בלי יעדים אין בדיקה אם התיק בנוי כמו שתכננת.',b:'<button class="btn sm pri" type="button" data-tab="settings">לקבוע יעדים</button>'},
     {done:rulesDone,t:'הכללים שלך',x:`כרגע: עד ${pct(+R.maxPos||0,0)} לנייר אחד, עד ${pct(+R.maxGroup||0,0)} לקבוצה, ובדיקה כשנייר יורד ${pct(+R.stopLoss||0,0)} מהעלות.`,b:'<button class="btn sm" type="button" data-oba="rulesOk">הכללים מתאימים לי</button><button class="btn sm" type="button" data-tab="settings">לשנות</button>'},
-    {done:planDone,t:'תוכנית הפקדה חודשית',x:'כמה אתה מפקיד בכל חודש ואילו ניירות להגדיל. ממנה הדף מחשב מה הבא בתור.',b:'<button class="btn sm" type="button" data-tab="plan">לבנות תוכנית</button>'},
+    {done:planDone,t:'תוכנית הפקדה חודשית',x:'כמה אתה מפקיד בכל חודש ואילו ניירות להגדיל. ממנה הדף מחשב מה הבא.',b:'<button class="btn sm" type="button" data-tab="plan">לבנות תוכנית</button>'},
     {done:goalDone,t:'יעד כספי ואופק',x:'כמה אתה רוצה שיהיה ומתי. ממנו מצפן המטרות מחשב כמה מהדרך עברת ומה סוגר את הפער.',b:'<button class="btn sm" type="button" data-tab="forecast" data-goid="inGoal">לקבוע יעד</button>'},
     {done:alertsDone,t:'איך להודיע לך',x:'התראה כשמניה עוברת מחיר שקבעת, כשהדולר זז, או כשיש ידיעה חשובה: לדפדפן, לטלפון או למייל.',b:'<button class="btn sm" type="button" data-tab="settings" data-goid="pushBox">לבחור התראות</button>'}];
   const left=steps.filter(x=>!x.done).length; ob.hidden=!(has&&left&&!skip&&canWrite); if(ob.hidden)return;
@@ -8952,7 +8952,7 @@ function renderPlan(mAll){
   $('kindWhole').dataset.mode=whole?PL.mode:wm; $('kindWhole').setAttribute('aria-pressed',whole); $('kindFrac').setAttribute('aria-pressed',!whole&&!fx0);
   $('orderWrap').hidden=!whole; for(const c of document.querySelectorAll('[data-order]'))c.setAttribute('aria-pressed',c.dataset.mode===PL.mode);
   for(const c of document.querySelectorAll('.howbuy .chip'))c.disabled=!canWrite;
-  {const u=TRACK==='idx'?'יחידה':'מניה'; $('kindNote').textContent=fx0?`כל קרן מקבלת בכל חודש את הסכום שקבעת לה בטבלה "הניירות בתוכנית", בשברי יחידה. ההפקדה החודשית למדדים היא הסכום של כל הקרנות: ${ils(B)}.`+(fixedItems().length<PL.items.filter(i=>i.status!=='skip').length?' לקרן בלי סכום לא נקנה כלום.':''):(whole?`קונים רק ${u} שלמה. בחודש שבו היתרה לא מספיקה ל${u} הבאה, ההפקדה נצברת לחודש שאחריו.`:`כל ההפקדה החודשית נכנסת לנייר הבא בתור, גם אם היא קונה פחות מ${u} אחת. מתאים רק לחשבון שמאפשר שברים (למשל בלינק).`)+(TRACK==='idx'?' מסלול המדדים נפרד לגמרי ממסלול המניות: הפקדה, יתרה ותור משלו.':'')+(B<=0?` עוד לא נקבעה הפקדה חודשית ל${TRACK==='idx'?'מדדים':'מניות'}; קובעים אותה בתחתית העמוד.`:'')}
+  {const u=TRACK==='idx'?'יחידה':'מניה'; $('kindNote').textContent=fx0?`כל קרן מקבלת בכל חודש את הסכום שקבעת לה בטבלה "הניירות בתוכנית", בשברי יחידה. ההפקדה החודשית למדדים היא הסכום של כל הקרנות: ${ils(B)}.`+(fixedItems().length<PL.items.filter(i=>i.status!=='skip').length?' לקרן בלי סכום לא נקנה כלום.':''):(whole?`קונים רק ${u} שלמה. בחודש שבו היתרה לא מספיקה ל${u} הבאה, ההפקדה נצברת לחודש שאחריו.`:`כל ההפקדה החודשית נכנסת לנייר הבא, גם אם היא קונה פחות מ${u} אחת. מתאים רק לחשבון שמאפשר שברים (למשל בלינק).`)+(TRACK==='idx'?' מסלול המדדים נפרד לגמרי ממסלול המניות: הפקדה, יתרה ותור משלו.':'')+(B<=0?` עוד לא נקבעה הפקדה חודשית ל${TRACK==='idx'?'מדדים':'מניות'}; קובעים אותה בתחתית העמוד.`:'')}
   $('chart').closest('.panel').hidden=B<=0&&!PL.deposits.length;
   $('feeNote').textContent=fee>0?`העמלה כלולה בעלות היחידה. על ${todo.length} הקניות שנשארו: ${ils(fee*todo.length)}.`:'';
 
@@ -9033,7 +9033,7 @@ function renderPlan(mAll){
   try{planAnsFill(st,depBy,B)}catch(e){console.error(e)}   // 26.11: after the months, whose deposits its ring counts
   try{renderOnce()}catch(e){}
   const nowSyms=todo.filter(i=>st.sch.when[i.sym]===0).map(i=>i.sym);
-  $('planNote').textContent=!PL.items.length?'':!todo.length?'כל הניירות בתוכנית הוגדלו.':st.rot?`בכל חודש כל ההפקדה, ${ils(B)}, הולכת לנייר הבא בתור, בשברי מניה ובלי עמלה. הסדר נקבע ברשימה שלמטה בעזרת החיצים. ${nowSyms.length?'החודש בתור: '+nowSyms.join(', ')+'. ':''}קנייה שסומנה ננעלת במחיר השוק, ואפשר לתקן למחיר ששילמת.`:(nowSyms.length?`החודש אפשר להגדיל: ${nowSyms.join(', ')}. `:'החודש ההפקדה נצברת, אין נייר שיחידה שלו נכנסת ביתרה. ')+'הלוח במחירי היום. קנייה שסומנה ננעלת במחיר השוק, ואפשר לתקן למחיר ששילמת.';
+  $('planNote').textContent=!PL.items.length?'':!todo.length?'כל הניירות בתוכנית הוגדלו.':st.rot?`בכל חודש כל ההפקדה, ${ils(B)}, הולכת לנייר הבא, בשברי מניה ובלי עמלה. הסדר נקבע ברשימה שלמטה בעזרת החיצים. ${nowSyms.length?'החודש: '+nowSyms.join(', ')+'. ':''}קנייה שסומנה ננעלת במחיר השוק, ואפשר לתקן למחיר ששילמת.`:(nowSyms.length?`החודש אפשר להגדיל: ${nowSyms.join(', ')}. `:'החודש ההפקדה נצברת, אין נייר שיחידה שלו נכנסת ביתרה. ')+'הלוח במחירי היום. קנייה שסומנה ננעלת במחיר השוק, ואפשר לתקן למחיר ששילמת.';
 
   $('thCost').textContent=st.fixed?'סכום בחודש ₪':st.rot?'סכום קנייה ₪':'עלות יחידה ₪';
   {const ps=$('planSum'), miss=Math.max(0,need-st.bal); if(ps)ps.textContent=!PL.items.length?'':st.fixed?`כל חודש ${ils(B)} מתחלקים בין ${fixedItems().length} קרנות.`:!todo.length?'כל הניירות נקנו בסבב הזה.':`נשארו ${todo.length} לקנות בסבב, ${ils(need)} במחירי היום. `+(miss>0.5?`חסרים ${ils(miss)}`:'היתרה מספיקה לכולם')+(st.lad.complete&&B>0?`, והאחרון ייקנה ב${ymLong(ymAdd(st.start,lastM))}.`:'.');
@@ -11114,7 +11114,7 @@ const ANAV={news:'לידיעה',overview:'לסקירה',mine:'לתיק שלי',p
 const ANAVD='risk = ריכוז, תנודתיות וניירות שנעים יחד; settings = כללים, יעדי הקצאה ומדיניות; plan = תוכנית ההפקדה החודשית; forecast = יעד כספי ותרחישים לפי הנחה של המשתמש; mine = האחזקות ומחירי הקנייה; ratings = ציון פיננסי ודוחות קרובים; history = פעולות ומכירות; watch = מניות במעקב; fit = מניות שמתאימות לכללים של המשתמש';
 // which screen answers each alert category of the page's own alert engine
 const ACAT={'שיא':'history','חדשות':'news','ריכוז':'risk','סטייה':'settings','ירידה':'mine','מחיר':'mine','הפקדה':'plan','הגדלה':'plan','יתרה':'plan','דוחות':'ratings','דירוג':'ratings','מדיניות':'history','חסר':'mine','נעים יחד':'risk','מטבע':'settings'};
-const ACTT={'שיא':'לבדוק מה הוריד את התיק מהשיא','ריכוז':'לבדוק את הריכוז בתיק','סטייה':'להשוות את ההקצאה ליעדים','ירידה':'לבדוק מה השתנה בנייר שירד','מחיר':'להשלים מחירים חסרים','נתונים':'לוודא שהמחירים עדכניים','הפקדה':'לסמן את הפקדת החודש','יתרה':'לבדוק את היתרה בתוכנית','דוחות':'לעבור על הדוחות הקרובים','דירוג':'לבדוק ציון פיננסי נמוך','מדיניות':'לבדוק מכירות מוקדמות','חסר':'להשלים מחירי קנייה','נעים יחד':'לבדוק ניירות שנעים יחד','הגדלה':'לבדוק את הבא בתור בתוכנית','מטבע':'לבדוק את החשיפה לדולר','חפיפה':'לבדוק חפיפה בין קרנות למניות'};
+const ACTT={'שיא':'לבדוק מה הוריד את התיק מהשיא','ריכוז':'לבדוק את הריכוז בתיק','סטייה':'להשוות את ההקצאה ליעדים','ירידה':'לבדוק מה השתנה בנייר שירד','מחיר':'להשלים מחירים חסרים','נתונים':'לוודא שהמחירים עדכניים','הפקדה':'לסמן את הפקדת החודש','יתרה':'לבדוק את היתרה בתוכנית','דוחות':'לעבור על הדוחות הקרובים','דירוג':'לבדוק ציון פיננסי נמוך','מדיניות':'לבדוק מכירות מוקדמות','חסר':'להשלים מחירי קנייה','נעים יחד':'לבדוק ניירות שנעים יחד','הגדלה':'לבדוק את הבא בתוכנית','מטבע':'לבדוק את החשיפה לדולר','חפיפה':'לבדוק חפיפה בין קרנות למניות'};
 const ANA_DEF={
   'שיא':{why:'קבעת לעצמך כמה ירידה של כל התיק מהשיא מצדיקה עצירה ובדיקה.',check:'מה הוריד את התיק: כמה ניירות, ענף אחד או הדולר. ירידה של כל השוק היא לא סיבה להחלטה לבדה.'},
   'ריכוז':{why:'כשנייר אחד או קבוצה אחת גדולים מדי, תנועה חדה שלהם לבדה מזיזה את כל התיק.',check:'אם המשקל הזה מכוון. אפשר להפנות את ההפקדות הבאות לקבוצות אחרות, או לעדכן את הכלל אם הוא כבר לא מתאים לך.'},
@@ -11123,7 +11123,7 @@ const ANA_DEF={
   'נתונים':{why:'מחירים ישנים יכולים להציג תמונה שכבר לא נכונה.',check:'המחירים מתעדכנים כל שעה בשעות המסחר. כדאי לחכות לעדכון הבא לפני החלטה.'},
   'מחיר':{why:'נייר בלי מחיר עדכני לא נספר נכון בשווי התיק.',check:'בלשונית "התיק שלי" אפשר להזין את המחיר מהדוח עד שיגיע מחיר חי.'},
   'הפקדה':{why:'התוכנית שלך מניחה הפקדה בכל חודש.',check:'לסמן את ההפקדה במעקב החודשי, כדי שהתוכנית תדע כמה מזומן יש.'},
-  'הגדלה':{why:'לפי התוכנית שלך, זה הנייר הבא בתור.',check:'לבדוק בתוכנית מה הבא ברשימה שלך.'},
+  'הגדלה':{why:'לפי התוכנית שלך, זה הנייר הבא.',check:'לבדוק בתוכנית מה הבא ברשימה שלך.'},
   'יתרה':{why:'סומנו בתוכנית קניות ביותר כסף ממה שהופקד.',check:'לעבור על המעקב החודשי ולתקן הפקדה או קנייה שסומנו בטעות.'},
   'דוחות':{why:'דוח כספי יכול להזיז מניה בחדות ביום אחד.',check:'לעבור על דף הנייר ועל הציון הפיננסי אחרי הפרסום.'},
   'דירוג':{why:'ציון נמוך אומר שהדוחות האחרונים חלשים: רווחיות, חוב או צמיחה.',check:'בלשונית "דירוג" רואים איזה מרכיב הוריד את הציון.'},
@@ -11226,7 +11226,7 @@ function nextChecks(A,m){
   const ov=anaOverlap(m); if(ov)add(ACTT['חפיפה'],ov.lead,{t:'risk',l:ANAV.risk},'info');
   try{if(fillNeeded()&&canWrite)add('להשלים מחירי קנייה והפקדות',`${fillNeedCost().length?fillNeedCost().length+' ניירות בלי מחיר קנייה':''}${fillNeedCost().length&&fillNeedDep()?', ו':''}${fillNeedDep()?(fillDepPart()?'חסר חלק מההפקדות':'אין סכום הפקדות'):''}; בלי זה הרווח, "מעבר להפקדות" וההשוואה למדדים ריקים.`,{t:'mine',l:'להשלים'},'setup')}catch(e){}
   if(!(+S.goal>0))add('לקבוע יעד כספי','יעד מאפשר לבדוק אם קצב ההפקדות מספיק כדי להגיע אליו.',{t:'forecast',l:'לקבוע יעד'},'setup');
-  add('לבדוק לאן תלך ההפקדה הבאה','התוכנית מראה מה הבא בתור ומה אפשר לקנות ביתרה.',{t:'plan',l:ANAV.plan},'info');
+  add('לבדוק לאן תלך ההפקדה הבאה','התוכנית מראה מה הבא ומה אפשר לקנות ביתרה.',{t:'plan',l:ANAV.plan},'info');
   return out;
 }
 // ---- for the scheduled morning check (the report runner's spec "alerts"): every rule breach as a stable key, in the page's own words ----
@@ -20534,7 +20534,7 @@ function wiAdmRender(d){const box=$('wiAdm'), B=$('wiAdmB'), S=$('wiAdmS'); if(!
     return `<tr><td><button type="button" class="lnk" data-wiev="${esc(e.k)}">${esc(e.he)}</button></td><td>${esc(WI_CAT[e.cat]||'')}</td><td>${e.nPubs}/${e.nArt}</td><td>${(e.links||[]).length}</td><td>${n}${no?` · ${no} נדחו`:''}${wt?` · ${wt} ממתינים`:''}</td><td>${esc(WI_C[e.conf]||'')}</td><td>${esc(WI_ST[e.status]||'')}${e.fix?' · תוקן':''}${e.hidden?' · מוסתר':''}</td></tr>`}));
   else if(WIMP.adm==='rel'){const R=G.rel; B.innerHTML=msg+(d&&d.relsShown===false?'<p class="wi-note">פירוט הקשרים לנכסים מוצג רק למי שיש לו הרשאת "מידע אישי רגיש", כי רשימת הנכסים אומרת מה מוחזק באתר. כאן מוצגים המספרים בלבד.</p>':'')+`<p class="wi-note">${R?`ניתוח הקשר לכל נכס: ${R.ai?'פעיל':'לא פעיל (אין מפתח)'} · בריצה האחרונה (${esc(wiAt(R.at))}) נבדקו ${R.judged||0} זוגות מתוך ${R.asked||0}, ${R.none||0} בלי קשר · ${R.used||0} זוגות היום${R.capped?' · התקרה היומית הושגה':''}${R.first?' · '+esc(R.first):''}.`:'ניתוח הקשר לכל נכס עוד לא רץ.'} ${G.nWeakRel||0} קשרים חלשים (מוצגים עד 150), ${G.nWaitRel||0} ממתינים.</p>`+
       T(['אירוע','נכס','הקשר','למה חלש','פעולה'],(G.weakRel||[]).map(w=>`<tr><td><button type="button" class="lnk" data-wiev="${esc(w.k)}">${esc(w.he)}</button></td><td dir="ltr">${esc(w.sym)}</td><td>${w.rel==='direct'?'ישיר':'עקיף'} · ${esc(w.mech||'')}</td><td>${esc((w.why||[]).join(', '))}</td><td class="acts"><button type="button" class="wi-fixb ok" data-wifix='${j({kind:'rel',k:w.k,sym:w.sym,st:'ok'})}'>אישור</button><button type="button" class="wi-fixb no" data-wifix='${j({kind:'rel',k:w.k,sym:w.sym,st:'no'})}'>דחייה</button></td></tr>`))+
-      '<h5 style="margin:10px 0 4px">ממתינים לניתוח</h5>'+T(['אירוע','נכס','למה נבחר לבדיקה','מצב'],(G.waitRel||[]).map(w=>`<tr><td><button type="button" class="lnk" data-wiev="${esc(w.k)}">${esc(w.he)}</button></td><td dir="ltr">${esc(w.sym)}</td><td>${esc((w.sigs||[]).map(x=>WI_SIG[x]||x).join(', '))}</td><td>${w.nofacts?'אין לאתר עובדות על הנכס: לא ייבדק':'בתור לניתוח'}</td></tr>`))}
+      '<h5 style="margin:10px 0 4px">ממתינים לניתוח</h5>'+T(['אירוע','נכס','למה נבחר לבדיקה','מצב'],(G.waitRel||[]).map(w=>`<tr><td><button type="button" class="lnk" data-wiev="${esc(w.k)}">${esc(w.he)}</button></td><td dir="ltr">${esc(w.sym)}</td><td>${esc((w.sigs||[]).map(x=>WI_SIG[x]||x).join(', '))}</td><td>${w.nofacts?'אין לאתר עובדות על הנכס: לא ייבדק':'מחכה לניתוח'}</td></tr>`))}
   else if(WIMP.adm==='weak')B.innerHTML=msg+`<p class="wi-note">${G.nWeak||0} חוליות חלשות בין האירוע לבין מדינה, גורם, ענף או חברה שהקריאה מונה (מוצגות עד 150).</p>`+T(['אירוע','החוליה','למה חלשה','פעולה'],(G.weak||[]).map(w=>`<tr><td>${esc(w.he)}</td><td dir="ltr">${esc(w.from)} → ${esc(w.to)}</td><td>${esc((w.why||[]).join(', '))}</td><td class="acts"><button type="button" class="wi-fixb ok" data-wifix='${j({kind:'link',k:w.k,id:w.link,st:'ok'})}'>אישור</button><button type="button" class="wi-fixb no" data-wifix='${j({kind:'link',k:w.k,id:w.link,st:'no'})}'>דחייה</button></td></tr>`));
   else if(WIMP.adm==='dups')B.innerHTML=msg+T(['אירוע','כפילויות','מפתחות שאוחדו','פעולה'],(G.dups||[]).map(x=>`<tr><td>${esc(x.he)}</td><td>${x.dups}</td><td dir="ltr">${esc((x.joined||[]).join(', '))}</td><td class="acts">${(x.joined||[]).map(k=>`<button type="button" class="wi-fixb" data-wifix='${j({kind:'split',k})}'>לפצל את ${esc(k)}</button>`).join('')}</td></tr>`));
   else if(WIMP.adm==='fails')B.innerHTML=msg+T(['מערכת','מה קרה','מתי'],(G.fails||[]).map(f=>`<tr><td>${esc(f.he)}</td><td>${esc(f.note||'')}</td><td>${esc(wiAt(f.at))}</td></tr>`));
@@ -21265,7 +21265,7 @@ function planHoldSync(){if(!PLD||!P||!canWrite)return; try{if(!PLK&&!LOCAL)retur
 const trkHe=t=>t==='idx'?'מדדים':'מניות';
 function planHoldH(){const A=planHoldAsk(); if(!A.add.length&&!A.drop.length)return ''; const dis=canWrite?'':' disabled';
   const add=x=>{const o=x.trk==='idx'?'stocks':'idx'; return `<li><span class="pc-s">קנית <bdi>${esc(lab(x.sym))}</bdi><span class="pc-q">להוסיף לתוכנית?</span></span><span class="pc-a pc-a2"><button type="button" class="btn sm pri" data-pa="holdAdd" data-sym="${esc(x.sym)}" data-trk="${x.trk}"${dis}>למסלול ה${trkHe(x.trk)}</button><button type="button" class="btn sm" data-pa="holdAdd" data-sym="${esc(x.sym)}" data-trk="${o}"${dis}>ל${trkHe(o)}</button><button type="button" class="pc-un" data-pa="holdNo" data-sym="${esc(x.sym)}"${dis}>לא</button></span></li>`};
-  const drop=x=>`<li><span class="pc-s">מכרת את <bdi>${esc(lab(x.sym))}</bdi><span class="pc-q">היא עדיין בתור של מסלול ה${trkHe(x.trk)}. להוריד?</span></span><span class="pc-a pc-a2"><button type="button" class="btn sm pri" data-pa="holdDrop" data-sym="${esc(x.sym)}" data-trk="${x.trk}"${dis}>להוריד</button><button type="button" class="pc-un" data-pa="holdKeep" data-sym="${esc(x.sym)}"${dis}>להשאיר</button></span></li>`;
+  const drop=x=>`<li><span class="pc-s">מכרת את <bdi>${esc(lab(x.sym))}</bdi><span class="pc-q">היא עדיין ברשימה של מסלול ה${trkHe(x.trk)}. להוריד?</span></span><span class="pc-a pc-a2"><button type="button" class="btn sm pri" data-pa="holdDrop" data-sym="${esc(x.sym)}" data-trk="${x.trk}"${dis}>להוריד</button><button type="button" class="pc-un" data-pa="holdKeep" data-sym="${esc(x.sym)}"${dis}>להשאיר</button></span></li>`;
   return `<div class="pc-sec pc-hold" role="group" aria-label="שינויים בתיק"><h3 class="pc-h">שינויים בתיק</h3><ul class="pc-list">${A.add.map(add).join('')}${A.drop.map(drop).join('')}</ul></div>`}
 let PZ_UNDO=false;
 function planZeroFill(st){const r=$('planZeroRow'); if(!r)return; if(!PL.items.length){r.hidden=true; return}   // 24.11 (the owner): the funds track too, also with a fixed sum a fund
@@ -22287,7 +22287,7 @@ const GO=[
   {id:'pfedit',l:'התיק שלי: עריכת האחזקות',k:'אחזקות טבלה כמות עלות מזומן תיקון',tab:'mine',el:'pfRows'},
   {id:'pick',l:'להוסיף מניה ידנית',k:'הוספה ידנית לוגו בחירה מניה',tab:'mine',el:'pickBox'},
   {id:'trade',l:'התיק שלי: ביצוע פעולות (לרשום קנייה או מכירה)',k:'ביצוע פעולות פעולה מכירה מכרתי קנייה קניתי רישום',tab:'mine',el:'sellBox'},
-  {id:'plan',l:'תוכנית ההגדלה: ההפקדה הבאה',k:'תוכנית הפקדה חודשית קנייה הבא בתור מעקב',tab:'plan'},
+  {id:'plan',l:'תוכנית ההגדלה: ההפקדה הבאה',k:'תוכנית הפקדה חודשית קנייה הבא מעקב',tab:'plan'},
   {id:'once',l:'הפקדה חד פעמית',k:'חד פעמית בונוס הפקדה נוספת',tab:'plan',el:'hOnce'},
   {id:'goal',l:'יעד ותרחישים',k:'יעד תחזית תרחיש עתיד כמה יהיה',tab:'forecast'},
   {id:'div',l:'דיבידנדים',k:'דיבידנד דיבידנדים הכנסה',tab:'forecast',el:'hDivGot'},
@@ -22381,6 +22381,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.38',at:'2026-12-18',k:'change',t:'ניסוח: "הבא" במקום "הבא בתור", ומפת ההשפעות בעברית',d:'בתוכנית ההפקדה כתוב "הנייר הבא", ולמפת ההשפעות יש כותרת בעברית.',go:'plan'},
   {v:'2026-12-18.37',at:'2026-12-18',k:'change',t:'כל ענף בצבעים שלו',d:'הציורים של הענפים נשארו בסגנון של המלבנים שבראש המסכים, וכל ענף קיבל בחזרה את הצבעים שלו: טכנולוגיה בכחול, בריאות באדום, פיננסים בירוק וכן הלאה.',go:'srch'},
   {v:'2026-12-18.36',at:'2026-12-18',k:'fix',t:'חיפוש: "מדד ..." מחזיר קודם מדדים',d:'חיפוש שמתחיל ב"מדד", למשל "מדד ת״א", מציג קודם את המדדים, ולא חברות ששמן נשמע דומה.',go:'srch'},
   {v:'2026-12-18.35',at:'2026-12-18',k:'change',t:'הענפים במחקר שוק באותו סגנון כמו ראש הדפים',d:'הציורים של הענפים צוירו מחדש בצבעים ובקו של המלבנים שבראש כל מסך: לבן עם קו דק, סגול ומנטה. התנועה הקצרה כשהרשימה נפתחת נשארה.',go:'srch'},
@@ -22603,7 +22604,7 @@ const NEWS=[
   {v:'2026-11-30.11',at:'2026-11-30',k:'add',t:'קריאת החדשות בצ׳יקו: מצב חסכוני מוכן',d:'עד היום צ׳יקו קרא כל כתבה שנאספה. במצב החסכוני הכללים בוחרים קודם, וצ׳יקו קורא רק את מה שנבחר: עד 11 אירועי עולם ביום (אירוע קריטי נקרא גם מעבר לזה), האירועים על הניירות שבתיק, כתבה אחת לכל סיפור, ועד 8 חדשות שוק כלליות ביום, כדי שהסיכום "מה קורה בשווקים" ימשיך להיכתב. כותרות של כמה מו״לים על אותו דבר הן סיפור אחד, ודיווח על תנועת מחיר, טור דעה או נאום לא נקראים. המצב עוד לא פועל: קריאת החדשות כבויה מהבוקר. עד אז הכתבות נקראות לפי כללים.',go:'news'},
   {v:'2026-11-30.10',at:'2026-11-30',k:'fix',t:'מניות במעקב: הסימול והציון נראים שוב',d:'בכרטיסים של "מה עוד יכול להתאים לתיק", הסימול של המניה וציון ההתאמה בעיגול חזרו להיות כהים וקריאים. קודם הם הופיעו בצבע בהיר כמעט לבן.',go:'watch'},
   {v:'2026-11-30.9',at:'2026-11-30',k:'fix',t:'מזומן בחשבונות: אותו מספר בכל מקום',d:'ב"התיק שלי", השורה "מזומן בחשבונות" מציגה עכשיו את אותו מזומן שמוצג בבית ובתוכנית ההפקדה: המזומן שנמסר, עם ההפקדות והקניות שסומנו מאז. קודם היא הציגה רק את המזומן כפי שנמסר, ולכן הסכום היה שונה.',go:'mine'},
-  {v:'2026-11-30.8',at:'2026-11-30',k:'change',t:'תוכנית ההפקדה: "הבא ברשימה שלך"',d:'השורה על הנייר הבא בתור מציגה עכשיו רק את מה שברשימה שלך. היא לא מחשבת אם היתרה מספיקה לקנייה, והיא לא ממליצה על קנייה.',go:'plan'},
+  {v:'2026-11-30.8',at:'2026-11-30',k:'change',t:'תוכנית ההפקדה: "הבא ברשימה שלך"',d:'השורה על הנייר הבא מציגה עכשיו רק את מה שברשימה שלך. היא לא מחשבת אם היתרה מספיקה לקנייה, והיא לא ממליצה על קנייה.',go:'plan'},
   {v:'2026-11-30.7',at:'2026-11-30',k:'add',t:'התראה על מחיר שלא מתעדכן',d:'כל נייר בתיק נבדק לפי התאריך של המחיר האמיתי האחרון שלו. אם עברו שני ימי מסחר בלי מחיר חדש, הבית מראה אילו ניירות ומאיזה תאריך, וב"התראות" מופיעה שורה עם המקור. זה כולל גם קרנות שמוצגות לפי הערכה מהמדד, כשהמחיר הרשמי שלהן ממאיה נתקע.',go:'ov'},
   {v:'2026-11-30.6',at:'2026-11-30',k:'change',t:'מניות במעקב: הדירוג בעשרות, לא בבת אחת',d:'ב"כל הדירוג" מוצגים עשרת הניירות הראשונים, ועוד עשרים בכל לחיצה (היו שישים בבת אחת). ההסבר איך הדירוג מחושב מקופל, והשורה "דירוג התאמה, לא המלצה" נשארת מול העיניים.',go:'watch'},
   {v:'2026-11-30.5',at:'2026-11-30',k:'change',t:'קריאת הידיעות בצ׳יקו כובתה, כדי לחסוך',d:'צ׳יקו כבר לא קורא את הכתבות: לא את הידיעות על המניות ולא את הכלליות, לא את חדשות העולם, לא את הסיכום של השווקים, לא את "הסיפור מאחורי הכותרת" ולא את הקשר בין אירוע לכל נכס. הידיעות עדיין נאספות ומוצגות, עם הכותרת המקורית וקריאה פשוטה לפי הכללים, וההתראות ממשיכות לפי הכותרות. השיחה עם צ׳יקו, קריאת הדוחות והסבר הדוח של חברה לא השתנו.',go:'news'},
