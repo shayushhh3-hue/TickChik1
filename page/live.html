@@ -3482,7 +3482,7 @@ html[data-theme="dark"] .pane>.pghead{box-shadow:0 0 0 1px rgb(139 92 246 / .14)
 }
 html[data-theme="dark"] .botbar{background:var(--surface);border-color:rgb(139 92 246 / .35)}
 .botbar [data-bb="news"].dot2::after{content:"";position:absolute;top:9px;inset-inline-end:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:#B91C1C}
-.botbar [data-bb="news"].dot::after{content:"";position:absolute;top:9px;inset-inline-end:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:var(--v1);box-shadow:0 0 0 2px var(--surface)}
+.botbar [data-bb="more"].dot::after{content:"";position:absolute;top:9px;inset-inline-end:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:var(--v1);box-shadow:0 0 0 2px var(--surface)}
 @media (max-width:1199px){.navtab{display:none} .hero .top{padding-inline-start:6px}}
 /* the drawer and the desktop side bar in the page's own surface */
 .tabsbar{background:var(--surface);box-shadow:-6px 0 24px rgb(20 18 46 / .14);border-inline-start:1px solid var(--line)}
@@ -22391,6 +22391,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.43',at:'2026-12-18',k:'change',t:'הנקודה על "חדשות" רק לחדשות',d:'עדכונים של האתר מסומנים בנקודה על כפתור התפריט, ליד "מה חדש באתר".',go:'ov'},
   {v:'2026-12-18.42',at:'2026-12-18',k:'fix',t:'נגישות: חצים, כף הרגל וניגודיות גבוהה',d:'קורא מסך אומר עלייה או ירידה במקום לתאר משולש. הטקסט בתחתית הדף כהה יותר. בניגודיות גבוהה של Windows יש מסגרת סביב האפשרות שנבחרה.',go:'ov'},
   {v:'2026-12-18.41',at:'2026-12-18',k:'fix',t:'קישור לנייר נפתח גם מתוך האתר',d:'קישור או כתובת עם נייר מסוים פותחים את הדף שלו גם כשהאתר כבר פתוח, ולא רק בטעינה.',go:'srch'},
   {v:'2026-12-18.40',at:'2026-12-18',k:'change',t:'ענפים בצבעים חזקים, וירושלים לישראליות',d:'כל ענף בצבע שלו, אבל באותה עוצמה כמו שאר האתר, כך שזה נראה תיק צ׳יק. בישראליות יש עכשיו ירושלים: חומת העיר העתיקה, מגדל דוד, דגל ועץ זית.',go:'srch'},
@@ -22778,7 +22779,7 @@ const NEWSV=NEWS.map(n=>n.v).sort((a,b)=>newsVK(a)<newsVK(b)?-1:newsVK(a)>newsVK
 // 18.12 (the court, T-26): somebody who never opened "מה חדש" (a new account) is not shown hundreds of updates from before they came: only the last week's
 const newsUnseen=()=>{const s=newsVK(UXK('tr_news')||''), wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10); return NEWS.filter(n=>newsVK(n.v)>s&&(s||n.at>=wk))};
 function newsSeen(){UXS('tr_news',NEWSV); newsDot()}
-function newsDot(){const n=!!newsUnseen().length, d=$('sbNewsDot'); if(d)d.hidden=!n; const b=document.querySelector('#botbar [data-bb="news"]'); if(b)b.classList.toggle('dot',n)}
+function newsDot(){const n=!!newsUnseen().length, d=$('sbNewsDot'); if(d)d.hidden=!n; const b=document.querySelector('#botbar [data-bb="more"]'); if(b)b.classList.toggle('dot',n)}   // 18.12 (the court, T-50): the site's updates mark the menu, where "מה חדש באתר" is; the news button's dot is for news only
 function newsOpen(){
   try{useAdd('news')}catch(e){}
   const dl=$('newsDlg'); if(!dl)return; NEWS_FROM=document.activeElement&&document.activeElement!==document.body?document.activeElement:null; try{setNav(false)}catch(e){} const fresh=new Set(newsUnseen().map(n=>n.t));

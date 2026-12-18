@@ -5983,3 +5983,13 @@ test('18.12 (the court, T-43/44/45): the arrows are hidden from a screen reader,
     assert.equal(o,'solid','a chosen chip has a frame in forced colours');
   }finally{await c2.close()}
 });
+
+test('18.12 (the court, T-50): the site\'s updates put their dot on the menu button, not on the news button',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const {ctx,pg}=await open(390);
+  try{await pg.waitForTimeout(1500);
+    const r=await pg.evaluate(()=>({more:document.querySelector('#botbar [data-bb="more"]').classList.contains('dot'),news:document.querySelector('#botbar [data-bb="news"]').classList.contains('dot')}));
+    assert.equal(r.news,false,'the news button has no updates dot'); assert.equal(r.more,true,'the menu has it (this week\'s updates are unseen)');
+    assert.deepEqual(pg.errs,[]);
+  }finally{await ctx.close()}
+});
