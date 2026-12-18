@@ -5859,3 +5859,14 @@ test('18.12 (the court, T-21): a short range keeps the deposits line, fills noth
     assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close()}
 });
+
+test('18.12 (the court, T-24): the forecast\'s main card says it is before inflation and an assumption, its figures rounded with ≈',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const {ctx,pg}=await open(390);
+  try{
+    await tab(pg,'forecast'); await pg.waitForFunction(()=>{const b=document.getElementById('fwdAns'); return b&&!b.hidden&&b.querySelector('.ma-v')},null,{timeout:15000});
+    const c=await pg.evaluate(()=>({v:document.querySelector('#fwdAns .ma-v').textContent,t:document.getElementById('fwdAns').textContent,val:document.getElementById('fVal').textContent}));
+    assert.match(c.v,/^≈ ₪[\d,]+00$/,c.v); assert.match(c.t,/לפני אינפלציה · זו הנחה, לא תחזית/); assert.match(c.t,/רווח נטו ≈ /); assert.equal(c.val,c.v,'the tile and the card: one figure');
+    assert.deepEqual(pg.errs,[]);
+  }finally{await ctx.close()}
+});

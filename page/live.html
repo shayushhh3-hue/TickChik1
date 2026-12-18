@@ -13702,10 +13702,10 @@ function drawFwd(raw,planEndY,unreal,missing){
   g+=labs.map(o=>`<text x="${x(n)+10}" y="${o.yy+4}" font-size="13" font-weight="${o.b?700:500}" fill="var(--${o.b?'ink':'ink2'})" font-family="var(--mono)">₪${Math.round(o.v/1000)}K</text>`).join('');
   g+=`<line id="cross2" x1="0" x2="0" y1="${T}" y2="${H-Bm}" stroke="var(--muted)" stroke-width="1" visibility="hidden"/>`;
   $('svg2').setAttribute('viewBox','0 0 '+W+' '+H); $('svg2').innerHTML=g; $('svg2').dataset.geo=JSON.stringify({L,Rm,W,n});
-  const gp=$('fGain'); gp.textContent=sgn(e.gain); gp.className='v '+(e.gain>=0?'up':'down'); $('fGainD').textContent=`אחרי ${e.y} שנים, על ${ils(e.dep)} שהשקעת`;
-  $('fTax').textContent=ils(e.tax); $('fTaxD').textContent=`${pct(tr*100,0)} מהרווח, בעת מכירה`;
-  const np=$('fNet'); np.textContent=sgn(e.gain-e.tax); np.className='v '+(e.gain-e.tax>=0?'up':'down'); $('fNetD').textContent=e.dep>0?`${spct((e.gain-e.tax)/e.dep*100)} על מה שהשקעת`:'';
-  $('fVal').textContent=ils(e.net); $('fValD').textContent=`לפני מס: ${ils(e.val)}`;
+  const gp=$('fGain'); gp.textContent='≈ '+sgn(fwdR(e.gain)); gp.className='v '+(e.gain>=0?'up':'down'); $('fGainD').textContent=`אחרי ${e.y} שנים, על ${ils(e.dep)} שהשקעת`;
+  $('fTax').textContent='≈ '+ils(fwdR(e.tax)); $('fTaxD').textContent=`${pct(tr*100,0)} מהרווח, בעת מכירה`;
+  const np=$('fNet'); np.textContent='≈ '+sgn(fwdR(e.gain-e.tax)); np.className='v '+(e.gain-e.tax>=0?'up':'down'); $('fNetD').textContent=e.dep>0?`${spct((e.gain-e.tax)/e.dep*100)} על מה שהשקעת`:'';
+  $('fVal').textContent='≈ '+ils(fwdR(e.net)); $('fValD').textContent=`לפני מס: ≈ ${ils(fwdR(e.val))} · לפני אינפלציה`;
   $('fwdNote').textContent=`מתחילים משווי התיק היום, ${ils(pts[0].val)}, ומפקידים ${ils(MTOT())} בחודש. התשואה היא הנחה שלך, לא תחזית; המס כאילו מוכרים הכול בסוף.`+(missing?` ל-${missing} ניירות חסרה עלות, והרווח שכבר נצבר בהם לא נספר.`:'');
   try{renderCompass(pts,e,unreal)}catch(x){console.error(x)}
   try{fwdAnsFill(e,tr)}catch(x){console.error(x)}
@@ -13713,8 +13713,10 @@ function drawFwd(raw,planEndY,unreal,missing){
 // 17.11 (the owner's proposal 12, "יעד ותרחישים"): the phone's answer card (where the portfolio gets to after tax, at the
 // monthly deposit, and the net gain), the assumptions in one line with "עריכה" (the four fields open under it), and
 // "כסף שתצטרך, או שתוסיף" folded under its title
+// 18.12 (the court, T-24): years ahead are not known to the shekel: rounded, with ≈, and the card says what it assumes
+const fwdR=v=>{const q=Math.abs(v)>=1e4?1000:100; return Math.round(v/q)*q};
 function fwdAnsFill(e,tr){const box=$('fwdAns'); if(!box||!e)return; box.hidden=false; const nt=e.gain-e.tax, pn=e.dep>0?nt/e.dep*100:null;
-  box.innerHTML=`<div class="ma-k"><span>לאן התיק מגיע בעוד ${e.y} שנים</span></div><div class="ma-v n">${ils(e.net)}</div><div class="ma-l">אחרי מס, אם ממשיכים להפקיד <span class="n" dir="ltr">${ils(MTOT())}</span> בחודש</div><div class="ma-l">רווח נטו <span class="${nt>=0?'up':'down'}"><span class="n" dir="ltr">${sgn(nt)}</span></span>${pn!=null?` (<span class="n" dir="ltr">${spct(pn)}</span> על מה שהושקע)`:''}</div>`;
+  box.innerHTML=`<div class="ma-k"><span>לאן התיק מגיע בעוד ${e.y} שנים</span></div><div class="ma-v n">≈ ${ils(fwdR(e.net))}</div><div class="ma-l">אחרי מס, אם ממשיכים להפקיד <span class="n" dir="ltr">${ils(MTOT())}</span> בחודש</div><div class="ma-l">לפני אינפלציה · זו הנחה, לא תחזית</div><div class="ma-l">רווח נטו <span class="${nt>=0?'up':'down'}"><span class="n" dir="ltr">≈ ${sgn(fwdR(nt))}</span></span>${pn!=null?` (<span class="n" dir="ltr">${spct(pn)}</span> על מה שהושקע)`:''}</div>`;
   const a=$('fwdAsm'); if(a){const t=a.querySelector('.fa-t'); if(t)t.textContent=`${e.y} שנים · תשואה ${+S.ratePct||0}% בשנה · מס ${Math.round((tr||0)*100)}%`}
   try{foldSec(document.querySelector('[data-pane="forecast"] section[aria-labelledby="hFlows"]'))}catch(x){}}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-goalset]'); if(!b)return; const a=document.querySelector('[data-fwdasm]'), p=a&&a.closest('.panel'); if(p&&!p.classList.contains('asm-open'))a.click(); const g=$('inGoal'); if(g){try{g.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){} setTimeout(()=>{try{g.focus()}catch(e){}},250)}});
@@ -22240,6 +22242,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.10',at:'2026-12-18',k:'change',t:'התחזית אומרת מה היא מניחה',d:'בכרטיס "לאן התיק מגיע" כתוב עכשיו "לפני אינפלציה · זו הנחה, לא תחזית", והסכומים מעוגלים ומופיעים עם ≈. סכום של עוד 15 שנה לא ידוע עד השקל.',go:'goal'},
   {v:'2026-12-18.9',at:'2026-12-18',k:'change',t:'הענפים במחקר שוק: מלבנים כמו בראש המסכים',d:'כל ענף הוא מלבן סגול, אחד מתחת לשני, עם הציור שלו בצבעים שלו עד אמצע השם. "אין לך" מודגש. כשנכנסים לענף, אותו ציור מחכה בראש הרשימה שלו. בערב הם כחולים כהים.',go:'srch'},
   {v:'2026-12-18.8',at:'2026-12-18',k:'fix',t:'הגרף בטווח של חודש: קו ההפקדות נשאר, ו"חודש" הוא חודש',d:'בטווח של חודש ושל 3 חודשים קו ההפקדות נעלם, והשטח שמתחת לקו נצבע עד תחתית חתוכה של הציר, כך שעלייה קטנה נראתה גדולה. עכשיו ההפקדות מופיעות בכל טווח ואין צבע עד תחתית חתוכה, גם בגרף של נייר. "חודש" מתחיל באותו תאריך בחודש הקודם, וכשהנקודה הראשונה לא בתחילת הטווח, כתוב "מאז" והתאריך שלה.',go:'ov'},
   {v:'2026-12-18.7',at:'2026-12-18',k:'change',t:'שלושה שמות קבועים לרווח, ומה לא נכלל בו',d:'לרווח יש עכשיו שלושה שמות בלבד, וכל אחד אומר מול מה הוא נמדד: "רווח מול עלות", "מעבר להפקדות" ו"≈ נטו אחרי מס", עם התזכורת שהמס הוא הערכה. מתחת לרווח בדף הבית כתוב מה לא נכלל בו: ניירות בלי מחיר או בלי עלות. הסכומים לא השתנו.',go:'ov'},
