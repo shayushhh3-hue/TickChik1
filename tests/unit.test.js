@@ -3216,3 +3216,14 @@ test('18.12 (the court, T-09): the price run never cuts a held security; the cap
     assert.match(lines.join('\n'),/fetching 500 symbols; 500 held, 530 wanted, cap 120 \(held never cut\), 30 cut/);
   }finally{if(k0!=null)process.env.FINNHUB_API_KEY=k0}
 });
+
+test('18.12 OWNER_NEW_PASSWORD sets the owner\'s password once and signs the owner out; left in place it does nothing more',async()=>{
+  const {bootstrap}=await import('../server/index.js'); const store=new Store(':memory:'); bootstrap(store);
+  const own=store.users().find(u=>u.role==='owner'); const sid=store.newSession(own.id);
+  const k0=process.env.OWNER_NEW_PASSWORD; process.env.OWNER_NEW_PASSWORD='brand-new-pass-1';
+  try{bootstrap(store);
+    assert.ok(store.checkPassword(store.userById(own.id),'brand-new-pass-1')); assert.equal(store.session(sid),null,'signed out everywhere');
+    const s2=store.newSession(own.id); bootstrap(store); assert.ok(store.session(s2),'the same value on the next start: no new reset');
+    process.env.OWNER_NEW_PASSWORD='short'; bootstrap(store); assert.ok(store.checkPassword(store.userById(own.id),'brand-new-pass-1'),'too short: not used');
+  }finally{if(k0==null)delete process.env.OWNER_NEW_PASSWORD; else process.env.OWNER_NEW_PASSWORD=k0}
+});

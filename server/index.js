@@ -738,6 +738,12 @@ export function bootstrap(store){
     const pw=env.OWNER_PASSWORD||''; if(pw.length<8){log('OWNER_PASSWORD missing or shorter than 8 characters: the owner cannot sign in yet');}
     else{store.addUser({email:OWNER_EMAIL,name:env.OWNER_NAME||'',password:pw,role:'owner'});log('owner created')}
   }
+  // 18.12 (the owner forgot the password; the site cannot mail a reset link from Resend's own sender): OWNER_NEW_PASSWORD
+  // in Railway sets the owner's password once and signs the owner out everywhere. Its hash is kept, so a value left in the
+  // environment does nothing on the next start; a new value applies once more
+  {const np=String(env.OWNER_NEW_PASSWORD||''), own=store.users().find(u=>u.role==='owner'), h=np?createHash('sha256').update('opw:'+np).digest('hex'):'';
+    if(np&&own&&np.length>=8&&store.getMeta('owner_pw_applied')!==h){store.setPassword(own.id,np); store.endSessions(own.id); store.setMeta('owner_pw_applied',h); log('owner password set from OWNER_NEW_PASSWORD (once); it can be removed from the environment')}
+    else if(np&&np.length<8)log('OWNER_NEW_PASSWORD shorter than 8 characters: not used')}
   if(!store.getMeta('instance'))store.setMeta('instance',randomBytes(8).toString('hex'));
   store.setMeta('serverStart',JSON.stringify(new Date().toISOString()));   // 8.11: the silence of a scheduled job is judged from here (server/health.js)
   adminSchema(store); try{const n=backfillActive(store); if(n)log(`management: ${n} past days of activity taken from the usage, AI and sign-in records`)}catch(e){log('management backfill failed:',e.message)}
