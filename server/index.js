@@ -41,7 +41,7 @@ import {adminSchema, audit, authEvent, touch, backfillActive, can as canMc} from
 import {adminRoutes} from './admin/routes.js';
 import {reqMeter, startOps} from './admin/ops.js';
 import {startRadar} from './admin/intel.js';
-import {catalog as mcCatalog} from './admin/metrics.js';
+import {catalog as mcCatalog, LEAVE} from './admin/metrics.js';
 import {setCounterStore, bump, aiMeter} from './admin/counter.js';
 import {meterYahoo} from './admin/yahoo.js';
 import {etfTask} from './etf.js';
@@ -170,6 +170,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   const sameCode=(a,b)=>{const x=createHash('sha256').update(norm(a)).digest(), y=createHash('sha256').update(norm(b)).digest(); return timingSafeEqual(x,y)};
   const TERMS_V='brief-2026-12-15';   // the text of site/terms.html that a sign-up agrees to; change it when that text changes
   app.post('/api/register',(req,res)=>{
+    {const j=res.json.bind(res); res.json=o=>{bump('signup',(o&&o.error&&o.error.code)||'ok'); return j(o)}}   // 18.12 (the court, T-29): each try and its outcome, no person
     const b=brake(req); if(b.over)return res.status(429).json(TOO_MANY);
     const inv=invite(); if(!inv)return res.status(403).json({error:{code:'closed',message:'ההרשמה סגורה כרגע. בקש מבעל הדף קוד הזמנה.'}});
     const {email,password,code,name,agree}=req.body||{};
@@ -240,6 +241,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     const u=store.userById(req.user.id); if(!u)return res.status(401).json({error:{code:'not_granted',message:'not signed in'}});
     if(u.role==='owner')return res.status(403).json({error:{code:'owner',message:'בעל האתר לא יכול למחוק את החשבון שלו מכאן'}});
     if(!store.checkPassword(u,String((req.body||{}).password||''))){b.miss(); return res.status(401).json({error:{code:'bad_password',message:'הסיסמה לא נכונה'}})}
+    {const w=String((req.body||{}).why||''); bump('leave',LEAVE[w]&&w!=='none'?w:'none')}   // 18.12 (the court, T-29): one reason, from a fixed list, no person
     try{for(const p of store.pathsUnder('data/users/'+u.id))store.deleteDoc(p); store.deleteDoc('watch/'+u.id); try{putDevices(store,u.id,[])}catch(e){}
       audit(store,{user:{id:u.id,email:u.email},action:'user.selfdelete',target:u.email,detail:{note:'המשתמש מחק את החשבון שלו'},ip:req.ip}); store.removeUser(u.id); setCookie(res,'',0); res.json({ok:true})}
     catch(e){log('self delete failed:',e&&e.message||e); res.status(500).json({error:{code:'failed',message:'המחיקה לא הושלמה'}})}});
@@ -299,6 +301,9 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   app.post('/api/ev',needUser,(req,res)=>{const b=req.body||{}, ok=k=>/^[a-z0-9_-]{1,24}$/.test(k), cohort=Date.now()-Date.parse(req.user.created_at)<30*864e5?'new':'vet'; let n=0;
     for(const [k,v] of Object.entries(b.nav||{}).slice(0,40)){const [a,c]=k.split('>'); if(ok(a)&&ok(c)&&a!==c&&+v>0){bump('nav',a+'>'+c,Math.min(50,+v|0),{cohort}); n++}}
     for(const [k,v] of Object.entries(b.dwell||{}).slice(0,40))if(ok(k)&&+v>0){bump('dwell',k,Math.min(3600,Math.round(+v)),{cohort}); n++}
+    // 18.12 (the court, T-29): the screens' errors, counted and in the log; digits and anything like a ticker are cut out
+    for(const x of (Array.isArray(b.err)?b.err:[]).slice(0,5)){const sc=ok(String(x&&x.s||''))?x.s:'?', m=String(x&&x.m||'').replace(/[0-9][0-9.,]*/g,'#').replace(/\b[A-Z]{1,5}(\.[A-Z]{1,2})?\b/g,'X').replace(/[^\x20-\x7E\u0590-\u05FF]/g,'').slice(0,120); if(!m)continue;
+      bump('jserr',sc+'|'+m,1,{cohort}); log(`page error (${sc}, ${cohort}): ${m}`); n++}
     res.json({ok:true,n})});
 
   // ---- documents ----

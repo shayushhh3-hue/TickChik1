@@ -6781,7 +6781,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
           <p id="wipeQ"><b>למחוק הכול לצמיתות?</b> יימחקו: <span id="wipeList"></span>. אי אפשר לשחזר.</p>
           <label for="wipeSet"><input type="checkbox" id="wipeSet"> למחוק גם את ההגדרות, הכללים והפרופיל שלי (אחוזי יעד, כללי סיכון, המדיניות שכתבתי, השם, המייל, הטלפון, השפה ויום ההפקדה)</label>
           <label for="wipeAcct" id="wipeAcctL" hidden><input type="checkbox" id="wipeAcct"> למחוק גם את החשבון עצמו: הכניסה שלי לאתר תימחק, ולא אוכל להיכנס שוב</label>
-          <div id="wipeAcctPw" hidden><label for="wipePw" style="font-size:13px">הסיסמה שלך, לאישור</label> <input type="text" class="pwdecoy" id="wipeUser" autocomplete="username" tabindex="-1" aria-hidden="true"><input type="text" id="wipePw" autocomplete="off" data-pw="current-password" style="max-width:220px"></div>
+          <div id="wipeAcctPw" hidden><label for="wipePw" style="font-size:13px">הסיסמה שלך, לאישור</label> <input type="text" class="pwdecoy" id="wipeUser" autocomplete="username" tabindex="-1" aria-hidden="true"><input type="text" id="wipePw" autocomplete="off" data-pw="current-password" style="max-width:220px"><label for="wipeWhy" style="font-size:13px;display:block;margin-top:8px">למה? (לא חובה)</label><select id="wipeWhy" style="min-height:44px"><option value="none">לא חובה לבחור</option><option value="noneed">לא מצאתי את מה שחיפשתי</option><option value="hard">קשה מדי לשימוש</option><option value="trust">לא סומך על המספרים</option><option value="other_tool">עובר לכלי אחר</option><option value="tried">רק ניסיתי</option><option value="other">אחר</option></select></div>
           <div class="acts" style="justify-content:flex-start"><button class="btn" id="btnWipeNo" type="button">ביטול</button><button class="btn danger" id="btnWipeYes" type="button">כן, מחק הכול</button></div>
         </div>
       </div>
@@ -8578,17 +8578,17 @@ function focBack(k){try{if(!k||(document.activeElement!==document.body&&document
   const c=k.cid&&$(k.cid), L=c?[...c.querySelectorAll(FOCQ)].filter(e=>e.offsetParent):[], t=(k.id&&$(k.id))||(k.sym&&L.find(e=>e.dataset.sym===k.sym))||(k.ix>=0&&L.length?L[Math.min(k.ix,L.length-1)]:null); if(t&&(k.txt||!isTxt(t)))t.focus({preventScroll:true})}catch(e){}}
 function render(){const k=focKey(); try{return render0()}finally{focBack(k)}}
 function render0(){
-  try{if(!render.cb&&P&&HS&&Q&&DY){render.cb=true; setTimeout(()=>{cashBackOffer().catch(()=>{})},4000)}}catch(e){}
-  setTimeout(()=>{try{riskNavSync()}catch(e){}},0); rulesAutoApply();
-  try{const w=document.querySelector('.wrap'), was=w.classList.contains('nopf'); w.classList.toggle('nopf',PFK&&(!P||!((P.positions||[]).length||(P.cash||[]).length))); if(was!==w.classList.contains('nopf'))pxLine(); if(w.classList.contains('nopf')&&!lastAl)$('alerts').innerHTML='<li class="alert info"><span class="tag">אין תיק</span><span>אחרי שתוסיף את התיק, הבדיקה מול הכללים שלך תופיע כאן.</span></li>'}catch(e){}   // 16.12 (the audit): it said "ממתין" for good
-  try{skelSync()}catch(e){}
-  try{renderOb()}catch(e){}
-  try{renderBan()}catch(e){}
-  try{fabSync()}catch(e){}
-  try{renderMe()}catch(e){}
-  try{renderDepBan()}catch(e){}
-  try{renderRepBan()}catch(e){}
-  try{if(document.body.dataset.page==='pots')renderPots()}catch(e){}
+  try{if(!render.cb&&P&&HS&&Q&&DY){render.cb=true; setTimeout(()=>{cashBackOffer().catch(()=>{})},4000)}}catch(e){jsErr(e)}
+  setTimeout(()=>{try{riskNavSync()}catch(e){jsErr(e)}},0); rulesAutoApply();
+  try{const w=document.querySelector('.wrap'), was=w.classList.contains('nopf'); w.classList.toggle('nopf',PFK&&(!P||!((P.positions||[]).length||(P.cash||[]).length))); if(was!==w.classList.contains('nopf'))pxLine(); if(w.classList.contains('nopf')&&!lastAl)$('alerts').innerHTML='<li class="alert info"><span class="tag">אין תיק</span><span>אחרי שתוסיף את התיק, הבדיקה מול הכללים שלך תופיע כאן.</span></li>'}catch(e){jsErr(e)}   // 16.12 (the audit): it said "ממתין" for good
+  try{skelSync()}catch(e){jsErr(e)}
+  try{renderOb()}catch(e){jsErr(e)}
+  try{renderBan()}catch(e){jsErr(e)}
+  try{fabSync()}catch(e){jsErr(e)}
+  try{renderMe()}catch(e){jsErr(e)}
+  try{renderDepBan()}catch(e){jsErr(e)}
+  try{renderRepBan()}catch(e){jsErr(e)}
+  try{if(document.body.dataset.page==='pots')renderPots()}catch(e){jsErr(e)}
   acctsSync(); if(!ACCTS[acct])acct='all';
   const hasF=!!P&&(P.positions||[]).some(p=>p&&isFundLike(p.sym,p.name,effGroup(p))), hasS=!!P&&(P.positions||[]).some(p=>p&&!isFundLike(p.sym,p.name,effGroup(p)));   // the "קרנות" and "מניות" views: only when the portfolio has both kinds
   if(KV!=='all'&&P&&!(hasF&&hasS))KV='all'; if(KV!=='all')acct='all';
@@ -8598,9 +8598,9 @@ function render0(){
   $('acctChips').innerHTML=Object.keys(ACCTS).map(k=>`<button class="chip" type="button" data-a="${k}" aria-pressed="${KV==='all'&&k===acct}">${ACCTS[k]}</button>`).join('');
   // 9.11 (the owner): on a phone's home the accounts are a small switch beside "שווי התיק" (one header row less)
   try{let sel=$('acctSel'); const top=document.querySelector('.worth .wtop'); if(!sel&&top){sel=document.createElement('select'); sel.id='acctSel'; sel.className='acctsel'; sel.setAttribute('aria-label','חשבון'); top.appendChild(sel)}
-    if(sel){const want=Object.keys(ACCTS).map(k=>`<option value="${k}">${ACCTS[k]}</option>`).join(''); if(sel.innerHTML!==want)sel.innerHTML=want; sel.value=KV==='all'?acct:'all'; sel.hidden=Object.keys(ACCTS).length<2}}catch(e){}
-  try{document.querySelector('.wrap').classList.toggle('kvf',KV!=='all')}catch(e){}
-  try{fillInputs()}catch(e){console.error(e)} try{if(!dDirty)DRAFT=draftFromP()}catch(e){} scrPart(['mine','settings'],'mine',()=>renderMine()); try{renderMonths()}catch(e){}
+    if(sel){const want=Object.keys(ACCTS).map(k=>`<option value="${k}">${ACCTS[k]}</option>`).join(''); if(sel.innerHTML!==want)sel.innerHTML=want; sel.value=KV==='all'?acct:'all'; sel.hidden=Object.keys(ACCTS).length<2}}catch(e){jsErr(e)}
+  try{document.querySelector('.wrap').classList.toggle('kvf',KV!=='all')}catch(e){jsErr(e)}
+  try{fillInputs()}catch(e){console.error(e)} try{if(!dDirty)DRAFT=draftFromP()}catch(e){jsErr(e)} scrPart(['mine','settings'],'mine',()=>renderMine()); try{renderMonths()}catch(e){jsErr(e)}
   if(!P||!Q){return}
   setTimeout(fillPeriods,0); setTimeout(renderCatalog,0);
   const m=model(P,Q,acct,acct==='all'?planAdj():planAdjFor(acct)), R=S.rules;
@@ -8610,16 +8610,16 @@ function render0(){
   const mH=KV!=='all'?kindView(m,KV):m;   // the top of the page: the whole view, the funds only ("קרנות") or the stocks only ("מניות")
   const stale=Q.updatedAt?Math.floor((Date.now()-new Date(Q.updatedAt))/864e5):null;
   FRESH=freshTxt(); if(!PXF&&!noPf())$('fresh').textContent=FRESH; LATE=pxLate();
-  try{renderKinds(m,hasF&&hasS)}catch(e){} try{renderMonChip(mH)}catch(e){} try{renderKpis(mH)}catch(e){console.error(e)} setTimeout(()=>{try{kMiniFill()}catch(e){} try{kLineFill()}catch(e){} try{kPnlLine()}catch(e){} try{kFxLine(m)}catch(e){} try{kBenchLine()}catch(e){} try{renderSoon(m)}catch(e){}},0);
+  try{renderKinds(m,hasF&&hasS)}catch(e){jsErr(e)} try{renderMonChip(mH)}catch(e){jsErr(e)} try{renderKpis(mH)}catch(e){console.error(e)} setTimeout(()=>{try{kMiniFill()}catch(e){jsErr(e)} try{kLineFill()}catch(e){jsErr(e)} try{kPnlLine()}catch(e){jsErr(e)} try{kFxLine(m)}catch(e){jsErr(e)} try{kBenchLine()}catch(e){jsErr(e)} try{renderSoon(m)}catch(e){jsErr(e)}},0);
   PFALL=m.total; $('kTotal').textContent=HC==='usd'?dlr(mH.total/fxV):ils(mH.total); $('kTotK').textContent=mH.fund?'שווי הקרנות':mH.stock?'שווי המניות':'שווי התיק';
   $('kTotalD').textContent=(HC==='usd'?ils(mH.total)+' · ':HC==='both'?dlr(mH.total/fxV)+' · ':'')+(mH.fund?`${mH.pos.length===1?'קרן אחת':mH.pos.length+' קרנות'} · ${pct(m.total?mH.total/m.total*100:0)} מהתיק · כל התיק ${ils(m.total)}`:mH.stock?`${mH.pos.length===1?'מניה אחת':mH.pos.length+' מניות'} · ${pct(m.total?mH.total/m.total*100:0)} מהתיק · כל התיק ${ils(m.total)}`:`מזומן ${ils(m.cash)} · ${m.pos.length} ניירות`);
-  try{renderMixHome(m)}catch(e){}
-  try{renderAnaNow(m)}catch(e){}
-  try{renderHealth(m)}catch(e){}
-  try{renderIdx()}catch(e){}
+  try{renderMixHome(m)}catch(e){jsErr(e)}
+  try{renderAnaNow(m)}catch(e){jsErr(e)}
+  try{renderHealth(m)}catch(e){jsErr(e)}
+  try{renderIdx()}catch(e){jsErr(e)}
   {const w=$('kWhy'); if(w)w.hidden=!(!mH.fund&&!mH.stock&&m.hasDay&&m.dayPct!=null&&Math.abs(m.dayPct)>=WHY_FLAT)}
-  const de=$('kDay'); de.textContent=mH.hasDay?(mH.dayIls>=0?'▲ ':'▼ ')+(HC==='usd'?dlr(Math.abs(mH.dayIls-(mH.dayFx||0))/fxV):ils(Math.abs(mH.dayIls))):'—'; de.className='v '+(mH.hasDay?(mH.dayIls>=0?'up':'down'):''); $('kDayD').textContent=mH.hasDay?`${spct(mH.dayPct,2)} ${dayShortW()}`+(HC==='usd'?' · '+sgn(mH.dayIls):HC==='both'?' · '+sgnDlr(mH.dayIls/fxV):''):''; $('hero').dataset.d=mH.hasDay?(mH.dayIls>=0?'up':'down'):''; try{dayMkt(mH)}catch(e){}
-  try{const pl=$('kDayPill'), dw=$('kDayW'); if(pl){pl.textContent=mH.hasDay?`${de.textContent} · ${spct(mH.dayPct,2)}`:''; pl.className='dpill '+(mH.hasDay?(mH.dayIls>=0?'up':'down'):'')} if(dw)dw.textContent=mH.hasDay?dayShortW():''}catch(e){}
+  const de=$('kDay'); de.textContent=mH.hasDay?(mH.dayIls>=0?'▲ ':'▼ ')+(HC==='usd'?dlr(Math.abs(mH.dayIls-(mH.dayFx||0))/fxV):ils(Math.abs(mH.dayIls))):'—'; de.className='v '+(mH.hasDay?(mH.dayIls>=0?'up':'down'):''); $('kDayD').textContent=mH.hasDay?`${spct(mH.dayPct,2)} ${dayShortW()}`+(HC==='usd'?' · '+sgn(mH.dayIls):HC==='both'?' · '+sgnDlr(mH.dayIls/fxV):''):''; $('hero').dataset.d=mH.hasDay?(mH.dayIls>=0?'up':'down'):''; try{dayMkt(mH)}catch(e){jsErr(e)}
+  try{const pl=$('kDayPill'), dw=$('kDayW'); if(pl){pl.textContent=mH.hasDay?`${de.textContent} · ${spct(mH.dayPct,2)}`:''; pl.className='dpill '+(mH.hasDay?(mH.dayIls>=0?'up':'down'):'')} if(dw)dw.textContent=mH.hasDay?dayShortW():''}catch(e){jsErr(e)}
   const pe=$('kPnl'), uP=DU&&DU.cost>0?{d:DU.val-DU.cost,pct:(DU.val-DU.cost)/DU.cost*100,ap:DU.est?'≈':''}:null;
   const RZ=HC==='usd'||mH.fund||mH.stock?0:realizedView();   // 24.11 (the owner): what the sales realized stays in the profit
   pe.textContent=HC==='usd'?(uP?uP.ap+sgnDlr(uP.d):'—'):(mH.cost||RZ)?sgn(mH.pnl+RZ):'—'; pe.className='v '+(HC==='usd'?(uP?(uP.d>=0?'up':'down'):''):((mH.cost||RZ)?((mH.pnl+RZ)>=0?'up':'down'):''));
@@ -8638,9 +8638,9 @@ function render0(){
   {const ye=$('kYtd'), yd=$('kYtdD'), yk=$('kYtdK'), de=$('kDep'), dd=$('kDepD'); let y=null, dp=null;
     const one=acct!=='all', kvf=!!(mH.fund||mH.stock);   // the funds only: the year and the deposits are the whole portfolio's
     if(kvf){}else if(one){try{if(HS){const yr=ilDay().slice(0,4), rs=monthSeriesOf(acct).filter(r=>r.ym.startsWith(yr)&&r.ret!=null&&r.gain!=null);
-        if(rs.length){const f=rs.reduce((t,r)=>t*(1+r.ret/100),1); y={pct:(f-1)*100,gain:rs.reduce((t,r)=>t+r.gain,0),first:rs[0].ym,cut:rs[0].ym!==yr+'-01'}}}}catch(e){}}
-    else try{if(HS){const r=resultOf(seriesMap(),monthsOf('year',ilDay().slice(0,4))); if(r.ok&&r.pct!=null&&r.have.length)y=r}}catch(e){}
-    let dpPart=false; if(!one&&!kvf)try{const dt=HS?depTotal():0; if(dt>0&&depBaseOk(m,dt))dp={dep:dt,diff:m.total-dt,pct:(m.total-dt)/dt*100}; else if(dt>0)dpPart=true}catch(e){}
+        if(rs.length){const f=rs.reduce((t,r)=>t*(1+r.ret/100),1); y={pct:(f-1)*100,gain:rs.reduce((t,r)=>t+r.gain,0),first:rs[0].ym,cut:rs[0].ym!==yr+'-01'}}}}catch(e){jsErr(e)}}
+    else try{if(HS){const r=resultOf(seriesMap(),monthsOf('year',ilDay().slice(0,4))); if(r.ok&&r.pct!=null&&r.have.length)y=r}}catch(e){jsErr(e)}
+    let dpPart=false; if(!one&&!kvf)try{const dt=HS?depTotal():0; if(dt>0&&depBaseOk(m,dt))dp={dep:dt,diff:m.total-dt,pct:(m.total-dt)/dt*100}; else if(dt>0)dpPart=true}catch(e){jsErr(e)}
     if(y){yk.textContent=y.cut||y.fromZero?'מ'+ymFull(y.first):'מתחילת השנה'; ye.textContent=spct(y.pct,1); ye.className='v '+(y.pct>=0?'up':'down'); yd.textContent=sgn(y.gain)+' · בלי השפעת ההפקדות'}
     else{yk.textContent='מתחילת השנה'; ye.textContent='—'; ye.className='v'; yd.textContent=kvf?'של כל התיק, בתצוגת "הכל"':HS?'אין מספיק חודשים שמורים':'אין היסטוריה שמורה'}
     if(dp){de.textContent=sgn(dp.diff); de.className='v '+(dp.diff>=0?'up':'down'); dd.textContent=spct(dp.pct,1)+' · הופקדו '+ils(dp.dep)}
@@ -8652,7 +8652,7 @@ function render0(){
   // against the deposits is in the card above, the year in its tile
   try{const el=$('quickSay'); if(el){const L=[];
     if(m.usdPct>=30)L.push(`${pct(m.usdPct,0)} ממנו בדולרים, ולכן גם השער מזיז אותו`);
-    el.hidden=!L.length; if(L.length)el.innerHTML=`<span><b>צ׳יקו:</b> ${esc(L.join('; '))}.</span>${L.length>1?'<button type="button" class="lnk qs-more" data-qsmore>יותר</button>':''}`}}catch(e){}
+    el.hidden=!L.length; if(L.length)el.innerHTML=`<span><b>צ׳יקו:</b> ${esc(L.join('; '))}.</span>${L.length>1?'<button type="button" class="lnk qs-more" data-qsmore>יותר</button>':''}`}}catch(e){jsErr(e)}
 
   // alerts: the same engine the assistant uses (alertsOf)
   const tsum=Object.values(S.targets).reduce((s,x)=>s+(+x||0),0);
@@ -8667,8 +8667,8 @@ function render0(){
     return `<li class="agw"><details class="ag ${sv}" data-sv="${sv}"${AG_OPEN[sv]?' open':''}><summary>${niH(SEVI[sv],'ag-ic')}<span class="agt">${title}</span><span class="agn">${g.length}</span><span class="agp">${pv.slice(0,6).map(x=>`<bdi>${esc(x)}</bdi>`).join(' · ')}${pv.length>6?` · <bdi>ועוד ${pv.length-6}</bdi>`:''}</span></summary><ul class="agl">${g.map(a=>`<li data-line="${esc(line(a))}" data-sev="${a[0]}">${catIconH(a[1],a[0])}<div class="agb"><b class="f-t">${esc(a[1])}${a[4]?'':fTags(a)}${sv==='crit'?'<span class="f-sev">קריטי</span>':''}</b>${ackd(a)?'<span class="ackt">סימנת שבדקת</span>':''}${a[4]?esc(a[4].lead)+'<span class="ais">'+a[4].items.slice(0,6).map(x=>`<bdi class="ai">${esc(x)}</bdi>`).join('')+(a[4].items.length>6?`<bdi class="ai">ועוד ${a[4].items.length-6}</bdi>`:'')+'</span>':fShortH(a)}${whyH(a.why,a[1])}${a.why?'':anaNavBtn(alertNav(a),'agnav')}</div></li>`).join('')}</ul></details></li>`}).join('');
   const okRow=A.filter(a=>a[0]==='ok').map(a=>`<li class="alert ok" data-line="${esc(line(a))}" data-sev="ok">${niH('ok')}<span><span class="tag">${tagFor.ok}</span> ${esc(a[2])}</span></li>`).join('');
   const alH=okRow+grp||`<li class="alert ok" data-line="תקין · התיק עומד בכללים שקבעת" data-sev="ok">${niH('ok')}<span><span class="tag">תקין</span> התיק עומד בכללים שקבעת.</span></li>`; if(alH!==lastAl){lastAl=alH;$('alerts').innerHTML=alH}
-  LAST_A=A; try{alertsChime(A)}catch(e){}
-  try{renderDesk(m,A)}catch(e){console.error(e)} try{renderBento(m,A)}catch(e){console.error(e)} try{renderRules(m)}catch(e){console.error(e)} try{renderBrief(m,A)}catch(e){console.error(e)} try{renderCore(m)}catch(e){console.error(e)} try{renderSince()}catch(e){} try{renderSources()}catch(e){} try{renderCrisis(m,A)}catch(e){} try{renderTaxBanner()}catch(e){}
+  LAST_A=A; try{alertsChime(A)}catch(e){jsErr(e)}
+  try{renderDesk(m,A)}catch(e){console.error(e)} try{renderBento(m,A)}catch(e){console.error(e)} try{renderRules(m)}catch(e){console.error(e)} try{renderBrief(m,A)}catch(e){console.error(e)} try{renderCore(m)}catch(e){console.error(e)} try{renderSince()}catch(e){jsErr(e)} try{renderSources()}catch(e){jsErr(e)} try{renderCrisis(m,A)}catch(e){jsErr(e)} try{renderTaxBanner()}catch(e){jsErr(e)}
   // hero status, movers, ticker tape and heat board
   const nCrit=A.filter(a=>a[0]==='crit').length, nWarn=A.filter(a=>a[0]==='warn').length, ks=$('kStatus');
   ks.hidden=true; ks.className='status'+(nCrit?' crit':nWarn?' warn':''); ks.innerHTML=niH(nCrit?'err':nWarn?'warn':'ok')+'<span>'+esc(nCrit?cntH(nCrit,'חריגה אחת','חריגות')+(nWarn?' · '+nWarn+' לבדיקה':''):nWarn?cntH(nWarn,'נושא אחד','נושאים')+' לבדיקה':'הכול תקין · אין פעולה נדרשת')+'</span>';
@@ -8678,7 +8678,7 @@ function render0(){
   const mvNo=(up)=>mv.length?(mH.fund?(up?'אף קרן לא עלתה היום':'אף קרן לא ירדה היום'):mH.stock?(up?'אף מניה לא עלתה היום':'אף מניה לא ירדה היום'):(up?'אף נייר לא עלה היום':'אף נייר לא ירד היום')):'אין עדיין שינוי יומי';
   // 6.11: the tiles say the day their figures are of ("היום" read in the morning about the US close of the day before)
   const mvDay=(()=>{try{const w=dayWord(), m=/\((\d{1,2}\.\d{1,2})\)/.exec(w); return w==='היום'?'היום':m?'ב-'+m[1]:'ביום המסחר האחרון'}catch(e){return 'היום'}})();
-  try{$('kBestBox').querySelector('.k').textContent='עלתה הכי הרבה '+mvDay; $('kWorstBox').querySelector('.k').textContent='ירדה הכי הרבה '+mvDay}catch(e){}
+  try{$('kBestBox').querySelector('.k').textContent='עלתה הכי הרבה '+mvDay; $('kWorstBox').querySelector('.k').textContent='ירדה הכי הרבה '+mvDay}catch(e){jsErr(e)}
   const mvCard=(id,p,up)=>{const box=$(id+'Box'), v=$(id), d=$(id+'D'); v.innerHTML=p?`<span class="sym">${esc(lab(p.sym))}</span>${chg(p)}`:'—';
     d.innerHTML=p?`${esc(p.name||'')}${p.dayIls?` · <bdi>${HC==='usd'?sgnDlr(dayOwn(p)/fxV):sgn(dayOwn(p))}</bdi>`:''}`:esc(mvNo(up));
     const lk=!!p&&SECKEY.test(p.sym); box.classList.toggle('secl',lk);
@@ -8704,7 +8704,7 @@ function render0(){
   const two=(a,b)=>`${a}<div class="nm"><span class="n">${b}</span></div>`;   // shekels, and the dollars beneath
   const vcell=(ils_,usd_)=>HC==='usd'?usd_:HC==='both'?two(ils_,usd_):ils_;
   const mxW=Math.max(0,...m.pos.map(x=>x.w||0));
-  try{NX_HOLD=nxForHoldings(m)}catch(e){NX_HOLD=[]} try{plRender(m)}catch(e){} try{if(ST_GO)stGoOnce()}catch(e){}
+  try{NX_HOLD=nxForHoldings(m)}catch(e){NX_HOLD=[]} try{plRender(m)}catch(e){jsErr(e)} try{if(ST_GO)stGoOnce()}catch(e){jsErr(e)}
   const rowH=p=>{
     const d=p.cost?(p.costVal-p.cost):null, dp=p.cost?d/p.cost*100:null;
     const dc=DC&&DC[p.sym], uc=dc&&dc.cost>0?dc.cost:null, ud=uc!=null?dc.val-dc.cost:null, udp=uc?ud/uc*100:null, ap=dc&&dc.est?'≈':'';
@@ -8777,7 +8777,7 @@ function render0(){
   scrPart(['risk'],'risk',()=>renderRisk(m));
   scrPart(['risk'],'comove',()=>renderComove(m));
   scrPart(['mix'],'exposure',()=>renderExposure(m)); scrPart(['risk'],'stress',()=>renderStress(m)); scrPart(['risk'],'sim',()=>renderSim()); scrPart(['risk'],'tm',()=>renderTm());
-  if(document.body.dataset.page==='state'){try{renderState()}catch(e){}}
+  if(document.body.dataset.page==='state'){try{renderState()}catch(e){jsErr(e)}}
 
   // allocation
   const maxW=Math.max(40,...Object.values(m.groups).map(g=>g.w),...Object.values(S.targets).map(x=>+x||0));
@@ -15492,7 +15492,7 @@ async function wipeAll(){
   // 2.12 (the forms review): the account first, by its password; the server deletes all of its documents with it. A wrong
   // password deleted the data before and left an empty account; now it deletes nothing
   if(delAcct&&db&&!LOCAL&&!OWNER){const back=m=>{st.textContent=m; $('wipePw').value=''; $('btnWipeYes').disabled=false; $('btnWipeNo').disabled=false};
-    try{const r=await fetch('/api/me/delete',{method:'POST',headers:{'content-type':'application/json','x-tc':'1'},body:JSON.stringify({password:$('wipePw').value})}); const j=await r.json().catch(()=>({}));
+    try{const r=await fetch('/api/me/delete',{method:'POST',headers:{'content-type':'application/json','x-tc':'1'},body:JSON.stringify({password:$('wipePw').value,why:($('wipeWhy')||{}).value||'none'})}); const j=await r.json().catch(()=>({}));
       if(!r.ok)return back(((j.error&&j.error.message)||'מחיקת החשבון לא הושלמה')+'. לא נמחק כלום.');
       try{for(const k of Object.keys(localStorage))if(/^tr_/.test(k))localStorage.removeItem(k)}catch(e){}
       st.textContent='החשבון נמחק. להתראות.'; try{sessionStorage.setItem('wiped','account')}catch(e){} setTimeout(()=>{try{location.href='./'}catch(e){}},1200); return}
@@ -21840,10 +21840,14 @@ let USE_IO=null;
 // once a minute and when the page goes to the background, where they are added to a count per day (and per "new account /
 // veteran"), with nobody's name on them. Nothing of what is on the screen is sent: only which screen led to which
 const EVQ={nav:{},dwell:{}}; let EV_T=null, EV_AT=Date.now(), EV_TAB=null;
+// 18.12 (the court, T-29): an error on a screen goes to the server's log with the next send: the message and the screen,
+// never a sum or a symbol (the server strips digits and tickers again). At most five a minute
+function jsErr(e){try{const q=window.__jserr||(window.__jserr=[]), x={s:String(document.body.dataset.page||'').slice(0,24),m:String(e&&e.message||e).replace(/[0-9][0-9.,]*/g,'#').slice(0,120)}, k=x.s+'|'+x.m, seen=window.__jsseen||(window.__jsseen=new Set()); if(seen.has(k))return; seen.add(k); if(q.length<5)q.push(x); if(!EV_T)EV_T=setTimeout(evSend,60000)}catch(x){}}
+window.addEventListener('error',ev=>jsErr(ev.error||ev.message)); window.addEventListener('unhandledrejection',ev=>jsErr(ev.reason));
 function evNav(from,to){const now=Date.now(); if(EV_TAB&&document.visibilityState!=='hidden')EVQ.dwell[EV_TAB]=(EVQ.dwell[EV_TAB]||0)+Math.min(1800,Math.round((now-EV_AT)/1000));
   if(from&&to&&from!==to)EVQ.nav[from+'>'+to]=(EVQ.nav[from+'>'+to]||0)+1; EV_TAB=to; EV_AT=now; if(!EV_T)EV_T=setTimeout(evSend,60000)}
 function evSend(){clearTimeout(EV_T); EV_T=null; if(!window.__tc)return; if(EV_TAB){const now=Date.now(); EVQ.dwell[EV_TAB]=(EVQ.dwell[EV_TAB]||0)+Math.min(1800,Math.round((now-EV_AT)/1000)); EV_AT=now}
-  const b={nav:EVQ.nav,dwell:Object.fromEntries(Object.entries(EVQ.dwell).filter(([,v])=>v>0))}; if(!Object.keys(b.nav).length&&!Object.keys(b.dwell).length)return; EVQ.nav={}; EVQ.dwell={};
+  const b={nav:EVQ.nav,dwell:Object.fromEntries(Object.entries(EVQ.dwell).filter(([,v])=>v>0)),err:(window.__jserr||[]).splice(0)}; if(!Object.keys(b.nav).length&&!Object.keys(b.dwell).length&&!b.err.length)return; EVQ.nav={}; EVQ.dwell={};
   try{fetch('/api/ev',{method:'POST',keepalive:true,credentials:'same-origin',headers:{'content-type':'application/json','x-tc':'1'},body:JSON.stringify(b)}).catch(()=>{})}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')evSend(); else EV_AT=Date.now()});
 function useWatch(){if(USE_IO||!('IntersectionObserver' in window))return; const tm=new Map();
@@ -22364,6 +22368,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.29',at:'2026-12-18',k:'add',t:'במחיקת חשבון: "למה?" אחד, לא חובה',d:'מי שמוחק את החשבון יכול לבחור סיבה אחת מרשימה קצרה. נספרת רק הסיבה, בלי שם.',go:'pfedit'},
   {v:'2026-12-18.28',at:'2026-12-18',k:'change',t:'איורים חדשים לענפים במחקר שוק',d:'כל ענף קיבל ציור שקט ובוגר: מבנה אחד לבן על קו קרקע, צללית רכה מאחור ונגיעת צבע אחת של הענף. בלי קווים מתפתלים ונקודות, והציור לא נכנס מאחורי השם. גם בדף של הענף עצמו.',go:'srch'},
   {v:'2026-12-18.27',at:'2026-12-18',k:'fix',t:'מחיר ממוצע לנייר שקנית בשני חשבונות',d:'נייר שנקנה גם באקסלנס וגם בבלינק מקבל עכשיו מחיר קנייה ממוצע אחד, מכל הקניות יחד, גם בגרף של הנייר ("הממוצע שלך"). אם לאחד החשבונות חסרה עלות, לא מוצג מחיר ליחידה במקום מספר שגוי.',go:'mine'},
   {v:'2026-12-18.26',at:'2026-12-18',k:'fix',t:'קריאת קבצים כבויה: הודעה ברורה',d:'כשקריאת הקבצים של צ׳יקו כבויה, ההעלאה אומרת את זה במילים פשוטות ומפנה להקלדה מהירה או לטבלה, במקום הודעה טכנית.',go:'pfedit'},

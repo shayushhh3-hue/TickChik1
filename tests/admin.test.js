@@ -171,6 +171,12 @@ test('the API: a partner gets 404 at /admin and 403 at the API; an admin sees, c
     // the moves between screens: counted, no person; bad shapes dropped
     r=await req('p','POST','/api/ev',{nav:{'overview>news':2,'bad key>x':1,'news>news':4},dwell:{news:90,'<script>':5}}); assert.equal(r.j.n,2);
     assert.equal(store.db.prepare("select sum(n) n from counters where kind='nav'").get().n,2);
+    // 18.12 (the court, T-29): a screen's error is counted, with no digits and no ticker in it
+    r=await req('p','POST','/api/ev',{err:[{s:'overview',m:"Cannot read properties of undefined (reading 'px') MSFT 12,345.6"},{s:'<x>',m:''}]}); assert.equal(r.j.n,1);
+    {const k=store.db.prepare("select key from counters where kind='jserr'").get().key; assert.equal(k,"overview|Cannot read properties of undefined (reading 'px') X #")}
+    {const {bump}=await import('../server/admin/counter.js'), {executive}=await import('../server/admin/metrics.js'); bump('leave','hard',1,{store}); bump('signup','bad_code',2,{store}); bump('signup','ok',1,{store});
+      const M=Object.fromEntries(executive(store).metrics.map(m=>[m.k,m])); assert.equal(M.signup.value,1); assert.equal(M.signup.of,3); assert.match(M.signup.note,/bad_code 2/); assert.equal(M.jserr.value,1);
+      assert.equal(M.leave.value,1); assert.match(M.leave.note,/הסיבות לא מוצגות/,'one leaver: no reason shown (K_ANON)'); assert.doesNotMatch(M.leave.note,/קשה/)}
     // activity was recorded for every signed-in person
     assert.ok(store.db.prepare('select count(distinct uid) n from active_days').get().n>=3);
   }finally{srv.close()}

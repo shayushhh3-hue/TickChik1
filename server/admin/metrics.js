@@ -7,6 +7,7 @@ import {countersSince} from './counter.js';
 import {healthCheck} from '../health.js';
 
 const DAY=864e5;
+export const LEAVE={noneed:'לא מצאתי את מה שחיפשתי',hard:'קשה מדי לשימוש',trust:'לא סומך על המספרים',other_tool:'עובר לכלי אחר',tried:'רק ניסיתי',other:'אחר',none:'לא נבחרה סיבה'};   // 18.12 (T-29)
 export const K_ANON=3;   // the fewest people a usage summary may rest on, so that it never shows one person's use
 const iso=d=>ilParts(d).iso;
 const today=()=>iso(new Date());
@@ -59,6 +60,18 @@ export function executive(store,q={}){
   {const C=[...countersSince(store,'push',R.from,R.to),...countersSince(store,'mail',R.from,R.to)], first=meta(store,'countersSince');
     M.push({k:'alerts',label:'התראות והודעות שנשלחו',value:C.reduce((a,r)=>a+r.n,0),src:'מונה השליחות',how:'כל התראה לטלפון וכל מייל שיצאו בפועל נספרים בשרת',at:now,note:first?`נספר מ-${String(first).slice(0,10).split('-').reverse().join('.')}; לפני כן לא נשמר מונה`:null,
       parts:{push:C.filter(r=>r.key.startsWith('push')||r.key==='').reduce((a,r)=>a+(r.key.startsWith('fail')?0:r.n),0)}})}
+  // 18.12 (the court, T-29): where the pilot's people get stuck: the sign-ups and why they failed, the screens' errors, and
+  // why accounts were deleted (shown only from K_ANON leavers, so that one person's reason is never on the screen)
+  {const sum=C=>C.reduce((a,r)=>a+r.n,0), by=C=>{const o={}; for(const r of C)o[r.key]=(o[r.key]||0)+r.n; return Object.entries(o).sort((a,b)=>b[1]-a[1])};
+    const S=countersSince(store,'signup',R.from,R.to), ok=sum(S.filter(r=>r.key==='ok')), bad=by(S.filter(r=>r.key!=='ok'));
+    M.push({k:'signup',label:'הרשמות שהצליחו',value:ok,of:sum(S),unit:'of',src:'מונה ההרשמה',how:'כל ניסיון הרשמה נספר בשרת עם התוצאה שלו, בלי מייל ובלי שם',at:nowIso(),
+      note:bad.length?'נכשלו: '+bad.slice(0,4).map(([k,n])=>k+' '+n).join(' · '):null});
+    const E=countersSince(store,'jserr',R.from,R.to), e=by(E);
+    M.push({k:'jserr',label:'שגיאות במסכים',value:sum(E),src:'הדפדפנים של המשתמשים',how:'שגיאה שקרתה במסך נשלחת לשרת: ההודעה והמסך, בלי סכומים ובלי ניירות. כל שגיאה נשלחת פעם אחת בביקור',at:nowIso(),
+      note:e.slice(0,3).map(([k,n])=>k+' ('+n+')').join(' · ')||null,state:E.length?'warn':'ok'});
+    const L=countersSince(store,'leave',R.from,R.to), n=sum(L);
+    M.push({k:'leave',label:'חשבונות שנמחקו',value:n,src:'שאלת "למה?" במחיקה',how:'מי שמוחק את החשבון יכול לבחור סיבה אחת. לא חובה',at:nowIso(),
+      note:n>=K_ANON?by(L).slice(0,4).map(([k,c])=>LEAVE[k]+' '+c).join(' · '):n?'פחות מ-'+K_ANON+' חשבונות: הסיבות לא מוצגות':null})}
   {const N=meta(store,'newsxStatus'), n=meta(store,'newsStatus');
     M.push({k:'news',label:'כתבות שנאספו בריצה האחרונה',value:n?n.items:null,src:'איסוף החדשות',how:'הסטטוס שהריצה האחרונה של איסוף הכתבות כתבה',at:n&&n.at||null,note:N?(()=>{const X=(store.getDoc('research/newsx').data||{}).by||{}, tot=Object.values(X).filter(x=>x&&!x.rules).length, full=Object.values(X).filter(x=>x&&x.rd==='full').length; return `צ׳יקו קרא ${tot} כתבות${full?` (${full} במלואן)`:''} · ${N.read||0} בריצה האחרונה · ${N.waiting||0} ממתינות`})():null,go:'news'})}
   {const h=healthCheck(store), items=h.items||[], bad=items.filter(i=>i.state==='bad'), warn=items.filter(i=>i.state==='warn');
