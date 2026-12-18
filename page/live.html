@@ -18386,9 +18386,11 @@ const NAVROW={mine:t=>HFAM.includes(t)&&!PHONE.matches?['mine','mix','risk','his
 const SUBL={overview:'סקירה',mine:'אחזקות',mix:'פיזור',calendar:'לוח מסחר',journal:'יומן ההשקעות',compare:'השוואה',news:'חדשות',plan:'מה לעשות בהפקדה הבאה',forecast:'יעד ותרחישים',pots:'חסכונות לפי מטרה',risk:'בקרה וסיכון',state:'מה קורה בתיק',search:'מחקר שוק',fit:'מניות במעקב',ratings:'דירוג',watch:'מניות במעקב',history:'מבט לאחור',reports:'דוחות'};
 const HEADL={alerts:'התראות',mix:'פיזור',news:'חדשות',search:'מחקר שוק',watch:'מניות במעקב',plan:'תוכנית ויעד',history:'מבט לאחור',settings:'הגדרות'};
 const navGroup=t=>{for(const g in NAVG)if(NAVG[g].includes(t))return g;return t};
+// 18.12 (the owner: "דוחות ולוח מסחר ... תכניס לתוך תוכן העניינים"): two parts with a line of their own in the menu
+const NAVSOLO=['reports','calendar'];
 function navBoot(){for(const g in NAVG){const hb=$('tab_'+g);if(hb&&HEADL[g]){const sp=hb.querySelector('span');if(sp)sp.textContent=HEADL[g]}
-  for(const t of NAVG[g].slice(1)){const b=$('tab_'+t);if(b)b.hidden=true}}
-  try{const box=$('tab_overview').parentElement;for(const g of ['overview','mine','plan','news','search','settings']){const hb=$('tab_'+g);if(hb)box.appendChild(hb)}}catch(e){}}
+  for(const t of NAVG[g].slice(1)){const b=$('tab_'+t);if(b)b.hidden=!NAVSOLO.includes(t)}}
+  try{const box=$('tab_overview').parentElement;for(const g of ['overview','mine','reports','plan','news','search','calendar','settings']){const hb=$('tab_'+g);if(hb)box.appendChild(hb)}}catch(e){}}
 function subTabs(t){const g=navGroup(t),list=(NAVROW[g]?NAVROW[g](t):NAVG[g])||[t];const pane=document.querySelector('[data-pane="'+t+'"]');if(!pane)return;
   if(t==='overview'){const r0=pane.querySelector(':scope>.subtabs'); if(r0)r0.remove(); pageHead(t); return}   // 10.11: the home has its own row of views (#ovTabs)
   let row=pane.querySelector(':scope>.subtabs,:scope>.pgrows>.subtabs');
@@ -18542,7 +18544,7 @@ function showTab(t,user){const y0=window.scrollY;
   // aria-selected belongs to tabs only; the buttons in the text that lead to a tab are plain buttons
   for(const b of document.querySelectorAll('[role="tab"][data-tab]'))b.setAttribute('aria-selected',b.dataset.tab===t);
   for(const b of document.querySelectorAll('#tabsbar [data-tab]'))if(b.dataset.tab===t)b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');   // 18.12 (the court, T-25)
-  {const hb=$('tab_'+navGroup(t));if(hb)hb.setAttribute('aria-current','page')}
+  if(!NAVSOLO.includes(t)){const hb=$('tab_'+navGroup(t));if(hb)hb.setAttribute('aria-current','page')}
   // 18.12 (the court, T-25): the focus stayed on the button that was pressed; it goes to the new screen's heading, which is read out
   if(user)setTimeout(()=>{try{const pn=document.querySelector('[data-pane="'+t+'"]'), h=pn&&[...pn.querySelectorAll('h1,h2')].find(x=>x.getClientRects().length); if(h&&!(document.activeElement&&pn.contains(document.activeElement))){if(!h.hasAttribute('tabindex'))h.setAttribute('tabindex','-1'); h.focus({preventScroll:true})}}catch(e){}},0);
   try{bbSync(t)}catch(e){}
@@ -22293,6 +22295,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.15',at:'2026-12-18',k:'change',t:'דוחות ולוח מסחר בתפריט',d:'בתפריט הצד יש עכשיו שורה ל״דוחות״ (מתחת ל״התיק שלי״) ושורה ל״לוח מסחר״ (מתחת ל״מחקר שוק״), כך שמגיעים אליהם בלחיצה אחת.',go:'reports'},
   {v:'2026-12-18.14',at:'2026-12-18',k:'change',t:'ענף במחקר שוק: קבוצות קצרות במקום רשימה ארוכה',d:'כשנכנסים לענף רואים קודם מה יש לך ממנו בתיק, עוד חמש החברות הגדולות בענף, ושלוש שעלו ושלוש שירדו הכי הרבה ביום המסחר האחרון. הרשימה המלאה, עם הסינון והמיון, נפתחת בכפתור "כל החברות בענף".',go:'srch'},
   {v:'2026-12-18.13',at:'2026-12-18',k:'change',t:'צ׳יקו והחדשות: משפט שנשמע כמו המלצה לא מגיע אליך',d:'השרת בודק כל תשובה של צ׳יקו וכל קריאה של ידיעה. משפט שאומר מה לעשות עם נייר (לקנות, למכור, להחזיק, להוסיף) או שחוזה את המחיר שלו מוסר לפני שהוא מוצג. האתר מסביר מספרים ולא ממליץ.',go:'chiko'},
   {v:'2026-12-18.12',at:'2026-12-18',k:'change',t:'לוח מסחר: לוח שנה במראה חדש',d:'הימים הם אריחים סגולים רכים, היום מלא בסגול, יום בלי מסחר צבוע בכתום ויום מקוצר מוקף בכתום. החצים של החודש עגולים, והימים הקרובים הם כרטיסים עם התאריך בתג לבן. ובמחשב חזר ללוח יום מסחר מקוצר (כמו 24.12) שלא הופיע בו.',go:'cal'},
