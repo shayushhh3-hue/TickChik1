@@ -5993,3 +5993,15 @@ test('18.12 (the court, T-50): the site\'s updates put their dot on the menu but
     assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close()}
 });
+
+test('18.12 (the court, T-48): on a computer the account filter and the holdings\' more-button are the site\'s pills, not the browser\'s grey buttons',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const {ctx,pg}=await open(1366);
+  try{await pg.evaluate(()=>{location.hash='#mine'}); await pg.waitForTimeout(1800);
+    const r=await pg.evaluate(()=>{const st=e=>{if(!e||!e.offsetParent)return null; const c=getComputedStyle(e), b=e.getBoundingClientRect(); return {font:c.fontFamily,border:c.borderTopStyle,h:Math.round(b.height),w:Math.round(b.width)}};
+      return {f:st(document.querySelector('.m-acctf>button')),x:st(document.getElementById('pfXm'))}});
+    for(const [k,v] of Object.entries(r)){if(!v)continue; assert.doesNotMatch(v.font,/^Arial/,k+': the site\'s font'); assert.notEqual(v.border,'outset',k); assert.ok(v.h>=44&&v.w>=44,k+': 44px '+JSON.stringify(v))}
+    assert.ok(r.f||r.x,'at least one of them is on the screen');
+    assert.deepEqual(pg.errs,[]);
+  }finally{await ctx.close()}
+});

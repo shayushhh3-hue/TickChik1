@@ -2474,6 +2474,10 @@ html[data-theme="dark"] #pgIc{opacity:.3}
 @media (min-width:1100px){#pgIc{inset-inline-end:28px;width:240px}}   /* 26.11 (the owner: "bigger, more prominent") */
 html[data-bg="none"] #pgBg,html.a11y-hc #pgBg,html:not([data-bg="page"]) #pgIc,html.a11y-hc #pgIc{display:none}
 @media (prefers-contrast:more),(forced-colors:active),print{#pgBg,#pgIc,.scr-emb{display:none}}
+/* 18.12 (the court, T-48): the account filter and the holdings' more-button had their look only under 760px: on a computer they were the browser's grey buttons */
+@media (min-width:760px){html body .m-acctf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px} html body .m-acctf[hidden]{display:none!important}
+  html body .m-acctf>button,html body .pf-xm{min-height:44px;min-width:44px;padding:0 16px;border:0;border-radius:20px;background:var(--accent-soft);color:var(--accent-ink);font:500 14px var(--sans);cursor:pointer}
+  html body .m-acctf>button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent,#fff);font-weight:600}}
 /* 18.12 (the court, T-43): in forced colours the chosen tab or chip lost its only mark, the background; a system-colour frame says it */
 @media (forced-colors:active){[aria-pressed="true"],[aria-current]:not([aria-current="false"]),[aria-selected="true"]{outline:3px solid Highlight!important;outline-offset:-3px}}
 /* 18.12 (the court, T-44): the footer, with "לא המלצה", sits over the drawing behind the cards: the darker grey keeps it 4.5:1 there too */
@@ -22392,6 +22396,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.46',at:'2026-12-18',k:'fix',t:'במחשב: כפתורי החשבונות בתיק בעיצוב של האתר',d:'במסך התיק במחשב, הכפתורים "הכל" ושמות החשבונות וכפתור "⋯" נראים כמו בטלפון, ולא ככפתורים אפורים של הדפדפן.',go:'mine'},
   {v:'2026-12-18.45',at:'2026-12-18',k:'fix',t:'תוכנית ההפקדה: אותו סכום באותו עיגול',d:'בפירוט המזומן, הסכום הכולל מעוגל לשקלים שלמים, כמו היתרה שמעליו.',go:'plan'},
   {v:'2026-12-18.44',at:'2026-12-18',k:'fix',t:'שער הדולר: כתוב לפי איזה שער השווי',d:'ליד שער הדולר כתוב קודם שער השוק, שלפיו מחושב השווי, ובסוגריים היציג של בנק ישראל. ביומן, סימול לא מוכר מוצג כטקסט ולא ככפתור.',go:'ov'},
   {v:'2026-12-18.43',at:'2026-12-18',k:'change',t:'הנקודה על "חדשות" רק לחדשות',d:'עדכונים של האתר מסומנים בנקודה על כפתור התפריט, ליד "מה חדש באתר".',go:'ov'},
