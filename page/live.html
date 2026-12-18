@@ -17297,8 +17297,8 @@ function scrNewList(row){const L=ipoItems(45), U=((IPO_D&&IPO_D.upcoming)||[]).s
     <div class="sres scr-ls">${rows||'<div class="empty">לא נרשמו ניירות חדשים ב-45 הימים האחרונים.</div>'}</div>${more}${up}
     <p class="note">הנפקות בבורסות בארה״ב, ורישומים חדשים בתל אביב, בטוקיו, ב-Euronext, בטורונטו ובהונג קונג; קרנות, סימולים ורישומים מחוץ לארה״ב מופיעים מהיום שנרשם להם יום מסחר ראשון. ${IPO_D&&IPO_D.source?'מקורות: '+esc(IPO_D.source)+'. ':''}${IPO_D&&IPO_D.updatedAt?'נבדק '+agoH(IPO_D.updatedAt)+'. ':''}המחירים בעיכוב. רשימה לפי נתונים, לא המלצה.</p>`}
 function scrList(row){if(SCR&&SCR.k==='new')return scrNewList(row);
-  const s=SCR, L=scrItems(s), etf=s.k==='etf', mv=s.k==='up'||s.k==='down', H=new Set(scrHeldIts().map(skey)), unit=etf?'תעודות':'חברות', sec=!!(SCR_CATS.find(c=>c[0]===s.k)||[])[2];
-  if((mv||sec||etf||s.sort==='chg')&&!ALLQ&&!SCRQ){SCRQ=true; try{loadAllQ().then(()=>{SCRQD=true; if(!SQ.trim()&&!SEC&&document.body.dataset.page==='search')srchRender()})}catch(e){SCRQD=true}}
+  const s=SCR, L=scrItems(s), etf=s.k==='etf', il=s.k==='il', mv=s.k==='up'||s.k==='down', H=new Set(scrHeldIts().map(skey)), unit=etf?'תעודות':'חברות', sec=!!(SCR_CATS.find(c=>c[0]===s.k)||[])[2];
+  if((mv||sec||etf||il||s.sort==='chg')&&!ALLQ&&!SCRQ){SCRQ=true; try{loadAllQ().then(()=>{SCRQD=true; if(!SQ.trim()&&!SEC&&document.body.dataset.page==='search')srchRender()})}catch(e){SCRQD=true}}
   const ch=(key,val,txt)=>`<button type="button" class="chip" data-scrf="${key}:${val}" aria-pressed="${String(s[key])===String(val)}">${txt}</button>`;
   const grp=(lab,body)=>`<div class="scr-fg"><span class="scr-fk">${lab}</span><div class="chips" role="group" aria-label="${lab}">${body}</div></div>`;
   let f='';
@@ -17330,6 +17330,17 @@ function scrList(row){if(SCR&&SCR.k==='new')return scrNewList(row);
       g('לפי סוג','',kinds.map(x=>`<button type="button" class="chip scr-kind" data-scrall="${x[0]}">${x[1]}<span>${x[2].toLocaleString('en-US')}</span></button>`).join(''),'scr-kinds')+
       g('זזו היום',scrWhen()+', מבין '+SCR_POP.length+' המוכרות',upDn(SCR_POP.map(k=>bySym.get(k)).filter(Boolean).map(it=>[it,scrChg(it)]).filter(x=>x[1]!=null)))+
       (s.all?'':`<button type="button" class="btn scr-allb" data-scrall="all">כל ${allN.toLocaleString('en-US')} התעודות</button>`)}
+  // 18.12 (the owner: "תעשה אותו דבר גם לישראליות"): the Israeli companies as groups too: what is held, the largest of the rest,
+  // the sectors as buttons (each opens its own list), the day's moves among those worth over a billion shekels
+  if(il){const base=scrItems({...s,sub:'all',size:'all',tiny:false,sort:'cap'}), mine=scrItems({...s,sub:'all',size:'all',tiny:true,sort:'cap'}).filter(held);
+    const seen=new Set(mine.map(it=>it.he||scrShort(it.name))), one=it=>{const n=it.he||scrShort(it.name); if(seen.has(n))return false; seen.add(n); return true};
+    const by={}; for(const it of base){const x=SEC_HE[it.sec]||'אחר'; by[x]=(by[x]||0)+1}
+    if(!s.all)hdrN=base.length;
+    gr=(mine.length?g('שלך',mine.length+' בתיק',mine.map(it=>row(it,'',true)).join('')):'')+
+      g(mine.length?'עוד גדולות':'הגדולות','לפי שווי שוק',base.filter(it=>!held(it)&&one(it)).slice(0,5).map(it=>row(it,'',true)).join(''))+
+      g('לפי ענף','',Object.entries(by).sort((a,b)=>(a[0]==='אחר')-(b[0]==='אחר')||b[1]-a[1]).map(([x,n])=>`<button type="button" class="chip scr-kind" data-scrall="${esc(x)}">${esc(x)}<span>${n.toLocaleString('en-US')}</span></button>`).join(''),'scr-kinds')+
+      g('זזו היום',scrWhen()+', שווי מעל מיליארד ש״ח',upDn(base.filter(it=>it.cap>=1000).map(it=>[it,scrChg(it)]).filter(x=>x[1]!=null)))+
+      (s.all?'':`<button type="button" class="btn scr-allb" data-scrall="all">כל ${base.length.toLocaleString('en-US')} החברות</button>`)}
   if(sec){const base=scrItems({...s,size:'all',tiny:false,sort:'cap'}), mine=scrItems({...s,size:'all',tiny:true,sort:'cap'}).filter(held);
     const seen=new Set(mine.map(it=>it.he||scrShort(it.name))), one=it=>{const n=it.he||scrShort(it.name); if(seen.has(n))return false; seen.add(n); return true};
     const big=base.filter(it=>!held(it)&&one(it)).slice(0,5), wc=base.filter(it=>scrCapUsd(it)>=2000).map(it=>[it,scrChg(it)]).filter(x=>x[1]!=null);
@@ -17337,10 +17348,10 @@ function scrList(row){if(SCR&&SCR.k==='new')return scrNewList(row);
       g(mine.length?'עוד גדולות בענף':'הגדולות בענף','לפי שווי שוק',big.map(it=>row(it,'',true)).join(''))+
       g('זזו היום',scrWhen()+', מעל 2 מיליארד דולר',upDn(wc))+
       (s.all?'':`<button type="button" class="btn scr-allb" data-scrall>כל ${L.length.toLocaleString('en-US')} ה${unit} בענף</button>`)}
-  const full=!(sec||etf)||s.all;
+  const full=!(sec||etf||il)||s.all;
   return `<div class="scr-lh${SCR_EMB[s.k]?` tc-band" data-scs="${s.k}"><span class="band-art scr-emb" aria-hidden="true">${scrArt(s.k)}</span>`:'">'}<button type="button" class="scr-bk" data-scrback><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>מחקר שוק</button>
     <h3>${scrLab(s.k)}</h3><span class="scr-n">${hdrN.toLocaleString('en-US')} ${unit}${mv?' מעל 2 מיליארד דולר':''}</span></div>
-    ${gr}${full?`${sec||etf?`<h3 class="scr-allh" id="scrAllH" tabindex="-1">${etf?(s.sub==='all'?'כל התעודות':esc((SCR_ETF.find(x=>x[0]===s.sub)||[])[1]||'')):'כל החברות בענף'}</h3>`:''}<details class="scr-fd"${SCRFO?' open':''}><summary>סינון ומיון<span>${esc(now)}</span></summary><div class="scr-f">${f}</div></details>
+    ${gr}${full?`${sec||etf||il?`<h3 class="scr-allh" id="scrAllH" tabindex="-1">${il?(s.sub==='all'?'כל החברות':esc(s.sub)):etf?(s.sub==='all'?'כל התעודות':esc((SCR_ETF.find(x=>x[0]===s.sub)||[])[1]||'')):'כל החברות בענף'}</h3>`:''}<details class="scr-fd"${SCRFO?' open':''}><summary>סינון ומיון<span>${esc(now)}</span></summary><div class="scr-f">${f}</div></details>
     <div class="sres scr-ls">${rows||`<div class="empty">${(mv||s.sort==='chg')&&!ALLQ?(SCRQD?'השינוי היומי עוד לא הגיע. הוא נקלט בכל לילה אחרי סגירת המסחר.':'טוען את השינוי היומי…'):'אין ניירות שעונים על הבחירה הזאת.'}</div>`}</div>${more}`:''}
     <p class="note">${etf?'תעודות ממונפות ותעודות מסחר מופיעות רק תחת "ממונפות ומסחר". ':''}המחיר והשינוי היומי ${scrWhen()}. רשימה לפי נתונים, לא המלצה.</p>`}
 // a list opens in place, as an entry of its own in the browser's history; its way back is the landing (back through the
@@ -22311,6 +22322,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.17',at:'2026-12-18',k:'change',t:'ישראליות במחקר שוק: קבוצות קצרות',d:'כמו בענפים ובתעודות הסל: קודם המניות הישראליות שיש לך, עוד חמש הגדולות בבורסה, כל הענפים ככפתורים עם מספר החברות בכל ענף, ומה זז היום מבין החברות ששוות יותר ממיליארד ש״ח. הרשימה המלאה נפתחת בכפתור "כל החברות" או בלחיצה על ענף.',go:'srch'},
   {v:'2026-12-18.16',at:'2026-12-18',k:'change',t:'תעודות סל במחקר שוק: קבוצות קצרות',d:'כמו בענפים: קודם התעודות שיש לך, שש מוכרות מסוגים שונים, כל הסוגים ככפתורים עם מספר התעודות בכל סוג, ומה זז היום מבין המוכרות. הרשימה המלאה נפתחת בכפתור "כל התעודות" או בלחיצה על סוג.',go:'srch'},
   {v:'2026-12-18.15',at:'2026-12-18',k:'change',t:'דוחות ולוח מסחר בתפריט',d:'בתפריט הצד יש עכשיו שורה ל״דוחות״ (מתחת ל״התיק שלי״) ושורה ל״לוח מסחר״ (מתחת ל״מחקר שוק״), כך שמגיעים אליהם בלחיצה אחת.',go:'reps'},
   {v:'2026-12-18.14',at:'2026-12-18',k:'change',t:'ענף במחקר שוק: קבוצות קצרות במקום רשימה ארוכה',d:'כשנכנסים לענף רואים קודם מה יש לך ממנו בתיק, עוד חמש החברות הגדולות בענף, ושלוש שעלו ושלוש שירדו הכי הרבה ביום המסחר האחרון. הרשימה המלאה, עם הסינון והמיון, נפתחת בכפתור "כל החברות בענף".',go:'srch'},

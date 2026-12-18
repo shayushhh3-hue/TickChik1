@@ -4195,6 +4195,12 @@ test('17.11 "מחקר שוק" (the owner: the market screener): quick lists, wha
     await pg.click('#sqRes [data-scrall="bonds"]'); await pg.waitForTimeout(300); assert.equal(await pg.evaluate(()=>document.getElementById('scrAllH').textContent),'אג״ח','a kind opens its own list');
     await pg.click('#sqRes .scr-fd>summary'); await pg.click('#sqRes [data-scrf="sub:pop"]'); await pg.waitForTimeout(300); assert.equal(await pg.evaluate(()=>document.querySelector('#sqRes .scr-ls .sit').dataset.open),'VOO');
     await pg.click('#sqRes .scr-bk'); await pg.waitForTimeout(500); assert.ok(await pg.evaluate(()=>!!document.querySelector('#sqRes .scr-cat')),'"מחקר שוק" in the list leads back');
+    // 18.12 (the owner: "אותו דבר גם לישראליות"): the Israeli companies as groups, a sector's button opens its own list
+    await pg.click('#sqRes [data-scr="il"]'); await pg.waitForTimeout(500);
+    r=await pg.evaluate(()=>({g:[...document.querySelectorAll('#sqRes .scr-g h3')].map(h=>h.textContent),kind:document.querySelector('#sqRes .scr-kind')?.dataset.scrall,list:!!document.querySelector('#sqRes .scr-ls')}));
+    assert.ok(r.g.includes('לפי ענף')&&r.g.includes('זזו היום')&&r.kind,r.g.join(',')); assert.ok(!r.list,'no long list until asked');
+    await pg.click('#sqRes .scr-kind'); await pg.waitForTimeout(300); assert.equal(await pg.evaluate(()=>document.getElementById('scrAllH').textContent),r.kind,'a sector opens its own list');
+    await pg.click('#sqRes .scr-bk'); await pg.waitForTimeout(500);
     // the history under the box: on a tap, the securities seen; typing, Escape or a tap elsewhere close it
     await pg.click('#sq'); await pg.waitForTimeout(300);
     r=await pg.evaluate(()=>{const h=document.getElementById('sqHist'); return {on:!h.hidden,head:h.querySelector('.hd span').textContent,rows:[...h.querySelectorAll('.sit')].map(x=>x.dataset.open),exp:document.getElementById('sq').getAttribute('aria-expanded')}});
