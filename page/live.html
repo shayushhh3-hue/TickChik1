@@ -973,6 +973,8 @@ html body .srch:focus-within{outline:2px solid var(--accent);outline-offset:1px}
 .scr-bk{flex-basis:100%;display:inline-flex;align-items:center;gap:4px;align-self:flex-start;font:inherit;font-size:13.5px;font-weight:600;color:var(--accent-ink);background:none;border:0;padding:0;min-height:34px;cursor:pointer;width:max-content} .scr-bk svg{width:16px;height:16px}
 .scr-f{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 .scr-fg{display:flex;flex-direction:column;gap:4px} .scr-fk{font-size:12px;color:var(--ink2)} .scr-fg .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none} .scr-fg .chips::-webkit-scrollbar{display:none} .scr-fg .chip{flex:none}
+.scr-fd{margin-bottom:12px} .scr-fd>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font-weight:600;cursor:pointer;list-style:none} .scr-fd>summary::-webkit-details-marker{display:none} .scr-fd>summary span{margin-inline-start:auto;font-weight:400;font-size:13px;color:var(--ink2)} .scr-fd>summary::after{content:'▾';color:var(--ink2)} .scr-fd[open]>summary{border-radius:14px 14px 0 0;border-bottom:0} .scr-fd[open]>summary::after{content:'▴'} .scr-fd .scr-f{border-radius:0 0 14px 14px;margin:0}
+.scr-ls .sit .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext;text-align:right}
 .scr-tiny{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);min-height:32px;cursor:pointer} .scr-tiny input{width:18px;height:18px;accent-color:var(--accent)}
 .scr-tg{font-weight:600;color:var(--accent-ink)}
 /* 24.11: the search across markets under the list's own results, the new listings, and a new security's note on its page */
@@ -17105,9 +17107,11 @@ function srchRender0(){
   // ("מניות במעקב"); the securities seen are under the search box when it is tapped
   box.classList.add('scr-on'); box.innerHTML=SCR?scrList(row):scrHome(row);
 }
+// 18.12 (the owner: "נכנס לקטגוריה רואה מלא מלא מניות זה קצת מבולגן"): in a list, "Alphabet Inc. Class C Capital Stock" is "Alphabet"
+const scrShort=n=>String(n||'').replace(/\s*\([^)]*\)\s*$/,'').replace(/\s+(New York Registry Shares?|American Depositary Shares?|ADS|ADR|Class [A-Z]( Common| Capital)?( Stock| Shares?)?|Common Stock|Ordinary Shares?)\b.*$/i,'').replace(/,?\s+(Inc|Incorporated|Corp|Corporation|Ltd|Limited|Co|Company|Holdings?|Group|plc|N\.V|S\.A|SE|AG)\.?$/i,'').replace(/,?\s+(Inc|Incorporated|Corp|Corporation|Ltd|Limited|Holdings?|plc|N\.V|S\.A|SE|AG)\.?$/i,'').trim();
 // 17.11: a security's row in the search's results, in the history under the box and in the screener's lists
-function srRow(it,extra){const k=skey(it),pr=priceOf(k),on=wmarks().includes(k);
-    return `<div class="sit" data-open="${esc(k)}">${logoHtml(k)}<button type="button" class="nm" data-open="${esc(k)}"><b><bdi>${esc((it.t==='T'&&it.he)||it.name||it.sym)}</bdi></b><span>${it.t==='I'?'':`<i dir="ltr">${esc(it.sym)}</i>`}${it.t==='T'&&it.he&&it.he!==it.name?' · <bdi>'+esc(it.name)+'</bdi>':it.he&&it.he!==it.name?(it.t==='I'?'':' · ')+esc(it.he):''} · ${it.w?[it.ex,it.tl||TYPEL[it.t]].filter(Boolean).map(x=>'<bdi>'+esc(x)+'</bdi>').join(' · '):esc(it.t==='S'&&it.sec?(SEC_HE[it.sec]||it.sec):(TYPEL[it.t]||''))}${extra||''}${extra?'':ipoTag(it)}</span></button>`+
+function srRow(it,extra,short){const k=skey(it),pr=priceOf(k),on=wmarks().includes(k);
+    return `<div class="sit" data-open="${esc(k)}">${logoHtml(k)}<button type="button" class="nm" data-open="${esc(k)}">${short?`<b><bdi>${esc(it.he||scrShort(it.name)||it.sym)}</bdi></b><span>${it.t==='I'?'':`<i dir="ltr">${esc(it.sym)}</i>`}${(extra||'').replace(/^ · (?=<b class="scr-tg")/,' ')}${extra?'':ipoTag(it)}</span>`:`<b><bdi>${esc((it.t==='T'&&it.he)||it.name||it.sym)}</bdi></b><span>${it.t==='I'?'':`<i dir="ltr">${esc(it.sym)}</i>`}${it.t==='T'&&it.he&&it.he!==it.name?' · <bdi>'+esc(it.name)+'</bdi>':it.he&&it.he!==it.name?(it.t==='I'?'':' · ')+esc(it.he):''} · ${it.w?[it.ex,it.tl||TYPEL[it.t]].filter(Boolean).map(x=>'<bdi>'+esc(x)+'</bdi>').join(' · '):esc(it.t==='S'&&it.sec?(SEC_HE[it.sec]||it.sec):(TYPEL[it.t]||''))}${extra||''}${extra?'':ipoTag(it)}</span>`}</button>`+
       (pr?`<div class="px">${fmtPx(pr.px,pr.ccy)}${pr.chg!=null?`<small class="${pr.chg>=0?'up':'down'}">${spct(pr.chg*100)}</small>`:''}</div>`:'')+
       `<button type="button" class="mk" data-mark="${esc(k)}" aria-pressed="${on}" aria-label="מעקב: ${esc((it.t==='T'&&it.he)||it.name||it.sym)}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button></div>`}
 // 17.11 (the owner: "in the search box, when I tap it, the history of the securities I looked at"): the securities seen,
@@ -17272,16 +17276,18 @@ function scrList(row){if(SCR&&SCR.k==='new')return scrNewList(row);
   if(!etf)f+=grp('גודל החברה',SCR_SIZE.filter(z=>!mv||z[0]==='all'||z[2]>=2e3).map(z=>ch('size',z[0],z[1])).join(''));
   f+=grp('מיון',(etf?[['pop','מוכרות קודם'],['chg','שינוי היום'],['name','שם']]:mv?[['chg','שינוי היום'],['cap','גודל'],['name','שם']]:[['cap','גודל'],['chg','שינוי היום'],['name','שם']]).map(x=>ch('sort',x[0],x[1])).join(''));
   if(!etf&&!mv)f+=`<label class="scr-tiny"><input type="checkbox" data-scrtiny${s.tiny?' checked':''}> גם חברות קטנות מאוד (מתחת ל-${s.k==='il'||s.k==='bigil'?'50':'300'} מיליון דולר)</label>`;
-  const rows=L.slice(0,s.n).map(it=>row(it,H.has(skey(it))||H.has(it.sym)?' · <b class="scr-tg">בתיק</b>':'')).join('');
+  const rows=L.slice(0,s.n).map(it=>row(it,H.has(skey(it))||H.has(it.sym)?' · <b class="scr-tg">בתיק</b>':'',true)).join('');
+  const now=[etf?(SCR_ETF.find(x=>x[0]===s.sub)||[])[1]:(SCR_SIZE.find(z=>z[0]===s.size)||[])[1],({pop:'מוכרות קודם',chg:'לפי שינוי היום',cap:'לפי גודל',name:'לפי שם'})[s.sort]].filter(Boolean).join(' · ');
   const more=L.length>s.n?`<button type="button" class="btn sm scr-more" data-scrmore>עוד ${Math.min(50,L.length-s.n)} (מתוך ${L.length.toLocaleString('en-US')})</button>`:'';
   return `<div class="scr-lh${SCR_EMB[s.k]?` tc-band" data-scs="${s.k}"><span class="band-art scr-emb" aria-hidden="true">${scrArt(s.k)}</span>`:'">'}<button type="button" class="scr-bk" data-scrback><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>מחקר שוק</button>
     <h3>${scrLab(s.k)}</h3><span class="scr-n">${L.length.toLocaleString('en-US')} ${unit}${mv?' מעל 2 מיליארד דולר':''}</span></div>
-    <div class="scr-f">${f}</div>
+    <details class="scr-fd"${SCRFO?' open':''}><summary>סינון ומיון<span>${esc(now)}</span></summary><div class="scr-f">${f}</div></details>
     <div class="sres scr-ls">${rows||`<div class="empty">${(mv||s.sort==='chg')&&!ALLQ?(SCRQD?'השינוי היומי עוד לא הגיע. הוא נקלט בכל לילה אחרי סגירת המסחר.':'טוען את השינוי היומי…'):'אין ניירות שעונים על הבחירה הזאת.'}</div>`}</div>${more}
     <p class="note">${etf?'תעודות ממונפות ותעודות מסחר מופיעות רק תחת "ממונפות ומסחר". ':''}המחיר והשינוי היומי ${scrWhen()}. רשימה לפי נתונים, לא המלצה.</p>`}
 // a list opens in place, as an entry of its own in the browser's history; its way back is the landing (back through the
 // history when the landing is the entry under it)
 window.__scr={cap:k=>{let it=null; try{it=itemOf(k)}catch(e){} return it?scrCapUsd(it):null},recent:()=>recent(),push:k=>pushRecent(k)};   // for the page's tests
+var SCRFO=false; document.addEventListener('toggle',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('scr-fd'))SCRFO=e.target.open},true);
 function scrOpen(k){const y0=window.scrollY; SCR=scrNew(k); navWant({},y0); srchRender(); try{window.scrollTo({top:0})}catch(e){}}
 function scrClose(){const y0=window.scrollY, st=(()=>{try{return history.state||{}}catch(e){return {}}})();
   if(SCR&&st.cat===SCR.k&&st.prev&&st.prev.tab==='search'&&!st.prev.sec&&!st.prev.cat){try{history.back(); return}catch(e){}}
@@ -22242,6 +22248,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.11',at:'2026-12-18',k:'change',t:'רשימת ענף במחקר שוק: נקייה יותר',d:'כל מניה בשורה אחת: השם בעברית כשיש, ואם לא, השם הקצר (Alphabet במקום Alphabet Inc. Class C Capital Stock), והסימול מתחת. שם הענף לא חוזר בכל שורה. הסינון והמיון מקופלים בשורה אחת שאומרת מה נבחר, ונפתחים בלחיצה.',go:'srch'},
   {v:'2026-12-18.10',at:'2026-12-18',k:'change',t:'התחזית אומרת מה היא מניחה',d:'בכרטיס "לאן התיק מגיע" כתוב עכשיו "לפני אינפלציה · זו הנחה, לא תחזית", והסכומים מעוגלים ומופיעים עם ≈. סכום של עוד 15 שנה לא ידוע עד השקל.',go:'goal'},
   {v:'2026-12-18.9',at:'2026-12-18',k:'change',t:'הענפים במחקר שוק: מלבנים כמו בראש המסכים',d:'כל ענף הוא מלבן סגול, אחד מתחת לשני, עם הציור שלו בצבעים שלו עד אמצע השם. "אין לך" מודגש. כשנכנסים לענף, אותו ציור מחכה בראש הרשימה שלו. בערב הם כחולים כהים.',go:'srch'},
   {v:'2026-12-18.8',at:'2026-12-18',k:'fix',t:'הגרף בטווח של חודש: קו ההפקדות נשאר, ו"חודש" הוא חודש',d:'בטווח של חודש ושל 3 חודשים קו ההפקדות נעלם, והשטח שמתחת לקו נצבע עד תחתית חתוכה של הציר, כך שעלייה קטנה נראתה גדולה. עכשיו ההפקדות מופיעות בכל טווח ואין צבע עד תחתית חתוכה, גם בגרף של נייר. "חודש" מתחיל באותו תאריך בחודש הקודם, וכשהנקודה הראשונה לא בתחילת הטווח, כתוב "מאז" והתאריך שלה.',go:'ov'},
