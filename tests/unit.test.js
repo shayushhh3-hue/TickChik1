@@ -3194,3 +3194,17 @@ test('18.12 (the court, T-02): a closed pilot: once N people are in, a sign-up i
     assert.equal(store.userByEmail('p2@example.com'),null,'no account');
   }finally{srv.close(); if(n0==null)delete process.env.PILOT_MAX; else process.env.PILOT_MAX=n0}
 });
+
+test('18.12 (the court, T-09): the price run never cuts a held security; the cap cuts the watch lists only',async()=>{
+  const {refreshQuotes}=await import('../shared/pxjob.js');
+  const held=Array.from({length:500},(_,i)=>'H'+i), watch=Array.from({length:30},(_,i)=>'W'+i);
+  const docs={'portfolio/main':{positions:held.map(sym=>({sym,qty:1}))}}, fsx={getDoc:async p=>docs[p]?{exists:true,data:docs[p]}:{exists:false,data:null},setDoc:async(p,d)=>{docs[p]=d},listDocs:async()=>[{data:{syms:watch}}]};
+  const asked=new Set(), lines=[]; const k0=process.env.FINNHUB_API_KEY; delete process.env.FINNHUB_API_KEY;
+  const f=async url=>{const m=/\/chart\/([^?/]+)/.exec(url); if(m)asked.add(decodeURIComponent(m[1])); return res(404,{chart:{result:null,error:{description:'x'}}})};
+  try{
+    await refreshQuotes(fsx,{fetch:f,now:new Date('2026-10-14T15:00:00Z'),log:x=>lines.push(x)});
+    assert.ok(held.every(s=>asked.has(s)),'all 500 held are asked: '+held.filter(s=>!asked.has(s)).slice(0,3));
+    assert.ok(!watch.some(s=>asked.has(s)),'the watch lists wait past the cap');
+    assert.match(lines.join('\n'),/fetching 500 symbols; 500 held, 530 wanted, cap 120 \(held never cut\), 30 cut/);
+  }finally{if(k0!=null)process.env.FINNHUB_API_KEY=k0}
+});

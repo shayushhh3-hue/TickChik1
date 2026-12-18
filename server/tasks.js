@@ -40,7 +40,7 @@ export async function nightlyTask(store,{log,maxSeries=160,pull=true}={}){
   const map=((docs['settings/main']||{}).symMap)||{};
   let ok=0, yahooOff=false, stooqOff=false; const fails=[], until=Date.now()+12*60e3; Y429=0;
   const usShare=k=>/^[A-Z]{1,5}([.\-][A-Z])?$/.test(k)&&!PROXY[k];
-  for(const key of [...keys].slice(0,maxSeries)){
+  for(const key of [...keys].slice(0,Math.max(maxSeries,heldN))){   // 18.12 (the court, T-09): the cap cuts the watch lists only
     if(Date.now()>until){fails.push('stopped after 12 minutes');break}
     const t=PROXY[key]?PROXY[key].index:key.startsWith('TLV:')?(map[key]||key.slice(4)+'.TA'):tickerFor(key,null,map);
     const old=store.getDoc('quotes/c_'+key.replace(':','_')), oldW=old.exists&&old.data&&old.data.w&&old.data.wAt&&now-Date.parse(old.data.wAt)<7*864e5?old.data.w:null;
@@ -59,7 +59,7 @@ export async function nightlyTask(store,{log,maxSeries=160,pull=true}={}){
     catch(e){fails.push(key+': '+e.message)}
     await new Promise(r=>setTimeout(r,yahooOff?150:600));
   }
-  log(`close series: ${ok}/${Math.min(keys.size,maxSeries)} (${heldN} held, ${keys.size} wanted, cap ${maxSeries})${fails.length?'; failed: '+fails.slice(0,5).join(' | '):''}`);
+  log(`close series: ${ok}/${Math.min(keys.size,Math.max(maxSeries,heldN))} (${heldN} held, ${keys.size} wanted, cap ${maxSeries})${fails.length?'; failed: '+fails.slice(0,5).join(' | '):''}`);
   // 6.11: a split the live prices did not catch, from the saved daily prices against the fresh series (shared/splits.js)
   try{reconcileSplits(store,{now,log})}catch(e){log('splits: '+(e&&e.message||e))}
   try{await confirmSplits(store,{now,log})}catch(e){}
