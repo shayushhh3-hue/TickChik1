@@ -2484,6 +2484,10 @@ html[data-theme="dark"] #pgIc{opacity:.3}
 @media (min-width:1100px){#pgIc{inset-inline-end:28px;width:240px}}   /* 26.11 (the owner: "bigger, more prominent") */
 html[data-bg="none"] #pgBg,html.a11y-hc #pgBg,html:not([data-bg="page"]) #pgIc,html.a11y-hc #pgIc{display:none}
 @media (prefers-contrast:more),(forced-colors:active),print{#pgBg,#pgIc,.scr-emb{display:none}}
+/* 18.12 (the court, T-37, VIZ-04): a loss is told from a gain without colour: thin light stripes on a square in loss (red and green were the same brightness) */
+/* 18.12 (the court, T-56, VIZ-09): on a phone a wide table keeps its first column in place while the rest scrolls */
+@media (max-width:759px){html body .scroll>table :is(th,td):first-child{position:sticky;inset-inline-start:0;z-index:1;background:var(--surface);box-shadow:-6px 0 6px -6px rgb(20 18 46 / .25)}}
+html body .ht[data-pl="down"]{background-image:repeating-linear-gradient(135deg,rgb(255 255 255 / .28) 0 3px,transparent 3px 9px)}
 /* 18.12 (the court, T-49; the owner: "כן, לבצע"): with the side menu open on a computer, Chiko sits in its bottom corner: on the page it covered a button ("הכל") */
 @media (min-width:1200px){html body .chatfab{inset-inline-end:auto;inset-inline-start:16px;z-index:51} html body.homeA[data-page="overview"] #chatFab{transform-origin:right bottom}}
 /* 18.12 (the court, T-48): the account filter and the holdings' more-button had their look only under 760px: on a computer they were the browser's grey buttons */
@@ -10360,7 +10364,7 @@ function renderWChart(){
   try{benchLoad()}catch(e){}
   let IX=null; if(acct==='all'&&KV==='all'&&!slim){try{const FL=benchFlows(); if(FL&&FL.F){const v=P0.map(p=>benchValAt(FL.F,'spx',p.now?ilDay():isoDay(p.t))); if(v.every(x=>x!=null&&x>0))IX=v}}catch(e){}}
   const sig=W+'|'+WRE()+'|'+acct+'|'+(IX?'ix':'')+'|'+P0.map(p=>p.t+':'+p.v).join(','); if(sig===WSIG&&svg.firstChild)return; WSIG=sig;   // the same picture is not drawn twice
-  {const lg=$('wLeg'); if(lg){lg.hidden=!IX; if(IX)lg.innerHTML=`<span><i class="me"></i>התיק</span><span><i class="ix"></i>אותן הפקדות ב-S&P 500</span><span><i class="dp"></i>ההפקדות</span>`}}
+  {const lg=$('wLeg'); if(lg){lg.hidden=!IX; if(IX)lg.innerHTML=`<span><i class="me"></i>התיק</span><span><i class="ix"></i>אותן הפקדות ב-S&P 500, בלי דיבידנדים</span><span><i class="dp"></i>ההפקדות</span>`}}
   const vs=P0.map(p=>p.v).concat(IX||[],P0.map(p=>p.dep).filter(v=>v!=null&&v>0)), lo0=Math.min(...vs), hi0=Math.max(...vs), pad=Math.max((hi0-lo0)*0.12,hi0*0.01,1), lo=lo0-pad, hi=hi0+pad;
   const t0=P0[0].t, t1=P0[P0.length-1].t, x=t=>L+(W-L-R)*(t1>t0?(t-t0)/(t1-t0):0.5), y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
   const kf=kAmt;
@@ -21731,7 +21735,7 @@ function benchLineH(){
   let B=null; try{B=benchCompare(mAllNow())}catch(e){} if(!B||!B.ready)return '';
   const s=B.rows.find(r=>r.k==='spx'), me=B.rows[0]; if(!s)return '';
   const d=me.val-s.val;
-  return `<p class="dk-dep dk-bench">מול המדד: אותן הפקדות ב-S&P 500 היו שוות היום ${nn(ils(s.val))}, ${nn(ils(Math.abs(d)))} ${d>=0?'פחות':'יותר'} מהתיק שלך. <button type="button" class="dk-go" data-goto="bench">להשוואה ‹</button></p>`}
+  return `<p class="dk-dep dk-bench">מול המדד: אותן הפקדות ב-S&P 500 היו שוות היום ${nn(ils(s.val))}, ${nn(ils(Math.abs(d)))} ${d>=0?'פחות':'יותר'} מהתיק שלך (המדד בלי הדיבידנדים שלו). <button type="button" class="dk-go" data-goto="bench">להשוואה ‹</button></p>`}
 // 17.11 (the owner's proposal 16, "היסטוריה"): the phone's answer card: is my money working? The value against the money
 // put in (the tile "מול ההפקדות", which leaves the phone's tiles), or, with no deposits kept, the holdings against their cost
 function histAnsFill(m,mH,dp){const box=$('histAns'); if(!box)return; if(noPf()){box.hidden=true; return}
@@ -22409,6 +22413,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.56',at:'2026-12-18',k:'change',t:'מפת החום, ההשוואה למדד והטבלאות בטלפון',d:'במפת החום, ריבוע בהפסד מסומן גם בפסים, לא רק באדום. ליד ההשוואה ל-S&P 500 בבית כתוב שהמדד בלי הדיבידנדים שלו. בטבלה רחבה בטלפון העמודה הראשונה נשארת במקום כשגוללים הצידה.',go:'mine'},
   {v:'2026-12-18.55',at:'2026-12-18',k:'change',t:'חץ אחד לכל קישור, וצ׳יקו בפינת התפריט',d:'כל קישור שמוביל הלאה מסומן ב-‹, כמו בעברית. במחשב, הכפתור של צ׳יקו יושב בפינה התחתונה של תפריט הצד ולא מכסה כפתורים בדף.',go:'ov'},
   {v:'2026-12-18.54',at:'2026-12-18',k:'add',t:'כשנכנסים לענף, הציור מוסיף עוד משהו',d:'בכותרת של כל ענף הציור ממשיך: קופץ פנימה עוד פרט של הענף (מפתח בנדל״ן, שמש באנרגיה, צלחת לוויין בתקשורת) עם כמה ניצוצות.',go:'srch'},
   {v:'2026-12-18.53',at:'2026-12-18',k:'fix',t:'תחזית: מיליון נכתב כמיליון',d:'בגרף התחזית, סכום של מיליון ומעלה מוצג כמו ₪1.5M ולא ₪1500K.',go:'plan'},
