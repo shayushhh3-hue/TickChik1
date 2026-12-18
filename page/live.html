@@ -5359,6 +5359,24 @@ html body #calBox .cal-soon .soon-d{display:grid;grid-template-columns:78px minm
 html body #calBox .cal-soon .soon-d.now{box-shadow:inset 0 0 0 2px var(--accent)}
 html body #calBox .cal-soon .soon-day{margin:0;padding:8px 4px;border-radius:12px;background:var(--surface);text-align:center;font-weight:700;font-size:14px;color:var(--accent-ink)}
 html body #calBox .cal-hours{font-size:13.5px} html body #calBox .cal-hours bdi{white-space:nowrap}
+/* 18.12 (the owner: "הצבעים גם שם צועקים בעיקר הצבע הסגול של הלוח מסחר עצמו"): the same calendar page, quiet: a white
+   top with grey rings and dark text, white day squares with a thin line, white cards with a thin line in place of lavender.
+   Colour is left only where it says something: today mint, a closed day and a short day amber, the chosen day ringed */
+html body #calBox .calhead{background:var(--surface);color:var(--ink);border:2px solid var(--line);border-bottom:1px solid var(--line)}
+html body #calBox .calhead::before,html body #calBox .calhead::after{background:var(--field-line)}
+html body #calBox .calhead .cal-h{color:var(--ink)}
+html body #calBox .calhead button{background:var(--sunk);color:var(--ink2)}
+html body #calBox .calgrid{box-shadow:none}
+html body #calBox .calgrid .dc.dc{background:var(--surface)!important;box-shadow:inset 0 0 0 1px var(--line)!important}
+html body #calBox .calgrid .dc.dc.we{box-shadow:none!important}
+html body #calBox .calgrid .dc.dc.today{box-shadow:none!important}
+html body #calBox .calgrid .dc.dc.sp-c{box-shadow:none!important}
+html body #calBox .calgrid .dc.dc.sp-s{box-shadow:inset 0 0 0 2px var(--warn-c)!important}
+html body #calBox .calgrid .dc.dc[aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--accent)!important}
+html body .calnow{background:var(--surface)!important;border:1px solid var(--line)!important}
+html body #calBox .calday.calday,html body #calBox .cal-soon .soon-d{background:var(--surface)!important;box-shadow:inset 0 0 0 1px var(--line)!important}
+html body #calBox .cal-soon .soon-d.now{box-shadow:inset 0 0 0 2px var(--accent)!important}
+html body #calBox .calday.calday>b:first-child,html body #calBox .cal-soon .soon-day{background:var(--sunk);color:var(--ink)}
 @media (min-width:760px){html body [data-pane="search"]>.pgrows.pgrows>.subtabs>.chip.chip{flex:1 1 0!important;justify-content:center;text-align:center}}   /* 7.12: on a phone equal widths cut "מניות במעקב"; there the row scrolls */
 /* 7.12 (the accessibility review of בקרה וסיכון and מחקר שוק) */
 #alerts details.ag[open] .agp{display:none}   /* the open group shows its items; the preview of them only repeats them */
@@ -22322,6 +22340,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.18',at:'2026-12-18',k:'change',t:'לוח מסחר בצבעים שקטים',d:'החודש בלוח המסחר כבר לא סגול: ראש לבן, ימי מסחר בריבועים לבנים עם קו דק, והכרטיסים לבנים. צבע נשאר רק במה שחשוב: היום במנטה, בורסה סגורה ויום מקוצר בכתום, והיום שבחרת מוקף.',go:'cal'},
   {v:'2026-12-18.17',at:'2026-12-18',k:'change',t:'ישראליות במחקר שוק: קבוצות קצרות',d:'כמו בענפים ובתעודות הסל: קודם המניות הישראליות שיש לך, עוד חמש הגדולות בבורסה, כל הענפים ככפתורים עם מספר החברות בכל ענף, ומה זז היום מבין החברות ששוות יותר ממיליארד ש״ח. הרשימה המלאה נפתחת בכפתור "כל החברות" או בלחיצה על ענף.',go:'srch'},
   {v:'2026-12-18.16',at:'2026-12-18',k:'change',t:'תעודות סל במחקר שוק: קבוצות קצרות',d:'כמו בענפים: קודם התעודות שיש לך, שש מוכרות מסוגים שונים, כל הסוגים ככפתורים עם מספר התעודות בכל סוג, ומה זז היום מבין המוכרות. הרשימה המלאה נפתחת בכפתור "כל התעודות" או בלחיצה על סוג.',go:'srch'},
   {v:'2026-12-18.15',at:'2026-12-18',k:'change',t:'דוחות ולוח מסחר בתפריט',d:'בתפריט הצד יש עכשיו שורה ל״דוחות״ (מתחת ל״התיק שלי״) ושורה ל״לוח מסחר״ (מתחת ל״מחקר שוק״), כך שמגיעים אליהם בלחיצה אחת.',go:'reps'},
