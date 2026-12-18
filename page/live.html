@@ -18583,7 +18583,8 @@ function navFlush(){const q=NAVQ; NAVQ=null; if(!q||!NAV_ON)return; try{const cu
 const NAV_T0=document.title||'תיק צ׳יק';
 function navTitle(){try{const t=document.body.dataset.page||'overview'; let l=''; if(t==='search'&&SEC){let it=null; try{it=itemOf(SEC)}catch(e){} l=(it&&(it.sym||it.name))||SEC} else if(t!=='overview')l=SUBL[t]||HEADL[t]||(((document.getElementById('tab_'+t)||{}).textContent)||'').trim(); document.title=l?l+' · תיק צ׳יק':NAV_T0}catch(e){}}
 function navHashTab(){const t=(location.hash||'').slice(1); return TABS.includes(t)?t:navHashSec()?'search':''}
-window.addEventListener('popstate',e=>{const st=e.state||{}, t=st.sec?'search':(st.tab||navHashTab()||'overview'); NAVQ=null;
+// 18.12 (the court, T-54): a link or a typed address with #sec-X (a hash change has no state) opens that security too, not only on load
+window.addEventListener('popstate',e=>{const st=e.state||(navHashSec()?{sec:navHashSec()}:{}), t=st.sec?'search':(st.tab||navHashTab()||'overview'); NAVQ=null;
   try{setNav(false)}catch(x){}
   NAV_ON=false;
   try{if(st.sec){if(document.body.dataset.page!=='search')showTab('search'); if(st.sec!==SEC)openSec(st.sec,{fromHistory:true}); else try{srchRender()}catch(x){}}
@@ -22384,6 +22385,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.41',at:'2026-12-18',k:'fix',t:'קישור לנייר נפתח גם מתוך האתר',d:'קישור או כתובת עם נייר מסוים פותחים את הדף שלו גם כשהאתר כבר פתוח, ולא רק בטעינה.',go:'srch'},
   {v:'2026-12-18.40',at:'2026-12-18',k:'change',t:'ענפים בצבעים חזקים, וירושלים לישראליות',d:'כל ענף בצבע שלו, אבל באותה עוצמה כמו שאר האתר, כך שזה נראה תיק צ׳יק. בישראליות יש עכשיו ירושלים: חומת העיר העתיקה, מגדל דוד, דגל ועץ זית.',go:'srch'},
   {v:'2026-12-18.39',at:'2026-12-18',k:'fix',t:'השוואת ניירות: תנודתיות רק ממספיק נתונים',d:'כשאין מספיק מחירי סגירה יומיים בתקופה, כתוב "אין מספיק נתונים" במקום מספר. הראשון והאחרון בשורה כבר לא צבועים בירוק ובאדום.',go:'srch'},
   {v:'2026-12-18.38',at:'2026-12-18',k:'change',t:'ניסוח: "הבא" במקום "הבא בתור", ומפת ההשפעות בעברית',d:'בתוכנית ההפקדה כתוב "הנייר הבא", ולמפת ההשפעות יש כותרת בעברית.',go:'plan'},

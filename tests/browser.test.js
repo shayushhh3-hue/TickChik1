@@ -1750,14 +1750,14 @@ test('the look-back: a withdrawal is never "deposited"; more out than in is name
   let {ctx,pg}=await open(390); await tab(pg,'history'); await pg.waitForTimeout(400);
   const card=()=>pg.evaluate(()=>{const sec=[...document.querySelectorAll('#backWrap section')][0], c=[...sec.querySelectorAll('.cell')];
     const get=k=>c.find(x=>x.querySelector('.k').textContent===k); return {dep:get('הופקד לחשבון').textContent.replace(/\u200E/g,''),res:get('תוצאה מעבר להפקדות').textContent,txt:sec.textContent.replace(/\u200E/g,'')}});
-  // ₪18,000 and ₪1,200 in the fixture; a withdrawal of ₪500 read from a screen, then one of ₪40,000
+  // ₪20,000 and ₪1,200 in the fixture; a withdrawal of ₪500 read from a screen, then one of ₪40,000
   const H0=store.getDoc('history/main').data, put=(...w)=>{const H=JSON.parse(JSON.stringify(H0)); H.accounts[0].deposits.push(...w.map(a=>({date:H.accounts[0].deposits[2].date,amount:-a,inDep:true}))); store.setDoc('history/main',H,{silent:true})};
   try{
     put(500); await ctx.close(); ({ctx,pg}=await open(390)); await tab(pg,'history'); await pg.waitForTimeout(400);
-    let c=await card(); assert.match(c.dep,/^הופקד לחשבון₪19,200/,'deposits only: '+c.dep); assert.match(c.dep,/נמשכו ₪500 \(משיכה אחת\), נטו ₪18,700/); assert.match(c.txt,/משיכה מהחשבון/); assert.match(c.res,/על מה שהופקד נטו/);
+    let c=await card(); assert.match(c.dep,/^הופקד לחשבון₪21,200/,'deposits only: '+c.dep); assert.match(c.dep,/נמשכו ₪500 \(משיכה אחת\), נטו ₪20,700/); assert.match(c.txt,/משיכה מהחשבון/); assert.match(c.res,/על מה שהופקד נטו/);
     // more taken out than put in: no negative "deposited", no percent, and a note that it is probably misread
     put(500,40000); await ctx.close(); ({ctx,pg}=await open(390)); await tab(pg,'history'); await pg.waitForTimeout(400);
-    c=await card(); assert.match(c.dep,/^הופקד לחשבון₪19,200/); assert.match(c.dep,/נטו −₪21,300/); assert.match(c.res,/לא ידוע/,'2.12: no result without a base'); assert.match(c.res,/חסרות ההפקדות או יתרת הפתיחה/); assert.match(c.txt,/כנראה הפקדות נקראו כמשיכות/);
+    c=await card(); assert.match(c.dep,/^הופקד לחשבון₪21,200/); assert.match(c.dep,/נטו −₪19,300/); assert.match(c.res,/לא ידוע/,'2.12: no result without a base'); assert.match(c.res,/חסרות ההפקדות או יתרת הפתיחה/); assert.match(c.txt,/כנראה הפקדות נקראו כמשיכות/);
   }finally{store.setDoc('history/main',H0,{silent:true})}
   assert.deepEqual(pg.errs,[]); await ctx.close();
 });
@@ -5951,6 +5951,17 @@ test('18.12 (the court, T-34): "מדד ת״א" lists an index first, not Medtron
     const first=async q=>{await pg.fill('#sq',q); await pg.waitForTimeout(900); return pg.evaluate(()=>{const x=document.querySelector('#sqRes .sit'); return x?x.innerText.replace(/\s+/g,' '):''})};
     const a=await first('מדד ת״א'); assert.match(a,/מדד/,a); assert.doesNotMatch(a,/Medtronic/);
     assert.match(await first('V'),/^Visa Inc\. V /);
+    assert.deepEqual(pg.errs,[]);
+  }finally{await ctx.close()}
+});
+
+test('18.12 (the court, T-54): a hash change to #sec-X opens the security, as a load with it does',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const {ctx,pg}=await open(1100);
+  try{await pg.waitForTimeout(1500);
+    await pg.evaluate(()=>{location.hash='#sec-MSFT'}); await pg.waitForTimeout(1500);
+    const r=await pg.evaluate(()=>({page:document.body.dataset.page,t:(document.querySelector('[data-pane="search"]')||document.body).innerText}));
+    assert.equal(r.page,'search'); assert.match(r.t,/Microsoft/);
     assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close()}
 });
