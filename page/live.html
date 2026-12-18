@@ -7788,7 +7788,7 @@ const ymNow=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const ymLabel=(off)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+off);return MONTHS[d.getMonth()]+' '+d.getFullYear()};
 try{const a=localStorage.getItem('acct');if(a&&ACCTS[a])acct=a}catch(e){}
 
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));   // 18.12 (the court, T-18, SEC-07): ' too, for attributes in single quotes
 const nfmt=(()=>{const C=new Map(); return (x,a,b)=>{const k=a+'|'+b; let f=C.get(k); if(!f){f=new Intl.NumberFormat('en-US',{minimumFractionDigits:a,maximumFractionDigits:b}); C.set(k,f)} return f.format(Number(x))}})();
 const ils=(()=>{const C=new Map(); return (x,d=0)=>{let f=C.get(d); if(!f){f=new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); C.set(d,f)} return '₪'+f.format(Number(x))}})();
 // the page in the viewer's language (the functions are further down, before the boot)

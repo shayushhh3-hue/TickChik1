@@ -4,6 +4,7 @@
 import {DatabaseSync} from 'node:sqlite';
 import {randomBytes, scryptSync, timingSafeEqual, randomUUID, createHash} from 'node:crypto';
 import fs from 'node:fs';
+const sidH=s=>createHash('sha256').update(String(s)).digest('hex');
 import path from 'node:path';
 
 const isMap=v=>v&&typeof v==='object'&&!Array.isArray(v);
@@ -27,8 +28,12 @@ export class Store{
     // once), and the hashes of the backup codes
     for(const [c,t] of [['totp_secret','text'],['totp_on','integer not null default 0'],['totp_last','integer not null default -1'],['totp_backup','text']])
       if(!this.db.prepare("select 1 from pragma_table_info('users') where name=?").get(c))this.db.exec(`alter table users add column ${c} ${t}`);
+    // 18.12 (the court, T-18, SEC-04): a session is kept by the sha256 of its id (hex, 64), so a leaked database or backup opens
+    // no session; the cookie keeps the id itself. Sessions from before (43 characters) are hashed in place: nobody is signed out
+    for(const r of this.db.prepare('select sid from sessions where length(sid)<>64').all())this.db.prepare('update sessions set sid=? where sid=?').run(sidH(r.sid),r.sid);
     this.listeners=new Set();
   }
+  sidH(s){return sidH(s)}
   // ---- documents ----
   getDoc(p){const r=this.db.prepare('select data, updated_at from docs where path=?').get(p); return r?{exists:true,data:JSON.parse(r.data),updatedAt:r.updated_at,id:p.slice(p.lastIndexOf('/')+1)}:{exists:false,data:null,id:p.slice(p.lastIndexOf('/')+1)}}
   setDoc(p,data,{silent=false}={}){const i=p.lastIndexOf('/'); const now=new Date().toISOString();
@@ -86,7 +91,7 @@ export class Store{
   totpOff(id){this.db.prepare('update users set totp_secret=null, totp_on=0, totp_last=-1, totp_backup=null where id=?').run(id)}
   totpUsed(id,counter){this.db.prepare('update users set totp_last=? where id=?').run(counter,id)}
   totpBackupUse(id,hash){const t=this.totpOf(id); if(!t||!t.backup.includes(hash))return false; this.db.prepare('update users set totp_backup=? where id=?').run(JSON.stringify(t.backup.filter(h=>h!==hash)),id); return true}
-  endSessionsBut(uid,sid){this.db.prepare('delete from sessions where uid=? and sid<>?').run(uid,sid||'')}
+  endSessionsBut(uid,sid){this.db.prepare('delete from sessions where uid=? and sid<>?').run(uid,sid?sidH(sid):'')}
   // 16.12 (the audit): what is kept about a person goes with the account: their documents, what they saw, their AI use, their
   // days and their devices (they stayed). The sign-in log and the audit log stay: they are the site's security record
   removeUser(id){this.db.prepare('delete from sessions where uid=?').run(id); this.db.prepare('delete from users where id=?').run(id);
@@ -94,9 +99,9 @@ export class Store{
     for(const q of ['delete from ai_usage where uid=?','delete from active_days where uid=?','delete from meta where k=?'])try{this.db.prepare(q).run(q.includes('meta')?'push:'+id:id)}catch(e){}
     for(const k of ['mail:'+id,'reset:'+id])try{this.db.prepare('delete from meta where k=?').run(k)}catch(e){}}   // 18.12 (the court, T-57, SEC-08): the mail and password-reset leftovers too   // active_days is the management centre's table: absent in a bare store
   // ---- sessions ----
-  newSession(uid,ua=''){const sid=randomBytes(32).toString('base64url'); const now=Date.now(); this.db.prepare('insert into sessions(sid,uid,created_at,expires_at,ua) values(?,?,?,?,?)').run(sid,uid,new Date(now).toISOString(),new Date(now+30*864e5).toISOString(),String(ua||'').slice(0,200)); return sid}
-  session(sid){if(!sid)return null; const s=this.db.prepare('select * from sessions where sid=?').get(sid); if(!s)return null; if(s.expires_at<new Date().toISOString()){this.db.prepare('delete from sessions where sid=?').run(sid);return null} return this.userById(s.uid)}
-  endSession(sid){this.db.prepare('delete from sessions where sid=?').run(sid)}
+  newSession(uid,ua=''){const sid=randomBytes(32).toString('base64url'); const now=Date.now(); this.db.prepare('insert into sessions(sid,uid,created_at,expires_at,ua) values(?,?,?,?,?)').run(sidH(sid),uid,new Date(now).toISOString(),new Date(now+30*864e5).toISOString(),String(ua||'').slice(0,200)); return sid}
+  session(sid){if(!sid)return null; const h=sidH(sid), s=this.db.prepare('select * from sessions where sid=?').get(h); if(!s)return null; if(s.expires_at<new Date().toISOString()){this.db.prepare('delete from sessions where sid=?').run(h);return null} return this.userById(s.uid)}
+  endSession(sid){this.db.prepare('delete from sessions where sid=?').run(sidH(sid))}
   endSessions(uid){this.db.prepare('delete from sessions where uid=?').run(uid)}
   close(){this.db.close()}
 }

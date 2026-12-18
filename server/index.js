@@ -145,7 +145,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   // 2.12 (the security review): 8 misses at an account from anywhere locked its owner out too (anyone who knew the address
   // could keep the owner away). Now 8 misses stop that account from that address; the account as a whole stops only after
   // 60 misses in 15 minutes (from many addresses), and its own success from an address clears that address's count
-  const acctTries=new Map(), win=(k,n)=>{const now=Date.now(), L=(acctTries.get(k)||[]).filter(t=>now-t<15*60*1000); if(L.length)acctTries.set(k,L); else acctTries.delete(k); return {L,now,over:L.length>=n}};
+  const acctTries=new Map(), win=(k,n,ms=15*60*1000)=>{const now=Date.now(), L=(acctTries.get(k)||[]).filter(t=>now-t<ms); if(L.length)acctTries.set(k,L); else acctTries.delete(k); return {L,now,over:L.length>=n}};
   const acctBrake=(email,ip)=>{const e=String(email||'').trim().toLowerCase(), k1='e:'+e+'|'+(ip||'?'), k2='e:'+e, a=win(k1,8), b=win(k2,60);
     return {over:a.over||b.over,miss:()=>{a.L.push(a.now); acctTries.set(k1,a.L); b.L.push(b.now); acctTries.set(k2,b.L)},clear:()=>acctTries.delete(k1)}};
   const TOO_MANY={error:{code:'rate_limited',message:'יותר מדי ניסיונות. נסה שוב בעוד כמה דקות.'}};
@@ -159,8 +159,11 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     const tf=store.totpOf(u.id);
     if(tf&&tf.on&&tf.secret&&env.TWOFA_OFF!=='1'){const code=String((req.body||{}).code||'').trim();
       if(!code){authEvent(store,{...ev,user:u,ok:false,reason:'need_code'}); return res.status(401).json({error:{code:'need_code',message:'הקלד את הקוד מאפליקציית האימות.'}})}
+      // 18.12 (the court, T-18, SEC-05): 10 wrong codes an hour per account, from any address (the password is already known
+      // to whoever is here, so the limit cannot lock out someone who does not have it)
+      const tw=win('t:'+u.id,10,36e5); if(tw.over){authEvent(store,{...ev,user:u,ok:false,reason:'code_limit'}); return res.status(429).json(TOO_MANY)}
       const k=/^\d{6}$/.test(code.replace(/\s/g,''))?totpMatch(tf.secret,code,{after:tf.last}):-1;
-      if(k>=0)store.totpUsed(u.id,k); else if(!store.totpBackupUse(u.id,codeHash(code))){b.miss(); authEvent(store,{...ev,user:u,ok:false,reason:'bad_code'}); return res.status(401).json({error:{code:'bad_code',message:'הקוד לא נכון, או שכבר השתמשו בו. נסה את הקוד הבא באפליקציה.'}})}}
+      if(k>=0)store.totpUsed(u.id,k); else if(!store.totpBackupUse(u.id,codeHash(code))){b.miss(); tw.L.push(tw.now); acctTries.set('t:'+u.id,tw.L); authEvent(store,{...ev,user:u,ok:false,reason:'bad_code'}); return res.status(401).json({error:{code:'bad_code',message:'הקוד לא נכון, או שכבר השתמשו בו. נסה את הקוד הבא באפליקציה.'}})}}
     b.clear(); const sid=store.newSession(u.id,req.headers['user-agent']); setCookie(res,sid,30*86400); authEvent(store,{...ev,user:u,ok:true,reason:tf&&tf.on?'2fa':'password'});
     res.json({ok:true,me:me(u)});
   });

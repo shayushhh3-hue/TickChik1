@@ -1018,6 +1018,10 @@ test('two-step sign-in: the standard codes, set up, on with a first code, a code
     r=await req('x','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123',code:on.codes[0].toUpperCase()}); assert.equal(r.status,200);
     r=await req('y','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123',code:on.codes[0]}); assert.equal(r.status,401,'a backup code works once');
     assert.equal((await req('o','GET','/api/2fa')).j.backupLeft,7);
+    // 18.12 (the court, T-18): 10 wrong codes an hour for the account, from any address; then even a good code waits
+    for(let i=0;i<8;i++){r=await req('w'+i,'POST','/api/login',{email:'owner@example.com',password:'owner-pass-123',code:'0000'+i},{'x-forwarded-for':'10.9.0.'+i}); assert.equal(r.j.error.code,'bad_code')}
+    r=await req('w9','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123',code:on.codes[2]},{'x-forwarded-for':'10.9.0.99'}); assert.equal(r.status,429,'the account\'s code tries are spent');
+    assert.ok(!store.db.prepare('select sid from sessions').all().some(x=>Object.values(jar).some(c=>String(c).includes(x.sid))),'18.12 (T-18): the database keeps no session id that a cookie holds');
     // the owner lost the phone and the codes: TWOFA_OFF=1 in the environment lets the password in
     process.env.TWOFA_OFF='1'; r=await req('z','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'}); assert.equal(r.status,200); delete process.env.TWOFA_OFF;
     // off: the password and a code (a backup code too)
