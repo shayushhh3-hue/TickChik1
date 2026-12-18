@@ -973,8 +973,9 @@ html body .srch:focus-within{outline:2px solid var(--accent);outline-offset:1px}
 .scr-bk{flex-basis:100%;display:inline-flex;align-items:center;gap:4px;align-self:flex-start;font:inherit;font-size:13.5px;font-weight:600;color:var(--accent-ink);background:none;border:0;padding:0;min-height:34px;cursor:pointer;width:max-content} .scr-bk svg{width:16px;height:16px}
 .scr-f{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 .scr-fg{display:flex;flex-direction:column;gap:4px} .scr-fk{font-size:12px;color:var(--ink2)} .scr-fg .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none} .scr-fg .chips::-webkit-scrollbar{display:none} .scr-fg .chip{flex:none}
+.scr-allb{display:block;width:100%;min-height:48px;margin-top:14px;font-weight:600} .scr-allh{margin:22px 0 10px;font-size:16px} .scr-g .scr-gl .empty{padding:10px 0}
 .scr-fd{margin-bottom:12px} .scr-fd>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font-weight:600;cursor:pointer;list-style:none} .scr-fd>summary::-webkit-details-marker{display:none} .scr-fd>summary span{margin-inline-start:auto;font-weight:400;font-size:13px;color:var(--ink2)} .scr-fd>summary::after{content:'▾';color:var(--ink2)} .scr-fd[open]>summary{border-radius:14px 14px 0 0;border-bottom:0} .scr-fd[open]>summary::after{content:'▴'} .scr-fd .scr-f{border-radius:0 0 14px 14px;margin:0}
-.scr-ls .sit .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext;text-align:right}
+:is(.scr-ls,.scr-gl) .sit .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext;text-align:right}
 .scr-tiny{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);min-height:32px;cursor:pointer} .scr-tiny input{width:18px;height:18px;accent-color:var(--accent)}
 .scr-tg{font-weight:600;color:var(--accent-ink)}
 /* 24.11: the search across markets under the list's own results, the new listings, and a new security's note on its page */
@@ -17217,7 +17218,7 @@ function scrChg(it){const r=ALLQ?(it.t==='T'?(ALLQ.tlv||{})[it.sym]:(ALLQ.us||{}
 function scrSecCat(it){if(!it||(it.t!=='S'&&it.t!=='T'))return null; for(const c of SCR_CATS)if(c[2]&&c[2].includes(it.sec))return c[0]; return null}
 function scrCardCat(it){return !it?null:it.t==='T'?'il':it.t==='E'?'etf':it.t==='S'?scrSecCat(it):null}
 function scrHeldIts(){const out=[]; for(const p of ((typeof P!=='undefined'&&P&&P.positions)||[])){if(!p||!p.sym)continue; let it=null; try{it=itemOf(p.sym)}catch(e){} if(it&&!out.includes(it))out.push(it)} return out}
-function scrNew(k){return {k,size:'all',sort:k==='up'||k==='down'?'chg':k==='etf'?'pop':'cap',sub:k==='etf'?'pop':'all',tiny:false,n:50}}
+function scrNew(k){return {k,all:false,size:'all',sort:k==='up'||k==='down'?'chg':k==='etf'?'pop':'cap',sub:k==='etf'?'pop':'all',tiny:false,n:50}}
 const scrNm=it=>(it.t==='T'&&it.he)||it.name||it.sym;
 const scrLab=k=>{if(k==='new')return 'חדש בבורסה'; const q=SCR_Q.find(x=>x[0]===k); if(q)return q[1]; const c=SCR_CATS.find(x=>x[0]===k); return c?c[1]:''};
 function scrItems(s){const D=SYMDB||[], cat=SCR_CATS.find(c=>c[0]===s.k); let L;
@@ -17295,8 +17296,8 @@ function scrNewList(row){const L=ipoItems(45), U=((IPO_D&&IPO_D.upcoming)||[]).s
     <div class="sres scr-ls">${rows||'<div class="empty">לא נרשמו ניירות חדשים ב-45 הימים האחרונים.</div>'}</div>${more}${up}
     <p class="note">הנפקות בבורסות בארה״ב, ורישומים חדשים בתל אביב, בטוקיו, ב-Euronext, בטורונטו ובהונג קונג; קרנות, סימולים ורישומים מחוץ לארה״ב מופיעים מהיום שנרשם להם יום מסחר ראשון. ${IPO_D&&IPO_D.source?'מקורות: '+esc(IPO_D.source)+'. ':''}${IPO_D&&IPO_D.updatedAt?'נבדק '+agoH(IPO_D.updatedAt)+'. ':''}המחירים בעיכוב. רשימה לפי נתונים, לא המלצה.</p>`}
 function scrList(row){if(SCR&&SCR.k==='new')return scrNewList(row);
-  const s=SCR, L=scrItems(s), etf=s.k==='etf', mv=s.k==='up'||s.k==='down', H=new Set(scrHeldIts().map(skey)), unit=etf?'תעודות':'חברות';
-  if((mv||s.sort==='chg')&&!ALLQ&&!SCRQ){SCRQ=true; try{loadAllQ().then(()=>{SCRQD=true; if(!SQ.trim()&&!SEC&&document.body.dataset.page==='search')srchRender()})}catch(e){SCRQD=true}}
+  const s=SCR, L=scrItems(s), etf=s.k==='etf', mv=s.k==='up'||s.k==='down', H=new Set(scrHeldIts().map(skey)), unit=etf?'תעודות':'חברות', sec=!!(SCR_CATS.find(c=>c[0]===s.k)||[])[2];
+  if((mv||sec||s.sort==='chg')&&!ALLQ&&!SCRQ){SCRQ=true; try{loadAllQ().then(()=>{SCRQD=true; if(!SQ.trim()&&!SEC&&document.body.dataset.page==='search')srchRender()})}catch(e){SCRQD=true}}
   const ch=(key,val,txt)=>`<button type="button" class="chip" data-scrf="${key}:${val}" aria-pressed="${String(s[key])===String(val)}">${txt}</button>`;
   const grp=(lab,body)=>`<div class="scr-fg"><span class="scr-fk">${lab}</span><div class="chips" role="group" aria-label="${lab}">${body}</div></div>`;
   let f='';
@@ -17308,10 +17309,24 @@ function scrList(row){if(SCR&&SCR.k==='new')return scrNewList(row);
   const rows=L.slice(0,s.n).map(it=>row(it,H.has(skey(it))||H.has(it.sym)?' · <b class="scr-tg">בתיק</b>':'',true)).join('');
   const now=[etf?(SCR_ETF.find(x=>x[0]===s.sub)||[])[1]:(SCR_SIZE.find(z=>z[0]===s.size)||[])[1],({pop:'מוכרות קודם',chg:'לפי שינוי היום',cap:'לפי גודל',name:'לפי שם'})[s.sort]].filter(Boolean).join(' · ');
   const more=L.length>s.n?`<button type="button" class="btn sm scr-more" data-scrmore>עוד ${Math.min(50,L.length-s.n)} (מתוך ${L.length.toLocaleString('en-US')})</button>`:'';
+  // 18.12 (the owner: "זה פשוט רשימה ארוכה של מלא מניות כל פעם"): a sector opens as a few short groups: what is held, the
+  // largest of the rest, the day's biggest moves; the whole list is one tap away, with its filters
+  let gr='';
+  if(sec){const held=it=>H.has(skey(it))||H.has(it.sym), base=scrItems({...s,size:'all',tiny:false,sort:'cap'}), mine=scrItems({...s,size:'all',tiny:true,sort:'cap'}).filter(held);
+    const seen=new Set(mine.map(it=>it.he||scrShort(it.name))), one=it=>{const n=it.he||scrShort(it.name); if(seen.has(n))return false; seen.add(n); return true};
+    const big=base.filter(it=>!held(it)&&one(it)).slice(0,5), wc=base.filter(it=>scrCapUsd(it)>=2000).map(it=>[it,scrChg(it)]).filter(x=>x[1]!=null);
+    const ups=wc.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3), dns=wc.filter(x=>x[1]<0).sort((a,b)=>a[1]-b[1]).slice(0,3);
+    const mvRow=([it,c])=>row(it,priceOf(skey(it))?(held(it)?' · <b class="scr-tg">בתיק</b>':''):` · <b class="n ${c>=0?'up':'down'}" dir="ltr">${spct(c)}</b>${held(it)?' · <b class="scr-tg">בתיק</b>':''}`,true);
+    const g=(t,sub,body)=>`<section class="scr-sec scr-g"><div class="scr-hd"><h3>${t}</h3>${sub?`<span>${sub}</span>`:''}</div><div class="sres scr-gl">${body}</div></section>`;
+    gr=(mine.length?g('שלך בענף',mine.length+' בתיק',mine.map(it=>row(it,'',true)).join('')):'')+
+      g(mine.length?'עוד גדולות בענף':'הגדולות בענף','לפי שווי שוק',big.map(it=>row(it,'',true)).join(''))+
+      g('זזו היום',scrWhen()+', מעל 2 מיליארד דולר',ups.length||dns.length?ups.concat(dns).map(mvRow).join(''):`<div class="empty">${ALLQ||SCRQD?'השינוי היומי עוד לא הגיע. הוא נקלט בכל לילה אחרי סגירת המסחר.':'טוען את השינוי היומי…'}</div>`)+
+      (s.all?'':`<button type="button" class="btn scr-allb" data-scrall>כל ${L.length.toLocaleString('en-US')} ה${unit} בענף</button>`)}
+  const full=!sec||s.all;
   return `<div class="scr-lh${SCR_EMB[s.k]?` tc-band" data-scs="${s.k}"><span class="band-art scr-emb" aria-hidden="true">${scrArt(s.k)}</span>`:'">'}<button type="button" class="scr-bk" data-scrback><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>מחקר שוק</button>
     <h3>${scrLab(s.k)}</h3><span class="scr-n">${L.length.toLocaleString('en-US')} ${unit}${mv?' מעל 2 מיליארד דולר':''}</span></div>
-    <details class="scr-fd"${SCRFO?' open':''}><summary>סינון ומיון<span>${esc(now)}</span></summary><div class="scr-f">${f}</div></details>
-    <div class="sres scr-ls">${rows||`<div class="empty">${(mv||s.sort==='chg')&&!ALLQ?(SCRQD?'השינוי היומי עוד לא הגיע. הוא נקלט בכל לילה אחרי סגירת המסחר.':'טוען את השינוי היומי…'):'אין ניירות שעונים על הבחירה הזאת.'}</div>`}</div>${more}
+    ${gr}${full?`${sec?`<h3 class="scr-allh" id="scrAllH" tabindex="-1">כל ה${unit} בענף</h3>`:''}<details class="scr-fd"${SCRFO?' open':''}><summary>סינון ומיון<span>${esc(now)}</span></summary><div class="scr-f">${f}</div></details>
+    <div class="sres scr-ls">${rows||`<div class="empty">${(mv||s.sort==='chg')&&!ALLQ?(SCRQD?'השינוי היומי עוד לא הגיע. הוא נקלט בכל לילה אחרי סגירת המסחר.':'טוען את השינוי היומי…'):'אין ניירות שעונים על הבחירה הזאת.'}</div>`}</div>${more}`:''}
     <p class="note">${etf?'תעודות ממונפות ותעודות מסחר מופיעות רק תחת "ממונפות ומסחר". ':''}המחיר והשינוי היומי ${scrWhen()}. רשימה לפי נתונים, לא המלצה.</p>`}
 // a list opens in place, as an entry of its own in the browser's history; its way back is the landing (back through the
 // history when the landing is the entry under it)
@@ -18322,6 +18337,7 @@ function srchBoot(){
     if(t.closest('[data-scrback]')){scrClose(); return}
     const f=t.closest('[data-scrf]'); if(f&&SCR){const i=f.dataset.scrf.indexOf(':'), k=f.dataset.scrf.slice(0,i); SCR[k]=f.dataset.scrf.slice(i+1); SCR.n=50; srchRender(); return}
     if(t.closest('[data-scrmore]')&&SCR){SCR.n+=50; srchRender(); return}
+    if(t.closest('[data-scrall]')&&SCR){SCR.all=true; SCR.n=50; srchRender(); const h=$('scrAllH'); if(h)try{h.focus({preventScroll:false})}catch(x){} return}
     const mv=t.closest('[data-scrmv]'); if(mv){SCRMV=mv.dataset.scrmv==='down'?'down':'up'; srchRender(); return}});
   $('sqRes').addEventListener('change',e=>{if(e.target&&e.target.matches&&e.target.matches('[data-scrtiny]')&&SCR){SCR.tiny=e.target.checked; SCR.n=50; srchRender()}});
   {const hb=$('sqHist'); if(hb){
@@ -22277,6 +22293,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.14',at:'2026-12-18',k:'change',t:'ענף במחקר שוק: קבוצות קצרות במקום רשימה ארוכה',d:'כשנכנסים לענף רואים קודם מה יש לך ממנו בתיק, עוד חמש החברות הגדולות בענף, ושלוש שעלו ושלוש שירדו הכי הרבה ביום המסחר האחרון. הרשימה המלאה, עם הסינון והמיון, נפתחת בכפתור "כל החברות בענף".',go:'srch'},
   {v:'2026-12-18.13',at:'2026-12-18',k:'change',t:'צ׳יקו והחדשות: משפט שנשמע כמו המלצה לא מגיע אליך',d:'השרת בודק כל תשובה של צ׳יקו וכל קריאה של ידיעה. משפט שאומר מה לעשות עם נייר (לקנות, למכור, להחזיק, להוסיף) או שחוזה את המחיר שלו מוסר לפני שהוא מוצג. האתר מסביר מספרים ולא ממליץ.',go:'chiko'},
   {v:'2026-12-18.12',at:'2026-12-18',k:'change',t:'לוח מסחר: לוח שנה במראה חדש',d:'הימים הם אריחים סגולים רכים, היום מלא בסגול, יום בלי מסחר צבוע בכתום ויום מקוצר מוקף בכתום. החצים של החודש עגולים, והימים הקרובים הם כרטיסים עם התאריך בתג לבן. ובמחשב חזר ללוח יום מסחר מקוצר (כמו 24.12) שלא הופיע בו.',go:'cal'},
   {v:'2026-12-18.11',at:'2026-12-18',k:'change',t:'רשימת ענף במחקר שוק: נקייה יותר',d:'כל מניה בשורה אחת: השם בעברית כשיש, ואם לא, השם הקצר (Alphabet במקום Alphabet Inc. Class C Capital Stock), והסימול מתחת. שם הענף לא חוזר בכל שורה. הסינון והמיון מקופלים בשורה אחת שאומרת מה נבחר, ונפתחים בלחיצה.',go:'srch'},
