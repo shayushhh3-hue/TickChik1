@@ -6028,17 +6028,17 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
       </details>
     </section>
     <section aria-labelledby="hQuick" id="quickSec">
-      <div class="row"><h2 id="hQuick">המספרים של היום</h2><button type="button" class="term lw qk-why" data-term="pnlk" aria-label="מה ההבדל בין מול העלות, מול ההפקדות ולאורך התקופה?" aria-expanded="false">מה ההבדל?</button></div>
+      <div class="row"><h2 id="hQuick">המספרים של היום</h2><button type="button" class="term lw qk-why" data-term="pnlk" aria-label="מה ההבדל בין רווח מול עלות, מעבר להפקדות ולאורך התקופה?" aria-expanded="false">מה ההבדל?</button></div>
       <div class="side">
-        <div class="stat"><div class="k">רווח מול עלות</div><span class="v" id="kPnl">—</span><div class="d" id="kPnlD"></div></div>
-        <div class="stat" id="kDepBox"><div class="k">מול ההפקדות</div><span class="v" id="kDep">—</span><div class="d" id="kDepD"></div></div>
+        <div class="stat"><div class="k">רווח מול עלות</div><span class="v" id="kPnl">—</span><div class="d" id="kPnlD"></div><div class="d" id="kPnlX" hidden></div></div>
+        <div class="stat" id="kDepBox"><div class="k">מעבר להפקדות</div><span class="v" id="kDep">—</span><div class="d" id="kDepD"></div></div>
         <div class="stat" id="kBestBox"><div class="k">עלתה הכי הרבה היום</div><span class="v" id="kBest">—</span><div class="d" id="kBestD"></div></div>
         <div class="stat" id="kWorstBox"><div class="k">ירדה הכי הרבה היום</div><span class="v" id="kWorst">—</span><div class="d" id="kWorstD"></div></div>
         <div class="stat" id="kYtdBox"><div class="k" id="kYtdK">מתחילת השנה</div><span class="v" id="kYtd">—</span><div class="d" id="kYtdD"></div></div>
         <div class="stat" id="kFxBox"><div class="k">דולר / שקל</div><span class="v" id="kFx">—</span><div class="d" id="kFxD"></div></div>
       </div>
       <p class="chsay quick-say" id="quickSay" hidden></p>
-      <p class="nm quick-3"><b>מול העלות</b>: הניירות מול מה ששילמת, יחד עם מה שכבר מומש במכירות. <b>מול ההפקדות</b>: כל התיק מול מה שהכנסת. <b>לאורך התקופה</b>: התשואה בלי ההפקדות.</p>
+      <p class="nm quick-3"><b>מול העלות</b>: הניירות מול מה ששילמת, יחד עם מה שכבר מומש במכירות. <b>מעבר להפקדות</b>: כל התיק מול מה שהכנסת. <b>לאורך התקופה</b>: התשואה בלי ההפקדות.</p>
     </section>
     <section aria-labelledby="hSince" id="sinceSec" hidden>
       <div class="row"><h2 id="hSince">מאז הביקור הקודם שלך</h2><span class="sub" id="sinceSub"></span></div>
@@ -6421,7 +6421,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
         <div class="rkp"><div class="k">שלושת הניירות הגדולים</div><span class="v" id="rkTop">—</span><div class="d" id="rkTopD">&nbsp;</div></div>
         <div class="rkp"><div class="k">הנייר התנודתי ביותר</div><span class="v" id="rkVol">—</span><div class="d" id="rkVolD">&nbsp;</div></div>
         <div class="rkp"><div class="k">הירידה העמוקה ביותר מהשיא</div><span class="v" id="rkDd">—</span><div class="d" id="rkDdD">&nbsp;</div></div>
-        <div class="rkp"><div class="k">התיק מול ההפקדות, בשפל</div><span class="v" id="rkPf">—</span><div class="d" id="rkPfD">&nbsp;</div></div>
+        <div class="rkp"><div class="k">התיק מעבר להפקדות, בשפל</div><span class="v" id="rkPf">—</span><div class="d" id="rkPfD">&nbsp;</div></div>
       </div>
     </section>
     <section aria-labelledby="hHeat">
@@ -8241,7 +8241,7 @@ function renderOb(){
   const fillDone=(()=>{try{return !fillNeeded()}catch(e){return true}})(), goalDone=+S.goal>0&&+S.years>0;
   const alertsDone=!!(S.pulse&&typeof S.pulse==='object'&&Object.keys(S.pulse).length)||!!(S.mail&&Object.values(S.mail).some(Boolean))||!!(S.liveAl&&Object.keys(S.liveAl).length)||(typeof PUSH_ON!=='undefined'&&!!PUSH_ON);
   const steps=[
-    {done:fillDone,t:'מחירי קנייה והפקדות',x:'מה כל נייר עלה לך וכמה כסף הכנסת. בלי זה אין רווח, אין "מול ההפקדות" ואין השוואה למדדים.',b:'<button class="btn sm pri" type="button" data-tab="mine" data-goid="fillWiz">להשלים</button>'},
+    {done:fillDone,t:'מחירי קנייה והפקדות',x:'מה כל נייר עלה לך וכמה כסף הכנסת. בלי זה אין רווח, אין "מעבר להפקדות" ואין השוואה למדדים.',b:'<button class="btn sm pri" type="button" data-tab="mine" data-goid="fillWiz">להשלים</button>'},
     {done:tsum>0,t:'יעדי הקצאה',x:'כמה אחוז מהתיק לכל קבוצה. בלי יעדים אין בדיקה אם התיק בנוי כמו שתכננת.',b:'<button class="btn sm pri" type="button" data-tab="settings">לקבוע יעדים</button>'},
     {done:rulesDone,t:'הכללים שלך',x:`כרגע: עד ${pct(+R.maxPos||0,0)} לנייר אחד, עד ${pct(+R.maxGroup||0,0)} לקבוצה, ובדיקה כשנייר יורד ${pct(+R.stopLoss||0,0)} מהעלות.`,b:'<button class="btn sm" type="button" data-oba="rulesOk">הכללים מתאימים לי</button><button class="btn sm" type="button" data-tab="settings">לשנות</button>'},
     {done:planDone,t:'תוכנית הפקדה חודשית',x:'כמה אתה מפקיד בכל חודש ואילו ניירות להגדיל. ממנה הדף מחשב מה הבא בתור.',b:'<button class="btn sm" type="button" data-tab="plan">לבנות תוכנית</button>'},
@@ -8555,8 +8555,13 @@ function render0(){
   // 1.11: an empty tile says where to complete the figure, in one tap
   const fillB=canWrite?' <button type="button" class="lnk" data-tab="mine" data-goid="fillWiz">להשלים ›</button>':'';
   {const pd=$('kPnlD'), txt=HC==='usd'?(uP?`${spct(uP.pct)} בדולרים, בלי שינוי השער`+(mH.cost?` · ${sgn(mH.pnl)} בשקלים`:''):null)
-    :(mH.cost?(RZ?`כולל ${sgn(RZ)} שמומשו במכירות · על המוחזק `:'')+spct(mH.pnlPct)+(mH.pnl>0&&(+S.taxPct||0)>0?` · נטו אחרי מס ${sgn(mH.pnl*(1-S.taxPct/100))}`:'')+(HC==='both'&&uP?` · ${uP.ap}${sgnDlr(uP.d)} (${spct(uP.pct)}) בדולרים`:''):null);
+    :(mH.cost?(RZ?`כולל ${sgn(RZ)} שמומשו במכירות · על המוחזק `:'')+spct(mH.pnlPct)+(mH.pnl>0&&(+S.taxPct||0)>0?` · ≈ נטו אחרי מס ${sgn(mH.pnl*(1-S.taxPct/100))} (המס הוא הערכה)`:'')+(HC==='both'&&uP?` · ${uP.ap}${sgnDlr(uP.d)} (${spct(uP.pct)}) בדולרים`:''):null);
     if(txt!=null)pd.textContent=txt; else pd.innerHTML='אין נתוני עלות'+fillB}
+  // 18.12 (the court, T-22): what the profit leaves out, said under it: a holding with no price, or with no cost
+  {const x=$('kPnlX'), kv=p=>!mH.fund&&!mH.stock||!!mH.fund===isF(p.sym);
+    const nPx=new Set((P.positions||[]).filter(p=>(acct==='all'||p.acct===acct)&&kv(p)&&(Q.prices||{})[p.sym]==null).map(p=>p.sym)).size, nCo=mH.pos.filter(p=>p.noCost).length;
+    const L=pe.textContent==='—'?[]:[nPx?`${nPx===1?'נייר אחד':nPx+' ניירות'} בלי מחיר`:'',nCo?`${nPx?nCo:nCo===1?'נייר אחד':nCo+' ניירות'} בלי עלות`:''].filter(Boolean);
+    if(x){x.hidden=!L.length; x.textContent=L.length?'לא כולל: '+L.join(', '):''}}
   // since the start of the year, and against the money put in: only from numbers the page has (the saved month-ends, the
   // uploaded tables, the deposits); otherwise "—" and the reason
   {const ye=$('kYtd'), yd=$('kYtdD'), yk=$('kYtdK'), de=$('kDep'), dd=$('kDepD'); let y=null, dp=null;
@@ -9437,10 +9442,10 @@ function renderDecomp(){
   const fx=Q.usdIls, D=decompOf(P,Q,HS,mAllNow(),planOpen().buys,depTotal()), {price,real,div,fees,other,total}=D, fxEff=D.fx;
   const rows=[['מחירי המניות שבתיק היום',price,'כמה הניירות שאתה מחזיק עלו או ירדו במטבע שלהם מאז הקנייה, לפי השער היום'],['שער הדולר',fxEff,'ההבדל בין שער הדולר ביום הקנייה לשער היום, על העלות בדולרים'],['מכירות שבוצעו',real,'רווח או הפסד שכבר מומש בניירות שנמכרו'],['דיבידנדים, נטו',div,'אחרי ניכוי מס במקור'],['עמלות קנייה ומכירה',fees,(()=>{const n=HS.accounts.filter(a=>feesOf(a,fx).ils>0).map(a=>ACCTS[a.acct]||a.acct); return n.length?'לפי הדוחות של '+n.join(' ו'):'לא נמצאו עמלות בדוחות'})()],['הפרשי המרה ואחר',other,'מרווחי המרת מטבע, מזומן בדולרים, ניירות בלי עלות ועיגולים']];
   const mx=Math.max(1,...rows.map(r=>Math.abs(r[1])),Math.abs(total));
-  $('decRows').innerHTML=rows.map(r=>`<div class="drow" title="${esc(r[2])}"><div>${r[0]}<div class="nm">${esc(r[2])}</div></div>${bar(r[1],mx)}<span class="n ${r[1]>=0?'up':'down'}">${sgn(r[1])}</span></div>`).join('')+`<div class="drow tot"><div>התוצאה מול ההפקדות</div>${bar(total,mx)}<span class="n ${total>=0?'up':'down'}">${sgn(total)}</span></div>`;
+  $('decRows').innerHTML=rows.map(r=>`<div class="drow" title="${esc(r[2])}"><div>${r[0]}<div class="nm">${esc(r[2])}</div></div>${bar(r[1],mx)}<span class="n ${r[1]>=0?'up':'down'}">${sgn(r[1])}</span></div>`).join('')+`<div class="drow tot"><div>התוצאה מעבר להפקדות</div>${bar(total,mx)}<span class="n ${total>=0?'up':'down'}">${sgn(total)}</span></div>`;
   const few=a=>a.length<=4?a.map(lab).join(', '):a.slice(0,3).map(lab).join(', ')+' ועוד '+(a.length-3), n=a=>a.length===1?'לנייר אחד':`ל-${a.length} ניירות`;
   const bigOther=Math.abs(other)>500&&Math.abs(other)>0.2*Math.max(Math.abs(total),1);
-  $('decNote').textContent='אותו בסיס כמו "מול ההפקדות": שווי התיק היום מול סך ההפקדות.'
+  $('decNote').textContent='אותו בסיס כמו "מעבר להפקדות": שווי התיק היום מול סך ההפקדות.'
     +(D.est.length?` ${n(D.est)} (${few(D.est)}) היא מוערכת לפי שער הקנייה הממוצע של הדולרים${D.avg?`, ${D.avg.toFixed(3)} ₪`:''}.`:'')
     +(D.allPx.length?` ${n(D.allPx)} (${few(D.allPx)}) אין עלות בדולרים ולא שער קנייה, ולכן הם נספרים כולם תחת מחירי המניות.`:'')
     +(D.none.length?` ${n(D.none)} (${few(D.none)}) אין עלות בכלל, בשווי ${ils(D.noneVal)}, ולכן הרווח או ההפסד שלהם נמצא ב"הפרשי המרה ואחר".`:'')
@@ -9505,7 +9510,7 @@ function renderRisk(m){
   const v=L.slice().sort((a,b)=>b.vol-a.vol)[0], d=L.slice().sort((a,b)=>b.dd-a.dd)[0];
   $('rkVol').innerHTML=`<span class="sym">${esc(lab(v.p.sym))}</span>`; $('rkVolD').textContent=`תזוזה חודשית טיפוסית של ${pct(v.vol,0)}`;
   $('rkDd').innerHTML=`<span class="sym">${esc(lab(d.p.sym))}</span>`; $('rkDdD').textContent=`ירדה ${pct(d.dd,0)} מהשיא שלה ב-${yrs} השנים האחרונות`;
-  if(TP.length){const w=TP.reduce((a,b)=>(b.val-b.dep)<(a.val-a.dep)?b:a); $('rkPf').textContent=sgn(w.val-w.dep); $('rkPf').className='v '+(w.val-w.dep>=0?'up':'down'); $('rkPfD').textContent=`${w.label}, ${spct(w.dep?(w.val-w.dep)/w.dep*100:0)} מול ההפקדות`}
+  if(TP.length){const w=TP.reduce((a,b)=>(b.val-b.dep)<(a.val-a.dep)?b:a); $('rkPf').textContent=sgn(w.val-w.dep); $('rkPf').className='v '+(w.val-w.dep>=0?'up':'down'); $('rkPfD').textContent=`${w.label}, ${spct(w.dep?(w.val-w.dep)/w.dep*100:0)} מעבר להפקדות`}
   const S2=L.sort((a,b)=>b.vol-a.vol), mv=Math.max(...S2.map(x=>x.vol),1);
   // short list: one bar for the typical monthly move and one number for the deepest drop; the full table sits below, closed
   $('riskList').innerHTML=`<div class="rkh"><span>נייר</span><span>תנודתיות חודשית</span><span>ירידה מהשיא</span></div>`+S2.map(x=>`<div class="rkr"><div class="who"><div class="l1"><span class="sym">${esc(lab(x.p.sym))}</span> <span class="nm">${esc(x.p.name)}</span></div><div class="nm"><span class="n">${pct(x.p.w)}</span> מהתיק${x.full?'':' · נתונים חלקיים'}</div></div><div class="vb"><b class="n">${pct(x.vol,0)}</b><div class="mtb"><i style="width:${(x.vol/mv*100).toFixed(1)}%"></i></div></div><div class="dd n">${spct(-x.dd,0)}</div></div>`).join('');
@@ -10049,8 +10054,8 @@ function kLineFill(){
 function kMiniFill(){
   const box=$('kMini'); if(!box)return; const t=id=>{const e=$(id); return e?e.textContent.trim():''}, cls=id=>{const e=$(id); return e&&/\bup\b/.test(e.className)?'up':e&&/\bdown\b/.test(e.className)?'down':''};
   const L=[]; const row=(lab,id,sub)=>{const v=t(id); if(v&&v!=='—')L.push(`<div class="wm-r"><span class="wm-k">${esc(lab)}</span><b class="wm-v n ${cls(id)}">${esc(v)}</b>${sub?`<span class="wm-s">${esc(sub)}</span>`:''}</div>`)};
-  row('רווח מול מה שעלה לך','kPnl',(t('kPnlD').split(' · ')[0]||'').replace('—',''));
-  row('מול מה שהפקדת','kDep','');
+  row('רווח מול עלות','kPnl',(t('kPnlD').split(' · ')[0]||'').replace('—',''));
+  row('מעבר להפקדות','kDep','');
   row(t('kYtdK')||'מתחילת השנה','kYtd','');
   box.innerHTML=L.slice(0,3).join(''); box.hidden=!L.length;
 }
@@ -10459,14 +10464,14 @@ function renderHistory(){
     const fz=feesOf(A,fx), depIls=usd?depIn*fx:depIn, fee=fz.ils>0?`<div class="cell"><div class="k">עמלות קנייה ומכירה</div><span class="v">${ils(fz.ils)}</span><div class="d">${fz.trades.length} עסקאות${fz.per&&fz.own<fz.trades.length?`, $${fz.per} לעסקה בנייר אמריקאי כשהדוח לא מציין עמלה`:''}${A.feesNote?' '+esc(A.feesNote):''} · ${pct(depIls>0?fz.ils/depIls*100:0)} מההפקדות</div></div>`
       :`<div class="cell"><div class="k">${A.realizedUsd!=null?'תוצאת המכירות':'עסקאות'}</div><span class="v ${A.realizedUsd!=null?(A.realizedUsd>=0?'up':'down'):''}">${A.realizedUsd!=null?LRM+(A.realizedUsd>=0?'+':'−')+'$'+Math.abs(A.realizedUsd).toFixed(2):A.tradesCount}</span><div class="d">${A.tradesCount} תנועות בתקופה</div></div>`;
     const noBase=wdr>depIn;   // 2.12 (the fourth trial): more withdrawn than deposited, so the deposits before the first known one are missing
-    HSUM.push(`${name}: הופקדו ${f(depIn)}${wdr?`, נמשכו ${f(wdr)}`:''}, שווי היום ${f(now)}${noBase?'':`, תוצאה מול ההפקדות ${sg(res)}${dep>0?` (${spct(res/dep*100)})`:''}`}.`+(fz.ils>0?` עמלות ${ils(fz.ils)}.`:'')+(A.realizedUsd!=null?` ${A.realizedUsd>=0?'רווח':'הפסד'} ממומש $${Math.abs(A.realizedUsd).toFixed(2)}.`:''));
+    HSUM.push(`${name}: הופקדו ${f(depIn)}${wdr?`, נמשכו ${f(wdr)}`:''}, שווי היום ${f(now)}${noBase?'':`, תוצאה מעבר להפקדות ${sg(res)}${dep>0?` (${spct(res/dep*100)})`:''}`}.`+(fz.ils>0?` עמלות ${ils(fz.ils)}.`:'')+(A.realizedUsd!=null?` ${A.realizedUsd>=0?'רווח':'הפסד'} ממומש $${Math.abs(A.realizedUsd).toFixed(2)}.`:''));
     const k='tr_'+A.acct;
     return `<section aria-label="מבט לאחור: ${esc(name)}">
       <div class="row"><h2>מבט לאחור: ${esc(name)}</h2><span class="sub">${esc(A.source||'')}</span></div>
       <div class="strip">
         <div class="cell"><div class="k">הופקד לחשבון</div><span class="v">${f(depIn)}</span><div class="d">${ins.length===1?'הפקדה אחת':ins.length+' הפקדות'}${outs.length?` · נמשכו ${f(wdr)} (${outs.length===1?'משיכה אחת':outs.length+' משיכות'}), נטו ${dep<0?LRM+'−':''}${f(Math.abs(dep))}`:''} · ${dmy(A.from)} עד ${dmy(A.through)}</div></div>
         <div class="cell"><div class="k">שווי החשבון היום</div><span class="v">${f(now)}</span><div class="d">לפי המחירים האחרונים, בלי סימוני התוכנית</div></div>
-        <div class="cell"><div class="k">תוצאה מול ההפקדות</div>${noBase?`<span class="v">לא ידוע</span><div class="d">נמשך יותר ממה שהופקד: חסרות ההפקדות או יתרת הפתיחה שלפני ${A.deposits.length?dmy(A.deposits.map(d=>d.date).sort()[0]):'הדוח הראשון'}</div>`:`<span class="v ${res>=0?'up':'down'}">${sg(res)}</span><div class="d">${dep>0?spct(res/dep*100)+(wdr?' על מה שהופקד נטו':' על מה שהופקד'):'אין אחוז'}</div>`}</div>
+        <div class="cell"><div class="k">תוצאה מעבר להפקדות</div>${noBase?`<span class="v">לא ידוע</span><div class="d">נמשך יותר ממה שהופקד: חסרות ההפקדות או יתרת הפתיחה שלפני ${A.deposits.length?dmy(A.deposits.map(d=>d.date).sort()[0]):'הדוח הראשון'}</div>`:`<span class="v ${res>=0?'up':'down'}">${sg(res)}</span><div class="d">${dep>0?spct(res/dep*100)+(wdr?' על מה שהופקד נטו':' על מה שהופקד'):'אין אחוז'}</div>`}</div>
         ${fee}
       </div>
       <div class="panel scroll"><table>
@@ -11134,7 +11139,7 @@ function nextChecks(A,m){
   if(!(tsum>0))add('לקבוע יעדי הקצאה','בלי יעדים אי אפשר לבדוק אם התיק בנוי כמו שתכננת.',{t:'settings',l:'לקבוע יעדים'},'setup');
   const co=coOf(m); if(co&&co.strong.length&&co.w>=20)add(ACTT['נעים יחד'],`${pct(co.w)} מהתיק בניירות שעלו וירדו יחד ברוב הימים.`,{t:'risk',l:ANAV.risk},'info');
   const ov=anaOverlap(m); if(ov)add(ACTT['חפיפה'],ov.lead,{t:'risk',l:ANAV.risk},'info');
-  try{if(fillNeeded()&&canWrite)add('להשלים מחירי קנייה והפקדות',`${fillNeedCost().length?fillNeedCost().length+' ניירות בלי מחיר קנייה':''}${fillNeedCost().length&&fillNeedDep()?', ו':''}${fillNeedDep()?(fillDepPart()?'חסר חלק מההפקדות':'אין סכום הפקדות'):''}; בלי זה הרווח, "מול ההפקדות" וההשוואה למדדים ריקים.`,{t:'mine',l:'להשלים'},'setup')}catch(e){}
+  try{if(fillNeeded()&&canWrite)add('להשלים מחירי קנייה והפקדות',`${fillNeedCost().length?fillNeedCost().length+' ניירות בלי מחיר קנייה':''}${fillNeedCost().length&&fillNeedDep()?', ו':''}${fillNeedDep()?(fillDepPart()?'חסר חלק מההפקדות':'אין סכום הפקדות'):''}; בלי זה הרווח, "מעבר להפקדות" וההשוואה למדדים ריקים.`,{t:'mine',l:'להשלים'},'setup')}catch(e){}
   if(!(+S.goal>0))add('לקבוע יעד כספי','יעד מאפשר לבדוק אם קצב ההפקדות מספיק כדי להגיע אליו.',{t:'forecast',l:'לקבוע יעד'},'setup');
   add('לבדוק לאן תלך ההפקדה הבאה','התוכנית מראה מה הבא בתור ומה אפשר לקנות ביתרה.',{t:'plan',l:ANAV.plan},'info');
   return out;
@@ -11413,7 +11418,7 @@ function anaFacts(){
   if(!live)miss.push(priceNote);
   if(noPx.length)miss.push(`אין מחיר ל-${noPx.join(', ')}, ולכן הם לא נכללים בשווי התיק.`);
   if(funds.length)miss.push(`אין נתונים על החברות שבתוך הקרנות (${funds.map(p=>lab(p.sym)).join(', ')}), ולכן לא נבדקו חשיפה עקיפה וחפיפה דרכן.`);
-  miss.push(vd?'התשואה כאן היא מול מה ששילמת ומול מה שהפקדת. היא לא משווה לשוק, ולכן לא אומרת אם עשית יותר או פחות מהשוק.':'אין רישום של ההפקדות והמשיכות, ולכן לא מוצגת תשואה אישית מול ההפקדות.');
+  miss.push(vd?'התשואה כאן היא מול מה ששילמת ומול מה שהפקדת. היא לא משווה לשוק, ולכן לא אומרת אם עשית יותר או פחות מהשוק.':'אין רישום של ההפקדות והמשיכות, ולכן לא מוצגת תשואה אישית מעבר להפקדות.');
   return {m,A,R,tsum,ageH,live,priceNote,staleSyms,noPx,funds,stocks,top3,top3w,groups,big,coreW,co,rated,good,weak,soon,depS,depI,monthName,queue,gl,vd,miss,at:new Date().toISOString()};
 }
 // what needs attention: the page's own alerts (same engine as "בקרה"), plus holdings that moved together
@@ -11985,7 +11990,7 @@ const LVN={
     pro:'משקל קבוצה = שווי הניירות בה חלקי השווי הכולל, כולל מזומן. כל נייר נספר בקבוצה אחת, זו שקבעת לו.'},
   anaIssues:{new:'"חריגה" היא משהו שעבר כלל שקבעת לעצמך, ו"לבדיקה" הוא משהו שכדאי להסתכל עליו. אף אחד מהם הוא לא הוראה לקנות או למכור.',
     pro:'הנושאים באים ממנוע הבקרה של הדף, לפי הכללים שבהגדרות; ב"על מה זה מבוסס" מופיעים המספרים והסף של כל אחד.'},
-  anaPlan:{pro:'מול העלות = (שווי − עלות) ÷ עלות, לא משוקלל זמן. מול ההפקדות = שווי − סך ההפקדות נטו. היעד אחרי מס: מס רווחי הון בשיעור שבהגדרות, על הרווח מול העלות.'}};
+  anaPlan:{pro:'מול העלות = (שווי − עלות) ÷ עלות, לא משוקלל זמן. מעבר להפקדות = שווי − סך ההפקדות נטו. היעד אחרי מס: מס רווחי הון בשיעור שבהגדרות, על הרווח מול העלות.'}};
 function lvCtl(){const lv=levelOf(); return `<div class="lv-ctl"><span>רמת ההסבר:</span><div class="chips" role="group" aria-label="רמת ההסבר">${Object.keys(LEVEL).map(k=>`<button type="button" class="chip" data-lv="${k}" aria-pressed="${k===lv}">${LEVEL[k]}</button>`).join('')}</div></div>`}
 const ANA_REDRAW={};   // the cards drawn again when the level changes: card id -> draw
 let ANA_PENDX=null;   // an explanation that waits for its first prices: {id, o}; drawn when they come (anaPendX)
@@ -16072,7 +16077,7 @@ function upTick(on,from){clearInterval(UPTT); UPTT=0; if(!on)return; UPT0=from||
 
 // ---- a short explanation behind the terms of the page ----
 const TERMS={
-  pnlk:['מול העלות, מול ההפקדות, לאורך התקופה','מול העלות: הניירות מול מה ששילמת עליהם, יחד עם הרווח או ההפסד שכבר מומש במכירות (מכירה היא כסף שנכנס, לא הפסד). מול ההפקדות: כל התיק מול הכסף שהכנסת אליו. לאורך התקופה: התשואה עצמה, בלי ההשפעה של ההפקדות.'],
+  pnlk:['מול העלות, מעבר להפקדות, לאורך התקופה','מול העלות: הניירות מול מה ששילמת עליהם, יחד עם הרווח או ההפסד שכבר מומש במכירות (מכירה היא כסף שנכנס, לא הפסד). מעבר להפקדות: כל התיק מול הכסף שהכנסת אליו. לאורך התקופה: התשואה עצמה, בלי ההשפעה של ההפקדות.'],
   rate:['תשואה שנתית מונחת','האחוז שהתיק אמור לגדול בו בשנה בממוצע, לפי ההנחה שלך. זו לא תחזית: שנה אחת יכולה להיות הרבה מעל או מתחת לה.'],
   tax:['מס רווחי הון','מס על הרווח ממכירת ניירות ערך, לרוב 25% על הרווח הריאלי. הדף מחשב אותו כאילו מוכרים הכול בסוף התקופה.'],
   vol:['תנודתיות חודשית','כמה המחיר נוטה לזוז בחודש טיפוסי, באחוזים. מספר גבוה הוא נסיעה רועדת יותר, לא בהכרח השקעה גרועה.'],
@@ -16863,7 +16868,7 @@ function fillWizH(){
   // 10.11: one line until opened (it was eight cards above the holdings on a phone); "להשלים ›" elsewhere opens it
   const part=dep&&fillDepPart(), f0=part?fillDepFirst():'', f0m=f0?f0.slice(0,7):ym;
   const what=[costs.length?`חסרים מחירי קנייה ל-${costs.length===1?'נייר אחד':costs.length+' ניירות'}`:'',dep?(part?(costs.length?'וחלק מההפקדות':'חסר חלק מההפקדות'):(costs.length?'וההפקדות':'חסרות ההפקדות')):''].filter(Boolean).join(' ');
-  return `<details class="wz-d" id="wizD"><summary><span class="wz-s"><b>${what}</b><span class="sub">בלי זה אין רווח, "מול ההפקדות" והשוואה למדדים</span></span><span class="wz-go">להשלמה</span></summary>
+  return `<details class="wz-d" id="wizD"><summary><span class="wz-s"><b>${what}</b><span class="sub">בלי זה אין רווח, "מעבר להפקדות" והשוואה למדדים</span></span><span class="wz-go">להשלמה</span></summary>
     <form id="wizForm">${costs.length?`<p class="nm" style="margin:0 0 6px">ל-${costs.length} ניירות אין מחיר קנייה. מחיר ליחידה במטבע הנייר, או "לא זוכר".</p><div class="wz-l">${costs.map(row).join('')}</div>`:''}
       ${dep&&part?`<div class="wz-dep"><p class="nm" style="margin:8px 0 4px">רשומות הפקדות של ${ils(depTotal())}${f0?` מ-${dmy(f0)}`:''}, פחות ממה שהתיק עלה. כמה כסף הכנסת לפני כן (או שלא נרשם)? הסכום יתווסף להפקדות.</p><label>סכום (₪)<input type="number" data-wz="dep" min="0" step="100" inputmode="numeric" placeholder="למשל 25000"></label><label>באיזה חודש, בערך<input type="month" data-wz="depAt" max="${f0m}" value="${f0m}"></label></div>`:''}
       ${dep&&!part?`<div class="wz-dep"><p class="nm" style="margin:8px 0 4px">כמה כסף הכנסת לחשבון עד היום, בסך הכול?</p><label>סכום (₪)<input type="number" data-wz="dep" min="0" step="100" inputmode="numeric" placeholder="למשל 25000"></label><label>מאיזה חודש התחלת<input type="month" data-wz="depAt" max="${ym}" value="${ym}"></label>
@@ -21545,7 +21550,7 @@ function benchLineH(){
 // put in (the tile "מול ההפקדות", which leaves the phone's tiles), or, with no deposits kept, the holdings against their cost
 function histAnsFill(m,mH,dp){const box=$('histAns'); if(!box)return; if(noPf()){box.hidden=true; return}
   const ar=v=>v>0?'▲ ':v<0?'▼ ':''; let v, l1, l2;
-  if(dp){v=`<span class="n ${dp.diff>=0?'up':'down'}">${ar(dp.diff)}${sgn(dp.diff)}</span>`; l1=`<span class="n">${esc(spct(dp.pct,1))}</span> מול מה שהפקדת (<span class="n">${esc(ils(dp.dep))}</span>)`; l2=`התיק שווה היום <span class="n">${esc(ils(m.total))}</span>`}
+  if(dp){v=`<span class="n ${dp.diff>=0?'up':'down'}">${ar(dp.diff)}${sgn(dp.diff)}</span>`; l1=`<span class="n">${esc(spct(dp.pct,1))}</span> מעבר להפקדות (הופקדו <span class="n">${esc(ils(dp.dep))}</span>)`; l2=`התיק שווה היום <span class="n">${esc(ils(m.total))}</span>`}
   else if(mH&&mH.cost){v=`<span class="n ${mH.pnl>=0?'up':'down'}">${ar(mH.pnl)}${sgn(mH.pnl)}</span>`; l1=`<span class="n">${esc(spct(mH.pnlPct))}</span> מול מה ששילמת על הניירות${mH.missingCost?`, בלי ${mH.missingCost===1?'נייר אחד':mH.missingCost+' ניירות'} שאין להם מחיר קנייה`:''}`; l2=(()=>{try{return HS&&depTotal()>0}catch(e){return false}})()?'ההפקדות הרשומות חלקיות, ולכן ההשוואה היא לעלות.':'אין רישום הפקדות, ולכן ההשוואה היא לעלות.'}
   else{box.hidden=true; return}
   box.hidden=false; box.innerHTML=`<div class="ma-k"><span>האם הכסף שלי עובד?</span></div><div class="ma-v">${v}</div><div class="ma-l">${l1}</div><div class="ma-l">${l2}</div>`}
@@ -21562,13 +21567,13 @@ function renderBench(){
   const mx=Math.max(...B.rows.map(r=>r.val)), me=B.rows[0];
   const card=r=>`<div class="bn-r${r.k==='me'?' me':''}"><div class="bn-h"><b>${esc(r.name)}</b>${r.k!=='me'?`<span class="sub">אותן הפקדות, באותם ימים</span>`:''}</div>
     <div class="bn-bar" role="img" aria-label="${esc(r.name)}: ${ils(r.val)}"><i style="width:${(r.val/mx*100).toFixed(1)}%"></i></div>
-    <div class="bn-v"><span><span class="k">שווה היום</span><b class="n">${ils(r.val)}</b></span><span><span class="k">רווח מול ההפקדות</span><b class="n ${r.gain>=0?'up':'down'}">${sgn(r.gain)}</b></span><span><span class="k">${r.ret&&r.ret.yr!=null?'תשואה שנתית':'תשואה בתקופה'}</span><b class="n ${r.ret&&((r.ret.yr??r.ret.per)>=0)?'up':'down'}">${r.ret?spct(r.ret.yr??r.ret.per):'—'}</b></span></div></div>`;
+    <div class="bn-v"><span><span class="k">שווה היום</span><b class="n">${ils(r.val)}</b></span><span><span class="k">רווח מעבר להפקדות</span><b class="n ${r.gain>=0?'up':'down'}">${sgn(r.gain)}</b></span><span><span class="k">${r.ret&&r.ret.yr!=null?'תשואה שנתית':'תשואה בתקופה'}</span><b class="n ${r.ret&&((r.ret.yr??r.ret.per)>=0)?'up':'down'}">${r.ret?spct(r.ret.yr??r.ret.per):'—'}</b></span></div></div>`;
   const s=B.rows.find(r=>r.k==='spx'), t=B.rows.find(r=>r.k==='ta125');
   const lead=[s?`אילו אותן הפקדות היו נכנסות ל-S&P 500 באותם ימים, הן היו שוות היום ${nn(ils(s.val))}: ${nn(ils(Math.abs(me.val-s.val)))} ${me.val>=s.val?'פחות':'יותר'} מהתיק שלך.`:'',t?`בת״א 125: ${nn(ils(t.val))}.`:''].filter(Boolean).join(' ');
   const mo=Math.round(B.days/30.4);
   $('benchSub').textContent=`${B.n} הפקדות ומשיכות · ${ils(B.dep)} · מ-${dmy(B.first)}${mo>=1?` (${mo} חודשים)`:''}`;
   setH(box,`<p class="bn-lead">${lead}</p><div class="bn-rows">${B.rows.map(card).join('')}</div>
-    <p class="bn-what">התשואה כאן מחושבת לפי היום שבו נכנסה כל הפקדה, כמו בשורות של המדדים, ולכן היא שונה מהאחוז מול מה שהפקדת.</p>
+    <p class="bn-what">התשואה כאן מחושבת לפי היום שבו נכנסה כל הפקדה, כמו בשורות של המדדים, ולכן היא שונה מהאחוז מעבר להפקדות.</p>
     <p class="note">${B.days<365?'פחות משנה, ולכן התשואה היא לכל התקופה ולא לשנה. ':''}המדדים בלי הדיבידנדים שלהם, בלי עמלות ובלי מס; S&P 500 בשקלים, לפי שער הדולר בכל יום. ${B.undated?`${ils(Math.abs(B.undated))} מההפקדות בלי תאריך נספרו כאילו הופקדו ב-${dmy(B.first)}. `:''}השוואה עובדתית, לא המלצה. ${whyBtn('benchhow','איך זה מחושב?')}</p>`);
 }
 function benchFacts(){let B=null; try{B=benchCompare(mAllNow())}catch(e){} if(!B||!B.ready)return null;
@@ -22214,6 +22219,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.7',at:'2026-12-18',k:'change',t:'שלושה שמות קבועים לרווח, ומה לא נכלל בו',d:'לרווח יש עכשיו שלושה שמות בלבד, וכל אחד אומר מול מה הוא נמדד: "רווח מול עלות", "מעבר להפקדות" ו"≈ נטו אחרי מס", עם התזכורת שהמס הוא הערכה. מתחת לרווח בדף הבית כתוב מה לא נכלל בו: ניירות בלי מחיר או בלי עלות. הסכומים לא השתנו.',go:'ov'},
   {v:'2026-12-18.6',at:'2026-12-18',k:'change',t:'מחקר שוק: ציור חדש לכל ענף',d:'כל ענף מצויר עכשיו בסגנון המלבנים שבראש המסכים, בשני צבעים משלו, והריבוע שלו ברקע בהיר באותו צבע. הציור שלם ובמרכז, לא חתוך בקצה.',go:'srch'},
   {v:'2026-12-18.5',at:'2026-12-18',k:'fix',t:'רווח ממכירות ודיבידנדים: שער הדולר של היום שבו קרו',d:'הרווח הממומש השנה חושב לפי שער הדולר של היום, ובמקום אחר לפי שער יום המכירה. דיבידנדים הומרו בשלושה שערים שונים. עכשיו כולם לפי השער של היום שבו המכירה או הדיבידנד קרו, אותו מספר בכל המסכים.',go:'div'},
   {v:'2026-12-18.4',at:'2026-12-18',k:'fix',t:'נגישות: כפתורים קטנים, התפריט "⋯" והמעבר בין מסכים',d:'כפתורים קטנים (⋯, שבבים, כפתורים קטנים) נלחצים על שטח של 44 פיקסלים בלי שגודלם הנראה ישתנה. Escape סוגר את התפריט "⋯" ומחזיר אליו. התפריט הצדדי מסומן כניווט, והדף שמאחוריו לא נגיש כשהוא פתוח. אחרי מעבר מסך המיקוד עובר לכותרת שלו.',go:'mine'},

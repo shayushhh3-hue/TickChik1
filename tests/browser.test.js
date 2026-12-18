@@ -404,7 +404,7 @@ test('the simple home: one to-do list, the prices\' trust mark, the same total i
       const K=await pg.evaluate(()=>[...document.querySelectorAll('#quickSec .side>.stat')].filter(x=>x.offsetParent).map(x=>x.querySelector('.k').textContent));
       // 17.11 (the owner's proposal 16): four on the phone; the deposits are in the answer card above them, the dollar on the home
       assert.equal(K.length,4); assert.equal(K[0],'רווח מול עלות'); assert.match(K[1],/^עלתה הכי הרבה (היום|ב-[\d.]+)$/); assert.match(K[2],/^ירדה הכי הרבה (היום|ב-[\d.]+)$/);   // 6.11: the day the figures are of
-      assert.match(await pg.evaluate(()=>document.getElementById('histAns').textContent),/האם הכסף שלי עובד\?.*מול מה שהפקדת/);
+      assert.match(await pg.evaluate(()=>document.getElementById('histAns').textContent),/האם הכסף שלי עובד\?.*מעבר להפקדות/);
       await tab(pg,'overview'); await pg.waitForTimeout(300);
       // the funds' date, in plain words behind "למה?"
       // 10.11 (the owner): no small "למה?" lines in the holdings' table
@@ -1749,7 +1749,7 @@ test('the look-back: a withdrawal is never "deposited"; more out than in is name
   if(skip())return t.skip('no browser');
   let {ctx,pg}=await open(390); await tab(pg,'history'); await pg.waitForTimeout(400);
   const card=()=>pg.evaluate(()=>{const sec=[...document.querySelectorAll('#backWrap section')][0], c=[...sec.querySelectorAll('.cell')];
-    const get=k=>c.find(x=>x.querySelector('.k').textContent===k); return {dep:get('הופקד לחשבון').textContent.replace(/\u200E/g,''),res:get('תוצאה מול ההפקדות').textContent,txt:sec.textContent.replace(/\u200E/g,'')}});
+    const get=k=>c.find(x=>x.querySelector('.k').textContent===k); return {dep:get('הופקד לחשבון').textContent.replace(/\u200E/g,''),res:get('תוצאה מעבר להפקדות').textContent,txt:sec.textContent.replace(/\u200E/g,'')}});
   // ₪18,000 and ₪1,200 in the fixture; a withdrawal of ₪500 read from a screen, then one of ₪40,000
   const H0=store.getDoc('history/main').data, put=(...w)=>{const H=JSON.parse(JSON.stringify(H0)); H.accounts[0].deposits.push(...w.map(a=>({date:H.accounts[0].deposits[2].date,amount:-a,inDep:true}))); store.setDoc('history/main',H,{silent:true})};
   try{
@@ -2021,7 +2021,7 @@ test('where the result came from: the same bottom line as the headline, six part
   assert.equal(c.parts.length,6); assert.ok(c.parts.every(x=>x!=null),JSON.stringify(c.parts));
   assert.equal(c.tot,c.head,'the box ends where the headline "מול ההפקדות" is: '+JSON.stringify(c));
   assert.ok(Math.abs(c.parts.reduce((a,b)=>a+b,0)-c.tot)<=3,'the six parts add up to the bottom line (rounding apart): '+JSON.stringify(c));
-  assert.match(c.note,/אותו בסיס כמו "מול ההפקדות"/); assert.match(c.note,/מוערכת לפי שער הקנייה הממוצע/,'the fixture has shekel costs and a buy rate, no dollar costs: estimated, and it says so');
+  assert.match(c.note,/אותו בסיס כמו "מעבר להפקדות"/); assert.match(c.note,/מוערכת לפי שער הקנייה הממוצע/,'the fixture has shekel costs and a buy rate, no dollar costs: estimated, and it says so');
   assert.deepEqual(pg.errs,[]); await ctx.close();
 });
 
@@ -5831,4 +5831,18 @@ test('18.12 (the court, T-25): the small controls are touched over 44px; "⋯" c
     assert.equal(await pg.evaluate(()=>{const a=document.activeElement; return !!a&&/^H[12]$/.test(a.tagName)&&!!a.closest('[data-pane="overview"]')}),true,'the focus is on the new screen\'s heading');
     assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close()}
+});
+
+test('18.12 (the court, T-22): three fixed profit terms; the net after tax is said as an estimate; a holding with no price is said under the profit',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const q0=store.getDoc('quotes/latest').data, P0=store.getDoc('portfolio/main').data;
+  store.setDoc('portfolio/main',{...P0,positions:[...(P0.positions||[]),{sym:'QZQZ',name:'QZQZ',qty:1,ccy:'USD',acct:'exc',group:'tech',costIls:100}]},{silent:true});
+  try{const {ctx,pg}=await open(390); await pg.waitForFunction(()=>/[0-9]/.test((document.getElementById('kPnl')||{}).textContent||''),null,{timeout:15000});
+    const r=await pg.evaluate(()=>({x:document.getElementById('kPnlX'),d:document.getElementById('kPnlD').textContent,dep:document.querySelector('#kDepBox .k').textContent}));
+    const x=await pg.evaluate(()=>{const e=document.getElementById('kPnlX'); return {hid:e.hidden,t:e.textContent}});
+    assert.equal(x.hid,false); assert.match(x.t,/^לא כולל: נייר אחד בלי מחיר/);
+    assert.equal(r.dep,'מעבר להפקדות');
+    if(/נטו אחרי מס/.test(r.d))assert.match(r.d,/≈ נטו אחרי מס .*\(המס הוא הערכה\)/);
+    assert.deepEqual(pg.errs,[]); await ctx.close();
+  }finally{store.setDoc('quotes/latest',q0,{silent:true}); store.setDoc('portfolio/main',P0,{silent:true})}
 });
