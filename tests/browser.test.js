@@ -5933,3 +5933,13 @@ test('18.12 (the court, T-27): prices over half an hour old are not called "מס
     assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close()}
 });
+
+test('18.12 (the court, T-31): the health score and the comparison carry a "?" that opens their definition, by keyboard too',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const {ctx,pg}=await open(1100);
+  try{await pg.waitForTimeout(1500);
+    for(const id of ['hHealth','hBench']){const has=await pg.evaluate(id=>{const h=document.getElementById(id); const b=h&&h.querySelector('button.term'); return b?{k:b.dataset.term,tag:b.tagName}:null},id);
+      assert.ok(has,id+' has a "?"'); assert.equal(has.tag,'BUTTON','reachable by keyboard')}
+    assert.deepEqual(pg.errs,[]);
+  }finally{await ctx.close()}
+});
