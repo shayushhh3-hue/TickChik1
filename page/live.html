@@ -851,12 +851,14 @@ label select,.pf select,.pf input{font:inherit;font-size:13px;padding:5px 7px;bo
 .ovban-h{position:absolute;inset-inline-start:16px;top:12px;margin:0;font:800 22px var(--display);color:var(--ink)} body.tc-ngt .ovban-h{color:var(--on-accent)}
 .ovban .ngt,.tc-desk .ngt,body.tc-ngt .ovban .day,body.tc-ngt .tc-desk .day{display:none} body.tc-ngt .ovban .ngt,body.tc-ngt .tc-desk .ngt{display:inline}
 /* 18.12 (the owner: "תוריד את המלל", then "שכל האיורים יופיעו ואיור מודגש עם צבע הוא הדף שאנחנו נמצאים בו"): on the phone's clean home no row
-   of the views' names; under the greeting a drawing for each card, the one in view in colour and the others grey; a press moves to its card */
+   of the views' names; under the greeting a drawing for each card, the one in view in colour and the others grey; a press moves to its card.
+   Then ("תקטין את שאר האיורים האפורים רק את מה שמודגש בגודל הרגיל"): the grey ones smaller, standing on the same ground */
 .ovb-row,body.home-clean .ovban .og{display:none}
 body.home-clean .ovban .ovb-row{display:flex;position:absolute;left:44px;right:44px;bottom:2px;height:50px}
 .ovb-row>button{flex:1 1 0;min-width:0;height:100%;padding:0 2px;border:0;border-radius:12px;background:none;cursor:pointer}
 .ovb-row>button:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
-.ovb-row>button:not([aria-current]) svg{opacity:.4} .ovb-row>button:not([aria-current]) [fill]:not([fill="none"]){fill:var(--muted)} .ovb-row>button:not([aria-current]) [stroke]:not([stroke="none"]){stroke:var(--muted)}
+.ovb-row svg{transform-origin:50% 100%;transition:transform .25s,opacity .25s} @media (prefers-reduced-motion:reduce){.ovb-row svg{transition:none}}
+.ovb-row>button:not([aria-current]) svg{opacity:.4;transform:scale(.7)} .ovb-row>button:not([aria-current]) [fill]:not([fill="none"]){fill:var(--muted)} .ovb-row>button:not([aria-current]) [stroke]:not([stroke="none"]){stroke:var(--muted)}
 html body.home-clean[data-page="overview"] #ovTabs#ovTabs#ovTabs{display:none!important}
 .ob-art{display:block;width:100%;max-width:340px;height:auto;margin:2px auto 0}
 .tc-desk{display:block;width:100%;max-width:220px;height:auto;margin:auto auto 0;flex:none} .tc-desk .win{fill:var(--accent-soft)} body.tc-ngt .tc-desk .win{fill:var(--navy2)}
@@ -22405,6 +22407,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.52',at:'2026-12-18',k:'change',t:'בסקירה: הציורים האפורים קטנים יותר',d:'מתחת לברכה, הציור של הכרטיס שמוצג בגודל מלא, והציורים האפורים של שאר הכרטיסים קטנים יותר.',go:'ov'},
   {v:'2026-12-18.51',at:'2026-12-18',k:'change',t:'בסקירה: ארבעה ציורים במקום שורת המילים',d:'מתחת לברכה יש ציור לכל כרטיס: סקירה, פיזור, מה קורה בתיק והתיק שלי. הציור של הכרטיס שמוצג צבעוני והשאר אפורים, ונגיעה בציור עוברת לכרטיס שלו.',go:'ov'},
   {v:'2026-12-18.50',at:'2026-12-18',k:'change',t:'ציורים חדשים לענפים, עם תנועה',d:'לכל ענף ציור חדש בסגנון הכותרות של הדפים: חפץ שמזהה את הענף וכרטיס עם גרף. כשהרשימה נפתחת הגרפים מצטיירים והגלגלים מסתובבים לכמה שניות.',go:'srch'},
   {v:'2026-12-18.49',at:'2026-12-18',k:'change',t:'ציורי הענפים כצלליות מלאות',d:'הציורים של הענפים צבועים עכשיו כצלליות מלאות בצבע של כל ענף, בלי קווי מתאר, כך שהם נראים בוגרים ומרשימים יותר.',go:'srch'},
