@@ -45,6 +45,7 @@ import {catalog as mcCatalog} from './admin/metrics.js';
 import {setCounterStore, bump, aiMeter} from './admin/counter.js';
 import {meterYahoo} from './admin/yahoo.js';
 import {etfTask} from './etf.js';
+import {scrubAnswer} from './advice.js';
 
 const HERE=path.dirname(fileURLToPath(import.meta.url));
 const ROOT=path.resolve(HERE,'..');
@@ -467,6 +468,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   }
   // only the kinds of request the page makes: a model from the list, a capped answer length, plain text and image turns,
   // an optional system line. Anything else (tools, other settings) is dropped or refused.
+  const AI_RULE='כלל של האתר: מידע והסבר בלבד, לא ייעוץ השקעות. אין להמליץ לקנות, למכור או להחזיק נייר ערך מסוים, ואין לחזות מחירים או תשואות.', AI_JSON_LINE='Reply with a single JSON value and nothing else: no prose, no code fences.';
   function cleanAsk(b){
     if(!b||typeof b!=='object')return {err:'bad request'};
     const files=b.purpose==='files';
@@ -487,9 +489,9 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
       out.push({role:m.role,content:parts});
     }
     const body={model:b.model,max_tokens:Math.max(1,Math.min(files?AI_MAX_TOKENS_FILES:AI_MAX_TOKENS,Math.floor(+b.max_tokens||1024))),messages:out};
-    if(typeof b.system==='string'&&b.system)body.system=b.system.slice(0,AI_MAX_SYSTEM);
-    // 16.12 (the audit): the rules against advice are the page's text, so a call made without the page had none: this line is the server's
-    if(!files)body.system='כלל של האתר: מידע והסבר בלבד, לא ייעוץ השקעות. אין להמליץ לקנות, למכור או להחזיק נייר ערך מסוים, ואין לחזות מחירים או תשואות.'+(body.system?'\n\n'+body.system:'');
+    // 16.12 (the audit): the rules against advice are the server's line. 18.12 (the court, T-13): the system is the server's alone,
+    // on both paths (the reading of files had none): the page asks only for JSON, and that one line is the only one taken
+    body.system=AI_RULE+(b.system===AI_JSON_LINE?'\n\n'+AI_JSON_LINE:'');
     // 3.11: the part of צ׳יקו that asks, for the AI meter only (never sent on to Anthropic)
     const feature=typeof b.feature==='string'&&/^chico_[a-z]{1,12}$/.test(b.feature)?b.feature:null;
     return {body,files,feature};
@@ -521,7 +523,10 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     if(out.text!=null){
       try{const J=JSON.parse(out.text), us=J.usage||{}, inp=(us.input_tokens||0)+(us.cache_read_input_tokens||0)+(us.cache_creation_input_tokens||0);
         store.aiAdd(u.id,day,{input:inp,output:us.output_tokens||0}); store.aiModelAdd(day,J.model||c.body.model,{calls:1,input:inp,output:us.output_tokens||0})}catch(e){}
-      res.status(200).type('application/json').send(out.text);return}
+      // 18.12 (the court, T-13): a chat answer loses any sentence that tells what to do with a security or forecasts its price
+      let txt=out.text; try{const J=JSON.parse(txt); let n=0; for(const x of J.content||[])if(x&&x.type==='text'&&typeof x.text==='string'){const r=scrubAnswer(x.text); n+=r.dropped; x.text=r.text}
+        if(n){log(`ask: ${n} advice sentence(s) dropped (${c.feature||'chat'})`); txt=JSON.stringify(J)}}catch(e){}
+      res.status(200).type('application/json').send(txt);return}
     res.status(out.status).json(forUser(u,out.json));
   });
   // the owner sees who used Claude how much (calls and tokens, today and the last 30 days)
