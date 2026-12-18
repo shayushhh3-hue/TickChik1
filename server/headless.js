@@ -25,12 +25,19 @@ window.claude={use:async n=>n==='db'?{doc:mk,collection:col}:n==='user'?{id:asyn
 try{localStorage.setItem('tr_bot_tip','2099-01-01');localStorage.setItem('tr_prof_later','2099-01-01T00:00:00Z');localStorage.setItem('tr_view','full')}catch(e){}`;
 }
 
+// 18.12 (the court, T-28, ARC-04): one browser for every job and every user, at most HL_MAX pages at a time (the rest wait
+// in line), closed after a minute without work; it was a new Chromium for each page, one per user in the nightly run
+const HL_MAX=2, HL_IDLE=60*1000; let BR=null, busy=0, idle=null; const LINE=[];
+const browser=()=>BR||(BR=(async()=>{const exe=['/opt/pw-browsers/chromium','/opt/pw-browsers/chromium-1187/chrome-linux/chrome'].find(p=>fs.existsSync(p));
+  const b=await chromium.launch({...(exe?{executablePath:exe}:process.env.PW_CHANNEL?{channel:process.env.PW_CHANNEL}:{}),args:['--disable-dev-shm-usage','--no-sandbox']}); b.on('disconnected',()=>{BR=null}); return b})().catch(e=>{BR=null; throw e}));
+const take=()=>new Promise(r=>{clearTimeout(idle); if(busy<HL_MAX){busy++; r()} else LINE.push(r)});
+const give=()=>{const n=LINE.shift(); if(n)return n(); busy--; if(!busy)idle=setTimeout(()=>{const p=BR; BR=null; if(p)p.then(b=>b.close()).catch(()=>{})},HL_IDLE)};
+export const hlState=()=>({open:!!BR,busy,waiting:LINE.length});
 export async function withPage(docs,user,fn,{fonts=false,timeout=45000}={}){
   if(!fs.existsSync(PAGE))throw new Error('site/index.html is missing; run node tools/build.js');
-  const exe=['/opt/pw-browsers/chromium','/opt/pw-browsers/chromium-1187/chrome-linux/chrome'].find(p=>fs.existsSync(p));
-  const b=await chromium.launch({...(exe?{executablePath:exe}:{}),args:['--disable-dev-shm-usage','--no-sandbox']});
+  await take(); let ctx=null;
   try{
-    const ctx=await b.newContext({viewport:{width:1100,height:900},timezoneId:'Asia/Jerusalem',locale:'he-IL'});
+    ctx=await (await browser()).newContext({viewport:{width:1100,height:900},timezoneId:'Asia/Jerusalem',locale:'he-IL'});
     const pg=await ctx.newPage(); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
     await pg.addInitScript(stub(docs,user));
     await pg.route('**/*',r=>{const u=r.request().url();if(u.startsWith('file:')||u.startsWith('data:')||u.startsWith('blob:')||(fonts&&/fonts\.(googleapis|gstatic)\.com/.test(u)))r.continue();else r.abort()});
@@ -41,7 +48,7 @@ export async function withPage(docs,user,fn,{fonts=false,timeout=45000}={}){
     const out=await fn(pg);
     const writes=await pg.evaluate(()=>window.__W);
     return {out,writes,errs};
-  }finally{await b.close()}
+  }finally{try{if(ctx)await ctx.close()}catch(e){} give()}
 }
 
 // apply the writes the page recorded (set / update / delete) to Firestore, only on the paths given
