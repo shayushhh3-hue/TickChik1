@@ -5846,3 +5846,16 @@ test('18.12 (the court, T-22): three fixed profit terms; the net after tax is sa
     assert.deepEqual(pg.errs,[]); await ctx.close();
   }finally{store.setDoc('quotes/latest',q0,{silent:true}); store.setDoc('portfolio/main',P0,{silent:true})}
 });
+
+test('18.12 (the court, T-21): a short range keeps the deposits line, fills nothing down to a cut scale, and says its real start',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const {ctx,pg}=await open(390);
+  try{
+    await pg.waitForFunction(()=>{const b=document.getElementById('wChart'); return b&&!b.hidden&&document.querySelector('#wChS path')},null,{timeout:20000});
+    const look=()=>pg.evaluate(()=>({dep:!!document.querySelector('#wChS path[stroke-dasharray="4 3"]'),cut:!!document.querySelector('#wChS path[fill="url(#wgF)"]'),r:document.getElementById('wChR').textContent}));
+    const all=await look(); assert.equal(all.cut,false,'no area down to the bottom of the scale');
+    for(const r of ['1','3','12']){const b=await pg.$(`[data-wr="${r}"]`); if(!b||!await b.isVisible())continue; await b.click(); await pg.waitForTimeout(250);
+      const o=await look(); assert.equal(o.cut,false,r); if(all.dep)assert.equal(o.dep,true,'the deposits line in the range '+r+': '+o.r); assert.match(o.r,/^(חודש|3 חודשים|שנה|מאז .+): [▲▼] ₪/); if(process.env.SHOT){console.log('# range',r,JSON.stringify(o)); await (await pg.$('#hero .worth')).screenshot({path:process.env.SHOT+r+'.png'})}}
+    assert.deepEqual(pg.errs,[]);
+  }finally{await ctx.close()}
+});

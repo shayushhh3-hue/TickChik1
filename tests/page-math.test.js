@@ -1196,3 +1196,11 @@ test('18.12 (the court, T-07): one definition per money figure: a sale and a div
   near(X.divNetIls(A,3.7),15*3.4,1e-9); const D=X.divHistory(HS,3.7);
   near(D.tot.net,X.divNetIls(A,3.7),1e-9,'the dividends screen: the same net'); near(D.tot.tax,5*3.4,1e-9); near(D.tot.gross,20*3.4,1e-9);
 });
+
+test('18.12 (the court, T-21): a range starts on the same date that many months back ("חודש" is a month, not 46 days)', ()=>{
+  const n=new Date(), back=k=>{const m=n.getMonth()-k, d=Math.min(n.getDate(),new Date(n.getFullYear(),m+1,0).getDate()); return new Date(n.getFullYear(),m,d).getTime()};
+  for(const k of [1,3,12])assert.equal(load(['wFrom'],{WR:k}).wFrom(),back(k),'months back: '+k);
+  assert.equal(load(['wFrom'],{WR:0.25}).wFrom(),new Date(n.getFullYear(),n.getMonth(),n.getDate()-7).getTime(),'a week');
+  // 31 March, a month back: the last day of February
+  const R=load(['wFrom'],{WR:1,Date:class extends Date{constructor(...a){super(...(a.length?a:[2026,2,31]))}}}).wFrom(); assert.equal(R,new Date(2026,1,28).getTime());
+});
