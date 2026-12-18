@@ -8305,7 +8305,7 @@ function renderBan(){const hr=new Date().getHours(), nm=String((S&&S.profile&&S.
 function renderOb(){
   const ob=$('obNext'); if(!ob)return; const has=P&&((P.positions||[]).length>0); let skip=false; try{skip=localStorage.getItem('tr_ob_skip')==='1'}catch(e){}
   const tsum=Object.values((S&&S.targets)||{}).reduce((t,v)=>t+(+v||0),0), R=(S&&S.rules)||{}, D=DEF.rules;
-  const rulesDone=!!S.rulesOk||tsum>0||['maxPos','maxGroup','stopLoss','drift','minHoldMonths'].some(k=>+R[k]!==+D[k]);
+  const rulesDone=rulesOwn()||tsum>0;   // 18.12 (the court, T-26): the page's own change of maxPos (rulesAutoApply) is not the person's
   const planDone=((PLD&&PLD.items)||[]).length>0||((PLD&&PLD.idx&&PLD.idx.items)||[]).length>0;
   // 1.11 (12): the journey of a new account, in the order the page needs it: the data the page cannot know, the rules
   // the checks run by, the targets, the goal, and how to be told. Each step is done by what is actually in the account
@@ -8580,7 +8580,7 @@ function render(){const k=focKey(); try{return render0()}finally{focBack(k)}}
 function render0(){
   try{if(!render.cb&&P&&HS&&Q&&DY){render.cb=true; setTimeout(()=>{cashBackOffer().catch(()=>{})},4000)}}catch(e){jsErr(e)}
   setTimeout(()=>{try{riskNavSync()}catch(e){jsErr(e)}},0); rulesAutoApply();
-  try{const w=document.querySelector('.wrap'), was=w.classList.contains('nopf'); w.classList.toggle('nopf',PFK&&(!P||!((P.positions||[]).length||(P.cash||[]).length))); if(was!==w.classList.contains('nopf'))pxLine(); if(w.classList.contains('nopf')&&!lastAl)$('alerts').innerHTML='<li class="alert info"><span class="tag">אין תיק</span><span>אחרי שתוסיף את התיק, הבדיקה מול הכללים שלך תופיע כאן.</span></li>'}catch(e){jsErr(e)}   // 16.12 (the audit): it said "ממתין" for good
+  try{const w=document.querySelector('.wrap'), was=w.classList.contains('nopf'); w.classList.toggle('nopf',PFK&&(!P||!((P.positions||[]).length||(P.cash||[]).length))); if(was!==w.classList.contains('nopf'))pxLine(); if(w.classList.contains('nopf')&&!lastAl)$('alerts').innerHTML='<li class="alert info"><span class="tag">אין תיק</span><span>אחרי שתוסיף את התיק, הבדיקה מול הכללים שלך תופיע כאן.</span></li>'; if(w.classList.contains('nopf')){const x=$('mix'); if(x)x.innerHTML='<div class="empty">עוד אין כאן תיק. אחרי שתוסיף אותו, כאן תופיע החלוקה לקבוצות. <button type="button" class="btn sm pri" data-tab="mine">להוספת תיק</button></div>'}}catch(e){jsErr(e)}   /* 18.12 (T-26): the mix too */   // 16.12 (the audit): it said "ממתין" for good
   try{skelSync()}catch(e){jsErr(e)}
   try{renderOb()}catch(e){jsErr(e)}
   try{renderBan()}catch(e){jsErr(e)}
@@ -9865,8 +9865,9 @@ function anomH(m){const L=anomaliesOf(m); anomH.L=L; const KH={px:'תנועת מ
       <span><b>ביטחון:</b> ${a.conf==='high'?'גבוה':'בינוני'} (${esc(a.confWhy)})</span></div></li>`).join('')}</ul><p class="note">${L.length>12?`${L.length-12} חריגות נוספות לא מוצגות. `:''}חריגה: תנועה פי 2.5 מהרגיל (ולפחות 2%), שינוי אנליסטים, אירוע קריטי. סיבה לא מומצאת.</p>`)}
 function renderState(){
   const body=$('stateBody'), per=$('statePer'); if(!body)return;
+  // 18.12 (the court, T-26): no portfolio is said before "loading": an empty account has no prices to wait for
+  if((P||noPf())&&!hasPf()){body.innerHTML='<div class="empty">עוד אין כאן תיק. אחרי שתוסיף אותו, כאן תופיע תמונת המצב. <button type="button" class="btn sm pri" data-tab="mine">להוספת תיק</button></div>';setH(per,'');return}
   if(!P||!Q||!Q.prices||!Q.usdIls){body.innerHTML='<div class="empty">התיק והמחירים עוד נטענים.</div>';return}
-  if(!hasPf()){body.innerHTML='<div class="empty">עוד אין כאן תיק. אחרי שתוסיף אותו, כאן תופיע תמונת המצב.</div>';setH(per,'');return}
   const m=model(P,Q,acct,acct==='all'?planAdj():planAdjFor(acct)), R=S.rules||{}, usd=Q.usdIls, depNow=(()=>{try{return HS?depTotal():null}catch(e){return null}})();
   const keys={week:stateKey(DY,7),month:stateKey(DY,30)}, top=stateTop(DY,acct); keys.peak=top?top.k:null;
   const avail={day:m.hasDay,week:!!keys.week,month:!!keys.month,peak:!!keys.peak}; if(!avail[SPER])SPER='day';
@@ -10576,7 +10577,7 @@ const GCOL={tech:'#7C3AED',fin:'#2DD4BF',ind:'#6366F1',health:'#10B981',cons:'#F
 function renderCharts(m){
   const R=S.rules||{}, tg=S.targets||{}, tot=m.total||0;
   const gs=Object.values(m.groups).filter(g=>g.val>0.5).sort((a,b)=>b.val-a.val);
-  if(!gs.length||!tot){$('mix').innerHTML='<div class="empty">החלוקה לקבוצות תופיע כאן.</div>';$('mixSub').textContent=''}
+  if(!gs.length||!tot){$('mix').innerHTML=hasPf()?'<div class="empty">החלוקה לקבוצות תופיע כאן.</div>':'<div class="empty">עוד אין כאן תיק. אחרי שתוסיף אותו, כאן תופיע החלוקה לקבוצות. <button type="button" class="btn sm pri" data-tab="mine">להוספת תיק</button></div>';$('mixSub').textContent=''}   // 18.12 (T-26)
   else{
     const R0=76,C0=2*Math.PI*R0,gap=gs.length>1?2.5:0; let off=0;
     if(MIXSEL&&!gs.some(g=>g.id===MIXSEL))MIXSEL=null;
@@ -22368,6 +22369,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.30',at:'2026-12-18',k:'fix',t:'חשבון חדש רואה את המצב האמיתי',d:'"הכללים שלך" מסומן כבוצע רק כשקבעת או אישרת אותם. בלי תיק, מצב ופיזור אומרים "עוד אין כאן תיק" עם כפתור להוספה. מי שעוד לא פתח את "מה חדש" רואה רק את עדכוני השבוע.',go:'mine'},
   {v:'2026-12-18.29',at:'2026-12-18',k:'add',t:'במחיקת חשבון: "למה?" אחד, לא חובה',d:'מי שמוחק את החשבון יכול לבחור סיבה אחת מרשימה קצרה. נספרת רק הסיבה, בלי שם.',go:'pfedit'},
   {v:'2026-12-18.28',at:'2026-12-18',k:'change',t:'איורים חדשים לענפים במחקר שוק',d:'כל ענף קיבל ציור שקט ובוגר: מבנה אחד לבן על קו קרקע, צללית רכה מאחור ונגיעת צבע אחת של הענף. בלי קווים מתפתלים ונקודות, והציור לא נכנס מאחורי השם. גם בדף של הענף עצמו.',go:'srch'},
   {v:'2026-12-18.27',at:'2026-12-18',k:'fix',t:'מחיר ממוצע לנייר שקנית בשני חשבונות',d:'נייר שנקנה גם באקסלנס וגם בבלינק מקבל עכשיו מחיר קנייה ממוצע אחד, מכל הקניות יחד, גם בגרף של הנייר ("הממוצע שלך"). אם לאחד החשבונות חסרה עלות, לא מוצג מחיר ליחידה במקום מספר שגוי.',go:'mine'},
@@ -22739,7 +22741,8 @@ for(const n of NEWS)if(!n.v)n.v=n.at+'.1';
 // ten releases and more the newer ones were taken as seen)
 const newsVK=v=>{const m=/^(\d{4}-\d\d-\d\d)\.(\d+)$/.exec(String(v||'')); return m?m[1]+'.'+m[2].padStart(4,'0'):String(v||'')};
 const NEWSV=NEWS.map(n=>n.v).sort((a,b)=>newsVK(a)<newsVK(b)?-1:newsVK(a)>newsVK(b)?1:0).pop();
-const newsUnseen=()=>{const s=newsVK(UXK('tr_news')||''); return NEWS.filter(n=>newsVK(n.v)>s)};
+// 18.12 (the court, T-26): somebody who never opened "מה חדש" (a new account) is not shown hundreds of updates from before they came: only the last week's
+const newsUnseen=()=>{const s=newsVK(UXK('tr_news')||''), wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10); return NEWS.filter(n=>newsVK(n.v)>s&&(s||n.at>=wk))};
 function newsSeen(){UXS('tr_news',NEWSV); newsDot()}
 function newsDot(){const n=!!newsUnseen().length, d=$('sbNewsDot'); if(d)d.hidden=!n; const b=document.querySelector('#botbar [data-bb="news"]'); if(b)b.classList.toggle('dot',n)}
 function newsOpen(){

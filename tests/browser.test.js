@@ -5905,3 +5905,19 @@ test('18.12 (the court, T-04): the fit ranking is on hold (the owner): the watch
     assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close()}
 });
+
+test('18.12 (the court, T-26): a new account sees the truth: the rules step not done, "עוד אין כאן תיק" with one way on, no hundreds of updates',T,async t=>{
+  if(skip())return t.skip('no browser'); const back=asNew(); t.after(back);
+  const {ctx,pg}=await open(390,{who:'new'});
+  try{await pg.waitForTimeout(2500);
+    const steps=await pg.evaluate(()=>[...document.querySelectorAll('.ob-step,.obs li,[data-obs]')].map(x=>x.textContent.replace(/\s+/g,' ').trim()).filter(x=>/הכללים שלך/.test(x)));
+    for(const s of steps)assert.doesNotMatch(s,/בוצע/,'the rules step is not done: '+s);
+    {const h=await pg.evaluate(()=>document.body.innerText.replace(/\s+/g,' ')); assert.match(h,/הכללים שלך/,'the step is there'); assert.doesNotMatch(h,/בוצע:? הכללים שלך/)}
+    for(const [tb,id] of [['state','stateBody'],['mix','mix']]){await tab(pg,tb); await pg.waitForTimeout(800);
+      const r=await pg.evaluate(id=>{const e=document.getElementById(id); return {t:e?e.textContent:'',b:!!(e&&e.querySelector('[data-tab="mine"]'))}},id);
+      assert.match(r.t,/עוד אין כאן תיק/,tb+': '+r.t.slice(0,80)); assert.ok(r.b,tb+': one way on')}
+    const n=await pg.evaluate(()=>{const t=document.body.innerText.match(/ועוד (\d+)/g)||[]; return t.map(x=>+x.replace(/\D/g,'')).filter(x=>x>30)});
+    assert.deepEqual(n,[],'no "ועוד N" of old updates');
+    assert.deepEqual(pg.errs,[]);
+  }finally{await ctx.close()}
+});
