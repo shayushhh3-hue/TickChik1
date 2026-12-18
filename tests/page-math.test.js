@@ -1215,3 +1215,11 @@ test('18.12 (the court, T-06): "מעבר להפקדות" only when the deposits 
   near(I.depGap(m,9000),-50,1e-9); assert.equal(I.depBaseOk(m,9000),true);
   assert.equal(X().depBaseOk({cost:0,cash:0},0),true,'nothing bought: nothing to compare');
 });
+
+test('18.12 (the court, T-38): the comparison\'s volatility only from the range\'s daily closes; three closes give none', ()=>{
+  const day=i=>new Date(Date.now()-i*864e5).toISOString().slice(0,10);
+  const few={d:[day(300),day(150),day(2)],c:[100,110,105]}, full={d:[],c:[]}; for(let i=365;i>=0;i--){if([0,6].includes(new Date(Date.now()-i*864e5).getDay()))continue; full.d.push(day(i)); full.c.push(100*(1+0.01*Math.sin(i)))}
+  const W=load(['cmpPerf'],{CLOSES:{A:few,B:full}});
+  const a=W.cmpPerf('A','1y'); assert.equal(a.vol,null); assert.equal(a.volFew,true); near(a.chg,5,1e-9,'the change is still shown');
+  const b=W.cmpPerf('B','1y'); assert.ok(b.vol>0); assert.equal(b.volFew,false);
+});
