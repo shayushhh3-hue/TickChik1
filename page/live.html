@@ -16514,6 +16514,8 @@ function heldItems(){const out=[],seen=new Set();for(const p of (P&&P.positions)
   out.push({sym:p.sym,name:p.name||NAMEOF[p.sym]||p.sym,t:'H',ex:p.ccy==='ILS'?'TLV':'',sec:GROUPS[p.group]||'',cap:0,ls:p.sym.toLowerCase(),ln:(p.name||'').toLowerCase()})}return out}
 function findSyms(q,pool){
   q=q.trim().toLowerCase(); if(!q||!SYMDB)return[];
+  // 18.12 (the court, T-34): "מדד ת״א" asks for an index: the word is not a name (it sounded like MDT, Medtronic), and the indices come first
+  const ixQ=/^מדד(י|ים)?\s+\S/.test(q); if(ixQ)q=q.replace(/^מדד(י|ים)?\s+/,'');
   const marks=new Set(wmarks()), held=new Set(((P&&P.positions)||[]).map(p=>p.sym));
   const heb=HEBRX.test(q), qs=heb?skel(q).replace(/ /g,''):'';
   const sc=it=>{let s=0;
@@ -16523,7 +16525,7 @@ function findSyms(q,pool){
       else if(qs.length>=2){if(!it.sk)it.sk=skel(it.name);const m=skMatch(qs,it.sk);if(m)s=(m===2?55:45)+(it.sk.split(' ').includes(qs)?8:0);
         else if(hn){if(!it.hsk)it.hsk=skel(hn);if(skMatch(qs,it.hsk))s=50}}}
     else if(it.ls===q)s=100;else if(it.ls.startsWith(q))s=80;else if(it.ln.startsWith(q))s=60;else if(it.ln.split(/[\s,.()-]+/).some(w=>w.startsWith(q)))s=50;else if(it.ln.includes(q))s=30;else if(it.ls.includes(q))s=20;
-    if(!s)return 0; if(marks.has(skey(it)))s+=8; if(held.has(it.sym)&&it.t!=='T')s+=6; if(it.t==='E'&&s<100)s-=4; if(it.t==='E'&&/\b(2x|3x|daily|option income|autocallable|leveraged|inverse|short)\b/i.test(it.name))s-=12;
+    if(!s)return 0; if(ixQ)s+=it.t==='I'?30:-30; if(marks.has(skey(it)))s+=8; if(held.has(it.sym)&&it.t!=='T')s+=6; if(it.t==='E'&&s<100)s-=4; if(it.t==='E'&&/\b(2x|3x|daily|option income|autocallable|leveraged|inverse|short)\b/i.test(it.name))s-=12;
     return s+Math.min(5,Math.log10(1+it.cap))};
   const all=pool||SYMDB.concat(heldItems()), r=all.map(it=>[sc(it),it]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]);
   // a Hebrew word that is a security's Hebrew name ("לאומי", "ת״א 35"): those first, and only a few of the sound-alike English names after them
@@ -22379,6 +22381,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.36',at:'2026-12-18',k:'fix',t:'חיפוש: "מדד ..." מחזיר קודם מדדים',d:'חיפוש שמתחיל ב"מדד", למשל "מדד ת״א", מציג קודם את המדדים, ולא חברות ששמן נשמע דומה.',go:'srch'},
   {v:'2026-12-18.35',at:'2026-12-18',k:'change',t:'הענפים במחקר שוק באותו סגנון כמו ראש הדפים',d:'הציורים של הענפים צוירו מחדש בצבעים ובקו של המלבנים שבראש כל מסך: לבן עם קו דק, סגול ומנטה. התנועה הקצרה כשהרשימה נפתחת נשארה.',go:'srch'},
   {v:'2026-12-18.34',at:'2026-12-18',k:'fix',t:'חדשות: בלי הבטחה לקרוא "בהמשך" כשהקריאה של היום נגמרה',d:'כשצ׳יקו כבר קרא היום את כל מה שמותר לו, ליד ידיעה כתוב שהיא לא תיקרא במלואה היום, במקום שהוא יקרא אותה בהמשך.',go:'nx'},
   {v:'2026-12-18.33',at:'2026-12-18',k:'change',t:'הענפים במחקר שוק: ציורים עם עומק ותנועה',d:'כל ענף צויר מחדש כסצנה מלאה: עומק, צל, הילה רכה ורקע רחוק. כשהרשימה נפתחת הם זזים כמה שניות: טורבינות מסתובבות, אורות נדלקים, עגורן מתנדנד, מחפר חופר, אנטנה משדרת. אחר כך הם נעצרים, ולמי שביקש פחות תנועה הם לא זזים בכלל.',go:'srch'},

@@ -5943,3 +5943,14 @@ test('18.12 (the court, T-31): the health score and the comparison carry a "?" t
     assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close()}
 });
+
+test('18.12 (the court, T-34): "מדד ת״א" lists an index first, not Medtronic; "V" lists Visa first',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const {ctx,pg}=await open(1100);
+  try{await tab(pg,'search'); await pg.waitForTimeout(1500);
+    const first=async q=>{await pg.fill('#sq',q); await pg.waitForTimeout(900); return pg.evaluate(()=>{const x=document.querySelector('#sqRes .sit'); return x?x.innerText.replace(/\s+/g,' '):''})};
+    const a=await first('מדד ת״א'); assert.match(a,/מדד/,a); assert.doesNotMatch(a,/Medtronic/);
+    assert.match(await first('V'),/^Visa Inc\. V /);
+    assert.deepEqual(pg.errs,[]);
+  }finally{await ctx.close()}
+});
