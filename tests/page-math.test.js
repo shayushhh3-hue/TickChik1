@@ -14,7 +14,7 @@ const G={P:null,Q:null,HS:null,DY:null,DRAFT:null,PLD:null,S:null,NAMEOF:{},FUND
 const F=load(['GROUPS','NAMEOF','isFundLike','effGroup','allDep','ilDay','usdRate','depNet','stmtDay','markDay','coveredBy','planOpen','planDepExtra','depTotal','feesOf',
   'planAdj','resetAdj','mAllNow','realBuys','model','planDeposit','project','ymAdd','entered','resultOf','realizedOf','CR_DAY','crisisInfo','txBag','txUse','historyWithTx',
   'numOr','ymNow','upMonths','fxOfMonth','savedBefore','upCovers','planCovered','planExtraList','depUp','monthSeries','acctOpens','pots','potOutQ','potOutSnap','potFlowRec','potFlowList','potFlowTotal','monRows','seriesMap','depBumps','dailyBumped','dateBack','knownDay','ccyOfPos','rateOf','CCYHE','CCYSYM','fmtPx','pxLag','pxLagInfo','dayOfIso','HDAY',
-  'fxAvg','costBasis','fxDay','realizedIls','divNetIls','decompOf','dollarCost','monthFlow','planActual','DIV_WH','divHistory'],G,['allBuy']);
+  'fxAvg','costBasis','fxDay','realizedIls','divIls','divNetIls','decompOf','dollarCost','monthFlow','planActual','DIV_WH','divHistory'],G,['allBuy']);
 const plan=(deposits=[],purchases=[])=>{G.PLD={deposits,purchases,idx:{deposits:[],purchases:[]}}};
 plan();
 
@@ -887,7 +887,7 @@ test('the end of the tax year: this year\'s sales matched to their purchases, th
     {acct:'exc',ccy:'ILS',trades:[{date:'2025-03-01',sym:'TA125',qty:10,px:100,ccy:'ILS'},{date:'2026-05-01',sym:'TA125',qty:-10,px:150,ccy:'ILS'},{date:'2026-06-01',sym:'X',qty:-1,px:10,ccy:'ILS'}]},
     {acct:'blink',ccy:'USD',trades:[{date:'2025-02-01',sym:'MSFT',qty:2,px:400},{date:'2025-09-01',sym:'MSFT',qty:-1,px:420},{date:'2026-04-01',sym:'MSFT',qty:-1,px:450},{date:'2026-04-02',sym:'MSFT',qty:1,px:460,div:true}]},
     {acct:'meitav',ccy:'ILS',trades:[],realizedUsd:12}]};
-  const W=load(['realizedYear','yearEndCalc'],{...G,HS,Q:{usdIls:3.5},usdRate:()=>3.5,ilDay:()=>'2026-11-15'});
+  const W=load(['serAt','fxDay','realizedYear','yearEndCalc'],{...G,HS,Q:{usdIls:3.5},usdRate:()=>3.5,ilDay:()=>'2026-11-15',BENCH_D:null,benchLoad(){}});
   const R=W.realizedYear(2026);
   near(R.gain,500+50*3.5,1e-9,'only this year\'s sales, each against its own purchase'); assert.equal(R.loss,0); assert.deepEqual(R.unmatched,['X']); assert.deepEqual(R.lump,['meitav']);
   const T={rate:0.25,losses:1000,dn:[{sym:'NVDA',g:-1000}],none:false};
@@ -1113,7 +1113,7 @@ test('15.12 the audit: a new user is not given the owner\'s two accounts; whoeve
 test('15.12 the audit: a dollar sale, dividend and fee are carried to shekels at their own day\'s rate, not today\'s',()=>{
   const bench={fx:{d:['2026-01-01','2026-03-01','2026-06-01'],c:[3.2,3.6,3.0]}};
   const A={acct:'blink',ccy:'USD',trades:[{date:'2026-01-05',sym:'X',qty:10,px:100},{date:'2026-03-02',sym:'X',qty:-10,px:150,fee:2},{date:'2026-03-03',sym:'X',div:true,total:10},{date:'2026-03-02',sym:'L',ccy:'ILS',qty:1,px:5}]};
-  const F=g=>load(['serAt','fxDay','manualReal','realizedOf','realizedIls','divNetIls','feesOf'],{BENCH_D:bench,benchLoad(){},...g});
+  const F=g=>load(['serAt','fxDay','manualReal','realizedOf','realizedIls','divIls','divNetIls','feesOf'],{BENCH_D:bench,benchLoad(){},...g});
   near(F().realizedIls(A,3.0),500*3.6,'the sale\'s day'); near(F().divNetIls(A,3.0),10*3.6); near(F().feesOf(A,3.0).ils,2*3.6);
   near(F().realizedIls(A,2.5),500*3.6,'today\'s rate moves nothing that already happened');
   near(F({BENCH_D:null}).realizedIls(A,3.0),500*3.0,'no series: today\'s rate, as before');
@@ -1178,4 +1178,21 @@ test('16.12 a purchase beyond the cash in its own currency takes the rest from t
   c=[{acct:'a',ccy:'ILS',amount:400},{acct:'a',ccy:'USD',amount:0}]; assert.equal(buyCash(c,'a','USD',180),71.89); assert.equal(c[0].amount,0);
   c=[{acct:'a',ccy:'USD',amount:200}]; assert.equal(buyCash(c,'a','USD',180),0); assert.equal(c[0].amount,20);
   c=[{acct:'a',ccy:'ILS',amount:100},{acct:'a',ccy:'USD',amount:100}]; assert.equal(buyCash(c,'a','ILS',285),0); assert.equal(c[0].amount,0); assert.equal(c[1].amount,50);
+});
+
+test('18.12 (the court, T-07): one definition per money figure: a sale and a dividend at their own day\'s rate, the same number on every screen', ()=>{
+  // a dollar account; today's dollar 3.7, the days' rates 3.6 (the buy), 3.5 (a sale written by hand), 3.4 (a dividend), 3.3 (a sale)
+  const HS={accounts:[{acct:'blink',ccy:'USD',trades:[
+      {date:'2026-02-01',sym:'NVDA',qty:10,px:100,ccy:'USD'},                    // before a 2:1 split: 20 units at $50
+      {date:'2026-07-01',sym:'KO',qty:0,div:true,total:15,tax:5,ccy:'USD'},       // a cash dividend, $5 withheld at source
+      {date:'2026-09-01',sym:'NVDA',qty:-5,px:60,ccy:'USD'}],                     // 5 units at $60: $50 over their cost
+    manual:[{side:'sell',date:'2026-05-04',sym:'MSFT',qty:1,real:10,ccy:'USD'}],deposits:[]}],monthly:[]};
+  const G3={Q:{usdIls:3.7,prices:{},splits:{NVDA:{d:'2026-06-01',r:2}}},HS,DY:null,
+    BENCH_D:{fx:{d:['2026-02-01','2026-05-04','2026-07-01','2026-09-01'],c:[3.6,3.5,3.4,3.3]}}};
+  const X=load(['serAt','fxDay','usdRate','fxOfMonth','spOf','spF','realizedOf','manualReal','realizedIls','DIV_WH','divIls','divNetIls','divHistory','realizedYear'],G3);
+  const A=HS.accounts[0];
+  near(X.realizedIls(A,3.7),50*3.3+10*3.5,1e-9,'the sale at 3.3, the hand-written one at 3.5');
+  const Y=X.realizedYear(2026); near(Y.net,X.realizedIls(A,3.7),1e-9,'the year\'s realized profit is the same number'); near(Y.net,200,1e-9);
+  near(X.divNetIls(A,3.7),15*3.4,1e-9); const D=X.divHistory(HS,3.7);
+  near(D.tot.net,X.divNetIls(A,3.7),1e-9,'the dividends screen: the same net'); near(D.tot.tax,5*3.4,1e-9); near(D.tot.gross,20*3.4,1e-9);
 });

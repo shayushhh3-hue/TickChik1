@@ -7574,9 +7574,12 @@ function realizedIls(A,fx){
 }
 // an account's dividends, net, in shekels: the dividend rows among its trades (the amount received, which is after the
 // tax; a reinvestment's own price times its units when no amount is shown); else the totals its statement gave
+// 18.12 (the court, T-07): one conversion of a dividend for every screen, at its own day's rate (it was by the day here, by
+// the month on the dividends screen, and at today's rate in the yearly report)
+function divIls(t,A,fx){const rt=(t.ccy||(A.ccy==='USD'?'USD':''))==='ILS'?1:fxDay(t.date,fx); return {rt,net:(+t.total>0?+t.total:(+t.qty||0)*(+t.px||0))*rt}}
 function divNetIls(A,fx){
   const d=(A.trades||[]).filter(t=>t.div); if(!d.length)return ((+A.divGrossUsd||0)-(+A.divTaxUsd||0))*fx;
-  return d.reduce((s,t)=>{const amt=+t.total>0?+t.total:(+t.qty||0)*(+t.px||0); return s+amt*((t.ccy||(A.ccy==='USD'?'USD':''))==='ILS'?1:fxDay(t.date,fx))},0);
+  return d.reduce((s,t)=>s+divIls(t,A,fx).net,0);
 }
 // Where the result came from, on the same basis as the headline: m is the portfolio today as the screen shows it (with the
 // plan's open marks, mAllNow), dep the money put in as the screen counts it (depTotal), buys the plan's open purchases.
@@ -7681,8 +7684,7 @@ function divHistory(hs=HS,fx=usdRate()){
   for(const A of (hs&&hs.accounts)||[]){
     const D=(A.trades||[]).filter(t=>t.div);
     if(!D.length){const g=+A.divGrossUsd||0; if(g>0){const tx=+A.divTaxUsd||0, r=row('@'+A.acct); r.acct=A.acct; r.n=null; r.gross+=g*fx; r.tax+=tx*fx; r.net+=(g-tx)*fx; r.cash+=(g-tx)*fx; r.stmt=true} continue}
-    for(const t of D){const il=(t.ccy||(A.ccy==='USD'?'USD':''))==='ILS', rt=il?1:(fxOfMonth(String(t.date||'').slice(0,7))||fx);
-      const net=(+t.total>0?+t.total:(+t.qty||0)*(+t.px||0))*rt; if(!(net>0))continue;
+    for(const t of D){const {rt,net}=divIls(t,A,fx); if(!(net>0))continue;
       const est=t.tax==null, tax=est?net/(1-DIV_WH)*DIV_WH:(+t.tax||0)*rt, r=row(t.sym);
       r.n++; r.gross+=net+tax; r.tax+=tax; r.net+=net; r.est=r.est||est;
       if(+t.qty>0){r.re+=net; r.units+=+t.qty} else r.cash+=net;
@@ -13284,7 +13286,7 @@ function buildRange(kind,key){
     B.push(...activityBlocks(da,db,'תנועות בתיק בתקופה'));
     if(r.cur)B.push(...alertBlocks());
   }else{
-    const fx=Q.usdIls, acc=(HS&&HS.accounts)||[], fees=acc.reduce((t,a)=>t+feesOf(a,fx).ils,0), div=acc.reduce((t,a)=>t+((a.divGrossUsd||0)-(a.divTaxUsd||0)),0)*fx, real=acc.reduce((t,a)=>t+(a.realizedUsd||0),0)*fx, act=activity(da,db);
+    const fx=Q.usdIls, acc=(HS&&HS.accounts)||[], fees=acc.reduce((t,a)=>t+feesOf(a,fx).ils,0), div=acc.reduce((t,a)=>t+divNetIls(a,fx),0), real=acc.reduce((t,a)=>t+realizedIls(a,fx),0), act=activity(da,db);   // 18.12 (the court, T-07): they were the statement's totals at today's rate
     const verdict=`${st.pos} מתוך ${st.n} חודשים חיוביים. החודש הטוב ביותר: ${ymFull(st.best.ym)} (${sgn(st.best.gain)}). החלש ביותר: ${ymFull(st.worst.ym)} (${sgn(st.worst.gain)}).`;
     B.push(...sumSec({lbl:r.cur?'רווח / הפסד מתחילת השנה':'רווח / הפסד בשנה',r,live,m,startLbl:'שווי בתחילת השנה',startSub,endLbl:r.cur?'שווי היום':'שווי בסוף השנה',depLbl:'הופקד בשנה',fx:fxE,stat:['תנודתיות חודשית',st.vol==null?'—':pct(st.vol)],verdict}));
     if(sn)B.push({t:'note',text:sn});
@@ -21632,14 +21634,15 @@ function realizedYear(year){
     const tr=(A.trades||[]).filter(t=>t&&!t.div&&t.sym&&+t.qty).map(t=>{const F=typeof spF==='function'?spF(t.sym,t.date):1; return F===1?t:{...t,qty:+t.qty*F,px:(+t.px||0)/F}}).sort((a,b)=>String(a.date)<String(b.date)?-1:1);
     if(!tr.length){if(+A.realizedUsd)out.lump.push(A.acct); continue}
     const lots={};
-    for(const t of tr){const il=(t.ccy||(A.ccy==='USD'?'USD':''))==='ILS', rate=il?1:fx, L=lots[t.sym]=lots[t.sym]||[];
+    // 18.12 (the court, T-07): a sale at its own day's rate, as realizedIls (it was today's rate here)
+    for(const t of tr){const il=(t.ccy||(A.ccy==='USD'?'USD':''))==='ILS', rate=il?1:fxDay(t.date,fx), L=lots[t.sym]=lots[t.sym]||[];
       if(+t.qty>0){L.push({q:+t.qty,px:+t.px||0}); continue}
       let q=-t.qty, g=0, got=0; while(q>1e-9&&L.length){const lot=L[0], take=Math.min(q,lot.q); g+=take*((+t.px||0)-lot.px); got+=take; lot.q-=take; q-=take; if(lot.q<=1e-9)L.shift()}
       if(!String(t.date||'').startsWith(String(year)))continue;
       out.any=true; if(q>1e-9)out.unmatched.push(t.sym);
       if(got>0){const gi=g*rate; out.sales.push({acct:A.acct,sym:t.sym,date:t.date,qty:got,g:gi}); if(gi>=0)out.gain+=gi; else out.loss-=gi; out.byAcct[A.acct]=(out.byAcct[A.acct]||0)+gi}}}
   // 6.11: the sales written by hand, with the result they were written with
-  for(const A of (HS&&HS.accounts)||[])for(const x of (A.manual||[])){if(!x||x.side!=='sell'||x.real==null||!String(x.date||'').startsWith(String(year)))continue; const gi=(+x.real)*(x.ccy==='ILS'?1:fx); out.any=true; out.sales.push({acct:A.acct,sym:x.sym,date:x.date,qty:+x.qty,g:gi,manual:true}); if(gi>=0)out.gain+=gi; else out.loss-=gi; out.byAcct[A.acct]=(out.byAcct[A.acct]||0)+gi}
+  for(const A of (HS&&HS.accounts)||[])for(const x of (A.manual||[])){if(!x||x.side!=='sell'||x.real==null||!String(x.date||'').startsWith(String(year)))continue; const gi=x.realIls!=null?+x.realIls:(+x.real)*(x.ccy==='ILS'?1:fxDay(x.date,fx)); out.any=true; out.sales.push({acct:A.acct,sym:x.sym,date:x.date,qty:+x.qty,g:gi,manual:true}); if(gi>=0)out.gain+=gi; else out.loss-=gi; out.byAcct[A.acct]=(out.byAcct[A.acct]||0)+gi}
   out.net=out.gain-out.loss; out.unmatched=[...new Set(out.unmatched)]; return out}
 function yearEndCalc(T,m){
   const today=ilDay(), y=+today.slice(0,4), R=realizedYear(y), days=Math.round((Date.parse(y+'-12-31')-Date.parse(today))/864e5);
@@ -22209,6 +22212,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.5',at:'2026-12-18',k:'fix',t:'רווח ממכירות ודיבידנדים: שער הדולר של היום שבו קרו',d:'הרווח הממומש השנה חושב לפי שער הדולר של היום, ובמקום אחר לפי שער יום המכירה. דיבידנדים הומרו בשלושה שערים שונים. עכשיו כולם לפי השער של היום שבו המכירה או הדיבידנד קרו, אותו מספר בכל המסכים.',go:'div'},
   {v:'2026-12-18.4',at:'2026-12-18',k:'fix',t:'נגישות: כפתורים קטנים, התפריט "⋯" והמעבר בין מסכים',d:'כפתורים קטנים (⋯, שבבים, כפתורים קטנים) נלחצים על שטח של 44 פיקסלים בלי שגודלם הנראה ישתנה. Escape סוגר את התפריט "⋯" ומחזיר אליו. התפריט הצדדי מסומן כניווט, והדף שמאחוריו לא נגיש כשהוא פתוח. אחרי מעבר מסך המיקוד עובר לכותרת שלו.',go:'mine'},
   {v:'2026-12-18.3',at:'2026-12-18',k:'fix',t:'ערך שגוי: ההודעה ליד השדה',d:'בטופס המכירה והקנייה, בהתראת מחיר, בכמות באשף ובהרשמה: כמות, סכום או מחיר של אפס ומטה, או תאריך אחרי היום, נאמרים ליד השדה עצמו, עם מה לתקן. עד עכשיו הכפתור נשאר כבוי בלי הסבר, תאריך עתידי התקבל, וכמות שלילית באשף נבלעה.',go:'mine'},
   {v:'2026-12-18.2',at:'2026-12-18',k:'fix',t:'שמירה שנדחתה לא מוחקת את השינוי',d:'כשהנתונים השתנו במכשיר אחר, השינוי שלך נשמר כאן ומופיע כפתור "שמור שוב", במקום שהדף ייטען מחדש והשינוי ייעלם. ושמירה שהשרת דחה נאמרת, ולא עוברת בשקט לשמירה בדפדפן בלבד.',go:'plan'},
