@@ -7858,7 +7858,10 @@ function usStatusTxt(now){
   return '';
 }
 // the price label without its US close date (said instead by usStatusTxt), and a missing US session said plainly
-const pxLabelTxt=()=>{let l=String(Q.priceLabel||''); const usLive=/^מסחר חי, עיכוב/.test(l);
+// 18.12 (the court, T-27): "מסחר חי" only while the prices are fresh: the run is every quarter of an hour, so prices over half
+// an hour old say how old they are instead (a 49-minute-old price was called live)
+const pxLiveOld=()=>{const a=Q&&Q.updatedAt?(Date.now()-Date.parse(Q.updatedAt))/6e4:null; return a!=null&&a>=30?Math.round(a):0};
+const pxLabelTxt=()=>{let l=String(Q.priceLabel||''); {const o=pxLiveOld(); if(o)l=l.replace(/^מסחר חי, עיכוב של עד 15 דקות/,`מחירים מלפני ${o<120?o+' דק׳':Math.round(o/60)+' שעות'}`).replace(/^מסחר חי בתל אביב/,`תל אביב: מחירים מלפני ${o<120?o+' דק׳':Math.round(o/60)+' שעות'}`)} const usLive=/^מסחר חי, עיכוב/.test(l);
   if(!usLive){l=l.replace(/\s*·\s*ארה״ב: סגירה [\d.]+/,'').replace(/^סגירה ([\d.]+) · תל אביב: סגירה ([\d.]+)$/,'תל אביב: סגירה $2'); const us=usStatusTxt(); if(us)l=(l?l+' · ':'')+us}
   // 1.11 (9): said as what it is: how many securities still lack the last close, not a line that contradicts the first
   // 5.11: counted over the person's own holdings (the server's count is over every security it prices, 35 for a portfolio
@@ -7867,6 +7870,7 @@ const pxLabelTxt=()=>{let l=String(Q.priceLabel||''); const usLive=/^מסחר ח
     if(late)l+=` · ל-${late===1?'נייר אחד':late+' ניירות'} שלך עוד אין את סגירת ${dmy(lg.want)}`}
   return l};
 let FRESH_L='';
+const pxLbl=()=>{try{return pxLabelTxt()}catch(e){return Q&&Q.priceLabel||''}};   // 18.12 (T-27): the label every screen shows
 const freshTxt=()=>`${Q.rt&&Q.rt.at&&Date.now()-Date.parse(Q.rt.at)<3*60e3?'זרם חי · ':''}${(()=>{try{return FRESH_L=pxLabelTxt()}catch(e){return FRESH_L=Q.priceLabel||''}})()} · עודכן ${new Date(Q.updatedAt).toDateString()===new Date().toDateString()?'':dmy(Q.updatedAt)+' '}${hm(Q.updatedAt)}${Q.attemptAt&&Q.updatedAt&&new Date(Q.attemptAt)-new Date(Q.updatedAt)>6e4?' · העדכון האחרון לא הביא מחירים':''}${mktOpen()||/נפתחת/.test(FRESH_L||'')?'':' · הבורסות\u00a0סגורות'}${pxNextTxt()}`;
 // an open page keeps that line true as the hours pass, and redraws when the prices turn late (or stop being late)
 let FRESH='', LATE=null;
@@ -8688,7 +8692,7 @@ function render0(){
   const tape=mH.pos.map(p=>`<span class="tk"><b class="sym">${esc(lab(p.sym))}</b><span class="n">${fmtPx(p.px,p.ccy)}</span>${p.dayPct==null?'':chg(p)}</span>`).join('');
   if(tape!==lastTape){lastTape=tape;$('tape').innerHTML=tape+tape}
   const nUp=mv.filter(p=>p.dayPct>0).length, nDn=mv.filter(p=>p.dayPct<0).length;
-  $('kBreadth').textContent=(mv.length?`${nUp} עלו · ${nDn} ירדו`:'')+(Q&&Q.priceLabel?(mv.length?' · ':'')+Q.priceLabel:'');
+  $('kBreadth').textContent=(mv.length?`${nUp} עלו · ${nDn} ירדו`:'')+(Q&&Q.priceLabel?(mv.length?' · ':'')+pxLbl():'');
   const mx=Math.max(0.5,...mv.map(p=>Math.abs(p.dayPct)));
   $('heat').innerHTML=mv.length?`<div class="mhead"><span>נייר</span><span class="ax"><span>◄ ירידה</span><span>עלייה ►</span></span><span>שינוי</span><span>בשקלים</span></div>`+mv.map(p=>{const u=p.dayPct>=0;
     return `<div class="mrow${SECKEY.test(p.sym)?' secl':''}" data-sec="${esc(p.sym)}" title="${esc(p.name)}: ${spct(p.dayPct,2)}, ${sgn(dayOwn(p))}"><span class="sym">${esc(lab(p.sym))}</span><div class="mbar"><i class="${u?'u':'d'}" style="width:${(Math.abs(p.dayPct)/mx*50).toFixed(1)}%"></i></div><span class="n">${spct(p.dayPct,2)}</span><span class="n mi">${sgn(p.dayIls)}</span></div>`}).join(''):'<div class="empty">אין נתוני שינוי יומי.</div>';
@@ -8736,7 +8740,7 @@ function render0(){
     <td class="num">${vcell(`<span class="n">${ils(p.val)}</span>`,`<span class="n">${dlr(p.val/fxV)}</span>`)}${old?`<div class="nm pxold" title="המחיר הזה אינו מחיר עדכני מהבורסה">${esc(/^מחיר קודם/.test(old)&&((Q.meta||{})[p.sym]||{}).date?'מחיר מ-'+dmy(Q.meta[p.sym].date).slice(0,5):/^מחיר קודם/.test(old)?'מחיר לא עדכני':old)}</div>`:''}</td><td class="num"><span class="n">${pct(p.w)}</span><i class="hwb" aria-hidden="true" style="--w:${Math.min(100,Math.max(2,p.w/(mxW||1)*100)).toFixed(1)}%;--gc:${GCOL[p.group]||'#94A3B8'}"></i></td>
     <td class="num">${vcell(`<span class="n">${p.cost?ils(p.cost):'—'}</span>`,`<span class="n">${uc!=null?ap+dlr(uc):'—'}</span>`)}</td>
     <td class="num">${vcell(pl==null?'<span class="n">—</span>':`<span class="n ${pl.ils>=0?'up':'down'}">${sgn(pl.ils)} (${spct(pl.pct)})</span>`,pnlU)}</td>${hplCell(p,pl)}</tr>${det}`};
-  {const hs=$('holdSub'); if(hs)hs.textContent=(KV==='fund'?`רק הקרנות: ${mH.pos.length} מתוך ${m.pos.length} ניירות`:KV==='stock'?`רק המניות: ${mH.pos.length} מתוך ${m.pos.length} ניירות`:`${m.pos.length} ניירות${(()=>{try{const r=((P&&P.positions)||[]).filter(x=>x&&x.sym&&+x.qty>0).length; return r>m.pos.length?` שונים (${r} אחזקות בחשבונות: נייר שבשני חשבונות נספר פעם אחת)`:''}catch(e){return ''}})()}${typeof homeStyle==='function'&&PHONE.matches&&homeStyle()==='clean'?'':` · מזומן ${HC==='usd'?dlr(m.cash/fxV):ils(m.cash)}`}`)+(HC!=='ils'?' · בדולרים: הרווח מול העלות בלי שינוי השער, ונייר בשקלים לפי השער היום':'')+(Q&&Q.updatedAt?` · מחירים: ${Q.priceLabel&&Q.priceLabel!=='המחירים האחרונים שהתקבלו'?Q.priceLabel+', ':''}עודכנו ${new Date(Q.updatedAt).toDateString()===new Date().toDateString()?'':dmy(Q.updatedAt)+' '}${hm(Q.updatedAt)}`:' · אין עדיין מחירים מהבורסה')}
+  {const hs=$('holdSub'); if(hs)hs.textContent=(KV==='fund'?`רק הקרנות: ${mH.pos.length} מתוך ${m.pos.length} ניירות`:KV==='stock'?`רק המניות: ${mH.pos.length} מתוך ${m.pos.length} ניירות`:`${m.pos.length} ניירות${(()=>{try{const r=((P&&P.positions)||[]).filter(x=>x&&x.sym&&+x.qty>0).length; return r>m.pos.length?` שונים (${r} אחזקות בחשבונות: נייר שבשני חשבונות נספר פעם אחת)`:''}catch(e){return ''}})()}${typeof homeStyle==='function'&&PHONE.matches&&homeStyle()==='clean'?'':` · מזומן ${HC==='usd'?dlr(m.cash/fxV):ils(m.cash)}`}`)+(HC!=='ils'?' · בדולרים: הרווח מול העלות בלי שינוי השער, ונייר בשקלים לפי השער היום':'')+(Q&&Q.updatedAt?` · מחירים: ${Q.priceLabel&&Q.priceLabel!=='המחירים האחרונים שהתקבלו'?pxLbl()+', ':''}עודכנו ${new Date(Q.updatedAt).toDateString()===new Date().toDateString()?'':dmy(Q.updatedAt)+' '}${hm(Q.updatedAt)}`:' · אין עדיין מחירים מהבורסה')}
   // 5.11: no buying price anywhere: the two columns of cost and profit would be a dash in every row; they leave, and the
   // line above says where to add the costs
   {const sec=$('holdSec'), nc=!(m.pos||[]).some(p=>p.cost>0); if(sec)sec.classList.toggle('nocost',nc);
@@ -9625,7 +9629,7 @@ function renderExposure(m){
   if(!SYMDB&&!renderExposure.asked){renderExposure.asked=true; try{symdbLater(box).then(()=>{try{renderExposure(EXPM)}catch(e){}})}catch(e){}}
   const E=exposures(m,P,Q,secOf); if(!E){box.innerHTML='<div class="empty">אין עדיין תיק עם מחירים.</div>';return}
   const C=E.conc, cap=+((S.rules||{}).maxPos)||0;
-  $('expSub').textContent=`${C.n} ניירות · ${ils(E.total)} · מחירים: ${Q.priceLabel||''}`;
+  $('expSub').textContent=`${C.n} ניירות · ${ils(E.total)} · מחירים: ${pxLbl()}`;
   const tiles=`<div class="mine3">${anaTile('הנייר הגדול',C.top1?pct(C.top1.w):'—',C.top1?esc(lab(C.top1.sym))+(cap?` · הכלל שלך עד ${pct(cap,0)}`:''):'',C.top1&&cap&&C.top1.w>cap&&!(typeof isIdx==='function'&&isIdx(C.top1.sym))?'down':'')}${anaTile('3 הגדולים',pct(C.top3),'מהתיק')}${anaTile('5 הגדולים',pct(C.top5),'מהתיק')}${anaTile('כמו ניירות שווים',C.nEff?C.nEff.toFixed(1):'—',`מתוך ${C.n} ניירות`)}</div>
     <p class="note">"כמו ניירות שווים": התיק מפוזר כמו תיק של ${C.nEff?C.nEff.toFixed(1):'—'} ניירות באותו גודל. ככל שהמספר קטן מ-${C.n}, יותר מהתיק תלוי בכמה ניירות גדולים. ${termBtn('conc')}</p>`;
   const rows=E[EXPV]||E.sector;
@@ -9802,7 +9806,7 @@ function renderStress(m){
     ${R.hit.length?`<h4>הניירות שמושפעים</h4><ul class="why-l">${hit}</ul>`:'<p class="note">התרחיש לא פוגע באף נייר בתיק.</p>'}
     <h4>ההנחות</h4><ul class="why-l">${as.map(x=>`<li>${tx(x)}</li>`).join('')}</ul>
     <h4>מה לא נכלל</h4><ul class="why-l">${ex.map(x=>`<li>${tx(x)}</li>`).join('')}</ul>
-    <p class="note">על מה זה מבוסס: הכמויות בתיק, המחירים (${esc(Q.priceLabel||'')}${Q.updatedAt?', עודכנו '+esc(ago(Q.updatedAt)):''}) והשער. ${tx(cov)}</p>
+    <p class="note">על מה זה מבוסס: הכמויות בתיק, המחירים (${esc(pxLbl())}${Q.updatedAt?', עודכנו '+esc(ago(Q.updatedAt)):''}) והשער. ${tx(cov)}</p>
     <p class="note">זו תוצאה מתמטית של התרחיש שבחרת, לא תחזית ולא מודל סיכון: בפועל ניירות יורדים בשיעורים שונים ובזמנים שונים, וחלקם עולים.</p>`;
 }
 document.addEventListener('click',ev=>{
@@ -9872,7 +9876,7 @@ function renderState(){
   const keys={week:stateKey(DY,7),month:stateKey(DY,30)}, top=stateTop(DY,acct); keys.peak=top?top.k:null;
   const avail={day:m.hasDay,week:!!keys.week,month:!!keys.month,peak:!!keys.peak}; if(!avail[SPER])SPER='day';
   setH(per,[['day','<span class="sp-l">יום המסחר האחרון</span><span class="sp-s">יום אחרון</span>'],['week','שבוע'],['month','חודש'],['peak','מהשיא']].map(([k,l])=>`<button type="button" class="chip" data-sper="${k}" aria-pressed="${k===SPER}"${avail[k]?'':' disabled title="אין נקודת השוואה שמורה לתקופה הזו"'}>${l}</button>`).join(''));
-  const ageH=Q.updatedAt?(Date.now()-new Date(Q.updatedAt))/36e5:null, live=/מסחר חי/.test(Q.priceLabel||'')&&ageH!=null&&ageH<2;
+  const ageH=Q.updatedAt?(Date.now()-new Date(Q.updatedAt))/36e5:null, live=/מסחר חי/.test(Q.priceLabel||'')&&ageH!=null&&ageH<0.5;   /* 18.12 (T-27): half an hour, not two */
   $('stateWhen').textContent=Q.updatedAt?freshTxt():'';
   const warn=!live&&ageH!=null&&ageH>=2?`<p class="dup" role="status">המחירים מ-${dmy(Q.updatedAt)} ${hm(Q.updatedAt)} (${ago(Q.updatedAt)}). מה שמוצג כאן נכון למועד הזה, לא לעכשיו.</p>`:'';
   const W=whyMove(m,Q,P,R), PM=SPER==='day'?null:periodMove(m,DY,keys[SPER],usd,depNow);
@@ -11466,7 +11470,7 @@ function anaFacts(){
   if(!P||!Q||!Q.prices||!Q.usdIls)return {empty:'loading'};
   if(!((P.positions||[]).length||(P.cash||[]).length))return {empty:'nopf'};
   const m=mAllNow(), R=S.rules||{}, tg=S.targets||{}, tsum=Object.values(tg).reduce((s,x)=>s+(+x||0),0), A=alertsOf(m);
-  const ageH=Q.updatedAt?(Date.now()-new Date(Q.updatedAt))/36e5:null, live=/מסחר חי/.test(Q.priceLabel||'')&&ageH!=null&&ageH<2;
+  const ageH=Q.updatedAt?(Date.now()-new Date(Q.updatedAt))/36e5:null, live=/מסחר חי/.test(Q.priceLabel||'')&&ageH!=null&&ageH<0.5;   /* 18.12 (T-27): half an hour, not two */
   const staleSyms=Object.keys(Q.stale||{}).filter(k=>m.pos.some(p=>p.sym===k)&&!/^הערכה/.test(Q.stale[k])), noPx=[...new Set((P.positions||[]).filter(p=>(Q.prices||{})[p.sym]==null).map(p=>p.sym))];
   const funds=m.pos.filter(p=>isF(p.sym)), stocks=m.pos.filter(p=>!isF(p.sym)), top3=m.pos.slice(0,3), top3w=top3.reduce((t,p)=>t+p.w,0);
   const groups=Object.keys(GROUPS).map(k=>{const g=m.groups[k],t=+tg[k]||0,d=g.w-t;
@@ -11753,7 +11757,7 @@ const anaSec=(n,t,b)=>`<section class="ana-sec"><h4>${n?n+'. ':''}${t}</h4>${b}<
 const ANA_AV='';
 const anaHead=(t,sub,tag)=>`<header class="ana-ch"><h3>${t}</h3>${tag||''}${sub?`<span class="sub">${sub}</span>`:''}</header>`;
 const anaWait=t=>`<div class="ana-wait"><i aria-hidden="true"></i><span>${t}</span><button type="button" class="btn sm" data-ana="stop">עצור</button></div>`;
-const anaWhen=F=>`נכון ל-${dmy(F.at)} ${hm(F.at)} · מחירים: ${esc(Q.priceLabel||'')}${Q.updatedAt?' (עודכנו '+esc(ago(Q.updatedAt))+')':''} · דולר ${Q.usdIls.toFixed(3)}`;
+const anaWhen=F=>`נכון ל-${dmy(F.at)} ${hm(F.at)} · מחירים: ${esc(pxLbl())}${Q.updatedAt?' (עודכנו '+esc(ago(Q.updatedAt))+')':''} · דולר ${Q.usdIls.toFixed(3)}`;
 const anaTag=F=>F.live?'<span class="ana-tag ok">מסחר חי</span>':F.ageH!=null&&!pxLate()?`<span class="ana-tag">${esc(String(Q.priceLabel||'מחיר אחרון').split(',')[0])}</span>`:'<span class="ana-tag warn">מחירים ישנים</span>';
 function anaReportHtml(F,issues,det,st){
   const m=F.m, ai=st.ai||{}, R=F.R, cashW=m.total?m.cash/m.total*100:0;
@@ -22369,6 +22373,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-18.31',at:'2026-12-18',k:'fix',t:'"מסחר חי" רק כשהמחירים טריים',d:'מחירים בני יותר מחצי שעה כבר לא נקראים "מסחר חי". במקום זה כתוב בני כמה הם, למשל "מחירים מלפני 49 דק׳".',go:'hold'},
   {v:'2026-12-18.30',at:'2026-12-18',k:'fix',t:'חשבון חדש רואה את המצב האמיתי',d:'"הכללים שלך" מסומן כבוצע רק כשקבעת או אישרת אותם. בלי תיק, מצב ופיזור אומרים "עוד אין כאן תיק" עם כפתור להוספה. מי שעוד לא פתח את "מה חדש" רואה רק את עדכוני השבוע.',go:'mine'},
   {v:'2026-12-18.29',at:'2026-12-18',k:'add',t:'במחיקת חשבון: "למה?" אחד, לא חובה',d:'מי שמוחק את החשבון יכול לבחור סיבה אחת מרשימה קצרה. נספרת רק הסיבה, בלי שם.',go:'pfedit'},
   {v:'2026-12-18.28',at:'2026-12-18',k:'change',t:'איורים חדשים לענפים במחקר שוק',d:'כל ענף קיבל ציור שקט ובוגר: מבנה אחד לבן על קו קרקע, צללית רכה מאחור ונגיעת צבע אחת של הענף. בלי קווים מתפתלים ונקודות, והציור לא נכנס מאחורי השם. גם בדף של הענף עצמו.',go:'srch'},

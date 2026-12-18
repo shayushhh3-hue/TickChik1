@@ -5921,3 +5921,15 @@ test('18.12 (the court, T-26): a new account sees the truth: the rules step not 
     assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close()}
 });
+
+test('18.12 (the court, T-27): prices over half an hour old are not called "מסחר חי"; they say how old they are',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const Q0=store.getDoc('quotes/latest').data; t.after(()=>store.setDoc('quotes/latest',Q0,{silent:true}));
+  store.setDoc('quotes/latest',{...Q0,updatedAt:new Date(Date.now()-49*60e3).toISOString(),attemptAt:new Date(Date.now()-49*60e3).toISOString()},{silent:true});
+  const {ctx,pg}=await open(390);
+  try{await pg.waitForTimeout(2000);
+    const h=await pg.evaluate(()=>document.body.innerText.replace(/\s+/g,' '));
+    {const m=h.match(/.{0,60}מסחר חי.{0,60}/g); assert.equal(m,null,'not live: '+(m||[]).join(' | '))} assert.match(h,/מחירים מלפני 49 דק׳/);
+    assert.deepEqual(pg.errs,[]);
+  }finally{await ctx.close()}
+});
