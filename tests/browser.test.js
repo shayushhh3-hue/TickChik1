@@ -4179,6 +4179,13 @@ test('17.11 "מחקר שוק" (the owner: the market screener): quick lists, wha
     r=await pg.evaluate(()=>({g:[...document.querySelectorAll('#sqRes .scr-g')].map(g=>[g.querySelector('h3').textContent,[...g.querySelectorAll('.sit')].map(x=>x.dataset.open)]),list:!!document.querySelector('#sqRes .scr-ls'),all:!!document.querySelector('#sqRes [data-scrall]')}));
     assert.equal(r.g[0][0],'שלך בענף'); assert.ok(r.g[0][1].includes('NVDA')&&r.g[0][1].includes('MSFT'),'the held first: '+r.g[0][1]); assert.ok(r.g[1][1].length>0&&r.g[1][1].length<=5&&!r.g[1][1].includes('NVDA'),'five more of the largest: '+r.g[1][1]);
     assert.equal(r.g[2][0],'זזו היום'); assert.ok(r.g[2][1].length>0&&r.g[2][1].length<=6,'the day\'s moves: '+JSON.stringify(r.g)); assert.ok(!r.list&&r.all,'no long list until asked');
+    // 18.12 (the owner: "חיפוש רק בתוך הקטגוריה"): the category's own box searches it alone; the main box steps aside
+    assert.equal(await pg.evaluate(()=>getComputedStyle(document.getElementById('srchBox')).display),'none','the main search is on the first page only');
+    await pg.fill('#scrQ','micro'); await pg.waitForTimeout(300);
+    r=await pg.evaluate(()=>({rows:[...document.querySelectorAll('#scrQRes .sit')].map(x=>x.dataset.open),body:document.getElementById('scrBody').hidden,focus:document.activeElement.id}));
+    assert.ok(r.rows.includes('MSFT')&&r.rows.includes('MU'),r.rows.join(',')); assert.ok(r.body,'the groups wait while searching'); assert.equal(r.focus,'scrQ','typing keeps the box');
+    await pg.fill('#scrQ','JPM'); await pg.waitForTimeout(300); assert.equal(await pg.evaluate(()=>document.querySelectorAll('#scrQRes .sit').length),0,'a bank is not in technology');
+    await pg.fill('#scrQ',''); await pg.waitForTimeout(300); assert.equal(await pg.evaluate(()=>document.getElementById('scrBody').hidden),false,'cleared: the groups again');
     await pg.click('#sqRes [data-scrall]'); await pg.waitForTimeout(300);
     r=await pg.evaluate(()=>{const b=document.getElementById('sqRes'), T=x=>String(x||'').replace(/\s+/g,' ').trim(); return {lh:T(b.querySelector('.scr-lh').innerText),rows:[...b.querySelectorAll('.scr-ls .sit')].map(x=>x.dataset.open),held:[...b.querySelectorAll('.scr-ls .sit')].filter(x=>x.querySelector('.scr-tg')).map(x=>x.dataset.open),st:history.state}});
     assert.match(r.lh,/^מחקר שוק טכנולוגיה [\d,]+ חברות$/); assert.equal(r.rows.length,50,'fifty at a time'); assert.equal(r.rows[0],'NVDA','the largest first'); assert.ok(r.held.includes('NVDA')&&r.held.includes('MSFT'),'the held marked'); assert.equal(r.st.cat,'tech');
