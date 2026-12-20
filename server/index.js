@@ -37,6 +37,7 @@ import {selfCheckNote} from './pxwatch.js';
 import {healthCheck} from './health.js';
 import {vapid, devices, addDevice, dropDevice, pushTo, putDevices} from './push.js';
 import {totpMatch, newSecret, otpUri, newBackupCodes, codeHash} from './totp.js';
+import {communityRoutes} from './community.js';
 import {adminSchema, audit, authEvent, touch, backfillActive, can as canMc} from './admin/core.js';
 import {adminRoutes} from './admin/routes.js';
 import {reqMeter, startOps} from './admin/ops.js';
@@ -691,6 +692,9 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
 
   // the owner can run a scheduled job now (setup checks, or after a missed run)
   app.post('/api/jobs/:name',needP('system'),(req,res)=>{const j=app.locals.jobs; if(!j)return res.status(503).json({error:{code:'upstream_error',message:'jobs are off'}}); if(!j.run(req.params.name))return res.status(404).json({error:{code:'not_found',message:'no such job'}}); res.json({ok:true,queued:req.params.name})});
+
+  // 20.12: the community (server/community.js)
+  communityRoutes(app,{store,needUser,log});
 
   // 1.11: TikChik Management Center (/admin and /api/admin/*), its permissions checked on the server
   adminRoutes(app,{store,pageFile:path.join(ROOT,'page','live.html'),adminFile:path.join(ROOT,'page','admin.html'),setRole:(id,role)=>store.setRole(id,role),mayTouch,coOwner,dataDir,dbFile:env.DB_FILE||path.join(dataDir,'tikchik.sqlite'),persist:PERSIST,push:pushTo,log});

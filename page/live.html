@@ -4172,7 +4172,7 @@ body.home-clean[data-page="overview"] .ovsw-w{position:relative;z-index:0;margin
 body.home-clean[data-page="overview"] .ovsw-w::before{content:"";position:absolute;inset:-108px 0 0;z-index:-1;border-radius:20px;background:var(--blue-soft);box-shadow:var(--lift)}   /* 108px: the band's height */
 body.home-clean[data-page="overview"] .ovsw-a:not([hidden]){display:grid}
 .ovsw-n{left:-22px} .ovsw-p{right:-22px}   /* 18.12: at the middle of the card's side ("שהחץ יהיה באמצע של הדף של שווי התיק") */
-@media (max-width:1199px){html body #tabsbar :is(#tab_overview,#tab_mine,#tab_news,#tab_search){display:none!important}}
+@media (max-width:1199px){html body #tabsbar :is(#tab_overview,#tab_mine,#tab_community,#tab_search){display:none!important}}
 .ovsw-a>span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent);box-shadow:0 2px 8px rgb(124 58 237 / .35)}
 .ovsw-a svg{width:18px;height:18px}
 .ovsw-a:focus-visible{outline:none} .ovsw-a:focus-visible>span{outline:3px solid var(--focus);outline-offset:2px}
@@ -5515,6 +5515,71 @@ html body.home-clean[data-page="overview"] .worth .wtop .kchips:not(.okmini) .st
   html body :is(.pghead .pg-ic,.sec-h:has(>#hMine,>#hWatch,>#hCal)>.sec-ic,#hAlT>.sec-ic,.ix-top-head .ix-logo):not(#_#_#_) svg{width:22px!important;height:22px!important;stroke:currentColor!important}
 }
 #hAlT>.sec-ic{vertical-align:middle;margin-inline-end:10px}
+/* 20.12 (the owner: "רשת חברתית ... שתראה בצורה הזאת", his picture): the community, in the site's own colours and tray of tabs.
+   A card is read as in the picture: the security, the claim, what was locked, who says it and what their record is */
+.cmu{display:flex;flex-direction:column;gap:14px;max-width:620px;width:100%;margin-inline:auto;min-width:0}
+.cmu h2,.cmu h3,.cmu p{margin:0} .cmu h3{font-size:17px;font-weight:700}
+.cmu svg.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cmu-top{display:flex;align-items:flex-start;gap:8px} .cmu-top>div{flex:1;min-width:0}
+html body .cmu-top h2:not(#_#_#_){font-size:30px!important;font-weight:700!important;line-height:1.15;letter-spacing:-.01em} .cmu-top p{color:var(--ink2);font-size:15px;margin-top:2px}
+.cmu-top p::after{content:"";display:block;width:56px;height:4px;border-radius:2px;margin-top:6px;background:var(--grad-mint)}
+.cmu-ib{position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);cursor:pointer}
+.cmu-ib.pri{background:var(--grad);color:var(--on-accent)}
+.cmu-ib.new::after{content:"";position:absolute;top:10px;inset-inline-end:11px;width:9px;height:9px;border-radius:50%;background:var(--crit-c);box-shadow:0 0 0 2px var(--accent-soft)}
+.cmu-bar{display:flex;align-items:center;gap:10px;min-height:44px} html body .cmu-bar h2:not(#_#_#_){flex:1;min-width:0;font-size:22px!important;font-weight:700!important;overflow-wrap:anywhere} .cmu h2:focus{outline:none}
+.cmu-sub{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cmu-lk{display:inline-flex;align-items:center;gap:8px;min-width:44px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--accent-ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.cmu-flt{flex-basis:100%;display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:16px;background:var(--surface);border:1px solid var(--line)} .cmu-flt[hidden]{display:none}
+.cmu .chips{gap:8px;border:0;border-radius:0;background:none;overflow:visible} html body .cmu .chips .chip{min-height:44px;padding-inline:14px;font-size:14px}
+.cmu-c{display:flex;flex-direction:column;padding:14px 16px 4px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);min-width:0}
+.cmu-a{display:flex;align-items:flex-start;gap:10px} .cmu-c>.cmu-a{display:grid;grid-template-columns:auto 1fr auto auto;gap:0 10px} .cmu-c>.cmu-a>*{grid-row:1} .cmu-c>.cmu-a>button.cmu-an{grid-column:2/-1} .cmu-c>.cmu-a>button.cmu-an b{padding-inline-end:140px} .cmu-c>.cmu-a>.cmu-p{grid-column:3;position:relative;margin-block-start:-4px;align-self:start} .cmu-c>.cmu-a>.cmu-an small{margin-top:5px} .cmu-c>.cmu-a>.cmu-m{grid-column:4} .cmu-a .lg{width:44px;height:44px;border-radius:50%;font-size:13px}
+.cmu-an{flex:1;min-width:0;min-height:44px;display:flex;flex-direction:column;align-items:flex-start;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:start} button.cmu-an{cursor:pointer}
+.cmu-an b{font-size:19px;font-weight:700;line-height:1.2} .cmu-an small{font-size:13px;color:var(--ink2);line-height:1.5}
+.cmu bdi{white-space:nowrap} .cmu .up{color:var(--gain)} .cmu .down{color:var(--loss)}
+.cmu-p{display:inline-flex;align-items:center;gap:5px;flex:none;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);font-size:13px;font-weight:600;white-space:nowrap} .cmu-p svg.ic{width:16px;height:16px;stroke-width:2.2}
+.cmu-p.bull{background:var(--ok-bg);color:var(--ok-ink)} .cmu-p.bear{background:var(--crit-bg);color:var(--crit-ink)}
+.cmu-m{position:relative;flex:none;margin-block-start:-6px;margin-inline-end:-10px} .cmu-m>summary{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--ink2);cursor:pointer;list-style:none} .cmu-m>summary::-webkit-details-marker{display:none}
+.cmu-m>div{position:absolute;z-index:5;top:44px;inset-inline-end:6px;width:210px;padding:6px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:0 12px 30px rgb(20 18 46 / .2)}
+.cmu-m>div span{display:block;padding:6px 10px 2px;font-size:12.5px;color:var(--muted)}
+.cmu-m>div button{display:block;width:100%;min-height:44px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:15px;text-align:start;cursor:pointer} .cmu-m>div button:hover{background:var(--sunk)}
+.cmu-tl{display:flex;align-items:flex-end;gap:12px;margin:10px 0 12px} .cmu-tl>h3{flex:1;min-width:0}
+.cmu-t{flex:1;min-width:0;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer} .cmu-t b,.cmu .cmu-tl>h3{display:block;font-size:20px;font-weight:700;line-height:1.35;overflow-wrap:anywhere;text-wrap:pretty}
+.cmu-t span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px;font-size:15px;line-height:1.5;color:var(--ink2);overflow-wrap:anywhere}
+.cmu-sp{flex:none;width:104px;height:44px;overflow:visible} .cmu-sp.big{display:block;width:100%;height:auto}
+.cmu-g{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.cmu-g>span{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:10px;background:var(--sunk);color:var(--ink);font-size:13px;line-height:1.4} .cmu-g svg.ic{width:16px;height:16px;color:var(--accent-ink)}
+.cmu-g>.ok{background:var(--ok-bg);color:var(--ok-ink)} .cmu-g>.no{background:var(--crit-bg);color:var(--crit-ink)} .cmu-g>:is(.ok,.no) svg.ic{color:inherit} .cmu-g>.md{background:var(--accent-soft);color:var(--accent-ink)} .cmu-g>.wt{background:var(--warn-bg);color:var(--warn)}
+.cmu-w{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)} .cmu-w.o{border:0;padding:0} .cmu-w.in{border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.cmu-av{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:var(--c1);color:#fff;font-size:19px;font-weight:700} .cmu-av.k2{background:var(--c2t)} .cmu-av.k3{background:var(--c3t)} .cmu-av.k4{background:var(--c4)} .cmu-av.s{width:32px;height:32px;font-size:14px}
+.cmu-wn{flex:1;min-width:0;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:start} button.cmu-wn{cursor:pointer} .cmu-wn b{display:flex;align-items:center;gap:5px;font-size:16px;font-weight:600;line-height:1.35;overflow-wrap:anywhere} .cmu-wn small{display:block;font-size:13px;color:var(--ink2);line-height:1.4}
+.cmu-v{width:17px;height:17px;flex:none}
+.cmu-fo{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--accent);background:none;color:var(--accent-ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer} .cmu-fo svg.ic{width:18px;height:18px} .cmu-fo[aria-pressed="true"]{background:var(--accent-soft);border-color:transparent}
+.cmu-ft{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line);margin-inline:-8px}
+.cmu-ft button{display:inline-flex;align-items:center;gap:6px;min-width:48px;min-height:48px;padding:0 8px;border:0;background:none;color:var(--ink2);font:inherit;font-size:14px;font-weight:600;cursor:pointer} .cmu-ft button:last-child{margin-inline-start:auto}
+.cmu-ft button[aria-pressed="true"]{color:var(--accent-ink)} .cmu-ft button[data-cmdo^="like"][aria-pressed="true"] svg.ic{color:var(--crit-c)} .cmu-ft button[aria-pressed="true"] svg.ic{fill:currentColor}
+.cmu-n{font-size:13px;line-height:1.5;color:var(--muted)} .cmu-n.c{text-align:center} .cmu-n.l{font-size:15px}
+.cmu-e{display:flex;flex-direction:column;align-items:center;gap:12px;padding:28px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);text-align:center} .cmu-e b{font-size:18px} .cmu-e p{color:var(--ink2);font-size:15px;line-height:1.5}
+.cmu .btn{min-height:44px;font-size:15px} .cmu .btn.w{width:100%;min-height:48px;font-size:16px} .cmu-br{display:flex;flex-wrap:wrap;gap:8px}
+.cmu-pk{display:flex;flex-wrap:wrap;justify-content:center;gap:8px} .cmu-pk button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding-block:4px;padding-inline:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer} .cmu-pk button>span:last-child{font-size:15px;font-weight:600} .cmu-pk button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)} .cmu-pk .lg{border-radius:50%}
+.cmu-b{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);min-width:0}
+.cmu-tx{font-size:16px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere} .cmu-c>.cmu-tx{margin-bottom:12px}
+.cmu-ms{display:flex;gap:8px} .cmu-ms div{flex:1;padding:10px 8px;border-radius:12px;background:var(--accent-soft);text-align:center;min-width:0} .cmu-ms b{display:block;font-size:18px;font-weight:700} .cmu-ms small{display:block;font-size:12.5px;color:var(--ink2);line-height:1.35}
+.cmu-cm{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)} .cmu-cm.r{margin-inline-start:26px} .cmu-cm>div{flex:1;min-width:0} .cmu-cm b{font-size:14.5px} .cmu-cm small{font-size:12.5px;color:var(--muted)} .cmu-cm p{margin-top:2px;font-size:15px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+.cmu-cm .cmu-lk{font-size:13px;padding-inline:0;margin-inline-end:14px} .cmu-tag{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);font-size:12px;font-weight:600}
+.cmu-f{display:flex;flex-direction:column;gap:16px} .cmu-f label,.cmu-f legend,.cmu-fl{font-size:15px;font-weight:600;padding:0;margin:0 0 6px;display:block} .cmu-f fieldset{border:0;margin:0;padding:0;min-width:0} .cmu-f .opt{font-weight:400;color:var(--muted)} .cmu-f.re{gap:8px;margin-top:8px}
+.cmu-f :is(input[type=text],input[type=search],textarea){width:100%;box-sizing:border-box;min-height:48px;padding:10px 12px;border:1px solid var(--field-line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;direction:rtl;text-align:start} .cmu-f textarea{min-height:120px} .cmu-f.re textarea{min-height:76px}
+html body .cmu-f label.cmu-ck{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;min-height:44px;margin:0;font-weight:400;line-height:1.5} .cmu-ck input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--accent)}
+.cmu-ru{font-size:14.5px;line-height:1.6;color:var(--ink2)} .cmu-ru b{color:var(--ink)}
+.cmu-hit{list-style:none;margin:6px 0 0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)} .cmu-hit li+li{border-top:1px solid var(--line)} .cmu-hit button{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 12px;border:0;background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer} .cmu-hit button:hover{background:var(--sunk)} .cmu-hit small{display:block;color:var(--ink2);font-size:13px} .cmu-hit b{font-size:15px}
+.cmu-lock{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:var(--accent-soft);font-size:14.5px;line-height:1.5} .cmu-lock svg.ic{color:var(--accent-ink)}
+.cmu-err{color:var(--crit-ink);font-size:15px;font-weight:600} .cmu-err:empty{display:none}
+.cmu-md{height:12px;margin:10px 0 6px;border-radius:6px;overflow:hidden;display:flex} .cmu-md i{display:block;background:var(--bar-up)} .cmu-md i+i{flex:1;background:var(--bar-down)} .cmu-mdl{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.cmu-th{width:100%;border-collapse:collapse;font-size:14px} .cmu-th :is(th,td){padding:6px 4px;text-align:start;border-top:1px solid var(--line);vertical-align:middle} .cmu-th thead th{border-top:0;font-size:12.5px;font-weight:600;color:var(--muted)} .cmu-th td button{min-width:44px;min-height:44px;text-align:start;padding:0;border:0;background:none;color:var(--accent-ink);font:inherit;font-weight:600;cursor:pointer}
+.cmu-ul{list-style:none;margin:0;padding:0} .cmu-ul li{padding:10px 0;font-size:15px;line-height:1.45} .cmu-ul li+li{border-top:1px solid var(--line)} .cmu-ul li>.n{color:var(--muted)}
+.cmu-ul.bt li{padding:0} .cmu-ul button{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer} .cmu-ul small{display:block;color:var(--muted);font-size:13px} .cmu-ul .f b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-inline-end:6px;vertical-align:middle}
+.cmu :is(button,summary,input,textarea):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (max-width:759px){html body .cmu>.rt-tabs:not(#_#_#_) [role="tab"]{flex:1 1 auto!important;padding-inline:6px!important}}
+@media (max-width:359px){.cmu-c{padding-inline:12px} .cmu-sp:not(.big){width:80px} .cmu-an b{font-size:17px}}
 /* 7.12 (the owner: "במחקר - השוואה ודירוג ... נראה ממש מיושן ולא נגיש ובלי עיצוב טוב, וגם הלשוניות"): the comparison in three
    cards in the order read, the chosen as lavender tiles, the portfolio's securities as one row of "+" buttons and the period as
    one segmented control (they were 16 pills alike, the period in two lines, grey tags on a computer); the table's groups once
@@ -5725,6 +5790,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
     <button type="button" id="tab_reports" data-tab="reports"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/></svg><span>דוחות</span></button>
     <button type="button" id="tab_journal" data-tab="journal" hidden><span>יומן ההשקעות</span></button>
     <button type="button" id="tab_ratings" data-tab="ratings"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span>דירוג</span></button>
+    <button type="button" id="tab_community" data-tab="community"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 19.5c0-3.6 2.9-5.5 6.5-5.5s6.5 1.9 6.5 5.5z" fill="currentColor" fill-opacity=".2" stroke="none"/><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19.5c0-3.6 2.9-5.5 6.5-5.5s6.5 1.9 6.5 5.5zM15.5 4.9a3.5 3.5 0 0 1 0 6.2M18 14.6c2.2.8 3.5 2.5 3.5 4.9"/></svg><span>קהילה</span></button>
     <button type="button" id="tab_watch" data-tab="watch"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>מניות במעקב</span></button>
     <button type="button" id="tab_compare" data-tab="compare" hidden><span>השוואה</span></button>
     <button type="button" id="tab_risk" data-tab="risk"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16v.5"/></svg><span>בקרה וסיכון</span></button>
@@ -6513,6 +6579,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
       <div class="cmp" id="cmpBox"></div>
     </section>
   </div>
+  <div class="pane" data-pane="community" hidden><section class="cmu" id="cmuBox" aria-labelledby="hCmu"></section></div>
   <div class="pane" data-pane="watch" hidden>
     <section aria-labelledby="hWatch">
       <div class="row tc-band"><svg class="band-art" viewBox="0 0 360 100" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false"><path d="M312 70h8M316 66v8" stroke="var(--mint)" stroke-width="2.5" stroke-linecap="round"/><circle cx="332" cy="52" r="2" fill="var(--v2)"/><rect x="22" y="60" width="24" height="24" rx="7" fill="var(--v1)"/><rect x="58" y="60" width="24" height="24" rx="7" fill="var(--v1)"/><rect x="44" y="66" width="16" height="12" rx="4" fill="var(--v2)"/><circle cx="34" cy="84" r="13" fill="var(--v1)"/><circle cx="70" cy="84" r="13" fill="var(--v1)"/><circle cx="34" cy="84" r="8" fill="var(--mint)"/><circle cx="70" cy="84" r="8" fill="var(--mint)"/><circle cx="31" cy="81" r="2.5" fill="var(--surface)"/><circle cx="67" cy="81" r="2.5" fill="var(--surface)"/><rect x="104" y="52" width="92" height="46" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><polygon points="184.0,58.8 185.4,62.1 188.9,62.4 186.2,64.7 187.1,68.2 184.0,66.3 180.9,68.2 181.8,64.7 179.1,62.4 182.6,62.1" fill="var(--warn-c)" stroke="var(--warn-c)" stroke-width="1.4" stroke-linejoin="round"/><rect x="124" y="62" width="50" height="4" rx="2" fill="var(--v2)"/><polygon points="184.0,70.8 185.4,74.1 188.9,74.4 186.2,76.7 187.1,80.2 184.0,78.3 180.9,80.2 181.8,76.7 179.1,74.4 182.6,74.1" fill="var(--warn-c)" stroke="var(--warn-c)" stroke-width="1.4" stroke-linejoin="round"/><rect x="134" y="74" width="40" height="4" rx="2" fill="var(--v2)"/><polygon points="184.0,82.8 185.4,86.1 188.9,86.4 186.2,88.7 187.1,92.2 184.0,90.3 180.9,92.2 181.8,88.7 179.1,86.4 182.6,86.1" fill="none" stroke="var(--warn-c)" stroke-width="1.4" stroke-linejoin="round"/><rect x="128" y="86" width="46" height="4" rx="2" fill="var(--line)"/><path d="M232 60h50a6 6 0 0 1 6 6v24a6 6 0 0 1 -6 6h-50l-14-18Z" fill="var(--surface)" stroke="var(--v1)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="230" cy="78" r="3" fill="var(--v1)"/><path d="M244 88l10-9 8 5 14-14M268 70h8v8" fill="none" stroke="var(--mint)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><h1 id="hWatch">מניות במעקב</h1><span class="sub" id="candFresh"></span></div>
@@ -7058,7 +7125,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
     <button type="button" data-bb="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor" fill-opacity=".2" stroke="none"/><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="bbl">בית</span></button>
     <button type="button" data-bb="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z" fill="currentColor" fill-opacity=".2" stroke="none"/><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M14.5 1.8v7.7h7.7a7.7 7.7 0 0 0-7.7-7.7z" fill="currentColor" stroke="none"/></svg><span class="bbl">תיק</span></button>
     <button type="button" data-bb="search" class="bb-fab"><span class="fab-c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="currentColor" fill-opacity=".2" stroke="none"/><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-3.8-3.8"/></svg></span><span class="bbl">מחקר</span></button>
-    <button type="button" data-bb="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z" fill="currentColor" fill-opacity=".2" stroke="none"/><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span class="bbl">חדשות</span></button>
+    <button type="button" data-bb="community"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 19.5c0-3.6 2.9-5.5 6.5-5.5s6.5 1.9 6.5 5.5z" fill="currentColor" fill-opacity=".2" stroke="none"/><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19.5c0-3.6 2.9-5.5 6.5-5.5s6.5 1.9 6.5 5.5zM15.5 4.9a3.5 3.5 0 0 1 0 6.2M18 14.6c2.2.8 3.5 2.5 3.5 4.9"/></svg><span class="bbl">קהילה</span></button>
     <button type="button" data-bb="more" aria-expanded="false" aria-controls="tabsbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="bbl">תפריט</span></button>
   </nav>
 </div>
@@ -10974,6 +11041,7 @@ function renderPrivacy(){
   if(window.__tc&&!LOCAL){ // the site: a server on Railway, Claude through the owner's key, e-mail only when set up
     R.push(['איפה',MGR()?'בבסיס הנתונים של האתר, על שרת ב-Railway (שירות אחסון בענן). כל לילה נשמר עותק בשרת, ואם הגדרת מייל והפעלת את העותק במייל, עותק של הנתונים שלך נשלח גם אליך.':'באזור פרטי שלך בבסיס הנתונים של האתר, על שרת ב-Railway (שירות אחסון בענן) שבעל האתר מנהל. כל לילה נשמר עותק בשרת.']);
     R.push(['מי רואה',MGR()?'רק אתה. כל שותף רואה רק את התיק של עצמו, ומקבל מהשרת מחירים ונתוני אנליסטים רק לניירות שלו. רשימות המעקב של השותפים לא מוצגות לך.':'רק אתה. שותפים אחרים לא רואים את התיק שלך ולא את רשימת הניירות שלך.']);
+    R.push(['הקהילה','רק אם בחרת כינוי. הכינוי, מה שכתבת ותוצאות התזות שלך מוצגים לכל המשתמשים באתר. השם, המייל, התיק והסכומים לא מוצגים, ו"מחזיק בנכס" הוא מה שסימנת בעצמך. מחיקת החשבון מוחקת גם את מה שכתבת בקהילה.']);
     if(!MGR())R.push(['מה בעל האתר רואה','במרכז הניהול: את השם והמייל שלך, באילו ימים נכנסת, כמה פניות לצ׳יקו שלחת (בלי התוכן), אם יש לך תיק ומתי עודכן (בלי מה שבו), ופניות תמיכה שפתחת, במלואן. מנהל עם הרשאה מיוחדת רואה גם את 50 הכניסות האחרונות לחשבון, עם חלק מכתובת ה-IP וסוג הדפדפן, וכל צפייה כזו נרשמת. את התיק ואת רשימת הניירות שלך הוא לא רואה. כמי שמנהל את השרת, יש לו גישה טכנית לבסיס הנתונים ולגיבויים.']);
     R.push(['מה נשלח לשירות הבינה המלאכותית','צ׳יקו נעזר בשירות בינה מלאכותית חיצוני. הבקשות עוברות דרך השרת של האתר, עם מפתח ה-API של '+(MGR()?'האתר (שלך)':'בעל האתר')+'. כשאתה מעלה קובץ או מדביק טקסט של דוח: הדף מוחק קודם מהטקסט ת״ז, מספרי חשבון, לקוח ותיק, כתובות, מיילים, טלפונים ואת השם שלך (ליד "שם הלקוח" או "לכבוד", או כמו שכתבת בפרופיל), ורק אז שולח. המחיקה אוטומטית, ופרט שכתוב בצורה לא רגילה עלול לעבור. צילומי מסך ועמודים סרוקים נשלחים כתמונה, כמו שהם, ומהם אי אפשר למחוק: כדאי לחתוך מהם את השם ומספר החשבון לפני ההעלאה. '+'כשאתה מבקש מצ׳יקו (עוזר התיק) ניסוח, סיכום או תשובה: סיכום מחושב של התיק (סכומים, משקלים, קבוצות, הכללים, היעדים, התוכנית והמדיניות שכתבת) נשלח לשירות הבינה המלאכותית, בלי השם שלך ובלי פרטי חשבון; סוג המשקיע, ההיכרות עם השוק, המטרה והאופק שבחרת כלולים בסיכום, וגם הגיל, המצב המשפחתי, מספר הילדים, התעסוקה והמדינה אם מילאת אותם (בלי תאריך הלידה ובלי העיר). משיכות והפקדות צפויות נכללות רק אם סימנת זאת, ורק התאריך והסכום, בלי מה שכתבת עליהן. כשאתה מבקש מצ׳יקו להסביר נייר: פרטי הנייר, נתוני האנליסטים והדוחות שלו והמקום שלו בתיק. כשהדף מוצג בשפה אחרת מעברית: הטקסטים שעל המסך נשלחים לתרגום, בלי מספרים, בלי סכומים, בלי סימולים ובלי השם שלך. המייל והטלפון לא נשלחים לעולם. הקלדה ידנית והניתוח המחושב לא שולחים דבר.'+(MGR()?' המשימות המתוזמנות בשרת (הודעת הבוקר, הדוחות וההתראות) מחשבות מהנתונים שלך בשרת עצמו, בלי שירות חיצוני.':'')]);
     R.push(['הודעות',MGR()?'מיילים אוטומטיים נשלחים רק אם שליחת מייל (Resend) מוגדרת באתר, ורק מה שהפעלת ב"מיילים" (בהגדרות, תחת "ההתראות והצלילים שלי"): הודעת הבוקר, הדוחות וגיבוי לילי של הנתונים שלך. הודעה כשמישהו נרשם נשלחת כשהמייל מוגדר. בלי מייל לא נשלח דבר, והלוג של השרת לא שומר את התוכן. תזכורת ההפקדה מופיעה גם בדף ביום שבחרת.':'מיילים נשלחים אליך רק אם שליחת מייל מוגדרת באתר, ורק מה שהפעלת בהגדרות (למשל הודעת בוקר או התראות מחיר). לא נשלח SMS. תזכורת ההפקדה מופיעה בדף ביום שבחרת.']);
@@ -18538,19 +18606,19 @@ function srchDb(){
 }
 window.__srch={find:q=>findSyms(q),load:loadSymDb,open:openSec};
 
-const TABS=['overview','alerts','mix','search','fit','plan','forecast','pots','history','reports','ratings','watch','news','risk','state','settings','mine','calendar','journal','compare'];
+const TABS=['overview','alerts','mix','search','fit','plan','forecast','pots','history','reports','ratings','watch','news','risk','state','settings','mine','calendar','journal','compare','community'];
 // 2.12 (the owner: "5 יעדים, חדשות בסרגל"): five places, every screen in one of them
-const NAVG={overview:['overview','state'],alerts:['alerts'],mine:['mine','mix','risk','history','reports','journal'],plan:['plan','forecast','pots'],news:['news'],search:['search','watch','ratings','compare','calendar'],settings:['settings']};
+const NAVG={overview:['overview','state'],alerts:['alerts'],mine:['mine','mix','risk','history','reports','journal'],plan:['plan','forecast','pots'],news:['news'],community:['community'],search:['search','watch','ratings','compare','calendar'],settings:['settings']};
 const HFAM=['history','reports','journal'];
 const NAVROW={mine:t=>HFAM.includes(t)&&!PHONE.matches?['mine','mix','risk','history','reports','journal']:['mine','mix','risk','history']};   // דוחות and יומן show beside מבט לאחור only
 const SUBL={overview:'סקירה',mine:'אחזקות',mix:'פיזור',calendar:'לוח מסחר',journal:'יומן ההשקעות',compare:'השוואה',news:'חדשות',plan:'מה לעשות בהפקדה הבאה',forecast:'יעד ותרחישים',pots:'חסכונות לפי מטרה',risk:'בקרה וסיכון',state:'מה קורה בתיק',search:'מחקר שוק',fit:'מניות במעקב',ratings:'דירוג',watch:'מניות במעקב',history:'מבט לאחור',reports:'דוחות'};
-const HEADL={alerts:'התראות',mix:'פיזור',news:'חדשות',search:'מחקר שוק',watch:'מניות במעקב',plan:'תוכנית ויעד',history:'מבט לאחור',settings:'הגדרות'};
+const HEADL={alerts:'התראות',community:'קהילה',mix:'פיזור',news:'חדשות',search:'מחקר שוק',watch:'מניות במעקב',plan:'תוכנית ויעד',history:'מבט לאחור',settings:'הגדרות'};
 const navGroup=t=>{for(const g in NAVG)if(NAVG[g].includes(t))return g;return t};
 // 18.12 (the owner: "דוחות ולוח מסחר ... תכניס לתוך תוכן העניינים"): two parts with a line of their own in the menu
 const NAVSOLO=['reports','calendar'];
 function navBoot(){for(const g in NAVG){const hb=$('tab_'+g);if(hb&&HEADL[g]){const sp=hb.querySelector('span');if(sp)sp.textContent=HEADL[g]}
   for(const t of NAVG[g].slice(1)){const b=$('tab_'+t);if(b)b.hidden=!NAVSOLO.includes(t)}}
-  try{const box=$('tab_overview').parentElement;for(const g of ['overview','mine','reports','plan','news','search','calendar','settings']){const hb=$('tab_'+g);if(hb)box.appendChild(hb)}}catch(e){}}
+  try{const box=$('tab_overview').parentElement;for(const g of ['overview','mine','reports','plan','news','community','search','calendar','settings']){const hb=$('tab_'+g);if(hb)box.appendChild(hb)}}catch(e){}}
 // the arrow to the next screen (d 1, on the left) or to the one before (-1), with the home's marks (#ovSwN, #ovSwP); at: its attributes, cls: more classes
 function pgArr(d,at,cls=''){return `<button type="button" class="ovsw-a ovsw-${d>0?'n':'p'}${cls}" ${at}><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${d>0?'M15 6l-6 6 6 6':'M9 6l6 6-6 6'}"/></svg></span></button>`}
 // 20.12: the drawings over research's five names (.pane.reshd, on the phone), and the tab that slides from the screen left to the one opened
@@ -18664,25 +18732,25 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 let NAVQ=null, NAV_ON=false;
 try{history.scrollRestoration='manual'}catch(e){}
 // 15.12 (the audit, P2-5): a security's page has an address of its own (#sec-NVDA): a reload stays on it, and it can be sent
-function navUrl(st){const t=st&&st.sec?'sec-'+encodeURIComponent(st.sec):(st&&st.tab)||'overview'; return location.pathname+location.search+(t==='overview'?'':'#'+t)}
+function navUrl(st){const t=st&&st.cm&&st.cm.startsWith('post:')?'cm-'+st.cm.slice(5):st&&st.sec?'sec-'+encodeURIComponent(st.sec):(st&&st.tab)||'overview'; return location.pathname+location.search+(t==='overview'?'':'#'+t)}
 const navHashSec=()=>{try{const m=/^#sec-(.{1,40})$/.exec(location.hash||''), k=m?decodeURIComponent(m[1]):''; return /^[\w.:^=\-]{1,24}$/.test(k)?k:''}catch(e){return ''}};
 function navWant(x,y0){if(!NAV_ON)return; if(!NAVQ){NAVQ={y0:y0!=null?y0:window.scrollY}; Promise.resolve().then(navFlush)} Object.assign(NAVQ,x)}
 function navFlush(){const q=NAVQ; NAVQ=null; if(!q||!NAV_ON)return; try{const cur=history.state||{}, page=document.body.dataset.page||'overview';
-  const st={tab:page, sec:page==='search'&&SEC?SEC:null, cat:page==='search'&&!SEC&&SCR?SCR.k:null};
-  if((cur.tab||'overview')===st.tab&&(cur.sec||null)===st.sec&&(cur.cat||null)===st.cat)return;   // the same screen (opened again, a render)
+  const st={tab:page, sec:page==='search'&&SEC?SEC:null, cat:page==='search'&&!SEC&&SCR?SCR.k:null, cm:page==='community'&&CMU.v||null};
+  if((cur.tab||'overview')===st.tab&&(cur.sec||null)===st.sec&&(cur.cat||null)===st.cat&&(cur.cm||null)===st.cm)return;   // the same screen (opened again, a render)
   history.replaceState({...cur,y:q.y0},'',location.href);   // where the screen being left was scrolled
-  st.prev={tab:cur.tab||'overview',sec:cur.sec||null,cat:cur.cat||null}; if(!st.sec)delete st.sec; if(!st.cat)delete st.cat;
+  st.prev={tab:cur.tab||'overview',sec:cur.sec||null,cat:cur.cat||null}; if(!st.sec)delete st.sec; if(!st.cat)delete st.cat; if(!st.cm)delete st.cm;
   history.pushState(st,'',navUrl(st)); navTitle()}catch(e){}}
 // 11.11: the browser tab says the screen ("התראות · תיק צ׳יק", a security by its symbol), so the history's entries have names
 const NAV_T0=document.title||'תיק צ׳יק';
 function navTitle(){try{const t=document.body.dataset.page||'overview'; let l=''; if(t==='search'&&SEC){let it=null; try{it=itemOf(SEC)}catch(e){} l=(it&&(it.sym||it.name))||SEC} else if(t!=='overview')l=SUBL[t]||HEADL[t]||(((document.getElementById('tab_'+t)||{}).textContent)||'').trim(); document.title=l?l+' · תיק צ׳יק':NAV_T0}catch(e){}}
-function navHashTab(){const t=(location.hash||'').slice(1); return TABS.includes(t)?t:navHashSec()?'search':''}
+function navHashTab(){const t=(location.hash||'').slice(1); return TABS.includes(t)?t:navHashSec()?'search':cmuHash()?'community':''}
 // 18.12 (the court, T-54): a link or a typed address with #sec-X (a hash change has no state) opens that security too, not only on load
 window.addEventListener('popstate',e=>{const st=e.state||(navHashSec()?{sec:navHashSec()}:{}), t=st.sec?'search':(st.tab||navHashTab()||'overview'); NAVQ=null;
   try{setNav(false)}catch(x){}
   NAV_ON=false;
   try{if(st.sec){if(document.body.dataset.page!=='search')showTab('search'); if(st.sec!==SEC)openSec(st.sec,{fromHistory:true}); else try{srchRender()}catch(x){}}
-    else{const c=t==='search'&&st.cat?st.cat:null; if(c!==(SCR?SCR.k:null)){SCR=c?scrNew(c):null; if(!SEC&&document.body.dataset.page==='search')try{srchRender()}catch(x){}} if(SEC){SEC=null; try{srchRender()}catch(x){}} if(document.body.dataset.page!==t)showTab(t)}}catch(x){console.error(x)}
+    else{const c=t==='search'&&st.cat?st.cat:null; if(c!==(SCR?SCR.k:null)){SCR=c?scrNew(c):null; if(!SEC&&document.body.dataset.page==='search')try{srchRender()}catch(x){}} if(SEC){SEC=null; try{srchRender()}catch(x){}} const v=t==='community'?st.cm||cmuHash():CMU.v, mv=v!==CMU.v; CMU.v=v; if(document.body.dataset.page!==t)showTab(t); else if(mv)cmuShow(true)}}catch(x){console.error(x)}
   finally{NAV_ON=true} navTitle();
   const y=+st.y||0; requestAnimationFrame(()=>{try{window.scrollTo(0,y)}catch(x){}}); if(y)setTimeout(()=>{try{if(Math.abs(window.scrollY-y)>40)window.scrollTo(0,y)}catch(x){}},400)});
 // the security page's way out to the research landing (the research tab's own tap, the page's "back" when it has one): back
@@ -18710,6 +18778,7 @@ function nxIntro(){
   document.body.appendChild(el); EV.forEach(t=>addEventListener(t,end,true)); setTimeout(end,1150)}
 function showTab(t,user){const y0=window.scrollY;
   if(t==='news'&&document.body.dataset.page!=='news'&&!document.getElementById('introSplash'))try{nxIntro()}catch(e){}   // not over the entry's own
+  if(t==='community'&&user){const v=CMU.v; CMU.v=v&&document.body.dataset.page===t?v:''; if(CMU.v){cmuGo(''); return}}   // the tab's own tap, from inside, is the way back to the feed
   if(t==='search'&&user&&SEC&&document.body.dataset.page==='search'){closeSec(); return}
   if(t==='search'&&user&&!SEC&&SCR){if(document.body.dataset.page==='search'){scrClose(); return} SCR=null}   // 17.11: from a list, the tab's tap is the way to the landing   // 9.11: the tab's own tap, from the security page, is the way back to the landing
   if(t==='fit'){t='watch'; if(!FIT_HOLD)try{WV='all'; localStorage.setItem('tr_wv','all')}catch(e){}}   // 4.11: one screen for the watch list and the fit
@@ -18736,6 +18805,7 @@ function showTab(t,user){const y0=window.scrollY;
   if(t==='news'){try{const st=nxState(); if(NXPREV===null)NXPREV=st.lastSeen||''; renderNews(); clearTimeout(showTab.nxT); showTab.nxT=setTimeout(()=>{const st2=NEWSST=nxState(); st2.lastSeen=new Date().toISOString(); nxSave()},4000)}catch(e){}}
   if(t==='settings'){try{renderUse()}catch(e){} try{sysFill()}catch(e){} try{nwSetFill()}catch(e){}}
   if(t==='pots'){try{renderPots()}catch(e){}}
+  if(t==='community'){try{cmuShow()}catch(e){console.error(e)}}
   if(t==='journal'){try{renderJrn()}catch(e){console.error(e)} try{renderDna()}catch(e){console.error(e)}}
   if(t==='compare'){try{loadSymDb().then(()=>renderCmp()); renderCmp()}catch(e){console.error(e)}}
   if(t==='mine'&&window.__tcLib)setTimeout(()=>{libNeed('pdf');libNeed('xlsx')},1500);   // ready before a statement is picked
@@ -21719,7 +21789,7 @@ function setNav(o){const bar=$('tabsbar'),more=document.querySelector('#botbar [
   if(o){$('navtab').classList.remove('away');const sel=[...bar.querySelectorAll('[aria-current="page"]'),...bar.querySelectorAll('[data-tab]')].find(x=>x.getClientRects().length);try{sel.focus({preventScroll:true})}catch(e){}}   /* 14.12: the chosen screen's row is hidden in the menu while the bottom bar shows it (13.12), and the focus stayed outside the menu */
   else if(document.activeElement&&(bar.contains(document.activeElement)||was&&document.activeElement===document.body)){const nt=$('navtab'),back=getComputedStyle(nt).display!=='none'?nt:more&&getComputedStyle(more).display!=='none'?more:null;if(back){try{back.focus({preventScroll:true})}catch(e){}}}}
 // the phone's bottom bar: the current place is marked; "עוד" is marked for the places that live in the drawer
-const BB_ON=['overview','mine','search','news'];   // 7.12 (the owner: "תשים את המחקר באמצע... קצת יותר מודגש"): בית · תיק · מחקר · חדשות · תפריט; תוכנית is in the menu   // 7.12 (the owner: "לחצן כלשהו שלא משנה איפה אני"): ☰ תפריט after the five opens the drawer; the account button is on the home alone   // 2.12 (the owner): חדשות in the bar, no "עוד"   // 1.12: התראות is the bell at the top; תוכנית in the bar   // 10.11 (the owner): התראות in the bar; בקרה is in the drawer
+const BB_ON=['overview','mine','search','community'];   // 20.12 (the owner's picture): קהילה in the place of חדשות, which is in the menu   // 7.12 (the owner: "תשים את המחקר באמצע... קצת יותר מודגש"): בית · תיק · מחקר · חדשות · תפריט; תוכנית is in the menu   // 7.12 (the owner: "לחצן כלשהו שלא משנה איפה אני"): ☰ תפריט after the five opens the drawer; the account button is on the home alone   // 2.12 (the owner): חדשות in the bar, no "עוד"   // 1.12: התראות is the bell at the top; תוכנית in the bar   // 10.11 (the owner): התראות in the bar; בקרה is in the drawer
 function bbSync(t){const g=navGroup(t),on=BB_ON.includes(g)?g:'more';
   for(const b of document.querySelectorAll('#botbar [data-bb]')){const x=b.dataset.bb;if(x===on&&x!=='more')b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');b.classList.toggle('on',x==='more'&&on==='more')}}
 document.addEventListener('click',e=>{const ib=e.target.closest&&e.target.closest('#insightBar'); if(!ib)return; try{anaOpen(ib)}catch(x){}});   // 1.12: "למה?" is צ׳יקו's to say
@@ -22380,6 +22450,159 @@ function dkGo(id){const e=$(id), p=e&&e.closest('[data-pane]'); showTab(p?p.data
     t.scrollIntoView({behavior:'smooth',block:'center'}); const f=w||(d&&d.querySelector('summary')); if(f)f.focus({preventScroll:true})},60)}
 const uxLit=el=>{if(!el)return; el.classList.remove('uxlit'); void el.offsetWidth; el.classList.add('uxlit'); setTimeout(()=>el.classList.remove('uxlit'),2400)};
 
+// ---- 20.12 (the owner: "רשת חברתית בתוך תיק צ׳יק"): the community (server/community.js). One screen with views of its own
+// (CMU.v): the feed, a post, a security, a person, writing, notices, search, the moderators. Each view is an entry in the
+// browser's history (st.cm), so the phone's back works. The server locks the prices and works out the results; the page draws
+function cmuHash(){const m=/^#cm-(p[0-9a-f]{18})$/.exec(location.hash||''); return m?'post:'+m[1]:''}
+var CMU={v:cmuHash(),tab:'mine',kind:'',sent:'',flt:false,me:null,meAt:0,mod:false,modN:0,unread:0,P:{},d:null,n:0,after:'',next:null};
+const CMU_K={thesis:'תזה',news:'תגובה לחדשות',question:'שאלה',update:'עדכון תיק'}, CMU_H={30:'חודש',90:'3 חודשים',180:'חצי שנה',365:'שנה'}, CMU_ST={long:'טווח ארוך',swing:'סווינג',value:'ערך',macro:'מאקרו'},
+  CMU_R={spam:'ספאם',pump:'קידום של מניה',abuse:'תוכן פוגעני',other:'סיבה אחרת'}, CMU_EX={Q:'NASDAQ',N:'NYSE',P:'NYSE Arca',A:'NYSE American',Z:'Cboe',TLV:'בורסת תל אביב'},
+  CMU_T=[['mine','ה-Watchlist שלי'],['following','עוקבים'],['hot','תזות חמות']], CMU_POP=['NVDA','AAPL','MSFT','GOOGL','TSLA','SPY','TLV:LUMI','TLV:POLI'],
+  CMU_DIS='הדברים מהווים דעה אישית בלבד ואינם ייעוץ/שיווק השקעות.';
+const CMU_I={bell:'M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7M10 20.5a2.2 2.2 0 0 0 4 0',find:'M4 11a7 7 0 1 0 14 0 7 7 0 1 0-14 0M20 20l-4-4',plus:'M12 5v14M5 12h14',back:'M9 6l6 6-6 6',dots:'M5 12h.01M12 12h.01M19 12h.01',
+  up:'M3 17l6-6 4 4 8-8M15 7h6v6',down:'M3 7l6 6 4-4 8 8M15 17h6v-6',ok:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M8 12.5l2.6 2.6L16 9.5',no:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M9 9l6 6M15 9l-6 6',
+  clock:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 7v5l3 2',bars:'M5 20v-8M12 20V4M19 20v-5',add:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 8v8M8 12h8',heart:'M12 20C7 16.5 3 13 3 8.9A4.7 4.7 0 0 1 12 7a4.7 4.7 0 0 1 9 1.9C21 13 17 16.5 12 20z',
+  talk:'M21 11.5a8.5 8 0 0 1-12.2 7.2L3 20.5l1.6-5A8 8 0 0 1 3.9 11.5a8.5 8 0 0 1 17.1 0z',share:'M18 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M6 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M18 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M8.2 13.2l7.6 4.1M15.8 6.7L8.2 10.8',
+  save:'M6 3.5h12v17l-6-4-6 4z',lock:'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',flt:'M4 7h16M7 12h10M10 17h4'};
+const cmuI=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${CMU_I[k]}"${k==='dots'?' stroke-width="3"':''}/></svg>`;
+async function cmuApi(m,p,b){let r; try{r=await fetch('/api/community/'+p,{method:m,credentials:'same-origin',headers:{'x-tc':'1',...(b?{'content-type':'application/json'}:{})},...(b?{body:JSON.stringify(b)}:{})})}catch(e){throw new Error('אין חיבור לאתר. אפשר לנסות שוב.')}
+  const j=await r.json().catch(()=>({})); if(!r.ok)throw Object.assign(new Error((j.error&&j.error.message)||'משהו השתבש. אפשר לנסות שוב.'),{code:j.error&&j.error.code}); return j}
+const cmuQ=o=>Object.entries(o).filter(x=>x[1]).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+// ---- names and small parts ----
+const cmuIx=s=>s.startsWith('IDX:'), cmuKey=s=>String(s||'').replace(/^(TLV|IDX):/,''), cmuHe=s=>{const it=itemOf(s); return it?it.he||it.name:''};
+const cmuSym=(s,name)=>cmuIx(s)?esc(name||cmuHe(s)||cmuKey(s)):`<bdi dir="ltr">$${esc(cmuKey(s))}</bdi>`, cmuNm=h=>`<bdi>${esc(h)}</bdi>`, cmuL=t=>`<bdi dir="ltr">${t}</bdi>`;
+const cmuEx=s=>{const it=itemOf(s); return cmuIx(s)?(IDXIL.has(cmuKey(s))?'מדד בתל אביב':'מדד בארה״ב'):it&&CMU_EX[it.ex]||''};
+const cmuSub=(s,name)=>[cmuIx(s)?'':(cmuHe(s)||name||'').replace(/,? (Inc|Corporation|Corp|Ltd|Company|Co)\.?$/i,''),cmuEx(s)].filter(Boolean).join(' · ');
+const cmuPct=x=>nn(spct(x*100)), cmuPx=p=>nn(fmtPx(p.px,cmuIx(p.sym)?'PTS':p.ccy)), cmuTone=x=>x>=0?'up':'down', cmuBn=b=>`<bdi dir="ltr">${esc(b)}</bdi>`;
+const cmuChg=x=>x==null?'':` <span class="${cmuTone(x)} n">${x>=0?'▲':'▼'} ${spct(x,2)}</span>`;
+const cmuAv=(h,s)=>{let k=0; for(const c of h)k=(k*31+c.codePointAt(0))%997; return `<span class="cmu-av k${k%4+1}${s?' s':''}" aria-hidden="true">${esc([...h][0]||'?')}</span>`};
+// the tick stands for one thing: a record that was measured (five theses that ended, or more)
+const cmuTick=r=>r&&r.hit!=null?'<svg class="cmu-v" viewBox="0 0 24 24" role="img" aria-label="עם תוצאות שנמדדו"><path d="M12 1.8l2.7 2 3.3-.1 1 3.2 2.7 2-1.1 3.1 1.1 3.1-2.7 2-1 3.2-3.3-.1-2.7 2-2.7-2-3.3.1-1-3.2-2.7-2L3.4 12 2.3 8.9l2.7-2 1-3.2 3.3.1z" fill="var(--accent)"/><path d="M8 12.2l2.8 2.8L16 9.6" fill="none" stroke="var(--on-accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>':'';
+const cmuRec=r=>!r?'':r.hit!=null?cmuL(`Hit Rate ${r.hit}%`):r.closed?`נמדדו ${r.closed} תזות`:'עוד בלי תוצאות';
+function cmuSpark(c,big){if(!c||c.length<3)return ''; const lo=Math.min(...c), hi=Math.max(...c), w=big?340:104, h=big?130:44, X=i=>+(i/(c.length-1)*(w-8)+2).toFixed(1), Y=v=>+(h-4-(hi>lo?(v-lo)/(hi-lo):.5)*(h-8)).toFixed(1), n=c.length-1, up=c[n]>=c[0], col=`var(--${up?'gain':'loss'})`, L=c.map((v,i)=>X(i)+' '+Y(v)).join('L');
+  return `<svg class="cmu-sp${big?' big':''}" viewBox="0 0 ${w} ${h}" role="img" aria-label="המחיר ב-${c.length} ימי המסחר האחרונים ${up?'עלה':'ירד'} ב-${Math.abs((c[n]/c[0]-1)*100).toFixed(1)}%"><path d="M${L}L${X(n)} ${h}L2 ${h}Z" fill="${col}" opacity=".12"/><path d="M${L}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="${X(n)}" cy="${Y(c[n])}" r="3.5" fill="${col}"/></svg>`}
+const cmuDir=s=>s?`<span class="cmu-p ${s}">${cmuI(s==='bull'?'up':'down')}<span>${s==='bull'?'Bullish':'Bearish'}</span></span>`:'';
+const CMU_RES={hit:['ok','ok','התזה פגעה'],miss:['no','no','התזה לא פגעה'],void:['','clock','לא נמדדה, אין מחיר']};
+const cmuMenu=(id,mine,own='')=>!own&&mine?'':`<details class="cmu-m"><summary aria-label="עוד פעולות">${cmuI('dots')}</summary><div>${own}${mine?'':`<span>לדווח על התוכן</span>${Object.entries(CMU_R).map(([k,l])=>`<button type="button" data-cmdo="report:${id}:${k}">${l}</button>`).join('')}`}</div></details>`;
+const cmuFol=u=>u.mine?'':`<button type="button" class="cmu-fo" data-cmdo="follow:${esc(u.handle)}" aria-pressed="${!!u.following}" aria-label="לעקוב אחרי ${esc(u.handle)}">${cmuI(u.following?'ok':'add')}<span>${u.following?'עוקב':'לעקוב'}</span></button>`;
+const cmuChips=(name,L,cur)=>`<div class="chips" role="group" aria-label="${name}">${L.map(([k,l])=>`<button type="button" class="chip" data-cmset="${k}" aria-pressed="${k===cur}">${l}</button>`).join('')}</div>`;
+const cmuOpt=(pre,o)=>Object.entries(o).map(([k,l])=>[pre+k,l]);
+const cmuBar=t=>`<div class="cmu-bar"><button type="button" class="cmu-ib" data-cmback aria-label="חזרה">${cmuI('back')}</button><h2 id="hCmu" tabindex="-1">${t}</h2></div>`;
+const cmuEmpty=(t,d,b='')=>`<div class="cmu-e"><b>${t}</b>${d?`<p>${d}</p>`:''}${b}</div>`;
+const cmuGoB=(v,l,pri)=>`<button type="button" class="btn${pri?' pri':''}" data-cmgo="${esc(v)}">${l}</button>`;
+function cmuCard(p,full){CMU.P[p.id]=p; const th=p.kind==='thesis', r=th&&CMU_RES[p.t.state], g=[], own=(p.sym?`<button type="button" data-cmsec="${esc(p.sym)}">לנתונים על הנייר</button>`:'')+(p.by.mine&&!th?`<button type="button" data-cmdo="del:${p.id}">למחוק את הפוסט</button>`:'');
+  if(p.status==='wait')g.push(`<span class="wt">${cmuI('clock')}<span>ממתין לאישור של מנהל</span></span>`);
+  if(th)g.push(p.holds?`<span class="ok">${cmuI('ok')}<span>מחזיק בנכס</span></span>`:'<span><span>לא מחזיק בנכס</span></span>',`<span><span>מחיר בפרסום: ${cmuPx(p)}</span></span>`,`<span>${cmuI('clock')}<span>אופק: ${CMU_H[p.hz]}</span></span>`);
+  if(p.mood&&p.mood.bull!=null)g.push(`<span class="md">${cmuI('bars')}<span>סנטימנט קהילתי: ${cmuL(p.mood.bull+'% Bullish')}</span></span>`);
+  if(r)g.push(`<span class="${r[0]}">${cmuI(r[1])}<span>${r[2]}${p.t.ex==null?'':p.bench?`: ${cmuPct(p.t.ex)} מול ${cmuBn(p.bench)}`:`: ${cmuPct(p.t.ex)}`}</span></span>`);
+  return `<article class="cmu-c" aria-label="${CMU_K[p.kind]} של ${esc(p.by.handle)}"><div class="cmu-a">${p.sym?`${logoHtml(p.sym,'',null)}<button type="button" class="cmu-an" data-cmgo="asset:${esc(p.sym)}"><b><span>${cmuSym(p.sym,p.name)}</span></b><small><span>${esc(cmuSub(p.sym,p.name))}</span>${cmuChg(p.chg)}</small></button>`:'<span class="cmu-an"></span>'}${th?'':`<span class="cmu-p">${CMU_K[p.kind]}</span>`}${cmuDir(p.sent)}${cmuMenu(p.id,p.by.mine,own)}</div>
+    <div class="cmu-tl">${full?`<h3>${esc(p.title)}</h3>`:`<button type="button" class="cmu-t" data-cmgo="post:${p.id}"><b>${esc(p.title)}</b>${p.body?`<span>${esc(p.body)}</span>`:''}</button>`}${cmuSpark(p.spark)}</div>
+    ${full&&p.body?`<p class="cmu-tx">${esc(p.body)}</p>`:''}${g.length?`<div class="cmu-g">${g.join('')}</div>`:''}
+    <div class="cmu-w">${cmuAv(p.by.handle)}<button type="button" class="cmu-wn" data-cmgo="user:${esc(p.by.handle)}"><b><span>${cmuNm(p.by.handle)}</span>${cmuTick(p.by.rec)}</b><small>${cmuRec(p.by.rec)} · ${ago(p.at)}</small></button>${cmuFol(p.by)}</div>
+    <div class="cmu-ft"><button type="button" data-cmdo="like:${p.id}" aria-pressed="${p.liked}" aria-label="אהבתי">${cmuI('heart')}<span class="n">${p.likes||''}</span></button><button type="button" data-cmgo="post:${p.id}" aria-label="תגובות: ${p.comments}">${cmuI('talk')}<span class="n">${p.comments||''}</span></button><button type="button" data-cmdo="share:${p.id}" aria-label="לשתף">${cmuI('share')}</button><button type="button" data-cmdo="save:${p.id}" aria-pressed="${p.saved}" aria-label="לשמור">${cmuI('save')}</button></div></article>`}
+const cmuCards=(L,e)=>L.map(p=>cmuCard(p)).join('')||e;
+
+// ---- moving between the views ----
+function cmuGo(v){const y0=window.scrollY; if(v==='join')CMU.after=CMU.v; CMU.v=v; if(document.body.dataset.page!=='community'){showTab('community'); return} navWant({},y0); try{window.scrollTo({top:0})}catch(e){} cmuShow(true)}
+function cmuBack(){const st=history.state||{}; if(st.cm&&st.prev&&st.prev.tab==='community')history.back(); else cmuGo('')}
+async function cmuMe(){const j=await cmuApi('GET','me'); Object.assign(CMU,{me:j.me,mod:j.mod,modN:j.modN||0,unread:j.unread,meAt:Date.now()})}
+async function cmuShow(focus){const el=$('cmuBox'); if(!el||!CMU)return; const n=++CMU.n, k=CMU.v.split(':')[0], arg=CMU.v.slice(k.length+1), top=()=>k?cmuBar('&nbsp;'):cmuTop();
+  if(LOCAL){setH(el,'<h2 id="hCmu">קהילה</h2><p class="note">הקהילה פועלת רק באתר עצמו, אחרי כניסה לחשבון.</p>'); return}
+  if(focus||CMU.vd!==CMU.v||!el.firstChild)setH(el,top()+'<p class="cmu-n c" role="status">טוען…</p>');
+  CMU.vd=CMU.v; if(!db)return;   // on opening the site: drawn once the account is known
+  try{await Promise.all([!k||k==='mod'||Date.now()-CMU.meAt>60e3?cmuMe():0,loadSymDb()]); const h=await (CMU_V[k]||CMU_V[''])(arg); if(n!==CMU.n)return; setH(el,h); lgSoon(); if(CMU.d&&$('cmuNf'))cmuForm();
+    const f=focus&&$(k==='find'?'cmuFq':'hCmu'); if(f)f.focus({preventScroll:true})}
+  catch(e){if(n===CMU.n)setH(el,top()+cmuEmpty(esc(e.message),'','<button type="button" class="btn" data-cmdo="again">לנסות שוב</button>'))}}
+const cmuTop=()=>`<header class="cmu-top"><div><h2 id="hCmu" tabindex="-1">קהילה</h2><p>רשת חברתית למשקיעים</p></div><button type="button" class="cmu-ib pri" data-cmgo="new" aria-label="פוסט חדש">${cmuI('plus')}</button><button type="button" class="cmu-ib${CMU.unread?' new':''}" data-cmgo="notes" aria-label="עדכונים${CMU.unread?`, ${CMU.unread} חדשים`:''}">${cmuI('bell')}</button><button type="button" class="cmu-ib" data-cmgo="find" aria-label="חיפוש נייר או משתמש">${cmuI('find')}</button></header>
+  <div class="rt-tabs" role="tablist" aria-label="קהילה">${CMU_T.map(([k,l])=>`<button type="button" role="tab" id="cmuT_${k}" data-cmtab="${k}" aria-selected="${CMU.tab===k}" tabindex="${CMU.tab===k?0:-1}" aria-controls="cmuList"><span>${l}</span></button>`).join('')}</div>`;
+const cmuPick=()=>cmuEmpty('אחרי אילו ניירות לעקוב?','בוחרים 3 עד 5. כאן יופיעו פוסטים עליהם, והם יתווספו גם למניות במעקב.',`<div class="cmu-pk">${CMU_POP.map(k=>`<button type="button" data-cmdo="mark:${k}" aria-pressed="${wmarks().includes(k)}">${logoHtml(k,'',null)}<span>${esc((itemOf(k)||{}).he||cmuKey(k))}</span></button>`).join('')}</div><button type="button" class="btn pri" data-cmdo="again">להציג את הפיד</button>${cmuGoB('find','לחפש נייר אחר')}`);
+const CMU_V={
+  async ''(){const j=await cmuApi('GET','feed?'+cmuQ({tab:CMU.tab,kind:CMU.kind,sent:CMU.sent})), any=CMU.kind||CMU.sent; CMU.next=j.next;
+    const e=j.nosyms?cmuPick():any?cmuEmpty('אין פוסטים בסינון הזה','','<button type="button" class="btn" data-cmdo="nofilter">לבטל את הסינון</button>')
+      :CMU.tab==='following'?cmuEmpty('עוד אין כאן פוסטים','כאן יופיע מה שכותבים מי שבחרת לעקוב אחריהם.',cmuGoB('find','לחפש משתמשים')):CMU.tab==='hot'?cmuEmpty('עוד אין תזות','תזה היא דעה על נייר, עם כיוון וזמן. האתר נועל את המחיר ומודד אם היא פגעה.',cmuGoB('new','לכתוב תזה',1)):cmuEmpty('עוד לא כתבו על הניירות שלך','',cmuGoB('new','לכתוב ראשון',1));
+    return cmuTop()+`<div class="cmu-sub">${CMU.me?`<button type="button" class="cmu-lk" data-cmgo="user:${esc(CMU.me.handle)}">${cmuAv(CMU.me.handle,1)}<span>הפרופיל שלי</span></button>`:'<button type="button" class="cmu-lk" data-cmgo="join"><span>לבחור כינוי ולהצטרף</span></button>'}${CMU.mod&&CMU.modN?`<button type="button" class="cmu-lk" data-cmgo="mod"><span>לטיפול: ${CMU.modN}</span></button>`:''}<button type="button" class="cmu-lk" data-cmdo="flt" aria-expanded="${CMU.flt}" aria-controls="cmuFlt">${cmuI('flt')}<span>${any?'סינון פעיל':'סינון'}</span></button>
+      <div class="cmu-flt" id="cmuFlt"${CMU.flt?'':' hidden'}>${cmuChips('כיוון',[['sent:','כל הכיוונים'],['sent:bull','Bullish'],['sent:bear','Bearish']],'sent:'+CMU.sent)}${CMU.tab==='hot'?'':cmuChips('סוג הפוסט',[['kind:','כל הסוגים'],...cmuOpt('kind:',CMU_K)],'kind:'+CMU.kind)}</div></div>
+      <div id="cmuList" role="tabpanel" aria-labelledby="cmuT_${CMU.tab}" class="cmu">${cmuCards(j.posts,e)}</div>${j.next?'<button type="button" class="btn" data-cmdo="more">עוד פוסטים</button>':''}${j.posts.length?`<p class="cmu-n c">${CMU_DIS}</p>`:''}`},
+  async saved(){const j=await cmuApi('GET','feed?tab=saved'); return cmuBar('פוסטים ששמרתי')+cmuCards(j.posts,cmuEmpty('עוד לא שמרת פוסטים','הסימנייה בתחתית כל פוסט שומרת אותו כאן.'))},
+  async post(id){const j=await cmuApi('GET','post?id='+encodeURIComponent(id)), p=j.post, t=p.t, C=j.comments, kids=x=>C.filter(c=>c.parent===x.id), tops=C.filter(c=>!C.some(x=>x.id===c.parent));
+    const one=(c,r)=>`<div class="cmu-cm${r?' r':''}">${cmuAv(c.by.handle,1)}<div><b>${cmuNm(c.by.handle)}</b> ${c.author?'<span class="cmu-tag">כתב את הפוסט</span> ':''}<small>${ago(c.at)}${c.status==='wait'?' · ממתין לאישור':''}</small><p>${esc(c.text)}</p><button type="button" class="cmu-lk" data-cmre="${c.id}" data-h="${esc(c.by.handle)}">להשיב</button>${c.by.mine?`<button type="button" class="cmu-lk" data-cmdo="delc:${c.id}">למחוק</button>`:''}</div>${cmuMenu(c.id,c.by.mine)}</div>`, tile=(x,l)=>`<div><b class="${cmuTone(x)}">${cmuPct(x)}</b><small>${l}</small></div>`;
+    const ms=!t?'':`<section class="cmu-b" aria-labelledby="hCmuM"><h3 id="hCmuM">${t.state==='open'?'איפה התזה עומדת':CMU_RES[t.state][2]}</h3>${t.ret!=null?`<div class="cmu-ms">${tile(t.ret,'הנייר')}${t.bret==null?'':tile(t.bret,cmuBn(p.bench))+tile(t.ex,'ההפרש')}</div>`:t.state==='open'?'<p class="cmu-n l">המדידה הראשונה תופיע אחרי יום המסחר הבא.</p>':''}
+      <p class="cmu-n">המחיר ננעל ב-${dmy(p.at)}: ${cmuPx(p)}.${t.state==='open'?` המדידה מסתיימת ב-${dmy(p.due)}.`:''}${t.day?` לפי הסגירה של ${dmy(t.day)}.`:''} ${p.bench?`${p.sent==='bull'?'Bullish פוגעת כשהנייר עושה יותר':'Bearish פוגעת כשהנייר עושה פחות'} מ-${cmuBn(p.bench)}.`:'תזה על המדד עצמו נמדדת לפי הכיוון שלו.'}</p></section>`;
+    return cmuBar(CMU_K[p.kind])+cmuCard(p,1)+ms+(t||p.kind==='update'?`<p class="cmu-n">${CMU_DIS}</p>`:'')+`<section class="cmu-b" aria-labelledby="hCmuC"><h3 id="hCmuC">תגובות</h3><div>${tops.map(c=>one(c)+kids(c).map(x=>one(x,1)).join('')).join('')||'<p class="cmu-n l">עוד אין תגובות.</p>'}</div>
+      <form class="cmu-f re" id="cmuCf" data-post="${p.id}"><label for="cmuCt" id="cmuCl">${t&&p.by.mine?'תגובה או עדכון לתזה':'להגיב'}</label><textarea id="cmuCt" maxlength="800"></textarea><p class="cmu-err" role="alert"></p><button type="submit" class="btn pri">לשלוח</button></form></section>`},
+  async asset(s){const [j]=await Promise.all([cmuApi('GET','asset?sym='+encodeURIComponent(s)),cmuIx(s)?0:loadCloses(s).catch(()=>0),cmuIx(s)?0:loadResearch(s).catch(()=>0)]), C=CLOSES[s], has=C&&C.c&&C.c.length>2, c=has?C.c.slice(-63):j.spark||[], d=has?C.d.slice(-63):[], on=wmarks().includes(s), R=RSX[s]||{}, b=j.mood.bull;
+    const ev=j.posts.filter(p=>p.sent).map(p=>[p.at.slice(0,10),`${CMU_K[p.kind]}, ${p.sent==='bull'?'Bullish':'Bearish'}, של ${cmuNm(p.by.handle)}`]); if(R.next)ev.push([R.next,'דוח כספי'+(R.nextEst?' (תאריך משוער)':'')]); if(R.rep&&R.rep.at&&!R.rep.atEst)ev.push([R.rep.at,'פורסם דוח כספי']); ev.sort((x,y)=>x[0]<y[0]?1:-1);
+    return cmuBar(`<span>${cmuSym(s)}</span>`)+`<section class="cmu-b"><div class="cmu-a">${logoHtml(s,'',null)}<div class="cmu-an"><b><span>${esc(cmuHe(s)||cmuKey(s))}</span></b><small>${esc(cmuEx(s))}${cmuChg(j.chg)}</small></div></div>
+      ${c.length>2?`<div>${cmuSpark(c,1)}<p class="cmu-n">${d.length?`${dmy(d[0])} עד ${dmy(d[d.length-1])}, `:''}מחירי סגירה</p></div>`:'<p class="cmu-n l">עוד אין גרף לנייר הזה.</p>'}
+      <div><h3>מה חושבים בקהילה, 7 ימים</h3>${b==null?`<p class="cmu-n l">יוצג אחרי ששלושה משתמשים יכתבו כיוון. עכשיו: ${j.mood.n}.</p>`:`<div class="cmu-md" aria-hidden="true"><i style="width:${b}%"></i><i></i></div><p class="cmu-mdl"><span class="up">${cmuL(b+'% Bullish')}</span><span class="down">${cmuL(100-b+'% Bearish')}</span></p><p class="cmu-n">לפי ${j.mood.n} משתמשים</p>`}</div>
+      ${ev.length?`<div><h3>אירועים</h3><ul class="cmu-ul">${ev.slice(0,6).map(([x,l])=>`<li>${nn(dmy(x))} · ${l}</li>`).join('')}</ul></div>`:''}
+      <div class="cmu-br">${cmuGoB('new:'+s,'לכתוב על הנייר',1)}${cmuIx(s)?'':`<button type="button" class="btn" data-cmdo="mark:${esc(s)}" aria-pressed="${on}">${on?'במעקב שלי':'להוסיף למעקב'}</button>`}<button type="button" class="btn" data-cmsec="${esc(s)}">חדשות ונתונים</button></div></section><h3>פוסטים על הנייר</h3>${cmuCards(j.posts,cmuEmpty('עוד לא כתבו על הנייר הזה',''))}`},
+  async user(h){const j=await cmuApi('GET','user?h='+encodeURIComponent(h)), u=j.user, r=u.rec, T=j.posts.filter(p=>p.t);
+    return cmuBar(cmuNm(u.handle))+`<section class="cmu-b"><div class="cmu-w o">${cmuAv(u.handle)}<div class="cmu-wn"><b><span>${cmuNm(u.handle)}</span>${cmuTick(r)}</b><small>${[CMU_ST[u.style],'מאז '+dmy(u.at)].filter(Boolean).join(' · ')}</small></div>${cmuFol(u)}</div>${u.bio?`<p class="cmu-tx">${esc(u.bio)}</p>`:''}
+      <div class="cmu-ms"><div><b>${r.hit!=null?nn(r.hit+'%'):'—'}</b><small>Hit Rate</small></div><div><b>${r.closed}</b><small>תזות שנמדדו</small></div><div><b>${u.followers}</b><small>עוקבים</small></div></div><p class="cmu-n">${r.hit!=null?'כמה מהתזות שהסתיימו פגעו, מול המדד.':`Hit Rate מוצג אחרי ${r.need} תזות שהסתיימו.`}${r.open?` פתוחות עכשיו: ${r.open}.`:''}</p>
+      ${u.mine?`<div class="cmu-br">${cmuGoB('join','לערוך את הפרופיל')}${cmuGoB('saved','פוסטים ששמרתי')}</div>`:''}</section>
+      ${T.length?`<section class="cmu-b"><h3>היסטוריית התזות</h3><table class="cmu-th"><thead><tr><th scope="col">נייר</th><th scope="col">כיוון</th><th scope="col">עד</th><th scope="col">תוצאה</th></tr></thead><tbody>${T.map(p=>`<tr><td><button type="button" data-cmgo="post:${p.id}"><span>${cmuSym(p.sym,p.name)}</span></button></td><td>${p.sent==='bull'?'Bullish':'Bearish'}</td><td>${nn(dmy(p.due))}</td><td>${{hit:'<span class="up">פגעה</span>',miss:'<span class="down">לא פגעה</span>',void:'לא נמדדה',open:'פתוחה'}[p.t.state]}${p.t.ex==null?'':' '+cmuPct(p.t.ex)}</td></tr>`).join('')}</tbody></table><p class="cmu-n">האחוז הוא ההפרש מהמדד, עד עכשיו או עד סוף התקופה.</p></section>`:''}
+      ${cmuCards(j.posts,cmuEmpty('עוד אין פוסטים',''))}`},
+  async notes(){const j=await cmuApi('GET','notes'); CMU.unread=0; const who=n=>`<b>${cmuNm(n.from)}</b>`, T={comment:n=>who(n)+' הגיב על הפוסט שלך',reply:n=>who(n)+' השיב לתגובה שלך',follow:n=>who(n)+' התחיל לעקוב אחריך',closed:n=>`<b>${n.state==='hit'?'התזה שלך פגעה':n.state==='miss'?'התזה שלך לא פגעה':'התזה שלך הסתיימה בלי מדידה'}</b>${n.ex==null?'':' '+cmuPct(n.ex)}`};
+    return cmuBar('עדכונים')+(j.notes.length?`<section class="cmu-b"><ul class="cmu-ul bt">${j.notes.map(n=>`<li${n.fresh?' class="f"':''}><button type="button" data-cmgo="${n.post?'post:'+n.post:'user:'+esc(n.from)}">${n.from?cmuAv(n.from,1):logoHtml(n.sym,'',null)}<span>${T[n.kind](n)}<small>${n.title?esc(n.title)+' · ':''}${ago(n.at)}</small></span></button></li>`).join('')}</ul></section>`:cmuEmpty('אין עדכונים','כאן יופיעו תגובות, עוקבים חדשים ותוצאות של התזות שלך.'))},
+  async find(){return cmuBar('חיפוש')+'<div class="cmu-f"><div><label for="cmuFq">נייר או משתמש</label><input type="search" id="cmuFq" autocomplete="off" maxlength="40"></div><div id="cmuFr" aria-live="polite"></div></div>'},
+  async mod(){const j=await cmuApi('GET','mod'); return cmuBar('לטיפול')+(j.held.length?`<section class="cmu-b"><h3>משתמשים בהמתנה</h3><p class="cmu-n">שלושה משתמשים דיווחו עליהם, ולכן מה שהם כותבים מחכה לאישור.</p>${j.held.map(h=>`<div class="cmu-w">${cmuAv(h,1)}<b class="cmu-wn">${cmuNm(h)}</b><button type="button" class="btn" data-cmdo="mod:release:${esc(h)}">לשחרר</button></div>`).join('')}</section>`:'')
+    +(j.items.map(x=>`<section class="cmu-b"><p class="cmu-n">${cmuNm(x.by)} · ${ago(x.at)}${x.wait?' · ממתין לאישור':''}</p><p class="cmu-tx">${esc(x.text)}</p><p class="cmu-err">${Object.entries(x.reports).map(([k,n])=>`${CMU_R[k]}: ${n}`).join(' · ')}</p><div class="cmu-br"><button type="button" class="btn pri" data-cmdo="mod:ok:${x.id}">להשאיר</button><button type="button" class="btn danger" data-cmdo="mod:remove:${x.id}">להסיר</button></div></section>`).join('')||cmuEmpty('אין מה לטפל בו',''))},
+  async join(){const m=CMU.me; return cmuBar(m?'עריכת הפרופיל':'הצטרפות לקהילה')+`<form class="cmu-b cmu-f" id="cmuJf">${m?'':'<div><label for="cmuJh">כינוי</label><input type="text" id="cmuJh" maxlength="20" autocomplete="off" aria-describedby="cmuJd"><p class="cmu-n" id="cmuJd">כך יראו אותך. השם והמייל שלך לא מוצגים. אי אפשר לשנות את הכינוי אחר כך.</p></div>'}
+      <fieldset><legend>סגנון ההשקעה <span class="opt">(לא חובה)</span></legend>${cmuChips('סגנון ההשקעה',cmuOpt('style:',CMU_ST),'style:'+(m?m.style:''))}</fieldset><div><label for="cmuJb">כמה מילים עליך <span class="opt">(לא חובה)</span></label><input type="text" id="cmuJb" maxlength="160" value="${m?esc(m.bio):''}"></div>
+      ${m?'':'<p class="cmu-ru"><b>הכללים:</b> כותבים דעה אישית, לא ייעוץ. לא מקדמים מניה כדי להרוויח ממנה. אומרים ביושר אם הנייר אצלך. תזה שפורסמה לא נמחקת.</p><p class="cmu-ru"><b>הפרטיות:</b> התיק והסכומים שלך לא מוצגים לאף אחד. את מה שתכתוב יראו כל המשתמשים באתר.</p><label class="cmu-ck"><input type="checkbox" id="cmuJa"><span>קראתי ומקובל עליי</span></label>'}<p class="cmu-err" role="alert"></p><button type="submit" class="btn pri w">${m?'לשמור':'להצטרף'}</button></form>`},
+  async new(s){if(!CMU.me){CMU.after=CMU.v; return CMU_V.join()} if(!CMU.d||s)CMU.d={kind:'thesis',sym:s,name:s&&cmuHe(s),sent:'',hz:'',holds:'',title:'',body:''}; return cmuBar('פוסט חדש')+'<form class="cmu-b cmu-f" id="cmuNf"></form>'}};
+
+// ---- writing: the form is drawn whole when a choice is made; what is typed is kept in CMU.d on every letter ----
+function cmuForm(foc){const f=$('cmuNf'), d=CMU.d, th=d.kind==='thesis', self=['IDX:SPX','IDX:TA125'].includes(d.sym), opt='<span class="opt">(לא חובה)</span>', set=(l,L,k,o='')=>`<fieldset><legend>${l} ${o}</legend>${cmuChips(l,L,`d.${k}:${d[k]}`)}</fieldset>`;
+  f.innerHTML=set('מה לכתוב?',cmuOpt('d.kind:',CMU_K),'kind')+(d.sym?`<div><span class="cmu-fl">נייר</span><div class="cmu-w in">${logoHtml(d.sym,'',null)}<span class="cmu-an"><b><span>${cmuSym(d.sym)}</span></b><small>${esc(cmuSub(d.sym,d.name))}</small></span><button type="button" class="cmu-lk" data-cmset="d.sym:">להחליף</button></div></div>`
+      :`<div><label for="cmuNs">נייר ${th?'':opt}</label><input type="search" id="cmuNs" autocomplete="off" maxlength="40" placeholder="שם או סימול, למשל NVDA"><ul class="cmu-hit" id="cmuNr" aria-label="תוצאות" hidden></ul></div>`)
+    +(th||d.kind==='news'&&d.sym?set('כיוון',[['d.sent:bull','Bullish · '+(self?'יעלה':'יעשה יותר מהמדד')],['d.sent:bear','Bearish · '+(self?'ירד':'יעשה פחות מהמדד')]],'sent',th?'':opt):'')
+    +(th?set('מתי מודדים?',cmuOpt('d.hz:',CMU_H),'hz')+set('הנייר אצלך היום?',[['d.holds:1','כן, מחזיק'],['d.holds:0','לא מחזיק']],'holds'):'')
+    +`<div><label for="cmuNt">${th?'התזה במשפט אחד':'כותרת'}</label><input type="text" id="cmuNt" maxlength="140" value="${esc(d.title)}"></div><div><label for="cmuNb">${th?'למה?':'הטקסט'} ${opt}</label><textarea id="cmuNb" maxlength="2000">${esc(d.body)}</textarea></div>
+    ${th&&d.sym?`<div class="cmu-lock" role="status">${cmuI('lock')}<span id="cmuLk">בודק מחיר…</span></div>`:''}${th||d.kind==='update'?`<p class="cmu-n">${CMU_DIS}</p>`:''}<p class="cmu-err" role="alert"></p><button type="submit" class="btn pri w">לפרסם</button>`;
+  lgSoon(); if(th&&d.sym)cmuLock(d.sym); if(foc){const x=f.querySelector(`[data-cmset="${foc}"]`)||$('cmuNs')||f.querySelector('[data-cmset="d.sym:"]'); if(x)x.focus({preventScroll:true})}}
+async function cmuLock(s){let t; try{const q=await cmuApi('GET','quote?sym='+encodeURIComponent(s)); t=`המחיר עכשיו: ${cmuPx(q)} (${q.at?dmy(q.at)+', '+hm(q.at):dmy(q.day)}). הוא ננעל בפרסום ולא משתנה${q.bench?`, ונמדד מול ${cmuBn(q.bench)}`:''}.`}catch(e){t=esc(e.message)} if(CMU.d&&CMU.d.sym===s)setH($('cmuLk'),t)}
+const cmuHits=(q,a,pre)=>findSyms(q).filter(x=>x.t!=='F'&&x.t!=='H'&&!/^\d/.test(x.sym)).slice(0,6).map(x=>{const k=skey(x); return `<li><button type="button" data-${a}="${pre}${esc(k)}">${logoHtml(k,'',null)}<span><b><span>${esc(x.he||x.name)}</span></b><small><span>${esc(cmuIx(k)?cmuEx(k):cmuKey(k)+' · '+cmuEx(k))}</span></small></span></button></li>`}).join('');
+async function cmuSearch(q){const L=q?cmuHits(q,'cmgo','asset:'):'', j=q?await cmuApi('GET','people?q='+encodeURIComponent(q)).catch(()=>({people:[]})):{people:[]}, i=$('cmuFq'); if(!i||i.value.trim()!==q)return;
+  setH($('cmuFr'),(j.people.length?`<h3>משתמשים</h3><ul class="cmu-hit">${j.people.map(u=>`<li><button type="button" data-cmgo="user:${esc(u.handle)}">${cmuAv(u.handle,1)}<span><b>${cmuNm(u.handle)}</b><small>${cmuRec(u.rec)}</small></span></button></li>`).join('')}</ul>`:'')+(L?`<h3>ניירות</h3><ul class="cmu-hit">${L}</ul>`:'')||(q?'<p class="cmu-n l">לא נמצא.</p>':'')); lgSoon()}
+document.addEventListener('input',ev=>{const t=ev.target, d=CMU.d;
+  if(t.id==='cmuNt'&&d)d.title=t.value; else if(t.id==='cmuNb'&&d)d.body=t.value;
+  else if(t.id==='cmuNs'){const h=cmuHits(t.value,'cmset','d.sym:'), u=$('cmuNr'); u.hidden=!h; setH(u,h); lgSoon()}
+  else if(t.id==='cmuFq'){clearTimeout(CMU.ft); CMU.ft=setTimeout(()=>cmuSearch(t.value.trim()),250)}});
+document.addEventListener('submit',async ev=>{const f=ev.target; if(!['cmuNf','cmuJf','cmuCf'].includes(f.id))return; ev.preventDefault(); const b=f.querySelector('[type="submit"]'), er=f.querySelector('.cmu-err'); if(b.disabled)return; b.disabled=true; er.textContent='';
+  try{
+    if(f.id==='cmuJf'){const st=f.querySelector('[aria-pressed="true"]'), was=!!CMU.me; await cmuApi('PUT','me',{bio:$('cmuJb').value,style:st?st.dataset.cmset.slice(6):'',...(was?{}:{handle:$('cmuJh').value,agree:$('cmuJa').checked})}); await cmuMe(); rtSay(was?'הפרופיל נשמר':'הצטרפת לקהילה'); if(was)cmuBack(); else cmuGo(CMU.after)}
+    else if(f.id==='cmuNf'){const d=CMU.d, j=await cmuApi('POST','post',{kind:d.kind,title:d.title,body:d.body,sym:d.sym||null,name:d.name,sent:d.sent,hz:+d.hz,holds:d.holds===''?null:d.holds==='1'}); CMU.d=null; rtSay(j.post.status==='wait'?'הפוסט נשלח וממתין לאישור':'הפוסט פורסם'); cmuGo('post:'+j.post.id)}
+    else{const j=await cmuApi('POST','comment',{post:f.dataset.post,text:$('cmuCt').value,parent:f.dataset.re||null}); rtSay(j.status==='wait'?'התגובה נשלחה וממתינה לאישור':'התגובה נשלחה'); await cmuShow()}}
+  catch(e){if(e.code==='no_profile')cmuGo('join'); else er.textContent=e.message} finally{b.disabled=false}});
+async function cmuDo(b){const [a,id,x]=b.dataset.cmdo.split(':'), p=CMU.P[id], on=b.getAttribute('aria-pressed')!=='true'; if(b.dataset.busy)return;
+  if(a==='again'){cmuShow(); return} if(a==='nofilter'){CMU.kind=CMU.sent=''; cmuShow(); return} if(a==='flt'){CMU.flt=!CMU.flt; $('cmuFlt').hidden=!CMU.flt; b.setAttribute('aria-expanded',CMU.flt); return}
+  if(a==='share'){const url=location.origin+location.pathname+'#cm-'+id; try{if(navigator.share)await navigator.share({title:p.title,url}); else{await navigator.clipboard.writeText(url); rtSay('הקישור הועתק. הוא נפתח למי שיש לו חשבון באתר.')}}catch(e){if(e.name!=='AbortError')rtSay('לא הצלחתי להעתיק את הקישור.')} return}
+  if(['like','save','follow','report'].includes(a)&&!CMU.me){cmuGo('join'); return} if(a==='del'&&!confirm('למחוק את הפוסט?')||a==='delc'&&!confirm('למחוק את התגובה?'))return;
+  b.dataset.busy='1'; try{
+    if(a==='mark'){const k=b.dataset.cmdo.slice(5); await toggleMark(k); const now=wmarks().includes(k); b.setAttribute('aria-pressed',now); if(b.classList.contains('btn'))b.textContent=now?'במעקב שלי':'להוסיף למעקב'}
+    else if(a==='like'||a==='save'){await cmuApi('POST','mark',{kind:a,target:id,on}); b.setAttribute('aria-pressed',on); if(a==='like')b.querySelector('.n').textContent=(p.likes+=on?1:-1)||''; else rtSay(on?'נשמר. נמצא בפרופיל שלך.':'הוסר מהשמורים')}
+    else if(a==='follow'){await cmuApi('POST','mark',{kind:a,target:id,on}); for(const e of document.querySelectorAll('#cmuBox .cmu-fo'))if(e.dataset.cmdo===b.dataset.cmdo){e.setAttribute('aria-pressed',on); setH(e,`${cmuI(on?'ok':'add')}<span>${on?'עוקב':'לעקוב'}</span>`)}}
+    else if(a==='report'){await cmuApi('POST','report',{target:id,reason:x}); rtSay('תודה. הדיווח נשלח למנהלי האתר.')}
+    else if(a==='del'){await cmuApi('DELETE','post?id='+id); rtSay('הפוסט נמחק'); if(CMU.v.startsWith('post:'))cmuGo(''); else cmuShow()}
+    else if(a==='delc'){await cmuApi('DELETE','comment?id='+id); cmuShow()}
+    else if(a==='mod'){await cmuApi('POST','mod',{act:id,target:x}); rtSay({ok:'נשאר באתר',remove:'הוסר',release:'שוחרר'}[id]); cmuShow()}
+    else if(a==='more'){const j=await cmuApi('GET','feed?'+cmuQ({tab:CMU.tab,kind:CMU.kind,sent:CMU.sent,before:CMU.next})); CMU.next=j.next; $('cmuList').insertAdjacentHTML('beforeend',cmuCards(j.posts,'')); lgSoon(); if(!j.next)b.remove()}}
+  catch(e){rtSay(e.message)} finally{delete b.dataset.busy}}
+// a choice that draws the feed again keeps the focus on itself
+const cmuRe=sel=>cmuShow().then(()=>{const x=document.querySelector(sel); if(x)x.focus({preventScroll:true})});
+document.addEventListener('click',ev=>{const t=ev.target, B=s=>t.closest(s); if(!t.closest)return; for(const d of document.querySelectorAll('#cmuBox .cmu-m[open]'))if(!d.contains(t)||B('.cmu-m button'))d.open=false; if(!B('#cmuBox'))return;
+  let b; if(b=B('[data-cmgo]'))cmuGo(b.dataset.cmgo); else if(B('[data-cmback]'))cmuBack(); else if(b=B('[data-cmdo]'))cmuDo(b); else if(b=B('[data-cmsec]'))goSec(b.dataset.cmsec);
+  else if(b=B('[data-cmtab]')){CMU.tab=b.dataset.cmtab; if(CMU.tab==='hot')CMU.kind=''; cmuRe('#cmuT_'+CMU.tab)}
+  else if(b=B('[data-cmre]')){$('cmuCf').dataset.re=b.dataset.cmre; $('cmuCl').textContent='תשובה אל '+b.dataset.h; $('cmuCt').focus()}
+  else if(b=B('[data-cmset]')){const set=b.dataset.cmset, i=set.indexOf(':'), k=set.slice(0,i), v=set.slice(i+1);
+    if(k==='style'){const on=b.getAttribute('aria-pressed')!=='true'; for(const e of b.parentElement.children)e.setAttribute('aria-pressed',e===b&&on)}
+    else if(k.startsWith('d.')){CMU.d[k.slice(2)]=v; if(k==='d.sym')CMU.d.name=v&&cmuHe(v); cmuForm(set)}
+    else{CMU[k]=v; cmuRe(`#cmuFlt [data-cmset="${set}"]`)}}});
+document.addEventListener('keydown',ev=>{const t=ev.target; if(!t.closest)return; const d=ev.key==='Escape'&&t.closest('#cmuBox .cmu-m[open]'); if(d){d.open=false; d.querySelector('summary').focus()}
+  if(t.dataset.cmtab&&/^Arrow(Left|Right)$/.test(ev.key)){ev.preventDefault(); const i=CMU_T.findIndex(x=>x[0]===t.dataset.cmtab); $('cmuT_'+CMU_T[(i+(ev.key==='ArrowLeft'?1:2))%3][0]).click()}});
+
 // ---- "לאן להגיע?": every screen and the parts people look for, by the words they would type ----
 const GO=[
   {id:'ov',l:'סקירה',k:'בית ראשי שווי היום',tab:'overview'},
@@ -22409,6 +22632,7 @@ const GO=[
   {id:'tax',l:'מס: אם הייתי מוכר היום',k:'מס רווחי הון קיזוז הפסדים מכירה',tab:'history',el:'hTax'},
   {id:'reps',l:'הדוחות שלי (שבועי, חודשי)',k:'דוח שבועי חודשי רבעוני pdf',tab:'reports'},
   {id:'jrn',l:'יומן ההשקעות',k:'יומן תזה תזות החלטה החלטות למה קניתי תיעוד רשימות',tab:'journal'},
+  {id:'cmu',l:'קהילה: פוסטים ותזות על ניירות',k:'קהילה רשת חברתית פוסט תזה דעות משקיעים עוקבים',tab:'community'},
   {id:'srch',l:'מחקר שוק: חיפוש וקטגוריות',k:'חיפוש מניה נייר סימול קרן קרנות מדד מדדים ישראלי תל אביב מחקר שוק סורק קטגוריות ענף עלו ירדו',tab:'search'},
   {id:'rate',l:'דירוג ודוחות של חברות',k:'דירוג ציון דוחות כספיים רבעון חברה',tab:'ratings'},
   ...(FIT_HOLD?[]:[{id:'fit',l:'מה מתאים לתיק (במניות במעקב)',k:'דירוג התאמה הצעות',tab:'fit'}]),
@@ -22487,6 +22711,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-20.14',at:'2026-12-20',k:'add',t:'קהילה: רשת חברתית למשקיעים',d:'מסך חדש בסרגל התחתון. כותבים דעה על נייר, עם כיוון וזמן, והאתר נועל את המחיר ומודד אחר כך מול המדד מי צדק. נכנסים עם כינוי, והתיק והסכומים לא מוצגים לאף אחד. החדשות עברו לתפריט.',go:'cmu'},
   {v:'2026-12-20.13',at:'2026-12-20',k:'add',t:'חצים בדף מניה ובמחקר',d:'בטלפון, בשני צדי המסך יש חצים סגולים שנשארים באמצע הגובה גם כשגוללים. בדף מניה הם עוברים בין הלשוניות, ובמחקר בין חמשת המסכים.',go:'srch'},
   {v:'2026-12-20.12',at:'2026-12-20',k:'change',t:'מחקר שוק: ציור לכל מסך',d:'בטלפון, במקום שורת הלשוניות יש במחקר חמישה ציורים עם שמות: חיפוש, במעקב, דירוג, השוואה ולוח מסחר. המסך הפתוח צבוע, והלשונית זזה אליו. התוכן עלה למעלה, אז יש פחות גלילה.',go:'srch'},
   {v:'2026-12-20.11',at:'2026-12-20',k:'change',t:'חדשות: בלי ניחוש של כיוון',d:'בדקנו: כשהאתר כתב שידיעה טובה או רעה למניה, הוא צדק ב-48 מכל 100 פעמים, לא יותר מניחוש. לכן כתוב עכשיו רק "עשוי להשפיע". המדידה ממשיכה, והכיוון יחזור אם המודל ישתפר.',go:'news'},
@@ -22928,8 +23153,8 @@ const TOUR=[
   {sel:['#botbar [data-bb="mine"]','#tab_mine'],t:'התיק שלי: מעלים דוח',d:'כאן מעדכנים את התיק. הכי פשוט: צילום מסך של רשימת האחזקות באפליקציה (בבלינק: "ההשקעות שלי"; באקסלנס: המסך עם רשימת הניירות), או קובץ PDF או אקסל מבית ההשקעות. צ׳יקו קורא, ואתה בודק ושומר.'},
   {sel:['#quickActs','#tab_plan'],t:'ארבע פעולות',d:'הבנת התיק (הבקרה), ניתוח ביצועים (מבט לאחור), חדשות על המניות שלך והוספת נכסים. התוכנית, ההפקדה החודשית והחסכונות לפי מטרה נמצאים ב"עוד".'},
   {sel:['#botbar [data-bb="search"]','#tab_search'],t:'מחקר',d:'חיפוש נייר, המניות במעקב והחדשות עליהן.'},
-  {sel:['#botbar [data-bb="news"]','#tab_news'],t:'חדשות',d:'מה דווח על הניירות שלך ועל השוק, ומה זה יכול לעשות לתיק.'},
-  {sel:['#botbar [data-bb="more"]','#goQ'],t:'לא מוצא משהו?',d:'בתפריט יש את החשבון, ההגדרות וחיפוש "לאן להגיע?": כותבים "עמלות" או "לוח מסחר" ומגיעים ישר למקום.'},
+  {sel:['#botbar [data-bb="community"]','#tab_community'],t:'קהילה',d:'מה משתמשים אחרים חושבים על הניירות שלך, ומי מהם צדק עד היום.'},
+  {sel:['#botbar [data-bb="more"]','#goQ'],t:'לא מוצא משהו?',d:'בתפריט יש את החדשות, החשבון, ההגדרות וחיפוש "לאן להגיע?": כותבים "עמלות" או "לוח מסחר" ומגיעים ישר למקום.'},
   {sel:['#chatFab'],t:'צ׳יקו',d:'שואלים במילים שלך, למשל "למה התיק ירד היום?". צ׳יקו מסביר את המספרים שבדף ולא נותן המלצות.'}];
 let TOUR_I=null, TOUR_L=[];
 const tourEl=s=>{for(const x of s.sel){const e=document.querySelector(x); if(e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&!e.closest('[hidden]'))return e} return null};   // offsetParent is null for a fixed element (צ׳יקו's button)
@@ -22949,7 +23174,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 function sideMore(){const s=document.querySelector('.hero .side'), b=$('sideMore'); if(!s||!b)return; const open=UXK('tr_side')==='open';
   s.classList.toggle('lessm',!open); b.setAttribute('aria-expanded',String(open)); b.textContent=open?'פחות נתונים':'עוד נתונים'}
 document.addEventListener('click',ev=>{if(ev.target.closest&&ev.target.closest('#sideMore')){UXS('tr_side',UXK('tr_side')==='open'?'less':'open'); sideMore()}});
-window.__ux={use:()=>({days:USE&&USE.days,ready:USE_READY}),pset:(n,d)=>pset(n,d),useSave:()=>{USE_DIRTY=true;return useSave()},facts:()=>{try{const F=anaFactsAI(anaFacts(),[],[]); return {benchmark:F.benchmark,tax:F.tax_if_sold_today,news:F.news}}catch(e){return {err:String(e&&e.message||e)}}},bench:()=>benchCompare(mAllNow()),tax:()=>taxNow(mAllNow()),trust:()=>pxTrust(mAllNow()),check:()=>selfCheck(mAllNow()),find:goFind,go:id=>goTo(GO.find(x=>x.id===id)),news:newsOpen,tour:tourStart,todo:()=>{const m=mAllNow(); return todoOf(m,alertsOf(m),pxTrust(m)).map(x=>({sev:x.sev,cat:x.cat}))}};
+window.__ux={cmu:v=>cmuGo(v),use:()=>({days:USE&&USE.days,ready:USE_READY}),pset:(n,d)=>pset(n,d),useSave:()=>{USE_DIRTY=true;return useSave()},facts:()=>{try{const F=anaFactsAI(anaFacts(),[],[]); return {benchmark:F.benchmark,tax:F.tax_if_sold_today,news:F.news}}catch(e){return {err:String(e&&e.message||e)}}},bench:()=>benchCompare(mAllNow()),tax:()=>taxNow(mAllNow()),trust:()=>pxTrust(mAllNow()),check:()=>selfCheck(mAllNow()),find:goFind,go:id=>goTo(GO.find(x=>x.id===id)),news:newsOpen,tour:tourStart,todo:()=>{const m=mAllNow(); return todoOf(m,alertsOf(m),pxTrust(m)).map(x=>({sev:x.sev,cat:x.cat}))}};
 // ---- ux:end ----
 try{navBoot()}catch(e){}
 try{srchBoot()}catch(e){}
@@ -22961,7 +23186,7 @@ try{newsDot();sideMore()}catch(e){}
   if(!TABS.includes(t)){t=''; if(!fresh){try{t=localStorage.getItem('tab')||''}catch(e){}}} showTab(t||'overview')}
 // 11.11: the first screen is the history's current entry, and its address says which (a reload keeps it); from here on
 // every screen opened is an entry (navWant)
-try{const p=document.body.dataset.page||'overview', k=p==='search'?navHashSec():'', st=k?{tab:p,sec:k}:{tab:p}; history.replaceState(st,'',navUrl(st)); if(k)openSec(k,{fromHistory:true})}catch(e){}
+try{const p=document.body.dataset.page||'overview', k=p==='search'?navHashSec():'', st=k?{tab:p,sec:k}:p==='community'&&CMU.v?{tab:p,cm:CMU.v}:{tab:p}; history.replaceState(st,'',navUrl(st)); if(k)openSec(k,{fromHistory:true})}catch(e){}
 NAV_ON=true; navTitle();
 try{const w=sessionStorage.getItem('wiped');if(w){sessionStorage.removeItem('wiped');showTab('settings');$('wipeState').textContent=wipeMsg(w==='ok');try{$('wipePanel').scrollIntoView({block:'center'})}catch(e){}}}catch(e){}
 try{i18nBoot()}catch(e){}
@@ -22979,6 +23204,7 @@ try{refreshBack()}catch(e){}
       if(ME&&w!==false){const b='data/users/'+ME+'/';PATHS={undo:b+'undo',portfolio:b+'portfolio',plan:b+'plan',settings:b+'settings',history:b+'history',daily:b+'daily',arc:b+'rep/items',ack:b+'ack',usage:b+'usage',newsst:b+'newsst',pulse:b+'pulse',journal:b+'journal'}}else LOCAL=true}
   }catch(e){}
   try{const U=await window.claude.use('user');MYID=U?await U.id():null}catch(e){}
+  if(document.body.dataset.page==='community')cmuShow();
   setView(VIEW||(MGR()?'full':'calm'),true);
   whoNote(); srchDb();
   try{pxBoot()}catch(e){}

@@ -10,7 +10,7 @@ import {fixture,closes} from './fixture.js';
 import {fileURLToPath} from 'node:url';
 
 const R=fileURLToPath(new URL('..',import.meta.url));   // a path on Windows too (".pathname" gave "/C:/…" with the Hebrew letters escaped)
-let claude, seen=[], bodies=[], srv, U, store, browser, docs, R5;
+let claude, seen=[], bodies=[], srv, U, store, browser, docs, R5, CMAPP;
 const TODAY=new Date().toISOString().slice(0,10), dF=iso=>{const d=new Date(iso); return d.getUTCDate()+'.'+(d.getUTCMonth()+1)+'.'+d.getUTCFullYear()};   // statements of today
 process.env.API_RPM='1000000';   // 8.11: the tests hammer one address; the ceiling is for the world
 // 22.11: CI runs this file in three parts side by side, each on a machine of its own (BROWSER_PART="2/3": every third
@@ -103,7 +103,7 @@ before(async()=>{
   store.setDoc(`data/users/${ad.id}/portfolio`,{positions:[{sym:'KO',name:'Coca-Cola',qty:5,ccy:'USD',acct:'exc',group:'cons',costIls:1100}],cash:[],asOf:{}},{silent:true});
   // a price refresh never runs in these tests, whatever a page's routes let through: it would fetch nothing (no network
   // here) and rewrite the shared prices every later test reads
-  const app=createApp({store,siteDir:R+'site',jobs:false});
+  const app=CMAPP=createApp({store,siteDir:R+'site',jobs:false});
   srv=await new Promise(r=>{const s=http.createServer((req,res)=>{if(req.method==='POST'&&req.url.startsWith('/api/prices')){res.writeHead(200,{'content-type':'application/json'}); res.end('{"ok":true,"cached":true}'); return} app(req,res)}); s.listen(0,'127.0.0.1',()=>r(s))});
   U='http://127.0.0.1:'+srv.address().port+'/';
   try{browser=await (await import('playwright')).chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage'],...(process.env.PW_CHANNEL?{channel:process.env.PW_CHANNEL}:{})})}catch(e){browser=null}   // PW_CHANNEL=msedge: a machine's own Edge, no download
@@ -159,7 +159,7 @@ test('navigation: a bottom bar on a phone and a tablet, the menu at the side on 
   {const {ctx,pg}=await open(390); let s=await st(pg);
     assert.equal(s.bar,'flex'); assert.equal(s.edge,'none'); assert.equal(s.cur,'overview');
     await pg.click('#botbar [data-bb="mine"]'); s=await st(pg); assert.equal(s.page,'mine'); assert.equal(s.cur,'mine');
-    assert.deepEqual(s.bb,['overview','mine','search','news','more'],'7.12 (the owner): בית · תיק · מחקר in the middle · חדשות · תפריט; תוכנית in the menu');
+    assert.deepEqual(s.bb,['overview','mine','search','community','more'],'20.12 (the owner\'s picture): בית · תיק · מחקר in the middle · קהילה · תפריט; חדשות and תוכנית in the menu');
     assert.ok(await pg.evaluate(()=>{const b=document.querySelector('#botbar [data-bb="search"]'), c=b.querySelector('.fab-c'), r=b.getBoundingClientRect(), bar=document.getElementById('botbar').getBoundingClientRect(); return !!c&&(getComputedStyle(c).backgroundImage.includes('gradient')||!['rgba(0, 0, 0, 0)','transparent'].includes(getComputedStyle(c).backgroundColor))&&Math.abs((r.left+r.right)/2-(bar.left+bar.right)/2)<4}),'מחקר stressed, in the middle of the bar');
     // 7.12 (the owner: "לחצן כלשהו שלא משנה איפה אני"): the menu opens from a screen that is not the home, also scrolled down;
     // Escape, the scrim and a pick close it, and the focus goes back to the button
@@ -178,7 +178,8 @@ test('navigation: a bottom bar on a phone and a tablet, the menu at the side on 
     assert.deepEqual(s.row,['אחזקות','פיזור','בקרה וסיכון','מבט לאחור']);
     assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('[data-pane="history"] .ptnav .chip')].map(c=>c.textContent).slice(-2)),['דוחות','יומן']);
     await tab(pg,'calendar'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.cur,'search');
-    await pg.click('#botbar [data-bb="news"]'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.page,'news'); assert.equal(s.cur,'news');
+    await pg.click('#botbar [data-bb="community"]'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.page,'community'); assert.equal(s.cur,'community');
+    await pg.click('#botbar [data-bb="more"]'); await pg.waitForTimeout(400); await pg.click('#tab_news'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.page,'news','חדשות from the menu'); assert.equal(s.cur,'');
     await tab(pg,'state'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.cur,'overview'); assert.deepEqual(s.row,['סקירה','מה קורה בתיק']);
     // the menu has the account and the settings
     // 7.12 (the owner): no top bar on a screen that is not the home; 18.12 (the owner: "תוריד את הכיתוב מלמעלה תיק צ'יק את האדם ואת
@@ -1467,9 +1468,9 @@ test('day and night: the switch at the top, the choice in the settings (day, nig
     // set to night, by day on one set to day; the day is the blue-on-white one
     let s=await st(); assert.equal(s.th,'dark'); assert.equal(s.bg,'rgb(7, 7, 26)','the night is the violet-black ground'); assert.deepEqual(s.on,['auto']); assert.equal(s.lbl,'מצב יום');
     await pg.emulateMedia({colorScheme:'light'}); await pg.waitForTimeout(200); assert.equal((await st()).th,'light','a phone set to day'); await pg.emulateMedia({colorScheme:'dark'}); await pg.waitForTimeout(200);
-    await pg.evaluate(()=>{const t=document.getElementById('btnTheme'); const bb=document.querySelector('#botbar [data-bb="news"]'); if(bb&&bb.offsetParent&&!document.getElementById('tabsbar').classList.contains('open'))document.getElementById('navtab').click()}); await pg.click('#btnTheme'); await pg.waitForTimeout(200); s=await st();
+    await pg.evaluate(()=>{const t=document.getElementById('btnTheme'); const bb=document.querySelector('#botbar [data-bb="more"]'); if(bb&&bb.offsetParent&&!document.getElementById('tabsbar').classList.contains('open'))document.getElementById('navtab').click()}); await pg.click('#btnTheme'); await pg.waitForTimeout(200); s=await st();
     assert.deepEqual([s.th,s.bg,s.saved,s.on[0],s.lbl,s.meta],['light','rgb(255, 255, 255)','light','light','מצב לילה','#FFFFFF']);   // 17.11 (the owner's Figma look): the day is white, the browser's bar with it
-    await pg.evaluate(()=>{const t=document.getElementById('btnTheme'); const bb=document.querySelector('#botbar [data-bb="news"]'); if(bb&&bb.offsetParent&&!document.getElementById('tabsbar').classList.contains('open'))document.getElementById('navtab').click()}); await pg.click('#btnTheme'); await pg.waitForTimeout(200); s=await st(); assert.equal(s.th,'dark'); assert.equal(s.meta,'#07071A');
+    await pg.evaluate(()=>{const t=document.getElementById('btnTheme'); const bb=document.querySelector('#botbar [data-bb="more"]'); if(bb&&bb.offsetParent&&!document.getElementById('tabsbar').classList.contains('open'))document.getElementById('navtab').click()}); await pg.click('#btnTheme'); await pg.waitForTimeout(200); s=await st(); assert.equal(s.th,'dark'); assert.equal(s.meta,'#07071A');
     // the text is readable at night: no visible text below 4.5:1 against what is behind it (the ticker's small blue switch apart)
     const low=async()=>pg.evaluate(()=>{const P=c=>{const m=c.match(/rgba?\(([^)]+)\)/); if(!m)return null; const p=m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return {r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1}};
       const L=({r,g,b})=>{const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)}; return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b)}, B=(t,b)=>({r:t.r*t.a+b.r*(1-t.a),g:t.g*t.a+b.g*(1-t.a),b:t.b*t.a+b.b*(1-t.a),a:1});
@@ -6025,12 +6026,12 @@ test('18.12 (the court, T-43/44/45): the arrows are hidden from a screen reader,
   }finally{await c2.close()}
 });
 
-test('18.12 (the court, T-50): the site\'s updates put their dot on the menu button, not on the news button',T,async t=>{
+test('18.12 (the court, T-50): the site\'s updates put their dot on the menu button',T,async t=>{
   if(skip())return t.skip('no browser');
   const {ctx,pg}=await open(390);
   try{await pg.waitForTimeout(1500);
-    const r=await pg.evaluate(()=>({more:document.querySelector('#botbar [data-bb="more"]').classList.contains('dot'),news:document.querySelector('#botbar [data-bb="news"]').classList.contains('dot')}));
-    assert.equal(r.news,false,'the news button has no updates dot'); assert.equal(r.more,true,'the menu has it (this week\'s updates are unseen)');
+    const r=await pg.evaluate(()=>document.querySelector('#botbar [data-bb="more"]').classList.contains('dot'));
+    assert.equal(r,true,'the menu has it (this week\'s updates are unseen)');
     assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close()}
 });
@@ -6054,5 +6055,21 @@ test('18.12 (the court, T-47): with the text spacing of WCAG 1.4.12 the bottom b
     await pg.addStyleTag({content:'*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}'}); await pg.waitForTimeout(300);
     const cut=await pg.evaluate(()=>[...document.querySelectorAll('#botbar .bbl')].filter(e=>e.offsetParent).map(e=>{const c=getComputedStyle(e); return {t:e.textContent,ov:c.overflowY,cut:c.overflowY!=='visible'&&e.scrollHeight>e.clientHeight+1}}));
     assert.ok(cut.length>0); assert.deepEqual(cut.filter(x=>x.cut),[],JSON.stringify(cut));
+  }finally{await ctx.close()}
+});
+
+test('20.12 the community on a phone: joining with a nickname, a thesis with its price locked, the feed, the phone\'s back, and no wide or small parts',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const px=async k=>({px:k==='^GSPC'?6000:182.4,prev:k==='^GSPC'?5990:180,prevDate:'2026-12-17',closeDate:TODAY,ccy:'USD',time:Date.now()}); CMAPP.locals.cmChart=px; CMAPP.locals.cmQuote=px; CMAPP.locals.cmBars=async()=>[];
+  const {ctx,pg}=await open(390); const V=()=>pg.evaluate(()=>(history.state||{}).cm||'');
+  try{await pg.click('#botbar [data-bb="community"]'); await pg.waitForSelector('#cmuBox .cmu-sub'); await pg.click('#cmuBox [data-cmgo="new"]'); await pg.waitForSelector('#cmuJf');   // writing asks for a nickname first, then goes on to the writing
+    await pg.fill('#cmuJh','בודק_ראשון'); await pg.click('#cmuJf [type=submit]'); await pg.waitForFunction(()=>/לאשר/.test(document.querySelector('#cmuJf .cmu-err').textContent)); await pg.check('#cmuJa'); await pg.click('#cmuJf [type=submit]'); await pg.waitForSelector('#cmuNf');
+    await pg.fill('#cmuNt','הביקוש ימשיך לעלות'); await pg.fill('#cmuNs','nvda'); await pg.click('#cmuNr button'); assert.equal(await pg.inputValue('#cmuNt'),'הביקוש ימשיך לעלות','what was typed stays when a choice is made');
+    for(const x of ['d.sent:bull','d.hz:90','d.holds:0'])await pg.click(`[data-cmset="${x}"]`); await pg.waitForFunction(()=>/182\.40/.test(document.getElementById('cmuLk').textContent)); await pg.click('#cmuNf [type=submit]'); await pg.waitForSelector('#cmuCf');
+    const txt=await pg.evaluate(()=>document.getElementById('cmuBox').innerText.replace(/\s+/g,' ')); for(const w of ['$NVDA','Bullish','לא מחזיק בנכס','182.40','3 חודשים','בודק_ראשון','דעה אישית'])assert.ok(txt.includes(w),w+' in '+txt.slice(0,400)); assert.ok(!/owner@|Infinity|NaN|undefined/.test(txt));
+    await pg.fill('#cmuCt','עדכון: אין שינוי'); await pg.click('#cmuCf [type=submit]'); await pg.waitForSelector('.cmu-cm'); await pg.click('.cmu-ft [data-cmdo^="like"]'); await pg.waitForSelector('.cmu-ft [data-cmdo^="like"][aria-pressed="true"]');
+    await pg.click('#botbar [data-bb="community"]'); await pg.waitForSelector('#cmuT_mine'); assert.equal(await V(),'','the tab\'s own tap is the way back to the feed'); await pg.waitForSelector('article.cmu-c'); await pg.click('.cmu-t'); await pg.waitForSelector('#cmuCf'); assert.match(await V(),/^post:/);
+    await pg.goBack(); await pg.waitForSelector('#cmuT_mine'); assert.equal(await V(),'','and so is the phone\'s back');
+    const bad=await pg.evaluate(()=>({wide:document.documentElement.scrollWidth-innerWidth,small:[...document.querySelectorAll('#cmuBox button,#cmuBox summary')].filter(e=>e.offsetParent).map(e=>[e.className,e.getBoundingClientRect()]).filter(x=>x[1].height<43.5||x[1].width<43.5).map(x=>x[0])})); assert.deepEqual(bad,{wide:0,small:[]}); assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close()}
 });

@@ -27,6 +27,7 @@ export {pullOff, PULLS};
 import {ipoTask} from './ipos.js';
 import {intraTask} from './intraday.js';
 import {evhistTask} from './evhist.js';
+import {communityTask} from './community.js';
 import {earnReadTask} from './earnread.js';
 import {ilhistTask} from './ilhist.js';
 
@@ -69,6 +70,8 @@ export const SCHEDULE=[
   // (before the open: 13:00-16:40, after the close: 22:00-01:40, Israel time), and in the morning and the evening
   {name:'earnings',when:p=>(p.min%20===0&&((p.h>=13&&p.h<=16)||p.h>=22||p.h<=1))||([7,10,19].includes(p.h)&&p.min===20), run:(s,o)=>earningsTask(s,o)},
   // the indices for "האם אני עושה טוב?", after New York's close
+  // 20.12: the community's theses: where each stands against its index, and the result of each whose time is over
+  {name:'community', when:p=>p.h===0&&p.min===50, run:(s,o)=>communityTask(s,o)},
   {name:'bench',   when:p=>p.h===0&&p.min===35, run:(s,o)=>benchTask(s,o)},
   // the Israeli securities for the search (with a TASE key), before the morning
   {name:'ilsyms',  when:p=>p.h===5&&p.min===10, run:(s,o)=>ilSymsTask(s,o)},
@@ -109,7 +112,7 @@ export const SCHEDULE=[
 ];
 
 // the longest a job may hold the queue: after that the next job starts (the late one may still finish in the background)
-export const LIMIT={evhist:9*60e3,earnread:9*60e3,ilhist:8*60e3,intra:3*60e3,ipos:3*60e3,consist:6*60e3,pressure:2*60e3,ilsyms:3*60e3,bench:3*60e3,pxwatch:60e3,prices:4*60e3,nightly:25*60e3,research:30*60e3,earnings:8*60e3,news:11*60e3,newsx:6*60e3,x:3*60e3,live:60e3};
+export const LIMIT={community:6*60e3,evhist:9*60e3,earnread:9*60e3,ilhist:8*60e3,intra:3*60e3,ipos:3*60e3,consist:6*60e3,pressure:2*60e3,ilsyms:3*60e3,bench:3*60e3,pxwatch:60e3,prices:4*60e3,nightly:25*60e3,research:30*60e3,earnings:8*60e3,news:11*60e3,newsx:6*60e3,x:3*60e3,live:60e3};
 // 9.11: onRun(entry) hears every step of every run (server/admin/runs.js, "יומן ביצועים"): queued by hand, started, done,
 // failed, still running past its limit (and its end after that), and a due run dropped because the same job already waited
 export function startJobs(store,{log=console.log,every=20000,dataDir,limits=LIMIT,fallback=12*60e3,schedule=SCHEDULE,onRun=()=>{},paused=pullOff()?PULLS:null}={}){
