@@ -22441,6 +22441,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-20.9',at:'2026-12-20',k:'change',t:'מה חדש: קצר יותר',d:'ברשימה הזו מופיע עכשיו רק מה שנוסף או השתנה. התיקונים מקופלים בסוף הרשימה, תחת "תיקונים", ותיקון לבדו כבר לא מדליק את הנקודה בתפריט.'},
   {v:'2026-12-20.9',at:'2026-12-20',k:'change',t:'בסקירה: הברכה ושווי התיק בכרטיס אחד',d:'הציור הצבעוני יושב עכשיו על לשונית של הכרטיס, כמו בתיקייה, והלשונית זזה יחד עם הכרטיסים כשמחליקים ביניהם.',go:'ov'},
   {v:'2026-12-20.8',at:'2026-12-20',k:'fix',t:'צ׳יקו וקרנות מדד',d:'צ׳יקו כבר לא כותב שקרן מדד חורגת מהכלל לנייר בודד, כי הכלל לא חל על קרן מדד. בגורמי הסיכון כתוב עכשיו "נייר אחד" במקום "1 ניירות".',go:'mix'},
   {v:'2026-12-20.7',at:'2026-12-20',k:'add',t:'הסברים למונחים',d:'ליד חריגה, גורמי סיכון משותפים, כמו ניירות שווים, סבב ו-DNA יש עכשיו סימן שאלה. לחיצה עליו מסבירה את המונח במשפט אחד.',go:'risk'},
@@ -22850,13 +22851,15 @@ for(const n of NEWS)if(!n.v)n.v=n.at+'.1';
 const newsVK=v=>{const m=/^(\d{4}-\d\d-\d\d)\.(\d+)$/.exec(String(v||'')); return m?m[1]+'.'+m[2].padStart(4,'0'):String(v||'')};
 const NEWSV=NEWS.map(n=>n.v).sort((a,b)=>newsVK(a)<newsVK(b)?-1:newsVK(a)>newsVK(b)?1:0).pop();
 // 18.12 (the court, T-26): somebody who never opened "מה חדש" (a new account) is not shown hundreds of updates from before they came: only the last week's
-const newsUnseen=()=>{const s=newsVK(UXK('tr_news')||''), wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10); return NEWS.filter(n=>newsVK(n.v)>s&&(s||n.at>=wk))};
+const newsUnseen=()=>{const s=newsVK(UXK('tr_news')||''), wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10); return NEWS.filter(n=>n.k!=='fix'&&newsVK(n.v)>s&&(s||n.at>=wk))};   // 20.12 (the court, T-60; the owner: yes): a fix does not mark the menu
 function newsSeen(){UXS('tr_news',NEWSV); newsDot()}
 function newsDot(){const n=!!newsUnseen().length, d=$('sbNewsDot'); if(d)d.hidden=!n; const b=document.querySelector('#botbar [data-bb="more"]'); if(b)b.classList.toggle('dot',n)}   // 18.12 (the court, T-50): the site's updates mark the menu, where "מה חדש באתר" is; the news button's dot is for news only
 function newsOpen(){
   try{useAdd('news')}catch(e){}
   const dl=$('newsDlg'); if(!dl)return; NEWS_FROM=document.activeElement&&document.activeElement!==document.body?document.activeElement:null; try{setNav(false)}catch(e){} const fresh=new Set(newsUnseen().map(n=>n.t));
-  setH($('newsList'),NEWS.map(n=>`<li${fresh.has(n.t)?' class="nw"':''}><div>${n.k?`<span class="pill nwk nwk-${n.k}">${{add:'נוסף',fix:'תוקן',change:'שונה'}[n.k]||''}</span>`:''}<b>${esc(n.t)}</b><span class="sub">${esc(dmy(n.at))}</span></div><p>${esc(n.d)}</p>${n.go?`<button type="button" class="btn sm" data-newsgo="${n.go}">קח אותי לשם ‹</button>`:''}</li>`).join(''));
+  const li=n=>`<li${fresh.has(n.t)?' class="nw"':''}><div>${n.k?`<span class="pill nwk nwk-${n.k}">${{add:'נוסף',fix:'תוקן',change:'שונה'}[n.k]||''}</span>`:''}<b>${esc(n.t)}</b><span class="sub">${esc(dmy(n.at))}</span></div><p>${esc(n.d)}</p>${n.go?`<button type="button" class="btn sm" data-newsgo="${n.go}">קח אותי לשם ‹</button>`:''}</li>`, fx=NEWS.filter(n=>n.k==='fix');
+  // 20.12 (the court, T-60): what was added or changed in the list; the fixes folded at its end
+  setH($('newsList'),NEWS.filter(n=>n.k!=='fix').map(li).join('')+(fx.length?`<li class="nwfix"><details><summary>תיקונים (${fx.length})</summary><ul>${fx.map(li).join('')}</ul></details></li>`:''));
   dl.hidden=false; $('newsScrim').hidden=false; document.body.classList.add('prof-open'); newsSeen(); try{render()}catch(e){}
   try{dl.querySelector('[data-newsx]').focus({preventScroll:true})}catch(e){}}
 function newsClose(){const dl=$('newsDlg'); if(!dl||dl.hidden)return; dl.hidden=true; $('newsScrim').hidden=true; document.body.classList.remove('prof-open');
