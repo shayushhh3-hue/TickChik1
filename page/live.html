@@ -3576,7 +3576,7 @@ body:not([data-page="overview"]) .hero .wmini:not([hidden]){display:flex;flex-di
 body:not([data-page="overview"]) .hero .pnlline.pnlsub{display:none}
 .wleg2{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--ink2);margin-top:4px}
 .wleg2 span{display:inline-flex;align-items:center;gap:6px} .wleg2 i{display:inline-block;width:16px;height:3px;border-radius:2px}
-.wleg2 i.me{background:linear-gradient(90deg,#2DD4BF,#8B5CF6)} .wleg2 i.ix{background:#F59E0B} .wleg2 i.dp{background:repeating-linear-gradient(90deg,var(--muted) 0 3px,transparent 3px 6px)}
+.wleg2 i.me{background:#8B5CF6} .wleg2 i.ix{background:#F59E0B} .wleg2 i.dp{background:repeating-linear-gradient(90deg,var(--s2) 0 3px,transparent 3px 6px)}
 body:not([data-page="overview"]) .hero .pnlline{display:none}
 html[data-theme="dark"] body{background:var(--bg);color:var(--ink)}
 /* the top of the page: a deep aubergine instead of the orange, the orange kept for what is pressed */
@@ -8438,7 +8438,9 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 let HPIE_SEL=null, HPIE_ALL=false, HPIE_M=null;
 function hpieItems(m){const pos=((m&&m.pos)||[]).filter(p=>p&&p.sym&&p.val>0.5).slice().sort((a,b)=>b.val-a.val), cash=m&&m.cash>0.5?m.cash:0, tot=pos.reduce((t,p)=>t+p.val,0)+cash;
   if(!pos.length||!(tot>0))return null;
-  const seen={}, items=pos.map(p=>{const i=seen[p.group]=(seen[p.group]||0)+1, base=GCOL[p.group]||'#94A3B8', mix=Math.max(35,100-(i-1)*25); return {key:p.sym,name:lab(p.sym),val:p.val,f:p.val/tot,col:mix>=100?base:`color-mix(in oklab, ${base} ${mix}%, var(--surface))`}});
+  // 20.12 (the court, T-56, VIZ-06): the six largest each in a colour of its own, the rest as one slice (13 slices in shades of one colour could not be told apart)
+  const PAL=['#7C3AED','#2DD4BF','#F59E0B','#0EA5E9','#DB2777','#10B981'], rest=pos.slice(6), items=pos.slice(0,6).map((p,i)=>({key:p.sym,name:lab(p.sym),val:p.val,f:p.val/tot,col:PAL[i]}));
+  if(rest.length){const v=rest.reduce((t,p)=>t+p.val,0); items.push({key:'_rest',name:rest.length===1?lab(rest[0].sym):`עוד ${rest.length} ניירות`,val:v,f:v/tot,col:'#94A3B8'})}
   if(cash)items.push({key:'_cash',name:'מזומן',val:cash,f:cash/tot,col:GCOL.cash});
   return {items,tot}}
 function hpieSvgH(items,tot,selKey){const C=100, R=88, r=58, gap=items.length>1?0.009:0, pt=(a,rr)=>`${(C+rr*Math.cos(a)).toFixed(2)} ${(C+rr*Math.sin(a)).toFixed(2)}`; let a0=-Math.PI/2, h='';
@@ -9903,8 +9905,8 @@ function anomaliesOf(m){
     for(const o of CM.opposite||[]){if(!hs.has(o.a)||!hs.has(o.b))continue; const r=ltOf(o.a,o.b); if(r!=null&&r>=0.3)out.push({k:'corr',sym:o.a,what:`${lab(o.a)} ו-${lab(o.b)} זזים הפוך (${o.r.toFixed(2)}) לאחרונה`,vs:`לאורך שנים הם נוטים לזוז יחד (${r.toFixed(2)})`,when:CM.to?'עד '+dmy(CM.to):'',why:'שינוי בקשר בין שני ניירות הוא לפעמים סימן לשינוי במה שמניע אחד מהם',cause:null,conf:'mid',confWhy:'מדד קשר על תקופה קצרה'})}}}catch(e){}
   return out}
 function anomH(m){const L=anomaliesOf(m); anomH.L=L; const KH={px:'תנועת מחיר',volm:'מחזור מסחר',vol:'תנודתיות',fig:'נתוני אנליסטים / חברה',news:'אירוע חדשותי',expo:'חשיפה',corr:'קשר בין ניירות'};
-  if(!L.length)return stSec('calc','חריגות: מה יצא מהטווח הרגיל','<p>לא זוהו חריגות: התנועות של היום בטווח הרגיל של כל נייר, אין שינוי בנתוני האנליסטים בחודש האחרון, אין אירוע קריטי ביומיים האחרונים, והחשיפות כמו לפני חודש.</p><p class="note">נבדק: תנועת היום מול סטיית התקן של 60 יום של כל נייר (סף פי 2.5), מחזור המסחר מול 60 יום (פי 2.5, כשיש מחזורים), התנודתיות של שבועיים מול 60 יום (פי 2), שינויי אנליסטים ונתונים בין ריצות המחקר, אירועים קריטיים, שינוי של 5 נקודות בקבוצה, וקשר חריג בין ניירות. תנודה רגילה לא נחשבת חריגה.</p>');
-  return stSec('calc','חריגות: מה יצא מהטווח הרגיל',`<ul class="anom">${L.slice(0,12).map(a=>`<li class="an-${a.k}"><div class="an-h"><span class="nx-tag">${KH[a.k]}</span> <b>${esc(a.what)}</b>${a.sym?` <button type="button" class="lnk" data-gosec="${esc(a.sym)}">לנייר ‹</button>`:''}</div>
+  if(!L.length)return stSec('calc','תנועות חריגות: מה יצא מהטווח הרגיל','<p>לא זוהו חריגות: התנועות של היום בטווח הרגיל של כל נייר, אין שינוי בנתוני האנליסטים בחודש האחרון, אין אירוע קריטי ביומיים האחרונים, והחשיפות כמו לפני חודש.</p><p class="note">נבדק: תנועת היום מול סטיית התקן של 60 יום של כל נייר (סף פי 2.5), מחזור המסחר מול 60 יום (פי 2.5, כשיש מחזורים), התנודתיות של שבועיים מול 60 יום (פי 2), שינויי אנליסטים ונתונים בין ריצות המחקר, אירועים קריטיים, שינוי של 5 נקודות בקבוצה, וקשר חריג בין ניירות. תנודה רגילה לא נחשבת חריגה.</p>');
+  return stSec('calc','תנועות חריגות: מה יצא מהטווח הרגיל',`<ul class="anom">${L.slice(0,12).map(a=>`<li class="an-${a.k}"><div class="an-h"><span class="nx-tag">${KH[a.k]}</span> <b>${esc(a.what)}</b>${a.sym?` <button type="button" class="lnk" data-gosec="${esc(a.sym)}">לנייר ‹</button>`:''}</div>
       <div class="an-b"><span><b>ביחס למה:</b> ${esc(a.vs)}</span>${a.when?`<span><b>מתי:</b> ${esc(a.when)}</span>`:''}<span><b>למה זה עשוי להיות חשוב:</b> ${esc(a.why)}</span>
       <span><b>סיבה מאומתת:</b> ${a.cause?`${esc(a.cause.text)} <span class="nx-tag">${esc(a.cause.cert)}</span>${a.cause.ev?` <button type="button" class="lnk" data-story="${esc(a.cause.ev)}">הסיפור ‹</button>`:''}`:'לא נמצאה בחדשות של הדף; הדף לא ממציא סיבה'}</span>
       <span><b>ביטחון:</b> ${a.conf==='high'?'גבוה':'בינוני'} (${esc(a.confWhy)})</span></div></li>`).join('')}</ul><p class="note">${L.length>12?`${L.length-12} חריגות נוספות לא מוצגות. `:''}חריגה: תנועה פי 2.5 מהרגיל (ולפחות 2%), שינוי אנליסטים, אירוע קריטי. סיבה לא מומצאת.</p>`)}
@@ -10376,13 +10378,13 @@ function renderWChart(){
   const t0=P0[0].t, t1=P0[P0.length-1].t, x=t=>L+(W-L-R)*(t1>t0?(t-t0)/(t1-t0):0.5), y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
   const kf=kAmt;
   const lab='font-family="var(--sans)" style="fill:var(--muted)"';
-  let g=`<defs><linearGradient id="wgA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient><linearGradient id="wgF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7C3AED" stop-opacity=".16"/><stop offset="1" stop-color="#2DD4BF" stop-opacity="0"/></linearGradient></defs>`;
+  let g=`<defs><linearGradient id="wgA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient><linearGradient id="wgF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7C3AED" stop-opacity=".16"/><stop offset="1" stop-color="#2DD4BF" stop-opacity="0"/></linearGradient></defs>`;
   if(!slim)for(let i=0;i<3;i++){const v=lo0+(hi0-lo0)*i/2, yy=y(v); g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" style="stroke:var(--line)" stroke-width="1"${i?'':' stroke-dasharray="3 4"'}/><text x="${cp?L-6:W-R+6}" y="${yy+4}" font-size="12" ${lab} text-anchor="${cp?'end':'start'}">${kf(v)}</text>`}
   const d=P0.map((p,i)=>(i?'L':'M')+x(p.t).toFixed(1)+' '+y(p.v).toFixed(1)).join(' ');
   // the money put in, dotted, when the whole portfolio is shown and the deposits are known: the gap to the line is the result
   const dps=P0.filter(p=>p.dep!=null&&p.dep>0&&p.dep>=lo&&p.dep<=hi); {const lg=$('wLegD'); if(lg)lg.hidden=!(dps.length>=2&&dps.length===P0.length)||!!IX} const band=dps.length>=2&&dps.length===P0.length;   // 18.12 (the court, T-21): the deposits are in the scale, so the band is there in a short range too; with no deposits, no area (a fill down to a cut scale made a rise look many times bigger)   // 1.12 the new design: a faint band between the value and the money put in, in place of the area under the line
   g+=band?`<path d="${d} ${dps.slice().reverse().map(p=>'L'+x(p.t).toFixed(1)+' '+y(p.dep).toFixed(1)).join(' ')} Z" style="fill:var(--accent)" fill-opacity=".1"/>`:'';
-  if(band)g+=`<path d="${dps.map((p,i)=>(i?'L':'M')+x(p.t).toFixed(1)+' '+y(p.dep).toFixed(1)).join(' ')}" fill="none" style="stroke:var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  if(band)g+=`<path d="${dps.map((p,i)=>(i?'L':'M')+x(p.t).toFixed(1)+' '+y(p.dep).toFixed(1)).join(' ')}" fill="none" style="stroke:var(--s2)" stroke-width="1.5" stroke-dasharray="4 3"/>`;   // 20.12 (the court, T-56, VIZ-08): the portfolio purple and the deposits turquoise, as in מבט לאחור and the forecast
   if(IX)g+=`<path d="${P0.map((p,i)=>(i?'L':'M')+x(p.t).toFixed(1)+' '+y(IX[i]).toFixed(1)).join(' ')}" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>`;
   g+=`<path d="${d}" fill="none" stroke="url(#wgA)" stroke-width="${slim?2.4:2.8}" stroke-linejoin="round" stroke-linecap="round"/>`;
   // up to four month names under the line, spread over the range
@@ -22422,6 +22424,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-20.5',at:'2026-12-20',k:'change',t:'עוגת הפיזור וצבעי הגרף',d:'בעוגת הפיזור לכל אחד משישת הניירות הגדולים יש צבע משלו, והשאר מופיעים כפלח אחד אפור. בגרף בבית קו התיק סגול וקו ההפקדות טורקיז, כמו במבט לאחור ובתחזית. במסך מה קורה בתיק, תנועת מחיר חריגה נקראת עכשיו "תנועות חריגות", כדי שלא תתבלבל עם חריגה מהכללים שלך.',go:'ov'},
   {v:'2026-12-20.4',at:'2026-12-20',k:'change',t:'חשיפה לדולר לפי מה שהקרן מחזיקה, וקבוצה "לא מסווג"',d:'קרן שקלית שעוקבת אחרי מדד אמריקאי (S&P 500, נאסד״ק 100) ואינה מנוטרלת נספרת עכשיו בחשיפה לדולר, בכלל הדולר, בגורמי הסיכון ובתרחיש של ירידת הדולר. נייר שהאתר לא יודע לאיזו קבוצה הוא שייך מופיע כ"לא מסווג" ולא כטכנולוגיה, ולא נכנס לכלל הריכוז. נפט וגז (אקסון, שברון) בקבוצה "אנרגיה". קבוצה שבחרת בעצמך לא משתנה.',go:'mix'},
   {v:'2026-12-20.3',at:'2026-12-20',k:'change',t:'בסקירה: בלי השורה העליונה',d:'השם, כפתור החשבון והפעמון ירדו מראש הסקירה, והברכה עולה לראש המסך. החשבון וההתראות נמצאים בתפריט, ומספר ההתראות שלא נקראו מופיע על כפתור התפריט.',go:'ov'},
   {v:'2026-12-20.2',at:'2026-12-20',k:'change',t:'בסקירה: החצים באמצע הכרטיס',d:'החצים שעוברים בין הכרטיסים עברו מהמלבן של הברכה לצד הכרטיס, באמצע הגובה שלו.',go:'ov'},
