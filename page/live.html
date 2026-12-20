@@ -7432,7 +7432,7 @@ function planSync(){if(SYNCING||!canWrite||!P||!HS||!Q)return; try{if(!PLK&&!LOC
 // percent, and at a month's start it was a large empty "0%"
 function planRingH(st,done,total){if(st.fixed||!total)return '';
   const MON=(pmRender.ctx&&pmRender.ctx.MON)||[], mN=MON.length||(st.until?ymDiff(st.until,st.start)+1:0), mD=MON.length?MON.filter(r=>r.d).length:mN?Math.min(mN,PL.deposits.filter(d=>!d.once).length):0;
-  return `<p class="pc-st">${mN?`הופקדו <b class="n">${mD}</b> מתוך <b class="n">${mN}</b> הפקדות. `:''}נקנו <b class="n">${done}</b> מתוך <b class="n">${total}</b> ניירות בסבב.</p>`}
+  return `<p class="pc-st">${mN?`הופקדו <b class="n">${mD}</b> מתוך <b class="n">${mN}</b> הפקדות. `:''}נקנו <b class="n">${done}</b> מתוך <b class="n">${total}</b> ניירות בסבב ${termBtn('round')}.</p>`}
 // the plan's deposits that the history does not hold yet, each with its day (a history deposit within 10 days and 2% of the
 // amount is the same money; so is a month of a table uploaded from an app that describes it, see planCovered)
 function planExtraList(hs=HS){
@@ -9675,14 +9675,14 @@ function renderExposure(m){
   const E=exposures(m,P,Q,secOf); if(!E){box.innerHTML='<div class="empty">אין עדיין תיק עם מחירים.</div>';return}
   const C=E.conc, cap=+((S.rules||{}).maxPos)||0;
   $('expSub').textContent=`${C.n} ניירות · ${ils(E.total)} · מחירים: ${pxLbl()}`;
-  const tiles=`<div class="mine3">${anaTile('הנייר הגדול',C.top1?pct(C.top1.w):'—',C.top1?esc(lab(C.top1.sym))+(cap?` · הכלל שלך עד ${pct(cap,0)}`:''):'',C.top1&&cap&&C.top1.w>cap&&!(typeof isIdx==='function'&&isIdx(C.top1.sym))?'down':'')}${anaTile('3 הגדולים',pct(C.top3),'מהתיק')}${anaTile('5 הגדולים',pct(C.top5),'מהתיק')}${anaTile('כמו ניירות שווים',C.nEff?C.nEff.toFixed(1):'—',`מתוך ${C.n} ניירות`)}</div>
-    <p class="note">"כמו ניירות שווים": התיק מפוזר כמו תיק של ${C.nEff?C.nEff.toFixed(1):'—'} ניירות באותו גודל. ככל שהמספר קטן מ-${C.n}, יותר מהתיק תלוי בכמה ניירות גדולים. ${termBtn('conc')}</p>`;
+  const tiles=`<div class="mine3">${anaTile('הנייר הגדול',C.top1?pct(C.top1.w):'—',C.top1?esc(lab(C.top1.sym))+(cap?` · הכלל שלך עד ${pct(cap,0)}`:''):'',C.top1&&cap&&C.top1.w>cap&&!(typeof isIdx==='function'&&isIdx(C.top1.sym))?'down':'')}${anaTile('3 הגדולים',pct(C.top3),'מהתיק')}${anaTile('5 הגדולים',pct(C.top5),'מהתיק')}${anaTile('כמו ניירות שווים '+termBtn('neff'),C.nEff?C.nEff.toFixed(1):'—',`מתוך ${C.n} ניירות`)}</div>
+    <p class="note">ככל שהמספר קטן מ-${C.n}, יותר מהתיק תלוי בכמה ניירות גדולים. ${termBtn('conc')}</p>`;
   const rows=E[EXPV]||E.sector;
   const unk=EXPV==='sector'&&E.unknownSector.length?`<p class="note">אין ענף ברשימה עבור: ${esc(E.unknownSector.map(lab).join(', '))}.</p>`:'';
   const ov=E.overlap.status==='known'?etfLookH(E):E.overlap.status==='unknown-possible'?`<p class="note"><b>חפיפה בין קרנות למניות: לא ידועה.</b> ${esc(E.overlap.text)} כדי לחשב אותה צריך את ההרכב של הקרנות, ואין לדף מקור כזה.</p>`
     :E.overlap.status==='unknown'?`<p class="note"><b>חפיפה בין קרנות למניות: לא ידועה,</b> כי אין לדף את ההרכב של ${esc(E.funds.map(lab).join(', '))}. זה לא אומר שאין חפיפה.</p>`:'';
   // 1.11 (3): the common factors, direct against indirect, and what the page cannot say (the country of business, the funds' holdings)
-  const fac=E.factors&&E.factors.length?`<div class="xr-fac"><h3>גורמי סיכון משותפים</h3><p class="nm">כמה מהתיק זז יחד כשגורם אחד משתנה. נייר יכול להיות תחת כמה גורמים.</p><ul>${E.factors.slice(0,7).map(f=>`<li tabindex="0" role="button" aria-expanded="false"><b>${esc(f.label)}</b> <span class="n">${pct(f.w,0)}</span> <span class="nm">(${f.syms.length} ניירות: ${esc(f.syms.slice(0,6).map(lab).join(', '))}${f.syms.length>6?'…':''})</span><br><span class="nm">${esc(f.why)}</span></li>`).join('')}</ul></div>`:'';
+  const fac=E.factors&&E.factors.length?`<div class="xr-fac"><h3>גורמי סיכון משותפים ${termBtn('factors')}</h3><p class="nm">כמה מהתיק זז יחד כשגורם אחד משתנה. נייר יכול להיות תחת כמה גורמים.</p><ul>${E.factors.slice(0,7).map(f=>`<li tabindex="0" role="button" aria-expanded="false"><b>${esc(f.label)}</b> <span class="n">${pct(f.w,0)}</span> <span class="nm">(${f.syms.length} ניירות: ${esc(f.syms.slice(0,6).map(lab).join(', '))}${f.syms.length>6?'…':''})</span><br><span class="nm">${esc(f.why)}</span></li>`).join('')}</ul></div>`:'';
   const dir=E.direct?`<p class="note"><b>ישיר מול עקיף:</b> ${pct(E.direct.stocks,0)} מהתיק בניירות בודדים (חשיפה ישירה), ${pct(E.direct.funds,0)} דרך קרנות (עקיפה; החברות שבתוך הקרן אינן בנתוני הדף). <b>מדינה:</b> לפי מקום המסחר בלבד ("שוק"); מדינת הפעילות של כל חברה אינה בנתונים.</p>`:'';
   const co=CM&&CM.to?`<p class="note">גורמים משותפים: ניירות שזזים יחד מופיעים בחלק "נעים יחד", לפי ${CM.days||'?'} ימי מסחר עד ${dmy(CM.to)}${(Date.now()-new Date(CM.to))/864e5>14?' (הנתון הזה לא מתעדכן כרגע)':''}.</p>`:'';
   box.innerHTML=tiles+`<div class="chips" role="group" aria-label="חלוקה לפי" style="margin:14px 0 10px">${Object.keys(EXPL).map(k=>`<button type="button" class="chip" data-expv="${k}" aria-pressed="${k===EXPV}">${EXPL[k]}</button>`).join('')}</div>`
@@ -16234,8 +16234,14 @@ const TERMS={
   benchhow:['איך מחושבת ההשוואה','כל הפקדה (ומשיכה) נכנסת למדד ביום שבו היא נעשתה, במחיר הסגירה של אותו יום; S&P 500 בשקלים, לפי שער הדולר באותו יום. השווי היום הוא מספר היחידות כפול הסגירה האחרונה. התשואה השנתית היא השיעור שבו ההפקדות, כל אחת מהיום שלה, גדלות לשווי של היום (כך הפקדה של החודש שעבר נספרת רק חודש). המדדים הם מדדי מחיר בלי הדיבידנדים שהם מחלקים (כ-1% עד 2% בשנה), ובלי עמלות ומס.'],
   fxsplit:['רווח מהניירות ורווח משער הדולר','מניה אמריקאית מרוויחה לך בשקלים משני דברים: המחיר שלה בדולרים, ושער הדולר. "משער הדולר" הוא מה שהיית מרוויח או מפסיד גם אם המחיר בדולרים לא היה זז: העלות בדולרים כפול השער של היום, פחות מה ששילמת בשקלים. "מהניירות עצמם" הוא כל השאר: הרווח של כל נייר מול מחיר הקנייה שלו, כמו שהוא מופיע בכרטיס של הנייר. כשהדולר יורד, החלק של השער יכול למחוק רווח של מניה טובה. הפירוק מוצג רק כשהעלות בדולרים ידועה לרוב הניירות הדולריים.'],
   taxhow:['איך מחושב המס','לכל נייר: השווי היום פחות מה ששילמת, בשקלים. בנייר בדולרים זה כולל את שינוי שער הדולר מאז הקנייה. הרווחים פחות ההפסדים הם הרווח אחרי קיזוז, ועליו השיעור שבהגדרות (בדרך כלל 25%). בפועל בית ההשקעות מחשב לפי כל קנייה בנפרד, יכול להפחית את חלק האינפלציה, ומקזז גם מול מכירות קודמות באותה שנה; לכן הדוח השנתי שלו הוא הקובע.'],
-  fit:['דירוג התאמה','כמה נייר מתאים לתיק שלך לפי הכללים, היעדים וסוג המשקיע שבחרת: פיזור, איכות, תמחור ועוד. זה דירוג התאמה, לא המלצה לקנות.']};
-const TERM_AT=[['#hCore','core'],['label[for=inRate]','rate'],['label[for=inTax]','tax'],['label[for=rDrift]','drift'],['label[for=rUsd]','usd'],['label[for=rStop]','stop'],['label[for=rHold]','hold'],['#hAlloc','alloc'],['#hWatch','fit'],['#hHealth','health'],['#hBench','bench']];   // 18.12 (the court, T-31): the health score and the comparison too
+  fit:['דירוג התאמה','כמה נייר מתאים לתיק שלך לפי הכללים, היעדים וסוג המשקיע שבחרת: פיזור, איכות, תמחור ועוד. זה דירוג התאמה, לא המלצה לקנות.'],
+  // 20.12 (the court, T-31; the owner approved the wording)
+  breach:['חריגה','נייר, קבוצה או מטבע שעברו גבול שקבעת בכללים שלך, למשל יותר מ-15% מהתיק בנייר אחד. מעבר לגבולות שהאתר מציע כברירת מחדל נקרא "לבדיקה".'],
+  factors:['גורמי סיכון משותפים','דבר אחד בעולם, כמו שער הדולר או הריבית, שמשפיע על כמה ניירות בתיק בבת אחת. האחוז הוא החלק מהתיק שהגורם נוגע בו.'],
+  neff:['כמו ניירות שווים','המספר אומר לכמה ניירות בגודל שווה הפיזור של התיק דומה. תיק של 12 ניירות ששניים מהם גדולים מאוד יכול להתנהג כמו תיק של 6. ככל שהמספר נמוך יותר, התיק פחות מפוזר.'],
+  round:['סבב','פעם אחת שבה כל ניירות התוכנית נקנו לפי הסדר. כשהאחרון נקנה, מתחיל סבב חדש מהראשון.'],
+  dna:['DNA (טביעת האצבע שלי כמשקיע)','מה התיק והיומן שלך מראים על איך שאתה משקיע בפועל, במספרים מהנתונים שלך ולא בתוויות. זה תיאור, לא המלצה.']};
+const TERM_AT=[['#hCore','core'],['label[for=inRate]','rate'],['label[for=inTax]','tax'],['label[for=rDrift]','drift'],['label[for=rUsd]','usd'],['label[for=rStop]','stop'],['label[for=rHold]','hold'],['#hAlloc','alloc'],['#hWatch','fit'],['#hHealth','health'],['#hBench','bench'],['#hAlRules','breach'],['#hDna','dna']];   // 18.12 (the court, T-31): the health score and the comparison too
 function termBtn(k){const t=TERMS[k]; return `<button type="button" class="term" data-term="${k}" aria-label="מה זה ${esc(t[0])}?" aria-expanded="false">?</button>`}
 function termsBoot(){
   for(const [sel,k] of TERM_AT){const el=document.querySelector(sel); if(!el||el.querySelector('.term'))continue;
@@ -22426,6 +22432,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-20.7',at:'2026-12-20',k:'add',t:'הסברים למונחים',d:'ליד חריגה, גורמי סיכון משותפים, כמו ניירות שווים, סבב ו-DNA יש עכשיו סימן שאלה. לחיצה עליו מסבירה את המונח במשפט אחד.',go:'risk'},
   {v:'2026-12-20.6',at:'2026-12-20',k:'add',t:'בסקירה: הפעמון של ההתראות ליד הברכה',d:'הפעמון חזר, הפעם בפינת המלבן של הברכה. המספר עליו הוא ההתראות החשובות שעוד לא קראת, ולחיצה פותחת את ההתראות.',go:'ov'},
   {v:'2026-12-20.5',at:'2026-12-20',k:'change',t:'עוגת הפיזור וצבעי הגרף',d:'בעוגת הפיזור לכל אחד משישת הניירות הגדולים יש צבע משלו, והשאר מופיעים כפלח אחד אפור. בגרף בבית קו התיק סגול וקו ההפקדות טורקיז, כמו במבט לאחור ובתחזית. במסך מה קורה בתיק, תנועת מחיר חריגה נקראת עכשיו "תנועות חריגות", כדי שלא תתבלבל עם חריגה מהכללים שלך.',go:'ov'},
   {v:'2026-12-20.4',at:'2026-12-20',k:'change',t:'חשיפה לדולר לפי מה שהקרן מחזיקה, וקבוצה "לא מסווג"',d:'קרן שקלית שעוקבת אחרי מדד אמריקאי (S&P 500, נאסד״ק 100) ואינה מנוטרלת נספרת עכשיו בחשיפה לדולר, בכלל הדולר, בגורמי הסיכון ובתרחיש של ירידת הדולר. נייר שהאתר לא יודע לאיזו קבוצה הוא שייך מופיע כ"לא מסווג" ולא כטכנולוגיה, ולא נכנס לכלל הריכוז. נפט וגז (אקסון, שברון) בקבוצה "אנרגיה". קבוצה שבחרת בעצמך לא משתנה.',go:'mix'},
