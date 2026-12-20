@@ -3227,3 +3227,17 @@ test('18.12 OWNER_NEW_PASSWORD sets the owner\'s password once and signs the own
     process.env.OWNER_NEW_PASSWORD='short'; bootstrap(store); assert.ok(store.checkPassword(store.userById(own.id),'brand-new-pass-1'),'too short: not used');
   }finally{if(k0==null)delete process.env.OWNER_NEW_PASSWORD; else process.env.OWNER_NEW_PASSWORD=k0}
 });
+
+test('20.12 (the court, T-18): with TOTP_KEY a two-step secret is kept sealed, an old clear one is sealed at start, without the key a sealed one does not open',async()=>{
+  const os=await import('node:os'), path=await import('node:path'), fs=await import('node:fs'), {sealTotp,openTotp}=await import('../server/store.js');
+  const f=path.join(os.tmpdir(),'tc-totp-'+Date.now()+'.sqlite'), old=process.env.TOTP_KEY;
+  try{delete process.env.TOTP_KEY;
+    let s=new Store(f); const u=s.addUser({email:'t@example.com',password:'pass-12345',name:'t'}); s.totpPending(u.id,'JBSWY3DPEHPK3PXP');
+    assert.equal(s.db.prepare('select totp_secret t from users where id=?').get(u.id).t,'JBSWY3DPEHPK3PXP','no key: kept as before'); s.db.close();
+    process.env.TOTP_KEY='a-long-test-key-123';
+    s=new Store(f); const raw=s.db.prepare('select totp_secret t from users where id=?').get(u.id).t;
+    assert.match(raw,/^enc1:/); assert.ok(!raw.includes('JBSWY3DPEHPK3PXP')); assert.equal(s.totpOf(u.id).secret,'JBSWY3DPEHPK3PXP');
+    s.totpPending(u.id,'KRSXG5CTMVRXEZLU'); assert.match(s.db.prepare('select totp_secret t from users where id=?').get(u.id).t,/^enc1:/); assert.equal(s.totpOf(u.id).secret,'KRSXG5CTMVRXEZLU'); s.db.close();
+    delete process.env.TOTP_KEY; assert.equal(openTotp(raw),null,'without the key nothing opens'); assert.equal(sealTotp('X'),'X');
+  }finally{if(old==null)delete process.env.TOTP_KEY; else process.env.TOTP_KEY=old; try{fs.unlinkSync(f)}catch(e){}}
+});

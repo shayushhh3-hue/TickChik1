@@ -2,9 +2,15 @@
 // keeps them ("portfolio/main", "reports/archive/items/<id>", "data/users/<uid>/settings/main"); users and sessions
 // live beside them. The access matrix below mirrors the rules the page had as a claude.ai artifact.
 import {DatabaseSync} from 'node:sqlite';
-import {randomBytes, scryptSync, timingSafeEqual, randomUUID, createHash} from 'node:crypto';
+import {randomBytes, scryptSync, timingSafeEqual, randomUUID, createHash, createCipheriv, createDecipheriv} from 'node:crypto';
 import fs from 'node:fs';
 const sidH=s=>createHash('sha256').update(String(s)).digest('hex');
+// 20.12 (the court, T-18, SEC-04; the owner: yes): with TOTP_KEY in the environment a two-step secret is kept sealed
+// (AES-256-GCM), so a copy of the database alone cannot make codes. A secret kept in the clear still reads, and is sealed
+// at the next start. Without the key a sealed secret cannot be read: removing TOTP_KEY leaves only the backup codes
+const totpK=()=>{const k=String(process.env.TOTP_KEY||''); return k.length>=16?createHash('sha256').update('totp:'+k).digest():null};
+export const sealTotp=v=>{const k=totpK(); if(!v||!k||String(v).startsWith('enc1:'))return v; const iv=randomBytes(12), c=createCipheriv('aes-256-gcm',k,iv), x=Buffer.concat([c.update(String(v),'utf8'),c.final()]); return 'enc1:'+Buffer.concat([iv,c.getAuthTag(),x]).toString('base64')};
+export const openTotp=v=>{if(!v||!String(v).startsWith('enc1:'))return v||null; const k=totpK(); if(!k)return null; try{const b=Buffer.from(String(v).slice(5),'base64'), d=createDecipheriv('aes-256-gcm',k,b.subarray(0,12)); d.setAuthTag(b.subarray(12,28)); return Buffer.concat([d.update(b.subarray(28)),d.final()]).toString('utf8')}catch(e){return null}};
 import path from 'node:path';
 
 const isMap=v=>v&&typeof v==='object'&&!Array.isArray(v);
@@ -31,6 +37,7 @@ export class Store{
     // 18.12 (the court, T-18, SEC-04): a session is kept by the sha256 of its id (hex, 64), so a leaked database or backup opens
     // no session; the cookie keeps the id itself. Sessions from before (43 characters) are hashed in place: nobody is signed out
     for(const r of this.db.prepare('select sid from sessions where length(sid)<>64').all())this.db.prepare('update sessions set sid=? where sid=?').run(sidH(r.sid),r.sid);
+    if(totpK())for(const r of this.db.prepare("select id,totp_secret from users where totp_secret is not null and totp_secret not like 'enc1:%'").all())this.db.prepare('update users set totp_secret=? where id=?').run(sealTotp(r.totp_secret),r.id);
     this.listeners=new Set();
   }
   sidH(s){return sidH(s)}
@@ -85,8 +92,8 @@ export class Store{
   setPassword(id,password,{mustChange=false}={}){if(String(password||'').length<8)throw new Error('short_password'); const salt=randomBytes(16).toString('hex'); this.db.prepare('update users set hash=?, salt=?, must_change=? where id=?').run(Store.hash(password,salt),salt,mustChange?1:0,id)}
   checkPassword(user,password){if(!user)return false; const h=Buffer.from(Store.hash(password,user.salt),'hex'), g=Buffer.from(user.hash,'hex'); return h.length===g.length&&timingSafeEqual(h,g)}
   // ---- two-step sign-in ----
-  totpOf(id){const u=this.userById(id); if(!u)return null; let b=[]; try{b=JSON.parse(u.totp_backup||'[]')}catch(e){} return {secret:u.totp_secret||null,on:!!u.totp_on,last:u.totp_last==null?-1:+u.totp_last,backup:Array.isArray(b)?b:[]}}
-  totpPending(id,secret){this.db.prepare('update users set totp_secret=?, totp_on=0, totp_last=-1, totp_backup=null where id=?').run(secret,id)}
+  totpOf(id){const u=this.userById(id); if(!u)return null; let b=[]; try{b=JSON.parse(u.totp_backup||'[]')}catch(e){} return {secret:openTotp(u.totp_secret),on:!!u.totp_on,last:u.totp_last==null?-1:+u.totp_last,backup:Array.isArray(b)?b:[]}}
+  totpPending(id,secret){this.db.prepare('update users set totp_secret=?, totp_on=0, totp_last=-1, totp_backup=null where id=?').run(sealTotp(secret),id)}
   totpEnable(id,hashes,counter){this.db.prepare('update users set totp_on=1, totp_last=?, totp_backup=? where id=?').run(counter,JSON.stringify(hashes),id)}
   totpOff(id){this.db.prepare('update users set totp_secret=null, totp_on=0, totp_last=-1, totp_backup=null where id=?').run(id)}
   totpUsed(id,counter){this.db.prepare('update users set totp_last=? where id=?').run(counter,id)}
