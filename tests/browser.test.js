@@ -1199,7 +1199,7 @@ test('funds in the holdings and in the mix: a fund in another group is named, so
     const {ctx,pg}=await open(390); await pg.click('#botbar [data-bb="mine"]'); await pg.waitForTimeout(400);
     await pg.evaluate(()=>document.querySelector('.hkind:not(.hccy) [data-hv="fund"]').click()); await pg.waitForTimeout(400);
     const line=await pg.evaluate(()=>[...document.querySelectorAll('#rows tr.sec')].map(t=>t.textContent).join('|'));
-    assert.match(line,/קרנות: \d+ ניירות/); assert.match(line,/מתוכן ₪[\d,]+ בקרן אחת שבפיזור לפי הקבוצות נספרות בקבוצה אחרת: DRAM \(טכנולוגיה\)/);
+    assert.match(line,/קרנות: \d+ ניירות/); assert.match(line,/מתוכן ₪[\d,]+ בקרן אחת שבפיזור לפי הקבוצות נספרות בקבוצה אחרת: DRAM \(לא מסווג\)/);
     assert.deepEqual(pg.errs,[]); await ctx.close();
   }finally{store.setDoc('portfolio/main',P0); store.setDoc('quotes/latest',Q0)}
 });
@@ -3296,7 +3296,7 @@ test('5.11 the home from the recording: "today" by the markets the portfolio hol
   assert.deepEqual(r.us.slice(0,2),[`ביום המסחר האחרון (${r.y})`,`ביום המסחר האחרון (${r.y})`],'US shares only: the last New York day, while Tel Aviv trades');
   assert.equal(r.us[2],false,'and not "still moving"');
   assert.deepEqual(r.mix,['היום','היום'],'with an Israeli holding the day is today');
-  assert.equal(r.n,2); assert.equal(r.g,'ind:auto,etf:auto,tech,tech:user,fin','only the default changes; a group the user chose stays');
+  assert.equal(r.n,2); assert.equal(r.g,'energy:auto,etf:auto,tech,tech:user,fin','only the default changes; a group the user chose stays');
   // 10.11 (the owner): every holding shows on the home and there is no "הצג הכל" button; the count is the line over the list's
   assert.ok(r.all[1]>5); assert.match(r.all[0],new RegExp(`^${r.all[1]} ניירות · `),'the line over the list counts the securities, not the cash row');
   assert.deepEqual(r.all.slice(2),[r.all[1],false],'every holding shows, with no button to show the rest: '+JSON.stringify(r.all));

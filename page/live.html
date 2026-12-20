@@ -7046,7 +7046,7 @@ const $=id=>document.getElementById(id);
   const paint=el=>{const t=String(window.__i18nSrc?window.__i18nSrc(el):(el.textContent||'')).trim();el.classList.remove('ok','warn','err','info');if(!t){el.classList.remove('msg');return}el.classList.add('msg',kind(t))};
   ['saved','planSaved','pfSaved','listState','upState','wipeState'].forEach(id=>{const el=document.getElementById(id);if(!el)return;try{new MutationObserver(()=>paint(el)).observe(el,{childList:true,characterData:true,subtree:true})}catch(e){}paint(el)});
 })();
-const GROUPS={tech:'טכנולוגיה',fin:'פיננסים',ind:'תעשייה וביטחון',health:'בריאות',cons:'צריכה ונדל״ן',space:'חלל',etf:'קרנות סל (ארה״ב ועולם)',il:'ישראל (קרנות ומדדים)',cash:'מזומן'};
+const GROUPS={tech:'טכנולוגיה',fin:'פיננסים',ind:'תעשייה וביטחון',energy:'אנרגיה',health:'בריאות',cons:'צריכה ונדל״ן',space:'חלל',etf:'קרנות סל (ארה״ב ועולם)',il:'ישראל (קרנות ומדדים)',unk:'לא מסווג',cash:'מזומן'};   // 20.12 (the court, T-36, FIN-11 and F-26; the owner: yes): energy apart, and an unknown security is "not classified", no longer technology
 // ======== v126: status icons in the style the owner chose: nodes joined by lines ========
 // success green, failure red, alert yellow, information dark blue, messages light blue. One set of drawing operations
 // (two optical sizes on a 48 grid: s up to ~32px, l from 40px) feeds the SVG sprite on the page, the small icons that
@@ -8119,6 +8119,9 @@ const mAllNow=()=>model(P,Q,'all',planAdj());
 // adj: deposits and purchases ticked in the expansion plan, applied on top of the statement data.
 // the currency a position is priced in: the quote's own currency when the price came from the market, otherwise the one
 // in the table. Its rate to the shekel: 1, the dollar rate, or the stored rate of that currency (null = unknown)
+// 20.12 (the court, T-36, FIN-03): the currency a holding's value moves with: a shekel fund that follows a US index, not hedged, moves with the dollar
+const US_IDX=n=>/nasdaq|נאסד|ndx/i.test(n)&&/100/.test(n)||/s&p|אס.?אנד.?פי/i.test(n)&&/500/.test(n)||/dow|דאו/i.test(n)||/russell|ראסל/i.test(n);
+const expCcy=p=>{const c=p.ccy==='ILS'?'ILS':(p.ccy||'USD'), n=String(p.name||''); return c==='ILS'&&US_IDX(n)&&!/מנוטרל|מגודר|hedg/i.test(n)?'USD':c};
 function ccyOfPos(p,Q){const m=Q&&Q.meta&&Q.meta[p.sym]; return (m&&m.ccy)||(p.ccy==='ILS'?'ILS':p.ccy||'USD')}
 function rateOf(c,Q){if(c==='ILS')return 1; if(c==='USD'||!c)return Q.usdIls; const r=Q.rates&&Q.rates[c]; return r&&r.rate>0?r.rate:null}
 function model(P,Q,acct,adj){
@@ -8162,7 +8165,7 @@ function model(P,Q,acct,adj){
   const led=!!(adj&&adj.cashNow!=null), zeroed=led&&!!adj.anyZero; if(led){cash=adj.cashNow; usd+=(adj.usdNow||0)-(adj.usdBase||0)}
   const inv=pos.reduce((s,p)=>s+p.val,0), total=inv+cash;
   const groups={}; for(const k in GROUPS)groups[k]={id:k,val:0,members:[]};
-  for(const p of pos){p.w=total?p.val/total*100:0; (groups[p.group]||groups.tech).val+=p.val; (groups[p.group]||groups.tech).members.push(p); if(p.ccy!=='ILS')usd+=p.val}   // every foreign currency counts toward the currency cap
+  for(const p of pos){p.w=total?p.val/total*100:0; (groups[p.group]||groups.unk).val+=p.val; (groups[p.group]||groups.unk).members.push(p); if(expCcy(p)!=='ILS')usd+=p.val}   // every foreign currency counts toward the currency cap
   groups.cash.val=cash;
   for(const k in groups)groups[k].w=total?groups[k].val/total*100:0;
   const cost=pos.reduce((s,p)=>s+p.cost,0), costVal=pos.reduce((s,p)=>s+p.costVal,0);
@@ -8267,12 +8270,12 @@ function alertsOf(m){
   const ov=(w,cap)=>own&&w-cap>1?'crit':'warn';   /* 14.12 (the owner): 15.2% against 15% was "קריטי"; up to a point over is a thing to check */
   const A=[]; const rich=(sev,cat,lead,items,short)=>[sev,cat,lead+' '+items.join(' · ')+'.',short||items.map(x=>x.split(' ')[0]),{lead,items}];
   {const big=m.pos.filter(p=>(p.w>R.maxPos&&!(typeof isIdx==='function'&&isIdx(p.sym)))); if(big.length)A.push([ov(Math.max(...big.map(p=>p.w)),R.maxPos),'ריכוז',big.length===1?`${lab(big[0].sym)} הוא ${pct(big[0].w)} מהתיק, מעל הסף של ${pct(R.maxPos,0)} לנייר בודד.`:'',big.map(p=>lab(p.sym))]); if(big.length>1)A[A.length-1]=rich(ov(Math.max(...big.map(p=>p.w)),R.maxPos),'ריכוז',`${big.length} ניירות מעל הסף של ${pct(R.maxPos,0)} לנייר בודד:`,big.map(p=>`${lab(p.sym)} ${pct(p.w)}`)); if(big.length){A[A.length-1].why=whyPos(big,m);A[A.length-1].each=big.map(p=>({key:'pos:'+p.sym,text:`${lab(p.sym)} הוא ${pct(p.w)} מהתיק, מעל הסף של ${pct(R.maxPos,0)} לנייר בודד.`}))}}
-  for(const k in GROUPS){const g=m.groups[k]; if(k!=='cash'&&!(k==='etf'||k==='il')&&g.w>R.maxGroup){A.push([ov(g.w,R.maxGroup),'ריכוז',`${GROUPS[k]} היא ${pct(g.w)} מהתיק, מעל הסף של ${pct(R.maxGroup,0)} לקבוצה.`,[GROUPS[k]]]);A[A.length-1].why=whyGrp(g,m);A[A.length-1].each=[{key:'group:'+k,text:A[A.length-1][2]}]}}
+  for(const k in GROUPS){const g=m.groups[k]; if(k!=='cash'&&!(k==='etf'||k==='il'||k==='unk')&&g.w>R.maxGroup){A.push([ov(g.w,R.maxGroup),'ריכוז',`${GROUPS[k]} היא ${pct(g.w)} מהתיק, מעל הסף של ${pct(R.maxGroup,0)} לקבוצה.`,[GROUPS[k]]]);A[A.length-1].why=whyGrp(g,m);A[A.length-1].each=[{key:'group:'+k,text:A[A.length-1][2]}]}}
   {const DC=dcOf(m), dn=m.pos.filter(p=>p.cost>0).map(p=>({p,d:plPct(p,DC),a:plIls(p,DC)})).filter(x=>x.d!=null&&x.d<=-R.stopLoss); if(dn.length)A.push(['warn','ירידה',dn.length===1?`${lab(dn[0].p.sym)} ירד ${pct(Math.abs(dn[0].d))} מהעלות (${sgn(dn[0].a)}), מעבר לסף הבדיקה של ${pct(R.stopLoss,0)}.`:'',dn.map(x=>lab(x.p.sym))]); if(dn.length>1)A[A.length-1]=rich('warn','ירידה',`${dn.length} ניירות ירדו מעבר לסף הבדיקה של ${pct(R.stopLoss,0)} מהעלות:`,dn.map(x=>`${lab(x.p.sym)} ${spct(x.d)}`)); if(dn.length){A[A.length-1].why=whyDrop(dn,m);A[A.length-1].each=dn.map(x=>({key:'loss:'+x.p.sym,text:`${lab(x.p.sym)} ירד ${pct(Math.abs(x.d))} מהעלות (${sgn(x.a)}), מעבר לסף הבדיקה של ${pct(R.stopLoss,0)}.`}))}}
   if(+R.usdCap>0&&m.total>0&&m.usdPct>+R.usdCap){A.push([ov(m.usdPct,+R.usdCap),'מטבע',`החשיפה לדולר היא ${pct(m.usdPct)} מהתיק, מעל התקרה של ${pct(+R.usdCap,0)} שקבעת.`,['דולר']]);const u=A[A.length-1];
     u.why={src:'rule',rows:[['הכלל שלך',`עד ${nn(pct(+R.usdCap,0))} מהתיק בדולרים`],['בפועל',`${nn(pct(m.usdPct))} · ${nn(ils(m.usdPct/100*m.total))}`],['שער הדולר',nn(Q.usdIls.toFixed(3))]],tab:'settings',tl:'לשנות את התקרה'};u.each=[{key:'usd:cap',text:u[2]}]}
   const tsum=Object.values(S.targets).reduce((s,x)=>s+(+x||0),0);
-  if(tsum>0) for(const k in GROUPS){const d=m.groups[k].w-(+S.targets[k]||0); if(d>0&&k!=='cash'&&!(k==='etf'||k==='il')&&m.groups[k].w>R.maxGroup)continue;   /* 14.12: a group over its ceiling already has its "ריכוז" alert; "מעל ליעד" beside it said the same thing twice */
+  if(tsum>0) for(const k in GROUPS){const d=m.groups[k].w-(+S.targets[k]||0); if(d>0&&k!=='cash'&&!(k==='etf'||k==='il'||k==='unk')&&m.groups[k].w>R.maxGroup)continue;   /* 14.12: a group over its ceiling already has its "ריכוז" alert; "מעל ליעד" beside it said the same thing twice */
     if(Math.abs(d)>=R.drift){A.push(['warn','סטייה',`${GROUPS[k]} ${d>0?'מעל':'מתחת'} ליעד ב-${Math.abs(d).toFixed(1)} נקודות אחוז (${ils(Math.abs(d)/100*m.total)}).`,[GROUPS[k]]]);A[A.length-1].why=whyDrift(k,d,m)}}
   try{const H=planHoldAsk(), L=[...H.add.map(x=>`קנית ${lab(x.sym)}`),...H.drop.map(x=>`מכרת את ${lab(x.sym)}`)]; if(L.length){
     A.push(['warn','תוכנית',`${L.join(', ')}. ${H.add.length&&H.drop.length?'להוסיף או להוריד מתוכנית ההפקדה?':H.add.length?'להוסיף לתוכנית ההפקדה?':'להוריד מתוכנית ההפקדה?'}`,[...H.add,...H.drop].map(x=>lab(x.sym))]);
@@ -8386,7 +8389,7 @@ function healthOf(m){
   const R=(S&&S.rules)||{}, parts=[], lin=(x,ok,bad)=>x<=ok?1:x>=bad?0:1-(x-ok)/(bad-ok);
   const top=m.pos.reduce((a,p)=>!(typeof isIdx==='function'&&isIdx(p.sym))&&p.w>a?p.w:a,0), capP=+R.maxPos||0;   // 30.11: a fund is not one security
   if(capP)parts.push({k:'pos',t:'ריכוז בנייר בודד',w:22,s:lin(top,capP*0.8,capP*1.5),d:`המניה הגדולה ביותר ${pct(top)} · הכלל עד ${pct(capP,0)} (קרן לא נספרת)`});
-  const gTop=Math.max(0,...Object.keys(GROUPS).filter(k=>k!=='cash'&&!(k==='etf'||k==='il')).map(k=>(m.groups[k]||{w:0}).w)), capG=+R.maxGroup||0;
+  const gTop=Math.max(0,...Object.keys(GROUPS).filter(k=>k!=='cash'&&!(k==='etf'||k==='il'||k==='unk')).map(k=>(m.groups[k]||{w:0}).w)), capG=+R.maxGroup||0;
   if(capG)parts.push({k:'grp',t:'ריכוז בקבוצה',w:18,s:lin(gTop,capG*0.85,capG*1.4),d:`הגדולה ביותר ${pct(gTop)} · הכלל עד ${pct(capG,0)}`});
   {const inv=m.pos.reduce((t,p)=>t+p.val,0), nEff=inv>0?1/m.pos.reduce((t,p)=>t+(p.val/inv)**2,0):0; parts.push({k:'div',t:'פיזור',w:18,s:Math.max(0,Math.min(1,(nEff-1)/9)),d:`כמו ${nEff.toFixed(1)} ניירות שווים · 10 ומעלה = מלא`})}
   const tsum=Object.values((S&&S.targets)||{}).reduce((t,v)=>t+(+v||0),0), dr=+R.drift||0;
@@ -8823,7 +8826,7 @@ function render0(){
   // allocation
   const maxW=Math.max(40,...Object.values(m.groups).map(g=>g.w),...Object.values(S.targets).map(x=>+x||0));
   const al=$('alloc');
-  if(!al.dataset.built){al.innerHTML=Object.keys(GROUPS).map(k=>`<div class="arow" data-g="${k}"><div>${GROUPS[k]} <span class="n" data-w></span></div><div class="track"><div class="bar"></div><div class="tick"></div></div><label for="t_${k}" style="flex-direction:row;align-items:center;gap:6px">יעד %<input type="number" id="t_${k}" min="0" max="100" step="1" data-t="${k}"></label><div class="dev n" data-d></div></div>`).join('');al.dataset.built=1}
+  if(!al.dataset.built){al.innerHTML=Object.keys(GROUPS).filter(k=>k!=='unk').map(k=>`<div class="arow" data-g="${k}"><div>${GROUPS[k]} <span class="n" data-w></span></div><div class="track"><div class="bar"></div><div class="tick"></div></div><label for="t_${k}" style="flex-direction:row;align-items:center;gap:6px">יעד %<input type="number" id="t_${k}" min="0" max="100" step="1" data-t="${k}"></label><div class="dev n" data-d></div></div>`).join('');al.dataset.built=1}
   for(const row of al.children){const k=row.dataset.g,g=m.groups[k],t=+S.targets[k]||0,dv=(g.w-t)/100*m.total;
     row.querySelector('[data-w]').textContent=pct(g.w);
     row.querySelector('.bar').style.width=(g.w/maxW*100)+'%';
@@ -9707,7 +9710,7 @@ function simApply(P0,acts){
     const sym=String(a.sym||'').toUpperCase(); if(!sym)continue; const px=a.px>0?{px:+a.px,ccy:a.ccy||'USD'}:simPx(sym); if(!px){notes.push(`ל-${sym} אין מחיר, הפעולה לא חושבה.`); continue}
     const rt=px.ccy==='USD'?(Q.usdIls||0):1, pos=P2.positions.filter(p=>p.sym===sym), have=pos.reduce((t,p)=>t+(+p.qty||0),0);
     let q=+a.qty>0?+a.qty:(+a.ils>0?Math.floor((+a.ils)/(px.px*rt)*1e4)/1e4:0); if(!(q>0)){notes.push(`ל-${sym} לא צוינה כמות או סכום.`); continue}
-    if(a.t==='buy'){const cost=q*px.px*rt; const p=pos[0]; if(p){p.qty=(+p.qty||0)+q; if(p.costIls!=null)p.costIls+=cost} else P2.positions.push({sym,name:(itemOf(sym)||{}).name||sym,qty:q,ccy:px.ccy,acct:(P2.positions[0]||{}).acct||'exc',group:a.group||(isF(sym)?'il':'tech'),costIls:cost}); cashAdd(-cost)}
+    if(a.t==='buy'){const cost=q*px.px*rt; const p=pos[0]; if(p){p.qty=(+p.qty||0)+q; if(p.costIls!=null)p.costIls+=cost} else P2.positions.push({sym,name:(itemOf(sym)||{}).name||sym,qty:q,ccy:px.ccy,acct:(P2.positions[0]||{}).acct||'exc',group:a.group||(isF(sym)?'il':groupOf(sym)),costIls:cost}); cashAdd(-cost)}
     else if(a.t==='sell'){if(q>have+1e-9){notes.push(`אין ${q} יחידות של ${sym}; יש ${have}. נמכרו ${have}.`); q=have} let left=q; for(const p of pos){const take=Math.min(left,+p.qty||0); if(p.costIls!=null&&p.qty>0)p.costIls*=1-take/p.qty; p.qty-=take; left-=take; if(left<=1e-9)break} P2.positions=P2.positions.filter(p=>p.qty>1e-9); cashAdd(q*px.px*rt)}}
   return {P2,notes};
 }
@@ -10616,7 +10619,7 @@ const cw=id=>{const el=$(id); if(paneOff(el))return 640; const w=el.clientWidth;
 const niceTicks=(lo,hi,n)=>{const raw=Math.max(1e-9,(hi-lo)/n),mag=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,2.5,5,10].map(k=>k*mag).find(k=>k>=raw)||mag*10,a=Math.floor(lo/st)*st,b=Math.ceil(hi/st)*st,t=[];for(let v=a;v<=b+st/2;v+=st)t.push(v);return t};
 // ---- overview charts: how the portfolio splits across groups, and the result on each holding -------------------
 let MIXSEL=null;
-const GCOL={tech:'#7C3AED',fin:'#2DD4BF',ind:'#6366F1',health:'#10B981',cons:'#F59E0B',space:'#C084FC',il:'#0EA5E9',etf:'#DB2777',cash:'#A1A1AA'};   // 2.12 (the audit): the funds had no colour and were grey like the cash   // 28.10: the violet-and-mint family
+const GCOL={tech:'#7C3AED',fin:'#2DD4BF',ind:'#6366F1',health:'#10B981',cons:'#F59E0B',space:'#C084FC',il:'#0EA5E9',etf:'#DB2777',energy:'#818CF8',unk:'#94A3B8',cash:'#A1A1AA'};   // 2.12 (the audit): the funds had no colour and were grey like the cash   // 28.10: the violet-and-mint family
 function renderCharts(m){
   const R=S.rules||{}, tg=S.targets||{}, tot=m.total||0;
   const gs=Object.values(m.groups).filter(g=>g.val>0.5).sort((a,b)=>b.val-a.val);
@@ -11318,7 +11321,7 @@ function exposures(m,P,Q,secOf){
   const out={total:T,conc,
     group:list(by(p=>p.group,k=>GROUPS[k]||k),m.cash),
     sector:list(sec,m.cash),
-    ccy:(()=>{const r=list(by(p=>p.ccy==='ILS'?'ILS':(p.ccy||'USD'),k=>CCYHE[k]||k),0); for(const k of ['USD','ILS'])if(Math.abs(cashBy[k])>0.005){const x=r.find(y=>y.k===k)||(r.push({k,label:k==='USD'?'דולר':'שקל',val:0,syms:[],w:0}),r[r.length-1]); x.val+=cashBy[k]; x.w=W(x.val); x.cash=cashBy[k]} return r.sort((a,b)=>b.val-a.val)})(),
+    ccy:(()=>{const r=list(by(p=>expCcy(p),k=>CCYHE[k]||k),0); for(const k of ['USD','ILS'])if(Math.abs(cashBy[k])>0.005){const x=r.find(y=>y.k===k)||(r.push({k,label:k==='USD'?'דולר':'שקל',val:0,syms:[],w:0}),r[r.length-1]); x.val+=cashBy[k]; x.w=W(x.val); x.cash=cashBy[k]} return r.sort((a,b)=>b.val-a.val)})(),
     market:list(by(p=>p.ccy==='ILS'?'il':p.ccy==='USD'?'us':'other',k=>k==='us'?'נסחרים בארה״ב':k==='il'?'נסחרים בתל אביב':'נסחרים בבורסות אחרות'),m.cash),
     kind:list(by(p=>isFund(p)||p.group==='il'?'fund':'stock',k=>k==='fund'?'קרנות':'מניות'),m.cash)};
   out.unknownSector=(sec['?']||{syms:[]}).syms;
@@ -11327,7 +11330,7 @@ function exposures(m,P,Q,secOf){
   // (its sector, its currency, its group, its size, its figures). The weight is the part of the portfolio that factor
   // touches; a holding can be under several factors
   {const figs=(()=>{try{return fitFigs()}catch(e){return {}}})(), capOf=p=>{try{const it=itemOf(p.sym); return it&&it.cap>0?it.cap:null}catch(e){return null}};
-    const FAC=[['usd','שער הדולר',p=>p.ccy==='USD','כל מה שנקוב בדולרים זז עם השער, בלי קשר לחברה'],['tech','טכנולוגיה ושבבים (AI)',p=>/tech|semicond|software/i.test(secOf(p.sym))||p.group==='tech','ביקוש לשבבים ולענן, רגולציה על טכנולוגיה, הערכות שווי גבוהות'],
+    const FAC=[['usd','שער הדולר',p=>expCcy(p)==='USD','כל מה שנקוב בדולרים זז עם השער, בלי קשר לחברה'],['tech','טכנולוגיה ושבבים (AI)',p=>/tech|semicond|software/i.test(secOf(p.sym))||p.group==='tech','ביקוש לשבבים ולענן, רגולציה על טכנולוגיה, הערכות שווי גבוהות'],
       ['rates','רגישות לריבית',p=>/financ|bank|real estate|utilit/i.test(secOf(p.sym))||p.group==='fin','בנקים, נדל״ן ותשתיות: הריבית משנה את הרווח ואת השווי'],['cons','הצרכן',p=>/consumer/i.test(secOf(p.sym))||p.group==='cons','הוצאות משקי הבית: תעסוקה, אינפלציה, ביטחון צרכני'],
       ['energy','נפט ואנרגיה',p=>/energy|oil/i.test(secOf(p.sym)),'מחיר הנפט והגז'],['il','ישראל',p=>p.ccy==='ILS'||p.group==='il','הביטחון, הריבית של בנק ישראל, הדירוג והשקל'],['mega','ענקיות (מעל $500B)',p=>capOf(p)>=5e5,'כמה חברות ענק קובעות את המדדים; נפילה בהן גוררת את הקרנות'],
       ['loss','חברות מפסידות',p=>{const c=figs[p.sym]; return !!(c&&c.pm!=null&&c.pm<0)},'תלויות בגיוס הון ובסבלנות השוק'],['hipe','מכפיל רווח מעל 40',p=>{const c=figs[p.sym]; return !!(c&&c.pe>=40)},'הערכת שווי שתלויה בציפיות לצמיחה']];
@@ -11350,7 +11353,7 @@ function exposures(m,P,Q,secOf){
 // one scenario on today's values. sc: {kind:'all'|'group'|'groups'|'co'|'usd', pct (negative = down), group, by:{group:pct}, syms}
 function stressRun(m,P,Q,sc){
   const T=m.total; if(!(T>0))return null;
-  const f=p=>sc.kind==='all'?sc.pct:sc.kind==='group'?(p.group===sc.group?sc.pct:0):sc.kind==='groups'?(+((sc.by||{})[p.group])||0):sc.kind==='co'?((sc.syms||[]).includes(p.sym)?sc.pct:0):sc.kind==='usd'?(p.ccy==='USD'?sc.pct:0):0;
+  const f=p=>sc.kind==='all'?sc.pct:sc.kind==='group'?(p.group===sc.group?sc.pct:0):sc.kind==='groups'?(+((sc.by||{})[p.group])||0):sc.kind==='co'?((sc.syms||[]).includes(p.sym)?sc.pct:0):sc.kind==='usd'?(expCcy(p)==='USD'?sc.pct:0):0;
   const rows=m.pos.map(p=>{const c=f(p)||0, d=p.val*c/100; return {sym:p.sym,name:p.name,group:p.group,ccy:p.ccy,val:p.val,chg:c,d,after:p.val+d}});
   // cash keeps its value, except dollars when the scenario is the dollar
   let usdCash=0; for(const c of P.cash||[]){if(m.acct&&m.acct!=='all'&&c.acct!==m.acct)continue; if(c.ccy==='USD')usdCash+=(+c.amount||0)*Q.usdIls}
@@ -13948,7 +13951,7 @@ document.addEventListener('click',ev=>{
       try{useAdd('export:portfolio-xlsx')}catch(e){} b.textContent=t0}catch(e){console.error(e); b.textContent='האקסל לא נוצר'; setTimeout(()=>{b.textContent='ייצוא לאקסל'},2500)} finally{b.disabled=false}})(); return}
   if(ev.target.id==='grpApply'){if(!DRAFT)DRAFT=draftFromP(); for(const h of groupHints(DRAFT))for(const p of DRAFT.positions)if(p.sym===h.sym){p.group=h.g; p._g='auto'} pfDirty(); renderMine(true); return}
   if(ev.target.id==='btnPfReset'){dDirty=false;PFS.resets++;PEND_FILES=[];FIXED.clear();FIRSTX=false;$('pfSaved').textContent='';renderMine(true);renderTx();upStep(0);return}
-  if(ev.target.id==='btnAddRow'){if(!DRAFT)DRAFT=draftFromP();DRAFT.positions.push({sym:'',name:'',acct:acctPick(),qty:0,ccy:'USD',costIls:null,costUsd:null,px:null,group:'tech'});pfDirty();renderMine(true);return}
+  if(ev.target.id==='btnAddRow'){if(!DRAFT)DRAFT=draftFromP();DRAFT.positions.push({sym:'',name:'',acct:acctPick(),qty:0,ccy:'USD',costIls:null,costUsd:null,px:null,group:'unk'});pfDirty();renderMine(true);return}
   if(ev.target.dataset&&ev.target.dataset.pfdel!=null&&DRAFT){const ix=+ev.target.dataset.pfdel, gone=DRAFT.positions.splice(ix,1)[0];pfDirty();renderMine(true);
     if(gone)offerUndo(`${gone.sym||'השורה'} הוסר מהטבלה`,()=>{if(!DRAFT)return;DRAFT.positions.splice(Math.min(ix,DRAFT.positions.length),0,gone);pfDirty();renderMine(true)});return}
   const ab=ev.target.closest('[data-arc]'); if(ab){const e=ARC.find(x=>x.id===ab.dataset.arc); if(e&&e.R){if(ab.dataset.fmt==='xlsx')saveExcel(arcR(e),arcFile(e,'xlsx'),ab); else saveReport(arcR(e),arcFile(e,'pdf'),ab)} return}
@@ -14124,7 +14127,7 @@ async function trSave(){const v=trVals(); if(!v||!canWrite)return; const {T,q,px
   const avg=x?slAvg(x):null;
   let cutIls=null;   // 24.11: the shekel cost of the units sold, for the sale's result in shekels
   if(sell){const f=q/(+x.qty); cutIls=x.costIls!=null?+x.costIls*f:null; if(x.costUsd!=null)x.costUsd=slR(+x.costUsd*(1-f)); if(x.costIls!=null)x.costIls=slR(+x.costIls*(1-f)); x.qty=slR(+x.qty-q,6); cash.amount=slR((+cash.amount||0)+amt)}
-  else{if(!x){const g=(()=>{try{return groupOf(T.sym)}catch(e){return null}})(); x={sym:T.sym,name:T.name,acct:T.acct,qty:0,ccy:T.ccy,costIls:T.ccy==='ILS'?0:(fx?0:null),costUsd:T.ccy==='USD'?0:null,px:null,group:g||(T.ccy==='ILS'?'il':T.t==='E'?'etf':'tech')}; P2.positions.push(x)}
+  else{if(!x){const g=(()=>{try{return groupOf(T.sym)}catch(e){return null}})(); x={sym:T.sym,name:T.name,acct:T.acct,qty:0,ccy:T.ccy,costIls:T.ccy==='ILS'?0:(fx?0:null),costUsd:T.ccy==='USD'?0:null,px:null,group:g||(T.ccy==='ILS'?'il':T.t==='E'?'etf':'unk')}; P2.positions.push(x)}
     if(T.ccy==='ILS'){x.costIls=slR((+x.costIls||0)+amt)} else {if(x.costUsd!=null)x.costUsd=slR(+x.costUsd+amt); if(x.costIls!=null&&fx)x.costIls=slR(+x.costIls+amt*fx)}
     x.qty=slR(+x.qty+q,6); if(cashOn)buyCash(P2.cash,T.acct,cc,amt)}
   x.qAt=ilDay(); P2.positions=P2.positions.filter(z=>+z.qty>1e-9); P2.updatedAt=new Date().toISOString();
@@ -14661,17 +14664,17 @@ function dupAcct(acct){
   pfDirty(); renderMine(true);
 }
 // local parser: no Claude, no files, no rate limits - one line per security
-const GRP={tech:'MSFT NVDA AAPL GOOGL GOOG META AMZN TSLA AMD INTC ORCL CRM AVGO PLTR AEHR NFLX ADBE CSCO QCOM TSM ASML MBLY',fin:'JPM V MA AXP BAC WFC GS MS C BRK.B BRKB PYPL SCHW SPGI',ind:'CAT LMT RTX GE BA HON DE UPS NOC GD MMM XOM CVX COP ESLT',health:'JNJ UNH PFE LLY MRK ABBV TMO ABT AMGN TEVA',cons:'KO PEP WMT O MCD PG COST NKE SBUX HD DIS',space:'RKLB RDW SPCX ASTS LUNR',etf:'SPY VOO IVV VTI QQQ VT VXUS VEA VWO IWM SCHD VIG VYM CSPX VUSA VWRA IWDA SWRD ACWI SPLG ITOT SCHB DIA XLK XLF XLE XLV',il:'TA125 TA90'};
+const GRP={tech:'MSFT NVDA AAPL GOOGL GOOG META AMZN TSLA AMD INTC ORCL CRM AVGO PLTR AEHR NFLX ADBE CSCO QCOM TSM ASML MBLY',fin:'JPM V MA AXP BAC WFC GS MS C BRK.B BRKB PYPL SCHW SPGI',ind:'CAT LMT RTX GE BA HON DE UPS NOC GD MMM ESLT',energy:'XOM CVX COP',health:'JNJ UNH PFE LLY MRK ABBV TMO ABT AMGN TEVA',cons:'KO PEP WMT O MCD PG COST NKE SBUX HD DIS',space:'RKLB RDW SPCX ASTS LUNR',etf:'SPY VOO IVV VTI QQQ VT VXUS VEA VWO IWM SCHD VIG VYM CSPX VUSA VWRA IWDA SWRD ACWI SPLG ITOT SCHB DIA XLK XLF XLE XLV',il:'TA125 TA90'};
 // 1.11: the group of a security the page has never seen in the lists above: an index fund is an index fund (never
 // "technology"), a company goes by its sector when the search list knows it, and only then the default
 function groupOf(sym){if(NUMSYM.test(sym))return 'il'; for(const k in GRP)if(GRP[k].split(' ').includes(sym))return k;
-  try{const it=itemOf(sym); if(it){if(it.t==='T'||it.t==='F'||it.t==='I')return 'il'; if(it.t==='E'||isFundLike(sym,it.name,''))return 'etf'; if(it.sec)return SEC2G(it.sec)}}catch(e){} return 'tech'}
+  try{const it=itemOf(sym); if(it){if(it.t==='T'||it.t==='F'||it.t==='I')return 'il'; if(it.t==='E'||isFundLike(sym,it.name,''))return 'etf'; if(it.sec)return SEC2G(it.sec)}}catch(e){} return 'unk'}
 // a holding whose group looks like the default (technology) while the security itself says otherwise: a suggestion, never a change
 function groupHints(P0){const out=[]; for(const p of ((P0&&P0.positions)||[])){if(!p||!p.sym||p.group!=='tech')continue; const g=groupOf(p.sym); if(g!=='tech'&&g!==p.group)out.push({sym:p.sym,g})} return out.filter((x,i,A)=>A.findIndex(y=>y.sym===x.sym)===i)}
 // 5.11: a holding left in the default group (technology) while the security says otherwise (Exxon, an S&P 500 fund) is
 // counted in its own group on the screen, so the concentration checks and the labels are right. Only the default: a group
 // the user chose (_g 'user') is never changed. Nothing is saved until the portfolio is saved
-function grpAuto(P0){let n=0; for(const p of ((P0&&P0.positions)||[])){if(!p||!p.sym||p.group!=='tech'||p._g==='user')continue; const g=groupOf(p.sym); if(g&&g!=='tech'&&GROUPS[g]){p.group=g; p._g='auto'; n++}} return n}
+function grpAuto(P0){let n=0; for(const p of ((P0&&P0.positions)||[])){if(!p||!p.sym||!(p.group==='tech'||p.group==='ind')||p._g==='user')continue; const g=groupOf(p.sym); if(g&&g!==p.group&&GROUPS[g]&&!(p.group==='ind'&&g!=='energy'&&g!=='unk')){p.group=g; p._g='auto'; n++}} return n}
 // ---- the quick pick: the big names as logos, a quantity for each, into the table with src:'pick'. A later statement or
 // screenshot of the same account replaces the row (apply() merges by symbol), and says so; nothing is counted twice
 const PICKS=[['AAPL','Apple'],['MSFT','Microsoft'],['NVDA','NVIDIA'],['AMZN','Amazon'],['GOOGL','Alphabet'],['META','Meta'],['TSLA','Tesla'],['BRK.B','Berkshire'],['AVGO','Broadcom'],['JPM','JPMorgan'],['V','Visa'],['MA','Mastercard'],['LLY','Eli Lilly'],['UNH','UnitedHealth'],['XOM','Exxon'],['JNJ','J&J'],['PG','P&G'],['COST','Costco'],['HD','Home Depot'],['NFLX','Netflix'],['KO','Coca-Cola'],['AMD','AMD'],['PLTR','Palantir'],['INTC','Intel']];
@@ -15447,7 +15450,7 @@ async function savePf(){
   if(!DRAFT)return; const st=$('pfSaved');
   const qOld=new Map(((P&&P.positions)||[]).map(p=>[`${p.sym}|${p.acct}`,+p.qty])), qDay=ilDay();   // 6.11: units changed by hand carry their day (qAt), for a split after it
   const pos=DRAFT.positions.filter(p=>p.sym&&+p.qty>0).map(p=>{const o={...p,sym:String(p.sym).toUpperCase().replace(/[^A-Z0-9.]/g,'').slice(0,16),name:String(p.name||p.sym).slice(0,60),qty:+p.qty,
-      ccy:p.ccy==='ILS'?'ILS':CCYHE[p.ccy]?p.ccy:'USD',acct:acctIds().includes(p.acct)?p.acct:acctPick(),group:GK.includes(p.group)?p.group:'tech',costIls:numOr(p.costIls,null)}; if(qOld.get(`${o.sym}|${o.acct}`)!==o.qty)o.qAt=qDay; o.costUsd=o.ccy==='ILS'?null:numOr(p.costUsd,null); const px=numOr(p.px,null); if(px==null)delete o.px; else o.px=px; delete o.spAdj; delete o.sdKeep; delete o.sdBack; return o}).filter(p=>p.sym);
+      ccy:p.ccy==='ILS'?'ILS':CCYHE[p.ccy]?p.ccy:'USD',acct:acctIds().includes(p.acct)?p.acct:acctPick(),group:GK.includes(p.group)?p.group:'unk',costIls:numOr(p.costIls,null)}; if(qOld.get(`${o.sym}|${o.acct}`)!==o.qty)o.qAt=qDay; o.costUsd=o.ccy==='ILS'?null:numOr(p.costUsd,null); const px=numOr(p.px,null); if(px==null)delete o.px; else o.px=px; delete o.spAdj; delete o.sdKeep; delete o.sdBack; return o}).filter(p=>p.sym);
   if(!pos.length){const had=P&&(P.positions||[]).length;
     // no holdings yet, but deposits, conversions or monthly results to keep: they are saved to the history on their own
     if(!had&&(LOCAL||db)&&((DRAFT.tx||[]).length||Object.values(DRAFT.monthly||{}).some(r=>r&&r.length))){await saveHistOnly(st);return}
@@ -18294,7 +18297,7 @@ function wvSet(v){WV=v==='all'&&!FIT_HOLD?'all':'mine'; try{localStorage.setItem
   if(WV==='all'){try{renderFit(); Promise.all([loadSymDb(),loadFit(),loadAllQ()]).then(()=>{try{renderFit()}catch(e){}})}catch(e){}} else{try{renderCands(mAllNow())}catch(e){}}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#wView [data-wv]'); if(b)wvSet(b.dataset.wv)});
 try{const v=localStorage.getItem('tr_fitk'); if(['stock','fund','all'].includes(v))FITK=v}catch(e){}
-const SEC2G=s=>{s=(s||'').toLowerCase();if(/tech|telecom|software|semicond/.test(s))return 'tech';if(/financ|bank|insur/.test(s))return 'fin';if(/industr|energy|material|defen|aero/.test(s))return 'ind';if(/health|pharma|biotech/.test(s))return 'health';if(/consumer|real estate|utilit|retail|food/.test(s))return 'cons';return 'ind'};
+const SEC2G=s=>{s=(s||'').toLowerCase();if(/tech|telecom|software|semicond/.test(s))return 'tech';if(/financ|bank|insur/.test(s))return 'fin';if(/energy|oil|gas/.test(s))return 'energy';if(/industr|material|defen|aero/.test(s))return 'ind';if(/health|pharma|biotech/.test(s))return 'health';if(/consumer|real estate|utilit|retail|food/.test(s))return 'cons';return 'unk'};
 function loadFit(){if(FITLOAD)return FITLOAD;if(!db)return Promise.resolve(null);FITLOAD=(async()=>{try{const s=await db.doc('research/fit').get();FIT=s.exists?(s.data()||null):null}catch(e){FIT=null;FITLOAD=null}return FIT})();return FITLOAD}
 // figures per key: the compact ranking document, the held companies' research, the researched watch list, and anything opened lately
 function fitFigs(){
@@ -22419,6 +22422,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-20.4',at:'2026-12-20',k:'change',t:'חשיפה לדולר לפי מה שהקרן מחזיקה, וקבוצה "לא מסווג"',d:'קרן שקלית שעוקבת אחרי מדד אמריקאי (S&P 500, נאסד״ק 100) ואינה מנוטרלת נספרת עכשיו בחשיפה לדולר, בכלל הדולר, בגורמי הסיכון ובתרחיש של ירידת הדולר. נייר שהאתר לא יודע לאיזו קבוצה הוא שייך מופיע כ"לא מסווג" ולא כטכנולוגיה, ולא נכנס לכלל הריכוז. נפט וגז (אקסון, שברון) בקבוצה "אנרגיה". קבוצה שבחרת בעצמך לא משתנה.',go:'mix'},
   {v:'2026-12-20.3',at:'2026-12-20',k:'change',t:'בסקירה: בלי השורה העליונה',d:'השם, כפתור החשבון והפעמון ירדו מראש הסקירה, והברכה עולה לראש המסך. החשבון וההתראות נמצאים בתפריט, ומספר ההתראות שלא נקראו מופיע על כפתור התפריט.',go:'ov'},
   {v:'2026-12-20.2',at:'2026-12-20',k:'change',t:'בסקירה: החצים באמצע הכרטיס',d:'החצים שעוברים בין הכרטיסים עברו מהמלבן של הברכה לצד הכרטיס, באמצע הגובה שלו.',go:'ov'},
   {v:'2026-12-20.1',at:'2026-12-20',k:'fix',t:'גרף הבית כשצ׳יקו פתוח, ובחירת הדולר נשמרת',d:'במחשב, כשפותחים את צ׳יקו, הגרף בבית מצטייר מחדש ברוחב החדש והתוויות שלו נשארות קריאות. הבחירה בדולר בגרף של נייר ובחודש של התוכנית נשמרת בחשבון, כמו הסתרת הסכומים. שמות העמודות בטבלאות כהים יותר.',go:'ov'},
