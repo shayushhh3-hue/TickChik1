@@ -810,10 +810,10 @@ test('חיבור למציאות, the personal alerts: three levels by rules, one
     // התראות is the unread alerts that need attention
     const bub=await pg.evaluate(()=>({icons:!document.getElementById('stBub').hidden,bars:!!document.getElementById('stBars'),first:(document.querySelector('#alInbox .al-gh')||{}).textContent||'',
       rows:[...document.querySelectorAll('#alInbox .al-row')].map(r=>({k:r.dataset.alopen,lv:r.querySelector('.al-lv').textContent,un:r.classList.contains('un'),t:r.querySelector('.al-t').textContent,h:r.getBoundingClientRect().height})),
-      badge:(document.querySelector('#botbar [data-bb="more"] .bbadge')||{}).textContent||''}));   // 18.12: no bell; the count is on תפריט
+      badge:(document.querySelector('#botbar [data-bb="more"] .bbadge')||{}).textContent||'',bell:(document.querySelector('#ovBell .bbadge')||{}).textContent||''}));   // the count is on תפריט and on the home band's bell
     assert.equal(bub.icons,false,'no icons over צ׳יקו'); assert.equal(bub.bars,false,'no stories bars'); assert.match(bub.first,/^חדש שלא קראת/);
     assert.equal(bub.rows[0].lv,'קריטית'); assert.ok(bub.rows[0].un); assert.match(bub.rows[0].t,/אנבידיה/); assert.ok(bub.rows.every(r=>r.h>=44),'rows of 44px at least');
-    assert.equal(bub.badge,String(bub.rows.filter(r=>r.un&&r.lv!=='לידיעה').length),'the count: '+JSON.stringify(bub));
+    assert.equal(bub.badge,String(bub.rows.filter(r=>r.un&&r.lv!=='לידיעה').length),'the count: '+JSON.stringify(bub)); assert.equal(bub.bell,bub.badge,'the bell counts the same');
     await pg.click('#alInbox .al-row'); await pg.waitForTimeout(300);
     let v=await pg.evaluate(()=>{const b=document.getElementById('plShB'); return {open:!document.getElementById('plSheet').hidden,h:b.querySelector('h3').textContent,lv:b.querySelector('.pl-lv').textContent,chain:b.querySelector('.pl-chain')?.textContent.replace(/\s+/g,' '),
       ms:[...b.querySelectorAll('.pl-m')].map(m=>m.textContent.replace(/\s+/g,' ').trim()),why:b.querySelector('.pl-why').textContent.replace(/\s+/g,' '),dir:b.textContent.replace(/\s+/g,' '),acts:[...b.querySelectorAll('.pl-acts > .btn, .pl-acts > a')].map(x=>x.textContent.trim())}});
@@ -3994,7 +3994,7 @@ test('11.11 the browser\'s back and forward (the owner): every screen is an entr
   assert.equal(await pg.evaluate(()=>document.getElementById('tabsbar').classList.contains('open')),false,'the menu closed');
   assert.equal((await at()).page,'overview');
   // a reload keeps the screen
-  await tab(pg,'alerts'); await pg.waitForTimeout(400); await pg.reload();   // 18.12: no bell at the top; התראות from the menu await pg.waitForTimeout(2500);
+  await pg.click('#ovBell'); await pg.waitForTimeout(400); await pg.reload(); await pg.waitForTimeout(2500);   // 20.12: the bell in the home's band
   assert.equal((await at()).page,'alerts');
   assert.deepEqual(pg.errs,[]); await ctx.close();
 });
