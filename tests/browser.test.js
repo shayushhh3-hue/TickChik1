@@ -180,11 +180,13 @@ test('navigation: a bottom bar on a phone and a tablet, the menu at the side on 
     await tab(pg,'calendar'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.cur,'search');
     await pg.click('#botbar [data-bb="news"]'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.page,'news'); assert.equal(s.cur,'news');
     await tab(pg,'state'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.cur,'overview'); assert.deepEqual(s.row,['סקירה','מה קורה בתיק']);
-    // the account button opens the menu, with the settings in it
-    // 7.12 (the owner): the top bar is the home's alone; the account button is there
+    // the menu has the account and the settings
+    // 7.12 (the owner): no top bar on a screen that is not the home; 18.12 (the owner: "תוריד את הכיתוב מלמעלה תיק צ'יק את האדם ואת
+    // הפעמון"): nor on the home, where only its h1 is left, for screen readers
     assert.equal(await pg.evaluate(()=>getComputedStyle(document.getElementById('dHd')).display),'none','no top bar on a screen that is not the home');
     await pg.click('#botbar [data-bb="overview"]'); await pg.waitForTimeout(300);
-    await pg.click('#dHdProf'); await pg.waitForTimeout(400); s=await st(pg); assert.ok(s.menu,'the account button opens the menu');
+    assert.deepEqual(await pg.evaluate(()=>{const h=document.getElementById('dHd'); return [h.getBoundingClientRect().width<=1,h.querySelectorAll('button').length,h.querySelector('h1').textContent]}),[true,0,'תיק צ׳יק'],'nor on the home: only its h1');
+    await pg.click('#botbar [data-bb="more"]'); await pg.waitForTimeout(400); s=await st(pg); assert.ok(s.menu,'תפריט opens the menu');
     await pg.click('#tab_settings'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.page,'settings'); assert.ok(!s.menu,'and it closes');
     const lay=await pg.evaluate(()=>{const bb=document.getElementById('botbar').getBoundingClientRect().top, f=document.getElementById('chatFab').getBoundingClientRect(); return {bb,fab:f.bottom}});
     assert.ok(lay.fab<=lay.bb,'the chat button sits above the bar');
@@ -808,7 +810,7 @@ test('חיבור למציאות, the personal alerts: three levels by rules, one
     // התראות is the unread alerts that need attention
     const bub=await pg.evaluate(()=>({icons:!document.getElementById('stBub').hidden,bars:!!document.getElementById('stBars'),first:(document.querySelector('#alInbox .al-gh')||{}).textContent||'',
       rows:[...document.querySelectorAll('#alInbox .al-row')].map(r=>({k:r.dataset.alopen,lv:r.querySelector('.al-lv').textContent,un:r.classList.contains('un'),t:r.querySelector('.al-t').textContent,h:r.getBoundingClientRect().height})),
-      badge:(document.querySelector('#dHdBell .bbadge')||{}).textContent||''}));   // 1.12: the bell is in the header
+      badge:(document.querySelector('#botbar [data-bb="more"] .bbadge')||{}).textContent||''}));   // 18.12: no bell; the count is on תפריט
     assert.equal(bub.icons,false,'no icons over צ׳יקו'); assert.equal(bub.bars,false,'no stories bars'); assert.match(bub.first,/^חדש שלא קראת/);
     assert.equal(bub.rows[0].lv,'קריטית'); assert.ok(bub.rows[0].un); assert.match(bub.rows[0].t,/אנבידיה/); assert.ok(bub.rows.every(r=>r.h>=44),'rows of 44px at least');
     assert.equal(bub.badge,String(bub.rows.filter(r=>r.un&&r.lv!=='לידיעה').length),'the count: '+JSON.stringify(bub));
@@ -3783,13 +3785,14 @@ test('9.11 the home\'s header on a phone: the four buttons at the top-left on th
   try{
     await pg.evaluate(()=>window.scrollTo(0,0));
     const r=await pg.evaluate(()=>{const R=id=>document.getElementById(id).getBoundingClientRect(), top=document.querySelector('.hero .top');
-      const hd=document.getElementById('dHd'), hr=hd.getBoundingClientRect(), hb=['dHdProf','dHdBell'].map(id=>{const b=R(id); return b.width>=24&&b.top>=0&&b.bottom<=hr.bottom+1});
-      return {top:top.getBoundingClientRect().height,tick:document.querySelector('.worth').getBoundingClientRect().top,hd:{bottom:Math.round(hr.bottom),name:hd.querySelector('.dhd-t').textContent,btns:hb},acct:R('acctSel').width,chips:getComputedStyle(document.getElementById('acctChips')).display,inCard:!!document.querySelector('#ovTabs #acctSel'),fresh:getComputedStyle(document.getElementById('fresh')).display,busy:document.getElementById('fresh').classList.contains('busy'),W:innerWidth,
+      const hd=document.getElementById('dHd'), hr=hd.getBoundingClientRect(), b0=[...document.querySelectorAll('#ovBan,.worth')].map(e=>e.getBoundingClientRect()).filter(x=>x.height>0)[0];
+      return {top:top.getBoundingClientRect().height,tick:Math.round(b0.top),hd:{w:Math.round(hr.width),name:hd.querySelector('.dhd-t').textContent},acct:R('acctSel').width,chips:getComputedStyle(document.getElementById('acctChips')).display,inCard:!!document.querySelector('#ovTabs #acctSel'),fresh:getComputedStyle(document.getElementById('fresh')).display,busy:document.getElementById('fresh').classList.contains('busy'),W:innerWidth,
         side:{ref:!!document.querySelector('#tabsbar .sbx #navRefresh'),upd:!!document.querySelector('#tabsbar .sbx #btnUpd'),th:!!document.querySelector('#tabsbar .sbx #btnTheme'),tape:!!document.querySelector('#tabsbar .sbx #btnTape'),acct:!!document.querySelector('#tabsbar .sbx #sbAcct #tcAcct'),mc:!!document.querySelector('#tabsbar #tcAcctMenu a[href="/admin"]')}}});
     // 11.11 (the owner): no wordmark row above the value card, no "⋯", no refresh and no account; all of them are in the side menu.
     // 17.11 (the owner's Figma "Dashboard"): the phone's header on every screen (the menu, the name in the middle, the
-    // profile) is the one thing above the card
-    assert.ok(r.top===0&&r.hd.name==='תיק צ׳יק'&&r.hd.btns.every(Boolean)&&r.hd.bottom<=80&&r.tick>=r.hd.bottom&&r.tick-r.hd.bottom<=16,'the value card right under the header, at the top of the home: '+JSON.stringify(r));
+    // profile) is the one thing above the card. 18.12 (the owner: "תוריד את הכיתוב מלמעלה... ואז תעלה את בוקר טוב למעלה"): no header;
+    // the home starts at the top, and the header's h1 is left for screen readers
+    assert.ok(r.top===0&&r.hd.name==='תיק צ׳יק'&&r.hd.w<=1&&r.tick<=24,'nothing above the home: '+JSON.stringify(r));
     assert.ok(Object.values(r.side).every(Boolean),'refresh, the upload, night mode, the tape and the account (with the management center) in the side menu: '+JSON.stringify(r));
     assert.ok(r.inCard&&r.acct>0&&r.chips==='none','10.11 (the owner): the accounts a switch first in the row of views over the card: '+JSON.stringify(r));
     const a=await pg.evaluate(()=>[...document.querySelectorAll('#acctSel option')].map(o=>o.value)); await pg.selectOption('#acctSel',a[1]); await pg.waitForTimeout(400);
@@ -3921,6 +3924,9 @@ test('11.11 the phone\'s home as the owner\'s mock-up ("כרטיס נקי", chos
   {const {ctx,pg}=await open(1280); await pg.waitForTimeout(800); await pg.evaluate(()=>document.querySelector('[data-homeset="clean"]').click()); await pg.waitForTimeout(500);
     const r=await pg.evaluate(()=>({clean:document.body.classList.contains('home-clean'),bento:!document.getElementById('bento').hidden,tabsInCard:!!document.querySelector('.worth #ovTabs'),add:getComputedStyle(document.querySelector('#ovTabs .ov-add')).display}));
     assert.deepEqual(r,{clean:false,bento:false,tabsInCard:true,add:'none'},'a wide screen keeps its home');
+    // the choice is saved before the page closes: a save still on its way landed in the next test's account, which then opened with 'clean' kept
+    for(let i=0;i<30&&((store.getDoc('settings/main').data.ui||{}).tr_home!=='clean');i++)await pg.waitForTimeout(250);
+    assert.equal((store.getDoc('settings/main').data.ui||{}).tr_home,'clean','the choice is kept with the account');
     assert.deepEqual(pg.errs,[]); await ctx.close()}
 });
 
@@ -3944,8 +3950,8 @@ test('11.11 the clean card is the phone\'s default (the owner): the wordmark and
   const {ctx,pg}=await open(390,{home:null}); await pg.waitForFunction(()=>!document.getElementById('bento').hidden,null,{timeout:15000}); await pg.waitForTimeout(400);
   const r=await pg.evaluate(()=>{const R=id=>document.getElementById(id).getBoundingClientRect(), wm=document.querySelector('#hero .wm').getBoundingClientRect(), sub=document.querySelector('#hero .brand-sub').getBoundingClientRect(), pf=R('hdrProf'), w=document.querySelector('.worth').getBoundingClientRect();
     return {clean:document.body.classList.contains('home-clean'),saved:localStorage.getItem('tr_home'),pressed:document.querySelector('[data-homeset="clean"]').getAttribute('aria-pressed'),
-      wm:wm.width===0,sub:sub.width===0,prof:pf.width===0,bar:(()=>{const a=document.getElementById('dHdProf'), b=document.getElementById('dHdBell'); if(!a||!b)return false; const r=a.getBoundingClientRect(), s=b.getBoundingClientRect(); return r.width>=24&&s.width>=24&&r.top<70&&s.top<70&&/החשבון שלי/.test(a.getAttribute('aria-label')||'')})(),ox:document.documentElement.scrollWidth>innerWidth+1}});
-  assert.deepEqual(r,{clean:true,saved:null,pressed:'true',wm:true,sub:true,prof:true,bar:true,ox:false},'the clean card by default; at the top the 17.11 header (the menu, the account), not the old wordmark and profile button: '+JSON.stringify(r));
+      wm:wm.width===0,sub:sub.width===0,prof:pf.width===0,bar:(()=>{const h=document.getElementById('dHd'), b=document.getElementById('ovBan').getBoundingClientRect(); return h.getBoundingClientRect().width<=1&&!h.querySelector('button')&&b.height>0&&b.top<40})(),ox:document.documentElement.scrollWidth>innerWidth+1}});
+  assert.deepEqual(r,{clean:true,saved:null,pressed:'true',wm:true,sub:true,prof:true,bar:true,ox:false},'the clean card by default; no top bar (18.12, the owner): the greeting at the top, not the old wordmark and profile button: '+JSON.stringify(r));
   await navOpen(pg); await pg.waitForTimeout(500);
   const a=await pg.evaluate(()=>({nav:document.getElementById('tabsbar').classList.contains('open'),acct:!!document.querySelector('#sbAcct #tcAcctBtn')&&document.getElementById('tcAcctBtn').offsetHeight>0}));
   assert.deepEqual(a,{nav:true,acct:true},'the account is in "עוד"');
@@ -3988,7 +3994,7 @@ test('11.11 the browser\'s back and forward (the owner): every screen is an entr
   assert.equal(await pg.evaluate(()=>document.getElementById('tabsbar').classList.contains('open')),false,'the menu closed');
   assert.equal((await at()).page,'overview');
   // a reload keeps the screen
-  await pg.click('#dHdBell'); await pg.waitForTimeout(400); await pg.reload();   // 1.12: the alerts are the bell at the top await pg.waitForTimeout(2500);
+  await tab(pg,'alerts'); await pg.waitForTimeout(400); await pg.reload();   // 18.12: no bell at the top; התראות from the menu await pg.waitForTimeout(2500);
   assert.equal((await at()).page,'alerts');
   assert.deepEqual(pg.errs,[]); await ctx.close();
 });
@@ -5700,8 +5706,8 @@ test('7.12 the phone\'s home swipes between four cards: the value, פיזור, �
     assert.equal(r.pills,0,'no pills'); assert.equal(r.here,'סקירה'); assert.deepEqual(r.art,['סקירה*','פיזור','מה קורה בתיק','התיק שלי']); assert.ok(r.artH>=44,'44px: '+r.artH);
     const band=()=>pg.evaluate(()=>[document.getElementById('ovSwV').textContent,(document.querySelector('#ovBan [aria-current="page"]')||{dataset:{}}).dataset.tab]);
     // 7.12 (the owner chose "חץ בצד הכרטיס"): an arrow at the card's side, 44px, named by the card it leads to; none back on the first
-    const ar=()=>pg.evaluate(()=>['ovSwN','ovSwP'].map(id=>{const b=document.getElementById(id), r=b.getBoundingClientRect(); return {ban:!!b.closest('#ovBan'),on:!b.hidden&&!!b.offsetParent,w:Math.round(r.width),h:Math.round(r.height),l:b.getAttribute('aria-label')}}));
-    {const [n,p]=await ar(); assert.ok(n.on&&!p.on&&n.ban&&p.ban,'18.12: in the band: '+JSON.stringify([n,p])); assert.ok(n.w>=44&&n.h>=44); assert.equal(n.l,'לכרטיס הבא: פיזור')}
+    const ar=()=>pg.evaluate(()=>['ovSwN','ovSwP'].map(id=>{const b=document.getElementById(id), r=b.getBoundingClientRect(); const S=document.getElementById('ovSw').getBoundingClientRect(); return {mid:!b.closest('#ovBan')&&Math.abs(r.top+r.height/2-(S.top+S.height/2-8))<4,on:!b.hidden&&!!b.offsetParent,w:Math.round(r.width),h:Math.round(r.height),l:b.getAttribute('aria-label')}}));
+    {const [n,p]=await ar(); assert.ok(n.on&&!p.on&&n.mid,'18.12 ("שהחץ יהיה באמצע של הדף של שווי התיק"): at the middle of the card\'s side: '+JSON.stringify([n,p])); assert.ok(n.w>=44&&n.h>=44); assert.equal(n.l,'לכרטיס הבא: פיזור')}
     await pg.click('#ovSwN'); await pg.waitForTimeout(900);
     assert.deepEqual(await band(),['פיזור','mix'],'the arrow moves to the next card, its drawing marked');
     {const [n,p]=await ar(); assert.ok(n.on&&p.on); assert.equal(p.l,'לכרטיס הקודם: סקירה')}
