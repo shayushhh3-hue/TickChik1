@@ -4157,6 +4157,22 @@ test('17.11 a security\'s page in tabs on a phone (the owner: "the scroll feels 
   }finally{if(D0.exists)store.setDoc(k,D0.data,{silent:true}); else store.deleteDoc(k); rtRestore(N0,X0,ST0,PU0)}
 });
 
+test('20.12 research on a phone has one head like the home\'s (the owner: "להכניס ככה גם למחקר עם איורים שונים"): a drawing over each screen\'s name, the open one in a tab that slides to it; on a wide screen the row as it was',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const st=pg=>pg.evaluate(()=>{const p=document.querySelector('[data-pane]:not([hidden])'), R=e=>e.getBoundingClientRect(), mid=e=>R(e).left+R(e).width/2, B=[...p.querySelectorAll('.subtabs .chip')], on=B.find(b=>b.getAttribute('aria-pressed')==='true'), row=p.querySelector(':scope>.pgrows,:scope>.subtabs'), head=p.querySelector(':scope>.pghead>.tc-band,:scope>.tc-band'), tab=p.querySelector('.rs-tab');
+    return {names:B.map(b=>b.textContent.trim()),art:B.filter(b=>b.querySelector('.rs-art').getClientRects().length).length,moving:tab.getAnimations().length,on:on.dataset.tab,off:Math.abs(mid(tab)-mid(on)),gap:Math.abs(R(row).top-R(head).bottom),top:R(row).top,small:B.filter(b=>R(b).width<44||R(b).height<44).length,
+      cut:B.filter(b=>{const r=document.createRange(); r.selectNodeContents(b.lastChild); return r.getBoundingClientRect().width>R(b).width}).map(b=>b.textContent),ox:document.documentElement.scrollWidth-innerWidth}});
+  const go=(pg,x)=>pg.evaluate(x=>{document.querySelector(`[data-pane]:not([hidden]) .subtabs [data-tab="${x}"]`).click(); return {page:document.body.dataset.page,moving:document.querySelector('[data-pane]:not([hidden]) .rs-tab').getAnimations().length}},x);   // counted in the press itself: a slide is over in 280ms
+  const still=pg=>pg.waitForFunction(()=>!document.querySelector('[data-pane]:not([hidden]) .rs-tab').getAnimations().length);
+  for(const W of [390,320]){const {ctx,pg}=await open(W);
+    try{await tab(pg,'search'); let r=await st(pg); assert.equal(r.moving,0,'from another screen nothing slides');
+      for(const x of ['search','watch','ratings','compare','calendar']){if(x!=='search'){assert.deepEqual(await go(pg,x),{page:x,moving:1},'the tab slides to '+x); await still(pg)} r=await st(pg);
+        assert.deepEqual(r.names,['חיפוש','במעקב','דירוג','השוואה','לוח מסחר']); assert.equal(r.art,5); assert.equal(r.on,x); assert.ok(r.off<1&&r.gap<1&&!r.small&&!r.cut.length&&r.ox<=0,W+' '+x+': the tab on its drawing, one head, 44px, whole names: '+JSON.stringify(r))}
+      await go(pg,'compare'); await pg.evaluate(()=>{document.querySelector('[data-pane="compare"]').style.minHeight='3000px'; scrollTo(0,900)}); await pg.waitForFunction(()=>scrollY>600); assert.ok(Math.abs((await st(pg)).top)<1,'the row stays at the top while scrolling');
+      await pg.evaluate(()=>document.documentElement.classList.add('a11y-rm')); assert.deepEqual(await go(pg,'search'),{page:'search',moving:0},'"reduce motion": no slide'); assert.deepEqual(pg.errs,[])}
+    finally{await ctx.close()}}
+  {const {ctx,pg}=await open(1200); try{await tab(pg,'search'); assert.equal((await st(pg)).art,0,'a wide screen keeps its row')} finally{await ctx.close()}}
+});
 test('17.11 "מחקר שוק" (the owner: the market screener): quick lists, what is missing, the day\'s moves, the categories, a list with its filters as an entry of its own; the securities seen under the search box; the watched in a tab of their own, "מניות במעקב"',T,async t=>{
   if(skip())return t.skip('no browser');
   const AQ=store.getDoc('quotes/all');
@@ -4167,7 +4183,7 @@ test('17.11 "מחקר שוק" (the owner: the market screener): quick lists, wha
     await tab(pg,'search'); await pg.waitForFunction(()=>!!document.querySelector('#sqRes .scr-cat'),null,{timeout:10000}); await pg.waitForTimeout(600);
     let r=await pg.evaluate(()=>{const b=document.getElementById('sqRes'), T=x=>String(x||'').replace(/\s+/g,' ').trim(); return {pg:T(document.querySelector('[data-pane="search"] .pg-t').textContent),bb:T(document.querySelector('[data-bb="search"] .bbl').textContent),
       nav:[...document.querySelectorAll('#tabsbar [data-tab]:not([hidden])')].map(x=>x.dataset.tab),sub:[...document.querySelectorAll('[data-pane="search"] .subtabs [data-tab]')].map(x=>x.dataset.tab),
-      q:[...b.querySelectorAll('.scr-q [data-scr]')].map(x=>x.dataset.scr),secs:[...b.querySelectorAll('.scr-sec h2')].map(x=>x.textContent),cats:(()=>{const a=b.querySelector('[data-scrcg]'); if(a&&!a.hidden)a.click(); return [...b.querySelectorAll('.scr-cat')].map(x=>T(x.innerText))})(),   /* 17.11 (proposal 6): six on the phone, "כל" opens the rest */
+      q:[...b.querySelectorAll('.scr-q [data-scr]')].map(x=>x.dataset.scr),secs:[...b.querySelectorAll('.scr-sec h2')].map(x=>x.textContent),cats:(()=>{const a=b.querySelector('[data-scrcg]'); if(a&&!a.hidden)a.click(); return [...b.querySelectorAll('.scr-cat')].map(x=>T(x.innerText).replace(' , ',' ').replace(' מניות בענף',''))})(),   /* 18.12: as the eye reads it, without the words hidden for a screen reader. 17.11 (proposal 6): six on the phone, "כל" opens the rest */
       gap:T((b.querySelector('.scr-gap p')||{}).textContent),mv:[...b.querySelectorAll('.scr-mc')].map(x=>x.dataset.open),old:/במעקב שלי|חיפושים אחרונים/.test(b.textContent),ox:document.documentElement.scrollWidth<=innerWidth+1}});
     assert.equal(r.pg,'מחקר שוק'); assert.match(r.bb,/^מחקר/,'the bottom bar says "מחקר" (it has room for one word)'); assert.ok(!r.nav.includes('watch'),'2.12 (the owner: "5 יעדים"): not a place of its own: '+r.nav.join(',')); assert.ok(r.sub.includes('watch'),'a screen of מחקר, in its row');
     assert.deepEqual(r.q,['up','down','bigus','bigil'],'2.12: the risers and the fallers stay (the owner); "תעודות סל" is a sector card'); {const i=r.secs.indexOf('ענפים'), f=r.secs.findIndex(x=>x==='לפי הכללים שלך'||x==='מה חסר בתיק'); assert.ok(i>=0&&(f<0||f<i),'2.12: what is missing and what stands best, then the sectors: '+r.secs.join(','))} assert.ok(r.secs.some(x=>/^(תנועות היום|התנועות של \d+\.\d+)$/.test(x)),'the day\'s moves, in the fold at the foot');

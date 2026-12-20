@@ -5631,8 +5631,28 @@ html body [data-pane="ratings"] .panel:has(>#evList)>h3{margin:0;font-size:16px;
   html body .pane>.pgrows>:is(.ptnav,#riskNav) .chip:not(#_#_#_#_)::after{content:"";position:absolute;inset:-4px 0}   /* 36px to the eye, 44px to the finger */
   html body .pane>.pgrows>:is(.ptnav,#riskNav) .chip:is([aria-pressed="true"],[aria-selected="true"]):not(#_#_#_#_){background:var(--accent)!important;color:#fff!important;font-weight:600!important}
 }
-@media (max-width:389px){html body :is([data-pane="search"],[data-pane="watch"],[data-pane="ratings"],[data-pane="compare"],[data-pane="calendar"])>.pgrows:not(#_#_#_#_#_){gap:2px!important}
-  html body :is([data-pane="search"],[data-pane="watch"],[data-pane="ratings"],[data-pane="compare"],[data-pane="calendar"])>.pgrows .chip:not(#_#_#_#_#_){padding-inline:7px!important}}
+/* 20.12 (the owner: "להכניס ככה גם למחקר עם איורים שונים", "כן, תבנה"): on the phone research's five screens have one head like the home's:
+   the name, and under it a drawing for each screen over its name; the one open in colour, in a folder's tab that slides to it
+   (rsSlide). The row (.pgrows, or .subtabs where a screen has a head of its own) stays at the top while scrolling, as before */
+.rs-tab,.rs-art{display:none}
+@media (max-width:759px){
+  .pane.reshd{--g:24px;--pad:14px;--tab:96px;--sky:color-mix(in oklab,var(--v1) 18%,var(--blue-soft))} body.tc-ngt .pane.reshd{--sky:var(--navy)}
+  .pane.reshd.rs-in{animation:none}   /* from one of the five to another the head stands still, only the tab moves */
+  html body .pane.reshd>.pghead:not(#_#_#_#_#_){padding:0!important}
+  html body .pane.reshd>.pghead>.tc-band:not(#_#_#_#_#_),html body .pane.reshd>.row.tc-band:not(#_#_#_#_#_){min-height:54px;margin:0;padding:8px 14px 0;border-radius:20px 20px 0 0;background:var(--sky);box-shadow:none}
+  html body .pane.reshd>:is(.row,.pghead) :is(.sec-ic,.pg-ic):not(#_#_#_#_#_){background:none!important} body.tc-ngt .pane.reshd>:is(.row,.pghead) :is(.sec-ic,.pg-ic):not(#_#_#_#_#_){color:var(--on-accent)!important}
+  .pane.reshd>.row>.sub:empty,.pane.reshd>.row>.band-art,.pane.reshd>.pghead .band-art{display:none}
+  html body .pane.reshd>:is(.pgrows,.subtabs):not(#_#_#_#_#_){top:0!important;height:74px;margin:calc(-1*var(--g)) 0 calc(14px - var(--g))!important;padding:0 var(--pad)!important;gap:0!important;align-items:stretch!important;border:0!important;border-radius:0 0 20px 20px!important;box-shadow:0 14px 16px -12px rgb(20 18 46 / .3)!important;background:var(--sky)!important;overflow:hidden!important;-webkit-mask-image:none!important;mask-image:none!important}
+  .pane.reshd>:is(.pgrows,.subtabs)::before{content:"";position:absolute;inset:auto 0 0;height:27px;background:var(--blue-soft)}
+  .rs-tab{display:block;position:absolute;right:calc(var(--pad) + (var(--i,0) + .5)*(100% - 2*var(--pad))/5 - var(--tab)/2);bottom:26px;width:var(--tab);height:47px;fill:var(--blue-soft)}
+  html body .pane.reshd>:is(.pgrows,.subtabs) .chip:not(#_#_#_#_#_){position:relative;display:flex;flex:1 1 0!important;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-width:0;padding:4px 0 6px!important;border-radius:12px!important;background:none!important;box-shadow:none!important;color:var(--ink2)!important;font-size:12.5px!important;line-height:16px}
+  html body .pane.reshd>:is(.pgrows,.subtabs) .chip[aria-pressed="true"]:not(#_#_#_#_#_){color:var(--ink)!important;font-weight:700!important}
+  html body .pane.reshd>:is(.pgrows,.subtabs) .chip:focus-visible:not(#_#_#_#_#_){outline:3px solid var(--focus);outline-offset:-3px}
+  .rs-art{display:block;height:38px;width:auto;flex:none;transform-origin:50% 100%;transform:scale(.72);opacity:.5;filter:grayscale(1)} body.tc-ngt .rs-art{opacity:.75} html body .chip[aria-pressed="true"]>.rs-art{transform:none;opacity:1;filter:none}
+}
+@media (min-width:641px){.pane.reshd{--g:30px}}
+@media (max-width:359px){.pane.reshd{--pad:6px;--tab:80px} html body .pane.reshd>:is(.pgrows,.subtabs) .chip:not(#_#_#_#_#_){font-size:12px!important;letter-spacing:-.02em}}
+@media (forced-colors:active){.rs-tab,.rs-art{display:none}}
 /* 15.12 (the audit, P3): what a scan on a phone found under 44px in the plan, the research and the menu; and a name in
    English that was cut at its start (the span takes its text's own direction, so the three dots come at its end) */
 html body [data-pane="plan"] .trk.trk,html body [data-pane="plan"] #pmCard :is(.pm-once,.pm-chk .lnk){min-height:44px!important}
@@ -18528,20 +18548,33 @@ const NAVSOLO=['reports','calendar'];
 function navBoot(){for(const g in NAVG){const hb=$('tab_'+g);if(hb&&HEADL[g]){const sp=hb.querySelector('span');if(sp)sp.textContent=HEADL[g]}
   for(const t of NAVG[g].slice(1)){const b=$('tab_'+t);if(b)b.hidden=!NAVSOLO.includes(t)}}
   try{const box=$('tab_overview').parentElement;for(const g of ['overview','mine','reports','plan','news','search','calendar','settings']){const hb=$('tab_'+g);if(hb)box.appendChild(hb)}}catch(e){}}
-function subTabs(t){const g=navGroup(t),list=(NAVROW[g]?NAVROW[g](t):NAVG[g])||[t];const pane=document.querySelector('[data-pane="'+t+'"]');if(!pane)return;
+// 20.12: the drawings over research's five names (.pane.reshd, on the phone), and the tab that slides from the screen left to the one opened
+const RSART={search:'<g transform="matrix(.7 0 0 .7 -56 -22)"><circle cx="120" cy="64" r="26" fill="var(--surface)" stroke="var(--v1)" stroke-width="6"/><rect x="103" y="54" width="10" height="20" rx="2.5" fill="var(--mint)"/><rect x="115" y="47" width="10" height="26" rx="2.5" fill="var(--mint)"/><rect x="127" y="58" width="10" height="14" rx="2.5" fill="var(--v2)"/><path d="M140 83l15 13" stroke="var(--v1)" stroke-width="9" stroke-linecap="round"/></g>',
+  watch:'<g transform="matrix(.96 0 0 .96 -18 -45)"><rect x="22" y="58" width="24" height="26" rx="7" fill="var(--v1)"/><rect x="58" y="58" width="24" height="26" rx="7" fill="var(--v1)"/><rect x="44" y="66" width="16" height="12" rx="4" fill="var(--v2)"/><circle cx="34" cy="84" r="13" fill="var(--v1)"/><circle cx="70" cy="84" r="13" fill="var(--v1)"/><circle cx="34" cy="84" r="8" fill="var(--mint)"/><circle cx="70" cy="84" r="8" fill="var(--mint)"/><circle cx="31" cy="81" r="2.5" fill="var(--surface)"/><circle cx="67" cy="81" r="2.5" fill="var(--surface)"/></g>',
+  ratings:'<path d="M13.0 25.0L16.0 31.9L23.5 32.6L17.8 37.6L19.5 44.9L13.0 41.1L6.5 44.9L8.2 37.6L2.5 32.6L10.0 31.9Z" fill="var(--warn-c)" stroke="var(--warn-c)" stroke-width="3" stroke-linejoin="round"/><path d="M51.0 25.0L54.0 31.9L61.5 32.6L55.8 37.6L57.5 44.9L51.0 41.1L44.5 44.9L46.2 37.6L40.5 32.6L48.0 31.9Z" fill="var(--warn-c)" stroke="var(--warn-c)" stroke-width="3" stroke-linejoin="round"/><path d="M32.0 3.0L36.9 14.3L49.1 15.4L39.9 23.6L42.6 35.6L32.0 29.3L21.4 35.6L24.1 23.6L14.9 15.4L27.1 14.3Z" fill="var(--v1)" stroke="var(--v1)" stroke-width="3" stroke-linejoin="round"/>',
+  compare:'<path d="M32 6V44M20 47h24" stroke="var(--v1)" stroke-width="5" stroke-linecap="round"/><path d="M10 11l44-4" stroke="var(--v1)" stroke-width="4.5" stroke-linecap="round"/><path d="M11 12L4 29M11 12l7 17M53 8l-7 17M53 8l7 17" stroke="var(--c4)" stroke-width="2" stroke-linecap="round"/><path d="M1 29h20a10 9 0 0 1-20 0Z" fill="var(--mint)"/><path d="M43 25h20a10 9 0 0 1-20 0Z" fill="var(--v2)"/><circle cx="32" cy="8" r="4.5" fill="var(--warn-c)"/>',
+  calendar:'<rect x="5" y="6" width="54" height="42" rx="7" fill="var(--surface)" stroke="var(--v1)" stroke-width="3"/><path d="M5 18v-5a7 7 0 0 1 7-7h40a7 7 0 0 1 7 7v5Z" fill="var(--v1)"/><rect x="16" y="1" width="5" height="11" rx="2.5" fill="var(--v2)"/><rect x="43" y="1" width="5" height="11" rx="2.5" fill="var(--v2)"/><rect x="13" y="23" width="9" height="7" rx="2" fill="var(--line)"/><rect x="27.5" y="23" width="9" height="7" rx="2" fill="var(--mint)"/><rect x="42" y="23" width="9" height="7" rx="2" fill="var(--line)"/><rect x="13" y="35" width="9" height="7" rx="2" fill="var(--mint)"/><rect x="27.5" y="35" width="9" height="7" rx="2" fill="var(--line)"/><rect x="42" y="35" width="9" height="7" rx="2" fill="var(--warn-c)"/>'};
+for(const k in RSART)RSART[k]=`<svg class="rs-art" viewBox="0 0 64 50" fill="none" aria-hidden="true" focusable="false">${RSART[k]}</svg>`;
+const RSTAB='<svg class="rs-tab" viewBox="0 0 128 58" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 58C13 58 18 51 21 41L27 18C30 7 38 0 49 0H79C90 0 98 7 101 18L107 41C110 51 115 58 128 58Z"/></svg>';
+let RSAT=-1;   // the place in the row of the research screen on show, -1 on any other screen
+function rsSlide(pane,row,a,b){const go=a>=0&&a!==b; pane.classList.add('reshd'); pane.classList.toggle('rs-in',go); row.style.setProperty('--i',b);
+  if(!go||document.documentElement.classList.contains('a11y-rm')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const B=row.querySelectorAll('.chip'), mv=(e,f)=>e.animate([f,{}],{duration:280,easing:'cubic-bezier(.3,.7,.2,1)'});
+  mv(row.querySelector('.rs-tab'),{transform:`translateX(${(b-a)*B[b].offsetWidth}px)`}); mv(B[b].querySelector('.rs-art'),{transform:'scale(.72)',opacity:.5,filter:'grayscale(1)'}); mv(B[a].querySelector('.rs-art'),{transform:'none',opacity:1,filter:'none'})}
+function subTabs(t){const g=navGroup(t),list=(NAVROW[g]?NAVROW[g](t):NAVG[g])||[t],rs=g==='search'?list.indexOf(t):-1,was=RSAT; RSAT=rs; const pane=document.querySelector('[data-pane="'+t+'"]');if(!pane)return;
   if(t==='overview'){const r0=pane.querySelector(':scope>.subtabs'); if(r0)r0.remove(); pageHead(t); return}   // 10.11: the home has its own row of views (#ovTabs)
   let row=pane.querySelector(':scope>.subtabs,:scope>.pgrows>.subtabs');
   if(list.length<2){if(row)row.remove(); pageHead(t); return}
   if(!row){row=document.createElement('div');row.className='chips subtabs';row.setAttribute('role','group');row.setAttribute('aria-label','חלקי '+(HEADL[g]||{mine:'התיק'}[g]||g));pane.prepend(row)}
   pageHead(t);
-  const chip=(x,l,pot)=>{const on=(x===t||(x==='history'&&HFAM.includes(t)&&PHONE.matches))&&(pot==null||potSel()===pot); return `<button type="button" class="chip${pot==='new'?' potnew':''}" data-tab="${x}"${pot!=null?` data-pot="${esc(pot)}"`:''} aria-pressed="${on}">${l}</button>`};
+  const chip=(x,l,pot)=>{const on=(x===t||(x==='history'&&HFAM.includes(t)&&PHONE.matches))&&(pot==null||potSel()===pot); return `<button type="button" class="chip${pot==='new'?' potnew':''}" data-tab="${x}"${pot!=null?` data-pot="${esc(pot)}"`:''} aria-pressed="${on}">${rs<0?'':RSART[x]||''}${l}</button>`};
   // 11.11 (the owner): the savings goals are one tab here ("חסכונות לפי מטרה", opening on "החסכונות שלי"); a goal of its
   // own is a tab inside that page (#potTabs)
   // 7.12 (the owner): the plan's row was cut on a phone (484px of tabs in 358): short names in the row only; the screen's
   // title and the management keep the full ones (SUBL)
   const SUBS={plan:'ההפקדה הבאה',pots:'חסכונות',watch:'במעקב'};
   const want=list.map(x=>x==='pots'?`<button type="button" class="chip" data-tab="pots" data-pot="all" aria-pressed="${t==='pots'}">${SUBS.pots}</button>`:chip(x,x==='search'?'חיפוש':SUBS[x]||SUBL[x]||x)).join('');
-  setH(row,want); chipIntoView(row)}
+  setH(row,rs<0?want:RSTAB+want); if(rs>=0)rsSlide(pane,row,was,rs); chipIntoView(row)}
 // 11.11 (the owner: "everything in the rectangle that opens the page, no more squares at the top"): a screen opens with one
 // card. Its top (.pghead) says the group's name and what it is, with the portfolio's value line on the screens that rest on
 // it; its foot (.pgrows) holds the group's screens (a segmented row) and the screen's parts (tabs). Before, the value, the
@@ -22449,6 +22482,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-20.12',at:'2026-12-20',k:'change',t:'מחקר שוק: ציור לכל מסך',d:'בטלפון, במקום שורת הלשוניות יש במחקר חמישה ציורים עם שמות: חיפוש, במעקב, דירוג, השוואה ולוח מסחר. המסך הפתוח צבוע, והלשונית זזה אליו. התוכן עלה למעלה, אז יש פחות גלילה.',go:'srch'},
   {v:'2026-12-20.11',at:'2026-12-20',k:'change',t:'חדשות: בלי ניחוש של כיוון',d:'בדקנו: כשהאתר כתב שידיעה טובה או רעה למניה, הוא צדק ב-48 מכל 100 פעמים, לא יותר מניחוש. לכן כתוב עכשיו רק "עשוי להשפיע". המדידה ממשיכה, והכיוון יחזור אם המודל ישתפר.',go:'news'},
   {v:'2026-12-20.10',at:'2026-12-20',k:'change',t:'מה חדש: קצר יותר',d:'ברשימה הזו מופיע עכשיו רק מה שנוסף או השתנה. התיקונים מקופלים בסוף הרשימה, תחת "תיקונים", ותיקון לבדו כבר לא מדליק את הנקודה בתפריט.'},
   {v:'2026-12-20.9',at:'2026-12-20',k:'change',t:'בסקירה: הברכה ושווי התיק בכרטיס אחד',d:'הציור הצבעוני יושב עכשיו על לשונית של הכרטיס, כמו בתיקייה, והלשונית זזה יחד עם הכרטיסים כשמחליקים ביניהם.',go:'ov'},
