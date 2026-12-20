@@ -5710,13 +5710,14 @@ html body [data-pane="ratings"] .panel:has(>#evList)>h3{margin:0;font-size:16px;
   html body .pane.reshd>:is(.pgrows,.subtabs) .chip:focus-visible:not(#_#_#_#_#_){outline:3px solid var(--focus);outline-offset:-3px}
   .rs-art{display:block;height:38px;width:auto;flex:none;transform-origin:50% 100%;transform:scale(.72);opacity:.5;filter:grayscale(1)} body.tc-ngt .rs-art{opacity:.75} html body .chip[aria-pressed="true"]>.rs-art{transform:none;opacity:1;filter:none}
 }
-/* 20.12 (the owner: "צריך להוסיף חצים בדף מניה", "במחקר", then "הכי נגיש שהחצים יהיו באמצע המסך"): on the phone the arrows stay at the
-   middle of the screen's sides while it scrolls; a handle inside the page's 16px margin, so no text passes under it */
+/* 20.12 (the owner: "צריך להוסיף חצים בדף מניה", "במחקר", "הכי נגיש שהחצים יהיו באמצע המסך", then "חיצים כמו דף הבית שיהיה אפשר
+   לגלול ... שעושים משיכה"): on the phone the home's round arrows stay at the middle of the screen's sides while it scrolls, and a
+   sideways pull of the content moves too (pgPull). Zoomed in, the finger moves the page, as everywhere */
 .rs-ar{display:contents} .sec-open>.rs-ar{display:none}
 @media (max-width:759px){
-  .rs-ar>.ovsw-a,#secPage.st-on .ovsw-a:not([hidden]){display:grid;position:fixed;height:56px;margin-top:-28px;z-index:7}
-  .rs-ar>.ovsw-n,#secPage .ovsw-n{left:0;justify-items:left} .rs-ar>.ovsw-p,#secPage .ovsw-p{right:0;justify-items:right}
-  :is(.rs-ar,#secPage) .ovsw-a>span{width:18px;height:52px;border-radius:0 12px 12px 0} :is(.rs-ar,#secPage) .ovsw-p>span{border-radius:12px 0 0 12px}
+  .rs-ar>.ovsw-a,#secPage.st-on .ovsw-a:not([hidden]){display:grid;position:fixed;z-index:7}
+  .rs-ar>.ovsw-n,#secPage .ovsw-n{left:-6px} .rs-ar>.ovsw-p,#secPage .ovsw-p{right:-6px}
+  html:not(.zoomed) :is(.pane.reshd,#secPage.st-on){touch-action:pan-y pinch-zoom}
 }
 @media (min-width:641px){.pane.reshd{--g:30px}}
 @media (max-width:359px){.pane.reshd{--pad:6px;--tab:80px} html body .pane.reshd>:is(.pgrows,.subtabs) .chip:not(#_#_#_#_#_){font-size:12px!important;letter-spacing:-.02em}}
@@ -18070,14 +18071,26 @@ document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest)return
 // the arrows move between the tabs (the page reads right to left: the left arrow is the next tab)
 document.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return; const b=e.target&&e.target.closest&&e.target.closest('.stabs[role="tablist"] [data-stab]'); if(!b)return;
   const A=[...b.parentElement.querySelectorAll('[data-stab]')], i=A.indexOf(b), n=e.key==='Home'?0:e.key==='End'?A.length-1:(i+(e.key==='ArrowLeft'?1:-1)+A.length)%A.length; e.preventDefault(); stSet(A[n].dataset.stab,{quiet:true}); try{A[n].focus()}catch(x){}});
-// 7.12 (the owner: "לעבור בין דף המניה, לאנליסטים ומה החברה עושה באמצעות גלילה מהצד", as on the home): on a phone a
-// sideways swipe moves to the next tab or the one before, as the home's cards: the finger to the right brings the tab on
-// the left (the next one), to the left the one before. Not from the chart, the tabs, or a row that scrolls sideways itself
+// the next tab (d 1) or the one before (-1), which comes in from its side
 function stStep(d){const pg=$('secPage'); if(!pg||!pg.classList.contains('st-on'))return false; const A=[...pg.querySelectorAll('.stabs [data-stab]')], b=A[A.findIndex(x=>x.dataset.stab===pg.dataset.stcur)+d]; if(!b)return false;
   stSet(b.dataset.stab); pg.classList.remove('st-sl','st-sr'); void pg.offsetWidth; pg.classList.add(d>0?'st-sl':'st-sr'); clearTimeout(stStep.t); stStep.t=setTimeout(()=>pg.classList.remove('st-sl','st-sr'),400); return true}
-{let sx=null, sy=null; const own=t=>{for(let e=t;e&&e.id!=='secPage';e=e.parentElement){if(e.matches('canvas,input,textarea,select,.stabs')||(e.scrollWidth>e.clientWidth+2&&/auto|scroll/.test(getComputedStyle(e).overflowX)))return true} return false};
-  document.addEventListener('touchstart',e=>{const t=e.target; sx=null; if(e.touches.length!==1||!t||!t.closest||!t.closest('#secPage.st-on')||own(t))return; sx=e.touches[0].clientX; sy=e.touches[0].clientY},{passive:true});
-  document.addEventListener('touchend',e=>{if(sx==null)return; const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy; sx=null; if(Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx)*0.6)return; stStep(dx>0?1:-1)},{passive:true})}
+// 7.12 (the owner: "לעבור בין דף המניה, לאנליסטים ומה החברה עושה באמצעות גלילה מהצד"), 20.12 research too ("כמו דף הבית ... שעושים
+// משיכה"): on a phone a sideways pull moves between a security's tabs and between research's screens. The content follows the finger
+// and the arrow of that side is pressed: the finger to the right brings the next one, to the left the one before; past the ends it
+// gives a little and returns. Not from a chart, a field, a row that scrolls sideways itself, or the edge that is the phone's own "back"
+(function pgPull(){let h=null, x0, y0, dx, on; const HOST='#secPage.st-on,.pane.reshd:not([hidden]):not(.sec-open)';
+  const own=t=>{for(let e=t;e&&e!==h;e=e.parentElement)if(e.matches('canvas,input,textarea,select,.stabs')||(e.scrollWidth>e.clientWidth+2&&/auto|scroll/.test(getComputedStyle(e).overflowX)))return true; return false};
+  const body=h=>h.id?[...h.querySelectorAll(':scope>.stp>*')]:[...h.children].filter(e=>!e.matches('.pghead,.tc-band,.pgrows,.subtabs,.rs-ar')), at=v=>{for(const e of body(h))e.style.translate=v};
+  const arrow=()=>h.querySelector((h.id?'.big':':scope>.rs-ar')+'>.ovsw-'+(dx>0?'n':'p')+':not([hidden])');
+  const move=t=>{dx=t.clientX-x0; const dy=t.clientY-y0; if(!on){if(Math.abs(dx)<10&&Math.abs(dy)<10)return; if(Math.abs(dy)>Math.abs(dx)*.6){h=null; return} on=true} if(!arrow())dx/=4; at(dx+'px')};
+  const end=go=>{if(!h||!on){h=null; return} at(''); const a=go&&Math.abs(dx)>=60&&arrow(); if(a){a.click(); if(!h.id)h=document.querySelector('.pane.reshd:not([hidden])'); dx-=Math.sign(dx)*innerWidth}
+    if(h&&!document.documentElement.classList.contains('a11y-rm')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)for(const e of body(h))e.animate([{translate:dx+'px'},{translate:'0px'}],{duration:260,easing:'cubic-bezier(.2,.7,.2,1)'}); h=null};
+  const P={passive:true}, vv=window.visualViewport; if(vv)vv.addEventListener('resize',()=>document.documentElement.classList.toggle('zoomed',vv.scale>1.01));
+  document.addEventListener('touchstart',e=>{if(h&&on)at(''); h=null; const t=e.touches[0]; if(e.touches.length!==1||!ST_MQ||!ST_MQ.matches||(vv&&vv.scale>1.01)||t.clientX<20||t.clientX>innerWidth-20||!e.target.closest)return;
+    h=e.target.closest(HOST)||(e.target.closest('.foot')||e.target.matches('html,body,.wrap'))&&[...document.querySelectorAll(HOST)].find(e=>e.getClientRects().length); if(h&&own(e.target))h=null;   // a short screen: also from the empty place under it
+    x0=t.clientX; y0=t.clientY; dx=0; on=false},P);
+  document.addEventListener('touchmove',e=>{if(h)move(e.touches[0])},P);
+  document.addEventListener('touchend',e=>{if(h)move(e.changedTouches[0]); end(true)},P); document.addEventListener('touchcancel',()=>end(false),P)})();
 document.addEventListener('toggle',e=>{const d=e.target; if(d&&d.classList&&d.classList.contains('sthold'))SECHOLD=d.open},true);
 // a phone's overview: the holding in one row (what it is worth, the gain or loss against the price paid, and the worst
 // of the person's rules as a tag); the row opens to the figures and the rules as they were
@@ -22711,6 +22724,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-20.15',at:'2026-12-20',k:'change',t:'מחקר ודף מניה: עוברים במשיכה',d:'בטלפון מושכים את המסך ימינה או שמאלה כדי לעבור בין חמשת מסכי המחקר ובין הלשוניות של מניה, כמו בסקירה. גם החצים עגולים כמו שם.',go:'srch'},
   {v:'2026-12-20.14',at:'2026-12-20',k:'add',t:'קהילה: רשת חברתית למשקיעים',d:'מסך חדש בסרגל התחתון. כותבים דעה על נייר, עם כיוון וזמן, והאתר נועל את המחיר ומודד אחר כך מול המדד מי צדק. נכנסים עם כינוי, והתיק והסכומים לא מוצגים לאף אחד. החדשות עברו לתפריט.',go:'cmu'},
   {v:'2026-12-20.13',at:'2026-12-20',k:'add',t:'חצים בדף מניה ובמחקר',d:'בטלפון, בשני צדי המסך יש חצים סגולים שנשארים באמצע הגובה גם כשגוללים. בדף מניה הם עוברים בין הלשוניות, ובמחקר בין חמשת המסכים.',go:'srch'},
   {v:'2026-12-20.12',at:'2026-12-20',k:'change',t:'מחקר שוק: ציור לכל מסך',d:'בטלפון, במקום שורת הלשוניות יש במחקר חמישה ציורים עם שמות: חיפוש, במעקב, דירוג, השוואה ולוח מסחר. המסך הפתוח צבוע, והלשונית זזה אליו. התוכן עלה למעלה, אז יש פחות גלילה.',go:'srch'},
