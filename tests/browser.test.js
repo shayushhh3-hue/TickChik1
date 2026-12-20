@@ -3233,7 +3233,7 @@ test('5.11 did it help: a row under each answer and each finding, counted for th
   const ago=n=>new Date(Date.now()-n*864e5).toISOString();
   store.setDoc('journal/main',{thesis:{NVDA:{why:'מובילה בשבבי AI',minus:'ירידה בהזמנות של מרכזי נתונים',plus:'',at:ago(40),updatedAt:ago(40)}},entries:[]},{silent:true});
   store.setDoc('research/latest',{...R0,companies:{...R0.companies,NVDA:{...(R0.companies.NVDA||{}),rep:{...((R0.companies.NVDA||{}).rep||{}),at:ago(2),label:'Q3',now:{...(((R0.companies.NVDA||{}).rep||{}).now||{}),s:12}}}}},{silent:true});
-  {const x={...S0}; delete x.chico; store.setDoc('settings/main',x,{silent:true})}
+  {const x={...S0,rulesAt:new Date().toISOString()}; delete x.chico; store.setDoc('settings/main',x,{silent:true})}   // the finding is a rule the person set (16.12, T-10: over the page's default rules צ׳יקו stays quiet)
   try{
     const {ctx,pg}=await open(1280); await pg.click('#chatFab'); await pg.waitForSelector('#anaOut [data-chicoins] details');
     // 17.11 (the owner): צ׳יקו no longer asks whether the thesis holds after a report
