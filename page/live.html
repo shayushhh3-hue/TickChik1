@@ -2487,6 +2487,8 @@ html[data-bg="none"] #pgBg,html.a11y-hc #pgBg,html:not([data-bg="page"]) #pgIc,h
 /* 18.12 (the court, T-37, VIZ-04): a loss is told from a gain without colour: thin light stripes on a square in loss (red and green were the same brightness) */
 /* 18.12 (the court, T-56, VIZ-09): on a phone a wide table keeps its first column in place while the rest scrolls */
 @media (max-width:759px){html body .scroll>table :is(th,td):first-child{position:sticky;inset-inline-start:0;z-index:1;background:var(--surface);box-shadow:-6px 0 6px -6px rgb(20 18 46 / .25)}}
+/* 20.12 (the court, T-44, A11Y-07): a table's column names in the darker grey (the light one was 3.88:1 on the cards) */
+html body th{color:var(--ink2)}
 html body .ht[data-pl="down"]{background-image:repeating-linear-gradient(135deg,rgb(255 255 255 / .28) 0 3px,transparent 3px 9px)}
 /* 18.12 (the court, T-49; the owner: "כן, לבצע"): with the side menu open on a computer, Chiko sits in its bottom corner: on the page it covered a button ("הכל") */
 @media (min-width:1200px){html body .chatfab{inset-inline-end:auto;inset-inline-start:16px;z-index:51} html body.homeA[data-page="overview"] #chatFab{transform-origin:right bottom}}
@@ -10425,6 +10427,8 @@ function wAt(ev){if(!WCP)return; const svg=$('wChS'), r=svg.getBoundingClientRec
   on('keydown',ev=>{if(ev.target.id!=='wChS'||!WCP)return; const n=WCP.P.length; if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault(); const back=ev.key==='ArrowLeft'; WCI=WCI<0?n-1:Math.max(0,Math.min(n-1,WCI+(back?-1:1))); wRead(WCI)} else if(ev.key==='Escape'){WCI=-1;wRead(-1)}});
   on('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-wr]'); if(!b)return; WR=+b.dataset.wr; WCI=-1; try{localStorage.setItem('tr_wr',String(WR))}catch(e){} renderWChart()});
   let rt=0; addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{try{renderWChart()}catch(e){}},150)});
+  // 20.12 (the court, T-49, UX-07): Chiko's panel narrows the page without a window resize: redraw at the new width, or the labels shrink with the viewBox
+  try{let w0=0; new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width); if(!w||Math.abs(w-w0)<8)return; w0=w; clearTimeout(rt); rt=setTimeout(()=>{try{renderWChart()}catch(e){}},150)}).observe(document.getElementById('wChart'))}catch(e){}
   new MutationObserver(()=>{if(document.body.dataset.page==='overview')setTimeout(()=>{try{renderWChart()}catch(e){} /* 18.12: the heat map of התיק שלי is measured, so a draw while another screen was shown left it empty (Ori's home) */ try{if(document.body.classList.contains('home-clean')&&BENTO)ovSlPf(BENTO.m)}catch(e){}},0)}).observe(document.body,{attributes:true,attributeFilter:['data-page']});
 })();
 // Months between a sale and the first purchase of the same security in the same account.
@@ -21930,7 +21934,7 @@ const UXK=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, UXS=(k,
 const UI_KEYS=['tr_view','tr_holdccy','tr_holdv','tr_holdlite','tr_expv','tr_mixview','tr_tape','tr_fold','tr_more','tr_side','tr_sper','tr_rng','tr_sv','tr_fitk','tr_stress','tr_news','tr_tour','tr_tipmail','tr_repban','tr_depban','tr_crisis','tr_ob_skip','tr_prof_later','tr_a11y','tr_theme','tr_home','acct','tr_kv',
   // 31.10: and these, which stayed in one browser: the amounts hidden, the news' filters and its tab, the Impact's period,
   // its map and its levels, the views of the dividends, the regions and the watch chart, the pot, the recent searches
-  'tr_hidenum','tr_nwf','tr_rtt','tr_ixr','tr_ixmap','tr_nxlv','tr_dvv','tr_rgv','tr_wr','tr_pot','tr_recent','tr_daily','tr_calv','tr_bg'];
+  'tr_hidenum','tr_seccc','tr_pm_ccy','tr_nwf','tr_rtt','tr_ixr','tr_ixmap','tr_nxlv','tr_dvv','tr_rgv','tr_wr','tr_pot','tr_recent','tr_daily','tr_calv','tr_bg'];
 const uiLocal=()=>{const o={}; for(const k of UI_KEYS){const v=UXK(k); if(v!=null)o[k]=String(v).slice(0,6000)} return o};
 let UI_APPLIED=false;
 function uiApply(){
@@ -22413,6 +22417,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-20.1',at:'2026-12-20',k:'fix',t:'גרף הבית כשצ׳יקו פתוח, ובחירת הדולר נשמרת',d:'במחשב, כשפותחים את צ׳יקו, הגרף בבית מצטייר מחדש ברוחב החדש והתוויות שלו נשארות קריאות. הבחירה בדולר בגרף של נייר ובחודש של התוכנית נשמרת בחשבון, כמו הסתרת הסכומים. שמות העמודות בטבלאות כהים יותר.',go:'ov'},
   {v:'2026-12-18.57',at:'2026-12-18',k:'fix',t:'״המסחר פתוח״ ולא ״מסחר חי״',d:'בשעות המסחר בארה״ב, השורה העליונה אומרת שהמסחר פתוח עד שעת הסגירה. ״חי״ נאמר רק על מחירים שהתעדכנו עכשיו.',go:'ov'},
   {v:'2026-12-18.56',at:'2026-12-18',k:'change',t:'מפת החום, ההשוואה למדד והטבלאות בטלפון',d:'במפת החום, ריבוע בהפסד מסומן גם בפסים, לא רק באדום. ליד ההשוואה ל-S&P 500 בבית כתוב שהמדד בלי הדיבידנדים שלו. בטבלה רחבה בטלפון העמודה הראשונה נשארת במקום כשגוללים הצידה.',go:'mine'},
   {v:'2026-12-18.55',at:'2026-12-18',k:'change',t:'חץ אחד לכל קישור, וצ׳יקו בפינת התפריט',d:'כל קישור שמוביל הלאה מסומן ב-‹, כמו בעברית. במחשב, הכפתור של צ׳יקו יושב בפינה התחתונה של תפריט הצד ולא מכסה כפתורים בדף.',go:'ov'},
