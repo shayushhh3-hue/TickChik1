@@ -3126,7 +3126,7 @@ html[data-theme="dark"] .ix-dw.pos{color:#86EFAC} html[data-theme="dark"] .ix-dw
 .ix-txt{display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.6;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--bg,var(--sunk))} .ix-txt[hidden]{display:none}
 .ix-txl{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:12px} .ix-txl ul{margin:6px 0 0;padding-inline-start:14px;display:flex;flex-direction:column;gap:5px;font-size:13.5px} .ix-txl .ar{color:var(--muted)} .ix-tn{min-height:24px;font-weight:600}
 .ix-key{font-size:13px;color:var(--ink2)} .ix-key summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center;gap:6px;color:var(--ink)}
-.ix-keyl{list-style:none;margin:6px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:5px 14px} .ix-keyl li{display:flex;align-items:center;gap:8px;line-height:1.4}
+.ix-keyl .nsd[hidden]{display:none} .ix-keyl{list-style:none;margin:6px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:5px 14px} .ix-keyl li{display:flex;align-items:center;gap:8px;line-height:1.4}
 .ix-keyl .kd{flex:none;width:12px;height:12px;border-radius:50%} .ix-keyl .kl{flex:none;width:26px;height:0;border-top:2.5px solid var(--ink2)} .ix-keyl .kl.ds{border-top-style:dashed} .ix-keyl .kl.dt{border-top-style:dotted}
 #ixG .ixh{cursor:pointer}
 #ixSv[hidden]{display:none} #ixSv{display:flex;flex-direction:column;gap:12px} .ixs{display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -6407,7 +6407,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
               <div class="ix-txt" id="ixTxt" hidden></div>
               <details class="ix-key"><summary>איך לקרוא את המפה</summary>
                 <ul class="ix-keyl"><li><i class="kd" style="background:#7C3AED"></i><b>במרכז:</b> התיק שלך (או האירוע, החברה או העולם, לפי התצוגה)</li><li><i class="kd" style="background:#64748B"></i><b>אירוע:</b> ידיעה שנקראה. השם שלה מופיע כשנוגעים בה. הצבע והסימן שבתוכה הם הכיוון האפשרי: ▲ ירוק חיובי, ▼ אדום שלילי, ◆ כתום מעורב, • אפור לא ברור. הילה גדולה: אירוע קריטי</li><li><i class="kd" style="background:#14B8A6"></i><b>גורם כלכלי:</b> מחיר, שער או ריבית שהאירוע עשוי להזיז (השערה: ↑ עלייה, ↓ ירידה)</li><li><i class="kd" style="background:#3B82F6"></i><b>ענף:</b> הענף שהאירוע נוגע בו</li><li><i class="kd" style="background:#F59E0B"></i><b>חברה</b></li><li><i class="kd" style="background:#8B5CF6"></i><b>החזקה בתיק:</b> עם האחוז שלה מהתיק</li></ul>
-                <ul class="ix-keyl"><li><i class="kl" style="border-color:var(--gain)"></i>קו ירוק: השפעה חיובית אפשרית</li><li><i class="kl" style="border-color:var(--loss)"></i>קו אדום: השפעה שלילית אפשרית</li><li><i class="kl" style="border-color:#D97706"></i>קו כתום: השפעה מעורבת</li><li><i class="kl" style="border-color:#8B5CF6"></i>קו סגול: גורם כלכלי שהאירוע עשוי להזיז (השערה)</li><li><i class="kl" style="border-color:#64748B"></i>קו אפור: כיוון לא ברור</li><li><i class="kl"></i>קו מלא: קשר ישיר (החברה עצמה בחדשות)</li><li><i class="kl ds"></i>קו מקווקו: קשר עקיף (ספקית, לקוחה, מתחרה, ענף)</li><li><i class="kl dt"></i>קו מנוקד: קשר חלש</li></ul>
+                <ul class="ix-keyl"><li class="nsd"><i class="kl" style="border-color:var(--gain)"></i>קו ירוק: השפעה חיובית אפשרית</li><li class="nsd"><i class="kl" style="border-color:var(--loss)"></i>קו אדום: השפעה שלילית אפשרית</li><li><i class="kl" style="border-color:#D97706"></i>קו כתום: השפעה מעורבת</li><li><i class="kl" style="border-color:#8B5CF6"></i>קו סגול: גורם כלכלי שהאירוע עשוי להזיז (השערה)</li><li><i class="kl" style="border-color:#64748B"></i>קו אפור: כיוון לא ברור</li><li><i class="kl"></i>קו מלא: קשר ישיר (החברה עצמה בחדשות)</li><li><i class="kl ds"></i>קו מקווקו: קשר עקיף (ספקית, לקוחה, מתחרה, ענף)</li><li><i class="kl dt"></i>קו מנוקד: קשר חלש</li></ul>
                 <p class="nm" style="margin:0">לגעת בנקודה או בשם שלה מציג פרטים. הכיוון הוא השערה מהקריאה של החדשות, לא מדידה ולא תחזית.</p></details>
               <div class="ix-tip" id="ixTip" aria-live="polite" hidden></div>
             </section>
@@ -16742,7 +16742,7 @@ function plMktH(a){const k=a.mk||{}, m=(()=>{try{return mAllNow()}catch(e){retur
 function plCard(a,o={}){
   const un=plUnread(a), sv=!!(plSt()[a.k]||{}).s, isNew=un&&(a.ver||1)===1, isUpd=un&&(a.ver||1)>1, M=plMeasured(a), lead=(a.arts||[])[0];
   const holds=(a.holds||[]).map(h=>`<${SECKEY.test(h.sym)?'button type="button"':'span'} class="nw-e held"${SECKEY.test(h.sym)?` data-gosec="${esc(h.sym)}"`:''}>${logoHtml(h.sym,'xs')}<b>${esc(h.sym)}</b>${h.w!=null?` <span class="n">${pct(h.w,1)}</span>`:''}<span class="how">${h.link==='direct'?'ישיר':'עקיף · '+(NX_HOW[h.how]||'')}</span></${SECKEY.test(h.sym)?'button':'span'}>`).join('');
-  const nsR=a.kind==='mkt'?null:nsRec(a.type), dirTxt=a.kind==='mkt'?'':nsDir(a.type,a.dir)==='unclear'&&nsR&&nsR.weak?`<p class="pl-p"><b>כיוון ההשפעה:</b> לא מוצג. בידיעות מסוג זה המודל צדק רק ב-${nsR.v}% מ-${nsR.n} קריאות (לוח הציונים בתחתית החדשות).</p>`:a.dir&&a.dir!=='unclear'?`<p class="pl-p"><b>כיוון אפשרי:</b> ${esc(NX_DIR[a.dir]||'')} <span class="nm">(השערה מהקריאה, לא השפעה שנמדדה${nsR?`; בסוג הזה המודל צדק ב-${nsR.v}% מ-${nsR.n} קריאות`:''})</span></p>`:`<p class="pl-p"><b>כיוון ההשפעה:</b> עוד לא ברור מהמידע שיש.</p>`;
+  const nsR=a.kind==='mkt'?null:nsRec(a.type), dirTxt=a.kind==='mkt'?'':a.dir0&&nsShut()!=null?`<p class="pl-p"><b>כיוון ההשפעה:</b> לא מוצג. המודל צדק עד היום ב-${nsShut()} מכל 100 ידיעות, לא יותר מניחוש.</p>`:nsDir(a.type,a.dir)==='unclear'&&nsR&&nsR.weak?`<p class="pl-p"><b>כיוון ההשפעה:</b> לא מוצג. בידיעות מסוג זה המודל צדק רק ב-${nsR.v}% מ-${nsR.n} קריאות (לוח הציונים בתחתית החדשות).</p>`:a.dir&&a.dir!=='unclear'?`<p class="pl-p"><b>כיוון אפשרי:</b> ${esc(NX_DIR[a.dir]||'')} <span class="nm">(השערה מהקריאה, לא השפעה שנמדדה${nsR?`; בסוג הזה המודל צדק ב-${nsR.v}% מ-${nsR.n} קריאות`:''})</span></p>`:`<p class="pl-p"><b>כיוון ההשפעה:</b> עוד לא ברור מהמידע שיש.</p>`;
   const msH=M.length?`<p class="pl-p"><b>נמדד מאז הפרסום:</b> ${M.map(z=>`${esc(z.h.sym)} <span class="n ${z.m.pct>=0?'up':'down'}">${spct(z.m.pct,1)}</span>${z.h.w!=null?` <span class="nm">(≈${spct(z.m.pct*z.h.w/100,2)} מהתיק)</span>`:''}`).join(' · ')} <span class="nm">נתון מהמחירים השמורים; הוא לא מוכיח שהאירוע הוא הסיבה.</span></p>`:a.kind!=='mkt'?`<p class="pl-p nm">השפעה בפועל על המחיר עוד לא נמדדה.</p>`:'';
   const meas=`<div class="pl-ms"><span class="pl-m" title="עד כמה האירוע משמעותי בפני עצמו"><i>חשיבות האירוע</i><b>${PL_IMP[a.imp]||'—'}</b></span><span class="pl-m" title="${esc(a.relWhy||'')}"><i>רלוונטיות לתיק</i><b>${PL_REL[a.rel]||'—'}</b></span><span class="pl-m c-${a.conf}" title="${esc(a.confWhy||'')}"><i>ביטחון בהסבר</i><b>${PL_CONF[a.conf]||'—'}</b></span></div>`;
   const srcs=(a.arts||[]).map(s=>`<li><span class="srcref"><bdi>${esc(s.pub||'מקור')}</bdi></span> · ${s.at?`${dmy(s.at)} ${hm(s.at)}`:''} · ${esc(NX_KIND[s.kind]||'ידיעה')}${s.rules?' · קריאה אוטומטית':''}<div class="nm"><bdi>${esc(s.title)}</bdi></div></li>`).join('');
@@ -17523,7 +17523,7 @@ function thesisEval(sym){
   for(const e of E.values()){const it=e.items.slice().sort((a,b)=>NX_LVR[b.x.level]-NX_LVR[a.x.level])[0], x=it.x, a=(x.aff||[]).find(z=>z.sym===sym)||{};
     const txt=`${x.he} ${x.what} ${x.more||''}`, T=heTok(txt), hitM=[...minusT].filter(w=>T.has(w)).length>=2, hitP=[...plusT].filter(w=>T.has(w)).length>=2;
     const fact=x.cert==='fact'&&x.kind!=='opinion', weight=(fact?1:0.4)*(x.level==='crit'?1.5:x.level==='imp'?1:0.5)*(e.items.length>1?1.2:1);
-    ev.push({k:'news',at:it.at||it.seen,t:x.he,what:x.what,dir:a.dir||x.dir,cert:x.cert,kind:x.kind,level:x.level,n:e.items.length,id:it.id,ev:x.ev,weight,hitM,hitP,substance:fact&&(TH_TYPES.has(x.type)||x.level==='crit'),src:it.pub})}
+    ev.push({k:'news',at:it.at||it.seen,t:x.he,what:x.what,dir:a.dir0||a.dir||x.dir0||x.dir,cert:x.cert,kind:x.kind,level:x.level,n:e.items.length,id:it.id,ev:x.ev,weight,hitM,hitP,substance:fact&&(TH_TYPES.has(x.type)||x.level==='crit'),src:it.pub})}
   const c=RS&&RS.companies&&RS.companies[sym], r=c&&c.rep; if(r&&r.at&&Date.parse(r.at)>=from&&r.now&&r.now.s!=null)ev.push({k:'report',at:r.at,t:`דוח ${r.label||''}: רווח למניה ${r.now.s>=0?'מעל':'מתחת ל'}צפי (${spct(r.now.s,0)})`,dir:r.now.s>=0?'pos':'neg',cert:'fact',level:'imp',n:1,weight:1.5,substance:true,src:'הדוח'});
   // the verdict: only from facts of substance; a reading or an opinion is shown, and counted a little
   let pos=0, neg=0, facts=0; for(const z of ev){const s=z.weight*(z.substance?1:0.3); if(z.dir==='neg')neg+=s; else if(z.dir==='pos')pos+=s; if(z.substance)facts++}
@@ -18806,7 +18806,7 @@ function nsPats(D){const P=Object.entries((D&&D.pats)||{}).map(([k,s])=>({k,...s
   const G=[['neg','אירועים רעים',(a,b)=>a.ar1-b.ar1],['pos','אירועים טובים',(a,b)=>b.ar1-a.ar1],['mix','תלוי באירוע',(a,b)=>Math.abs(b.ar1)-Math.abs(a.ar1)]]
     .map(([d,h,o])=>{const L=P.filter(s=>(s.dir||'mix')===d).sort(o); return L.length?`<details class="ns-how"><summary>${h} (${L.length})</summary><ul class="ns-by ns-pat">${L.map(li).join('')}</ul></details>`:''}).join('');
   return `<h3 class="ns-h">תבניות שחוזרות</h3><p class="ns-so">בממוצע, כמה המניה זזה מעבר לשוק (<bdi>S&amp;P 500</bdi>) ביום האירוע ובחודש המסחר שמתחיל בו. מדיווחי החברות ל-SEC מאז 2016 (400 הגדולות בארה״ב, ואירועים נדירים גם מחברות קטנות), מהחלטות הריבית של הפד מאז 1982 ומהידיעות שהאתר קרא. שורות שמתחילות ב"ת״א": מדיווחי מאיה של חברות ת״א 125 ו-SME60, מול מדד ת״א 125. חברות שכבר לא נסחרות לא נכללות: אין להן מחירים ממקור חינמי. עובדות עבר, לא תחזית.</p>${G}`}
-function renderNs(){const sec=$('nsSec'), el=$('nsBody'); if(!sec||!el)return; const D=NSC; if(!D||(!D.h&&!D.pats)){sec.hidden=true; return} sec.hidden=false;
+function renderNs(){for(const e of document.querySelectorAll('.nsd'))e.hidden=nsShut()!=null; const sec=$('nsSec'), el=$('nsBody'); if(!sec||!el)return; const D=NSC; if(!D||(!D.h&&!D.pats)){sec.hidden=true; return} sec.hidden=false;
   if(!D.h){setH(el,nsPats(D)); return}
   const h5=D.h[5]||{}, n5=h5.n||0, min=20, dd=s=>s?dmy(s):'', T=k=>NX_TYPE[k]||k, fair=s=>s?(s.nRel?s.hitRel:s.hit):null, N=v=>Number(v).toLocaleString('en-US');
   if(n5<min){setH(el,`<div class="ns-hero"><p class="ns-say">עוד אין מספיק בדיקות כדי לדעת כמה המודל צודק.</p><p class="ns-s">נבדקו ${n5} ידיעות. התשובה תופיע כאן אחרי ${min}.</p></div>${nsPats(D)}`); return}
@@ -18822,10 +18822,10 @@ function renderNs(){const sec=$('nsSec'), el=$('nsBody'); if(!sec||!el)return; c
       <p class="ns-say">${say}</p>
       <p class="ns-v"><b class="n">${v}</b> מכל 100 ${sp?'ידיעות שבהן אמר כיוון':'ידיעות'}</p>
       <div class="ns-bar" role="img" aria-label="${v} מכל 100. ניחוש היה מגיע ל-50."><i style="width:${Math.max(0,Math.min(100,v))}%"></i><span class="ns-mid" aria-hidden="true">ניחוש: 50</span></div>
-      <p class="ns-s">כשהמודל אמר שידיעה טובה או רעה למניה, בדקנו מה קרה למניה 5 ימי מסחר אחרי${vs?', '+vs:''}. ${N(sp?sp.n:n5)} ידיעות מאז ${dd(D.since)}.${sp?` כיוון הוצג ב-${sp.share} מכל 100 ידיעות; בשאר כתוב "עשוי להשפיע".`:''}</p>
+      <p class="ns-s">כשהמודל אמר שידיעה טובה או רעה למניה, בדקנו מה קרה למניה 5 ימי מסחר אחרי${vs?', '+vs:''}. ${N(sp?sp.n:n5)} ידיעות מאז ${dd(D.since)}.${sp&&nsShut()==null?` כיוון הוצג ב-${sp.share} מכל 100 ידיעות; בשאר כתוב "עשוי להשפיע".`:''}</p>
     </div>
     <p class="ns-so"><b>ניחוש</b> הוא 50 מכל 100: כמו לבחור עלייה או ירידה באקראי. מודל שימושי צריך להיות מעל הקו.</p>
-    <p class="ns-so"><b>מה זה עושה באתר:</b> ליד כל ידיעה כתוב כמה המודל צודק בסוג הזה. בסוג שבו הוא צודק פחות מ-55 מכל 100, ובידיעות מסוג שבו הוא חלש (למשל פרשנות במקום עובדה), לא מוצג כיוון אלא רק "עשוי להשפיע". והמודל עצמו מקבל את הציונים שלו לפני שהוא קורא, כדי לדייק.</p>
+    ${nsShut()!=null?`<p class="ns-so"><b>מה זה עושה באתר:</b> כרגע לא מוצג כיוון ליד אף ידיעה, רק "עשוי להשפיע". המדידה ממשיכה ברקע, והכיוון יחזור כשהמודל יצדק ב-${NS_EDGE} מכל 100 לפחות.</p>`:`<p class="ns-so"><b>מה זה עושה באתר:</b> ליד כל ידיעה כתוב כמה המודל צודק בסוג הזה. בסוג שבו הוא צודק פחות מ-55 מכל 100, ובידיעות מסוג שבו הוא חלש (למשל פרשנות במקום עובדה), לא מוצג כיוון אלא רק "עשוי להשפיע". והמודל עצמו מקבל את הציונים שלו לפני שהוא קורא, כדי לדייק.</p>`}
     ${good.length?`<h3 class="ns-h">איפה הוא צודק יותר</h3><ul class="ns-by">${good.map(li).join('')}</ul>`:''}
     ${bad.length?`<h3 class="ns-h">איפה הוא טועה יותר מניחוש</h3><ul class="ns-by">${bad.map(li).join('')}</ul>`:''}
     ${own}
@@ -18844,7 +18844,15 @@ function nsRec(type){const s=NSC&&NSC.by&&NSC.by.type&&NSC.by.type[type]; if(!s|
 const NS_W_HE={cert:{interp:'פרשנות',est:'הערכה',fact:'עובדה'},level:{info:'מידע כללי',watch:'למעקב',imp:'חשוב',crit:'קריטי'}};
 function nsWeakOf(x){const W=NSC&&NSC.weak; if(!W||!x)return null; for(const k of ['cert','level']){const v=W[k]&&x[k]!=null?W[k][x[k]]:null; if(v!=null)return {k,g:x[k],v}} return null}
 function nsDir(type,dir,x){if(dir!=='pos'&&dir!=='neg')return dir; const r=nsRec(type); return (r&&r.weak)||nsWeakOf(x)?'unclear':dir}
-function nsTagH(type,dir,x){const r=(dir==='pos'||dir==='neg')?nsRec(type):null, T=esc(NX_TYPE[type]||type), w=(dir==='pos'||dir==='neg')&&!(r&&r.weak)?nsWeakOf(x):null;
+// 20.12 (stage 1 of the owner's plan, "speak only where it knows"): where a direction was shown it was right in 48 of 100
+// calls (1,167, scored walking forward). Under NS_EDGE on NS_LIVE calls no news direction is shown anywhere: the readings,
+// the alerts and the world map's current events are muted as they arrive, so every screen and what Chiko is given agree. The server keeps scoring the raw
+// calls, so a better record opens it again by itself. The raw side stays in dir0 (the thesis reads it: it asks about the business, not the price)
+const NS_LIVE=200;
+function nsShut(){const s=NSC&&NSC.spoke; if(!s||!(s.n>=NS_LIVE))return null; const v=s.nRel?s.hitRel:s.hit; return v!=null&&v<NS_EDGE?v:null}
+function nsMute(L){if(nsShut()==null)return 0; let n=0; const w=o=>{if(!o||typeof o!=='object'||o.kind==='mkt')return; if(o.dir==='pos'||o.dir==='neg'){o.dir0=o.dir; o.dir='unclear'; n++} for(const v of Object.values(o))w(v)}; w(L); return n}
+const nsMuteAll=()=>nsMute(NXD&&NXD.by)+nsMute(PULSE&&PULSE.items)+nsMute(WIMP.me)+nsMute(WIMP.all);
+function nsTagH(type,dir,x){if(x&&x.dir0&&dir==='unclear')return '<span class="nx-tag">עשוי להשפיע</span>'; const r=(dir==='pos'||dir==='neg')?nsRec(type):null, T=esc(NX_TYPE[type]||type), w=(dir==='pos'||dir==='neg')&&!(r&&r.weak)?nsWeakOf(x):null;
   if(w)return `<span class="nx-tag">עשוי להשפיע</span><span class="nx-rec">בלי כיוון: בידיעות מסוג "${esc((NS_W_HE[w.k]||{})[w.g]||w.g)}" המודל צודק רק ${w.v} מכל 100</span>`;
   if(r&&r.weak)return `<span class="nx-tag">עשוי להשפיע</span><span class="nx-rec">בלי כיוון: בידיעות מסוג "${T}" המודל צודק רק ${r.v} מכל 100</span>`;
   return `<span class="nx-tag d-${dir}">${NX_DIR[dir]}</span>${r?`<span class="nx-rec">בסוג הזה המודל צודק ${r.v} מכל 100</span>`:''}`}
@@ -19058,14 +19066,14 @@ const CH_MOVE={up:['mv','↑','השערה: עלייה'],down:['mv','↓','השע
 const CH_DIR={pos:['pos','▲','השערה: לטובה'],neg:['neg','▼','השערה: לרעה'],mixed:['mix','◆','השערה: השפעה מעורבת'],unclear:['unc','•','הכיוון לא ברור']};
 const CH_DIRF=CH_DIR;
 const CH_HOW={direct:'החברה שהידיעה עוסקת בה',supplier:'ספקית של החברה שבחדשות',customer:'לקוחה של החברה שבחדשות',competitor:'מתחרה של החברה שבחדשות',sector:'באותו ענף כמו החברה שבחדשות',macro:'מושפעת מאירוע רחב',indirect:'קשר עקיף, לפי ניתוח הנכס מול עובדות העסק שלו'};   // 25.11: indirect = the impact engine's relation to an asset the article does not name
-const chBadge=(dir,fem,mv)=>{const w=mv?(CH_MOVE[dir]||CH_MOVE.unclear):((fem?CH_DIRF:CH_DIR)[dir]||CH_DIR.unclear); return `<span class="ix-dw ${w[0]}"><span aria-hidden="true">${w[1]}</span> ${w[2]}</span>`};
+const chBadge=(dir,fem,mv)=>{if(!mv&&nsShut()!=null&&!['pos','neg','mixed'].includes(dir))return ''; const w=mv?(CH_MOVE[dir]||CH_MOVE.unclear):((fem?CH_DIRF:CH_DIR)[dir]||CH_DIR.unclear); return `<span class="ix-dw ${w[0]}"><span aria-hidden="true">${w[1]}</span> ${w[2]}</span>`};
 function chainH(S,bottom=''){return `<ol class="chn">${S.map((s,i)=>`<li class="chn-s t-${s.t}"><span class="chn-i" aria-hidden="true">${i+1}</span><div class="chn-b"><span class="chn-k">${esc(s.k)}</span><span class="chn-m"><b><bdi>${esc(s.main)}</bdi></b>${s.dir?' '+chBadge(s.dir,s.fem,s.t==='fac'):''}</span>${s.why?`<span class="chn-w">${s.t==='ev'||s.t==='hold'?'':'למה: '}${esc(s.why)}</span>`:''}${s.extra||''}</div></li>`).join('')}</ol>${bottom}`}
 // the holding at the end of the chain: its weight, what 1% of it is, and the price measured since (never the cause)
 function chHold(sym,p,at){const mv=at?nxMove(sym,at):null;
   return {t:'hold',k:'ההחזקה שלך',main:`${sym}: ${pct(p.w,1)} מהתיק (${ils(p.val)})`,why:`כל 1% במחיר המניה הוא בערך ${ils(p.val/100)} בשווי שלך.`,
     extra:mv?`<span class="chn-w">מאז הפרסום המניה <span class="n ${mv.pct>=0?'up':'down'}">${spct(mv.pct,1)}</span> <span class="nm">(מדידה של המחיר, לא הוכחה שהידיעה היא הסיבה)</span></span>`:''}}
 function chBottom(sym,dir,note){
-  return `<div class="chn-bl"><span><b>בשורה התחתונה:</b> ${sym?`<bdi>${esc(sym)}</bdi> `:''}${chBadge(dir,true)}</span>${note?`<span>${esc(note)}</span>`:''}<span class="nm">${dir==='unclear'?'הקריאה לא קבעה כיוון.':'זו השערה מהקריאה של הכתבה, לא מדידה ולא תחזית.'}</span></div>`}
+  return `<div class="chn-bl"><span><b>בשורה התחתונה:</b> ${sym?`<bdi>${esc(sym)}</bdi> `:''}${chBadge(dir,true)}</span>${note?`<span>${esc(note)}</span>`:''}<span class="nm">${dir==='unclear'?(nsShut()!=null?'כיוון לא מוצג: המודל עוד לא צודק יותר מניחוש.':'הקריאה לא קבעה כיוון.'):'זו השערה מהקריאה של הכתבה, לא מדידה ולא תחזית.'}</span></div>`}
 const CH_SURE={fact:'הידיעה עצמה דווחה כעובדה; ההשפעה על המניה היא השערה.',interp:'הידיעה היא פרשנות של המקור, וההשפעה על המניה היא השערה.',est:'גם הידיעה וגם ההשפעה על המניה הן הערכה.'};
 // from a reading: the steps to one company (named in it, or a holding reached through its sector only)
 function chFromX(x,o){const S=[{t:'ev',k:'מה קרה',main:x.he||'',why:x.what||null}], g=o.how==='direct'?null:(o.via||o.g||null), sx=g?(x.secx||[]).find(s=>s.g===g)||null:null, f=sx&&sx.via?(x.fac||[]).find(z=>z.k===sx.via)||null:null;
@@ -20103,7 +20111,7 @@ async function wiLoad(force){
   if(!window.__tc){WIMP.err='מפת ההשפעה עובדת באתר עצמו: שם השרת בונה אותה לפי התיק שלך.'; wiRender(); return}
   if(WIMP.busy||(!force&&have&&age<60e3&&have.days===+WIMP.f.t))return;
   WIMP.busy=true; wiRender();
-  try{const j=await wiJson((world?'/api/admin/impact':'/api/impact')+'?days='+encodeURIComponent(WIMP.f.t)+(all?'&scope=world':'')); if(world){WIMP.world=j; WIMP.wat=Date.now()} else if(all){WIMP.all=j; WIMP.aat=Date.now()} else {WIMP.me=j; WIMP.at=Date.now()} WIMP.err=''}
+  try{const j=await wiJson((world?'/api/admin/impact':'/api/impact')+'?days='+encodeURIComponent(WIMP.f.t)+(all?'&scope=world':'')); if(world){WIMP.world=j; WIMP.wat=Date.now()} else if(all){WIMP.all=j; WIMP.aat=Date.now()} else {WIMP.me=j; WIMP.at=Date.now()} nsMuteAll(); WIMP.err=''}
   catch(e){WIMP.err=e.status===429?'':e.status===403?'אין הרשאה לתצוגה הזאת.':'המפה לא נטענה: '+e.message; if(e.status===429&&!(world?WIMP.world:all?WIMP.all:WIMP.me))setTimeout(()=>wiLoad(true),1700)}   // 24.11: a reload right after another load is asked again, not left empty
   finally{WIMP.busy=false}
   wiRender()}
@@ -21093,7 +21101,7 @@ function focusOf(spec){const [k,...r]=String(spec).split(':'), v=r.join(':'); le
   if(k==='th'){const t=(jrn().thesis||{})[v]; if(!t)return null; const R=thesisEval(v), p=m&&m.pos&&m.pos.find(z=>z.sym===v);
     return {kind:'thesis',title:'התזה שלי על '+v,data:{symbol:v,my_thesis:{why:t.why||null,expect:t.expect||null,assumptions:t.assume||null,what_strengthens:t.plus||null,what_weakens:t.minus||null,horizon:TH_HOR[t.horizon||'']||null,risks:t.risks||null,written_at:t.at||null,updated_at:t.updatedAt||null},
       page_verdict:{status:TH_ST[R.status][0],confidence:PL_CONF[R.conf]||R.conf||null,why:R.confWhy,rule:'רק עובדות מדווחות על החברה נספרות; תנועת מחיר לבדה לא; זו הצבה, לא המלצה'},
-      reported_since:R.ev.slice(0,8).map(z=>({at:z.at,headline:z.t,what:z.what||null,possible_direction:NX_DIR[z.dir]||z.dir,certainty:NX_CERT[z.cert]||z.cert,content_kind:NX_KIND[z.kind]||z.kind||'דוח',sources:z.n,touches_what_i_wrote:z.hitM?'מה שיחליש':z.hitP?'מה שיחזק':null})),
+      reported_since:R.ev.slice(0,8).map(z=>({at:z.at,headline:z.t,what:z.what||null,possible_direction:z.k==='news'&&nsShut()!=null?null:NX_DIR[z.dir]||z.dir,certainty:NX_CERT[z.cert]||z.cert,content_kind:NX_KIND[z.kind]||z.kind||'דוח',sources:z.n,touches_what_i_wrote:z.hitM?'מה שיחליש':z.hitP?'מה שיחזק':null})),
       in_my_portfolio:p?{weight:pct(p.w,1),value:ils(p.val),since_cost:p.cost>0?spct(plPct(p),1):null}:null}}}
   if(k==='story'){const st=STORY.get(v), d=st&&st.data; if(!d)return null; const E=imEvents(7), e=E.get(v);
     const P2={}; for(const [kk,t] of ST_PARTS)P2[t]=(d[kk]||[]).map(l=>({text:l.t,certainty:NX_CERT[l.c]||l.c,sources:(l.s||[]).map(i=>(d.arts||[])[i]).filter(Boolean).map(a=>a.pub)}));
@@ -22441,6 +22449,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-20.11',at:'2026-12-20',k:'change',t:'חדשות: בלי ניחוש של כיוון',d:'בדקנו: כשהאתר כתב שידיעה טובה או רעה למניה, הוא צדק ב-48 מכל 100 פעמים, לא יותר מניחוש. לכן כתוב עכשיו רק "עשוי להשפיע". המדידה ממשיכה, והכיוון יחזור אם המודל ישתפר.',go:'news'},
   {v:'2026-12-20.10',at:'2026-12-20',k:'change',t:'מה חדש: קצר יותר',d:'ברשימה הזו מופיע עכשיו רק מה שנוסף או השתנה. התיקונים מקופלים בסוף הרשימה, תחת "תיקונים", ותיקון לבדו כבר לא מדליק את הנקודה בתפריט.'},
   {v:'2026-12-20.9',at:'2026-12-20',k:'change',t:'בסקירה: הברכה ושווי התיק בכרטיס אחד',d:'הציור הצבעוני יושב עכשיו על לשונית של הכרטיס, כמו בתיקייה, והלשונית זזה יחד עם הכרטיסים כשמחליקים ביניהם.',go:'ov'},
   {v:'2026-12-20.8',at:'2026-12-20',k:'fix',t:'צ׳יקו וקרנות מדד',d:'צ׳יקו כבר לא כותב שקרן מדד חורגת מהכלל לנייר בודד, כי הכלל לא חל על קרן מדד. בגורמי הסיכון כתוב עכשיו "נייר אחד" במקום "1 ניירות".',go:'mix'},
@@ -22946,7 +22955,7 @@ try{refreshBack()}catch(e){}
   // 30.10: the personal alerts, made on the server for this person alone
   try{pd('pulse').onSnapshot(s=>{PULSE=s&&s.exists?s.data():null; try{for(const a of ((PULSE&&PULSE.items)||[]))if(a&&a.kind==='cal'){a.kind='mkt'; a.mk={t:'cal',...(a.cal||{})}} else if(a&&a.kind==='ipo'){a.kind='mkt'; a.mk={t:'ipo',...(a.ipo||{})}} else if(a&&a.kind==='insider'){a.kind='mkt'; a.mk={t:'ins',...(a.ins||{})}} for(const a of ((PULSE&&PULSE.items)||[])){const mm=a&&a.kind==='mkt'&&/^(\S+) (עלתה|ירדה) (היום|ב-[\d.]+) [+−-]?([\d.]+)%$/.exec(a.title||''); if(mm){const od=String(a.occ||''), w=od&&od<ilDay()?`ב-${+od.slice(8)}.${+od.slice(5,7)}`:'היום'; a.title=`${mm[1]} ${mm[2]} ${mm[4]}% ${w}`}}}catch(e){}   // 31.10: a calendar reminder is drawn like a measured fact
     try{for(const a of ((PULSE&&PULSE.items)||[]))if(a&&a.rules&&a.kind!=='mkt'){a.orig=a.orig||a.title; if(!/[\u0590-\u05FF]/.test(a.orig||''))a.title=nxPendTitle((a.holds||[]).map(h=>h.sym),((a.arts||[])[0]||{}).pub,a.orig); a.what=''; for(const z of (a.arts||[]))nxWant(z.id)}}catch(e){} try{for(const a of ((PULSE&&PULSE.items)||[]))if(a&&/^(ev|id):/.test(a.k||'')&&a.kind!=='mkt'){a.title=factFix(a.title); a.what=factFix(a.what)}}catch(e){}
-    try{renderLater()}catch(e){} try{if(document.body.dataset.page==='news')renderNewsX()}catch(e){} try{if(ST_GO)stGoOnce()}catch(e){}},()=>{})}catch(e){}
+    try{nsMuteAll()}catch(e){} try{renderLater()}catch(e){} try{if(document.body.dataset.page==='news')renderNewsX()}catch(e){} try{if(ST_GO)stGoOnce()}catch(e){}},()=>{})}catch(e){}
   // 1.11: the settings first (the name, the choices, the plans), then everything else: a document that arrives late is a
   // document another one's render may write over
   pd('settings').onSnapshot(s=>{const first=!SETK;SETK=true;if(s.exists&&!dirty&&!saving&&!s.metadata.hasPendingWrites){S=mergeSettings(s.data());renderLater()} if(first)try{uiApply()}catch(e){}i18nSync();if(first)setTimeout(profMaybe,900)},fail);
@@ -22976,9 +22985,9 @@ try{refreshBack()}catch(e){}
     try{db.doc('research/pressure_track').onSnapshot(s=>{PTRACK=s.exists?s.data():null; try{renderPress()}catch(e){}},()=>{})}catch(e){}}
   else try{renderPress()}catch(e){}   // a partner: the part is not offered
   // 29.11: the news model's record (everyone), and its last calls (the owner)
-  try{db.doc('research/newsscore').onSnapshot(s=>{NSC=s.exists?s.data():null; try{renderNs()}catch(e){console.error(e)}},()=>{})}catch(e){}
+  try{db.doc('research/newsscore').onSnapshot(s=>{NSC=s.exists?s.data():null; try{renderNs()}catch(e){console.error(e)} try{if(nsMuteAll()){renderLater(); if(document.body.dataset.page==='news')renderNews()}}catch(e){console.error(e)}},()=>{})}catch(e){}
   if(OWNER)try{db.doc('research/newsscore_own').onSnapshot(s=>{NSO=s.exists?s.data():null; try{renderNs()}catch(e){}},()=>{})}catch(e){}
-  db.doc('research/newsx').onSnapshot(s=>{NXD=s.exists?s.data():null; try{renderNewsChip()}catch(e){} try{for(const x of Object.values((NXD&&NXD.by)||{}))if(x){x.he=factFix(x.he); x.what=factFix(x.what); if(x.more)x.more=factFix(x.more)}}catch(e){} try{if(document.body.dataset.page==='news')renderNews()}catch(e){} try{renderLater()}catch(e){} try{newsCount()}catch(e){}},fail);
+  db.doc('research/newsx').onSnapshot(s=>{NXD=s.exists?s.data():null; try{nsMuteAll()}catch(e){} try{renderNewsChip()}catch(e){} try{for(const x of Object.values((NXD&&NXD.by)||{}))if(x){x.he=factFix(x.he); x.what=factFix(x.what); if(x.more)x.more=factFix(x.more)}}catch(e){} try{if(document.body.dataset.page==='news')renderNews()}catch(e){} try{renderLater()}catch(e){} try{newsCount()}catch(e){}},fail);
   $('repKind').value=RK;$('repKind').addEventListener('change',e=>{RK=e.target.value;RP='';try{localStorage.setItem('repKind',RK)}catch(x){};fillPeriods()});
   $('repPer').addEventListener('change',e=>{RP=e.target.value});
   $('catFilter').addEventListener('change',e=>{CATF=e.target.value;try{localStorage.setItem('repFilter',CATF)}catch(x){};renderCatalog()});

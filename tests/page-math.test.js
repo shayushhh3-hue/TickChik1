@@ -1242,3 +1242,12 @@ test('20.12 (the court, T-36): a shekel fund that follows a US index moves with 
   assert.equal(C.expCcy({ccy:'USD',name:'Apple'}),'USD');
   assert.equal(C.GROUPS.unk,'לא מסווג'); assert.equal(C.GROUPS.energy,'אנרגיה');
 });
+
+test('20.12 no news direction while the record of the shown ones is under 55 of 100 on 200 calls; the raw side is kept, a measured move is not touched',()=>{
+  const mk=()=>[{kind:'report',dir:'pos',aff:[{dir:'neg'},{dir:'mixed'}],secx:[{dir:'pos'}]},{kind:'mkt',dir:'neg',holds:[{dir:'neg'}]},{dir:'neg',holds:[{dir:'neg'}]}];
+  const run=spoke=>{const W=load(['NS_MIN','NS_LIVE','nsShut','nsMute'],{NSC:spoke?{spoke}:null}), L=mk(); W.nsMute(L); return {v:W.nsShut(),L}};
+  const a=run({n:1167,hit:52,nRel:1167,hitRel:48}); assert.equal(a.v,48,'the fair figure, against the market');
+  assert.deepEqual([a.L[0].dir,a.L[0].dir0,a.L[0].aff[0].dir,a.L[0].aff[1].dir,a.L[0].secx[0].dir],['unclear','pos','unclear','mixed','unclear']);
+  assert.equal(a.L[1].holds[0].dir,'neg','a measured price move'); assert.equal(a.L[2].holds[0].dir,'unclear');
+  for(const s of [null,{n:199,hit:40},{n:400,hit:55}])assert.deepEqual(run(s).L,mk(),'unknown, too few, or good enough: as before');
+});
