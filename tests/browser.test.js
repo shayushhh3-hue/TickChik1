@@ -3743,7 +3743,7 @@ test('9.11 the home screen: each market by its own day, a lower chart with its s
       return {order:q.previousElementSibling===k, h:svg.getBoundingClientRect().height, right:labs.length>0&&labs.every(x=>x>W*0.7), ranges:[...document.querySelectorAll('[data-wr]')].map(b=>b.dataset.wr).join(','),
         tile:(document.querySelector('#kindRow [data-k="stock"] .kt-d')||{}).textContent||''}});
     assert.ok(r.order,'9.11 option A: the stocks and the funds right before the four actions'); assert.ok(r.h<=180,'a lower chart: '+r.h); assert.ok(r.right,'the scale on the right'); assert.equal(r.ranges,'0.25,1,3,6,12,24,0');
-    assert.match(r.tile,/^[▲▼]\d+\.\d\d%$/,'the stocks\' tile has the day\'s change');
+    assert.match(r.tile,/^[▲▼] ?(עלייה|ירידה) \d+\.\d\d%$/,'the stocks\' tile has the day\'s change');
     // both markets, on different days: each by its own day
     const d=await pg.evaluate(()=>{const H=window.__home, t=H.today(), y=new Date(Date.parse(t+'T12:00:00Z')-864e5).toISOString().slice(0,10); return H.mkt({usDate:y,ilDate:t})});
     assert.ok(d.on&&/^ת״א היום [+−‎\d.%]+ · ארה״ב \d+\.\d+ /.test(d.txt.replace(/‎/g,'')),JSON.stringify(d));
@@ -5692,6 +5692,7 @@ test('7.12 the phone\'s home swipes between four cards: the value, פיזור, �
   if(skip())return t.skip('no browser');
   for(const W of [390,360]){
     const {ctx,pg}=await open(W,{home:null});
+    await pg.waitForFunction(()=>!document.getElementById('ovSlPf').hidden,null,{timeout:10000});   // the value is written before the other cards: on a busy machine they were read too early
     const r=await pg.evaluate(()=>{const s=document.getElementById('ovSw'), ot=document.getElementById('ovTabs');
       return {cards:[...s.children].filter(c=>!c.hidden&&c.offsetParent).map(c=>c.id||c.className), h:[...new Set([...s.children].map(c=>Math.round(c.getBoundingClientRect().height)))].length,
         slices:document.querySelectorAll('#ovSlMix .hp-s').length, st:document.getElementById('ovSlSt').textContent, stName:document.getElementById('ovSlSt').getAttribute('aria-label'), stBox:document.querySelectorAll('#ovSlSt .sx-box .sx-r').length, sq:document.querySelectorAll('#ovHeat .ht').length, links:document.querySelectorAll('#ovSw .ovsl [data-sec],#ovSw .ovsl [tabindex]').length,
@@ -5706,10 +5707,19 @@ test('7.12 the phone\'s home swipes between four cards: the value, פיזור, �
     assert.equal(r.pills,0,'no pills'); assert.equal(r.here,'סקירה'); assert.deepEqual(r.art,['סקירה*','פיזור','מה קורה בתיק','התיק שלי']); assert.ok(r.artH>=44,'44px: '+r.artH);
     const band=()=>pg.evaluate(()=>[document.getElementById('ovSwV').textContent,(document.querySelector('#ovBan [aria-current="page"]')||{dataset:{}}).dataset.tab]);
     // 7.12 (the owner chose "חץ בצד הכרטיס"): an arrow at the card's side, 44px, named by the card it leads to; none back on the first
-    const ar=()=>pg.evaluate(()=>['ovSwN','ovSwP'].map(id=>{const b=document.getElementById(id), r=b.getBoundingClientRect(); const S=document.getElementById('ovSw').getBoundingClientRect(); return {mid:!b.closest('#ovBan')&&Math.abs(r.top+r.height/2-(S.top+S.height/2-8))<4,on:!b.hidden&&!!b.offsetParent,w:Math.round(r.width),h:Math.round(r.height),l:b.getAttribute('aria-label')}}));
+    const ar=()=>pg.evaluate(()=>['ovSwN','ovSwP'].map(id=>{const b=document.getElementById(id), r=b.getBoundingClientRect(); const S=document.getElementById('ovSw').getBoundingClientRect(); return {mid:!b.closest('#ovBan')&&Math.abs(r.top+r.height/2-(S.top+S.height/2))<4,on:!b.hidden&&!!b.offsetParent,w:Math.round(r.width),h:Math.round(r.height),l:b.getAttribute('aria-label')}}));
     {const [n,p]=await ar(); assert.ok(n.on&&!p.on&&n.mid,'18.12 ("שהחץ יהיה באמצע של הדף של שווי התיק"): at the middle of the card\'s side: '+JSON.stringify([n,p])); assert.ok(n.w>=44&&n.h>=44); assert.equal(n.l,'לכרטיס הבא: פיזור')}
+    // 20.12 (the owner: "תאחד בין המלבן העליון של בוקר טוב שי, למלבן של שווי התיק תסנכרן ביניהם"): the greeting and the cards are one card: no gap, one width,
+    // no card with a ground, a frame or a shade of its own, the titles on one line; its tab is under the drawing of the card in view, and half way in a swipe half way
+    const one=await pg.evaluate(()=>{const R=e=>e.getBoundingClientRect(), b=R(document.getElementById('ovBan')), s=R(document.getElementById('ovSw')), K=[...document.getElementById('ovSw').children], y=['#kTotK',...K.slice(1).map(c=>'#'+c.id+' .os-h b')].map(q=>{const r=R(document.querySelector(q)); return r.top+r.height/2});
+      return {gap:Math.max(Math.abs(b.bottom-s.top),Math.abs(b.left-s.left),Math.abs(b.right-s.right)),own:[...K,...document.querySelectorAll('.worth :is(.wtop,.wv),#wChart,#wchH')].filter(e=>{const c=getComputedStyle(e); return c.backgroundColor!=='rgba(0, 0, 0, 0)'||c.boxShadow!=='none'||parseFloat(c.borderTopWidth)||parseFloat(c.borderLeftWidth)}).map(e=>e.id||e.className),titles:Math.max(...y)-Math.min(...y)}});
+    assert.ok(one.gap<1&&!one.own.length&&one.titles<1.5,'one card: '+JSON.stringify(one));
+    const tabAt=(a,b)=>pg.waitForFunction(([a,b])=>{const m=q=>{const r=document.querySelector(q).getBoundingClientRect(); return r.left+r.width/2}, d=t=>m('#ovBan [data-tab="'+t+'"]'); return Math.abs(m('.ovb-tab')-(d(a)+d(b))/2)<2},[a,b],{timeout:6000});
+    await tabAt('overview','overview');
+    await pg.evaluate(()=>{const s=document.getElementById('ovSw'); s.style.scrollSnapType='none'; s.scrollLeft=(document.getElementById('ovSlMix').offsetLeft-s.children[0].offsetLeft)/2}); await tabAt('overview','mix');
+    await pg.evaluate(()=>{const s=document.getElementById('ovSw'); s.scrollLeft=0; s.style.scrollSnapType=''}); await tabAt('overview','overview');
     await pg.click('#ovSwN'); await pg.waitForTimeout(900);
-    assert.deepEqual(await band(),['פיזור','mix'],'the arrow moves to the next card, its drawing marked');
+    assert.deepEqual(await band(),['פיזור','mix'],'the arrow moves to the next card, its drawing marked'); await tabAt('mix','mix');
     {const [n,p]=await ar(); assert.ok(n.on&&p.on); assert.equal(p.l,'לכרטיס הקודם: סקירה')}
     await pg.click('#ovSwN'); await pg.waitForTimeout(900); await pg.click('#ovSwN'); await pg.waitForTimeout(900);
     {const [n,p]=await ar(); assert.ok(!n.on&&p.on,'none forward on the last card: '+JSON.stringify([n,p]))}

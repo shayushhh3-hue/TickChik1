@@ -852,15 +852,22 @@ label select,.pf select,.pf input{font:inherit;font-size:13px;padding:5px 7px;bo
 .ovban .ngt,.tc-desk .ngt,body.tc-ngt .ovban .day,body.tc-ngt .tc-desk .day{display:none} body.tc-ngt .ovban .ngt,body.tc-ngt .tc-desk .ngt{display:inline}
 /* 18.12 (the owner: "תוריד את המלל", then "שכל האיורים יופיעו ואיור מודגש עם צבע הוא הדף שאנחנו נמצאים בו"): on the phone's clean home no row
    of the views' names; under the greeting a drawing for each card, the one in view in colour and the others grey; a press moves to its card.
-   Then ("תקטין את שאר האיורים האפורים רק את מה שמודגש בגודל הרגיל"): the grey ones smaller, standing on the same ground */
+   Then ("תקטין את שאר האיורים האפורים רק את מה שמודגש בגודל הרגיל"): the grey ones smaller, standing on the same ground.
+   20.12 (the owner: "תאחד בין המלבן העליון של בוקר טוב שי, למלבן של שווי התיק תסנכרן ביניהם"): the band and the cards are one card (.ovsw-w::before is
+   its ground, corner and shade); the card rises into the band as a folder's tab round the drawing in view. slide() in ovSwBoot moves the tab (--p) and
+   grows and lights the drawings (--d, .lit) with the finger */
 /* 20.12 (the owner: "תוסיף את פעמון של ההתראות בבוקר טוב, במלבן העליון בסקירה"): the bell in the band's corner, with the unread count */
 .ovb-al{position:absolute;inset-inline-end:4px;top:2px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer} .ovban .ovb-al svg{width:24px;height:24px;margin:auto} .ovb-al .bbadge{top:2px;inset-inline-end:4px;box-shadow:none} .ovb-al:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
 .ovb-row,body.home-clean .ovban .og{display:none}
-body.home-clean .ovban .ovb-row{display:flex;position:absolute;left:44px;right:44px;bottom:2px;height:50px}
-.ovb-row>button{flex:1 1 0;min-width:0;height:100%;padding:0 2px;border:0;border-radius:12px;background:none;cursor:pointer}
+body.home-clean .ovban{z-index:1;height:108px;margin:0 0 -10px;border-radius:20px 20px 0 0;box-shadow:none} body.home-clean:not(.tc-ngt) .ovban{background:color-mix(in oklab,var(--v1) 18%,var(--blue-soft))}
+body.home-clean .ovban>svg{height:86px}   /* the sun stays over the tab */
+html[data-theme="dark"] .ovban .day ellipse{fill:var(--on-accent);opacity:.25}
+body.home-clean .ovban .ovb-row{display:flex;position:absolute;left:24px;right:24px;bottom:0;height:60px}
+.ovban .ovb-tab{position:absolute;right:calc((var(--p,0) + .5)*100%/var(--n,4) - 64px);bottom:-1px;width:128px;height:58px;fill:var(--blue-soft)}
+.ovb-row>button{position:relative;flex:1 1 0;min-width:0;height:100%;padding:10px 2px 4px;border:0;border-radius:12px;background:none;cursor:pointer}
 .ovb-row>button:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
-.ovb-row svg{transform-origin:50% 100%;transition:transform .25s,opacity .25s} @media (prefers-reduced-motion:reduce){.ovb-row svg{transition:none}}
-.ovb-row>button:not([aria-current]) svg{opacity:.4;transform:scale(.7)} .ovb-row>button:not([aria-current]) [fill]:not([fill="none"]){fill:var(--muted)} .ovb-row>button:not([aria-current]) [stroke]:not([stroke="none"]){stroke:var(--muted)}
+.ovb-row>button>svg{transform-origin:50% 100%;opacity:calc(.45 + .55*var(--d,0));transform:scale(calc(.7 + .3*var(--d,0)))}
+.ovb-row>button:not(.lit) [fill]:not([fill="none"]){fill:var(--muted)} .ovb-row>button:not(.lit) [stroke]:not([stroke="none"]){stroke:var(--muted)} .ovb-row :is([fill],[stroke]){transition:fill .18s,stroke .18s}
 html body.home-clean[data-page="overview"] #ovTabs#ovTabs#ovTabs{display:none!important}
 .ob-art{display:block;width:100%;max-width:340px;height:auto;margin:2px auto 0}
 .tc-desk{display:block;width:100%;max-width:220px;height:auto;margin:auto auto 0;flex:none} .tc-desk .win{fill:var(--accent-soft)} body.tc-ngt .tc-desk .win{fill:var(--navy2)}
@@ -3960,7 +3967,7 @@ html body.home-clean[data-page="overview"] #hero.hero .top.top.top{display:none!
 body.home-clean[data-page="overview"] .hero .worth{margin-top:6px}
 body.home-clean[data-page="overview"] .worth .wgrid{grid-template-columns:minmax(0,1fr)!important}
 body.home-clean[data-page="overview"] .worth .wgrid>#wChart{position:relative;border-top:0!important;padding-top:0!important;grid-column:1/-1!important;grid-row:auto!important;margin:4px 0 0!important;width:auto!important;max-width:none!important;justify-self:stretch!important}
-body.home-clean[data-page="overview"] .worth .wch svg{height:172px!important;width:100%}
+body.home-clean[data-page="overview"] .worth .wch svg{height:182px!important;width:100%}
 body.home-clean[data-page="overview"] .worth #wchH{display:flex!important;justify-content:center;margin:4px 0 0!important;padding:0!important;border:0;background:none}
 body.home-clean[data-page="overview"] .worth #wchH #wChR{display:none!important}
 body.home-clean[data-page="overview"] .worth #wchH .wch-rg{padding:2px;gap:0}
@@ -4162,26 +4169,27 @@ html body[data-page="overview"] #ovTabs#ovTabs button.ov-here{background:var(--a
    מה קורה בתיק. The views' pills over them say which card shows and move to it (18.12: the band's drawing says it; no pills); a tap on a card opens its full screen.
    The chart itself keeps its finger (touch-action:pan-y): a swipe on the value or under the chart moves the cards */
 .ovsl{display:none}
-body.home-clean[data-page="overview"] .ovsw{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding:2px 2px 16px;margin:0 -2px}
+body.home-clean[data-page="overview"] .ovsw{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;border-radius:0 0 20px 20px}
 html body.home-clean[data-page="overview"] #hero #ovSw>.worth.worth{margin:0!important}
 body.home-clean[data-page="overview"] .ovsw::-webkit-scrollbar{display:none}
 .ovsw-a{display:none}
-body.home-clean[data-page="overview"] .ovsw-w{position:relative}
-body.home-clean[data-page="overview"] .ovsw-a:not([hidden]){display:grid;place-items:center;position:absolute;top:calc(50% - 8px);width:44px;height:44px;margin:-22px 0 0;padding:0;border:0;background:none;color:#fff;cursor:pointer;z-index:2}
+body.home-clean[data-page="overview"] .ovsw-w{position:relative;z-index:0;margin:0 0 16px}
+body.home-clean[data-page="overview"] .ovsw-w::before{content:"";position:absolute;inset:-108px 0 0;z-index:-1;border-radius:20px;background:var(--blue-soft);box-shadow:var(--lift)}   /* 108px: the band's height */
+body.home-clean[data-page="overview"] .ovsw-a:not([hidden]){display:grid;place-items:center;position:absolute;top:50%;width:44px;height:44px;margin:-22px 0 0;padding:0;border:0;background:none;color:#fff;cursor:pointer;z-index:2}
 .ovsw-n{left:-22px} .ovsw-p{right:-22px}   /* 18.12: at the middle of the card's side ("שהחץ יהיה באמצע של הדף של שווי התיק") */
 @media (max-width:1199px){html body #tabsbar :is(#tab_overview,#tab_mine,#tab_news,#tab_search){display:none!important}}
 .ovsw-a>span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent);box-shadow:0 2px 8px rgb(124 58 237 / .35)}
 .ovsw-a svg{width:18px;height:18px}
 .ovsw-a:focus-visible{outline:none} .ovsw-a:focus-visible>span{outline:3px solid var(--focus);outline-offset:2px}
 body.home-clean[data-page="overview"] .ovsw>*{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:center;scroll-snap-stop:always}
-body.home-clean[data-page="overview"] .ovsl:not([hidden]){display:flex;flex-direction:column;gap:12px;margin:0;padding:16px 18px 14px;border-radius:16px;background:var(--blue-soft);border:0;box-shadow:var(--lift);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
-body.home-clean[data-page="overview"] .ovsl:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+body.home-clean[data-page="overview"] .ovsl:not([hidden]){display:flex;flex-direction:column;gap:12px;margin:0;padding:16px 18px 14px;border-radius:0 0 20px 20px;background:none;border:0;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+body.home-clean[data-page="overview"] .ovsl:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
 body.home-clean[data-page="overview"] #ovTabs>[data-tab="mix"]{display:inline-flex!important}
 #ovTabs>.ov-pf{display:none!important} html body.home-clean[data-page="overview"] #ovTabs>.ov-pf{display:inline-flex!important}
 html body.home-clean[data-page="overview"] #ovTabs>button:not(#_#_#_#_){padding-inline:10px!important}   /* four pills on the tray in one row on a 360px phone (the tray's own rule is :not(#_#_#_)) */
 .ovsl{--heat-0:color-mix(in oklab,var(--line) 70%,var(--surface))} .ovsl .os-heat{flex:none;display:block}
 .ovsl .os-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--ink2)}
-.ovsl .os-h b{font-size:16px;font-weight:600;color:var(--ink)}
+.ovsl .os-h b{flex:none;font-size:16px;font-weight:600;color:var(--ink)}
 .ovsl .os-pie{width:min(190px,58%);margin:0 auto}
 .ovsl .os-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
 .ovsl .os-i{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px}
@@ -4266,11 +4274,11 @@ body.hidenum .ovsl .os-ils,body.hidenum .ovsl .hp-m{filter:blur(7px);user-select
   /* the value: a lavender stat card */
   html body.home-clean[data-page="overview"] .hero .worth.worth.worth.worth{background:none!important;border:0!important;padding:0!important;margin:0 0 4px!important;gap:0!important;box-shadow:none!important}
   body.home-clean[data-page="overview"] .worth .mtick{display:none!important}
-  body.home-clean[data-page="overview"] .worth .wtop{background:var(--accent-soft);border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;padding:14px 16px 2px;margin:0!important}
+  body.home-clean[data-page="overview"] .worth .wtop{padding:14px 16px 2px;margin:0!important}
   body.home-clean[data-page="overview"] #kTotK{font-size:14px;font-weight:600;color:var(--ink)}
   html body.home-clean[data-page="overview"] .worth .wgrid.wgrid{display:flex!important;flex-direction:column!important;gap:16px!important;margin:0!important;padding:0!important}
   html body.home-clean[data-page="overview"] .worth .wgrid .wv.wv{margin-top:-2px!important}
-  html body.home-clean[data-page="overview"] .worth .wgrid .wv.wv{width:100%!important;max-width:none!important;box-sizing:border-box!important;background:var(--accent-soft);border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;padding:4px 16px 16px!important;gap:6px!important;align-items:stretch!important;text-align:start!important}
+  html body.home-clean[data-page="overview"] .worth .wgrid .wv.wv{width:100%!important;max-width:none!important;box-sizing:border-box!important;border:0;padding:4px 16px 16px!important;gap:6px!important;align-items:stretch!important;text-align:start!important}
   body.home-clean[data-page="overview"] .worth .big{font-size:28px!important;font-weight:600!important;letter-spacing:-.02em!important;line-height:1.2!important;color:var(--ink)!important}
   body.home-clean[data-page="overview"] .worth .kpi-pnl,body.home-clean[data-page="overview"] .worth .dayline,body.home-clean[data-page="overview"] .worth #kKpis{font-size:13px!important}
   body.home-clean[data-page="overview"] .worth .kpi-pnl .kpi-k,body.home-clean[data-page="overview"] .worth .kpi-k{font-size:13px!important;font-weight:400!important;color:var(--ink2)!important}
@@ -4325,7 +4333,7 @@ body.hidenum .ovsl .os-ils,body.hidenum .ovsl .hp-m{filter:blur(7px);user-select
   html body.home-clean[data-page="overview"] .insight.insight,html body.home-clean[data-page="overview"] #bSoon.bt.bt,html body.home-clean[data-page="overview"] #bChk.bt.bt,html body.home-clean[data-page="overview"] #obNext#obNext{padding:16px!important;margin:0 0 16px!important;width:100%!important;box-sizing:border-box!important}
   html body.home-clean[data-page="overview"] #wChart#wChart{padding:16px 16px 0!important}
   html body.home-clean[data-page="overview"] #wchH#wchH{padding:8px 16px 16px!important}
-  html body.home-clean[data-page="overview"] .worth .wtop{padding:16px 16px 2px!important}
+  html body.home-clean[data-page="overview"] .worth .wtop{padding:6px 16px 2px!important}   /* its title level with the other cards' */
   html body.home-clean[data-page="overview"] .worth .wgrid .wv.wv{padding:4px 16px 16px!important}
   html body.home-clean[data-page="overview"] .hero .worth.worth.worth.worth{margin:0 0 16px!important}
   html body.home-clean[data-page="overview"] #bento{margin:0!important;padding:0!important;gap:0!important}
@@ -4873,7 +4881,7 @@ body.hidenum .ovsl .os-ils,body.hidenum .ovsl .hp-m{filter:blur(7px);user-select
    cells on one line (flex-wrap:nowrap); the profit's split line then stood beside them, 350px past the screen. Its own line */
 /* 1.12 (the owner: "תסדר את הסנכרון של שווי התיק עם הגרף והמלבן"): the value card is one surface, painted once with one corner;
    its parts (the head, the value, the chart, the line under it) were four rectangles of their own that did not meet on a phone */
-html body.home-clean #hero .worth{background:var(--blue-soft)!important;border-radius:16px!important;overflow:clip}
+html body.home-clean #hero .worth{overflow:clip}
 html body.home-clean #hero .worth :is(.wtop,.wv),html body.home-clean #hero #wChart,html body.home-clean #hero #wchH{background:transparent!important;border-radius:0!important;box-shadow:none!important}
 html body #hero #wchH .wch-rg[hidden]{display:none!important}   /* one range only ("הכל") is no choice: the row goes */
 #insightBar{display:none!important}   /* 1.12: "מה קרה היום" with צ׳יקו is off the home */
@@ -5294,9 +5302,9 @@ body.home-clean[data-page="overview"] #holdSec .sec-v{display:none}
   html body.home-clean[data-page="overview"] .worth :is(#kKpis,#kPnlK) :is(.kpi-x,.kpi-add){order:4!important}
   html body.home-clean[data-page="overview"] .worth :is(#kKpis,#kPnlK) .kpi-x{flex-basis:100%}
   html body.home-clean[data-page="overview"] .worth #kWhy{display:none!important}
-  html body.home-clean[data-page="overview"] #wChart#wChart{background:var(--accent-soft)!important;border:1px solid var(--line)!important;border-top:0!important;border-bottom:0!important;border-radius:0!important;padding:2px 16px 0!important}
+  html body.home-clean[data-page="overview"] #wChart#wChart{background:none!important;border:0!important;border-radius:0!important;padding:2px 16px 0!important}
   html body.home-clean[data-page="overview"] .worth .wch::before{content:""!important;display:block!important;height:1px;background:var(--line);margin:0 0 12px!important}
-  html body.home-clean[data-page="overview"] #wchH#wchH{background:var(--accent-soft)!important;border:1px solid var(--line)!important;border-top:0!important;border-radius:0 0 8px 8px!important;margin:0!important;padding:8px 16px 16px!important;gap:10px!important}
+  html body.home-clean[data-page="overview"] #wchH#wchH{background:none!important;border:0!important;margin:0!important;padding:8px 16px 16px!important;gap:10px!important}
   html body.home-clean[data-page="overview"] .worth #wchH #wChR{display:block!important;flex:none!important;height:auto!important;order:0!important;font-size:13px!important;font-weight:400!important;color:var(--ink2)!important;line-height:1.5}
   html body.home-clean[data-page="overview"] .worth #wchH #wChR b{font-weight:600}
   html body.home-clean[data-page="overview"] .worth #wChR .wr-dp{display:block;font-size:12px;color:var(--muted)}
@@ -5482,9 +5490,8 @@ html body .scr-sub{margin:14px 0 8px;font-size:14px;font-weight:600;color:var(--
    would take the grey text under 4.5:1 */
 :root{--lift:0 1px 2px rgb(20 18 46 / .06),0 14px 28px -18px rgb(76 29 149 / .55)}
 html[data-theme="dark"]{--lift:0 0 0 1px rgb(196 181 253 / .22)}
-html body.home-clean #hero .worth.worth{box-shadow:var(--lift)!important}
-html.a11y-hc body.home-clean #hero .worth.worth{box-shadow:none!important}
-@media (prefers-contrast:more),(forced-colors:active){html body.home-clean #hero .worth.worth{box-shadow:none!important}}
+html.a11y-hc body.home-clean .ovsw-w.ovsw-w::before{box-shadow:none;outline:1px solid var(--line)}
+@media (prefers-contrast:more),(forced-colors:active){body.home-clean .ovsw-w.ovsw-w::before{box-shadow:none;outline:1px solid var(--line)}}
 /* a button is pressed in while the finger is on it (a moment only; what is chosen is still said by its fill and aria-pressed) */
 @media (prefers-reduced-motion:no-preference){
   html:not(.a11y-rm) :is(.btn,.chip,.wch-rg button,#ovTabs button,.botbar button,.bt){transition:transform .08s ease-out}
@@ -5719,7 +5726,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
       <!-- 16.12 (the owner): a band over the home with a greeting by the hour and his name -->
       <!-- 18.12 (the owner: "שכל האיורים יופיעו ואיור מודגש עם צבע הוא הדף שאנחנו נמצאים בו"): on the phone's clean home a drawing for each card,
            the one in view in colour; a hidden line says the card in view -->
-      <div class="ovban" id="ovBan"><svg viewBox="0 0 360 100" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false"><g class="day" transform="translate(22 0)"><circle cx="54" cy="32" r="15" fill="var(--warn-c)"/><ellipse cx="98" cy="28" rx="20" ry="7" fill="var(--surface)"/><ellipse cx="150" cy="18" rx="14" ry="5" fill="var(--surface)"/></g><g class="ngt" transform="translate(22 0)"><path d="M60 14a16 16 0 1 0 14 26a12 12 0 1 1 -14-26Z" fill="var(--on-accent)"/></g><g class="og"><path d="M18 78V98" class="wk"/><rect x="12" y="84" width="12" height="10" rx="3" fill="var(--mint)"/><path d="M42 65.7V92.7" class="wk"/><rect x="36" y="71.7" width="12" height="17" rx="3" fill="var(--mint)"/><path d="M66 72.4V95.4" class="wk"/><rect x="60" y="78.4" width="12" height="13" rx="3" fill="var(--v2)"/><path d="M90 64.1V94.1" class="wk"/><rect x="84" y="70.1" width="12" height="20" rx="3" fill="var(--mint)"/><path d="M114 62.8V88.8" class="wk"/><rect x="108" y="68.8" width="12" height="16" rx="3" fill="var(--mint)"/><path d="M138 69.5V91.5" class="wk"/><rect x="132" y="75.5" width="12" height="12" rx="3" fill="var(--mint)"/><path d="M162 61.2V90.2" class="wk"/><rect x="156" y="67.2" width="12" height="19" rx="3" fill="var(--v2)"/><path d="M186 59.900000000000006V84.9" class="wk"/><rect x="180" y="65.9" width="12" height="15" rx="3" fill="var(--mint)"/><path d="M210 66.6V87.6" class="wk"/><rect x="204" y="72.6" width="12" height="11" rx="3" fill="var(--mint)"/><path d="M234 58.3V86.3" class="wk"/><rect x="228" y="64.3" width="12" height="18" rx="3" fill="var(--mint)"/><path d="M258 57V81" class="wk"/><rect x="252" y="63" width="12" height="14" rx="3" fill="var(--v2)"/><path d="M282 63.7V83.7" class="wk"/><rect x="276" y="69.7" width="12" height="10" rx="3" fill="var(--mint)"/><path d="M306 55.400000000000006V82.4" class="wk"/><rect x="300" y="61.400000000000006" width="12" height="17" rx="3" fill="var(--mint)"/><path d="M330 54.099999999999994V77.1" class="wk"/><rect x="324" y="60.099999999999994" width="12" height="13" rx="3" fill="var(--mint)"/><polyline points="18,74 42,61.7 66,68.4 90,60.099999999999994 114,58.8 138,65.5 162,57.2 186,55.900000000000006 210,62.599999999999994 234,54.3 258,53 282,59.7 306,51.400000000000006 330,50.099999999999994" fill="none" stroke="var(--v1)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg><p class="ovban-h" id="ovBanH"></p><button type="button" class="ovb-al" id="ovBell" data-anav="alerts" aria-label="התראות"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button><span class="vh" id="ovSwV" aria-live="polite">סקירה</span><nav class="ovb-row" aria-label="תצוגות התיק"><button type="button" data-tab="overview" aria-label="סקירה"><svg viewBox="0 0 64 50" aria-hidden="true" focusable="false"><path d="M32 10V45M54 2V35" stroke="var(--mint)" stroke-width="3" stroke-linecap="round"/><path d="M10 20V48" stroke="var(--v1)" stroke-width="3" stroke-linecap="round"/><rect x="2" y="26" width="16" height="17" rx="4" fill="var(--v1)"/><rect x="24" y="16" width="16" height="23" rx="4" fill="var(--mint)"/><rect x="46" y="6" width="16" height="23" rx="4" fill="var(--mint)"/></svg></button><button type="button" data-tab="mix" aria-label="פיזור"><svg viewBox="0 0 64 50" aria-hidden="true" focusable="false"><g transform="translate(-106 -50)"><circle cx="138" cy="76" r="17" fill="none" stroke="var(--v1)" stroke-width="10" stroke-dasharray="42.7 106.8" stroke-dashoffset="0.0" transform="rotate(-90 138 76)"/><circle cx="138" cy="76" r="17" fill="none" stroke="var(--mint)" stroke-width="10" stroke-dasharray="26.7 106.8" stroke-dashoffset="-42.7" transform="rotate(-90 138 76)"/><circle cx="138" cy="76" r="17" fill="none" stroke="var(--v2)" stroke-width="10" stroke-dasharray="21.4 106.8" stroke-dashoffset="-69.4" transform="rotate(-90 138 76)"/><circle cx="138" cy="76" r="17" fill="none" stroke="var(--warn-c)" stroke-width="10" stroke-dasharray="16.0 106.8" stroke-dashoffset="-90.8" transform="translate(-1.8 -3.6) rotate(-90 138 76)"/></g></svg></button><button type="button" data-tab="state" aria-label="מה קורה בתיק"><svg viewBox="0 0 64 50" aria-hidden="true" focusable="false"><g transform="translate(-183 -50)"><path d="M198 56l12 14h-7v26h-10V70h-7Z" fill="var(--mint)"/><path d="M232 98l12-14h-7V60h-10v24h-7Z" fill="var(--loss)"/></g></svg></button><button type="button" data-tab="mine" aria-label="התיק שלי"><svg viewBox="0 0 64 50" aria-hidden="true" focusable="false"><g transform="matrix(.8 0 0 .8 -8 -28.8)"><path d="M38 63v-6a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v6" fill="none" stroke="var(--c4)" stroke-width="4"/><rect x="20" y="61" width="60" height="35" rx="7" fill="var(--v1)"/><rect x="20" y="74" width="60" height="4" fill="var(--c4)"/><rect x="45" y="70" width="10" height="11" rx="2.5" fill="var(--warn-c)"/></g></svg></button></nav></div>
+      <div class="ovban" id="ovBan"><svg viewBox="0 0 360 100" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false"><g class="day" transform="translate(22 0)"><circle cx="54" cy="32" r="15" fill="var(--warn-c)"/><ellipse cx="98" cy="28" rx="20" ry="7" fill="var(--surface)"/><ellipse cx="150" cy="18" rx="14" ry="5" fill="var(--surface)"/></g><g class="ngt" transform="translate(22 0)"><path d="M60 14a16 16 0 1 0 14 26a12 12 0 1 1 -14-26Z" fill="var(--on-accent)"/></g><g class="og"><path d="M18 78V98" class="wk"/><rect x="12" y="84" width="12" height="10" rx="3" fill="var(--mint)"/><path d="M42 65.7V92.7" class="wk"/><rect x="36" y="71.7" width="12" height="17" rx="3" fill="var(--mint)"/><path d="M66 72.4V95.4" class="wk"/><rect x="60" y="78.4" width="12" height="13" rx="3" fill="var(--v2)"/><path d="M90 64.1V94.1" class="wk"/><rect x="84" y="70.1" width="12" height="20" rx="3" fill="var(--mint)"/><path d="M114 62.8V88.8" class="wk"/><rect x="108" y="68.8" width="12" height="16" rx="3" fill="var(--mint)"/><path d="M138 69.5V91.5" class="wk"/><rect x="132" y="75.5" width="12" height="12" rx="3" fill="var(--mint)"/><path d="M162 61.2V90.2" class="wk"/><rect x="156" y="67.2" width="12" height="19" rx="3" fill="var(--v2)"/><path d="M186 59.900000000000006V84.9" class="wk"/><rect x="180" y="65.9" width="12" height="15" rx="3" fill="var(--mint)"/><path d="M210 66.6V87.6" class="wk"/><rect x="204" y="72.6" width="12" height="11" rx="3" fill="var(--mint)"/><path d="M234 58.3V86.3" class="wk"/><rect x="228" y="64.3" width="12" height="18" rx="3" fill="var(--mint)"/><path d="M258 57V81" class="wk"/><rect x="252" y="63" width="12" height="14" rx="3" fill="var(--v2)"/><path d="M282 63.7V83.7" class="wk"/><rect x="276" y="69.7" width="12" height="10" rx="3" fill="var(--mint)"/><path d="M306 55.400000000000006V82.4" class="wk"/><rect x="300" y="61.400000000000006" width="12" height="17" rx="3" fill="var(--mint)"/><path d="M330 54.099999999999994V77.1" class="wk"/><rect x="324" y="60.099999999999994" width="12" height="13" rx="3" fill="var(--mint)"/><polyline points="18,74 42,61.7 66,68.4 90,60.099999999999994 114,58.8 138,65.5 162,57.2 186,55.900000000000006 210,62.599999999999994 234,54.3 258,53 282,59.7 306,51.400000000000006 330,50.099999999999994" fill="none" stroke="var(--v1)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg><p class="ovban-h" id="ovBanH"></p><button type="button" class="ovb-al" id="ovBell" data-anav="alerts" aria-label="התראות"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button><span class="vh" id="ovSwV" aria-live="polite">סקירה</span><nav class="ovb-row" aria-label="תצוגות התיק"><svg class="ovb-tab" viewBox="0 0 128 58" aria-hidden="true" focusable="false"><path d="M0 58C13 58 18 51 21 41L27 18C30 7 38 0 49 0H79C90 0 98 7 101 18L107 41C110 51 115 58 128 58Z"/></svg><button type="button" data-tab="overview" aria-label="סקירה" aria-current="page" class="lit" style="--d:1"><svg viewBox="0 0 64 50" aria-hidden="true" focusable="false"><path d="M32 10V45M54 2V35" stroke="var(--mint)" stroke-width="3" stroke-linecap="round"/><path d="M10 20V48" stroke="var(--v1)" stroke-width="3" stroke-linecap="round"/><rect x="2" y="26" width="16" height="17" rx="4" fill="var(--v1)"/><rect x="24" y="16" width="16" height="23" rx="4" fill="var(--mint)"/><rect x="46" y="6" width="16" height="23" rx="4" fill="var(--mint)"/></svg></button><button type="button" data-tab="mix" aria-label="פיזור"><svg viewBox="0 0 64 50" aria-hidden="true" focusable="false"><g transform="translate(-106 -50)"><circle cx="138" cy="76" r="17" fill="none" stroke="var(--v1)" stroke-width="10" stroke-dasharray="42.7 106.8" stroke-dashoffset="0.0" transform="rotate(-90 138 76)"/><circle cx="138" cy="76" r="17" fill="none" stroke="var(--mint)" stroke-width="10" stroke-dasharray="26.7 106.8" stroke-dashoffset="-42.7" transform="rotate(-90 138 76)"/><circle cx="138" cy="76" r="17" fill="none" stroke="var(--v2)" stroke-width="10" stroke-dasharray="21.4 106.8" stroke-dashoffset="-69.4" transform="rotate(-90 138 76)"/><circle cx="138" cy="76" r="17" fill="none" stroke="var(--warn-c)" stroke-width="10" stroke-dasharray="16.0 106.8" stroke-dashoffset="-90.8" transform="translate(-1.8 -3.6) rotate(-90 138 76)"/></g></svg></button><button type="button" data-tab="state" aria-label="מה קורה בתיק"><svg viewBox="0 0 64 50" aria-hidden="true" focusable="false"><g transform="translate(-183 -50)"><path d="M198 56l12 14h-7v26h-10V70h-7Z" fill="var(--mint)"/><path d="M232 98l12-14h-7V60h-10v24h-7Z" fill="var(--loss)"/></g></svg></button><button type="button" data-tab="mine" aria-label="התיק שלי"><svg viewBox="0 0 64 50" aria-hidden="true" focusable="false"><g transform="matrix(.8 0 0 .8 -8 -28.8)"><path d="M38 63v-6a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v6" fill="none" stroke="var(--c4)" stroke-width="4"/><rect x="20" y="61" width="60" height="35" rx="7" fill="var(--v1)"/><rect x="20" y="74" width="60" height="4" fill="var(--c4)"/><rect x="45" y="70" width="10" height="11" rx="2.5" fill="var(--warn-c)"/></g></svg></button></nav></div>
       <nav class="ovtabs" id="ovTabs" aria-label="תצוגות התיק">
         <button type="button" class="ov-here" data-tab="overview" aria-current="page"><span>סקירה</span></button>
         <button type="button" data-tab="mix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9z" fill="currentColor" fill-opacity=".2" stroke="none"/><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M14.5 1.8v7.7h7.7a7.7 7.7 0 0 0-7.7-7.7z" fill="currentColor" stroke="none"/></svg><span>פיזור</span></button>
@@ -8515,7 +8522,9 @@ function ovSlPf(m){const c=$('ovSlPf'); if(!c)return; const L=((m&&m.pos)||[]).f
 // elsewhere they open their screens as before)
 (function ovSwBoot(){const on=()=>document.body.classList.contains('home-clean')&&document.body.dataset.page==='overview';
   const kids=s=>[...s.children].filter(c=>!c.hidden), tabOf=c=>c.classList.contains('worth')?'overview':c.dataset.tab;
-  const pill=t=>document.querySelector(`#ovTabs>[data-tab="${t}"]:not(.ov-add)`), at=s=>{const K=kids(s), st=K[1]?Math.abs(K[1].offsetLeft-K[0].offsetLeft):s.clientWidth; return Math.min(K.length-1,Math.round(Math.abs(s.scrollLeft)/(st||1)))};
+  const pill=t=>document.querySelector(`#ovTabs>[data-tab="${t}"]:not(.ov-add)`), pos=s=>{const K=kids(s), st=K[1]?Math.abs(K[1].offsetLeft-K[0].offsetLeft):s.clientWidth; return Math.min(K.length-1,Math.abs(s.scrollLeft)/(st||1))}, at=s=>Math.round(pos(s));
+  // 20.12: the tab under the drawings, and each drawing's size and strength, follow the finger between the cards
+  const slide=s=>{const p=pos(s), B=[...document.querySelectorAll('#ovBan [data-tab]')].filter(b=>!b.hidden), st=$('ovBan').style; st.setProperty('--p',p); st.setProperty('--n',B.length||1); B.forEach((b,i)=>{const d=Math.max(0,1-Math.abs(p-i)); b.style.setProperty('--d',d); b.classList.toggle('lit',d>=.5)})};
   // the card in view: its pill and its drawing in the band marked (18.12: the pills are hidden; a hidden line says its name), the arrows to the next and the one before named by their card (none past the ends);
   // an arrow that goes away hands the keyboard's focus to the other
   const mark=i=>{const s=$('ovSw'); if(!s)return; const K=kids(s), t=K[i]?tabOf(K[i]):'overview', f=document.activeElement, n=$('ovSwN'), p=$('ovSwP'), nm=c=>{const b=c&&pill(tabOf(c)); return b?b.textContent.trim():''};
@@ -8529,11 +8538,11 @@ function ovSlPf(m){const c=$('ovSlPf'); if(!c)return; const L=((m&&m.pos)||[]).f
   let lock=0;
   const go=(s,i)=>{const K=kids(s); i=Math.max(0,Math.min(K.length-1,i)); let rm=false; try{rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
     lock=Date.now()+700; s.scrollTo({left:K[i].offsetLeft-K[0].offsetLeft,behavior:rm?'auto':'smooth'}); mark(i); setTimeout(()=>{lock=0; mark(at(s))},720)};
-  window.__ovSw=()=>{const s=$('ovSw'); if(s&&on())mark(at(s))};
+  window.__ovSw=()=>{const s=$('ovSw'); if(s&&on()){mark(at(s)); slide(s)}};
   document.addEventListener('click',ev=>{const s=$('ovSw'); if(!s||!on()||!ev.target.closest)return;
     const a=ev.target.closest('#ovSwN,#ovSwP'); if(a){go(s,at(s)+(a.id==='ovSwN'?1:-1)); return}
     const b=ev.target.closest('#ovBan [data-tab]'); if(!b)return; ev.preventDefault(); ev.stopPropagation(); const i=kids(s).findIndex(x=>tabOf(x)===b.dataset.tab); if(i>=0)go(s,i)},true);
-  document.addEventListener('scroll',ev=>{const s=ev.target; if(!s||s.id!=='ovSw'||!on()||Date.now()<lock)return; mark(at(s))},true)})();
+  document.addEventListener('scroll',ev=>{const s=ev.target; if(!s||s.id!=='ovSw'||!on())return; slide(s); if(Date.now()>=lock)mark(at(s))},true)})();
 function renderMixHome(m){
   try{hpieFill(m)}catch(e){console.error(e)}
   const sec=$('mixHome'); if(!sec)return; const gs=Object.keys(GROUPS).map(k=>({id:k,...m.groups[k]})).filter(g=>g&&g.val>0).sort((a,b)=>b.val-a.val);
@@ -10354,7 +10363,7 @@ document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest)return
   if(t.closest('#sbOutYes')){const y=$('sbOutYes'); if(!window.__tc||!window.__tc.signOut){$('sbOutWho').textContent='אין חשבון מחובר בתצוגה הזו.'; return} y.disabled=true; y.textContent='מתנתק…'; window.__tc.signOut()}});
 (function acctBoot(){const mv=()=>{const a=$('tcAcct'), h=$('sbAcct'); if(a&&h&&a.parentElement!==h){h.appendChild(a); const b=$('tcAcctBtn'); if(b)b.setAttribute('aria-label','החשבון שלי וניהול')}}; if(document.readyState==='loading')addEventListener('DOMContentLoaded',mv); else mv(); setTimeout(mv,600); setTimeout(mv,2500)})();
 // the home chart's width and height (the clean card on a phone: the scale on the left, taller)
-const wchSize=(svg,box)=>{const W=Math.max(140,svg.clientWidth||box.clientWidth||320), slim=W<300, cp=!slim&&PHONE.matches&&document.body.classList.contains('home-clean'); return [W,slim,cp,slim?110:cp?172:W<560?150:180]};
+const wchSize=(svg,box)=>{const W=Math.max(140,svg.clientWidth||box.clientWidth||320), slim=W<300, cp=!slim&&PHONE.matches&&document.body.classList.contains('home-clean'); return [W,slim,cp,slim?110:cp?182:W<560?150:180]};
 function renderWChart(){
   const box=$('wChart'), svg=$('wChS'); if(!box||!svg)return;
   if(KV!=='all'){box.hidden=true; return}   // 1.12: a chart of the whole portfolio under "שווי המניות" read as a contradiction
@@ -22432,6 +22441,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-20.9',at:'2026-12-20',k:'change',t:'בסקירה: הברכה ושווי התיק בכרטיס אחד',d:'הציור הצבעוני יושב עכשיו על לשונית של הכרטיס, כמו בתיקייה, והלשונית זזה יחד עם הכרטיסים כשמחליקים ביניהם.',go:'ov'},
   {v:'2026-12-20.8',at:'2026-12-20',k:'fix',t:'צ׳יקו וקרנות מדד',d:'צ׳יקו כבר לא כותב שקרן מדד חורגת מהכלל לנייר בודד, כי הכלל לא חל על קרן מדד. בגורמי הסיכון כתוב עכשיו "נייר אחד" במקום "1 ניירות".',go:'mix'},
   {v:'2026-12-20.7',at:'2026-12-20',k:'add',t:'הסברים למונחים',d:'ליד חריגה, גורמי סיכון משותפים, כמו ניירות שווים, סבב ו-DNA יש עכשיו סימן שאלה. לחיצה עליו מסבירה את המונח במשפט אחד.',go:'risk'},
   {v:'2026-12-20.6',at:'2026-12-20',k:'add',t:'בסקירה: הפעמון של ההתראות ליד הברכה',d:'הפעמון חזר, הפעם בפינת המלבן של הברכה. המספר עליו הוא ההתראות החשובות שעוד לא קראת, ולחיצה פותחת את ההתראות.',go:'ov'},
