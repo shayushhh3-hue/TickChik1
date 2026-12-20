@@ -1027,12 +1027,7 @@ html body .srch:focus-within{outline:2px solid var(--accent);outline-offset:1px}
    slides in from the side it came from; the name and the price stay where they are */
 @keyframes stIn{from{opacity:0;transform:translateX(var(--stx,0))}}
 @media (prefers-reduced-motion:no-preference){#secPage.st-sl>.stp>*{--stx:-28px;animation:stIn .22s ease-out} #secPage.st-sr>.stp>*{--stx:28px;animation:stIn .22s ease-out}}
-/* 7.12 (the owner: "שתראה חצים כמו בדף הבית"; then "החיצים מכבידים", his choice: a thin arrow, no circle): a thin grey line
-   inside each side of the price box: the left one opens the next tab, the right one the one before */
-.st-ar{display:none} #secPage.st-on .big{position:relative}
-#secPage.st-on .big>.st-ar:not([hidden]){display:grid;place-items:center;position:absolute;top:50%;width:44px;height:44px;min-height:44px;margin:-22px 0 0;padding:0;border:0;border-radius:12px;background:none;color:var(--muted);cursor:pointer;z-index:2}
-#secPage .st-ar.st-n{left:-10px} #secPage .st-ar.st-p{right:-10px} #secPage .st-ar:active{color:var(--ink)}
-#secPage .st-ar svg{width:20px;height:20px;stroke-width:2} #secPage .st-ar:focus-visible{outline:3px solid var(--focus);outline-offset:-4px}
+/* the arrows to the next tab and the one before: .ovsw-a, at the middle of the screen's sides (20.12) */
 html body #secPage.st-on .big:not(.bigf){padding-inline:26px!important}   /* room for the arrows inside the box */
 /* 7.12 (the owner: "מלבן נכון עיצובית ונגישותית למחיר עצמו"): the day's change says its direction by an arrow too, not by colour alone */
 .secp .chg b{display:inline-flex;align-items:center;gap:5px} .secp .chg .pxar{flex:none;width:9px;height:9px;fill:currentColor} .secp .chg.down .pxar{transform:rotate(180deg)}
@@ -4172,10 +4167,10 @@ html body[data-page="overview"] #ovTabs#ovTabs button.ov-here{background:var(--a
 body.home-clean[data-page="overview"] .ovsw{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;border-radius:0 0 20px 20px}
 html body.home-clean[data-page="overview"] #hero #ovSw>.worth.worth{margin:0!important}
 body.home-clean[data-page="overview"] .ovsw::-webkit-scrollbar{display:none}
-.ovsw-a{display:none}
+.ovsw-a{display:none;place-items:center;position:absolute;top:50%;width:44px;height:44px;margin:-22px 0 0;padding:0;border:0;background:none;color:#fff;cursor:pointer;z-index:2}
 body.home-clean[data-page="overview"] .ovsw-w{position:relative;z-index:0;margin:0 0 16px}
 body.home-clean[data-page="overview"] .ovsw-w::before{content:"";position:absolute;inset:-108px 0 0;z-index:-1;border-radius:20px;background:var(--blue-soft);box-shadow:var(--lift)}   /* 108px: the band's height */
-body.home-clean[data-page="overview"] .ovsw-a:not([hidden]){display:grid;place-items:center;position:absolute;top:50%;width:44px;height:44px;margin:-22px 0 0;padding:0;border:0;background:none;color:#fff;cursor:pointer;z-index:2}
+body.home-clean[data-page="overview"] .ovsw-a:not([hidden]){display:grid}
 .ovsw-n{left:-22px} .ovsw-p{right:-22px}   /* 18.12: at the middle of the card's side ("שהחץ יהיה באמצע של הדף של שווי התיק") */
 @media (max-width:1199px){html body #tabsbar :is(#tab_overview,#tab_mine,#tab_news,#tab_search){display:none!important}}
 .ovsw-a>span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent);box-shadow:0 2px 8px rgb(124 58 237 / .35)}
@@ -5649,6 +5644,14 @@ html body [data-pane="ratings"] .panel:has(>#evList)>h3{margin:0;font-size:16px;
   html body .pane.reshd>:is(.pgrows,.subtabs) .chip[aria-pressed="true"]:not(#_#_#_#_#_){color:var(--ink)!important;font-weight:700!important}
   html body .pane.reshd>:is(.pgrows,.subtabs) .chip:focus-visible:not(#_#_#_#_#_){outline:3px solid var(--focus);outline-offset:-3px}
   .rs-art{display:block;height:38px;width:auto;flex:none;transform-origin:50% 100%;transform:scale(.72);opacity:.5;filter:grayscale(1)} body.tc-ngt .rs-art{opacity:.75} html body .chip[aria-pressed="true"]>.rs-art{transform:none;opacity:1;filter:none}
+}
+/* 20.12 (the owner: "צריך להוסיף חצים בדף מניה", "במחקר", then "הכי נגיש שהחצים יהיו באמצע המסך"): on the phone the arrows stay at the
+   middle of the screen's sides while it scrolls; a handle inside the page's 16px margin, so no text passes under it */
+.rs-ar{display:contents} .sec-open>.rs-ar{display:none}
+@media (max-width:759px){
+  .rs-ar>.ovsw-a,#secPage.st-on .ovsw-a:not([hidden]){display:grid;position:fixed;height:56px;margin-top:-28px;z-index:7}
+  .rs-ar>.ovsw-n,#secPage .ovsw-n{left:0;justify-items:left} .rs-ar>.ovsw-p,#secPage .ovsw-p{right:0;justify-items:right}
+  :is(.rs-ar,#secPage) .ovsw-a>span{width:18px;height:52px;border-radius:0 12px 12px 0} :is(.rs-ar,#secPage) .ovsw-p>span{border-radius:12px 0 0 12px}
 }
 @media (min-width:641px){.pane.reshd{--g:30px}}
 @media (max-width:359px){.pane.reshd{--pad:6px;--tab:80px} html body .pane.reshd>:is(.pgrows,.subtabs) .chip:not(#_#_#_#_#_){font-size:12px!important;letter-spacing:-.02em}}
@@ -17954,7 +17957,7 @@ function renderSec0(){SECHOV=-1;
     const row=(t,lab,s)=>tabs.includes(t)&&s?`<button type="button" class="stsum-r" data-stgo="${t}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ST_IC[t]}</svg><span class="tx"><span class="k">${lab}${isNew(t)&&t!==cur?' <i class="new">חדש</i>':''}</span><span class="s">${s}</span></span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>`:'';
     const rows=(hold?'':row('co','מה החברה עושה',esc((rs&&rs.about&&rs.about.line)||'')))+row('rp','הדוח האחרון'+(rp0&&rp0.at&&!rp0.atEst&&dAgo(rp0.at)?' · '+dAgo(rp0.at):''),pick(hRp,'rq-hd'))+row('nw','מה קרה לאחרונה',pick(hNw,'nq-hd'))+row('an','מה האנליסטים חושבים',sAn);
     // 17.11 (the owner): the currency, the compare and the trade buttons above the price and the chart, where they were
-    const pxAr=pxA.replace(/<\/div>$/,()=>`<button type="button" class="st-ar st-p" data-std="-1" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" class="st-ar st-n" data-std="1" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button></div>`);
+    const pxAr=pxA.replace(/<\/div>$/,()=>pgArr(-1,'data-std="-1" hidden',' st-ar st-p')+pgArr(1,'data-std="1" hidden',' st-ar st-n')+'</div>');
     body=W('ov',hTools+hTrade)+pxAr+hPx+W('ov',hChart+(more?'':pxB))+W('co',hAb)+W('ov',(hold||'')+(rows?`<div class="stsum" role="group" aria-label="בקצרה, ולכל לשונית">${rows}</div>`:''))+W('an',hAn)+W('rp',hRp)+W('nw',hNw)+W('ov',(rpFull?'':hRp)+(hold?'':hPos+hMine)+hJrn+hAsk+(more||moreH)+hNote)}
   else body=W('ov',hTools+hTrade)+pxA+hPx+W('ov',hChart+pxB)+W('co',hAb)+W('ov',hPos)+W('an',hAn)+W(rpFull?'rp':'ov',hRp)+W('nw',hNw)+W('ov',hMine+hJrn+hAsk+moreH+hNote);
   pg.classList.toggle('st-on',TM&&bar); pg.dataset.stcur=cur;
@@ -18548,6 +18551,8 @@ const NAVSOLO=['reports','calendar'];
 function navBoot(){for(const g in NAVG){const hb=$('tab_'+g);if(hb&&HEADL[g]){const sp=hb.querySelector('span');if(sp)sp.textContent=HEADL[g]}
   for(const t of NAVG[g].slice(1)){const b=$('tab_'+t);if(b)b.hidden=!NAVSOLO.includes(t)}}
   try{const box=$('tab_overview').parentElement;for(const g of ['overview','mine','reports','plan','news','search','calendar','settings']){const hb=$('tab_'+g);if(hb)box.appendChild(hb)}}catch(e){}}
+// the arrow to the next screen (d 1, on the left) or to the one before (-1), with the home's marks (#ovSwN, #ovSwP); at: its attributes, cls: more classes
+function pgArr(d,at,cls=''){return `<button type="button" class="ovsw-a ovsw-${d>0?'n':'p'}${cls}" ${at}><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${d>0?'M15 6l-6 6 6 6':'M9 6l6 6-6 6'}"/></svg></span></button>`}
 // 20.12: the drawings over research's five names (.pane.reshd, on the phone), and the tab that slides from the screen left to the one opened
 const RSART={search:'<g transform="matrix(.7 0 0 .7 -56 -22)"><circle cx="120" cy="64" r="26" fill="var(--surface)" stroke="var(--v1)" stroke-width="6"/><rect x="103" y="54" width="10" height="20" rx="2.5" fill="var(--mint)"/><rect x="115" y="47" width="10" height="26" rx="2.5" fill="var(--mint)"/><rect x="127" y="58" width="10" height="14" rx="2.5" fill="var(--v2)"/><path d="M140 83l15 13" stroke="var(--v1)" stroke-width="9" stroke-linecap="round"/></g>',
   watch:'<g transform="matrix(.96 0 0 .96 -18 -45)"><rect x="22" y="58" width="24" height="26" rx="7" fill="var(--v1)"/><rect x="58" y="58" width="24" height="26" rx="7" fill="var(--v1)"/><rect x="44" y="66" width="16" height="12" rx="4" fill="var(--v2)"/><circle cx="34" cy="84" r="13" fill="var(--v1)"/><circle cx="70" cy="84" r="13" fill="var(--v1)"/><circle cx="34" cy="84" r="8" fill="var(--mint)"/><circle cx="70" cy="84" r="8" fill="var(--mint)"/><circle cx="31" cy="81" r="2.5" fill="var(--surface)"/><circle cx="67" cy="81" r="2.5" fill="var(--surface)"/></g>',
@@ -18572,9 +18577,9 @@ function subTabs(t){const g=navGroup(t),list=(NAVROW[g]?NAVROW[g](t):NAVG[g])||[
   // own is a tab inside that page (#potTabs)
   // 7.12 (the owner): the plan's row was cut on a phone (484px of tabs in 358): short names in the row only; the screen's
   // title and the management keep the full ones (SUBL)
-  const SUBS={plan:'ההפקדה הבאה',pots:'חסכונות',watch:'במעקב'};
-  const want=list.map(x=>x==='pots'?`<button type="button" class="chip" data-tab="pots" data-pot="all" aria-pressed="${t==='pots'}">${SUBS.pots}</button>`:chip(x,x==='search'?'חיפוש':SUBS[x]||SUBL[x]||x)).join('');
-  setH(row,rs<0?want:RSTAB+want); if(rs>=0)rsSlide(pane,row,was,rs); chipIntoView(row)}
+  const SUBS={plan:'ההפקדה הבאה',pots:'חסכונות',watch:'במעקב'}, nm=x=>x==='search'?'חיפוש':SUBS[x]||SUBL[x]||x;
+  const want=list.map(x=>x==='pots'?`<button type="button" class="chip" data-tab="pots" data-pot="all" aria-pressed="${t==='pots'}">${SUBS.pots}</button>`:chip(x,nm(x))).join(''), ar=d=>{const x=list[rs+d]; return x?pgArr(d,`data-tab="${x}" aria-label="${d>0?'למסך הבא':'למסך הקודם'}: ${nm(x)}"`):''};
+  setH(row,rs<0?want:RSTAB+want); if(rs>=0){let h=pane.querySelector(':scope>.rs-ar'); if(!h){h=document.createElement('div'); h.className='rs-ar'; pane.append(h)} setH(h,ar(-1)+ar(1)); rsSlide(pane,row,was,rs)} chipIntoView(row)}
 // 11.11 (the owner: "everything in the rectangle that opens the page, no more squares at the top"): a screen opens with one
 // card. Its top (.pghead) says the group's name and what it is, with the portfolio's value line on the screens that rest on
 // it; its foot (.pgrows) holds the group's screens (a segmented row) and the screen's parts (tabs). Before, the value, the
@@ -22482,6 +22487,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-20.13',at:'2026-12-20',k:'add',t:'חצים בדף מניה ובמחקר',d:'בטלפון, בשני צדי המסך יש חצים סגולים שנשארים באמצע הגובה גם כשגוללים. בדף מניה הם עוברים בין הלשוניות, ובמחקר בין חמשת המסכים.',go:'srch'},
   {v:'2026-12-20.12',at:'2026-12-20',k:'change',t:'מחקר שוק: ציור לכל מסך',d:'בטלפון, במקום שורת הלשוניות יש במחקר חמישה ציורים עם שמות: חיפוש, במעקב, דירוג, השוואה ולוח מסחר. המסך הפתוח צבוע, והלשונית זזה אליו. התוכן עלה למעלה, אז יש פחות גלילה.',go:'srch'},
   {v:'2026-12-20.11',at:'2026-12-20',k:'change',t:'חדשות: בלי ניחוש של כיוון',d:'בדקנו: כשהאתר כתב שידיעה טובה או רעה למניה, הוא צדק ב-48 מכל 100 פעמים, לא יותר מניחוש. לכן כתוב עכשיו רק "עשוי להשפיע". המדידה ממשיכה, והכיוון יחזור אם המודל ישתפר.',go:'news'},
   {v:'2026-12-20.10',at:'2026-12-20',k:'change',t:'מה חדש: קצר יותר',d:'ברשימה הזו מופיע עכשיו רק מה שנוסף או השתנה. התיקונים מקופלים בסוף הרשימה, תחת "תיקונים", ותיקון לבדו כבר לא מדליק את הנקודה בתפריט.'},
