@@ -17956,7 +17956,14 @@ function cmpPerf(k,rng){const c=CLOSES[k]; if(!c||!c.d||!c.c||c.d.length<3)retur
 function cmpFigs(k){const it=itemOf(k)||{sym:k,name:k}, figs=fitFigs()[k]||{}, rs=RSX[k]||(!k.startsWith('TLV:')&&RS&&RS.companies&&RS.companies[it.sym])||null, c={...figs,...(rs||{})}, pr=priceOf(k), perf=cmpPerf(k,CMP.rng), m=mAllNow(), pos=m?m.pos.find(p=>p.sym===it.sym):null, th=(jrn().thesis||{})[it.sym]||null, jn=jrnBySym(it.sym).length;
   const up=c.target&&pr&&pr.px>0&&pr.ccy==='USD'?(c.target/pr.px-1)*100:null, rep=rs&&rs.rep&&rs.rep.q?rs.rep:null;
   return {k,it,name:it.name||k,sec:it.sec||'',cap:it.cap||null,capCcy:it.t==='T'?'₪':'$',px:pr?pr.px:null,ccy:pr?pr.ccy:null,perf,chg52:c.chg52??null,pe:c.pe??null,fpe:c.fpe??null,revg:c.revg??null,epsg:c.epsg??null,gm:c.gm??null,om:c.om??null,pm:c.pm??null,roe:c.roe??null,de:c.de??null,cr:c.cr??null,fcfm:c.fcfm??null,dy:c.dy??null,beta:c.beta??null,rating:c.rating||null,analysts:c.analysts||null,target:c.target||null,up,votes:rs&&rs.votes||null,next:c.next||null,rep,
-    w:pos?pos.w:0,th:!!(th&&th.why),thMinus:th&&th.minus||'',jn,src:rs&&rs.source||(RS&&RS.source)||'',at:rs&&rs.updatedAt||(FIT&&FIT.updatedAt)||null,isFund:it.t==='E'||it.t==='F'||it.t==='I'||isF(k)}}
+    w:pos?pos.w:0,th:!!(th&&th.why),thMinus:th&&th.minus||'',jn,src:rs&&rs.source||(RS&&RS.source)||'',at:rs&&rs.updatedAt||(FIT&&FIT.updatedAt)||null,isFund:it.t==='E'||it.t==='F'||it.t==='I'||isF(k),...cmpFund(k,it)}}
+// 21.12 (the audit, F07: "השוואת הקרנות הישראליות חסרה"): an Israeli fund had only its price here, and every company row
+// said "אין נתון". What the exchange's list of funds says about it (GET /api/ilx, as on the fund's own page): its kind,
+// its classification, its exposure to shares and to foreign currency, and the assets it tracks. Its fees are not in any
+// source the site has, and the table says so
+function cmpFund(k,it){const x=ilxOfKey(k,it), F=x&&x.kind==='fund'?x:null; if(!F)return {ilf:!!ilxKey(k,it)&&(ilIsNum(k)||isF(k))};
+  const U=(F.under||[]).filter(u=>u&&u.name&&!(F.under.length===1&&/^אחר$/.test(u.name)));
+  return {ilf:true,ftype:(F.types||[]).join(' · ')||null,fcls:(F.cls||[]).join(' · ')||null,fexpS:F.exp&&F.exp.share||null,fexpC:F.exp&&F.exp.ccy||null,ftrack:U.map(u=>u.name).slice(0,3).join(', ')||null}}
 // the rows: label, the value, how to read it, which way is "more" (hi / lo / none), the group; a group's rows together
 const CMP_ROWS=[
   ['perf','מחיר בתקופה',f=>f.perf?f.perf.chg:null,v=>spct(v),'hi','שוק','שינוי המחיר בתקופה שנבחרה (סגירות)'],
@@ -17981,8 +17988,14 @@ const CMP_ROWS=[
   ['up','יעד ממוצע מול המחיר',f=>f.up,(v,f)=>spct(v)+(f.analysts?` <small>${f.analysts} אנליסטים</small>`:''),'none','אנליסטים','יעד המחיר הממוצע של האנליסטים ביחס למחיר היום'],
   ['next','הדוח הבא',f=>f.next,v=>dmy(v)+(daysTo(v)>=0?` <small>בעוד ${daysTo(v)} ימים</small>`:''),'none','דוחות','מועד הדוח הרבעוני הבא'],
   ['rep','הדוח האחרון מול הצפי',f=>f.rep?f.rep:null,v=>v.eps!=null&&v.est!=null?`${v.eps>=v.est?'מעל':'מתחת'} <small>${v.eps} מול ${v.est}</small>`:(v.beat===true?'מעל':v.beat===false?'מתחת':'—'),'none','דוחות','רווח למניה שדווח מול תחזית האנליסטים'],
+  ['ftype','סוג הקרן',f=>f.ftype,v=>esc(v),'none','קרן','מרשימת הקרנות של הבורסה בתל אביב'],
+  ['fcls','סיווג',f=>f.fcls,v=>esc(v),'none','קרן','הסיווג המלא של הקרן ברשימת הבורסה'],
+  ['fexpS','חשיפה למניות',f=>f.fexpS,v=>esc(v),'none','קרן','בלשון רשימת הבורסה'],
+  ['fexpC','חשיפה למט״ח',f=>f.fexpC,v=>esc(v),'none','קרן','בלשון רשימת הבורסה'],
+  ['ftrack','נכס מעקב',f=>f.ftrack,v=>`<bdi>${esc(v)}</bdi>`,'none','קרן','מה הקרן עוקבת אחריו'],
   ['w','בתיק שלי',f=>f.w||null,v=>pct(v,1),'none','שלי','חלק מהתיק היום'],
 ];
+const CMP_FUND_ROWS=new Set(['ftype','fcls','fexpS','fexpC','ftrack']);
 // 7.12 (the owner: "השוואה ודירוג ... נראה ממש מיושן ולא נגיש ... יש מלא לשוניות שם"): three cards in the order read. What
 // is compared: the chosen as tiles, the field, and the portfolio's securities as one row of "+" buttons (they were ten pills
 // like the tabs). What each is strong and weak in. The figures, with the period as one segmented control over them (it was
@@ -17996,7 +18009,11 @@ function cmpH(){
     ${quick.length&&more?`<div class="cmp-q"><span class="cmp-ql" id="cmpQL">מהתיק והמעקב:</span><div class="cmp-qr" role="group" aria-labelledby="cmpQL">${quick.map(k=>`<button type="button" class="cq" data-cmpadd="${esc(k)}" aria-label="להוסיף את ${esc(k)} להשוואה">${logoHtml(k,'sm')}<span dir="ltr">${sy(k)}</span>${x24}<path d="M12 5v14M5 12h14"/></svg></button>`).join('')}</div></div>`:''}</section>`;
   if(F.length<2)return `${pick}<p class="note keep cmp-0">בחר לפחות שני ניירות. ההשוואה לא אומרת מה עדיף.</p>`;
   const rng=`<div class="cmp-rng" role="group" aria-label="תקופת המחיר">${CMP_RNG.map(([k,l,s])=>`<button type="button" data-cmprng="${k}" aria-pressed="${CMP.rng===k}" aria-label="${s===l?l:s+', '+l}"><span class="rg-lng">${l}</span><span class="rg-sht" aria-hidden="true">${s}</span></button>`).join('')}</div>`;
-  const funds=F.filter(f=>f.isFund); const rows=CMP_ROWS.filter(([id])=>!(funds.length===F.length&&['pe','fpe','revg','epsg','gm','om','pm','roe','de','cr','fcfm','rating','up','next','rep'].includes(id)));
+  const funds=F.filter(f=>f.isFund), ilf=F.some(f=>f.ilf), none=r=>F.every(f=>{const v=r[2](f); return v==null||(typeof v==='number'&&!isFinite(v))});
+  // 21.12 (F07): the funds' rows only when an Israeli fund is compared; with funds only, a market row nobody has a figure
+  // for (52 weeks, market value, beta, dividend: the exchange gives a fund's price alone) is left out, not "אין נתון" ×4
+  const rows=CMP_ROWS.filter(r=>{const id=r[0]; if(CMP_FUND_ROWS.has(id))return ilf; if(funds.length===F.length&&['pe','fpe','revg','epsg','gm','om','pm','roe','de','cr','fcfm','rating','up','next','rep'].includes(id))return false;
+    if(funds.length===F.length&&['chg52','cap','beta','dy'].includes(id)&&none(r))return false; return true});
   const groups=[]; for(const r of rows){const g=r[5]; let G=groups[groups.length-1]; if(!G||G.g!==g){G={g,R:[]}; groups.push(G)} G.R.push(r)}
   // "more" and "less" per row, among those that have the figure; a lone figure is not a comparison
   const best={}, worst={}; for(const [id,,get,,dir] of rows){if(dir==='none')continue; const vals=F.map(f=>{const v=get(f); return typeof v==='number'&&isFinite(v)?v:null}); const have=vals.filter(v=>v!=null); if(have.length<2)continue; const mx=Math.max(...have), mn=Math.min(...have); if(mx===mn)continue; best[id]=vals.indexOf(dir==='hi'?mx:mn); worst[id]=vals.indexOf(dir==='hi'?mn:mx)}
@@ -18015,7 +18032,7 @@ function cmpH(){
   return `${pick}<section class="panel cmp-c" aria-labelledby="hCmpS"><div class="cmp-hd"><h3 id="hCmpS">במה כל אחד בולט</h3><span>רק מול הניירות שכאן</span></div><div class="cmp-sws">${sw}</div></section>
     <section class="panel cmp-c" aria-labelledby="hCmpT"><div class="cmp-hd"><h3 id="hCmpT">המספרים זה מול זה</h3><span>▲ ראשון בשורה · ▼ אחרון</span></div>${rng}${table}
     <div class="acts cmp-acts"><button type="button" class="btn sm" data-chiko="cmp">שאל את צ׳יקו על ההשוואה</button><button type="button" class="btn sm ghost" data-cmpclr="1">לנקות</button></div>
-    <p class="note" style="margin:8px 0 0">מקורות: ${esc(srcs.join('; ')||'ריצת המחקר של הדף')}${ats.length?' · עודכן '+dmy(ats[ats.length-1]):''}; המחירים כמו בדף. "מחיר בתקופה", "הנפילה" ו"תנודתיות" מחושבים כאן מהסגירות. אין בדף: מתחרים ונתח שוק, הערכות שווי של אנליסטים מעבר ליעד הממוצע, והיסטוריה של מכפילים. ההשוואה לא אומרת מה כדאי.</p></section>`}
+    ${ilf?'<p class="note" style="margin:8px 0 0">קרנות בישראל: סוג, סיווג, חשיפות ונכס מעקב מרשימת הקרנות של הבורסה בתל אביב. דמי הניהול לא מגיעים לאתר; הם מתפרסמים במאיה.</p>':''}<p class="note" style="margin:8px 0 0">מקורות: ${esc(srcs.join('; ')||'ריצת המחקר של הדף')}${ats.length?' · עודכן '+dmy(ats[ats.length-1]):''}; המחירים כמו בדף. "מחיר בתקופה", "הנפילה" ו"תנודתיות" מחושבים כאן מהסגירות. אין בדף: מתחרים ונתח שוק, הערכות שווי של אנליסטים מעבר ליעד הממוצע, והיסטוריה של מכפילים. ההשוואה לא אומרת מה כדאי.</p></section>`}
 document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-cmpmore]'); if(!x)return; const T=document.querySelector('#cmpBox .cmp-t'); if(T)T.classList.add('all'); x.setAttribute('aria-expanded','true'); x.hidden=true});
 function renderCmp(){const b=$('cmpBox'); if(!b||document.body.dataset.page!=='compare')return;
   // 17.11 (proposal 10): ready on the two largest holdings, once a session, when nothing is chosen
@@ -18024,6 +18041,7 @@ function renderCmp(){const b=$('cmpBox'); if(!b||document.body.dataset.page!=='c
   // 17.11 (proposal 10): on the phone the first four groups of figures, the rest behind "עוד מדדים"
   try{const T=b.querySelector('.cmp-t'); if(T){let g=0; for(const tr of T.querySelectorAll('tbody tr')){if(tr.classList.contains('g'))g++; if(g>4)tr.classList.add('cmp-more')} if(g>4)T.insertAdjacentHTML('afterend','<button type="button" class="lnk cmp-more-b" data-cmpmore="1" aria-expanded="false">עוד מדדים ‹</button>')}}catch(e){}
   // what is still to come: the figures and the closes of each security, then once more
+  for(const k of CMP.syms){try{ilxWant(k,itemOf(k))}catch(e){}}
   const ask=renderCmp.ask||(renderCmp.ask=new Set()), need=CMP.syms.filter(k=>RSX[k]===undefined||!CLOSES[k]&&!ask.has(k)); if(need.length&&!renderCmp.busy){renderCmp.busy=true; for(const k of need)ask.add(k);   // 17.11: closes asked once a security (a fund's never come; asking again drew the screen in a loop)
   Promise.all([loadFit(),loadAllQ(),...need.map(k=>loadResearch(k).catch(()=>null)),...need.map(k=>loadCloses(k).catch(()=>null))]).then(()=>{renderCmp.busy=false; for(const k of need)if(RSX[k]===undefined)RSX[k]=null; renderCmp()})}}
 function cmpAdd(k){k=String(k||'').trim().toUpperCase(); if(!k||!SECKEY.test(k)||CMP.syms.includes(k)||CMP.syms.length>=4)return false; CMP.syms.push(k); cmpKeep(); try{useAdd('cmp')}catch(e){} return true}
@@ -22324,7 +22342,7 @@ const ilxOfKey=(k,it)=>{const e=ILX[ilxKey(k,it)]; return e&&e.v&&e.v.kind?e.v:n
 // (an answer is kept; a request the server refused or that did not arrive is asked again after a minute: seen on the live
 // site, a moment of "too many requests" left a share's page without its facts until the page was loaded again)
 function ilxWant(k,it){const q=ilxKey(k,it), e=q&&ILX[q]; if(!q||(e&&!(e.err&&Date.now()-e.at>60e3))||typeof fetch!=='function'||location.protocol==='file:')return; ILX[q]={at:Date.now(),v:null};
-  fetch('/api/ilx?k='+encodeURIComponent(q),{credentials:'same-origin',headers:{'x-tc':'1'}}).then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status))).then(j=>{ILX[q]={at:Date.now(),v:j||null}; if(j&&j.kind&&SEC===k){try{renderSec()}catch(e){}}}).catch(()=>{ILX[q]={at:Date.now(),v:null,err:1}})}
+  fetch('/api/ilx?k='+encodeURIComponent(q),{credentials:'same-origin',headers:{'x-tc':'1'}}).then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status))).then(j=>{ILX[q]={at:Date.now(),v:j||null}; if(j&&j.kind&&SEC===k){try{renderSec()}catch(e){}} if(j&&j.kind&&document.body.dataset.page==='compare'&&CMP.syms.includes(k)){try{renderCmp()}catch(e){}}}).catch(()=>{ILX[q]={at:Date.now(),v:null,err:1}})}
 // a share's page: the exchange's facts beside the sector and the market value
 function ilxShareH(k,it,f){const x=ilxOfKey(k,it); if(!x||x.kind!=='share')return ''; const LN={susp:'מושעה ממסחר',maint:'ברשימת השימור',illiq:'ברשימת דלי הסחירות'};
   // the three main indices first, then the exchange's other "ת"א" indices, then the general ones (a large share is in twenty and more)
