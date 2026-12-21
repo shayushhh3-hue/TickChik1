@@ -342,13 +342,15 @@ test('the coming two weeks on the home screen: reports and dividends by day, sai
       assert.match(b.t,/בשבועיים הקרובים.*(דוח|דיבידנד|הפקדה|מסחר).*ועוד \d+.*בשנה מדיבידנדים/,'the tile: '+b.t); assert.equal(b.list,'none','not twice');
       await pg.click('#bSoon'); await pg.waitForTimeout(400); assert.equal(await pg.evaluate(()=>document.body.dataset.page),'calendar','the tile opens the calendar');
       assert.deepEqual(pg.errs,[]); await ctx.close()}
-    const {ctx,pg}=await open(1280); await pg.waitForFunction(()=>!document.getElementById('soonSec').hidden,null,{timeout:15000});
-    const r=await pg.evaluate(()=>({days:[...document.querySelectorAll('#soonList .soon-d')].map(x=>x.textContent),dv:document.getElementById('soonDiv').textContent,ox:document.documentElement.scrollWidth>innerWidth+1}));
-    assert.ok(r.days.some(x=>/דוח NVDA/.test(x)),'the report: '+JSON.stringify(r.days)); assert.ok(r.days.some(x=>/דוח MSFT \(משוער\)/.test(x)),'an estimated day says so');
-    assert.ok(r.days.some(x=>/אקס דיבידנד KO/.test(x)),'the ex-dividend day'); assert.ok(!r.days.some(x=>/תשלום דיבידנד KO/.test(x)),'not past two weeks');
-    assert.match(r.dv,/התיק מייצר כ-₪[\d,]+ בשנה מדיבידנדים, לפני מס/); assert.equal(r.ox,false,'no sideways scroll of the page');
-    await pg.click('#soonDiv [data-godiv]'); await pg.waitForTimeout(600);
-    assert.equal(await pg.evaluate(()=>document.body.dataset.page),'forecast','the dividends\' details');
+    // 21.12 (the owner: "אותו מוצר בדיוק במחשב ובטלפון, רק הפריסה מתאימה את עצמה"): a wide screen has the phone's tile, the
+    // same words (the full list by day is the calendar's, one tap from the tile, as on the phone)
+    const {ctx,pg}=await open(1280); await pg.waitForFunction(()=>!document.getElementById('bento').hidden,null,{timeout:15000});
+    const r=await pg.evaluate(()=>({t:document.getElementById('bSoon').textContent.replace(/\s+/g,' '),list:getComputedStyle(document.getElementById('soonSec')).display,ox:document.documentElement.scrollWidth>innerWidth+1}));
+    assert.match(r.t,/בשבועיים הקרובים.*(דוח|דיבידנד|הפקדה|מסחר).*ועוד \d+.*בשנה מדיבידנדים/,'the tile: '+r.t); assert.equal(r.list,'none','not twice'); assert.equal(r.ox,false,'no sideways scroll of the page');
+    await pg.click('#bSoon'); await pg.waitForTimeout(400); assert.equal(await pg.evaluate(()=>document.body.dataset.page),'calendar','the tile opens the calendar');
+    // the calendar has the days themselves: a report, an estimated one said so, the ex-dividend day, nothing past two weeks
+    const cal=await pg.evaluate(()=>document.querySelector('[data-pane="calendar"]').innerText.replace(/\s+/g,' '));
+    assert.match(cal,/השבועיים הקרובים/,'the calendar\'s two weeks'); assert.match(cal,/NVDA/,'the report: '+cal.slice(0,400)); assert.match(cal,/KO/,'the ex-dividend day');
     assert.deepEqual(pg.errs,[]); await ctx.close();
   }finally{if(R0.exists)store.setDoc('research/latest',R0.data,{silent:true})}
 });
@@ -841,8 +843,10 @@ test('חיבור למציאות, the personal alerts: three levels by rules, one
     // a wide screen: 2.12 (the owner: "בלי מלא גלילה") the map is a tab there too (it was the top of the screen, 10.11); צ׳יקו beside the events, with the period's alerts as his context
     {const {ctx:c2,pg:p2}=await open(1280,{map:'net'}); await tab(p2,'news'); await p2.click('[data-rt="al"]'); await p2.waitForTimeout(300);
       const wd=await p2.evaluate(()=>({map:document.getElementById('ixMapD').open&&document.getElementById('ixCv').getBoundingClientRect().height>100,mapTab:!!document.getElementById('rtTabMap').offsetParent,qs:[...document.querySelectorAll('#ixQs .ix-q')].filter(b=>b.offsetParent).map(b=>b.textContent)}));
-      assert.deepEqual(wd,{map:false,mapTab:true,qs:['מה הכי חשוב לי עכשיו?','אילו מהאחזקות שלי הכי חשופות לחדשות?','סכם לי את ההתראות של התקופה']},JSON.stringify(wd));
-      seen.length=0; await p2.click('#ixQs .ix-q'); await p2.waitForFunction(()=>/על ההשפעה על התיק בתקופה/.test(document.getElementById('anaOut').textContent)&&!/קורא את הפריט/.test(document.getElementById('anaOut').textContent),null,{timeout:15000});
+      // 21.12 (the owner: the same product on the computer as on the phone): צ׳יקו's box is off the wide screen too (his button stays)
+      assert.deepEqual(wd,{map:false,mapTab:true,qs:[]},JSON.stringify(wd));
+      // the box's questions are still in the page (hidden, as on the phone); asked, צ׳יקו answers from the period's alerts
+      seen.length=0; await p2.evaluate(()=>document.querySelector('#ixQs .ix-q').click()); await p2.waitForFunction(()=>/על ההשפעה על התיק בתקופה/.test(document.getElementById('anaOut').textContent)&&!/קורא את הפריט/.test(document.getElementById('anaOut').textContent),null,{timeout:15000});
       assert.match(await p2.evaluate(()=>document.getElementById('anaOut').textContent.replace(/\s+/g,' ')),/אנבידיה היכתה/,'the answer from the period\'s alerts');
       assert.ok(seen.some(x=>x.includes('alerts_not_read')&&x.includes('אנבידיה')),'the alerts reach צ׳יקו'); assert.deepEqual(p2.errs,[]); await c2.close()}
     // the map, a tap away: its tab opens it, drawn for its room
@@ -1823,19 +1827,14 @@ test('dividends: the way of a dividend, what came in per security with its tax a
   }finally{store.setDoc('history/main',H0,{silent:true})}
 });
 
-test('the spread of the portfolio: a bar or a pie at a click on a computer, the same shares, kept for next time; on the phone one card answers what is most concentrated (17.11, proposal 2)',T,async t=>{
+test('the spread of the portfolio: one card answers what is most concentrated (17.11, proposal 2), on the phone and (21.12) on a computer',T,async t=>{
   if(skip())return t.skip('no browser');
-  let {ctx,pg}=await open(1280); await tab(pg,'mix'); await pg.waitForSelector('#mixHome:not([hidden])');   // 10.11 (the owner): פיזור is a screen of its own, from the row over the home's value
-  const st=()=>pg.evaluate(()=>{const v=e=>!!e.offsetParent||e.getBoundingClientRect().width>0, pie=document.getElementById('mixPie');
-    return {bar:v(document.getElementById('mixBar')),pie:!pie.hasAttribute('hidden')&&pie.getBoundingClientRect().width>0,slices:pie.querySelectorAll('path,circle').length,label:pie.getAttribute('aria-label'),
-      list:document.querySelectorAll('#mixList li').length,on:[...document.querySelectorAll('[data-mixv]')].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.mixv),
-      ctr:pie.querySelector('.ctr')?.textContent,total:document.getElementById('kTotal').textContent,ox:document.documentElement.scrollWidth>innerWidth+1}});
-  let s=await st(); assert.deepEqual([s.bar,s.pie,s.on],[true,false,['bar']]);
-  await pg.click('[data-mixv="pie"]'); await pg.waitForTimeout(300); s=await st();
-  assert.deepEqual([s.bar,s.pie,s.on],[false,true,['pie']]); assert.equal(s.slices,s.list,'a slice for every group in the list');
-  assert.match(s.label,/טכנולוגיה \d/); assert.equal(s.ctr,s.total,'the total in the middle is the portfolio\'s'); assert.ok(!s.ox);
-  await pg.reload(); await pg.waitForSelector('#mixHome:not([hidden])'); await pg.waitForTimeout(500); s=await st(); assert.deepEqual([s.pie,s.on],[true,['pie']],'kept for next time');
-  await pg.click('[data-mixv="bar"]'); await pg.waitForTimeout(200); s=await st(); assert.deepEqual([s.bar,s.pie],[true,false]);
+  // 21.12 (the owner: "אותו מוצר בדיוק במחשב ובטלפון, רק הפריסה מתאימה את עצמה"): a wide screen has the phone's screen (it
+  // had the groups' card with a bar or a pie): the answer card, the pie of the securities, the groups' card off
+  let {ctx,pg}=await open(1280); await tab(pg,'mix'); await pg.waitForTimeout(600);
+  {const w=await pg.evaluate(()=>{const b=document.getElementById('mixAns'); return {shown:!!(b&&b.offsetParent),v:b?b.querySelector('.ma-v').textContent:'',pie:document.querySelectorAll('#hpieSvg .hp-s').length,home:!!document.getElementById('mixHome').offsetParent,
+      on:(document.querySelector('#expBox [data-expv][aria-pressed="true"]')||{dataset:{}}).dataset.expv,ox:document.documentElement.scrollWidth>innerWidth+1}});
+    assert.deepEqual([w.shown,w.home,w.on,w.ox],[true,false,'group',false],JSON.stringify(w)); assert.match(w.v,/^טכנולוגיה \d/); assert.ok(w.pie>=5,'the pie of the securities held: '+w.pie)}
   assert.deepEqual(pg.errs,[]); await ctx.close();
   // the phone: the answer card, the groups' card off, the list on your groups first, the last two folded
   ({ctx,pg}=await open(390)); await tab(pg,'mix'); await pg.waitForTimeout(600);
@@ -3892,7 +3891,7 @@ test('11.11 the home on a phone as tiles ("לוח פסיפס", the owner\'s choi
     assert.deepEqual(pg.errs,[]); await ctx.close()}
   {const {ctx,pg}=await open(1280); await pg.waitForTimeout(800);
     const r=await pg.evaluate(()=>({bento:!document.getElementById('bento').hidden,on:document.body.classList.contains('bento-on'),kpisIn:!!document.getElementById('kKpis').closest('.worth'),bg:getComputedStyle(document.querySelector('.worth')).backgroundColor}));
-    assert.deepEqual([r.bento,r.on,r.kpisIn],[false,false,true],'a wide screen keeps its home: '+JSON.stringify(r)); assert.notEqual(r.bg,'rgb(91, 33, 182)');
+    assert.deepEqual([r.bento,r.on,r.kpisIn],[true,true,true],'21.12 (the owner: the same product on the computer as on the phone): a wide screen has the phone\'s tiles: '+JSON.stringify(r));
     assert.deepEqual(pg.errs,[]); await ctx.close()}
 });
 
@@ -3924,7 +3923,7 @@ test('11.11 the phone\'s home as the owner\'s mock-up ("כרטיס נקי", chos
     assert.deepEqual(pg.errs,[]); await ctx.close()}
   {const {ctx,pg}=await open(1280); await pg.waitForTimeout(800); await pg.evaluate(()=>document.querySelector('[data-homeset="clean"]').click()); await pg.waitForTimeout(500);
     const r=await pg.evaluate(()=>({clean:document.body.classList.contains('home-clean'),bento:!document.getElementById('bento').hidden,tabsInCard:!!document.querySelector('.worth #ovTabs'),add:getComputedStyle(document.querySelector('#ovTabs .ov-add')).display}));
-    assert.deepEqual(r,{clean:false,bento:false,tabsInCard:true,add:'none'},'a wide screen keeps its home');
+    assert.deepEqual(r,{clean:true,bento:true,tabsInCard:false,add:'none'},'21.12 (the owner: the same product on the computer as on the phone): a wide screen has the phone\'s home');
     // the choice is saved before the page closes: a save still on its way landed in the next test's account, which then opened with 'clean' kept
     for(let i=0;i<30&&((store.getDoc('settings/main').data.ui||{}).tr_home!=='clean');i++)await pg.waitForTimeout(250);
     assert.equal((store.getDoc('settings/main').data.ui||{}).tr_home,'clean','the choice is kept with the account');
@@ -4145,11 +4144,12 @@ test('17.11 a security\'s page in tabs on a phone (the owner: "the scroll feels 
       // "לניתוח הדוח" from elsewhere lands on the report's tab
       await pg.evaluate(()=>{window.__srch.open('MSFT'); const b=document.createElement('button'); b.dataset.gosec='NVDA'; b.dataset.sectab='rp'; document.body.appendChild(b); b.click(); b.remove()}); await pg.waitForTimeout(900); r=await info(pg); assert.equal(r.cur,'rp','the way in asked for the report'); assert.ok(r.v.rep);
       assert.deepEqual(pg.errs,[]); await ctx.close()}
-    // a wide screen: one page as it was; the tabs jump to the part
+    // 21.12 (the owner: "אותו מוצר בדיוק במחשב ובטלפון, רק הפריסה מתאימה את עצמה"): a wide screen has the phone's tabs, a
+    // screen per tab (it was one page with jumps)
     {const {ctx,pg}=await open(1280,{parts:true}); await go(pg); let r=await info(pg);
-      assert.equal(r.on,false,'one page'); assert.equal(r.role,'navigation'); assert.deepEqual(r.tabs,['סקירה','החברה','דוח','אנליסטים','חדשות']); assert.equal(r.rows.length,0); assert.equal(r.hold,'');
-      assert.deepEqual(r.v,{top:true,px:true,chart:true,trade:true,abx:true,rep:true,an:true,nq:true,ask:true,pxal:false},'every part is drawn; the price alert waits behind the bell');
-      await pg.click('#secPage .stabs [data-stab="rp"]'); await pg.waitForTimeout(1200); const at=await pg.evaluate(()=>Math.round(document.querySelector('#secPage .repbox').getBoundingClientRect().top)); assert.ok(at>=-5&&at<300,'the jump lands on the report: '+at);
+      assert.equal(r.on,true,'in tabs, as on the phone'); assert.deepEqual(r.tabs.map(x=>x.replace(/[*!]/g,'')),['סקירה','החברה','דוח','אנליסטים','חדשות']); assert.ok(r.tabs[0].endsWith('!'),'the overview open: '+r.tabs);   // the dots (what is new) are this browser's own
+      await pg.click('#secPage .stabs [data-stab="rp"]'); await pg.waitForTimeout(900); r=await info(pg); assert.equal(r.cur,'rp','the report\'s tab'); assert.ok(r.v.rep,'its screen');
+      assert.equal(await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'no sideways scroll');
       assert.deepEqual(pg.errs,[]); await ctx.close()}
     {const {ctx,pg}=await open(390,{parts:true}); await go(pg); const o=await pg.evaluate(()=>{const y=s=>{const e=document.querySelector('#secPage '+s); return e?Math.round(e.getBoundingClientRect().top):null}; return {name:y('.top h2'),tools:y('.sectools'),trade:y('.sectrade'),price:y('.pxrow'),chart:y('#secChart')}});
       assert.ok(o.name<o.tools&&o.tools<o.trade&&o.trade<o.price&&o.price<o.chart,'17.11 (the owner): the currency, the compare and the trade buttons under the name, above the price and the chart: '+JSON.stringify(o));
@@ -4183,7 +4183,9 @@ test('20.12 research on a phone has one head like the home\'s (the owner: "לה�
       await go(pg,'compare'); await pg.evaluate(()=>{document.querySelector('[data-pane="compare"]').style.minHeight='3000px'; scrollTo(0,900)}); await pg.waitForFunction(()=>scrollY>600); assert.ok(Math.abs((await st(pg)).top)<1,'the row stays at the top while scrolling'); assert.deepEqual(await ar(),['למסך הקודם: דירוג','למסך הבא: לוח מסחר'],'the arrows stay at the middle');
       await pg.evaluate(()=>document.documentElement.classList.add('a11y-rm')); assert.deepEqual(await go(pg,'search'),{page:'search',moving:0},'"reduce motion": no slide'); assert.deepEqual(pg.errs,[])}
     finally{await ctx.close()}}
-  {const {ctx,pg}=await open(1200); try{await tab(pg,'search'); assert.equal((await st(pg)).art,0,'a wide screen keeps its row'); assert.equal(await pg.evaluate(()=>[...document.querySelectorAll('.ovsw-a')].filter(a=>a.getClientRects().length).length),0,'and has no arrows')} finally{await ctx.close()}}
+  // 21.12 (the owner: "אותו מוצר בדיוק במחשב ובטלפון, רק הפריסה מתאימה את עצמה"): a wide screen has the phone's head and arrows
+  {const {ctx,pg}=await open(1200); try{await tab(pg,'search'); const r=await st(pg); assert.deepEqual(r.names,['חיפוש','במעקב','דירוג','השוואה','לוח מסחר']); assert.equal(r.art,5,'a drawing over each name, as on the phone');
+    assert.ok(!r.small&&!r.cut.length&&r.ox<=0,JSON.stringify(r)); assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('[data-pane]:not([hidden]) .ovsw-a')].filter(a=>a.getClientRects().length).map(a=>a.getAttribute('aria-label'))),['למסך הבא: במעקב'],'and its arrows')} finally{await ctx.close()}}
 });
 test('17.11 "מחקר שוק" (the owner: the market screener): quick lists, what is missing, the day\'s moves, the categories, a list with its filters as an entry of its own; the securities seen under the search box; the watched in a tab of their own, "מניות במעקב"',T,async t=>{
   if(skip())return t.skip('no browser');

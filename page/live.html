@@ -223,7 +223,7 @@ html body :is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden],
 .ix-sn,.ix-hl{unicode-bidi:plaintext}
 /* 14.12 (the review): a watched security's English name was cut at its start ("…obil Holdings Corporation") */
 #candList .wc .wt .wn{unicode-bidi:plaintext}
-@media (max-width:760px){
+@media all{   /* 21.12 (the owner: the computer as the phone): at every width (was the phone's alone) */
   /* the phone's answer card already says the value after tax and the net gain: the two tiles that repeat them go */
   html body [data-pane="forecast"] .m-ans:not([hidden])+.strip>.cell:nth-child(-n+2):not(#_#_){display:none!important}
   /* the phone's panel has no padding: the trading calendar's lines and the portfolio profile's labels touched the card's edge */
@@ -240,7 +240,7 @@ html body :is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden],
 .wch-rg{display:flex;gap:2px;background:var(--sunk);border-radius:999px;padding:3px;align-self:flex-start;order:1}
 .wch-rg button{font:inherit;font-size:12.5px;color:var(--ink2);background:none;border:0;border-radius:999px;padding:4px 10px;cursor:pointer;min-height:28px}
 .wch-rg button[aria-pressed="true"]{background:var(--grad);color:#fff;font-weight:600}
-@media (max-width:640px){.wch-r{white-space:normal;height:44px;text-overflow:clip}}
+@media all{.wch-r{white-space:normal;height:44px;text-overflow:clip}}
 .wch-n{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.5}   /* two lines on a phone, still a fixed height */
 .wch svg{display:block;width:100%;height:170px;margin-top:6px;touch-action:pan-y;cursor:crosshair;outline:none}
 .wch svg:focus-visible{box-shadow:0 0 0 2px var(--focus);border-radius:8px}
@@ -1822,7 +1822,7 @@ section.fold > .fold-h > :not(.fold-t):not(h2){margin-inline-start:6px}
 .briefd .panel{border:0;border-top:1px solid var(--line);border-radius:0 0 var(--r) var(--r);box-shadow:none}
 .dk-more{margin:10px 0 0}
 /* on a phone the holdings are a list: name on the right, value and weight on the left, the day and the result beneath */
-@media (max-width:640px){
+@media all{   /* 21.12: the home as on the phone, at every width */
   .hold .panel.scroll{overflow:visible;padding:4px 14px}
   .hold table,.hold tbody{display:block;width:100%}
   .hold thead{display:none}
@@ -2362,7 +2362,7 @@ body:not([data-page="overview"]) .hero .kchips{margin-top:0}
 .sidemore{display:none}
 .stat.secl{cursor:pointer} .stat.secl:hover{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)} .stat.secl:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .stat .d bdi{white-space:nowrap}
-@media (max-width:760px){
+@media all{   /* 21.12: the home as on the phone, at every width */
   .hero .side.lessm>.stat:not(:first-child):not(#kDepBox){display:none}
   .sidemore{display:block}
 }
@@ -2608,7 +2608,7 @@ body.hidenum .big,body.hidenum .stat .v,body.hidenum .kt-v,body.hidenum #rows .n
 .wch-h{margin-top:8px;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px}
 .wch-h .wch-r{order:1;height:auto;line-height:1.5;white-space:normal;flex:1 1 200px;font-size:13px}
 .wch-h .wch-rg{order:2}
-@media (max-width:640px){.wch-r{height:auto}}
+@media all{.wch-r{height:auto}}
 .wch-rg button{min-height:26px;padding:3px 9px;font-size:12px}
 body:not([data-page="overview"]) .hero .wch-h,body:not([data-page="overview"]) .hero .wgrid .wch{display:none}
 body:not([data-page="overview"]) .hero .wgrid{grid-template-columns:minmax(0,1fr)}
@@ -2659,7 +2659,7 @@ html[data-theme="dark"] .qa-b{border-color:rgb(139 92 246 / .35)}
 .hold .row{align-items:center;justify-content:space-between}
 .hold-all{font:inherit;font-size:13.5px;font-weight:600;color:var(--vio-ink);background:none;border:0;padding:4px 6px;border-radius:8px;cursor:pointer} .hold-all:hover{background:var(--accent-soft)}
 .hold.top tbody tr.xtra{display:none}
-@media (max-width:640px){
+@media all{   /* 21.12: the home as on the phone, at every width */
   /* 9.11: each holding's rectangle a little wider (the card runs closer to the screen's edge) and shorter (tighter rows,
      the company on one line, smaller pills) */
   [data-pane="overview"] .hold{margin-inline:-8px;padding-inline:10px}
@@ -2720,7 +2720,7 @@ html[data-theme="dark"] .qa-b{border-color:rgb(139 92 246 / .35)}
 .hd-fl{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
 .hd-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .hd-b .btn{min-height:44px;padding-inline:16px}
-@media (max-width:640px){
+@media all{   /* 21.12: the home as on the phone, at every width */
   #holdCols{display:none!important}
   .hold.hold tbody tr.hrow{grid-template-columns:minmax(0,1fr) auto 18px;grid-template-areas:"name val go" "name day go";row-gap:2px;column-gap:10px;padding:11px 4px;align-items:center;min-height:56px}
   .hold.hold tbody tr.hrow>td:nth-child(3),.hold.hold tbody tr.hrow>td:nth-child(4),.hold.hold tbody tr.hrow>td:nth-child(6),.hold.hold tbody tr.hrow>td:nth-child(7),.hold.hold tbody tr.hrow>td:nth-child(8){display:none!important}
@@ -3639,7 +3639,7 @@ body.hidenum .kline .kl-v{filter:blur(7px);user-select:none}
 /* 6.11: Chiko's card: the source and how sure, one small line under the three parts */
 .chico-i .ci-src{margin:2px 0 8px;font-size:12.5px;color:var(--muted);line-height:1.5}
 /* 8.11: the top bar of the inner screens on a phone: the logo and the price status side by side, without the slogan and the "update now" button (the refresh button beside the accounts does it); the home keeps all */
-@media (max-width:640px){
+@media all{   /* 21.12: the home as on the phone, at every width */
   /* 9.11: the home's header on a phone: the logo at the start of the first row and "לעדכן מחירים עכשיו" at its end (the
      top-left corner), the slogan and the price status under them */
   body[data-page="overview"] .hero .brand{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"wm px" "sub sub" "live live";align-items:center;column-gap:10px;row-gap:3px;width:100%;min-width:0}
@@ -3731,7 +3731,7 @@ body.hidenum .kline .kl-v{filter:blur(7px);user-select:none}
 .nw-stp li .nx-tag,.nw-srefs,.ix-ks,.ix-leg,.ix-tl small,.ktoday .chsay-h,.ktoday .tdl-k,.ktoday .tdl-a.w,.ktoday .ix-dw,.nw-tr,.pl-nw,.pl-m i,
 .srcref.nw-sref,.pr-w,.soon-e small,.worth .wv .dayline .whybtn,body:not([data-page="overview"]) .hero #fresh,body.homeA #kindRow .kt-p,
 .hold tbody td:nth-child(1) .pill,.hold tbody td:nth-child(1) .flag{font-size:12px}
-@media (max-width:640px){
+@media all{   /* 21.12: the home as on the phone, at every width */
   .botbar button{font-size:12px}
   .hold.lite tbody td:nth-child(6){font-size:12px}
 }
@@ -3768,7 +3768,7 @@ html body .pane .al-more.al-more{min-height:44px!important;margin-top:8px}
 /* 10.11 (the owner): on a phone the day's updates sit over the chart, where the eye is when the site opens, as a list
    (a row each, two lines of text, 44px), not three narrow cards whose text was cut; the holdings come right after the
    chart (homeLayout and the order of the overview) */
-@media (max-width:640px){
+@media all{   /* 21.12: the home as on the phone, at every width */
   body.homeA[data-page="overview"] .ktoday{display:flex;flex-direction:column;gap:0;margin:12px 0;padding:2px 12px;border-radius:14px;background:rgb(124 58 237 / .07);border:1px solid rgb(124 58 237 / .18)}
   body.homeA[data-page="overview"] .ktoday .tdl{display:flex;align-items:center;gap:10px;min-height:46px;padding:7px 0;border:0!important;border-top:1px solid rgb(124 58 237 / .12)!important;border-radius:0;background:none;font-size:14px}
   body.homeA[data-page="overview"] .ktoday .tdl:first-child{border-top:0!important}
@@ -4014,7 +4014,7 @@ body[data-page="overview"] #kindRow{display:none!important}
 @media (min-width:641px){body[data-page="overview"] .hero #fresh{display:none!important}}   /* the ✓ by the value says the prices are fresh */
 .hold tbody tr.sec td .sec-v{float:inline-end;font-weight:600;color:var(--ink2)}
 .hold tbody tr.sec td .sec-t{font-weight:600}
-@media (max-width:640px){.hold.hold tbody tr.sec td{display:flex!important;align-items:baseline;justify-content:space-between;gap:10px;font-size:13px} .hold tbody tr.sec td .sec-v{float:none;white-space:nowrap}}
+@media all{.hold.hold tbody tr.sec td{display:flex!important;align-items:baseline;justify-content:space-between;gap:10px;font-size:13px} .hold tbody tr.sec td .sec-v{float:none;white-space:nowrap}}
 body[data-page="overview"] .hero #idxRow:not([hidden]){display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding:2px 0}
 body[data-page="overview"] .hero #idxRow .idx,body[data-page="overview"] .hero #idxRow .chip{flex:none;white-space:nowrap}
 body:not([data-page="overview"]) #idxRow{display:none!important}
@@ -4030,7 +4030,7 @@ body[data-page="overview"] #quickActs{display:none!important}
 body[data-page="overview"] .hero #acctChips{display:none!important}
 .ovtabs .acctsel:not([hidden]){display:inline-block;margin:0;min-height:38px;font-size:13.5px;padding:6px 30px 6px 14px;background-color:var(--surface);flex:none}
 .mix-head{margin:0 0 14px} .mix-head h2{margin:0;font-size:22px;font-weight:600} .mix-head .sub{display:block;margin-top:2px;font-size:14px}
-@media (max-width:640px){
+@media all{   /* 21.12: the home as on the phone, at every width */
   .ovtabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;gap:5px} .ovtabs button{flex:none;gap:4px;padding:5px 8px;font-size:12.5px;min-height:36px} .ovtabs button svg{width:14px;height:14px}
   .ovtabs .acctsel:not([hidden]){font-size:12.5px;min-height:36px;padding:5px 22px 5px 8px;background-position:left 6px center}
   body.homeA[data-page="overview"] .hero .worth{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:22px;padding:10px 12px 8px}
@@ -4053,7 +4053,7 @@ body[data-page="overview"] #idxRow{display:none!important}
 .worth .ovtabs button{flex-direction:column;justify-content:center;gap:3px;min-height:50px;padding:6px 2px;border-radius:14px;border:0;background:var(--sunk);font-size:12px;line-height:1.2;white-space:normal;text-align:center}
 .worth .ovtabs button svg{display:block;width:18px;height:18px}
 .worth .ovtabs .acctsel:not([hidden]){display:block;width:100%;min-height:50px;margin:0;border:0;border-radius:14px;background-color:var(--sunk);font-size:12.5px;text-align:center;text-align-last:center;padding:4px 18px 4px 6px;background-position:left 6px center}
-@media (max-width:640px){
+@media all{   /* 21.12: the home as on the phone, at every width */
   body.homeA[data-page="overview"] .hero .top{min-height:0;margin-bottom:4px;padding-block:0}
   body.homeA[data-page="overview"] .hero .hbtn,body.homeA[data-page="overview"] .hero #hdrAcct>button,body.homeA[data-page="overview"] .hero #hdrAcct{width:32px;height:32px;min-width:32px;min-height:32px;padding:0}
   body.homeA[data-page="overview"] .hero .hbtn svg{width:16px;height:16px}
@@ -4149,7 +4149,7 @@ section[aria-labelledby="hTrend"] .legend i.lg-l2::after{background:var(--s2)}
 .pot-tpl .pt-t:hover,.pot-tpl .pt-t:focus-visible{border-color:var(--accent)}
 .pot-tpl .pt-other{display:block;margin:8px auto 0;min-height:44px;background:none;border:0;color:var(--accent-ink);font:500 15px var(--sans);cursor:pointer}
 body.hidenum .m-ans .n{filter:blur(7px);user-select:none}
-@media (min-width:760px){body:not([data-page="mine"]) :is(#mineAns,#mineAdd,#mineAddM,#pfXm,#mineAcctF,#pfAllB,.cash-ed,.cash-sum){display:none!important} #mixTabs,#mixAns,.more-h,#alAns,.al-pills,#alSetB,#nxAns,#nxSetB,.calnow .cn-k,.tcalv,.cal-soon,.calleg2,.scr-cg-all,#candPrefsB,#profAns,.cmp-more-b,#fwdAns,#fwdAsm,#riskAns,.dt-why,.dk-more2,.ana-fold,span.sp-s,#histAns,.qk-why,#repAns,.cat-seg,.cat-h,#meOne,.set-gh,.vw-t,.set-nav,.set-back{display:none!important}}
+@media (min-width:760px){body:not([data-page="mine"]) :is(#mineAns,#mineAdd,#mineAddM,#pfXm,#mineAcctF,#pfAllB,.cash-ed,.cash-sum){display:none!important} }   /* 21.12 (the owner: the same product on the computer as on the phone): the phone's parts (#mixTabs, #alAns, .cal-soon, #repAns, .set-nav…) are no longer hidden on a wide screen */
 .panel,.pane:not([data-pane="overview"]) > section.seccard,.worth,.insight,.repbox,.ancard,.nqc,.abx,.mypos,.sec-jrn,.scr-cat,.scr-mc,.scr-f,.scr-gap,.sres,.stsum,.sthold,.sqhist{border-radius:8px!important;box-shadow:none!important}
 html body .worth.worth.worth.worth{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:8px!important;box-shadow:none!important}
 html body.home-clean .bt.bt{border-radius:8px!important;background:var(--surface)!important;border:1px solid var(--line)!important;box-shadow:none!important}
@@ -4260,8 +4260,9 @@ body.home-clean[data-page="overview"] #ovSlMix:not([hidden]){gap:6px}
 body.hidenum .ovsl .os-ils,body.hidenum .ovsl .hp-m{filter:blur(7px);user-select:none}
 /* 17.11 (the owner: "it looks bad, you hardly changed anything"): the phone home in the layout of his Figma "Dashboard" */
 .dhd{display:none}
-@media (max-width:759px){body.home-clean[data-page="overview"]::before,body.home-clean[data-page="overview"]::after{display:none!important}}
-@media (max-width:759px){
+@media all{body.home-clean[data-page="overview"]::before,body.home-clean[data-page="overview"]::after{display:none!important}}
+/* 21.12 (the owner: "אותו מוצר במחשב ובטלפון, רק הפריסה מתאימה את עצמה"): the phone's look at every width; the wide screen's columns are in the block "21.12 desk" below */
+@media all{
   /* 18.12 (the owner: "תוריד את הכיתוב מלמעלה תיק צ'יק את האדם ואת הפעמון של ההתראות ואז תעלה את בוקר טוב למעלה"): no top bar on the
      home either, as on every other screen since 7.12; the greeting is at the top. The h1 stays for screen readers; the account and
      התראות are in תפריט, and the count of unread alerts is on its button */
@@ -4346,7 +4347,7 @@ body.hidenum .ovsl .os-ils,body.hidenum .ovsl .hp-m{filter:blur(7px);user-select
   body.home-clean[data-page="overview"] #obNext h2,body.home-clean[data-page="overview"] #hHold{font-size:14px!important}
 }
 /* 17.11 (the owner: "change the whole site to really look like this"): the phone's screens in the same look */
-@media (max-width:759px){
+@media all{   /* 21.12: at every width (was the phone's alone); see "21.12 desk" */
   html body{background:var(--bg)!important}
   html body::before,html body::after{display:none!important}
   /* the screen's head: no card, the title larger and lighter */
@@ -5284,7 +5285,7 @@ body.home-clean[data-page="overview"] #holdSec .sec-v{display:none}
 .pf-undo{margin:10px 0 0} #pfUndoLast{min-height:44px;font-size:14px}
 /* ===== 1.12 the new design: the home on a phone (the clean home) ===== */
 .in-av,.in-why,.hold td.hpl,.hday-k{display:none}
-@media (max-width:759px){
+@media all{   /* 21.12: the home as on the phone, at every width */
   /* the split is a row at its foot (1.12, the owner: "איפה הלשוניות שהיו למעלה… תחזיר לי אותם": the views' pills stay over the value) */
   /* the value card: lavender, the value large, today and the profit against the cost in one format, the chart inside */
   html body.home-clean[data-page="overview"] .worth .big{font-size:34px!important;font-weight:700!important;line-height:1.1!important}
@@ -5512,7 +5513,7 @@ html body.home-clean[data-page="overview"] .worth .wtop .kchips:not(.okmini) .st
    with the chosen tab filled (it was underlined text on some screens, loose pills on others, a cut white strip on the plan);
    every screen's title one size, with its icon beside it (the icons were there, hidden on the phone since 17.11).
    :not(#_#_#_) lifts these over the older per-screen rules, which reach two ids */
-@media (max-width:759px){
+@media all{   /* 21.12: at every width (was the phone's alone) */
   html body :is(.pane>.pgrows,.pane>.subtabs,.rt-tabs,#ovTabs,#secPage .stabs,.al-pills):not(#_#_#_){gap:4px!important;padding:4px!important;background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:999px!important;box-shadow:0 6px 16px -8px rgb(20 18 46 / .28)!important;overflow-x:auto!important;scrollbar-width:none;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   html body .al-pills:not(#_#_#_){-webkit-mask-image:none!important;mask-image:none!important}   /* its fade was for loose pills; on the tray it cut the edge */
   html body :is(.pane>.pgrows,.pane>.subtabs):not(#_#_#_){top:8px!important;margin:6px 0 14px!important;align-self:stretch!important}   /* .subtabs alone hugs its pills (align-self:flex-start) */
@@ -5688,7 +5689,7 @@ html body [data-pane="ratings"] .panel:has(>#evList)>h3{margin:0;font-size:16px;
    row that scrolled, the parts first and the chosen screen hidden, so every screen seemed to have tabs of its own. Now two
    rows: the group's screens on the tray, always the same ones in the same order; the parts of the chosen screen under it,
    as small pills. Only where a screen has parts: a row with the group's screens alone is as it was */
-@media (max-width:759px){
+@media all{   /* 21.12: at every width (was the phone's alone) */
   html body .pane>.pgrows:has(>.ptnav:not([hidden]) .chip,>#riskNav:not([hidden]) .chip):not(#_#_#_#_){flex-direction:column!important;align-items:stretch!important;gap:4px!important;padding:4px 4px 8px!important;border-radius:28px!important;overflow:hidden!important;-webkit-mask-image:none!important;mask-image:none!important}   /* both rows on the one tray: under a row that floats alone the page showed through while scrolling */
   html body .pane>.pgrows:has(>.ptnav:not([hidden]) .chip,>#riskNav:not([hidden]) .chip)>:is(.subtabs,.ptnav,#riskNav):not([hidden]):not(#_#_#_#_){display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none;margin:0!important}
   html body .pane>.pgrows>:is(.subtabs,.ptnav,#riskNav):not(#_#_#_#_)::-webkit-scrollbar{display:none}
@@ -5703,7 +5704,7 @@ html body [data-pane="ratings"] .panel:has(>#evList)>h3{margin:0;font-size:16px;
    the name, and under it a drawing for each screen over its name; the one open in colour, in a folder's tab that slides to it
    (rsSlide). The row (.pgrows, or .subtabs where a screen has a head of its own) stays at the top while scrolling, as before */
 .rs-tab,.rs-art{display:none}
-@media (max-width:759px){
+@media all{   /* 21.12: at every width (was the phone's alone) */
   .pane.reshd{--g:24px;--pad:14px;--tab:96px;--sky:color-mix(in oklab,var(--v1) 18%,var(--blue-soft))} body.tc-ngt .pane.reshd{--sky:var(--navy)}
   .pane.reshd.rs-in{animation:none}   /* from one of the five to another the head stands still, only the tab moves */
   html body .pane.reshd>.pghead:not(#_#_#_#_#_){padding:0!important}
@@ -5722,7 +5723,7 @@ html body [data-pane="ratings"] .panel:has(>#evList)>h3{margin:0;font-size:16px;
    לגלול ... שעושים משיכה"): on the phone the home's round arrows stay at the middle of the screen's sides while it scrolls, and a
    sideways pull of the content moves too (pgPull). Zoomed in, the finger moves the page, as everywhere */
 .rs-ar{display:contents} .sec-open>.rs-ar{display:none}
-@media (max-width:759px){
+@media all{   /* 21.12: at every width (was the phone's alone); on a wide screen they stand at the screen's sides inside the column ("21.12 desk") */
   .rs-ar>.ovsw-a,#secPage.st-on .ovsw-a:not([hidden]){display:grid;position:fixed;z-index:7}
   .rs-ar>.ovsw-n,#secPage .ovsw-n{left:-6px} .rs-ar>.ovsw-p,#secPage .ovsw-p{right:-6px}
   html:not(.zoomed) :is(.pane.reshd,#secPage.st-on){touch-action:pan-y pinch-zoom}
@@ -5738,6 +5739,37 @@ html body [data-pane="plan"] .trk.trk,html body [data-pane="plan"] #pmCard :is(.
 html body .pane button.lnk.lnk:is(.pc-set,.scr-all,#candPrefsB:not([hidden])){display:inline-flex!important;align-items:center;min-height:44px!important}
 .sbclose{width:44px;height:44px}
 .wn[dir="auto"]{text-align:right}
+/* ===== 21.12 desk (the owner: "תתאים את האתר במחשב לטלפון … אותו מוצר בדיוק במחשב ובטלפון, רק הפריסה מתאימה את עצמה
+   לרוחב המסך"): the phone's screens are at every width now (their rules above, once the phone's alone); here only what a
+   wide screen arranges differently: the menu at the side, columns where the phone has one, and rows that fit */
+@media (min-width:760px){
+  /* the group's screens on the tray: all of them in sight, equal (the phone's row scrolls) */
+  html body .pane>.pgrows>.subtabs:not(#_#_#_#_) .chip:not(#_#_#_#_){flex:1 1 0!important;min-width:0!important}
+  /* a pill's 44px touch area (its ::after, moved by a transform) counted as width and made the row scroll by half a pill */
+  html body .pane>.pgrows .chip::after{left:0!important;right:0!important;width:auto!important;transform:none!important}
+  /* news: צ׳יקו's column is not in the screen (as on the phone, צ׳יקו opens from his button), so its place is not kept empty */
+  html body .ix-grid{grid-template-columns:minmax(0,1fr)}
+  /* research's arrows to the next screen and the one before: at the middle of the column's sides (on the phone, of the
+     screen's; here the menu stands at the screen's side) */
+  html body :is(.pane.reshd,#secPage.st-on){position:relative}
+  html body :is(.rs-ar>.ovsw-a,#secPage.st-on .ovsw-a:not([hidden])){position:absolute;top:min(50vh,420px)}
+  html body :is(.rs-ar>.ovsw-n,#secPage .ovsw-n){left:-22px} html body :is(.rs-ar>.ovsw-p,#secPage .ovsw-p){right:-22px}
+}
+@media (min-width:1100px){
+  /* the home: the value's card across the top; under it two columns, in the phone's order read from the right: the coming
+     two weeks, the holdings (the wide column), the one thing to check and the next steps */
+  html body[data-page="overview"] [data-pane="overview"]:not(#_#_){display:grid!important;grid-template-columns:minmax(300px,380px) minmax(0,1fr);grid-template-areas:"soon hold" "chk hold" "ob hold" ". hold";grid-template-rows:auto auto auto 1fr;align-items:start;gap:16px}
+  html body[data-page="overview"] [data-pane="overview"]>*{grid-column:1/-1;min-width:0}
+  html body[data-page="overview"] [data-pane="overview"]>#bSoon{grid-area:soon}
+  html body[data-page="overview"] [data-pane="overview"]>#holdSec{grid-area:hold}
+  html body[data-page="overview"] [data-pane="overview"]>#bento{grid-area:chk}
+  html body[data-page="overview"] [data-pane="overview"]>#obNext{grid-area:ob}
+  /* התיק שלי: the screen's full width (it was a column of a phone's width, 29.11); the holdings' cards two in a row, in the
+     phone's order read from the right; one that opens (to edit it) takes the whole row */
+  html body[data-page="mine"] [data-pane="mine"]:not(#_){max-width:none;margin-inline:0}
+  html body[data-page="mine"] [data-pane="mine"] table.pf>tbody#pfRows:not(#_){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;align-items:start}
+  html body[data-page="mine"] [data-pane="mine"] table.pf>tbody#pfRows>tr:is(.open,.blank,.acts-open,:has(>td.empty)){grid-column:1/-1}
+}
 </style>
 
 <div class="stbub" id="stBub" role="group" aria-label="התראות מעל צ׳יקו" hidden></div>
@@ -8684,7 +8716,7 @@ function foldSec(s){if(!s||s.classList.contains('fold1'))return; s.classList.add
   // 7.12 (the accessibility review): the heading keeps its level and a button inside it opens the part (a row with
   // role="button" hid the heading from a screen reader's list of headings)
   foldBtn(s)}
-function foldBtn(s){const r=s&&s.querySelector(':scope>.row'); try{if(r&&matchMedia('(max-width:759px)').matches){const h=r.querySelector('h2,h3'); if(h&&!h.querySelector('.fold-b')){const b=document.createElement('button'); b.type='button'; b.className='fold-b'; b.setAttribute('aria-expanded',String(s.classList.contains('open'))); for(const c of [...h.childNodes])if(!(c.classList&&c.classList.contains('term')))b.appendChild(c); h.prepend(b)}}}catch(e){}}   // 20.12 (round 2, U-13): the "?" stays beside the button, not inside it
+function foldBtn(s){const r=s&&s.querySelector(':scope>.row'); try{if(r){const h=r.querySelector('h2,h3'); if(h&&!h.querySelector('.fold-b')){const b=document.createElement('button'); b.type='button'; b.className='fold-b'; b.setAttribute('aria-expanded',String(s.classList.contains('open'))); for(const c of [...h.childNodes])if(!(c.classList&&c.classList.contains('term')))b.appendChild(c); h.prepend(b)}}}catch(e){}}   // 20.12 (round 2, U-13): the "?" stays beside the button, not inside it
 try{matchMedia('(max-width:759px)').addEventListener('change',e=>{if(e.matches)for(const s of document.querySelectorAll('section.fold1'))foldBtn(s)})}catch(e){}   // 15.12: also when the page narrows after it opened
 function foldTog(el){const s=el.closest('section.fold1'); if(s){const on=!s.classList.contains('open'); s.classList.toggle('open',on); const r=s.querySelector(':scope>.row'); if(r&&r.hasAttribute('aria-expanded'))r.setAttribute('aria-expanded',String(on)); {const fb=r&&r.querySelector('.fold-b'); if(fb)fb.setAttribute('aria-expanded',String(on))} return}
   const li=el.closest('.xr-fac li'); if(li){const on=!li.classList.contains('open'); li.classList.toggle('open',on); li.setAttribute('aria-expanded',String(on))}}
@@ -9784,7 +9816,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 let EXPV='sector', EXPM=null, ST={kind:'all',pct:20,group:'',by:{},co:0,usd:10};
 try{const v=localStorage.getItem('tr_expv'); if(['sector','ccy','market','kind','group'].includes(v))EXPV=v}catch(e){}
 // 17.11 (proposal 2): on the phone the one list opens on your own groups (the groups' card is the computer's)
-try{if(!localStorage.getItem('tr_expv')&&matchMedia('(max-width:759px)').matches)EXPV='group'}catch(e){}
+try{if(!localStorage.getItem('tr_expv'))EXPV='group'}catch(e){}   // 21.12 (the owner: the computer as the phone): at every width
 try{const s=JSON.parse(localStorage.getItem('tr_stress')||'null'); if(s&&typeof s==='object')ST={...ST,...s,by:{...(s.by||{})}}}catch(e){}
 const EXPL={sector:'ענף',ccy:'מטבע',market:'בורסה',kind:'סוג',group:'הקבוצות שלי'};
 const EXPN={sector:'ענף = תחום הפעילות של החברה. זה לא הקבוצות שקבעת, ולכן האחוזים שונים מ"פיזור לפי הקבוצות שלך"; השווי הכולל זהה. קרן מוצגת כקרן, כי לא ידוע אילו חברות יש בה.',ccy:'ניירות שנסחרים בדולר ומזומן בדולרים. קרן שנסחרת בשקל יכולה להחזיק נכסים בחו״ל, וזה לא נספר כאן.',
@@ -10117,7 +10149,7 @@ function renderState(){
   // 17.11 (the owner's proposal 15, "מה קורה בתיק"): on the phone the answer first: how much the portfolio moved in the
   // period, why in one sentence, and the market beside it (from the same numbers as "תמונת מצב" and "השוק", which stay
   // in the page hidden on the phone); then who moved it; the other parts fold into rows under "עוד בדף הזה"
-  const PH=(()=>{try{return matchMedia('(max-width:759px)').matches}catch(e){return false}})();
+  const PH=true;   // 21.12 (the owner: "אותו מוצר במחשב ובטלפון"): the phone's screen at every width
   const ans=PH?stTry(()=>{const ar=v=>v>0?'<span aria-hidden="true">▲ </span>':v<0?'<span aria-hidden="true">▼ </span>':'', mA=v=>`<span class="n ${v>=0?'up':'down'}">${ar(v)}${sgn(v)}</span>`, pA=v=>`<span class="n ${v>=0?'up':'down'}">${ar(v)}${esc(spct(v,2))}</span>`;
     const PL={day:'יום המסחר האחרון',week:'השבוע האחרון',month:'החודש האחרון',peak:'מהשיא'}; let v='—'; const L=[];
     if(SPER==='day'){if(W.has){v=mA(W.ils); L.push(`${esc(dayWord())} התיק ${W.ils>=0?'עלה':'ירד'} ב-${esc(pct(Math.abs(W.pct),2))}, בלי הפקדות${fxW}.`)} else L.push('אין שינוי יומי: חסרים מחירי סגירה קודמים.');
@@ -10450,7 +10482,9 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 9.11 (the owner's choice, option A): on a phone the home is the value in the middle, the chart in a card of its own with
 // its ranges on top, three small cards under it (the news, what to check, the week), the stocks and the funds, then the
 // four actions; the header keeps refresh, "⋯" (night and upload inside) and the account
-const PHONE=matchMedia('(max-width:640px)');
+// 21.12 (the owner: "אותו מוצר בדיוק במחשב ובטלפון, רק הפריסה מתאימה את עצמה"): the phone's home at every width (it was
+// the phone's alone, by matchMedia('(max-width:640px)')); the wide screen's columns are in the CSS block "21.12 desk"
+const PHONE={matches:true,addEventListener(){}};
 function homeLayout(){const ph=PHONE.matches, wc=$('wChart'), wh=$('wchH'), kt=$('kToday'), kr=$('kindRow'), qa=$('quickActs'), pl=$('kPnlL');
   if(!wc||!wh||!kt)return; document.body.classList.toggle('homeA',ph);
   try{kOkSync()}catch(e){}
@@ -10823,7 +10857,7 @@ const RATE_HE={'Strong Buy':'קנייה חזקה','Buy':'קנייה','Hold':'ה�
 const cl01=x=>Math.max(0,Math.min(1,x));
 
 // ---- plain-language brief and core/satellite split ----
-let AG_OPEN={crit:true,warn:!(window.matchMedia&&matchMedia('(max-width:759px)').matches)}, lastAl=null;   // 17.11 (proposal 14): on the phone "לבדיקה" starts folded
+let AG_OPEN={crit:true,warn:false}, lastAl=null;   // 21.12: folded at every width, as on the phone;   // 17.11 (proposal 14): on the phone "לבדיקה" starts folded
 const CORE_AUTO=new Set(['TA125','TA90','TA35','SPY','VOO','IVV','VTI','VT','QQQ','CSPX','VUSA','VWRA','SXR8','IWDA','SWRD','ACWI','ITOT','SCHB','VXUS','VEA','VWO','SPLG','SPYG','IWM']);
 const IDXNAME=/מדד|S&P|ת"א|תל אביב|MSCI|נאסד"ק|נאסדק|NASDAQ/i;
 const isCore=p=>S.coreOv&&S.coreOv[p.sym]!=null?!!S.coreOv[p.sym]:CORE_AUTO.has(p.sym)||(NUMSYM.test(p.sym)&&IDXNAME.test(p.name||''));
@@ -13125,7 +13159,7 @@ function renderCatalog(){
   // 17.11 (the owner's proposal 17, "דוחות"): on the phone the report of now first (the month so far, to view or to
   // download), then a picker of the kind (weekly, monthly, quarterly, yearly; the half years and "all the months" go with
   // the yearly) and that kind's list; a row opens its report, one download icon named in full
-  const PH=(()=>{try{return matchMedia('(max-width:759px)').matches}catch(e){return false}})(), K4=['week','month','quarter','year'];
+  const PH=true, K4=['week','month','quarter','year'];   // 21.12 (the owner: the computer as the phone): at every width
   const cf=PH&&!K4.includes(CATF)?'month':CATF, inK=c=>cf==='all'||c.kind===cf||(PH&&cf==='year'&&(c.kind==='half'||c.kind==='months'));
   const cm=PH?CAT.find(c=>c.kind==='month'&&c.cur):null;
   const dlH=c=>`<details class="dl" data-cati="${CAT.indexOf(c)}"><summary class="dlb" aria-label="הורדת ${esc(c.title)}, ${esc(c.period)}" title="הורדה">${ICON_DL}</summary>
@@ -17775,7 +17809,7 @@ function jrnH(){
   const form=JRN_EDIT?jrnFormH(all.find(e=>e.id===JRN_EDIT)||null):jrnFormH(JRN_PRE);
   const stats=all.length?`<div class="jrn-st"><span><b>${st.n}</b> רשומות${st.first?` מ-${dmy(st.first)}`:''}</span>${Object.entries(st.by).map(([k,n])=>`<span>${JRN_K[k]||k}: <b>${n}</b></span>`).join('')}
       <span>תוצאות: <b>${st.out.right}</b> התממשו · <b>${st.out.wrong}</b> לא · <b>${st.out.mixed}</b> חלקית · <b>${st.out.open}</b> פתוחות</span>${st.holdN?`<span>זמן החזקה ממוצע ביומן: <b>${Math.round(st.holdDays)}</b> ימים (${st.holdN})</span>`:''}${st.top.length?`<span>הכי הרבה: ${st.top.slice(0,3).map(([k,n])=>`${esc(k)} (${n})`).join(', ')}</span>`:''}</div>`:'';
-  const PH=(()=>{try{return matchMedia('(max-width:759px)').matches}catch(e){return false}})();
+  const PH=true;   // 21.12: the phone's journal at every width
   const openH=open.length&&canWrite?`<details class="nx-more jrn-openw"${PH?'':' open'}><summary>${open.some(t=>t.own)?'תנועות שעוד לא ביומן':'תנועות מהדוחות שעוד לא ביומן'} (${open.length})</summary><ul class="jrn-open">${open.map(t=>`<li><span class="nm">${dmy(t.at)}</span> ${JRN_K[t.t]} <b>${esc(t.sym)}</b> ${t.qty} יח׳${t.px?' ב-'+t.px:''} <button type="button" class="btn sm" data-jrnfrom="${esc(t.tk)}">לתעד: למה?</button></li>`).join('')}</ul><p class="nm">${open.some(t=>t.own)?'מהדוחות שקראת ומהעסקאות שרשמת באתר':'מהדוחות שקראת'}. היומן לא כותב אותן לבד: הסיבה היא שלך.</p></details>`:'';
   // 17.11 (the owner's proposal 18, "יומן"): on the phone what waits to be written up comes first, with a full-size button
   // that fills the form from the trade; the form itself opens only when wanted ("+ רשומה חדשה")
@@ -18130,7 +18164,7 @@ const ST_LAB={ov:'סקירה',co:'החברה',rp:'דוח',an:'אנליסטים',
 const ST_IC={co:'<path d="M4 20V8l6-3v15"/><path d="M10 20V10h8v10"/><path d="M3 20h18"/><path d="M13 13.5h2M13 16.5h2M6.5 11h1M6.5 14h1"/>',rp:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 17v-3M12 17v-5M15 17v-2"/>',
   nw:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2H6"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h4"/>',an:'<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.900 1.500 5.500 4.500"/><circle cx="17" cy="9.500" r="2.300"/><path d="M16.500 14.600c2.200.200 3.600 1.600 4 4.400"/>'};
 const ST_MQ=(()=>{try{return window.matchMedia('(max-width:759px)')}catch(e){return null}})();
-function stOn(){let all=false; try{all=localStorage.getItem('tr_pt_all')==='1'}catch(e){} return !all&&!!(ST_MQ&&ST_MQ.matches)}
+function stOn(){let all=false; try{all=localStorage.getItem('tr_pt_all')==='1'}catch(e){} return !all}   // 21.12: one part at a time at every width, as on the phone
 try{ST_MQ&&ST_MQ.addEventListener('change',()=>{if(SEC)try{renderSec()}catch(e){}})}catch(e){}
 let STSEEN={}; try{STSEEN=JSON.parse(localStorage.getItem('tr_stseen')||'{}')||{}}catch(e){STSEEN={}}
 function stSeen(k,t,mark){if(!k||!mark)return; const o=STSEEN[k]||(STSEEN[k]={}); if(o[t]===mark)return; o[t]=mark; const ks=Object.keys(STSEEN); if(ks.length>60)delete STSEEN[ks[0]]; try{localStorage.setItem('tr_stseen',JSON.stringify(STSEEN))}catch(e){}}
@@ -18705,7 +18739,7 @@ const TABS=['overview','alerts','mix','search','fit','plan','forecast','pots','h
 // 2.12 (the owner: "5 יעדים, חדשות בסרגל"): five places, every screen in one of them
 const NAVG={overview:['overview','state'],alerts:['alerts'],mine:['mine','mix','risk','history','reports','journal'],plan:['plan','forecast','pots'],news:['news'],community:['community'],search:['search','watch','ratings','compare','calendar'],settings:['settings']};
 const HFAM=['history','reports','journal'];
-const NAVROW={mine:t=>HFAM.includes(t)&&!PHONE.matches?['mine','mix','risk','history','reports','journal']:['mine','mix','risk','history']};   // דוחות and יומן show beside מבט לאחור only
+const NAVROW={mine:()=>['mine','mix','risk','history']};   // דוחות and יומן are in the look back's own row (histRow); 21.12: at every width, as on the phone
 const SUBL={overview:'סקירה',mine:'אחזקות',mix:'פיזור',calendar:'לוח מסחר',journal:'יומן ההשקעות',compare:'השוואה',news:'חדשות',plan:'מה לעשות בהפקדה הבאה',forecast:'יעד ותרחישים',pots:'חסכונות לפי מטרה',risk:'בקרה וסיכון',state:'מה קורה בתיק',search:'מחקר שוק',fit:'מניות במעקב',ratings:'דירוג',watch:'מניות במעקב',history:'מבט לאחור',reports:'דוחות'};
 const HEADL={alerts:'התראות',community:'קהילה',mix:'פיזור',news:'חדשות',search:'מחקר שוק',watch:'מניות במעקב',plan:'תוכנית ויעד',history:'מבט לאחור',settings:'הגדרות'};
 const navGroup=t=>{for(const g in NAVG)if(NAVG[g].includes(t))return g;return t};
@@ -18735,7 +18769,7 @@ function subTabs(t){const g=navGroup(t),list=(NAVROW[g]?NAVROW[g](t):NAVG[g])||[
   if(list.length<2){if(row)row.remove(); pageHead(t); return}
   if(!row){row=document.createElement('div');row.className='chips subtabs';row.setAttribute('role','group');row.setAttribute('aria-label','חלקי '+(HEADL[g]||{mine:'התיק'}[g]||g));pane.prepend(row)}
   pageHead(t);
-  const chip=(x,l,pot)=>{const on=(x===t||(x==='history'&&HFAM.includes(t)&&PHONE.matches))&&(pot==null||potSel()===pot); return `<button type="button" class="chip${pot==='new'?' potnew':''}" data-tab="${x}"${pot!=null?` data-pot="${esc(pot)}"`:''} aria-pressed="${on}">${rs<0?'':RSART[x]||''}${l}</button>`};
+  const chip=(x,l,pot)=>{const on=(x===t||(x==='history'&&HFAM.includes(t)))&&(pot==null||potSel()===pot); return `<button type="button" class="chip${pot==='new'?' potnew':''}" data-tab="${x}"${pot!=null?` data-pot="${esc(pot)}"`:''} aria-pressed="${on}">${rs<0?'':RSART[x]||''}${l}</button>`};
   // 11.11 (the owner): the savings goals are one tab here ("חסכונות לפי מטרה", opening on "החסכונות שלי"); a goal of its
   // own is a tab inside that page (#potTabs)
   // 7.12 (the owner): the plan's row was cut on a phone (484px of tabs in 358): short names in the row only; the screen's
@@ -18804,12 +18838,12 @@ function ptSet(t,k){const P=PARTS[t]; if(!P)return; if(t==='settings')try{for(co
   let nav=pane.querySelector(':scope>.ptnav,:scope>.pgrows>.ptnav'); if(!nav){nav=document.createElement('div'); nav.className='ptnav'; nav.setAttribute('role','group'); nav.setAttribute('aria-label','החלקים של המסך'); const sub=pane.querySelector(':scope>.subtabs,:scope>.pgrows>.subtabs'); sub?sub.after(nav):pane.prepend(nav); try{pageHead(t)}catch(e){}}
   nav.innerHTML=live.map(x=>`<button type="button" class="chip" data-pt="${t}:${x}" aria-pressed="${x===k}">${P[x][0]}</button>`).join('');
   let all=false; try{all=localStorage.getItem('tr_pt_all')==='1'}catch(e){}   // every part at once (the page's own tests of each screen)
-  if(t==='journal'&&PHONE.matches){all=true; try{foldSec(pane.querySelector('section[aria-labelledby="hDna"]'))}catch(e){}}   // 14.12: on the phone the journal is one page, the DNA under the entries (its row of two went to make room for the look back's parts)
+  if(t==='journal'){all=true; try{foldSec(pane.querySelector('section[aria-labelledby="hDna"]'))}catch(e){}}   // 14.12: on the phone the journal is one page, the DNA under the entries (its row of two went to make room for the look back's parts)
   for(const sec of ptSecs(t)){const o=ptOf(t,sec); if(o)sec.classList.toggle('pt-off',!all&&o!==k)}
   try{histRow(t)}catch(e){}}
 // 14.12: on the phone מבט לאחור, דוחות and יומן share one row of parts under the portfolio's four screens: the look back's
 // four parts, then דוחות and יומן. A part pressed from דוחות or יומן opens the look back on that part
-function histRow(t){if(!HFAM.includes(t)||!PHONE.matches)return; const pane=document.querySelector(`[data-pane="${t}"]`); if(!pane)return;
+function histRow(t){if(!HFAM.includes(t))return;   /* 21.12: at every width */ const pane=document.querySelector(`[data-pane="${t}"]`); if(!pane)return;
   let nav=pane.querySelector(':scope>.ptnav,:scope>.pgrows>.ptnav'); if(!nav){nav=document.createElement('div'); nav.className='ptnav'; nav.setAttribute('role','group'); nav.setAttribute('aria-label','החלקים של מבט לאחור'); const sub=pane.querySelector(':scope>.subtabs,:scope>.pgrows>.subtabs'); sub?sub.after(nav):pane.prepend(nav); try{pageHead(t)}catch(e){}}
   const P=PARTS.history, own=t==='history'?[...nav.querySelectorAll('[data-pt]')].map(b=>b.dataset.pt.split(':')[1]):Object.keys(P), k=PTV.history, b=(a,on,l)=>`<button type="button" class="chip" ${a} aria-pressed="${on}">${l}</button>`;
   nav.innerHTML=(own.length?own:Object.keys(P)).filter(x=>P[x]).map(x=>b(t==='history'?`data-pt="history:${x}"`:`data-tab="history" data-hpt="${x}"`,t==='history'&&x===k,P[x][0])).join('')+b('data-tab="reports"',t==='reports','דוחות')+b('data-tab="journal"',t==='journal','יומן');
@@ -22829,6 +22863,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-21.10',at:'2026-12-21',k:'change',t:'המחשב כמו הטלפון',d:'במחשב רואים עכשיו את אותם מסכים כמו בטלפון: אותם כרטיסים, אותם שמות ואותו סדר, בצבעים של הטלפון ביום ובלילה. דף הבית, הדוחות, ההגדרות, לוח המסחר, ההתראות והחדשות נראים כמו בטלפון. רק הסידור שונה: התפריט בצד, ובמסך רחב חלק מהכרטיסים זה לצד זה.'},
   {v:'2026-12-21.9',at:'2026-12-21',k:'fix',t:'השוואת קרנות ישראליות',d:'בהשוואה בין קרנות בישראל מופיעים עכשיו סוג הקרן, הסיווג, החשיפה למניות ולמט״ח ונכס המעקב, לפי רשימת הבורסה. שורות שאין לאף קרן נתון עבורן כבר לא מוצגות. דמי ניהול עדיין לא מגיעים לאתר.'},
   {v:'2026-12-21.8',at:'2026-12-21',k:'fix',t:'כתבה שלא נקראה',d:'כשלא הצלחנו לקרוא כתבה, הכרטיס אומר זאת במקום גלגל שמסתובב בלי סוף. הכותרת המקורית והמקור נמצאים ב"עוד".'},
   {v:'2026-12-21.7',at:'2026-12-21',k:'change',t:'לוח הדוחות בלי פרטים טכניים',d:'הודעות המערכת על הריצה הלילית ירדו מלוח הדוחות והדיבידנדים ומהדירוג. הן נמצאות בהגדרות, תחת בריאות המערכת.'},
