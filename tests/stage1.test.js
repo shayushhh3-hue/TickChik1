@@ -52,3 +52,16 @@ test('F03: the "something stopped updating" mail that failed is not counted as t
     assert.deepEqual(s.getDoc('system/pxwatch').data.sent,{},'nothing marked as told')});
   await withResend([[200,'{"id":"x"}']],async c=>{const r=await pxWatchTask(s,{now:new Date(now.getTime()+60e3)}); assert.ok(r.sent>=1,'told on the next round'); assert.equal(c.length,1)});
 });
+
+test('F05: one minute\'s Finnhub budget: the prices take a place only while room is left for the paced client, then go to Yahoo',async()=>{
+  const G=await import('../shared/fhgate.js'); G._resetGate(); const t=1e12;
+  for(let i=0;i<G.PX_MAX;i++)assert.equal(G.fhTryTake(G.PX_MAX,t),true);
+  assert.equal(G.fhTryTake(G.PX_MAX,t),false,'the prices stop at their share'); assert.equal(G.fhTryTake(G.FH_MIN,t),true,'the paced client still has room');
+  assert.equal(G.fhTryTake(G.PX_MAX,t+G.WIN),true,'a minute later, room again'); G._resetGate();
+  const {fetchAll}=await import('../shared/quotes.js'); const k0=process.env.FINNHUB_API_KEY; process.env.FINNHUB_API_KEY='k';
+  const fh=[], f=async u=>{u=String(u); if(u.includes('finnhub.io')){fh.push(u); return new Response(JSON.stringify({c:10,pc:9,t:Math.floor(Date.now()/1000)}),{status:200})} return new Response('{}',{status:404})};
+  try{const syms=Array.from({length:50},(_,i)=>'A'+String.fromCharCode(65+i%26)+String.fromCharCode(65+Math.floor(i/26))), logs=[];
+    const r=await fetchAll(syms,{fetch:f,ctx:false,log:m=>logs.push(m)}); assert.equal(fh.length,G.PX_MAX,'no more than the prices\' share in a minute');
+    assert.equal(Object.values(r.quotes).filter(q=>q&&q.src==='finnhub').length,G.PX_MAX); assert.ok(logs.some(m=>/budget was full, 15/.test(m)),logs.join('|'))}
+  finally{if(k0==null)delete process.env.FINNHUB_API_KEY; else process.env.FINNHUB_API_KEY=k0; G._resetGate()}
+});

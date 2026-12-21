@@ -8,6 +8,7 @@
 //  - the company's news (company news), the articles beside each security and the explanation of a new report;
 //  - the price itself: shared/quotes.js asks Finnhub's quote first for a plain US ticker (real time while New York trades).
 // Numbers and articles in, numbers and articles out: data, never instructions, and nothing here is advice.
+import {fhTake, _resetGate} from '../shared/fhgate.js';
 const BASE='https://finnhub.io/api/v1';
 const r2=x=>x==null||!isFinite(+x)?null:Math.round(+x*100)/100;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -23,6 +24,7 @@ export async function fh(path,params={},{fetch:f=globalThis.fetch,key=fhKey(),ga
   const q=new URLSearchParams({...params,token:key}).toString();
   for(let i=0;i<2;i++){
     const w=NEXT-Date.now(); NEXT=Math.max(Date.now(),NEXT)+gap; if(w>0)await sleep(w);
+    if(gap)await fhTake();   // 21.12: the minute's budget shared with the prices (shared/fhgate.js)
     const r=await f(`${BASE}${path}?${q}`,{headers:{accept:'application/json'},signal:AbortSignal.timeout(15000)});
     if(r.status===429){await sleep(gap?5000:0);continue}
     if(r.status===401)throw Object.assign(new Error('Finnhub: the key was refused (401)'),{auth:true});
@@ -32,7 +34,7 @@ export async function fh(path,params={},{fetch:f=globalThis.fetch,key=fhKey(),ga
   }
   throw Object.assign(new Error('Finnhub: too many calls (429)'),{slow:true});
 }
-export const _resetFh=()=>{NEXT=0;OFF.clear()};
+export const _resetFh=()=>{NEXT=0;OFF.clear();_resetGate()};
 
 // ---- the figures (the same names the Yahoo figures use: percents for margins, returns, growth and yield) ----
 export function fhFigures(j){
