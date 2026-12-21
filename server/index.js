@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import zlib from 'node:zlib';
 import {fileURLToPath} from 'node:url';
 import {randomBytes, createHash, timingSafeEqual} from 'node:crypto';
-import {sendMail, mailNote, esc as mesc, mailReady, mailFromOwnDomain, kindsOf} from './mail.js';
+import {sendMail, sendMailR, mailNote, esc as mesc, mailReady, mailFromOwnDomain, kindsOf} from './mail.js';
 import {Store, canRead, canWrite, partnerView, ownerLike, isOwner, symsOfUser, symSince, symDocOk, seenOfUser} from './store.js';
 import {newsxReadNow} from './newsx.js';
 import {storyOf} from './story.js';
@@ -195,7 +195,9 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     store.setDoc('seen/'+u.id,{at:{}},{silent:true});
     b.clear(); const sid=store.newSession(u.id,req.headers['user-agent']); setCookie(res,sid,30*86400);
     log('new sign-up:',u.id); audit(store,{user:u,action:'user.register',target:u.id,detail:{via:'invite',terms:TERMS_V},ip:req.ip});
-    sendMail({subject:'תיק צ׳יק – נרשם משתמש חדש',text:`${u.email} נרשם לאתר עם קוד ההזמנה.\nאפשר לראות ולהסיר משתמשים בעמוד "משתמשים ושותפים".`,html:`<p dir="rtl"><b>${mesc(u.email)}</b> נרשם לאתר עם קוד ההזמנה.</p><p dir="rtl">אפשר לראות ולהסיר משתמשים בעמוד "משתמשים ושותפים".</p>`}).catch(()=>{});
+    // 21.12 (audit F03): the owner's note of a sign-up was thrown away when it failed; now its result is on the page's
+    // mail record (system/mail, kind "signup") and in the log
+    sendMailR({subject:'תיק צ׳יק – נרשם משתמש חדש',text:`${u.email} נרשם לאתר עם קוד ההזמנה.\nאפשר לראות ולהסיר משתמשים בעמוד "משתמשים ושותפים".`,html:`<p dir="rtl"><b>${mesc(u.email)}</b> נרשם לאתר עם קוד ההזמנה.</p><p dir="rtl">אפשר לראות ולהסיר משתמשים בעמוד "משתמשים ושותפים".</p>`}).then(r=>{mailNote(store,'signup',r.ok?'sent':r.reason)},e=>{log('sign-up mail failed:',e.message); mailNote(store,'signup','failed')});
     res.json({ok:true,me:me(u)});
   });
   // the owner sets, replaces or closes the invite code

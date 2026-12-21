@@ -8,7 +8,7 @@
 // Each one at most once a day (alerts/live, or meta live:<id>), at most one message every 20 minutes (or an hour, as
 // chosen), and nothing in the person's quiet hours (midnight to 09:00 unless set otherwise; a critical one only if they
 // allowed it). Facts from the prices and the readings; never advice.
-import {sendAllowed, esc, wrapHtml, mailAllowedFor} from './mail.js';
+import {sendAllowedR, esc, wrapHtml, mailAllowedFor} from './mail.js';
 import {pushTo, pushUsers} from './push.js';
 import {pathsOf as pathsOfP, pulseUpdate, pulsePrefs, inQuiet} from './pulse.js';
 const ilDay=d=>d.toLocaleDateString('en-CA',{timeZone:'Asia/Jerusalem'});
@@ -59,7 +59,7 @@ export function pushBody(fresh){
   return L.join('\n').slice(0,300)}
 // 30.10: quiet hours are each person's (settings → "חדשות והתראות"; nothing from midnight to 09:00 unless set otherwise),
 // and so are how often a message may come and whether a critical one may come in the quiet hours
-export async function liveTask(store,{log=()=>{},now=new Date(),send=sendAllowed,push=null}={}){
+export async function liveTask(store,{log=()=>{},now=new Date(),send=sendAllowedR,push=null}={}){
   const day=ilDay(now);
   const owner=store.users().find(u=>u.role==='owner'), withDev=new Set(pushUsers(store).map(u=>u.id)), who=[...(owner?[owner]:[{id:'owner',role:'owner'}]),...store.users().filter(u=>u.role!=='owner'&&(withDev.has(u.id)||mailAllowedFor(store,u,'live')))];   // a partner or an admin: their own
   let out=null;
@@ -85,13 +85,17 @@ async function liveFor(store,u,{log,now,day,send,push}){
   if(D.lastAt&&now-new Date(D.lastAt)<gap){log(`live${own?'':' ('+u.id+')'}: ${fresh.length} waiting for the next ${gap/60e3} minutes`); return {hits:hits.length,fresh:fresh.length,waiting:true}}
   fresh.sort((a,b)=>(a.sev==='crit'?0:1)-(b.sev==='crit'?0:1));
   const url=process.env.SITE_URL||'', head=fresh.length===1?fresh[0].text.slice(0,70):`${fresh.length} התראות: ${fresh.map(x=>x.text.split(' ')[0]).slice(0,4).join(', ')}`;
-  let ok=false;
+  let ok=false, failed=false;
   {const text=fresh.map(x=>`• ${x.text}${x.link?'\n  '+x.link:''}`).join('\n')+`\n\n${url?'לאתר: '+url+'\n':''}עובדות מהמחירים ומהידיעות; לא המלצה לקנות או למכור.`;
     const html=wrapHtml('התראה',`<ul style="padding-inline-start:18px">${fresh.map(x=>`<li style="margin:6px 0;${x.sev==='crit'?'color:#b42318;font-weight:700':''}">${esc(x.text)}${x.link?` <a href="${esc(x.link)}">לכתבה</a>`:''}</li>`).join('')}</ul>${url?`<p><a href="${esc(url)}">לאתר</a></p>`:''}<p style="color:#64748b;font-size:13px">עובדות מהמחירים ומהידיעות; לא המלצה לקנות או למכור.</p>`);
-    if(own||mailAllowedFor(store,u,'live'))ok=await send(store,'live',{subject:`תיק צ׳יק – ${head}`,text,html},log,own?undefined:u)}
+    if(own||mailAllowedFor(store,u,'live')){const r=await send(store,'live',{subject:`תיק צ׳יק – ${head}`,text,html},log,own?undefined:u); ok=r===true||!!(r&&r.ok); failed=!!(r&&r.result==='failed')}}
   // the phone: the same items, short (a tap opens the site on the stories)
   let pushed=0; try{pushed=await (push||pushTo)(store,u.id,{title:fresh.length===1?'תיק צ׳יק':`תיק צ׳יק · ${fresh.length} התראות`,body:pushBody(fresh),url:'./?st=1',tag:'live'},{log})}catch(e){log('push failed: '+(e&&e.message||e))}
-  // marked as sent even when nothing went out, so that switching on does not send the whole day at once
-  save({date:day,sent:[...D.sent,...fresh.map(x=>x.key)],lastAt:now.toISOString(),checkedAt:now.toISOString(),last:fresh.map(x=>({key:x.key,text:x.text,sev:x.sev})).slice(0,10),mailed:!!ok,pushed});
+  // marked as sent even when nothing went out, so that switching on does not send the whole day at once; 21.12 (audit
+  // F03): except a mail that was tried and failed (a network error, Resend down) while the phone got nothing either:
+  // those are kept for the next round, three tries at most, so that a failure does not swallow the day's alerts
+  const tries=(D.tries||0)+1;
+  if(failed&&!pushed&&tries<3){save({...D,tries,lastAt:now.toISOString(),checkedAt:now.toISOString()}); log(`live${own?'':' ('+u.id+')'}: ${fresh.length} new, the mail failed (try ${tries} of 3), kept for the next round`); return {hits:hits.length,fresh:fresh.length,sent:false,retry:true}}
+  save({date:day,sent:[...D.sent,...fresh.map(x=>x.key)],tries:0,lastAt:now.toISOString(),checkedAt:now.toISOString(),last:fresh.map(x=>({key:x.key,text:x.text,sev:x.sev})).slice(0,10),mailed:!!ok,pushed});
   log(`live${own?'':' ('+u.id+')'}: ${fresh.length} new (${ok?'e-mailed':'not e-mailed'}, ${pushed} device(s))`); return {hits:hits.length,fresh:fresh.length,sent:ok,pushed};
 }

@@ -64,10 +64,11 @@ export function sources(store,{env=process.env,now=new Date()}={}){
       note:!ready?'המיילים לא מוגדרים':!on?'כבוי: אפשר להפעיל בהגדרות ← מיילים':last?(last.result==='sent'?(meta(store,'lastBackupMailInfo')||{}).what||'נשלח':'השליחה נכשלה'):'עוד לא נשלח',okAt:BM||null})}
   {const at=store.getMeta('lastFullOut'), ok=fullOutOk(store,now);   // 20.12 (round 2, U-01)
     out.push({key:'fullout',name:'עותק מלא מחוץ לשרת',max:48,ran:at||null,ok,okAt:at||null,note:ok?'יצא, מוצפן':at?'העותק האחרון ישן מ-48 שעות. לבדוק את הגיבוי במייל בהגדרות':'עוד לא יצא אף עותק. להפעיל "גיבוי יומי של הנתונים שלך" בהגדרות ← מיילים'})}
-  {const L=(M&&M.last)||{}, failed=Object.entries(L).filter(([k,v])=>v&&v.result==='failed'&&(now-new Date(v.at))/H<48).map(([k])=>k);
+  {const L=(M&&M.last)||{}, failed=Object.entries(L).filter(([k,v])=>v&&(v.result==='failed'||v.result==='domain')&&(now-new Date(v.at))/H<48).map(([k])=>k),
+      dom=Object.values(L).some(v=>v&&v.result==='domain'&&(now-new Date(v.at))/H<48);   // 21.12 (audit F03): Resend's test-only refusal, named
     const sent=Object.values(L).filter(v=>v&&v.result==='sent').map(v=>v.at).sort().pop()||null, wanted=MAIL_KINDS.some(k=>mailAllowed(store,k)), good=mailReady()&&!failed.length;
     out.push({key:'mail',name:'שליחת מיילים',max:48,off:!wanted,ran:Object.values(L).map(v=>v&&v.at).filter(Boolean).sort().pop()||null,ok:good,okAt:good?now.toISOString():null,
-      note:!mailReady()?(wanted?'לא מוגדר: אין RESEND_API_KEY':'לא מוגדר'):failed.length?`נכשל: ${failed.join(', ')}`:sent?'נשלח':'עוד לא נשלח מייל'})}
+      note:!mailReady()?(wanted?'לא מוגדר: אין RESEND_API_KEY':'לא מוגדר'):failed.length?`נכשל: ${failed.join(', ')}${dom?'. Resend שולח מהכתובת הניסיונית רק לכתובת של חשבון Resend עצמו: צריך לאמת דומיין ב-resend.com/domains ולהגדיר עליו MAIL_FROM':''}`:sent?'נשלח':'עוד לא נשלח מייל'})}
   // 30.10: partners and admins who chose e-mails (or admins who get the site's alerts), while the sender is Resend's test
   // address (it sends to the account's owner only)
   {const P=(()=>{try{return store.users().filter(u=>u.role!=='owner'&&kindsOf(u).some(k=>mailAllowedFor(store,u,k)))}catch(e){return []}})();

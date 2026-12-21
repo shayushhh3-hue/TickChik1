@@ -3,7 +3,7 @@
 // and a gap the page found between two of its own views (the page's self-check). One message per problem: the same
 // problem again within 12 hours is not sent again, and when it is gone the next one is a new problem.
 import {anyOpen, ilParts} from '../shared/market.js';
-import {sendAllowed, wrapHtml, esc} from './mail.js';
+import {sendAllowedR, wrapHtml, esc} from './mail.js';
 import {healthProblems} from './health.js';
 
 const H=36e5;
@@ -40,8 +40,10 @@ export async function pxWatchTask(store,{now=new Date(),log=()=>{}}={}){
   if(!send.length){log(`price watch: ${probs.length?probs.length+' open, already told':'all fine'}`);return {sent:0,open:probs.length}}
   const url=process.env.SITE_URL||'', text=send.map(p=>'• '+p.text).join('\n')+`\n\n${url?'באתר: '+url+' (סקירה ← "המחירים עדכניים?"; הגדרות ← בריאות המערכת)\n':''}הודעה אוטומטית מתיק צ׳יק. אפשר לכבות אותה בהגדרות ← מיילים.`;
   const html=wrapHtml('משהו לא מתעדכן',`<ul style="padding-inline-start:18px;margin:6px 0">${send.map(p=>`<li style="margin:6px 0">${esc(p.text)}</li>`).join('')}</ul>${url?`<p><a href="${esc(url)}">לאתר</a> · בסקירה: "המחירים עדכניים?", ובהגדרות: מקורות המחירים.</p>`:''}<p style="color:#64748b;font-size:13px">הודעה אוטומטית. אפשר לכבות אותה בהגדרות ← מיילים.</p>`);
-  const ok=await sendAllowed(store,'pxalert',{subject:`תיק צ׳יק – ${send.length===1?'משהו לא מתעדכן':send.length+' דברים לא מתעדכנים'}`,text,html},log);
-  log(`price watch: ${send.length} to tell, ${ok?'sent':'not sent'}`); return {sent:ok?send.length:0,open:probs.length};
+  const r=await sendAllowedR(store,'pxalert',{subject:`תיק צ׳יק – ${send.length===1?'משהו לא מתעדכן':send.length+' דברים לא מתעדכנים'}`,text,html},log), ok=r.ok;
+  // 21.12 (audit F03): a message that was tried and failed is not "told": the problems stay unsent, for the next round
+  if(r.result==='failed'){const st2={...state,sent:{...state.sent}}; for(const p of send)delete st2.sent[p.key]; store.setDoc('system/pxwatch',{...st2,checkedAt:now.toISOString(),open:probs.map(p=>p.key)},{silent:true})}
+  log(`price watch: ${send.length} to tell, ${ok?'sent':'not sent ('+r.result+')'}`); return {sent:ok?send.length:0,open:probs.length};
 }
 // the page's self-check, as the owner's page reports it: the names of the views and the amounts, kept for the watch
 export function selfCheckNote(store,body,now=new Date()){

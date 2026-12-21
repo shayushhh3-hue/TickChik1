@@ -5,22 +5,38 @@ import {bump} from './admin/counter.js';
 import nodemailer from 'nodemailer';
 const opt=(n,d='')=>process.env[n]||d, log=(...a)=>console.log(new Date().toISOString().slice(11,19),...a);
 
-export async function sendMail({subject,text,html,attachments=[],to:toOver=null}){
+// 21.12 (audit F03: "מיילים לא נשלחים"): the log of 20-21.12 shows why: Resend answers 403 "You can only send testing
+// emails to your own email address", its test sender (onboarding@resend.dev) reaches the Resend account's own address
+// only. That is the owner's to fix (a verified domain at resend.com/domains and MAIL_FROM on it). Here the answer says
+// so: sendMailR gives {ok, reason} with reason 'domain' for that refusal, so the page and the health check name it
+// instead of a bare "failed"; a network error, a 429 or a 5xx is tried once more, a refusal (4xx) is not.
+const RETRY_MS=()=>+opt('MAIL_RETRY_MS','3000');
+const isTestOnly=(st,body)=>st===403&&/testing emails|verify a domain/i.test(body||'');
+export async function sendMailR({subject,text,html,attachments=[],to:toOver=null}){
   // Railway blocks outgoing SMTP on most plans, so the first choice is Resend's HTTPS API (RESEND_API_KEY, MAIL_TO)
   if(opt('RESEND_API_KEY')){
-    const to=(toOver?[].concat(toOver):opt('MAIL_TO').split(',')).map(s=>String(s).trim()).filter(Boolean); if(!to.length){log('mail: MAIL_TO is empty');return false}
-    const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{authorization:'Bearer '+opt('RESEND_API_KEY'),'content-type':'application/json'},
-      body:JSON.stringify({from:opt('MAIL_FROM','תיק צ׳יק <onboarding@resend.dev>'),to,subject,text,html,attachments:attachments.map(a=>({filename:a.filename,content:Buffer.from(a.content).toString('base64')}))})});
-    if(!r.ok){log('mail failed:',r.status,(await r.text()).slice(0,200)); bump('mail','fail'); return false}
-    log(`mail sent to ${to.length} recipient(s)`); bump('mail','sent',to.length); return true;
+    const to=(toOver?[].concat(toOver):opt('MAIL_TO').split(',')).map(s=>String(s).trim()).filter(Boolean); if(!to.length){log('mail: MAIL_TO is empty');return {ok:false,reason:'not_ready'}}
+    const body=JSON.stringify({from:opt('MAIL_FROM','תיק צ׳יק <onboarding@resend.dev>'),to,subject,text,html,attachments:attachments.map(a=>({filename:a.filename,content:Buffer.from(a.content).toString('base64')}))});
+    let st=0, msg='';
+    for(let i=0;i<2;i++){
+      if(i)await new Promise(r=>setTimeout(r,RETRY_MS()));
+      try{const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{authorization:'Bearer '+opt('RESEND_API_KEY'),'content-type':'application/json'},body});
+        if(r.ok){log(`mail sent to ${to.length} recipient(s)${i?' (second try)':''}`); bump('mail','sent',to.length); return {ok:true,reason:'sent'}}
+        st=r.status; msg=(await r.text()).slice(0,200)}
+      catch(e){st=0; msg=String(e&&e.message||e).slice(0,200)}
+      if(st&&st<500&&st!==429)break}
+    bump('mail','fail');
+    if(isTestOnly(st,msg)){log('mail failed: 403, Resend sends from its test address only to the account\'s own address: a verified domain and MAIL_FROM on it are needed'); return {ok:false,reason:'domain'}}
+    log('mail failed:',st||'network',msg); return {ok:false,reason:'failed'};
   }
   const user=opt('MAIL_USER'), pass=opt('MAIL_PASS'), to=toOver?[].concat(toOver).join(','):opt('MAIL_TO',user);
-  if(!user||!pass){log(`mail not sent (${String(text||'').length} characters): no RESEND_API_KEY or MAIL_USER/MAIL_PASS`);return false}
+  if(!user||!pass){log(`mail not sent (${String(text||'').length} characters): no RESEND_API_KEY or MAIL_USER/MAIL_PASS`);return {ok:false,reason:'not_ready'}}
   const tr=nodemailer.createTransport({host:opt('MAIL_HOST','smtp.gmail.com'),port:+opt('MAIL_PORT','465'),secure:opt('MAIL_PORT','465')==='465',auth:{user,pass}});
   await tr.sendMail({from:`"תיק צ׳יק" <${user}>`,to,subject,text,html,attachments});
   log('mail sent'); bump('mail','sent');
-  return true;
+  return {ok:true,reason:'sent'};
 }
+export async function sendMail(m){return (await sendMailR(m)).ok}
 export const mailReady=()=>!!(opt('RESEND_API_KEY')||(opt('MAIL_USER')&&opt('MAIL_PASS')));
 // Automatic e-mails need the owner's consent, per kind, in the page's settings (S.mail: morning, reports, backup). Each
 // kind is off until switched on there (stage 7: no automatic summaries without consent and settings).
@@ -48,16 +64,19 @@ export function mailNoteFor(store,user,kind,result){if(!user||user.role==='owner
 // the house's test address of Resend sends only to the Resend account's own address: a partner's mail needs a domain of one's own
 export const mailFromOwnDomain=()=>!opt('RESEND_API_KEY')||!/resend\.dev/i.test(opt('MAIL_FROM','onboarding@resend.dev'));
 // send only what the owner allowed; the result is noted either way
-export async function sendAllowed(store,kind,msg,log=()=>{},user=null){
+// 21.12: sendAllowedR also says what happened ({ok, result}: sent, off, not_ready, failed or domain), so that a caller
+// can tell a message that was not wanted from one that failed (livealert keeps a failed one for another try)
+export async function sendAllowed(...a){return (await sendAllowedR(...a)).ok}
+export async function sendAllowedR(store,kind,msg,log=()=>{},user=null){
   if(user&&user.role!=='owner'){
-    if(!mailAllowedFor(store,user,kind)){mailNoteFor(store,user,kind,'off'); return false}
-    if(!mailReady()||!user.email){mailNoteFor(store,user,kind,'not_ready'); return false}
-    let ok=false; try{ok=await sendMail({...msg,to:[user.email]})}catch(e){log(`mail (${kind}, partner) failed:`,e.message)}
-    mailNoteFor(store,user,kind,ok?'sent':mailFromOwnDomain()?'failed':'domain'); return ok}
-  let ok=false;
+    if(!mailAllowedFor(store,user,kind)){mailNoteFor(store,user,kind,'off'); return {ok:false,result:'off'}}
+    if(!mailReady()||!user.email){mailNoteFor(store,user,kind,'not_ready'); return {ok:false,result:'not_ready'}}
+    let r={ok:false,reason:'failed'}; try{r=await sendMailR({...msg,to:[user.email]})}catch(e){log(`mail (${kind}, partner) failed:`,e.message)}
+    const res=r.ok?'sent':(r.reason==='domain'||!mailFromOwnDomain())?'domain':'failed'; mailNoteFor(store,user,kind,res); return {ok:r.ok,result:res}}
+  let ok=false, result='off';
   if(!mailAllowed(store,kind)){log(`mail (${kind}): off in the settings, not sent`); mailNote(store,kind,'off')}
-  else if(!mailReady()){log(`mail (${kind}): sending is not set up`); mailNote(store,kind,'not_ready')}
-  else{try{ok=await sendMail(msg)}catch(e){log(`mail (${kind}) failed:`,e.message)} mailNote(store,kind,ok?'sent':'failed')}
+  else if(!mailReady()){log(`mail (${kind}): sending is not set up`); result='not_ready'; mailNote(store,kind,'not_ready')}
+  else{let r={ok:false,reason:'failed'}; try{r=await sendMailR(msg)}catch(e){log(`mail (${kind}) failed:`,e.message)} ok=r.ok; result=ok?'sent':r.reason==='domain'?'domain':'failed'; mailNote(store,kind,result)}
   // the admins manage the site with the owner: the mail that says something on the site stopped updating (pxalert) goes
   // to each admin who switched it on in their own settings, whatever the owner chose, a message of their own, so that one
   // address that fails never stops the owner's; only from a sending domain of one's own (Resend's test address sends to
@@ -67,8 +86,8 @@ export async function sendAllowed(store,kind,msg,log=()=>{},user=null){
     if(!mailAllowedFor(store,u,kind)){mailNoteFor(store,u,kind,'off'); continue}
     if(!mailReady()){mailNoteFor(store,u,kind,'not_ready'); continue}
     if(!mailFromOwnDomain()){mailNoteFor(store,u,kind,'domain'); continue}
-    let ok2=false; try{ok2=await sendMail({...msg,to:[u.email]})}catch(e){log(`mail (${kind}, admin) failed:`,e.message)} mailNoteFor(store,u,kind,ok2?'sent':'failed')}}
-  return ok;
+    let r2={ok:false,reason:'failed'}; try{r2=await sendMailR({...msg,to:[u.email]})}catch(e){log(`mail (${kind}, admin) failed:`,e.message)} mailNoteFor(store,u,kind,r2.ok?'sent':r2.reason==='domain'?'domain':'failed')}}
+  return {ok,result};
 }
 export const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 export function wrapHtml(title,bodyHtml){
