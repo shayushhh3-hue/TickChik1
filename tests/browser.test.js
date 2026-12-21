@@ -6099,3 +6099,52 @@ test('20.12 the community on a phone: joining with a nickname, a thesis with its
     const bad=await pg.evaluate(()=>({wide:document.documentElement.scrollWidth-innerWidth,small:[...document.querySelectorAll('#cmuBox button,#cmuBox summary')].filter(e=>e.offsetParent).map(e=>[e.className,e.getBoundingClientRect()]).filter(x=>x[1].height<43.5||x[1].width<43.5).map(x=>x[0])})); assert.deepEqual(bad,{wide:0,small:[]}); assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close()}
 });
+
+// 21.12 (the audit, stage 1): the calendar and the rankings without the nightly run's raw status (F06); the comparison of
+// two Israeli funds with the exchange's own facts, and no row of "אין נתון" ×2 (F07); an article that could not be read
+// stops spinning (F01); F08: the total is drawn once even when the plan, the settings, the history and the daily points come
+// late (this did not reproduce the audit's jump: the old code passes it too; kept as a guard, the finding stays open)
+test('21.12 stage 1: no debug block for the owner, the Israeli funds compared with their facts, the reading that ends, one total on load',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const F1={id:'5129283',name:'הראל מחקה נאסד"ק 100',px:367.77,prev:365.1,chg:0.73,date:'2026-10-19',src:'מאיה',series:{d:['2026-10-14','2026-10-15','2026-10-16','2026-10-19'],c:[360,362.5,365.1,367.77]}};
+  const F2={...F1,id:'5130638',name:'הראל מחקה ת"א 90',px:250,prev:249,series:{d:F1.series.d,c:[240,245,249,250]}};
+  const X={'5129283':{kind:'fund',id:5129283,types:['קרן פתוחה','קרן מחקה'],cls:['מניות בחו"ל','ארה"ב חשופת מט"ח'],exp:{share:'עד 120% מהשווי הנקי',ccy:'עד 200% מהשווי הנקי'},under:[{name:'NASDAQ 100 - NTR',w:100}]},
+    '5130638':{kind:'fund',id:5130638,types:['קרן פתוחה','קרן מחקה'],cls:['מניות בארץ'],exp:{share:'עד 120% מהשווי הנקי',ccy:'0%'},under:[{name:'ת"א-90',w:100}]}};
+  const route=(r,u)=>{for(const F of [F1,F2])if(u.includes('/api/ilfund?id='+F.id)){r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(F)});return true}
+    const m=/\/api\/ilx\?k=([^&]+)/.exec(u); if(m){r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(X[decodeURIComponent(m[1])]||{kind:''})}); return true} return false};
+  const {ctx,pg}=await open(390,{route});
+  // F08: every total the page drew from the first, recorded by an observer set before the page's own code ran
+  // (asserted below, on a fresh load)
+  // F06: the owner, on the calendar and the rankings: no raw status
+  await tab(pg,'calendar'); await pg.waitForTimeout(800);
+  assert.equal(await pg.evaluate(()=>document.querySelectorAll('.rsStatus').length),0);
+  assert.doesNotMatch(await pg.evaluate(()=>document.body.innerText),/לבעל האתר: הריצה|X_BEARER_TOKEN|השגיאה הראשונה/);
+  // F07: two Israeli funds side by side
+  await pg.evaluate(()=>localStorage.setItem('tr_cmp',JSON.stringify({syms:['5129283','5130638'],rng:'1y'}))); await pg.reload(); await pg.waitForFunction(()=>/[₪$][\d•]/.test(document.getElementById('kTotal')?.textContent||''),null,{timeout:60000});
+  await tab(pg,'search'); await pg.waitForTimeout(300); await pg.evaluate(()=>document.querySelector('[data-pane="search"] .subtabs [data-tab="compare"]').click()); await pg.waitForFunction(()=>/סוג הקרן/.test(document.getElementById('cmpBox')?.textContent||''),null,{timeout:15000});
+  const c=await pg.evaluate(()=>{const T=document.querySelector('#cmpBox .cmp-t'), rows={}; for(const tr of T.querySelectorAll('tbody tr:not(.g)')){const th=tr.querySelector('th span'); if(th)rows[th.textContent]=[...tr.querySelectorAll('td')].map(td=>td.textContent.trim())}
+    return {rows,all:document.getElementById('cmpBox').textContent.replace(/\s+/g,' ')}});
+  assert.deepEqual(c.rows['נכס מעקב'],['NASDAQ 100 - NTR','ת"א-90']); assert.deepEqual(c.rows['חשיפה למט״ח'],['עד 200% מהשווי הנקי','0%']); assert.match(c.rows['סיווג'][0],/מניות בחו"ל/);
+  for(const k of ['52 שבועות','שווי שוק','בטא','תשואת דיבידנד'])assert.ok(!c.rows[k],k+': a row no fund has a figure for is left out');
+  assert.match(c.all,/דמי הניהול לא מגיעים לאתר/);
+  // F01: a reading that ended without a result for this article: no spinner, a line that says so
+  const r=await pg.evaluate(()=>{const id='abcdefabcdef', X=window.__nxrn; X.set(id,'done'); const a=X.pend([id]); X.set(id,'done',61e3); const b=X.pend([id]); X.set(id,'gone'); const g=X.pend([id]); X.set(id,null); return {a,b,g}});
+  assert.match(r.a,/nx-spin/,'just asked: still on its way'); assert.doesNotMatch(r.b,/nx-spin/,'a minute without a reading: no spinner'); assert.match(r.b,/לא הצלחנו לקרוא/); assert.doesNotMatch(r.g,/nx-spin/);
+  assert.deepEqual(pg.errs,[]); await ctx.close();
+  // F08: a fresh load; the plan, the settings, the history and the daily points answer late: the total is drawn once
+  {const ctx2=await browser.newContext({viewport:{width:390,height:844},locale:'he-IL',timezoneId:'Asia/Jerusalem'});
+    await ctx2.addInitScript(()=>{try{localStorage.setItem('tr_prof_later',new Date().toISOString());localStorage.setItem('tr_bot_tip','x');localStorage.setItem('tr_home','bento')}catch(e){}
+      window.__tot=[]; new MutationObserver(()=>{const e=document.getElementById('kTotal'); const v=e&&e.textContent.trim(); if(v&&/\d/.test(v)&&window.__tot[window.__tot.length-1]!==v)window.__tot.push(v)}).observe(document,{subtree:true,childList:true,characterData:true})});
+    const isPlan=p=>/(^|\/)(plan|settings|history|daily)(\/main)?$/.test(p);
+    await ctx2.route('**/*',async r=>{const u=r.request().url(); if(!u.startsWith(U)){r.abort(); return}
+      if(u.includes('/api/prices')){r.fulfill({status:200,contentType:'application/json',body:'{"ok":true,"cached":true}'}); return}
+      if(u.includes('/api/db/docs?')){const res=await r.fetch(), j=await res.json(); for(const k of Object.keys((j&&j.docs)||{}))if(isPlan(k))delete j.docs[k]; r.fulfill({response:res,body:JSON.stringify(j)}); return}
+      const m=/\/api\/db\/doc\?path=([^&]+)/.exec(u); if(m&&isPlan(decodeURIComponent(m[1]))&&r.request().method()==='GET'){await new Promise(z=>setTimeout(z,1500)); r.continue(); return}
+      r.continue()});
+    const pg2=await ctx2.newPage(); await pg2.goto(U); await pg2.waitForSelector('#tcLogin');
+    await pg2.fill('#tcEmail','owner@example.com'); await pg2.fill('#tcPass','owner-pass-123'); await pg2.click('#tcLogin button');
+    await pg2.waitForFunction(()=>/[₪$][\d•]/.test(document.getElementById('kTotal')?.textContent||''),null,{timeout:60000}); await pg2.waitForTimeout(3000);
+    const tot=await pg2.evaluate(()=>window.__tot.filter(v=>/[₪$][\d•]/.test(v)));
+    assert.equal(tot.length,1,'one total from the first: '+JSON.stringify(tot));
+    await ctx2.close()}
+});
