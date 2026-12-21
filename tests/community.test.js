@@ -4,7 +4,9 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import {Store} from '../server/store.js';
-import {legReturn, measure, isHit, communityTask, communitySchema, benchOf, calib, qPoints, qClose, quarterOf, liquid, jumpy, _setCaps, QUIET, guessDay, guessRet, PROVEN} from '../server/community.js';
+import {legReturn, measure, isHit, communityTask, communitySchema, benchOf, calib, qPoints, qClose, quarterOf, liquid, jumpy, _setCaps, QUIET, QUIET_N, guessDay, guessRet, PROVEN, SYS_ROOMS, ilAt, afterQuiet} from '../server/community.js';
+import {pathsOf} from '../server/pulse.js';
+import {ilParts} from '../shared/market.js';
 
 const near=(a,b,m)=>assert.ok(Math.abs(a-b)<1e-9,`${m||''} ${a} ≠ ${b}`);
 const D=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
@@ -27,6 +29,9 @@ test('a thesis is a hit against its index; an index by its own move', ()=>{
 async function site(run){
   const {createApp}=await import('../server/index.js'); const store=new Store(':memory:'), mk=(n,role)=>store.addUser({email:n+'@example.com',password:n+'-pass-12345',role});
   const U={owner:mk('owner','owner'),a:mk('anna','friend'),b:mk('beni','friend'),c:mk('carl','friend'),d:mk('dora','friend')};
+  // 21.12: the site's quiet hours (on from midnight to 9:00 unless set) would hold the notices by the clock the tests run at; off here,
+  // and tried on their own below
+  for(const u of Object.values(U))store.setDoc(pathsOf(u).settings,{pulse:{quiet:{on:false}}});
   const app=createApp({store,siteDir:new URL('../site',import.meta.url).pathname,jobs:false}); let px=182.4, down=false;
   app.locals.cmChart=async t=>{if(down)throw new Error('HTTP 500'); return t==='^GSPC'?{px:6000,prev:5990,prevDate:D(-1),closeDate:D(0),ccy:'USD',time:Date.now()}:{px,prev:180,prevDate:D(-1),closeDate:D(0),ccy:'USD',time:Date.now()}}; app.locals.cmQuote=app.locals.cmChart; app.locals.cmBars=async()=>[];
   const srv=http.createServer(app); await new Promise(r=>srv.listen(0,r)); const base='http://127.0.0.1:'+srv.address().port+'/api/';
@@ -105,7 +110,7 @@ test('the profile shows no followers; a thesis has a confidence, closes with wha
 }));
 
 test('the quiet settings: quiet from the first moment, and a switch that is off stops its notices', ()=>site(async({call,join})=>{
-  assert.deepEqual((await call('a','GET','prefs')).j.prefs,QUIET,'the defaults, before joining'); assert.equal(QUIET.general,false); assert.equal(QUIET.digest,true);
+  assert.deepEqual((await call('a','GET','prefs')).j.prefs,{...QUIET,...QUIET_N},'the defaults, before joining'); assert.equal(QUIET.general,false); assert.equal(QUIET.digest,true);
   await join('a','Anna'); await join('b','Beni'); assert.equal((await call('a','PUT','prefs',{dm:false,general:true,bogus:true})).j.prefs.dm,false);
   const pr=(await call('a','GET','prefs')).j.prefs; assert.equal(pr.general,true); assert.ok(!('bogus' in pr));
   await call('b','POST','mark',{kind:'follow',target:'Anna'}); assert.equal((await call('a','GET','notes')).j.notes.length,0,'a follow is under the personal switch, which is off');
@@ -221,4 +226,36 @@ test('the tags: "משקיע מוכח" by measured results over time only, a lice
   assert.equal((await call('a','GET','user?h=Beni')).j.user.dna,null,'not without the person\'s choice'); await call('b','PUT','me',{bio:'',style:'value',dna:true});
   u=(await call('a','GET','user?h=Beni')).j.user; assert.equal(u.dna,'משולב: קרנות ומניות · ממוקד'); assert.ok(!/SPY|NVDA|AAPL|5130638|\b9\b/.test(JSON.stringify(u)),'no security, no amount');
   assert.equal((await call('b','GET','me')).j.me.dna,true); await call('b','PUT','me',{bio:'',style:'value',dna:false}); assert.equal((await call('a','GET','user?h=Beni')).j.user.dna,null,'and off again');
+}));
+
+test('the corrected command: the rooms of the mockup with real members, the digest at one\'s own hour, the site\'s quiet hours, mentor and mentee', ()=>site(async({store,U,call,join})=>{
+  await join('a','Anna'); await join('b','Beni');
+  let j=(await call('a','GET','rooms')).j; assert.deepEqual(j.fixed.map(r=>r.name),SYS_ROOMS.map(x=>x[1])); assert.deepEqual(j.fixed.map(r=>r.name),['ערך לטווח ארוך','DCA בלי דרמה','מאקרו ישראל','דוחות בלייב']);
+  assert.ok(j.fixed.every(r=>r.size===0&&r.sys&&!r.priv&&r.next>=D(-1)&&r.next<=D(8)),'real members, from none; the next meeting within the week'); assert.equal(j.open.length,0,'not listed twice');
+  await call('a','POST','room/join',{id:'rs-macro'}); assert.equal((await call('b','GET','rooms')).j.fixed.find(r=>r.id==='rs-macro').size,1,'a real member');
+  assert.equal((await call('a','GET','rooms')).j.mine.length,0,'nor among one\'s own'); assert.equal((await call('a','GET','rooms')).j.fixed.find(r=>r.id==='rs-macro').role,'member');
+  // the digest at one's own hour
+  assert.equal((await call('a','PUT','prefs',{digestH:4})).j.prefs.digestH,8,'out of range is not taken'); assert.equal((await call('a','PUT','prefs',{digestH:6})).j.prefs.digestH,6); assert.equal((await call('a','GET','prefs')).j.prefs.digestH,6,'kept');
+  assert.equal(ilAt('2026-12-21',6,1).toISOString(),'2026-12-21T04:01:00.000Z','winter'); assert.equal(ilAt('2026-07-01',8).toISOString(),'2026-07-01T05:00:00.000Z','summer');
+  const pq={quiet:{on:true,from:'00:00',to:'09:00'}}; assert.equal(afterQuiet(pq,new Date('2026-12-21T22:50:00Z')).toISOString(),'2026-12-22T07:00:00.000Z','a notice of the night waits for 9:00');
+  assert.equal(afterQuiet(pq,new Date('2026-12-21T12:00:00Z')).toISOString(),'2026-12-21T12:00:00.000Z','in the day it comes at once'); assert.equal(+afterQuiet({quiet:{on:false,from:'00:00',to:'09:00'}},new Date('2026-12-21T22:50:00Z')),Date.parse('2026-12-21T22:50:00Z'),'off');
+  // mentor and mentee: only with "משקיע מוכח"; the request follows and carries the DNA alone
+  await call('a','PUT','me',{bio:'ערך, לאט',style:'value'}); assert.equal((await call('a','PUT','me',{mentor:'offer'})).s,403,'not without the tag');
+  for(let i=0;i<10;i++)store.db.prepare("insert into cm_posts(id,uid,kind,title,sym,skey,sent,hz,holds,at,px,bsym,due,status,t_state,t_ex,t_day,conf) values(?,?,'thesis','t','MSFT','MSFT','bull',30,0,?,1,'IDX:SPX',?,'live',?,.02,?,75)").run('pm'+i,U.a.id,'2026-01-01T00:00:00Z',`2026-0${1+Math.floor(i/3)}-1${i%3}`,i<8?'hit':'miss',`2026-0${1+Math.floor(i/3)}-1${i%3}`);
+  assert.equal((await call('a','PUT','me',{mentor:'offer'})).s,200); const A=(await call('b','GET','user?h=Anna')).j.user; assert.equal(A.mentor,'offer'); assert.equal(A.bio,'ערך, לאט','the rest of the profile kept'); assert.equal(A.style,'value');
+  assert.deepEqual((await call('b','GET','mentors')).j.mentors.map(x=>x.handle),['Anna']); assert.equal((await call('a','POST','mentor',{h:'Beni'})).s,404,'only who offers');
+  store.setDoc(`data/users/${U.b.id}/portfolio`,{positions:[{sym:'SPY',qty:3},{sym:'NVDA',qty:2},{sym:'AAPL',qty:1}],cash:[]}); _setCaps({SPY:{k:'E',cap:0},NVDA:{k:'S',cap:5e6},AAPL:{k:'S',cap:4e6}});
+  assert.equal((await call('b','POST','mentor',{h:'Anna'})).s,200); assert.equal((await call('b','POST','mentor',{h:'Anna'})).s,409,'once a month');
+  assert.equal((await call('b','GET','user?h=Anna')).j.user.following,true,'asking follows the mentor');
+  const N=(await call('a','GET','notes')).j.notes.find(n=>n.kind==='mentor'); assert.equal(N.from,'Beni'); assert.ok(N.dna,'the portfolio\'s DNA'); assert.ok(!/SPY|NVDA|AAPL|"qty"/.test(JSON.stringify(N)),'no security, no amount');
+  await call('a','PUT','prefs',{dm:false}); await call('c','PUT','me',{handle:'Carl',agree:true}); assert.equal((await call('c','POST','mentor',{h:'Anna'})).s,200);
+  assert.equal((await call('a','GET','notes')).j.notes.filter(n=>n.kind==='mentor').length,1,'its switch (a personal message) off: no new notice');
+  // the quiet hours are the site's own (one setting): a notice in them waits for their end; the bell is silent meanwhile
+  const hm=t=>{const P=ilParts(new Date(t)); return String(P.h).padStart(2,'0')+':'+String(P.min).padStart(2,'0')};
+  store.setDoc(`data/users/${U.b.id}/settings`,{pulse:{quiet:{on:true,from:hm(Date.now()-36e5),to:hm(Date.now()+2*36e5)}}});
+  await call('a','POST','mark',{kind:'follow',target:'Beni'}); assert.equal((await call('b','GET','notes')).j.notes.filter(n=>n.kind==='follow').length,0,'nothing in the quiet hours');
+  const me=(await call('b','GET','me')).j; assert.equal(me.quiet,true); assert.equal(me.unread,0); assert.equal(me.dms,0);
+  const at=store.db.prepare("select at from cm_notes where uid=? and kind='follow'").get(U.b.id).at; assert.ok(Date.parse(at)>Date.now()+36e5,'it waits for the end of the quiet hours');
+  store.db.prepare("update cm_notes set at=? where uid=? and kind='follow'").run(new Date(Date.now()-1000).toISOString(),U.b.id); store.setDoc(`data/users/${U.b.id}/settings`,{pulse:{quiet:{on:false}}});
+  assert.equal((await call('b','GET','notes')).j.notes.filter(n=>n.kind==='follow').length,1,'and then comes');
 }));

@@ -7,7 +7,7 @@ import {randomBytes} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {pathsOf} from './pulse.js';
+import {pathsOf, pulsePrefs, inQuiet} from './pulse.js';
 import {tick, usable} from './research.js';
 import {audit, can} from './admin/core.js';
 import {pullOff} from './health.js';
@@ -22,6 +22,11 @@ export const REPORTERS=3;     // this many different people reporting one person
 const IDX=new Set(['SPX','NDX','DJI','RUT','TA125','TA35','TA90']);
 // 21.12 (the owner's mockup of the community, eight screens): the quiet defaults, a room's size, the questions' securities
 export const QUIET={digest:true,mine:true,closing:true,replies:true,dm:true,general:false,week:true,month:true};
+// 21.12 (the corrected command, screen 7): the hour of the one daily digest is each person's (5:00 to 22:00, 8:00 unless chosen)
+export const QUIET_N={digestH:8};
+// 21.12 (the corrected command, screen 3): the rooms by investing style, as titled in the mockup; their members are real, from none
+export const SYS_ROOMS=[['rs-value','ערך לטווח ארוך','קונים חברות טובות בזול ומחכים.','value','0|20:30'],['rs-dca','DCA בלי דרמה','הפקדה קבועה, אפס פאניקה.','long','1|20:30'],
+  ['rs-macro','מאקרו ישראל','ריבית, שקל, תקציב, ומה זה עושה לתיק.','macro','2|20:30'],['rs-live','דוחות בלייב','קוראים דוח יחד ברגע שהוא יוצא.','','3|20:30']];
 export const ROOM_MAX=30, ROOM_OPEN_MAX=200, ROOM_DAYS=['א','ב','ג','ד','ה','ו','ש'];
 export const LIQ_CAP=10000;   // a share is liquid enough for a question from a market value of 10 billion (dollars, or shekels in Tel Aviv)
 export const SMALL_CAP=2000, JUMP=10;   // a security under 2 billion that moved 10% in a day is marked: an unusual move in a small stock
@@ -57,7 +62,8 @@ export function communitySchema(store){
     create table if not exists cm_gres(sym text not null, gday text not null, dret real, primary key(sym,gday));`);
   // columns added on 21.12 to tables that already exist: the confidence of a thesis, what its writer learned, its room; a notice's count
   const add=(t,c,d)=>{if(!store.db.prepare(`pragma table_info(${t})`).all().some(x=>x.name===c))store.db.exec(`alter table ${t} add column ${c} ${d}`)};
-  add('cm_posts','conf','integer'); add('cm_posts','learned','text'); add('cm_posts','learned_at','text'); add('cm_posts','room','text'); add('cm_notes','n','integer'); add('cm_notes','m','integer'); add('cm_profiles','adv','text'); add('cm_profiles','dna','integer');
+  add('cm_posts','conf','integer'); add('cm_posts','learned','text'); add('cm_posts','learned_at','text'); add('cm_posts','room','text'); add('cm_notes','n','integer'); add('cm_notes','m','integer'); add('cm_profiles','adv','text'); add('cm_profiles','dna','integer'); add('cm_profiles','mentor','text');
+  for(const [id,name,about,style,slot] of SYS_ROOMS)store.db.prepare("insert or ignore into cm_rooms(id,owner,name,about,style,priv,slot,at) values(?,'sys',?,?,?,0,?,?)").run(id,name,about,style,slot,'2026-12-21T00:00:00.000Z');
 }
 
 // ---- 21.12: the calibration: how close the confidence one gave is to how often one was right (pure) ----
@@ -94,7 +100,13 @@ export const liquid=sym=>sym.startsWith('IDX:')?IDX.has(sym.slice(4)):LIQ_ETF.ha
 // an unusual move in a small stock: a warning on the card, not a judgement (an unknown size counts as small)
 export const jumpy=(sym,chg)=>!sym.startsWith('IDX:')&&!LIQ_ETF.has(sym)&&chg!=null&&Math.abs(chg)>=JUMP&&(capOf(sym)||{cap:0}).cap<SMALL_CAP;
 export function prefsOf(store,uid){const r=store.db.prepare('select data from cm_prefs where uid=?').get(uid); let d={}; try{d=r?JSON.parse(r.data):{}}catch(e){}
-  return Object.fromEntries(Object.entries(QUIET).map(([k,v])=>[k,typeof d[k]==='boolean'?d[k]:v]))}
+  return {...Object.fromEntries(Object.entries(QUIET).map(([k,v])=>[k,typeof d[k]==='boolean'?d[k]:v])),digestH:Number.isInteger(d.digestH)&&d.digestH>=5&&d.digestH<=22?d.digestH:QUIET_N.digestH}}
+// a wall-clock time in Israel as an instant (the right offset in summer and in winter)
+export function ilAt(day,h,m=0){const t=`${day}T${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:00`; for(const o of ['+03:00','+02:00']){const d=new Date(Date.parse(t+o)); const P=ilParts(d); if(P.iso===day&&P.h===h)return d} return new Date(Date.parse(t+'+02:00'))}
+// the person's quiet hours are the site's own (settings → "חדשות והתראות", one setting for the alerts and the community): a notice
+// that comes in them waits for their end, and goes into the morning with the rest
+export const quietOf=(store,uid)=>{const u=store.userById(uid); return u?pulsePrefs(store.getDoc(pathsOf(u).settings).data||{}):null};
+export function afterQuiet(pr,at){if(!inQuiet(pr,at))return at; let t=+at; for(let i=0;i<100&&inQuiet(pr,new Date(t));i++)t+=15*60e3; for(let i=0;i<15&&!inQuiet(pr,new Date(t-60e3));i++)t-=60e3; return new Date(t)}
 
 // ---- the securities ----
 export const symKey=s=>String(s||'').replace(/^(TLV|IDX):/,'');
@@ -151,13 +163,13 @@ export async function communityTask(store,{now=new Date(),log=()=>{},bars=yahooB
     else if(+now-Date.parse(x.closes)>30*DAY)db.prepare("update cm_q set state='void' where id=?").run(x.id)}
   // 21.12: the daily guesses whose day is over: each against the close of its day; the day's own move is kept per security for
   // the anonymous summary. Each guesser's results wait for the morning: a notice of their own after the 8:00 digest
-  const told8=new Date(Date.parse(today+'T08:01:00+02:00')), byU=new Map(); let guessed=0;
+  const byU=new Map(); let guessed=0;
   for(const g of gs){const b=S[g.sym], r=b?guessRet(g,b,g.gday):null, e=b&&b.findIndex(x=>x.d===g.gday);
     if(r==null){if(+now-Date.parse(g.gday)>5*DAY)db.prepare("update cm_guess set state='void' where id=?").run(g.id); continue}
     const st=r===0?'void':(g.side==='up'?r>0:r<0)?'hit':'miss'; db.prepare('update cm_guess set state=?, ret=? where id=?').run(st,r,g.id); guessed++;
     if(e>0)db.prepare('insert or ignore into cm_gres(sym,gday,dret) values(?,?,?)').run(g.sym,g.gday,b[e].c/b[e-1].c-1);
     if(st!=='void'){const u=byU.get(g.uid)||{n:0,m:0}; u.m++; if(st==='hit')u.n++; byU.set(g.uid,u)}}
-  for(const [uid,u] of byU)note(store,uid,'guess',null,null,told8,u.n,u.m);
+  for(const [uid,u] of byU)note(store,uid,'guess',null,null,ilAt(today,prefsOf(store,uid).digestH,1),u.n,u.m);
   // the quiet notices of the night: one count of the day's theses on one's securities (and on the rest, for who asked), the
   // week's summary on Friday and the goal's check on the first of the month; each only for who left it on (cm_prefs)
   const P=ilParts(now), since=ago(+now,DAY), cnt=(sql,...a)=>db.prepare(sql).get(...a).n; let told=0;
@@ -170,9 +182,9 @@ export async function communityTask(store,{now=new Date(),log=()=>{},bars=yahooB
   return {read:Object.keys(S).length,open:open.length,closed,waiting}}
 
 // each notice under the switch that the quiet settings give it (a room's invitation has none: it waits for an answer)
-const NOTE_PREF={comment:'replies',reply:'replies',closed:'closing',qres:'closing',guess:'closing',dm:'dm',follow:'dm',digest:'mine',hot:'general',week:'week',month:'month'};
+const NOTE_PREF={comment:'replies',reply:'replies',closed:'closing',qres:'closing',guess:'closing',dm:'dm',follow:'dm',mentor:'dm',digest:'mine',hot:'general',week:'week',month:'month'};
 const note=(store,uid,kind,frm,post,now=new Date(),n=null,m=null)=>{if(uid===frm)return; const k=NOTE_PREF[kind]; if(k&&!prefsOf(store,uid)[k])return;
-  store.db.prepare('insert into cm_notes(uid,kind,frm,post,at,n,m) values(?,?,?,?,?,?,?)').run(uid,kind,frm,post,now.toISOString(),n,m)};
+  store.db.prepare('insert into cm_notes(uid,kind,frm,post,at,n,m) values(?,?,?,?,?,?,?)').run(uid,kind,frm,post,afterQuiet(quietOf(store,uid),now).toISOString(),n,m)};
 
 // ---- text: no control characters and no marks that turn the direction of what follows ----
 const clean=(s,n)=>String(s==null?'':s).normalize('NFC').replace(/[\u0000-\u0009\u000B-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g,' ').replace(/[ \u00A0]+/g,' ').replace(/ ?\n ?/g,'\n').replace(/\n{3,}/g,'\n\n').trim().slice(0,n);
@@ -212,7 +224,8 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
     const fund=L.filter(p=>/^\d+$/.test(symKey(p.sym))||(capOf(p.sym)||{}).k==='E').length/L.length;
     return [fund>=.6?'פסיבי, בעיקר קרנות מדד':fund<=.2?'בוחר מניות':'משולב: קרנות ומניות',L.length>=12?'מפוזר':L.length<=5?'ממוקד':'מאוזן'].join(' · ')};
   // the market one writes about most (three theses or more): a tag earned by writing, not chosen
-  const tagOf=uid=>{const L=q("select sym from cm_posts where uid=? and kind='thesis' and status<>'gone'",uid); if(L.length<3)return null; const c={};
+  // 21.12: the expertise tag only from theses that closed and were measured
+  const tagOf=uid=>{const L=q("select sym from cm_posts where uid=? and kind='thesis' and status<>'gone' and t_state in ('hit','miss')",uid); if(L.length<3)return null; const c={};
     for(const {sym} of L){const k=sym.startsWith('IDX:')?'idx':sym.startsWith('TLV:')?'tlv':'us'; c[k]=(c[k]||0)+1} const [k,n]=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];
     return n/L.length>=.5?{idx:'מדדים',tlv:'תל אביב',us:'ארה״ב'}[k]:null};
   // the mood of seven days: each person's last word on the security, counted once
@@ -235,12 +248,14 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
   const R='/api/community';
 
   // the bell: with the daily digest on, what came after this morning's 8:00 waits for tomorrow's (a message and an invitation do not)
-  const digestAt=now=>{const P=ilParts(now), d=P.h<8?ilDay(new Date(+now-DAY)):P.iso; return new Date(Date.parse(d+'T08:00:00+02:00')).toISOString()};
+  const digestAt=(now,H=8)=>{const P=ilParts(now), d=P.h<H?ilDay(new Date(+now-DAY)):P.iso; return ilAt(d,H).toISOString()};
   app.get(R+'/me',needUser,(req,res)=>{const me=req.user.id, f=prof(me), mod=isMod(req.user), pr=prefsOf(store,me);
-    const unread=pr.digest?one("select count(*) n from cm_notes where uid=? and seen=0 and (at<=? or kind in ('dm','invite'))",me,digestAt(new Date())).n:one('select count(*) n from cm_notes where uid=? and seen=0 and at<=?',me,new Date().toISOString()).n;
-    res.json({me:f?{...person(f.uid,f.uid),bio:f.bio,held:!!f.held,dna:!!f.dna}:null,unread,dms:one('select count(*) n from cm_dm where too=? and seen=0 and status=\'live\'',me).n,mod,...(mod?{modN:modList().length}:{})})});
+    const hush=inQuiet(quietOf(store,me)), unread=hush?0:pr.digest?one("select count(*) n from cm_notes where uid=? and seen=0 and (at<=? or kind in ('dm','invite'))",me,digestAt(new Date(),pr.digestH)).n:one('select count(*) n from cm_notes where uid=? and seen=0 and at<=?',me,new Date().toISOString()).n;
+    res.json({me:f?{...person(f.uid,f.uid),bio:f.bio,held:!!f.held,dna:!!f.dna,mentor:f.mentor||''}:null,unread,quiet:hush,dms:hush?0:one('select count(*) n from cm_dm where too=? and seen=0 and status=\'live\'',me).n,mod,...(mod?{modN:modList().length}:{})})});
   app.put(R+'/me',needUser,(req,res)=>{const b=req.body||{}, f=prof(req.user.id), bio=clean(b.bio,160), style=STYLES.includes(b.style)?b.style:'';
-    if(f){run('update cm_profiles set bio=?, style=?, dna=? where uid=?',bio,style,b.dna===true?1:typeof b.dna==='boolean'?0:f.dna||0,f.uid); return res.json({ok:true})}
+    if(f){const mt=b.mentor===undefined?f.mentor||'':['offer','seek',''].includes(b.mentor)?b.mentor:null; if(mt===null)return bad(res,'בחירה לא מוכרת.');
+      if(mt==='offer'&&f.mentor!=='offer'&&!recOf(f.uid).proven)return bad(res,'ללוות משקיע מתחיל אפשר עם התג ״משקיע מוכח״.',403,'not_proven');
+      run('update cm_profiles set bio=?, style=?, dna=?, mentor=? where uid=?',b.bio===undefined?f.bio:bio,b.style===undefined?f.style:style,b.dna===true?1:typeof b.dna==='boolean'?0:f.dna||0,mt,f.uid); return res.json({ok:true})}
     const h=String(b.handle||'').normalize('NFC').trim(), k=hkeyOf(h);
     if(b.agree!==true)return bad(res,'כדי להצטרף צריך לאשר את כללי הקהילה.');
     if(!/^[\u05D0-\u05EAA-Za-z0-9_]{3,20}$/.test(h)||k.length<3)return bad(res,'כינוי של 3 עד 20 תווים: אותיות, ספרות וקו תחתון.');
@@ -271,7 +286,7 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
     res.json({sym,mood:moodOf(symKey(sym)),...serOf(sym),posts:L.map(p=>view(p,me))})});
   app.get(R+'/user',needUser,(req,res)=>{const f=byHandle(req.query.h), me=req.user.id; if(!f)return bad(res,'אין משתמש בכינוי הזה.',404,'not_found');
     // 21.12 (the executive command): no number of followers, of anyone, anywhere
-    res.json({user:{...person(f.uid,me),bio:f.bio,at:f.at,tag:tagOf(f.uid),dna:f.dna?dnaOf(f.uid):null,dnaOn:f.uid===me?!!f.dna:undefined},
+    res.json({user:{...person(f.uid,me),bio:f.bio,at:f.at,tag:tagOf(f.uid),dna:f.dna?dnaOf(f.uid):null,dnaOn:f.uid===me?!!f.dna:undefined,mentor:f.mentor==='offer'&&recOf(f.uid).proven?'offer':f.uid===me?f.mentor||'':''},
       posts:posts('p.uid=:uid',{me,uid:f.uid},{limit:60}).map(p=>view(p,me))})});
   app.get(R+'/people',needUser,(req,res)=>{const k=hkeyOf(clean(req.query.q,20)); if(!k)return res.json({people:[]});
     res.json({people:q("select f.uid from cm_profiles f join users u on u.id=f.uid where instr(f.hkey,?)>0 and u.status<>'suspended' order by f.hkey limit 8",k).map(r=>person(r.uid,req.user.id))})});
@@ -351,7 +366,9 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
     const rows=[...by].map(([uid,L])=>{const h=L.filter(x=>x.t_state==='hit').length; return {uid,handle:(prof(uid)||{}).handle||'',closed:L.length,hits:h,hit:Math.round(h/L.length*100),cal:calib(L.map(x=>({conf:x.conf,hit:x.t_state==='hit'?1:0})),3).score}}).filter(r=>r.handle)
       .sort((a,b)=>b.hits-a.hits||(b.cal??-1)-(a.cal??-1)||a.closed-b.closed).map((r,i)=>({rank:i+1,...r}));
     const pub=r=>({rank:r.rank,handle:r.handle,closed:r.closed,hits:r.hits,hit:r.hit,cal:r.cal,mine:r.uid===me}), mine=rows.find(r=>r.uid===me);
-    res.json({q:qq,cur,from,to,rows:rows.slice(0,50).map(pub),me:mine?pub(mine):null})});
+    res.json({q:qq,cur,from,to,rows:rows.slice(0,50).map(pub),me:mine?pub(mine):null,
+      // 21.12 (the corrected command, screen 5): one's own theses whose day came, newest first, and how many are still open
+      my:posts("p.uid=:me and p.kind='thesis' and p.t_state in ('hit','miss','void')",{me},{limit:20,order:'p.due desc'}).map(p=>view(p,me)),open:one("select count(*) n from cm_posts where uid=? and kind='thesis' and status<>'gone' and t_state='open'",me).n})});
   // the morning card's community part: the day's theses on one's own securities and the mood on them. Counts only, of others
   app.get(R+'/morning',needUser,(req,res)=>{const me=req.user.id, S=mySyms(store,req.user); if(!S.length)return res.json({syms:0,theses:0,open:0,mood:[]});
     const inS=`skey in (${S.map(()=>'?')})`, c=(sql,...a)=>one(sql,...a).n, symOf=k=>(one('select sym from cm_posts where skey=? and sym is not null order by at desc limit 1',k)||{}).sym||k;
@@ -359,8 +376,8 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
       open:c(`select count(*) n from cm_posts where kind='thesis' and status='live' and room is null and t_state='open' and ${inS}`,...S),
       mood:S.map(k=>({k,...moodOf(k)})).filter(x=>x.bull!=null).sort((a,b)=>b.n-a.n).slice(0,3).map(x=>({sym:symOf(x.k),bull:x.bull,n:x.n}))})});
   // the quiet settings: one switch each, quiet from the first moment (QUIET)
-  app.get(R+'/prefs',needUser,(req,res)=>res.json({prefs:prefsOf(store,req.user.id),defaults:QUIET}));
-  app.put(R+'/prefs',needUser,(req,res)=>{const b=req.body||{}, cur=prefsOf(store,req.user.id); for(const k of Object.keys(QUIET))if(typeof b[k]==='boolean')cur[k]=b[k];
+  app.get(R+'/prefs',needUser,(req,res)=>res.json({prefs:prefsOf(store,req.user.id),defaults:{...QUIET,...QUIET_N}}));
+  app.put(R+'/prefs',needUser,(req,res)=>{const b=req.body||{}, cur=prefsOf(store,req.user.id); for(const k of Object.keys(QUIET))if(typeof b[k]==='boolean')cur[k]=b[k]; if(Number.isInteger(b.digestH)&&b.digestH>=5&&b.digestH<=22)cur.digestH=b.digestH;
     run('insert into cm_prefs(uid,data) values(?,?) on conflict(uid) do update set data=excluded.data',req.user.id,JSON.stringify(cur)); res.json({ok:true,prefs:cur})});
 
   // the questions: a yes-or-no question a week on each liquid security one holds or follows, and on the two main indices.
@@ -411,9 +428,13 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
   const roomOf=id=>one("select * from cm_rooms where id=? and status='live'",String(id||''));
   const roleIn=(room,uid)=>(one('select role from cm_members where room=? and uid=?',room,uid)||{}).role||null;
   const sizeOf=(room,all)=>one(`select count(*) n from cm_members where room=?${all?'':" and role<>'invited'"}`,room).n;
-  const rView=(r,me)=>{const [d,t]=r.slot.split('|'); return {id:r.id,name:r.name,about:r.about,style:r.style,priv:!!r.priv,day:+d,time:t,role:roleIn(r.id,me),size:sizeOf(r.id),max:r.priv?ROOM_MAX:ROOM_OPEN_MAX,owner:(prof(r.owner)||{}).handle||''}};
+  // the weekly meeting's next date (Israel's clock; on its day until an hour after it starts), and "active now": the meeting is on,
+  // or something was written in the room in the last hour
+  const nextMeet=(d,t,now=new Date())=>{const P=ilParts(now), [h,m]=t.split(':').map(Number); let a=(d-P.wd+7)%7; if(a===0&&P.h*60+P.min>=h*60+m+60)a=7; return {day:ilDay(new Date(+now+a*DAY)),on:a===0&&P.h*60+P.min>=h*60+m}};
+  const rView=(r,me)=>{const [d,t]=r.slot.split('|'), nx=nextMeet(+d,t); return {id:r.id,name:r.name,about:r.about,style:r.style,priv:!!r.priv,day:+d,time:t,next:nx.day,sys:r.owner==='sys',
+    live:nx.on||!!one("select 1 from cm_posts where room=? and status='live' and at>?",r.id,ago(Date.now(),36e5/1)),role:roleIn(r.id,me),size:sizeOf(r.id),max:r.priv?ROOM_MAX:ROOM_OPEN_MAX,owner:(prof(r.owner)||{}).handle||''}};
   app.get(R+'/rooms',needUser,(req,res)=>{const me=req.user.id, sel=role=>q(`select r.* from cm_rooms r join cm_members m on m.room=r.id where m.uid=? and m.role${role} and r.status='live' order by r.at`,me).map(r=>rView(r,me));
-    res.json({mine:sel("<>'invited'"),invites:sel("='invited'"),open:q("select * from cm_rooms where priv=0 and status='live' and id not in (select room from cm_members where uid=?) order by at desc limit 50",me).map(r=>rView(r,me))})});
+    res.json({fixed:SYS_ROOMS.map(x=>roomOf(x[0])).filter(Boolean).map(r=>rView(r,me)),mine:sel("<>'invited' and r.owner<>'sys'"),invites:sel("='invited'"),open:q("select * from cm_rooms where priv=0 and status='live' and owner<>'sys' and id not in (select room from cm_members where uid=?) order by at desc limit 50",me).map(r=>rView(r,me))})});
   app.get(R+'/room',needUser,(req,res)=>{const me=req.user.id, r=roomOf(req.query.id); if(!r||r.priv&&!roleIn(r.id,me))return bad(res,'החדר לא נמצא.',404,'not_found'); const v=rView(r,me), inn=!!v.role&&v.role!=='invited';
     res.json({room:v,members:inn?q("select f.handle from cm_members m join cm_profiles f on f.uid=m.uid where m.room=? and m.role<>'invited' order by m.at",r.id).map(x=>x.handle):[],posts:inn?posts('p.room=:room',{me,room:r.id},{limit:60}).map(p=>view(p,me)):[]})});
   app.post(R+'/room',needUser,needProfile,(req,res)=>{const b=req.body||{}, me=req.user.id, name=clean(b.name,40).replace(/\n/g,' '), about=clean(b.about,200), day=Number(b.day), time=String(b.time||'');
@@ -453,7 +474,16 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
     if(on){run("insert or ignore into cm_marks(uid,kind,target,at) values(?,'block',?,?)",me,f.uid,new Date().toISOString()); run("delete from cm_marks where kind='follow' and ((uid=? and target=?) or (uid=? and target=?))",me,f.uid,f.uid,me)}
     else run("delete from cm_marks where uid=? and kind='block' and target=?",me,f.uid); res.json({ok:true,on})});
 
+  // 21.12 (the corrected command, screen 6): mentor and mentee. Who has "משקיע מוכח" may offer a monthly accompaniment; anyone may
+  // ask one. Asking follows the mentor and tells them, with the asker's portfolio DNA (the anonymous clinic: no securities, no
+  // amounts); a personal conversation opens as always, once both follow each other
+  app.get(R+'/mentors',needUser,(req,res)=>{const me=req.user.id; res.json({mentors:q("select uid from cm_profiles where mentor='offer' and held=0 and uid<>?",me).filter(r=>!blocked(me,r.uid)&&recOf(r.uid).proven).slice(0,20).map(r=>person(r.uid,me))})});
+  app.post(R+'/mentor',needUser,needProfile,(req,res)=>{const me=req.user.id, f=byHandle((req.body||{}).h);
+    if(!f||f.uid===me||blocked(me,f.uid)||f.mentor!=='offer'||!recOf(f.uid).proven)return bad(res,'המשתמש הזה לא מציע ליווי כרגע.',404,'not_found');
+    if(one("select 1 from cm_notes where uid=? and kind='mentor' and frm=? and at>?",f.uid,me,ago(Date.now(),30*DAY)))return bad(res,'כבר ביקשת ליווי ממנו החודש.',409,'exists');
+    if(one("select count(*) n from cm_notes where kind='mentor' and frm=? and at>?",me,ago(Date.now(),7*DAY)).n>=3)return bad(res,'אפשר לבקש ליווי משלושה מנטורים בשבוע.',429,'rate_limited');
+    run("insert or ignore into cm_marks(uid,kind,target,at) values(?,'follow',?,?)",me,f.uid,new Date().toISOString()); note(store,f.uid,'mentor',me,null); res.json({ok:true})});
   app.get(R+'/notes',needUser,(req,res)=>{const nw=new Date().toISOString(), L=q('select * from cm_notes where uid=? and at<=? order by at desc, id desc limit 50',req.user.id,nw); run('update cm_notes set seen=1 where uid=? and at<=?',req.user.id,nw);
     res.json({notes:L.map(n=>{const x=n.post&&n.post[0]==='q'?one('select sym, name, state from cm_q where id=?',n.post):null, p=!x&&n.post&&n.post[0]==='p'&&one('select title, sym, t_state, t_ex, learned from cm_posts where id=?',n.post), r=n.post&&n.post[0]==='r'&&one('select name from cm_rooms where id=?',n.post);
-      return {kind:n.kind,at:n.at,fresh:!n.seen,n:n.n,m:n.m,from:n.frm?(prof(n.frm)||{}).handle||'':null,post:n.post,title:p?p.title:r?r.name:x?x.name:null,sym:p?p.sym:x?x.sym:null,state:p?p.t_state:x?x.state:null,ex:p&&p.t_ex,learned:p?!!p.learned:null}})})});
+      return {kind:n.kind,at:n.at,fresh:!n.seen,n:n.n,m:n.m,...(n.kind==='mentor'?{dna:dnaOf(n.frm)}:{}),from:n.frm?(prof(n.frm)||{}).handle||'':null,post:n.post,title:p?p.title:r?r.name:x?x.name:null,sym:p?p.sym:x?x.sym:null,state:p?p.t_state:x?x.state:null,ex:p&&p.t_ex,learned:p?!!p.learned:null}})})});
 }
