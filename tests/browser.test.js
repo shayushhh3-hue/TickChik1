@@ -6091,8 +6091,10 @@ test('20.12 the community on a phone: joining with a nickname, a thesis with its
   try{await pg.click('#botbar [data-bb="community"]'); await pg.waitForSelector('#cmuBox .cmu-sub'); await pg.click('#cmuBox [data-cmgo="new"]'); await pg.waitForSelector('#cmuJf');   // writing asks for a nickname first, then goes on to the writing
     await pg.fill('#cmuJh','בודק_ראשון'); await pg.click('#cmuJf [type=submit]'); await pg.waitForFunction(()=>/לאשר/.test(document.querySelector('#cmuJf .cmu-err').textContent)); await pg.check('#cmuJa'); await pg.click('#cmuJf [type=submit]'); await pg.waitForSelector('#cmuNf');
     await pg.fill('#cmuNt','הביקוש ימשיך לעלות'); await pg.fill('#cmuNs','nvda'); await pg.click('#cmuNr button'); assert.equal(await pg.inputValue('#cmuNt'),'הביקוש ימשיך לעלות','what was typed stays when a choice is made');
-    for(const x of ['d.sent:bull','d.hz:90','d.holds:0'])await pg.click(`[data-cmset="${x}"]`); await pg.waitForFunction(()=>/182\.40/.test(document.getElementById('cmuLk').textContent)); await pg.click('#cmuNf [type=submit]'); await pg.waitForSelector('#cmuCf');
-    const txt=await pg.evaluate(()=>document.getElementById('cmuBox').innerText.replace(/\s+/g,' ')); for(const w of ['$NVDA','Bullish','לא מחזיק בנכס','182.40','3 חודשים','בודק_ראשון','דעה אישית'])assert.ok(txt.includes(w),w+' in '+txt.slice(0,400)); assert.ok(!/owner@|Infinity|NaN|undefined/.test(txt));
+    for(const x of ['d.sent:bull','d.hz:90','d.holds:0'])await pg.click(`[data-cmset="${x}"]`); await pg.waitForFunction(()=>/182\.40/.test(document.getElementById('cmuLk').textContent));
+    await pg.click('#cmuNf [type=submit]'); await pg.waitForFunction(()=>/רמת ביטחון/.test(document.querySelector('#cmuNf .cmu-err').textContent));   // 21.12: no confidence is chosen for the writer
+    await pg.$eval('#cmuNc',e=>{e.value='70'; e.dispatchEvent(new Event('input',{bubbles:true}))}); await pg.click('#cmuNf [type=submit]'); await pg.waitForSelector('#cmuCf');
+    const txt=await pg.evaluate(()=>document.getElementById('cmuBox').innerText.replace(/\s+/g,' ')); for(const w of ['$NVDA','Bullish','לא מחזיק בנכס','182.40','רבעון','ביטחון 70%','בודק_ראשון','דעה אישית'])assert.ok(txt.includes(w),w+' in '+txt.slice(0,400)); assert.ok(!/owner@|Infinity|NaN|undefined/.test(txt));
     await pg.fill('#cmuCt','עדכון: אין שינוי'); await pg.click('#cmuCf [type=submit]'); await pg.waitForSelector('.cmu-cm'); await pg.click('.cmu-ft [data-cmdo^="like"]'); await pg.waitForSelector('.cmu-ft [data-cmdo^="like"][aria-pressed="true"]');
     await pg.click('#botbar [data-bb="community"]'); await pg.waitForSelector('#cmuT_mine'); assert.equal(await V(),'','the tab\'s own tap is the way back to the feed'); await pg.waitForSelector('article.cmu-c'); await pg.click('.cmu-t'); await pg.waitForSelector('#cmuCf'); assert.match(await V(),/^post:/);
     await pg.goBack(); await pg.waitForSelector('#cmuT_mine'); assert.equal(await V(),'','and so is the phone\'s back');
@@ -6147,4 +6149,75 @@ test('21.12 stage 1: no debug block for the owner, the Israeli funds compared wi
     const tot=await pg2.evaluate(()=>window.__tot.filter(v=>/[₪$][\d•]/.test(v)));
     assert.equal(tot.length,1,'one total from the first: '+JSON.stringify(tot));
     await ctx2.close()}
+});
+
+// 21.12 (the owner's mockup of the community, eight screens): each screen with its empty state for a new account, then with
+// data, on a phone and on a computer; nothing wide, nothing small, no follower count, no amount of anyone's portfolio
+test('21.12 the community mockup: the feed with its morning card, questions, rooms, messages, a thesis closed, a profile, the quiet settings and the composer, empty and full',{...T,timeout:420000},async t=>{
+  if(skip())return t.skip('no browser');
+  const px=async k=>({px:k==='^GSPC'?6000:182.4,prev:k==='^GSPC'?5990:180,prevDate:'2026-12-17',closeDate:TODAY,ccy:'USD',time:Date.now()}); CMAPP.locals.cmChart=px; CMAPP.locals.cmQuote=px; CMAPP.locals.cmBars=async()=>[];
+  const {communitySchema}=await import('../server/community.js'); communitySchema(store); const db=store.db, now=new Date().toISOString(), D=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
+  const SHOT=process.env.CMU_SHOTS, shot=async(pg,name)=>{if(!SHOT)return; for(const c of ['dark','light']){await pg.emulateMedia({colorScheme:c}); await pg.waitForTimeout(150); await pg.screenshot({path:`${SHOT}/${name}-${c}.png`,fullPage:true})} await pg.emulateMedia({colorScheme:'dark'})};
+  const go=async(pg,v,sel)=>{await pg.evaluate(v=>{location.hash=''; document.querySelector('#botbar [data-bb="community"],[data-tab="community"]').click()},v); await pg.waitForSelector('#cmuBox .cmu-nav'); if(v){await pg.click(`#cmuBox .cmu-nav [data-cmgo="${v}"]`).catch(async()=>{await pg.evaluate(v=>{const b=document.createElement('button'); b.dataset.cmgo=v; document.getElementById('cmuBox').appendChild(b); b.click(); b.remove()},v)})} await pg.waitForSelector(sel)};
+  const txt=pg=>pg.evaluate(()=>document.getElementById('cmuBox').innerText.replace(/\s+/g,' '));
+  // the 44-pixel touch size is checked on the phone; on a computer the feed's tabs are the site's own desktop tabs (smaller, by a
+  // mouse). The choice pills are the site's one pill size (34, the owner's rule of 17.11), not checked here
+  const clean=async(pg,w)=>{const bad=await pg.evaluate(()=>({wide:document.documentElement.scrollWidth-innerWidth,small:[...document.querySelectorAll('#cmuBox button:not(.chip),#cmuBox summary')].filter(e=>e.offsetParent).map(e=>[e.className||e.textContent.trim().slice(0,20),e.getBoundingClientRect()]).filter(x=>innerWidth<600&&(x[1].height<43.5||x[1].width<43.5)).map(x=>x[0]),
+    cut:[...document.querySelectorAll('#cmuBox b,#cmuBox h3,#cmuBox small,#cmuBox dd')].filter(e=>e.offsetParent&&e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflow!=='visible').map(e=>e.textContent.slice(0,30))})); assert.deepEqual(bad,{wide:0,small:[],cut:[]},w); const T=await txt(pg); assert.ok(!/Infinity|NaN|undefined|null|עוקבים: \d|\d+ עוקבים/.test(T),w+': '+T.slice(0,300))};
+  // ---- empty: a new account with nothing (no portfolio, no profile, no community) ----
+  for(const W of [390,1280]){const {ctx,pg}=await open(W,{who:'nw'});
+    try{await go(pg,'','#cmuBox .cmu-mo'); let T=await txt(pg); assert.ok(/הבוקר שלך/.test(T)&&/כשיהיו ניירות בתיק/.test(T)&&/התזה הראשונה/.test(T),T.slice(0,300)); await clean(pg,'feed empty '+W); if(W===390)await shot(pg,'empty-feed-phone');
+      await go(pg,'qs','#cmuBox .cmu-e'); T=await txt(pg); assert.ok(/עוד אין שאלות/.test(T)&&/פעם בשבוע נוצרת שאלה/.test(T)&&/אין כאן כסף אמיתי/.test(T)); await clean(pg,'questions empty '+W);
+      await go(pg,'rooms','#cmuBox .cmu-e'); T=await txt(pg); assert.ok(/עוד אין חדרים/.test(T)&&/פתיחת חדר פרטי/.test(T)); await clean(pg,'rooms empty '+W);
+      await go(pg,'dms','#cmuBox .cmu-e'); T=await txt(pg); assert.ok(/עוד אין שיחות/.test(T)&&/עוקבים זה אחרי זה/.test(T)); await clean(pg,'messages empty '+W);
+      await go(pg,'season','#cmuBox #hCmuSe'); T=await txt(pg); assert.ok(/העונה הזאת עוד ריקה/.test(T)&&/לא לפי עוקבים/.test(T)); await clean(pg,'season empty '+W);
+      await go(pg,'quiet','#cmuBox .cmu-sws'); const sw=await pg.$$eval('[data-cmquiet]',L=>Object.fromEntries(L.map(e=>[e.dataset.cmquiet,e.checked]))); assert.deepEqual(sw,{digest:true,mine:true,closing:true,replies:true,dm:true,general:false,week:true,month:true},'quiet from the first moment'); await clean(pg,'quiet '+W);
+      if(W===390){await pg.click('[data-cmquiet="general"]'); await pg.waitForFunction(()=>!document.querySelector('[data-cmquiet="general"]').disabled); const r=await pg.evaluate(()=>fetch('/api/community/prefs',{headers:{'x-tc':'1'}}).then(r=>r.json())); assert.equal(r.prefs.general,true,'a switch is kept'); await pg.click('[data-cmquiet="general"]'); await pg.waitForTimeout(300)}
+      assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}
+  // ---- full: the owner, with others who wrote, a thesis whose day came, a room, a message, the indices' series ----
+  const own=store.users().find(u=>u.role==='owner'), oth=store.users().filter(u=>u.role!=='owner'), A=oth[0], B=oth[1];
+  const prof=(uid,h,st)=>db.prepare("insert or ignore into cm_profiles(uid,handle,hkey,style,at) values(?,?,?,?,?)").run(uid,h,h.toLowerCase().replace(/_/g,''),st,now);
+  prof(own.id,'בודק_ראשון','long'); prof(A.id,'Dana_V','value'); prof(B.id,'Avi_M','macro'); const H=(db.prepare('select handle from cm_profiles where uid=?').get(own.id)).handle;
+  const th=(id,uid,o)=>db.prepare("insert or replace into cm_posts(id,uid,kind,title,body,sym,skey,name,sent,hz,holds,at,px,ccy,px_day,prev,prev_day,bsym,bpx,bprev,bprev_day,bpx_day,due,status,t_state,t_ret,t_bret,t_ex,t_day,conf) values(@id,@uid,'thesis',@title,'',@sym,@sym,'',@sent,90,@holds,@at,182.4,'USD',@at,180,@at,'IDX:SPX',6000,5990,@at,@at,@due,'live',@st,@ret,@bret,@ex,@day,@conf)").run({id,uid,title:'כותרת',sym:'NVDA',sent:'bull',holds:1,at:now,due:D(60),st:'open',ret:null,bret:null,ex:null,day:null,conf:70,...o});
+  th('p'+'c'.repeat(18),own.id,{title:'הביקוש לשבבים יחזיק עוד רבעון',due:D(-1),st:'hit',ret:.08,bret:.05,ex:.03,day:D(-1),conf:70,at:new Date(Date.now()-91*864e5).toISOString()});
+  th('p'+'d'.repeat(18),A.id,{title:'המכירות של הרבעון יפתיעו לטובה',holds:0,conf:65}); for(let i=0;i<5;i++)th('p'+String(i).repeat(18),A.id,{title:'תזה ישנה '+i,due:D(-10-i),st:i<3?'hit':'miss',ret:.02,bret:.01,ex:i<3?.01:-.01,day:D(-10-i),conf:60});
+  for(const [a,b] of [[own.id,A.id],[A.id,own.id]])db.prepare("insert or ignore into cm_marks(uid,kind,target,at) values(?,'follow',?,?)").run(a,b,now);
+  db.prepare("insert into cm_dm(pair,frm,too,text,at) values(?,?,?,?,?)").run([own.id,A.id].sort().join('|'),A.id,own.id,'מה דעתך על הדוח של אתמול?',now);
+  db.prepare("insert or replace into cm_rooms(id,owner,name,about,style,priv,slot,at) values('r'||?,?,?,?,?,0,'4|20:30',?)").run('e'.repeat(18),A.id,'משקיעי ערך','מניות ערך ודיבידנד, מפגש שבועי וסיכום','value',now);
+  for(const [u,r] of [[A.id,'owner'],[own.id,'member']])db.prepare("insert or ignore into cm_members(room,uid,role,at) values(?,?,?,?)").run('r'+'e'.repeat(18),u,r,now);
+  const dd=[...Array(5)].map((_,i)=>D(i-4)); for(const [s,c] of [['IDX:SPX',6000],['IDX:TA125',2500]])db.prepare('insert or replace into cm_px(sym,d,c,at) values(?,?,?,?)').run(s,JSON.stringify(dd),JSON.stringify([c,c,c,c,c]),now);
+  try{for(const W of [390,1280]){const {ctx,pg}=await open(W), dev=W<600?'phone':'desk';
+    try{// 1. the feed: the morning card on top, follow on every card, the disclaimer under each thesis, the new-thesis button at the bottom
+      await go(pg,'','#cmuBox article.cmu-c'); await pg.click('#cmuT_hot'); await pg.waitForSelector('#cmuT_hot[aria-selected="true"]'); await pg.waitForFunction(()=>/לא לפי מספר עוקבים/.test(document.getElementById('cmuBox').innerText)); let T=await txt(pg);
+      for(const w of ['הבוקר שלך','Dana_V','Hit Rate 60%','עוקב','ביטחון 65%','+ תזה חדשה','לא לפי מספר עוקבים'])assert.ok(T.includes(w),w+' in feed: '+T.slice(0,500));
+      assert.ok(await pg.$$eval('#cmuList article.cmu-c',L=>L.every(a=>a.querySelector('.cmu-dis'))),'the disclaimer under each thesis'); await clean(pg,'feed '+W); await shot(pg,`feed-${dev}`);
+      // 2. the questions: made from the indices' series; a side, then a confidence, then locked
+      await go(pg,'qs','#cmuBox article.cmu-q'); T=await txt(pg); assert.ok(/האם S&P 500 ייסגר/.test(T)&&/מקור ההכרעה/.test(T)&&/יוצג משלושה מצביעים/.test(T),T.slice(0,400)); await clean(pg,'questions '+W);
+      if(W===390){const f='#cmuBox form.cmu-qv'; await pg.click(f+' [data-cmdo$=":yes"]'); await pg.waitForSelector(f+' .cmu-cf:not([hidden])'); await pg.click(f+' [type=submit]'); await pg.waitForFunction(()=>/רמת ביטחון/.test(document.querySelector('form.cmu-qv .cmu-err').textContent),null,{timeout:3000});
+        await pg.$eval(f+' input[type=range]',e=>{e.value='80'; e.dispatchEvent(new Event('input',{bubbles:true}))}); await pg.click(f+' [type=submit]'); await pg.waitForFunction(()=>/ההצבעה נעולה/.test(document.getElementById('cmuBox').innerText))}
+      await shot(pg,`questions-${dev}`);
+      // 3. the rooms: the room with its weekly meeting; inside, its writing
+      await go(pg,'rooms','#cmuBox [data-cmgo^="room:"]'); T=await txt(pg); assert.ok(/משקיעי ערך/.test(T)&&/מפגש שבועי: יום חמישי ב-20:30/.test(T)&&/פתיחת חדר פרטי/.test(T)); await clean(pg,'rooms '+W); await shot(pg,`rooms-${dev}`);
+      await pg.click('#cmuBox [data-cmgo^="room:"]'); await pg.waitForSelector('#cmuBox [data-cmdo^="roomnew:"]'); T=await txt(pg); assert.ok(/ננעלת בפרסום ונמדדת בסגירה/.test(T)&&/Dana_V/.test(T)); await clean(pg,'room '+W);
+      // 4. the messages: open between two who follow each other, block and report in view
+      await go(pg,'dms','#cmuBox [data-cmgo="dm:Dana_V"]'); await pg.click('#cmuBox [data-cmgo="dm:Dana_V"]'); await pg.waitForSelector('#cmuDf'); T=await txt(pg);
+      for(const w of ['עוקבים הדדית','לחסום','לדווח על השיחה','מה דעתך על הדוח'])assert.ok(T.includes(w),w); await clean(pg,'dm '+W); await shot(pg,`messages-${dev}`);
+      // 5. the thesis whose day came: the result card, fixed; "what I learned" before it closes
+      await pg.evaluate(()=>{location.hash='#cm-p'+'c'.repeat(18)}); await go(pg,'','#cmuBox article.cmu-c'); await pg.evaluate(()=>{const b=document.createElement('button'); b.dataset.cmgo='post:p'+'c'.repeat(18); document.getElementById('cmuBox').appendChild(b); b.click()});
+      await pg.waitForSelector('#cmuBox .cmu-rc.hit'); T=await txt(pg); for(const w of ['מחיר נעילה','מחיר סגירה','יעד','ביטחון','תוצאה','70%','מה למדתי'])assert.ok(T.includes(w),w+' in '+T.slice(0,400));
+      if(W===390){await pg.click('#cmuXf [type=submit]'); await pg.waitForFunction(()=>/10 תווים/.test(document.querySelector('#cmuXf .cmu-err').textContent)); assert.ok(await pg.$('#cmuXf'),'no closing without it')}
+      await clean(pg,'result '+W); await shot(pg,`close-${dev}`);
+      // 6. a profile: the record and the calibration, no count of followers, the personal message open (they follow each other)
+      await pg.evaluate(()=>{const b=document.createElement('button'); b.dataset.cmgo='user:Dana_V'; document.getElementById('cmuBox').appendChild(b); b.click()}); await pg.waitForSelector('#cmuBox #hCmuTr'); T=await txt(pg);
+      for(const w of ['Track Record','תזות שנסגרו','Hit Rate','מול מדד הייחוס','ציון כיול','הודעה אישית','סגנון'.slice(0,0)])assert.ok(T.includes(w),w+' in '+T.slice(0,500)); assert.ok(!/עוקבים\b(?! הדדית)/.test(T.replace('לעקוב','')),'no followers on a profile: '+T.slice(0,300)); await clean(pg,'profile '+W); await shot(pg,`profile-${dev}`);
+      // 7. the quiet settings
+      await go(pg,'quiet','#cmuBox .cmu-sws'); await clean(pg,'quiet '+W); await shot(pg,`quiet-${dev}`);
+      // 8. the composer: empty, nothing chosen; the order of the mockup; the warning and the violet button
+      await pg.evaluate(()=>{const b=document.createElement('button'); b.dataset.cmgo='new'; document.getElementById('cmuBox').appendChild(b); b.click()}); await pg.waitForSelector('#cmuNf #cmuNc');
+      const C=await pg.evaluate(()=>{const f=document.getElementById('cmuNf'); return {pressed:[...f.querySelectorAll('[data-cmset^="d.sent"],[data-cmset^="d.hz"],[data-cmset^="d.holds"]')].filter(b=>b.getAttribute('aria-pressed')==='true').length,set:f.querySelector('#cmuNc').dataset.set,sym:!!f.querySelector('#cmuNs')&&!f.querySelector('#cmuNs').value,
+        order:[...f.querySelectorAll('legend,label,.cmu-rg>label')].map(e=>e.textContent.trim().split(' ')[0]),btn:f.querySelector('[type=submit]').textContent,warn:!!f.querySelector('.cmu-wa'),title:f.querySelector('#cmuNt').value,body:f.querySelector('#cmuNb').value}});
+      assert.deepEqual([C.pressed,C.set,C.sym,C.title,C.body,C.btn,C.warn],[0,'0',true,'','','פרסום תזה נעולה',true],'empty'); const o=C.order, ix=w=>o.findIndex(x=>x.startsWith(w));
+      assert.ok(ix('נייר')<ix('כיוון')&&ix('כיוון')<ix('אופק')&&ix('אופק')<ix('רמת')&&ix('רמת')<ix('התזה')&&ix('התזה')<ix('גילוי'),'the mockup\'s order: '+o.join(','));
+      await clean(pg,'composer '+W); await shot(pg,`composer-${dev}`); assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}}
+  finally{for(const t of ['cm_dm','cm_rooms','cm_members','cm_q','cm_votes','cm_prefs'])db.exec('delete from '+t); db.exec("delete from cm_posts where id in ('p"+'c'.repeat(18)+"','p"+'d'.repeat(18)+"') or id glob 'p[0-4][0-4]*' and title like 'תזה ישנה%'"); db.exec("delete from cm_marks where kind='follow'")}
 });

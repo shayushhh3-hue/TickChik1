@@ -4,7 +4,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import {Store} from '../server/store.js';
-import {legReturn, measure, isHit, communityTask, communitySchema, benchOf} from '../server/community.js';
+import {legReturn, measure, isHit, communityTask, communitySchema, benchOf, calib, qPoints, qClose, quarterOf, liquid, jumpy, _setCaps, QUIET} from '../server/community.js';
 
 const near=(a,b,m)=>assert.ok(Math.abs(a-b)<1e-9,`${m||''} ${a} ≠ ${b}`);
 const D=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
@@ -34,14 +34,14 @@ async function site(run){
     const call=(w,m,p,body)=>fetch(base+'community/'+p,{method:m,headers:{...(body?{'content-type':'application/json'}:{}),'x-tc':'1',cookie:ck[w]||''},...(body?{body:JSON.stringify(body)}:{})}).then(async r=>({s:r.status,j:await r.json()}));
     await run({store,U,call,join:(w,h)=>call(w,'PUT','me',{handle:h,agree:true}),setPx:x=>{px=x},setDown:x=>{down=x}})}
   finally{srv.closeAllConnections(); srv.close()}}
-const TH={kind:'thesis',title:'מובילה בתשתיות ל-AI',sym:'NVDA',name:'NVIDIA',sent:'bull',hz:90,holds:true};
+const TH={kind:'thesis',title:'מובילה בתשתיות ל-AI',sym:'NVDA',name:'NVIDIA',sent:'bull',hz:90,holds:true,conf:70};
 
 test('a thesis: the price is locked by the server, the rules are kept, and it cannot be taken back', ()=>site(async({store,U,call,join,setPx,setDown})=>{
   assert.equal((await call('x','GET','feed')).s,401,'signed out');
   assert.equal((await call('a','POST','post',TH)).j.error.code,'no_profile');
   assert.equal((await call('a','PUT','me',{handle:'משקיע_ערך'})).s,400,'the rules are agreed to first'); assert.equal((await join('a','משקיע_ערך')).s,200);
   assert.equal((await join('b','משקיעערך')).s,400,'the same name with or without the underscore'); assert.equal((await join('b','תיק_ציק')).s,400,'not the house\'s name'); assert.equal((await join('b','Beni')).s,200);
-  for(const bad of [{sym:null},{sent:null},{hz:45},{holds:undefined},{title:'קצר'},{sym:'5101234'},{sym:'IDX:ZZZ'}])assert.equal((await call('a','POST','post',{...TH,...bad})).s,400,JSON.stringify(bad));
+  for(const bad of [{sym:null},{sent:null},{hz:45},{holds:undefined},{conf:undefined},{conf:40},{conf:101},{conf:72.5},{title:'קצר'},{sym:'5101234'},{sym:'IDX:ZZZ'}])assert.equal((await call('a','POST','post',{...TH,...bad})).s,400,JSON.stringify(bad));
   setDown(true); assert.equal((await call('a','POST','post',TH)).s,502,'no price, no thesis'); setDown(false);
   let r=await call('a','POST','post',{...TH,px:1,due:'2020-01-01'}); assert.equal(r.s,200); const id=r.j.post.id; assert.equal(r.j.post.px,182.4,'the server\'s price, not the sender\'s'); assert.equal(r.j.post.bench,'S&P 500'); assert.ok(r.j.post.due>D(80)); setPx(500);
   assert.equal((await call('b','GET','post?id='+id)).j.post.px,182.4); assert.equal((await call('a','POST','post',TH)).s,400,'the same call twice'); assert.equal((await call('a','DELETE','post?id='+id)).s,403); assert.equal((await call('b','DELETE','post?id='+id)).s,404);
@@ -76,3 +76,99 @@ test('the nightly run: an open thesis is tracked, one whose time is over gets it
   assert.deepEqual(await go('2026-02-05T00:50:00+02:00'),{read:3,open:3,closed:1,waiting:1}); assert.equal(st('p1').s,'hit'); near(st('p1').x,.08); assert.equal(st('p2').s,'open'); near(st('p2').x,.08); assert.equal(st('p3').s,'open');
   await go('2026-02-06T00:50:00+02:00'); assert.equal(store.db.prepare("select count(*) n from cm_notes where post='p1'").get().n,1,'told once'); await go('2026-03-10T00:50:00+02:00'); assert.equal(st('p3').s,'void');
 });
+
+// ---- 21.12 (the owner's mockup of the community, eight screens): each screen's server part, and its empty state ----
+test('the calibration, the points of a question, its day, the quarter, what is liquid and what is an unusual move (pure)', ()=>{
+  assert.equal(calib([{conf:70,hit:1}]).score,null,'not from one');
+  const L=[...Array(7).fill({conf:70,hit:1}),...Array(3).fill({conf:70,hit:0})]; assert.deepEqual([calib(L).score,calib(L).hit,calib(L).conf],[100,70,70],'said 70, right in 70');
+  const O=Array(5).fill({conf:90,hit:0}).concat(Array(5).fill({conf:90,hit:1})); assert.equal(calib(O).score,20,'said 90, right in 50: forty points apart'); assert.equal(calib(O).over,true);
+  assert.equal(qPoints('yes',50,true),0); assert.equal(qPoints('yes',100,true),25); assert.equal(qPoints('yes',100,false),-75); assert.equal(qPoints('no',80,false),21);
+  assert.equal(qClose('2026-12-21'),'2027-01-01','a Monday: five days on is Saturday, so the Friday after it (a holiday in New York: its answer is the close before)');
+  assert.equal(qClose('2026-12-25'),'2027-01-01'); assert.equal(quarterOf('2026-12-21'),'2026-Q4'); assert.equal(quarterOf('2027-04-01'),'2027-Q2');
+  _setCaps({NVDA:{k:'S',cap:5e6},TINY:{k:'S',cap:50},'TLV:LUMI':{k:'T',cap:111110}});
+  assert.ok(liquid('IDX:SPX')&&liquid('SPY')&&liquid('NVDA')&&liquid('TLV:LUMI')); assert.ok(!liquid('TINY')&&!liquid('UNKNOWN')&&!liquid('IDX:ZZZ'));
+  assert.ok(jumpy('TINY',-12)&&jumpy('UNKNOWN',15)); assert.ok(!jumpy('TINY',4)&&!jumpy('NVDA',12)&&!jumpy('IDX:RUT',12)&&!jumpy('TINY',null));
+});
+
+test('the profile shows no followers; a thesis has a confidence, closes with what was learned, and counts in the season and the calibration', ()=>site(async({store,U,call,join})=>{
+  await join('a','Anna'); await join('b','Beni'); await call('b','POST','mark',{kind:'follow',target:'Anna'});
+  let u=(await call('b','GET','user?h=Anna')).j.user; assert.ok(!('followers' in u)&&!('follows' in u),'no count of followers'); assert.equal(u.rec.closed,0); assert.equal(u.rec.cal.score,null,'the empty state: no score');
+  const id=(await call('a','POST','post',{kind:'thesis',title:'מובילה בתשתיות ל-AI',sym:'NVDA',sent:'bull',hz:30,holds:false,conf:80})).j.post.id;
+  assert.equal((await call('a','POST','close',{id,learned:'למדתי משהו חשוב'})).j.error.code,'not_due','not before its day');
+  const q=new Date(); store.db.prepare("update cm_posts set t_state='hit', t_ret=0.1, t_ex=0.04, t_day=?, due=? where id=?").run(q.toISOString().slice(0,10),q.toISOString().slice(0,10),id);
+  let p=(await call('b','GET','post?id='+id)).j.post; assert.equal(p.conf,80); assert.equal(p.learned,null); assert.ok(Math.abs(p.t.cpx-182.4*1.1)<1e-6,'the close in the locked price\'s terms');
+  assert.equal((await call('b','POST','close',{id,learned:'לא שלי בכלל'})).s,404,'only its writer'); assert.equal((await call('a','POST','close',{id,learned:'קצר'})).s,400,'what was learned is required');
+  assert.equal((await call('a','POST','close',{id,learned:'הדוח הרבעוני היה המפתח'})).j.post.learned,'הדוח הרבעוני היה המפתח'); assert.equal((await call('a','POST','close',{id,learned:'ניסיון לשנות בדיעבד'})).j.error.code,'locked');
+  const S=(await call('b','GET','season')).j; assert.equal(S.rows.length,1); assert.deepEqual([S.rows[0].handle,S.rows[0].hits,S.rows[0].closed],['Anna',1,1]); assert.equal(S.me,null);
+  assert.equal((await call('b','GET','season?q=2020-Q1')).j.rows.length,0,'an empty season');
+  for(const k of ['followers','follows'])assert.ok(!JSON.stringify((await call('b','GET','feed?tab=hot')).j).includes(`"${k}"`),k);
+}));
+
+test('the quiet settings: quiet from the first moment, and a switch that is off stops its notices', ()=>site(async({call,join})=>{
+  assert.deepEqual((await call('a','GET','prefs')).j.prefs,QUIET,'the defaults, before joining'); assert.equal(QUIET.general,false); assert.equal(QUIET.digest,true);
+  await join('a','Anna'); await join('b','Beni'); assert.equal((await call('a','PUT','prefs',{dm:false,general:true,bogus:true})).j.prefs.dm,false);
+  const pr=(await call('a','GET','prefs')).j.prefs; assert.equal(pr.general,true); assert.ok(!('bogus' in pr));
+  await call('b','POST','mark',{kind:'follow',target:'Anna'}); assert.equal((await call('a','GET','notes')).j.notes.length,0,'a follow is under the personal switch, which is off');
+}));
+
+test('the questions: from one\'s liquid securities and the indices, a vote with a confidence that locks, answered by the close of its day', ()=>site(async({store,U,call,join})=>{
+  _setCaps({NVDA:{k:'S',cap:5e6},TINY:{k:'S',cap:50}}); await join('a','Anna');
+  let j=(await call('a','GET','questions')).j; assert.equal(j.questions.length,0,'the empty state: no series yet, no question made up'); assert.equal(j.held,0);
+  const d=[...Array(5)].map((_,i)=>new Date(Date.now()-(4-i)*864e5).toISOString().slice(0,10)); for(const [s,c] of [['IDX:SPX',6000],['IDX:TA125',2500],['NVDA',180],['TINY',2]])store.db.prepare('insert into cm_px(sym,d,c,at) values(?,?,?,?)').run(s,JSON.stringify(d),JSON.stringify([c,c,c,c,c]),new Date().toISOString());
+  store.setDoc(`data/users/${U.a.id}/portfolio`,{positions:[{sym:'NVDA',qty:5,ccy:'USD'},{sym:'TINY',qty:5,ccy:'USD'}],cash:[]});
+  j=(await call('a','GET','questions')).j; assert.deepEqual(j.questions.map(x=>x.sym).sort(),['IDX:SPX','IDX:TA125','NVDA'],'not on a small share'); assert.equal(j.held,1);
+  const x=j.questions.find(x=>x.sym==='NVDA'); assert.equal(x.thr,180); assert.equal(x.yes,null,'no bar under three voters'); assert.ok(x.open);
+  assert.equal((await call('b','POST','vote',{q:x.id,side:'yes',conf:70})).j.error.code,'no_profile');
+  for(const bad of [{side:'maybe',conf:70},{side:'yes'},{side:'yes',conf:30}])assert.equal((await call('a','POST','vote',{q:x.id,...bad})).s,400);
+  assert.equal((await call('a','POST','vote',{q:x.id,side:'yes',conf:80})).j.question.mine.conf,80); assert.equal((await call('a','POST','vote',{q:x.id,side:'no',conf:90})).j.error.code,'locked');
+  for(const [w,h] of [['b','Beni'],['c','Carl']]){await join(w,h); await call(w,'POST','vote',{q:x.id,side:w==='b'?'no':'yes',conf:60})}
+  assert.equal((await call('a','GET','questions')).j.questions.find(q=>q.id===x.id).yes,Math.round((80+40+60)/3),'the community\'s chance of yes');
+  // its day is over: the close of that day answers it
+  store.db.prepare("update cm_q set closes=?, made=? where id=?").run(d[3],d[0],x.id); const bars=async t=>t==='NVDA'?d.map((dd,i)=>({d:dd,c:i===3?190:180})):[];
+  await communityTask(store,{now:new Date(),bars,pause:0}); const r=store.db.prepare('select state, res from cm_q where id=?').get(x.id); assert.deepEqual([r.state,r.res],['yes',190]);
+  j=(await call('a','GET','questions')).j; assert.equal(j.rep.pts,qPoints('yes',80,true)); assert.equal(j.rep.answered,1); assert.equal(j.questions.find(q=>q.id===x.id).state,'yes','kept in the list once answered');
+  assert.equal((await call('b','GET','notes')).j.notes[0].kind,'qres');
+}));
+
+test('the rooms: open by style, private by invitation; a room\'s thesis is locked and seen by its members only', ()=>site(async({call,join})=>{
+  for(const [w,h] of [['owner','Boss'],['a','Anna'],['b','Beni'],['c','Carl']])await join(w,h);
+  let j=(await call('a','GET','rooms')).j; assert.deepEqual([j.mine.length,j.invites.length,j.open.length],[0,0,0],'the empty state: no rooms made up');
+  assert.equal((await call('a','POST','room',{name:'חדר ערך',day:4})).s,400,'a weekly meeting is required');
+  const open=(await call('a','POST','room',{name:'חדר ערך',about:'מניות ערך',style:'value',day:4,time:'20:30'})).j.room; assert.deepEqual([open.day,open.time,open.priv,open.size,open.role],[4,'20:30',false,1,'owner']);
+  assert.equal((await call('a','POST','room',{name:'חדר שני',day:1,time:'09:00'})).s,429,'one room a week');
+  assert.equal((await call('b','GET','rooms')).j.open.length,1); await call('b','POST','room/join',{id:open.id}); assert.equal((await call('b','GET','room?id='+open.id)).j.members.length,2);
+  const priv=(await call('owner','POST','room',{name:'חדר פרטי',priv:true,day:0,time:'21:00'})).j.room; assert.equal(priv.max,30);
+  assert.equal((await call('c','GET','room?id='+priv.id)).s,404,'a private room is not seen'); assert.equal((await call('c','POST','room/join',{id:priv.id})).s,404,'nor joined uninvited');
+  assert.equal((await call('a','POST','room/invite',{id:priv.id,h:'Carl'})).s,403,'only its opener invites'); await call('owner','POST','room/invite',{id:priv.id,h:'Carl'});
+  assert.equal((await call('c','GET','rooms')).j.invites.length,1); assert.equal((await call('c','GET','notes')).j.notes[0].kind,'invite'); await call('c','POST','room/join',{id:priv.id});
+  const t=(await call('c','POST','post',{...TH,room:priv.id})).j.post; assert.equal(t.room,priv.id); assert.equal(t.px,182.4,'locked like any thesis');
+  assert.equal((await call('b','GET','post?id='+t.id)).s,404,'not seen outside the room'); assert.equal((await call('owner','GET','post?id='+t.id)).s,200,'seen by a member');
+  assert.equal((await call('c','GET','feed?tab=following')).j.posts.length,0,'a room\'s thesis stays in the room'); assert.equal((await call('b','POST','post',{...TH,room:priv.id})).s,403);
+  assert.equal((await call('a','GET','user?h=Carl')).j.user.rec.open,1,'and counts in the writer\'s record');
+}));
+
+test('personal messages: locked until both follow, a block ends the conversation and the follows, a message is reported from inside', ()=>site(async({call,join})=>{
+  for(const [w,h] of [['owner','Boss'],['a','Anna'],['b','Beni']])await join(w,h);
+  assert.deepEqual((await call('a','GET','dms')).j,{mutual:[],convs:[]},'the empty state');
+  await call('a','POST','mark',{kind:'follow',target:'Beni'}); let j=(await call('a','GET','dm?h=Beni')).j; assert.equal(j.open,false); assert.equal(j.user.mutual,false);
+  assert.equal((await call('a','POST','dm',{h:'Beni',text:'שלום'})).j.error.code,'not_mutual');
+  await call('b','POST','mark',{kind:'follow',target:'Anna'}); assert.equal((await call('a','GET','dm?h=Beni')).j.open,true); assert.deepEqual((await call('a','GET','dms')).j.mutual,['Beni']);
+  const m=(await call('a','POST','dm',{h:'Beni',text:'מה דעתך על NVDA?'})).j.id; assert.equal((await call('b','GET','me')).j.dms,1); j=(await call('b','GET','dm?h=Anna')).j; assert.equal(j.messages.length,1); assert.equal((await call('b','GET','me')).j.dms,0,'read');
+  assert.equal((await call('a','POST','report',{target:m,reason:'abuse'})).s,400,'not one\'s own'); assert.equal((await call('owner','POST','report',{target:m,reason:'abuse'})).s,404,'not by someone outside the conversation');
+  assert.equal((await call('b','POST','report',{target:m,reason:'abuse'})).s,200); assert.ok((await call('owner','GET','mod')).j.items.some(x=>x.id===m),'to the moderators');
+  await call('b','POST','block',{h:'Anna'}); j=(await call('a','GET','dm?h=Beni')).j; assert.equal(j.open,false); assert.equal(j.user.following,false,'the follows end both ways'); assert.equal((await call('b','GET','dm?h=Anna')).j.user.blocked,true);
+  assert.equal((await call('a','POST','mark',{kind:'follow',target:'Beni'})).j.error.code,'blocked'); assert.equal((await call('a','POST','dm',{h:'Beni',text:'עוד'})).j.error.code,'not_mutual');
+  await call('a','POST','post',{kind:'question',title:'שאלה שלי על השוק'}); assert.equal((await call('b','GET','feed?tab=hot&kind=')).j.posts.length,0); assert.ok(!(await call('b','GET','user?h=Anna')).j.posts.length,'nothing of who one blocked');
+}));
+
+test('the morning card and the hot theses: counts of others on one\'s securities, and the writer\'s record weighs before the likes', ()=>site(async({store,U,call,join})=>{
+  for(const [w,h] of [['a','Anna'],['b','Beni'],['c','Carl']])await join(w,h);
+  assert.deepEqual((await call('a','GET','morning')).j,{syms:0,theses:0,open:0,mood:[]},'the empty state: no securities, nothing made up');
+  store.setDoc(`data/users/${U.a.id}/portfolio`,{positions:[{sym:'NVDA',qty:9,ccy:'USD'}],cash:[]});
+  const x=(await call('b','POST','post',TH)).j.post.id; await call('c','POST','post',{...TH,sym:'AAPL',name:'Apple'});
+  const M=(await call('a','GET','morning')).j; assert.deepEqual([M.syms,M.theses,M.open],[1,1,1]); assert.ok(!JSON.stringify(M).includes('9'),'no amount');
+  // Carl has five measured hits; Beni's thesis has a like. Carl's is first
+  for(let i=0;i<5;i++)store.db.prepare("insert into cm_posts(id,uid,kind,title,sym,skey,sent,hz,holds,at,px,bsym,due,status,t_state,t_ex,conf) values(?,?,'thesis','t','MSFT','MSFT','bull',30,0,?,1,'IDX:SPX','2026-01-01','live','hit',.05,90)").run('px'+i,U.c.id,'2026-01-01T00:00:00Z');
+  await call('a','POST','mark',{kind:'like',target:x}); const H=(await call('a','GET','feed?tab=hot')).j.posts; assert.equal(H[0].by.handle,'Carl'); assert.equal(H[0].by.rec.hit,100);
+  assert.equal(H[0].by.rec.cal.score,80,'said 90, right in 100');
+}));
