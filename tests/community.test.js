@@ -140,9 +140,10 @@ test('the questions: from one\'s liquid securities and the indices, a vote with 
 test('the rooms: open by style, private by invitation; a room\'s thesis is locked and seen by its members only', ()=>site(async({call,join})=>{
   for(const [w,h] of [['owner','Boss'],['a','Anna'],['b','Beni'],['c','Carl']])await join(w,h);
   let j=(await call('a','GET','rooms')).j; assert.deepEqual([j.mine.length,j.invites.length,j.open.length],[0,0,0],'the empty state: no rooms made up');
-  assert.equal((await call('a','POST','room',{name:'חדר ערך',day:4})).s,400,'a weekly meeting is required');
-  const open=(await call('a','POST','room',{name:'חדר ערך',about:'מניות ערך',style:'value',day:4,time:'20:30'})).j.room; assert.deepEqual([open.day,open.time,open.priv,open.size,open.role],[4,'20:30',false,1,'owner']);
-  assert.equal((await call('a','POST','room',{name:'חדר שני',day:1,time:'09:00'})).s,429,'one room a week');
+  assert.equal((await call('a','POST','room',{name:'חדר ערך',day:4,time:'20:30'})).j.error.code,'not_a_room','an open room is one of the existing rooms'); assert.equal((await call('a','POST','room',{name:'ערך לטווח ארוך',day:4})).s,400,'a weekly meeting is required');
+  const open=(await call('a','POST','room',{name:'ערך לטווח ארוך',day:4,time:'20:30'})).j.room; assert.deepEqual([open.day,open.time,open.priv,open.size,open.role,open.name,open.style],[4,'20:30',false,1,'owner','ערך לטווח ארוך','value']);
+  assert.equal((await call('b','POST','room/slot',{id:open.id,day:5,time:'10:00'})).s,403,'the time is the manager\'s alone'); assert.equal((await call('a','POST','room/slot',{id:open.id,day:5,time:'10:00'})).j.room.day,5);
+  assert.equal((await call('a','POST','room',{name:'DCA בלי דרמה',day:1,time:'09:00'})).s,429,'one room a week');
   assert.equal((await call('b','GET','rooms')).j.open.length,1); await call('b','POST','room/join',{id:open.id}); assert.equal((await call('b','GET','room?id='+open.id)).j.members.length,2);
   const priv=(await call('owner','POST','room',{name:'חדר פרטי',priv:true,day:0,time:'21:00'})).j.room; assert.equal(priv.max,30);
   assert.equal((await call('c','GET','room?id='+priv.id)).s,404,'a private room is not seen'); assert.equal((await call('c','POST','room/join',{id:priv.id})).s,404,'nor joined uninvited');
@@ -269,11 +270,11 @@ test('the owner of 21.12: in quiet mode the feed shows only proven investors (an
   assert.equal((await call('c','GET','user?h=Anna')).j.user.rec.proven,true); assert.equal((await call('c','GET','user?h=Beni')).j.user.rec.proven,false);
   for(const t of ['Anna','Beni'])await call('c','POST','mark',{kind:'follow',target:t}); store.db.prepare("insert into cm_posts(id,uid,kind,title,status,at) values('pqc',?,'post','mine','live','2026-01-02T00:00:00Z')").run(U.c.id);
   const who=async()=>{const j=(await call('c','GET','feed?tab=following')).j; return [j.proven||false,[...new Set(j.posts.map(p=>p.by.handle))].sort()]};
-  assert.deepEqual(await who(),[false,['Anna','Beni','Carl']],'off by default: everyone');
+  assert.deepEqual(await who(),[false,['Anna','Beni']],'off by default: everyone I follow (not my own: the owner\'s fix list)');
   assert.equal((await call('c','GET','prefs')).j.prefs.proven,false); await call('c','PUT','prefs',{proven:true}); assert.equal((await call('c','GET','prefs')).j.prefs.proven,true,'kept');
-  assert.deepEqual(await who(),[true,['Anna','Carl']],'on: the proven, and one\'s own');
+  assert.deepEqual(await who(),[true,['Anna']],'on: the proven only');
   assert.equal((await call('c','GET','feed?tab=saved')).j.proven,undefined,'not on the saved list');
-  await call('c','PUT','prefs',{proven:false}); assert.deepEqual(await who(),[false,['Anna','Beni','Carl']],'and off again');
+  await call('c','PUT','prefs',{proven:false}); assert.deepEqual(await who(),[false,['Anna','Beni']],'and off again');
   // the owner of 21.12: the thesis card's Hit Rate is the season's. Anna's ten were due in 2026's first half; two more this quarter, one hit
   const today=ilParts(new Date()).iso; for(const [i,st] of [[0,'hit'],[1,'miss']])store.db.prepare("insert into cm_posts(id,uid,kind,title,sym,skey,sent,hz,holds,at,px,bsym,due,status,t_state,t_ex,t_day,conf) values(?,?,'thesis','t','MSFT','MSFT','bull',30,0,?,1,'IDX:SPX',?,'live',?,0.01,?,70)").run('pqs'+i,U.a.id,'2026-01-01T00:00:00Z',today,st,today);
   const ss=(await call('c','GET','user?h=Anna')).j.user.rec.season; assert.deepEqual([ss.closed,ss.hits,ss.hit],[2,1,50],'this quarter only'); assert.equal((await call('c','GET','user?h=Beni')).j.user.rec.season.closed,0);
@@ -294,6 +295,9 @@ test('the owner of 21.12: the anonymous portfolio clinic, a question with no nam
   const N=(await call('c','GET','notes')).j.notes.find(n=>n.kind==='clinic'); assert.equal(N.from,'Anna'); assert.equal(N.post,id);
   j=(await call('c','GET','clinic')).j; assert.equal(j.cases[0].mine,true); assert.equal(j.cases[0].answers[0].by.handle,'Anna');
   assert.equal((await call('b','POST','report',{target:id,reason:'spam'})).j.ok,true,'reported like a comment');
+  // the owner's fix list: a person reported from the personal chat, beside "block", even with no message; kept for the managers
+  assert.equal((await call('b','POST','report',{target:'u:Carl',reason:'abuse'})).j.ok,true); assert.equal(store.db.prepare("select count(*) n from cm_marks where kind='report' and target='u:Carl'").get().n,1,'kept');
+  assert.equal((await call('c','POST','report',{target:'u:Carl',reason:'abuse'})).s,400,'not oneself'); assert.equal((await call('b','POST','report',{target:'u:Nobody'})).s,404);
   assert.equal((await call('b','DELETE','clinic?id='+id)).s,404,'only the asker removes it'); assert.equal((await call('c','DELETE','clinic?id='+id)).j.ok,true); assert.equal((await call('a','GET','clinic')).j.cases.length,0);
 
 }));

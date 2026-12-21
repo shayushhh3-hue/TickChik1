@@ -1280,6 +1280,7 @@ svg.rq-i{flex:none;width:24px;height:24px;color:var(--muted)} .rq.good svg.rq-i{
 @media (prefers-reduced-motion:no-preference){.toast-t.run circle{animation:toastRing var(--ms,9000ms) linear forwards}}
 @media (prefers-reduced-motion:reduce){.toast-t{display:none}}
 .sk,.wrap.skel #kTotal,.wrap.skel #kDay{border-radius:8px;background-color:color-mix(in srgb,currentColor 13%,transparent);background-image:linear-gradient(100deg,transparent 40%,color-mix(in srgb,currentColor 9%,transparent) 50%,transparent 60%);background-size:300% 100%}
+#kTotT{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin:2px 0 4px;letter-spacing:0} .wrap.skel #kTotT{visibility:hidden}
 .wrap.skel #kTotal,.wrap.skel #kDay{-webkit-text-fill-color:transparent;align-self:flex-start;display:inline-block;width:170px;max-width:60%}
 .wrap.skel #kDay{width:96px}
 .sk{display:block}
@@ -2187,6 +2188,7 @@ html body .pstep .pc-un{min-height:44px!important;min-width:44px;padding:0 6px;b
 #nsSec .ns-bar::after{content:"";position:absolute;inset-block:-4px;inset-inline-start:50%;width:2px;background:var(--ink)}
 #nsSec .ns-mid{position:absolute;top:16px;inset-inline-start:50%;transform:translateX(50%);font-size:12px;color:var(--ink2);white-space:nowrap}
 #nsSec .ns-so{margin:0 0 12px;font-size:14px;line-height:1.55;color:var(--ink)}
+#nsSec .ns-tag{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin-top:2px}
 #nsSec .ns-by li{grid-template-columns:1fr auto auto!important}
 #nsSec .ns-o{display:flex;flex-direction:column;align-items:flex-end;font-size:13px;font-weight:600}
 #nsSec .ns-how{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:0 14px}
@@ -3072,6 +3074,7 @@ html[data-theme="dark"] .ix-kv.rel-high{color:#4ADE80} html[data-theme="dark"] .
 .ix-ab{display:flex;flex-wrap:wrap;gap:6px}
 /* 25.11: an event's card on the globe, the map, the network and the history: the alerts' clear view first, the record folded under it */
 .wi-clear .wi-what{margin:6px 0 10px;line-height:1.6}.wi-clear .ix-ab{margin-top:10px}.wi-clear .pl-how{margin-top:8px}
+.wi-clear .wi-evs{margin:4px 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.wi-clear .wi-evn{font-size:17px;margin-inline-end:8px}.wi-clear .wi-evs small{display:block;color:var(--muted)}.wi-clear .wi-evs .wi-note{margin:4px 0 0}
 .wi-more{margin-top:12px}.wi-more>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:6px} .ix-ab .btn{min-height:36px} .ix-more{align-self:center}
 .ix-views{display:flex;gap:6px;flex-wrap:wrap} .ix-views [role="tab"]{font:inherit;font-size:13px;font-weight:600;padding:0 14px;min-height:34px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink2);cursor:pointer}
 .ix-views [aria-selected="true"]{background:rgb(124 58 237 / .14);border-color:#8B5CF6;color:var(--vio-ink)}
@@ -5610,11 +5613,13 @@ html body .cmu-f label.cmu-ck{display:flex;flex-direction:row;justify-content:fl
 .cmu-th tr.me td{background:var(--accent-soft);font-weight:700} .cmu-th td button{min-height:44px;padding:0;border:0;background:none;color:var(--accent-ink);font:inherit;font-weight:600;cursor:pointer}
 .cmu-ul li.rm{display:flex;align-items:center;gap:8px} .cmu-ul li.rm>button:first-child{flex:1;min-width:0} .cmu-ul li.rm>.btn{flex:none;width:auto}
 /* 21.12 (the corrected command): the seven tabs on two rows at most, the avatar in the head, the rooms as cards, the quiet rows */
-.cmu-nav button:not(#_#_){flex:1 1 auto;min-width:44px} .cmu-me{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer} .cmu-me .cmu-av{width:40px;height:40px;font-size:17px}
+.cmu-nav button:not(#_#_){flex:1 0 auto;min-width:44px} .cmu-nav:not(#_#_){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;scroll-padding-inline:16px} .cmu-nav::-webkit-scrollbar{display:none} .cmu-me{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer} .cmu-me .cmu-av{width:40px;height:40px;font-size:17px}
 .cmu-me .cmu-av .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2} .cmu-h{margin:6px 0 0;font-size:18px} .cmu-in{font-size:15px;line-height:1.55;color:var(--ink2);margin:2px 0}
 .cmu-rms{list-style:none;margin:0;padding:0} .cmu-rm{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)} .cmu-rm:first-child{border-top:0}
 .cmu-rm>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px} .cmu-rm>div>b{font-size:16px} .cmu-rm>div>b .cmu-lk{font-weight:700;padding:0;min-height:0} .cmu-rm>div>span{color:var(--ink2);font-size:14.5px;line-height:1.45} .cmu-rm small{color:var(--muted);font-size:13px}
 .cmu-rm>.btn{flex:none} .cmu-rm .cmu-av .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2} .cmu-tag.up{background:color-mix(in srgb,var(--gain) 18%,transparent);color:var(--gain)}
+/* 21.12 (the owner's fix list): each switch sits at the side of its row, on the phone as on the computer */
+html body .cmu-sw:not(#_#_){display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:space-between;text-align:start} html body .cmu-sw:not(#_#_)>input{display:block;flex:none;width:48px;min-width:48px;height:28px;margin:0;align-self:center}
 .cmu-qr{border-top:1px solid var(--line)} .cmu-qr .cmu-sw{border-top:0} .cmu-qx{padding:0 0 12px} .cmu-qx label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px} .cmu-qx select,.cmu-qx input{min-height:44px;width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
 .cmu-dm>div>b{display:block;font-size:13px;color:var(--muted)} .cmu-mo1 small{display:block;font-size:13px;color:var(--muted)}
 @media(max-width:420px){.cmu-rm{flex-wrap:wrap} .cmu-rm>div{flex:1 1 170px} .cmu-rm>.btn{margin-inline-start:42px}}
@@ -5919,7 +5924,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
         <div class="wtop"><div class="k"><span id="kTotK">שווי התיק</span><button type="button" class="eye" id="kEye" aria-pressed="false" aria-label="להסתיר את הסכומים" title="להסתיר את הסכומים"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><span class="mchip" id="kMon" hidden></span></div>
         <div class="wgrid">
           <div class="wv">
-            <span class="big" id="kTotal">—</span>
+            <span class="big" id="kTotal">—</span><span class="ktt" id="kTotT" aria-live="polite"></span>
             <div class="kpis kpi-pnl" id="kPnlK" role="group" aria-label="רווח מול עלות" hidden></div>
             <div class="dayline"><span class="v" id="kDay">—</span><span class="d" id="kDayD"></span><span class="dpill" id="kDayPill"></span><span class="dw" id="kDayW"></span><i class="dl-br" aria-hidden="true"></i><span class="dm" id="kDayM" hidden></span><button type="button" class="whybtn" id="kWhy" data-ana="why" hidden>למה?</button></div>
             <div class="kpis" id="kKpis" role="group" aria-label="השינוי בתיק" hidden></div>
@@ -6657,7 +6662,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
     </section>
     <!-- 29.11 (the owner: "לוח ציונים פתוח"): the news model's record: how often a share moved the way it said -->
     <section aria-labelledby="hNs" id="nsSec" hidden>
-      <div class="row"><h2 id="hNs">לוח הציונים של המודל</h2></div>
+      <div class="row"><h2 id="hNs">לוח הציונים של המודל <small class="ns-tag">ציון מודל: על כל הידיעות יחד, לא ציון של אירוע</small></h2></div>
       <div id="nsBody"></div>
     </section>
   </div>
@@ -8856,7 +8861,13 @@ function render0(){
   const stale=Q.updatedAt?Math.floor((Date.now()-new Date(Q.updatedAt))/864e5):null;
   FRESH=freshTxt(); if(!PXF&&!noPf())$('fresh').textContent=FRESH; LATE=pxLate();
   try{renderKinds(m,hasF&&hasS)}catch(e){jsErr(e)} try{renderMonChip(mH)}catch(e){jsErr(e)} try{renderKpis(mH)}catch(e){console.error(e)} setTimeout(()=>{try{kMiniFill()}catch(e){jsErr(e)} try{kLineFill()}catch(e){jsErr(e)} try{kPnlLine()}catch(e){jsErr(e)} try{kFxLine(m)}catch(e){jsErr(e)} try{kBenchLine()}catch(e){jsErr(e)} try{renderSoon(m)}catch(e){jsErr(e)}},0);
-  PFALL=m.total; $('kTotal').textContent=!(mH.total>0)&&pxWait(m).length?'המחיר בדרך':HC==='usd'?dlr(mH.total/fxV):ils(mH.total); $('kTotK').textContent=mH.fund?'שווי הקרנות':mH.stock?'שווי המניות':'שווי התיק';
+  // 21.12 (the owner's fix list): one loading state, then one final value: while a held security's price is still on its way
+  // in the first moments, the figure waits ("מחשב…") rather than showing a partial sum that jumps; then the value, and beside it
+  // the time it is true for. A later change of the figure says so beside it ("עודכן עכשיו")
+  const pw=pxWait(m).length, early=pw&&performance.now()<25000; if(early&&!render0.wt){render0.wt=setTimeout(()=>{try{render()}catch(e){}},25500-performance.now())}
+  const totTxt=early||!(mH.total>0)&&pw?'מחשב את השווי…':HC==='usd'?dlr(mH.total/fxV):ils(mH.total), kT=$('kTotal'), was=kT.dataset.v;
+  PFALL=m.total; kT.textContent=totTxt; kT.dataset.v=early?'':totTxt;
+  {const tt=$('kTotT'); if(tt&&Q&&Q.updatedAt)tt.textContent=early?'':(was&&was!==totTxt?'עודכן עכשיו · ':'')+'נכון ל-'+(new Date(Q.updatedAt).toDateString()===new Date().toDateString()?'':dmy(Q.updatedAt)+' ')+hm(Q.updatedAt)+(pw?` · בלי ${pw===1?'נייר אחד':pw+' ניירות'} שהמחיר שלו${pw===1?'':'הם'} בדרך`:'')} $('kTotK').textContent=mH.fund?'שווי הקרנות':mH.stock?'שווי המניות':'שווי התיק';
   $('kTotalD').textContent=(HC==='usd'?ils(mH.total)+' · ':HC==='both'?dlr(mH.total/fxV)+' · ':'')+(mH.fund?`${mH.pos.length===1?'קרן אחת':mH.pos.length+' קרנות'} · ${pct(m.total?mH.total/m.total*100:0)} מהתיק · כל התיק ${ils(m.total)}`:mH.stock?`${mH.pos.length===1?'מניה אחת':mH.pos.length+' מניות'} · ${pct(m.total?mH.total/m.total*100:0)} מהתיק · כל התיק ${ils(m.total)}`:`מזומן ${ils(m.cash)} · ${m.pos.length} ניירות`);
   try{renderMixHome(m)}catch(e){jsErr(e)}
   try{renderAnaNow(m)}catch(e){jsErr(e)}
@@ -15705,6 +15716,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 async function savePf(){
   if(!DRAFT)return; const st=$('pfSaved'), B=DRAFT.from!==undefined?DRAFT.from:P;   // B: the portfolio the table was opened on. What another device changed since is not a change made here
   const qOld=new Map(((B&&B.positions)||[]).map(p=>[`${p.sym}|${p.acct}`,+p.qty])), qDay=ilDay();   // 6.11: units changed by hand carry their day (qAt), for a split after it
+  // 21.12 (the command, "שגיאות ברורות והסבר מה חסר"): a row with something typed in that cannot be kept says why, before the save, instead
+  // of disappearing. Units of 0 stay the way to take a holding off the table
+  const bad=DRAFT.positions.map((p,i)=>{const q=String(p.qty==null?'':p.qty).trim(), any=p.sym||p.name||q; if(!any)return null;
+    if(!p.sym)return `שורה ${i+1}${p.name?' ('+String(p.name).slice(0,24)+')':''}: חסר סימול`; if(q===''||!isFinite(+q))return `${String(p.sym).toUpperCase()}: חסרה כמות`; if(+q<0)return `${String(p.sym).toUpperCase()}: כמות שלילית`; return null}).filter(Boolean);
+  if(bad.length&&typeof confirm==='function'&&!confirm(`${bad.length===1?'שורה אחת לא תישמר':bad.length+' שורות לא יישמרו'}:\n${bad.slice(0,8).join('\n')}${bad.length>8?'\nועוד '+(bad.length-8):''}\n\nאישור = לשמור בלעדיהן. ביטול = לחזור ולהשלים.`)){st.textContent='השמירה בוטלה: '+bad.slice(0,3).join(' · ')+(bad.length>3?' ועוד':'')+'.'; return}
   const pos=DRAFT.positions.filter(p=>p.sym&&+p.qty>0).map(p=>{const o={...p,sym:String(p.sym).toUpperCase().replace(/[^A-Z0-9.]/g,'').slice(0,16),name:String(p.name||p.sym).slice(0,60),qty:+p.qty,
       ccy:p.ccy==='ILS'?'ILS':CCYHE[p.ccy]?p.ccy:'USD',acct:acctIds().includes(p.acct)?p.acct:acctPick(),group:GK.includes(p.group)?p.group:'unk',costIls:numOr(p.costIls,null)}; if(qOld.get(`${o.sym}|${o.acct}`)!==o.qty)o.qAt=qDay; o.costUsd=o.ccy==='ILS'?null:numOr(p.costUsd,null); const px=numOr(p.px,null); if(px==null)delete o.px; else o.px=px; delete o.spAdj; delete o.sdKeep; delete o.sdBack; return o}).filter(p=>p.sym);
   if(!pos.length){const had=P&&(P.positions||[]).length;
@@ -18043,7 +18059,7 @@ function cmpFigs(k){const it=itemOf(k)||{sym:k,name:k}, figs=fitFigs()[k]||{}, r
 // source the site has, and the table says so
 function cmpFund(k,it){const x=ilxOfKey(k,it), F=x&&x.kind==='fund'?x:null; if(!F)return {ilf:!!ilxKey(k,it)&&(ilIsNum(k)||isF(k))};
   const U=(F.under||[]).filter(u=>u&&u.name&&!(F.under.length===1&&/^אחר$/.test(u.name)));
-  return {ilf:true,ftype:(F.types||[]).join(' · ')||null,fcls:(F.cls||[]).join(' · ')||null,fexpS:F.exp&&F.exp.share||null,fexpC:F.exp&&F.exp.ccy||null,ftrack:U.map(u=>u.name).slice(0,3).join(', ')||null}}
+  return {ilf:true,fday:F.day||(F.at?String(F.at).slice(0,10):null),ftype:(F.types||[]).join(' · ')||null,fcls:(F.cls||[]).join(' · ')||null,fexpS:F.exp&&F.exp.share||null,fexpC:F.exp&&F.exp.ccy||null,ftrack:U.map(u=>u.name).slice(0,3).join(', ')||null}}
 // the rows: label, the value, how to read it, which way is "more" (hi / lo / none), the group; a group's rows together
 const CMP_ROWS=[
   ['perf','מחיר בתקופה',f=>f.perf?f.perf.chg:null,v=>spct(v),'hi','שוק','שינוי המחיר בתקופה שנבחרה (סגירות)'],
@@ -18097,7 +18113,7 @@ function cmpH(){
   const groups=[]; for(const r of rows){const g=r[5]; let G=groups[groups.length-1]; if(!G||G.g!==g){G={g,R:[]}; groups.push(G)} G.R.push(r)}
   // "more" and "less" per row, among those that have the figure; a lone figure is not a comparison
   const best={}, worst={}; for(const [id,,get,,dir] of rows){if(dir==='none')continue; const vals=F.map(f=>{const v=get(f); return typeof v==='number'&&isFinite(v)?v:null}); const have=vals.filter(v=>v!=null); if(have.length<2)continue; const mx=Math.max(...have), mn=Math.min(...have); if(mx===mn)continue; best[id]=vals.indexOf(dir==='hi'?mx:mn); worst[id]=vals.indexOf(dir==='hi'?mn:mx)}
-  const cell=(r,f,i)=>{const [id,,get,fmt,dir]=r; const v=get(f); const has=v!=null&&!(typeof v==='number'&&!isFinite(v)); return `<td class="n${best[id]===i?' best':worst[id]===i?' worst':''}">${has?fmt(v,f):'<span class="nm">'+(id==='vol'&&f.perf&&f.perf.volFew?'אין מספיק נתונים':'אין נתון')+'</span>'}${id==='perf'&&f.perf&&f.perf.short?`<small class="nm">מ-${dmy(f.perf.since)}</small>`:''}</td>`};
+  const cell=(r,f,i)=>{const [id,,get,fmt,dir]=r; const v=get(f); const has=v!=null&&!(typeof v==='number'&&!isFinite(v)); return `<td class="n${best[id]===i?' best':worst[id]===i?' worst':''}">${has?fmt(v,f):'<span class="nm">'+(id==='vol'&&f.perf&&f.perf.volFew?'אין מספיק נתונים':'אין נתון')+'</span>'+((d=>d?`<small class="nm">נבדק ${dmy(d)}</small>`:'')(CMP_FUND_ROWS.has(id)?f.fday:id==='perf'||id==='vol'?null:f.at))}${id==='perf'&&f.perf&&f.perf.short?`<small class="nm">מ-${dmy(f.perf.since)}</small>`:''}</td>`};
   // the security's symbol first in the cell (its logo shows above it), the name and the price under it
   const table=`<table class="cmp-t n${F.length}"><caption class="vh">${F.map(f=>sy(f.k)).join(', ')}: אותם מספרים זה מול זה</caption><thead><tr><th scope="col"><span class="vh">מדד</span></th>${F.map(f=>`<th scope="col"><button type="button" class="cmp-h" data-gosec="${esc(f.k)}"><b dir="ltr">${sy(f.k)}</b>${logoHtml(f.k,'sm')}</button><small><bdi>${esc(imCut(f.name,26))}</bdi>${f.px?'<br>'+fmtPx(f.px,f.ccy):''}</small></th>`).join('')}</tr></thead>
     <tbody>${groups.map(G=>`<tr class="g"><th colspan="${F.length+1}" scope="colgroup">${G.g}</th></tr>${G.R.map(r=>`<tr><th scope="row"><span title="${esc(r[6])}">${r[1]}</span>${r[4]!=='none'?`<small class="nm">${r[4]==='hi'?'גבוה = יותר':'נמוך = יותר'}</small>`:''}</th>${F.map((f,i)=>cell(r,f,i)).join('')}</tr>`).join('')}`).join('')}</tbody></table>`;
@@ -19465,6 +19481,7 @@ function nwCard(z,E,o={}){
       ${x&&x.unknown?`<p class="nx-row"><b>מה לא ידוע:</b> ${glWrap(esc(x.unknown))}</p>`:''}${x&&x.more?`<p class="nx-row"><b>רקע:</b> ${glWrap(esc(x.more))}</p>`:''}
       <p class="nx-row"><b>המקור:</b> <span class="srcref"><bdi>${esc(it.pub||'לא ידוע')}</bdi></span>${it.at||it.seen?`, ${esc(dmy(it.at||it.seen))}`:''}. הנתונים מגיעים משם${x&&!x.rules?'; כאן מוצגת הקריאה של צ׳יקו':''}.</p>
       <p class="nx-row"><b>במקור:</b> <span class="nx-orig">${esc(it.title)}</span>${it.prevTitle?` <span class="nm">(כותרת קודמת: <bdi>${esc(it.prevTitle)}</bdi>)</span>`:''}${it.sum?` <span class="nx-orig">${esc(it.sum)}</span>`:''}</p>
+      <p class="nx-row"><b>הכתבה המלאה:</b> אצל <span class="srcref"><bdi>${esc(it.pub||'המקור')}</bdi></span>. כאן מוצגים התקציר והקריאה בעברית, בלי להעתיק את הכתבה.${!it.sum&&!(x&&!x.rules)?' לכתבה הזאת יש כרגע כותרת בלבד: אין עדיין תקציר מהמקור או קריאה של צ׳יקו.':''}</p>
       ${others.length?`<p class="nx-row"><b>עוד על אותו אירוע:</b> ${others.map(q=>`<span class="srcref"><bdi>${esc(q.pub||'מקור')}</bdi></span>`).join(' · ')}</p>`:''}
       ${x?`<p class="nx-row nm chsay">${x.rules?(NXD&&NXD.ai===false?'קריאה אוטומטית לפי מילים בכותרת.':NXD&&NXD.full&&NXD.full===new Date().toISOString().slice(0,10)?'קריאה אוטומטית לפי מילים בכותרת. הקריאה המלאה של היום נגמרה, ולכן הכתבה לא תיקרא במלואה היום.':'קריאה אוטומטית לפי מילים בכותרת; צ׳יקו יקרא את הכתבה במלואה בהמשך.')   /* 18.12 (the court, T-33): the promise only while there is reading left */:(x.rd==='full'?`הקריאה בעברית: צ׳יקו, מהכתבה המלאה ב-${esc(it.pub||'מקור')}.`:`הקריאה בעברית: צ׳יקו, מהכותרת והתקציר בלבד (${esc(it.pub||'המקור')} לא אפשר לקרוא את הכתבה עצמה).`)} לא תחזית ולא המלצה.</p>`:''}
       ${folH?`<div class="nx-row"><b>לעקוב אחרי:</b>${folH}</div>`:''}
@@ -20631,7 +20648,7 @@ function wiEvRender(d){const L=$('wiEvL'), S=$('wiEvS'), H=$('wiEvH'); if(!L)ret
   wiPut(L,head+E.slice(0,n).map(e=>{const I=(e.impacts||[]).filter(i=>!as||i.sym===as), one=as&&I[0], D=I.filter(i=>i.rel==='direct'), X=I.filter(i=>i.rel!=='direct');
     const who=WIMP.mode==='world'?((e.cos||[]).length?nm(e.cos):''):as?'':D.length?nm(D)+(X.length?` · ${X.length} בעקיפין`:''):X.length?'בעקיפין: '+nm(X):'';
     const dir=(one&&one.dir)||e.dir||'unclear'; return `<li><button type="button" class="wi-row wi-evr" data-wiev="${esc(e.k)}"${sel&&sel.t==='ev'&&sel.k===e.k?' aria-current="true"':''}><i class="dd ${esc(dir)}" aria-hidden="true"></i><span class="vh">${esc(WI_DIR[dir]||'')}, ${({mega:'מגה אירוע',mid:'אירוע בינוני'})[wiVol(e)]||'אירוע שגרתי'}: </span><span class="nm"><b>${wiMg(e)}${esc(e.he)}</b>
-      <small>${WIMP.time==='now'&&wiNewOf(e)?'<span class="wi-tag fresh">✨ חדש מאז הביקור</span> ':''}${esc(WI_CAT[e.cat]||'')} · ${e.past?esc(wiDay(e.day)):esc(wiAgo(e.last||e.first))}${e.nPubs>1?` · ${e.nPubs} מקורות`:''}</small>${who?`<small>${who}</small>`:''}${one&&one.mech?`<small class="wi-why">${esc(one.mech)}</small>`:''}</span></button></li>`}).join('')
+      <small>${WIMP.time==='now'&&wiNewOf(e)?'<span class="wi-tag fresh">✨ חדש מאז הביקור</span> ':''}${esc(WI_CAT[e.cat]||'')} · ${e.past?esc(wiDay(e.day)):esc(wiAgo(e.last||e.first))}${e.nPubs>1?` · ${e.nPubs} מקורות`:''}${WIMP.mode!=='world'&&wiEvScore(e)?` · <b>Impact ${wiEvScore(e).n}</b>`:''}</small>${who?`<small>${who}</small>`:''}${one&&one.mech?`<small class="wi-why">${esc(one.mech)}</small>`:''}</span></button></li>`}).join('')
     +(cap>n?`<li class="wi-more"><button type="button" class="wi-k" data-wimore="${n}">עוד ${Math.min(10,cap-n)} אירועים <small>(נשארו ${cap-n})</small></button></li>`:''))}
 function wiSpark(c,{w=120,h=34}={}){if(!Array.isArray(c)||c.length<3)return ''; const lo=Math.min(...c), hi=Math.max(...c), r=hi-lo||1, up=c[c.length-1]>=c[0];
   const pts=c.map((v,i)=>`${(i/(c.length-1)*w).toFixed(1)},${(h-2-(v-lo)/r*(h-4)).toFixed(1)}`).join(' ');
@@ -20713,13 +20730,26 @@ const wiSheetRoom=()=>{const sh=$('wiSheet'), w=$('wi'); if(w)w.classList.toggle
 // it step by step (what happened, the company, the holding) with its bottom line: the same drawing the impact map's
 // short card and the alerts use (plHowH). The record (times, place, sources and evidence, the companies named, what the
 // market did, the engine's decisions for an admin) is one part under it, closed until asked for
+// 21.12 (the command: "ליד כל אירוע: ציון Impact מספרי משלו"): the event's own score, 0-100, from what the engine already says and
+// nothing else: the event's level, the strongest tie it found, and how much of the portfolio the tied holdings are. The direction is
+// never guessed: unclear or mixed says so in words
+function wiEvScore(e){const a0=plByK(e.k), A=new Map(wiAssets().map(x=>[x.sym,x])), I=(e.impacts||[]).filter(i=>i&&i.sym);
+  if(!I.length)return null;
+  const base={crit:60,imp:40,upd:20}[a0&&a0.lv]||15, s=Math.max(1,...I.map(i=>+i.s||1)), W=I.reduce((t,i)=>{const w=+(A.get(i.sym)||{}).w; return t+(w>0?w:0)},0), wk=I.some(i=>(A.get(i.sym)||{}).w!=null);
+  const n=Math.max(1,Math.min(100,Math.round(base+(s-1)*8+Math.min(24,W*1.2)-(e.rules?10:0))));
+  const D=new Set(I.map(i=>i.dir||'unclear')), dir=D.size===1?[...D][0]:D.has('unclear')&&D.size===2&&(D.has('pos')!==D.has('neg'))?'part':'mixed';
+  const dirTxt=dir==='pos'?'הכיוון שהמנוע מצא: חיובי לנכסים הקשורים.':dir==='neg'?'הכיוון שהמנוע מצא: שלילי לנכסים הקשורים.':dir==='unclear'?'הכיוון לא ידוע: אין בסיס לומר אם זה טוב או רע לתיק.':dir==='part'?'הכיוון ידוע רק לחלק מהנכסים; לשאר אין בסיס.':'הכיוון מעורב: טוב לנכס אחד ורע לאחר.';
+  return {n,W:Math.round(W*10)/10,wk,s,lv:a0&&a0.lv,dirTxt,nI:I.length}}
+function wiEvScoreH(e){const z=wiEvScore(e); if(!z)return '';
+  const why=z.lv==='crit'?'אירוע ברמה קריטית':z.lv==='imp'?'אירוע ברמה חשובה':'אירוע לידיעה', ex=z.wk?(z.W>0?`החשיפה בתיק: ${z.W}% מהשווי (${z.nI===1?'נכס אחד':z.nI+' נכסים'})`:'החשיפה בתיק: פחות מ-0.1% מהשווי'):`החשיפה בתיק: לא ידועה (${z.nI===1?'נכס אחד':z.nI+' נכסים'}, בלי משקל עדכני)`;
+  return `<div class="wi-evs"><b class="wi-evn">Impact ${z.n}/100</b><small>הציון של האירוע הזה בלבד, לא ציון המודל</small><p class="wi-note"><b>למה זה חשוב:</b> ${why}, עוצמה ${esc(WI_S[z.s]||'')}${e.rules?' (נקרא לפי כותרת בלבד)':''}. ${esc(ex)}. ${esc(z.dirTxt)}</p></div>`}
 function wiEvClearH(e,d,world){
   const a0=plByK(e.k), A=new Map(wiAssets().map(x=>[x.sym,x]));
   const holds=world?[]:(e.impacts||[]).filter(i=>i&&i.sym).map(i=>({sym:i.sym,w:(A.get(i.sym)||{}).w,link:i.rel==='direct'?'direct':'indirect',how:i.rel==='direct'?'direct':'indirect',dir:i.dir,why:i.mech||''}))
     .sort((x,y)=>(x.link==='direct'?0:1)-(y.link==='direct'?0:1)||(+y.w||0)-(+x.w||0));   // the asset the article is about first, then the larger holding
   const how=holds.length?plHowH({k:e.k,kind:'news',title:e.he,what:e.what,rules:false,cert:e.cert,first:e.first,at:e.first,fac:[],secx:[],secs:[],usd:null,holds},{open:true}):'';
   return `<div class="wi-clear"><span class="wi-tags">${a0&&PL_LV[a0.lv]?`<span class="pl-lv lv-${esc(a0.lv)}">${PL_LV[a0.lv]}</span>`:''}<span class="wi-tag cat">${esc(WI_CAT[e.cat]||'')}</span>${e.volHe?`<span class="wi-tag">${esc(e.volHe)}</span>`:''}${e.patHe?`<span class="wi-tag">תבנית: ${esc(e.patHe)}</span>`:''}${e.srcKind==='fin'?'<span class="wi-tag">מקור פיננסי</span>':''}${e.past?`<span class="wi-tag upd">היסטוריה · ${esc(wiDay(e.day))}</span>`:''}</span>
-    <h4 id="wiSheetH">${esc(e.he)}</h4>${e.what?`<p class="wi-what"><b>מה קרה:</b> ${esc(e.what)}</p>`:''}
+    <h4 id="wiSheetH">${esc(e.he)}</h4>${e.what?`<p class="wi-what"><b>מה קרה:</b> ${esc(e.what)}</p>`:''}${world?'':wiEvScoreH(e)}
     ${world?'':how||`<p class="wi-note">${e.rules?'האירוע נקרא לפי הכותרת בלבד, ועוד לא נותח מול הנכסים שלך.':'לא נמצא קשר עסקי מוסבר בין האירוע הזה לנכסים בתיק שלך.'}</p>`}
     ${a0?`<div class="ix-ab"><button type="button" class="btn sm" data-ixask="${esc(a0.k)}">שאל את צ׳יקו</button><button type="button" class="btn sm" data-ixopen="${esc(a0.k)}">להתראה</button></div>`:''}</div>`}
 function wiSheet(){const sh=$('wiSheet'); if(!sh)return; const s=WIMP.sel, d=wiD(); if(!s||!d){sh.hidden=true; sh.innerHTML=''; wiSheetRoom(); return}
@@ -22654,9 +22684,9 @@ function cmuHash(){const m=/^#cm-(p[0-9a-f]{18})$/.exec(location.hash||''); retu
 var CMU={v:cmuHash(),tab:'mine',kind:'',sent:'',flt:false,me:null,meAt:0,mod:false,modN:0,unread:0,dms:0,P:{},d:null,n:0,after:'',next:null,mo:null};
 const CMU_K={thesis:'תזה',news:'תגובה לחדשות',question:'שאלה',update:'עדכון תיק'}, CMU_H={30:'חודש',90:'רבעון',180:'חצי שנה',365:'שנה'}, CMU_HN={30:'חודש',90:'רבעון',365:'שנה'},
   // 21.12 (the owner's mockup of the community): the community's own screens, one row under its title; the feed's tabs stay under the feed
-  CMU_NAV=[['','פיד'],['qs','פולימרקט'],['rooms','חדרים'],['close','סגירת תזה'],['me','פרופיל'],['quiet','שקט'],['dms','שיח אישי']], CMU_SEC=['qs','rooms','close','me','quiet','dms','season'], CMU_DAY=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'], CMU_ST={long:'טווח ארוך',swing:'סווינג',value:'ערך',macro:'מאקרו'},
+  CMU_NAV=[['','פיד'],['qs','פולימרקט'],['rooms','חדרים'],['dms','שיח אישי'],['close','סגירת תזה'],['me','פרופיל'],['quiet','שקט']], CMU_SEC=['qs','rooms','close','me','quiet','dms','season'], CMU_DAY=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'], CMU_ST={long:'טווח ארוך',swing:'סווינג',value:'ערך',macro:'מאקרו'},
   CMU_R={spam:'ספאם',pump:'קידום של מניה',abuse:'תוכן פוגעני',other:'סיבה אחרת'}, CMU_EX={Q:'NASDAQ',N:'NYSE',P:'NYSE Arca',A:'NYSE American',Z:'Cboe',TLV:'בורסת תל אביב'},
-  CMU_T=[['mine','האחזקות שלי'],['following','עוקבים'],['hot','תזות חמות']],
+  CMU_T=[['mine','האחזקות שלי'],['following','במעקב שלי'],['hot','תזות חמות']],
   CMU_DIS='הדברים מהווים דעה אישית בלבד ואינם ייעוץ/שיווק השקעות.';
 const CMU_I={bell:'M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7M10 20.5a2.2 2.2 0 0 0 4 0',find:'M4 11a7 7 0 1 0 14 0 7 7 0 1 0-14 0M20 20l-4-4',plus:'M12 5v14M5 12h14',back:'M9 6l6 6-6 6',dots:'M5 12h.01M12 12h.01M19 12h.01',
   up:'M3 17l6-6 4 4 8-8M15 7h6v6',down:'M3 7l6 6 4-4 8 8M15 17h6v-6',ok:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M8 12.5l2.6 2.6L16 9.5',no:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M9 9l6 6M15 9l-6 6',
@@ -22716,17 +22746,19 @@ async function cmuMe(){const j=await cmuApi('GET','me'); Object.assign(CMU,{me:j
 // ---- 21.12: the morning card at the top of the feed: the day of one's own portfolio (from the page's own numbers, the same as
 // the overview's "why it moved"; in percent, never an amount, here), and the community on one's securities (counts only) ----
 function cmuMyDay(){try{const m=mAllNow(); if(!m||!m.pos||!m.pos.length)return null; const W=whyMove(m,Q,P,(S&&S.rules)||{}); return W&&W.has?W:null}catch(e){return null}}
+// 21.12 (the owner's fix list): the morning card names a security by its name only, a stock or a fund: never its number
+const cmuNmOnly=(s,name)=>{const k=cmuKey(s), n=name||cmuHe(s)||(/^\d+$/.test(k)?cmuHe('TLV:'+k):''); return n&&!/^\d+$/.test(n)?`<bdi>${esc(n)}</bdi>`:/^\d+$/.test(k)?'נייר בתיק':`<bdi dir="ltr">${esc(k)}</bdi>`};
 function cmuMorning(j){const W=cmuMyDay(), any=j&&(j.theses||j.open||j.mood.length), d=W&&(W.dir==='flat'?'התיק כמעט לא זז היום':W.dir==='up'?'התיק עולה היום':'התיק יורד היום');
-  const top=W&&W.top.length?`בעיקר בגלל ${W.top.slice(0,3).map(x=>cmuSym(x.sym,x.name)).join(', ')}.`:'';
+  const top=W&&W.top.length?`בעיקר בגלל ${W.top.slice(0,3).map(x=>cmuNmOnly(x.sym,x.name)).join(', ')}.`:'';
   return `<section class="cmu-b cmu-mo" aria-labelledby="hCmuMo"><h3 id="hCmuMo">בוקר טוב, מה השתנה בתיק?</h3>
     ${W?`<div class="cmu-mo1"><b class="n ${W.dir==='down'?'down':W.dir==='up'?'up':''}">${W.pct==null?'—':nn(spct(W.pct,2))}</b><span><small>שינוי מאז אתמול</small>${d}. ${top}</span></div><button type="button" class="cmu-lk" data-cmtabgo="state">למה זה זז ומה המצב</button>`:'<p class="cmu-n l">כשיהיו ניירות בתיק, כאן יופיע השינוי של היום והסיבה שלו.</p>'}
-    ${j&&j.syms?`<ul class="cmu-ul">${j.theses?`<li>${nn(j.theses)} תזות חדשות על הניירות שלך ב-24 השעות האחרונות</li>`:''}${j.open?`<li>תזות פעילות על האחזקות שלי: ${nn(j.open)}</li>`:''}${j.mood.map(x=>`<li>סנטימנט קהילה על ${cmuSym(x.sym)}: <span class="up">${cmuL(x.bull+'% Bullish')}</span> <span class="n">(לפי ${x.n})</span></li>`).join('')}</ul>`:''}
+    ${j&&j.syms?`<ul class="cmu-ul">${j.theses?`<li>${nn(j.theses)} תזות חדשות על הניירות שלך ב-24 השעות האחרונות</li>`:''}${j.open?`<li>תזות פעילות על האחזקות שלי: ${nn(j.open)}</li>`:''}${j.mood.map(x=>`<li>סנטימנט קהילה על ${cmuNmOnly(x.sym,x.name)}: <span class="up">${cmuL(x.bull+'% Bullish')}</span> <span class="n">(לפי ${x.n})</span></li>`).join('')}</ul>`:''}
     ${any?'':`<p class="cmu-n l">תזות פעילות על האחזקות שלי וסנטימנט הקהילה יופיעו כאן כשיהיו תזות.</p>`}</section>`}
 async function cmuShow(focus){const el=$('cmuBox'); if(!el||!CMU)return; const n=++CMU.n, k=CMU.v.split(':')[0], arg=CMU.v.slice(k.length+1), top=()=>!k||CMU_SEC.includes(k)?cmuTop(k):cmuBar('&nbsp;');
   if(LOCAL){setH(el,'<h2 id="hCmu">קהילה</h2><p class="note">הקהילה פועלת רק באתר עצמו, אחרי כניסה לחשבון.</p>'); return}
   if(focus||CMU.vd!==CMU.v||!el.firstChild)setH(el,top()+'<p class="cmu-n c" role="status">טוען…</p>');
   CMU.vd=CMU.v; if(!db)return;   // on opening the site: drawn once the account is known
-  try{await Promise.all([!k||k==='mod'||CMU_SEC.includes(k)||Date.now()-CMU.meAt>60e3?cmuMe():0,loadSymDb()]); const h=await (CMU_V[k]||CMU_V[''])(arg); if(n!==CMU.n)return; setH(el,h); lgSoon(); if(CMU.d&&$('cmuNf'))cmuForm();
+  try{await Promise.all([!k||k==='mod'||CMU_SEC.includes(k)||Date.now()-CMU.meAt>60e3?cmuMe():0,loadSymDb()]); const h=await (CMU_V[k]||CMU_V[''])(arg); if(n!==CMU.n)return; setH(el,h); lgSoon(); {const nv=el.querySelector('.cmu-nav [aria-current]'), bar=nv&&nv.parentNode; if(bar&&bar.scrollWidth>bar.clientWidth){const r=nv.getBoundingClientRect(), b=bar.getBoundingClientRect(); bar.scrollLeft+=(r.left+r.width/2)-(b.left+b.width/2)}} if(CMU.d&&$('cmuNf'))cmuForm();
     const f=focus&&$(k==='find'?'cmuFq':'hCmu'); if(f)f.focus({preventScroll:true})}
   catch(e){if(n===CMU.n)setH(el,top()+cmuEmpty(esc(e.message),'','<button type="button" class="btn" data-cmdo="again">לנסות שוב</button>'))}}
 const cmuTop=(sec='')=>`<header class="cmu-top"><div><h2 id="hCmu" tabindex="-1">קהילה</h2><p>תתי־קהילות וחדרים צדדיים</p></div><button type="button" class="cmu-ib${CMU.unread?' new':''}" data-cmgo="notes" aria-label="פעמון ההתראות${CMU.unread?`, ${CMU.unread} חדשות`:''}">${cmuI('bell')}</button><button type="button" class="cmu-me" data-cmgo="me" aria-label="${CMU.me?'הפרופיל שלי':'הצטרפות לקהילה'}">${CMU.me?cmuAv(CMU.me.handle):`<span class="cmu-av" aria-hidden="true">${cmuI('add')}</span>`}</button></header>
@@ -22794,11 +22826,11 @@ const CMU_V={
       <section class="cmu-b" aria-labelledby="hCmuTr"><h3 id="hCmuTr">Track Record</h3>${r.closed?`<div class="cmu-ms"><div><b>${r.closed}</b><small>תזות שנסגרו</small></div><div><b>${r.hit!=null?nn(r.hit+'%'):'—'}</b><small>Hit Rate</small></div><div><b class="${r.ex==null?'':cmuTone(r.ex)}">${r.ex==null?'—':cmuPct(r.ex)}</b><small>מול מדד הייחוס</small></div></div>
         <p class="cmu-n">${r.hit!=null?'כמה מהתזות שנסגרו פגעו, ובממוצע בכמה הן עשו יותר (או פחות) מהמדד בכיוון שנבחר.':`Hit Rate וההשוואה למדד מוצגים אחרי ${r.need} תזות שנסגרו. עכשיו: ${r.closed}.`}${r.open?` פתוחות עכשיו: ${r.open}.`:''}</p>`
         :`<p class="cmu-n l"><b>עדיין אין מספיק תזות סגורות.</b> ${u.mine?'הוא נבנה מתזות שנסגרו: מפרסמים תזה, האתר נועל את המחיר ומודד אותה בתאריך היעד.':'הוא ייבנה מהתזות שייסגרו.'}${r.open?` פתוחות עכשיו: ${r.open}.`:''}</p>${u.mine?cmuGoB('new','לפרסם תזה ראשונה',1):''}`}
-        <h3>ציון כיול</h3>${cmuCal(r.cal,u.mine)}<p class="cmu-n">כיול טוב אומר שהביטחון שציינתי תואם את המציאות, לא שאני תמיד צודק.</p>
+        <h3>ציון כיול</h3>${cmuCal(r.cal,u.mine)}<p class="cmu-n">כיול טוב אומר שהביטחון שציינתי תואם את המציאות, לא שאני תמיד צודק: מי שאומר 70% ביטחון צריך לצדוק ב-70% מהמקרים.</p>
         <h3>ניחושים ושאלות</h3>${G.n?`<p class="cmu-n l">${nn(G.n)} הוכרעו${G.hit!=null?`, צדק ב-${nn(G.hit+'%')}`:''}.${G.cal&&G.cal.score!=null?` ציון כיול בניחושים: ${nn(G.cal.score)}.`:''}${G.hit==null?` אחוז ההצלחה מוצג מ-${G.need} ניחושים שהוכרעו.`:''}</p>`:`<p class="cmu-n l">עוד אין ניחושים שהוכרעו.${u.mine?' ניחוש יומי נמצא במסך השאלות.':''}</p>`}
         ${miss.length?`<p class="cmu-n">מה חסר לתג ״משקיע מוכח״: ${miss.join(', ')}.</p>`:''}<div class="cmu-br">${cmuGoB('tags','מה אומרים התגים')}</div></section>${men}
       ${T.length?`<section class="cmu-b"><h3>היסטוריית התזות</h3><table class="cmu-th"><thead><tr><th scope="col">נייר</th><th scope="col">כיוון</th><th scope="col">עד</th><th scope="col">תוצאה</th></tr></thead><tbody>${T.map(p=>`<tr><td><button type="button" data-cmgo="post:${p.id}"><span>${cmuSym(p.sym,p.name)}</span></button></td><td>${p.sent==='bull'?'Bullish':'Bearish'}</td><td>${nn(dmy(p.due))}</td><td>${{hit:'<span class="up">פגעה</span>',miss:'<span class="down">לא פגעה</span>',void:'לא נמדדה',open:'פתוחה'}[p.t.state]}${p.t.ex==null?'':' '+cmuPct(p.t.ex)}</td></tr>`).join('')}</tbody></table><p class="cmu-n">האחוז הוא ההפרש מהמדד, עד עכשיו או עד סוף התקופה.</p></section>`:''}
-      ${cmuCards(j.posts,cmuEmpty('עוד אין פוסטים',''))}`},
+      ${cmuCards(j.posts.filter(p=>!p.t),T.length?'':cmuEmpty('עוד אין פוסטים',''))}`},   // 21.12 (the owner's fix list): a thesis in the table above is not a card too
   async notes(){const j=await cmuApi('GET','notes'); CMU.unread=0; const who=n=>`<b>${cmuNm(n.from)}</b>`, T={comment:n=>who(n)+' הגיב על הפוסט שלך',reply:n=>who(n)+' השיב לתגובה שלך',follow:n=>who(n)+' התחיל לעקוב אחריך',
       closed:n=>`<b>${n.state==='hit'?'התזה שלך פגעה':n.state==='miss'?'התזה שלך לא פגעה':'התזה שלך הסתיימה בלי מדידה'}</b>${n.ex==null?'':' '+cmuPct(n.ex)}${n.learned===false?' · אפשר לכתוב ״מה למדתי״ ולסגור':''}`,
       qres:n=>`<b>הוכרעה שאלה שהצבעת עליה</b>${n.state?`: ${n.state==='yes'?'כן':n.state==='no'?'לא':'לא הוכרעה'}`:''}`,invite:n=>who(n)+' הזמין אותך לחדר',dm:n=>who(n)+' שלח לך הודעה אישית',
@@ -22817,9 +22849,10 @@ const CMU_V={
   // ---- 21.12: the questions: yes or no, a confidence, locked; points and calibration only ----
   async qs(){const [j,G]=await Promise.all([cmuApi('GET','questions'),cmuApi('GET','guesses')]), R=j.rep;
     const head=`<section class="cmu-b" aria-labelledby="hCmuRp"><h3 id="hCmuRp">המוניטין שלך בשאלות</h3><div class="cmu-ms"><div><b class="n">${R.answered?nn(R.pts):'—'}</b><small>נקודות מוניטין</small></div><div><b>${nn(R.answered)}</b><small>שאלות שהוכרעו</small></div><div><b>${R.cal.score==null?'—':nn(R.cal.score)}</b><small>ציון כיול</small></div></div>
-      <p class="cmu-n">נקודות מוניטין וציון כיול בלבד: אין כאן כסף אמיתי ואין הימורים. מי שאומר 70% ביטחון צריך לצדוק ב-70% מהמקרים, וכך נבנה ציון הכיול. ביטחון גבוה שצדק מקבל יותר, ביטחון גבוה שטעה מפסיד יותר.</p></section>`;
+      <p class="cmu-n">נקודות מוניטין וציון כיול בלבד: אין כאן כסף אמיתי ואין הימורים. ביטחון גבוה שצדק מקבל יותר, ביטחון גבוה שטעה מפסיד יותר. מה זה ציון כיול: בפרופיל.</p></section>`;
     const how=`<p>פעם בשבוע נוצרת שאלה אחת על כל נייר סחיר שבתיק או במעקב שלך (מניה גדולה או קרן מדד רחבה), ועל S&P 500 ות״א 125: האם הוא ייסגר ביום שישי הקרוב מעל מחיר הסגירה האחרון. על מניות קטנות לא נוצרות שאלות.</p>`;
-    return cmuTop('qs')+`<h3 class="cmu-h">שאלות פולימרקט</h3><p class="cmu-n">שאלות כן או לא, רק על מדדים ועל ניירות סחירים. שאלות נוצרות גם אוטומטית מהאחזקות שלך.</p>`+(j.questions.map(cmuQCard).join('')||cmuEmpty('אין שאלות פתוחות כרגע',how+(j.waiting?'<p>המחירים לשאלות הראשונות בדרך. הן יופיעו בביקור הבא.</p>':''),j.held?'':`<p class="cmu-n">${j.waiting?'':'השאלות על המדדים ממתינות לסדרת המחירים. '}כדי לקבל שאלות על הניירות שלך: להוסיף מניה גדולה לתיק או למעקב.</p>`))+head+cmuGuess(G)},
+    // 21.12 (the owner's fix list): the daily guess first, so it is not buried under many questions
+    return cmuTop('qs')+cmuGuess(G)+`<h3 class="cmu-h">שאלות פולימרקט</h3><p class="cmu-n">שאלות כן או לא, רק על מדדים ועל ניירות סחירים. שאלות נוצרות גם אוטומטית מהאחזקות שלך. קודם השאלות על מה שבתיק, ואז לפי מועד הסגירה.</p>`+(j.questions.map(cmuQCard).join('')||cmuEmpty('אין שאלות פתוחות כרגע',how+(j.waiting?'<p>המחירים לשאלות הראשונות בדרך. הן יופיעו בביקור הבא.</p>':''),j.held?'':`<p class="cmu-n">${j.waiting?'':'השאלות על המדדים ממתינות לסדרת המחירים. '}כדי לקבל שאלות על הניירות שלך: להוסיף מניה גדולה לתיק או למעקב.</p>`))+head},
   // ---- the rooms ----
   async rooms(){const j=await cmuApi('GET','rooms'), F=j.fixed||[], any=j.mine.length+j.invites.length+F.filter(r=>r.role&&r.role!=='invited').length;
     const card=r=>{const inn=r.role&&r.role!=='invited'; return `<li class="cmu-rm"><span class="cmu-av s k${r.day%4+1}" aria-hidden="true">${esc([...r.name][0])}</span><div><b>${esc(r.name)}${r.live?' <span class="cmu-tag up">פעיל עכשיו</span>':''}</b><span>${esc(r.about)}</span>
@@ -22827,13 +22860,17 @@ const CMU_V={
     const L=(t,R,b)=>R.length?`<section class="cmu-b"><h3>${t}</h3><ul class="cmu-ul bt">${R.map(r=>`<li${b?' class="rm"':''}><button type="button" data-cmgo="room:${r.id}"><span class="cmu-av s k${r.priv?2:1}" aria-hidden="true">${esc([...r.name][0])}</span><span><b>${esc(r.name)}</b><small>${cmuRoomSub(r)}</small></span></button>${b?b(r):''}</li>`).join('')}</ul></section>`:'';
     return cmuTop('rooms')+`<p class="cmu-in">חדרים לפי סגנון השקעה, לא לפי מניה: חדר לפי טיקר הופך מהר לחדר הרצה, חדר לפי סגנון בונה חברות. וגם בחדר פרטי, תזה ננעלת ונמדדת.</p>`
       +(any?'':`<p class="cmu-n l">עוד לא הצטרפת לחדר. אפשר להצטרף לאחד החדרים, או לפתוח חדר פרטי ראשון.</p>`)
-      +`<section class="cmu-b"><ul class="cmu-rms">${F.map(card).join('')}<li class="cmu-rm"><span class="cmu-av s k2" aria-hidden="true">${cmuI('lock')}</span><div><b>החדר של החבר׳ה <span class="cmu-tag">פרטי · בהזמנה בלבד</span></b><span>קטן בכוונה, עד 20 עד 30 חברים, וככה הישיבות חברתיות.</span><small>מי שפותח את החדר בוחר יום ושעה למפגש השבועי ומזמין אליו.</small></div>${cmuGoB('newroom:1','פתיחת חדר פרטי')}</li></ul></section>`
+      +`<section class="cmu-b"><ul class="cmu-rms">${F.map(card).join('')}<li class="cmu-rm"><span class="cmu-av s k2" aria-hidden="true">${cmuI('lock')}</span><div><b>החדר של החבר׳ה <span class="cmu-tag">פרטי · בהזמנה בלבד</span></b><span>קטן בכוונה, עד 20 עד 30 חברים, וככה הישיבות חברתיות.</span></div>${cmuGoB('newroom:1','פתיחת חדר פרטי')}</li>
+        <li class="cmu-rm"><span class="cmu-av s k1" aria-hidden="true">${cmuI('add')}</span><div><b>פתיחת חדר פתוח</b></div>${cmuGoB('newroom:0','לפתוח')}</li></ul></section>`
       +L('הזמנות',j.invites,r=>`<button type="button" class="btn pri" data-cmdo="joinroom:${r.id}">להצטרף</button>`)+L('החדרים הפרטיים שלי',j.mine)+L('חדרים פתוחים של משתמשים',j.open,r=>`<button type="button" class="btn" data-cmdo="joinroom:${r.id}">להצטרף</button>`)
-      +`<div class="cmu-br c">${cmuGoB('newroom:1','פתיחת חדר פרטי',1)}${cmuGoB('newroom:0','פתיחת חדר פתוח')}</div>`},
+},
   async newroom(pv){if(!CMU.me){CMU.after=CMU.v; return CMU_V.join()} const priv=pv==='1';
-    return cmuBar(priv?'פתיחת חדר פרטי':'פתיחת חדר פתוח')+`<form class="cmu-b cmu-f" id="cmuRf" data-priv="${priv?1:0}"><div><label for="cmuRn">שם החדר</label><input type="text" id="cmuRn" maxlength="40" autocomplete="off"></div>
+    // 21.12 (the owner's fix list): an open room is chosen from the existing rooms; a free name, words and style for a private room only
+    const RS=priv?[]:((await cmuApi('GET','rooms').catch(()=>({}))).fixed||[]);
+    return cmuBar(priv?'פתיחת חדר פרטי':'פתיחת חדר פתוח')+`<form class="cmu-b cmu-f" id="cmuRf" data-priv="${priv?1:0}">${priv?`<div><label for="cmuRn">שם החדר</label><input type="text" id="cmuRn" maxlength="40" autocomplete="off"></div>
       <div><label for="cmuRa">על מה מדברים בו <span class="opt">(לא חובה)</span></label><input type="text" id="cmuRa" maxlength="200"></div>
-      <fieldset><legend>סגנון <span class="opt">(לא חובה)</span></legend>${cmuChips('סגנון',cmuOpt('style:',CMU_ST),'style:')}</fieldset>
+      <fieldset><legend>סגנון <span class="opt">(לא חובה)</span></legend>${cmuChips('סגנון',cmuOpt('style:',CMU_ST),'style:')}</fieldset>`
+      :`<div><label for="cmuRn">איזה חדר</label><select id="cmuRn"><option value="">לבחור מהחדרים הקיימים</option>${RS.map(r=>`<option value="${esc(r.name)}">${esc(r.name)}</option>`).join('')}</select></div>`}
       <fieldset><legend>מפגש שבועי</legend><div class="cmu-two"><div><label for="cmuRd">יום</label><select id="cmuRd"><option value="">לבחור יום</option>${CMU_DAY.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select></div><div><label for="cmuRt">שעה</label><input type="time" id="cmuRt"></div></div></fieldset>
       <p class="cmu-n">${priv?'חדר פרטי: בהזמנה בלבד, עד 30 חברים כולל המוזמנים. רק מי שפתח את החדר מזמין אליו.':'חדר פתוח: כל חבר בקהילה יכול להצטרף. מה שנכתב בו נראה לחברי החדר בלבד.'} אפשר לפתוח חדר אחד בשבוע.</p><p class="cmu-err" role="alert"></p><button type="submit" class="btn pri w">לפתוח את החדר</button></form>`},
   async room(id){const j=await cmuApi('GET','room?id='+encodeURIComponent(id)), r=j.room, inn=r.role&&r.role!=='invited', own=r.role==='owner';
@@ -22841,6 +22878,7 @@ const CMU_V={
     return cmuBar(esc(r.name))+`<section class="cmu-b"><p class="cmu-n l">${cmuRoomSub(r)}</p>${r.about?`<p class="cmu-tx">${esc(r.about)}</p>`:''}
       ${inn?`<p class="cmu-n">חברים: ${j.members.map(cmuNm).join(', ')}</p>`:''}
       <div class="cmu-br">${inn?`<button type="button" class="btn pri" data-cmdo="roomnew:${r.id}">לכתוב תזה בחדר</button>`:`<button type="button" class="btn pri" data-cmdo="joinroom:${r.id}">להצטרף</button>`}${inn&&!own?`<button type="button" class="btn" data-cmdo="leaveroom:${r.id}">לעזוב</button>`:''}${own?`<button type="button" class="btn danger" data-cmdo="closeroom:${r.id}">לסגור את החדר</button>`:''}</div>
+      ${own?`<form class="cmu-f" id="cmuSf" data-room="${r.id}"><fieldset><legend>המפגש השבועי (רק את/ה משנה)</legend><div class="cmu-two"><div><label for="cmuSd">יום</label><select id="cmuSd">${CMU_DAY.map((d,i)=>`<option value="${i}"${i===r.day?' selected':''}>${d}</option>`).join('')}</select></div><div><label for="cmuSt">שעה</label><input type="time" id="cmuSt" value="${esc(r.time)}"></div></div></fieldset><p class="cmu-err" role="alert"></p><button type="submit" class="btn">לשמור את המפגש</button></form>`:''}
       ${own?`<form class="cmu-f" id="cmuIf" data-room="${r.id}"><div><label for="cmuIh">להזמין לפי כינוי</label><input type="text" id="cmuIh" maxlength="20" autocomplete="off"></div><p class="cmu-err" role="alert"></p><button type="submit" class="btn">להזמין</button></form>`:''}
       <p class="cmu-n">גם בחדר, תזה ננעלת בפרסום ונמדדת בסגירה, ונספרת ב-Track Record של הכותב.${own?' סיכום שבועי: פוסט מסוג ״עדכון תיק״ שכותב פותח החדר מוצג כאן למעלה.':''}</p></section>
       ${inn?(sum?`<h3>הסיכום השבועי</h3>${cmuCard(sum)}`:'')+`<h3>מה נכתב בחדר</h3>${cmuCards(j.posts.filter(p=>p!==sum),cmuEmpty('עוד לא נכתב כאן','התזה הראשונה בחדר תופיע כאן.'))}`:''}`},
@@ -22850,12 +22888,12 @@ const CMU_V={
       +(open.length?`<section class="cmu-b"><h3>עוקבים הדדית</h3><ul class="cmu-ul bt">${open.map(h=>`<li><button type="button" data-cmgo="dm:${esc(h)}">${cmuAv(h,1)}<span><b>${cmuNm(h)}</b><small>אפשר לשלוח הודעה</small></span></button></li>`).join('')}</ul></section>`:'')
 },
   async dm(h){const j=await cmuApi('GET','dm?h='+encodeURIComponent(h)), u=j.user; CMU.dms=0;
-    const act=`<div class="cmu-br">${u.blocked?`<button type="button" class="btn" data-cmdo="block:${esc(u.handle)}:off">לבטל את החסימה</button>`:`<button type="button" class="btn" data-cmdo="block:${esc(u.handle)}">לחסום</button>`}${j.messages.some(m=>!m.mine)?`<button type="button" class="btn" data-cmdo="repm:${j.messages.filter(m=>!m.mine).pop().id}">לדווח על השיחה</button>`:''}</div>`;
+    const act=`<div class="cmu-br">${u.blocked?`<button type="button" class="btn" data-cmdo="block:${esc(u.handle)}:off">לבטל את החסימה</button>`:`<button type="button" class="btn" data-cmdo="block:${esc(u.handle)}">לחסום</button>`}<button type="button" class="btn" data-cmdo="repu:${esc(u.handle)}">לדווח</button></div>`;
     return cmuBar(cmuNm(u.handle))+(u.mutual&&!u.blocked?'<section class="cmu-b"><p><span class="cmu-tag">עוקבים הדדית ✓</span></p><p class="cmu-n">השיחה נפתחה רק אחרי מעקב הדדי.</p></section>':'')
       +(j.messages.length?`<section class="cmu-b cmu-dm" aria-label="ההודעות">${j.messages.map(m=>`<div class="${m.mine?'me':'them'}"><b>${m.mine?'את/ה':cmuNm(u.handle)}</b><p>${esc(m.text)}</p><small>${ago(m.at)}${m.mine?'':` · <button type="button" class="cmu-lk" data-cmdo="repm:${m.id}">לדווח</button>`}</small></div>`).join('')}</section>`:'')
       +(j.open?`<form class="cmu-b cmu-f" id="cmuDf" data-h="${esc(u.handle)}"><label for="cmuDt">הודעה ל${cmuNm(u.handle)}</label><textarea id="cmuDt" maxlength="1000" placeholder="כתיבת הודעה..."></textarea><p class="cmu-err" role="alert"></p><button type="submit" class="btn pri">שליחה</button></form>`
         :cmuEmpty('הודעה נעולה',u.blocked?'חסמת את המשתמש הזה.':`שיח אישי נפתח רק בין עוקבים הדדיים, וכך אין הודעות מזרים, ספאם או הרצות בפרטי.${u.following?` כבר עקבת; השיחה תיפתח כש${cmuNm(u.handle)} יעקוב בחזרה.`:u.followsMe?` ${cmuNm(u.handle)} כבר עוקב אחריך: לעקוב בחזרה פותח את השיחה.`:''}`,u.blocked?'':cmuFol(u)))
-      +`<section class="cmu-b" aria-labelledby="hCmuSf"><h3 id="hCmuSf">בטיחות בכל שיחה</h3>${act}<p class="cmu-n">חסימה עוצרת מיד את השיחה ואת המעקב בשני הכיוונים. דיווח מעביר לבדיקה בלי שהצד השני יידע מי דיווח.</p></section>`},
+      +`<section class="cmu-b" aria-labelledby="hCmuSf"><h3 id="hCmuSf">בטיחות בכל שיחה</h3>${act}<p class="cmu-n">שיח אישי קיים רק בין עוקבים הדדיים. חסימה עוצרת מיד את השיחה ואת המעקב בשני הכיוונים. דיווח מעביר את המשתמש לבדיקה של מנהלי האתר, בלי שהצד השני יידע מי דיווח.</p></section>`},
   // ---- the quiet settings ----
   async quiet(){const j=await cmuApi('GET','prefs'), P=j.prefs;
     const Q=plPrefs().quiet, ro=typeof canWrite!=='undefined'&&!canWrite?' disabled':'', hr=h=>String(h).padStart(2,'0')+':00';
@@ -22875,7 +22913,9 @@ const CMU_V={
       :`<section class="cmu-b" aria-labelledby="hCmuRc"><h3 id="hCmuRc">כרטיס תוצאה</h3><p class="cmu-n l"><b>אין תזות שנסגרו עדיין.</b> כאן יופיע כרטיס התוצאה כשתזה שלך תגיע לתאריך היעד שלה: מחיר הנעילה מול מחיר הסגירה, התוצאה מול מדד הייחוס, פגיעה או החטאה, והביטחון שציינת.${j.open?` פתוחות עכשיו: ${nn(j.open)}.`:''}</p>${j.open?'':cmuGoB('new','+ תזה חדשה',1)}</section>
         <section class="cmu-b"><h3>מה למדתי</h3><p class="cmu-n l">שדה חובה בסגירה: אי אפשר לסגור תזה בלעדיו. הוא נשמר בפרופיל כחלק מה-Track Record.</p></section>`;
     const cal=x=>x==null?'—':nn(x), row=r=>`<tr${r.mine?' class="me"':''}><td>${nn(r.rank)}</td><td><button type="button" data-cmgo="user:${esc(r.handle)}">${cmuNm(r.handle)}</button></td><td>${nn(r.hits)} מתוך ${nn(r.closed)}</td><td>${cal(r.cal)}</td></tr>`;
-    return cmuTop('close')+top+(done.length?`<section class="cmu-b"><h3>כרטיסי התוצאה שלי</h3><ul class="cmu-ul bt">${done.map(li).join('')}</ul></section>`:'')+`<section class="cmu-b" aria-labelledby="hCmuSe"><h3 id="hCmuSe">עונת תזות רבעונית: רבעון ${k} של ${y}</h3>
+    // 21.12 (the owner's fix list): the open theses too, each with the day it can be closed
+    const ol=j.openList||[], opn=`<section class="cmu-b" aria-labelledby="hCmuOp"><h3 id="hCmuOp">התזות הפתוחות שלי</h3>${ol.length?`<ul class="cmu-ul bt">${ol.map(p=>{CMU.P[p.id]=p; return `<li><button type="button" data-cmgo="post:${p.id}">${logoHtml(p.sym,'',null)}<span><b><span>${cmuSym(p.sym,p.name)}</span> · ${p.sent==='bull'?'Bullish':'Bearish'}</b><small>אפשר לסגור מ-${nn(dmy(p.due))}${p.conf?` · ביטחון ${nn(p.conf+'%')}`:''}</small></span></button></li>`}).join('')}</ul><p class="cmu-n">תזה נסגרת כשמגיע תאריך היעד שלה והאתר מודד את התוצאה. אז יופיע כאן טופס הסגירה עם ״מה למדתי״.</p>`:'<p class="cmu-n l">אין לך תזות פתוחות.</p>'}</section>`;
+    return cmuTop('close')+top+opn+(done.length?`<section class="cmu-b"><h3>כרטיסי התוצאה שלי</h3><ul class="cmu-ul bt">${done.map(li).join('')}</ul></section>`:'')+`<section class="cmu-b" aria-labelledby="hCmuSe"><h3 id="hCmuSe">עונת תזות רבעונית: רבעון ${k} של ${y}</h3>
       <div class="cmu-ms"><div><b>${mh&&mh.closed?nn(mh.hit+'%'):'—'}</b><small>Hit Rate שלי העונה${mh?` (${nn(mh.hits)} מתוך ${nn(mh.closed)})`:''}</small></div><div><b>${mh?nn(mh.rank):'—'}</b><small>המקום שלי</small></div></div><p class="cmu-n">${nn(dmy(j.from))} עד ${nn(dmy(new Date(Date.parse(j.to)-864e5).toISOString().slice(0,10)))}. תזה שתאריך היעד שלה ברבעון ונמדדה נכנסת לטבלה. הדירוג: קודם מספר הפגיעות, אחר כך ציון הכיול. לא לפי עוקבים.</p>
       <div class="cmu-br">${cmuGoB('close:'+nb(-1),'הרבעון הקודם')}${j.q<j.cur?cmuGoB('close:'+nb(1),'הרבעון הבא'):''}</div>
       ${j.rows.length?`<table class="cmu-th"><thead><tr><th scope="col">#</th><th scope="col">משקיע</th><th scope="col">פגיעות</th><th scope="col">כיול</th></tr></thead><tbody>${j.rows.map(row).join('')}</tbody></table>${j.me&&!j.rows.some(r=>r.mine)?`<p class="cmu-n">המקום שלך: ${nn(j.me.rank)}.</p>`:''}`
@@ -22929,7 +22969,8 @@ function cmuGuess(G){const row=(c,i)=>{const m=c.mine, nm=esc(cmuGNm(c));
     <section class="cmu-b" aria-labelledby="hCmuGr"><h3 id="hCmuGr">תוצאות</h3>${res?`<ul class="cmu-ul">${res}</ul><p class="cmu-n">מצטבר ואנונימי: כמה ניחשו וכמה צדקו, בלי שמות. הדיוק של כל אחד מופיע רק בפרופיל שלו.</p>`:'<p class="cmu-n l">עוד אין תוצאות. הן יופיעו כאן למחרת יום המסחר הראשון שמישהו ניחש עליו.</p>'}
       ${mine?`<h3>הניחושים שלך</h3><ul class="cmu-ul">${mine}</ul>`:''}</section>`}
 // the confidence: a slider from 50% to 100% that starts unchosen (nothing is chosen for the writer)
-const cmuRange=(id,l,v)=>`<div class="cmu-rg"><label for="${id}">${l}</label><input type="range" id="${id}" min="50" max="100" step="5" value="${v||75}" data-set="${v?1:0}" aria-describedby="${id}o"><output id="${id}o" for="${id}">${v?nn(v+'%'):'עוד לא נבחר'}</output><small><span>50% · מטבע</span><span>100% · בטוח לגמרי</span></small></div>`;
+// 21.12 (the owner's fix list): the slider and the words beside it say the same in every state: it starts at 75%, and that is the value until moved
+const cmuRange=(id,l,v)=>`<div class="cmu-rg"><label for="${id}">${l}</label><input type="range" id="${id}" min="50" max="100" step="5" value="${v||75}" data-set="1" aria-describedby="${id}o"><output id="${id}o" for="${id}">${nn((v||75)+'%')}</output><small><span>50% · מטבע</span><span>100% · בטוח לגמרי</span></small></div>`;
 // the calibration: the score, a bar, one sentence of what it says
 function cmuCal(c,mine){if(!c||c.score==null)return `<p class="cmu-n l">ציון כיול מוצג אחרי ${c?c.need:5} תזות שנסגרו עם רמת ביטחון${c?`. עכשיו: ${nn(c.n)}`:''}.${mine?' הוא אומר כמה הביטחון שנתת קרוב לכמה פעמים צדקת.':''}</p>`;
   const say=c.gap<=5?'מכויל היטב: הביטחון תואם את התוצאות':c.over?'בטוח מדי: הביטחון גבוה ממה שהתוצאות מראות':'צנוע מדי: צדקת יותר ממה שחשבת';
@@ -22953,7 +22994,7 @@ function cmuForm(foc){const f=$('cmuNf'), d=CMU.d, th=d.kind==='thesis', self=['
   f.innerHTML=set('מה לכתוב?',cmuOpt('d.kind:',CMU_K),'kind')+(d.sym?`<div><span class="cmu-fl">נייר</span><div class="cmu-w in">${logoHtml(d.sym,'',null)}<span class="cmu-an"><b><span>${cmuSym(d.sym)}</span></b><small>${esc(cmuSub(d.sym,d.name))}</small></span><button type="button" class="cmu-lk" data-cmset="d.sym:">להחליף</button></div></div>`
       :`<div><label for="cmuNs">נייר ${th?'':opt}</label><input type="search" id="cmuNs" autocomplete="off" maxlength="40" placeholder="שם או סימול, למשל NVDA"><ul class="cmu-hit" id="cmuNr" aria-label="תוצאות" hidden></ul></div>`)
     +(th?set('כיוון',[['d.sent:bull','Bullish · '+(self?'יעלה':'יותר מהמדד')],['d.sent:bear','Bearish · '+(self?'יירד':'פחות מהמדד')]],'sent'):d.kind==='news'&&d.sym?set('כיוון',[['d.sent:bull','Bullish'],['d.sent:bear','Bearish']],'sent',opt):'')
-    +(th?set('אופק זמן',cmuOpt('d.hz:',CMU_HN),'hz')+cmuRange('cmuNc','רמת ביטחון',d.conf):'')
+    +(th?set('אופק זמן',cmuOpt('d.hz:',CMU_HN),'hz')+cmuRange('cmuNc','רמת ביטחון',d.conf||(d.conf='75')):'')
     +`<div><label for="cmuNt">${th?'התזה במשפט אחד':'כותרת'}</label><input type="text" id="cmuNt" maxlength="140" value="${esc(d.title)}"></div><div><label for="cmuNb">${th?'הנימוק':'הטקסט'} ${opt}</label><textarea id="cmuNb" maxlength="2000">${esc(d.body)}</textarea></div>
     ${th?set('גילוי נאות',[['d.holds:1','אני מחזיק בנכס הזה'],['d.holds:0','אני לא מחזיק בנכס הזה']],'holds','<span class="opt">(חובה, מוצג על התזה)</span>'):''}
     ${th&&d.sym?`<div class="cmu-lock" role="status">${cmuI('lock')}<span id="cmuLk">בודק מחיר…</span></div>`:''}${th?`<p class="cmu-wa" role="note">${cmuI('warn')}<span>אחרי הפרסום אין עריכה בדיעבד. מחיר הפרסום ותאריך היעד ננעלים, ואפשר רק לסגור את התזה עם כרטיס תוצאה ו״מה למדתי״.</span></p>`:''}${th||d.kind==='update'?`<p class="cmu-n">${CMU_DIS}</p>`:''}<p class="cmu-err" role="alert"></p><div class="cmu-br"><button type="submit" class="btn pri">${th?'פרסום תזה נעולה':'לפרסם'}</button><button type="button" class="btn" data-cmback data-cmcancel>ביטול</button></div>`;
@@ -22974,15 +23015,16 @@ document.addEventListener('change',async ev=>{const t=ev.target; if(!t.dataset)r
   if(t.dataset.cmqn||t.dataset.cmmentor){t.disabled=true; try{if(t.dataset.cmqn)await cmuApi('PUT','prefs',{[t.dataset.cmqn]:+t.value}); else{await cmuApi('PUT','me',{mentor:t.checked?'offer':''}); await cmuMe()} rtSay('נשמר')}catch(e){if(t.dataset.cmmentor)t.checked=!t.checked; rtSay(e.message)} finally{t.disabled=false} return}
   if(!t.dataset.cmquiet)return; t.disabled=true;
   try{await cmuApi('PUT','prefs',{[t.dataset.cmquiet]:t.checked}); rtSay('נשמר')}catch(e){t.checked=!t.checked; rtSay(e.message)} finally{t.disabled=false}});
-document.addEventListener('submit',async ev=>{const f=ev.target; if(!['cmuNf','cmuJf','cmuCf','cmuRf','cmuDf','cmuXf','cmuIf','cmuAf','cmuKf'].includes(f.id)&&!(f.classList&&(f.classList.contains('cmu-qv')||f.classList.contains('cmu-ka'))))return; ev.preventDefault(); const b=f.querySelector('[type="submit"]'), er=f.querySelector('.cmu-err'); if(b.disabled)return; b.disabled=true; er.textContent='';
+document.addEventListener('submit',async ev=>{const f=ev.target; if(!['cmuNf','cmuJf','cmuCf','cmuRf','cmuDf','cmuXf','cmuIf','cmuAf','cmuKf','cmuSf'].includes(f.id)&&!(f.classList&&(f.classList.contains('cmu-qv')||f.classList.contains('cmu-ka'))))return; ev.preventDefault(); const b=f.querySelector('[type="submit"]'), er=f.querySelector('.cmu-err'); if(b.disabled)return; b.disabled=true; er.textContent='';
   try{
     if(f.id==='cmuJf'){const st=f.querySelector('[aria-pressed="true"]'), was=!!CMU.me; await cmuApi('PUT','me',{bio:$('cmuJb').value,style:st?st.dataset.cmset.slice(6):'',...(was?{dna:!!($('cmuJd2')&&$('cmuJd2').checked)}:{handle:$('cmuJh').value,agree:$('cmuJa').checked})}); await cmuMe(); rtSay(was?'הפרופיל נשמר':'הצטרפת לקהילה'); if(was)cmuBack(); else cmuGo(CMU.after)}
     else if(f.id==='cmuNf'){const d=CMU.d; if(d.kind==='thesis'&&!d.conf)throw new Error('צריך לבחור רמת ביטחון.');
       const j=await cmuApi('POST','post',{kind:d.kind,title:d.title,body:d.body,sym:d.sym||null,name:d.name,sent:d.sent,hz:+d.hz,holds:d.holds===''?null:d.holds==='1',conf:d.kind==='thesis'?+d.conf:null,room:d.room||null}); CMU.d=null; rtSay(j.post.status==='wait'?'הפוסט נשלח וממתין לאישור':j.post.kind==='thesis'?'התזה פורסמה והמחיר ננעל':'הפוסט פורסם'); cmuGo('post:'+j.post.id)}
+    else if(f.id==='cmuSf'){if(!$('cmuSt').value)throw new Error('צריך לבחור שעה.'); await cmuApi('POST','room/slot',{id:f.dataset.room,day:+$('cmuSd').value,time:$('cmuSt').value}); rtSay('המפגש נשמר'); await cmuShow()}
     else if(f.id==='cmuKf'){const t=$('cmuKt').value.trim(); if(t.length<10)throw new Error('כדאי לכתוב שאלה של משפט אחד לפחות.'); const j=await cmuApi('POST','clinic',{text:t,mix:$('cmuKm')&&$('cmuKm').checked?cmuMix():null}); rtSay(j.case.status==='wait'?'השאלה נשלחה וממתינה לאישור':'השאלה נשלחה למרפאה'); await cmuShow()}
     else if(f.classList.contains('cmu-ka')){const ta=f.querySelector('textarea'); if(ta.value.trim().length<10)throw new Error('התשובה קצרה מדי.'); await cmuApi('POST','clinic/answer',{id:f.dataset.case,text:ta.value}); rtSay('התשובה נשלחה'); await cmuShow()}
     else if(f.id==='cmuXf'){if($('cmuXt').value.trim().length<10)throw new Error('כדי לסגור צריך לכתוב מה למדת (10 תווים לפחות).'); if(!confirm('לסגור את התזה? מה שכתבת לא יהיה ניתן לעריכה.'))return; await cmuApi('POST','close',{id:f.dataset.post,learned:$('cmuXt').value}); rtSay('התזה נסגרה'); await cmuShow()}
-    else if(f.id==='cmuRf'){const st=f.querySelector('[aria-pressed="true"]'), j=await cmuApi('POST','room',{name:$('cmuRn').value,about:$('cmuRa').value,style:st?st.dataset.cmset.slice(6):'',priv:f.dataset.priv==='1',day:$('cmuRd').value===''?null:+$('cmuRd').value,time:$('cmuRt').value}); rtSay('החדר נפתח'); cmuGo('room:'+j.room.id)}
+    else if(f.id==='cmuRf'){const st=f.querySelector('[aria-pressed="true"]'), j=await cmuApi('POST','room',{name:$('cmuRn').value,about:$('cmuRa')?$('cmuRa').value:'',style:st?st.dataset.cmset.slice(6):'',priv:f.dataset.priv==='1',day:$('cmuRd').value===''?null:+$('cmuRd').value,time:$('cmuRt').value}); rtSay('החדר נפתח'); cmuGo('room:'+j.room.id)}
     else if(f.id==='cmuAf'){const off=ev.submitter&&ev.submitter.dataset.off; await cmuApi('POST','mod',{act:'advisor',target:$('cmuAh').value.trim(),license:$('cmuAl').value,on:!off}); rtSay(off?'התג הוסר':'סומן כיועץ מורשה'); $('cmuAh').value=$('cmuAl').value=''}
     else if(f.id==='cmuIf'){await cmuApi('POST','room/invite',{id:f.dataset.room,h:$('cmuIh').value.trim()}); rtSay('ההזמנה נשלחה'); $('cmuIh').value=''}
     else if(f.id==='cmuDf'){await cmuApi('POST','dm',{h:f.dataset.h,text:$('cmuDt').value}); await cmuShow(); const x=$('cmuDt'); if(x)x.focus({preventScroll:true})}
@@ -22997,8 +23039,8 @@ async function cmuDo(b){const [a,id,x]=b.dataset.cmdo.split(':'), p=CMU.P[id], o
   if(a==='qside'){const F=b.closest('form'); F.dataset.side=x; for(const e of F.querySelectorAll('[data-cmdo^="qside"]'))e.setAttribute('aria-pressed',e===b); const c=F.querySelector('.cmu-cf'); c.hidden=false; return}
   if(a==='dmlock'){rtSay('הודעה אישית נפתחת רק כששניכם עוקבים זה אחרי זה.'); return}
   if(a==='roomnew'){CMU.d={kind:'thesis',sym:'',name:'',sent:'',hz:'',holds:'',conf:'',title:'',body:'',room:id}; cmuGo('new'); return}
-  if(['like','save','follow','report','block','joinroom','qside','repm','mentor'].includes(a)&&!CMU.me){cmuGo('join'); return}
-  if(a==='block'&&x!=='off'&&!confirm('לחסום? השיח והמעקב ייעצרו מיד בשני הכיוונים.')||a==='closeroom'&&!confirm('לסגור את החדר? החברים יוצאו ממנו.')||a==='repm'&&!confirm('לדווח על ההודעה למנהלי האתר?'))return; if(a==='del'&&!confirm('למחוק את הפוסט?')||a==='delc'&&!confirm('למחוק את התגובה?'))return;
+  if(['like','save','follow','report','block','joinroom','qside','repm','repu','mentor'].includes(a)&&!CMU.me){cmuGo('join'); return}
+  if(a==='block'&&x!=='off'&&!confirm('לחסום? השיח והמעקב ייעצרו מיד בשני הכיוונים.')||a==='closeroom'&&!confirm('לסגור את החדר? החברים יוצאו ממנו.')||a==='repm'&&!confirm('לדווח על ההודעה למנהלי האתר?')||a==='repu'&&!confirm('לדווח על המשתמש למנהלי האתר?'))return; if(a==='del'&&!confirm('למחוק את הפוסט?')||a==='delc'&&!confirm('למחוק את התגובה?'))return;
   if(a==='cldel'&&!confirm('למחוק את השאלה מהמרפאה? גם התשובות יימחקו.'))return;
   b.dataset.busy='1'; try{
     if(a==='mark'){const k=b.dataset.cmdo.slice(5); await toggleMark(k); const now=wmarks().includes(k); b.setAttribute('aria-pressed',now); if(b.classList.contains('btn'))b.textContent=now?'במעקב שלי':'להוסיף למעקב'}
@@ -23007,6 +23049,7 @@ async function cmuDo(b){const [a,id,x]=b.dataset.cmdo.split(':'), p=CMU.P[id], o
     else if(a==='cldel'){await cmuApi('DELETE','clinic?id='+encodeURIComponent(id)); rtSay('השאלה נמחקה'); cmuShow()}
     else if(a==='mentor'){await cmuApi('POST','mentor',{h:id}); rtSay('הבקשה נשלחה. כשהמנטור יעקוב בחזרה, תיפתח ביניכם שיחה אישית.'); cmuShow()}
     else if(a==='report'){await cmuApi('POST','report',{target:id,reason:x}); rtSay('תודה. הדיווח נשלח למנהלי האתר.')}
+    else if(a==='repu'){await cmuApi('POST','report',{target:'u:'+id,reason:'abuse'}); rtSay('תודה. הדיווח נשלח למנהלי האתר.')}
     else if(a==='repm'){await cmuApi('POST','report',{target:id,reason:'abuse'}); rtSay('תודה. הדיווח נשלח למנהלי האתר.')}
     else if(a==='block'){await cmuApi('POST','block',{h:id,on:x!=='off'}); rtSay(x==='off'?'החסימה בוטלה':'נחסם. השיח והמעקב נעצרו.'); cmuShow()}
     else if(a==='joinroom'){await cmuApi('POST','room/join',{id}); rtSay('הצטרפת לחדר'); cmuGo('room:'+id)}
@@ -23093,6 +23136,7 @@ const GO=[
   {id:'kmore',l:'עוד נתונים: מה עלה ומה ירד הכי הרבה היום',k:'עלתה ירדה הכי הרבה היום מניה מובילה עליות ירידות נתונים מתחילת השנה דולר שער',fn:()=>{showTab('overview',true); UXS('tr_side','open'); sideMore();
     setTimeout(()=>{const b=$('sideMore'); if(b&&b.getClientRects().length){b.scrollIntoView({block:'center'}); try{b.focus({preventScroll:true})}catch(e){}}},250)}},
   {id:'view',l:'תצוגה פשוטה או מלאה',k:'תצוגה פשוטה מלאה רגועה פירוט',tab:'settings',el:'hMe'},
+  {id:'help',l:'עזרה: מדריכים ושאלות נפוצות',k:'עזרה מדריך מדריכים שאלות נפוצות איך מתחילים הסבר',fn:()=>{if(window.__tc)location.href='help.html'; else offerUndo('מרכז העזרה זמין באתר, בתפריט החשבון.',null,5000,'סגור')}},
   {id:'sup',l:'לכתוב לנו: תקלה, שאלה או הצעה',k:'תמיכה תקלה משוב עזרה באג בעיה לא עובד פנייה פניות צור קשר',fn:()=>{if(window.__tc)location.href='help.html'}},
   {id:'news',l:'מה חדש באתר',k:'חדש עדכון גרסה',fn:()=>newsOpen()},
   {id:'tour',l:'סיור באתר',k:'סיור הדרכה עזרה מתחילים',fn:()=>tourStart()}];
@@ -23139,6 +23183,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-21.18',at:'2026-12-21',k:'fix',t:'שווי התיק עם שעת עדכון, ציון Impact לכל אירוע, מרכז עזרה וקהילה מסודרת',d:'ליד שווי התיק מוצגת עכשיו השעה שבה הוא נכון, ובזמן שמחירים עוד בדרך כתוב "מחשב את השווי…" במקום מספר חלקי. במפת WORLD IMPACT לכל אירוע יש ציון משלו מ-1 עד 100, עם הסבר: למה זה חשוב, כמה מהתיק חשוף, ומה ידוע על הכיוון; לוח הציונים של המודל מסומן כציון מודל. בעמוד העזרה נוספו מדריכים ושאלות נפוצות. בהשוואה, שדה חסר של קרן ישראלית מציין מתי נבדק. שורה בטבלת התיק שחסר בה סימול או כמות לא נעלמת בשקט: לפני השמירה כתוב מה חסר. בקהילה: סדר תפריט חדש, "במעקב שלי" במקום "עוקבים", מסך סגירה עם רשימת התזות הפתוחות, כפתור דיווח בשיח האישי, פתיחת חדר פתוח מתוך החדרים הקיימים, ושאלות פולימרקט לפי מה שבתיק.'},
   {v:'2026-12-21.17',at:'2026-12-21',k:'add',t:'קהילה: מרפאת תיקים אנונימית, Hit Rate של העונה, והאחזקות שלי באמת',d:'בפרופיל נוספה מרפאת תיקים אנונימית: שואלים על התיק בלי שם ובלי סכומים, עם ה-DNA של התיק ואם רוצים גם החלוקה באחוזים, ומשקיעים עם התג "משקיע מוכח" עונים. בכרטיס התזה מוצג עכשיו ה-Hit Rate של הכותב בעונה הנוכחית. והלשונית "האחזקות שלי" מציגה רק ניירות שבתיק, לא את רשימת המעקב.'},
   {v:'2026-12-21.16',at:'2026-12-21',k:'add',t:'קהילה: פיד של משקיעים מוכחים בלבד',d:'בהגדרות השקט של הקהילה נוסף מתג "בפיד: רק משקיעים מוכחים". כשהוא דולק, הפיד מציג רק תזות ופוסטים של בעלי התג "משקיע מוכח", ואת שלך. הוא כבוי כברירת מחדל, כי עוד מעט משתמשים מחזיקים בתג.'},
   {v:'2026-12-21.15',at:'2026-12-21',k:'change',t:'קהילה: שבע לשוניות כמו במוקאפ',d:'בקהילה יש עכשיו שבע לשוניות: פיד, פולימרקט, חדרים, סגירת תזה, פרופיל, שקט ושיח אישי. נוספו ארבעה חדרים לפי סגנון השקעה (ערך לטווח ארוך, DCA בלי דרמה, מאקרו ישראל, דוחות בלייב), עם מספר חברים אמיתי ומועד המפגש הבא. בהגדרות השקט בוחרים את שעת התקציר היומי, ושעות השקט הן אותן שעות של כל ההתראות באתר. בפרופיל נוסף ״מנטור־מתלמד״: משקיע מוכח יכול להציע ליווי חודשי, ומתחיל יכול לבקש אותו.'},

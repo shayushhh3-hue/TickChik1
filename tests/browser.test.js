@@ -4341,6 +4341,8 @@ test('19.11 TikChik WORLD IMPACT (22.11 the correction): four views, one asset a
     // person's the way to it step by step with its bottom line; the record (times, companies, evidence, the market) is folded
     await pg.click('#wiEvL [data-wiev="ev:nvda-q3-report"]'); await pg.waitForTimeout(600);
     {const cv=await pg.evaluate(()=>{const S=document.getElementById('wiSheet'), C=S.querySelector('.wi-clear'), M=S.querySelector('details.wi-more'); return {t:C?C.innerText.replace(/\s+/g,' '):'',steps:[...S.querySelectorAll('.wi-clear .chn-k')].map(x=>x.textContent),rows:[...S.querySelectorAll('.wi-clear .nwi-r')].map(r=>(r.querySelector('summary bdi')||{}).textContent),more:!!M,open:M&&M.open,seen:S.innerText.replace(/\s+/g,' ')}});
+      assert.match(cv.t,/Impact \d{1,3}\/100 ?הציון של האירוע הזה בלבד, לא ציון המודל/,'21.12 (A5): the event\'s own score'); assert.match(cv.t,/למה זה חשוב:.*החשיפה בתיק:.*(הכיוון|כיוון)/,'21.12 (A5): why, the exposure and the direction');
+      if(process.env.CMU_SHOTS)await pg.screenshot({path:process.env.CMU_SHOTS+'/impact-event.png'});
       assert.match(cv.t,/מה קרה:/); assert.match(cv.t,/איך זה עשוי להשפיע על המניות שלך/); assert.deepEqual(cv.rows,['NVDA','MSFT'],'each asset the engine linked, a line of its own');
       assert.ok(cv.steps.includes('מה קרה')&&cv.steps.includes('החברה')&&cv.steps.includes('ההחזקה שלך'),'the way step by step: '+cv.steps); assert.match(cv.t,/בשורה התחתונה:/); assert.match(cv.t,/קשר עקיף/,'an asset the article does not name says so');
       assert.equal(cv.more,true); assert.equal(cv.open,false,'the record is folded until asked for'); for(const w of ['התרחש:','פורסם לראשונה:','התקבל באתר:','מי מעורב'])assert.ok(!cv.seen.includes(w),'the news card is off the face of the card: '+w);
@@ -6094,7 +6096,7 @@ test('20.12 the community on a phone: joining with a nickname, a thesis with its
     await pg.fill('#cmuJh','בודק_ראשון'); await pg.click('#cmuJf [type=submit]'); await pg.waitForFunction(()=>/לאשר/.test(document.querySelector('#cmuJf .cmu-err').textContent)); await pg.check('#cmuJa'); await pg.click('#cmuJf [type=submit]'); await pg.waitForSelector('#cmuNf');
     await pg.fill('#cmuNt','הביקוש ימשיך לעלות'); await pg.fill('#cmuNs','nvda'); await pg.click('#cmuNr button'); assert.equal(await pg.inputValue('#cmuNt'),'הביקוש ימשיך לעלות','what was typed stays when a choice is made');
     for(const x of ['d.sent:bull','d.hz:90','d.holds:0'])await pg.click(`[data-cmset="${x}"]`); await pg.waitForFunction(()=>/182\.40/.test(document.getElementById('cmuLk').textContent));
-    await pg.click('#cmuNf [type=submit]'); await pg.waitForFunction(()=>/רמת ביטחון/.test(document.querySelector('#cmuNf .cmu-err').textContent));   // 21.12: no confidence is chosen for the writer
+    assert.equal(await pg.inputValue('#cmuNc'),'75','21.12 (B6): the slider starts where its words say, 75%');
     await pg.$eval('#cmuNc',e=>{e.value='70'; e.dispatchEvent(new Event('input',{bubbles:true}))}); await pg.click('#cmuNf [type=submit]'); await pg.waitForSelector('#cmuCf');
     const txt=await pg.evaluate(()=>document.getElementById('cmuBox').innerText.replace(/\s+/g,' ')); for(const w of ['$NVDA','Bullish','לא מחזיק בנכס','182.40','רבעון','ביטחון 70%','בודק_ראשון','דעה אישית'])assert.ok(txt.includes(w),w+' in '+txt.slice(0,400)); assert.ok(!/owner@|Infinity|NaN|undefined/.test(txt));
     await pg.fill('#cmuCt','עדכון: אין שינוי'); await pg.click('#cmuCf [type=submit]'); await pg.waitForSelector('.cmu-cm'); await pg.click('.cmu-ft [data-cmdo^="like"]'); await pg.waitForSelector('.cmu-ft [data-cmdo^="like"][aria-pressed="true"]');
@@ -6150,6 +6152,8 @@ test('21.12 stage 1: no debug block for the owner, the Israeli funds compared wi
     await pg2.waitForFunction(()=>/[₪$][\d•]/.test(document.getElementById('kTotal')?.textContent||''),null,{timeout:60000}); await pg2.waitForTimeout(3000);
     const tot=await pg2.evaluate(()=>window.__tot.filter(v=>/[₪$][\d•]/.test(v)));
     assert.equal(tot.length,1,'one total from the first: '+JSON.stringify(tot));
+    assert.match(await pg2.evaluate(()=>document.getElementById('kTotT').textContent),/נכון ל-(\d{1,2}\.\d{1,2}(\.\d\d)? )?\d{1,2}:\d\d/,'21.12 (A3): the time the total holds for, beside it');
+    if(process.env.CMU_SHOTS)await pg2.screenshot({path:process.env.CMU_SHOTS+'/home-total.png'});
     await ctx2.close()}
 });
 
@@ -6169,11 +6173,15 @@ test('21.12 the community mockup: the feed with its morning card, questions, roo
   // ---- empty: a new account with nothing (no portfolio, no profile, no community) ----
   for(const W of [390,1280]){const {ctx,pg}=await open(W,{who:'nw'});
     try{await go(pg,'','#cmuBox .cmu-mo'); let T=await txt(pg); assert.ok(/בוקר טוב, מה השתנה בתיק\?/.test(T)&&/כשיהיו ניירות בתיק/.test(T)&&/\+ תזה חדשה/.test(T)&&/פולימרקט/.test(T)&&/שיח אישי/.test(T)&&/תתי־קהילות וחדרים צדדיים/.test(T),T.slice(0,300));
-      assert.deepEqual(await pg.$$eval('#cmuBox .cmu-nav button',L=>L.map(b=>b.textContent.trim())),['פיד','פולימרקט','חדרים','סגירת תזה','פרופיל','שקט','שיח אישי'],'the seven tabs, in the command\'s order');
+      assert.deepEqual(await pg.$$eval('#cmuBox .cmu-nav button',L=>L.map(b=>b.textContent.trim())),['פיד','פולימרקט','חדרים','שיח אישי','סגירת תזה','פרופיל','שקט'],'the seven tabs, in the order of the owner\'s fix list');
+      assert.deepEqual(await pg.$$eval('#cmuBox .rt-tabs button',L=>L.map(b=>b.textContent.trim())),['האחזקות שלי','במעקב שלי','תזות חמות']);
+      assert.equal(await pg.$eval('#cmuBox .cmu-nav',n=>new Set([...n.children].map(b=>Math.round(b.getBoundingClientRect().top))).size),1,'the screens\' buttons in one row, not 5+2');
       // the owner of 21.12: "האחזקות שלי" is by holdings only; with none, the way is to the portfolio
       await pg.waitForFunction(()=>/עוד אין ניירות בתיק/.test(document.getElementById('cmuBox').textContent)); assert.equal(await pg.$$eval('#cmuBox [data-cmtabgo="state"]',L=>L.length),1,'to the portfolio'); await clean(pg,'feed empty '+W); if(W===390)await shot(pg,'empty-feed-phone');
       await go(pg,'qs','#cmuBox .cmu-e'); T=await txt(pg); assert.ok(/אין שאלות פתוחות כרגע/.test(T)&&/פעם בשבוע נוצרת שאלה/.test(T)&&/אין כאן כסף אמיתי/.test(T)); assert.ok(/ניחוש יומי/.test(T)&&/נשארו לך היום: 5 מתוך 5/.test(T)&&/עוד אין תוצאות/.test(T),'the daily guess, empty: '+T.slice(0,400)); await clean(pg,'questions empty '+W);
       await go(pg,'rooms','#cmuBox .cmu-rms'); T=await txt(pg); for(const w of ['חדרים לפי סגנון השקעה, לא לפי מניה','ערך לטווח ארוך','DCA בלי דרמה','מאקרו ישראל','דוחות בלייב','החדר של החבר׳ה','פרטי · בהזמנה בלבד','עוד לא הצטרפת לחדר','0 חברים','הבא:','פתיחת חדר פרטי'])assert.ok(T.includes(w),w+' in rooms: '+T.slice(0,300));
+      assert.equal(await pg.$$eval('#cmuBox [data-cmgo="newroom:1"]',L=>L.length),1,'one "פתיחת חדר פרטי", not two'); assert.equal(await pg.$$eval('#cmuBox .cmu-rms li.cmu-rm',L=>L.at(-1).textContent.trim().startsWith('פתיחת חדר פתוח')),true,'the open room\'s card under the friends\'');
+      assert.ok(!T.includes('מי שפותח את החדר בוחר יום ושעה'),'no time settings beside the join');
       assert.equal(await pg.$$eval('#cmuBox .cmu-rms [data-cmdo^="joinroom:"]',L=>L.length),4,'a join button on each room'); await clean(pg,'rooms empty '+W); if(W===390)await shot(pg,'empty-rooms-phone');
       await go(pg,'dms','#cmuBox .cmu-e'); T=await txt(pg); assert.ok(/אין שיחות עדיין/.test(T)&&/כשהוא יעקוב בחזרה תיפתח שיחה אישית/.test(T)&&/שיחות/.test(T)); await clean(pg,'messages empty '+W);
       await go(pg,'close','#cmuBox #hCmuSe'); T=await txt(pg); for(const w of ['כרטיס תוצאה','אין תזות שנסגרו עדיין','כשתזה שלך תגיע לתאריך היעד','מה למדתי','עונת תזות רבעונית','Hit Rate שלי העונה','לא לפי עוקבים'])assert.ok(T.includes(w),w+' in close: '+T.slice(0,300)); await clean(pg,'close empty '+W); if(W===390)await shot(pg,'empty-close-phone');
@@ -6210,8 +6218,10 @@ test('21.12 the community mockup: the feed with its morning card, questions, roo
       for(const w of ['בוקר טוב, מה השתנה בתיק?','האחזקות שלי','Dana_V','Hit Rate העונה 60% (3 מתוך 5)','עוקב','ביטחון 65%','+ תזה חדשה','לא לפי מספר עוקבים','דעה אישית בלבד, לא ייעוץ השקעות'])assert.ok(T.includes(w),w+' in feed: '+T.slice(0,500));
       assert.ok(await pg.$$eval('#cmuList article.cmu-c',L=>L.every(a=>a.querySelector('.cmu-dis'))),'the disclaimer under each thesis'); await clean(pg,'feed '+W); await shot(pg,`feed-${dev}`);
       // 2. the questions: made from the indices' series; a side, then a confidence, then locked
-      await go(pg,'qs','#cmuBox article.cmu-q'); T=await txt(pg); assert.ok(/שאלות פולימרקט/.test(T)&&/האם S&P 500 ייסגר/.test(T)&&/מקור ההכרעה/.test(T)&&/יוצג משלושה מצביעים/.test(T)&&/צריך לצדוק ב-70% מהמקרים/.test(T)&&/תוצאות/.test(T),T.slice(0,400)); await clean(pg,'questions '+W);
-      if(W===390){const f='#cmuBox form.cmu-qv[data-q]'; await pg.click(f+' [data-cmdo$=":yes"]'); await pg.waitForSelector(f+' .cmu-cf:not([hidden])'); assert.ok(/רמת הביטחון שלי/.test(await txt(pg)),'the slider after a side'); await pg.click(f+' [type=submit]'); await pg.waitForFunction(()=>/רמת ביטחון/.test(document.querySelector('form.cmu-qv[data-q] .cmu-err').textContent),null,{timeout:3000});
+      await go(pg,'qs','#cmuBox article.cmu-q'); T=await txt(pg); assert.ok(/שאלות פולימרקט/.test(T)&&/האם S&P 500 ייסגר/.test(T)&&/מקור ההכרעה/.test(T)&&/יוצג משלושה מצביעים/.test(T)&&!/צריך לצדוק ב-70% מהמקרים/.test(T)&&/מה זה ציון כיול: בפרופיל/.test(T)&&/תוצאות/.test(T),T.slice(0,400));   // the calibration's explanation in the profile only (the owner's fix list) await clean(pg,'questions '+W);
+      if(W===390){const f='#cmuBox form.cmu-qv[data-q]'; await pg.click(f+' [data-cmdo$=":yes"]'); await pg.waitForSelector(f+' .cmu-cf:not([hidden])'); assert.ok(/רמת הביטחון שלי/.test(await txt(pg)),'the slider after a side');
+        // the owner's fix list: the slider and its words agree in every state: it starts at 75%, shown as 75%
+        assert.deepEqual(await pg.$eval(f+' input[type=range]',e=>[e.value,document.getElementById(e.id+'o').textContent.trim()]),['75','75%']);
         await pg.$eval(f+' input[type=range]',e=>{e.value='80'; e.dispatchEvent(new Event('input',{bubbles:true}))}); await pg.click(f+' [type=submit]'); await pg.waitForFunction(()=>/ההצבעה נעולה/.test(document.getElementById('cmuBox').innerText));
         // the daily guess: up or down, a confidence, locked with its time and the price of the moment; one of five used
         const g='#cmuBox form.cmu-qv[data-g="IDX:SPX"]'; await pg.click(g+' [data-cmdo$=":up"]'); await pg.$eval(g+' input[type=range]',e=>{e.value='70'; e.dispatchEvent(new Event('input',{bubbles:true}))}); await pg.click(g+' [type=submit]');
@@ -6222,7 +6232,7 @@ test('21.12 the community mockup: the feed with its morning card, questions, roo
       await pg.click(RE); await pg.waitForSelector('#cmuBox [data-cmdo^="roomnew:"]'); T=await txt(pg); assert.ok(/ננעלת בפרסום ונמדדת בסגירה/.test(T)&&/Dana_V/.test(T)); await clean(pg,'room '+W);
       // 4. the messages: open between two who follow each other, block and report in view
       await go(pg,'dms','#cmuBox [data-cmgo="dm:Dana_V"]'); await pg.click('#cmuBox [data-cmgo="dm:Dana_V"]'); await pg.waitForSelector('#cmuDf'); T=await txt(pg);
-      for(const w of ['עוקבים הדדית ✓','השיחה נפתחה רק אחרי מעקב הדדי','Dana_V','בטיחות בכל שיחה','לחסום','לדווח על השיחה','בלי שהצד השני יידע מי דיווח','מה דעתך על הדוח'])assert.ok(T.includes(w),w); assert.equal(await pg.$eval('#cmuDt',e=>e.placeholder),'כתיבת הודעה...'); await clean(pg,'dm '+W); await shot(pg,`messages-${dev}`);
+      for(const w of ['עוקבים הדדית ✓','השיחה נפתחה רק אחרי מעקב הדדי','Dana_V','בטיחות בכל שיחה','לחסום','לדווח','שיח אישי קיים רק בין עוקבים הדדיים','בלי שהצד השני יידע מי דיווח','מה דעתך על הדוח'])assert.ok(T.includes(w),w); assert.equal(await pg.$eval('#cmuDt',e=>e.placeholder),'כתיבת הודעה...'); await clean(pg,'dm '+W); assert.equal(await pg.$$eval('#hCmuSf ~ .cmu-br [data-cmdo^="repu:"],#hCmuSf + .cmu-br [data-cmdo^="repu:"]',L=>L.length),1,'report beside block'); await shot(pg,`messages-${dev}`);
       // 5. the thesis whose day came: the result card, fixed; "what I learned" before it closes
       await pg.evaluate(()=>{location.hash='#cm-p'+'c'.repeat(18)}); await go(pg,'','#cmuBox article.cmu-c'); await pg.evaluate(()=>{const b=document.createElement('button'); b.dataset.cmgo='post:p'+'c'.repeat(18); document.getElementById('cmuBox').appendChild(b); b.click()});
       await pg.waitForSelector('#cmuBox .cmu-rc.hit'); T=await txt(pg); for(const w of ['מחיר נעילה','מחיר סגירה','יעד','ביטחון','תוצאה','70%','מה למדתי'])assert.ok(T.includes(w),w+' in '+T.slice(0,400));
@@ -6232,7 +6242,7 @@ test('21.12 the community mockup: the feed with its morning card, questions, roo
       await go(pg,'close','#cmuBox .cmu-rc.hit'); T=await txt(pg); for(const w of ['סגירת תזה ופרסום כרטיס תוצאה','מה למדתי','עונת תזות רבעונית','Hit Rate שלי העונה'])assert.ok(T.includes(w),w+' in close: '+T.slice(0,300)); await clean(pg,'close '+W); await shot(pg,`close-${dev}`);
       // 6. a profile: the record and the calibration, no count of followers, the personal message open (they follow each other)
       await pg.evaluate(()=>{const b=document.createElement('button'); b.dataset.cmgo='user:Dana_V'; document.getElementById('cmuBox').appendChild(b); b.click()}); await pg.waitForSelector('#cmuBox #hCmuTr'); T=await txt(pg);
-      for(const w of ['פרופיל משקיע','ערך','תגי מומחיות','ניתנים רק מתזות שנסגרו ונמדדו','Track Record','תזות שנסגרו','Hit Rate','מול מדד הייחוס','ציון כיול','לא שאני תמיד צודק','הודעה אישית','מנטור־מתלמד'])assert.ok(T.includes(w),w+' in '+T.slice(0,500)); assert.ok(!/עוקבים\b(?! הדדית)/.test(T.replace('לעקוב','')),'no followers on a profile: '+T.slice(0,300)); await clean(pg,'profile '+W); await shot(pg,`profile-${dev}`);
+      for(const w of ['פרופיל משקיע','ערך','תגי מומחיות','ניתנים רק מתזות שנסגרו ונמדדו','Track Record','תזות שנסגרו','Hit Rate','מול מדד הייחוס','ציון כיול','לא שאני תמיד צודק','צריך לצדוק ב-70% מהמקרים','הודעה אישית','מנטור־מתלמד'])assert.ok(T.includes(w),w+' in '+T.slice(0,500)); assert.ok(!/עוקבים\b(?! הדדית)/.test(T.replace('לעקוב','')),'no followers on a profile: '+T.slice(0,300)); await clean(pg,'profile '+W); await shot(pg,`profile-${dev}`);
       // the tags: each with its definition, on the profile and on a screen of their own ("משקיע מוכח" in the owner's words)
       await pg.click('#cmuBox .cmu-td summary'); assert.ok(await pg.$eval('#cmuBox .cmu-td',d=>d.open&&d.innerText.length>40));
       await pg.click('#cmuBox [data-cmgo="tags"]'); await pg.waitForSelector('#cmuBox #cmuTag_proven'); T=await txt(pg);
@@ -6251,7 +6261,7 @@ test('21.12 the community mockup: the feed with its morning card, questions, roo
       await pg.evaluate(()=>{const b=document.createElement('button'); b.dataset.cmgo='new'; document.getElementById('cmuBox').appendChild(b); b.click()}); await pg.waitForSelector('#cmuNf #cmuNc');
       const C=await pg.evaluate(()=>{const f=document.getElementById('cmuNf'); return {pressed:[...f.querySelectorAll('[data-cmset^="d.sent"],[data-cmset^="d.hz"],[data-cmset^="d.holds"]')].filter(b=>b.getAttribute('aria-pressed')==='true').length,set:f.querySelector('#cmuNc').dataset.set,sym:!!f.querySelector('#cmuNs')&&!f.querySelector('#cmuNs').value,
         order:[...f.querySelectorAll('legend,label,.cmu-rg>label')].map(e=>e.textContent.trim().split(' ')[0]),btn:f.querySelector('[type=submit]').textContent,warn:!!f.querySelector('.cmu-wa'),title:f.querySelector('#cmuNt').value,body:f.querySelector('#cmuNb').value}});
-      assert.deepEqual([C.pressed,C.set,C.sym,C.title,C.body,C.btn,C.warn],[0,'0',true,'','','פרסום תזה נעולה',true],'empty'); const o=C.order, ix=w=>o.findIndex(x=>x.startsWith(w));
+      assert.deepEqual([C.pressed,C.set,C.sym,C.title,C.body,C.btn,C.warn],[0,'1',true,'','','פרסום תזה נעולה',true],'empty (the confidence at 75%, shown so: the owner\'s fix list)'); const o=C.order, ix=w=>o.findIndex(x=>x.startsWith(w));
       assert.ok(ix('נייר')<ix('כיוון')&&ix('כיוון')<ix('אופק')&&ix('אופק')<ix('רמת')&&ix('רמת')<ix('התזה')&&ix('התזה')<ix('גילוי'),'the mockup\'s order: '+o.join(','));
       await clean(pg,'composer '+W); await shot(pg,`composer-${dev}`); assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}}
   finally{for(const t of ['cm_dm','cm_rooms','cm_members','cm_q','cm_votes','cm_prefs','cm_guess','cm_gres'])db.exec('delete from '+t); db.exec("delete from cm_posts where id in ('p"+'c'.repeat(18)+"','p"+'d'.repeat(18)+"') or id glob 'p[0-4][0-4]*' and title like 'תזה ישנה%'"); db.exec("delete from cm_marks where kind='follow'")}
