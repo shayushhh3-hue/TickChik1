@@ -11,7 +11,7 @@ import {pathsOf} from './pulse.js';
 import {tick, usable} from './research.js';
 import {audit, can} from './admin/core.js';
 import {pullOff} from './health.js';
-import {ilDay, ilParts} from '../shared/market.js';
+import {ilDay, ilParts, nyParts, NYSE_CLOSED, NYSE_EARLY, ilClosedDay, ilDayType} from '../shared/market.js';
 import {BENCH, yahooChart, yahooBars, nasdaqQuote} from '../shared/quotes.js';
 
 const DAY=864e5, ago=(now,ms)=>new Date(now-ms).toISOString();
@@ -26,6 +26,9 @@ export const ROOM_MAX=30, ROOM_OPEN_MAX=200, ROOM_DAYS=['א','ב','ג','ד','ה'
 export const LIQ_CAP=10000;   // a share is liquid enough for a question from a market value of 10 billion (dollars, or shekels in Tel Aviv)
 export const SMALL_CAP=2000, JUMP=10;   // a security under 2 billion that moved 10% in a day is marked: an unusual move in a small stock
 const LIQ_ETF=new Set(['SPY','VOO','IVV','VTI','QQQ','DIA','IWM']);
+// 21.12 (the owner's commands "ניחוש יומי" and "מודל פרסום ודירוג"): five daily guesses a person; the tag "משקיע מוכח" by these
+export const GUESS_MAX=5, GUESS_IDX=['IDX:SPX','IDX:NDX','IDX:TA125','IDX:TA35'];
+export const PROVEN={closed:10,days:90,hit:60,cal:70};
 
 export function communitySchema(store){
   store.db.exec(`create table if not exists cm_profiles(uid text primary key, handle text not null, hkey text unique not null, bio text not null default '', style text not null default '', at text not null, held integer not null default 0, cleared_at text not null default '');
@@ -48,10 +51,13 @@ export function communitySchema(store){
     create table if not exists cm_members(room text not null, uid text not null, role text not null, at text not null, primary key(room,uid));
     create index if not exists cm_members_uid on cm_members(uid);
     create table if not exists cm_dm(id integer primary key autoincrement, pair text not null, frm text not null, too text not null, text text not null, at text not null, seen integer not null default 0, status text not null default 'live');
-    create index if not exists cm_dm_pair on cm_dm(pair,id);`);
+    create index if not exists cm_dm_pair on cm_dm(pair,id);
+    create table if not exists cm_guess(id text primary key, uid text not null, sym text not null, gday text not null, side text not null, conf integer not null, px real not null, prev real, prev_day text, ccy text, at text not null, state text not null default 'open', ret real);
+    create unique index if not exists cm_guess_one on cm_guess(uid,sym,gday); create index if not exists cm_guess_day on cm_guess(gday,state);
+    create table if not exists cm_gres(sym text not null, gday text not null, dret real, primary key(sym,gday));`);
   // columns added on 21.12 to tables that already exist: the confidence of a thesis, what its writer learned, its room; a notice's count
   const add=(t,c,d)=>{if(!store.db.prepare(`pragma table_info(${t})`).all().some(x=>x.name===c))store.db.exec(`alter table ${t} add column ${c} ${d}`)};
-  add('cm_posts','conf','integer'); add('cm_posts','learned','text'); add('cm_posts','learned_at','text'); add('cm_posts','room','text'); add('cm_notes','n','integer');
+  add('cm_posts','conf','integer'); add('cm_posts','learned','text'); add('cm_posts','learned_at','text'); add('cm_posts','room','text'); add('cm_notes','n','integer'); add('cm_notes','m','integer'); add('cm_profiles','adv','text'); add('cm_profiles','dna','integer');
 }
 
 // ---- 21.12: the calibration: how close the confidence one gave is to how often one was right (pure) ----
@@ -64,6 +70,18 @@ export function qPoints(side,conf,yes){const P=side==='yes'?conf/100:1-conf/100,
 // the quarter of a day ('2026-12-21' → '2026-Q4') and a question's close: the Friday at least five days ahead
 export const quarterOf=d=>String(d).slice(0,4)+'-Q'+(Math.floor((+String(d).slice(5,7)-1)/3)+1);
 export function qClose(today){const t=new Date(today+'T12:00:00Z'); t.setUTCDate(t.getUTCDate()+5); while(t.getUTCDay()!==5)t.setUTCDate(t.getUTCDate()+1); return t.toISOString().slice(0,10)}
+
+// the trading day a guess made now is about: today's close while the day's session has not ended, else the next session's
+// (New York's calendar for the US and the US indices, Tel Aviv's for its own). Pure, by the clock it is given
+export function guessDay(sym,now=new Date()){const il=sym.startsWith('TLV:')||/^IDX:TA/.test(sym);
+  const trades=iso=>{const wd=new Date(iso+'T12:00:00Z').getUTCDay(); return wd>=1&&wd<=5&&!(il?ilClosedDay(iso)===true:NYSE_CLOSED.has(iso))};
+  const end=iso=>{const wd=new Date(iso+'T12:00:00Z').getUTCDay(); return il?(wd===5?840:ilDayType(iso)==='M'?870:1050):NYSE_EARLY.has(iso)?780:960};
+  const p=il?ilParts(now):nyParts(now); let d=p.iso; if(trades(d)&&p.h*60+p.min<end(d))return d;
+  for(let i=0;i<10;i++){const t=new Date(d+'T12:00:00Z'); t.setUTCDate(t.getUTCDate()+1); d=t.toISOString().slice(0,10); if(trades(d))return d} return d}
+// a guess against the close of its day: the line is the price at the moment of guessing; the close before it says by how much
+// to carry that price into the daily series (adjusted for splits, agorot in Tel Aviv)
+export function guessRet({px,prev,prev_day},bars,gday){const b=Array.isArray(bars)?bars:[], before=prev_day&&b.find(x=>x.d===prev_day), f=before&&prev>0?before.c/prev:null, end=b.find(x=>x.d===gday);
+  return f&&end&&px>0?end.c/(px*f)-1:null}
 
 // ---- the market value of each security, from the page's list of securities (site/lib/symdb.txt, written by the build; millions) ----
 let CAPS=null;
@@ -113,8 +131,8 @@ export async function communityTask(store,{now=new Date(),log=()=>{},bars=yahooB
   communitySchema(store); const db=store.db, today=ilDay(now);
   const open=db.prepare("select * from cm_posts where t_state='open' and status<>'gone'").all();
   // shortcut: 150 securities a run, the theses' first; raise it when more are written about
-  const qs=db.prepare("select * from cm_q where state='open'").all();
-  const syms=only||[...new Set([...open.flatMap(p=>[p.bsym,p.sym]),...qs.filter(x=>x.closes<today).map(x=>x.sym),...qs.map(x=>x.sym),...db.prepare("select distinct sym from cm_posts where sym is not null and status='live' and at>?").all(ago(+now,60*DAY)).map(r=>r.sym)])].slice(0,150);
+  const qs=db.prepare("select * from cm_q where state='open'").all(), gs=db.prepare("select * from cm_guess where state='open' and gday<?").all(today);
+  const syms=only||[...new Set([...open.flatMap(p=>[p.bsym,p.sym]),...qs.filter(x=>x.closes<today).map(x=>x.sym),...gs.map(x=>x.sym),...qs.map(x=>x.sym),...db.prepare("select distinct sym from cm_posts where sym is not null and status='live' and at>?").all(ago(+now,60*DAY)).map(r=>r.sym)])].slice(0,150);
   const S={}; for(const s of syms){let b=[]; try{b=await bars(tickerOf(store,s),{range:'2y'})}catch(e){}
     if(b.length){S[s]=b; db.prepare('insert into cm_px(sym,d,c,at) values(?,?,?,?) on conflict(sym) do update set d=excluded.d, c=excluded.c, at=excluded.at').run(s,JSON.stringify(b.slice(-60).map(x=>x.d)),JSON.stringify(b.slice(-60).map(x=>x.c)),now.toISOString())}
     if(pause&&syms.length>1)await new Promise(r=>setTimeout(r,pause))}
@@ -131,6 +149,15 @@ export async function communityTask(store,{now=new Date(),log=()=>{},bars=yahooB
     if(e&&Date.parse(x.closes)-Date.parse(e.d)<=4*DAY){const yes=e.c>x.thr; db.prepare('update cm_q set state=?, res=?, res_day=? where id=?').run(yes?'yes':'no',e.c,e.d,x.id); answered++;
       for(const v of db.prepare('select * from cm_votes where q=?').all(x.id)){db.prepare('update cm_votes set pts=? where q=? and uid=?').run(qPoints(v.side,v.conf,yes),x.id,v.uid); note(store,v.uid,'qres',null,x.id,now)}}
     else if(+now-Date.parse(x.closes)>30*DAY)db.prepare("update cm_q set state='void' where id=?").run(x.id)}
+  // 21.12: the daily guesses whose day is over: each against the close of its day; the day's own move is kept per security for
+  // the anonymous summary. Each guesser's results wait for the morning: a notice of their own after the 8:00 digest
+  const told8=new Date(Date.parse(today+'T08:01:00+02:00')), byU=new Map(); let guessed=0;
+  for(const g of gs){const b=S[g.sym], r=b?guessRet(g,b,g.gday):null, e=b&&b.findIndex(x=>x.d===g.gday);
+    if(r==null){if(+now-Date.parse(g.gday)>5*DAY)db.prepare("update cm_guess set state='void' where id=?").run(g.id); continue}
+    const st=r===0?'void':(g.side==='up'?r>0:r<0)?'hit':'miss'; db.prepare('update cm_guess set state=?, ret=? where id=?').run(st,r,g.id); guessed++;
+    if(e>0)db.prepare('insert or ignore into cm_gres(sym,gday,dret) values(?,?,?)').run(g.sym,g.gday,b[e].c/b[e-1].c-1);
+    if(st!=='void'){const u=byU.get(g.uid)||{n:0,m:0}; u.m++; if(st==='hit')u.n++; byU.set(g.uid,u)}}
+  for(const [uid,u] of byU)note(store,uid,'guess',null,null,told8,u.n,u.m);
   // the quiet notices of the night: one count of the day's theses on one's securities (and on the rest, for who asked), the
   // week's summary on Friday and the goal's check on the first of the month; each only for who left it on (cm_prefs)
   const P=ilParts(now), since=ago(+now,DAY), cnt=(sql,...a)=>db.prepare(sql).get(...a).n; let told=0;
@@ -139,13 +166,13 @@ export async function communityTask(store,{now=new Date(),log=()=>{},bars=yahooB
     if(pr.general){const n=cnt("select count(*) n from cm_posts where kind='thesis' and status='live' and room is null and uid<>? and at>?",uid,since); if(n){note(store,uid,'hot',null,null,now,n); told++}}
     if(P.wd===5)note(store,uid,'week',null,null,now,cnt("select count(*) n from cm_posts where uid=? and kind='thesis' and t_state in ('hit','miss','void') and due>?",uid,ilDay(new Date(+now-7*DAY))));
     if(P.d===1)note(store,uid,'month',null,null,now)}
-  log(`community: ${Object.keys(S).length} of ${syms.length} series, ${open.length} open theses, ${closed} closed${waiting?`, ${waiting} waiting for a price`:''}${answered?`, ${answered} questions answered`:''}${told?`, ${told} quiet notices`:''}`);
+  log(`community: ${Object.keys(S).length} of ${syms.length} series, ${open.length} open theses, ${closed} closed${waiting?`, ${waiting} waiting for a price`:''}${answered?`, ${answered} questions answered`:''}${guessed?`, ${guessed} guesses measured`:''}${told?`, ${told} quiet notices`:''}`);
   return {read:Object.keys(S).length,open:open.length,closed,waiting}}
 
 // each notice under the switch that the quiet settings give it (a room's invitation has none: it waits for an answer)
-const NOTE_PREF={comment:'replies',reply:'replies',closed:'closing',qres:'closing',dm:'dm',follow:'dm',digest:'mine',hot:'general',week:'week',month:'month'};
-const note=(store,uid,kind,frm,post,now=new Date(),n=null)=>{if(uid===frm)return; const k=NOTE_PREF[kind]; if(k&&!prefsOf(store,uid)[k])return;
-  store.db.prepare('insert into cm_notes(uid,kind,frm,post,at,n) values(?,?,?,?,?,?)').run(uid,kind,frm,post,now.toISOString(),n)};
+const NOTE_PREF={comment:'replies',reply:'replies',closed:'closing',qres:'closing',guess:'closing',dm:'dm',follow:'dm',digest:'mine',hot:'general',week:'week',month:'month'};
+const note=(store,uid,kind,frm,post,now=new Date(),n=null,m=null)=>{if(uid===frm)return; const k=NOTE_PREF[kind]; if(k&&!prefsOf(store,uid)[k])return;
+  store.db.prepare('insert into cm_notes(uid,kind,frm,post,at,n,m) values(?,?,?,?,?,?,?)').run(uid,kind,frm,post,now.toISOString(),n,m)};
 
 // ---- text: no control characters and no marks that turn the direction of what follows ----
 const clean=(s,n)=>String(s==null?'':s).normalize('NFC').replace(/[\u0000-\u0009\u000B-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g,' ').replace(/[ \u00A0]+/g,' ').replace(/ ?\n ?/g,'\n').replace(/\n{3,}/g,'\n\n').trim().slice(0,n);
@@ -166,12 +193,24 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
   const prof=uid=>one('select * from cm_profiles where uid=?',uid), byHandle=h=>one('select f.* from cm_profiles f join users u on u.id=f.uid where f.hkey=? and u.status<>\'suspended\'',hkeyOf(h));
   // the record: what ended, how often it hit, by how much it did against its index in the direction called (from five on),
   // and the calibration of the confidence given. A gone thesis still counts: a record that can drop its misses is not a record
-  const recOf=uid=>{const L=q("select sent, t_state, t_ex, conf from cm_posts where uid=? and kind='thesis' and status<>'gone' and t_state in ('hit','miss','open')",uid), C=L.filter(x=>x.t_state!=='open'), n=C.length, h=C.filter(x=>x.t_state==='hit').length;
-    return {closed:n,open:L.length-n,hit:n>=MIN_CLOSED?Math.round(h/n*100):null,ex:n>=MIN_CLOSED?C.reduce((t,x)=>t+(x.sent==='bull'?1:-1)*(x.t_ex||0),0)/n:null,need:MIN_CLOSED,cal:calib(C.map(x=>({conf:x.conf,hit:x.t_state==='hit'?1:0})))}};
+  // 21.12: the guesses (the daily ones and the weekly questions) have a record of their own, from ten answered; and "משקיע מוכח"
+  // is earned by measured results over time (PROVEN), never by followers, seniority or money
+  const guessRec=uid=>{const G=[...q("select conf, state='hit' hit from cm_guess where uid=? and state in ('hit','miss')",uid),...q("select v.conf, v.side=x.state hit from cm_votes v join cm_q x on x.id=v.q where v.uid=? and x.state in ('yes','no')",uid)], n=G.length, h=G.filter(x=>x.hit).length;
+    return {n,hit:n>=10?Math.round(h/n*100):null,need:10,cal:calib(G.map(x=>({conf:x.conf,hit:x.hit?1:0})),10)}};
+  const recOf=uid=>{const L=q("select sent, t_state, t_ex, t_day, conf from cm_posts where uid=? and kind='thesis' and status<>'gone' and t_state in ('hit','miss','open')",uid), C=L.filter(x=>x.t_state!=='open'), n=C.length, h=C.filter(x=>x.t_state==='hit').length;
+    const r={closed:n,open:L.length-n,hit:n>=MIN_CLOSED?Math.round(h/n*100):null,ex:n>=MIN_CLOSED?C.reduce((t,x)=>t+(x.sent==='bull'?1:-1)*(x.t_ex||0),0)/n:null,need:MIN_CLOSED,cal:calib(C.map(x=>({conf:x.conf,hit:x.t_state==='hit'?1:0}))),guess:guessRec(uid)};
+    const D=C.map(x=>x.t_day).filter(Boolean).sort(), span=D.length?Math.round((Date.parse(D[D.length-1])-Date.parse(D[0]))/DAY):0;
+    r.proven=n>=PROVEN.closed&&span>=PROVEN.days&&r.hit>=PROVEN.hit&&r.cal.score!=null&&r.cal.score>=PROVEN.cal&&r.ex>0;
+    r.toProven={closed:n,span,hit:r.hit,cal:r.cal.score,ex:r.ex}; return r};
   const marked=(a,k,b)=>!!one('select 1 from cm_marks where uid=? and kind=? and target=?',a,k,b);
   const blocked=(a,b)=>marked(a,'block',b)||marked(b,'block',a);
   const person=(uid,me)=>{const f=prof(uid); if(!f)return null; const fo=marked(me,'follow',uid), back=marked(uid,'follow',me);
-    return {handle:f.handle,style:f.style,rec:recOf(uid),mine:uid===me,following:fo,followsMe:back,mutual:fo&&back,blocked:marked(me,'block',uid)}};
+    return {handle:f.handle,style:f.style,rec:recOf(uid),mine:uid===me,following:fo,followsMe:back,mutual:fo&&back,blocked:marked(me,'block',uid),adv:!!f.adv}};
+  // the DNA of a portfolio, shown only by its owner's choice: how much of it is index funds and how spread it is, in words.
+  // Never which securities or sectors, never an amount; nothing under three holdings (too few to say anything anonymous)
+  const dnaOf=uid=>{const u=store.userById(uid); if(!u)return null; const P=store.getDoc(pathsOf(u).portfolio).data, L=((P&&P.positions)||[]).filter(p=>p&&typeof p.sym==='string'&&!(p.qty<=0)); if(L.length<3)return null;
+    const fund=L.filter(p=>/^\d+$/.test(symKey(p.sym))||(capOf(p.sym)||{}).k==='E').length/L.length;
+    return [fund>=.6?'פסיבי, בעיקר קרנות מדד':fund<=.2?'בוחר מניות':'משולב: קרנות ומניות',L.length>=12?'מפוזר':L.length<=5?'ממוקד':'מאוזן'].join(' · ')};
   // the market one writes about most (three theses or more): a tag earned by writing, not chosen
   const tagOf=uid=>{const L=q("select sym from cm_posts where uid=? and kind='thesis' and status<>'gone'",uid); if(L.length<3)return null; const c={};
     for(const {sym} of L){const k=sym.startsWith('IDX:')?'idx':sym.startsWith('TLV:')?'tlv':'us'; c[k]=(c[k]||0)+1} const [k,n]=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];
@@ -198,10 +237,10 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
   // the bell: with the daily digest on, what came after this morning's 8:00 waits for tomorrow's (a message and an invitation do not)
   const digestAt=now=>{const P=ilParts(now), d=P.h<8?ilDay(new Date(+now-DAY)):P.iso; return new Date(Date.parse(d+'T08:00:00+02:00')).toISOString()};
   app.get(R+'/me',needUser,(req,res)=>{const me=req.user.id, f=prof(me), mod=isMod(req.user), pr=prefsOf(store,me);
-    const unread=pr.digest?one("select count(*) n from cm_notes where uid=? and seen=0 and (at<=? or kind in ('dm','invite'))",me,digestAt(new Date())).n:one('select count(*) n from cm_notes where uid=? and seen=0',me).n;
-    res.json({me:f?{...person(f.uid,f.uid),bio:f.bio,held:!!f.held}:null,unread,dms:one('select count(*) n from cm_dm where too=? and seen=0 and status=\'live\'',me).n,mod,...(mod?{modN:modList().length}:{})})});
+    const unread=pr.digest?one("select count(*) n from cm_notes where uid=? and seen=0 and (at<=? or kind in ('dm','invite'))",me,digestAt(new Date())).n:one('select count(*) n from cm_notes where uid=? and seen=0 and at<=?',me,new Date().toISOString()).n;
+    res.json({me:f?{...person(f.uid,f.uid),bio:f.bio,held:!!f.held,dna:!!f.dna}:null,unread,dms:one('select count(*) n from cm_dm where too=? and seen=0 and status=\'live\'',me).n,mod,...(mod?{modN:modList().length}:{})})});
   app.put(R+'/me',needUser,(req,res)=>{const b=req.body||{}, f=prof(req.user.id), bio=clean(b.bio,160), style=STYLES.includes(b.style)?b.style:'';
-    if(f){run('update cm_profiles set bio=?, style=? where uid=?',bio,style,f.uid); return res.json({ok:true})}
+    if(f){run('update cm_profiles set bio=?, style=?, dna=? where uid=?',bio,style,b.dna===true?1:typeof b.dna==='boolean'?0:f.dna||0,f.uid); return res.json({ok:true})}
     const h=String(b.handle||'').normalize('NFC').trim(), k=hkeyOf(h);
     if(b.agree!==true)return bad(res,'כדי להצטרף צריך לאשר את כללי הקהילה.');
     if(!/^[\u05D0-\u05EAA-Za-z0-9_]{3,20}$/.test(h)||k.length<3)return bad(res,'כינוי של 3 עד 20 תווים: אותיות, ספרות וקו תחתון.');
@@ -218,7 +257,8 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
       const L=posts(["p.kind='thesis'",'p.at>:from',...w].join(' and '),{...a,from:ago(Date.now(),30*DAY)},{limit:300}), W=new Map();
       // the weight: 1 without a measured record; with one, the hit rate against a coin's half (0 to 2) times the calibration
       // (0.5 to 1.5). The talk around a thesis counts by its logarithm, so a crowd cannot outweigh a record
-      const wOf=uid=>{if(!W.has(uid)){const r=recOf(uid); W.set(uid,r.hit==null?1:Math.max(.2,r.hit/50)*(r.cal.score==null?1:0.5+r.cal.score/100))} return W.get(uid)};
+      // and the guesses: from ten answered, 0.6 at a hit rate of 0 to 1.4 at 100 (a coin's half is 1)
+      const wOf=uid=>{if(!W.has(uid)){const r=recOf(uid), g=r.guess; W.set(uid,(r.hit==null?1:Math.max(.2,r.hit/50)*(r.cal.score==null?1:0.5+r.cal.score/100))*(g.hit==null?1:0.6+0.8*g.hit/100))} return W.get(uid)};
       const sc=p=>{const n=k=>one('select count(*) n from cm_marks where kind=? and target=? and uid<>?',k,p.id,p.uid).n; return wOf(p.uid)*(1+Math.log2(1+n('like')+2*n('save')+2*one("select count(distinct uid) n from cm_comments where post=? and uid<>? and status='live'",p.id,p.uid).n))/Math.pow((Date.now()-Date.parse(p.at))/36e5+12,.8)};
       return res.json({posts:L.map(p=>[sc(p),p]).sort((x,y)=>y[0]-x[0]||(x[1].at<y[1].at?1:-1)).slice(0,30).map(x=>view(x[1],me)),next:null})}
     if(tab==='mine'){const S=mySyms(store,req.user); if(!S.length)return res.json({posts:[],next:null,nosyms:true}); w.push(`p.skey in (${S.map((_,i)=>':s'+i)})`); S.forEach((s,i)=>{a['s'+i]=s})}
@@ -231,7 +271,7 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
     res.json({sym,mood:moodOf(symKey(sym)),...serOf(sym),posts:L.map(p=>view(p,me))})});
   app.get(R+'/user',needUser,(req,res)=>{const f=byHandle(req.query.h), me=req.user.id; if(!f)return bad(res,'אין משתמש בכינוי הזה.',404,'not_found');
     // 21.12 (the executive command): no number of followers, of anyone, anywhere
-    res.json({user:{...person(f.uid,me),bio:f.bio,at:f.at,tag:tagOf(f.uid)},
+    res.json({user:{...person(f.uid,me),bio:f.bio,at:f.at,tag:tagOf(f.uid),dna:f.dna?dnaOf(f.uid):null,dnaOn:f.uid===me?!!f.dna:undefined},
       posts:posts('p.uid=:uid',{me,uid:f.uid},{limit:60}).map(p=>view(p,me))})});
   app.get(R+'/people',needUser,(req,res)=>{const k=hkeyOf(clean(req.query.q,20)); if(!k)return res.json({people:[]});
     res.json({people:q("select f.uid from cm_profiles f join users u on u.id=f.uid where instr(f.hkey,?)>0 and u.status<>'suspended' order by f.hkey limit 8",k).map(r=>person(r.uid,req.user.id))})});
@@ -288,7 +328,10 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
   const needMod=(req,res,next)=>isMod(req.user)?next():bad(res,'אין הרשאה לפעולה הזו.',403,'permission_denied');
   app.get(R+'/mod',needUser,needMod,(req,res)=>res.json({items:modList(),held:q('select handle from cm_profiles where held=1').map(r=>r.handle)}));
   app.post(R+'/mod',needUser,needMod,(req,res)=>{const b=req.body||{}; let target=b.target;
-    if(b.act==='release'){const f=one('select * from cm_profiles where hkey=?',hkeyOf(b.target)); if(!f)return bad(res,'לא נמצא.',404,'not_found'); run('update cm_profiles set held=0, cleared_at=? where uid=?',new Date().toISOString(),f.uid); target=f.handle}
+    if(b.act==='advisor'){// a licensed adviser: set by who manages the site after checking the licence; never by the person
+      const f=one('select * from cm_profiles where hkey=?',hkeyOf(b.target)); if(!f)return bad(res,'לא נמצא.',404,'not_found'); const lic=clean(b.license,40); if(b.on!==false&&lic.length<3)return bad(res,'צריך את מספר הרישיון שנבדק.');
+      run('update cm_profiles set adv=? where uid=?',b.on===false?null:lic,f.uid); target=f.handle}
+    else if(b.act==='release'){const f=one('select * from cm_profiles where hkey=?',hkeyOf(b.target)); if(!f)return bad(res,'לא נמצא.',404,'not_found'); run('update cm_profiles set held=0, cleared_at=? where uid=?',new Date().toISOString(),f.uid); target=f.handle}
     else if(['ok','remove'].includes(b.act)){const it=itemOf(b.target); if(!it)return bad(res,'כבר טופל.',404,'not_found'); run(`update ${it.tbl} set status=? where id=?`,b.act==='ok'?'live':'gone',it.rid); run("delete from cm_marks where kind='report' and target=?",it.id);
       if(b.act==='ok'&&it.status==='wait'&&it.tbl==='cm_comments'){const p=one('select uid from cm_posts where id=?',it.post); if(p)note(store,p.uid,'comment',it.uid,it.post)}}
     else return bad(res,'פעולה לא מוכרת.'); audit(store,{user:req.user,action:'community.'+b.act,target,ip:req.ip}); res.json({ok:true})});
@@ -341,6 +384,28 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
     if(!run('insert or ignore into cm_votes(q,uid,side,conf,at) values(?,?,?,?,?)',x.id,me,b.side,conf,new Date().toISOString()).changes)return bad(res,'כבר הצבעת. הצבעה ננעלת ולא משתנה.',409,'locked');
     res.json({ok:true,question:qView(x,me)})});
 
+  // ---- the daily guess (part of the questions): up to five a day, each on an index or a liquid security, up or down at the
+  // close of its trading day against the price at the moment of guessing; locked with its time. The results come the next
+  // morning, after the digest; the summary for everyone is anonymous and counted (from three guessers), each one's own
+  // accuracy is only in their profile's record ----
+  const gView=g=>({sym:g.sym,gday:g.gday,side:g.side,conf:g.conf,px:g.px,ccy:g.ccy,at:g.at,state:g.state,ret:g.ret});
+  app.get(R+'/guesses',needUser,(req,res)=>{const me=req.user.id, now=new Date(), today=ilDay(now), mine=mySyms(store,req.user,true).filter(s=>symOk(s)&&liquid(s));
+    const used=one('select count(*) n from cm_guess where uid=? and at>=?',me,new Date(Date.parse(today+'T00:00:00+02:00')).toISOString()).n;
+    const cands=[...new Set([...GUESS_IDX,...mine])].slice(0,14).map(sym=>{const gday=guessDay(sym,now), my=one('select * from cm_guess where uid=? and sym=? and gday=?',me,sym,gday); return {sym,name:sym.startsWith('IDX:')?BENCH[sym.slice(4)].name:null,gday,mine:my?gView(my):null}});
+    const last=q("select r.sym, r.gday, r.dret, count(g.id) n, sum(g.state='hit') hits from cm_gres r left join cm_guess g on g.sym=r.sym and g.gday=r.gday and g.state in ('hit','miss') where r.gday=(select max(gday) from cm_gres x where x.sym=r.sym) and r.gday>? group by r.sym, r.gday order by n desc limit 12",ilDay(new Date(+now-6*DAY)));
+    res.json({left:Math.max(0,GUESS_MAX-used),max:GUESS_MAX,cands,results:last.map(r=>({sym:r.sym,name:r.sym.startsWith('IDX:')?BENCH[r.sym.slice(4)].name:null,gday:r.gday,dret:r.dret,n:r.n,right:r.n>=MIN_OPINIONS?Math.round(r.hits/r.n*100):null})),
+      history:q("select * from cm_guess where uid=? and state<>'open' order by gday desc, at desc limit 20",me).map(gView),rec:guessRec(me)})});
+  app.post(R+'/guess',needUser,needProfile,async(req,res)=>{const b=req.body||{}, me=req.user.id, sym=String(b.sym||''), conf=Number(b.conf), now=new Date();
+    if(!symOk(sym)||!liquid(sym))return bad(res,'ניחוש יומי אפשר רק על מדד או נייר סחיר מאוד.'); if(!['up','down'].includes(b.side))return bad(res,'צריך לבחור: יעלה או יירד.');
+    if(!(Number.isInteger(conf)&&conf>=50&&conf<=100))return bad(res,'צריך רמת ביטחון, בין 50% ל-100%.');
+    const gday=guessDay(sym,now); if(one('select 1 from cm_guess where uid=? and sym=? and gday=?',me,sym,gday))return bad(res,'כבר ניחשת על הנייר הזה ליום הזה. ניחוש ננעל ולא משתנה.',409,'locked');
+    if(one('select count(*) n from cm_guess where uid=? and at>=?',me,new Date(Date.parse(ilDay(now)+'T00:00:00+02:00')).toISOString()).n>=GUESS_MAX)return bad(res,`אפשר ${GUESS_MAX} ניחושים ביום. אפשר לנחש שוב מחר.`,429,'rate_limited');
+    if(pullOff())return bad(res,'עדכון המחירים כבוי כרגע.',503,'upstream_error'); let p; try{p=await priceNow(store,sym,src())}catch(e){return bad(res,'אין כרגע מחיר לנייר הזה. אפשר לנסות שוב בעוד דקה.',502,'upstream_error')}
+    const id='g'+randomBytes(9).toString('hex'); try{run('insert into cm_guess(id,uid,sym,gday,side,conf,px,prev,prev_day,ccy,at) values(?,?,?,?,?,?,?,?,?,?,?)',id,me,sym,gday,b.side,conf,p.px,p.prev,p.prevDay,sym.startsWith('IDX:')?'PTS':p.ccy,new Date().toISOString())}
+    catch(e){return bad(res,'כבר ניחשת על הנייר הזה ליום הזה.',409,'locked')}
+    if(!one('select 1 from cm_px where sym=?',sym)&&!pullOff())communityTask(store,{only:[sym],bars:app.locals.cmBars||yahooBars,pause:0}).catch(()=>{});
+    res.json({ok:true,guess:gView(one('select * from cm_guess where id=?',id))})});
+
   // the rooms: open rooms by investing style, and private rooms by invitation (up to 30, with the invited). A room's theses are
   // locked and measured like any other and count in their writer's record; its writing is seen by its members only
   const roomOf=id=>one("select * from cm_rooms where id=? and status='live'",String(id||''));
@@ -388,7 +453,7 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
     if(on){run("insert or ignore into cm_marks(uid,kind,target,at) values(?,'block',?,?)",me,f.uid,new Date().toISOString()); run("delete from cm_marks where kind='follow' and ((uid=? and target=?) or (uid=? and target=?))",me,f.uid,f.uid,me)}
     else run("delete from cm_marks where uid=? and kind='block' and target=?",me,f.uid); res.json({ok:true,on})});
 
-  app.get(R+'/notes',needUser,(req,res)=>{const L=q('select * from cm_notes where uid=? order by id desc limit 50',req.user.id); run('update cm_notes set seen=1 where uid=?',req.user.id);
+  app.get(R+'/notes',needUser,(req,res)=>{const nw=new Date().toISOString(), L=q('select * from cm_notes where uid=? and at<=? order by at desc, id desc limit 50',req.user.id,nw); run('update cm_notes set seen=1 where uid=? and at<=?',req.user.id,nw);
     res.json({notes:L.map(n=>{const x=n.post&&n.post[0]==='q'?one('select sym, name, state from cm_q where id=?',n.post):null, p=!x&&n.post&&n.post[0]==='p'&&one('select title, sym, t_state, t_ex, learned from cm_posts where id=?',n.post), r=n.post&&n.post[0]==='r'&&one('select name from cm_rooms where id=?',n.post);
-      return {kind:n.kind,at:n.at,fresh:!n.seen,n:n.n,from:n.frm?(prof(n.frm)||{}).handle||'':null,post:n.post,title:p?p.title:r?r.name:x?x.name:null,sym:p?p.sym:x?x.sym:null,state:p?p.t_state:x?x.state:null,ex:p&&p.t_ex,learned:p?!!p.learned:null}})})});
+      return {kind:n.kind,at:n.at,fresh:!n.seen,n:n.n,m:n.m,from:n.frm?(prof(n.frm)||{}).handle||'':null,post:n.post,title:p?p.title:r?r.name:x?x.name:null,sym:p?p.sym:x?x.sym:null,state:p?p.t_state:x?x.state:null,ex:p&&p.t_ex,learned:p?!!p.learned:null}})})});
 }

@@ -4,7 +4,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import {Store} from '../server/store.js';
-import {legReturn, measure, isHit, communityTask, communitySchema, benchOf, calib, qPoints, qClose, quarterOf, liquid, jumpy, _setCaps, QUIET} from '../server/community.js';
+import {legReturn, measure, isHit, communityTask, communitySchema, benchOf, calib, qPoints, qClose, quarterOf, liquid, jumpy, _setCaps, QUIET, guessDay, guessRet, PROVEN} from '../server/community.js';
 
 const near=(a,b,m)=>assert.ok(Math.abs(a-b)<1e-9,`${m||''} ${a} ≠ ${b}`);
 const D=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
@@ -171,4 +171,54 @@ test('the morning card and the hot theses: counts of others on one\'s securities
   for(let i=0;i<5;i++)store.db.prepare("insert into cm_posts(id,uid,kind,title,sym,skey,sent,hz,holds,at,px,bsym,due,status,t_state,t_ex,conf) values(?,?,'thesis','t','MSFT','MSFT','bull',30,0,?,1,'IDX:SPX','2026-01-01','live','hit',.05,90)").run('px'+i,U.c.id,'2026-01-01T00:00:00Z');
   await call('a','POST','mark',{kind:'like',target:x}); const H=(await call('a','GET','feed?tab=hot')).j.posts; assert.equal(H[0].by.handle,'Carl'); assert.equal(H[0].by.rec.hit,100);
   assert.equal(H[0].by.rec.cal.score,80,'said 90, right in 100');
+}));
+
+// ---- 21.12 (the owner's commands "ניחוש יומי" and "מודל פרסום ודירוג", and the tags' definitions) ----
+test('the day a guess is about, and its measure against the price at the moment of guessing (pure)', ()=>{
+  const at=(iso,tz)=>new Date(iso+(tz||'+02:00'));
+  assert.equal(guessDay('IDX:SPX',at('2026-12-21T20:00:00')),'2026-12-21','a Monday evening in Israel: New York trades until 23:00');
+  assert.equal(guessDay('IDX:SPX',at('2026-12-21T23:30:00')),'2026-12-22','after the close: the next session');
+  assert.equal(guessDay('NVDA',at('2026-12-24T21:00:00')),'2026-12-28','an early close at 13:00 New York (20:00 here), then Christmas and the weekend');
+  assert.equal(guessDay('TLV:LUMI',at('2026-12-21T16:00:00')),'2026-12-21'); assert.equal(guessDay('IDX:TA125',at('2026-12-21T18:00:00')),'2026-12-22');
+  assert.equal(guessDay('IDX:TA35',at('2026-12-25T15:00:00')),'2026-12-28','Friday after 14:00: Monday');
+  const bars=[{d:'2026-12-18',c:100},{d:'2026-12-21',c:103}]; assert.ok(Math.abs(guessRet({px:102,prev:100,prev_day:'2026-12-18'},bars,'2026-12-21')-(103/102-1))<1e-9);
+  assert.ok(Math.abs(guessRet({px:102,prev:100,prev_day:'2026-12-18'},bars.map(b=>({d:b.d,c:b.c*100})),'2026-12-21')-(103/102-1))<1e-9,'agorot');
+  assert.equal(guessRet({px:102,prev:100,prev_day:'2026-12-18'},bars,'2026-12-22'),null,'not before its close'); assert.equal(guessRet({px:102,prev:100,prev_day:null},bars,'2026-12-21'),null);
+});
+
+test('the daily guess: five a day, liquid only, locked with its time; the results the next morning, anonymous for everyone and one\'s own in the profile', ()=>site(async({store,U,call,join})=>{
+  _setCaps({NVDA:{k:'S',cap:5e6},TINY:{k:'S',cap:50},AAPL:{k:'S',cap:4e6},MSFT:{k:'S',cap:4e6}});
+  let j=(await call('a','GET','guesses')).j; assert.equal(j.left,5); assert.deepEqual(j.cands.map(c=>c.sym),['IDX:SPX','IDX:NDX','IDX:TA125','IDX:TA35'],'the empty state: the indices, nothing made up'); assert.deepEqual([j.results.length,j.history.length,j.rec.n],[0,0,0]);
+  assert.equal((await call('a','POST','guess',{sym:'NVDA',side:'up',conf:70})).j.error.code,'no_profile'); for(const [w,h] of [['a','Anna'],['b','Beni'],['c','Carl'],['d','Dora']])await join(w,h);
+  for(const bad of [{sym:'TINY',side:'up',conf:70},{sym:'NVDA',side:'flat',conf:70},{sym:'NVDA',side:'up'},{sym:'NVDA',side:'up',conf:20}])assert.equal((await call('a','POST','guess',bad)).s,400,JSON.stringify(bad));
+  const g=(await call('a','POST','guess',{sym:'NVDA',side:'up',conf:70})).j.guess; assert.equal(g.px,182.4,'the line: the price at the moment'); assert.ok(Date.now()-Date.parse(g.at)<5000,'with its time');
+  assert.equal((await call('a','POST','guess',{sym:'NVDA',side:'down',conf:90})).j.error.code,'locked');
+  for(const s of ['IDX:SPX','AAPL','MSFT','IDX:NDX'])assert.equal((await call('a','POST','guess',{sym:s,side:'up',conf:60})).s,200,s);
+  assert.equal((await call('a','POST','guess',{sym:'IDX:TA125',side:'up',conf:60})).j.error.code,'rate_limited','five a day'); assert.equal((await call('a','GET','guesses')).j.left,0);
+  for(const w of ['b','c'])await call(w,'POST','guess',{sym:'NVDA',side:w==='b'?'down':'up',conf:80});
+  // the day ends: move the guesses one day back, and the night measures them against that day's close
+  const gday=store.db.prepare("select gday from cm_guess where sym='NVDA' limit 1").get().gday, D=new Date(Date.parse(gday)-864e5).toISOString().slice(0,10), P=new Date(Date.parse(gday)-3*864e5).toISOString().slice(0,10);
+  store.db.prepare('update cm_guess set gday=?, prev_day=?').run(D,P); const bars=async t=>t==='NVDA'?[{d:P,c:180},{d:D,c:190}]:[{d:P,c:100},{d:D,c:100}];
+  const night=new Date(Date.parse(new Date(Date.now()+864e5+2*36e5).toISOString().slice(0,10)+'T00:50:00+02:00'));   // tomorrow's run: its notice is for 8:01 then
+  await communityTask(store,{now:night,bars,pause:0}); assert.equal((await call('a','GET','notes')).j.notes.filter(n=>n.kind==='guess').length,0,'not before the morning digest');
+  store.db.prepare("update cm_notes set at=? where kind='guess'").run(new Date(Date.now()-1000).toISOString()); const N=(await call('a','GET','notes')).j.notes.find(n=>n.kind==='guess'); assert.deepEqual([N.n,N.m],[1,5],'one right of five: the four others closed a little under the price at the moment of guessing');
+  j=(await call('d','GET','guesses')).j; const r=j.results.find(x=>x.sym==='NVDA'); assert.equal(r.n,3); assert.equal(r.right,67); assert.ok(Math.abs(r.dret-(190/180-1))<1e-9,'the day\'s own move');
+  assert.ok(!/Anna|Beni|Carl/.test(JSON.stringify(j.results)),'nobody\'s name in the summary');
+  assert.equal((await call('d','GET','user?h=Carl')).j.user.rec.guess.n,1,'one\'s own accuracy is in the profile');
+}));
+
+test('the tags: "משקיע מוכח" by measured results over time only, a licensed adviser by the site\'s managers only, the DNA by the person\'s choice and without securities', ()=>site(async({store,U,call,join})=>{
+  for(const [w,h] of [['owner','Boss'],['a','Anna'],['b','Beni']])await join(w,h);
+  const put=(n,o)=>{for(let i=0;i<n;i++)store.db.prepare("insert into cm_posts(id,uid,kind,title,sym,skey,sent,hz,holds,at,px,bsym,due,status,t_state,t_ex,t_day,conf) values(?,?,'thesis','t','MSFT','MSFT','bull',30,0,?,1,'IDX:SPX',?,'live',?,?,?,?)").run('px'+o.k+i,U.a.id,'2026-01-01T00:00:00Z',o.day(i),o.st(i),o.ex,o.day(i),o.conf)};
+  put(9,{k:'a',st:i=>i<7?'hit':'miss',ex:.02,conf:75,day:i=>`2026-0${1+Math.floor(i/3)}-1${i%3}`});
+  let u=(await call('b','GET','user?h=Anna')).j.user; assert.equal(u.rec.proven,false,'nine are not ten');
+  put(1,{k:'b',st:()=>'hit',ex:.02,conf:75,day:()=>'2026-06-01'}); u=(await call('b','GET','user?h=Anna')).j.user; assert.equal(u.rec.proven,true,'ten, over five months, 80% hit, calibrated, above the index');
+  store.db.prepare("update cm_posts set t_day='2026-01-10' where uid=?").run(U.a.id); assert.equal((await call('b','GET','user?h=Anna')).j.user.rec.proven,false,'all in one day is not over time');
+  assert.equal((await call('a','POST','mod',{act:'advisor',target:'Anna',license:'12345'})).s,403,'not by oneself');
+  assert.equal((await call('owner','POST','mod',{act:'advisor',target:'Anna'})).s,400,'the licence checked is required'); await call('owner','POST','mod',{act:'advisor',target:'Anna',license:'12345'});
+  u=(await call('b','GET','user?h=Anna')).j.user; assert.equal(u.adv,true); assert.ok(!JSON.stringify(u).includes('12345'),'the licence number stays with the managers');
+  store.setDoc(`data/users/${U.b.id}/portfolio`,{positions:[{sym:'SPY',qty:3},{sym:'NVDA',qty:2},{sym:'AAPL',qty:1},{sym:'5130638',qty:9}],cash:[]}); _setCaps({SPY:{k:'E',cap:0},NVDA:{k:'S',cap:5e6},AAPL:{k:'S',cap:4e6}});
+  assert.equal((await call('a','GET','user?h=Beni')).j.user.dna,null,'not without the person\'s choice'); await call('b','PUT','me',{bio:'',style:'value',dna:true});
+  u=(await call('a','GET','user?h=Beni')).j.user; assert.equal(u.dna,'משולב: קרנות ומניות · ממוקד'); assert.ok(!/SPY|NVDA|AAPL|5130638|\b9\b/.test(JSON.stringify(u)),'no security, no amount');
+  assert.equal((await call('b','GET','me')).j.me.dna,true); await call('b','PUT','me',{bio:'',style:'value',dna:false}); assert.equal((await call('a','GET','user?h=Beni')).j.user.dna,null,'and off again');
 }));
