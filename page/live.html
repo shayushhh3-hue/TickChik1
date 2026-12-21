@@ -13024,12 +13024,12 @@ window.__model.finScore=finScore;
 window.__model.report=(k,p)=>{RK=k;RP=p;return buildReport()};
 const daysTo=d=>Math.round((new Date(d+'T00:00:00')-new Date(new Date().toDateString()))/864e5);
 function renderRatings(m){
-  if(!RS){const r=$('rateRows'); if(r&&!r.querySelector('.rsStatus')){r.innerHTML=`<tr><td colspan="9">${rsEmptyHtml()}</td></tr>`; rsStatusFill()} const pr=$('profRows'); if(pr&&!pr.dataset.empty){pr.dataset.empty='1'; pr.innerHTML='<div class="empty">הפרופיל של התיק (ענפים, איכות, תמחור) מחושב מנתוני החברות, שעוד לא נמשכו.</div>'} return}
+  if(!RS){const r=$('rateRows'); if(r&&!r.dataset.empty){r.dataset.empty='1'; r.innerHTML=`<tr><td colspan="9">${rsEmptyHtml()}</td></tr>`} const pr=$('profRows'); if(pr&&!pr.dataset.empty){pr.dataset.empty='1'; pr.innerHTML='<div class="empty">הפרופיל של התיק (ענפים, איכות, תמחור) מחושב מנתוני החברות, שעוד לא נמשכו.</div>'} return}
   $('rFresh').textContent=`נתוני החברות: ${rsWhen(RS.updatedAt)} · מקור: ${RS.source||''}`;
   const rows=m.pos.filter(p=>RS.companies&&RS.companies[p.sym]).map(p=>({p,c:RS.companies[p.sym],fs:finScore(RS.companies[p.sym])})).sort((a,b)=>(b.fs?b.fs.score:-1)-(a.fs?a.fs.score:-1));
   const none=m.pos.filter(p=>!(RS.companies&&RS.companies[p.sym])).map(p=>p.sym), inv=rows.some(r=>r.c.inv);
   {const h=$('rInvH'); if(h)h.hidden=!inv; const n=$('rSrcNote'); if(n)n.textContent='הציון מודד חוזק עסקי ולא אם המניה יקרה או זולה. הקונצנזוס ומחיר היעד הם של האנליסטים שמסקרים את החברה, לפי '+(RS.source||'המקור שכתוב ליד הנתונים')+(inv?' ו-Investing.com. התווית ״שונה״ מופיעה כשהקונצנזוס בשני המקורות לא זהה.':'.')}
-  $('rateRows').innerHTML=rows.map(({p,c,fs})=>{
+  delete $('rateRows').dataset.empty; $('rateRows').innerHTML=rows.map(({p,c,fs})=>{
     const up=c.target&&p.ccy==='USD'?(c.target/p.px-1)*100:null, dd=c.next?daysTo(c.next):null;
     const nx=c.next?`<span class="n">${dmy(c.next)}</span> ${dd!=null&&dd>=0&&dd<=7?`<span class="flag">${dd===0?'היום':'בעוד '+dd+' ימים'}</span>`:dd!=null&&dd<0?'<span class="nm">ממתין לעדכון</span>':''}`:'—';
     return `<tr><td><button type="button" class="rt-sym" data-gosec="${esc(p.sym)}">${logoHtml(p.sym,'sm')}<span><span class="sym">${esc(lab(p.sym))}</span><span class="nm">${esc(p.name)}${c.kind==='bank'?' · פיננסים':c.kind==='reit'?' · קרן נדל״ן':''}</span></span></button></td>
@@ -17247,28 +17247,12 @@ async function sysFill(force){
     <div class="acts" style="justify-content:flex-start"><button type="button" class="btn sm" data-hlre>לבדוק שוב</button><span class="sub">נבדק ${agoH(D.at)}</span></div>`);
 }
 document.addEventListener('click',ev=>{if(ev.target.closest&&ev.target.closest('[data-hlre]'))sysFill(true); else if(ev.target.closest&&ev.target.closest('#sysBox [data-rsrun]'))setTimeout(()=>sysFill(true),60e3)});
-// why a ranking is empty: the figures come from a nightly run; the owner sees its last result and can start it now
+// 21.12 (the audit, F06: "בלוק דיבאג גלוי בלוח"): the nightly run's raw status (its errors, the names of missing keys, a
+// button to run it again) stood on the calendar and the rankings, for any admin. It is gone from them: the same is in
+// the settings, "בריאות המערכת" (#sysBox), with its own button to run a job. RSST stays for the refresh after a run
 let RSST=null;
-async function rsStatusHtml(){
-  if(!MGR()||!window.__tc||LOCAL)return '';
-  if(RSST===null){RSST=false; try{const r=await fetch('/api/research/status',{credentials:'same-origin'}); if(r.ok)RSST=await r.json()}catch(e){} }
-  if(RSST===false)return '';
-  const st=RSST&&(RSST.last||RSST); if(!st||!st.at)return `<p class="note">לבעל האתר: הריצה הלילית של נתוני החברות עוד לא רצה אף פעם. <button type="button" class="btn sm" data-rsrun>להריץ עכשיו</button></p>`;
-  return `<p class="note">לבעל האתר: הריצה האחרונה ${dmy(st.at)} ${hm(st.at)}, עודכנו ${st.ok} מתוך ${st.of}${st.fail?`, נכשלו ${st.fail}`:''}${st.none?`, ${st.none} בלי כיסוי`:''}${st.stopped?` · נעצרה: ${esc(String(st.stopped).slice(0,120))}`:''}${st.first?` · השגיאה הראשונה: ${esc(String(st.first).slice(0,160))}`:''}.${rsSrcLine(st)} <button type="button" class="btn sm" data-rsrun>להריץ שוב עכשיו</button></p>`;
-}
-// what the second sources added in that run: Finnhub (with the key) and the companies' reports at the SEC
-function rsSrcLine(st){const f=st.fh, d=st.fund, L=[];
-  if(f)L.push(`Finnhub: ${f.filled} ניירות (נתוני חברה ${f.figs}, אנליסטים ${f.recs}, דוחות ${f.eps}, תאריכי דוחות ${f.cal})${f.stopped?' · נעצר: '+esc(String(f.stopped)):''}${f.first?' · '+esc(String(f.first).slice(0,120)):''}`);
-  else L.push('Finnhub: לא פעל בריצה הזאת (אין מפתח, או שהריצה הייתה לפני שהמפתח הוגדר)');
-  if(d)L.push(`SEC וחישוב תנודתיות: ${d.filled} ניירות (SEC ${d.sec}, תנודתיות ${d.beta})${d.first?' · '+esc(String(d.first).slice(0,120)):''}`);
-  {const x=st.dates; if(x)L.push(`ימי פרסום הדוחות מה-SEC: ${x.dated} מתוך ${x.tried}${x.stopped?' · נעצר: '+esc(String(x.stopped)):''}${x.first?' · '+esc(String(x.first).slice(0,120)):''}`)}
-  {const x=st.divs; if(x)L.push(`דיבידנדים קדימה: ${x.planned} מתוך ${x.tried} (Nasdaq ${x.nasdaq}, Yahoo ${x.yahoo})${x.stopped?' · נעצר: '+esc(String(x.stopped)):''}${x.first?' · '+esc(String(x.first).slice(0,120)):''}`)}
-  {const x=RSST&&RSST.news; if(x)L.push(`כתבות: ${x.ok} מתוך ${x.of} ניירות, ${x.items} כתבות${x.first?' · '+esc(String(x.first).slice(0,100)):''}`)}
-  {const x=RSST&&RSST.newsx; if(x)L.push(`קריאת הכתבות: ${x.ai?`${x.read} נקראו ב-${x.batches} קריאות, ${x.gen} כלליות חדשות, ${x.waiting} ממתינות`:'כבויה'}${x.arc?` · בארכיון ${x.arc.n}`:''}${x.first?' · '+esc(String(x.first).slice(0,100)):''}`)}
-  {const x=RSST&&RSST.x; L.push(x&&x.token?`X: ${x.ok} ניירות, ${x.kept} פוסטים נשמרו${x.stopped?' · נעצר: '+esc(String(x.stopped)):''}${x.first?' · '+esc(String(x.first).slice(0,100)):''}`:'X: לא מחובר (אין X_BEARER_TOKEN בשרת; קריאה מ-X דורשת תוכנית בתשלום של X)')}
-  return ' '+L.join(' · ')+'.'}
-function rsEmptyHtml(){return `<div class="empty">${artH('moon')}נתוני החברות (דוחות, אנליסטים, תאריכי דוחות ודיבידנדים) נמשכים ממקור חיצוני בלילה, בימים ג׳ עד ש׳ ב-01:15, לכל הניירות שבתיק ובמעקב. עדיין אין כאלה כאן, ולכן אין דירוג.</div><div class="rsStatus"></div>`}
-function rsStatusFill(){if(!document.querySelector('.rsStatus'))return; rsStatusHtml().then(h=>{for(const e of document.querySelectorAll('.rsStatus'))e.innerHTML=h}).catch(()=>{})}
+function rsEmptyHtml(){return `<div class="empty">${artH('moon')}נתוני החברות (דוחות, אנליסטים, תאריכי דוחות ודיבידנדים) נמשכים ממקור חיצוני בלילה, בימים ג׳ עד ש׳ ב-01:15, לכל הניירות שבתיק ובמעקב. עדיין אין כאלה כאן, ולכן אין דירוג.</div>`}
+function rsStatusFill(){}
 document.addEventListener('click',async ev=>{const b=ev.target.closest&&ev.target.closest('[data-rsrun]'); if(!b)return; b.disabled=true; b.textContent='הופעל…'; const job=b.dataset.rsrun||'research';
   try{const r=await fetch('/api/jobs/'+encodeURIComponent(job),{method:'POST',credentials:'same-origin',headers:{'x-tc':'1'}}); b.textContent=r.ok?'רץ ברקע, בדרך כלל כמה דקות. הדף יתעדכן לבד כשיסיים.':'לא הופעל ('+r.status+')'}catch(e){b.textContent='לא הופעל'}
   if(job==='news'||job==='newsx')for(const t of [30e3,90e3,180e3])setTimeout(()=>{NXST=null; RSST=null; try{nxStatusLine()}catch(e){}},t)});
@@ -21485,7 +21469,7 @@ function renderCal(){
     <div class="calleg2" aria-hidden="true"><span><i class="lg-c"></i>בורסה סגורה</span><span><i class="lg-s"></i>יום מקוצר</span><span>אפור: סוף שבוע</span></div>
     <div class="calleg"><span>${flagH('il','open')} פתוחה</span><span>${flagH('il','short')} יום מקוצר</span><span>${flagH('il','closed')} סגורה</span><span>הדגל השמאלי: ארה״ב</span><span><i class="ev rep"></i> דוח כספי של מניה שלך</span><span><i class="ev div"></i> דיבידנד של מניה שלך</span><span><i class="ev div" style="background:transparent!important;box-shadow:inset 0 0 0 1.6px #10B981"></i> עיגול ריק: מועד משוער</span></div>
     ${selTxt}
-    <section class="cal-mine"><div class="row"><h2 class="cal-h">המניות שלך ב${HMON[M-1]}: דוחות ודיבידנדים</h2></div>${mineList}<div class="rsStatus"></div>
+    <section class="cal-mine"><div class="row"><h2 class="cal-h">המניות שלך ב${HMON[M-1]}: דוחות ודיבידנדים</h2></div>${mineList}
     <p class="note">דוחות: Finnhub, Yahoo Finance ו-SEC. דיבידנדים: הכרזות (Nasdaq), והבאים לפי הקצב, משוערים.</p></section>
     <div class="cal-spec"><h2 class="cal-h">ימים מיוחדים ב${HMON[M-1]}</h2>${list}
     <p class="note">ארה״ב: <bdi dir="ltr">16:30–23:00</bdi> שעון ישראל (<bdi dir="ltr">15:30–22:00</bdi> כשרק מדינה אחת בשעון קיץ). תל אביב: ב׳–ה׳ <bdi dir="ltr">10:00–17:30</bdi>, ו׳ <bdi dir="ltr">10:00–14:00</bdi>; ${ILSCHED&&ILSCHED.to?(CALM<=ILSCHED.to.slice(0,7)&&CALM>=ILSCHED.from.slice(0,7)?`ימי המסחר והחופשות לפי הלוח הרשמי של הבורסה (מתעדכן כל בוקר, עד ${nn(dmy(ILSCHED.to))}).`:`הלוח הרשמי של הבורסה מגיע עד ${nn(dmy(ILSCHED.to))}; החודש הזה מחושב לפי כללי הבורסה.`):'חגים לפי כללי הבורסה, והלוח הרשמי שלה קובע.'}</p></div>`;
