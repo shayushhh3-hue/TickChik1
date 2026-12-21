@@ -6169,10 +6169,10 @@ test('21.12 the community mockup: the feed with its morning card, questions, roo
   // ---- empty: a new account with nothing (no portfolio, no profile, no community) ----
   for(const W of [390,1280]){const {ctx,pg}=await open(W,{who:'nw'});
     try{await go(pg,'','#cmuBox .cmu-mo'); let T=await txt(pg); assert.ok(/הבוקר שלך/.test(T)&&/כשיהיו ניירות בתיק/.test(T)&&/התזה הראשונה/.test(T),T.slice(0,300)); await clean(pg,'feed empty '+W); if(W===390)await shot(pg,'empty-feed-phone');
-      await go(pg,'qs','#cmuBox .cmu-e'); T=await txt(pg); assert.ok(/עוד אין שאלות/.test(T)&&/פעם בשבוע נוצרת שאלה/.test(T)&&/אין כאן כסף אמיתי/.test(T)); assert.ok(/ניחוש יומי/.test(T)&&/נשארו לך היום: 5 מתוך 5/.test(T)&&/עוד אין תוצאות/.test(T),'the daily guess, empty: '+T.slice(0,400)); await clean(pg,'questions empty '+W);
+      await go(pg,'qs','#cmuBox .cmu-e'); T=await txt(pg); assert.ok(/אין שאלות פתוחות כרגע/.test(T)&&/פעם בשבוע נוצרת שאלה/.test(T)&&/אין כאן כסף אמיתי/.test(T)); assert.ok(/ניחוש יומי/.test(T)&&/נשארו לך היום: 5 מתוך 5/.test(T)&&/עוד אין תוצאות/.test(T),'the daily guess, empty: '+T.slice(0,400)); await clean(pg,'questions empty '+W);
       await go(pg,'rooms','#cmuBox .cmu-e'); T=await txt(pg); assert.ok(/עוד אין חדרים/.test(T)&&/פתיחת חדר פרטי/.test(T)); await clean(pg,'rooms empty '+W);
-      await go(pg,'dms','#cmuBox .cmu-e'); T=await txt(pg); assert.ok(/עוד אין שיחות/.test(T)&&/עוקבים זה אחרי זה/.test(T)); await clean(pg,'messages empty '+W);
-      await go(pg,'season','#cmuBox #hCmuSe'); T=await txt(pg); assert.ok(/העונה הזאת עוד ריקה/.test(T)&&/לא לפי עוקבים/.test(T)); await clean(pg,'season empty '+W);
+      await go(pg,'dms','#cmuBox .cmu-e'); T=await txt(pg); assert.ok(/אין שיחות עדיין/.test(T)&&/עוקבים זה אחרי זה/.test(T)); await clean(pg,'messages empty '+W);
+      await go(pg,'season','#cmuBox #hCmuSe'); T=await txt(pg); assert.ok(/אין תזות שנסגרו עדיין/.test(T)&&/לא לפי עוקבים/.test(T)); await clean(pg,'season empty '+W);
       await go(pg,'quiet','#cmuBox .cmu-sws'); const sw=await pg.$$eval('[data-cmquiet]',L=>Object.fromEntries(L.map(e=>[e.dataset.cmquiet,e.checked]))); assert.deepEqual(sw,{digest:true,mine:true,closing:true,replies:true,dm:true,general:false,week:true,month:true},'quiet from the first moment'); await clean(pg,'quiet '+W);
       if(W===390){await pg.click('[data-cmquiet="general"]'); await pg.waitForFunction(()=>!document.querySelector('[data-cmquiet="general"]').disabled); const r=await pg.evaluate(()=>fetch('/api/community/prefs',{headers:{'x-tc':'1'}}).then(r=>r.json())); assert.equal(r.prefs.general,true,'a switch is kept'); await pg.click('[data-cmquiet="general"]'); await pg.waitForTimeout(300)}
       assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}
