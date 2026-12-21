@@ -6169,7 +6169,9 @@ test('21.12 the community mockup: the feed with its morning card, questions, roo
   // ---- empty: a new account with nothing (no portfolio, no profile, no community) ----
   for(const W of [390,1280]){const {ctx,pg}=await open(W,{who:'nw'});
     try{await go(pg,'','#cmuBox .cmu-mo'); let T=await txt(pg); assert.ok(/בוקר טוב, מה השתנה בתיק\?/.test(T)&&/כשיהיו ניירות בתיק/.test(T)&&/\+ תזה חדשה/.test(T)&&/פולימרקט/.test(T)&&/שיח אישי/.test(T)&&/תתי־קהילות וחדרים צדדיים/.test(T),T.slice(0,300));
-      assert.deepEqual(await pg.$$eval('#cmuBox .cmu-nav button',L=>L.map(b=>b.textContent.trim())),['פיד','פולימרקט','חדרים','סגירת תזה','פרופיל','שקט','שיח אישי'],'the seven tabs, in the command\'s order'); await clean(pg,'feed empty '+W); if(W===390)await shot(pg,'empty-feed-phone');
+      assert.deepEqual(await pg.$$eval('#cmuBox .cmu-nav button',L=>L.map(b=>b.textContent.trim())),['פיד','פולימרקט','חדרים','סגירת תזה','פרופיל','שקט','שיח אישי'],'the seven tabs, in the command\'s order');
+      // the owner of 21.12: "האחזקות שלי" is by holdings only; with none, the way is to the portfolio
+      await pg.waitForFunction(()=>/עוד אין ניירות בתיק/.test(document.getElementById('cmuBox').textContent)); assert.equal(await pg.$$eval('#cmuBox [data-cmtabgo="state"]',L=>L.length),1,'to the portfolio'); await clean(pg,'feed empty '+W); if(W===390)await shot(pg,'empty-feed-phone');
       await go(pg,'qs','#cmuBox .cmu-e'); T=await txt(pg); assert.ok(/אין שאלות פתוחות כרגע/.test(T)&&/פעם בשבוע נוצרת שאלה/.test(T)&&/אין כאן כסף אמיתי/.test(T)); assert.ok(/ניחוש יומי/.test(T)&&/נשארו לך היום: 5 מתוך 5/.test(T)&&/עוד אין תוצאות/.test(T),'the daily guess, empty: '+T.slice(0,400)); await clean(pg,'questions empty '+W);
       await go(pg,'rooms','#cmuBox .cmu-rms'); T=await txt(pg); for(const w of ['חדרים לפי סגנון השקעה, לא לפי מניה','ערך לטווח ארוך','DCA בלי דרמה','מאקרו ישראל','דוחות בלייב','החדר של החבר׳ה','פרטי · בהזמנה בלבד','עוד לא הצטרפת לחדר','0 חברים','הבא:','פתיחת חדר פרטי'])assert.ok(T.includes(w),w+' in rooms: '+T.slice(0,300));
       assert.equal(await pg.$$eval('#cmuBox .cmu-rms [data-cmdo^="joinroom:"]',L=>L.length),4,'a join button on each room'); await clean(pg,'rooms empty '+W); if(W===390)await shot(pg,'empty-rooms-phone');
@@ -6205,7 +6207,7 @@ test('21.12 the community mockup: the feed with its morning card, questions, roo
   try{for(const W of [390,1280]){const {ctx,pg}=await open(W), dev=W<600?'phone':'desk';
     try{// 1. the feed: the morning card on top, follow on every card, the disclaimer under each thesis, the new-thesis button at the bottom
       await go(pg,'','#cmuBox article.cmu-c'); await pg.click('#cmuT_hot'); await pg.waitForSelector('#cmuT_hot[aria-selected="true"]'); await pg.waitForFunction(()=>/לא לפי מספר עוקבים/.test(document.getElementById('cmuBox').innerText)); let T=await txt(pg);
-      for(const w of ['בוקר טוב, מה השתנה בתיק?','האחזקות שלי','Dana_V','Hit Rate 60%','עוקב','ביטחון 65%','+ תזה חדשה','לא לפי מספר עוקבים','דעה אישית בלבד, לא ייעוץ השקעות'])assert.ok(T.includes(w),w+' in feed: '+T.slice(0,500));
+      for(const w of ['בוקר טוב, מה השתנה בתיק?','האחזקות שלי','Dana_V','Hit Rate העונה 60% (3 מתוך 5)','עוקב','ביטחון 65%','+ תזה חדשה','לא לפי מספר עוקבים','דעה אישית בלבד, לא ייעוץ השקעות'])assert.ok(T.includes(w),w+' in feed: '+T.slice(0,500));
       assert.ok(await pg.$$eval('#cmuList article.cmu-c',L=>L.every(a=>a.querySelector('.cmu-dis'))),'the disclaimer under each thesis'); await clean(pg,'feed '+W); await shot(pg,`feed-${dev}`);
       // 2. the questions: made from the indices' series; a side, then a confidence, then locked
       await go(pg,'qs','#cmuBox article.cmu-q'); T=await txt(pg); assert.ok(/שאלות פולימרקט/.test(T)&&/האם S&P 500 ייסגר/.test(T)&&/מקור ההכרעה/.test(T)&&/יוצג משלושה מצביעים/.test(T)&&/צריך לצדוק ב-70% מהמקרים/.test(T)&&/תוצאות/.test(T),T.slice(0,400)); await clean(pg,'questions '+W);
@@ -6237,6 +6239,12 @@ test('21.12 the community mockup: the feed with its morning card, questions, roo
       for(const w of ['משקיע מוכח','ביצועים מדידים ולא על פופולריות, ותק או היקף הון','יועץ השקעות מורשה','DNA של התיק','עם תוצאות שנמדדו','ציון כיול'])assert.ok(T.includes(w),w); await clean(pg,'tags '+W); await shot(pg,`tags-${dev}`);
       // one's own profile, in its tab; no mentor yet: the frame says so
       await go(pg,'me','#cmuBox #hCmuMt'); T=await txt(pg); assert.ok(/עוד אין מנטורים זמינים/.test(T)&&/בלי ניירות ובלי סכומים/.test(T),T.slice(0,300)); await clean(pg,'my profile '+W); await shot(pg,`me-${dev}`);
+      // the owner of 21.12: the anonymous portfolio clinic, from the profile; a question once, with the split in percents and no amounts
+      await pg.click('#cmuBox [data-cmgo="clinic"]'); await pg.waitForSelector('#cmuBox #hCmuKl'); T=await txt(pg); for(const w of ['מרפאת תיקים אנונימית','בלי שם ובלי סכומים','השאלות במרפאה'])assert.ok(T.includes(w),w);
+      if(W===390){assert.ok(T.includes('עוד אין שאלות במרפאה'),'the empty state'); assert.equal(await pg.$eval('#cmuKm',e=>e.checked),true,'the split, by default'); await pg.fill('#cmuKt','האם התיק שלי מפוזר מספיק בין הקבוצות?'); await pg.click('#cmuKf [type="submit"]');
+        await pg.waitForFunction(()=>/השאלה שלך/.test(document.getElementById('cmuBox').textContent)); assert.ok(await pg.$$eval('#cmuBox .cmu-mx li',L=>L.length>=1&&L.every(e=>/^\S.*\d+%$/.test(e.textContent.trim())&&!/₪|\$/.test(e.textContent))),'percents only')}
+      else assert.ok((await txt(pg)).includes('השאלה שלך'));
+      await clean(pg,'clinic '+W); await shot(pg,`clinic-${dev}`);
       // 7. the quiet settings
       await go(pg,'quiet','#cmuBox .cmu-sws'); await clean(pg,'quiet '+W); await shot(pg,`quiet-${dev}`);
       // 8. the composer: empty, nothing chosen; the order of the mockup; the warning and the violet button

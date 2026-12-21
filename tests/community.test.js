@@ -51,7 +51,9 @@ test('a thesis: the price is locked by the server, the rules are kept, and it ca
   let r=await call('a','POST','post',{...TH,px:1,due:'2020-01-01'}); assert.equal(r.s,200); const id=r.j.post.id; assert.equal(r.j.post.px,182.4,'the server\'s price, not the sender\'s'); assert.equal(r.j.post.bench,'S&P 500'); assert.ok(r.j.post.due>D(80)); setPx(500);
   assert.equal((await call('b','GET','post?id='+id)).j.post.px,182.4); assert.equal((await call('a','POST','post',TH)).s,400,'the same call twice'); assert.equal((await call('a','DELETE','post?id='+id)).s,403); assert.equal((await call('b','DELETE','post?id='+id)).s,404);
   // the feeds: one's own securities, by what one holds or follows
-  assert.equal((await call('b','GET','feed?tab=mine')).j.nosyms,true); store.setDoc(`data/users/${U.b.id}/portfolio`,{positions:[{sym:'NVDA',qty:7777,ccy:'USD'}],cash:[]});
+  assert.equal((await call('b','GET','feed?tab=mine')).j.nosyms,true);
+  store.setDoc('watch/'+U.b.id,{marks:['NVDA']}); assert.equal((await call('b','GET','feed?tab=mine')).j.nosyms,true,'the owner of 21.12: the watchlist is not holdings'); assert.equal((await call('b','GET','morning')).j.syms,0,'nor in the morning card');
+  store.setDoc(`data/users/${U.b.id}/portfolio`,{positions:[{sym:'NVDA',qty:7777,ccy:'USD'}],cash:[]});
   r=await call('b','GET','feed?tab=mine'); assert.equal(r.j.posts.length,1); assert.ok(!/7777|@example\.com/.test(JSON.stringify(r.j))&&!JSON.stringify(r.j).includes(U.a.id),'no amounts, no e-mail, no account id');
   assert.equal((await call('b','GET','feed?tab=following')).j.posts.length,0); await call('b','POST','mark',{kind:'follow',target:'משקיע_ערך'}); assert.equal((await call('b','GET','feed?tab=following')).j.posts.length,1);
   for(const [k,v] of [['sent=bear',0],['sent=bull',1],['kind=question',0]])assert.equal((await call('b','GET','feed?tab=hot&'+k)).j.posts.length,v,k);
@@ -272,4 +274,26 @@ test('the owner of 21.12: in quiet mode the feed shows only proven investors (an
   assert.deepEqual(await who(),[true,['Anna','Carl']],'on: the proven, and one\'s own');
   assert.equal((await call('c','GET','feed?tab=saved')).j.proven,undefined,'not on the saved list');
   await call('c','PUT','prefs',{proven:false}); assert.deepEqual(await who(),[false,['Anna','Beni','Carl']],'and off again');
+  // the owner of 21.12: the thesis card's Hit Rate is the season's. Anna's ten were due in 2026's first half; two more this quarter, one hit
+  const today=ilParts(new Date()).iso; for(const [i,st] of [[0,'hit'],[1,'miss']])store.db.prepare("insert into cm_posts(id,uid,kind,title,sym,skey,sent,hz,holds,at,px,bsym,due,status,t_state,t_ex,t_day,conf) values(?,?,'thesis','t','MSFT','MSFT','bull',30,0,?,1,'IDX:SPX',?,'live',?,0.01,?,70)").run('pqs'+i,U.a.id,'2026-01-01T00:00:00Z',today,st,today);
+  const ss=(await call('c','GET','user?h=Anna')).j.user.rec.season; assert.deepEqual([ss.closed,ss.hits,ss.hit],[2,1,50],'this quarter only'); assert.equal((await call('c','GET','user?h=Beni')).j.user.rec.season.closed,0);
+}));
+
+test('the owner of 21.12: the anonymous portfolio clinic, a question with no name and no amounts, answered by the proven only', ()=>site(async({store,U,call,join})=>{
+  for(const [w,h] of [['a','Anna'],['b','Beni'],['c','Carl']])await join(w,h);
+  for(let i=0;i<10;i++)store.db.prepare("insert into cm_posts(id,uid,kind,title,sym,skey,sent,hz,holds,at,px,bsym,due,status,t_state,t_ex,t_day,conf) values(?,?,'thesis','t','MSFT','MSFT','bull',30,0,?,1,'IDX:SPX',?,'live',?,0.02,?,75)").run('kc'+i,U.a.id,'2026-01-01T00:00:00Z',`2026-0${1+Math.floor(i/2)}-1${i%2}`,i<8?'hit':'miss',`2026-0${1+Math.floor(i/2)}-1${i%2}`);
+  assert.equal((await call('c','POST','clinic',{text:'יש לי 50,000 ₪ בקרן אחת, זה בסדר?'})).j.error.code,'amount','no amounts');
+  let r=await call('c','POST','clinic',{text:'האם התיק שלי מפוזר מספיק? רוב הכסף בקרן מחקה אחת.',mix:[['מניות',40],['קרנות',55],['מזומן',5],['x'.repeat(50),1],['bad',0]]}); assert.equal(r.s,200); const id=r.j.case.id;
+  assert.deepEqual(r.j.case.mix.map(x=>x[1]),[40,55,5,1],'whole percents, nothing at 0'); assert.equal(r.j.case.mix[3][0].length,30,'a label is short');
+  assert.equal((await call('c','POST','clinic',{text:'עוד שאלה אחת על התיק שלי'})).s,429,'once a week');
+  let j=(await call('b','GET','clinic')).j; assert.equal(j.cases.length,1); assert.equal(j.canAnswer,false); assert.equal(j.cases[0].mine,false); assert.ok(!/Carl/.test(JSON.stringify(j))&&!JSON.stringify(j).includes(U.c.id),'the asker is not named');
+  assert.equal((await call('b','POST','clinic/answer',{id,text:'כדאי לפזר על עוד קרן אחת לפחות.'})).j.error.code,'not_proven');
+  assert.equal((await call('c','POST','clinic/answer',{id,text:'עונה לעצמי על השאלה'})).s,400,'not one\'s own');
+  assert.equal((await call('a','GET','clinic')).j.canAnswer,true); assert.equal((await call('a','POST','clinic/answer',{id,text:'קרן מחקה רחבה היא כבר פיזור טוב; כדאי לבדוק את החשיפה למטבע.'})).s,200);
+  assert.equal((await call('a','POST','clinic/answer',{id,text:'ועוד משהו על אותה שאלה'})).s,409,'one answer each');
+  const N=(await call('c','GET','notes')).j.notes.find(n=>n.kind==='clinic'); assert.equal(N.from,'Anna'); assert.equal(N.post,id);
+  j=(await call('c','GET','clinic')).j; assert.equal(j.cases[0].mine,true); assert.equal(j.cases[0].answers[0].by.handle,'Anna');
+  assert.equal((await call('b','POST','report',{target:id,reason:'spam'})).j.ok,true,'reported like a comment');
+  assert.equal((await call('b','DELETE','clinic?id='+id)).s,404,'only the asker removes it'); assert.equal((await call('c','DELETE','clinic?id='+id)).j.ok,true); assert.equal((await call('a','GET','clinic')).j.cases.length,0);
+
 }));
