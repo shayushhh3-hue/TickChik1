@@ -29,7 +29,7 @@
 // its own per person.
 import {CATS, CAT_HE, TYPE_HE, STAGE_HE, moveAfter, newsAi, newsAiOn} from './newsx.js';
 import {eventsOf, holdingsOf, pathsOf, isFund, sectorMap} from './pulse.js';
-import {symsOfUser, ownerLike} from './store.js';
+import {symsOfUser, symSince, isOwner} from './store.js';
 import {audit, can} from './admin/core.js';
 import {usOpen, ilOpen, ilParts} from '../shared/market.js';
 import {CC, CC_HE, REG_CC, countryPt, regionPt, marketPt, hqOf, INDEX_MKT} from './impactgeo.js';
@@ -397,7 +397,7 @@ const versus=(dir,r,k='d5')=>{if(dir!=='pos'&&dir!=='neg')return 'none'; if(!r||
   const b=r.bench&&r.bench[k]!=null?r.bench[k]:r.bench&&k==='d5'&&r[k]==null?r.bench.d1:null, x=b==null?v:Math.round((v-b)*100)/100; return Math.abs(x)<0.3?'flat':(x>0)===(dir==='pos')?'same':'opposite'};
 
 // ================= a user's view: the relations of the events to their own assets, and nothing else =================
-const visFor=(store,u)=>{if(!u||ownerLike(u))return null; const ok=symsOfUser(store,u.id); return a=>a.src==='gen'||(a.syms||[]).some(k=>ok.has(k))};
+const visFor=(store,u)=>{if(!u||isOwner(u))return null; const since=symSince(store,u.id); return a=>a.src==='gen'||(a.syms||[]).some(k=>since(k,a.at||a.seen))};
 // a node's short label (a company by its ticker; its name apart, for a tooltip)
 const nodeLabel=(id)=>{const [t,v]=[id.slice(0,id.indexOf(':')),id.slice(id.indexOf(':')+1)];
   return t==='cty'?(CC_HE[v]||v):t==='fac'?(FAC_HE[v]||v):t==='sec'?(SEC_HE[v]||v):v};
@@ -629,18 +629,18 @@ const saidOf=(e,sym,inFund)=>{const r=e.rels&&e.rels[sym]; if(r)return {dir:r.di
 export function impactHistory(store,u,sym,{from=null,to=null,now=new Date()}={}){
   const pa=pathsOf(u), P=store.getDoc(pa.portfolio).data, mine=new Set(((P&&P.positions)||[]).map(p=>p&&p.sym).filter(Boolean));
   if(!mine.has(sym))throw Object.assign(new Error('not_yours'),{status:403});
-  const vis=ownerLike(u)?null:symsOfUser(store,u.id), visOk=v=>!vis||!!(v&&(v.gen||(v.syms||[]).some(s=>vis.has(s))));
+  const vis=isOwner(u)?null:symSince(store,u.id), visOk=(v,when)=>!vis||!!(v&&(v.gen||(v.syms||[]).some(s=>vis(s,when))));
   const {t0,t1,today}=rangeOf(from,to,now), C=closesOf(store,sym), [bk,bn]=benchOf(sym), B=closesOf(store,bk);
   const series=C?C.d.map((d,i)=>[d,+C.c[i]]).filter(([d,v])=>d>=t0&&d<=t1&&v>0):[];
   const etf=((store.getDoc('research/etf').data||{}).by||{})[sym], inFund=new Set(((etf&&etf.top)||[]).filter(([,w])=>+w>=3).map(([s])=>s));
   const seen=new Map(), snaps=store.listDocs(SNAP).map(r=>r.id).sort(), firstSnap=snaps[0]||null;
   // 1. the snapshots: what the engine said about the event on the day it first saw it; the event is placed on its own day
   for(const id of snaps){if(id>t1)break; const S=store.getDoc(SNAP+'/'+id).data||{};
-    for(const e of (S.events||[])){if(seen.has(e.k)||!visOk(e.vis))continue; const h=saidOf(e,sym,inFund); if(!h)continue; const day=evDay(e)||id; if(day<t0||day>t1){if(day<t0)seen.set(e.k,null); continue}
+    for(const e of (S.events||[])){if(seen.has(e.k)||!visOk(e.vis,e.first||id))continue; const h=saidOf(e,sym,inFund); if(!h)continue; const day=evDay(e)||id; if(day<t0||day>t1){if(day<t0)seen.set(e.k,null); continue}
       seen.set(e.k,{k:e.k,he:e.he,what:e.what||'',cat:e.cat,catHe:CAT_HE[e.cat]||'',level:e.level,day,occ:e.occ||null,first:e.first||null,got:e.got||null,saidDay:id,said:h,rules:!!e.rules,src:'snap',sources:e.src||[]})}}
   // 2. before the snapshots began: the archive of the readings (research/newsarc), each article as it was read then
   if(!firstSnap||t0<firstSnap)for(const r of store.listDocs('research/newsarc')){for(const it of ((r.data||{}).items||[])){const d=String(it.at||'').slice(0,10);
-      if(d<t0||d>t1||(firstSnap&&d>=firstSnap))continue; if(vis&&!(it.src==='gen'||(it.syms||[]).some(s=>vis.has(s))))continue;
+      if(d<t0||d>t1||(firstSnap&&d>=firstSnap))continue; if(vis&&!(it.src==='gen'||(it.syms||[]).some(s=>vis(s,it.at))))continue;
       const z=(it.aff||[]).find(a=>a.sym===sym)||(()=>{const f=(it.aff||[]).find(a=>inFund.has(a.sym)&&a.how==='direct'); return f?{...f,how:'fund',via:f.sym}:null})();
       if(!z)continue; const k=it.ev?'ev:'+it.ev:'id:'+it.id; if(seen.has(k))continue; const cat=catsOf(it,{title:''})[0];
       seen.set(k,{k,he:it.he,what:'',cat,catHe:CAT_HE[cat]||'',level:it.level,day:d,occ:null,first:it.at,got:null,saidDay:d,said:{dir:z.dir||it.dir,s:Math.max(1,LV[it.level]||1),conf:it.rules?'low':it.cert==='fact'?'high':'mid',direct:z.how==='direct',via:z.via||null,mech:'',legacy:true},rules:!!it.rules,src:'arc',sources:[]})}}
@@ -656,7 +656,7 @@ export function impactHistory(store,u,sym,{from=null,to=null,now=new Date()}={})
 // assets, only the articles they may read; today's data are never mixed in
 export function impactPast(store,u,{from=null,to=null,now=new Date(),limit=80}={}){
   const pa=pathsOf(u), P=store.getDoc(pa.portfolio).data, Q=store.getDoc('quotes/latest').data||{}, HD=holdingsOf(P,Q), mine=new Set(HD.pos.map(h=>h.sym));
-  const vis=ownerLike(u)?null:symsOfUser(store,u.id), visOk=v=>!vis||!!(v&&(v.gen||(v.syms||[]).some(s=>vis.has(s))));
+  const vis=isOwner(u)?null:symSince(store,u.id), visOk=(v,when)=>!vis||!!(v&&(v.gen||(v.syms||[]).some(s=>vis(s,when))));
   const {t0,t1,today}=rangeOf(from,to,now,7), names=nameMap(), FX=store.getDoc(FIX_DOC).data||{}, etfBy=(store.getDoc('research/etf').data||{}).by||{};
   const CL=new Map(), closes=k=>{if(!CL.has(k))CL.set(k,closesOf(store,k)); return CL.get(k)};
   const coLoc=sym=>{let about=null; try{about=(store.getDoc('research/s_'+String(sym).replace(/[^A-Za-z0-9_.\-]/g,'_')).data||{}).prof||null}catch(e){} return hqOf(sym,{fix:FX.hq||null,about})||marketPt(isIL(sym)?'IL':'US')};
@@ -664,7 +664,7 @@ export function impactPast(store,u,{from=null,to=null,now=new Date(),limit=80}={
   const inFundOf=new Map(A.filter(a=>a.kind==='fund').map(a=>[a.sym,new Set((((etfBy[a.sym]||{}).top)||[]).filter(([,w])=>+w>=3).map(([s])=>s))]));
   const seen=new Map(), snaps=store.listDocs(SNAP).map(r=>r.id).sort(); let legacy=0;
   for(const id of snaps){if(id>t1)break; const S=store.getDoc(SNAP+'/'+id).data||{};
-    for(const e of (S.events||[])){if(seen.has(e.k)||!visOk(e.vis))continue; const day=evDay(e)||id; if(day>t1)continue; if(day<t0){seen.set(e.k,null); continue}
+    for(const e of (S.events||[])){if(seen.has(e.k)||!visOk(e.vis,e.first||id))continue; const day=evDay(e)||id; if(day>t1)continue; if(day<t0){seen.set(e.k,null); continue}
       const imp=[]; for(const a of A){const h=saidOf(e,a.sym,inFundOf.get(a.sym)||new Set()); if(!h)continue; const [bk,bn]=benchOf(a.sym), r=reactionOf(closes(a.sym),closes(bk),evDay(e,a.sym)||day); imp.push({sym:a.sym,...h,bench:bn,react:r,vs:versus(h.dir,r)})}
       if(!imp.length){continue} if(!e.rels)legacy++;
       seen.set(e.k,{k:e.k,he:e.he,what:e.what||'',cat:e.cat,catHe:CAT_HE[e.cat]||'',level:e.level,dir:e.dir,s:e.s,conf:e.conf,day,occ:e.occ||null,first:e.first||null,last:e.last||null,got:e.got||null,saidDay:id,loc:e.loc||null,cc:e.cc||[],nPubs:e.nPubs||null,

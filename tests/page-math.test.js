@@ -1071,7 +1071,7 @@ test('a statement read cut by a server restart is read once more by itself, a re
 // one back writes the portfolio and the history as they were, and takes it off the list
 test('the last saves can be undone: the newest three kept, one put back and taken off the list', async()=>{
   const W=[], cl=x=>JSON.parse(JSON.stringify(x));
-  const G={LOCAL:true,PF_UNDO:null,lsGet:()=>null,pset:async(n,d)=>{W.push([n,cl(d)])},undoUi(){},cl,mergeQ(){},render(){},$:()=>({textContent:''}),
+  const G={LOCAL:true,PF_UNDO:null,lsGet:()=>null,pset:async(n,d)=>{W.push([n,cl(d)]); return cl(d)},normHS:x=>x,undoUi(){},cl,mergeQ(){},render(){},$:()=>({textContent:''}),
     P:{positions:[{sym:'NEW',qty:5}]},HS:{accounts:[{acct:'exc',deposits:[1,2]}]},PFS:{resets:0},FIXED:new Set(),DRAFT:{},dDirty:true,PLD:null,pDirty:false,S:{},dirty:false,DY:null,
     normPlan:x=>x,setTrack(){},mergeSettings:x=>x};
   const F=load(['undoGet','undoKeep','undoDrop','pfRestore'],G);
@@ -1140,8 +1140,9 @@ test('15.12 the audit: a dollar deposit or withdrawal read from a statement is c
 });
 
 test('15.12 the audit: with a holding that has no price nothing says the portfolio meets all the rules',()=>{
-  const T=g=>load(['pxBlind','rulesOkT'],{P:{positions:[{sym:'A',qty:1},{sym:'B',qty:2}]},Q:{prices:{A:1,B:2}},...g}).rulesOkT('התיק עומד בכל הכללים שלך. אין פעולה נדרשת.');
+  const T=g=>load(['pxBlind','rulesOkT'],{P:{positions:[{sym:'A',qty:1},{sym:'B',qty:2}]},Q:{prices:{A:1,B:2}},rulesOwn:()=>true,...g}).rulesOkT('התיק עומד בכל הכללים שלך. אין פעולה נדרשת.');
   assert.equal(T({}),'התיק עומד בכל הכללים שלך. אין פעולה נדרשת.');
+  assert.match(T({rulesOwn:()=>false}),/כללי ברירת המחדל/,'20.12: rules nobody set are not called "yours"');
   assert.equal(T({Q:{prices:{A:1}}}),'התיק לא נבדק מול כל הכללים, כי חסרים מחירים.');
   assert.equal(T({Q:null}),'התיק לא נבדק מול כל הכללים, כי חסרים מחירים.');
   assert.equal(T({P:null}),'התיק עומד בכל הכללים שלך. אין פעולה נדרשת.','no portfolio: the callers say that themselves');
@@ -1250,4 +1251,46 @@ test('20.12 no news direction while the record of the shown ones is under 55 of 
   assert.deepEqual([a.L[0].dir,a.L[0].dir0,a.L[0].aff[0].dir,a.L[0].aff[1].dir,a.L[0].secx[0].dir],['unclear','pos','unclear','mixed','unclear']);
   assert.equal(a.L[1].holds[0].dir,'neg','a measured price move'); assert.equal(a.L[2].holds[0].dir,'unclear');
   for(const s of [null,{n:199,hit:40},{n:400,hit:55}])assert.deepEqual(run(s).L,mk(),'unknown, too few, or good enough: as before');
+});
+
+// ---- 20.12, the second review (U-02): the portfolios the fixture did not have. Each of these failed on c8285d4 ----
+test('U-04: one deposit of 1,000 against holdings of 20,000, holdings with no cost: no result against the deposits, and what is missing is said',()=>{
+  const keep={HS:G.HS,Q:G.Q}; G.HS={accounts:[]}; G.Q={usdIls:3.5};
+  try{const ok=load(['divNetIls','divIls','divRowIls','depGap','depBaseOk','feesOf','realizedIls','manualReal','realizedOf','usdRate','fxDay'].filter(n=>{try{load([n],{});return true}catch(e){return !/not in the page/.test(e.message)}}),G);
+    assert.equal(ok.depBaseOk({cost:20000,cash:500,missingCost:0},1000),false,'19,500 of deposits are missing');
+    assert.equal(ok.depBaseOk({cost:0,cash:0,missingCost:5},5000),false,'five holdings with no cost: the gap cannot be known');
+    assert.equal(ok.depBaseOk({cost:20000,cash:500,missingCost:0},20300),true,'the deposits cover it');
+  }finally{Object.assign(G,keep)}
+});
+
+test('U-04: a sale written by hand with its result in shekels counts in the year as it does in the whole; a saved day with deposits of 0 is not a withdrawal',()=>{
+  const HS={accounts:[{acct:'exc',ccy:'ILS',manual:[{side:'sell',sym:'KO',qty:2,date:'2026-12-02',realIls:420}],deposits:[{date:'2026-11-10',amount:5000}]}],monthly:[]};
+  const R=load(['realizedYear'],{HS,Q:{usdIls:3.5},usdRate:()=>3.5,fxDay:()=>3.5}).realizedYear(2026); near(R.gain,420); near(R.net,420);
+  const DY={points:{'2026-12-01':{v:9000,dep:5000},'2026-12-02':{v:9100,dep:0},'2026-12-03':{v:9200,dep:5000}}};
+  load(['dyDepFix'],{HS,DY,ilDay:()=>'2026-12-20',depTotal:()=>5000,depFlows:()=>[{day:'2026-11-10',ils:5000}]}).dyDepFix();
+  assert.equal(DY.points['2026-12-02'].dep,5000,'between two equal days: theirs, not 0');
+});
+
+test('U-05: an Israeli share is not taken for a fund by its number, and the default rules are not called "yours"',()=>{
+  const {isFundLike}=load(['isFundLike'],{});
+  assert.equal(isFundLike('604611','לאומי'),false,'a bank at 41% is checked against the ceiling'); assert.equal(isFundLike('1159250','קסם S&P 500'),true); assert.equal(isFundLike('5122510','הראל מחקה'),true); assert.equal(isFundLike('TA125',''),true);
+  const W=own=>load(['ruleW'],{rulesOwn:()=>own}).ruleW(); assert.equal(W(true),'הכלל שלך'); assert.equal(W(false),'ברירת המחדל');
+});
+
+test('U-03: two devices, one document: what each changed stays, a trade\'s amounts add up, and a thing removed here keeps what was added to it there',()=>{
+  const {merge3}=load(['recKey','merge3'],{});
+  const from={positions:[{sym:'KO',acct:'b',qty:5},{sym:'RKLB',acct:'b',qty:8}],cash:[{acct:'b',ccy:'USD',amount:5}]};
+  const A={positions:[{sym:'KO',acct:'b',qty:3},{sym:'RKLB',acct:'b',qty:8}],cash:[{acct:'b',ccy:'USD',amount:145.8}]};   // saved there: 2 KO sold
+  const B={positions:[{sym:'KO',acct:'b',qty:5},{sym:'RKLB',acct:'b',qty:5}],cash:[{acct:'b',ccy:'USD',amount:149.6}]};   // here: 3 RKLB sold
+  const M=merge3(from,B,A,true); assert.deepEqual(M.positions.map(p=>p.sym+p.qty),['KO3','RKLB5']); near(M.cash[0].amount,290.4);
+  const d=(...x)=>({deposits:x.map(a=>({id:'d'+a,amount:a}))}); assert.deepEqual(merge3(d(),d(222),d(111)).deposits.map(x=>x.amount).sort(),[111,222]);
+  assert.deepEqual(merge3(d(111,222),d(222),d(111,222,333)).deposits.map(x=>x.amount),[222,333],'the undo of one leaves the others');
+  // the re-check of 20.12: an undo to a time with no list at all takes out its own record only; a sale said in the table adds
+  // up for its own security and account, the rest of the table is as typed; the deposits' total counts both devices', once
+  assert.deepEqual(merge3({acct:'b',manual:[{id:'me'}]},{acct:'b'},{acct:'b',manual:[{id:'me'},{id:'them'}]}).manual,[{id:'them'}]);
+  const K=new Set(['s:KO|b','a:b|USD']), T=merge3({positions:[{sym:'KO',acct:'b',qty:5},{sym:'X',acct:'b',qty:1}],cash:[{acct:'b',ccy:'USD',amount:5}]},{positions:[{sym:'X',acct:'b',qty:2}],cash:[{acct:'b',ccy:'USD',amount:105}]},{positions:[{sym:'KO',acct:'b',qty:8},{sym:'X',acct:'b',qty:1}],cash:[{acct:'b',ccy:'USD',amount:15}]},K);
+  assert.deepEqual(T.positions.map(p=>p.sym+p.qty),['KO3','X2']); near(T.cash[0].amount,115);
+  const D=load(['depRecs','depMerged'],{fxDay:()=>3.5,usdRate:()=>3.5}).depMerged, h=(dep,...a)=>({depIlsNow:dep,accounts:[{acct:'b',ccy:'ILS',deposits:a.map(x=>({date:'2026-12-01',amount:x}))}]}), both=(f,m,c)=>D(f,m,c,merge3(f,m,c));
+  near(both(h(0),h(3000,3000),h(5000,5000)),8000); near(both(h(0),h(3000,3000),h(3000,3000)),3000); near(both(h(0),h(8000,5000,3000),h(5000,5000)),8000);
+  near(both(h(8000,5000,3000),h(5000,5000),h(8100,5000,3000,100)),5100);
 });

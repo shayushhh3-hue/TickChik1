@@ -455,7 +455,7 @@ test('"האם אני עושה טוב?": the same deposits in S&P 500 and Tel Avi
     assert.match(r.note,/פחות משנה, ולכן התשואה היא לכל התקופה/); assert.match(r.note,/בלי הדיבידנדים שלהם, בלי עמלות ובלי מס/); assert.match(r.note,/השוואה עובדתית, לא המלצה/);
     assert.equal(r.vals.length,9); assert.equal(await pg.evaluate(()=>[...document.querySelectorAll('#benchBox .bn-v .k')].filter(k=>k.textContent==='תשואה בתקופה').length),3,'under a year: the return for the period, for all three');
     // the same total of deposits as the hero ("מול ההפקדות")
-    assert.match(await pg.evaluate(()=>document.getElementById('kDepD').textContent),/הופקדו ₪23,000/);
+    assert.match(await pg.evaluate(()=>document.getElementById('kDepD').textContent),/₪23,000 שהופקדו מאז ההתחלה/);
     // the tax if sold today
     const x=await pg.evaluate(()=>({txt:document.getElementById('taxBox').textContent,cells:[...document.querySelectorAll('#taxBox > .strip .cell .k')].map(k=>k.textContent),ye:[...document.querySelectorAll('#taxBox .yend .cell .k')].map(k=>k.textContent),yeH:(document.querySelector('#taxBox .yend h3')||{}).textContent,sub:document.getElementById('taxSub').textContent}));
     assert.deepEqual(x.cells,['הרווחים','ההפסדים','הרווח אחרי קיזוז','מס משוער']); assert.deepEqual(x.ye,['מימשת השנה','הפסדים פתוחים בתיק','מס שקיזוז יכול לחסוך'],'the end of the tax year'); assert.match(x.yeH,/^סוף שנת המס \d{4}: עוד \d+ ימים$/); assert.match(x.sub,/שיעור 25% · הערכה/);
@@ -1739,7 +1739,7 @@ test('1.11 the thesis: written on the security page, kept in the account, set ag
 
 test('the plan chart: the real deposits up to today, the same total as the headline, then the plan from there',T,async t=>{
   if(skip())return t.skip('no browser');
-  const {ctx,pg}=await open(390); const dep=await pg.evaluate(()=>document.getElementById('kDepD').textContent.match(/הופקדו (₪[\d,]+)/)?.[1]);
+  const {ctx,pg}=await open(390); const dep=await pg.evaluate(()=>document.getElementById('kDepD').textContent.match(/(₪[\d,]+) שהופקדו/)?.[1]);
   await tab(pg,'plan'); await pg.waitForFunction(()=>/עד היום/.test(document.getElementById('projNote').textContent),null,{timeout:10000});
   const c=await pg.evaluate(()=>({note:document.getElementById('projNote').textContent,legend:document.querySelector('#chart').closest('.panel').querySelector('.legend').textContent}));
   t.diagnostic(c.note);
@@ -2507,7 +2507,7 @@ test('the crisis center: up and down days, old prices, concentration, a missing 
     assert.equal(r.page,'state'); assert.equal(r.cur,'overview','2.12 (the owner: "5 יעדים"): מה קורה בתיק is a screen of בית'); assert.equal(r.ox,false);
     assert.deepEqual([...new Set(r.tags)].sort(),['הסבר','חישוב','נתון','סימולציה'].sort(),'each part says what it is');
     assert.ok(r.cardW>=r.boxW-2&&r.cardW>200,'the parts are full-width cards, not circles (the story icons once took their class): '+r.cardW+'/'+r.boxW);
-    assert.match(r.txt,/השווי זז ב-\u200e?−₪/); assert.match(r.txt,/מעל הכלל שלך/); assert.match(r.txt,/S&P 500/); assert.match(r.txt,/שקלול לפי התיק שלך/);
+    assert.match(r.txt,/השווי זז ב-\u200e?−₪/); assert.match(r.txt,/מעל ברירת המחדל/); assert.match(r.txt,/S&P 500/); assert.match(r.txt,/שקלול לפי התיק שלך/);
     assert.match(r.txt,/ירידה אחידה של 20% בכל הניירות/); assert.match(r.txt,/הסיבה לתנועת המחירים \(אין מקור חדשות\)/);
     {const v=(await pg.evaluate(()=>window.__model.stateSim()))[0]; assert.ok(r.txt.includes(v),'the scenario shows the computed value '+v)}   // 5.11: one line, 20%; the rest in the stress test
     assert.deepEqual(pg.errs,[]); await ctx.close();
@@ -5799,7 +5799,7 @@ test('16.12 (the court, T-12): a new person sees the button to add a portfolio, 
   if(skip())return t.skip('no browser');
   const {ctx,pg}=await open(390,{who:'new'}); await pg.evaluate(()=>scrollTo(0,0)); await pg.waitForTimeout(400);
   const r=await pg.evaluate(()=>{const R=s=>{const e=document.querySelector(s); return e&&e.getClientRects().length?e.getBoundingClientRect():null}, bb=R('#botbar');
-    return {lim:Math.min(innerHeight,bb&&bb.top>0?bb.top:innerHeight),add:R('#welcome [data-tab="mine"]'),man:R('#welcome [data-uxgo="type"]'),top:R('#welcome')}});
+    return {lim:Math.min(innerHeight,bb&&bb.top>0?bb.top:innerHeight),add:R('#welcome [data-uxgo="up"]'),man:R('#welcome [data-uxgo="type"]'),top:R('#welcome')}});
   assert.ok(r.add&&r.add.bottom<=r.lim,`the button ends at ${r.add&&Math.round(r.add.bottom)}, the screen at ${Math.round(r.lim)} (the panel starts at ${r.top&&Math.round(r.top.top)})`);
   assert.ok(r.add.height>=44&&r.man&&r.man.height>=44&&r.man.bottom<=r.lim,'both at least 44px, both on the first screen: '+JSON.stringify({add:[r.add.height,r.add.bottom],man:r.man&&[r.man.height,r.man.bottom],lim:r.lim}));
   await pg.click('#welcome [data-uxgo="type"]'); await pg.waitForTimeout(600);
@@ -5837,22 +5837,18 @@ test('16.12 (the court, T-19): a new user\'s wizard offers "החשבון שלי"
       assert.deepEqual(o,['החשבון שלי'],'a load with prompts '+prompts+': '+o); assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}
 });
 
-test('18.12 (the court, T-05): a save refused as made from an older version keeps the change as a draft, "שמור שוב" saves it; a 400 is said and the next save reaches the server',T,async t=>{
+test('20.12 (round 2, U-03): a save refused as made from an older version is put beside what the other device saved, by itself; a 400 is said and the next save reaches the server',T,async t=>{
   if(skip())return t.skip('no browser'); const back=asNew(); t.after(back);
   const u=store.userByEmail('new@example.com'), P='data/users/'+u.id+'/plan', P0=store.getDoc(P);
   const {ctx,pg}=await open(390,{who:'new'});
   try{
     await pg.evaluate(()=>{window.__same=1});
     let next=null; await pg.route(/\/api\/db\/doc\?path=.*plan/,async(rt,rq)=>{if(rq.method()!=='PUT'||!next)return rt.fallback(); const [st,body]=next; next=null; await rt.fulfill({status:st,contentType:'application/json',body:JSON.stringify(body)})}); const once=(st,body)=>{next=[st,body]};
-    // 409: the draft stays, the page is not opened again, and "שמור שוב" saves it
-    await once(409,{error:{code:'conflict',message:'הנתונים השתנו במכשיר אחר'}});
-    await pg.evaluate(()=>window.__ux.pset('plan',{mark:'DRAFT-409'}).catch(()=>{}));
-    await pg.waitForFunction(()=>/השינוי שלך שמור כאן/.test(document.getElementById('toastMsg').textContent),null,{timeout:5000});
-    await pg.waitForTimeout(4000); assert.equal(await pg.evaluate(()=>window.__same),1,'the page was not opened again');
-    assert.match(await pg.evaluate(()=>localStorage.getItem('tr_draft_plan')),/DRAFT-409/);
-    assert.equal(await pg.textContent('#toastUndo'),'שמור שוב'); await pg.click('#toastUndo');
-    let d=null; for(let i=0;i<40&&!(d&&d.mark==='DRAFT-409');i++){await pg.waitForTimeout(250); d=store.getDoc(P).data}
-    assert.equal(d&&d.mark,'DRAFT-409','the draft reached the server'); assert.equal(await pg.evaluate(()=>localStorage.getItem('tr_draft_plan')),null);
+    // 409: what the other device wrote stays, and so does the change made here
+    await pg.evaluate(()=>window.__ux.pset('plan',{a:1})); store.setDoc(P,{a:1,there:2},{silent:true});
+    const got=await pg.evaluate(()=>window.__ux.pset('plan',{a:1,here:3}));
+    assert.deepEqual(got,{a:1,there:2,here:3},'the page takes in what was saved'); assert.deepEqual(store.getDoc(P).data,{a:1,there:2,here:3});
+    assert.equal(await pg.evaluate(()=>window.__same),1,'the page was not opened again');
     // 400: said, and the next save is not kept in this browser only
     await once(400,{error:{code:'invalid_argument',message:'bad'}});
     await pg.evaluate(()=>window.__ux.pset('plan',{mark:'REFUSED'}).catch(()=>{}));
@@ -5861,6 +5857,30 @@ test('18.12 (the court, T-05): a save refused as made from an older version keep
     for(let i=0;i<40&&store.getDoc(P).data.mark!=='AFTER-400';i++)await pg.waitForTimeout(250);
     assert.equal(store.getDoc(P).data.mark,'AFTER-400','the save after a 400 reached the server'); assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close(); if(P0.exists)store.setDoc(P,P0.data,{silent:true}); else store.deleteDoc(P)}
+});
+
+test('20.12 (round 2, the re-check): the table saved after a failure keeps the sale, once; what another device bought meanwhile is neither asked about nor lost, also by the undo; a history over 300KB is saved',T,async t=>{
+  if(skip())return t.skip('no browser'); const back=asNew(); t.after(back);
+  const u=store.userByEmail('new@example.com'), p=n=>'data/users/'+u.id+'/'+n, get=n=>store.getDoc(p(n)).data, qty=s=>(get('portfolio').positions.find(x=>x.sym===s)||{}).qty;
+  const pos=(nv,ko)=>[{sym:'NVDA',name:'NVDA',acct:'exc',ccy:'USD',qty:nv,costIls:3150,costUsd:900,group:'tech'},{sym:'KO',name:'KO',acct:'exc',ccy:'USD',qty:ko,costIls:1000,costUsd:300,group:'cons'}];
+  const {ctx,pg}=await open(390,{who:'new'}), asked=[]; store.setDoc(p('portfolio'),{positions:pos(6,5),cash:[{acct:'exc',ccy:'USD',amount:5}]}); store.setDoc(p('history'),{accounts:[{acct:'exc',ccy:'ILS',deposits:[],trades:[],snapshots:[]}],depIlsNow:0,monthly:[],pad:'x'.repeat(400000)});
+  (await import("../server/store.js")).symSince(store,u.id); store.setDoc('quotes/latest',store.getDoc('quotes/latest').data); pg.on('dialog',d=>{asked.push(d.message()); d.accept().catch(()=>{})});
+  try{await tab(pg,'mine'); await pg.waitForFunction(()=>[...document.querySelectorAll('#pfRows input[data-pf="sym"]')].some(i=>i.value==='NVDA'),null,{timeout:15000});
+    await pg.evaluate(()=>{const i=[...document.querySelectorAll('#pfRows tr')].find(tr=>tr.querySelector('input[data-pf="sym"]')?.value==='NVDA').querySelector('input[data-pf="qty"]'); i.value='1'; i.dispatchEvent(new Event('input',{bubbles:true}))});
+    // the other device: 3 KO bought, $100 more in the account, its own record
+    const H=get('history'); H.accounts[0].manual=[{id:'them',side:'buy',sym:'KO',qty:3,px:70,date:'2026-12-20',ccy:'USD'}]; store.setDoc(p('portfolio'),{positions:pos(6,8),cash:[{acct:'exc',ccy:'USD',amount:105}]}); store.setDoc(p('history'),H); await pg.waitForTimeout(1200);
+    let n=0; await pg.route(/\/api\/db\/docs$/,r=>r.request().method()==='PUT'&&n++<1?r.fulfill({status:500,contentType:'application/json',body:'{"error":"boom"}'}):r.fallback());
+    const save=re=>pg.evaluate(()=>document.getElementById('btnPfSave').click()).then(()=>pg.waitForFunction(s=>new RegExp(s).test(document.getElementById('pfSaved').textContent),re,{timeout:45000}));
+    await save('נכשלה'); assert.equal(qty('NVDA'),6,'nothing was written');
+    await save('^נשמר'); const px=store.getDoc('quotes/latest').data.prices.NVDA, M=()=>get('history').accounts[0].manual;
+    assert.equal(asked.length,2); for(const a of asked)assert.ok(/NVDA/.test(a)&&!/KO/.test(a),a);
+    assert.equal(qty('NVDA'),1); assert.equal(qty('KO'),8); assert.ok(Math.abs(get('portfolio').positions[0].costIls-525)<0.01); assert.ok(Math.abs(get('portfolio').cash[0].amount-(105+5*px))<0.02,'the money once: '+get('portfolio').cash[0].amount);
+    assert.deepEqual(M().map(x=>x.side+x.qty+x.sym).sort(),['buy3KO','sell5NVDA']); assert.ok(M().find(x=>x.side==='sell').realIls!=null);
+    assert.ok(!((get('history').accounts[0].edits)||[]).some(e=>e.sym==='KO'),'no change of KO is written as made here');
+    await pg.waitForFunction(()=>!document.getElementById('toast').hidden&&/התיק נשמר/.test(document.getElementById('toastMsg').textContent),null,{timeout:15000}); await pg.evaluate(()=>document.getElementById('toastUndo').click());
+    await pg.waitForFunction(()=>/השמירה בוטלה/.test(document.getElementById('pfSaved').textContent),null,{timeout:20000});
+    assert.equal(qty('NVDA'),6); assert.equal(qty('KO'),8); assert.ok(Math.abs(get('portfolio').cash[0].amount-105)<0.02); assert.deepEqual(M().map(x=>x.id),['them']); assert.deepEqual(pg.errs,[]);
+  }finally{await ctx.close()}
 });
 
 test('18.12 (the court, T-20): a value that cannot be saved is said beside its field and tied to it: the sale form, the price alert, the wizard, the sign-up',T,async t=>{

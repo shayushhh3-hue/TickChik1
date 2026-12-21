@@ -5,6 +5,7 @@
 // failed: a single failure is "warn" until the next run. The price watch (server/pxwatch.js) mails the bad ones to the
 // owner, once in 12 hours each. Facts about the site only: nothing about any portfolio.
 import {pxProblems} from './pxwatch.js';
+import {fullOutOk} from './backup.js';
 import {lastSession} from '../shared/market.js';
 import {fmpKey} from './fmp.js';
 import {mailReady, mailAllowed, MAIL_KINDS, mailAllowedFor, mailFromOwnDomain, kindsOf} from './mail.js';
@@ -61,6 +62,8 @@ export function sources(store,{env=process.env,now=new Date()}={}){
   {const on=mailAllowed(store,'backup'), ready=mailReady(), last=M&&M.last&&M.last.backup;
     out.push({key:'backupmail',name:'גיבוי במייל, מחוץ לשרת',max:30,off:!on||!ready,ran:last&&last.at,ok:!!(last&&last.result==='sent'),
       note:!ready?'המיילים לא מוגדרים':!on?'כבוי: אפשר להפעיל בהגדרות ← מיילים':last?(last.result==='sent'?(meta(store,'lastBackupMailInfo')||{}).what||'נשלח':'השליחה נכשלה'):'עוד לא נשלח',okAt:BM||null})}
+  {const at=store.getMeta('lastFullOut'), ok=fullOutOk(store,now);   // 20.12 (round 2, U-01)
+    out.push({key:'fullout',name:'עותק מלא מחוץ לשרת',max:48,ran:at||null,ok,okAt:at||null,note:ok?'יצא, מוצפן':at?'העותק האחרון ישן מ-48 שעות. לבדוק את הגיבוי במייל בהגדרות':'עוד לא יצא אף עותק. להפעיל "גיבוי יומי של הנתונים שלך" בהגדרות ← מיילים'})}
   {const L=(M&&M.last)||{}, failed=Object.entries(L).filter(([k,v])=>v&&v.result==='failed'&&(now-new Date(v.at))/H<48).map(([k])=>k);
     const sent=Object.values(L).filter(v=>v&&v.result==='sent').map(v=>v.at).sort().pop()||null, wanted=MAIL_KINDS.some(k=>mailAllowed(store,k)), good=mailReady()&&!failed.length;
     out.push({key:'mail',name:'שליחת מיילים',max:48,off:!wanted,ran:Object.values(L).map(v=>v&&v.at).filter(Boolean).sort().pop()||null,ok:good,okAt:good?now.toISOString():null,

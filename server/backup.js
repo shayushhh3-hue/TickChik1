@@ -64,39 +64,45 @@ export function ownerExport(store){
 // 31.10: an admin's own copy: what an admin may write, that is their own documents and the site's (the prices, the
 // research, the system), never the owner's portfolio or another user's
 export function adminExport(store,u){
-  const docs={}; for(const [p,d] of store.allDocs())if(canWrite(u,p))docs[p]=d;
+  // 20.12 (round 2, U-09): their own documents only (the site's shared ones name everybody's securities; the owner's copy has them)
+  const docs={}; for(const [p,d] of store.allDocs())if(canWrite(u,p)&&(p.startsWith('data/users/')||p.startsWith('watch/')))docs[p]=d;
   return {exportedAt:new Date().toISOString(),source:'tik-chik site, daily backup',docs};
 }
 async function adminBackups(store,{log,now}){
   for(const u of store.users().filter(u=>u.role==='admin')){
     try{if(!mailReady()||!mailAllowedFor(store,u,'backup')){await sendAllowed(store,'backup',{},log,u); continue}
       const day=now.toISOString().slice(0,10), gz=zlib.gzipSync(Buffer.from(JSON.stringify(adminExport(store,u))));
-      await sendAllowed(store,'backup',{subject:`תיק צ׳יק – גיבוי יומי ${day}`,text:'מצורף גיבוי של הנתונים שלך מהאתר, ושל הנתונים המשותפים של האתר (קובץ JSON דחוס). לשחזור: 👤 ← שחזור מגיבוי, אחרי פתיחת הקובץ.',
-        html:'<p dir="rtl">מצורף גיבוי של הנתונים שלך מהאתר, ושל הנתונים המשותפים של האתר (קובץ JSON דחוס).</p><p dir="rtl">לשחזור: 👤 ← שחזור מגיבוי, אחרי פתיחת הקובץ.</p>',
+      await sendAllowed(store,'backup',{subject:`תיק צ׳יק – גיבוי יומי ${day}`,text:'מצורף גיבוי של הנתונים שלך מהאתר (קובץ JSON דחוס). לשחזור: 👤 ← שחזור מגיבוי, אחרי פתיחת הקובץ.',
+        html:'<p dir="rtl">מצורף גיבוי של הנתונים שלך מהאתר (קובץ JSON דחוס).</p><p dir="rtl">לשחזור: 👤 ← שחזור מגיבוי, אחרי פתיחת הקובץ.</p>',
         attachments:[{filename:`tikchik-backup-${day}.json.gz`,content:gz}]},log,u)}
     catch(e){log(`backup (${u.id}) failed: ${e&&e.message||e}`)}}
 }
+// 20.12 (round 2, U-01): a full copy outside the server (the bucket's or the mail's) in the last 48 hours, or a line that says there is none
+export const fullOutOk=(store,now=new Date())=>{const t=Date.parse(store.getMeta('lastFullOut')||''); return !!t&&now-t<48*36e5};
+const fullOutNote=(store,log,now)=>{if(!fullOutOk(store,now))log('WARNING: no full copy of the data outside the server in the last 48 hours (last: '+(store.getMeta('lastFullOut')||'never')+')')};
 export async function backupTask(store,{log=()=>{},dataDir,now=new Date()}={}){
   const r=backupNow(store,{dataDir,now}); log(`backup: ${path.basename(r.file)} ${(r.size/1e6).toFixed(1)}MB, ${r.removed} old removed`);
   // 11.11: the full copy, encrypted, to a bucket outside the volume (offsite.js), whatever the mail's settings
-  try{r.offsite=await offsiteBackup(store,{file:r.file,now,log})}catch(e){log('offsite: '+(e&&e.message||e))}
+  try{r.offsite=await offsiteBackup(store,{file:r.file,now,log}); if(r.offsite&&r.offsite.ok)store.setMeta('lastFullOut',now.toISOString())}catch(e){log('offsite: '+(e&&e.message||e))}
   await adminBackups(store,{log,now});
   // the copy by e-mail, only when the owner switched it on in the settings (sendAllowed notes "off" or "not set up" otherwise)
-  if(!mailReady()||!mailAllowed(store,'backup')){await sendAllowed(store,'backup',{},log); return {...r,mailed:false}}
-  const gz=zlib.gzipSync(Buffer.from(JSON.stringify(ownerExport(store))));
-  const day=now.toISOString().slice(0,10), att=[{filename:`tikchik-backup-${day}.json.gz`,content:gz}];
+  if(!mailReady()||!mailAllowed(store,'backup')){await sendAllowed(store,'backup',{},log); fullOutNote(store,log,now); return {...r,mailed:false}}
+  const day=now.toISOString().slice(0,10); let att=[];
   // the full copy, encrypted, when there is a passphrase (and it is not too big for a mail)
   let full=null; const pass=process.env.BACKUP_KEY||'';
-  if(pass){try{const sealed=sealBackup(fs.readFileSync(r.file),pass); full={size:sealed.length,fits:sealed.length<=FULL_MAX}; if(full.fits)att.push({filename:`tikchik-full-${day}.sqlite.gz.enc`,content:sealed})}
+  if(pass){try{const sealed=sealBackup(fs.readFileSync(r.file),pass); full={size:sealed.length,fits:sealed.length<=FULL_MAX}; if(full.fits)att=[{filename:`tikchik-full-${day}.sqlite.gz.enc`,content:sealed}]}
     catch(e){full={err:e.message}; log('backup: the encrypted copy failed: '+e.message)}}
-  const fullTxt=full&&full.fits?'\n\nמצורף גם עותק מלא של בסיס הנתונים (כל המשתמשים), מוצפן. רק הסיסמה BACKUP_KEY פותחת אותו: node tools/restore.js <הקובץ> tikchik.sqlite':
-    full&&full.size?`\n\nהעותק המלא המוצפן גדול מדי למייל (${(full.size/1e6).toFixed(1)}MB), ולא צורף.`:'';
-  const ok=await sendAllowed(store,'backup',{subject:`תיק צ׳יק – גיבוי יומי ${day}`,text:'מצורף גיבוי של הנתונים שלך מהאתר (קובץ JSON דחוס). לשחזור: 👤 ← שחזור מגיבוי, אחרי פתיחת הקובץ (gunzip).'+fullTxt,
-    html:'<p dir="rtl">מצורף גיבוי של הנתונים שלך מהאתר (קובץ JSON דחוס).</p><p dir="rtl">לשחזור: 👤 ← שחזור מגיבוי, אחרי פתיחת הקובץ.</p>'+(fullTxt?`<p dir="rtl">${fullTxt.trim().replace(/</g,'&lt;')}</p>`:''),
+  // 20.12 (round 2, U-01): with the full copy the owner's own file is not sent too: it is inside it, and the two could pass the sender's 40MB
+  const own=!att.length; if(own)att=[{filename:`tikchik-backup-${day}.json.gz`,content:zlib.gzipSync(Buffer.from(JSON.stringify(ownerExport(store))))}];
+  const ownTxt=own?['מצורף גיבוי של הנתונים שלך מהאתר (קובץ JSON דחוס).','לשחזור: 👤 ← שחזור מגיבוי, אחרי פתיחת הקובץ (gunzip).']:[];
+  const fullTxt=full&&full.fits?'מצורף עותק מלא של בסיס הנתונים (כל המשתמשים), מוצפן. רק הסיסמה BACKUP_KEY פותחת אותו: node tools/restore.js <הקובץ> tikchik.sqlite':
+    full&&full.size?`העותק המלא המוצפן גדול מדי למייל (${(full.size/1e6).toFixed(1)}MB), ולא צורף.`:'';
+  const ok=await sendAllowed(store,'backup',{subject:`תיק צ׳יק – גיבוי יומי ${day}`,text:[...ownTxt,fullTxt].filter(Boolean).join('\n\n'),
+    html:[...ownTxt,fullTxt].filter(Boolean).map(t=>`<p dir="rtl">${t.replace(/</g,'&lt;')}</p>`).join(''),
     attachments:att},log);
-  const what=full&&full.fits?`הנתונים שלך + עותק מלא מוצפן (${(full.size/1e6).toFixed(1)}MB)`:full&&full.size?`הנתונים שלך בלבד: העותק המלא גדול מדי (${(full.size/1e6).toFixed(1)}MB)`:pass?'הנתונים שלך בלבד: העותק המלא נכשל':'הנתונים שלך בלבד (בלי BACKUP_KEY אין עותק מלא מוצפן)';
-  if(ok){store.setMeta('lastBackupMail',new Date().toISOString()); store.setMeta('lastBackupMailInfo',JSON.stringify({what,full:!!(full&&full.fits)}))}
-  return {...r,mailed:!!ok,full};
+  const what=full&&full.fits?`עותק מלא מוצפן, עם הנתונים שלך (${(full.size/1e6).toFixed(1)}MB)`:full&&full.size?`הנתונים שלך בלבד: העותק המלא גדול מדי (${(full.size/1e6).toFixed(1)}MB)`:pass?'הנתונים שלך בלבד: העותק המלא נכשל':'הנתונים שלך בלבד (בלי BACKUP_KEY אין עותק מלא מוצפן)';
+  if(ok){store.setMeta('lastBackupMail',new Date().toISOString()); store.setMeta('lastBackupMailInfo',JSON.stringify({what,full:!!(full&&full.fits)})); if(full&&full.fits)store.setMeta('lastFullOut',now.toISOString())}
+  fullOutNote(store,log,now); return {...r,mailed:!!ok,full};
 }
 
 // 1.11: a look into one daily copy, and a restore of a few documents from it (the owner's, or an admin's own), after the

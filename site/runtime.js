@@ -74,7 +74,7 @@ html[data-theme="dark"] #tcGate .bgx .vol{opacity:.34} html[data-theme="dark"] #
 #tcGate input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--g-field-line,#8D8AAE);border-radius:10px;background:var(--g-field);color:var(--g-ink)}
 #tcGate input:focus{outline:2px solid var(--g-accent-ink);outline-offset:1px;border-color:var(--g-accent-ink)}
 #tcGate input[type=email]{direction:ltr;text-align:left}
-#tcGate .agree{display:flex;gap:10px;align-items:flex-start;min-height:44px;margin-top:12px;line-height:1.45} #tcGate .agree input{width:22px;min-height:22px;height:22px;flex:none;margin:1px 0 0;padding:0;accent-color:var(--g-accent)} #tcGate .agree a{color:var(--g-accent-ink)}
+#tcGate .agree{display:flex;gap:10px;align-items:flex-start;min-height:44px;margin-top:12px;line-height:1.45} #tcGate .agree input{width:22px;min-height:22px;height:22px;flex:none;margin:1px 0 0;padding:0;accent-color:var(--g-accent)} #tcGate .agree a{color:var(--g-accent-ink)} #tcGate .lim{margin-top:16px;font-size:14px;line-height:1.5;text-align:start} #tcGate .lim ol{margin:6px 0 0;padding-inline-start:20px} #tcGate .lim li{margin:4px 0}
 #tcGate .btn{display:block;width:100%;min-height:44px;margin-top:14px;border:0;background:var(--g-accent);color:#fff;border-radius:10px;padding:9px 16px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 #tcGate .btn:focus-visible,#tcGate .lnk:focus-visible{outline:2px solid var(--g-accent-ink);outline-offset:3px}
 #tcGate .btn:disabled{opacity:.6;cursor:default}
@@ -204,7 +204,16 @@ function showGate(kind,x={}){
       <label for="tcPass">סיסמה (8 תווים לפחות)</label><input id="tcPass" type="password" autocomplete="new-password" minlength="8" required>
       <label for="tcPass2">הסיסמה שוב</label><input id="tcPass2" type="password" autocomplete="new-password" minlength="8" required>
       <label for="tcCode">קוד הזמנה</label><input id="tcCode" class="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required value="${esc(x.code||INVITE)}">
-      <label for="tcAgree" class="agree"><input id="tcAgree" type="checkbox" required><span>קראתי ואני מסכים ל<a href="terms.html" target="_blank" rel="noopener">תנאי השימוש והפרטיות</a>. האתר נותן מידע, לא ייעוץ השקעות.</span></label>
+      <div class="lim" role="group" aria-labelledby="tcLimH"><b id="tcLimH">תיק צ׳יק נמצא בפיילוט חינמי. לפני שמתחילים:</b><ol>
+        <li>האתר מציג מידע וחישובים. זו לא המלצה.</li>
+        <li>השווי, הרווח והמס מחושבים ממה שהזנת, ולא הושוו לדוח של ברוקר. ייתכנו טעויות. מה שקובע הוא הדוח של בית ההשקעות.</li>
+        <li>מחיר ראשון לנייר חדש יכול להתעכב. כשחסרים נתונים, חלק מהמספרים לא יוצגו.</li>
+        <li>קובץ שמעלים נשלח לשירות בינה מלאכותית חיצוני. כדאי לחתוך ממנו שם ומספר חשבון.</li>
+        <li>בעל האתר עלול לראות אילו ניירות מוחזקים בו, בלי סכומים. בקבוצה קטנה אפשר אולי לנחש של מי.</li>
+        <li>אין כרגע התראות על תוכן של חדשות.</li>
+        <li>יש גיבוי פעם ביום, ולכן אפשר לאבד עד יום של שינויים.</li>
+        <li>אחרי מחיקת חשבון נשארים רישומי כניסה, פניות לתמיכה ועותקי גיבוי.</li></ol></div>
+      <label for="tcAgree" class="agree"><input id="tcAgree" type="checkbox" required><span>קראתי, ואני מסכים להשתתף ול<a href="terms.html" target="_blank" rel="noopener">תנאי השימוש והפרטיות</a>.</span></label>
       <button class="btn" type="submit">הרשמה</button><p class="err" id="tcErr" role="alert">${esc(x.err||'')}</p></form>
       <p class="alt">כבר יש לך חשבון? <button type="button" class="lnk" id="tcToLog">כניסה</button></p>
       <p class="note">כל משתמש רואה רק את התיק של עצמו. התיק שלך לא גלוי למשתמשים אחרים.</p></div>`;
@@ -298,7 +307,7 @@ export async function boot(){
   stream();
 
   // ---- db ----
-  const snap=(id,r)=>({id,exists:!!(r&&r.exists),data:()=>r&&r.exists?JSON.parse(JSON.stringify(r.data)):undefined,metadata:{hasPendingWrites:false,fromCache:false}});
+  const snap=(id,r)=>({id,v:r&&r.updatedAt,exists:!!(r&&r.exists),data:()=>r&&r.exists?JSON.parse(JSON.stringify(r.data)):undefined,metadata:{hasPendingWrites:false,fromCache:false}});
   const enc=encodeURIComponent;
   // 8.11: the documents the page reads first are asked for as soon as the user is known, while the page's script is still being
   // read; the page's first read of each takes that answer (if it is under ten seconds old), every later read asks again
@@ -314,27 +323,23 @@ export async function boot(){
       for(let i=0;i<q.length;i+=40){const part=q.slice(i,i+40); if(part.length===1){one(part[0][0]).then(part[0][1].ok,part[0][1].no); continue}
         call('GET','/db/docs?paths='+enc(part.map(x=>x[0]).join(','))).then(r=>{for(const [k,w] of part){const x=r&&r.docs&&r.docs[k]; if(x&&x.s===200&&x.b&&!x.b.later)w.ok(x.b); else one(k).then(w.ok,w.no)}},()=>{for(const [k,w] of part)one(k).then(w.ok,w.no)})}},0)}
     let w=BQ.get(p); if(!w){w={}; w.pr=new Promise((ok,no)=>{w.ok=ok; w.no=no}); BQ.set(p,w)} return w.pr};
-  // 15.12 (the audit): the user's own four documents are saved with the version they were read at, one save of a document at a
-  // time; the server refuses a save made from an older version (409), and the page then reads the document again
-  const VER=new Map(), WQ=new Map(), VERP=/(^|\/)(portfolio|plan|history|settings)(\/main)?$/;
-  // 16.12: the settings are also written by the page itself (the open screen, the map's view), so two open devices met a
-  // refusal on every such save, and the page was opened again for nothing. A refused save of the settings is joined instead:
-  // only the keys this page changed since it last read them are put on what is saved now (KEPT holds that last reading)
-  const KEPT=new Map(), SETP=/(^|\/)settings(\/main)?$/, js=x=>JSON.stringify(x===undefined?null:x);
-  const saw=(p,r)=>{if(r&&r.updatedAt&&VERP.test(p)&&!(VER.get(p)>r.updatedAt)){VER.set(p,r.updatedAt); if(SETP.test(p))KEPT.set(p,js(r.data||{}))} return r};
-  const wrote=(p,r,d)=>{if(r&&r.updatedAt&&VERP.test(p)){VER.set(p,r.updatedAt); if(d&&SETP.test(p))KEPT.set(p,js(d))}};
-  const put=(p,d)=>{const b=VER.get(p); return call('PUT','/db/doc?path='+enc(p)+(b?'&base='+enc(b):''),d)};
-  const join=async(p,d)=>{const old=JSON.parse(KEPT.get(p)||'{}'), cur=await call('GET','/db/doc?path='+enc(p)), m={...((cur&&cur.data)||{})}; VER.set(p,cur&&cur.updatedAt);
-    for(const k of new Set([...Object.keys(old),...Object.keys(d||{})]))if(js(old[k])!==js(d[k])){if(d[k]===undefined)delete m[k]; else m[k]=d[k]}
-    wrote(p,await put(p,m),m)};
-  const inTurn=(p,f)=>{const pr=(WQ.get(p)||Promise.resolve()).then(f,f); WQ.set(p,pr); return pr};
+  // 15.12 (the audit): a save names the version the page made it from (base), and the server refuses it when the document has
+  // changed since (409). 20.12 (round 2, U-03): the page says which version it took in (it was the last one read, which the
+  // page may never have shown), and a refused save is put by the page (merge) on what is saved now and sent again. Several
+  // documents go in one request, all or none. Answers [{data,v}]: what was saved, and its version
+  const WQ=new Map(), inTurn=(p,f)=>{const pr=(WQ.get(p)||Promise.resolve()).then(f,f); WQ.set(p,pr); return pr};
+  const save=L=>inTurn('save',async()=>{for(let n=0;;n++)try{
+      const r=await held(()=>L.length>1?call('PUT','/db/docs',{docs:L.map(x=>({path:x.path,data:x.data,base:x.base}))}):call('PUT','/db/doc?path='+enc(L[0].path)+(L[0].base?'&base='+enc(L[0].base):''),L[0].data));
+      return L.map((x,i)=>({data:x.data,v:L.length>1?r.updatedAt[i]:r.updatedAt}))
+    }catch(e){if(!(e&&e.code==='conflict')||n>=4||!L.every(x=>x.merge))throw e;
+      const cur=await Promise.all(L.map(x=>one(x.path))), now=cur.map(c=>c&&c.exists?c.data:null); L=L.map((x,i)=>({...x,data:x.merge(now[i],now),base:cur[i]&&cur[i].updatedAt}))}});
   const docRef=p=>{const id=p.slice(p.lastIndexOf('/')+1); return {
     id, path:p,
-    get:async()=>snap(id,saw(p,(await pref(p))||await read(p))),
-    set:d=>inTurn(p,async()=>{try{wrote(p,await held(()=>put(p,d)),d)}catch(e){if(!(e&&e.code==='conflict'))throw e; let ok=false; if(SETP.test(p))try{await join(p,d); ok=true}catch(x){} for(const f of (DOC_L.get(p)||[]))f(); if(!ok)throw e}}),
-    update:d=>inTurn(p,async()=>{wrote(p,await held(()=>call('PATCH','/db/doc?path='+enc(p),d)))}),
+    get:async()=>snap(id,(await pref(p))||await read(p)),
+    set:d=>save([{path:p,data:d}]),
+    update:d=>inTurn('save',()=>held(()=>call('PATCH','/db/doc?path='+enc(p),d))),
     delete:async()=>{await call('DELETE','/db/doc?path='+enc(p))},
-    onSnapshot:(cb,onErr)=>{let live=true, seq=0, tries=0; const load=async()=>{const n=++seq; try{const r=saw(p,(n===1&&await pref(p))||await read(p)); tries=0; if(live&&n===seq){tell(p,true);cb(snap(id,r))}}catch(e){if(live&&n===seq){tell(p,false,e); if(onErr)onErr(e); retry(e,tries++,load,()=>live)}}};
+    onSnapshot:(cb,onErr)=>{let live=true, seq=0, tries=0; const load=async()=>{const n=++seq; try{const r=(n===1&&await pref(p))||await read(p); tries=0; if(live&&n===seq){tell(p,true);cb(snap(id,r))}}catch(e){if(live&&n===seq){tell(p,false,e); if(onErr)onErr(e); retry(e,tries++,load,()=>live)}}};
       load(); const off=addL(DOC_L,p,load); return()=>{live=false;off()}},
     collection:c=>colRef(p+'/'+c)
   }};
@@ -348,7 +353,7 @@ export async function boot(){
     onSnapshot:(cb,onErr)=>{let live=true, seq=0, tries=0; const self=colRef(p,q); const load=async()=>{const n=++seq; try{const s=await self.get(); tries=0; if(live&&n===seq)cb(s)}catch(e){if(live&&n===seq){if(onErr)onErr(e); retry(e,tries++,load,()=>live)}}};
       load(); const off=addL(COL_L,p,load); return()=>{live=false;off()}}
   });
-  const dbNS={doc:docRef,collection:p=>colRef(p)};
+  const dbNS={doc:docRef,collection:p=>colRef(p),save};
 
   // ---- user ----
   const userNS={

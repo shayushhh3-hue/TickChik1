@@ -245,7 +245,7 @@ $('themeB').addEventListener('click',()=>{const r=document.documentElement, dark
 // ---- the menu on a phone ----
 const side=$('side'), scrim=$('scrim'), menuOpen=on=>{side.classList.toggle('on',on); scrim.classList.toggle('on',on); $('menuB').setAttribute('aria-expanded',String(on))};
 $('menuB').addEventListener('click',()=>menuOpen(!side.classList.contains('on'))); scrim.addEventListener('click',()=>menuOpen(false));
-function navRender(cur){$('nav').innerHTML=NAV.map(g=>`<h4>${esc(g.h)}</h4>`+g.items.map(it=>it.soon
+function navRender(cur){$('nav').innerHTML=NAV.map(g=>`<h4>${esc(g.h)}</h4>`+g.items.filter(it=>it.id!=='world'||(ME&&ME.role==='owner')).map(it=>it.soon
     ?`<a class="soon" aria-disabled="true" title="נבנה ב${esc(it.soon)}">${ico(it.id)}<span>${esc(it.l)}</span><span class="tag">${esc(it.soon)}</span></a>`
     :`<a href="#${it.id}" ${cur===it.id?'aria-current="page"':''}>${ico(it.id)}<span>${esc(it.l)}</span>${it.id==='health'&&HEALTH_BAD?'<span class="dot" aria-label="יש תקלה"></span>':''}</a>`).join('')).join('')}
 // ---- pieces ----

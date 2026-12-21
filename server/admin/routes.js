@@ -188,6 +188,8 @@ export function adminRoutes(app,{store,pageFile,adminFile,setRole,mayTouch=(a)=>
   // ---- the global news model ----
   // 4.11: Yahoo as a source (counted by kind and outcome) and the market it brings (public data)
   app.get('/api/admin/yahoo',need('view'),(req,res)=>res.json({status:yahooStatus(store,{days:Math.max(1,Math.min(30,+req.query.days||7))}),market:marketData(store),splits:splitsAdmin(store)}));
+  // 20.12 (round 2, U-09; ACCESS.md): the world's news and the impact map name the securities people hold: the owner's alone
+  app.use(['/api/admin/world','/api/admin/impact'],(req,res,next)=>req.user&&req.user.role==='owner'?next():res.status(403).json({error:{code:'permission_denied',message:'המסך הזה פתוח לבעל האתר בלבד.'}}));
   app.get('/api/admin/world',need('view'),(req,res)=>{const M=worldModel(store,{days:+req.query.days||3}); let brief=null; try{brief=JSON.parse(store.getMeta('worldBrief:'+M.days)||'null')}catch(e){} res.json({...M,brief,keyOff:!process.env.ANTHROPIC_API_KEY&&!app.locals.worldAsk})});
   const WB=new Map();
   // 19.11 TikChik WORLD IMPACT, the admin's view: every event and every link, with the sources, the duplicates, the weak

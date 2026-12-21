@@ -59,7 +59,7 @@ export class Store{
   // every document under a prefix (for wiping and exporting)
   pathsUnder(prefix){return this.db.prepare("select path from docs where path like ? escape '\\'").all(prefix.replace(/[%_\\]/g,'\\$&')+'/%').map(r=>r.path)}
   allDocs(){return this.db.prepare('select path, data from docs').all().map(r=>[r.path,JSON.parse(r.data)])}
-  batch(writes){this.db.exec('begin'); try{for(const w of writes){if(w.delete)this.deleteDoc(w.path); else this.setDoc(w.path,w.data)} this.db.exec('commit')}catch(e){this.db.exec('rollback');throw e}}
+  batch(writes){const at=[]; this.db.exec('begin'); try{for(const w of writes){if(w.delete){this.deleteDoc(w.path); at.push(null)} else at.push(this.setDoc(w.path,w.data))} this.db.exec('commit')}catch(e){this.db.exec('rollback');throw e} return at}
   // ---- change notifications (one process, so an in-memory list is enough) ----
   onChange(fn){this.listeners.add(fn);return()=>this.listeners.delete(fn)}
   emit(ev){for(const fn of this.listeners){try{fn(ev)}catch(e){}}}
@@ -143,12 +143,12 @@ export function access(user,p){
   // 19.11 TikChik WORLD IMPACT: the global event graph, its daily snapshots and the admins' corrections are the management's;
   // read-only even for them through this API (a correction goes through /api/admin/impact/fix, which checks "edit" and is
   // audited). A user's own view comes from /api/impact, cut on the server to their portfolio
-  if(seg[0]==='research'&&/^impact/.test(seg[1]||''))return owner?'r':'';
+  if(seg[0]==='research'&&/^impact/.test(seg[1]||''))return isOwner(user)?'r':'';   // 20.12 (round 2, U-09; ACCESS.md): an admin sees no list of what is held, so this, the world and the topics are the owner's
   // 24.11 TikChik WORLD: the world's news (the headlines gathered, the readings, the symbols confirmed) are large, and are
   // served to a user through /api/impact (the map's view of the whole world), never as documents
-  if(seg[0]==='research'&&/^world/.test(seg[1]||''))return owner?'r':'';
+  if(seg[0]==='research'&&/^world/.test(seg[1]||''))return isOwner(user)?'r':'';
   // 25.11: the search phrases of every held company's business (server/topicnews.js) are keyed by the securities people hold
-  if(seg[0]==='research'&&seg[1]==='topics')return owner?'r':'';
+  if(seg[0]==='research'&&seg[1]==='topics')return isOwner(user)?'r':'';
   if(seg[0]==='quotes'||seg[0]==='research')return owner?'rw':'r';
   if(seg[0]==='history'&&seg[1]==='prices')return owner?'rw':'r';
   if(OWN_DOCS.has(seg[0]))return isOwner(user)?'rw':'';
@@ -179,6 +179,9 @@ export function seenOfUser(store,uid,ok){
   for(const s of ok)if(!at[s]){at[s]=base; ch=true}
   if(ch)store.setDoc(p,{at},{silent:true});
   return at}
+// 20.12 (round 2, U-09): was this security on the person's lists when the article or the event (its time) came out? What is
+// older would tell that somebody else followed it before them
+export function symSince(store,uid){const ok=symsOfUser(store,uid), at=seenOfUser(store,uid,ok); return (s,when)=>ok.has(s)&&String(at[s]||'')<=String(when||'')}
 // may this person see a security's own documents (research/s_<KEY>, quotes/c_<KEY>)? The owner: yes. Anyone else: a
 // security of their own lists that was there before the document was written, or one of the public list everyone gets
 export function symDocOk(store,user,key,writtenAt,uni){
@@ -192,7 +195,8 @@ export function partnerView(store,user,p,data){
   const ok=new Set([...ok0].filter(s=>!w||String(at[s]||'')<=w)), has=s=>ok.has(s), pick=m=>isMap(m)?Object.fromEntries(Object.entries(m).filter(([k])=>has(k))):m;
   const both=a=>Array.isArray(a)?a.filter(o=>o&&has(o.a)&&has(o.b)):a, only=a=>Array.isArray(a)?a.filter(has):a;
   // 11.11: the splits too (they name everybody's securities)
-  if(p==='quotes/latest'){const {errors,...rest}=data; return {...rest,prices:pick(data.prices),prev:pick(data.prev),stale:pick(data.stale),meta:pick(data.meta),...(data.splits?{splits:pick(data.splits)}:{})}}
+  // 20.12 (round 2, U-09): nor the fund run's record (maya) and the reason of the last run: both may name somebody else's security
+  if(p==='quotes/latest'){const {errors,maya,lastReason,...rest}=data; return {...rest,prices:pick(data.prices),prev:pick(data.prev),stale:pick(data.stale),meta:pick(data.meta),...(data.splits?{splits:pick(data.splits)}:{})}}
   if(p==='history/prices')return {...data,px:pick(data.px)};
   if(p==='research/latest')return {...data,companies:pick(data.companies),events:Array.isArray(data.events)?data.events.filter(e=>!e||!e.sym||has(e.sym)):data.events};
   if(p==='research/longterm')return {...data,pairs:both(data.pairs)};
@@ -212,7 +216,8 @@ export function partnerView(store,user,p,data){
   if(p==='research/stories'){const X=store.getDoc('research/newsx').data||{}, ok2=artsOk(X), evs=new Set(); for(const [id,x] of Object.entries(X.by||{}))if(x&&x.ev&&ok2.has(id))evs.add(x.ev);
     return {...data,by:isMap(data.by)?Object.fromEntries(Object.entries(data.by).filter(([k])=>evs.has(k))):data.by}}
   // research/comove
-  return {...data,groups:Array.isArray(data.groups)?data.groups.map(g=>({...g,syms:only(g&&g.syms)})).filter(g=>g.syms&&g.syms.length>1):data.groups,
+  return {...data,groups:Array.isArray(data.groups)?data.groups.map(g=>{const syms=only(g&&g.syms), all=(g&&g.syms)||[];   // 20.12 (round 2, U-09): a name made of the symbols ("DRAM, SPY, VOO") is made again of those that are seen
+      return {...g,syms,...(Array.isArray(syms)&&all.some(s=>String(g.name||'').includes(s))?{name:syms.slice(0,3).join(', ')+(syms.length>3?' ועוד':'')}:{})}}).filter(g=>g.syms&&g.syms.length>1):data.groups,
     pairs:both(data.pairs),opposite:both(data.opposite),solo:only(data.solo),nodata:only(data.nodata),
     whyPairs:isMap(data.whyPairs)?Object.fromEntries(Object.entries(data.whyPairs).filter(([k])=>k.split('|').every(has))):data.whyPairs};
 }

@@ -396,7 +396,7 @@ test('22.11 the history by its dates, the board on past days, what the market di
   const mk2=V.events[0].impacts[0].mkt; assert.equal(mk2.day,'2026-11-17'); assert.equal(mk2.r.baseDay,'2026-11-16'); assert.ok(mk2.r.d1<0,'Lockheed fell on the day'); assert.ok(mk2.r.bench.d1>0); assert.equal(mk2.r.d20,null,'a month on is not known yet');
 });
 
-test('the API: a partner cannot reach the global graph by any route; their view is cut on the server; the admin\'s routes need "view" and "edit"',async()=>{
+test('the API: a partner cannot reach the global graph by any route; their view is cut on the server; the admin\'s routes are the owner\'s alone',async()=>{
   const {createApp,bootstrap}=await import('../server/index.js');
   const store=new Store(':memory:'); bootstrap(store); const U=fixture(store);
   // 25.11: the fixture's articles are of 18.11.2026, and the server judges "the last seven days" by its own clock (a week
@@ -432,19 +432,20 @@ test('the API: a partner cannot reach the global graph by any route; their view 
     // the board on past days is the asker's own too, whatever the request names
     r=await req('p','GET','/api/impact/past?from=2026-11-01&to=2026-11-18&uid='+U.o.id+'&sym=NVDA'); assert.equal(r.status,200); assert.equal(r.j.mode,'past'); assert.deepEqual(r.j.assets.map(a=>a.sym),['AAPL']); for(const bad of ['XOM','QQQ','opec'])assert.ok(!r.t.includes(bad),'the past names '+bad);
     assert.ok(r.j.events.every(e=>e.impacts.every(i=>i.sym==='AAPL')));
-    // the admin: the world, the corrections with "edit", the log; a run by "system"
+    // 20.12 (round 2, U-09; ACCESS.md): an admin sees no list of what is held, so not the world either; the owner: all of it
     assert.equal((await req('a','POST','/api/login',{email:'adm@x.co',password:'password1'})).status,200);
-    r=await req('a','GET','/api/admin/impact'); assert.equal(r.status,200); assert.equal(r.j.mode,'world'); assert.ok(r.j.events.length>=5); assert.ok(r.j.diag.rel===null||typeof r.j.diag.rel==='object');
-    // an admin without the permission for personal detail: the events and the counts, not which assets are held on the site
-    assert.equal(r.j.relsShown,false); assert.ok(r.j.events.every(e=>!Object.keys(e.rels).length&&!e.listed.length&&e.arts.every(a=>!a.syms.length))); assert.deepEqual(r.j.diag.weakRel,[]); assert.ok(r.j.diag.nWeakRel>=1);
-    assert.equal((await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'})).status,200); {const w=await req('o','GET','/api/admin/impact'); assert.equal(w.j.relsShown,true); assert.equal(w.j.events.find(e=>e.k==='ev:nvda-q3-report').rels.NVDA.rel,'direct')}
-    r=await req('a','POST','/api/admin/impact/fix',{kind:'link',k:'ev:opec-cut',id:'sec:Energy>co:CVX',st:'ok'}); assert.equal(r.status,200);
-    r=await req('a','POST','/api/admin/impact/fix',{kind:'rel',k:'ev:taiwan-quake',sym:'NVDA',st:'ok'}); assert.equal(r.status,200);
-    r=await req('a','POST','/api/admin/impact/fix',{kind:'nope'}); assert.equal(r.status,400);
-    r=await req('a','GET','/api/admin/impact/audit'); assert.equal(r.status,200); assert.equal(r.j.items[0].action,'impact.rel');
-    r=await req('a','POST','/api/admin/impact/run'); assert.equal(r.status,200); assert.equal(r.j.rel.ai,false,'no key: the analysis is said to be off, nothing is made up');
-    r=await req('a','GET','/api/admin/impact/quality'); assert.equal(r.status,200); assert.match(r.j.note,/סמיכות בזמן אינה סיבתיות/);
-    assert.equal((await req('p','GET','/api/admin/impact/sample')).status,403); r=await req('a','GET','/api/admin/impact/sample?n=5'); assert.equal(r.status,200); assert.equal(r.j.n,5); assert.ok(r.j.events.every(e=>e.checks.length===10));
+    for(const u of ['/api/admin/impact','/api/admin/impact/audit','/api/admin/impact/quality','/api/admin/impact/sample','/api/admin/world','/api/db/doc?path=research/impact'])assert.equal((await req('a','GET',u)).status,403,u);
+    assert.equal((await req('a','POST','/api/admin/impact/run')).status,403); assert.equal((await req('a','POST','/api/admin/impact/fix',{kind:'link',k:'ev:opec-cut',id:'sec:Energy>co:CVX',st:'ok'})).status,403);
+    assert.equal((await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'})).status,200);
+    r=await req('o','GET','/api/admin/impact'); assert.equal(r.status,200); assert.equal(r.j.mode,'world'); assert.ok(r.j.events.length>=5); assert.ok(r.j.diag.rel===null||typeof r.j.diag.rel==='object');
+    {const w=await req('o','GET','/api/admin/impact'); assert.equal(w.j.relsShown,true); assert.equal(w.j.events.find(e=>e.k==='ev:nvda-q3-report').rels.NVDA.rel,'direct')}
+    r=await req('o','POST','/api/admin/impact/fix',{kind:'link',k:'ev:opec-cut',id:'sec:Energy>co:CVX',st:'ok'}); assert.equal(r.status,200);
+    r=await req('o','POST','/api/admin/impact/fix',{kind:'rel',k:'ev:taiwan-quake',sym:'NVDA',st:'ok'}); assert.equal(r.status,200);
+    r=await req('o','POST','/api/admin/impact/fix',{kind:'nope'}); assert.equal(r.status,400);
+    r=await req('o','GET','/api/admin/impact/audit'); assert.equal(r.status,200); assert.equal(r.j.items[0].action,'impact.rel');
+    r=await req('o','POST','/api/admin/impact/run'); assert.equal(r.status,200); assert.equal(r.j.rel.ai,false,'no key: the analysis is said to be off, nothing is made up');
+    r=await req('o','GET','/api/admin/impact/quality'); assert.equal(r.status,200); assert.match(r.j.note,/סמיכות בזמן אינה סיבתיות/);
+    assert.equal((await req('p','GET','/api/admin/impact/sample')).status,403); r=await req('o','GET','/api/admin/impact/sample?n=5'); assert.equal(r.status,200); assert.equal(r.j.n,5); assert.ok(r.j.events.every(e=>e.checks.length===10));
     // the admin's own portfolio view is theirs (empty here), never the owner's
     r=await req('a','GET','/api/impact'); assert.equal(r.status,200); assert.equal(r.j.pf.n,0); assert.equal(r.j.events.length,0);
     // without the header a change is refused (the page's own calls only)

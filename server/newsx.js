@@ -549,7 +549,7 @@ export function newsScore(store,{now=new Date(),mkt='SPY',minN=5}={}){
     return {n:W.length,hit:pct(hit,W.length),up:pct(up,W.length),avg:r2(mv),...(anyM?{nRel:W.length,hitRel:pct(rel,W.length)}:{})}};
   const by=k=>{const G={}; for(const c of calls)(G[c[k]]=G[c[k]]||[]).push(c); const out={}; for(const [g,L] of Object.entries(G)){const s=sum(L,5); if(s.n>=minN)out[g]=s} return out};
   const recent=calls.filter(c=>c.o.r5!=null).sort((a,b)=>a.day<b.day?1:-1).slice(0,12).map(c=>({day:c.day,sym:c.sym,dir:c.dir,type:c.type,he:c.he,r5:c.o.r5,hit:sgn(c)*c.o.r5>0}));
-  const doc={at:now.toISOString(),since:first||null,items,calls:calls.length,rules,mkt:M?mkt:null,h:Object.fromEntries(H3.map(h=>[h,sum(calls,h)])),
+  const doc={at:now.toISOString(),since:first||null,items,calls:calls.length,last:calls.reduce((t,c)=>c.day>t?c.day:t,'')||null,rules,mkt:M?mkt:null,h:Object.fromEntries(H3.map(h=>[h,sum(calls,h)])),
     by:{type:by('type'),level:by('level'),cert:by('cert'),how:by('how'),dir:by('dir')},recent,minN};
   // 16.12 (the owner: "כן, להתחיל", stage 1 of the plan: speak only where it knows): how right the page is where it SHOWS a
   // direction. The page's own rule (live.html nsDir: a kind of event under 55 of 100, or a "how sure" / "how important" group
@@ -610,7 +610,6 @@ const BIG=/\b(bankrupt\w*|chapter 11|fraud|plunge[sd]?|soar\w*|acquir\w*|merger|
 const MACRO=new Set(['macro_rates','inflation','sanctions','geo','energy']);
 const SEC_OF={ai_chips:['Technology','Semiconductors'],energy:['Energy'],macro_rates:['Finance','Real Estate'],inflation:['Consumer Staples','Consumer Discretionary'],sanctions:['Industrials','Technology'],geo:['Defense','Energy']};
 const THEME_OF={ai_chips:['ai','chips'],energy:['oil'],macro_rates:['rates','usd'],inflation:['inflation'],sanctions:['tariffs','sanctions'],geo:['war']};
-const DIR_HE={pos:'נראה חיובי',neg:'נראה שלילי',mixed:'השפעה מעורבת',unclear:''};
 // 30.10: the kind of content and the places, by words: a company's own release by its wire, an opinion by its words or its
 // site, an analysis by its words; the rest is a report of something that happened
 const PR_PUB=/business ?wire|pr ?newswire|globe ?newswire|accesswire|newsfile|press release|sec edgar|federal reserve/i, OPIN=/\b(opinion|column|should you (buy|sell)|is it time to|why i|stocks? to buy|buy now|top \d+ stocks|my take)\b/i, OPIN_PUB=/motley fool|seeking alpha|investorplace|benzinga pro/i;
@@ -640,7 +639,7 @@ export function ruleRead(a){
   const level=moveHead(a.title)||(syms.length&&!named)?'info':syms.length?(BIG.test(t)?'imp':['earnings','guidance','ma','rating','legal','regulation','management'].includes(type)?'imp':'watch'):macro?'watch':'info';
   const who=syms.length?syms.join(', ')+': ':'';
   // 30.10: a headline the rules cannot place ("other") stays the article's own, which says more than "JPM: אחר"
-  return {he:type==='other'?String(a.title||'').slice(0,90):`${who}${TYPE_HE[type]}${DIR_HE[dir]?', '+DIR_HE[dir]:''}`.slice(0,80),what:`לפי הכותרת במקור (${a.pub||'מקור חיצוני'}). הקריאה המלאה של צ׳יקו עוד לא נעשתה; זו קריאה אוטומטית ${byMx?'והכיוון לפי ציון הסנטימנט של Marketaux':'לפי מילים בכותרת'}.`,
+  return {he:type==='other'?String(a.title||'').slice(0,90):`${who}${TYPE_HE[type]}`.slice(0,80),what:`לפי הכותרת במקור (${a.pub||'מקור חיצוני'}). הקריאה המלאה של צ׳יקו עוד לא נעשתה; זו קריאה אוטומטית ${byMx?'והכיוון לפי ציון הסנטימנט של Marketaux':'לפי מילים בכותרת'}.`,
     // 22.11: said = the headline or the summary names the company; a company the article was only listed under is not named
     type,level,dir,cert:'est',kind:kindOf(a),aff,sectors:SEC_OF[type]||[],themes:THEME_OF[type]||[],regions:regionsOf(t),occ:null,
     // the middle links by the kind of event only, said to be so: no direction for the factor, a reason that says it is a rule

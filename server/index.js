@@ -8,7 +8,7 @@ import zlib from 'node:zlib';
 import {fileURLToPath} from 'node:url';
 import {randomBytes, createHash, timingSafeEqual} from 'node:crypto';
 import {sendMail, mailNote, esc as mesc, mailReady, mailFromOwnDomain, kindsOf} from './mail.js';
-import {Store, canRead, canWrite, partnerView, ownerLike, isOwner, symsOfUser, symDocOk, seenOfUser} from './store.js';
+import {Store, canRead, canWrite, partnerView, ownerLike, isOwner, symsOfUser, symSince, symDocOk, seenOfUser} from './store.js';
 import {newsxReadNow} from './newsx.js';
 import {storyOf} from './story.js';
 import {ecocalTask, MACRO_KEYS} from './ecocal.js';
@@ -108,7 +108,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     item.who=createHash('sha256').update(String(req.ip||'?')).digest('hex').slice(0,12); void L; if(cspReport(store,item,{env,onRevert:it=>{CSPM.at=0; runLog(store,{kind:'incident',state:'failed',name:'csp',he:'מדיניות תוכן (CSP)',note:`הדפדפן חסם ${it.directive} ← ${it.blocked||'inline'} בדף ${it.doc||'/'}; המדיניות חזרה למצב דיווח בלבד ל-7 ימים`,link:'/admin#security'})}}))CSPM.at=0}catch(e){} res.status(204).end()});
   // 2.12 (the security review): 14MB was read on every route before any check; now only where files and backups come
   const jBig=express.json({limit:'14mb'}), jDoc=express.json({limit:'3mb'}), jSmall=express.json({limit:'300kb'});
-  app.use((req,res,next)=>(/^\/api\/(ask|db\/import|backup\/restore|support)(\/|$)/.test(req.path)?jBig:/^\/api\/(db\/doc|admin)(\/|$)/.test(req.path)?jDoc:jSmall)(req,res,next));
+  app.use((req,res,next)=>(/^\/api\/(ask|db\/import|backup\/restore|support)(\/|$)/.test(req.path)?jBig:/^\/api\/(db\/docs?|admin)(\/|$)/.test(req.path)?jDoc:jSmall)(req,res,next));
 
   // ---- sessions ----
   const COOKIE='tc_sid';
@@ -158,12 +158,15 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     if(!u||!store.checkPassword(u,password)){b.miss(); authEvent(store,{...ev,user:u,ok:false,reason:u?'bad_password':'unknown_email'}); return res.status(401).json({error:{code:'bad_login',message:'המייל או הסיסמה לא נכונים.'}})}
     if(u.status==='suspended'&&u.role!=='owner'){authEvent(store,{...ev,user:u,ok:false,reason:'suspended'}); return res.status(403).json({error:{code:'suspended',message:'החשבון מושעה. אפשר לפנות למנהל האתר.'}})}
     const tf=store.totpOf(u.id);
-    if(tf&&tf.on&&tf.secret&&env.TWOFA_OFF!=='1'){const code=String((req.body||{}).code||'').trim();
+    // 20.12 (round 2, U-10): "on" alone decides. A secret that does not open (TOTP_KEY missing or changed) used to let the
+    // password in by itself; now only a backup code opens such an account
+    if(tf&&tf.on&&env.TWOFA_OFF!=='1'){const code=String((req.body||{}).code||'').trim();
       if(!code){authEvent(store,{...ev,user:u,ok:false,reason:'need_code'}); return res.status(401).json({error:{code:'need_code',message:'הקלד את הקוד מאפליקציית האימות.'}})}
       // 18.12 (the court, T-18, SEC-05): 10 wrong codes an hour per account, from any address (the password is already known
       // to whoever is here, so the limit cannot lock out someone who does not have it)
       const tw=win('t:'+u.id,10,36e5); if(tw.over){authEvent(store,{...ev,user:u,ok:false,reason:'code_limit'}); return res.status(429).json(TOO_MANY)}
-      const k=/^\d{6}$/.test(code.replace(/\s/g,''))?totpMatch(tf.secret,code,{after:tf.last}):-1;
+      const k=tf.secret&&/^\d{6}$/.test(code.replace(/\s/g,''))?totpMatch(tf.secret,code,{after:tf.last}):-1;
+      if(!tf.secret)log('two-step: the secret of '+u.id+' does not open (is TOTP_KEY missing or changed?); only a backup code is accepted');
       if(k>=0)store.totpUsed(u.id,k); else if(!store.totpBackupUse(u.id,codeHash(code))){b.miss(); tw.L.push(tw.now); acctTries.set('t:'+u.id,tw.L); authEvent(store,{...ev,user:u,ok:false,reason:'bad_code'}); return res.status(401).json({error:{code:'bad_code',message:'הקוד לא נכון, או שכבר השתמשו בו. נסה את הקוד הבא באפליקציה.'}})}}
     b.clear(); const sid=store.newSession(u.id,req.headers['user-agent']); setCookie(res,sid,30*86400); authEvent(store,{...ev,user:u,ok:true,reason:tf&&tf.on?'2fa':'password'});
     res.json({ok:true,me:me(u)});
@@ -172,7 +175,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   const invite=()=>{try{const v=JSON.parse(store.getMeta('invite')||'null');return v&&v.code?v:null}catch(e){return null}};
   const norm=c=>String(c||'').trim().toUpperCase().replace(/[\s-]/g,'');
   const sameCode=(a,b)=>{const x=createHash('sha256').update(norm(a)).digest(), y=createHash('sha256').update(norm(b)).digest(); return timingSafeEqual(x,y)};
-  const TERMS_V='brief-2026-12-15';   // the text of site/terms.html that a sign-up agrees to; change it when that text changes
+  const TERMS_V='pilot-2026-12-20';   // the text of site/terms.html and the pilot's limits in the sign-up form (site/runtime.js, 20.12) that a sign-up agrees to; change it when that text changes
   app.post('/api/register',(req,res)=>{
     {const j=res.json.bind(res); res.json=o=>{bump('signup',(o&&o.error&&o.error.code)||'ok'); return j(o)}}   // 18.12 (the court, T-29): each try and its outcome, no person
     const b=brake(req); if(b.over)return res.status(429).json(TOO_MANY);
@@ -288,7 +291,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
 
   // ---- users (the owner opens the door) ----
   app.get('/api/users',needP('users'),(req,res)=>res.json({users:store.users()}));
-  app.post('/api/users',needP('users'),(req,res)=>{try{const u=store.addUser({...req.body,role:'friend',mustChange:true}); audit(store,{user:req.user,action:'user.add',target:u.id,detail:{email:u.email},ip:req.ip}); res.json({user:me(u)})}catch(e){res.status(400).json({error:{code:e.message,message:{bad_email:'כתובת מייל לא תקינה.',short_password:'סיסמה של 8 תווים לפחות.',exists:'הכתובת כבר רשומה.'}[e.message]||e.message}})}});
+  app.post('/api/users',needP('users'),(req,res)=>{try{const u=store.addUser({...req.body,role:'friend',mustChange:true}); store.setDoc('seen/'+u.id,{at:{}},{silent:true}); /* 20.12 (round 2, U-09): as a sign-up with the code */ audit(store,{user:req.user,action:'user.add',target:u.id,detail:{email:u.email},ip:req.ip}); res.json({user:me(u)})}catch(e){res.status(400).json({error:{code:e.message,message:{bad_email:'כתובת מייל לא תקינה.',short_password:'סיסמה של 8 תווים לפחות.',exists:'הכתובת כבר רשומה.'}[e.message]||e.message}})}});
   // 16.12 (the audit): no one sets another person's password, the owner neither: that was a way to sign in as a partner
   // and read his portfolio, against the terms ("התיק שלך גלוי רק לך"). A forgotten password is reset by its owner, by e-mail
   // (/api/forgot); one's own is changed with the old one (/api/password)
@@ -320,12 +323,12 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     if(quick&&(p==='research/bench'||p==='research/ilsyms'))return [200,{later:true}];
     if(p==='research/bench'){try{await Promise.race([benchFresh(store),new Promise(r=>setTimeout(r,15000))])}catch(e){}}
     if(p==='research/ilsyms'){try{await Promise.race([ilSymsFresh(store),new Promise(r=>setTimeout(r,20000))])}catch(e){}}
-    let d=store.getDoc(p);
+    let d=store.getDoc(p), hid;
     // 2.12 (the security review, high): a security's own documents say that someone holds or follows it. Anyone but the
     // owner gets them for their own securities (and the public list) only; any other gets the answer of a security no one
     // holds: no research, and a chart fetched now
     {const sk=/^(research\/s_|quotes\/c_)(.+)$/.exec(p); if(sk&&d.exists&&!isOwner(user)){let uni=null; try{uni=new Set(((store.getDoc('research/universe').data||{}).keys||defaultUniverse()).map(s=>String(s).replace(':','_').replace(/[^A-Za-z0-9_.\-]/g,'_')))}catch(e){}
-      if(!symDocOk(store,user,sk[2],d.updatedAt,uni)){if(sk[1]==='research/s_')return [200,{exists:false,data:null,id:p.slice(p.lastIndexOf('/')+1)}]; d={exists:false,data:null,id:p.slice(p.lastIndexOf('/')+1)}}}}
+      if(!symDocOk(store,user,sk[2],d.updatedAt,uni)){if(sk[1]==='research/s_')return [200,{exists:false,data:null,id:p.slice(p.lastIndexOf('/')+1)}]; hid=d.data||{}; d={exists:false,data:null,id:p.slice(p.lastIndexOf('/')+1)}}}}
     // a chart nobody has asked for yet: fetched now, kept for next time (the nightly run keeps the followed ones fresh)
     const m=p.match(/^quotes\/c_((?:TLV_|IDX_)?[A-Z0-9.\-]{1,12})$/);
     // 24.11: a security of another exchange whose symbol the night's series do not cover (0700.HK, RELIANCE.NS) is fetched
@@ -333,7 +336,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     const far=m&&d.exists&&d.data&&!d.data.missing&&/^[A-Z0-9][A-Z0-9\-]{0,8}\.[A-Z]{1,3}$/.test(m[1])&&!/^[A-Z][A-Z.\-]{0,5}$/.test(m[1])&&Date.now()-new Date(d.data.updatedAt)>20*36e5;
     if(m&&(!d.exists||far||(d.data&&d.data.missing&&Date.now()-new Date(d.data.updatedAt)>(d.data.soft?36e5:7*864e5)))){
       if(quick)return [200,{later:true}];
-      const key=m[1].replace(/^TLV_/,'TLV:').replace(/^IDX_/,'IDX:'); try{const doc=await chartOnce(key); return [200,{exists:true,data:doc,id:'c_'+m[1]}]}catch(e){}}
+      const key=m[1].replace(/^TLV_/,'TLV:').replace(/^IDX_/,'IDX:'); try{const doc=await chartOnce(key); if(hid&&doc.updatedAt===hid.updatedAt)return [200,d]; /* the kept copy, not one fetched now: it would say that somebody follows it */ return [200,{exists:true,data:doc,id:'c_'+m[1]}]}catch(e){}}
     return [200,d.exists?{...d,data:partnerView(store,user,p,d.data)}:d]};
   app.get('/api/db/doc',needUser,async(req,res)=>{const [s,b]=await readDoc(req.user,String(req.query.path||'')); res.status(s).json(b)});
   // the page's reads of one moment together (paths=a,b,c; a path holds no comma), each answered as /api/db/doc would: {docs:{path:{s,b}}}
@@ -350,11 +353,21 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
         if(e&&(e.paused||e.rate))return doc}   // 24.11: the source paused for a minute is not "no chart for a week": not kept, asked again on the next visit
       store.setDoc('quotes/c_'+key.replace(':','_'),doc,{silent:true}); return doc})().finally(()=>setTimeout(()=>CHARTS.delete(key),60000).unref());
     CHARTS.set(key,pr); return pr};
+  // 20.12 (round 2, U-09): a security's time on a person's lists is the moment it was saved, not the next time somebody read:
+  // the prices brought for it right after the save are then theirs to see, and what was written before stays hidden
+  const noteSeen=u=>{if(!isOwner(u))try{seenOfUser(store,u.id,symsOfUser(store,u.id))}catch(e){log('seen after a save failed: '+(e&&e.message||e))}};
   app.put('/api/db/doc',needUser,(req,res)=>{const p=String(req.query.path||''); if(badPath(p)||p.split('/').length%2)return res.status(400).json({error:{code:'invalid_argument',message:'bad path'}});
     if(!canWrite(req.user,p))return res.status(403).json({error:{code:'permission_denied',message:'no access'}}); const s=JSON.stringify(req.body); if(s.length>2e6)return res.status(413).json({error:{code:'too_large',message:'document too large'}});
     // 15.12 (the audit): a save that names the version it was made from is refused when the document has changed since (another device), not written over it
     const base=String(req.query.base||''); if(base){const cur=store.getDoc(p); if(cur.exists&&cur.updatedAt!==base)return res.status(409).json({error:{code:'conflict',message:'הנתונים השתנו במכשיר אחר'}})}
-    res.json({ok:true,updatedAt:store.setDoc(p,req.body)}); if(/(^|\/)portfolio(\/main)?$/.test(p))researchSoon(p)});
+    const updatedAt=store.setDoc(p,req.body); noteSeen(req.user); res.json({ok:true,updatedAt}); if(/(^|\/)portfolio(\/main)?$/.test(p))researchSoon(p)});
+  // 20.12 (round 2, U-03): several documents in one save, all of them or none (a sale is the portfolio and the history
+  // together): {docs:[{path,data,base}]}, each checked as a save of it alone
+  app.put('/api/db/docs',needUser,(req,res)=>{const L=Array.isArray(req.body&&req.body.docs)?req.body.docs:[], bad=(s,code,message)=>res.status(s).json({error:{code,message}});
+    if(!L.length||L.length>6||L.some(x=>!x||typeof x.path!=='string'||badPath(x.path)||x.path.split('/').length%2||!x.data||typeof x.data!=='object'))return bad(400,'invalid_argument','1 to 6 documents');
+    for(const x of L){if(!canWrite(req.user,x.path))return bad(403,'permission_denied','no access'); if(JSON.stringify(x.data).length>2e6)return bad(413,'too_large','document too large');
+      if(x.base){const cur=store.getDoc(x.path); if(cur.exists&&cur.updatedAt!==x.base)return bad(409,'conflict','הנתונים השתנו במכשיר אחר')}}
+    const updatedAt=store.batch(L.map(x=>({path:x.path,data:x.data}))); noteSeen(req.user); res.json({ok:true,updatedAt}); for(const x of L)if(/(^|\/)portfolio(\/main)?$/.test(x.path))researchSoon(x.path)});
   // a portfolio saved: the figures for its securities (reports, analysts, the dates of reports and dividends) come within
   // minutes, not tomorrow night; the first portfolio on the server also starts the ranking's universe
   let rsTimer=null;
@@ -378,10 +391,11 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   // one import or export at a time: what the viewer may write. The owner: the owner's documents and the site's; an admin:
   // their own and the site's; a partner: their own. Never another user's
   app.post('/api/db/import',needUser,(req,res)=>{const docs=(req.body&&req.body.docs)||{}; const ws=[]; for(const [p,d] of Object.entries(docs)){if(badPath(p)||p.split('/').length%2||!d||typeof d!=='object')continue; if(!canWrite(req.user,p))continue; ws.push({path:p,data:d})}
-    store.batch(ws); res.json({ok:true,n:ws.length})});
+    store.batch(ws); noteSeen(req.user); res.json({ok:true,n:ws.length})});
   // 2.12: anyone but the owner exports their own documents only (the site's shared ones name everybody's securities)
   app.get('/api/db/export',needUser,(req,res)=>{const out={}; for(const [p,d] of store.allDocs()){if(!canWrite(req.user,p))continue; if(!isOwner(req.user)&&!p.startsWith('data/users/'+req.user.id+'/')&&p!=='watch/'+req.user.id)continue; out[p]=d} res.setHeader('content-disposition',`attachment; filename="tikchik-backup-${new Date().toISOString().slice(0,10)}.json"`); res.json({exportedAt:new Date().toISOString(),source:'tik-chik site',docs:out})});
   // live changes: an event per written path the viewer may read
+  app.locals.streams=new Set();   // 20.12 (round 2, U-14): closed first at a deploy, or they hold the closing for five seconds
   app.get('/api/db/stream',needUser,(req,res)=>{
     res.writeHead(200,{'content-type':'text/event-stream','cache-control':'no-store',connection:'keep-alive','x-accel-buffering':'no'}); res.write(':ok\n\n');
     // 11.11: a partner hears of a security's own documents (its research, its closes) only for their own securities: the
@@ -389,8 +403,8 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     const user=req.user, mgr=isOwner(user), symOf=p=>{const m=/^(?:research\/s_|quotes\/[ch]_)(.+)$/.exec(p); return m?m[1]:null}, keyOf=s=>String(s).replace(':','_').replace(/[^A-Za-z0-9_.\-]/g,'_');
     let mine=null, mineAt=0; const isMine=k=>{if(!mine||Date.now()-mineAt>60e3){mine=new Set([...symsOfUser(store,user.id)].flatMap(s=>[keyOf(s),keyOf('TLV:'+s)])); mineAt=Date.now()} return mine.has(k)};
     const off=store.onChange(ev=>{if(!canRead(user,ev.path))return; const k=mgr?null:symOf(ev.path); if(k&&!isMine(k))return; res.write(`data: ${JSON.stringify(ev)}\n\n`)});
-    const ping=setInterval(()=>{try{res.write(':ping\n\n')}catch(e){}},25000);
-    req.on('close',()=>{off();clearInterval(ping)});
+    const ping=setInterval(()=>{try{res.write(':ping\n\n')}catch(e){}},25000); app.locals.streams.add(res);
+    req.on('close',()=>{off();clearInterval(ping);app.locals.streams.delete(res)});
   });
 
   // ---- צ׳יקו: the page's צ׳יקו request, with the server's key ----
@@ -571,7 +585,10 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   });
 
   // ---- prices now ----
-  let pxLast={at:0,res:null}, pxBusy=null;
+  let pxLast={at:0,from:0,res:null}, pxBusy=null, pxFrom=0;
+  // 20.12 (round 2, U-07): the asker's portfolio was saved after that run began, and a holding of it has no price they may see
+  const pxNeeds=(u,from)=>{try{const own=isOwner(u), d=store.getDoc(own?'portfolio/main':`data/users/${u.id}/portfolio`); if(!d.exists||!(Date.parse(d.updatedAt)>from))return false;
+    const px=(partnerView(store,u,'quotes/latest',store.getDoc('quotes/latest').data)||{}).prices||{}; return (d.data.positions||[]).some(p=>p&&p.sym&&px[p.sym]==null)}catch(e){return false}};
   // a symbol search across markets, through the server (the browser cannot call Yahoo). Cached an hour per query
   const SYMQ=new Map();
   app.get('/api/symsearch',needUser,async(req,res)=>{const q=String(req.query.q||'').trim().slice(0,40); if(q.length<1)return res.json({items:[]});
@@ -641,7 +658,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   // the holdings. Once in ten seconds a person; a partner only the articles of their own securities and the general ones
   const NXNOW=new Map();
   app.post('/api/newsx/read',needUser,async(req,res)=>{const u=req.user, last=NXNOW.get(u.id)||0; if(Date.now()-last<10e3)return res.status(429).json({error:{code:'rate_limited',message:'הקריאה הקודמת עוד רצה'}});
-    NXNOW.set(u.id,Date.now()); const own=ownerLike(u), ok=own?null:symsOfUser(store,u.id), visible=own?null:a=>a.src==='gen'||(Array.isArray(a.syms)&&a.syms.some(s=>ok.has(s)));
+    NXNOW.set(u.id,Date.now()); const own=isOwner(u), ok=own?null:symSince(store,u.id), visible=own?null:a=>a.src==='gen'||(Array.isArray(a.syms)&&a.syms.some(s=>ok(s,a.at||a.seen)));
     try{const r=await newsxReadNow(store,(req.body||{}).ids,{visible,log}); if(r.read){try{impactTask(store,{log})}catch(e){log('impact after a reading failed:',e&&e.message||e)} try{pulseTask(store,{log})}catch(e){}
         // 22.11: and the relation of what was just read to each asset, behind the answer (a few events, within the daily cap)
         impactRelRun(store,{log,maxEvents:4,ask:app.locals.impactAsk||null}).catch(e=>log('impact relations after a reading failed:',e&&e.message||e))} res.json(r)}
@@ -656,7 +673,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     catch(e){res.status(404).json({error:{code:'not_found',message:e.message}})}});
   app.post('/api/newsx/story',needUser,async(req,res)=>{const u=req.user, ev=String((req.body||{}).ev||'').slice(0,60); if(!/^[a-z0-9\-]{3,60}$/.test(ev))return res.status(400).json({error:{code:'invalid_argument',message:'bad event'}});
     const last=STNOW.get(u.id)||0; if(Date.now()-last<5e3)return res.status(429).json({error:{code:'rate_limited',message:'הסיפור הקודם עוד נכתב'}});
-    STNOW.set(u.id,Date.now()); const own=ownerLike(u), ok=own?null:symsOfUser(store,u.id), visible=own?null:a=>a.src==='gen'||(Array.isArray(a.syms)&&a.syms.some(s=>ok.has(s)));
+    STNOW.set(u.id,Date.now()); const own=isOwner(u), ok=own?null:symSince(store,u.id), visible=own?null:a=>a.src==='gen'||(Array.isArray(a.syms)&&a.syms.some(s=>ok(s,a.at||a.seen)));
     try{const r=await storyOf(store,ev,{visible,log}); if(!r)return res.status(404).json({error:{code:'not_found',message:'אין כתבות על האירוע הזה'}}); res.json(r)}
     catch(e){res.status(502).json({error:{code:'upstream_error',message:String(e&&e.message||e)}})}});
   // 19.11 TikChik WORLD IMPACT, the user's view: only the events that reach the asker's own portfolio, and of each event only
@@ -684,9 +701,10 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   app.post('/api/prices',needUser,async(req,res)=>{
     try{
       if(pullOff())return res.json({ok:true,cached:true,paused:true});   // 6.12 PULL_OFF: the prices that are kept
-      if(Date.now()-pxLast.at<3*60*1000&&pxLast.res){const {errors,...rest}=pxLast.res; return res.json({...(ownerLike(req.user)?pxLast.res:{...rest,errors:(errors||[]).length}),cached:true})}
-      if(!pxBusy){let to; pxBusy=Promise.race([refreshQuotes(store,{log,reason:(ownerLike(req.user)?'owner':'friend')+': '+String((req.body||{}).reason||'').slice(0,80)}),new Promise((_,rej)=>{to=setTimeout(()=>rej(new Error('price update took too long')),120000)})]).finally(()=>{clearTimeout(to);pxBusy=null})}
-      const r=await pxBusy; pxLast={at:Date.now(),res:r}; const {errors,...rest}=r; res.json({ok:true,...(ownerLike(req.user)?r:{...rest,errors:(errors||[]).length})});
+      if(Date.now()-pxLast.at<3*60*1000&&pxLast.res&&!pxNeeds(req.user,pxLast.from)){const {errors,...rest}=pxLast.res; return res.json({...(isOwner(req.user)?pxLast.res:{...rest,errors:(errors||[]).length}),cached:true})}
+      if(pxBusy&&pxNeeds(req.user,pxFrom))await pxBusy.catch(()=>{});   // a run that began before the save does not know the new holding
+      if(!pxBusy){let to; pxFrom=Date.now(); pxBusy=Promise.race([refreshQuotes(store,{log,reason:(ownerLike(req.user)?'owner':'friend')+': '+String((req.body||{}).reason||'').slice(0,80)}),new Promise((_,rej)=>{to=setTimeout(()=>rej(new Error('price update took too long')),120000)})]).finally(()=>{clearTimeout(to);pxBusy=null})}
+      const from=pxFrom, r=await pxBusy; pxLast={at:Date.now(),from,res:r}; const {errors,...rest}=r; res.json({ok:true,...(isOwner(req.user)?r:{...rest,errors:(errors||[]).length})});
     }catch(e){res.status(502).json({error:{code:'upstream_error',message:String(e&&e.message||e)}})}
   });
 
@@ -770,7 +788,7 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===path.resolve(process.argv[1
   // middle of whatever was being saved. Now: no new connections, the requests in hand finish (5 seconds; the live streams are then
   // cut, and the page joins the new server), the jobs stop, the database is closed
   process.once('SIGTERM',()=>{log('SIGTERM: closing (no new requests; the ones in hand finish)'); try{app.locals.jobs&&app.locals.jobs.stop()}catch(e){}
-    const bye=()=>{try{store.close()}catch(e){} log('closed'); process.exit(0)}; server.close(bye); try{server.closeIdleConnections()}catch(e){}
+    const bye=()=>{try{store.close()}catch(e){} log('closed'); process.exit(0)}; server.close(bye); for(const r of app.locals.streams)try{r.end()}catch(e){} try{server.closeIdleConnections()}catch(e){}
     setTimeout(()=>{try{server.closeAllConnections()}catch(e){}},5000).unref(); setTimeout(bye,9000).unref()});
   // 9.11 "יומן ביצועים": every run, every manual run and every new version, with alerts (server/admin/runs.js)
   runsSetup({push:pushTo,canSystem:u=>canMc(u,'system')});

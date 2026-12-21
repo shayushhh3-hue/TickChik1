@@ -941,6 +941,7 @@ test('e-mail: nothing automatic goes out without the owner\'s consent, per kind;
       s.setDoc('data/users/u9/portfolio',{positions:[{sym:'KO',qty:2}]}); process.env.BACKUP_KEY='a long passphrase';
       try{const r3=await backupTask(s,{dataDir:dir}); assert.equal(r3.mailed,true); assert.ok(r3.full.fits); assert.ok(r3.docs&&r3.docs.docs>0,'the copy on the disk was opened and counted');
         const att=sent[2].attachments.find(x=>/\.enc$/.test(x.filename)), enc=Buffer.from(att.content,'base64');
+        assert.equal(sent[2].attachments.length,1,'20.12 (U-01): the owner\'s own file is not sent beside the full copy');
         assert.ok(!enc.toString('latin1').includes('portfolio'),'nothing readable without the passphrase');
         assert.throws(()=>openBackup(enc,'wrong'),/wrong passphrase/);
         const encF=dir+'/full.enc', out=dir+'/restored.sqlite'; fs.writeFileSync(encF,enc);
@@ -1695,7 +1696,7 @@ test('X for the securities: the liked posts with the cashtag, a few securities a
 test('the plain reading by rules: when Claude cannot read, every article still gets a kind, a level and a direction, said to be an estimate, and Claude replaces it later',async()=>{
   const {ruleRead,newsxTask,newsId}=await import('../server/newsx.js');
   const r=ruleRead({title:'Nvidia beats estimates and raises its outlook',pub:'Reuters',syms:['NVDA']});
-  assert.equal(r.type,'earnings'); assert.equal(r.dir,'pos'); assert.equal(r.level,'imp'); assert.equal(r.cert,'est'); assert.equal(r.rules,true); assert.match(r.he,/^NVDA: תוצאות כספיות, נראה חיובי$/); assert.deepEqual(r.aff.map(a=>a.sym),['NVDA']);
+  assert.equal(r.type,'earnings'); assert.equal(r.dir,'pos'); assert.equal(r.level,'imp'); assert.equal(r.cert,'est'); assert.equal(r.rules,true); assert.match(r.he,/^NVDA: תוצאות כספיות$/); assert.deepEqual(r.aff.map(a=>a.sym),['NVDA']);
   const f=ruleRead({title:'Fed holds rates steady',syms:[]}); assert.equal(f.type,'macro_rates'); assert.equal(f.macro,true); assert.equal(f.level,'watch');
   assert.equal(ruleRead({title:'Coca-Cola faces lawsuit over labels',syms:['KO']}).dir,'neg');
   {const fx=ruleRead({title:"Report: Spurs' De'Aaron Fox (hamstring) to miss multiple weeks",pub:'Reuters',syms:['FOX']}); assert.equal(fx.level,'info','an article that names none of its shares is not "חשוב"'); assert.equal(fx.aff[0].said,false)}
@@ -2074,12 +2075,12 @@ test('the admins get the site\'s alert ("משהו לא מתעדכן"), each a me
   }finally{globalThis.fetch=f0; for(const [k,v] of [['RESEND_API_KEY',env0.k],['MAIL_TO',env0.to],['MAIL_FROM',env0.from]])if(v==null)delete process.env[k]; else process.env[k]=v}
 });
 
-test('an admin\'s daily backup: his own documents and the site\'s; never the owner\'s portfolio nor another user\'s',async()=>{
+test('an admin\'s daily backup: his own documents only (20.12: the site\'s shared ones name everybody\'s securities); never the owner\'s portfolio nor another user\'s',async()=>{
   const {adminExport}=await import('../server/backup.js');
   const s=new Store(':memory:'); s.addUser({email:'shai@example.com',password:'owner-pass-123',role:'owner'}); const a=s.addUser({email:'ori@example.com',password:'friend-pass-1',role:'friend'}); s.setRole(a.id,'admin'); const f=s.addUser({email:'p@example.com',password:'friend-pass-2',role:'friend'});
   for(const [p,d] of [['portfolio/main',{positions:[{sym:'MSFT'}]}],['settings/main',{}],['quotes/latest',{prices:{}}],['research/latest',{}],['history/prices',{px:{}}],[`data/users/${a.id}/portfolio`,{positions:[{sym:'KO'}]}],[`watch/${a.id}`,{syms:['KO']}],[`data/users/${f.id}/portfolio`,{positions:[{sym:'JPM'}]}],[`watch/${f.id}`,{syms:['JPM']}]])s.setDoc(p,d);
   const ks=Object.keys(adminExport(s,s.userById(a.id)).docs).sort();
-  assert.deepEqual(ks,[`data/users/${a.id}/portfolio`,'history/prices','quotes/latest','research/latest',`watch/${a.id}`].sort());
+  assert.deepEqual(ks,[`data/users/${a.id}/portfolio`,`watch/${a.id}`].sort());
 });
 
 test('the morning summary: the last day, the news, the new alerts, the week, the dividends; empty sections left out',async()=>{
@@ -3240,4 +3241,45 @@ test('20.12 (the court, T-18): with TOTP_KEY a two-step secret is kept sealed, a
     s.totpPending(u.id,'KRSXG5CTMVRXEZLU'); assert.match(s.db.prepare('select totp_secret t from users where id=?').get(u.id).t,/^enc1:/); assert.equal(s.totpOf(u.id).secret,'KRSXG5CTMVRXEZLU'); s.db.close();
     delete process.env.TOTP_KEY; assert.equal(openTotp(raw),null,'without the key nothing opens'); assert.equal(sealTotp('X'),'X');
   }finally{if(old==null)delete process.env.TOTP_KEY; else process.env.TOTP_KEY=old; try{fs.unlinkSync(f)}catch(e){}}
+});
+
+// ---- 20.12, the second review: the server's side ----
+test('U-10: a two-step secret that does not open (TOTP_KEY missing, changed or short) never lets the password in by itself; a backup code does',async()=>{
+  const {hotp,b32decode,step}=await import('../server/totp.js'); const old=process.env.TOTP_KEY, off=process.env.TWOFA_OFF; process.env.TOTP_KEY='a-long-test-key-123'; delete process.env.TWOFA_OFF;
+  const {srv,req}=await startApp(), L={email:'owner@example.com',password:'owner-pass-123'};
+  try{await req('o','POST','/api/login',L); const s=(await req('o','POST','/api/2fa/setup',{})).j.secret, on=(await req('o','POST','/api/2fa/enable',{code:hotp(b32decode(s),step())})).j; assert.equal(on.codes.length,8);
+    for(const [i,k] of [undefined,'another-long-key-456','x'].entries()){if(k===undefined)delete process.env.TOTP_KEY; else process.env.TOTP_KEY=k;
+      let r=await req('x'+i,'POST','/api/login',L); assert.equal(r.status,401); assert.equal(r.j.error.code,'need_code');
+      r=await req('x'+i,'POST','/api/login',{...L,code:'123456'}); assert.equal(r.j.error.code,'bad_code');
+      r=await req('x'+i,'POST','/api/login',{...L,code:on.codes[i]}); assert.equal(r.status,200,'a backup code')}
+  }finally{if(old==null)delete process.env.TOTP_KEY; else process.env.TOTP_KEY=old; if(off!=null)process.env.TWOFA_OFF=off; srv.close()}
+});
+
+test('U-09: a group\'s name holds only the securities its reader holds; what was written before a security was added stays hidden, by every way; an admin sees no list',async()=>{
+  const {store,srv,req}=await startApp();
+  try{await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'});
+    const mk=async w=>{await req('o','POST','/api/users',{email:w+'@example.com',password:'first-pass-1'}); return (await req(w,'POST','/api/login',{email:w+'@example.com',password:'first-pass-1'})).j.me.id}, a=await mk('a'), adm=await mk('m'); store.setRole(adm,'admin');
+    assert.ok(store.getDoc('seen/'+a).exists,'a partner the owner adds has an empty list from the start');
+    const G={groups:[{name:'DRAM, SPY, VOO',syms:['DRAM','SPY','VOO'],same:1,r:1}]}; store.setDoc('research/comove',G);
+    await new Promise(r=>setTimeout(r,20)); await req('a','PUT','/api/db/doc?path=watch/'+a,{held:['SPY','VOO'],syms:[],marks:[],seen:[]});
+    const get=async(w,p)=>(await req(w,'GET','/api/db/doc?path='+p)).j.data;
+    assert.ok(!JSON.stringify(await get('a','research/comove')).includes('SPY'),'written before the add');
+    await new Promise(r=>setTimeout(r,20)); store.setDoc('research/comove',G); store.setDoc('quotes/latest',{prices:{SPY:1,DRAM:2},maya:{syms:['DRAM']},lastReason:'friend: DRAM'});
+    assert.deepEqual((await get('a','research/comove')).groups.map(g=>g.name),['SPY, VOO']);
+    for(const w of ['a','m'])assert.ok(!JSON.stringify(await get(w,'quotes/latest')).includes('DRAM'),w);
+    for(const u of ['/api/admin/world','/api/admin/impact'])assert.equal((await req('m','GET',u)).status,403,u);
+  }finally{srv.close()}
+});
+
+test('U-07: prices asked for right after a portfolio was saved are fetched although the last run was a moment ago',async()=>{
+  const {store,srv,req}=await startApp(), real=globalThis.fetch; let n=0;
+  globalThis.fetch=async(url,o)=>{url=String(url); if(url.startsWith('http://127.0.0.1'))return real(url,o); if(url.includes('/chart/KO')){n++; return res(200,yahoo('KO',{px:86.2,closes:[85,86]}))} if(url.includes('/chart/USDILS'))return res(200,yahoo('USDILS=X',{px:3.081,closes:[3.07,3.08],ccy:'ILS'})); return res(404,{})};
+  try{await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'}); await req('o','POST','/api/users',{email:'a@example.com',password:'first-pass-1'}); const a=(await req('a','POST','/api/login',{email:'a@example.com',password:'first-pass-1'})).j.me.id;
+    await req('o','POST','/api/prices',{}); assert.equal(n,0); await new Promise(r=>setTimeout(r,20));
+    assert.equal((await req('a','PUT','/api/db/doc?path=data/users/'+a+'/portfolio',{positions:[{sym:'KO',acct:'exc',ccy:'USD',qty:1}],cash:[]})).status,200);
+    await req('a','PUT','/api/db/doc?path=watch/'+a,{held:['KO'],syms:['KO'],marks:[],seen:[]});   // the page saves the list before it asks
+    const r=await req('a','POST','/api/prices',{}); assert.ok(!r.j.cached); assert.equal(n,1);
+    assert.equal((await req('a','GET','/api/db/doc?path=quotes/latest')).j.data.prices.KO,86.2,'and seen at once');
+    assert.equal((await req('a','POST','/api/prices',{})).j.cached,true,'then the three minutes hold again');
+  }finally{globalThis.fetch=real; srv.close()}
 });
