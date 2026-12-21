@@ -21,7 +21,7 @@ export const MIN_OPINIONS=3;  // the mood about a security is shown from three p
 export const REPORTERS=3;     // this many different people reporting one person's writing: what they write next waits for a moderator
 const IDX=new Set(['SPX','NDX','DJI','RUT','TA125','TA35','TA90']);
 // 21.12 (the owner's mockup of the community, eight screens): the quiet defaults, a room's size, the questions' securities
-export const QUIET={digest:true,mine:true,closing:true,replies:true,dm:true,general:false,week:true,month:true};
+export const QUIET={digest:true,mine:true,closing:true,replies:true,dm:true,general:false,week:true,month:true,proven:false};
 // 21.12 (the corrected command, screen 7): the hour of the one daily digest is each person's (5:00 to 22:00, 8:00 unless chosen)
 export const QUIET_N={digestH:8};
 // 21.12 (the corrected command, screen 3): the rooms by investing style, as titled in the mockup; their members are real, from none
@@ -266,6 +266,11 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
     if(KINDS.includes(Q.kind)){w.push('p.kind=:kind'); a.kind=Q.kind} if(['bull','bear'].includes(Q.sent)){w.push('p.sent=:sent'); a.sent=Q.sent}
     if(Q.before){w.push('p.at<:before'); a.before=String(Q.before).slice(0,30)}
     w.push('p.room is null');   // a room's theses stay in the room
+    // 21.12 (the owner: "in quiet mode the feed shows only proven investors"): with the switch on, only writers who hold
+    // the proven tag now, and my own posts. In SQL, so the paging stays whole. Not on the saved list, which I chose myself
+    const pv=tab!=='saved'&&prefsOf(store,me).proven, out=o=>res.json(pv?{...o,proven:true}:o);
+    if(pv){const P=q("select distinct uid from cm_posts where kind='thesis' and t_state in ('hit','miss') and uid<>?",me).map(r=>r.uid).filter(u=>recOf(u).proven);
+      w.push(`(p.uid=:me${P.length?` or p.uid in (${P.map((_,i)=>':pv'+i)})`:''})`); P.forEach((u,i)=>{a['pv'+i]=u})}
     if(tab==='hot'){// 21.12 (the mockup: "by Track Record and proven calibration, not by followers"): the writer's measured record
       // weighs first (a hit rate from five theses, the calibration from five with a confidence); then a like is one, a person
       // who commented or saved is two; the older a thesis is, the less it weighs. Followers are not counted anywhere
@@ -275,10 +280,10 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
       // and the guesses: from ten answered, 0.6 at a hit rate of 0 to 1.4 at 100 (a coin's half is 1)
       const wOf=uid=>{if(!W.has(uid)){const r=recOf(uid), g=r.guess; W.set(uid,(r.hit==null?1:Math.max(.2,r.hit/50)*(r.cal.score==null?1:0.5+r.cal.score/100))*(g.hit==null?1:0.6+0.8*g.hit/100))} return W.get(uid)};
       const sc=p=>{const n=k=>one('select count(*) n from cm_marks where kind=? and target=? and uid<>?',k,p.id,p.uid).n; return wOf(p.uid)*(1+Math.log2(1+n('like')+2*n('save')+2*one("select count(distinct uid) n from cm_comments where post=? and uid<>? and status='live'",p.id,p.uid).n))/Math.pow((Date.now()-Date.parse(p.at))/36e5+12,.8)};
-      return res.json({posts:L.map(p=>[sc(p),p]).sort((x,y)=>y[0]-x[0]||(x[1].at<y[1].at?1:-1)).slice(0,30).map(x=>view(x[1],me)),next:null})}
-    if(tab==='mine'){const S=mySyms(store,req.user); if(!S.length)return res.json({posts:[],next:null,nosyms:true}); w.push(`p.skey in (${S.map((_,i)=>':s'+i)})`); S.forEach((s,i)=>{a['s'+i]=s})}
+      return out({posts:L.map(p=>[sc(p),p]).sort((x,y)=>y[0]-x[0]||(x[1].at<y[1].at?1:-1)).slice(0,30).map(x=>view(x[1],me)),next:null})}
+    if(tab==='mine'){const S=mySyms(store,req.user); if(!S.length)return out({posts:[],next:null,nosyms:true}); w.push(`p.skey in (${S.map((_,i)=>':s'+i)})`); S.forEach((s,i)=>{a['s'+i]=s})}
     else w.push(tab==='saved'?"p.id in (select target from cm_marks where uid=:me and kind='save')":"(p.uid=:me or p.uid in (select target from cm_marks where uid=:me and kind='follow'))");
-    const L=posts(w.join(' and '),a); res.json({posts:L.map(p=>view(p,me)),next:L.length===20?L[19].at:null})});
+    const L=posts(w.join(' and '),a); out({posts:L.map(p=>view(p,me)),next:L.length===20?L[19].at:null})});
   app.get(R+'/post',needUser,(req,res)=>{const me=req.user.id, p=getPost(req.query.id,me); if(!p)return bad(res,'הפוסט לא נמצא. אולי הוא הוסר.',404,'not_found');
     const C=db.prepare("select c.* from cm_comments c join users u on u.id=c.uid where c.post=:id and (c.status='live' or (c.status='wait' and c.uid=:me)) and u.status<>'suspended' order by c.at limit 500").all({id:p.id,me});
     res.json({post:view(p,me),comments:C.map(c=>({id:c.id,parent:c.parent,text:c.text,at:c.at,status:c.status,author:c.uid===p.uid,by:{handle:(prof(c.uid)||{}).handle||'',mine:c.uid===me}}))})});

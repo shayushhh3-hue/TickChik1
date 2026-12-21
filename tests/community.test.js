@@ -259,3 +259,17 @@ test('the corrected command: the rooms of the mockup with real members, the dige
   store.db.prepare("update cm_notes set at=? where uid=? and kind='follow'").run(new Date(Date.now()-1000).toISOString(),U.b.id); store.setDoc(`data/users/${U.b.id}/settings`,{pulse:{quiet:{on:false}}});
   assert.equal((await call('b','GET','notes')).j.notes.filter(n=>n.kind==='follow').length,1,'and then comes');
 }));
+
+test('the owner of 21.12: in quiet mode the feed shows only proven investors (and one\'s own), with the paging whole', ()=>site(async({store,U,call,join})=>{
+  for(const [w,h] of [['a','Anna'],['b','Beni'],['c','Carl']])await join(w,h);
+  const put=(uid,k,n,st)=>{for(let i=0;i<n;i++)store.db.prepare("insert into cm_posts(id,uid,kind,title,sym,skey,sent,hz,holds,at,px,bsym,due,status,t_state,t_ex,t_day,conf) values(?,?,'thesis','t','MSFT','MSFT','bull',30,0,?,1,'IDX:SPX',?,'live',?,?,?,?)").run('pq'+k+i,uid,'2026-01-01T00:00:00Z',`2026-0${1+Math.floor(i/2)}-1${i%2}`,st(i),.02,`2026-0${1+Math.floor(i/2)}-1${i%2}`,75)};
+  put(U.a.id,'a',10,i=>i<8?'hit':'miss'); put(U.b.id,'b',3,()=>'hit');
+  assert.equal((await call('c','GET','user?h=Anna')).j.user.rec.proven,true); assert.equal((await call('c','GET','user?h=Beni')).j.user.rec.proven,false);
+  for(const t of ['Anna','Beni'])await call('c','POST','mark',{kind:'follow',target:t}); store.db.prepare("insert into cm_posts(id,uid,kind,title,status,at) values('pqc',?,'post','mine','live','2026-01-02T00:00:00Z')").run(U.c.id);
+  const who=async()=>{const j=(await call('c','GET','feed?tab=following')).j; return [j.proven||false,[...new Set(j.posts.map(p=>p.by.handle))].sort()]};
+  assert.deepEqual(await who(),[false,['Anna','Beni','Carl']],'off by default: everyone');
+  assert.equal((await call('c','GET','prefs')).j.prefs.proven,false); await call('c','PUT','prefs',{proven:true}); assert.equal((await call('c','GET','prefs')).j.prefs.proven,true,'kept');
+  assert.deepEqual(await who(),[true,['Anna','Carl']],'on: the proven, and one\'s own');
+  assert.equal((await call('c','GET','feed?tab=saved')).j.proven,undefined,'not on the saved list');
+  await call('c','PUT','prefs',{proven:false}); assert.deepEqual(await who(),[false,['Anna','Beni','Carl']],'and off again');
+}));
