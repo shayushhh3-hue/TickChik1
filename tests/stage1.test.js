@@ -65,3 +65,14 @@ test('F05: one minute\'s Finnhub budget: the prices take a place only while room
     assert.equal(Object.values(r.quotes).filter(q=>q&&q.src==='finnhub').length,G.PX_MAX); assert.ok(logs.some(m=>/budget was full, 15/.test(m)),logs.join('|'))}
   finally{if(k0==null)delete process.env.FINNHUB_API_KEY; else process.env.FINNHUB_API_KEY=k0; G._resetGate()}
 });
+
+test('F01: when the reading by Claude is off, the run says why, and the health check says "off" with the reason, not a fault',async()=>{
+  const {newsxTask}=await import('../server/newsx.js'); const {sources}=await import('../server/health.js');
+  const e0={k:process.env.ANTHROPIC_API_KEY,n:process.env.NEWS_AI}; const s=new Store(':memory:'), logs=[];
+  try{process.env.ANTHROPIC_API_KEY='k'; delete process.env.NEWS_AI;
+    const st=await newsxTask(s,{log:m=>logs.push(m),general:null,fed:null,now:new Date('2026-12-21T09:00:00Z')});
+    assert.equal(st.ai,false); assert.match(st.off,/NEWS_AI is "not set"/); assert.ok(logs.some(m=>/the reading by Claude is off: NEWS_AI/.test(m)),logs.join('|'));
+    const it=sources(s,{env:{ANTHROPIC_API_KEY:'k'}}).find(x=>x.key==='newsx'); assert.equal(it.off,true); assert.match(it.note,/NEWS_AI/);
+    delete process.env.ANTHROPIC_API_KEY; const st2=await newsxTask(s,{log:()=>{},general:null,fed:null}); assert.equal(st2.off,'no ANTHROPIC_API_KEY')}
+  finally{for(const [k,v] of [['ANTHROPIC_API_KEY',e0.k],['NEWS_AI',e0.n]])if(v==null)delete process.env[k]; else process.env[k]=v}
+});

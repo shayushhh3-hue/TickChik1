@@ -316,6 +316,9 @@ export async function newsxTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=n
   const old=store.getDoc(NEWSX_DOC), D=old.exists&&old.data?old.data:{}, by={...(D.by||{})}, gen=new Map();
   for(const it of (D.gen||[]))if(it&&it.link&&(it.at||it.seen)>=from)gen.set(it.link,it);
   const st={at:iso,read:0,batches:0,gen:0,fail:0,first:null,stopped:null,ai:newsAi(ask),...(!ask&&process.env.ANTHROPIC_API_KEY&&!newsAiOn()?{paused:true}:{})};
+  // 21.12 (the audit, F01: "0 articles read" in every run for days, and the log never said why): the reason the reading by
+  // צ׳יקו is off, in the run's status and its log line: no key, or NEWS_AI not on (both the owner's, in Railway's variables)
+  if(!st.ai)st.off=!process.env.ANTHROPIC_API_KEY?'no ANTHROPIC_API_KEY':`NEWS_AI is "${String(process.env.NEWS_AI||'').trim()||'not set'}", not on (on / eco / all)`;
   // the general news of the day, with the owner's key
   if(general){try{const G=await general({fetch:f,now}); for(const a of G){if(!a||!a.link)continue; const cur=gen.get(a.link);
       // 30.10: an article seen again with a new headline: updated (updated_at), not a new article
@@ -393,7 +396,7 @@ export async function newsxTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=n
   store.setDoc(NEWSX_DOC,{brief,by,gen:[...gen.values()].sort((a,b)=>String(b.at||b.seen)<String(a.at||a.seen)?-1:1).slice(0,genMax),updatedAt:iso,n:Object.keys(by).length,waiting,ai:st.ai,...(eco?{eco:true}:{}),...(eco&&+(store.getMeta('newsxRead:'+day)||0)>=ecoCap?{full:day}:{}),   /* 18.12 (the court, T-33): the day's reading is used up */arc:arc?{n:arc.n,months:arc.months,done20:arc.done20}:null,track:arc&&arc.track||null,source:'Finnhub, Yahoo Finance; הניתוח: Claude'});
   const S={...st,waiting,seconds:Math.round((Date.now()-t0)/1000)};
   store.setMeta('newsxStatus',JSON.stringify(S));
-  log(`newsx: ${st.read} articles read in ${st.batches} batches, ${st.gen} general new, ${S.waiting} waiting${st.eco?` (economical: ${st.eco.usedNow}/${st.eco.cap} today; of ${st.eco.held} articles about held shares ${st.eco.passed} stories are events, ${st.sibs||0} joined a story unread; general news for the markets' summary ${st.eco.gen.usedNow}/${st.eco.gen.cap} today, ${st.eco.gen.passed} of ${st.eco.gen.stories} stories are events)`:''}${st.score?`; record after 5 days: ${st.score.h5.hitRel??st.score.h5.hit??'-'} of 100 on ${st.score.h5.n||0} calls, where a direction is shown ${st.score.sp.hitRel??st.score.sp.hit??'-'} of 100 on ${st.score.sp.n||0} (${st.score.sp.share??'-'} of 100 shown)`:''}${st.stopped?', stopped: '+st.stopped:''}${st.first?' (first: '+st.first+')':''}`);
+  log(`newsx: ${st.read} articles read in ${st.batches} batches, ${st.gen} general new, ${S.waiting} waiting${st.eco?` (economical: ${st.eco.usedNow}/${st.eco.cap} today; of ${st.eco.held} articles about held shares ${st.eco.passed} stories are events, ${st.sibs||0} joined a story unread; general news for the markets' summary ${st.eco.gen.usedNow}/${st.eco.gen.cap} today, ${st.eco.gen.passed} of ${st.eco.gen.stories} stories are events)`:''}${st.score?`; record after 5 days: ${st.score.h5.hitRel??st.score.h5.hit??'-'} of 100 on ${st.score.h5.n||0} calls, where a direction is shown ${st.score.sp.hitRel??st.score.sp.hit??'-'} of 100 on ${st.score.sp.n||0} (${st.score.sp.share??'-'} of 100 shown)`:''}${st.stopped?', stopped: '+st.stopped:''}${st.off?'; the reading by Claude is off: '+st.off+', so only the rules read the headlines':''}${st.first?' (first: '+st.first+')':''}`);
   return S;
 }
 

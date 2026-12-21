@@ -3214,7 +3214,7 @@ body:not([data-page="overview"]) .hero .ktoday{display:none}
 #stBub,#chatFab{transition:opacity .2s ease,transform .2s ease} body.fl-away #stBub,body.fl-away #chatFab{opacity:0;transform:translateY(14px) scale(.92);pointer-events:none}
 .nw-tr{font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid rgb(34 197 94 / .45);color:#15803D;background:rgb(34 197 94 / .08)} .nw-tr.off{border-color:rgb(59 130 246 / .5);color:#1D4ED8;background:rgb(59 130 246 / .08)}
 html[data-theme="dark"] .nw-tr{color:#86EFAC} html[data-theme="dark"] .nw-tr.off{color:#93C5FD}
-.nx-pend{margin:0;display:flex;align-items:center;gap:8px;font-size:13.5px;line-height:1.5;color:var(--vio-ink);font-weight:600} .nx-pend.fail,.nx-pend.cap,.nx-pend.off{color:var(--ink2);font-weight:500}
+.nx-pend{margin:0;display:flex;align-items:center;gap:8px;font-size:13.5px;line-height:1.5;color:var(--vio-ink);font-weight:600} .nx-pend.fail,.nx-pend.cap,.nx-pend.off,.nx-pend.gone{color:var(--ink2);font-weight:500}
 .nx-spin{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid rgb(124 58 237 / .25);border-top-color:#7C3AED;animation:nxspin .9s linear infinite} @keyframes nxspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.nx-spin{animation:none}}
 .ix-chip.d-pos{border-color:rgb(34 197 94 / .55)} .ix-chip.d-pos span{color:var(--gain)} .ix-chip.d-neg{border-color:rgb(239 68 68 / .55)} .ix-chip.d-neg span{color:var(--loss)} .ix-chip.d-mixed span{color:#B45309}
@@ -19298,17 +19298,22 @@ function nxWant(id){if(!id||LOCAL||!window.__tc)return; const st=NXRN.get(id); i
   if(!NXRNT)NXRNT=setTimeout(nxReadNow,Math.max(600,NXRNLAST+10500-Date.now()))}
 async function nxReadNow(){NXRNT=null; const ids=NXRNQ.splice(0,12); if(!ids.length)return; NXRNLAST=Date.now(); for(const id of ids)NXRN.set(id,{st:'pending',at:Date.now()});
   let r=null; try{const x=await fetch('/api/newsx/read',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json','x-tc':'1'},body:JSON.stringify({ids})}); r=x.ok?await x.json():{fail:true,status:x.status}}catch(e){r={fail:true}}
-  const st=r.read||r.none?'done':r.busy||r.status===429?'retry':r.off?'off':r.cap?'cap':'fail';
-  if(st==='retry'){NXRNQ=ids.concat(NXRNQ); for(const id of ids)NXRN.set(id,{st:'queued',at:Date.now()})} else for(const id of ids)NXRN.set(id,{st,at:Date.now()});
+  // 21.12 (the audit, F01: "הכתבה לא נקראת, הגלגל מסתובב בלי סוף"): an answer of "none" (the server had nothing it could
+  // read for these ids: gone from the list, or already read by rules only) and the ids a reading left out were "done",
+  // and "done" showed the spinner for ever. Now they are "gone" at once, and a "done" whose reading has not arrived in a
+  // minute is "gone" too: the card says so and links to the article itself
+  const st=r.none?'gone':r.read||r.ids?'done':r.busy||r.status===429?'retry':r.off?'off':r.cap?'cap':'fail', got=new Set(r.ids||[]);
+  if(st==='retry'){NXRNQ=ids.concat(NXRNQ); for(const id of ids)NXRN.set(id,{st:'queued',at:Date.now()})} else for(const id of ids)NXRN.set(id,{st:st==='done'&&!got.has(id)?'gone':st,at:Date.now()});
   if(NXRNQ.length)NXRNT=setTimeout(nxReadNow,10500);
-  if(st!=='done'){try{renderNewsX()}catch(e){} try{if(IXST)ixStRender()}catch(e){}}}
-const nxRn=id=>(NXRN.get(id)||{}).st||'queued';
+  if(st==='done')setTimeout(()=>{try{renderNewsX()}catch(e){} try{if(IXST)ixStRender()}catch(e){}},61e3);
+  if(st!=='done'||ids.some(id=>!got.has(id))){try{renderNewsX()}catch(e){} try{if(IXST)ixStRender()}catch(e){}}}
+const nxRn=id=>{const x=NXRN.get(id); if(!x)return 'queued'; return x.st==='done'&&Date.now()-x.at>60e3?'gone':x.st};
 // the line said while a reading is on its way, or why it is not
-function nxPendH(ids){const S=(ids||[]).map(nxRn), st=S.includes('off')?'off':S.includes('cap')?'cap':S.every(x=>x==='fail')&&S.length?'fail':'wait';
+function nxPendH(ids,link){const S=(ids||[]).map(nxRn), st=S.includes('off')?'off':S.includes('cap')?'cap':S.every(x=>x==='fail')&&S.length?'fail':S.length&&S.every(x=>x==='gone'||x==='fail')?'gone':'wait';
   if(st==='off'||(typeof NXD!=='undefined'&&NXD&&NXD.ai===false))return '';   // 7.12: the reading is off on purpose; the headline says enough (the owner: "כל כך הרבה מלל ובלאגן")
   // the words in one span: the bidi pass wraps each English word in a <bdi>, and in a flex row each became a column
   return `<p class="nx-pend ${st}" role="status">${st==='wait'?'<span class="nx-spin" aria-hidden="true"></span>':''}<span>${st==='cap'?'הגענו למכסת התרגומים המיידיים של היום. התרגום וההסבר יגיעו באיסוף הקרוב (כל 10 דקות ביום).'
-    :st==='fail'?'התרגום לא הצליח כרגע. ננסה שוב אוטומטית בעוד כמה דקות.':'מתרגם לעברית ומסביר איך זה משפיע…'}</span></p>`}
+    :st==='fail'?'התרגום לא הצליח כרגע. ננסה שוב אוטומטית בעוד כמה דקות.':st==='gone'?'לא הצלחנו לקרוא את הכתבה הזאת עכשיו. הכותרת המקורית ב"עוד"':'מתרגם לעברית ומסביר איך זה משפיע…'}</span>${st==='gone'&&/^https?:\/\//i.test(link||'')?` <a href="${esc(link)}" target="_blank" rel="noopener noreferrer">לכתבה המקורית ‹</a>`:''}</p>`}
 // a Hebrew line for an article not read yet: who it is about and where it is from (the headline in English stays in "עוד")
 function nxPendTitle(syms,pub,orig){const L=(syms||[]).filter(k=>SECKEY.test(k)).slice(0,3).map(k=>NAMEOF[k]&&NAMEOF[k]!==k?`${NAMEOF[k]} (${k})`:k); const o=String(orig||'').trim(); return `ידיעה ${pub?`מ-\u2068${pub}\u2069 `:''}${L.length?`על ${L.join(', ')}`:'חדשה'}${o?': \u2068'+o.slice(0,90)+'\u2069':''}`}   // 1.11: the original headline says what it is about; the generic words alone said nothing
 // 31.10: the publishers the site takes from Google News (server/sources.js), and the official sources
@@ -19375,7 +19380,7 @@ function nwCard(z,E,o={}){
       ${imp?`<p class="nx-row"><b>לתיק שלך:</b> ${imp}</p>`:''}${z.rel?nxTrackH(it,z.rel)+nxWhatIfH(it,z.rel):''}
       ${x&&(x.fac||[]).length?`<p class="nx-row"><b>גורמים כלכליים:</b> ${x.fac.map(f=>`${esc(NX_THEME[f.k]||f.k)} ${f.move==='up'?'↑':f.move==='down'?'↓':''}${f.why?' ('+esc(f.why)+')':''}`).join('; ')}</p>`:''}
       ${x&&x.unknown?`<p class="nx-row"><b>מה לא ידוע:</b> ${glWrap(esc(x.unknown))}</p>`:''}${x&&x.more?`<p class="nx-row"><b>רקע:</b> ${glWrap(esc(x.more))}</p>`:''}
-      <p class="nx-row"><b>המקור:</b> <span class="srcref"><bdi>${esc(it.pub||'לא ידוע')}</bdi></span>${it.at||it.seen?`, ${esc(dmy(it.at||it.seen))}`:''}. הנתונים מגיעים משם${x&&!x.rules?'; כאן מוצגת הקריאה של צ׳יקו':''}.</p>
+      <p class="nx-row"><b>המקור:</b> <span class="srcref"><bdi>${esc(it.pub||'לא ידוע')}</bdi></span>${it.at||it.seen?`, ${esc(dmy(it.at||it.seen))}`:''}. הנתונים מגיעים משם${x&&!x.rules?'; כאן מוצגת הקריאה של צ׳יקו':''}.${/^https?:\/\//i.test(it.link||'')?` <a href="${esc(it.link)}" target="_blank" rel="noopener noreferrer">לכתבה המקורית ‹</a>`:''}</p>
       <p class="nx-row"><b>במקור:</b> <span class="nx-orig">${esc(it.title)}</span>${it.prevTitle?` <span class="nm">(כותרת קודמת: <bdi>${esc(it.prevTitle)}</bdi>)</span>`:''}${it.sum?` <span class="nx-orig">${esc(it.sum)}</span>`:''}</p>
       ${others.length?`<p class="nx-row"><b>עוד על אותו אירוע:</b> ${others.map(q=>`<span class="srcref"><bdi>${esc(q.pub||'מקור')}</bdi></span>`).join(' · ')}</p>`:''}
       ${x?`<p class="nx-row nm chsay">${x.rules?(NXD&&NXD.ai===false?'קריאה אוטומטית לפי מילים בכותרת.':NXD&&NXD.full&&NXD.full===new Date().toISOString().slice(0,10)?'קריאה אוטומטית לפי מילים בכותרת. הקריאה המלאה של היום נגמרה, ולכן הכתבה לא תיקרא במלואה היום.':'קריאה אוטומטית לפי מילים בכותרת; צ׳יקו יקרא את הכתבה במלואה בהמשך.')   /* 18.12 (the court, T-33): the promise only while there is reading left */:(x.rd==='full'?`הקריאה בעברית: צ׳יקו, מהכתבה המלאה ב-${esc(it.pub||'מקור')}.`:`הקריאה בעברית: צ׳יקו, מהכותרת והתקציר בלבד (${esc(it.pub||'המקור')} לא אפשר לקרוא את הכתבה עצמה).`)} לא תחזית ולא המלצה.</p>`:''}
@@ -19386,7 +19391,7 @@ function nwCard(z,E,o={}){
     <h4 class="nw-t" id="nxt-${esc(it.id)}">${nxTitleH(it)}</h4>
     ${x&&!x.rules?`<p class="nw-sum">${glWrap(esc(x.what))}</p>`:''}
     ${fol.length?`<p class="nw-why">במעקב שלך: ${[...new Set(fol.map(([k,v])=>NW_FK[k].he(v)))].slice(0,3).map(esc).join(', ')}</p>`:''}
-    ${impH||(x&&!x.rules?'':it.src!=='x'?nxPendH([it.id]):'')}${ents.trim()?`<div class="nw-ents">${ents}</div>`:''}${acts}${more}`;
+    ${impH||(x&&!x.rules?'':it.src!=='x'?nxPendH([it.id],it.link):'')}${ents.trim()?`<div class="nw-ents">${ents}</div>`:''}${acts}${more}`;
   const vis=lg.length?`<div class="nw-vis" aria-hidden="true">${lg.map(k=>logoHtml(k)).join('')}</div>`:'';
   if(o.compact)return `<article class="nwc nw-c lv-${lv}${read?' read':''}" data-nid="${esc(it.id)}" data-ev="${esc(evk)}"><details class="nw-cd"><summary><span class="nw-cs"><b>${nxTitleH(it)}</b><span class="nw-cm">${x?`<span class="vh">${NX_LV[lv]||''}. </span>`:''}${lg.length?`<bdi>${lg.map(esc).join(', ')}</bdi> · `:`<span class="nw-k k-${kind}">${esc(NX_KIND[kind])}</span> `}<bdi>${esc(it.pub||'')}</bdi>${it.at?' · '+agoH(it.at):''}</span></span></summary><div class="nw-cb">${body}</div></details></article>`;
   return `<article class="nx nwc lv-${lv}${read?' read':''}${o.hero?' hero':''}" data-nid="${esc(it.id)}" data-ev="${esc(evk)}">${vis}${body}</article>`;

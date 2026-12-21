@@ -53,9 +53,10 @@ export function sources(store,{env=process.env,now=new Date()}={}){
   {const d=R&&R.divs; out.push({key:'divs',name:'דיבידנדים קדימה',max:80,ran:d?R.at:null,ok:!!(d&&(d.nasdaq+d.yahoo>0||(d.tried>0&&!d.fail))),note:d?`Nasdaq ${d.nasdaq}, Yahoo ${d.yahoo} מתוך ${d.tried}${d.fail?`, ${d.fail} בלי תשובה`:''}`:'עוד לא רץ'})}
   // the news runs every half hour from 07:00 to 23:00: the night is the longest gap
   out.push({key:'news',name:'איסוף הכתבות',max:10,ran:N&&N.at,ok:!!(N&&N.ok>0),note:N?`${N.ok} מתוך ${N.of}, ${N.items} כתבות${N.first&&!N.ok?': '+N.first:''}`:'עוד לא רץ'});
-  {const off=!env.ANTHROPIC_API_KEY;
-    out.push({key:'newsx',name:'קריאת הכתבות (צ׳יקו)',max:10,off,ran:NX&&NX.at,ok:!!(NX&&NX.ai&&!(NX.fail>0&&!NX.read)),
-      note:off?'אין מפתח (ANTHROPIC_API_KEY): הכתבות נקראות רק לפי כללים':NX?`${NX.read||0} נקראו, ${NX.rules||0} לפי כללים, ${NX.waiting||0} ממתינות${NX.eco?` · מצב חסכוני: ${NX.eco.usedNow??NX.eco.used}/${NX.eco.cap} היום`:''}${NX.first?': '+NX.first:''}`:'עוד לא רץ'})}
+  // 21.12 (the audit, F01): the key is there but NEWS_AI is not on: the reading by צ׳יקו is off by the owner's setting, said so
+  {const off=!env.ANTHROPIC_API_KEY, paused=!off&&!!NX&&NX.ai===false;   // as the last run found it
+    out.push({key:'newsx',name:'קריאת הכתבות (צ׳יקו)',max:10,off:off||paused,ran:NX&&NX.at,ok:!!(NX&&NX.ai&&!(NX.fail>0&&!NX.read)),
+      note:off?'אין מפתח (ANTHROPIC_API_KEY): הכתבות נקראות רק לפי כללים':paused?'כבויה: המשתנה NEWS_AI לא מוגדר ל-on, eco או all, ולכן הכתבות נקראות רק לפי מילים בכותרת':NX?`${NX.read||0} נקראו, ${NX.rules||0} לפי כללים, ${NX.waiting||0} ממתינות${NX.eco?` · מצב חסכוני: ${NX.eco.usedNow??NX.eco.used}/${NX.eco.cap} היום`:''}${NX.first?': '+NX.first:''}`:'עוד לא רץ'})}
   {const off=!env.X_BEARER_TOKEN;
     out.push({key:'x',name:'פוסטים מ-X',max:20,off,ran:X&&X.at,ok:!!(X&&X.ok>0&&X.stopped!=='auth'),note:off?'אין מפתח (X_BEARER_TOKEN)':X?(X.stopped==='auth'?'המפתח נדחה: קריאה מ-X דורשת תוכנית בתשלום':`${X.ok} ניירות, ${X.kept} פוסטים נשמרו`):'עוד לא רץ'})}
   out.push({key:'backup',name:'גיבוי יומי בשרת',max:30,ran:B&&B.at,ok:!!(B&&B.at&&B.docs!==null),note:B?`${B.file}, ${(B.size/1e6).toFixed(1)}MB${B.docs?`, נפתח ונבדק: ${B.docs.docs} מסמכים`:B.docs===null?', העותק לא נפתח!':''}`:'עוד לא נשמר גיבוי'});
