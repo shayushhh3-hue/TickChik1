@@ -235,7 +235,7 @@ export function pulseCompute(store,u,{now=new Date()}={}){
     out.push({k:e.k,lv:r.lv,lvWhy:r.why,ev:x.ev||null,title:factFix(e.ai?x.he:((e.lead&&e.lead.title)||x.he)),what:factFix(x.what),kind:x.kind||'news',type:x.type,level:x.level,dir:x.dir,cert:x.cert||'interp',rules:!e.ai,
       imp:m.imp,rel:m.rel,relWhy:m.relWhy,conf:m.conf,confWhy:m.confWhy,followed,followedEv,st:e.st||'unknown',folAt:followedEv?FOL[x.ev].at||null:null,
       holds:L.direct.map(d=>({...d,link:'direct'})).concat(L.indirect.map(d=>({...d,link:'indirect'}))),secs:L.secs,usd:L.usd,fol:L.followed,
-      sectors:x.sectors||[],themes:x.themes||[],regions:x.regions||[],fac:x.fac||[],secx:x.secx||[],occ:x.occ||null,unknown:x.unknown||'',
+      sectors:x.sectors||[],themes:x.themes||[],regions:x.regions||[],fac:x.fac||[],secx:x.secx||[],pat:x.pat||null,occ:x.occ||null,unknown:x.unknown||'',
       arts:e.arts.slice(0,8).map(z=>artOut(z.a,z.x)),n:e.arts.length,first:e.arts.map(z=>z.a.at||z.a.seen).filter(Boolean).sort()[0]||null})}
   if(hasPf)for(const a of mktAlerts(store,P,S,Q,HD,now))if(pr.lv[a.lv])out.push(a);
   if(hasPf)for(const a of ilListAlerts(store,P,HD,now))if(pr.lv[a.lv])out.push(a);   // 25.11: a holding on one of the exchange's lists
@@ -262,7 +262,7 @@ export function thesisAlerts(store,pa,HD,{now=new Date(),visible=null}={}){
     for(const a of direct){const t=TH[a.sym], h=H.get(a.sym), dirHe=a.dir==='neg'?'עשוי להחליש':a.dir==='pos'?'עשוי לחזק':'כיוון לא ברור';
       out.push({kind:'thesis',k:`th:${a.sym}:${x.ev||e.lead.id}`,lv:x.level==='crit'?'imp':'imp',lvWhy:'אירוע מדווח על חברה שכתבת לה תזה; לא קביעה שהתזה נשברה',ev:x.ev||null,title:`בדיקת תזה: ${a.sym} · ${x.he}`,what:x.what,
         type:x.type,level:x.level,dir:a.dir,cert:x.cert,rules:false,imp:x.level==='crit'?'high':'mid',rel:h?(h.w>=10?'high':'mid'):'mid',relWhy:h?`${a.sym}, ${h.w}% מהתיק, עם תזה שכתבת`:`${a.sym}: כתבת לה תזה`,conf:e.arts.length>=2?'high':'mid',confWhy:e.arts.length>=2?`${e.arts.length} מקורות דיווחו`:'מקור אחד דיווח כעובדה',
-        followed:false,holds:h?[{sym:a.sym,w:h.w,how:'direct',dir:a.dir,why:a.why||'',link:'direct'}]:[],secs:[],usd:null,fol:[],sectors:x.sectors||[],themes:x.themes||[],regions:x.regions||[],fac:x.fac||[],secx:x.secx||[],occ:x.occ||null,unknown:x.unknown||'',
+        followed:false,holds:h?[{sym:a.sym,w:h.w,how:'direct',dir:a.dir,why:a.why||'',link:'direct'}]:[],secs:[],usd:null,fol:[],sectors:x.sectors||[],themes:x.themes||[],regions:x.regions||[],fac:x.fac||[],secx:x.secx||[],pat:x.pat||null,occ:x.occ||null,unknown:x.unknown||'',
         arts:e.arts.slice(0,8).map(z=>artOut(z.a,z.x)),n:e.arts.length,first:e.arts.map(z=>z.a.at||z.a.seen).filter(Boolean).sort()[0]||null,st:e.st||'unknown',
         th:{sym:a.sym,why:String(t.why||'').slice(0,400),expect:String(t.expect||'').slice(0,300),plus:String(t.plus||'').slice(0,300),minus:String(t.minus||'').slice(0,300),bearing:dirHe,at:t.updatedAt||t.at||null}})}}
   return out;

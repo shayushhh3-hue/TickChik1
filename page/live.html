@@ -17356,7 +17356,7 @@ function plMktH(a){const k=a.mk||{}, m=(()=>{try{return mAllNow()}catch(e){retur
 function plCard(a,o={}){
   const un=plUnread(a), sv=!!(plSt()[a.k]||{}).s, isNew=un&&(a.ver||1)===1, isUpd=un&&(a.ver||1)>1, M=plMeasured(a), lead=(a.arts||[])[0];
   const holds=(a.holds||[]).map(h=>`<${SECKEY.test(h.sym)?'button type="button"':'span'} class="nw-e held"${SECKEY.test(h.sym)?` data-gosec="${esc(h.sym)}"`:''}>${logoHtml(h.sym,'xs')}<b>${esc(h.sym)}</b>${h.w!=null?` <span class="n">${pct(h.w,1)}</span>`:''}<span class="how">${h.link==='direct'?'ישיר':'עקיף · '+(NX_HOW[h.how]||'')}</span></${SECKEY.test(h.sym)?'button':'span'}>`).join('');
-  const nsR=a.kind==='mkt'?null:nsRec(a.type), dirTxt=a.kind==='mkt'?'':a.dir0&&nsShut()!=null?`<p class="pl-p"><b>כיוון ההשפעה:</b> לא מוצג. המודל צדק עד היום ב-${nsShut()} מכל 100 ידיעות, לא יותר מניחוש.</p>`:nsDir(a.type,a.dir)==='unclear'&&nsR&&nsR.weak?`<p class="pl-p"><b>כיוון ההשפעה:</b> לא מוצג. בידיעות מסוג זה המודל צדק רק ב-${nsR.v}% מ-${nsR.n} קריאות (לוח הציונים בתחתית החדשות).</p>`:a.dir&&a.dir!=='unclear'?`<p class="pl-p"><b>כיוון אפשרי:</b> ${esc(NX_DIR[a.dir]||'')} <span class="nm">(השערה מהקריאה, לא השפעה שנמדדה${nsR?`; בסוג הזה המודל צדק ב-${nsR.v}% מ-${nsR.n} קריאות`:''})</span></p>`:`<p class="pl-p"><b>כיוון ההשפעה:</b> עוד לא ברור מהמידע שיש.</p>`;
+  const nsR=a.kind==='mkt'?null:nsRec(a.type), dirTxt=a.kind==='mkt'?'':a.dir0&&nsShut()!=null?`<p class="pl-p"><b>כיוון לא ברור.</b> המודל צדק בכיוון עד היום ב-${nsShut()} מכל 100 ידיעות, לא יותר מניחוש.${nsSizeT(a)?` <b>טווח תזוזה וסיכון:</b> ${nsSizeT(a)}.`:''}</p>`:nsDir(a.type,a.dir)==='unclear'&&nsR&&nsR.weak?`<p class="pl-p"><b>כיוון לא ברור.</b> בידיעות מסוג זה המודל צדק רק ב-${nsR.v}% מ-${nsR.n} קריאות (לוח הציונים בתחתית החדשות).${nsSizeT(a)?` <b>טווח תזוזה וסיכון:</b> ${nsSizeT(a)}.`:''}</p>`:a.dir&&a.dir!=='unclear'?`<p class="pl-p"><b>כיוון אפשרי:</b> ${esc(NX_DIR[a.dir]||'')} <span class="nm">(השערה מהקריאה, לא השפעה שנמדדה${nsR?`; בסוג הזה המודל צדק ב-${nsR.v}% מ-${nsR.n} קריאות`:''})</span></p>`:`<p class="pl-p"><b>כיוון ההשפעה:</b> עוד לא ברור מהמידע שיש.</p>`;
   const msH=M.length?`<p class="pl-p"><b>נמדד מאז הפרסום:</b> ${M.map(z=>`${esc(z.h.sym)} <span class="n ${z.m.pct>=0?'up':'down'}">${spct(z.m.pct,1)}</span>${z.h.w!=null?` <span class="nm">(≈${spct(z.m.pct*z.h.w/100,2)} מהתיק)</span>`:''}`).join(' · ')} <span class="nm">נתון מהמחירים השמורים; הוא לא מוכיח שהאירוע הוא הסיבה.</span></p>`:a.kind!=='mkt'?`<p class="pl-p nm">השפעה בפועל על המחיר עוד לא נמדדה.</p>`:'';
   const meas=`<div class="pl-ms"><span class="pl-m" title="עד כמה האירוע משמעותי בפני עצמו"><i>חשיבות האירוע</i><b>${PL_IMP[a.imp]||'—'}</b></span><span class="pl-m" title="${esc(a.relWhy||'')}"><i>רלוונטיות לתיק</i><b>${PL_REL[a.rel]||'—'}</b></span><span class="pl-m c-${a.conf}" title="${esc(a.confWhy||'')}"><i>ביטחון בהסבר</i><b>${PL_CONF[a.conf]||'—'}</b></span></div>`;
   const srcs=(a.arts||[]).map(s=>`<li><span class="srcref"><bdi>${esc(s.pub||'מקור')}</bdi></span> · ${s.at?`${dmy(s.at)} ${hm(s.at)}`:''} · ${esc(NX_KIND[s.kind]||'ידיעה')}${s.rules?' · קריאה אוטומטית':''}<div class="nm"><bdi>${esc(s.title)}</bdi></div></li>`).join('');
@@ -19492,10 +19492,10 @@ function renderNs(){for(const e of document.querySelectorAll('.nsd'))e.hidden=ns
       <p class="ns-say">${say}</p>
       <p class="ns-v"><b class="n">${v}</b> מכל 100 ${sp?'ידיעות שבהן אמר כיוון':'ידיעות'}</p>
       <div class="ns-bar" role="img" aria-label="${v} מכל 100. ניחוש היה מגיע ל-50."><i style="width:${Math.max(0,Math.min(100,v))}%"></i><span class="ns-mid" aria-hidden="true">ניחוש: 50</span></div>
-      <p class="ns-s">כשהמודל אמר שידיעה טובה או רעה למניה, בדקנו מה קרה למניה 5 ימי מסחר אחרי${vs?', '+vs:''}. ${N(sp?sp.n:n5)} ידיעות מאז ${dd(D.since)}.${sp&&nsShut()==null?` כיוון הוצג ב-${sp.share} מכל 100 ידיעות; בשאר כתוב "עשוי להשפיע".`:''}</p>
+      <p class="ns-s">כשהמודל אמר שידיעה טובה או רעה למניה, בדקנו מה קרה למניה 5 ימי מסחר אחרי${vs?', '+vs:''}. ${N(sp?sp.n:n5)} ידיעות מאז ${dd(D.since)}.${sp&&nsShut()==null?` כיוון הוצג ב-${sp.share} מכל 100 ידיעות; בשאר כתוב "כיוון לא ברור".`:''}</p>
     </div>
     <p class="ns-so"><b>ניחוש</b> הוא 50 מכל 100: כמו לבחור עלייה או ירידה באקראי. מודל שימושי צריך להיות מעל הקו.</p>
-    ${nsShut()!=null?`<p class="ns-so"><b>מה זה עושה באתר:</b> כרגע לא מוצג כיוון ליד אף ידיעה, רק "עשוי להשפיע". ${NXD&&NXD.ai===false?`המדידה עצרה${D.last?' ב-'+dd(D.last):''}, כי הקריאה האוטומטית של הכתבות כבויה.`:`המדידה ממשיכה ברקע, והכיוון יחזור כשהמודל יצדק ב-${NS_EDGE} מכל 100 לפחות.`}</p>`:`<p class="ns-so"><b>מה זה עושה באתר:</b> ליד כל ידיעה כתוב כמה המודל צודק בסוג הזה. בסוג שבו הוא צודק פחות מ-55 מכל 100, ובידיעות מסוג שבו הוא חלש (למשל פרשנות במקום עובדה), לא מוצג כיוון אלא רק "עשוי להשפיע". והמודל עצמו מקבל את הציונים שלו לפני שהוא קורא, כדי לדייק.</p>`}
+    ${nsShut()!=null?`<p class="ns-so"><b>מה זה עושה באתר:</b> כרגע ליד כל ידיעה כתוב "כיוון לא ברור", ולצידו כמה מניות זזו באירועים דומים בעבר. ${NXD&&NXD.ai===false?`המדידה עצרה${D.last?' ב-'+dd(D.last):''}, כי הקריאה האוטומטית של הכתבות כבויה.`:`המדידה ממשיכה ברקע, וכיוון ייכתב רק כשהמודל יצדק בו ב-${NS_EDGE} מכל 100 לפחות.`}</p>`:`<p class="ns-so"><b>מה זה עושה באתר:</b> ליד כל ידיעה כתוב כמה המודל צודק בסוג הזה. בסוג שבו הוא צודק פחות מ-55 מכל 100, ובידיעות מסוג שבו הוא חלש (למשל פרשנות במקום עובדה), כתוב "כיוון לא ברור", ולצידו כמה מניות זזו באירועים דומים בעבר. והמודל עצמו מקבל את הציונים שלו לפני שהוא קורא, כדי לדייק.</p>`}
     ${nsKnow(D)}
     ${own}
     ${nsPats(D)}
@@ -19506,7 +19506,7 @@ function renderNs(){for(const e of document.querySelectorAll('.nsd'))e.hidden=ns
       <p>אלה תוצאות עבר של המודל, לא תחזית ולא המלצה.</p>
     </details>`)}
 // 29.11: the model's record on a kind of event (5 trading days, against the S&P 500 when it is kept), from 20 calls. A kind
-// where it was right in fewer than 55% of the calls shows no direction: "עשוי להשפיע" only, and says why
+// where it was right in fewer than 55% of the calls shows no direction: "כיוון לא ברור" only, and says why
 const NS_MIN=20, NS_EDGE=55;
 function nsRec(type){const s=NSC&&NSC.by&&NSC.by.type&&NSC.by.type[type]; if(!s||!(s.n>=NS_MIN))return null; const v=s.nRel?s.hitRel:s.hit; return v==null?null:{v,n:s.n,weak:v<NS_EDGE}}
 // 29.11: the weak groups of the other measures (how sure, how important): a direction there is hidden too
@@ -19526,9 +19526,12 @@ function nsMute(L){const shut=nsShut()!=null; let n=0; const w=o=>{if(!o||typeof
     if(shut){if(o.dir==='pos'||o.dir==='neg'){o.dir0=o.dir; o.dir='unclear'; n++} for(const k of ['dir','move'])if(o[k]==='up'||o[k]==='down')o[k]='unclear'}
     for(const [k,v] of Object.entries(o)){if(typeof v!=='string')w(v); else if(v.includes('נראה '))o[k]=v.replace(NS_HE,'')}}; w(L); return n}
 const nsMuteAll=()=>nsMute(NXD&&NXD.by)+nsMute(PULSE&&PULSE.items)+nsMute(WIMP.me)+nsMute(WIMP.all);
-function nsTagH(type,dir,x){if(x&&x.dir0&&dir==='unclear')return '<span class="nx-tag">עשוי להשפיע</span>'; const r=(dir==='pos'||dir==='neg')?nsRec(type):null, T=esc(NX_TYPE[type]||type), w=(dir==='pos'||dir==='neg')&&!(r&&r.weak)?nsWeakOf(x):null;
-  if(w)return `<span class="nx-tag">עשוי להשפיע</span><span class="nx-rec">בלי כיוון: בידיעות מסוג "${esc((NS_W_HE[w.k]||{})[w.g]||w.g)}" המודל צודק רק ${w.v} מכל 100</span>`;
-  if(r&&r.weak)return `<span class="nx-tag">עשוי להשפיע</span><span class="nx-rec">בלי כיוון: בידיעות מסוג "${T}" המודל צודק רק ${r.v} מכל 100</span>`;
+// 22.12 (Ori's correction command, the owner: "תתקן גם את הפקודה הזאת"): with no proven direction the words are "כיוון לא ברור", and beside
+// them what IS known: how far such events moved the company's share on their first day, either way (the pattern's own past cases)
+function nsSizeT(x){const s=x&&x.pat&&NSC&&NSC.pats&&NSC.pats[x.pat]; return s&&s.n>=NS_THIN&&s.z0?`באירועים כאלה ${s.wide?'המדד זז':'המניה של החברה שבחדשות זזה'} ביום הראשון פי ${s.z0} מיום רגיל, למעלה או למטה (${Number(s.n).toLocaleString('en-US')} מקרים בעבר)`:''}
+function nsTagH(type,dir,x){const U='<span class="nx-tag">כיוון לא ברור</span>', z=nsSizeT(x), Z=z?`<span class="nx-rec">${z}</span>`:''; if(x&&x.dir0&&dir==='unclear')return U+Z; const r=(dir==='pos'||dir==='neg')?nsRec(type):null, T=esc(NX_TYPE[type]||type), w=(dir==='pos'||dir==='neg')&&!(r&&r.weak)?nsWeakOf(x):null;
+  if(w)return `${U}<span class="nx-rec">בידיעות מסוג "${esc((NS_W_HE[w.k]||{})[w.g]||w.g)}" המודל צודק רק ${w.v} מכל 100</span>${Z}`;
+  if(r&&r.weak)return `${U}<span class="nx-rec">בידיעות מסוג "${T}" המודל צודק רק ${r.v} מכל 100</span>${Z}`;
   return `<span class="nx-tag d-${dir}">${NX_DIR[dir]}</span>${r?`<span class="nx-rec">בסוג הזה המודל צודק ${r.v} מכל 100</span>`:''}`}
 let NXD=null, XD=null, NEWSST=null, NXV='all', NXLV=new Set(['crit','imp']), NXT='', NXUN=false, NXPREV=null, NXT_SAVE=null, NXDIRTY=false;
 const NX_LV={crit:'קריטי',imp:'חשוב',watch:'למעקב',info:'מידע'};
@@ -19746,8 +19749,8 @@ function chainH(S,bottom=''){return `<ol class="chn">${S.map((s,i)=>`<li class="
 function chHold(sym,p,at){const mv=at?nxMove(sym,at):null;
   return {t:'hold',k:'ההחזקה שלך',main:`${sym}: ${pct(p.w,1)} מהתיק (${ils(p.val)})`,why:`כל 1% במחיר המניה הוא בערך ${ils(p.val/100)} בשווי שלך.`,
     extra:mv?`<span class="chn-w">מאז הפרסום המניה <span class="n ${mv.pct>=0?'up':'down'}">${spct(mv.pct,1)}</span> <span class="nm">(מדידה של המחיר, לא הוכחה שהידיעה היא הסיבה)</span></span>`:''}}
-function chBottom(sym,dir,note){
-  return `<div class="chn-bl"><span><b>בשורה התחתונה:</b> ${sym?`<bdi>${esc(sym)}</bdi> `:''}${chBadge(dir,true)}</span>${note?`<span>${esc(note)}</span>`:''}<span class="nm">${dir==='unclear'?(nsShut()!=null?'כיוון לא מוצג: המודל עוד לא צודק יותר מניחוש.':'הקריאה לא קבעה כיוון.'):'זו השערה מהקריאה של הכתבה, לא מדידה ולא תחזית.'}</span></div>`}
+function chBottom(sym,dir,note,x){const z=dir==='unclear'?nsSizeT(x):'';
+  return `<div class="chn-bl"><span><b>בשורה התחתונה:</b> ${sym?`<bdi>${esc(sym)}</bdi> `:''}${chBadge(dir,true)||(dir==='unclear'?'כיוון לא ברור':'')}</span>${z?`<span><b>טווח תזוזה וסיכון:</b> ${z}.</span>`:''}${note?`<span>${esc(note)}</span>`:''}<span class="nm">${dir==='unclear'?(nsShut()!=null?'המודל עוד לא צודק בכיוון יותר מניחוש, ולכן לא נכתב כיוון.':'הקריאה לא קבעה כיוון.'):'זו השערה מהקריאה של הכתבה, לא מדידה ולא תחזית.'}</span></div>`}
 const CH_SURE={fact:'הידיעה עצמה דווחה כעובדה; ההשפעה על המניה היא השערה.',interp:'הידיעה היא פרשנות של המקור, וההשפעה על המניה היא השערה.',est:'גם הידיעה וגם ההשפעה על המניה הן הערכה.'};
 // from a reading: the steps to one company (named in it, or a holding reached through its sector only)
 function chFromX(x,o){const S=[{t:'ev',k:'מה קרה',main:x.he||'',why:x.what||null}], g=o.how==='direct'?null:(o.via||o.g||null), sx=g?(x.secx||[]).find(s=>s.g===g)||null:null, f=sx&&sx.via?(x.fac||[]).find(z=>z.k===sx.via)||null:null;
@@ -19793,11 +19796,11 @@ const CH_HOWT={direct:'בחדשות',supplier:'ספקית',customer:'לקוחה'
 function chRowH(x,r,o={}){const S=chFromX(x,{...r,at:o.at}), tag=r.p?`<span class="nwi-t h">בתיק ${pct(r.p.w,0)}</span>`:r.w?'<span class="nwi-t">במעקב</span>':'', ht=r.expo?'דרך הענף':CH_HOWT[r.how]||'';
   const line=r.expo?`לא מוזכרת בשמה; נמצאת בענף ${NX_SEC_HE[r.g]||r.g}, שהאירוע נוגע בו`:r.why||(r.how==='direct'?'החברה עצמה בחדשות':CH_HOW[r.how]||'');
   return `<details class="nwi-r${r.p?' held':''}"${o.open?' open':''}><summary><span class="nwi-s">${logoHtml(r.sym,'xs')}<b><bdi>${esc(r.sym)}</bdi></b>${tag}${ht?`<span class="nwi-t">${esc(ht)}</span>`:''}${chBadge(r.dir,true)}</span><span class="nwi-h">${esc(imCut(line,110))}</span></summary>
-    <div class="nwi-b">${chainH(S,chBottom(r.sym,r.dir,o.sure||CH_SURE.est))}${r.p&&SECKEY.test(r.sym)?`<button type="button" class="btn sm" data-ixst="${esc(r.sym)}">מה קורה ל-${esc(r.sym)}? ‹</button>`:''}</div></details>`}
+    <div class="nwi-b">${chainH(S,chBottom(r.sym,r.dir,o.sure||CH_SURE.est,r.how==='direct'&&!r.expo?x:null))}${r.p&&SECKEY.test(r.sym)?`<button type="button" class="btn sm" data-ixst="${esc(r.sym)}">מה קורה ל-${esc(r.sym)}? ‹</button>`:''}</div></details>`}
 // an alert: how it may touch each holding it names, and the holdings reached through their sector only
 function plHowH(a,o={}){if(!a||a.kind==='mkt')return ''; let m=null; try{m=mAllNow()}catch(e){} const P=new Map(((m&&m.pos)||[]).map(p=>[p.sym,p]));
   if(a.rules){const p=nxPendH((a.arts||[]).map(z=>z.id)); return p?`<div class="pl-how"><b class="pl-howh">איך זה עשוי להשפיע</b>${p}</div>`:''}
-  const x={he:a.title,what:a.what,fac:a.fac||[],secx:a.secx||[]};
+  const x={he:a.title,what:a.what,fac:a.fac||[],secx:a.secx||[],pat:a.pat||null};
   const R=(a.holds||[]).map(h=>({sym:h.sym,how:h.link==='direct'?'direct':h.how||'sector',dir:IX_DW[h.dir]?h.dir:'unclear',why:h.why||'',via:h.via||null,p:P.get(h.sym)||null}));
   const ex=[]; for(const s2 of (a.secs||[]))for(const k of (s2.syms||[]).slice(0,3))if(!R.some(r=>r.sym===k)&&!ex.some(r=>r.sym===k)){const sx=(a.secx||[]).find(z=>z.g===s2.g); ex.push({sym:k,how:'sector',g:s2.g,dir:sx&&IX_DW[sx.dir]?sx.dir:'unclear',p:P.get(k)||null,expo:true})}
   if(!R.length&&!ex.length)return a.usd!=null?`<div class="pl-how"><b class="pl-howh">איך זה עשוי להשפיע?</b><p class="nwi-h">דרך שער הדולר: ${pct(a.usd,0)} מהתיק בדולרים.</p></div>`:'';
@@ -23732,6 +23735,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-22.23',at:'2026-12-22',k:'change',t:'חדשות: "כיוון לא ברור", ולצידו כמה המניה עשויה לזוז',d:'כשהמודל לא הוכיח שהוא צודק בכיוון, כתוב עכשיו ליד הידיעה "כיוון לא ברור" במקום "עשוי להשפיע". לצידו מופיע מה שכן ידוע: פי כמה מיום רגיל זזו מניות ביום הראשון באירועים דומים בעבר, למעלה או למטה, ועל כמה מקרים זה נשען. כיוון ייכתב רק כשהמודל יצדק בו ב-55 מכל 100 לפחות. זה מידע, לא המלצה.',go:'news'},
   {v:'2026-12-22.22',at:'2026-12-22',k:'fix',t:'הסימולטור: מה שהקלדת לא נמחק',d:'בסימולטור "מה אם" הטופס היה מתרוקן אם הדף התרענן באמצע ההקלדה, למשל כשהגיעו מחירים חדשים. עכשיו סוג הפעולה, הסימול, הכמות, הסכום והמחיר נשארים עד שלוחצים "להוסיף פעולה".',go:'risk'},
   {v:'2026-12-22.21',at:'2026-12-22',k:'add',t:'קהילה: אתגר הכיול החודשי',d:'בכל חודש נספרות התחזיות שלך שהוכרעו בו ושנתת להן רמת ביטחון: תזות, ניחושים יומיים ושאלות. מחמש ומעלה, בראשון לחודש הבא תופיע בעדכוני הקהילה שורה אחת: מה היה הביטחון הממוצע שלך ובכמה מהן צדקת. בפרופיל שלך, תחת "ציון כיול", רואים איפה החודש עומד. רק אתה רואה את זה.',go:'cmu'},
   {v:'2026-12-22.20',at:'2026-12-22',k:'change',t:'קהילה: כפתור צף לתזה חדשה, בחצי גיליון',d:'בכל מסכי הקהילה יש עכשיו כפתור צף "+ תזה חדשה" מעל הסרגל התחתון. התזה החדשה נפתחת כחצי גיליון מלמטה, מעל המסך שבו היית. הקהילה חזרה לצבעים של תיק צ׳יק: המראה הירוק שעלה היום ירד.',go:'cmu'},

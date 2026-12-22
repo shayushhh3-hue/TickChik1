@@ -1266,6 +1266,12 @@ test('20.12 no news direction while the record of the shown ones is under 55 of 
   for(const s of [null,{n:199,hit:40},{n:400,hit:55}])assert.deepEqual(run(s).L,mk(),'unknown, too few, or good enough: as before');
 });
 
+test('22.12 with no direction the tag says "כיוון לא ברור", and beside it how far such events moved a share; a thin or unknown pattern says no size',()=>{
+  const W=load(['NS_THIN','NS_MIN','NX_TYPE','NX_DIR','nsRec','nsWeakOf','nsSizeT','nsTagH'],{NSC:{pats:{guide_up:{n:424,z0:2.31},exec_change:{n:13,z0:1.4}}},esc:x=>String(x)});
+  const t=W.nsTagH('earnings','unclear',{dir0:'pos',pat:'guide_up'}); assert.match(t,/כיוון לא ברור/); assert.match(t,/פי 2\.31 מיום רגיל, למעלה או למטה \(424 מקרים בעבר\)/); assert.doesNotMatch(t,/עשוי להשפיע/);
+  for(const x of [{dir0:'pos',pat:'exec_change'},{dir0:'pos',pat:'nope'},{dir0:'pos'}])assert.equal(W.nsTagH('earnings','unclear',x),'<span class="nx-tag">כיוון לא ברור</span>');
+});
+
 // ---- 20.12, the second review (U-02): the portfolios the fixture did not have. Each of these failed on c8285d4 ----
 test('U-04: one deposit of 1,000 against holdings of 20,000, holdings with no cost: no result against the deposits, and what is missing is said',()=>{
   const keep={HS:G.HS,Q:G.Q}; G.HS={accounts:[]}; G.Q={usdIls:3.5};
