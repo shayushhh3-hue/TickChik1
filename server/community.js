@@ -30,7 +30,7 @@ export const SYS_ROOMS=[['rs-value','ערך לטווח ארוך','קונים ח�
 // 22.12 (the owner's command, slides 8-12): the live voice room. Each browser sends its voice straight to every other one in the
 // room, so a meeting is small; who stopped asking for 45 seconds has left, and a meeting nobody is in ends after two minutes
 // shortcut: browser to browser with a public STUN address only, no relay: two phones on some mobile networks will not hear each other; a TURN relay (a paid service, the owner's decision) fixes that and a media server lifts the 12
-export const LIVE_MAX=12, LIVE_KINDS=['talk','chart','learn'], LIVE_RNG=['1w','1m','3m','1y'], LIVE_GONE=45e3, LIVE_IDLE=120e3, LIVE_WAIT=20e3;
+export const LIVE_MAX=12, LIVE_KINDS=['talk','chart','learn'], LIVE_RNG=['1w','1m','3m','1y'], LIVE_GONE=45e3, LIVE_IDLE=120e3, LIVE_WAIT=20e3, LIVE_VOTE=180e3;
 export const ROOM_MAX=30, ROOM_OPEN_MAX=200, ROOM_DAYS=['א','ב','ג','ד','ה','ו','ש'];
 export const LIQ_CAP=10000;   // a share is liquid enough for a question from a market value of 10 billion (dollars, or shekels in Tel Aviv)
 export const SMALL_CAP=2000, JUMP=10;   // a security under 2 billion that moved 10% in a day is marked: an unusual move in a small stock
@@ -466,7 +466,7 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
   // keeps, in memory, who is in the room and passes the short connection messages between them. Nothing said is kept anywhere: no
   // recording and no transcript. The meeting's own line (its manager, kind, topic and chart) is saved, so a deploy does not end it ----
   const LV=new Map(), lvRow=id=>one('select * from cm_live where room=?',id), hOf=uid=>(prof(uid)||{}).handle||'';
-  const lvMem=id=>{let m=LV.get(id); if(!m){m={P:new Map(),qs:[],old:new Set(),v:1,qn:0,idle:Date.now()}; LV.set(id,m)} return m};
+  const lvMem=id=>{let m=LV.get(id); if(!m){m={P:new Map(),qs:[],chat:[],cn:0,vote:null,old:new Set(),v:1,qn:0,idle:Date.now()}; LV.set(id,m)} return m};
   const lvBump=m=>{m.v++; for(const p of [...m.P.values()])if(p.wake)p.wake()};
   const lvEnd=id=>{run('delete from cm_live where room=?',id); const m=LV.get(id); LV.delete(id); if(m)for(const p of [...m.P.values()])if(p.wake)p.wake()};
   const lvOf=id=>{const L=lvRow(id); if(!L)return null; const m=lvMem(id), t=Date.now(); let ch=false; for(const [u,p] of [...m.P])if(t-p.seen>LIVE_GONE){m.P.delete(u); ch=true}
@@ -504,7 +504,9 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
   // the live room's routes. A meeting is opened by the room's manager (in one of the site's fixed rooms, which have none: by the
   // member who opens it, who manages that meeting); only members of the room come in; a person is named by their nickname alone
   const lvView=(x,me)=>{const {L,m}=x, p=m.P.get(me), out=u=>u!==me&&blocked(me,u); return {room:L.room,kind:L.kind,topic:L.topic,sym:L.sym,name:L.name,rng:L.rng||'3m',at:L.at,v:m.v,max:LIVE_MAX,host:hOf(L.host),
-    me:p?{h:p.h,sid:p.sid,host:L.host===me}:null,people:[...m.P].map(([u,q])=>({h:q.h,k:q.k,muted:q.muted,hand:q.hand,host:u===L.host,...(out(u)?{blocked:true}:{})})),qs:m.qs.filter(q=>!out(q.u)).map(q=>({id:q.id,by:q.by,text:q.text,mine:q.u===me}))}};
+    me:p?{h:p.h,sid:p.sid,host:L.host===me}:null,people:[...m.P].map(([u,q])=>({h:q.h,k:q.k,muted:q.muted,hand:q.hand,host:u===L.host,...(out(u)?{blocked:true}:{})})),qs:m.qs.filter(q=>!out(q.u)).map(q=>({id:q.id,by:q.by,text:q.text,mine:q.u===me})),
+    chat:m.chat.filter(c=>!out(c.u)).slice(-50).map(c=>({id:c.id,by:c.by,text:c.text,at:c.at,mine:c.u===me})),
+    vote:m.vote?{q:m.vote.q,yes:m.vote.yes.size,no:m.vote.no.size,mine:m.vote.yes.has(me)?'yes':m.vote.no.has(me)?'no':null,left:Math.max(0,m.vote.end-Date.now())}:null}};
   const lvIn=(req,res,open)=>{const b=req.method==='GET'?req.query:req.body||{}, me=req.user.id, r=roomOf(b.id), role=r&&roleIn(r.id,me); if(!r||!role||role==='invited'){bad(res,'החדר לא נמצא.',404,'not_found'); return null}
     const x=lvOf(r.id); if(!x&&!open){bad(res,'המפגש החי הסתיים.',410,'ended'); return null} return {r,x,b,me,boss:!!x&&(x.L.host===me||isMod(req.user))}};
   // the caller's own place in the meeting: lost when they came in again from another tab or device, or after 45 silent seconds
@@ -535,6 +537,14 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
   app.post(R+'/live/ask',needUser,needProfile,(req,res)=>{const c=lvIn(req,res); if(!c)return; const p=lvMine(c,req,res); if(!p)return; const m=c.x.m, text=clean(c.b.text,200).replace(/\n/g,' '); if(text.length<3)return bad(res,'השאלה קצרה מדי.');
     if(m.qs.filter(q=>q.u===c.me).length>=3||m.qs.length>=30)return bad(res,'יש כבר שאלות שמחכות לתשובה. אפשר לשאול שוב אחרי שייענו.',429,'rate_limited'); m.qs.push({id:++m.qn,u:c.me,by:p.h,text}); lvBump(m); res.json({ok:true})});
   app.post(R+'/live/answered',needUser,needProfile,(req,res)=>{const c=lvIn(req,res); if(!c)return; const m=c.x.m, n=m.qs.length; m.qs=m.qs.filter(q=>q.id!==+c.b.q||!(c.boss||q.u===c.me)); if(m.qs.length<n)lvBump(m); res.json({ok:true})});
+  // 22.12 ("תוסיף את הצ׳אט וההצבעה מהשקופיות"): the room's chat and a short yes/no vote. Both live in memory only and go with the
+  // meeting (a deploy empties them too): nothing written in a live room is kept. Two who blocked each other do not see each other's lines
+  app.post(R+'/live/chat',needUser,needProfile,(req,res)=>{const c=lvIn(req,res); if(!c)return; const p=lvMine(c,req,res); if(!p)return; const m=c.x.m, text=clean(c.b.text,300).replace(/\n/g,' '), t=Date.now(); if(!text)return bad(res,'ההודעה ריקה.');
+    if(t-(p.ct||0)<700)return bad(res,'לאט יותר: הודעה אחת בכל פעם.',429,'rate_limited'); p.ct=t; m.chat.push({id:++m.cn,u:c.me,by:p.h,text,at:new Date(t).toISOString()}); if(m.chat.length>100)m.chat.shift(); lvBump(m); res.json({ok:true})});
+  app.post(R+'/live/vote',needUser,needProfile,(req,res)=>{const c=lvIn(req,res); if(!c)return; const m=c.x.m; if(!c.boss)return bad(res,'רק מנהל החדר פותח וסוגר הצבעה.',403,'permission_denied');
+    if(c.b.close){if(m.vote)m.vote.end=Math.min(m.vote.end,Date.now())} else{const q=lvLine(c.b.q).slice(0,120); if(q.length<3)return bad(res,'השאלה קצרה מדי.'); m.vote={q,yes:new Set(),no:new Set(),end:Date.now()+LIVE_VOTE}} lvBump(m); res.json({ok:true})});
+  app.post(R+'/live/ballot',needUser,needProfile,(req,res)=>{const c=lvIn(req,res); if(!c)return; const p=lvMine(c,req,res); if(!p)return; const V=c.x.m.vote, a=c.b.a; if(!V||Date.now()>=V.end)return bad(res,'ההצבעה נסגרה.',409,'closed');
+    if(a!=='yes'&&a!=='no')return bad(res,'בוחרים כן או לא.'); V.yes.delete(c.me); V.no.delete(c.me); V[a].add(c.me); lvBump(c.x.m); res.json({ok:true})});
   app.post(R+'/live/leave',needUser,(req,res)=>{const b=req.body||{}, x=lvOf(String(b.id||'')), p=x&&x.m.P.get(req.user.id); if(p&&p.sid===String(b.sid||'')){x.m.P.delete(req.user.id); if(p.wake)p.wake(); if(x.m.P.size)lvBump(x.m); else lvEnd(x.L.room)} res.json({ok:true})});
   app.post(R+'/live/end',needUser,needProfile,(req,res)=>{const c=lvIn(req,res); if(!c)return; if(!c.boss&&c.r.owner!==c.me)return bad(res,'רק מנהל החדר מסיים את המפגש לכולם.',403,'permission_denied'); lvEnd(c.r.id); res.json({ok:true})});
 

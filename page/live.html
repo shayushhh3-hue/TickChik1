@@ -5713,6 +5713,20 @@ html body .cmu-f label.cmu-ck{display:flex;flex-direction:row;justify-content:fl
 .lv-topic{align-items:center;text-align:center;padding:28px 16px} .lv-topic small{color:var(--muted);font-size:13px} .lv-topic b{font-size:24px;line-height:1.3;overflow-wrap:anywhere}
 .lv-qs{list-style:none;margin:0;padding:0} .lv-qs li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)} .lv-qs li:first-child{border-top:0;padding-top:0} .lv-qs span{flex:1;min-width:0;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
 .lv-ask{display:none} .lv[data-kind="learn"] .lv-ask{display:flex;gap:6px} .lv-askr{display:flex;gap:8px} .lv-askr input{flex:1;min-width:0}
+/* 22.12: the room's chat and its yes/no vote (slides 10 and 12): two tabs in one card; an open vote is pinned above the chat */
+.lv-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)} .lv-tabs button{position:relative;flex:1;min-height:44px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.lv-tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--mint)} .lv-tabs button.new::after{content:"";display:inline-block;width:8px;height:8px;margin-inline-start:6px;border-radius:50%;background:var(--mint)} .lv-tabs button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.lv-act{margin-inline-start:4px;padding:1px 8px;border-radius:999px;background:var(--crit-bg);color:var(--crit-ink);font-size:12px}
+.lv-cp{display:flex;flex-direction:column;gap:12px} .lv-cp[hidden]{display:none}
+.lv-chat{display:flex;flex-direction:column;gap:8px;max-height:280px;margin:0;padding:0;overflow-y:auto;list-style:none} .lv-chat:empty::before{content:"עוד אין הודעות. מה שנכתב כאן נמחק כשהמפגש מסתיים.";color:var(--muted);font-size:14px;line-height:1.5}
+.lv-chat li{display:flex;align-items:flex-start;gap:8px} .lv-chat li>div{min-width:0;padding:8px 12px;border-radius:14px;background:var(--sunk)} .lv-chat li.me>div{background:var(--accent-soft)}
+.lv-chat b{font-size:13.5px} .lv-chat small{margin-inline-start:6px;color:var(--muted);font-size:12px} .lv-chat p{margin:2px 0 0;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.lv-vote{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--v2);border-radius:16px;background:var(--accent-soft)} .lv-vote small{color:var(--ink2);font-size:13px}
+.lv-vq b{display:block;margin-top:6px;font-size:18px;line-height:1.35;overflow-wrap:anywhere} .lv-vb{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lv-vb button{position:relative;min-height:60px;padding:8px 12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;font-size:17px;font-weight:600;cursor:pointer}
+.lv-vb button i{position:absolute;inset-inline:12px;bottom:7px;height:4px;border-radius:4px;background:var(--line);overflow:hidden} .lv-vb button i::after{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:var(--w,0%);background:var(--v1)}
+.lv-vb button[aria-pressed="true"]{border-color:var(--mint);background:var(--mint);color:#06201F} .lv-vb button[aria-pressed="true"] i{background:rgb(6 32 31 / .25)} .lv-vb button[aria-pressed="true"] i::after{background:#06201F}
+.lv-vb button:disabled{cursor:default} .lv-vb button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .lv-pick{display:none} .lv[data-kind="chart"] .lv-pick,form[data-kind="chart"] .lv-pick{display:block} .lv-pick .cmu-hit{margin-top:6px}
 .lv-pl>summary{display:flex;align-items:center;min-height:44px;font-size:16px;font-weight:600;cursor:pointer} .lv-plu{list-style:none;margin:0;padding:0}
 .lv-plu li{display:flex;align-items:center;gap:10px;min-height:56px;border-top:1px solid var(--line)} .lv-plu li>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column} .lv-plu small{color:var(--muted);font-size:13px} .lv-plu .cmu-m{margin:0}
@@ -23387,12 +23401,14 @@ document.addEventListener('change',async ev=>{const t=ev.target; if(!t.dataset)r
   if(t.dataset.cmqn||t.dataset.cmmentor){t.disabled=true; try{if(t.dataset.cmqn)await cmuApi('PUT','prefs',{[t.dataset.cmqn]:+t.value}); else{await cmuApi('PUT','me',{mentor:t.checked?'offer':''}); await cmuMe()} rtSay('נשמר')}catch(e){if(t.dataset.cmmentor)t.checked=!t.checked; rtSay(e.message)} finally{t.disabled=false} return}
   if(!t.dataset.cmquiet)return; t.disabled=true;
   try{await cmuApi('PUT','prefs',{[t.dataset.cmquiet]:t.checked}); rtSay('נשמר')}catch(e){t.checked=!t.checked; rtSay(e.message)} finally{t.disabled=false}});
-document.addEventListener('submit',async ev=>{const f=ev.target; if(!['cmuNf','cmuJf','cmuCf','cmuRf','cmuDf','cmuXf','cmuIf','cmuAf','cmuKf','cmuSf','lvSf','lvQf'].includes(f.id)&&!(f.classList&&(f.classList.contains('cmu-qv')||f.classList.contains('cmu-ka'))))return; ev.preventDefault(); const b=f.querySelector('[type="submit"]'), er=f.querySelector('.cmu-err'); if(b.disabled)return; b.disabled=true; er.textContent='';
+document.addEventListener('submit',async ev=>{const f=ev.target; if(!['cmuNf','cmuJf','cmuCf','cmuRf','cmuDf','cmuXf','cmuIf','cmuAf','cmuKf','cmuSf','lvSf','lvQf','lvCf','lvVf'].includes(f.id)&&!(f.classList&&(f.classList.contains('cmu-qv')||f.classList.contains('cmu-ka'))))return; ev.preventDefault(); const b=f.querySelector('[type="submit"]'), er=f.querySelector('.cmu-err'); if(b.disabled)return; b.disabled=true; er.textContent='';
   try{
     if(f.id==='cmuJf'){const st=f.querySelector('[aria-pressed="true"]'), was=!!CMU.me; await cmuApi('PUT','me',{bio:$('cmuJb').value,style:st?st.dataset.cmset.slice(6):'',...(was?{dna:!!($('cmuJd2')&&$('cmuJd2').checked)}:{handle:$('cmuJh').value,agree:$('cmuJa').checked})}); await cmuMe(); rtSay(was?'הפרופיל נשמר':'הצטרפת לקהילה'); if(was)cmuBack(); else cmuGo(CMU.after)}
     else if(f.id==='cmuNf'){const d=CMU.d; if(d.kind==='thesis'&&!d.conf)throw new Error('צריך לבחור רמת ביטחון.');
       const j=await cmuApi('POST','post',{kind:d.kind,title:d.title,body:d.body,sym:d.sym||null,name:d.name,sent:d.sent,hz:+d.hz,holds:d.holds===''?null:d.holds==='1',conf:d.kind==='thesis'?+d.conf:null,room:d.room||null}); CMU.d=null; rtSay(j.post.status==='wait'?'הפוסט נשלח וממתין לאישור':j.post.kind==='thesis'?'התזה פורסמה והמחיר ננעל':'הפוסט פורסם'); cmuGo('post:'+j.post.id)}
     else if(f.id==='lvSf'){const k=f.dataset.kind, s=k==='chart'?f.dataset.sym:''; await cmuApi('POST','live/start',{id:f.dataset.room,topic:$('lvSt').value,kind:k,sym:s||null,name:s?cmuHe(s)||'':''}); await lvJoin(f.dataset.room)}
+    else if(f.id==='lvCf'){const t=$('lvCt').value.trim(); if(t){await lvPost('chat',{text:t}); $('lvCt').value=''}}
+    else if(f.id==='lvVf'){await lvPost('vote',{q:$('lvVq').value}); $('lvVq').value=''; rtSay('ההצבעה נפתחה')}
     else if(f.id==='lvQf'){await lvPost('ask',{text:$('lvQt').value}); $('lvQt').value=''; rtSay('השאלה נשלחה לחדר')}
     else if(f.id==='cmuSf'){if(!$('cmuSt').value)throw new Error('צריך לבחור שעה.'); await cmuApi('POST','room/slot',{id:f.dataset.room,day:+$('cmuSd').value,time:$('cmuSt').value}); rtSay('המפגש נשמר'); await cmuShow()}
     else if(f.id==='cmuKf'){const t=$('cmuKt').value.trim(); if(t.length<10)throw new Error('כדאי לכתוב שאלה של משפט אחד לפחות.'); const j=await cmuApi('POST','clinic',{text:t,mix:$('cmuKm')&&$('cmuKm').checked?cmuMix():null}); rtSay(j.case.status==='wait'?'השאלה נשלחה וממתינה לאישור':'השאלה נשלחה למרפאה'); await cmuShow()}
@@ -23499,7 +23515,7 @@ async function lvLoop(S){let fail=0;
     // the server started again (a new version went up) and forgot who was in: coming in again keeps the connections that are open
     if(c==='gone'){try{const L=await lvIn(S); if(LVS!==S)return; if(!S.muted||S.hand)lvPost('set',{muted:S.muted,hand:S.hand}).catch(()=>{}); lvTake(S,L); continue}catch(e){lvOver(S,e.message); return}}
     lvOver(S,c==='replaced'?'נכנסת לחדר החי ממכשיר או מלשונית אחרת.':c==='ended'?'המפגש החי הסתיים.':(j.error&&j.error.message)||'יצאת מהחדר החי.'); return}}
-async function lvJoin(id){if(LVS)await lvLeave(); const S={id,sid:'',k:Math.random().toString(36).slice(2,10),st:null,pcs:new Map(),track:null,muted:true,hand:false,out:{},ft:0,spk:{},last:'',cl:{},locked:false,chain:Promise.resolve(),ac:new AbortController(),tick:0};
+async function lvJoin(id){if(LVS)await lvLeave(); const S={id,sid:'',k:Math.random().toString(36).slice(2,10),st:null,pcs:new Map(),track:null,muted:true,hand:false,out:{},ft:0,spk:{},last:'',cl:{},tab:'chat',cid:0,unread:false,vend:0,vopen:false,locked:false,chain:Promise.resolve(),ac:new AbortController(),tick:0};
   S.st=await lvIn(S); LVS=S; S.tick=setInterval(lvTick,500); lvSync(); lvLoop(S); await cmuShow(true)}
 // leaving: the connections close, the microphone is released, and the server is told (also when the page itself is closed)
 async function lvLeave(silent){const S=LVS; if(!S)return; LVS=null; clearInterval(S.tick); clearTimeout(S.ft); S.ac.abort(); for(const P of S.pcs.values())lvDrop(P); S.pcs.clear(); if(S.track)try{S.track.stop()}catch(e){}
@@ -23516,7 +23532,7 @@ async function lvMic(){const S=LVS;
 function lvTick(){const S=LVS; if(!S)return; if(document.body.dataset.page!=='community'||CMU.v!=='live:'+S.id){lvLeave(); return}
   let top='', mx=.015; for(const P of S.pcs.values()){let l=P.lv; if(P.rx)P.rx.getStats().then(R=>R.forEach(r=>{if(r.type!=='inbound-rtp')return; const e=r.totalAudioEnergy||0, d=r.totalSamplesDuration||0; P.lv=d>P.d0?Math.sqrt(Math.max(0,e-P.e0)/(d-P.d0)):0; P.e0=e; P.d0=d})).catch(()=>{}); const w=S.st.people.find(p=>p.h===P.h); if(!w||w.muted)l=0; S.spk[P.h]=l>.015; if(l>mx){mx=l; top=P.h}}
   for(const e of document.querySelectorAll('#lvBox [data-lvp]'))e.classList.toggle('spk',!!S.spk[e.dataset.lvp]);
-  const t=$('lvT'); if(t)t.textContent=lvClock(S.st.at); if(top&&top!==S.last){S.last=top; if(S.st.kind==='talk')lvDraw()}}
+  const t=$('lvT'); if(t)t.textContent=lvClock(S.st.at); for(const e of document.querySelectorAll('#lvBox [data-lvleft]'))e.textContent=lvMs(S.vend-Date.now()); if(S.vopen&&S.vend<=Date.now())lvDraw(); if(top&&top!==S.last){S.last=top; if(S.st.kind==='talk')lvDraw()}}
 
 // ---- the screen ----
 const lvDoes=p=>{const P=LVS.pcs.get(p.h), cs=P&&P.pc.connectionState; return p.blocked?'חסום':cs==='failed'?'אין חיבור קולי':P&&cs!=='connected'?'מתחבר…':p.hand?'רוצה לדבר':p.muted?'מאזין':'מיקרופון פתוח'};
@@ -23535,10 +23551,22 @@ function lvMain(){const S=LVS, st=S.st, L=st.people, row=`<ul class="lv-row" ari
   if(st.kind==='chart')return row+lvChart();
   if(st.kind==='learn')return row+`<section class="cmu-b lv-topic"><small>הנושא</small><b>${esc(st.topic)}</b></section><section class="cmu-b"><h3>שאלות</h3>${st.qs.length?`<ul class="lv-qs">${st.qs.map(q=>`<li><span><b>${cmuNm(q.by)}</b> ${esc(q.text)}</span>${st.me.host||q.mine?`<button type="button" class="btn" id="lvQ_${q.id}" data-lv="answered:${q.id}">${st.me.host?'נענתה':'להסיר'}</button>`:''}</li>`).join('')}</ul>`:'<p class="cmu-n l">עוד אין שאלות. אפשר לכתוב שאלה למטה, או להרים יד ולשאול בקול.</p>'}</section>`;
   const c=L.find(p=>p.h===S.last&&!p.muted)||L.find(p=>p.host)||L[0]; return `<ul class="lv-stage" aria-label="משתתפים בחדר">${lvTile(c,true)}${L.filter(p=>p!==c).map(p=>lvTile(p)).join('')}</ul>`}
+const lvMs=ms=>{const s=Math.max(0,Math.ceil(ms/1000)), p=n=>String(n).padStart(2,'0'); return p(Math.floor(s/60))+':'+p(s%60)};
+function lvVote(pre){const S=LVS, st=S.st, V=st.vote; if(!V)return ''; const open=S.vend>Date.now(), all=V.yes+V.no, w=n=>all?Math.round(n/all*100):0,
+    b=(a,l,n)=>`<button type="button" id="${pre+a}" data-lv="ballot:${a}" aria-pressed="${V.mine===a}"${open?'':' disabled'}>${l} ${nn(n)}<i style="--w:${w(n)}%" aria-hidden="true"></i></button>`;
+  return `<div class="lv-vote"><p class="lv-vq"><span class="cmu-tag">שאלה לחדר</span><b>${esc(V.q)}</b></p><small>${open?`הצבעה קצרה · נשאר <span class="n" data-lvleft>${lvMs(S.vend-Date.now())}</span>`:'ההצבעה נסגרה'}</small>
+    <div class="lv-vb" role="group" aria-label="ההצבעה">${b('yes','✓ כן',V.yes)}${b('no','✕ לא',V.no)}</div><small>${nn(all)} הצביעו מתוך ${nn(st.people.length)}</small>${st.me.host&&open?`<button type="button" class="btn" id="${pre}X" data-lv="vclose">לסגור את ההצבעה</button>`:''}</div>`}
+function lvChat(){const S=LVS, ul=$('lvCl'); if(!ul)return; if(!ul.children.length)S.cid=0; const N=S.st.chat.filter(c=>c.id>S.cid); if(!N.length)return; const low=ul.scrollHeight-ul.scrollTop-ul.clientHeight<60;
+  ul.insertAdjacentHTML('beforeend',N.map(c=>`<li${c.mine?' class="me"':''}>${cmuAv(c.by,1)}<div><b>${cmuNm(c.by)}</b> <small class="n">${lvHm(c.at)}</small><p>${esc(c.text)}</p></div></li>`).join(''));
+  if(S.cid&&S.tab==='vote'&&N.some(c=>!c.mine))S.unread=true; S.cid=N[N.length-1].id; if(low)ul.scrollTop=ul.scrollHeight}
 function lvShell(){const st=LVS.st;
   return `<div class="lv" id="lvBox" data-kind="${st.kind}"><header class="lv-top"><button type="button" class="cmu-ib" id="lvBk" data-lv="leave" aria-label="יציאה מהחדר">${cmuI('back')}</button><div><h2 id="hCmu" tabindex="-1">מפגש חדר חי <span class="lv-live">LIVE</span></h2><p id="lvSub"></p></div></header>
     <section class="lv-host" id="lvHc" aria-label="מנהל החדר"></section><div id="lvMain"></div>
     <form class="cmu-f lv-ask" id="lvQf"><label for="lvQt">שאלה לחדר</label><div class="lv-askr"><input type="text" id="lvQt" maxlength="200" autocomplete="off"><button type="submit" class="btn pri">לשלוח</button></div><p class="cmu-err" role="alert"></p></form>
+    <section class="cmu-b" aria-label="צ׳אט והצבעה"><div class="lv-tabs" role="tablist"><button type="button" role="tab" id="lvTc" data-lv="tab:chat" aria-controls="lvPc" aria-selected="true">צ׳אט</button><button type="button" role="tab" id="lvTv" data-lv="tab:vote" aria-controls="lvPv" aria-selected="false">הצבעה<span class="lv-act" id="lvVa" hidden>פעילה</span></button></div>
+      <div class="lv-cp" id="lvPc" role="tabpanel" aria-labelledby="lvTc"><div id="lvVc"></div><ul class="lv-chat" id="lvCl" role="log" aria-live="polite" aria-label="הודעות הצ׳אט" tabindex="0"></ul>
+        <form class="cmu-f" id="lvCf"><div class="lv-askr"><input type="text" id="lvCt" maxlength="300" autocomplete="off" aria-label="הודעה לצ׳אט" placeholder="כתוב הודעה…"><button type="submit" class="btn pri">לשלוח</button></div><p class="cmu-err" role="alert"></p></form></div>
+      <div class="lv-cp" id="lvPv" role="tabpanel" aria-labelledby="lvTv" hidden><div id="lvVb"></div>${st.me.host?`<form class="cmu-f" id="lvVf"><label for="lvVq">שאלה חדשה לחדר, בכן או לא</label><div class="lv-askr"><input type="text" id="lvVq" maxlength="120" autocomplete="off"><button type="submit" class="btn pri">לפתוח הצבעה</button></div><p class="cmu-n">ההצבעה פתוחה 3 דקות, ואפשר לסגור אותה קודם. שאלה חדשה מחליפה את הקודמת.</p><p class="cmu-err" role="alert"></p></form>`:''}</div></section>
     <details class="cmu-b lv-pl"><summary><span id="lvPs"></span></summary><ul class="lv-plu" id="lvPu"></ul></details>
     ${st.me.host?`<details class="cmu-b lv-pl cmu-f" open><summary>ניהול החדר</summary><fieldset><legend>מה מוצג בחדר</legend><div class="chips" role="group" aria-label="סוג התצוגה">${Object.entries(LV_K).map(([k,l])=>`<button type="button" class="chip" id="lvK_${k}" data-lv="kind:${k}" aria-pressed="${k===st.kind}">${l}</button>`).join('')}</div><p class="cmu-n" id="lvKd"></p></fieldset>
       <div class="lv-pick"><label for="lvSq">נייר לגרף המשותף</label><input type="search" id="lvSq" autocomplete="off" placeholder="שם או סימול"><ul class="cmu-hit" id="lvSr" hidden></ul></div>
@@ -23552,6 +23580,9 @@ function lvDraw(){const S=LVS, box=$('lvBox'); if(!S||!box||!S.st.me)return; con
   setH($('lvPu'),L.map(p=>`<li data-lvp="${esc(p.h)}">${cmuAv(p.h,1)}<span><b>${cmuNm(p.h)}</b><small>${p.host?'מנהל החדר · ':''}${lvDoes(p)}</small></span>${p.h===st.me.h?'<small>את/ה</small>':`<details class="cmu-m"><summary aria-label="פעולות על ${esc(p.h)}">${cmuI('dots')}</summary><div><button type="button" data-cmdo="repu:${esc(p.h)}">לדווח על המשתמש</button><button type="button" data-cmdo="block:${esc(p.h)}${p.blocked?':off':''}">${p.blocked?'לבטל חסימה':'לחסום'}</button></div></details>`}</li>`).join(''));
   setH($('lvCtl'),(S.locked?`<button type="button" class="btn pri lv-un" id="lvUn" data-lv="unlock">להפעיל את הקול</button>`:'')+`<button type="button" class="lv-mic${S.muted?'':' on'}" id="lvBm" data-lv="mic" aria-pressed="${!S.muted}"><span>${cmuI(S.muted?'micoff':'mic')}</span><b>${S.muted?'דבר':'מיקרופון פעיל'}</b><small>${S.muted?'את/ה מאזין/ה כעת':'לחץ להשתקה'}</small></button>
     <button type="button" class="lv-hand" id="lvBh" data-lv="hand" aria-pressed="${S.hand}"><span>${cmuI('hand')}</span><b>${S.hand?'להוריד יד':'להרים יד'}</b></button><button type="button" class="lv-exit" id="lvBx" data-lv="leave">${cmuI('hang')}<b>יציאה מהחדר</b></button>`);
+  if(S.vv!==st.v){S.vv=st.v; S.vend=st.vote?Date.now()+st.vote.left:0} S.vopen=S.vend>Date.now();
+  setH($('lvVc'),S.vopen?lvVote('lvC'):''); setH($('lvVb'),lvVote('lvV')||`<p class="cmu-n l">אין הצבעה כרגע.${st.me.host?'':' מנהל החדר פותח הצבעה.'}</p>`); lvChat();
+  $('lvVa').hidden=!S.vopen; $('lvTc').classList.toggle('new',!!S.unread); for(const [t,b,pn] of [['chat','lvTc','lvPc'],['vote','lvTv','lvPv']]){$(b).setAttribute('aria-selected',S.tab===t); $(pn).hidden=S.tab!==t}
   for(const k in LV_K){const b=$('lvK_'+k); if(b)b.setAttribute('aria-pressed',k===st.kind)} {const d=$('lvKd'); if(d)d.textContent=LV_KD[st.kind]}
   if(fid&&document.activeElement!==a){const e=$(fid); if(e)try{e.focus({preventScroll:true})}catch(x){}} lgSoon()}
 // the view "live:<room>": the room itself for who is in it; else the way in to a meeting that runs, or the form that opens one
@@ -23575,6 +23606,9 @@ async function lvDo(b){const i=b.dataset.lv.indexOf(':'), a=i<0?b.dataset.lv:b.d
     else if(a==='unlock'){S.locked=false; for(const P of S.pcs.values()){const y=P.au.play(); if(y&&y.catch)y.catch(()=>{})} lvDraw()}
     else if(a==='kind'||a==='rng')await lvPost('view',{[a]:x});
     else if(a==='answered')await lvPost('answered',{q:+x});
+    else if(a==='tab'){S.tab=x; if(x==='chat')S.unread=false; lvDraw(); if(x==='chat'){const u=$('lvCl'); u.scrollTop=u.scrollHeight}}
+    else if(a==='ballot')await lvPost('ballot',{a:x});
+    else if(a==='vclose')await lvPost('vote',{close:true});
     else if(a==='end'){if(!confirm('לסיים את המפגש לכולם? כל המשתתפים יוצאו מהחדר.'))return; await lvPost('end',{}); await lvLeave(true); rtSay('המפגש הסתיים'); cmuGo('room:'+S.id)}}
   catch(e){rtSay(e.message)} finally{delete b.dataset.busy}}
 document.addEventListener('click',ev=>{const t=ev.target; if(!t.closest||!t.closest('#cmuBox'))return; let b=t.closest('[data-lv]'); if(b){lvDo(b); return}
@@ -23691,6 +23725,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-22.17',at:'2026-12-22',k:'add',t:'חדר חי: צ׳אט והצבעה',d:'בתוך מפגש חי בקהילה יש עכשיו שתי לשוניות. צ׳אט: הודעות כתובות לכל מי שבחדר. הצבעה: מנהל החדר שואל שאלה של כן או לא, כל משתתף עונה פעם אחת ויכול לשנות, והתוצאה מוצגת לכולם. הצבעה פתוחה 3 דקות, והמנהל יכול לסגור אותה קודם. מה שנכתב בחדר נמחק כשהמפגש מסתיים.',go:'cmu'},
   {v:'2026-12-22.16',at:'2026-12-22',k:'change',t:'המשרד של צ׳יקו במחשב: מסך מלא',d:'במחשב המשרד של צ׳יקו נפתח עכשיו על כל המסך, כמו בטלפון, ולא כחלונית בצד. השיחה מוצגת בעמודה באמצע, וסוגרים ב-✕ או במקש Esc.',go:'ov'},
   {v:'2026-12-22.15',at:'2026-12-22',k:'fix',t:'קהילה: הציור שבפינה גם הוא ירוק',d:'הציור הדק שמאחורי כותרת הקהילה נשאר סגול אחרי המעבר לירוק־לבן. עכשיו הוא ירוק כמו שאר המסך.',go:'cmu'},
   {v:'2026-12-22.14',at:'2026-12-22',k:'change',t:'חותמת עדכון ליד שווי התיק',d:'מתחת לשווי התיק במסך הבית כתוב עכשיו מתי המחירים עודכנו: "עודכן לפני 3 דקות", ואחרי שעה "עודכן ב-09:42". בזמן שעדכון מחירים בדרך כתוב שם "מעדכן…", כך שמספר שמשתנה באותו רגע הוא עדכון ולא טעות.',go:'ov'},

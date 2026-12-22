@@ -331,7 +331,15 @@ test('22.12 the live voice room: opened by the room\'s manager, for its members 
   await call('b','POST','live/set',{id,sid:B.me.sid,muted:false,hand:true}); assert.deepEqual((await poll('a',A,0)).j.live.people.find(x=>x.h==='Beni'),{h:'Beni',k:'',muted:false,hand:true,host:false});
   assert.equal((await call('b','POST','live/view',{id,kind:'learn'})).s,403,'the view is the manager\'s'); await call('a','POST','live/view',{id,kind:'learn'});
   await call('c','POST','live/ask',{id,sid:C.me.sid,text:'מה ההבדל בין רווח תפעולי לרווח נקי?'}); assert.equal((await poll('a',A,0)).j.live.qs[0].by,'Carl');
+  // the chat and the vote: in memory only, the vote is the manager's, one answer each and it can be changed until it closes
+  await call('b','POST','live/chat',{id,sid:B.me.sid,text:'שלום לכולם'}); assert.equal((await call('b','POST','live/chat',{id,sid:B.me.sid,text:'שוב'})).s,429,'not a flood'); await call('c','POST','live/chat',{id,sid:C.me.sid,text:'היי'});
+  assert.deepEqual((await poll('a',A,0)).j.live.chat.map(x=>[x.by,x.text,x.mine]),[['Beni','שלום לכולם',false],['Carl','היי',false]]);
+  assert.equal((await call('b','POST','live/vote',{id,q:'נמשיך גם בשבוע הבא?'})).s,403,'a vote is opened by the manager'); assert.equal((await call('b','POST','live/ballot',{id,sid:B.me.sid,a:'yes'})).s,409,'no vote yet');
+  await call('a','POST','live/vote',{id,q:'נמשיך גם בשבוע הבא?'}); await call('b','POST','live/ballot',{id,sid:B.me.sid,a:'yes'}); await call('c','POST','live/ballot',{id,sid:C.me.sid,a:'yes'}); await call('b','POST','live/ballot',{id,sid:B.me.sid,a:'no'});
+  {const V=(await poll('b',B,0)).j.live.vote; assert.deepEqual([V.q,V.yes,V.no,V.mine,V.left>170e3],['נמשיך גם בשבוע הבא?',1,1,'no',true],'one answer each, and it can be changed')}
+  await call('a','POST','live/vote',{id,close:true}); assert.equal((await call('c','POST','live/ballot',{id,sid:C.me.sid,a:'no'})).s,409,'closed: the result stays as it was'); assert.deepEqual((v2=>[v2.yes,v2.no,v2.left])((await poll('a',A,0)).j.live.vote),[1,1,0]);
   await call('c','POST','block',{h:'Beni'}); assert.equal((await call('b','POST','live/signal',{id,sid:B.me.sid,to:'Carl',data:[{c:1}]})).j.ok,false,'no connection between two who blocked');
+  assert.deepEqual([(await poll('b',B,0)).j.live.chat.length,(await poll('c',C,0)).j.live.chat.map(x=>x.by).join()],[1,'Carl'],'nor each other\'s chat lines');
   let L=(await poll('b',B,0)).j.live; assert.deepEqual([L.kind,L.sym,L.people.find(x=>x.h==='Carl').blocked,L.qs.length],['learn','NVDA',true,0],'and neither sees the other\'s question');
   const B2=(await call('b','POST','live/join',{id})).j.live; assert.equal((await poll('b',B,0)).j.error.code,'replaced','a second tab takes the place of the first'); assert.equal((await poll('b',B2,0)).s,200);
   assert.equal((await call('b','POST','live/end',{id})).s,403); assert.equal((await call('a','POST','live/end',{id})).s,200); assert.equal((await poll('b',B2,0)).j.error.code,'ended');
