@@ -45,7 +45,9 @@ export async function withPage(docs,user,fn,{fonts=false,timeout=45000}={}){
     await pg.waitForFunction(()=>window.__rep&&window.__rep.readyA&&window.__rep.readyA(),null,{timeout});
     if(fonts){try{await pg.evaluate(()=>Promise.all([400,500,600,700].map(w=>document.fonts.load(w+' 20px Heebo','שלום ₪ 123')).concat([400,500,600].map(w=>document.fonts.load(w+' 20px "IBM Plex Mono"','123')))))}catch(e){}}
     await pg.waitForTimeout(1500);
-    const out=await fn(pg);
+    // 22.12 (round 2, U-17, ARC2-06): the work in the page has a time limit too: two stuck pages held both places until a restart
+    let tm; const fp=fn(pg); fp.catch(()=>{});   // its late failure, after the page is closed, is not an unhandled rejection
+    const out=await Promise.race([fp,new Promise((_,no)=>{tm=setTimeout(()=>no(new Error('page work over '+Math.round(timeout*2/1000)+'s')),timeout*2)})]).finally(()=>clearTimeout(tm));
     const writes=await pg.evaluate(()=>window.__W);
     return {out,writes,errs};
   }finally{try{if(ctx)await ctx.close()}catch(e){} give()}

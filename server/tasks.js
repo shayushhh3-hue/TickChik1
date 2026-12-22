@@ -46,9 +46,13 @@ export async function nightlyTask(store,{log,maxSeries=160,pull=true}={}){
   const keys=new Set(held.filter(s=>/^[A-Z][A-Z.\-]{0,5}$/.test(s)||isIlFund(s)||PROXY[s]||/^TLV:[A-Z0-9]{1,7}$/.test(s))), heldN=keys.size;
   for(const w of store.listDocs('watch'))for(const k of ['syms','marks','held','seen'])for(const s of ((w.data||{})[k]||[]))if(/^[A-Z][A-Z.\-]{0,5}$|^TLV:[A-Z0-9]{1,7}$/.test(s))keys.add(s);
   const map=((docs['settings/main']||{}).symMap)||{};
-  let ok=0, yahooOff=false, stooqOff=false; const fails=[], until=Date.now()+12*60e3; Y429=0;
+  let ok=0, yahooOff=false, stooqOff=false, stooqBad=0; const fails=[], until=Date.now()+12*60e3; Y429=0;
   const usShare=k=>/^[A-Z]{1,5}([.\-][A-Z])?$/.test(k)&&!PROXY[k];
-  for(const key of [...keys].slice(0,Math.max(maxSeries,heldN))){   // 18.12 (the court, T-09): the cap cuts the watch lists only
+  // 22.12 (round 2, U-17, ARC2-03): the held first, each night from the oldest series (missing first): the time limit cut the
+  // same ones every night; then the watch lists, in their order
+  const age=k=>{const o=store.getDoc('quotes/c_'+k.replace(':','_')); return o.exists&&o.data&&o.data.updatedAt?Date.parse(o.data.updatedAt)||0:0};
+  const order=[...[...keys].slice(0,heldN).sort((a,b)=>age(a)-age(b)),...[...keys].slice(heldN)];
+  for(const key of order.slice(0,Math.max(maxSeries,heldN))){   // 18.12 (the court, T-09): the cap cuts the watch lists only
     if(Date.now()>until){fails.push('stopped after 12 minutes');break}
     const t=PROXY[key]?PROXY[key].index:key.startsWith('TLV:')?(map[key]||key.slice(4)+'.TA'):tickerFor(key,null,map);
     const old=store.getDoc('quotes/c_'+key.replace(':','_')), oldW=old.exists&&old.data&&old.data.w&&old.data.wAt&&now-Date.parse(old.data.wAt)<7*864e5?old.data.w:null;
@@ -59,7 +63,7 @@ export async function nightlyTask(store,{log,maxSeries=160,pull=true}={}){
       if(isIlFund(key)){d=await mayaFundSeries(key,{pageSize:300}); src='מאיה (הבורסה)'; if(!d.d.length)throw new Error('Maya: no prices')}
       // 5.11: a US share from Stooq first (the year by day with its volumes and five years by week, in one request); Yahoo
       // only when Stooq has nothing
-      else if(usShare(key)&&!stooqOff&&await (async()=>{try{const h=await stooqHist(t,{now}); d={d:h.d,c:h.c,...(h.v?{v:h.v}:{})}; w=h.w&&h.w.d.length>=3?h.w:null; src='Stooq'; return true}catch(e){if(/daily limit/.test(e.message))stooqOff=true; return false}})()){}
+      else if(usShare(key)&&!stooqOff&&await (async()=>{try{const h=await stooqHist(t,{now}); d={d:h.d,c:h.c,...(h.v?{v:h.v}:{})}; w=h.w&&h.w.d.length>=3?h.w:null; src='Stooq'; return true}catch(e){if(/daily limit/.test(e.message)||(/timeout|abort|HTTP|fetch failed/i.test((e.name||'')+' '+(e.message||''))&&++stooqBad>=2)){if(!stooqOff)fails.push('Stooq: '+(e.message||e)+', the rest from Yahoo'); stooqOff=true} return false}})()){}   // 22.12 (U-17): a Stooq that does not answer cost 12 seconds a security
       else{try{if(yahooOff)throw Object.assign(new Error('Yahoo rate-limited this run'),{rate:true}); d=await series(t,'1y','1d'); if(oldW)w=oldW; else try{w=await series(t,'5y','1wk')}catch(e){if(e.rate)Y429++}}
         catch(e){if(Y429>=3&&!yahooOff){yahooOff=true; fails.push('Yahoo: rate-limited, the rest from Stooq')} if(!/^[A-Z][A-Z.\-]{0,5}$/.test(key))throw e; d=await stooqSeries(t); src='Stooq'; if(oldW)w=oldW}}
       const doc={...(old.exists?old.data:{}),key,d:d.d,c:d.c,...(d.v?{v:d.v}:{}),updatedAt:now.toISOString(),source:src}; if(w&&w.d.length>=3){doc.w=w; if(w!==oldW)doc.wAt=now.toISOString()}

@@ -23827,7 +23827,9 @@ try{refreshBack()}catch(e){}
   db.doc('quotes/latest').onSnapshot(s=>{if(s.exists){RAWQ=s.data();mergeQ();renderLater();try{ecoMxDraw()}catch(e){}try{if(document.body.dataset.page==='news')rtMarkets()}catch(e){}try{pxOnQuotes()}catch(e){} try{anaPendX()}catch(e){}}},fail);
   db.doc('history/prices').onSnapshot(s=>{if(s.exists){PX=s.data();renderLater()}},fail);
   pd('daily').onSnapshot(s=>{DY={exists:s.exists,points:s.exists?(s.data().points||{}):{}}; try{seenDoc('daily',s.v,s.exists?s.data():null)}catch(e){} renderLater()},fail);   // 22.12 (round 2, U-18, ARC2-08): its whole writes are checked against this version
-  pd('history').onSnapshot(s=>{if(s.exists){HS=normHS(s.data());seenDoc('history',s.v,HS);renderLater()}},fail);
+  // 22.12 (round 2, U-17, ARC2-02): a missing history is an empty one (as a first save makes it): the night's daily point and the
+  // chart skipped an account whose history was never written
+  pd('history').onSnapshot(s=>{if(s.exists){HS=normHS(s.data());seenDoc('history',s.v,HS);renderLater()} else if(!HS){HS=normHS({accounts:[],depIlsNow:0,monthly:[]});renderLater()}},fail);
   db.doc('research/latest').onSnapshot(s=>{if(s.exists){RS=s.data();renderLater()}},fail);
   db.doc('research/candidates').onSnapshot(s=>{if(s.exists){CD=s.data();renderLater()}},fail);
   db.doc('research/longterm').onSnapshot(s=>{if(s.exists){LT=s.data();renderLater()}},fail);
