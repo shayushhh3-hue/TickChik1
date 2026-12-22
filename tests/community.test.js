@@ -124,7 +124,7 @@ test('the questions: from one\'s liquid securities and the indices, a vote with 
   const d=[...Array(5)].map((_,i)=>new Date(Date.now()-(4-i)*864e5).toISOString().slice(0,10)); for(const [s,c] of [['IDX:SPX',6000],['IDX:TA125',2500],['NVDA',180],['TINY',2]])store.db.prepare('insert into cm_px(sym,d,c,at) values(?,?,?,?)').run(s,JSON.stringify(d),JSON.stringify([c,c,c,c,c]),new Date().toISOString());
   store.setDoc(`data/users/${U.a.id}/portfolio`,{positions:[{sym:'NVDA',qty:5,ccy:'USD'},{sym:'TINY',qty:5,ccy:'USD'}],cash:[]});
   j=(await call('a','GET','questions')).j; assert.deepEqual(j.questions.map(x=>x.sym).sort(),['IDX:SPX','IDX:TA125','NVDA'],'not on a small share'); assert.equal(j.held,1);
-  const x=j.questions.find(x=>x.sym==='NVDA'); assert.equal(x.thr,180); assert.equal(x.yes,null,'no bar under three voters'); assert.ok(x.open);
+  const x=j.questions.find(x=>x.sym==='NVDA'); assert.equal(x.thr,180); assert.equal(x.yes,null,'no bar under three voters'); assert.ok(x.open); assert.deepEqual(j.questions.map(q=>[q.sym,q.held]).sort(),[['IDX:SPX',false],['IDX:TA125',false],['NVDA',true]],'the tag of a question on what one holds');
   assert.equal((await call('b','POST','vote',{q:x.id,side:'yes',conf:70})).j.error.code,'no_profile');
   for(const bad of [{side:'maybe',conf:70},{side:'yes'},{side:'yes',conf:30}])assert.equal((await call('a','POST','vote',{q:x.id,...bad})).s,400);
   assert.equal((await call('a','POST','vote',{q:x.id,side:'yes',conf:80})).j.question.mine.conf,80); assert.equal((await call('a','POST','vote',{q:x.id,side:'no',conf:90})).j.error.code,'locked');

@@ -444,7 +444,7 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
     const held=new Set(mySyms(store,req.user,true,true)), rel=x=>(x.state==='open'?0:10)+(held.has(x.sym)?0:x.sym.startsWith('IDX:')?2:1);
     L.sort((a,b)=>rel(a)-rel(b)||(a.state==='open'?(a.closes<b.closes?-1:a.closes>b.closes?1:0):(a.closes<b.closes?1:a.closes>b.closes?-1:0))||(a.sym<b.sym?-1:1));
     const done=q("select v.side, v.conf, x.state from cm_votes v join cm_q x on x.id=v.q where v.uid=? and x.state in ('yes','no')",me);
-    res.json({questions:L.map(x=>qView(x,me)),held:mine.length,waiting:miss.length,rep:{pts:one('select coalesce(sum(pts),0) n from cm_votes where uid=? and pts is not null',me).n,answered:done.length,cal:calib(done.map(v=>({conf:v.conf,hit:v.side===v.state?1:0})))}})});
+    res.json({questions:L.map(x=>({...qView(x,me),held:held.has(x.sym)})),held:mine.length,waiting:miss.length,rep:{pts:one('select coalesce(sum(pts),0) n from cm_votes where uid=? and pts is not null',me).n,answered:done.length,cal:calib(done.map(v=>({conf:v.conf,hit:v.side===v.state?1:0})))}})});
   app.post(R+'/vote',needUser,needProfile,(req,res)=>{const b=req.body||{}, me=req.user.id, x=one('select * from cm_q where id=?',String(b.q||'')), conf=Number(b.conf);
     if(!x)return bad(res,'השאלה לא נמצאה.',404,'not_found'); if(x.state!=='open'||ilDay(new Date())>=x.closes)return bad(res,'ההצבעה על השאלה הזאת נסגרה.',409,'closed');
     if(!['yes','no'].includes(b.side))return bad(res,'צריך לבחור כן או לא.'); if(!(Number.isInteger(conf)&&conf>=50&&conf<=100))return bad(res,'צריך רמת ביטחון, בין 50% ל-100%.');
