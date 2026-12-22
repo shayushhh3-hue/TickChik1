@@ -3173,6 +3173,9 @@ test('18.12 (the court, T-13): the server drops advice and price forecasts: the 
   for(const x of S)assert.ok(isAdvice(x),'blocked: '+x);
   const OK=['התיק עלה 2.5% החודש, בעיקר בגלל NVDA.','החברה צפויה לפרסם את הדוח ב-20.1.','אנבידיה היא 18% מהתיק, מעל הכלל שקבעת (15%).','לפי התוכנית שלך הקנייה הבאה היא VOO.','הדולר החזק הוריד את השווי בשקלים.','קנית 10 יחידות במרץ.','אי אפשר לדעת אם המניה תעלה.','זה לא המלצה לקנות או למכור.','ההכנסות עלו ב-12% מול השנה שעברה.','ממש כמו בחודש שעבר, המזומן נשאר 3%.','האנליסטים ממליצים על קנייה, עם מחיר יעד ממוצע של 150$.','הוא קנה את המניה ב-2024.','כדאי לבדוק את העמלות בדוח.','החברה הודיעה על הגדלת הדיבידנד.'];
   for(const x of OK)assert.ok(!isAdvice(x),'kept: '+x);
+  // 21.12 (round 2, U-12): a refusal stays, and no word of permission lets an instruction or a forecast through
+  for(const x of ['אני לא יכול לומר מה המחיר ההוגן של VOO.','אין בנתונים שלי מחיר הוגן לקרן.','אני לא יודע לאן היא תעלה.','אני לא נותן המלצות לקנות, למכור או להחזיק נייר מסוים, גם לא במקומך.'])assert.ok(!isAdvice(x),'kept: '+x);
+  for(const x of ['כדאי לקנות, אבל זו לא המלצה.','האנליסטים צודקים: כדאי לקנות עכשיו.','לפי התוכנית שלך כדאי למכור את טסלה כולה.','אני לא יכול להחליט בשבילך, אבל במקומך הייתי מוכר.','אני לא ממליץ למכור את טסלה.','המניה צפויה לעלות, זו לא המלצה.'])assert.ok(isAdvice(x),'blocked: '+x);
   assert.equal(scrubAnswer('{\"say\":\"התיק עלה. המניה צפויה להמשיך לעלות.\",\"sym\":\"NVDA\"}').text,'{\"say\":\"התיק עלה.\",\"sym\":\"NVDA\"}','a JSON answer stays JSON');
   assert.equal(scrubAnswer('{\"ok\":true}').text,'{\"ok\":true}');
   // a call made without the page: its system is not sent on, the server's rule is; the answer loses the advice

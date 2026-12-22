@@ -487,7 +487,7 @@ test('the date in Israel, not in UTC', ()=>{
 });
 
 // ---- what Claude's sentences may not say ----
-const A=load(['HEW','ANA_ADVICE','ANA_SOFT','ANA_SOFT_OK','anaAdvice','ANA_MOVE','ANA_CAUSE','ANA_EVENT','anaInvented','ANA_UP','anaWrongWay','ANA_FUTURE','ANA_FUTURE_OK','anaPromise','anaNumSet','anaBad','anaReject'],{});
+const A=load(['HEW','ANA_ADVICE','ANA_SOFT','ANA_SOFT_OK','NO_T','ANA_NO','anaNoRef','anaAdvice','ANA_MOVE','ANA_CAUSE','ANA_EVENT','anaInvented','ANA_UP','anaWrongWay','ANA_FUTURE','ANA_FUTURE_OK','anaPromise','anaNumSet','anaBad','anaReject'],{});
 const FACTS=JSON.stringify({usd_ils:'3.055',holdings:[{sym:'NVDA',weight:'12.0%',last_day:'‎−2.10%',vs_cost:'‎+35.0%'},{sym:'KO',weight:'5.0%',last_day:'‎+1.50%'}],
   movers:['NVDA ‎−2.10% (‎−₪45)','KO ‎+1.50% (‎+₪12)'],last_trading_day:'‎−₪33 (‎−0.20%)'});
 const SET=A.anaNumSet(FACTS);
@@ -496,6 +496,17 @@ test('Claude: no buy or sell advice, in any wording', ()=>{
     assert.equal(A.anaAdvice(s),true,s);
   for(const s of ['כדאי לבדוק את הכללים שלך.','האנליסטים ממליצים בממוצע על קנייה.','לפי התוכנית שלך, יש מספיק מזומן לקנות את הבא בתור.','אני לא נותן המלצות לקנות או למכור.','כדאי להוסיף יעד בהגדרות.','הקנייה האחרונה הייתה בספטמבר.'])
     assert.equal(A.anaAdvice(s),false,s);
+});
+// 21.12 (round 2, U-12): a refusal was dropped for its "לקנות" or its "תעלה", and the person was left without the answer itself
+test('Claude: a refusal stays, an instruction beside a refusal goes', ()=>{
+  for(const s of ['אני לא יכול לבחור בשבילך מניה לקנות, וההחלטה היא שלך.','אני לא יודע לאן היא תעלה.','אני לא נותן המלצות לקנות, למכור או להחזיק נייר מסוים, גם לא במקומך.','אני לא ממליץ על סקטור או נייר מסוים להוסיף.','אם תמכור היום, הדף מעריך מס של ₪1,038.'])assert.equal(A.anaAdvice(s)||A.anaPromise(s),false,s);
+  assert.equal(A.anaWrongWay('LULU היא היחידה שמתחת לעלות, ב-9.0%.',{hold:{LULU:{all:[9],signed:[-9]}}}),false,'"עלות" is a cost, not a rise');
+  for(const s of ['אני לא נותן המלצות, אבל כדאי לקנות VOO.','אני לא יודע הכול אבל המניה תעלה.','אני לא ממליץ למכור את טסלה.','אי אפשר לדעת, לכן כדאי למכור.'])assert.equal(A.anaAdvice(s)||A.anaPromise(s),true,s);
+});
+// 21.12 (round 2, U-12): on a Monday morning צ׳יקו called Friday's New York change "today", since Tel Aviv was already trading
+test('Claude: a holding\'s day is named by its own market', ()=>{
+  const F=load(['dmy','ilPos','dayOfPos'],{tzDay:()=>'2026-12-21',Q:{usDate:'2026-12-18',ilDate:'2026-12-21'}});
+  assert.equal(F.dayOfPos({sym:'VOO',ccy:'USD'}),' ב-'+F.dmy('2026-12-18')); assert.equal(F.dayOfPos({sym:'POLI',ccy:'ILS'}),' היום');
 });
 test('Claude: no reason the facts do not give, no move the wrong way, no number of another holding', ()=>{
   for(const s of ['NVDA ירדה בגלל דוח רבעוני חלש.','המניות ירדו על רקע עליית הריבית.','KO עלתה בעקבות הודעה על דיבידנד.'])assert.equal(A.anaReject(s,SET),true,s);

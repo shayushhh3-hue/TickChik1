@@ -21,9 +21,16 @@ const FORECAST = [
   /(?:בוודאות|מובטח|מובטחת|אין סיכוי ש|חייב(?:ת|ים)? לעלות|לא יכול(?:ה)? לרדת)/,
   /\b(?:will (?:rise|fall|go up|go down|recover|rally)|guaranteed|price target of \$?\d)/i,
 ];
-// what quotes or denies, and stays: the analysts', the person's own plan or rule, "no one knows", "this is not advice"
-const OK = /אנליסט|לפי התוכנית|בתוכנית שלך|הכלל ש|שקבעת|לא נותן המלצ|לא המלצה|אינו המלצה|אין המלצה|בלי המלצ|לא ממליץ|איננו ממליץ|אי אפשר לדעת|אין לדעת|לא ניתן לדעת|אף אחד לא יודע|לא יודע(?:ים|ת)? אם/;
-export const isAdvice = s => { const t = String(s || ''); return !OK.test(t) && (TELL.some(r => r.test(t)) || FORECAST.some(r => r.test(t))) };
+// what quotes, and stays: the analysts', the person's own plan or rule. 21.12 (round 2, U-12): it lets a quoted "ממליצים" or a
+// quoted forecast stay, never an instruction: "כדאי לקנות, אבל זו לא המלצה" goes
+const QUOTE = /אנליסט|לפי התוכנית|בתוכנית שלך|הכלל ש|שקבעת/;
+// 21.12 (round 2, U-12): a refusal is read apart: "אני לא יכול לומר מה המחיר ההוגן" was dropped as a forecast, and the person was
+// left with no answer. The refusing clause is taken out and only what is left of the sentence is judged (the page's anaNoRef too)
+const NO_T = String.raw`(?:(?!\s(?:אבל|אך|אלא|לכן|ולכן|ובכל)\s)[^,;:.!?–—\n])*`;
+const NO = new RegExp(`(${B})ו?(?:(?:אני\\s+לא|איני|אינני|(?:הדף|האתר)\\s+לא)\\s+(?:יכול|יכולה|נותן|נותנת|קובע|קובעת|בוחר|בוחרת|אומר|אומרת|יודע|יודעת)|לא\\s+(?:נותן|נותנת|אתן|קובע|קובעת|אקבע|אבחר|אציין|אומר|אגיד|יודע|יודעת|יודעים|ניתן לדעת|(?:ממליץ|ממליצה|אמליץ)(?=\\s*(?:[,.;:!?]|$)|\\s+(?:לקנות,? או למכור|לקנות, למכור|על [^.,]{0,25}מסוי)))|אי אפשר\\s+(?:לדעת|לומר|לקבוע)|אין\\s+(?:לדעת|לי|בנתונים|כאן))(?![א-תA-Za-z])${NO_T}(?:,\\s*(?:(?:וגם |גם |ו)?לא\\s|לקנות|למכור|להחזיק|לממש|להגדיל|להקטין)${NO_T})*`,'g');
+const noRef = t => t.replace(NO, '$1').replace(/^[\s,;:]+/, '');
+const REC = TELL[3];
+export const isAdvice = s => { const t = noRef(String(s || '')), q = QUOTE.test(t); return TELL.some(r => (r !== REC || !q) && r.test(t)) || (!q && FORECAST.some(r => r.test(t))) };
 // a text without its advice sentences ("2.5%" is not a sentence end: only a stop followed by space or a line)
 export function dropAdvice(text) {
   const parts = String(text || '').split(/(?<=[.!?…])(?=\s)|(?=\n)/);
