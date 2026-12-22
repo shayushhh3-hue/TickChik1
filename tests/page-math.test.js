@@ -487,7 +487,7 @@ test('the date in Israel, not in UTC', ()=>{
 });
 
 // ---- what Claude's sentences may not say ----
-const A=load(['HEW','ANA_ADVICE','ANA_SOFT','ANA_SOFT_OK','NO_T','ANA_NO','anaNoRef','anaAdvice','ANA_MOVE','ANA_CAUSE','ANA_EVENT','anaInvented','ANA_UP','anaWrongWay','ANA_FUTURE','ANA_FUTURE_OK','anaPromise','anaNumSet','anaBad','anaReject'],{});
+const A=load(['HEW','ANA_ADVICE','ANA_SOFT','ANA_SOFT_OK','NO_T','ANA_NO','anaNoRef','anaAdvice','ANA_MOVE','ANA_CAUSE','ANA_EVENT','anaInvented','ANA_UP','anaWrongWay','ANA_FUTURE','ANA_FUTURE_OK','ANA_ATTR','ANA_FWORD','anaPromise','anaNumSet','anaBad','anaReject'],{});
 const FACTS=JSON.stringify({usd_ils:'3.055',holdings:[{sym:'NVDA',weight:'12.0%',last_day:'‎−2.10%',vs_cost:'‎+35.0%'},{sym:'KO',weight:'5.0%',last_day:'‎+1.50%'}],
   movers:['NVDA ‎−2.10% (‎−₪45)','KO ‎+1.50% (‎+₪12)'],last_trading_day:'‎−₪33 (‎−0.20%)'});
 const SET=A.anaNumSet(FACTS);

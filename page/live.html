@@ -11463,13 +11463,17 @@ function anaWrongWay(x,set){
 }
 // the future as if known, a promise, pressure or alarm (the plan's "financial safety"): "המניה תעלה", "תשואה מובטחת", "דחוף",
 // "קריסה", "הוכיחה שההשקעה נכונה". A sentence that says it does NOT know or promise ("אי אפשר לדעת בוודאות") stays.
-const ANA_FUTURE=new RegExp(`${ANA_B}(?:יעלה|יעלו|תעלה|תרד|ירדו בהמשך|ימשיך|ימשיכו|תמשיך|יתאושש|יתאוששו|תתאושש|יחזור|יחזרו|תחזור|יזנק|תזנק|יזנקו|יקרוס|תקרוס|יקרסו|צפוי(?:ה|ים)? ל(?:עלות|רדת|זנק|התאושש))${ANA_E}`
+const ANA_FUTURE=new RegExp(`${ANA_B}(?:(?:ימשיך|ימשיכו|תמשיך|יחזור|יחזרו|תחזור)\\s+ל(?:עלות|רדת|טפס|צנוח|זנק|התחזק|היחלש|התאושש)|יעלה|יעלו|תעלה|תרד|ירדו בהמשך|יתאושש|יתאוששו|תתאושש|יזנק|תזנק|יזנקו|יקרוס|תקרוס|יקרסו|צפוי(?:ה|ים)? ל(?:עלות|רדת|זנק|התאושש))${ANA_E}`
   +`|(?:בוודאות|בטוח ש|ודאי ש|מובטח|מובטחת|אין סיכוי ש|חייב(?:ת|ים)? לעלות|לא יכול(?:ה)? לרדת)`
   +`|(?:דחוף|בדחיפות|פאניקה|קטסטרופ|קריסה|לפני שיהיה מאוחר|הזדמנות של פעם|אסון)`
   +`|(?:הוכיח|הוכיחה|הוכיחו|מוכיח|מוכיחה)[^.]{0,25}(?:נכונ|צדק|טוב)`
   +`|\\b(?:will (?:rise|fall|go up|go down|recover)|guaranteed|for sure)\\b`,'i');
 const ANA_FUTURE_OK=/(לא|אין|אי אפשר|אף אחד לא|איני|אינו|אינה)\s+(?:\S+\s+){0,3}(?:לדעת|יודע|יודעת|בוודאות|מובטח|מובטחת|לחזות|צפוי)/;
-const anaPromise=x0=>{const x=anaNoRef(x0); return ANA_FUTURE.test(x)&&!ANA_FUTURE_OK.test(x)};
+// 22.12 (round 2, U-20, DIF2-07): a computed "if", a forecast in its source's name and the economy's figures: their forecast words
+// are taken out, and only what is left is judged (a certainty or a panic word still counts); server/advice.js ATTR
+const ANA_ATTR=new RegExp(String.raw`^[\s"'״׳(\-–•*]*אם\s[^,.]*\d|לפי\s+ה?(?:תחזית|תחזיות|הערכת|הערכות|דוח|מאזן|נתוני)(?![^\s.,]*\s+(?:שלי|שלנו))|^[\s"'״׳(\-–•*]*(?:מדד המחירים|האינפלציה|הריבית|התוצר|האבטלה)`);
+const ANA_FWORD=/(?:יעלה|יעלו|תעלה|תרד|ירדו|יתאושש\S*|תתאושש|יזנק\S*|תזנק|יקרס\S*|תקרוס|(?:צפוי|עשוי)\S*\s+ל\S+)/g;
+const anaPromise=x0=>{let x=anaNoRef(x0); if(ANA_ATTR.test(x))x=x.replace(ANA_FWORD,' '); return ANA_FUTURE.test(x)&&!ANA_FUTURE_OK.test(x)};
 const anaReject=(x,set)=>anaBad(x,set).length>0||anaAdvice(x)||anaInvented(x,set)||anaWrongWay(x,set)||anaPromise(x);
 // ---- ana:end ----
 function alertNav(a){const cat=a[1], it=(a[3]||[]).filter(Boolean);
@@ -21081,7 +21085,10 @@ window.__wi={state:()=>({mode:WIMP.mode,scope:WIMP.scope,view:WIMP.view,time:WIM
 function nxMoverNewsH(mv){const from=new Date(Date.now()-864e5).toISOString();
   for(const p of mv){const L=nxOfSym(p.sym,from); if(!L.length)continue; const it=L[0], n=L.length-1;
     return `<span>פורסם על <bdi>${esc(p.sym)}</bdi>: ${nxTitleH(it)} <span class="nm">· <bdi>${esc(it.pub||'')}</bdi> · ${esc(agoH(it.at||it.seen))}${n?` · ועוד ${n===1?'ידיעה אחת':n+' ידיעות'}`:''}</span></span>`}
-  return `<span>לא פורסמה ב-24 השעות האחרונות ידיעה על ${mv.map(p=>`<bdi>${esc(p.sym)}</bdi>`).join(', ')}.</span>`}
+  // 22.12 (round 2, U-20, DIF2-06): what the site collected, not the world: and when the news did not arrive, it says so
+  const nu=NEWSD&&NEWSD.updatedAt, S=mv.map(p=>`<bdi>${esc(p.sym)}</bdi>`).join(', ');
+  if(!nu||Date.now()-Date.parse(nu)>6*36e5)return `<span>החדשות עוד לא עודכנו, ולכן לא נבדק אם פורסמה ידיעה על ${S}.</span>`;
+  return `<span>לא מצאנו במקורות שלנו ידיעה מ-24 השעות האחרונות על ${S}.</span>`}
 function nxAnsFill(m,S,F){const box=$('nxAns'); if(!box)return; if(!hasPf()){box.hidden=true; return}
   const mv=((m&&m.pos)||[]).filter(p=>p.dayPct!=null&&Math.abs(p.dayPct)>=3).sort((a,b)=>Math.abs(b.dayPct)-Math.abs(a.dayPct)).slice(0,3);
   const E=((F&&F.L)||[]).filter(a=>a.kind!=='mkt'), I=E.filter(a=>a.lv==='crit'||a.lv==='imp'), top=E.slice().sort(plSort)[0], hd='<div class="ma-k"><span>הכי נוגע לתיק עכשיו</span></div>';
@@ -23758,7 +23765,9 @@ try{refreshBack()}catch(e){}
     if(early){for(const k of ['read','saved','follow','cal','pl','snap'])if(early[k]&&typeof early[k]==='object')NEWSST[k]={...(NEWSST[k]||{}),...early[k]}; if(early.daily)NEWSST.daily=early.daily; if(Array.isArray(early.hist)&&early.hist.length)NEWSST.hist=[...early.hist,...(NEWSST.hist||[])].slice(0,150)}
     NXK=true; if(NXDIRTY)nxSave(); try{if(document.body.dataset.page==='news')renderNews()}catch(e){} try{renderLater()}catch(e){}},()=>{NEWSST=NEWSST||{read:{},saved:{}}; NXK=true})}catch(e){}
   // 30.10: the personal alerts, made on the server for this person alone
-  try{pd('pulse').onSnapshot(s=>{PULSE=s&&s.exists?s.data():null; try{for(const a of ((PULSE&&PULSE.items)||[]))if(a&&a.kind==='cal'){a.kind='mkt'; a.mk={t:'cal',...(a.cal||{})}} else if(a&&a.kind==='ipo'){a.kind='mkt'; a.mk={t:'ipo',...(a.ipo||{})}} else if(a&&a.kind==='insider'){a.kind='mkt'; a.mk={t:'ins',...(a.ins||{})}} for(const a of ((PULSE&&PULSE.items)||[])){const mm=a&&a.kind==='mkt'&&/^(\S+) (עלתה|ירדה) (היום|ב-[\d.]+) [+−-]?([\d.]+)%$/.exec(a.title||''); if(mm){const od=String(a.occ||''), w=od&&od<ilDay()?`ב-${+od.slice(8)}.${+od.slice(5,7)}`:'היום'; a.title=`${mm[1]} ${mm[2]} ${mm[4]}% ${w}`}}}catch(e){}   // 31.10: a calendar reminder is drawn like a measured fact
+  try{pd('pulse').onSnapshot(s=>{PULSE=s&&s.exists?s.data():null; try{for(const a of ((PULSE&&PULSE.items)||[]))if(a&&a.kind==='cal'){a.kind='mkt'; a.mk={t:'cal',...(a.cal||{})}} else if(a&&a.kind==='ipo'){a.kind='mkt'; a.mk={t:'ipo',...(a.ipo||{})}} else if(a&&a.kind==='insider'){a.kind='mkt'; a.mk={t:'ins',...(a.ins||{})}} for(const a of ((PULSE&&PULSE.items)||[])){const mm=a&&a.kind==='mkt'&&/^(\S+) (עלתה|ירדה) (היום|ב-[\d.]+) [+−-]?([\d.]+)%$/.exec(a.title||''); if(mm){const od=String(a.occ||''), w=od&&od<ilDay()?`ב-${+od.slice(8)}.${+od.slice(5,7)}`:'היום'; a.title=`${mm[1]} ${mm[2]} ${mm[4]}% ${w}`}
+      // 22.12 (round 2, U-20, FIN2-08): a holding's move was saved with "היום" and shown so days later: its own day is said when it is read
+      else{const od=String(a&&a.occ||''); if(a&&a.mk&&a.mk.t==='move'&&od&&od<ilDay()&&/ היום$/.test(a.title||''))a.title=a.title.replace(/ היום$/,` ב-${+od.slice(8)}.${+od.slice(5,7)}`)}}}catch(e){}   // 31.10: a calendar reminder is drawn like a measured fact
     try{for(const a of ((PULSE&&PULSE.items)||[]))if(a&&a.rules&&a.kind!=='mkt'){a.orig=a.orig||a.title; if(!/[\u0590-\u05FF]/.test(a.orig||''))a.title=nxPendTitle((a.holds||[]).map(h=>h.sym),((a.arts||[])[0]||{}).pub,a.orig); a.what=''; for(const z of (a.arts||[]))nxWant(z.id)}}catch(e){} try{for(const a of ((PULSE&&PULSE.items)||[]))if(a&&/^(ev|id):/.test(a.k||'')&&a.kind!=='mkt'){a.title=factFix(a.title); a.what=factFix(a.what)}}catch(e){}
     try{nsMuteAll()}catch(e){} try{renderLater()}catch(e){} try{if(document.body.dataset.page==='news')renderNewsX()}catch(e){} try{if(ST_GO)stGoOnce()}catch(e){}},()=>{})}catch(e){}
   // 1.11: the settings first (the name, the choices, the plans), then everything else: a document that arrives late is a

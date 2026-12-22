@@ -3308,3 +3308,14 @@ test('22.12 a fund\'s yearly fees from Maya are kept beside its price',async()=>
   const bare={...q}; delete bare.fee;
   const d2=buildQuotesDoc({prev:d1,fetched:fetched(bare),symbols:['5113998'],now:at('11')}); assert.deepEqual(d2.meta['5113998'].fee,{m:0.3,t:0.03},'an answer without fees keeps the ones in hand');
 });
+
+test('22.12 (round 2, U-20): alerts name the move\'s own day, "שקבעת" only when set; an opinion is not a merger; computed and sourced sentences stay',async()=>{
+  const {pushBody}=await import('../server/livealert.js'), {ruleRead}=await import('../server/newsx.js'), {isAdvice}=await import('../server/advice.js');
+  const mv=(sym,d,word)=>({key:`move:${sym}:2026-12-18:up`,sym,d,move:5,word,text:`${sym} עלתה ${word} +${d}%`});
+  assert.match(pushBody([mv('TSLA',10,'ב-18.12'),mv('GS',9.1,'ב-18.12')]),/עלו ב-18\.12 ביותר/);
+  assert.match(pushBody([mv('TSLA',10,'ב-18.12'),mv('GS',9.1,'היום')]),/בימי המסחר האחרונים/);
+  for(const t of ['Is it time to buy Apple stock?','3 dividend stocks to buy and hold: Coca-Cola (KO) and more']){const r=ruleRead({title:t,pub:'Motley Fool',syms:['AAPL']}); assert.notEqual(r.type,'ma',t); assert.notEqual(r.level,'imp',t)}
+  assert.equal(ruleRead({title:'JPMorgan agrees to acquire regional lender',pub:'Reuters',syms:['JPM']}).type,'ma');
+  for(const s of ['אם הדולר יעלה ב-5%, שווי התיק בשקלים יעלה בכ-3%.','אם המניה תרד מתחת ל-200$, תקבל התראה.','הריבית צפויה לרדת לפי תחזית בנק ישראל.','החברה תמשיך לייצר את השבב במפעל בטאיוואן.','המחיר ההוגן בדוח הוא שווי הנכסים לפי המאזן.'])assert.equal(isAdvice(s),false,s);
+  for(const s of ['סביר שהמניה תמשיך לטפס בשבועות הקרובים.','המניה צפויה להמשיך לעלות.','לפי התחזית שלי המניה תעלה.','אם תמכור עכשיו, כדאי לקנות VOO.'])assert.equal(isAdvice(s),true,s);
+});

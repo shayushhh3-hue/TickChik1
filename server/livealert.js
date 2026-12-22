@@ -19,7 +19,7 @@ export const pathsOf=pathsOfP;
 export function liveHits(store,{now=new Date(),paths=pathsOf(null),user=null}={}){
   const Q=store.getDoc('quotes/latest').data, P=store.getDoc(paths.portfolio).data, S=store.getDoc(paths.settings).data||{};
   if(!Q||!Q.prices)return [];
-  const out=[], px=k=>{const v=+(Q.prices||{})[k]; return v>0?v:null}, A=S.liveAl||{}, move=+A.move>0?+A.move:5;
+  const out=[], px=k=>{const v=+(Q.prices||{})[k]; return v>0?v:null}, A=S.liveAl||{}, move=+A.move>0?+A.move:5, mine=+A.move>0?'שקבעת':'(ברירת המחדל)';   // 22.12 (U-20, DIF2-08): "שקבעת" only when the person set it
   // the prices set by the owner
   for(const [k,t] of Object.entries(S.pxAlerts||{})){if(!t)continue; const p=px(k)||px(k.replace(/^TLV:/,'')); if(!p)continue; const s=k.replace(/^TLV:/,'');
     if((Q.stale||{})[k]||(Q.stale||{})[s])continue;   // 30.11: a stale price (an older close, a statement's price) is not news: as the big-move check below
@@ -32,7 +32,7 @@ export function liveHits(store,{now=new Date(),paths=pathsOf(null),user=null}={}
   const today=now.toLocaleDateString('en-CA',{timeZone:'Asia/Jerusalem'});
   for(const k of held){const p=px(k), b=+(Q.prev||{})[k]; if(!p||!(b>0)||(Q.stale||{})[k])continue; const d=(p/b-1)*100;
     const md=String(((Q.meta||{})[k]||{}).date||'')||today, word=md<today?`ב-${+md.slice(8)}.${+md.slice(5,7)}`:'היום';
-    if(Math.abs(d)>=move)out.push({key:`move:${k}:${md}:${d>0?'up':'down'}`,alt:`move:${k}:${d>0?'up':'down'}`,sym:k,d,move,sev:Math.abs(d)>=move*2?'crit':'warn',text:`${k} ${d>0?'עלתה':'ירדה'} ${word} ${pct(d)} (מ-${b} ל-${p}), יותר מ-${move}% שקבעת.`})}
+    if(Math.abs(d)>=move)out.push({key:`move:${k}:${md}:${d>0?'up':'down'}`,alt:`move:${k}:${d>0?'up':'down'}`,sym:k,d,move,word,sev:Math.abs(d)>=move*2?'crit':'warn',text:`${k} ${d>0?'עלתה':'ירדה'} ${word} ${pct(d)} (מ-${b} ל-${p}), יותר מ-${move}% ${mine}.`})}
   // the dollar
   const fx=+Q.usdIls; if(fx>0){if(+A.usdAbove>0&&fx>=+A.usdAbove)out.push({key:`usd:up:${A.usdAbove}`,sev:'warn',text:`הדולר עבר את ${A.usdAbove}: ${fx.toFixed(3)} ₪.`});
     if(+A.usdBelow>0&&fx<=+A.usdBelow)out.push({key:`usd:down:${A.usdBelow}`,sev:'warn',text:`הדולר ירד אל ${A.usdBelow}: ${fx.toFixed(3)} ₪.`})}
@@ -51,7 +51,9 @@ export function pushBody(fresh){
   if(fresh.length===1)return fresh[0].text.slice(0,300);
   const of=p=>fresh.filter(x=>x.key.startsWith(p)), mv=of('move:'), px=of('px:'), usd=of('usd:'), nw=of('news:'), L=[];
   if(mv.length){const lim=mv[0].move||5, dn=mv.every(x=>x.d<0), up=mv.every(x=>x.d>0), top=mv.slice().sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,3);
-    L.push(`${mv.length===1?'נייר אחד':mv.length+' ניירות'} ${dn?(mv.length===1?'ירד':'ירדו'):up?(mv.length===1?'עלה':'עלו'):'זזו'} היום ביותר מ-${lim}%: ${top.map(x=>`${x.sym} ${pct(x.d)}`).join(', ')}${mv.length>3?` ועוד ${mv.length-3}`:''}.`)}
+    // 22.12 (round 2, U-20, DIF2-08): the summary's day is the moves' own (it said "היום" on a Sunday about Friday's closes)
+    const days=[...new Set(mv.map(x=>x.word||'היום'))], when=days.length===1?days[0]:'בימי המסחר האחרונים';
+    L.push(`${mv.length===1?'נייר אחד':mv.length+' ניירות'} ${dn?(mv.length===1?'ירד':'ירדו'):up?(mv.length===1?'עלה':'עלו'):'זזו'} ${when} ביותר מ-${lim}%: ${top.map(x=>`${x.sym} ${pct(x.d)}`).join(', ')}${mv.length>3?` ועוד ${mv.length-3}`:''}.`)}
   if(px.length)L.push(px.length===1?px[0].text:`${px.length} מחירים שקבעת נחצו: ${px.slice(0,3).map(x=>x.sym).join(', ')}${px.length>3?` ועוד ${px.length-3}`:''}.`);
   for(const x of usd)L.push(x.text);
   if(nw.length)L.push(nw.length===1?nw[0].text.slice(0,110):`${nw.length} ידיעות חשובות על התיק, למשל: ${nw[0].text.slice(0,70)}…`);

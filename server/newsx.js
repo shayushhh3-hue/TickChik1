@@ -630,7 +630,8 @@ export const kindOf=a=>{const t=`${a.title||''}`, p=String(a.pub||''); return mo
 export const regionsOf=t=>REG_RX.filter(([,re])=>re.test(t)).map(([k])=>k).slice(0,3);
 export function ruleRead(a){
   const t=`${a.title||''} ${a.sum||''}`; if(!t.trim())return null;
-  const type=(RX.find(([,re])=>re.test(t))||['other'])[0], p=POS.test(a.title||''), n=NEG.test(a.title||''), wdir=p&&n?'mixed':p?'pos':n?'neg':'unclear';
+  // 22.12 (round 2, U-20, DIF2-05): an opinion ("is it time to buy...") is not a merger by its "to buy", and never "חשוב" by rules
+  const op=kindOf(a)==='opinion', type=(RX.find(([k,re])=>!(op&&k==='ma')&&re.test(t))||['other'])[0], p=POS.test(a.title||''), n=NEG.test(a.title||''), wdir=p&&n?'mixed':p?'pos':n?'neg':'unclear';
   const syms=(a.syms||[]).filter(s=>TICK.test(s)).slice(0,3), macro=MACRO.has(type)&&!syms.length;
   // 2.12: Marketaux's score of the company in the article, when there is one, says the direction instead of the words
   const mx=a.mxs||{}, sd=s=>mxDir(mx[s]), mds=[...new Set(syms.map(sd).filter(Boolean))], dir=mds.length===1?mds[0]:mds.length>1?'mixed':wdir, byMx=!!mds.length;
@@ -639,7 +640,7 @@ export function ruleRead(a){
   // share's feed and names none of its shares is information, never "חשוב": its kind was guessed from words ("to miss")
   // shortcut: a company whose name is under four letters (Fox) is named only by its ticker, upgrade if its real news is missed
   const aff=syms.map(sym=>({sym,how:'direct',dir:sd(sym)||dir,why:'הכתבה עליה',said:saidIn(t,sym,symNames().get(sym))||(a.rel||[]).includes(sym)})), named=aff.some(z=>z.said);
-  const level=moveHead(a.title)||(syms.length&&!named)?'info':syms.length?(BIG.test(t)?'imp':['earnings','guidance','ma','rating','legal','regulation','management'].includes(type)?'imp':'watch'):macro?'watch':'info';
+  const level=op||moveHead(a.title)||(syms.length&&!named)?'info':syms.length?(BIG.test(t)?'imp':['earnings','guidance','ma','rating','legal','regulation','management'].includes(type)?'imp':'watch'):macro?'watch':'info';
   const who=syms.length?syms.join(', ')+': ':'';
   // 30.10: a headline the rules cannot place ("other") stays the article's own, which says more than "JPM: אחר"
   return {he:type==='other'?String(a.title||'').slice(0,90):`${who}${TYPE_HE[type]}`.slice(0,80),what:`לפי הכותרת במקור (${a.pub||'מקור חיצוני'}). הקריאה המלאה של צ׳יקו עוד לא נעשתה; זו קריאה אוטומטית ${byMx?'והכיוון לפי ציון הסנטימנט של Marketaux':'לפי מילים בכותרת'}.`,
