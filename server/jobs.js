@@ -2,7 +2,7 @@
 // heavy); a job that is due while another runs waits its turn. 25.10: the prices (and the check that they are flowing)
 // have a lane of their own (lane:'px'), so a long run of company figures never holds the live prices back. A missed run (the server was down) is not made up.
 import {ilParts, pxDue} from '../shared/market.js';
-import {pricesTask, nightlyTask, morningTask, monthlyTask, reportTask} from './tasks.js';
+import {pricesTask, nightlyTask, morningTask, monthlyTask, reportTask, newsClosesTask} from './tasks.js';
 import {backupTask} from './backup.js';
 import {researchTask, earningsTask, takeQueued} from './research.js';
 import {benchTask} from './bench.js';
@@ -102,6 +102,9 @@ export const SCHEDULE=[
   // 14.12: Tel Aviv's history of events (server/ilhist.js): the companies' reports on Maya and the closes, in the same lane, five
   // short runs a night (a hundred and twenty questions to Maya a run at most; after the first sweep, once a week)
   {name:'ilhist',  lane:'hist', when:p=>p.h<=4&&p.min===10, run:(s,o)=>ilhistTask(s,o)},
+  // 22.12: a year of closes for every share a reading named with a side (server/tasks.js newsClosesTask), so the trained news
+  // model can measure it: 120 a run, three runs before the night's history runs train the model
+  {name:'newscl',  lane:'hist', when:p=>p.h>=21&&p.h<=23&&p.min===25, run:(s,o)=>newsClosesTask(s,o)},
   // 16.12: the reports' press releases read by AI, a pilot a year back (server/earnread.js): every hour at :25 in the same lane
   // until all are read; after that a run only tests what was read (no request to the SEC or to Claude)
   {name:'earnread', lane:'hist', when:p=>p.min===25, run:(s,o)=>earnReadTask(s,o)},
@@ -113,7 +116,7 @@ export const SCHEDULE=[
 ];
 
 // the longest a job may hold the queue: after that the next job starts (the late one may still finish in the background)
-export const LIMIT={community:6*60e3,evhist:9*60e3,earnread:9*60e3,ilhist:8*60e3,intra:3*60e3,ipos:3*60e3,consist:6*60e3,pressure:2*60e3,ilsyms:3*60e3,bench:3*60e3,pxwatch:60e3,prices:4*60e3,nightly:25*60e3,research:30*60e3,earnings:8*60e3,news:11*60e3,newsx:6*60e3,x:3*60e3,live:60e3};
+export const LIMIT={newscl:6*60e3,community:6*60e3,evhist:9*60e3,earnread:9*60e3,ilhist:8*60e3,intra:3*60e3,ipos:3*60e3,consist:6*60e3,pressure:2*60e3,ilsyms:3*60e3,bench:3*60e3,pxwatch:60e3,prices:4*60e3,nightly:25*60e3,research:30*60e3,earnings:8*60e3,news:11*60e3,newsx:6*60e3,x:3*60e3,live:60e3};
 // 9.11: onRun(entry) hears every step of every run (server/admin/runs.js, "יומן ביצועים"): queued by hand, started, done,
 // failed, still running past its limit (and its end after that), and a due run dropped because the same job already waited
 export function startJobs(store,{log=console.log,every=20000,dataDir,limits=LIMIT,fallback=12*60e3,schedule=SCHEDULE,onRun=()=>{},paused=pullOff()?PULLS:null}={}){

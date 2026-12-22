@@ -38,7 +38,7 @@ export function intraMove(B,ts,{il=false,day=anchorDay(new Date(ts).toISOString(
 // among the ones whose session is over; `perRun` pairs a run, `dayCap` a day. A source that refuses (429) ends the run
 const benchT=il=>il?'^TA125.TA':'SPY';
 export const intraKey=(sym,first)=>sym+'|'+String(first||'').slice(0,16);
-export async function intraTask(store,{now=new Date(),log=()=>{},fetch:f=timedFetch,bars=intraBars,perRun=6,dayCap=+process.env.INTRA_DAY_CAP||60,keepDays=60,doc='research/impact'}={}){
+export async function intraTask(store,{now=new Date(),log=()=>{},fetch:f=timedFetch,bars=intraBars,perRun=6,dayCap=+process.env.INTRA_DAY_CAP||60,keepDays=400,doc='research/impact'}={}){
   const D=store.getDoc(INTRA_DOC).data||{}, by={...(D.by||{})}, today=now.toISOString().slice(0,10), used=D.day===today?(D.n||0):0, map=((store.getDoc('settings/main').data||{}).symMap)||{};
   const todo=[]; for(const e of ((store.getDoc(doc).data||{}).events||[])){const ts=Date.parse(e.first||''); if(!ts||String(e.first).length<16||now-ts>50*DAY||now-ts<3*36e5)continue;
     for(const [sym,r] of Object.entries(e.rels||{})){if(!r||(r.rel!=='direct'&&r.rel!=='indirect'))continue; if(/^\d+$/.test(sym)||!(/^[A-Z][A-Z.\-]{0,5}$/.test(sym)||/^TLV:[A-Z0-9]{1,7}$/.test(sym)))continue;

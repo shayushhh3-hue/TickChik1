@@ -127,6 +127,25 @@ export async function closesFor(key,map={}){
 }
 // 1.11 (6): Yahoo rate-limits a busy address (HTTP 429): one wait of 45 seconds and one more try, then the error carries
 // the flag so the run can stop asking Yahoo for a while instead of failing every security in turn
+// 22.12 (the owner: "כן, להתחיל"): the trained news model had closes only for the securities people hold, so half of the
+// readings that named a share with a side could not be measured (650 of 1,294 share-days, 367 shares). A year of closes for
+// every share a reading named so: from Yahoo (Stooq's daily quota stays the holdings'), the most named first, each again
+// once a week (a label needs the closes of the weeks after the news, not today's). A symbol the source does not know is
+// marked missing, as the page's own chart read does, and asked again after a week
+export async function newsClosesTask(store,{log=()=>{},now=new Date(),max=120,get=series,wait=600}={}){
+  const N=new Map(); for(const r of store.listDocs('research/newsarc'))for(const it of ((r.data||{}).items||[])){if(!it||it.rules)continue;
+    for(const z of (it.aff||[]))if(z&&z.how==='direct'&&(z.dir==='pos'||z.dir==='neg')&&/^[A-Z]{1,5}([.\-][A-Z])?$|^TLV:[A-Z0-9]{1,7}$/.test(z.sym||''))N.set(z.sym,(N.get(z.sym)||0)+1)}
+  const map=((store.getDoc('settings/main').data||{}).symMap)||{}, p=k=>'quotes/c_'+k.replace(':','_'), old=k=>{const o=store.getDoc(p(k)); return o.exists&&o.data?o.data:null};
+  const due=[...N.keys()].filter(k=>{const o=old(k); return !(o&&now-Date.parse(o.updatedAt||0)<6*864e5)}).sort((a,b)=>N.get(b)-N.get(a)), fails=[]; let ok=0, gone=0;
+  for(const key of due.slice(0,max)){const o=old(key);
+    try{const d=await get(key.startsWith('TLV:')?(map[key]||key.slice(4)+'.TA'):tickerFor(key,null,map),'1y','1d'); if(!d||!d.d||d.d.length<12)throw new Error('no result');
+      store.setDoc(p(key),{...(o&&!o.missing?o:{}),key,d:d.d,c:d.c,...(d.v?{v:d.v}:{}),updatedAt:now.toISOString(),source:'Yahoo Finance'},{silent:true}); ok++}
+    catch(e){if(e&&e.rate){fails.push('Yahoo: rate-limited, stopped'); break} const why=String(e&&e.message||e).slice(0,120);
+      if(/HTTP 404|no result/.test(why)&&!(o&&o.d)){store.setDoc(p(key),{key,missing:true,why,updatedAt:now.toISOString()},{silent:true}); gone++} else fails.push(key+': '+why)}
+    if(wait)await new Promise(r=>setTimeout(r,wait))}
+  log(`news closes: ${ok} of ${Math.min(due.length,max)} fetched (${due.length} due of ${N.size} shares the readings named${gone?', '+gone+' unknown to the source':''})${fails.length?'; failed: '+fails.slice(0,4).join(' | '):''}`);
+  return {ok,due:due.length,named:N.size,gone};
+}
 let Y429=0;
 async function series(t,range,interval){
   let r=await fetchFor(20000)(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(t)}?range=${range}&interval=${interval}&includePrePost=false`,{headers:{'user-agent':UA}});

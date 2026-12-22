@@ -424,3 +424,15 @@ test('22.12 the trained direction model: finds a planted surprise on the later, 
   assert.ok(!G.h[1].pass&&G.h[1].all.hit<=53&&G.h[1].bar<=52, 'a group\'s drift is not counted as being right: '+JSON.stringify(G.h[1].all));
   assert.deepEqual([sessOf('2026-12-21T13:00:00Z'),sessOf('2026-12-21T15:00:00Z'),sessOf('2026-12-21T21:30:00Z')], ['pre','in','post']);
 });
+
+// 22.12 (the owner: "כן, להתחיל"): closes for every share a reading named with a side, so the trained model can measure it
+test('22.12 the closes of the shares the readings named: the most named first, once a week, an unknown symbol marked and left', async()=>{
+  const {newsClosesTask}=await import('../server/tasks.js'); const store=new Store(':memory:'), now=new Date('2026-12-22T21:25:00Z'), it=(sym,how='direct',dir='pos')=>({id:sym+how+Math.random(),at:'2026-12-01T12:00:00Z',aff:[{sym,how,dir}]});
+  store.setDoc(ARC+'/2026-12',{items:[it('AVGO'),it('AVGO'),it('TSM'),it('ZZZZ'),it('AMD','sector'),it('INTC','direct','mixed'),it('MSFT'),{...it('RULE'),rules:true}]});
+  store.setDoc('quotes/c_MSFT',{key:'MSFT',d:['2026-12-21'],c:[1],w:{d:[1]},updatedAt:now.toISOString()});   // held: fresh from the night, not asked
+  const asked=[], days=Array.from({length:30},(_,i)=>'2026-11-'+String(i+1).padStart(2,'0')), get=async t=>{asked.push(t); if(t==='ZZZZ')throw new Error('HTTP 404'); return {d:days,c:days.map((_,i)=>100+i)}};
+  const r=await newsClosesTask(store,{now,get,wait:0}); assert.deepEqual(asked,['AVGO','TSM','ZZZZ'],'only a share named directly with a side, without a fresh series; the most named first');
+  assert.deepEqual([r.ok,r.due,r.named,r.gone],[2,3,4,1]); assert.equal(store.getDoc('quotes/c_AVGO').data.d.length,30); assert.equal(store.getDoc('quotes/c_ZZZZ').data.missing,true);
+  await newsClosesTask(store,{now:new Date(now.getTime()+864e5),get,wait:0}); assert.equal(asked.length,3,'not again within the week');
+  await newsClosesTask(store,{now:new Date(now.getTime()+7*864e5),get,wait:0}); assert.equal(asked.length,7,'again after a week (and a series nobody refreshed since)'); assert.ok(store.getDoc('quotes/c_MSFT').data.w,'what the night keeps beside a series stays');
+});
