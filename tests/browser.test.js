@@ -373,7 +373,7 @@ test('the simple home: one to-do list, the prices\' trust mark, the same total i
       const ctl=await pg.evaluate(()=>{const b=document.querySelector('#tab_risk');   /* 10.11: בקרה left the bottom bar for התראות; its count is on its item in the menu */ return {n:b.querySelector('.bbadge')?.textContent,lbl:b.getAttribute('aria-description'),chip:!document.getElementById('kStatus').hidden,
         order:[...document.querySelector('[data-pane="overview"]').children].filter(x=>!x.hidden&&x.offsetParent).map(x=>x.id).filter(Boolean).slice(0,4)}});
       assert.equal(ctl.n,'2'); assert.equal(ctl.lbl,'בבקרה: 2 נושאים לבדיקה');   /* 16.12 (T-10): over the page's default rules it is 'לבדיקה', not 'חריגה'. 14.12: the group over its ceiling is one alert; "מעל ליעד" for the same group is not a second one */ assert.equal(ctl.chip,false,'no chip of them at the top');
-      assert.deepEqual(ctl.order.filter(x=>x!=='soonSec'&&x!=='ckSay').slice(0,2),['bento','holdSec'],   /* 22.12: צ׳יקו's card (#ckSay, the owner's command of that day) sits over the tiles */ '11.11 (the owner, "לוח פסיפס"): the tiles, then the holdings in a tile of their own. '+'10.11: the stocks/funds tiles left the home (each group heading has its sum). '+'10.11 (the owner): the holdings right under the chart, then the stocks and the funds. Before: '+'4.11 (9.11: the stocks and the funds, then the holdings; the four actions are gone on a phone): the four actions, the coming two weeks when something is coming, then the holdings (what happened today is in the value card since 31.10): '+JSON.stringify(ctl.order));
+      assert.deepEqual(ctl.order.filter(x=>x!=='soonSec').slice(0,2),['bento','holdSec'],'11.11 (the owner, "לוח פסיפס"): the tiles, then the holdings in a tile of their own. '+'10.11: the stocks/funds tiles left the home (each group heading has its sum). '+'10.11 (the owner): the holdings right under the chart, then the stocks and the funds. Before: '+'4.11 (9.11: the stocks and the funds, then the holdings; the four actions are gone on a phone): the four actions, the coming two weeks when something is coming, then the holdings (what happened today is in the value card since 31.10): '+JSON.stringify(ctl.order));
       {const o=await pg.evaluate(()=>{const C=[...document.querySelector('[data-pane="overview"]').children].map(x=>x.id); return [C.indexOf('holdSec'),C.indexOf('soonSec')]}); assert.ok(o[0]>=0&&o[1]>o[0],'10.11 (the owner): the coming two weeks under the holdings, at the bottom: '+JSON.stringify(o))}
       // 31.10: the day in three lines at the top: what the portfolio did and who moved it, the news, what needs doing
       // 9.11: a small card under the value (the chart stays the main thing): a line per fact with a short label at its
@@ -2087,21 +2087,14 @@ test('the dollar cost of a holding: typed in "התיק שלי" on a phone, off f
   assert.deepEqual(pg.errs,[]); await ctx.close();
 });
 
-// 22.12 (the owner's command "צ׳יקו הבוט"): his head in the top band opens the office, the home has his card, an explanation beside a figure opens and closes
-test('צ׳יקו lives in the top band, in a card on the home and beside a figure; nothing floats',T,async t=>{
+// 22.12 (the owner, the same evening: "תוריד את צ׳יקו לגמרי מכל המסכים ותשאיר אותו בלשונית"): he is on no screen, and the menu's row opens his office
+test('צ׳יקו is on no screen: no head in a band, no card on the home, nothing beside a figure; the menu opens his office',T,async t=>{
   if(skip())return t.skip('no browser');
-  const {ctx,pg}=await open(390); await pg.waitForSelector('#ckSay details');
-  assert.equal(await pg.evaluate(()=>['chatFab','botTip','stBub'].some(i=>document.getElementById(i).offsetParent)),false,'nothing floats');
-  await pg.click('#ckSay summary'); await pg.click('#ckSay [data-ck="sayq"]'); assert.match(await pg.textContent('#ckSay'),/זה לא ייעוץ השקעות ולא המלצה/);
-  assert.ok((await pg.textContent('#ckSay .ck-say-a')).trim().length>20,'a follow-up question is answered in place');
-  await pg.click('#ovBan .ck-hd'); await pg.waitForSelector('#anaBox:not([hidden]) .ck-fig');
-  // 22.12: "רמת ההסבר" is a row of his greeting, not the voice room's floating bar (both are .lv-ctl); it floated over him
-  assert.deepEqual(await pg.evaluate(()=>{const p=e=>getComputedStyle(e).position, d=document.createElement('div'); d.className='lv-ctl'; d.id='lvCtl'; const had=document.getElementById('lvCtl'); if(!had)document.body.append(d); const r=[p(document.querySelector('#anaOut .hello .lv-ctl')),p(had||d)]; d.remove(); return r}),['static','sticky']);
-  await pg.click('#anaBox [data-ana="hide"]');
-  await pg.evaluate(()=>{location.hash='#mix'}); await pg.waitForSelector('.ck-ask:visible'); const a=pg.locator('.ck-ask:visible').first(); await a.locator('summary').click(); assert.ok((await a.textContent()).length>60,'the explanation opens in place');
-  await a.locator('[data-ck="askx"]').click(); assert.equal(await a.evaluate(e=>e.open),false,'and closes');
-  for(const p of ['mine','community','alerts']){await pg.evaluate(p=>{location.hash='#'+p},p); await pg.waitForTimeout(500); assert.ok(await pg.locator('.ck-hd:visible').count(),'his head on '+p)}
-  assert.deepEqual(pg.errs,[]); await ctx.close();
+  for(const W of [390,1280]){const {ctx,pg}=await open(W);
+    for(const p of ['overview','mix','mine','community','alerts']){await pg.evaluate(p=>{location.hash='#'+p},p); await pg.waitForTimeout(500);
+      assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#chatFab,#botTip,#stBub,[class^="ck-"],[class*=" ck-"]')].filter(e=>e.offsetParent&&!e.closest('#anaBox')).map(e=>e.id||e.className)),[],'nothing of his on '+p+' at '+W)}
+    await pg.evaluate(()=>document.getElementById('tab_chiko').click()); await pg.waitForSelector('#anaBox:not([hidden]) .ck-fig'); await pg.click('#anaBox [data-ana="hide"]');
+    assert.equal(await pg.evaluate(()=>document.getElementById('anaBox').hidden),true); assert.deepEqual(pg.errs,[]); await ctx.close()}
 });
 test('the chat answers by itself when asked to decide or to know the future, and says when Claude fails',T,async t=>{
   if(skip())return t.skip('no browser');
@@ -2547,7 +2540,7 @@ test('the crisis center: up and down days, old prices, concentration, a missing 
 
 test('explain my portfolio: six parts from the portfolio, a checked summary, questions that lead to their screen',T,async t=>{
   if(skip())return t.skip('no browser');
-  for(const W of [390,1280]){const {ctx,pg}=await open(W); if(W<760)await pg.evaluate(()=>document.getElementById('chatFab').click()); else await pg.click('.ck-hd:visible'); await pg.waitForTimeout(300); const n0=seen.length;
+  for(const W of [390,1280]){const {ctx,pg}=await open(W); if(W<760)await pg.evaluate(()=>document.getElementById('chatFab').click()); else await pg.evaluate(()=>document.getElementById('tab_chiko').click()); await pg.waitForTimeout(300); const n0=seen.length;
     assert.equal(await pg.evaluate(()=>document.querySelector('#anaSugg .sg').textContent),'הסבר את התיק שלי','the first suggestion');
     await pg.click('#anaSugg [data-ana="explain"]');
     await pg.waitForFunction(()=>{const c=[...document.querySelectorAll('#anaOut .ana-card')].pop(); return c&&/שאלות שיכולות לעזור/.test(c.textContent)&&!c.querySelector('.ana-wait')},null,{timeout:15000});
@@ -3113,7 +3106,7 @@ test('3.11 צ׳יקו across the site: what he found (seven parts, once, silence
     await pg.waitForFunction(()=>document.getElementById('chatFab').dataset.mood==='alert',null,{timeout:15000});
     assert.match(await pg.evaluate(()=>document.getElementById('chatFab').getAttribute('aria-label')||''),/תובנ/);
     // what he found: up to three, each in the seven parts
-    await pg.click('.ck-hd:visible'); await pg.waitForSelector('#anaOut [data-chicoins] details');
+    await pg.evaluate(()=>document.getElementById('tab_chiko').click()); await pg.waitForSelector('#anaOut [data-chicoins] details');
     const ins=await pg.evaluate(()=>{const L=[...document.querySelectorAll('#anaOut [data-chicoins] details')]; L[0].open=true; return {n:L.length,first:L[0].querySelector('summary').textContent,dt:[...L[0].querySelectorAll('dt')].map(x=>x.textContent),k:L.map(x=>x.dataset.chicok)}});
     assert.ok(ins.n>=1&&ins.n<=3,JSON.stringify(ins));
     // 22.12 (the owner: "גם בצ'אט וגם בלשונית של החדשות, יענו פעמיים"): an unread news alert is not among his findings; חדשות in the menu carries the bell's count
@@ -3260,7 +3253,7 @@ test('5.11 did it help: a row under each answer and each finding, counted for th
   store.setDoc('research/latest',{...R0,companies:{...R0.companies,NVDA:{...(R0.companies.NVDA||{}),rep:{...((R0.companies.NVDA||{}).rep||{}),at:ago(2),label:'Q3',now:{...(((R0.companies.NVDA||{}).rep||{}).now||{}),s:12}}}}},{silent:true});
   {const x={...S0,rulesAt:new Date().toISOString()}; delete x.chico; store.setDoc('settings/main',x,{silent:true})}   // the finding is a rule the person set (16.12, T-10: over the page's default rules צ׳יקו stays quiet)
   try{
-    const {ctx,pg}=await open(1280); await pg.click('.ck-hd:visible'); await pg.waitForSelector('#anaOut [data-chicoins] details');
+    const {ctx,pg}=await open(1280); await pg.evaluate(()=>document.getElementById('tab_chiko').click()); await pg.waitForSelector('#anaOut [data-chicoins] details');
     // 17.11 (the owner): צ׳יקו no longer asks whether the thesis holds after a report
     assert.equal(await pg.evaluate(()=>[...document.querySelectorAll('#anaOut details.chico-i')].some(x=>/התזה שלך/.test(x.textContent))),false,'no thesis question among the findings');
     // the finding: "לא ידעתי"
@@ -3513,7 +3506,7 @@ test('8.11 the pressure gauge on the control screen: the owner sees the part, th
     assert.match(v.text,/18\.4% מהתיק בניירות ב"גבוה" או "חריג": NVDA/); assert.match(v.text,/9\.1% מהתיק תלוי בדוחות של 5 הימים הקרובים: MSFT/); assert.match(v.text,/בעשרת הימים הקרובים/); assert.match(v.text,/מדד המחירים לצרכן/);
     assert.match(v.text,/במקרים דומים בשנה האחרונה של הנייר 31% נגמרו בירידה של 10%\+ תוך 20 ימי מסחר, מול 20% בסיס \(48 ימים\)/);
     // the rise today is a card of צ׳יקו's on the home: what, why it touches you, what to check, the record, a way to the gauge
-    await pg.click('.ck-hd:visible'); await pg.waitForSelector('#anaOut [data-chicoins] details');
+    await pg.evaluate(()=>document.getElementById('tab_chiko').click()); await pg.waitForSelector('#anaOut [data-chicoins] details');
     const card=await pg.evaluate(()=>{const d=[...document.querySelectorAll('#anaOut details.chico-i')].find(x=>/מד הלחץ עלה/.test(x.textContent)); if(!d)return null; d.open=true; return {k:d.dataset.chicok,t:d.innerText.replace(/\s+/g,' '),nav:d.querySelector('[data-anav]')&&d.querySelector('[data-anav]').dataset.anav}});
     assert.ok(card,'the rise is a card'); assert.match(card.k,/^press:NVDA:/); assert.match(card.t,/NVDA: מד הלחץ עלה ל"גבוה" \(ציון 5\)/); assert.match(card.t,/אתמול הרמה הייתה "מוגבר"/); assert.match(card.t,/במקרים דומים 31%/); assert.match(card.t,/אין כאן תחזית/); assert.equal(card.nav,'fold:hPress');
     assert.ok(!/מד הלחץ עלה.*MSFT|MSFT: מד הלחץ/.test(card.t),'the calm one has no card');
