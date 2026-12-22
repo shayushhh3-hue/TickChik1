@@ -5542,7 +5542,7 @@ test('29.11 the heat map in "התיק שלי": a square for every security held,
   if(skip())return t.skip('no browser');
   for(const W of [1280,390]){const {ctx,pg}=await open(W);
     try{await tab(pg,'mine'); await pg.waitForSelector('#heatSec:not([hidden]) .ht',{timeout:12000});
-      assert.ok(await pg.evaluate(()=>document.getElementById('heatSec').getBoundingClientRect().top>document.getElementById('pfRows').getBoundingClientRect().top&&/[+−]?\d+\.\d% מהקנייה/.test(document.querySelector('#pfRows .ps-v').textContent)),'22.12: the list first and the map under it; a row says the gain against the purchase');
+      assert.ok(await pg.evaluate(()=>document.getElementById('heatSec').getBoundingClientRect().top<document.getElementById('pfRows').getBoundingClientRect().top&&/[+−]?\d+\.\d% מהקנייה/.test(document.querySelector('#pfRows .ps-v').textContent)),'22.12: the map above the list again (the owner); a row says the gain against the purchase');
       const r=await pg.evaluate(()=>{const T=[...document.querySelectorAll('#heatMap .ht')].map(t=>{const b=t.getBoundingClientRect(); return {sym:t.dataset.sec||'',a:b.width*b.height,txt:t.innerText,bg:getComputedStyle(t).backgroundColor}}), box=document.getElementById('heatMap').getBoundingClientRect();
         return {T,area:box.width*box.height,ox:document.documentElement.scrollWidth>innerWidth+1}});
       const held=await pg.evaluate(()=>new Set(mAllNow().pos.filter(p=>p.val>0.5).map(p=>p.sym)).size).catch(()=>null);

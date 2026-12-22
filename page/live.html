@@ -7158,6 +7158,15 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
       <div class="dvtabs mvtabs" id="mvTabs" role="tablist" aria-label="מה עושים בתיק"><button type="button" class="chip" role="tab" data-mv="hold" aria-pressed="true" aria-selected="true">הניירות <span class="dv-n" id="mvN"></span></button><button type="button" class="chip" role="tab" data-mv="up" aria-pressed="false" aria-selected="false">העלאת דוחות</button><button type="button" class="chip" role="tab" data-mv="sell" aria-pressed="false" aria-selected="false">ביצוע פעולות</button></div>
       <p class="mvmsg" id="mvMsg" role="status" hidden></p>
       <div class="m-ans" id="mineAns" data-mvp="hold" role="group" aria-label="שווי התיק" hidden></div>
+      <!-- 22.12 (the owner: "מפת החום ירדה למטה תחזיר אותה למקום שהיא הייתה בו"): the map above the list again -->
+      <!-- 29.11 (the owner: "תוסיף בתוך התיק שלי את מפת החום, תצוגה במרובעים של חברות שאני מחזיק בהם"): every security held, a
+           square as big as its share of the portfolio, coloured by its move of the day; a press opens its page -->
+      <section class="heat" id="heatSec" data-mvp="hold" aria-labelledby="hHeatMap" hidden>
+        <div class="heat-h"><h2 id="hHeatMap">מפת החום</h2><span class="heat-s" id="heatSub"></span>
+          <div class="heat-k" role="group" aria-label="מה להציג במפה"><button type="button" class="chip" data-heatk="all" aria-pressed="true">הכל</button><button type="button" class="chip" data-heatk="stock" aria-pressed="false">מניות</button><button type="button" class="chip" data-heatk="fund" aria-pressed="false">קרנות</button></div></div>
+        <div class="heat-m" id="heatMap" role="group" aria-label="האחזקות לפי גודל ושינוי"></div>
+        <div class="heat-l" aria-hidden="true"><span class="n">−25%</span><i class="heat-g"></i><span class="n">+25%</span><span id="heatNote">ממחיר העלות</span></div>
+      </section>
       <!-- 11.11 (the owner): adding by hand is part of the holdings, no longer a tab of its own: one bar that opens the
            three ways (a pick from a list, quick typing, a search of the world's exchanges) right above the table -->
       <button type="button" class="addman-t" id="addManT" data-mvp="hold" aria-expanded="false" aria-controls="pickBox typeBox"><span class="am-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="am-x"><b>הוספה ידנית</b><span>בחירה מרשימה, הקלדה מהירה או חיפוש נייר בכל העולם</span></span><span class="am-c" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
@@ -7260,15 +7269,6 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
         <p class="cash-why" id="cashWhy" hidden>כולל מה שסומן בתוכנית ההפקדה מאז המזומן שנמסר. ב"עריכה" מופיע המזומן כפי שנמסר.</p>
         <div class="form" id="cashForm" style="margin-top:8px"></div>
       </div>
-      <!-- 22.12 (the owner: the load in "תיק"): the list of the holdings first, the map under it -->
-      <!-- 29.11 (the owner: "תוסיף בתוך התיק שלי את מפת החום, תצוגה במרובעים של חברות שאני מחזיק בהם"): every security held, a
-           square as big as its share of the portfolio, coloured by its move of the day; a press opens its page -->
-      <section class="heat" id="heatSec" data-mvp="hold" aria-labelledby="hHeatMap" hidden>
-        <div class="heat-h"><h2 id="hHeatMap">מפת החום</h2><span class="heat-s" id="heatSub"></span>
-          <div class="heat-k" role="group" aria-label="מה להציג במפה"><button type="button" class="chip" data-heatk="all" aria-pressed="true">הכל</button><button type="button" class="chip" data-heatk="stock" aria-pressed="false">מניות</button><button type="button" class="chip" data-heatk="fund" aria-pressed="false">קרנות</button></div></div>
-        <div class="heat-m" id="heatMap" role="group" aria-label="האחזקות לפי גודל ושינוי"></div>
-        <div class="heat-l" aria-hidden="true"><span class="n">−25%</span><i class="heat-g"></i><span class="n">+25%</span><span id="heatNote">ממחיר העלות</span></div>
-      </section>
       <div class="acts"><button class="btn" id="btnPfReset" type="button">בטל שינויים</button><button class="btn pri" id="btnPfSave" type="button">שמור את התיק</button></div>
       <p class="pf-undo" id="pfUndoRow" hidden><button class="btn" id="pfUndoLast" type="button"></button></p>
     </section>
@@ -23687,6 +23687,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-22.38',at:'2026-12-22',k:'change',t:'מפת החום חזרה למעלה',d:'ב״התיק שלי״ מפת החום שוב מעל רשימת הניירות, במקום שבו הייתה.',go:'mine'},
   {v:'2026-12-22.37',at:'2026-12-22',k:'change',t:'לוח הציונים: מודל הידיעות נבדק על הרבה יותר מקרים',d:'עד היום אפשר היה למדוד רק ידיעות על ניירות שמישהו מחזיק. עכשיו נשמרים מחירי סגירה לכל מניה שידיעה נקבה בשמה, ולכן המודל המאומן למד מ-1,078 מקרים במקום 460 ונבדק על 514 במקום 79. בלוח יש עכשיו שורה לידיעות, עם הדיוק, הטווח והכיסוי שלה. היא עדיין לא מוכחת מעל ניחוש. כך היה בעבר, לא תחזית ולא המלצה.',go:'news'},
   {v:'2026-12-22.36',at:'2026-12-22',k:'change',t:'כפתורי "שאל את צ׳יקו" ירדו מהמסכים',d:'הכפתורים ששאלו את צ׳יקו מתוך מסך (בדף של נייר, ליד תזה, ביומן, בסימולטור, בחדשות, ברשימת המעקב ובסיכון) הוסרו. שואלים אותו ב"המשרד של צ׳יקו" שבתפריט. "למה?" ליד שווי התיק נשאר.',go:'ov'},
   {v:'2026-12-22.35',at:'2026-12-22',k:'change',t:'שיח אישי: חסימה ודיווח עברו לראש השיחה',d:'הכפתורים "לחסום" ו"לדווח על המשתמש" ירדו מתחתית השיחה. במקומם יש שני סמלים בראש השיחה, ליד השם.',go:'cmu'},
