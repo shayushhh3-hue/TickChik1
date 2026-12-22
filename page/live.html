@@ -23511,7 +23511,7 @@ function lvSync(){const S=LVS, me=S.st.me.h, W=new Map(S.st.people.filter(p=>p.h
 function lvTake(S,live,sig){S.st=live; lvSync(); for(const m of sig||[])S.chain=S.chain.then(()=>LVS===S?lvSig(m.from,m.d):0).catch(()=>{}); lvDraw()}
 const lvIn=S=>cmuApi('POST','live/join',{id:S.id,sid:S.sid,k:S.k}).then(j=>{S.sid=j.live.me.sid; return j.live});
 async function lvLoop(S){let fail=0;
-  while(LVS===S){let r,j; try{r=await fetch(`/api/community/live/poll?id=${S.id}&sid=${S.sid}&v=${S.st.v}`,{credentials:'same-origin',headers:{'x-tc':'1'},signal:S.ac.signal}); j=await r.json()}
+  while(LVS===S){let r,j; try{r=await fetch(`/api/community/live/poll?id=${S.id}&sid=${S.sid}&v=${S.st.v}`,{credentials:'same-origin',headers:{'x-tc':'1'},signal:S.ac.signal}); if(r.status>=500||r.status===429)throw 0; j=await r.json()}
     catch(e){if(LVS!==S)return; if(++fail>30){lvOver(S,'החיבור לאתר אבד, ויצאת מהחדר החי.'); return} await new Promise(y=>setTimeout(y,1500)); continue}
     if(LVS!==S)return; fail=0; if(r.ok){lvTake(S,j.live,j.sig); continue}
     const c=j.error&&j.error.code;
