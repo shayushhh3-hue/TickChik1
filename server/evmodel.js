@@ -221,7 +221,7 @@ export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='res
   // 14.12: the range eight of ten report days fell in, in the share's usual days (tested on the past below: it held 81 of 100)
   const EZ=PC.filter(c=>/^earn_/.test(c.p)).map(c=>c.ar[0]/c.sd), size=EZ.length>=200?{earn:{n:EZ.length,lo:r2(qt(EZ,0.05)),hi:r2(qt(EZ,0.95)),q:90}}:null;   // 16.12 (stage 2 of the plan): nine of ten, was eight
   const book={at:now.toISOString(),since:first||null,cases:cases+past,past,minN,pats,att,...(size?{size}:{}),...(past?{bt:{...patBacktest(PC),size:patSizeTest(PC),...(ES.length?{est:estTest(ES)}:{}),sur:patBacktest(PC.filter(c=>c.s),{key:c=>'earn|'+c.s+'|'+(c.ar[0]>=0?'up':'dn')}).pats,
-    pre:patBacktest(PC.filter(c=>c.ru!=null),{key:c=>c.p+'|'+runOf(c),d0:true}),end:EN,train:(()=>{let old=null; try{old=((store.getDoc(BOOK_DOC).data||{}).bt||{}).train||null}catch(e){} return train&&!(old&&old.v===TRAIN_V&&now-Date.parse(old.at)<20*36e5)?{at:now.toISOString(),v:TRAIN_V,hist:{...dirTrain([...HD.values()]),gone},est:dirTrain([...HD.values()].filter(r=>r.x.has_q),{blocks:3}),news:(R=>({...dirTrain(R,{blocks:4}),min:R.filter(r=>r.g.endsWith('m')).length}))(newsRows())}:old||{}})(),...(LK.size?{link:linkTest([...LK.values()])}:{})}}:{})}; book.know=knowOf(book.bt); return book;   // 14.12: the patterns tested on the past (below)
+    pre:patBacktest(PC.filter(c=>c.ru!=null),{key:c=>c.p+'|'+runOf(c),d0:true}),end:EN,train:(()=>{let old=null; try{old=((store.getDoc(BOOK_DOC).data||{}).bt||{}).train||null}catch(e){} return train&&!(old&&old.v===TRAIN_V&&now-Date.parse(old.at)<20*36e5)?{at:now.toISOString(),v:TRAIN_V,hist:{...dirTrain([...HD.values()]),gone},rep:dirTrain([...HD.values()].filter(r=>r.g.endsWith('e')&&r.x.has_srw)),news:(R=>({...dirTrain(R,{blocks:4}),min:R.filter(r=>r.g.endsWith('m')).length}))(newsRows())}:old||{}})(),...(LK.size?{link:linkTest([...LK.values()])}:{})}}:{})}; book.know=knowOf(book.bt); return book;   // 14.12: the patterns tested on the past (below)
 }
 
 // ---- 14.12 (the owner: "צריך לבחון את המודל על העתיד ולהבין אם הוא מדייק"): the patterns tested on the past, walking
@@ -352,7 +352,7 @@ export function estTest(L,{minN=30,groups=EST_G}={}){
 // small). That is the choice of companies, known only today, not a forecast
 // shortcut: plain Newton steps on the server's own thread (about a second per 40,000 rows); move to a worker if the rows
 // pass a few hundred thousand
-const clip=(v,a)=>Math.max(-a,Math.min(a,v)), TRAIN_V=5;
+const clip=(v,a)=>Math.max(-a,Math.min(a,v)), TRAIN_V=6;
 // the fit: Newton steps with the curvature at its bound (a quarter of X'X: exact where the chances are near a half, as
 // here), so X'X is built once and each step is one pass over the rows
 function logitFit(X,y,l2){const n=X.length, k=X[0].length, w=new Float64Array(k), A0=Array.from({length:k},()=>new Float64Array(k));

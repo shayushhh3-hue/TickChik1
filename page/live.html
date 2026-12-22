@@ -19385,12 +19385,12 @@ function nsKnow(D){const K=D&&D.know, N=v=>Number(v).toLocaleString('en-US'), ro
 // 22.12 (the partner's command "אימון מודל החדשות לניבוי כיוון"): the trained direction model (server/evmodel.js dirTrain),
 // as its test on the later period it never saw says: how right where it is sure enough to name a side, the 95% range,
 // in how many of 100 events it named one, and on how many. Where it is not sure: "כיוון לא ברור"
-function nsTrain(K){const T=K&&K.train; if(!T||!(T.hist||T.est||T.news))return ''; const dd=d=>d?dmy(d):'', N=v=>Number(v).toLocaleString('en-US'), HH={1:'יום מסחר אחד אחרי',5:'5 ימי מסחר אחרי',20:'20 ימי מסחר אחרי'};
+function nsTrain(K){const T=K&&K.train; if(!T||!(T.hist||T.rep||T.est||T.news))return ''; const dd=d=>d?dmy(d):'', N=v=>Number(v).toLocaleString('en-US'), HH={1:'יום מסחר אחד אחרי',5:'5 ימי מסחר אחרי',20:'20 ימי מסחר אחרי'};
   const set=(t,l)=>{const R=Object.entries((t&&t.h)||{}).map(([h,o])=>{const s=o.shown||{}, a=o.all||{}, rg=x=>`טווח ${x.lo} עד ${x.hi}`;
       return s.n>=30?`<li><span>${HH[h]||h}</span><span><b class="n">${s.hit}</b> מכל 100</span><span class="ns-tn">${N(s.n)} מקרים</span><small>${o.pass?'מוכח מעל ניחוש':'עוד לא מוכח מעל ניחוש'} · ${rg(s)} · כיוון נאמר ב-${s.cover} מכל 100 אירועים</small></li>`
         :`<li><span>${HH[h]||h}</span><span>לא ברור</span><span class="ns-tn">${N(a.n||0)} מקרים</span><small>המודל לא בטוח מספיק · בכל האירועים ${a.hit} מכל 100, ${rg(a)}</small></li>`});
     return R.length?`<p class="ns-tl"><b>${l}</b> · ${N(t.rows)} אירועים, נבדק על ${esc(dd(Object.values(t.h)[0].from))} עד ${esc(dd(Object.values(t.h)[0].to))}</p><ul class="ns-by ns-kn">${R.join('')}</ul>`:''};
-  const b=set(T.hist,'כל הדיווחים של חברות')+set(T.est,'דוחות מול תחזית האנליסטים')+set(T.news,'ידיעות שהאתר קרא'); if(!b)return '';
+  const b=set(T.hist,'כל הדיווחים של חברות')+set(T.rep,'דוחות רבעוניים, לפי ההפתעה ברווח')+set(T.est,'דוחות מול תחזית האנליסטים')+set(T.news,'ידיעות שהאתר קרא'); if(!b)return '';
   return `<h3 class="ns-h">המודל המאומן: כיוון רק כשהוא בטוח</h3><p class="ns-so">המודל למד מאירועי העבר ונבדק על תקופה מאוחרת יותר, שהוא לא ראה. הוא אומר כיוון רק כשהביטחון שלו גבוה; בשאר האירועים: כיוון לא ברור. הטווח הוא רווח סמך של 95%. כך היה בעבר, לא תחזית ולא המלצה.</p>${b}`
     +`<p class="ns-so">חברות שנמחקו מהמסחר לא נכללות, כי אין להן מחירים ממקור חינמי. כדי שזה לא ינפח את הציון, עלייה נספרת רק כשהמניה עלתה יותר מהרגיל אצל חברות דומות.</p>`}
 const NS_THIN=30;   // 22.12 (the owner: "התבניות לא מלאות בדאטה"): under 30 cases a pattern is listed apart, said to be too few
