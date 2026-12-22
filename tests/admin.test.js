@@ -600,7 +600,7 @@ test('9.11 יומן ביצועים: every run step from the scheduler, the manua
   s.setMeta('runLogSince',JSON.stringify(new Date(Date.now()-60e3).toISOString()));
   const sched=[{name:'backup',when:()=>false,run:async()=>({ok:3})},{name:'consist',when:()=>false,run:async()=>{throw new Error('boom')}},{name:'restore',when:()=>false,run:()=>({ok:true})}];
   const J=startJobs(s,{log:()=>{},every:1e9,schedule:sched,onRun:e=>runLog(s,e)});
-  try{J.run('backup','שי'); J.run('consist'); J.run('restore'); await new Promise(r=>setTimeout(r,150))}finally{J.stop()}
+  try{J.run('backup','שי'); J.run('consist'); J.run('restore'); for(let i=0;i<100&&!runsView(s,sched,{jobs:J}).feed.some(x=>x.name==='restore'&&x.state==='done');i++)await new Promise(r=>setTimeout(r,50))}finally{J.stop()}   // not a fixed 150ms: on a loaded machine the third run had not ended yet (22.12)
   const V=runsView(s,sched,{jobs:J}), F=V.feed;
   const b=F.find(x=>x.name==='backup'&&x.state==='done'); assert.ok(b,'done: '+JSON.stringify(F)); assert.equal(b.by,'שי'); assert.match(b.note,/ok: 3/); assert.equal(b.he,'גיבוי');
   assert.ok(!F.some(x=>x.name==='backup'&&x.state==='started'),'the end replaces its start');
