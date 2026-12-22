@@ -9521,6 +9521,7 @@ function planAct(a,d){
     if(!cur){const f=fxOnDay(ilDay()), rec={id,month:d.ym,amount:TM(),at:now,open:true}; if(f){rec.fx=f.fx; rec.fxDay=f.day}
       // 26.11: an amount and a currency chosen in the month's card: dollars kept as they are, their shekels at the day's rate
       if(+d.amt>0){if(d.ccy==='USD'){const r=f?+f.fx:((Q&&+Q.usdIls)||0); if(!(r>0))return; rec.usd=Math.round(+d.amt*100)/100; rec.amount=Math.round(rec.usd*r*100)/100; rec.ccy='USD'; if(!f){rec.fx=r}} else rec.amount=Math.round(+d.amt*100)/100}   // 26.11: open until the month is locked
+      if(+rec.amount>5e6&&!confirm(`הפקדה של ${ils(+rec.amount)} נראית חריגה. לשמור בכל זאת?`))return;   // 22.12 (round 2, U-18, QA2-10): an extra zero asks once
       rec.bal=Math.round((st.bal+(+rec.amount||0))*100)/100;
       if(!st.rot&&!st.fixed){const cs={}; for(const i of PL.items)if(i.status==='todo'&&st.cost[i.sym]!=null)cs[i.sym]=Math.round(st.cost[i.sym]*100)/100; rec.cost=cs}
       PL.deposits.push(rec); const trk=TRACK, ym0=d.ym;
@@ -9636,7 +9637,7 @@ async function savePlan(){
   if(pSaving){pTimer=setTimeout(savePlan,400);return}
   pSaving=true;$('planSaved').textContent='שומר…'; const seq=P_SEQ;
   try{const sent=copyOf(PLD), got=await pset('plan',sent); if(JSON.stringify(got)!==JSON.stringify(sent)){PLD=normPlan(merge3(sent,PLD,got)); setTrack(); render()} if(seq===P_SEQ)pDirty=false; else{clearTimeout(pTimer);pTimer=setTimeout(savePlan,300)} $('planSaved').textContent='נשמר'}
-  catch(e){if(e&&e.code==='invalid_argument'){canWrite=false;render();$('planSaved').textContent='אין הרשאת עריכה'}else{$('planSaved').textContent='השמירה נכשלה, מנסה שוב'; clearTimeout(pTimer); pTimer=setTimeout(savePlan,10000)}}
+  catch(e){if(e&&e.code==='permission_denied'){canWrite=false;render();$('planSaved').textContent='אין הרשאת עריכה'}else if(e&&e.code==='invalid_argument'){$('planSaved').textContent='לא נשמר: אחד הערכים לא התקבל. אפשר לתקן ולנסות שוב.'}else{SAVE_FAIL=true; $('planSaved').textContent='השמירה נכשלה, מנסה שוב'; clearTimeout(pTimer); pTimer=setTimeout(savePlan,10000)}}
   pSaving=false;
 }
 let PX=null;
@@ -11093,7 +11094,8 @@ let undoFn=null, undoT=0, setT=0, setBefore=null, undoGo=false;
 {const T=typeof document!=='undefined'&&document.getElementById('toast'); if(T){const hold=()=>clearTimeout(undoT), go=()=>{if(!undoFn||T.matches(':hover')||T.contains(document.activeElement))return; clearTimeout(undoT); undoT=setTimeout(()=>{T.hidden=true;undoFn=null},9000)};
   for(const e of ['mouseenter','focusin','touchstart'])T.addEventListener(e,hold,{passive:true}); for(const e of ['mouseleave','focusout'])T.addEventListener(e,()=>setTimeout(go,0))}}
 // quiet: the button leads somewhere (it does not undo), so nothing is said after it
-function offerUndo(msg,fn,ms,label,quiet){undoFn=fn; undoGo=!!quiet; $('toastUndo').hidden=false; try{const r=$('toastT'); r.style.setProperty('--ms',(ms||9000)+'ms'); r.classList.remove('run'); r.getBoundingClientRect(); r.classList.add('run')}catch(e){} clearTimeout(rtSay.t); $('toastMsg').textContent=msg; $('toastUndo').textContent=label||'בטל'; $('toastUndo').disabled=false; $('toast').hidden=false; clearTimeout(undoT); undoT=setTimeout(()=>{$('toast').hidden=true;undoFn=null},ms||9000)}
+function offerUndo(msg,fn,ms,label,quiet){if(rtSay.stuck)return;   // 22.12 (U-18): a save that failed is said until one succeeds; an undo offer does not cover it
+  undoFn=fn; undoGo=!!quiet; $('toastUndo').hidden=false; try{const r=$('toastT'); r.style.setProperty('--ms',(ms||9000)+'ms'); r.classList.remove('run'); r.getBoundingClientRect(); r.classList.add('run')}catch(e){} clearTimeout(rtSay.t); $('toastMsg').textContent=msg; $('toastUndo').textContent=label||'בטל'; $('toastUndo').disabled=false; $('toast').hidden=false; clearTimeout(undoT); undoT=setTimeout(()=>{$('toast').hidden=true;undoFn=null},ms||9000)}
 async function doUndo(){const f=undoFn, go=undoGo; undoFn=null; undoGo=false; clearTimeout(undoT); if(!f){$('toast').hidden=true;return}
   if(go){$('toast').hidden=true; try{await f()}catch(e){} return}
   $('toastUndo').disabled=true; try{await f(); $('toastMsg').textContent='בוטל'}catch(e){$('toastMsg').textContent='הביטול לא הצליח'} setTimeout(()=>{if(!undoFn)$('toast').hidden=true},1600)}
@@ -14124,12 +14126,16 @@ async function save(){
   if(saving){timer=setTimeout(save,400);return}
   saving=true;$('saved').textContent='שומר…'; const seq=S_SEQ;
   try{const sent=copyOf(S), got=await pset('settings',sent); if(JSON.stringify(got)!==JSON.stringify(sent)){S=mergeSettings(merge3(sent,S,got)); render()} if(seq===S_SEQ)dirty=false; else{clearTimeout(timer);timer=setTimeout(save,300)} $('saved').textContent='נשמר'}
-  catch(e){if(e&&e.code==='invalid_argument'){canWrite=false;fillInputs();$('saved').textContent='אין הרשאת עריכה'}else{$('saved').textContent='השמירה נכשלה, מנסה שוב'; clearTimeout(timer); timer=setTimeout(save,10000)}}
+  catch(e){if(e&&e.code==='permission_denied'){canWrite=false;fillInputs();$('saved').textContent='אין הרשאת עריכה'}else if(e&&e.code==='invalid_argument'){$('saved').textContent='לא נשמר: אחד הערכים לא התקבל. אפשר לתקן ולנסות שוב.'}else{SAVE_FAIL=true; $('saved').textContent='השמירה נכשלה, מנסה שוב'; clearTimeout(timer); timer=setTimeout(save,10000)}}
   saving=false;
 }
 document.addEventListener('input',ev=>{
   const el=ev.target;
-  if(MAP[el.id]){const sb=JSON.stringify(S), v=el.value===''?0:+el.value,[a,b]=MAP[el.id]; if(b)S[a][b]=v; else S[a]=v; if(b&&a==='rules'){S.rulesAt=new Date().toISOString(); delete S.rulesAuto} changed(); if(b==null?a==='goal':a==='rules')settingTouched(sb)}
+  // 22.12 (round 2, U-18, QA2-08): a value out of the field's own range is not saved and is explained at the field; an empty
+  // rule goes back to its default (it was saved as 0%, and every holding became a breach)
+  if(MAP[el.id]&&el.type==='number'){const v0=+el.value, lo=el.min!==''?+el.min:-Infinity, hi=el.max!==''?+el.max:Infinity, bad=el.value!==''&&(!isFinite(v0)||v0<lo||v0>hi);
+    try{el.setCustomValidity(bad?`לא נשמר: צריך מספר בין ${lo} ל-${hi}.`:''); if(bad){el.setAttribute('aria-invalid','true'); el.reportValidity()} else el.removeAttribute('aria-invalid')}catch(e){} if(bad)return}
+  if(MAP[el.id]){const sb=JSON.stringify(S),[a,b]=MAP[el.id], v=el.value===''?(a==='rules'&&b&&DEF.rules[b]>0&&el.id!=='rUsd'&&el.id!=='rDD'?DEF.rules[b]:0):+el.value; if(b)S[a][b]=v; else S[a]=v; if(b&&a==='rules'){S.rulesAt=new Date().toISOString(); delete S.rulesAuto} changed(); if(b==null?a==='goal':a==='rules')settingTouched(sb)}
   else if(el.id==='inFrac'){S.fractional=el.checked;changed()}
   else if(WIK[el.id]){WI[WIK[el.id]]=+el.value||0;try{renderGoal(mAllNow())}catch(e){}}
   else if(el.dataset.pf&&DRAFT){const p=DRAFT.positions[+el.dataset.i],f=el.dataset.pf; if(!p)return;
@@ -14295,6 +14301,7 @@ async function psetAll(L,done){
   const R=db.save?await db.save(W):await Promise.all(W.map(async w=>{await db.doc(w.path).set(w.data); return {data:w.data}}));
   R.forEach((r,i)=>{if(SEEN[L[i].name]||['portfolio','plan','history','settings'].includes(L[i].name))seenDoc(L[i].name,r.v,r.data)});
   if(joined)try{rtSay('נשמר, יחד עם שינוי שנעשה במכשיר אחר')}catch(x){}
+  if(SAVE_FAIL){SAVE_FAIL=false; if(rtSay.stuck){rtSay.stuck=false; const b=$('toast'); if(b)b.hidden=true; const u=$('toastUndo'); if(u)u.hidden=false}}
   return R.map(r=>copyOf(r.data))}
 // a purchase or a sale (id: its record), its removal and its undo: the portfolio and the history together. An id that is in
 // the history already was saved, though the answer was lost: nothing is written again
@@ -14311,9 +14318,10 @@ async function psetGuard(f){
   try{return await f()}
   catch(e){
     // 18.12 (the court, T-05): a refused save (400) was turned into this browser's storage for the rest of the visit, silently; now it is said
-    if(e&&e.code==='invalid_argument'){try{rtSay('לא נשמר: השרת דחה את השמירה ('+(e.message||e.status||'')+'). נסה שוב')}catch(x){}}
+    if(e&&e.code==='invalid_argument'){try{rtSay('לא נשמר: השרת דחה את השמירה ('+(e.message||e.status||'')+'). נסה שוב',true)}catch(x){}}
+    if(e&&e.code!=='changed'&&e.code!=='invalid_argument')SAVE_FAIL=true;
     // 15.12 (the audit, P1-1, P1-9): a save that failed is said, whatever the caller does with the error (once in 20 seconds)
-    if(e&&e.code!=='changed'&&e.code!=='invalid_argument'&&Date.now()-PSET_SAID>20000){PSET_SAID=Date.now(); try{rtSay('השמירה לא הצליחה. בדוק את החיבור ונסה שוב')}catch(x){}}
+    if(e&&e.code!=='changed'&&e.code!=='invalid_argument'&&Date.now()-PSET_SAID>20000){PSET_SAID=Date.now(); try{rtSay('השמירה לא הצליחה. בדוק את החיבור ונסה שוב',true)}catch(x){}}
     throw e}
 }
 // Prices: the shared quotes, plus the statement price for a security the quotes do not cover yet.
@@ -14513,6 +14521,9 @@ function slCalc(){const v0=slVals(), nb=$('slNow'); if(v0&&nb){const px=slNowPx(
 async function slSave(){const v=slVals(); if(!v||!canWrite)return; const st=$('slState'); const {p,c,q,amt,bp,d,sell}=v;
   if(dDirty){st.textContent='יש שינויים בטבלת האחזקות שלא נשמרו. שמור אותם קודם (בלשונית "האחזקות").'; return}
   if(!(q>0)||!(amt>0)||(sell&&(!(bp>0)||q>+p.qty+1e-9))||d>ilDay())return;
+  // 22.12 (round 2, U-18, QA2-10): a value far from usual (an extra zero, a typo) asks once before it is saved
+  {const fxI=c==='USD'?((Q&&Q.usdIls)||3.7):1, odd=q>1e7||q<1e-4?`כמות של ${q} יחידות`:amt*fxI>5e7?`סכום של ${ils(amt*fxI)}`:d<'2000-01-01'?`תאריך ${d}`:'';
+    if(odd&&!confirm(`${odd} נראה חריג. לשמור בכל זאת?`))return}
   const cl=x=>x==null?null:JSON.parse(JSON.stringify(x)), P0=cl(P), H0=cl(HS), P2=cl(P), fx=c==='USD'?((Q&&Q.usdIls)||null):c==='ILS'?1:null;
   const x=P2.positions.find(z=>z.sym===p.sym&&(z.acct||'')===(p.acct||'')&&Math.abs(+z.qty-+p.qty)<1e-9); if(!x){st.textContent='האחזקה השתנתה בינתיים. נסה שוב.'; renderSell(); return}
   const f=q/(+x.qty); P2.cash=Array.isArray(P2.cash)?P2.cash:[];
@@ -17824,9 +17835,9 @@ let JRN=null, JRNK=false, JRN_T=null, JRN_D=false;
 const jrn=()=>JRN||{thesis:{},entries:[]};
 function jrnSave(){JRN_D=true; clearTimeout(JRN_T); JRN_T=setTimeout(async()=>{if(!JRN_D)return; if(!JRNK&&!LOCAL)return; JRN_D=false; const J=jrn();
   try{await pset('journal',{thesis:J.thesis||{},entries:(J.entries||[]).slice(0,600),updatedAt:new Date().toISOString()}); if(JRN_F){JRN_F=0; rtSay('היומן נשמר.')}}
-  catch(e){JRN_D=true; JRN_F++; if(JRN_F===1)rtSay('השמירה ביומן לא הצליחה. מנסה שוב, אל תסגור את הדף.'); clearTimeout(JRN_T); JRN_T=setTimeout(jrnSave,Math.min(30000,3000*JRN_F))}},800)}
+  catch(e){JRN_D=true; JRN_F++; if(JRN_F===1)rtSay('השמירה ביומן לא הצליחה. מנסה שוב, אל תסגור את הדף.',true); clearTimeout(JRN_T); JRN_T=setTimeout(jrnSave,Math.min(30000,3000*JRN_F))}},800)}
 // 2.12 (the forms review): a failed save was silent and lost on the next load; it is said, tried again, and the page asks before leaving
-var JRN_F=0; window.addEventListener('beforeunload',e=>{if(JRN_D){e.preventDefault(); e.returnValue=''}});
+var JRN_F=0, SAVE_FAIL=false; window.addEventListener('beforeunload',e=>{if(JRN_D||SAVE_FAIL){e.preventDefault(); e.returnValue=''}});   // 22.12 (U-18, QA2-06): also a save that failed and waits to be tried again
 const TH_FIELDS=[['why','למה רכשתי (או למה אני שוקל)','מה בחברה או בעסק שכנע אותי'],['expect','מה אני מצפה שיקרה','למשל: צמיחה בהכנסות, מוצר חדש, שיפור בשוליים'],['assume','ההנחות המרכזיות','מה חייב להישאר נכון'],['plus','מה יחזק את התזה','אירועים או מספרים שיאשרו אותה'],['minus','מה יחליש או יבטל אותה','מה יגרום לי לבחון מחדש או למכור'],['risks','הסיכונים המרכזיים','']];
 const TH_HOR={'':'לא צוין',short:'עד שנה',mid:'שנה עד שלוש',long:'שלוש עד חמש',vlong:'יותר מחמש שנים'};
 const TH_ST={up:['מתחזקת','ok'],down:['נחלשת','crit'],same:['ללא שינוי מהותי','ok'],review:['דורשת בחינה מחודשת','warn'],none:['עוד אין תזה','']};
@@ -20024,7 +20035,8 @@ async function nxStatusLine(){const el=$('nxStat'); if(!el)return; if(!(MGR()&&w
   el.hidden=false; el.innerHTML=`<b>לבעל האתר:</b> ${L.join(' · ')} <button type="button" class="btn sm" data-rsrun="news">לאסוף ולקרוא עכשיו</button>`}
 function renderNews(){try{renderNewsX()}catch(e){console.error(e)} try{nxStatusLine()}catch(e){}}
 // 7.12: shown first, then said (a live region that appears with its words is not always read)
-function rtSay(t){try{const m=$('toastMsg'), u=$('toastUndo'), b=$('toast'); if(!m||!b)return; if(u)u.hidden=true; b.hidden=false; m.textContent=''; setTimeout(()=>{m.textContent=t},60); clearTimeout(rtSay.t); rtSay.t=setTimeout(()=>{b.hidden=true; if(u)u.hidden=false},2600)}catch(e){}}
+// 22.12 (round 2, U-18, A11Y2-08): a failure (stay) is not taken away after 2.6 seconds: it stays until a save succeeds
+function rtSay(t,stay){try{const m=$('toastMsg'), u=$('toastUndo'), b=$('toast'); if(!m||!b)return; if(u)u.hidden=true; b.hidden=false; m.textContent=''; setTimeout(()=>{m.textContent=t},60); clearTimeout(rtSay.t); rtSay.stuck=!!stay; if(!stay)rtSay.t=setTimeout(()=>{b.hidden=true; if(u)u.hidden=false},2600)}catch(e){}}
 document.addEventListener('click',ev=>{const t=ev.target; if(!t.closest)return;
   const rt=t.closest('[data-rt]'); if(rt){if(document.body.dataset.page!=='news')showTab('news',true); rtGo(rt.dataset.rt); return}
   const v=t.closest('[data-nxv]'); if(v){NWV=v.dataset.nxv; NWLIM=30; renderNewsX(); return}
@@ -23802,7 +23814,7 @@ try{refreshBack()}catch(e){}
   pd('portfolio').onSnapshot(s=>{if(!PFK)setTimeout(()=>{try{botTip()}catch(e){}},2600);PFK=true;setTimeout(()=>{try{profMaybe()}catch(e){}},3000);if(s.exists){P=JSON.parse(JSON.stringify(s.data()));try{grpAuto(P)}catch(e){}seenDoc('portfolio',s.v,P);mergeQ();renderLater()}else{$('fresh').textContent='עדיין אין נתוני תיק.';renderLater()}},fail);
   db.doc('quotes/latest').onSnapshot(s=>{if(s.exists){RAWQ=s.data();mergeQ();renderLater();try{ecoMxDraw()}catch(e){}try{if(document.body.dataset.page==='news')rtMarkets()}catch(e){}try{pxOnQuotes()}catch(e){} try{anaPendX()}catch(e){}}},fail);
   db.doc('history/prices').onSnapshot(s=>{if(s.exists){PX=s.data();renderLater()}},fail);
-  pd('daily').onSnapshot(s=>{DY={exists:s.exists,points:s.exists?(s.data().points||{}):{}};renderLater()},fail);
+  pd('daily').onSnapshot(s=>{DY={exists:s.exists,points:s.exists?(s.data().points||{}):{}}; try{seenDoc('daily',s.v,s.exists?s.data():null)}catch(e){} renderLater()},fail);   // 22.12 (round 2, U-18, ARC2-08): its whole writes are checked against this version
   pd('history').onSnapshot(s=>{if(s.exists){HS=normHS(s.data());seenDoc('history',s.v,HS);renderLater()}},fail);
   db.doc('research/latest').onSnapshot(s=>{if(s.exists){RS=s.data();renderLater()}},fail);
   db.doc('research/candidates').onSnapshot(s=>{if(s.exists){CD=s.data();renderLater()}},fail);
@@ -23831,7 +23843,7 @@ try{refreshBack()}catch(e){}
   $('repPer').addEventListener('change',e=>{RP=e.target.value});
   $('catFilter').addEventListener('change',e=>{CATF=e.target.value;try{localStorage.setItem('repFilter',CATF)}catch(x){};renderCatalog()});
   window.claude.use('downloads').then(d=>{$('btnReport').hidden=!d;$('btnExcel').hidden=!d;$('repWrap').hidden=!d;DLON=!!d;arcUi();fillPeriods();renderCatalog()});
-  try{let first=true; pd('journal').onSnapshot(s=>{if(!first)return; first=false; const v=s&&s.exists?s.data():null; const early=JRN_D?jrn():null; JRN=v&&typeof v==='object'?{thesis:v.thesis&&typeof v.thesis==='object'?v.thesis:{},entries:Array.isArray(v.entries)?v.entries:[]}:{thesis:{},entries:[]};
+  try{let first=true; pd('journal').onSnapshot(s=>{if(!first)return; first=false; const v=s&&s.exists?s.data():null; try{seenDoc('journal',s&&s.v,v)}catch(e){} const early=JRN_D?jrn():null; JRN=v&&typeof v==='object'?{thesis:v.thesis&&typeof v.thesis==='object'?v.thesis:{},entries:Array.isArray(v.entries)?v.entries:[]}:{thesis:{},entries:[]};
     try{renderJrn()}catch(e){} if(early){JRN.thesis={...JRN.thesis,...(early.thesis||{})}; const ids=new Set(JRN.entries.map(e=>e.id)); JRN.entries=[...(early.entries||[]).filter(e=>!ids.has(e.id)),...JRN.entries]} JRNK=true; if(JRN_D)jrnSave(); try{renderLater()}catch(e){} try{if(SEC)renderSec()}catch(e){}},()=>{JRNK=true})}catch(e){}
   pd('ack').onSnapshot(s=>{const d=s.exists?s.data():null; ACK=d&&Array.isArray(d.list)?d.list:[]; renderLater()},()=>{});
   try{const u=await window.claude.use('user');const w=u?await u.can('data.write'):null;if(w===false&&OWNER){canWrite=false;fillInputs()}}catch(e){}
