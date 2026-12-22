@@ -3319,3 +3319,20 @@ test('22.12 (round 2, U-20): alerts name the move\'s own day, "שקבעת" only 
   for(const s of ['אם הדולר יעלה ב-5%, שווי התיק בשקלים יעלה בכ-3%.','אם המניה תרד מתחת ל-200$, תקבל התראה.','הריבית צפויה לרדת לפי תחזית בנק ישראל.','החברה תמשיך לייצר את השבב במפעל בטאיוואן.','המחיר ההוגן בדוח הוא שווי הנכסים לפי המאזן.'])assert.equal(isAdvice(s),false,s);
   for(const s of ['סביר שהמניה תמשיך לטפס בשבועות הקרובים.','המניה צפויה להמשיך לעלות.','לפי התחזית שלי המניה תעלה.','אם תמכור עכשיו, כדאי לקנות VOO.'])assert.equal(isAdvice(s),true,s);
 });
+
+test('22.12 a vacation holds the summary and report mails, and not the backup',async()=>{
+  const {sendAllowedR}=await import('../server/mail.js');
+  const env0={k:process.env.RESEND_API_KEY,to:process.env.MAIL_TO}, f0=globalThis.fetch, sent=[];
+  globalThis.fetch=async(u,o)=>{if(String(u).includes('api.resend.com')){sent.push(JSON.parse(o.body));return new Response('{"id":"x"}',{status:200})} return f0(u,o)};
+  try{
+    const s=new Store(':memory:'), msg={subject:'test',text:'x',html:'<p>x</p>'}, day=n=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem'}).format(new Date(Date.now()+n*864e5));
+    process.env.RESEND_API_KEY='re_test'; process.env.MAIL_TO='owner@example.com';
+    s.setDoc('settings/main',{mail:{reports:true,backup:true},pulse:{vac:{from:day(-1),to:day(1)}}});
+    assert.deepEqual(await sendAllowedR(s,'reports',msg),{ok:false,result:'vacation'}); assert.equal(sent.length,0);
+    assert.equal(s.getDoc('system/mail').data.last.reports.result,'vacation','the page can say why');
+    assert.equal((await sendAllowedR(s,'morning',msg)).result,'off','a kind that is off stays "off"');
+    assert.equal((await sendAllowedR(s,'backup',msg)).ok,true,'the backup is not held'); assert.equal(sent.length,1);
+    s.setDoc('settings/main',{mail:{reports:true},pulse:{vac:{from:day(-9),to:day(-2)}}});
+    assert.equal((await sendAllowedR(s,'reports',msg)).ok,true,'after the vacation the mails are back'); assert.equal(sent.length,2);
+  }finally{globalThis.fetch=f0; for(const [k,v] of [['RESEND_API_KEY',env0.k],['MAIL_TO',env0.to]]){if(v==null)delete process.env[k]; else process.env[k]=v}}
+});
