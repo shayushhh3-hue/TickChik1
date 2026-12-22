@@ -1002,7 +1002,7 @@ test('the impact map: opened from an article and from an alert; the chain with a
     assert.ok(await pg.evaluate(()=>!document.getElementById('imView').hidden&&document.querySelectorAll('#imG [data-imn="h:NVDA"]').length===1));
     // צ׳יקו with the link's context: the facts he is given, the answer apart from the portfolio's
     await pg.evaluate(()=>window.__im.sel('ev:nvda-q3-report>c:NVDA')); await pg.waitForTimeout(150); seen.length=0;
-    await pg.click('#imP [data-chiko]'); await pg.waitForTimeout(500);
+    await pg.evaluate(()=>document.querySelector('#imP [data-chiko]').click());   /* 22.12: the button is hidden on the screen (the owner), its question still works */ await pg.waitForTimeout(500);
     const ch=await pg.evaluate(()=>({open:!document.getElementById('anaBox').hidden,foc:(document.querySelector('#anaSugg .ana-foc')||{}).textContent||'',qs:[...document.querySelectorAll('#anaSugg .sg')].map(b=>b.textContent)}));
     assert.ok(ch.open); assert.match(ch.foc,/שואל על: .*NVDA/); assert.ok(ch.qs.includes('מה ידוע בפועל ומה עדיין לא ודאי?'));
     await pg.click('#anaSugg .sg:has-text("מה ידוע בפועל")'); await pg.waitForFunction(()=>/על קשר במפת ההשפעה/.test(document.getElementById('anaOut').textContent)&&!/קורא את הפריט/.test(document.getElementById('anaOut').textContent),null,{timeout:15000});
@@ -2091,8 +2091,8 @@ test('the dollar cost of a holding: typed in "התיק שלי" on a phone, off f
 test('צ׳יקו is on no screen: no head in a band, no card on the home, nothing beside a figure; the menu opens his office',T,async t=>{
   if(skip())return t.skip('no browser');
   for(const W of [390,1280]){const {ctx,pg}=await open(W);
-    for(const p of ['overview','mix','mine','community','alerts']){await pg.evaluate(p=>{location.hash='#'+p},p); await pg.waitForTimeout(500);
-      assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#chatFab,#botTip,#stBub,[class^="ck-"],[class*=" ck-"]')].filter(e=>e.offsetParent&&!e.closest('#anaBox')).map(e=>e.id||e.className)),[],'nothing of his on '+p+' at '+W)}
+    for(const p of ['overview','mix','mine','community','alerts','risk','state','news','plan','journal','watch']){await pg.evaluate(p=>{location.hash='#'+p},p); await pg.waitForTimeout(500);
+      assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#chatFab,#botTip,#stBub,[class^="ck-"],[class*=" ck-"],.chiko,[data-chiko],.secask,#fitAsk,#anaSec')].filter(e=>e.offsetParent&&!e.closest('#anaBox,#tabsbar')).map(e=>e.id||e.className)),[],'nothing of his on '+p+' at '+W)}
     await pg.evaluate(()=>document.getElementById('tab_chiko').click()); await pg.waitForSelector('#anaBox:not([hidden]) .ck-fig'); await pg.click('#anaBox [data-ana="hide"]');
     assert.equal(await pg.evaluate(()=>document.getElementById('anaBox').hidden),true); assert.deepEqual(pg.errs,[]); await ctx.close()}
 });
@@ -4120,7 +4120,7 @@ test('17.11 a security\'s page in tabs on a phone (the owner: "the scroll feels 
       let r=await info(pg); if(process.env.NQ_DEBUG)console.log(JSON.stringify(r,null,1));
       assert.ok(r.on,'the tabs are a phone\'s'); assert.equal(r.cur,'ov'); assert.match(r.first,/\bstabs\b/,'above the name'); assert.equal(r.role,'tablist');
       assert.deepEqual(r.tabs,['סקירה!','החברה','דוח*','אנליסטים','חדשות*'],'the five tabs; a dot on the report of this week and on today\'s news');
-      assert.deepEqual(r.v,{top:true,px:true,chart:true,trade:true,abx:false,rep:false,an:false,nq:false,ask:true,pxal:false},'the overview: the chart and the trade buttons; the other tabs\' cards are not drawn');
+      assert.deepEqual(r.v,{top:true,px:true,chart:true,trade:true,abx:false,rep:false,an:false,nq:false,ask:false,pxal:false},'the overview: the chart and the trade buttons; the other tabs\' cards are not drawn');
       assert.equal(r.rows.length,3); assert.match(r.rows[0],/^rp\|הדוח האחרון · לפני 5 ימים חדש\|החברה הרוויחה יותר ממה שציפו ממנה/); assert.match(r.rows[1],/^nw\|מה קרה לאחרונה חדש\|(דבר אחד קרה|שני דברים קרו|שלושה דברים קרו)/); assert.equal(r.rows[2],'an|מה האנליסטים חושבים|13 מתוך 32 אנליסטים ממליצים לקנות','a sentence per tab, the card\'s own');
       assert.match(r.hold,/^האחזקה שלך ?₪[\d,]+ · (ברווח|בהפסד) של [\d.]+%/,'the holding in one row: '+r.hold); assert.ok(r.h<2.3*r.vh,'the overview is about two screens, not five: '+r.h); assert.ok(r.ox,'nothing sideways');
       // a tab is a screen of its own, under the name and the price, from its top; its dot goes
