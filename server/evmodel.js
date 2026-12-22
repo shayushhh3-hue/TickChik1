@@ -352,7 +352,7 @@ export function estTest(L,{minN=30,groups=EST_G}={}){
 // small). That is the choice of companies, known only today, not a forecast
 // shortcut: plain Newton steps on the server's own thread (about a second per 40,000 rows); move to a worker if the rows
 // pass a few hundred thousand
-const clip=(v,a)=>Math.max(-a,Math.min(a,v)), TRAIN_V=4;
+const clip=(v,a)=>Math.max(-a,Math.min(a,v)), TRAIN_V=5;
 // the fit: Newton steps with the curvature at its bound (a quarter of X'X: exact where the chances are near a half, as
 // here), so X'X is built once and each step is one pass over the rows
 function logitFit(X,y,l2){const n=X.length, k=X[0].length, w=new Float64Array(k), A0=Array.from({length:k},()=>new Float64Array(k));
@@ -389,9 +389,9 @@ export function dirTrain(rows,{H=[1,5,20],blocks=6,start=0.4,minFit=300,minF=20,
     const i0=Math.floor(L.length*start), T=[]; let from=null;
     for(let b=0;b<blocks;b++){const a=L[i0+Math.floor((L.length-i0)*b/blocks)].d, z=b+1<blocks?L[i0+Math.floor((L.length-i0)*(b+1)/blocks)].d:'9'; if(z<=a)continue;
       const cutT=dayBack(a,gap), Tr=L.filter(r=>r.d<cutT), Bk=L.filter(r=>r.d>=a&&r.d<z); adj(Tr,Tr.concat(Bk)); const m=learn(Tr); if(!m)continue; if(!from)from=a;
-      for(const r of Bk){const s=sayV(m,r.v); T.push({d:r.d,ok:(r.t>0)===s.up?1:0,up:s.up,conf:s.conf,show:s.show,rose:r.t>0})}}
+      for(const r of Bk){const s=sayV(m,r.v); T.push({d:r.d,ok:(r.t>0)===s.up?1:0,up:s.up,conf:s.conf,show:s.show,rose:r.t>0,cut:!s.show&&m.c!=null&&s.conf>=m.c})}}
     if(!T.length)continue; const S=T.filter(t=>t.show), upAll=Math.round(T.filter(t=>t.rose).length/T.length*100), bar=Math.max(50,upAll,100-upAll), st=X=>rate(X.map(t=>t.ok),X.map(t=>t.d));
-    const shown={...st(S),of:T.length,cover:Math.round(S.length/T.length*100),...(S.length?{up:Math.round(S.filter(t=>t.up).length/S.length*100)}:{})};
+    const shown={...st(S),of:T.length,cover:Math.round(S.length/T.length*100),...(S.length?{up:Math.round(S.filter(t=>t.up).length/S.length*100)}:{}),...(C=>C.length?{cut:C.length,cutHit:st(C).hit}:{})(T.filter(t=>t.cut))};
     out.h[h]={n:L.length,from,to:T[T.length-1].d,all:st(T),shown,bar,pass:shown.n>=100&&shown.lo>bar,
       curve:CONF.map(c=>{const X=T.filter(t=>t.conf>=c); return {c:Math.round(c*100),...st(X)}}).filter(o=>o.n>=minShow),
       cal:[[0.5,0.55],[0.55,0.6],[0.6,0.65],[0.65,1.01]].map(([a,z])=>{const X=T.filter(t=>t.conf>=a&&t.conf<z); return {said:X.length?Math.round(X.reduce((s,t)=>s+t.conf,0)/X.length*100):null,was:st(X).hit,n:X.length}}).filter(o=>o.n>=minShow),
