@@ -19800,7 +19800,7 @@ function chRowH(x,r,o={}){const S=chFromX(x,{...r,at:o.at}), tag=r.p?`<span clas
 // an alert: how it may touch each holding it names, and the holdings reached through their sector only
 function plHowH(a,o={}){if(!a||a.kind==='mkt')return ''; let m=null; try{m=mAllNow()}catch(e){} const P=new Map(((m&&m.pos)||[]).map(p=>[p.sym,p]));
   if(a.rules){const p=nxPendH((a.arts||[]).map(z=>z.id)); return p?`<div class="pl-how"><b class="pl-howh">איך זה עשוי להשפיע</b>${p}</div>`:''}
-  const x={he:a.title,what:a.what,fac:a.fac||[],secx:a.secx||[],pat:a.pat||null};
+  const x={he:a.title,what:a.what,fac:a.fac||[],secx:a.secx||[]};   // no pattern here: the alert's card says the size once, in its own line
   const R=(a.holds||[]).map(h=>({sym:h.sym,how:h.link==='direct'?'direct':h.how||'sector',dir:IX_DW[h.dir]?h.dir:'unclear',why:h.why||'',via:h.via||null,p:P.get(h.sym)||null}));
   const ex=[]; for(const s2 of (a.secs||[]))for(const k of (s2.syms||[]).slice(0,3))if(!R.some(r=>r.sym===k)&&!ex.some(r=>r.sym===k)){const sx=(a.secx||[]).find(z=>z.g===s2.g); ex.push({sym:k,how:'sector',g:s2.g,dir:sx&&IX_DW[sx.dir]?sx.dir:'unclear',p:P.get(k)||null,expo:true})}
   if(!R.length&&!ex.length)return a.usd!=null?`<div class="pl-how"><b class="pl-howh">איך זה עשוי להשפיע?</b><p class="nwi-h">דרך שער הדולר: ${pct(a.usd,0)} מהתיק בדולרים.</p></div>`:'';
