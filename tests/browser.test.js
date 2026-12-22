@@ -6185,7 +6185,7 @@ test('21.12 the community mockup: the feed with its morning card, questions, roo
     cut:[...document.querySelectorAll('#cmuBox b,#cmuBox h3,#cmuBox small,#cmuBox dd')].filter(e=>e.offsetParent&&e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflow!=='visible').map(e=>e.textContent.slice(0,30))})); assert.deepEqual(bad,{wide:0,small:[],cut:[]},w); const T=await txt(pg); assert.ok(!/Infinity|NaN|undefined|null|עוקבים: \d|\d+ עוקבים/.test(T),w+': '+T.slice(0,300))};
   // ---- empty: a new account with nothing (no portfolio, no profile, no community) ----
   for(const W of [390,1280]){const {ctx,pg}=await open(W,{who:'nw'});
-    try{await go(pg,'','#cmuBox .cmu-mo'); let T=await txt(pg); assert.ok(/בוקר טוב, מה השתנה בתיק\?/.test(T)&&/כשיהיו ניירות בתיק/.test(T)&&/\+ תזה חדשה/.test(T)&&/פולימרקט/.test(T)&&/שיח אישי/.test(T)&&/תתי־קהילות וחדרים צדדיים/.test(T),T.slice(0,300));
+    try{await go(pg,'','#cmuBox .cmu-mo'); let T=await txt(pg); assert.ok(/בוקר טוב, מה השתנה בתיק\?/.test(T)&&/כשיהיו ניירות בתיק/.test(T)&&/\+ תזה חדשה/.test(T)&&/פולימרקט/.test(T)&&/שיח אישי/.test(T)&&/התיק שלך, בעיניים של משקיעים אחרים/.test(T),T.slice(0,300));
       assert.deepEqual(await pg.$$eval('#cmuBox .cmu-nav button',L=>L.map(b=>b.textContent.trim())),['פיד','פולימרקט','חדרים','שיח אישי','סגירת תזה','פרופיל','שקט'],'the seven tabs, in the order of the owner\'s fix list');
       assert.deepEqual(await pg.$$eval('#cmuBox .rt-tabs button',L=>L.map(b=>b.textContent.trim())),['האחזקות שלי','במעקב שלי','תזות חמות']);
       assert.equal(await pg.$eval('#cmuBox .cmu-nav',n=>new Set([...n.children].map(b=>Math.round(b.getBoundingClientRect().top))).size),1,'the screens\' buttons in one row, not 5+2');
@@ -6228,7 +6228,7 @@ test('21.12 the community mockup: the feed with its morning card, questions, roo
   try{for(const W of [390,1280]){const {ctx,pg}=await open(W), dev=W<600?'phone':'desk';
     try{// 1. the feed: the morning card on top, follow on every card, the disclaimer under each thesis, the new-thesis button at the bottom
       await go(pg,'','#cmuBox article.cmu-c'); await pg.click('#cmuT_hot'); await pg.waitForSelector('#cmuT_hot[aria-selected="true"]'); await pg.waitForFunction(()=>/לא לפי מספר עוקבים/.test(document.getElementById('cmuBox').innerText)); let T=await txt(pg);
-      for(const w of ['בוקר טוב, מה השתנה בתיק?','האחזקות שלי','Dana_V','Hit Rate העונה 60% (3 מתוך 5)','עוקב','ביטחון 65%','+ תזה חדשה','לא לפי מספר עוקבים','דעה אישית בלבד, לא ייעוץ השקעות'])assert.ok(T.includes(w),w+' in feed: '+T.slice(0,500));
+      for(const w of ['בוקר טוב דנה, מה השתנה בתיק?','האחזקות שלי','Dana_V','Hit Rate העונה 60% (3 מתוך 5)','עוקב','ביטחון 65%','+ תזה חדשה','לא לפי מספר עוקבים','דעה אישית בלבד, לא ייעוץ השקעות'])assert.ok(T.includes(w),w+' in feed: '+T.slice(0,500));
       assert.ok(await pg.$$eval('#cmuList article.cmu-c',L=>L.every(a=>a.querySelector('.cmu-dis'))),'the disclaimer under each thesis'); await clean(pg,'feed '+W); await shot(pg,`feed-${dev}`);
       // 2. the questions: made from the indices' series; a side, then a confidence, then locked
       await go(pg,'qs','#cmuBox article.cmu-q'); T=await txt(pg); assert.ok(/שאלות פולימרקט/.test(T)&&/האם S&P 500 ייסגר/.test(T)&&/מקור ההכרעה/.test(T)&&/יוצג משלושה מצביעים/.test(T)&&!/צריך לצדוק ב-70% מהמקרים/.test(T)&&/מה זה ציון כיול: בפרופיל/.test(T)&&/תוצאות/.test(T),T.slice(0,400));   // the calibration's explanation in the profile only (the owner's fix list) await clean(pg,'questions '+W);
