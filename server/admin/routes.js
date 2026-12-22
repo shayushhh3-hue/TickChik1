@@ -6,6 +6,7 @@ import zlib from 'node:zlib';
 import {PERMS,PERM_HE,permsOf,can,need,setPerms,resetPerms,audit,auditList,auditVerify,authSince,setStatus,PORTFOLIO_ACCESS} from './core.js';
 import {executive,usersList,product,aiCost,aiPrices,aiPricesOwn,rangeOf,K_ANON} from './metrics.js';
 import {bump} from './counter.js';
+import {sendMailR, esc as mesc} from '../mail.js';
 import {healthCheck} from '../health.js';
 import {createHash} from 'node:crypto';
 import {newsOps,aiOps,aiQuality,systemOps,incidents,incidentUpdate,security,checkIncidents,opsSchema} from './ops.js';
@@ -156,7 +157,9 @@ export function adminRoutes(app,{store,pageFile,adminFile,setRole,mayTouch=(a)=>
   const signed=(req,res,next)=>req.user?next():res.status(401).json({error:{code:'not_granted',message:'not signed in'}});
   const UERR={short:'כתוב נושא ותיאור קצר.',rate:'נשלחו כבר כמה פניות בשעה האחרונה. אפשר להוסיף לפנייה קיימת.',not_found:'הפנייה לא נמצאה.'};
   app.post('/api/support',signed,(req,res)=>{try{const t=ticketCreate(store,req.user,req.body||{},{ua:req.headers['user-agent']});
-      bump('tickets',t.type,1); tell(staffIds('edit').filter(id=>id!==req.user.id),{title:'פנייה חדשה: '+({bug:'תקלה',idea:'הצעה',request:'בקשה',question:'שאלה'}[t.type]),body:t.subject.slice(0,120),url:'/admin#ticket/'+t.id,tag:'mc-ticket'});
+      bump('tickets',t.type,1); const kind={bug:'תקלה',idea:'הצעה',request:'בקשה',question:'שאלה'}[t.type]; tell(staffIds('edit').filter(id=>id!==req.user.id),{title:'פנייה חדשה: '+kind,body:t.subject.slice(0,120),url:'/admin#ticket/'+t.id,tag:'mc-ticket'});
+      // 22.12 (round 2, U-22, GRO2-02): a mail to the owner too, as for a sign-up: without a registered phone a ticket waited for the next visit to the management
+      if(req.user.role!=='owner')sendMailR({subject:`תיק צ׳יק – פנייה חדשה (${kind})`,text:`${req.user.email} פתח פנייה: ${t.subject}\nלקריאה ולתשובה: מרכז הניהול ← פניות.`,html:`<p dir="rtl"><b>${mesc(req.user.email)}</b> פתח פנייה (${kind}): ${mesc(t.subject)}</p><p dir="rtl">לקריאה ולתשובה: מרכז הניהול ← פניות.</p>`}).catch(()=>{});
       res.json({ok:true,id:t.id})}catch(e){res.status(e.message==='rate'?429:400).json({error:{code:e.message,message:UERR[e.message]||e.message}})}});
   app.get('/api/support',signed,(req,res)=>res.json({items:ticketsOfUser(store,req.user.id)}));
   app.get('/api/support/:id',signed,(req,res)=>{const t=ticketUserView(store,req.user,req.params.id); t?res.json(t):res.status(404).json({error:{code:'not_found',message:UERR.not_found}})});

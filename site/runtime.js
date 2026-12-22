@@ -199,7 +199,7 @@ function showGate(kind,x={}){
     return;
   }
   if(kind==='register'){
-    el.innerHTML=`${art}<div class="card">${head}<p class="sub">הרשמה עם קוד הזמנה מבעל הדף</p><form id="tcReg" novalidate>
+    el.innerHTML=`${art}<div class="card">${head}<p class="sub">הרשמה עם קוד הזמנה מבעל הדף</p><p class="sub">תיק צ׳יק מרכז במקום אחד את ההשקעות שלך מכמה בתי השקעות: כמה הכול שווה, ממה הוא מורכב ומה השתנה. זה פיילוט סגור וחינמי של עד 20 איש.</p><form id="tcReg" novalidate>
       <label for="tcEmail">מייל</label><input id="tcEmail" type="email" autocomplete="username" required value="${esc(x.email||'')}">
       <label for="tcPass">סיסמה (8 תווים לפחות)</label><input id="tcPass" type="password" autocomplete="new-password" minlength="8" required>
       <label for="tcPass2">הסיסמה שוב</label><input id="tcPass2" type="password" autocomplete="new-password" minlength="8" required>

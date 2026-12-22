@@ -1605,6 +1605,8 @@ td .lg.s{margin-inline-end:6px} .wt .lg.s{align-self:center}
 
 /* v122: the profile dialog, the deposit-day banner and the translation pill */
 .pscrim{position:fixed;inset:0;z-index:57;background:rgb(27 42 60 / .38)}
+/* 22.12 (round 2, U-22, PSY2-04): the first time, three questions (a first name, how to address, the level); the rest in "הפרופיל שלי" */
+#profDlg.pf-first :is(.pf-more,.prof-more,label[for=pfLast],label[for=pfEmail],label[for=pfPhone]){display:none!important}
 .profdlg{position:fixed;z-index:58;inset-inline:0;top:50%;transform:translateY(-50%);margin-inline:auto;width:min(560px,calc(100% - 32px));max-height:calc(100dvh - 40px);display:flex;flex-direction:column;background:var(--surface);border-radius:14px;box-shadow:0 18px 48px rgb(11 18 32 / .28);overflow:hidden}
 .prof-h{display:flex;align-items:flex-start;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 14px;background:var(--blue);color:#fff}
 .prof-h .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
@@ -7185,27 +7187,27 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
         </div>
         <p class="note">הגיל, המצב המשפחתי, מספר הילדים, התעסוקה והמדינה עוברים לצ׳יקו, כדי שיקשר את ההסברים למטרה ולאופק שלך. תאריך הלידה עצמו והעיר לא עוברים לשום מקום. שום פרט מאלה לא משנה את הדירוג, וזו לא המלצה.</p>
       </fieldset>
-      <label for="pfLang">באיזו שפה להציג את הדף<select id="pfLang" translate="no"></select></label>
-      <p class="note">בכל שפה חוץ מעברית הדף מתורגם אוטומטית, והתרגום נשמר כדי שלא יתורגם שוב. מספרים וסכומים לא עוברים תרגום. הדוחות להורדה נשארים בעברית.</p>
-      <fieldset class="risk3"><legend>איזה משקיע אתה?</legend>
+      <label for="pfLang" class="pf-more">באיזו שפה להציג את הדף<select id="pfLang" translate="no"></select></label>
+      <p class="note pf-more">בכל שפה חוץ מעברית הדף מתורגם אוטומטית, והתרגום נשמר כדי שלא יתורגם שוב. מספרים וסכומים לא עוברים תרגום. הדוחות להורדה נשארים בעברית.</p>
+      <fieldset class="risk3 pf-more"><legend>איזה משקיע אתה?</legend>
         <label class="rk"><input type="radio" name="pfRisk" value="safe"><b>אוהב ללכת על בטוח</b><span>פחות תנודות, גם במחיר של צמיחה איטית יותר.</span></label>
         <label class="rk"><input type="radio" name="pfRisk" value="mid"><b>באמצע</b><span>איזון בין יציבות לצמיחה.</span></label>
         <label class="rk"><input type="radio" name="pfRisk" value="risk"><b>אוהב סיכון</b><span>מוכן לתנודות חדות בשביל סיכוי לצמיחה מהירה.</span></label>
       </fieldset>
-      <p class="note">התשובה קובעת את המשקלות בדירוג "מה מתאים לתיק" ובמניות במעקב. זה דירוג התאמה, לא המלצה לקנות.</p>
+      <p class="note pf-more">התשובה קובעת את המשקלות בדירוג "מה מתאים לתיק" ובמניות במעקב. זה דירוג התאמה, לא המלצה לקנות.</p>
       <fieldset class="risk3"><legend>כמה אתה מכיר את שוק ההון?</legend>
         <label class="rk"><input type="radio" name="pfLevel" value="new"><b>מתחיל</b><span>משפטים פשוטים, וכל מונח מוסבר במילים פשוטות.</span></label>
         <label class="rk"><input type="radio" name="pfLevel" value="mid"><b>מכיר את היסודות</b><span>תשואות, הקצאה וחשיפות, בלי להסביר את היסודות בכל פעם.</span></label>
         <label class="rk"><input type="radio" name="pfLevel" value="pro"><b>מנוסה</b><span>תמציתי, וגם איך כל מספר מחושב, ההנחות והמגבלות.</span></label>
       </fieldset>
       <p class="note">לפי זה צ׳יקו מתאים את עומק ההסברים. בלי בחירה: "מכיר את היסודות". הרמה לא נקבעת לפי גודל התיק, ואפשר לשנות אותה גם בשיחה עם צ׳יקו.</p>
-      <div class="prof-g">
+      <div class="prof-g pf-more">
         <label for="pfPurpose"><span>בשביל מה אתה משקיע? <span class="opt">(לא חובה)</span></span><select id="pfPurpose"><option value="">לא צוין</option><option value="home">דירה</option><option value="pension">פנסיה וטווח ארוך</option><option value="save">חיסכון כללי</option><option value="kids">ילדים ולימודים</option><option value="income">הכנסה שוטפת</option><option value="other">אחר</option></select></label>
         <label for="pfYears">אופק ההשקעה (שנים)<input type="number" id="pfYears" min="1" max="40" step="1" inputmode="numeric"></label>
       </div>
-      <p class="note">האופק משמש גם בחישוב היעד ובתרחישים. צ׳יקו מקשר את המצב של התיק למטרה ולאופק, בלי להמליץ.</p>
-      <label for="pfDep">באיזה יום בחודש אתה מפקיד<select id="pfDep"></select></label>
-      <p class="note" id="pfDepNote"></p>
+      <p class="note pf-more">האופק משמש גם בחישוב היעד ובתרחישים. צ׳יקו מקשר את המצב של התיק למטרה ולאופק, בלי להמליץ.</p>
+      <label for="pfDep" class="pf-more">באיזה יום בחודש אתה מפקיד<select id="pfDep"></select></label>
+      <p class="note pf-more" id="pfDepNote"></p>
       <p class="note">הפרטים נשמרים רק בחשבון שלך ואף משתמש אחר לא רואה אותם.<span id="pfContactNote"> המייל והטלפון לא חובה: הדף לא שולח אליהם הודעות ולא מעביר אותם לצ׳יקו. אפשר למחוק אותם כאן.</span></p>
     </form>
     <div class="prof-f"><p class="perr" id="pfErr" role="alert"></p><button type="button" class="btn" data-prof="later" id="pfLater">אחר כך</button><button type="submit" form="profForm" class="btn pri">שמירה</button></div>
@@ -16093,6 +16095,7 @@ function profOpen(src){
   $('pfDep').innerHTML=depOpts(+S.depDay||0);
   $('pfErr').textContent=''; for(const x of d.querySelectorAll('[aria-invalid]'))x.removeAttribute('aria-invalid');
   $('hProfDlg').textContent=S.profile?'הפרופיל שלי':'נעים להכיר';
+  {const first=!S.profile; d.classList.toggle('pf-first',first); const ld=$('profLead'); if(ld){if(ld.dataset.full==null)ld.dataset.full=ld.textContent; ld.textContent=first?'שלוש שאלות קצרות, כדי שצ׳יקו ידבר אליך נכון. את השאר אפשר להוסיף מתי שתרצה בהגדרות, תחת "הפרופיל שלי".':ld.dataset.full}}
   $('pfLater').textContent=S.profile?'ביטול':'אחר כך';
   $('pfDepNote').textContent='ביום הזה תופיע בדף תזכורת להפקדה'+(!LOCAL&&(OWNER||!!window.__tc)?', וגם בסיכום הבוקר במייל, אם הפעלת אותו':'')+'.';
   d.hidden=false; $('profScrim').hidden=false; document.body.classList.add('prof-open');
@@ -16122,12 +16125,14 @@ function profSave(){
   S.profile={first:f,last:l,email:em,phone:ph,lang:I18N_OK(lang)?lang:'he',gender:gn==='f'?'f':gn==='m'?'m':'',risk:RISK[rk]?rk:'',level:LEVEL[lv]?lv:'',purpose:PURPOSE[pu]?pu:'',
     birth:bd&&bdOk?bd:'',country:COUNTRIES.includes(ct)||ct==='XX'?ct:'',city,fam:FAM[fam]?fam:'',kids:kn,job:JOB[job]?job:'',at:(S.profile&&S.profile.at)||new Date().toISOString(),updatedAt:new Date().toISOString()};
   if(f)S.name=f; S.depDay=(dep>=1&&dep<=28)||dep===DEP_LAST?dep:0; if(yrs>=1&&yrs<=40)S.years=yrs;
+  const wasFirst=d.classList.contains('pf-first');
   changed(); profClose(); i18nSync(); try{fillInputs()}catch(e){}
-  offerUndo(RISK[rk]?'הפרופיל נשמר':'הפרופיל נשמר. "איזה משקיע אתה" עוד לא נבחר, אז הדירוג מתייחס אליך כ"באמצע"',()=>{S=mergeSettings(JSON.parse(before));fillInputs();changed();i18nSync()})}
+  offerUndo(wasFirst?'נשמר. את שאר הפרטים אפשר להוסיף בהגדרות, תחת "הפרופיל שלי".':RISK[rk]?'הפרופיל נשמר':'הפרופיל נשמר. "איזה משקיע אתה" עוד לא נבחר, אז הדירוג מתייחס אליך כ"באמצע"',()=>{S=mergeSettings(JSON.parse(before));fillInputs();changed();i18nSync()})}
 // shown once by itself to a viewer who has a portfolio but no profile yet, unless they chose "אחר כך" in the last two weeks
 function profMaybe(){
   if(!SETK||!canWrite||S.profile||!MYID)return; const d=$('profDlg'); if(!d||!d.hidden)return;
   if(!P||!((P.positions||[]).length||(P.cash||[]).length))return;   // a new user adds the portfolio first; the questions come after
+  if(!Q||!Q.prices||!Object.keys(Q.prices).length)return;   // 22.12 (round 2, U-22, PSY2-04): and after a first price, so the value is seen before any question
   {const t=$('botTip'); if(t&&!t.hidden){setTimeout(()=>{try{profMaybe()}catch(e){}},9000);return}}   // one thing at a time
   {const a=$('anaBox'); if(a&&!a.hidden)return}
   try{const t=localStorage.getItem('tr_prof_later'); if(t&&Date.now()-new Date(t).getTime()<14*864e5)return}catch(e){}

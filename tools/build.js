@@ -69,10 +69,11 @@ export function buildSite(root){
 #tcAcctMenu .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e11d48;margin-inline-start:6px;vertical-align:middle} #tcAcctMenu .dot[hidden]{display:none}
 #tcAcctBtn .dot{position:absolute;top:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:#e11d48;border:2px solid #fff} #tcAcctBtn{position:relative}
 #tcNotes{position:sticky;top:0;z-index:60;display:flex;flex-direction:column;gap:0;font-family:Heebo,Arial,sans-serif}
-#tcNotes .n{display:flex;gap:10px;align-items:flex-start;padding:9px 14px;background:#EDE7FE;color:#2a1b5c;font-size:14px;line-height:1.5;border-bottom:1px solid rgb(0 0 0 / .06)}
-#tcNotes .n.warn{background:#FDF0DC;color:#5b3a06} #tcNotes .n.critical{background:#FDE4EA;color:#6b0f24}
-#tcNotes .n div{flex:1;min-width:0} #tcNotes .n b{margin-inline-end:6px} #tcNotes .n button{border:0;background:none;font-size:20px;line-height:1;cursor:pointer;color:inherit;padding:0 4px;min-width:32px;min-height:32px}
-html[data-theme="dark"] #tcNotes .n{background:#2A2040;color:#EDE7FE} html[data-theme="dark"] #tcNotes .n.warn{background:#2b2210;color:#fde68a} html[data-theme="dark"] #tcNotes .n.critical{background:#2e1220;color:#fecdd3}
+#tcNotes .nt{display:flex;gap:10px;align-items:flex-start;padding:9px 14px;background:#EDE7FE;color:#2a1b5c;font-size:14px;line-height:1.5;border-bottom:1px solid rgb(0 0 0 / .06)}
+#tcNotes .nt.warn{background:#FDF0DC;color:#5b3a06} #tcNotes .nt.critical{background:#FDE4EA;color:#6b0f24}
+#tcNotes .nt div{flex:1;min-width:0} #tcNotes .nt b{margin-inline-end:6px} #tcNotes .nt button{border:0;background:none;font-size:20px;line-height:1;cursor:pointer;color:inherit;padding:0 4px;min-width:32px;min-height:32px}
+#botbar .rdot{position:absolute;top:6px;inset-inline-start:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:#C81E1E;box-shadow:0 0 0 2px #fff;font-size:0;line-height:0;overflow:hidden}
+html[data-theme="dark"] #tcNotes .nt{background:#2A2040;color:#EDE7FE} html[data-theme="dark"] #tcNotes .nt.warn{background:#2b2210;color:#fde68a} html[data-theme="dark"] #tcNotes .nt.critical{background:#2e1220;color:#fecdd3}
 #tcAcctMenu .who{font-size:12.5px;color:#657587;padding:8px 10px;border-bottom:1px solid #eef1f4;margin-bottom:4px;direction:ltr;text-align:right;word-break:break-all}
 #tcAcctMenu a,#tcAcctMenu button{display:block;text-align:start;padding:9px 10px;border-radius:8px;font:inherit;font-size:14px;color:#1b2a3c;text-decoration:none;background:none;border:0;cursor:pointer}
 #tcAcctMenu a:hover,#tcAcctMenu button:hover{background:#f1f5f9}
@@ -90,11 +91,13 @@ html[data-theme="dark"] #tcAcctMenu a,html[data-theme="dark"] #tcAcctMenu button
     var dis=[]; try{dis=JSON.parse(localStorage.getItem('tr_cnt_dis')||'[]')}catch(e){}
     var L=(d.items||[]).filter(function(c){return (c.kind==='banner'||c.kind==='maintenance'||c.kind==='announcement')&&dis.indexOf(c.id)<0});
     if(L.length){var box=document.getElementById('tcNotes'); if(!box){box=document.createElement('div'); box.id='tcNotes'; box.setAttribute('role','region'); box.setAttribute('aria-label','הודעות מהאתר'); document.body.insertBefore(box,document.body.firstChild)}
-      box.innerHTML=''; L.forEach(function(c){var n=document.createElement('div'); n.className='n '+(c.level==='critical'?'critical':(c.level==='warn'||c.kind==='maintenance')?'warn':''); n.setAttribute('data-cnt',c.id);
+      box.innerHTML=''; L.forEach(function(c){var n=document.createElement('div'); n.className='nt '+(c.level==='critical'?'critical':(c.level==='warn'||c.kind==='maintenance')?'warn':''); n.setAttribute('data-cnt',c.id);
         var t=document.createElement('div'), b=document.createElement('b'); b.textContent=c.title; t.appendChild(b); if(c.body){t.appendChild(document.createTextNode(c.body.length>220?c.body.slice(0,220)+'…':c.body))}
         var x=document.createElement('button'); x.type='button'; x.setAttribute('aria-label','לסגור את ההודעה'); x.textContent='×'; x.onclick=function(){dis.push(c.id); try{localStorage.setItem('tr_cnt_dis',JSON.stringify(dis.slice(-200)))}catch(e){} n.remove()};
         n.appendChild(t); n.appendChild(x); box.appendChild(n)})}
     var dot=document.querySelector('#tcHelp .dot'); if(dot)dot.hidden=!d.unread;
+    // 22.12 (round 2, U-22, GRO2-02): the account button left the home on 20.12 with its dot: an answer marks "תפריט" too, apart from "מה חדש"
+    var mb=document.querySelector('#botbar [data-bb="more"]'); if(mb&&d.unread&&!mb.querySelector('.rdot')){var rd=document.createElement('span'); rd.className='rdot'; rd.textContent='יש תשובה לפנייה שלך'; mb.appendChild(rd)}
     var btn=document.getElementById('tcAcctBtn'); if(btn&&d.unread&&!btn.querySelector('.dot')){var s=document.createElement('span'); s.className='dot'; s.setAttribute('aria-label','יש תשובה לפנייה שלך'); btn.appendChild(s)}}).catch(function(){})}
   show();
   document.addEventListener('click',function(e){var m=document.getElementById('tcAcctMenu'),b=document.getElementById('tcAcctBtn'); if(!m)return;
