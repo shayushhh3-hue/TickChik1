@@ -1345,3 +1345,16 @@ test('22.12 the stamp beside the portfolio\'s value: updating, then how long ago
   const old=at(26*60); assert.match(S.updStamp(old,false),/^עודכן ב-\d{1,2}\.\d{1,2}(\.\d\d)? \d\d:\d\d$/,'another day carries its date'); assert.ok(S.updStamp(old,false).endsWith(hh(old)));
   assert.equal(S.updStamp('',false),'','no time, no stamp');
 });
+
+test('22.12 the personal chat: a day opens with its name, a picture opens each run of one writer, and what is added follows what was drawn',()=>{
+  const S=load(['esc','hm','dmy','cmuAv','cmuDay','cmuDmList'],{CMU:{me:{handle:'Shay'}},cmuNm:h=>h}), u={handle:'Ori'}, now=Date.now(), at=h=>new Date(now-h*36e5).toISOString();
+  const noon=new Date(); noon.setHours(12,0,0,0); const t=(d,m)=>new Date(+noon-d*864e5+m*6e4).toISOString(), count=(h,re)=>(h.match(re)||[]).length;
+  const M=[{id:'m1',text:'one',at:t(1,0),mine:true},{id:'m2',text:'two',at:t(1,1),mine:true},{id:'m3',text:'<b>three</b>',at:t(0,0),mine:false},{id:'m4',text:'four',at:t(0,1),mine:false}], h=S.cmuDmList(M,u);
+  assert.deepEqual([...h.matchAll(/<li class="d"><h3>([^<]+)</g)].map(x=>x[1]),['אתמול','היום'],'each day once, by its name');
+  assert.deepEqual([...h.matchAll(/<li class="((?:me|them)[^"]*)"/g)].map(x=>x[1]),['me f','me','them f','them'],'the first of a run is marked');
+  assert.equal(count(h,/class="cmu-av /g),2,'one picture a run, for both sides'); assert.equal(count(h,/data-cmdo="repm:/g),2,'reporting only on the other side\'s messages');
+  assert.ok(h.includes('&lt;b&gt;three&lt;/b&gt;')&&!h.includes('<b>three'),'a message is text, never markup'); assert.ok(h.includes('<span class="vh">אני: </span>')&&h.includes('<span class="vh">Ori: </span>'),'the writer in words on every message');
+  const more=S.cmuDmList([{id:'m5',text:'five',at:t(0,2),mine:false}],u,M[3]); assert.ok(!more.includes('class="d"')&&!more.includes('cmu-av')&&more.includes('<li class="them">'),'added to the same run: no day and no picture again');
+  const mine=S.cmuDmList([{id:'m6',text:'six',at:t(0,3),mine:true}],u,M[3]); assert.ok(mine.includes('<li class="me f">')&&mine.includes('cmu-av')&&!mine.includes('class="d"'),'the other writer opens a new run');
+  assert.equal(S.cmuDay(t(5,0)),S.dmy(t(5,0)),'an older day by its date');
+});
