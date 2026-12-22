@@ -11628,6 +11628,13 @@ function exposures(m,P,Q,secOf){
     if(known.length){const dir={}; for(const p of pos)if(!isFund(p))dir[p.sym]=(dir[p.sym]||0)+p.val;
       const all=[...new Set([...Object.keys(dir),...Object.keys(via)])].map(k=>({sym:k,direct:W(dir[k]||0),via:W(via[k]||0)})).map(x=>({...x,total:x.direct+x.via})).sort((a,b)=>b.total-a.total);
       out.look={funds:known,unknown:unk,double:all.filter(x=>x.direct>0&&x.via>=0.1),top:all.slice(0,8),note:'לפי 25 ההחזקות הגדולות של כל קרן (רוב המשקל בקרן מדד); השאר לא נספר'};
+      // 22.12 (Ori's seven ideas, 2): two held funds that hold the same companies: the part of each that sits in the same
+      // companies (the smaller weight of each shared one, summed). By the 25 largest of each, so it is "at least"; two funds
+      // read through the same fund follow one index. Under 5% is not a finding
+      {const pairs=[]; for(let i=0;i<known.length;i++)for(let j=i+1;j<known.length;j++){const a=known[i], b=known[j], A=new Map(EB[a.sym].top), same=a.etf===b.etf;
+          const com=EB[b.sym].top.filter(([k])=>A.has(k)).map(([k,w])=>[k,Math.min(+w||0,+A.get(k)||0)]).sort((x,y)=>y[1]-x[1]), ov=com.reduce((t,x)=>t+x[1],0);
+          if(same||ov>=5)pairs.push({a:a.sym,b:b.sym,same,ov,top:com.slice(0,3).map(x=>x[0]),w:a.w+b.w})}
+        out.look.pairs=pairs.sort((x,y)=>(y.same-x.same)||y.ov-x.ov)}
       out.overlap={status:'known',double:out.look.double,unknown:unk,text:out.look.double.length?`${out.look.double.length===1?'מניה אחת':out.look.double.length+' מניות'} מוחזקות גם ישירות וגם דרך קרנות`:'אין מניה שמוחזקת גם ישירות וגם דרך הקרנות שהרכבן ידוע'}}}
   return out;
 }
@@ -19821,6 +19828,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!LADADD||!(e.target
 function etfLookH(E){const L=E.look; if(!L)return ''; const rows=(L.double.length?L.double:L.top.slice(0,5)).slice(0,8);
   return `<div class="xr-look"><h3>חשיפה כוללת, כולל מה שבתוך הקרנות</h3><p class="nm">${esc(E.overlap.text)}. ${esc(L.note)}.</p>
     <div class="tw"><table class="mini"><thead><tr><th>חברה</th><th>ישירות</th><th>דרך קרנות</th><th>סה״כ</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(lab(x.sym))}</td><td class="num">${x.direct?pct(x.direct,1):'—'}</td><td class="num">${x.via?pct(x.via,1):'—'}</td><td class="num"><b>${pct(x.total,1)}</b></td></tr>`).join('')}</tbody></table></div>
+    ${L.pairs&&L.pairs.length?`<h3>קרנות שמחזיקות את אותן חברות</h3><div class="tw"><table class="mini"><thead><tr><th>הקרנות</th><th>משותף</th><th>יחד בתיק</th></tr></thead><tbody>${L.pairs.slice(0,6).map(x=>`<tr><td>${esc(lab(x.a))} ו-${esc(lab(x.b))}${x.top.length&&!x.same?`<br><span class="nm">בעיקר ${esc(x.top.map(lab).join(', '))}</span>`:''}</td><td class="num"><b>${x.same?'אותו מדד':'לפחות '+pct(x.ov,0)}</b></td><td class="num">${pct(x.w,1)}</td></tr>`).join('')}</tbody></table></div><p class="nm">"משותף" הוא החלק מכל קרן שמושקע באותן חברות, לפי 25 הגדולות של כל קרן. החפיפה המלאה יכולה להיות גבוהה יותר.</p>`:L.funds.length>1?'<p class="nm">בין הקרנות שהרכבן ידוע אין חפיפה של 5% ומעלה.</p>':''}
     <p class="nm">${L.funds.map(f=>`${esc(lab(f.sym))}: ${f.proxy?esc(f.proxy)+', ':''}${f.cover?pct(f.cover,0)+' מהקרן ידוע':''}${f.asOf?' ('+dmy(f.asOf)+')':''}`).join(' · ')}${L.unknown.length?` · <b>לא ידוע:</b> ${esc(L.unknown.map(lab).join(', '))}`:''}. המקור: stockanalysis.com.</p></div>`}   // research/ecocal, the economic calendar (server/ecocal.js)
 let INS=null;   // research/insiders, the insiders' filings (server/insiders.js)
 // ---- 1.11 (12): "בעלי עניין": the insiders' form-4 filings of the US companies held or followed, from the SEC, each told
@@ -23224,7 +23232,7 @@ const GO=[
   {id:'imap',l:'מפת ההשפעה: מה בחדשות נוגע לתיק שלי',k:'מפה השפעה קשרים שרשרת גרף',fn:()=>imOpenFrom('pf:')},
   {id:'nwset',l:'הגדרות: חדשות והתראות',k:'הגדרות חדשות התראות שעות שקטות חופשה רגישות מעקב נושאים',tab:'settings',el:'hNwSet'},
   {id:'risk',l:'בקרה: הכללים מול התיק',k:'בקרה סיכון התראות כללים',tab:'risk',el:'hCtl'},
-  {id:'exp',l:'חשיפה: ענף, מטבע ובורסה',k:'חשיפה ענף מטבע בורסה דולר סקטור',tab:'risk',el:'hExp'},
+  {id:'exp',l:'חשיפה: ענף, מטבע ובורסה',k:'חשיפה ענף מטבע בורסה דולר סקטור חפיפה בין קרנות',tab:'risk',el:'hExp'},
   {id:'stress',l:'מבחן לחץ: מה אם המחירים יורדים',k:'לחץ ירידה תרחיש',tab:'risk',el:'hStress'},
   {id:'pnl',l:'מי מרוויח ומי מפסיד',k:'רווח הפסד',tab:'risk',el:'hPnl'},
   {id:'co',l:'ניירות שזזים יחד',k:'מתאם יחד פיזור אמיתי',tab:'risk',el:'hCo'},
@@ -23295,6 +23303,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-22.7',at:'2026-12-22',k:'add',t:'חפיפה בין קרנות: כמה מכל קרן מושקע באותן חברות',d:'במסך פיזור, תחת "חשיפה כוללת, כולל מה שבתוך הקרנות", יש עכשיו טבלה של זוגות קרנות שמחזיקות את אותן חברות: כמה מכל קרן משותף, אילו חברות בעיקר, וכמה שתיהן יחד מהתיק. שתי קרנות על אותו מדד מסומנות "אותו מדד". החישוב לפי 25 ההחזקות הגדולות של כל קרן, ולכן הוא "לפחות". קרן שההרכב שלה לא ידוע לא נכללת, והיא רשומה שם בשמה.',go:'exp'},
   {v:'2026-12-22.6',at:'2026-12-22',k:'change',t:'מודל החדשות: איפה הוא צודק באמת, ותבניות עם יותר מקרים',d:'בלוח הציונים של המודל, "איפה הוא צודק" מראה עכשיו רק מה שנבדק על שנים שהמודל לא למד מהן: טווח התזוזה של מניה ביום דוח החזיק בכ-9 מכל 10 דוחות. כיוון המניה אחרי ידיעה נשאר ניחוש, גם בידיעות חדשותיות וגם בטורי דעה, וזה כתוב שם עם המספרים. בתבניות, "דוח טוב או חלש מהצפוי" ו"החברה העלתה או הורידה תחזית" נשענות עכשיו על הדוחות של השנה האחרונה ולא רק על מה שהאתר קרא, ותבנית עם פחות מ-30 מקרים מופיעה בנפרד, תחת "מעט מקרים".',go:'news'},
   {v:'2026-12-22.5',at:'2026-12-22',k:'change',t:'מצב חופשה: גם המיילים מחכים',d:'בימי החופשה לא נשלחים גם סיכום הבוקר, התזכורת לדוחות של חברות והדוחות השבועיים והחודשיים במייל. הדוחות עצמם נשמרים בארכיון כרגיל ומחכים לך שם. גיבוי הנתונים במייל ממשיך לצאת.',go:'nwset'},
   {v:'2026-12-22.4',at:'2026-12-22',k:'fix',t:'מספרים מדויקים יותר, שמירה שלא נעלמת בשקט, ונגישות',d:'במפת החום האחוזים הם מכל התיק, גם כשבוחרים חשבון אחד, והפסים מסמנים אחזקה בלי מחיר קנייה. הממוצע על גרף של נייר זהה למחיר הקנייה בכרטיס. קרן שקלית על מדד עולמי (MSCI, נסדק, אג״ח ארה״ב) נספרת בדולר, קרן מגודרת בשקל, ושם בלי מילים נספר כ"לא ידוע". בכללים שלי, ערך מחוץ לטווח לא נשמר ומקבל הסבר. שמירה שנכשלה נשארת על המסך עד שהיא מצליחה, ויציאה מהדף שואלת קודם. כמות או הפקדה חריגות שואלות "בטוח?". התראה על תנועה אומרת באיזה יום היא הייתה. בבית יש כותרת ראשית לקורא מסך, והפוקוס נשאר במקום אחרי שינוי במסך. בפעם הראשונה "נעים להכיר" שואל רק שלוש שאלות.'},

@@ -1319,3 +1319,15 @@ test('22.12 the yearly cost in shekels: the last 12 months of fees, and the fund
   const none=F.yearCost([{sym:'MSFT',val:1}],{},[{acct:'blink',trades:[{date:'2026-05-27',sym:'NVTS',qty:10,px:31.81}]}],3.5,'2026-12');
   assert.equal(none.commKnown,false); assert.equal(none.total,0); assert.deepEqual(none.unknown,[]);
 });
+
+test('22.12 two held funds that hold the same companies: the shared part, the same index, and nothing under 5%',()=>{
+  const top=(...a)=>({top:a}), by={QQQ:{etf:'QQQ',...top(['NVDA',9],['AAPL',8],['MSFT',7],['AVGO',5])},VOO:{etf:'VOO',...top(['NVDA',7],['AAPL',7],['MSFT',6],['BRK.B',2])},
+    '5113998':{etf:'QQQ',proxy:'לפי QQQ',...top(['NVDA',9],['AAPL',8],['MSFT',7],['AVGO',5])},XLE:{etf:'XLE',...top(['XOM',23],['CVX',17],['MSFT',1])}};
+  const X=load(['GROUPS','SEC_HE','isF','CCYHE','US_IDX','EUR_IDX','USD_IDX','expCcy','US_TRACK','exposures'],{FUNDOF:FUNDS,P:{},Q:{},HS:[],ETFD:{by}});
+  for(const k of Object.keys(by))FUNDS[k]=true;
+  const m=mOf([pos('QQQ',4000,{ccy:'USD'}),pos('VOO',3000,{ccy:'USD'}),pos('5113998',2000),pos('XLE',1000,{ccy:'USD'})],0), E=X.exposures(m,{cash:[]},{usdIls:3.7},()=>'');
+  const P=E.look.pairs, key=x=>x.a+'+'+x.b;
+  assert.deepEqual(P.map(key),['QQQ+5113998','QQQ+VOO','VOO+5113998'],'the same index first, then by the shared part; the energy fund shares 1% and is left out');
+  assert.equal(P[0].same,true); near(P[0].w,60,1e-9);
+  assert.equal(P[1].same,false); near(P[1].ov,20,1e-9); assert.deepEqual(P[1].top,['NVDA','AAPL','MSFT']); near(P[1].w,70,1e-9);
+});
