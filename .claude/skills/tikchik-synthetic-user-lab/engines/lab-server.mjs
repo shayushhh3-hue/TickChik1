@@ -28,7 +28,7 @@ export function assertSafe(dbFile,env=process.env){
 // S5: no key, token, password or mail setting survives into the server; AI, price pulls and jobs are off
 export function cleanEnv(runDir,env=process.env){
   const removed=[]; for(const k of Object.keys(env))if(/KEY|TOKEN|SECRET|PASSWORD|SMTP|MAIL|VAPID|RESEND|DATABASE|DB_FILE|SITE_URL|ANTHROPIC|FINNHUB|FMP|TASE|MARKETAUX|OWNER_|WEBHOOK/i.test(k)){delete env[k]; removed.push(k)}
-  Object.assign(env,{AI_OFF:'1',PULL_OFF:'1',JOBS:'0',RT:'0',NEWS_AI:'0',DATA_DIR:runDir,OWNER_EMAIL:'lab-owner@example.test',OWNER_PASSWORD:'Lab-'+randomBytes(9).toString('base64url')});
+  Object.assign(env,{AI_OFF:'1',PULL_OFF:'1',JOBS:'0',RT:'0',NEWS_AI:'0',PILOT_MAX:'400',DATA_DIR:runDir,OWNER_EMAIL:'lab-owner@example.test',OWNER_PASSWORD:'Lab-'+randomBytes(9).toString('base64url')});
   return removed;
 }
 export const blocked=[];
