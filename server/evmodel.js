@@ -342,16 +342,17 @@ export function estTest(L,{minN=30,groups=EST_G}={}){
 // against how many, by confidence; `cal`: what was said against what was (a calibrated 60 is right 60 of 100).
 // `m`: the fit on everything, for the next events.
 // 22.12, after the first real test: at its very highest confidence (62 of 100 and more, about a hundred calls) the fit was
-// right in fewer than half. Two rules, both set on the past only: a feature counts up to three of its own spreads, and
-// `m.top`, a ceiling chosen on the same last quarter as the floor. They were written after seeing that test, so the same
-// period flatters them a little: the proof is the events from 22.12.2026 on
+// right in fewer than half. `m.top` is a ceiling chosen on the same last quarter as the floor. It was written after seeing
+// that test, so the same period flatters it a little: the proof is the events from 22.12.2026 on. Tried the same day and
+// taken out: counting a feature only up to three of its own spreads. The top stayed under half (48 of 100 on 155) and
+// every level of confidence was a point lower, with more calls
 // `g`, a row's group (today's large companies, the smaller ones, Tel Aviv; a report apart): a rise is a move ABOVE the
 // middle move of the group's earlier events. Found on the first real run (42,255 events): without it the fit scored 55 of
 // 100 by calling "up" for today's largest companies, which are the ones that rose (and "down" for those that stayed
 // small). That is the choice of companies, known only today, not a forecast
 // shortcut: plain Newton steps on the server's own thread (about a second per 40,000 rows); move to a worker if the rows
 // pass a few hundred thousand
-const clip=(v,a)=>Math.max(-a,Math.min(a,v)), TRAIN_V=3;
+const clip=(v,a)=>Math.max(-a,Math.min(a,v)), TRAIN_V=4;
 // the fit: Newton steps with the curvature at its bound (a quarter of X'X: exact where the chances are near a half, as
 // here), so X'X is built once and each step is one pass over the rows
 function logitFit(X,y,l2){const n=X.length, k=X[0].length, w=new Float64Array(k), A0=Array.from({length:k},()=>new Float64Array(k));
@@ -364,11 +365,11 @@ function logitFit(X,y,l2){const n=X.length, k=X[0].length, w=new Float64Array(k)
     let mv=0; for(let j=0;j<k;j++){const d=Math.abs(A[j][j])<1e-12?0:A[j][k]/A[j][j]; w[j]+=d; mv=Math.max(mv,Math.abs(d))} if(mv<1e-4)break}
   return w}
 // rows here carry `v`: their features as numbers, in the order of `f`
-const stdOf=(m,v)=>{const o=new Float64Array(v.length+1); o[0]=1; for(let j=0;j<v.length;j++)o[j+1]=clip((v[j]-m.mu[j])/m.sd[j],3); return o};
+const stdOf=(m,v)=>{const o=new Float64Array(v.length+1); o[0]=1; for(let j=0;j<v.length;j++)o[j+1]=(v[j]-m.mu[j])/m.sd[j]; return o};
 const fitOf=(F,f,l2)=>{const k=f.length, mu=new Array(k).fill(0), sd=new Array(k).fill(0);
   for(const r of F)for(let j=0;j<k;j++){mu[j]+=r.v[j]; sd[j]+=r.v[j]*r.v[j]} for(let j=0;j<k;j++){mu[j]/=F.length; sd[j]=Math.sqrt(Math.max(sd[j]/F.length-mu[j]*mu[j],0))||1}
   const m={f,mu,sd}; m.w=Array.from(logitFit(F.map(r=>stdOf(m,r.v)),F.map(r=>r.t>0?1:0),l2)); return m};
-const sayV=(m,v)=>{let z=m.w[0]; for(let j=0;j<v.length;j++)z+=m.w[j+1]*clip((v[j]-m.mu[j])/m.sd[j],3); const p=1/(1+Math.exp(-clip(z,30))), conf=Math.max(p,1-p); return {p,up:p>=0.5,conf,show:m.c!=null&&conf>=m.c&&!(conf>=m.top)}};
+const sayV=(m,v)=>{let z=m.w[0]; for(let j=0;j<v.length;j++)z+=m.w[j+1]*(v[j]-m.mu[j])/m.sd[j]; const p=1/(1+Math.exp(-clip(z,30))), conf=Math.max(p,1-p); return {p,up:p>=0.5,conf,show:m.c!=null&&conf>=m.c&&!(conf>=m.top)}};
 // the chance of a rise the fit gives an event, and whether it may be shown: {p, up, conf, show}
 export const dirSay=(m,x)=>!m||!m.w?null:sayV(m,m.f.map(k=>+(x||{})[k]||0));
 const CONF=[0.52,0.54,0.56,0.58,0.6,0.62,0.65,0.7], dayBack=(d,n)=>new Date(Date.parse(d)-n*864e5).toISOString().slice(0,10);
