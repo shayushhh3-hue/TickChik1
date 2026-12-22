@@ -39,7 +39,9 @@ export function pilot(store){
   const inv=new Set(store.db.prepare("select target from audit where action='user.register'").all().map(r=>r.target)), t=today(), W={};
   const seen=store.db.prepare('select 1 from active_days where uid=? and day>=? and day<=? limit 1');
   for(const u of store.users()){if(!inv.has(u.id)||u.role==='owner')continue; const c=iso(new Date(u.created_at)), wk=weekOf(c);
-    const w=W[wk]||(W[wk]={week:wk,n:0,pf:0,w2:0,w2of:0,w4:0,w4of:0,days:[]}); w.n++;
+    const w=W[wk]||(W[wk]={week:wk,n:0,pf:0,dd:0,dep1:0,w2:0,w2of:0,w4:0,w4of:0,days:[]}); w.n++;
+    // 22.12 (round 2, U-26): the journey's two marks: a deposit day chosen, and a first deposit marked in the plan
+    {const b='data/users/'+u.id+'/', s=store.getDoc(b+'settings').data||{}, p=store.getDoc(b+'plan').data||{}; if(+s.depDay>0)w.dd++; if(((p.deposits)||[]).length||((p.idx&&p.idx.deposits)||[]).length)w.dep1++}
     if(portfolioState(store,u).has){w.pf++; const f=meta(store,'pf1:'+u.id); if(f)w.days.push(Math.max(0,Math.round((Date.parse(f)-Date.parse(u.created_at))/DAY)))}
     for(const [k,a,b] of [['w2',7,13],['w4',21,27]]){if(addDays(c,b)>=t)continue; w[k+'of']++; if(seen.get(u.id,addDays(c,a),addDays(c,b)))w[k]++}}
   return Object.values(W).sort((a,b)=>a.week<b.week?1:-1).map(({days,...w})=>({...w,firstPf:days.length?days.sort((a,b)=>a-b)[days.length>>1]:null}));

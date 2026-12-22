@@ -4435,6 +4435,7 @@ body.hidenum .ovsl .os-ils,body.hidenum .ovsl .hp-m{filter:blur(7px);user-select
   html body [data-pane="mine"] .pf-dots{position:absolute;inset-inline-end:0;top:2px;width:36px;height:36px;border-radius:50%;border:0;background:var(--accent-soft);color:var(--accent-ink);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
   html body [data-pane="mine"] td.pfsum.secl{cursor:pointer}
   /* 17.11: the home's next steps: one line that opens */
+  html body #obNext #obDep,html body #obNext [data-oba]{min-height:44px}   /* 22.12 (U-26): the deposit day's select and buttons, 44px */
   html body #obNext:not(.open) #obList,html body #obNext:not(.open) .acts{display:none!important}
   html body #obNext .obh{cursor:pointer;position:relative;padding-inline-end:26px}
   html body #obNext .obh::after{content:"⌄";position:absolute;inset-inline-end:0;top:0;font-size:20px;color:var(--muted)}
@@ -8596,11 +8597,15 @@ function renderOb(){
   // the checks run by, the targets, the goal, and how to be told. Each step is done by what is actually in the account
   const fillDone=(()=>{try{return !fillNeeded()}catch(e){return true}})(), goalDone=+S.goal>0&&+S.years>0;
   const alertsDone=!!(S.pulse&&typeof S.pulse==='object'&&Object.keys(S.pulse).length)||!!(S.mail&&Object.values(S.mail).some(Boolean))||!!(S.liveAl&&Object.keys(S.liveAl).length)||(typeof PUSH_ON!=='undefined'&&!!PUSH_ON);
+  // 22.12 (round 2, U-26, STR2-02, GRO2-06): one journey: the portfolio, then the deposit day (one question, here), then the plan
+  // for the first month; the rest after. The day sets the reminder on that day (the home, the morning mail)
+  const depDone=+S.depDay>0||!!S.depAsked;
   const steps=[
+    {done:depDone,t:'באיזה יום בחודש אתה מפקיד?',x:'ביום הזה תופיע בדף תזכורת להפקדה, ומשם מסמנים אותה בתוכנית.',b:`<label class="vh" for="obDep">יום ההפקדה</label><select id="obDep" class="btn sm">${depOpts(+S.depDay||0)}</select><button class="btn sm" type="button" data-oba="depNo">אני לא מפקיד קבוע</button>`},
+    {done:planDone,t:'תוכנית הפקדה חודשית',x:'כמה אתה מפקיד בכל חודש ואילו ניירות להגדיל. ממנה הדף מחשב מה הבא.',b:'<button class="btn sm" type="button" data-tab="plan">לבנות תוכנית</button>'},
     {done:fillDone,t:'מחירי קנייה והפקדות',x:'מה כל נייר עלה לך וכמה כסף הכנסת. בלי זה אין רווח, אין "מעבר להפקדות" ואין השוואה למדדים.',b:'<button class="btn sm pri" type="button" data-tab="mine" data-goid="fillWiz">להשלים</button>'},
     {done:tsum>0,t:'יעדי הקצאה',x:'כמה אחוז מהתיק לכל קבוצה. בלי יעדים אין בדיקה אם התיק בנוי כמו שתכננת.',b:'<button class="btn sm pri" type="button" data-tab="settings">לקבוע יעדים</button>'},
     {done:rulesDone,t:'הכללים שלך',x:`כרגע: עד ${pct(+R.maxPos||0,0)} לנייר אחד, עד ${pct(+R.maxGroup||0,0)} לקבוצה, ובדיקה כשנייר יורד ${pct(+R.stopLoss||0,0)} מהעלות.`,b:'<button class="btn sm" type="button" data-oba="rulesOk">הכללים מתאימים לי</button><button class="btn sm" type="button" data-tab="settings">לשנות</button>'},
-    {done:planDone,t:'תוכנית הפקדה חודשית',x:'כמה אתה מפקיד בכל חודש ואילו ניירות להגדיל. ממנה הדף מחשב מה הבא.',b:'<button class="btn sm" type="button" data-tab="plan">לבנות תוכנית</button>'},
     {done:goalDone,t:'יעד כספי ואופק',x:'כמה אתה רוצה שיהיה ומתי. ממנו מצפן המטרות מחשב כמה מהדרך עברת ומה סוגר את הפער.',b:'<button class="btn sm" type="button" data-tab="forecast" data-goid="inGoal">לקבוע יעד</button>'},
     {done:alertsDone,t:'איך להודיע לך',x:'התראה כשמניה עוברת מחיר שקבעת, כשהדולר זז, או כשיש ידיעה חשובה: לדפדפן, לטלפון או למייל.',b:'<button class="btn sm" type="button" data-tab="settings" data-goid="pushBox">לבחור התראות</button>'}];
   const left=steps.filter(x=>!x.done).length; ob.hidden=!(has&&left&&!skip&&canWrite); if(ob.hidden)return;
@@ -8609,7 +8614,7 @@ function renderOb(){
     +pt.map(([x,y],i)=>steps[i].done?`<circle cx="${x}" cy="${y}" r="11" fill="var(--v1)"/><path d="M${x-5} ${y}l3.5 3.5 6.5-7" fill="none" stroke="var(--on-accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`
       :`<circle cx="${x}" cy="${y}" r="11" fill="var(--surface)" stroke="var(--v1)" stroke-width="2"${i===nx?'':' stroke-dasharray="3 3"'}/>`).join('')
     +'<path d="M284 34V4" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><path d="M285 5h20l-5 6 5 6h-20Z" fill="var(--mint)"/>'}
-  $('obCnt').textContent=`${steps.length-left} מתוך ${steps.length} בוצעו`; const hh=$('hOb'); if(hh)hh.textContent=left===steps.length?'חמישה צעדים כדי שהבקרה תעבוד בשבילך':`עוד ${left===1?'צעד אחד':left+' צעדים'} כדי שהבקרה תעבוד בשבילך`;
+  $('obCnt').textContent=`${steps.length-left} מתוך ${steps.length} בוצעו`; const hh=$('hOb'); if(hh)hh.textContent=left===steps.length?`${steps.length} צעדים כדי שהבקרה תעבוד בשבילך`:`עוד ${left===1?'צעד אחד':left+' צעדים'} כדי שהבקרה תעבוד בשבילך`;
   // 4.11: what is left in full, what is done in one line
   const dn=steps.filter(x=>x.done), h=steps.filter(x=>!x.done).map(x=>`<li><span class="obk" aria-hidden="true"></span><div><b>${x.t}</b><p>${x.x}</p><div class="acts">${x.b}</div></div></li>`).join('')
     +(dn.length?`<li class="done"><span class="obk" aria-hidden="true">✓</span><div><b>בוצע:</b> <span class="sub">${dn.map(x=>x.t).join(' · ')}</span></div></li>`:'');
@@ -9195,6 +9200,8 @@ function planCashRow(st,mAll){const el=$('pCashRow'); if(!el)return; const ids=a
     return `<div class="pc-b${on?' on':''}"><span class="pc-k">${esc(acctName(a))}</span><b class="n">${ils(v)}</b><span class="pc-a">${tr==='stocks'?'למסלול המניות':tr==='idx'?'למסלול המדדים':apart?'לא משויך למסלול':'&nbsp;'}</span>${depB}${z?`<span class="pc-zt">מאופס בתוכנית מ-${esc(dmy(ilDay(z)))}</span><button type="button" class="pc-zb" data-pa="acctZeroOff" data-acct="${esc(a)}"${dz} aria-label="לבטל את האיפוס של ${esc(acctName(a))}">לבטל איפוס</button>`:`<button type="button" class="pc-zb" data-pa="acctZero" data-acct="${esc(a)}"${dz} aria-label="לאפס בתוכנית את המזומן של ${esc(acctName(a))}">לאפס</button>`}</div>`};
   el.hidden=false; setH(el,`<div class="pc-g">${ids.map(box).join('')}${apart?`<div class="pc-b all"><span class="pc-k">כל המזומן</span><b class="n">${ils(ids.reduce((t,a)=>t+val(a),0))}</b><span class="pc-a">בכל החשבונות יחד</span></div>`:''}</div>${(()=>{const W=ids.map(why).join(''); return `<ul class="pc-why vh" aria-hidden="true">${W}</ul>`})()}${canWrite?ids.filter(a=>{try{return cashLedger(a).since.length>0}catch(e){return false}}).map(a=>`<button type="button" class="pc-ok1" data-pa="cashOk" data-acct="${esc(a)}" aria-label="המזומן של ${esc(acctName(a))} כבר כולל את מה שסימנתי בתוכנית">המזומן ב${esc(acctName(a))} כבר כולל את מה שסימנתי</button>`).join(''):''}${canWrite?`<button type="button" class="lnk pc-set" data-pcset>${apart?'לשנות מאיזה חשבון קונה כל מסלול':'להפריד: לקבוע חשבון לכל מסלול'}</button>`:''}`)}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-pcset]'); if(!b)return; {const d=$('planSetD'); if(d)d.open=true} try{dvSet('set')}catch(e){} setTimeout(()=>{const s=$('inPlanAcct'); if(s){try{s.scrollIntoView({block:'center'})}catch(e){} try{s.focus({preventScroll:true})}catch(e){}}},80)});
+// 22.12 (round 2, U-26): the deposit day chosen in the start steps: the same setting as in "הפרופיל שלי" and the settings
+document.addEventListener('change',ev=>{const t=ev.target; if(!t||t.id!=='obDep'||!canWrite)return; const v=+t.value||0; if(!v)return; S.depDay=v; changed(); try{rtSay(`נשמר: תזכורת להפקדה ${v===DEP_LAST?'ביום האחרון של החודש':'ב-'+v+' לחודש'}`)}catch(e){}});
 document.addEventListener('change',ev=>{const t=ev.target; if(!t||t.id!=='inPlanAcct'||!canWrite)return; S.planAcct={...((S&&S.planAcct)||{}),[TRACK]:t.value}; changed()});
 // 1.12 the new design (the owner): under a holding on the phone's home, its profit against its cost (the row's own "רווח /
 // הפסד", secPl) as a bar from the middle: a gain grows to the left in green, a loss to the right in red (his choice), half
@@ -14192,7 +14199,7 @@ document.addEventListener('click',ev=>{
     // 7.12: focus stays where the user was: the next "בדקתי" of the same list, or the list itself when it emptied
     try{const b=bid&&document.getElementById(bid), nx=b?[...b.querySelectorAll('[data-ack]')].filter(vis):[], t=nx.length?nx[Math.min(Math.max(i,0),nx.length-1)]:vis(b)?b:(document.querySelector('#desk .dk-ack')||$('desk')); if(t===b&&!b.hasAttribute('tabindex'))b.tabIndex=-1; t.focus({preventScroll:true})}catch(e){} return}
   if(ev.target.closest('[data-ackclear]')){ackSave([]);return}
-  const oa=ev.target.closest('[data-oba]'); if(oa){if(canWrite&&oa.dataset.oba==='rulesOk'){S.rulesOk=true;changed()}return}
+  const oa=ev.target.closest('[data-oba]'); if(oa){if(canWrite&&oa.dataset.oba==='rulesOk'){S.rulesOk=true;changed()} if(canWrite&&oa.dataset.oba==='depNo'){S.depAsked=true;changed()}return}
   const cb=ev.target.closest('[data-core]'); if(cb){if(canWrite){S.coreOv=Object.assign({},S.coreOv);S.coreOv[cb.dataset.core]=cb.getAttribute('aria-pressed')!=='true';changed()}return}
   const ob=ev.target.closest('[data-ob]'); if(ob){if(canWrite&&P&&Q){const cur=OB_SEL||new Set(mAllNow().pos.map(p=>p.sym)); if(cur.has(ob.dataset.ob))cur.delete(ob.dataset.ob); else cur.add(ob.dataset.ob); OB_SEL=cur; render()}return}
   const pa=ev.target.closest('[data-pa]'); if(pa){planAct(pa.dataset.pa,pa.dataset);return}
