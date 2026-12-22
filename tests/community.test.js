@@ -362,3 +362,17 @@ test('22.12 a thesis whose result came a week ago with nothing learned written g
   await call('b','PUT','prefs',{closing:false}); store.db.prepare('update cm_posts set t_day=?, due=? where id=?').run(day(9),day(9),ids.b);
   await go(); assert.deepEqual(learn(),[ids.a],'off with the closing notices');
 }));
+
+test('22.12 the month\'s calibration challenge: five decided forecasts of the month and more, told once on the first; one\'s own profile shows the month',()=>site(async({store,U,call,join})=>{
+  const {monthCal}=await import('../server/community.js'); await join('a','Anna'); await join('b','Beni');
+  const g=(u,i,d,conf,st)=>store.db.prepare("insert into cm_guess(id,uid,sym,gday,side,conf,px,at,state) values(?,?,?,?,?,?,?,?,?)").run('gt'+u.id+i,u.id,'NVDA',d,'up',conf,100,d+'T10:00:00Z',st);
+  ['hit','hit','miss','miss','miss'].forEach((st,i)=>g(U.a,i,'2026-11-'+String(10+i).padStart(2,'0'),80,st)); g(U.a,9,'2026-10-30',80,'hit'); g(U.a,8,'2026-11-20',80,'open');
+  ['hit','miss','miss','miss'].forEach((st,i)=>g(U.b,i,'2026-11-'+String(10+i).padStart(2,'0'),90,st));
+  const c=monthCal(store.db,U.a.id,'2026-11'); assert.deepEqual([c.n,c.conf,c.hit,c.score,c.over],[5,80,40,20,true],'November only, and only what was decided');
+  assert.equal(monthCal(store.db,U.b.id,'2026-11').score,null,'four are not enough');
+  await communityTask(store,{now:new Date('2026-12-01T03:00:00Z'),bars:async()=>[],pause:0});
+  const N=store.db.prepare("select uid, n, m from cm_notes where kind='cal'").all(); assert.deepEqual(N.map(x=>[x.uid,x.n,x.m]),[[U.a.id,80,40]],'one notice, to who had five: the confidence said and the part that was right');
+  await communityTask(store,{now:new Date('2026-12-02T03:00:00Z'),bars:async()=>[],pause:0}); assert.equal(store.db.prepare("select count(*) n from cm_notes where kind='cal'").get().n,1,'only on the first');
+  const mine=(await call('a','GET','user?h=Anna')).j.user, seen=(await call('b','GET','user?h=Anna')).j.user;
+  assert.equal(mine.month.need,5); assert.equal(typeof mine.month.n,'number'); assert.equal(seen.month,undefined,'nobody else sees one\'s month');
+}));

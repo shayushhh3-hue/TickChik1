@@ -77,6 +77,14 @@ export function communitySchema(store){
 export function calib(L,need=MIN_CLOSED){const R=(L||[]).filter(x=>x&&x.conf>=50&&x.conf<=100&&(x.hit===0||x.hit===1)); if(R.length<need)return {n:R.length,need,score:null};
   const c=R.reduce((t,x)=>t+x.conf,0)/R.length, h=R.reduce((t,x)=>t+x.hit,0)/R.length*100, gap=Math.abs(c-h);
   return {n:R.length,need,conf:Math.round(c),hit:Math.round(h),gap:Math.round(gap),score:Math.max(0,Math.round(100-2*gap)),over:c>h+0.5}}
+// 22.12 (Ori's seven ideas, 7: "אתגר חודשי שבודק אם רמת הביטחון שלך בתחזיות תואמת את התוצאות בפועל"): one month's calibration:
+// everything of one's own that carried a confidence and was decided in that month (a thesis by its day, a daily guess, a
+// question by its closing day), from MONTH_CAL on. ym: 'YYYY-MM'
+export const MONTH_CAL=5;
+export function monthCal(db,uid,ym){const all=(s,...a)=>db.prepare(s).all(...a);
+  return calib([...all("select conf, t_state='hit' hit from cm_posts where uid=? and kind='thesis' and status<>'gone' and t_state in ('hit','miss') and substr(due,1,7)=?",uid,ym),
+    ...all("select conf, state='hit' hit from cm_guess where uid=? and state in ('hit','miss') and substr(gday,1,7)=?",uid,ym),
+    ...all("select v.conf, v.side=x.state hit from cm_votes v join cm_q x on x.id=v.q where v.uid=? and x.state in ('yes','no') and substr(x.closes,1,7)=?",uid,ym)].map(x=>({conf:x.conf,hit:x.hit?1:0})),MONTH_CAL)}
 // a question's points: the Brier rule, which pays for saying what one believes. 50% earns nothing; sure and right +25, sure and wrong -75
 export function qPoints(side,conf,yes){const P=side==='yes'?conf/100:1-conf/100, o=yes?1:0; return Math.round(100*(0.25-(P-o)**2))}
 // the quarter of a day ('2026-12-21' → '2026-Q4') and a question's close: the Friday at least five days ahead
@@ -189,12 +197,12 @@ export async function communityTask(store,{now=new Date(),log=()=>{},bars=yahooB
     if(pr.mine){const S2=mySyms(store,u,false,true), n=S2.length?cnt(`select count(*) n from cm_posts where kind='thesis' and status='live' and room is null and uid<>? and at>? and skey in (${S2.map(()=>'?')})`,uid,since,...S2):0; if(n){note(store,uid,'digest',null,null,now,n); told++}}
     if(pr.general){const n=cnt("select count(*) n from cm_posts where kind='thesis' and status='live' and room is null and uid<>? and at>?",uid,since); if(n){note(store,uid,'hot',null,null,now,n); told++}}
     if(P.wd===5)note(store,uid,'week',null,null,now,cnt("select count(*) n from cm_posts where uid=? and kind='thesis' and t_state in ('hit','miss','void') and due>?",uid,ilDay(new Date(+now-7*DAY))));
-    if(P.d===1)note(store,uid,'month',null,null,now)}
+    if(P.d===1){note(store,uid,'month',null,null,now); const c=monthCal(db,uid,ilDay(new Date(+now-DAY)).slice(0,7)); if(c.score!=null){note(store,uid,'cal',null,null,now,c.conf,c.hit); told++}}}
   log(`community: ${Object.keys(S).length} of ${syms.length} series, ${open.length} open theses, ${closed} closed${waiting?`, ${waiting} waiting for a price`:''}${answered?`, ${answered} questions answered`:''}${guessed?`, ${guessed} guesses measured`:''}${told?`, ${told} quiet notices`:''}${remind?`, ${remind} to write what was learned`:''}`);
   return {read:Object.keys(S).length,open:open.length,closed,waiting}}
 
 // each notice under the switch that the quiet settings give it (a room's invitation has none: it waits for an answer)
-const NOTE_PREF={comment:'replies',reply:'replies',closed:'closing',learn:'closing',qres:'closing',guess:'closing',dm:'dm',follow:'dm',mentor:'dm',clinic:'replies',digest:'mine',hot:'general',week:'week',month:'month'};
+const NOTE_PREF={comment:'replies',reply:'replies',closed:'closing',learn:'closing',qres:'closing',guess:'closing',dm:'dm',follow:'dm',mentor:'dm',clinic:'replies',digest:'mine',hot:'general',week:'week',month:'month',cal:'month'};
 const note=(store,uid,kind,frm,post,now=new Date(),n=null,m=null)=>{if(uid===frm)return; const k=NOTE_PREF[kind]; if(k&&!prefsOf(store,uid)[k])return;
   store.db.prepare('insert into cm_notes(uid,kind,frm,post,at,n,m) values(?,?,?,?,?,?,?)').run(uid,kind,frm,post,afterQuiet(quietOf(store,uid),now).toISOString(),n,m)};
 
@@ -310,7 +318,7 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
     res.json({sym,mood:moodOf(symKey(sym)),...serOf(sym),posts:L.map(p=>view(p,me))})});
   app.get(R+'/user',needUser,(req,res)=>{const f=byHandle(req.query.h), me=req.user.id; if(!f)return bad(res,'אין משתמש בכינוי הזה.',404,'not_found');
     // 21.12 (the executive command): no number of followers, of anyone, anywhere
-    res.json({user:{...person(f.uid,me),bio:f.bio,at:f.at,tag:tagOf(f.uid),dna:f.dna?dnaOf(f.uid):null,dnaOn:f.uid===me?!!f.dna:undefined,mentor:f.mentor==='offer'&&recOf(f.uid).proven?'offer':f.uid===me?f.mentor||'':''},
+    res.json({user:{...person(f.uid,me),bio:f.bio,at:f.at,tag:tagOf(f.uid),dna:f.dna?dnaOf(f.uid):null,dnaOn:f.uid===me?!!f.dna:undefined,mentor:f.mentor==='offer'&&recOf(f.uid).proven?'offer':f.uid===me?f.mentor||'':'',...(f.uid===me?{month:monthCal(db,me,ilDay(new Date()).slice(0,7))}:{})},
       posts:posts('p.uid=:uid',{me,uid:f.uid},{limit:60}).map(p=>view(p,me))})});
   app.get(R+'/people',needUser,(req,res)=>{const k=hkeyOf(clean(req.query.q,20)); if(!k)return res.json({people:[]});
     res.json({people:q("select f.uid from cm_profiles f join users u on u.id=f.uid where instr(f.hkey,?)>0 and u.status<>'suspended' order by f.hkey limit 8",k).map(r=>person(r.uid,req.user.id))})});
