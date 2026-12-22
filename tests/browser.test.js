@@ -6274,7 +6274,7 @@ test('21.12 the community mockup: the feed with its morning card, questions, roo
       // 7. the quiet settings
       await go(pg,'quiet','#cmuBox .cmu-sws'); await clean(pg,'quiet '+W); await shot(pg,`quiet-${dev}`);
       // 8. the composer: empty, nothing chosen; the order of the mockup; the warning and the violet button
-      await pg.evaluate(()=>{const b=document.createElement('button'); b.dataset.cmgo='new'; document.getElementById('cmuBox').appendChild(b); b.click()}); await pg.waitForSelector('#cmuNf #cmuNc');
+      await pg.click('#cmuBox .cmu-fab'); await pg.waitForSelector('#cmuBox .cmu-sh #cmuNf #cmuNc');   // 22.12: the floating button opens it, as a half sheet over the screen
       const C=await pg.evaluate(()=>{const f=document.getElementById('cmuNf'); return {pressed:[...f.querySelectorAll('[data-cmset^="d.sent"],[data-cmset^="d.hz"],[data-cmset^="d.holds"]')].filter(b=>b.getAttribute('aria-pressed')==='true').length,set:f.querySelector('#cmuNc').dataset.set,sym:!!f.querySelector('#cmuNs')&&!f.querySelector('#cmuNs').value,
         order:[...f.querySelectorAll('legend,label,.cmu-rg>label')].map(e=>e.textContent.trim().split(' ')[0]),btn:f.querySelector('[type=submit]').textContent,warn:!!f.querySelector('.cmu-wa'),title:f.querySelector('#cmuNt').value,body:f.querySelector('#cmuNb').value}});
       assert.deepEqual([C.pressed,C.set,C.sym,C.title,C.body,C.btn,C.warn],[0,'1',true,'','','פרסום תזה נעולה',true],'empty (the confidence at 75%, shown so: the owner\'s fix list)'); const o=C.order, ix=w=>o.findIndex(x=>x.startsWith(w));

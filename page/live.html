@@ -5771,29 +5771,24 @@ html body .cmu-sw:not(#_#_){display:flex;flex-direction:row;flex-wrap:nowrap;ali
 @media (max-width:759px){html body .cmu>.rt-tabs:not(#_#_#_) [role="tab"]{flex:1 1 auto!important;padding-inline:6px!important}}
 @media (max-width:359px){.cmu-c{padding-inline:12px} .cmu-sp:not(.big){width:80px} .cmu-an b{font-size:17px}}
 
-/* 22.12 (Ori's command "הקהילה לפי המוקאפ הירוק־לבן", on the owner's go): the community's day is green and white. These are the site's
-   own tokens, given other values inside the community only; the night keeps the site's night colours. Secondary text is one shade
-   deeper than the command's #64766d, to stay 4.5:1 on the grey-green ground; text on the soft tints takes the gradient's deep green */
-html:not([data-theme="dark"]) #cmuBox{--bg:#f4f7f5;--surface:#fff;--sunk:#eef4f1;--ink:#14231d;--ink2:#5d6e66;--muted:#5d6e66;--line:#dde7e1;--field-line:#7b9388;
-  --accent:#07875c;--accent-ink:#0a5c40;--accent-soft:#e0f3ea;--on-accent:#fff;--focus:#07875c;--blue:#07875c;--grad:#07875c;--grad-mint:#07875c;
-  --gain:#07875c;--loss:#c93b3b;--ok-c:#07875c;--ok-bg:#e0f3ea;--ok-ink:#0a5c40;--crit-c:#c93b3b;--crit-bg:#fbe7e7;--crit-ink:#a32a2a;--warn-bg:#fdf0d7;
-  --info-c:#2456c8;--info-bg:#e4ebfd;--info-ink:#2456c8;--bar-up:#07875c;--bar-down:#c93b3b;--shadow:0 1px 2px rgb(20 35 29 / .05);color:var(--ink)}
-html:not([data-theme="dark"]) body[data-page="community"]:not(#_){background:#f4f7f5!important} html:not([data-theme="dark"]) body[data-page="community"] #tcBack{--g-line:#dde7e1;--g-accent:#07875c;--g-accent-ink:#0a5c40;--g-up:#07875c;--g-r1:#07875c;--g-r2:#0aa06e;--g-r3:#7fcfae} html:not([data-theme="dark"]) body[data-page="community"] #pgIc{stroke:#07875c}
-html:not([data-theme="dark"]) body[data-page="community"]::before,html:not([data-theme="dark"]) body[data-page="community"]::after{background:radial-gradient(circle,#cdebdd 0%,transparent 70%)}
-html:not([data-theme="dark"]) body[data-page="community"] .botbar button[data-bb="community"][aria-current="page"]:not(#_),html:not([data-theme="dark"]) body[data-page="community"] .botbar button[data-bb="community"][aria-current="page"]:not(#_) svg{color:#07875c!important}
-html:not([data-theme="dark"]) #cmuBox .cmu-nav button[aria-current="page"],html:not([data-theme="dark"]) body #cmuBox .chips .chip[aria-pressed="true"]:not(#_#_#_),html:not([data-theme="dark"]) body #cmuBox .rt-tabs [role="tab"][aria-selected="true"]:not(#_#_#_){background:#14231d!important;border-color:#14231d!important;color:#fff!important;box-shadow:none!important}
-html:not([data-theme="dark"]) #cmuBox .cmu-mo{background:linear-gradient(to bottom left,#0a5c40,#07875c 55%,#0aa06e);border-color:transparent;color:#fff;--ink:#fff;--ink2:#fff;--muted:#fff;--accent-ink:#fff;--gain:#fff;--loss:#fff;--line:rgb(255 255 255 / .3)}
-.cmu-mo .cmu-lk{text-decoration:underline;text-underline-offset:3px}
-html:not([data-theme="dark"]) body #cmuBox .btn.pri:not(#_#_){box-shadow:none!important}
-#cmuBox :is(.cmu-c,.cmu-b,.cmu-e,.cmu-flt){border-radius:20px} #cmuBox .cmu-c{padding-top:16px} #cmuBox{padding-bottom:72px}
+/* 22.12 (Ori's mockup command, then the owner: "למה עיצוב ירוק? תשמור על העיצוב והצבעים של תיק צ'יק"): the community keeps the site's own
+   colours and shapes. What stays of the command: the floating "+ תזה חדשה", the icon of an empty state, the new thesis as a sheet */
+#cmuBox{padding-bottom:72px}
 .cmu-ei{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink)} .cmu-ei svg.ic{width:26px;height:26px}
 /* the floating "+ תזה חדשה": above the phone's bottom bar, on every screen of the community's row; out of the way while typing */
 .cmu-fab{position:fixed;z-index:41;inset-inline-end:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));min-height:52px;padding:0 22px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 35%,transparent)}
 @media (max-width:1199px){.cmu-fab{bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
 .cmu:has(:is(input:not([type=checkbox]),textarea,select):focus) .cmu-fab{display:none}
-/* the new thesis opens as a sheet, from the bottom up */
-#cmuNf{border-radius:24px 24px 20px 20px;animation:cmuUp .28s ease-out} #cmuNf::before{content:"";align-self:center;flex:none;width:44px;height:5px;border-radius:3px;background:var(--line)}
-@keyframes cmuUp{from{transform:translateY(60vh);opacity:.4}} @media (prefers-reduced-motion:reduce){#cmuNf{animation:none}}
+/* the new thesis (the owner: "חצי גיליון מעל הפיד"): a sheet over the lower part of the screen it was opened from, scrolled inside
+   shortcut: while a text field is focused the sheet grows to most of the screen, so the field is not under the phone's keyboard; not tried on an iPhone */
+.cmu-shw{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.cmu-shb{position:absolute;inset:0;background:rgb(20 18 46 / .45)}
+.cmu-sh{position:relative;width:100%;max-width:620px;max-height:60vh;max-height:60dvh;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;background:var(--surface);box-shadow:0 -10px 30px rgb(20 18 46 / .2);animation:cmuUp .28s ease-out}
+.cmu-sh::before{content:"";align-self:center;flex:none;width:44px;height:5px;border-radius:3px;background:var(--line)}
+.cmu-sh:has(:is(input[type=text],input[type=search],textarea):focus){max-height:92vh;max-height:92dvh}
+.cmu-sh #cmuNf{border:0;padding:0;border-radius:0;background:none;box-shadow:none}
+body:has(.cmu-shw){overflow:hidden}
+@keyframes cmuUp{from{transform:translateY(60vh);opacity:.4}} @media (prefers-reduced-motion:reduce){.cmu-sh{animation:none}}
 /* 7.12 (the owner: "במחקר - השוואה ודירוג ... נראה ממש מיושן ולא נגיש ובלי עיצוב טוב, וגם הלשוניות"): the comparison in three
    cards in the order read, the chosen as lavender tiles, the portfolio's securities as one row of "+" buttons and the period as
    one segmented control (they were 16 pills alike, the period in two lines, grey tags on a computer); the table's groups once
@@ -23138,11 +23133,17 @@ function cmuMorning(j){const W=cmuMyDay(), any=j&&(j.theses||j.open||j.mood.leng
     ${W?`<div class="cmu-mo1"><b class="n ${W.dir==='down'?'down':W.dir==='up'?'up':''}">${W.pct==null?'—':nn(spct(W.pct,2))}</b><span><small>שינוי מאז אתמול</small>${d}. ${top}</span></div><button type="button" class="cmu-lk" data-cmtabgo="state">למה זה זז ומה המצב</button>`:'<p class="cmu-n l">כשיהיו ניירות בתיק, כאן יופיע השינוי של היום והסיבה שלו.</p>'}
     ${j&&j.syms?`<ul class="cmu-ul">${j.theses?`<li>${nn(j.theses)} תזות חדשות על הניירות שלך ב-24 השעות האחרונות</li>`:''}${j.open?`<li>תזות פעילות על האחזקות שלי: ${nn(j.open)}</li>`:''}${j.mood.map(x=>`<li>סנטימנט קהילה על ${cmuNmOnly(x.sym,x.name)}: <span class="up">${cmuL(x.bull+'% Bullish')}</span> <span class="n">(לפי ${x.n})</span></li>`).join('')}</ul>`:''}
     ${any?'':`<p class="cmu-n l">תזות פעילות על האחזקות שלי וסנטימנט הקהילה יופיעו כאן כשיהיו תזות.</p>`}</section>`}
+// what is under the sheet is not reached by the keyboard or a screen reader while it is open; the next screen's draw replaces it all
+function cmuSheet(el,h){let w=el.querySelector('.cmu-shw'); if(!w){const u=el.querySelector('#hCmu'); if(u)u.removeAttribute('id'); for(const c of el.children)c.inert=true;
+  w=document.createElement('div'); w.className='cmu-shw'; w.innerHTML='<div class="cmu-shb" data-cmback data-cmcancel></div><div class="cmu-sh" role="dialog" aria-modal="true" aria-label="תזה חדשה"></div>'; el.append(w)} setH(w.lastChild,h)}
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){const b=document.querySelector('.cmu-shb'); if(b)b.click()}});
 async function cmuShow(focus){const el=$('cmuBox'); if(!el||!CMU)return; const n=++CMU.n, k=CMU.v.split(':')[0], arg=CMU.v.slice(k.length+1), top=()=>!k||CMU_SEC.includes(k)?cmuTop(k):cmuBar('&nbsp;');
   if(LOCAL){setH(el,'<h2 id="hCmu">קהילה</h2><p class="note">הקהילה פועלת רק באתר עצמו, אחרי כניסה לחשבון.</p>'); return}
-  if(focus||CMU.vd!==CMU.v||!el.firstChild)setH(el,top()+'<p class="cmu-n c" role="status">טוען…</p>');
+  // the owner of 22.12: the new thesis is a half sheet over the screen it was opened from; with nothing drawn under it, a screen of its own as before
+  const sh=CMU.sh=k==='new'&&!!CMU.me&&!!el.firstChild&&(!!CMU.sh||CMU.vd!==CMU.v&&!el.querySelector('#cmuNf,#cmuJf'));
+  if(!sh&&(focus||CMU.vd!==CMU.v||!el.firstChild))setH(el,top()+'<p class="cmu-n c" role="status">טוען…</p>');
   CMU.vd=CMU.v; if(!db)return;   // on opening the site: drawn once the account is known
-  try{await Promise.all([!k||k==='mod'||CMU_SEC.includes(k)||Date.now()-CMU.meAt>60e3?cmuMe():0,loadSymDb()]); const h=await (CMU_V[k]||CMU_V[''])(arg); if(n!==CMU.n)return; setH(el,h); lgSoon(); {const nv=el.querySelector('.cmu-nav [aria-current]'), bar=nv&&nv.parentNode; if(bar&&bar.scrollWidth>bar.clientWidth){const r=nv.getBoundingClientRect(), b=bar.getBoundingClientRect(); bar.scrollLeft+=(r.left+r.width/2)-(b.left+b.width/2)}} if(CMU.d&&$('cmuNf'))cmuForm(); if(LVS)lvDraw();
+  try{await Promise.all([!k||k==='mod'||CMU_SEC.includes(k)||Date.now()-CMU.meAt>60e3?cmuMe():0,loadSymDb()]); const h=await (CMU_V[k]||CMU_V[''])(arg); if(n!==CMU.n)return; if(sh)cmuSheet(el,h); else setH(el,h); lgSoon(); {const nv=el.querySelector('.cmu-nav [aria-current]'), bar=nv&&nv.parentNode; if(bar&&bar.scrollWidth>bar.clientWidth){const r=nv.getBoundingClientRect(), b=bar.getBoundingClientRect(); bar.scrollLeft+=(r.left+r.width/2)-(b.left+b.width/2)}} if(CMU.d&&$('cmuNf'))cmuForm(); if(LVS)lvDraw();
     const f=focus&&$(k==='find'?'cmuFq':'hCmu'); if(f)f.focus({preventScroll:true})}
   catch(e){if(n===CMU.n)setH(el,top()+cmuEmpty(esc(e.message),'','<button type="button" class="btn" data-cmdo="again">לנסות שוב</button>'))}}
 const cmuTop=(sec='')=>`<header class="cmu-top"><div><h2 id="hCmu" tabindex="-1">קהילה</h2><p>התיק שלך, בעיניים של משקיעים אחרים</p></div>${CK_HD}<button type="button" class="cmu-ib${CMU.unread?' new':''}" data-cmgo="notes" aria-label="פעמון ההתראות${CMU.unread?`, ${CMU.unread} חדשות`:''}">${cmuI('bell')}</button><button type="button" class="cmu-me" data-cmgo="me" aria-label="${CMU.me?'הפרופיל שלי':'הצטרפות לקהילה'}">${CMU.me?cmuAv(CMU.me.handle):`<span class="cmu-av" aria-hidden="true">${cmuI('add')}</span>`}</button></header>
@@ -23727,13 +23728,12 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-22.20',at:'2026-12-22',k:'change',t:'קהילה: כפתור צף לתזה חדשה, בחצי גיליון',d:'בכל מסכי הקהילה יש עכשיו כפתור צף "+ תזה חדשה" מעל הסרגל התחתון. התזה החדשה נפתחת כחצי גיליון מלמטה, מעל המסך שבו היית. הקהילה חזרה לצבעים של תיק צ׳יק: המראה הירוק שעלה היום ירד.',go:'cmu'},
   {v:'2026-12-22.19',at:'2026-12-22',k:'add',t:'קהילה: תזכורת לכתוב מה למדת מתזה שהסתיימה',d:'תזה שהגיעה לתאריך היעד שלה נמדדת, ואז מחכה שתכתוב "מה למדתי". אם עבר שבוע ועוד לא כתבת, תופיע בעדכוני הקהילה תזכורת אחת, והיא מובילה ישר לתזה. אין תזכורת שנייה, והיא כבויה למי שכיבה את עדכוני הסגירה בהגדרות השקט של הקהילה.',go:'cmu'},
   {v:'2026-12-22.18',at:'2026-12-22',k:'fix',t:'צ׳יקו: "רמת ההסבר" כבר לא צפה מעל התשובות',d:'הבחירה ברמת ההסבר (מתחיל, מכיר את היסודות, מנוסה) צפה היום מעל הדמות והתשובות של צ׳יקו. היא חזרה למקומה, כשורה רגילה בתוך הברכה שלו ובתחתית כל הסבר.',go:'ov'},
   {v:'2026-12-22.17',at:'2026-12-22',k:'add',t:'חדר חי: צ׳אט והצבעה',d:'בתוך מפגש חי בקהילה יש עכשיו שתי לשוניות. צ׳אט: הודעות כתובות לכל מי שבחדר. הצבעה: מנהל החדר שואל שאלה של כן או לא, כל משתתף עונה פעם אחת ויכול לשנות, והתוצאה מוצגת לכולם. הצבעה פתוחה 3 דקות, והמנהל יכול לסגור אותה קודם. מה שנכתב בחדר נמחק כשהמפגש מסתיים.',go:'cmu'},
   {v:'2026-12-22.16',at:'2026-12-22',k:'change',t:'המשרד של צ׳יקו במחשב: מסך מלא',d:'במחשב המשרד של צ׳יקו נפתח עכשיו על כל המסך, כמו בטלפון, ולא כחלונית בצד. השיחה מוצגת בעמודה באמצע, וסוגרים ב-✕ או במקש Esc.',go:'ov'},
-  {v:'2026-12-22.15',at:'2026-12-22',k:'fix',t:'קהילה: הציור שבפינה גם הוא ירוק',d:'הציור הדק שמאחורי כותרת הקהילה נשאר סגול אחרי המעבר לירוק־לבן. עכשיו הוא ירוק כמו שאר המסך.',go:'cmu'},
   {v:'2026-12-22.14',at:'2026-12-22',k:'change',t:'חותמת עדכון ליד שווי התיק',d:'מתחת לשווי התיק במסך הבית כתוב עכשיו מתי המחירים עודכנו: "עודכן לפני 3 דקות", ואחרי שעה "עודכן ב-09:42". בזמן שעדכון מחירים בדרך כתוב שם "מעדכן…", כך שמספר שמשתנה באותו רגע הוא עדכון ולא טעות.',go:'ov'},
-  {v:'2026-12-22.13',at:'2026-12-22',k:'change',t:'קהילה: מראה חדש בירוק־לבן',d:'במצב יום הקהילה היא עכשיו בירוק ולבן, עם כרטיס בוקר ירוק בראש הפיד והלשונית הפעילה בשחור. הכפתור "+ תזה חדשה" צף מעל הסרגל התחתון בכל מסכי הקהילה, והתזה החדשה נפתחת מלמטה למעלה. מצב לילה לא השתנה.',go:'cmu'},
   {v:'2026-12-22.12',at:'2026-12-22',k:'add',t:'קהילה: חדר חי, מפגש קולי בתוך החדר',d:'בכל חדר בקהילה אפשר עכשיו לפתוח מפגש קולי חי ולדבר בו, לחברי החדר בלבד. מנהל החדר בוחר נושא וסוג: שיחה (המשתתפים במרכז), ניתוח (גרף משותף של נייר) או לימוד (נושא ושאלות), ויכול להחליף תצוגה תוך כדי ולסיים את המפגש לכולם. בפנים: מיקרופון, הרמת יד, רשימת משתתפים, דיווח וחסימה. נכנסים כמאזינים. בלי הקלטה ובלי תמלול. עד 12 משתתפים. לא ייעוץ השקעות.',go:'cmu'},
   {v:'2026-12-22.11',at:'2026-12-22',k:'change',t:'צ׳יקו החדש: שור בחליפה, בסרגל העליון ובכרטיס בבית',d:'צ׳יקו הוא עכשיו שור בחליפה סגולה, והכפתור הצף שלו ירד מהמסך. הראש שלו יושב למעלה ליד הפעמון בכל מסך ראשי, ולחיצה עליו פותחת את "המשרד של צ׳יקו": שיחה מלאה, שאלות מוכנות, השיחות הקודמות שלך ומחיקה שלהן. בבית נוסף הכרטיס "צ׳יקו אומר" עם משפט אחד על מצב התיק, שנפתח במקום לשיחה קצרה. ליד גרף ההיסטוריה, הפיזור, החשיפות והתנועות החריגות יש "רוצה שאסביר מה קורה פה?", ואפשר להסתיר את זה. צ׳יקו עונה בעצמו על מה זה ריכוז, פיזור וחפיפה ואיך מעלים דוח, ועדיין לא ממליץ לקנות, למכור או להחזיק.',go:'ov'},
   {v:'2026-12-22.10',at:'2026-12-22',k:'change',t:'הצעד הראשון: יום ההפקדה, ודיבידנדים בתפריט',d:'בצעדים שבבית, הצעד הראשון הוא באיזה יום בחודש אתה מפקיד, ובאותו יום תופיע תזכורת. בתפריט יש עכשיו "דיבידנדים", שמגיע ישר לכרטיס שלהם. במצב "ניגודיות גבוהה" ציורי הבית כהים יותר. במחשב כמה טקסטים קטנים קלים יותר לקריאה. בחדשות, ליד התבניות כתוב מה יצא כשבדקו אותן על העבר. בהשוואה, שני ניירות עם אותו מספר כבר לא מדורגים זה מעל זה.',go:'ov'},
