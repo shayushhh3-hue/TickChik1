@@ -1626,7 +1626,7 @@ td .lg.s{margin-inline-end:6px} .wt .lg.s{align-self:center}
 .prof-b input[aria-invalid=true]{border-color:var(--crit-c);background:var(--crit-bg)}
 /* 18.12 (the court, T-25): the small controls are touched over 44px around what is seen; what is seen does not change */
 :where(.pf-dots,button.sym.hsym,button.term,.btn.sm,.chip){position:relative}
-:is(.pf-dots,button.sym.hsym,button.term,.btn.sm,.chip)::after{content:'';position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+:is(.pf-dots,button.sym.hsym,button.term,.btn.sm,.chip)::after{content:'';position:absolute;left:50%;right:auto;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}   /* right:auto: with the chips' own inset (right:0) the left was dropped in a right-to-left row, and the area hung half a button past the row's end (a row that fits scrolled) */
 input[aria-invalid=true]{border-color:var(--crit-c)}
 .ferr{display:block;grid-column:1/-1;color:var(--crit-c);font-size:13px;margin-block-start:4px}
 .prof-b .opt{color:var(--muted);font-weight:400}
@@ -2130,6 +2130,7 @@ details.tk-more>summary::-webkit-details-marker{display:none} details.tk-more>su
 details.tk-more>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 [data-pane="risk"].co-none>section:is([aria-labelledby="hPr"],[aria-labelledby="hOp"]),[data-pane="risk"].co-none>section[aria-labelledby="hCo"]>.note{display:none!important}
 table.pf .ps-v .ps-g{font-weight:500}
+#histMoreH{display:none}   /* shown on the phone, where the parts under it fold */
 .wmarks{grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px dashed var(--line);border-radius:var(--r);background:var(--surface)}
 .wmarks>b{font-size:13px;margin-inline-end:4px}
 .wmk{font:inherit;font-size:12.5px;display:inline-flex;align-items:baseline;gap:6px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);cursor:pointer;color:var(--ink)}
@@ -4586,7 +4587,7 @@ body.hidenum .ovsl .os-ils,body.hidenum .ovsl .hp-m{filter:blur(7px);user-select
   html body .xr-fac li.open>:nth-child(5){display:block}
   html body .xr-fac li::after{content:"‹";grid-column:3;grid-row:1/span 2;color:var(--muted);font-size:20px;text-align:center}
   html body .xr-fac li.open::after{content:"⌃"}
-  html body .more-h{margin:8px 0;font-size:14px;font-weight:600;color:var(--ink2)}
+  html body .more-h{margin:8px 0;font-size:14px;font-weight:600;color:var(--ink2)} html body #histMoreH:not(.pt-off){display:block}
   html body section.fold1>.row{cursor:pointer;min-height:52px;align-items:center;position:relative;padding-inline-end:24px!important}
   html body section.fold1>.row::after{content:"‹";position:absolute;inset-inline-end:2px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:20px}
   html body section.fold1.open>.row::after{content:"⌃"}
@@ -6031,7 +6032,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
     <button type="button" id="tab_div" data-godiv="1"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5v1.5M12 16v1.5"/></svg><span>דיבידנדים</span></button>   <!-- 22.12 (round 2, U-27): dividends in two taps, from the menu -->
     <button type="button" id="tab_history" data-tab="history"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".16" stroke="none"/><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg><span>מבט לאחור</span></button>
     <button type="button" id="tab_reports" data-tab="reports"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/></svg><span>דוחות</span></button>
-    <button type="button" id="tab_journal" data-tab="journal" hidden><span>יומן ההשקעות</span></button>
+    <button type="button" id="tab_journal" data-tab="journal"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h6"/></svg><span>יומן ההשקעות</span></button>
     <button type="button" id="tab_ratings" data-tab="ratings"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span>דירוג</span></button>
     <button type="button" id="tab_community" data-tab="community"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 19.5c0-3.6 2.9-5.5 6.5-5.5s6.5 1.9 6.5 5.5z" fill="currentColor" fill-opacity=".2" stroke="none"/><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19.5c0-3.6 2.9-5.5 6.5-5.5s6.5 1.9 6.5 5.5zM15.5 4.9a3.5 3.5 0 0 1 0 6.2M18 14.6c2.2.8 3.5 2.5 3.5 4.9"/></svg><span>קהילה</span></button>
     <button type="button" id="tab_watch" data-tab="watch"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>מניות במעקב</span></button>
@@ -6360,6 +6361,23 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
         <p class="note">זה ארגז חול: מה שמקלידים כאן לא נשמר ולא משנה את התוכנית או את ההגדרות שלך.</p>
       </div>
     </section>
+    <!-- 22.12 (the owner: "תאחד את המסכים לשלושה"): the stress test, the simulator and the time machine, from בקרה וסיכון -->
+    <section aria-labelledby="hStress">
+      <div class="row"><h2 id="hStress">מה אם המחירים יורדים? מבחן לחץ</h2><span class="sub" id="stSub">תרחיש שאתה בוחר</span></div>
+      <div class="panel stress" id="stBox">
+        <div class="chips" role="group" aria-label="סוג התרחיש" id="stKind"></div>
+        <div class="st-form" id="stForm"></div>
+        <div id="stOut" aria-live="polite"></div>
+      </div>
+    </section>
+    <section aria-labelledby="hSim" id="simSec">
+      <div class="row"><h2 id="hSim">מה אם אקנה, אמכור או אשנה את ההקצאה? סימולטור</h2><span class="sub">לפני ואחרי, על החשיפות והכללים שלך. בלי פעולה בפועל</span></div>
+      <div class="panel sim" id="simBox"></div>
+    </section>
+    <section aria-labelledby="hTm" id="tmSec">
+      <div class="row"><h2 id="hTm">מכונת זמן: איך ההרכב של היום היה עובר משברים קודמים</h2><span class="sub">על הסגירות החודשיות האמיתיות של הניירות שלך; מה שלא היה קיים אז נאמר, לא מומצא. סימולציה, לא תוצאה היסטורית</span></div>
+      <div class="panel tm" id="tmBox"></div>
+    </section>
     <section aria-labelledby="hDivGot" id="divGotSec" data-adv>
       <div class="row"><h2 id="hDivGot">הדיבידנדים שקיבלת</h2><span class="sub" id="dgSub"></span></div>
       <ol class="dflow" id="dgFlow" aria-label="הדרך של דיבידנד">
@@ -6496,6 +6514,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
       <div class="row"><h2 id="hBench">האם אני עושה טוב? התיק מול המדדים</h2><span class="sub" id="benchSub"></span></div>
       <div class="panel bench" id="benchBox"><div class="empty">ההשוואה תופיע כאן אחרי שההפקדות ונתוני המדדים ייטענו.</div></div>
     </section>
+    <h3 class="more-h" id="histMoreH" data-ptid="histMore">עוד בדף הזה</h3>
     <section aria-labelledby="hDD" id="ddSec">
       <div class="row"><h2 id="hDD">ירידה מהשיא</h2><span class="sub" id="ddSub"></span></div>
       <div class="panel taxnow" id="ddBox"><div class="empty">יופיע כאן אחרי שיצטברו כמה ימים של שווי שמור.</div></div>
@@ -6902,22 +6921,6 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
     <section aria-labelledby="hExp">
       <div class="row"><h2 id="hExp">חשיפה: ענף, מטבע ובורסה</h2><span class="sub" id="expSub"></span></div>
       <div class="panel exp" id="expBox"><div class="empty">החשיפות יופיעו כאן אחרי שהתיק והמחירים ייטענו.</div></div>
-    </section>
-    <section aria-labelledby="hStress">
-      <div class="row"><h2 id="hStress">מה אם המחירים יורדים? מבחן לחץ</h2><span class="sub" id="stSub">תרחיש שאתה בוחר</span></div>
-      <div class="panel stress" id="stBox">
-        <div class="chips" role="group" aria-label="סוג התרחיש" id="stKind"></div>
-        <div class="st-form" id="stForm"></div>
-        <div id="stOut" aria-live="polite"></div>
-      </div>
-    </section>
-    <section aria-labelledby="hSim" id="simSec">
-      <div class="row"><h2 id="hSim">מה אם אקנה, אמכור או אשנה את ההקצאה? סימולטור</h2><span class="sub">לפני ואחרי, על החשיפות והכללים שלך. בלי פעולה בפועל</span></div>
-      <div class="panel sim" id="simBox"></div>
-    </section>
-    <section aria-labelledby="hTm" id="tmSec">
-      <div class="row"><h2 id="hTm">מכונת זמן: איך ההרכב של היום היה עובר משברים קודמים</h2><span class="sub">על הסגירות החודשיות האמיתיות של הניירות שלך; מה שלא היה קיים אז נאמר, לא מומצא. סימולציה, לא תוצאה היסטורית</span></div>
-      <div class="panel tm" id="tmBox"></div>
     </section>
     <section aria-labelledby="hPnl">
         <div class="row"><h2 id="hPnl">מי מרוויח ומי מפסיד בתיק?</h2><span class="sub" id="pnlSub"></span></div>
@@ -9232,7 +9235,7 @@ function render0(){
   scrPart(['forecast'],'divgot',()=>renderDivGot(m)); scrPart(['forecast'],'divs',()=>renderDividends(m)); scrPart(['forecast'],'divahead',()=>renderDivAhead(m)); scrPart(['forecast'],'divcalc',()=>renderDivCalc(m)); scrPart(['forecast'],'fxcalc',()=>renderFxCalc());
   scrPart(['risk'],'risk',()=>renderRisk(m));
   scrPart(['risk'],'comove',()=>renderComove(m));
-  scrPart(['mix'],'exposure',()=>renderExposure(m)); scrPart(['risk'],'stress',()=>renderStress(m)); scrPart(['risk'],'sim',()=>renderSim()); scrPart(['risk'],'tm',()=>renderTm());
+  scrPart(['mix'],'exposure',()=>renderExposure(m)); scrPart(['forecast'],'stress',()=>renderStress(m)); scrPart(['forecast'],'sim',()=>renderSim()); scrPart(['forecast'],'tm',()=>renderTm());
   if(document.body.dataset.page==='state'){try{renderState()}catch(e){jsErr(e)}}
 
   // allocation
@@ -10446,7 +10449,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 window.__model.stateSim=()=>{const m=model(P,Q,acct,acct==='all'?planAdj():planAdjFor(acct)); return [20,30,40].map(x=>ils(stressRun(m,P,Q,{kind:'all',pct:-x}).after))};
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('#statePer [data-sper]'); if(b&&!b.disabled){SPER=b.dataset.sper; try{localStorage.setItem('tr_sper',SPER)}catch(e){} renderState(); return}
-  const g=ev.target.closest('[data-gofold]'); if(g){const id=g.dataset.gofold; showTab('risk',true); try{foldSet(id,true)}catch(e){} setTimeout(()=>{const s=document.querySelector(`[data-pane="risk"] section[aria-labelledby="${id}"]`); if(s)s.scrollIntoView({block:'start'})},60)}});
+  const g=ev.target.closest('[data-gofold]'); if(g){const id=g.dataset.gofold, s=document.querySelector(`section[aria-labelledby="${id}"]`), pn=secPane(s); showTab(pn,true); if(pn==='risk')try{foldSet(id,true)}catch(e){} setTimeout(()=>{if(s)s.scrollIntoView({block:'start'})},60)}});
+function secPane(s){const p=s&&s.closest('[data-pane]'); return p?p.dataset.pane:'risk'}   // 22.12: the screen a section sits in
 // Groups of holdings whose daily moves point the same way; the groups come from research/comove, weights are live.
 function renderComove(m){
   if(!CM||!CM.groups)return;
@@ -11184,8 +11188,8 @@ function foldIs(){return true}
 // 5.11: five parts instead of three. "פיזור" was five screens of eight analyses and "סיכון ותרחישים" five more: what moves
 // together (the co-movement and both kinds of pairs, one question) and the risk measures (the snapshot and the securities
 // that shake the portfolio) are parts of their own
-const RG={now:['hDesk','hHealth','hCtl','hRulesOv','hAnaE','hBrief'],co:['hCo','hPr','hOp'],risk:['hStress','hSim','hTm'],vol:['hKpi','hRk','hPress']};   // 10.11 (the owner): the pressure gauge is one of the risk measures (as a part of its own, its chip hid nothing and opened the whole control)
-const RGL={now:'מצב',co:'מה זז יחד',risk:'מה אם',vol:'מדדי סיכון'};
+const RG={now:['hDesk','hHealth','hCtl','hRulesOv','hAnaE','hBrief'],co:['hCo','hPr','hOp'],vol:['hKpi','hRk','hPress']};   // 10.11 (the owner): the pressure gauge is one of the risk measures (as a part of its own, its chip hid nothing and opened the whole control)
+const RGL={now:'מצב',co:'מה זז יחד',vol:'מדדי סיכון'};   // 22.12: the "what if" tools are a part of יעד ותרחישים (PARTS.forecast.sim)
 const rgOf=id=>{for(const k in RG)if(RG[k].includes(id))return k;return 'now'};
 let RGV='now'; try{const v=localStorage.getItem('tr_rgv'); if(RG[v])RGV=v}catch(e){}
 function rgSet(k){if(!RG[k])k='now'; RGV=k; try{localStorage.setItem('tr_rgv',k)}catch(e){}
@@ -11219,14 +11223,18 @@ function foldBoot(){
       let head=s.querySelector(':scope > .row'); if(!head){const h2=s.querySelector(':scope > h2'); if(h2){head=document.createElement('div'); head.className='row'; s.insertBefore(head,h2); head.appendChild(h2)}}
       if(head&&!head.querySelector('.sec-ic')){const ic=secIconH(id); if(ic)head.insertAdjacentHTML('afterbegin',ic); head.classList.add('sec-h')}
       s.classList.add('seccard')}}
+  for(const q of ['[data-pane="history"]>section[aria-labelledby="hDD"]','[data-pane="history"]>section[aria-labelledby="hMon"]','[data-pane="history"]>section[aria-labelledby="hTl"]','[data-pane="history"]>section[aria-labelledby="hDec"]','[data-pane="journal"]>section[aria-labelledby="hDna"]'])try{foldSec(document.querySelector(q))}catch(e){}   // 22.12
   const pane=document.querySelector('[data-pane="risk"]'); if(!pane)return;
   for(const s of pane.querySelectorAll(':scope > section,:scope > details')){const h=s.querySelector('h2'); s.dataset.rg=rgOf(s.getAttribute('aria-labelledby')||(h&&h.id)||'')}
   const sub=$('riskSub'); if(sub&&!sub.children.length)sub.innerHTML=Object.keys(RG).map(k=>`<button type="button" data-rsub="${k}">${RGL[k]}</button>`).join('');
-  const nav=$('riskNav'); if(nav&&!nav.children.length){nav.innerHTML=Object.keys(RG).map(k=>`<button type="button" class="chip" data-rg="${k}" aria-pressed="false">${RGL[k]}</button>`).join(''); nav.setAttribute('role','group'); nav.setAttribute('aria-label','החלקים של בקרה וסיכון')}
+  const nav=$('riskNav'); if(nav&&!nav.children.length){nav.innerHTML=Object.keys(RG).map(k=>`<button type="button" class="chip" data-rg="${k}" aria-pressed="false">${RGL[k]}</button>`).join(''); nav.setAttribute('role','group'); nav.setAttribute('aria-label','החלקים של פיזור וסיכון'); nav.children[0].insertAdjacentHTML('afterend','<button type="button" class="chip" data-tab="mix" aria-pressed="false">פיזור</button>')}
+  {const mp=document.querySelector('[data-pane="mix"]'); if(mp&&!mp.querySelector('.ptnav')){const n=document.createElement('div'); n.className='ptnav'; n.setAttribute('role','group'); n.setAttribute('aria-label','החלקים של פיזור וסיכון');
+    const b=k=>`<button type="button" class="chip" data-tab="risk" data-rgo="${k}" aria-pressed="false">${RGL[k]}</button>`; n.innerHTML=b('now')+'<button type="button" class="chip" data-tab="mix" aria-pressed="true">פיזור</button>'+Object.keys(RG).filter(k=>k!=='now').map(b).join(''); mp.prepend(n)}}
   try{foldSec($('anaSec'))}catch(e){}   // 17.11 (proposal 14): on the phone צ׳יקו is one row under "עוד בדף הזה"
   try{foldSec($('healthHome'))}catch(e){}   // 7.12: the index's bars repeat the rules' list above them: one row, opened on a tap
   rgSet(RGV);
 }
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-rgo]'); if(b)rgSet(b.dataset.rgo)},true);   // 22.12: a part pressed on the spread's pane opens the risk pane on that part
 document.addEventListener('click',ev=>{
   const r=ev.target.closest('#riskSub [data-rsub]'); if(r){const k=r.dataset.rsub; const t=$('tab_risk'); if(t&&t.getAttribute('aria-current')!=='page')t.click(); else if(t){const sb=document.querySelector('.sbclose'); if(sb&&getComputedStyle(sb).display!=='none')sb.click()}
     rgSet(k); setTimeout(()=>{const n=$('riskNav'); if(n)try{n.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}},80); return}
@@ -11680,7 +11688,7 @@ function anaGo(t){t=String(t||''); if(t.startsWith('sec:')){goSec(t.slice(4));re
   if(t.startsWith('symchg:')){const [,o,n]=t.split(':'); symChgApply(o,n); return}
   if(t.startsWith('set:')){goPlace(t.slice(4),'settings'); return}   // 11.11: on the screen that holds it (the alerts' settings are in התראות)
   // a part of the risk screen ("fold:hExp"), and for the stress test a scenario to open with ("fold:hStress:usd")
-  if(t.startsWith('fold:')){const [,id,stk]=t.split(':'), pn=MIXIDS.includes(id)?'mix':'risk'; if(stk){ST.kind=stk; stSave(); try{renderStress(EXPM||mAllNow())}catch(e){}} showTab(pn,true); try{setNav(false)}catch(e){} if(pn==='risk')try{foldSet(id,true)}catch(e){}
+  if(t.startsWith('fold:')){const [,id,stk]=t.split(':'), pn=secPane(document.querySelector(`section[aria-labelledby="${id}"]`)); if(stk){ST.kind=stk; stSave(); try{renderStress(EXPM||mAllNow())}catch(e){}} showTab(pn,true); try{setNav(false)}catch(e){} if(pn==='risk')try{foldSet(id,true)}catch(e){}
     setTimeout(()=>{const s=document.querySelector(`[data-pane="${pn}"] section[aria-labelledby="${id}"]`); if(s)s.scrollIntoView({block:'start'})},60); return}
   if(t==='fit'){showTab('search',true);try{setSV('fit')}catch(e){}return}
   if(TABS.includes(t)){showTab(t,true);try{setNav(false)}catch(e){}}}
@@ -12990,7 +12998,7 @@ window.__ana={facts:anaFacts,issues:anaIssues,factsAI:anaFactsAI,numSet:anaNumSe
 // comparison, the security named), he brings what he found without being asked (ranked, once, at most one nudge a day,
 // silenced on request), shows what he remembers and where it comes from, keeps the conversations in this browser only,
 // and changes nothing without an explicit "yes" (and never trades). No second chat, no second character.
-const CHICO_SCR={overview:'סקירה',mine:'התיק שלי',search:'חיפוש',sec:'דף הנייר',news:'החדשות שלי',impact:'השפעה על התיק',risk:'בקרה וסיכון',plan:'תוכנית ודיבידנדים',forecast:'יעד ותרחישים',history:'מבט לאחור',state:'מה קורה בתיק',journal:'היומן שלי',compare:'השוואת ניירות',watch:'מעקב',ratings:'דירוג החברות',pots:'חסכונות',settings:'כללים ויעדים',calendar:'לוח מסחר',reports:'דוחות'};
+const CHICO_SCR={overview:'סקירה',mine:'התיק שלי',search:'חיפוש',sec:'דף הנייר',news:'החדשות שלי',impact:'השפעה על התיק',risk:'פיזור וסיכון',plan:'תוכנית ודיבידנדים',forecast:'יעד ותרחישים',history:'מבט לאחור',state:'מה קורה בתיק',journal:'היומן שלי',compare:'השוואת ניירות',watch:'מעקב',ratings:'דירוג החברות',pots:'חסכונות',settings:'כללים ויעדים',calendar:'לוח מסחר',reports:'דוחות'};
 function chicoScreen(){const pg=(document.body&&document.body.dataset.page)||'overview';
   if(pg==='search'&&SEC)return {k:'sec',sym:SEC,he:`${CHICO_SCR.sec} ${lab(SEC)}`};
   if(pg==='news'&&RTT==='al')return {k:'impact',he:CHICO_SCR.impact};
@@ -19154,17 +19162,16 @@ window.__srch={find:q=>findSyms(q),load:loadSymDb,open:openSec};
 
 const TABS=['overview','alerts','mix','search','fit','plan','forecast','pots','history','reports','ratings','watch','news','risk','state','settings','mine','calendar','journal','compare','community'];
 // 2.12 (the owner: "5 יעדים, חדשות בסרגל"): five places, every screen in one of them
-const NAVG={overview:['overview','state'],alerts:['alerts'],mine:['mine','mix','risk','history','reports','journal'],plan:['plan','forecast','pots'],news:['news'],community:['community'],search:['search','watch','ratings','compare','calendar'],settings:['settings']};
-const HFAM=['history','reports','journal'];
-const NAVROW={mine:()=>['mine','mix','risk','history']};   // דוחות and יומן are in the look back's own row (histRow); 21.12: at every width, as on the phone
-const SUBL={overview:'סקירה',mine:'אחזקות',mix:'פיזור',calendar:'לוח מסחר',journal:'יומן ההשקעות',compare:'השוואה',news:'חדשות',plan:'מה לעשות בהפקדה הבאה',forecast:'יעד ותרחישים',pots:'חסכונות לפי מטרה',risk:'בקרה וסיכון',state:'מה קורה בתיק',search:'מחקר שוק',fit:'מניות במעקב',ratings:'דירוג',watch:'מניות במעקב',history:'מבט לאחור',reports:'דוחות'};
+const NAVG={overview:['overview','state'],alerts:['alerts'],mine:['mine','mix','risk','history'],reports:['reports'],journal:['journal'],plan:['plan','forecast','pots'],news:['news'],community:['community'],search:['search','watch','ratings','compare','calendar'],settings:['settings']};
+const NAVROW={mine:()=>['mine','risk','history']};   // 22.12 (the owner: "תאחד את המסכים לשלושה"): פיזור is a part of "פיזור וסיכון" (its pane stays; rgRowH), דוחות and יומן are lines of the menu
+const SUBL={overview:'סקירה',mine:'אחזקות',mix:'פיזור',calendar:'לוח מסחר',journal:'יומן ההשקעות',compare:'השוואה',news:'חדשות',plan:'מה לעשות בהפקדה הבאה',forecast:'יעד ותרחישים',pots:'חסכונות לפי מטרה',risk:'פיזור וסיכון',state:'מה קורה בתיק',search:'מחקר שוק',fit:'מניות במעקב',ratings:'דירוג',watch:'מניות במעקב',history:'מבט לאחור',reports:'דוחות'};
 const HEADL={alerts:'התראות',community:'קהילה',mix:'פיזור',news:'חדשות',search:'מחקר שוק',watch:'מניות במעקב',plan:'תוכנית ויעד',history:'מבט לאחור',settings:'הגדרות'};
 const navGroup=t=>{for(const g in NAVG)if(NAVG[g].includes(t))return g;return t};
 // 18.12 (the owner: "דוחות ולוח מסחר ... תכניס לתוך תוכן העניינים"): two parts with a line of their own in the menu
 const NAVSOLO=['reports','calendar'];
 function navBoot(){for(const g in NAVG){const hb=$('tab_'+g);if(hb&&HEADL[g]){const sp=hb.querySelector('span');if(sp)sp.textContent=HEADL[g]}
   for(const t of NAVG[g].slice(1)){const b=$('tab_'+t);if(b)b.hidden=!NAVSOLO.includes(t)}}
-  try{const box=$('tab_overview').parentElement;for(const g of ['overview','mine','reports','plan','news','community','search','calendar','settings']){const hb=$('tab_'+g);if(hb)box.appendChild(hb)}}catch(e){}}
+  try{const box=$('tab_overview').parentElement;for(const g of ['overview','mine','reports','journal','plan','news','community','search','calendar','settings']){const hb=$('tab_'+g);if(hb)box.appendChild(hb)}}catch(e){}}
 // the arrow to the next screen (d 1, on the left) or to the one before (-1), with the home's marks (#ovSwN, #ovSwP); at: its attributes, cls: more classes
 function pgArr(d,at,cls=''){return `<button type="button" class="ovsw-a ovsw-${d>0?'n':'p'}${cls}" ${at}><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${d>0?'M15 6l-6 6 6 6':'M9 6l6 6-6 6'}"/></svg></span></button>`}
 // 20.12: the drawings over research's five names (.pane.reshd, on the phone), and the tab that slides from the screen left to the one opened
@@ -19186,7 +19193,7 @@ function subTabs(t){const g=navGroup(t),list=(NAVROW[g]?NAVROW[g](t):NAVG[g])||[
   if(list.length<2){if(row)row.remove(); pageHead(t); return}
   if(!row){row=document.createElement('div');row.className='chips subtabs';row.setAttribute('role','group');row.setAttribute('aria-label','חלקי '+(HEADL[g]||{mine:'התיק'}[g]||g));pane.prepend(row)}
   pageHead(t);
-  const chip=(x,l,pot)=>{const on=(x===t||(x==='history'&&HFAM.includes(t)))&&(pot==null||potSel()===pot); return `<button type="button" class="chip${pot==='new'?' potnew':''}" data-tab="${x}"${pot!=null?` data-pot="${esc(pot)}"`:''} aria-pressed="${on}">${rs<0?'':RSART[x]||''}${l}</button>`};
+  const chip=(x,l,pot)=>{const on=(x===t||(x==='risk'&&t==='mix'))&&(pot==null||potSel()===pot); return `<button type="button" class="chip${pot==='new'?' potnew':''}" data-tab="${x}"${pot!=null?` data-pot="${esc(pot)}"`:''} aria-pressed="${on}">${rs<0?'':RSART[x]||''}${l}</button>`};
   // 11.11 (the owner): the savings goals are one tab here ("חסכונות לפי מטרה", opening on "החסכונות שלי"); a goal of its
   // own is a tab inside that page (#potTabs)
   // 7.12 (the owner): the plan's row was cut on a phone (484px of tabs in 358): short names in the row only; the screen's
@@ -19200,14 +19207,14 @@ function subTabs(t){const g=navGroup(t),list=(NAVROW[g]?NAVROW[g](t):NAVG[g])||[
 // screens and the parts were three boxes over the first card. The foot is an element of its own so it still stays at the
 // top while scrolling (9.11); the two read as one card. The holdings' card takes the value line into its own heading
 const PGH={search:['מחקר שוק','חיפוש, קטגוריות, מה זז היום, דירוג והשוואה','hSearch'],plan:['תוכנית ויעד','מה לעשות בהפקדה הבאה, לאן התיק מגיע, והחסכונות לפי מטרה','hPlan'],
-  risk:['בקרה וסיכון','האם התיק עומד בכללים שלך','hCtl'],history:['מבט לאחור','איך התיק התקדם לאורך זמן, הדוחות ויומן ההשקעות','hHist'],state:['מה קורה בתיק','מה זז בתיק היום, השבוע והחודש, ולמה','hState'],
+  risk:['פיזור וסיכון','איך התיק מחולק, והאם הוא עומד בכללים שלך','hCtl'],history:['מבט לאחור','איך התיק התקדם לאורך זמן, וכמה עלו העמלות והמס','hHist'],state:['מה קורה בתיק','מה זז בתיק היום, השבוע והחודש, ולמה','hState'],
   settings:['הגדרות','הפרופיל, הפרטיות, החדשות, החשבונות והכללים','hSet'],mix:['פיזור','איך התיק מחולק: קבוצות, יעדים, חשיפות ורווח לפי נייר','hMix']};
-PGH.reports=PGH.journal=PGH.history; PGH.watch=PGH.calendar=null;   // as before: מניות במעקב and לוח מסחר have heads of their own
+PGH.mix=PGH.risk; PGH.reports=PGH.journal=PGH.watch=PGH.calendar=null;   // as before: מניות במעקב and לוח מסחר have heads of their own
 const PGI={hPlan:'M9 6h11M9 12h11M9 18h11M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2',hCtl:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 8v5M12 16v.5',hHist:'M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 8v4l3 2',hMix:'M12 3a9 9 0 1 0 9 9h-9zM12 3v9h9'};
 // 16.12: a screen whose head pageHead builds gets a drawing when it has one here (the band: .tc-band); a tab without a name of its
 // own (דירוג under מחקר שוק, יעד ותרחישים under תוכנית ויעד) has its group's
 const BANDA={state:'<svg class="band-art" viewBox="0 0 360 100" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false"><path d="M336 62h8M340 58v8" stroke="var(--mint)" stroke-width="2.5" stroke-linecap="round"/><circle cx="250" cy="52" r="2" fill="var(--v2)"/><path d="M20 82h30l8-18 10 34 10-26 6 10h30l6-8 6 8h40" fill="none" stroke="var(--mint)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M198 56l12 14h-7v26h-10V70h-7Z" fill="var(--mint)"/><path d="M232 98l12-14h-7V60h-10v24h-7Z" fill="var(--loss)"/><path d="M270 56h46a8 8 0 0 1 8 8v20a8 8 0 0 1 -8 8h-28l-10 6v-6h-8a8 8 0 0 1 -8-8V64a8 8 0 0 1 8-8Z" fill="var(--v1)"/><path d="M288 69a5 5 0 1 1 6.5 4.8c-1.2.4-1.5 1.2-1.5 2.4v1M293 82v.4" fill="none" stroke="var(--on-accent)" stroke-width="2.6" stroke-linecap="round"/></svg>',mix:'<svg class="band-art" viewBox="0 0 360 100" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false"><path d="M172 44h8M176 40v8" stroke="var(--mint)" stroke-width="2.5" stroke-linecap="round"/><circle cx="206" cy="30" r="2" fill="var(--mint)"/><g stroke="var(--surface)" stroke-width="2.5"><rect x="20" y="52" width="42" height="46" rx="6" fill="var(--v1)"/><rect x="62" y="52" width="30" height="24" rx="6" fill="var(--mint)"/><rect x="62" y="76" width="15" height="22" rx="5" fill="var(--v2)"/><rect x="77" y="76" width="15" height="22" rx="5" fill="var(--warn-c)"/></g><circle cx="138" cy="76" r="17" fill="none" stroke="var(--v1)" stroke-width="10" stroke-dasharray="42.7 106.8" stroke-dashoffset="0.0" transform="rotate(-90 138 76)"/><circle cx="138" cy="76" r="17" fill="none" stroke="var(--mint)" stroke-width="10" stroke-dasharray="26.7 106.8" stroke-dashoffset="-42.7" transform="rotate(-90 138 76)"/><circle cx="138" cy="76" r="17" fill="none" stroke="var(--v2)" stroke-width="10" stroke-dasharray="21.4 106.8" stroke-dashoffset="-69.4" transform="rotate(-90 138 76)"/><circle cx="138" cy="76" r="17" fill="none" stroke="var(--warn-c)" stroke-width="10" stroke-dasharray="16.0 106.8" stroke-dashoffset="-90.8" transform="translate(-1.8 -3.6) rotate(-90 138 76)"/><rect x="186" y="56" width="114" height="8" rx="4" fill="var(--surface)"/><rect x="216" y="56" width="84" height="8" rx="4" fill="var(--v2)"/><path d="M234 53v14" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><rect x="186" y="72" width="114" height="8" rx="4" fill="var(--surface)"/><rect x="250" y="72" width="50" height="8" rx="4" fill="var(--mint)"/><path d="M238 69v14" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><rect x="186" y="88" width="114" height="8" rx="4" fill="var(--surface)"/><rect x="270" y="88" width="30" height="8" rx="4" fill="var(--warn-c)"/><path d="M260 85v14" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/></svg>',risk:'<svg class="band-art" viewBox="0 0 360 100" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false"><path d="M312 78h8M316 74v8" stroke="var(--mint)" stroke-width="2.5" stroke-linecap="round"/><circle cx="330" cy="56" r="2" fill="var(--v2)"/><path d="M26 92A30 30 0 0 1 41 66.02" fill="none" stroke="var(--mint)" stroke-width="9"/><path d="M41 66.02A30 30 0 0 1 71 66.02" fill="none" stroke="var(--warn-c)" stroke-width="9"/><path d="M71 66.02A30 30 0 0 1 86 92" fill="none" stroke="var(--loss)" stroke-width="9"/><path d="M56 92L47.8 69.5" stroke="var(--v1)" stroke-width="3.5" stroke-linecap="round"/><circle cx="56" cy="92" r="5" fill="var(--v1)"/><rect x="108" y="56" width="50" height="42" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><rect x="122" y="51" width="22" height="9" rx="3" fill="var(--v1)"/><path d="M144 69l3 3 5-6M144 80l3 3 5-6" fill="none" stroke="var(--mint)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="116" y="67" width="24" height="4" rx="2" fill="var(--line)"/><rect x="120" y="78" width="20" height="4" rx="2" fill="var(--line)"/><circle cx="148" cy="91" r="4.5" fill="var(--warn-c)"/><path d="M148 88.5v2.5M148 93v.3" stroke="var(--surface)" stroke-width="1.8" stroke-linecap="round"/><rect x="116" y="89" width="22" height="4" rx="2" fill="var(--v2)"/><rect x="186" y="80" width="14" height="18" rx="3" fill="var(--v2)"/><rect x="208" y="72" width="14" height="26" rx="3" fill="var(--v2)"/><rect x="230" y="58" width="14" height="40" rx="3" fill="var(--warn-c)"/><rect x="252" y="76" width="14" height="22" rx="3" fill="var(--v2)"/><rect x="274" y="84" width="14" height="14" rx="3" fill="var(--v2)"/><path d="M180 66H298" stroke="var(--v1)" stroke-width="2" stroke-dasharray="6 5"/></svg>',history:'<svg class="band-art" viewBox="0 0 360 100" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false"><path d="M116 40h8M120 36v8" stroke="var(--mint)" stroke-width="2.5" stroke-linecap="round"/><circle cx="90" cy="26" r="2" fill="var(--mint)"/><circle cx="48" cy="76" r="19" fill="var(--surface)" stroke="var(--v1)" stroke-width="4"/><path d="M48 64v12l8 5" fill="none" stroke="var(--v1)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M35 53.5A26 26 0 0 0 25.5 89M19.2 86L25.5 89L26.1 82" fill="none" stroke="var(--mint)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 92H262" stroke="var(--v2)" stroke-width="2.5" stroke-linecap="round"/><polyline points="100,84 136,78 172,80 208,66 244,58" fill="none" stroke="var(--mint)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="100" cy="92" r="3" fill="var(--v2)"/><circle cx="100" cy="84" r="4" fill="var(--v1)" stroke="var(--surface)" stroke-width="2"/><circle cx="136" cy="92" r="3" fill="var(--v2)"/><circle cx="136" cy="78" r="4" fill="var(--v1)" stroke="var(--surface)" stroke-width="2"/><circle cx="172" cy="92" r="3" fill="var(--v2)"/><circle cx="172" cy="80" r="4" fill="var(--v1)" stroke="var(--surface)" stroke-width="2"/><circle cx="208" cy="92" r="3" fill="var(--v2)"/><circle cx="208" cy="66" r="4" fill="var(--v1)" stroke="var(--surface)" stroke-width="2"/><circle cx="244" cy="92" r="3" fill="var(--v2)"/><circle cx="244" cy="58" r="4" fill="var(--v1)" stroke="var(--surface)" stroke-width="2"/><rect x="278" y="54" width="44" height="44" rx="5" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><circle cx="322" cy="63" r="3" fill="var(--v1)"/><circle cx="322" cy="76" r="3" fill="var(--v1)"/><circle cx="322" cy="89" r="3" fill="var(--v1)"/><rect x="286" y="64" width="26" height="4" rx="2" fill="var(--v2)"/><rect x="290" y="73" width="22" height="4" rx="2" fill="var(--line)"/><rect x="294" y="82" width="18" height="4" rx="2" fill="var(--line)"/><path d="M332 94L346 64" stroke="var(--v1)" stroke-width="5" stroke-linecap="round"/><path d="M332 94l-1.5 4" stroke="var(--warn-c)" stroke-width="3" stroke-linecap="round"/></svg>',plan:'<svg class="band-art" viewBox="0 0 360 100" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false"><path d="M326 62h8M330 58v8" stroke="var(--mint)" stroke-width="2.5" stroke-linecap="round"/><circle cx="150" cy="56" r="2" fill="var(--v2)"/><rect x="20" y="56" width="58" height="42" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><path d="M20 62a6 6 0 0 1 6-6h46a6 6 0 0 1 6 6v6H20Z" fill="var(--v1)"/><rect x="31" y="51" width="4" height="9" rx="2" fill="var(--v2)"/><rect x="63" y="51" width="4" height="9" rx="2" fill="var(--v2)"/><circle cx="69" cy="78" r="3.6" fill="var(--mint)"/><circle cx="69" cy="90" r="3.6" fill="var(--mint)"/><circle cx="56" cy="78" r="3.6" fill="var(--mint)"/><circle cx="56" cy="90" r="3.6" fill="var(--mint)"/><circle cx="43" cy="78" r="3.6" fill="var(--mint)"/><circle cx="43" cy="90" r="3.2" fill="none" stroke="var(--v1)" stroke-width="2"/><circle cx="30" cy="78" r="3.6" fill="var(--mint)"/><circle cx="30" cy="90" r="3.6" fill="var(--line)"/><path d="M100 66h36v24a8 8 0 0 1 -8 8h-20a8 8 0 0 1 -8-8Z" fill="var(--surface)" stroke="var(--v1)" stroke-width="2.5"/><path d="M97 66h42" stroke="var(--v1)" stroke-width="3" stroke-linecap="round"/><ellipse cx="118" cy="90" rx="12" ry="4.5" fill="var(--warn-c)"/><ellipse cx="118" cy="83" rx="12" ry="4.5" fill="var(--warn-c)" stroke="var(--surface)" stroke-width="1.2"/><circle cx="118" cy="55" r="7" fill="var(--warn-c)"/><circle cx="118" cy="55" r="3.3" fill="none" stroke="var(--surface)" stroke-width="1.5"/><path d="M140 86Q162 86 180 70M173.1 71.4L180 70L177.8 76.6" fill="none" stroke="var(--v2)" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round" stroke-linejoin="round"/><rect x="190" y="86" width="16" height="12" rx="3" fill="var(--v2)"/><rect x="212" y="80" width="16" height="18" rx="3" fill="var(--v2)"/><rect x="234" y="74" width="16" height="24" rx="3" fill="var(--v2)"/><rect x="256" y="68" width="16" height="30" rx="3" fill="var(--v2)"/><rect x="278" y="62" width="16" height="36" rx="3" fill="var(--v1)"/><path d="M286 62V46" stroke="var(--v1)" stroke-width="2.5" stroke-linecap="round"/><path d="M287 47h15l-4 5 4 5h-15Z" fill="var(--mint)"/></svg>',settings:'<svg class="band-art" viewBox="0 0 360 100" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false"><path d="M136 36h8M140 32v8" stroke="var(--mint)" stroke-width="2.5" stroke-linecap="round"/><circle cx="112" cy="22" r="2" fill="var(--mint)"/><circle cx="44" cy="74" r="17" fill="none" stroke="var(--v1)" stroke-width="7" stroke-dasharray="5.34 5.34"/><circle cx="44" cy="74" r="15" fill="var(--v1)"/><circle cx="44" cy="74" r="5.5" fill="var(--surface)"/><circle cx="73" cy="86" r="9.5" fill="none" stroke="var(--mint)" stroke-width="6" stroke-dasharray="3.73 3.73"/><circle cx="73" cy="86" r="8.5" fill="var(--mint)"/><circle cx="73" cy="86" r="3.2" fill="var(--surface)"/><rect x="96" y="50" width="100" height="48" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><rect x="104" y="57.5" width="20" height="9" rx="4.5" fill="var(--mint)"/><circle cx="119.5" cy="62" r="3.2" fill="var(--surface)"/><rect x="142" y="60" width="46" height="4" rx="2" fill="var(--v2)"/><rect x="104" y="69.5" width="20" height="9" rx="4.5" fill="var(--line)"/><circle cx="108.5" cy="74" r="3.2" fill="var(--surface)"/><rect x="154" y="72" width="34" height="4" rx="2" fill="var(--v2)"/><rect x="104" y="81.5" width="20" height="9" rx="4.5" fill="var(--mint)"/><circle cx="119.5" cy="86" r="3.2" fill="var(--surface)"/><rect x="148" y="84" width="40" height="4" rx="2" fill="var(--v2)"/><rect x="214" y="60" width="78" height="4" rx="2" fill="var(--surface)"/><rect x="242" y="60" width="50" height="4" rx="2" fill="var(--v2)"/><circle cx="242" cy="62" r="6" fill="var(--v1)" stroke="var(--surface)" stroke-width="2"/><rect x="214" y="74" width="78" height="4" rx="2" fill="var(--surface)"/><rect x="268" y="74" width="24" height="4" rx="2" fill="var(--v2)"/><circle cx="268" cy="76" r="6" fill="var(--v1)" stroke="var(--surface)" stroke-width="2"/><rect x="214" y="88" width="78" height="4" rx="2" fill="var(--surface)"/><rect x="230" y="88" width="62" height="4" rx="2" fill="var(--v2)"/><circle cx="230" cy="90" r="6" fill="var(--v1)" stroke="var(--surface)" stroke-width="2"/><path d="M327 54l17 6v14c0 12-8 20-17 24-9-4-17-12-17-24V60Z" fill="var(--v1)"/><path d="M319 76l6 6 10-11" fill="none" stroke="var(--on-accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',search:'<svg class="band-art" viewBox="0 0 360 100" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false"><path d="M58 40h8M62 36v8" stroke="var(--mint)" stroke-width="2.5" stroke-linecap="round"/><circle cx="36" cy="24" r="2" fill="var(--v2)"/><path d="M22 83V98" stroke="var(--line)" stroke-width="1.5"/><rect x="17" y="87" width="10" height="8" rx="2.5" fill="var(--mint)"/><path d="M47 76.5V96.5" stroke="var(--line)" stroke-width="1.5"/><rect x="42" y="80.5" width="10" height="13" rx="2.5" fill="var(--v2)"/><path d="M72 79V95" stroke="var(--line)" stroke-width="1.5"/><rect x="67" y="83" width="10" height="9" rx="2.5" fill="var(--mint)"/><path d="M172 71V89" stroke="var(--line)" stroke-width="1.5"/><rect x="167" y="75" width="10" height="11" rx="2.5" fill="var(--mint)"/><path d="M197 64.5V87.5" stroke="var(--line)" stroke-width="1.5"/><rect x="192" y="68.5" width="10" height="16" rx="2.5" fill="var(--v2)"/><path d="M222 67V86" stroke="var(--line)" stroke-width="1.5"/><rect x="217" y="71" width="10" height="12" rx="2.5" fill="var(--mint)"/><path d="M247 69.5V84.5" stroke="var(--line)" stroke-width="1.5"/><rect x="242" y="73.5" width="10" height="8" rx="2.5" fill="var(--mint)"/><circle cx="120" cy="64" r="26" fill="var(--surface)" stroke="var(--v1)" stroke-width="5"/><path d="M108 48v34M120 42v38M132 54v24" stroke="var(--line)" stroke-width="2"/><rect x="103" y="54" width="10" height="20" rx="2.5" fill="var(--mint)"/><rect x="115" y="47" width="10" height="26" rx="2.5" fill="var(--mint)"/><rect x="127" y="58" width="10" height="14" rx="2.5" fill="var(--v2)"/><path d="M139 83l16 14" stroke="var(--v1)" stroke-width="8" stroke-linecap="round"/><rect x="276" y="58" width="46" height="40" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><rect x="290" y="54" width="18" height="8" rx="3" fill="var(--v1)"/><rect x="284" y="80" width="6" height="12" rx="1.5" fill="var(--v2)"/><rect x="294" y="70" width="6" height="22" rx="1.5" fill="var(--v1)"/><rect x="304" y="75" width="6" height="17" rx="1.5" fill="var(--mint)"/><rect x="314" y="84" width="4" height="8" rx="1.5" fill="var(--line)"/></svg>'};
-BANDA.reports=BANDA.journal=BANDA.history;   // as in PGH: דוחות and יומן are under מבט לאחור
+BANDA.mix=BANDA.risk;   // 22.12: one screen, one head
 const KLINE_P=['risk','state','plan','forecast','pots'];   // the screens whose base is the portfolio's value (the holdings: in their card)
 function pageHead(t){const pane=document.querySelector(`[data-pane="${t}"]`); if(!pane||t==='overview')return;
   // 7.12 (the owner: "כן, תעביר"): התיק שלי, מניות במעקב and לוח מסחר have heads of their own, in their first card, under the
@@ -19240,9 +19247,8 @@ const PARTS={
   // 5.11: the profile (6 screens with the usage tables and the privacy text) and the news and alerts (5 screens, 107
   // controls) each in two
   settings:{me:['פרופיל',['hMe']],priv:['פרטיות',['hUse','hData']],news:['חדשות',['hNwSet']],notif:['התראות',['hNotifGo']],money:['חשבונות וכללים',['hAccts','hAlloc','hRules','hTaxSet']],sys:['המערכת',['hSys']]},
-  forecast:{goal:['היעד שלי',['hGoal','hFlows','hFwd']],scen:['תרחישים',['hScen','hWhatIf']],div:['דיבידנדים',['hDivGot','hDiv','hDivAhead']],calc:['מחשבונים',['hDivCalc','hFxCalc']]},
-  history:{quick:['מבט מהיר',['hQuick','hSince','hTrend','hBench']],time:['לאורך זמן',['hDD','hMon','hTl','hDec']],cost:['עמלות ומס',['hYc','hFees','hTax']],acct:['לפי חשבון',['backWrap']]},
-  journal:{jrn:['היומן שלי',['hJrn']],dna:['טביעת האצבע שלי (DNA)',['hDna']]}};
+  forecast:{goal:['היעד שלי',['hGoal','hFlows','hFwd']],scen:['תרחישים',['hScen','hWhatIf']],sim:['סימולציות',['hStress','hSim','hTm']],div:['דיבידנדים',['hDivGot','hDiv','hDivAhead']],calc:['מחשבונים',['hDivCalc','hFxCalc']]},
+  history:{perf:['ביצועים',['hQuick','hSince','hTrend','hBench','histMore','hDD','hMon','hTl','hDec']],cost:['עמלות ומס',['hYc','hFees','hTax']],acct:['לפי חשבון',['backWrap']]}};
 const PTV={}; try{Object.assign(PTV,JSON.parse(localStorage.getItem('tr_ptv')||'{}'))}catch(e){}
 // 5.11: a block that is not a section (the accounts' look back, drawn by the page) joins a part by data-ptid; before, it
 // stood outside every part and showed under each of them
@@ -19255,17 +19261,7 @@ function ptSet(t,k){const P=PARTS[t]; if(!P)return; if(t==='settings')try{for(co
   let nav=pane.querySelector(':scope>.ptnav,:scope>.pgrows>.ptnav'); if(!nav){nav=document.createElement('div'); nav.className='ptnav'; nav.setAttribute('role','group'); nav.setAttribute('aria-label','החלקים של המסך'); const sub=pane.querySelector(':scope>.subtabs,:scope>.pgrows>.subtabs'); sub?sub.after(nav):pane.prepend(nav); try{pageHead(t)}catch(e){}}
   nav.innerHTML=live.map(x=>`<button type="button" class="chip" data-pt="${t}:${x}" aria-pressed="${x===k}">${P[x][0]}</button>`).join('');
   let all=false; try{all=localStorage.getItem('tr_pt_all')==='1'}catch(e){}   // every part at once (the page's own tests of each screen)
-  if(t==='journal'){all=true; try{foldSec(pane.querySelector('section[aria-labelledby="hDna"]'))}catch(e){}}   // 14.12: on the phone the journal is one page, the DNA under the entries (its row of two went to make room for the look back's parts)
-  for(const sec of ptSecs(t)){const o=ptOf(t,sec); if(o)sec.classList.toggle('pt-off',!all&&o!==k)}
-  try{histRow(t)}catch(e){}}
-// 14.12: on the phone מבט לאחור, דוחות and יומן share one row of parts under the portfolio's four screens: the look back's
-// four parts, then דוחות and יומן. A part pressed from דוחות or יומן opens the look back on that part
-function histRow(t){if(!HFAM.includes(t))return;   /* 21.12: at every width */ const pane=document.querySelector(`[data-pane="${t}"]`); if(!pane)return;
-  let nav=pane.querySelector(':scope>.ptnav,:scope>.pgrows>.ptnav'); if(!nav){nav=document.createElement('div'); nav.className='ptnav'; nav.setAttribute('role','group'); nav.setAttribute('aria-label','החלקים של מבט לאחור'); const sub=pane.querySelector(':scope>.subtabs,:scope>.pgrows>.subtabs'); sub?sub.after(nav):pane.prepend(nav); try{pageHead(t)}catch(e){}}
-  const P=PARTS.history, own=t==='history'?[...nav.querySelectorAll('[data-pt]')].map(b=>b.dataset.pt.split(':')[1]):Object.keys(P), k=PTV.history, b=(a,on,l)=>`<button type="button" class="chip" ${a} aria-pressed="${on}">${l}</button>`;
-  nav.innerHTML=(own.length?own:Object.keys(P)).filter(x=>P[x]).map(x=>b(t==='history'?`data-pt="history:${x}"`:`data-tab="history" data-hpt="${x}"`,t==='history'&&x===k,P[x][0])).join('')+b('data-tab="reports"',t==='reports','דוחות')+b('data-tab="journal"',t==='journal','יומן');
-  chipIntoView(nav)}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.ptnav [data-hpt]'); if(!b)return; PTV.history=b.dataset.hpt; try{localStorage.setItem('tr_ptv',JSON.stringify(PTV))}catch(x){}},true);
+  for(const sec of ptSecs(t)){const o=ptOf(t,sec); if(o)sec.classList.toggle('pt-off',!all&&o!==k)}}
 // every scroll to a place on these screens (a link from the home steps, a check's "go there") opens its part first
 try{const _siv=Element.prototype.scrollIntoView; Element.prototype.scrollIntoView=function(...a){try{const fd=this.closest&&this.closest('details.pl-fd:not([open])'); if(fd)fd.open=true}catch(e){} try{if(this.closest&&this.closest('.so-off'))for(const x of document.querySelectorAll('.so-off'))x.classList.remove('so-off')}catch(e){} try{ptReveal(this)}catch(e){} try{stReveal(this)}catch(e){} try{revealUp(this)}catch(e){} return _siv.apply(this,a)}}catch(e){}
 function ptReveal(el){if(!el||!el.closest)return; try{plUnfold(el)}catch(e){} {const dp=el.closest('[data-dvp].dv-off'); if(dp)try{dvSet(dp.dataset.dvp.split(' ').find(k=>DVK.includes(k))||'month')}catch(e){}} const pane=el.closest('[data-pane]'); if(!pane)return; const t=pane.dataset.pane; if(!PARTS[t])return; const sec=el.closest('section[aria-labelledby]'); const blk=el.closest('[data-ptid]'), k=blk?ptOf(t,blk):sec?ptOf(t,sec):null; if(k&&PTV[t]!==k)ptSet(t,k)}
@@ -19343,7 +19339,7 @@ function showTab(t,user){const y0=window.scrollY;
   for(const s of document.querySelectorAll('[data-pane]'))s.hidden=s.dataset.pane!==t;
   try{if(t!=='plan'&&t!=='forecast'&&t!=='history')scrShow(t)}catch(e){}   // 5.12: the parts that waited for this screen (those three draw themselves a few lines down)
   if(t!=='mine')try{addPgLeave()}catch(e){}   // 29.11: the add page, once saved, closes when the screen is left
-  try{subTabs(t)}catch(e){} try{if(PARTS[t])ptSet(t,PTV[t])}catch(e){} try{if(t==='reports')histRow(t)}catch(e){}
+  try{subTabs(t)}catch(e){} try{if(PARTS[t])ptSet(t,PTV[t])}catch(e){}
   try{stickH()}catch(e){}
   try{localStorage.setItem('tab',t)}catch(e){}
   if(t==='plan'||t==='forecast'||t==='history'){try{render()}catch(e){} try{if(PARTS[t])ptSet(t,PTV[t])}catch(e){}}   // 5.11: a part filled by the render (the accounts' look back) is offered once it has content
@@ -23677,7 +23673,7 @@ const GO=[
   {id:'nwset',l:'הגדרות: חדשות והתראות',k:'הגדרות חדשות התראות שעות שקטות חופשה רגישות מעקב נושאים',tab:'settings',el:'hNwSet'},
   {id:'risk',l:'בקרה: הכללים מול התיק',k:'בקרה סיכון התראות כללים',tab:'risk',el:'hCtl'},
   {id:'exp',l:'חשיפה: ענף, מטבע ובורסה',k:'חשיפה ענף מטבע בורסה דולר סקטור חפיפה בין קרנות',tab:'risk',el:'hExp'},
-  {id:'stress',l:'מבחן לחץ: מה אם המחירים יורדים',k:'לחץ ירידה תרחיש',tab:'risk',el:'hStress'},
+  {id:'stress',l:'מבחן לחץ: מה אם המחירים יורדים',k:'לחץ ירידה תרחיש',tab:'forecast',el:'hStress'},
   {id:'pnl',l:'מי מרוויח ומי מפסיד',k:'רווח הפסד',tab:'risk',el:'hPnl'},
   {id:'co',l:'ניירות שזזים יחד',k:'מתאם יחד פיזור אמיתי',tab:'risk',el:'hCo'},
   {id:'state',l:'מה קורה בתיק',k:'מצב תמונה',tab:'state'},
@@ -23747,9 +23743,10 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-22.25',at:'2026-12-22',k:'change',t:'התיק בשלושה מסכים',d:'באזור "תיק" יש עכשיו שלושה מסכים: אחזקות, פיזור וסיכון, ומבט לאחור. "פיזור" ו"בקרה וסיכון" אוחדו למסך אחד. מבחן הלחץ, הסימולטור ומכונת הזמן עברו ל"תוכנית ויעד", תחת "יעד ותרחישים" ואז "סימולציות". במבט לאחור שלושה חלקים: ביצועים, עמלות ומס, לפי חשבון. "דוחות" ו"יומן ההשקעות" נמצאים בתפריט.',go:'risk'},
   {v:'2026-12-22.24',at:'2026-12-22',k:'add',t:'לוח הציונים: מודל מאומן לכיוון, עם דיוק, כיסוי וטווח',d:'בלוח הציונים של מודל החדשות יש חלק חדש, "המודל המאומן". המודל למד מ-42 אלף דיווחים של חברות ונבדק על תקופה מאוחרת יותר שהוא לא ראה. ליד כל טווח זמן (יום, 5 ימים, 20 ימי מסחר) כתוב כמה הוא צדק כשאמר כיוון, רווח הסמך, בכמה מהאירועים הוא אמר כיוון ועל כמה מקרים. איפה שהוא לא בטוח מספיק כתוב "לא ברור". הוא מתאמן מחדש בכל לילה, עם האירועים החדשים. כך היה בעבר, לא תחזית ולא המלצה.',go:'news'},
   {v:'2026-12-22.23',at:'2026-12-22',k:'change',t:'חדשות: "כיוון לא ברור", ולצידו כמה המניה עשויה לזוז',d:'כשהמודל לא הוכיח שהוא צודק בכיוון, כתוב עכשיו ליד הידיעה "כיוון לא ברור" במקום "עשוי להשפיע". לצידו מופיע מה שכן ידוע: פי כמה מיום רגיל זזו מניות ביום הראשון באירועים דומים בעבר, למעלה או למטה, ועל כמה מקרים זה נשען. כיוון ייכתב רק כשהמודל יצדק בו ב-55 מכל 100 לפחות. זה מידע, לא המלצה.',go:'news'},
-  {v:'2026-12-22.22',at:'2026-12-22',k:'fix',t:'הסימולטור: מה שהקלדת לא נמחק',d:'בסימולטור "מה אם" הטופס היה מתרוקן אם הדף התרענן באמצע ההקלדה, למשל כשהגיעו מחירים חדשים. עכשיו סוג הפעולה, הסימול, הכמות, הסכום והמחיר נשארים עד שלוחצים "להוסיף פעולה".',go:'risk'},
+  {v:'2026-12-22.22',at:'2026-12-22',k:'fix',t:'הסימולטור: מה שהקלדת לא נמחק',d:'בסימולטור "מה אם" הטופס היה מתרוקן אם הדף התרענן באמצע ההקלדה, למשל כשהגיעו מחירים חדשים. עכשיו סוג הפעולה, הסימול, הכמות, הסכום והמחיר נשארים עד שלוחצים "להוסיף פעולה".',go:'stress'},
   {v:'2026-12-22.21',at:'2026-12-22',k:'add',t:'קהילה: אתגר הכיול החודשי',d:'בכל חודש נספרות התחזיות שלך שהוכרעו בו ושנתת להן רמת ביטחון: תזות, ניחושים יומיים ושאלות. מחמש ומעלה, בראשון לחודש הבא תופיע בעדכוני הקהילה שורה אחת: מה היה הביטחון הממוצע שלך ובכמה מהן צדקת. בפרופיל שלך, תחת "ציון כיול", רואים איפה החודש עומד. רק אתה רואה את זה.',go:'cmu'},
   {v:'2026-12-22.20',at:'2026-12-22',k:'change',t:'קהילה: כפתור צף לתזה חדשה, בחצי גיליון',d:'בכל מסכי הקהילה יש עכשיו כפתור צף "+ תזה חדשה" מעל הסרגל התחתון. התזה החדשה נפתחת כחצי גיליון מלמטה, מעל המסך שבו היית. הקהילה חזרה לצבעים של תיק צ׳יק: המראה הירוק שעלה היום ירד.',go:'cmu'},
   {v:'2026-12-22.19',at:'2026-12-22',k:'add',t:'קהילה: תזכורת לכתוב מה למדת מתזה שהסתיימה',d:'תזה שהגיעה לתאריך היעד שלה נמדדת, ואז מחכה שתכתוב "מה למדתי". אם עבר שבוע ועוד לא כתבת, תופיע בעדכוני הקהילה תזכורת אחת, והיא מובילה ישר לתזה. אין תזכורת שנייה, והיא כבויה למי שכיבה את עדכוני הסגירה בהגדרות השקט של הקהילה.',go:'cmu'},
