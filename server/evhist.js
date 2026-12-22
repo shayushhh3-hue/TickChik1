@@ -159,7 +159,7 @@ export async function bars(t,{fetch:f,from=null,range='10y'}){
   const off=+(res.meta||{}).gmtoffset||0, ts=res.timestamp||[], cl=((res.indicators||{}).quote||[{}])[0].close||[], d=[], c=[];
   ts.forEach((s,i)=>{if(cl[i]>0){d.push(new Date((s+off)*1000).toISOString().slice(0,10)); c.push(cl[i])}}); return {d,c}}
 // the book again, and its patterns on the open record (no securities in them); also after Tel Aviv's history (ilhist.js)
-export function rebook(store,now){const book=modelBook(store,{now}); store.setDoc(BOOK_DOC,book,{silent:true}); store.setDoc(SCORE_DOC,{...(store.getDoc(SCORE_DOC).data||{}),pats:book.pats,know:book.know,bt:btOf(book)}); return book}
+export function rebook(store,now){const book=modelBook(store,{now,train:true}); store.setDoc(BOOK_DOC,book,{silent:true}); store.setDoc(SCORE_DOC,{...(store.getDoc(SCORE_DOC).data||{}),pats:book.pats,know:book.know,bt:btOf(book)}); return book}
 // 22.12 (round 2, U-29, DIF2-09): the patterns' test on the past goes beside them on the page: the hits of the week and the
 // month after, and which patterns passed the bar of chance (none, on 20.12)
 export const btOf=book=>{const B=book&&book.bt; if(!B||!B.tot)return null; const cut=x=>x?{n:x.n,hit:x.hit}:null;

@@ -397,11 +397,27 @@ test('22.12 thin patterns are filled from the history (a report against its fore
     est[d]={a:i%2?1.2:0.8,e:1}; read[d]={g:i%2?'raised':'lowered',t:'positive'}}
   s.setDoc(HIST+'/AAA',{sym:'AAA',cases}); s.setDoc(HIST+'/_est',{by:{AAA:est}}); s.setDoc(HIST+'/_earnread',{by:{AAA:read}});
   const B=modelBook(s,{now}); assert.equal(B.pats.earn_beat.n,6); assert.equal(B.pats.earn_miss.n,6); assert.equal(B.pats.guide_up.n,6); assert.equal(B.pats.guide_down.ar1,-3);
-  assert.equal(B.past,12,'the report cases themselves are counted once'); assert.deepEqual(Object.keys(B.know).sort(),['dir','held','size'],'what the tests say it knows goes on the open record');
+  assert.equal(B.past,12,'the report cases themselves are counted once'); assert.deepEqual(Object.keys(B.know).sort(),['dir','held','size','train'],'what the tests say it knows goes on the open record');
   const o=(r1,r5)=>({d0:'x',p0:1,r1,r5,r20:null,t:1}), it=(id,sym,level,dir,how,out)=>({id,at:'2026-11-02T15:00:00Z',type:'earnings',level,cert:'fact',ev:id,he:id,aff:[{sym,how,dir}],out:{[sym]:out}});
   s.setDoc(ARC+'/2026-11',{items:[it('big','JNJ','crit','neg','direct',o(-3,-4)),it('small','JNJ','info','pos','direct',o(-3,-4)),it('tie1','KO','imp','pos','direct',o(1,1)),it('tie2','KO','imp','neg','direct',o(1,1)),
     it('far','AMD','crit','neg','competitor',o(2,2)),it('quiet','V','imp','pos','direct',o(0.5,-1)),{...it('column','PG','imp','pos','direct',o(1,1)),kind:'opinion'}]});
   const D=newsScore(s,{now,minN:1}); assert.equal(D.calls,6); assert.equal(D.views,1,'an opinion column is a view, counted apart');
   assert.equal(D.main.h[1].n,2,'JNJ by its critical event, V; KO pulled both ways and the competitor guess are out'); assert.equal(D.main.mixed,1); assert.equal(D.main.h[1].hit,100);
   assert.deepEqual(D.main.mv,{n:1,hit:100},'only JNJ moved 2% and more that day'); assert.equal(D.cut.kind.news.n,6);
+});
+
+// 22.12 (the partner's command "אימון מודל החדשות לניבוי כיוון"): the trained direction model
+test('22.12 the trained direction model: finds a planted surprise on the later, unseen part; shows nothing on noise; news inside the session is not its own label', async()=>{
+  const {dirTrain, dirSay, sessOf}=await import('../server/evmodel.js');
+  let s=7; const rnd=()=>{s=(s+0x6D2B79F5)|0; let t=Math.imul(s^(s>>>15),1|s); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296}, g=()=>{let t=0; for(let i=0;i<6;i++)t+=rnd(); return (t-3)*1.41};
+  const mk=(n,sig)=>Array.from({length:n},(_,i)=>{const d=new Date(Date.UTC(2020,0,1)+Math.floor(i/n*1500)*864e5).toISOString().slice(0,10), q=g(), x={q,vol:g(),has_q:1}; return {d,x,y:{1:sig*q+g(),20:g()*6}}});
+  const A=dirTrain(mk(6000,0.5),{H:[1,20]}), a=A.h[1];
+  assert.ok(a.pass&&a.shown.hit>=58&&a.shown.lo>a.bar&&a.shown.n>=100, 'the planted surprise is found, beyond the bar: '+JSON.stringify(a.shown));
+  assert.ok(a.from>='2021-08', 'the test starts after the first two fifths of the record: '+a.from);
+  assert.ok(!A.h[20].pass, 'a label of noise passes nothing');
+  const up=dirSay(a.m,{q:2,has_q:1}), dn=dirSay(a.m,{q:-2,has_q:1}); assert.ok(up.up&&up.show&&!dn.up&&dn.show&&up.p>0.7, 'the fit calls a new event, with its confidence');
+  assert.equal(dirSay(a.m,{q:0,has_q:1}).show, false, 'no surprise: no direction is shown');
+  const N=dirTrain(mk(3000,0),{H:[1]}); assert.ok(!N.h[1].pass, 'noise: nothing passes');
+  assert.equal(dirTrain(mk(100,1)).h[1], undefined, 'too few rows: no model');
+  assert.deepEqual([sessOf('2026-12-21T13:00:00Z'),sessOf('2026-12-21T15:00:00Z'),sessOf('2026-12-21T21:30:00Z')], ['pre','in','post']);
 });
