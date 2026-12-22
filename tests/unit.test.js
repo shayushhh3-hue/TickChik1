@@ -287,7 +287,7 @@ test('a partner reads statements like the owner: one call for a statement, sever
     await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'});
     assert.equal((await req('o','POST','/api/users',{email:'rd@example.com',password:'rd-pass-1234'})).status,200);
     await req('p','POST','/api/login',{email:'rd@example.com',password:'rd-pass-1234'});
-    const read=(who,model,text)=>req(who,'POST','/api/ask',{purpose:'files',model,max_tokens:1000,messages:[{role:'user',content:text}]});
+    const read=(who,model,text)=>req(who,'POST','/api/ask',{purpose:'files',model,max_tokens:1000,system:'Reply with a single JSON value and nothing else: no prose, no code fences.',messages:[{role:'user',content:text}]});
     // three statements at once (AI_DAILY_LIMIT=3 in this run), each a quick read and the strongest model's check: six calls at once
     const all=await Promise.all([1,2,3].flatMap(i=>[read('p','claude-haiku-5-5','SLOWFILE quick '+i),read('p','claude-fable-5-1','SLOWFILE check '+i)]));
     assert.deepEqual(all.map(r=>r.status),[200,200,200,200,200,200],'more than three calls at once');
@@ -312,7 +312,7 @@ test('a partner: a call Anthropic refused at once does not count, and a problem 
     assert.equal((await req('o','POST','/api/users',{email:'rf@example.com',password:'rf-pass-1234'})).status,200);
     await req('p','POST','/api/login',{email:'rf@example.com',password:'rf-pass-1234'});
     const chat=(who,text)=>req(who,'POST','/api/ask',{model:'claude-haiku-5-5',max_tokens:10,messages:[{role:'user',content:text}]});
-    const read=(who,model,text)=>req(who,'POST','/api/ask',{purpose:'files',model,max_tokens:1000,messages:[{role:'user',content:text}]});
+    const read=(who,model,text)=>req(who,'POST','/api/ask',{purpose:'files',model,max_tokens:1000,system:'Reply with a single JSON value and nothing else: no prose, no code fences.',messages:[{role:'user',content:text}]});
     const row=async()=>(await req('o','GET','/api/ai/usage')).j.rows.find(x=>x.email==='rf@example.com');
     // Anthropic says "slow down" at once, to every model: nothing was billed, so nothing is counted
     let r=await chat('p','RATELIMIT'); assert.equal(r.j.error.code,'rate_limited'); assert.match(r.j.error.message,/האתר הגיע למגבלת הקצב שלו/);
@@ -957,7 +957,7 @@ test('reading files: the strongest model, the next one when it cannot read, a lo
   const {srv,req,base,jar}=await startApp(), k0=process.env.AI_KEEPALIVE_MS;
   try{
     await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'});
-    const ask=(content,o={})=>req('o','POST','/api/ask',{purpose:'files',model:'claude-fable-5-1',max_tokens:999999,messages:[{role:'user',content}],...o});
+    const ask=(content,o={})=>req('o','POST','/api/ask',{purpose:'files',model:'claude-fable-5-1',max_tokens:999999,system:'Reply with a single JSON value and nothing else: no prose, no code fences.',messages:[{role:'user',content}],...o});
     let r=await ask('read this statement'); assert.equal(r.status,200); assert.equal(r.j.model,'claude-fable-5-1'); assert.equal(r.j.content[0].text,'{"ok":"read"}'); assert.deepEqual(r.j.fallbackFrom,[]);
     const sent=claudeSeen[claudeSeen.length-1].body; assert.equal(sent.stream,true); assert.equal(sent.max_tokens,32000,'room for the thinking, capped'); assert.equal(sent.purpose,undefined,'only the page\'s fields go to Claude');
     assert.equal((await req('o','POST','/api/ask',{model:'claude-fable-5-1',max_tokens:10,messages:[{role:'user',content:'hi'}]})).status,400,'the chat does not get the strongest model');
@@ -975,7 +975,7 @@ test('reading files: the strongest model, the next one when it cannot read, a lo
     let n1=claudeSeen.length; r=await ask('REFUSEX read this'); assert.equal(r.status,502); assert.equal(r.j.error.code,'refused'); assert.equal(claudeSeen.length-n1,1,'reasoning_extraction: no next model');
     // a read that takes long: the answer starts with spaces (JSON allows them) so the connection stays open
     process.env.AI_KEEPALIVE_MS='60';
-    const raw=await fetch(base+'/api/ask',{method:'POST',headers:{cookie:jar.o,'x-tc':'1','content-type':'application/json'},body:JSON.stringify({purpose:'files',model:'claude-fable-5-1',max_tokens:100,messages:[{role:'user',content:'SLOWFILE read'}]})});
+    const raw=await fetch(base+'/api/ask',{method:'POST',headers:{cookie:jar.o,'x-tc':'1','content-type':'application/json'},body:JSON.stringify({purpose:'files',model:'claude-fable-5-1',max_tokens:100,system:'Reply with a single JSON value and nothing else: no prose, no code fences.',messages:[{role:'user',content:'SLOWFILE read'}]})});
     const t=await raw.text(); assert.equal(raw.status,200); assert.match(t,/^ +\{/); assert.equal(JSON.parse(t).content[0].text,'{"ok":"read"}');
     // a failure after the answer has started comes as {"error":...} (the status is already 200)
     r=await ask('SLOWFILE LATEKEY'); assert.equal(r.status,200); assert.equal(r.j.error.code,'sampling_disabled');
@@ -1020,8 +1020,11 @@ test('two-step sign-in: the standard codes, set up, on with a first code, a code
     r=await req('y','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123',code:on.codes[0]}); assert.equal(r.status,401,'a backup code works once');
     assert.equal((await req('o','GET','/api/2fa')).j.backupLeft,7);
     // 18.12 (the court, T-18): 10 wrong codes an hour for the account, from any address; then even a good code waits
-    for(let i=0;i<8;i++){r=await req('w'+i,'POST','/api/login',{email:'owner@example.com',password:'owner-pass-123',code:'0000'+i},{'x-forwarded-for':'10.9.0.'+i}); assert.equal(r.j.error.code,'bad_code')}
-    r=await req('w9','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123',code:on.codes[2]},{'x-forwarded-for':'10.9.0.99'}); assert.equal(r.status,429,'the account\'s code tries are spent');
+    const bad6=i=>{for(let k=0;k<99;k++){const c=String(100000+i*97+k).slice(-6); if(c!==now())return c}};
+    for(let i=0;i<10;i++){r=await req('w'+i,'POST','/api/login',{email:'owner@example.com',password:'owner-pass-123',code:bad6(i)},{'x-forwarded-for':'10.9.0.'+i}); assert.equal(r.j.error.code,'bad_code')}
+    r=await req('wa','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123',code:now()},{'x-forwarded-for':'10.9.0.98'}); assert.equal(r.status,429,'the account\'s code tries are spent');
+    // 22.12 (round 2, U-23, SEC2-08): a backup code has its own limit: whoever has the password cannot lock its owner out
+    r=await req('w9','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123',code:on.codes[2]},{'x-forwarded-for':'10.9.0.99'}); assert.equal(r.status,200,'a backup code still opens');
     assert.ok(!store.db.prepare('select sid from sessions').all().some(x=>Object.values(jar).some(c=>String(c).includes(x.sid))),'18.12 (T-18): the database keeps no session id that a cookie holds');
     // the owner lost the phone and the codes: TWOFA_OFF=1 in the environment lets the password in
     process.env.TWOFA_OFF='1'; r=await req('z','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'}); assert.equal(r.status,200); delete process.env.TWOFA_OFF;
@@ -3192,7 +3195,9 @@ test('18.12 (the court, T-13): the server drops advice and price forecasts: the 
     const sys=claudeSeen[claudeSeen.length-1].body.system; assert.match(sys,/^כלל של האתר/); assert.doesNotMatch(sys,/advisor/);
     await req('o','POST','/api/ask',{model:'claude-haiku-5-5',max_tokens:50,system:'Reply with a single JSON value and nothing else: no prose, no code fences.',messages:[{role:'user',content:'hi'}]});
     assert.match(claudeSeen[claudeSeen.length-1].body.system,/^כלל של האתר[\s\S]*Reply with a single JSON value/,'the page\'s JSON line is kept');
-    await req('o','POST','/api/ask',{purpose:'files',model:'claude-fable-5-1',max_tokens:1000,system:'anything',messages:[{role:'user',content:'read'}]});
+    // 22.12 (round 2, U-23, SEC2-03): a "file" asked as free text is refused; the page's JSON line is the only way in
+    assert.equal((await req('o','POST','/api/ask',{purpose:'files',model:'claude-fable-5-1',max_tokens:1000,system:'anything',messages:[{role:'user',content:'read'}]})).status,400);
+    await req('o','POST','/api/ask',{purpose:'files',model:'claude-fable-5-1',max_tokens:1000,system:'Reply with a single JSON value and nothing else: no prose, no code fences.',messages:[{role:'user',content:'read'}]});
     const fs2=claudeSeen[claudeSeen.length-1].body.system; assert.match(fs2,/^כלל של האתר/,'the reading of files too'); assert.doesNotMatch(fs2,/anything/);
   }finally{srv.close(); if(k0==null)delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY=k0}
   // a news reading: the forecast sentence goes, the rest stays; a headline that is all advice drops the reading
@@ -3209,6 +3214,9 @@ test('18.12 (the court, T-02): a closed pilot: once N people are in, a sign-up i
     assert.equal((await reg('p1','p1@example.com')).status,200,'the last place');
     const r=await reg('p2','p2@example.com'); assert.equal(r.status,403); assert.equal(r.j.error.code,'full'); assert.match(r.j.error.message,/הפיילוט מלא כרגע/);
     assert.equal(store.userByEmail('p2@example.com'),null,'no account');
+    // 22.12 (round 2, U-23, SEC2-11): 0 closes the sign-up (it was read as "not set", 20); a removed account's live-alert key goes
+    process.env.PILOT_MAX='0'; assert.equal((await reg('p3','p3@example.com')).j.error.code,'full');
+    const p1=store.userByEmail('p1@example.com'); store.setMeta('live:'+p1.id,'{}'); store.removeUser(p1.id); assert.equal(store.getMeta('live:'+p1.id),null);
   }finally{srv.close(); if(n0==null)delete process.env.PILOT_MAX; else process.env.PILOT_MAX=n0}
 });
 
