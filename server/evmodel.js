@@ -161,7 +161,7 @@ export const knowOf=bt=>!bt?{}:{size:Object.fromEntries(['earn','il_earn'].filte
   held:Object.entries(bt.pats||{}).flatMap(([k,r])=>['d0','w','m'].filter(h=>r[h]&&r[h].ok&&r[h].hit>=55).map(h=>({k,he:r.he,h,hit:r[h].hit,n:r[h].n,up:r[h].up>=50}))),
   dir:Object.fromEntries(['w','m'].filter(h=>bt.tot&&bt.tot[h]).map(h=>[h,{hit:bt.tot[h].hit,n:bt.tot[h].n}])),
   // 22.12: the trained direction model's test, without the fit itself
-  train:Object.fromEntries(Object.entries(bt.train||{}).map(([k,t])=>k==='at'?[k,t]:[k,{rows:t.rows,...(t.gone!=null?{gone:t.gone}:{}),h:Object.fromEntries(Object.entries(t.h||{}).map(([h,{m,...o}])=>[h,o]))}]))};
+  train:Object.fromEntries(Object.entries(bt.train||{}).map(([k,t])=>k==='at'||k==='v'?[k,t]:[k,{rows:t.rows,...(t.gone!=null?{gone:t.gone}:{}),h:Object.fromEntries(Object.entries(t.h||{}).map(([h,{m,...o}])=>[h,o]))}]))};
 export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='research/impacthist',minN=5,minAtt=3,post=20,train=false}={}){
   const CL=new Map(), cl=k=>{if(!CL.has(k)){let d=null; try{d=store.getDoc('quotes/c_'+String(k).replace(':','_')).data}catch(e){} CL.set(k,d&&Array.isArray(d.d)&&Array.isArray(d.c)&&d.d.length>=12?d:null)} return CL.get(k)};
   const bench=sym=>cl(isIL(sym)?'IDX:TA125':'IDX:SPX')||(isIL(sym)?null:cl('SPY'));
@@ -175,8 +175,8 @@ export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='res
     const k=z.sym+'|'+P.day0; (NR.get(k)||NR.set(k,{d:P.day0,P,il,L:[]}).get(k)).L.push({it,dir:z.dir==='pos'?1:-1,ss})};
   const newsRows=()=>{const out=[]; for(const e of NR.values()){const lv=o=>LV[o.it.level]||0, top=Math.max(...e.L.map(lv)), T=e.L.filter(o=>lv(o)===top); if(!T.every(o=>o.dir===T[0].dir))continue;
       const o=T[0], it=o.it, d=o.dir, P=e.P, x={d,['d_'+(it.level||'info')]:d,['d_'+(it.cert||'est')]:d,['d_t_'+(it.type||'other')]:d,['d_'+o.ss]:d,d_src:d*Math.log2(new Set(e.L.map(q=>q.it.pub||'')).size),vol:Math.log(P.sd)};
-      if(it.kind==='pr')x.d_pr=d; if(e.il)x.il=1; if(P.ru!=null){x.ru=clip(P.ru/(P.sd*Math.sqrt(5)),3); x.d_ru=d*x.ru}
-      out.push({d:e.d,x,y:yOf(P.ar)})} return out};
+      if(it.kind==='pr')x.d_pr=d; if(P.ru!=null){x.ru=clip(P.ru/(P.sd*Math.sqrt(5)),3); x.d_ru=d*x.ru}
+      out.push({d:e.d,g:e.il?'i':'u',x,y:yOf(P.ar)})} return out};
   for(const r of store.listDocs(arc))for(const it of ((r.data||{}).items||[])){
     if(!it||it.rules||it.kind==='move'||it.kind==='opinion'||!it.at)continue; const pat=it.pat||patOf(it), who=Array.isArray(it.who)?it.who:[];
     const direct=(it.aff||[]).filter(z=>z&&z.how==='direct');
@@ -199,8 +199,9 @@ export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='res
   const fill=(p,sym,c)=>{if(NK.has(p+'|'+sym+'|'+c.d))return; put(p,c); FL.push({...c,p})};
   let past=0, gone=0; const PC=[], LK=new Map(), HD=new Map(); for(const r of store.listDocs(hist)){const doc=r.data||{}, sym=doc.sym, eb=EB[sym]; if(doc.why==='no prices')gone++;
     for(const c of (doc.cases||[]))if(c&&c.p&&c.sd>0&&Array.isArray(c.ar)&&c.ar.length){put(c.p,c); PC.push(c); past++; if(!first||c.d<first)first=c.d
-      const X=WIDE.has(c.p)||/^rate_/.test(c.p)||!sym?{}:(HD.get(sym+'|'+c.d)||HD.set(sym+'|'+c.d,{d:c.d,x:{},y:yOf(c.ar)}).get(sym+'|'+c.d)).x;
-      X['p_'+c.p.replace(/^((?:il_)?earn)_.*/,'$1')]=1; X.vol=Math.log(c.sd); if(c.ru!=null)X.ru=clip(c.ru/(c.sd*Math.sqrt(5)),3); if(doc.wide)X.small=1; if(/^il_/.test(c.p))X.il=1; if(doc.sic)X['sic'+String(doc.sic)[0]]=1;
+      const E=WIDE.has(c.p)||/^rate_/.test(c.p)||!sym?{x:{}}:HD.get(sym+'|'+c.d)||HD.set(sym+'|'+c.d,{d:c.d,x:{},y:yOf(c.ar)}).get(sym+'|'+c.d), X=E.x;
+      E.g=(doc.wide?'s':/^il_/.test(c.p)?'i':'u')+(E.g&&E.g[1]||(/^(il_)?earn_/.test(c.p)?'e':''));
+      X['p_'+c.p.replace(/^((?:il_)?earn)_.*/,'$1')]=1; X.vol=Math.log(c.sd); if(c.ru!=null)X.ru=clip(c.ru/(c.sd*Math.sqrt(5)),3); if(doc.sic)X['sic'+String(doc.sic)[0]]=1;
       if(c.s){X.has_srw=1; X.srw=c.s==='hi'?1:c.s==='lo'?-1:0}
       if(/^earn_/.test(c.p)){const x=nearOf(eb,c.d), g=nearOf(RB[sym],c.d); if(X.ru!=null)X.ru_e=X.ru;
         if(x&&Math.abs(x.e)>=0.01){const q=(x.a-x.e)/Math.abs(x.e); X.has_q=1; X.q=clip(q,1); ES.push({d:c.d,ar:c.ar,q}); if(q>=0.05)fill('earn_beat',sym,c); else if(q<0)fill('earn_miss',sym,c)}
@@ -216,7 +217,7 @@ export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='res
   // 14.12: the range eight of ten report days fell in, in the share's usual days (tested on the past below: it held 81 of 100)
   const EZ=PC.filter(c=>/^earn_/.test(c.p)).map(c=>c.ar[0]/c.sd), size=EZ.length>=200?{earn:{n:EZ.length,lo:r2(qt(EZ,0.05)),hi:r2(qt(EZ,0.95)),q:90}}:null;   // 16.12 (stage 2 of the plan): nine of ten, was eight
   const book={at:now.toISOString(),since:first||null,cases:cases+past,past,minN,pats,att,...(size?{size}:{}),...(past?{bt:{...patBacktest(PC),size:patSizeTest(PC),...(ES.length?{est:estTest(ES)}:{}),sur:patBacktest(PC.filter(c=>c.s),{key:c=>'earn|'+c.s+'|'+(c.ar[0]>=0?'up':'dn')}).pats,
-    pre:patBacktest(PC.filter(c=>c.ru!=null),{key:c=>c.p+'|'+runOf(c),d0:true}),end:EN,train:(()=>{let old=null; try{old=((store.getDoc(BOOK_DOC).data||{}).bt||{}).train||null}catch(e){} return train&&!(old&&now-Date.parse(old.at)<20*36e5)?{at:now.toISOString(),hist:{...dirTrain([...HD.values()]),gone},news:dirTrain(newsRows(),{blocks:4})}:old||{}})(),...(LK.size?{link:linkTest([...LK.values()])}:{})}}:{})}; book.know=knowOf(book.bt); return book;   // 14.12: the patterns tested on the past (below)
+    pre:patBacktest(PC.filter(c=>c.ru!=null),{key:c=>c.p+'|'+runOf(c),d0:true}),end:EN,train:(()=>{let old=null; try{old=((store.getDoc(BOOK_DOC).data||{}).bt||{}).train||null}catch(e){} return train&&!(old&&old.v===TRAIN_V&&now-Date.parse(old.at)<20*36e5)?{at:now.toISOString(),v:TRAIN_V,hist:{...dirTrain([...HD.values()]),gone},est:dirTrain([...HD.values()].filter(r=>r.x.has_q),{blocks:3}),news:dirTrain(newsRows(),{blocks:4})}:old||{}})(),...(LK.size?{link:linkTest([...LK.values()])}:{})}}:{})}; book.know=knowOf(book.bt); return book;   // 14.12: the patterns tested on the past (below)
 }
 
 // ---- 14.12 (the owner: "צריך לבחון את המודל על העתיד ולהבין אם הוא מדייק"): the patterns tested on the past, walking
@@ -336,9 +337,13 @@ export function estTest(L,{minN=30,groups=EST_G}={}){
 // of calling every row the same side; `pass`: 100 shown calls or more whose `lo` is above the bar. `curve`: how right
 // against how many, by confidence; `cal`: what was said against what was (a calibrated 60 is right 60 of 100).
 // `m`: the fit on everything, for the next events.
+// `g`, a row's group (today's large companies, the smaller ones, Tel Aviv; a report apart): a rise is a move ABOVE the
+// middle move of the group's earlier events. Found on the first real run (42,255 events): without it the fit scored 55 of
+// 100 by calling "up" for today's largest companies, which are the ones that rose (and "down" for those that stayed
+// small). That is the choice of companies, known only today, not a forecast
 // shortcut: plain Newton steps on the server's own thread (about a second per 40,000 rows); move to a worker if the rows
 // pass a few hundred thousand
-const clip=(v,a)=>Math.max(-a,Math.min(a,v));
+const clip=(v,a)=>Math.max(-a,Math.min(a,v)), TRAIN_V=2;
 // the fit: Newton steps with the curvature at its bound (a quarter of X'X: exact where the chances are near a half, as
 // here), so X'X is built once and each step is one pass over the rows
 function logitFit(X,y,l2){const n=X.length, k=X[0].length, w=new Float64Array(k), A0=Array.from({length:k},()=>new Float64Array(k));
@@ -352,9 +357,9 @@ function logitFit(X,y,l2){const n=X.length, k=X[0].length, w=new Float64Array(k)
   return w}
 // rows here carry `v`: their features as numbers, in the order of `f`
 const stdOf=(m,v)=>{const o=new Float64Array(v.length+1); o[0]=1; for(let j=0;j<v.length;j++)o[j+1]=(v[j]-m.mu[j])/m.sd[j]; return o};
-const fitOf=(F,h,f,l2)=>{const k=f.length, mu=new Array(k).fill(0), sd=new Array(k).fill(0);
+const fitOf=(F,f,l2)=>{const k=f.length, mu=new Array(k).fill(0), sd=new Array(k).fill(0);
   for(const r of F)for(let j=0;j<k;j++){mu[j]+=r.v[j]; sd[j]+=r.v[j]*r.v[j]} for(let j=0;j<k;j++){mu[j]/=F.length; sd[j]=Math.sqrt(Math.max(sd[j]/F.length-mu[j]*mu[j],0))||1}
-  const m={f,mu,sd}; m.w=Array.from(logitFit(F.map(r=>stdOf(m,r.v)),F.map(r=>r.y[h]>0?1:0),l2)); return m};
+  const m={f,mu,sd}; m.w=Array.from(logitFit(F.map(r=>stdOf(m,r.v)),F.map(r=>r.t>0?1:0),l2)); return m};
 const sayV=(m,v)=>{let z=m.w[0]; for(let j=0;j<v.length;j++)z+=m.w[j+1]*(v[j]-m.mu[j])/m.sd[j]; const p=1/(1+Math.exp(-clip(z,30))), conf=Math.max(p,1-p); return {p,up:p>=0.5,conf,show:m.c!=null&&conf>=m.c}};
 // the chance of a rise the fit gives an event, and whether it may be shown: {p, up, conf, show}
 export const dirSay=(m,x)=>!m||!m.w?null:sayV(m,m.f.map(k=>+(x||{})[k]||0));
@@ -362,23 +367,24 @@ const CONF=[0.52,0.54,0.56,0.58,0.6,0.62,0.65,0.7], dayBack=(d,n)=>new Date(Date
 const rate=(L,D)=>{if(!L.length)return {n:0}; const s=mst(L,D), se=s.t>0?s.m/s.t:0; return {n:s.n,hit:Math.round(s.m*100),lo:Math.round(Math.max(0,s.m-1.96*se)*100),hi:Math.round(Math.min(1,s.m+1.96*se)*100)}};
 export function dirTrain(rows,{H=[1,5,20],blocks=6,start=0.4,minFit=300,minF=20,minShow=30,edge=0.55,l2=5}={}){
   const R0=(rows||[]).filter(r=>r&&/^\d{4}-\d\d-\d\d$/.test(r.d||'')&&r.x&&r.y).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0), out={rows:R0.length,h:{}};
-  const cnt={}; for(const r of R0)for(const k in r.x)if(r.x[k])cnt[k]=(cnt[k]||0)+1; const f=Object.keys(cnt).filter(k=>cnt[k]>=minF).sort(), t0=Date.now(), R=R0.map(r=>{const v=new Float64Array(f.length); for(let j=0;j<f.length;j++)v[j]=+r.x[f[j]]||0; return {d:r.d,y:r.y,v}});
+  const cnt={}; for(const r of R0)for(const k in r.x)if(r.x[k])cnt[k]=(cnt[k]||0)+1; const f=Object.keys(cnt).filter(k=>cnt[k]>=minF).sort(), t0=Date.now(), R=R0.map(r=>{const v=new Float64Array(f.length); for(let j=0;j<f.length;j++)v[j]=+r.x[f[j]]||0; return {d:r.d,y:r.y,g:r.g||'',v}});
   for(const h of H){const L=R.filter(r=>r.y[h]!=null&&r.y[h]!==0), gap=Math.ceil(h*1.5)+1; if(L.length<minFit)continue;
     // the fit on what ended `gap` days before `day`, and the confidence chosen on its last quarter
     const learn=(T)=>{if(T.length<minFit)return null; const cutK=T[Math.floor(T.length*0.75)].d, cutF=dayBack(cutK,gap), F=T.filter(r=>r.d<cutF), K=T.filter(r=>r.d>=cutK); if(F.length<minFit*0.6||!K.length)return null;
-      const m=fitOf(F,h,f,l2), P=K.map(r=>sayV(m,r.v)); m.c=null;
-      for(const c of CONF){const I=K.map((r,i)=>i).filter(i=>P[i].conf>=c); if(I.length<minShow)break; const s=rate(I.map(i=>(K[i].y[h]>0)===P[i].up?1:0),I.map(i=>K[i].d)); if(s.hit>=edge*100&&s.lo>50){m.c=c; break}}
+      const m=fitOf(F,f,l2), P=K.map(r=>sayV(m,r.v)); m.c=null;
+      for(const c of CONF){const I=K.map((r,i)=>i).filter(i=>P[i].conf>=c); if(I.length<minShow)break; const s=rate(I.map(i=>(K[i].t>0)===P[i].up?1:0),I.map(i=>K[i].d)); if(s.hit>=edge*100&&s.lo>50){m.c=c; break}}
       return m};
+    const adj=(Tr,X)=>{const B={}, G={}; for(const r of Tr)(B[r.g]=B[r.g]||[]).push(r.y[h]); for(const k in B)G[k]=med(B[k]); for(const r of X)r.t=r.y[h]-(G[r.g]||0)};
     const i0=Math.floor(L.length*start), T=[]; let from=null;
     for(let b=0;b<blocks;b++){const a=L[i0+Math.floor((L.length-i0)*b/blocks)].d, z=b+1<blocks?L[i0+Math.floor((L.length-i0)*(b+1)/blocks)].d:'9'; if(z<=a)continue;
-      const cutT=dayBack(a,gap), m=learn(L.filter(r=>r.d<cutT)); if(!m)continue; if(!from)from=a;
-      for(const r of L)if(r.d>=a&&r.d<z){const s=sayV(m,r.v); T.push({d:r.d,ok:(r.y[h]>0)===s.up?1:0,up:s.up,conf:s.conf,show:s.show,rose:r.y[h]>0})}}
+      const cutT=dayBack(a,gap), Tr=L.filter(r=>r.d<cutT), Bk=L.filter(r=>r.d>=a&&r.d<z); adj(Tr,Tr.concat(Bk)); const m=learn(Tr); if(!m)continue; if(!from)from=a;
+      for(const r of Bk){const s=sayV(m,r.v); T.push({d:r.d,ok:(r.t>0)===s.up?1:0,up:s.up,conf:s.conf,show:s.show,rose:r.t>0})}}
     if(!T.length)continue; const S=T.filter(t=>t.show), upAll=Math.round(T.filter(t=>t.rose).length/T.length*100), bar=Math.max(50,upAll,100-upAll), st=X=>rate(X.map(t=>t.ok),X.map(t=>t.d));
     const shown={...st(S),of:T.length,cover:Math.round(S.length/T.length*100),...(S.length?{up:Math.round(S.filter(t=>t.up).length/S.length*100)}:{})};
     out.h[h]={n:L.length,from,to:T[T.length-1].d,all:st(T),shown,bar,pass:shown.n>=100&&shown.lo>bar,
       curve:CONF.map(c=>{const X=T.filter(t=>t.conf>=c); return {c:Math.round(c*100),...st(X)}}).filter(o=>o.n>=minShow),
       cal:[[0.5,0.55],[0.55,0.6],[0.6,0.65],[0.65,1.01]].map(([a,z])=>{const X=T.filter(t=>t.conf>=a&&t.conf<z); return {said:X.length?Math.round(X.reduce((s,t)=>s+t.conf,0)/X.length*100):null,was:st(X).hit,n:X.length}}).filter(o=>o.n>=minShow),
-      m:learn(L)}}
+      m:(adj(L,L),learn(L))}}
   out.ms=Date.now()-t0; return out}
 // the session an event's minute falls in: before the open, inside the session, after the close
 export const sessOf=(iso,il=false)=>{const t=new Date(iso); if(!iso||isNaN(t))return null; const p=il?ilParts(t):nyParts(t), m=p.h*60+p.min, close=il?(p.wd===5?14*60:17*60+30):(NYSE_EARLY.has(p.iso)?780:960); return m<(il?600:570)?'pre':m<close?'in':'post'};

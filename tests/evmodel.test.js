@@ -419,5 +419,8 @@ test('22.12 the trained direction model: finds a planted surprise on the later, 
   assert.equal(dirSay(a.m,{q:0,has_q:1}).show, false, 'no surprise: no direction is shown');
   const N=dirTrain(mk(3000,0),{H:[1]}); assert.ok(!N.h[1].pass, 'noise: nothing passes');
   assert.equal(dirTrain(mk(100,1)).h[1], undefined, 'too few rows: no model');
+  // a group that simply rises (today's largest companies) is no forecast: a rise is a move above the group's own usual one
+  const G=dirTrain(mk(4000,0).map((r,i)=>({...r,g:i%2?'big':'small',x:{...r.x,big:i%2},y:{1:r.y[1]+(i%2?0.6:-0.6)}})),{H:[1]});
+  assert.ok(!G.h[1].pass&&G.h[1].all.hit<=53&&G.h[1].bar<=52, 'a group\'s drift is not counted as being right: '+JSON.stringify(G.h[1].all));
   assert.deepEqual([sessOf('2026-12-21T13:00:00Z'),sessOf('2026-12-21T15:00:00Z'),sessOf('2026-12-21T21:30:00Z')], ['pre','in','post']);
 });
