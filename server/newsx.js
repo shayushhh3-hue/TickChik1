@@ -387,6 +387,9 @@ export async function newsxTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=n
     store.setDoc(SCORE_DOC,pub); store.setDoc(SCORE_DOC+'_own',{at:sc.at,recent}); st.score={calls:sc.calls,h5:sc.h[5]||{},sp:sc.spoke||{}}}catch(e){st.first=st.first||'score: '+e.message}
   // 30.10: a reading made meanwhile on someone's request (newsxReadNow) is kept, not written over by this run's older copy
   {const cur=store.getDoc(NEWSX_DOC).data||{}; for(const [k,v] of Object.entries(cur.by||{}))if(v&&!v.rules&&(!by[k]||by[k].rules))by[k]=v}
+  // 22.12 ("כיוון לא ברור" beside the size of the move): a reading that named no pattern gets the rule's, the same patOf the book
+  // counts by, so the page can say how far such events moved a share. Not a writer's view and not a price report
+  for(const x of Object.values(by))if(x&&!x.rules&&!x.pat&&!['move','opinion','analysis'].includes(x.kind)){const p=patOf(x); if(p)x.pat=p}
   // keep a week on the page: an analysis whose article is gone goes too
   const live=new Set(news.map(a=>a.id).concat([...gen.values()].map(a=>a.id)));
   for(const id of Object.keys(by))if(!live.has(id))delete by[id];
