@@ -2094,7 +2094,10 @@ test('צ׳יקו lives in the top band, in a card on the home and beside a figur
   assert.equal(await pg.evaluate(()=>['chatFab','botTip','stBub'].some(i=>document.getElementById(i).offsetParent)),false,'nothing floats');
   await pg.click('#ckSay summary'); await pg.click('#ckSay [data-ck="sayq"]'); assert.match(await pg.textContent('#ckSay'),/זה לא ייעוץ השקעות ולא המלצה/);
   assert.ok((await pg.textContent('#ckSay .ck-say-a')).trim().length>20,'a follow-up question is answered in place');
-  await pg.click('#ovBan .ck-hd'); await pg.waitForSelector('#anaBox:not([hidden]) .ck-fig'); await pg.click('#anaBox [data-ana="hide"]');
+  await pg.click('#ovBan .ck-hd'); await pg.waitForSelector('#anaBox:not([hidden]) .ck-fig');
+  // 22.12: "רמת ההסבר" is a row of his greeting, not the voice room's floating bar (both are .lv-ctl); it floated over him
+  assert.deepEqual(await pg.evaluate(()=>{const p=e=>getComputedStyle(e).position, d=document.createElement('div'); d.className='lv-ctl'; d.id='lvCtl'; const had=document.getElementById('lvCtl'); if(!had)document.body.append(d); const r=[p(document.querySelector('#anaOut .hello .lv-ctl')),p(had||d)]; d.remove(); return r}),['static','sticky']);
+  await pg.click('#anaBox [data-ana="hide"]');
   await pg.evaluate(()=>{location.hash='#mix'}); await pg.waitForSelector('.ck-ask:visible'); const a=pg.locator('.ck-ask:visible').first(); await a.locator('summary').click(); assert.ok((await a.textContent()).length>60,'the explanation opens in place');
   await a.locator('[data-ck="askx"]').click(); assert.equal(await a.evaluate(e=>e.open),false,'and closes');
   for(const p of ['mine','community','alerts']){await pg.evaluate(p=>{location.hash='#'+p},p); await pg.waitForTimeout(500); assert.ok(await pg.locator('.ck-hd:visible').count(),'his head on '+p)}

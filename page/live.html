@@ -5731,15 +5731,16 @@ html body .cmu-f label.cmu-ck{display:flex;flex-direction:row;justify-content:fl
 .lv-pl>summary{display:flex;align-items:center;min-height:44px;font-size:16px;font-weight:600;cursor:pointer} .lv-plu{list-style:none;margin:0;padding:0}
 .lv-plu li{display:flex;align-items:center;gap:10px;min-height:56px;border-top:1px solid var(--line)} .lv-plu li>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column} .lv-plu small{color:var(--muted);font-size:13px} .lv-plu .cmu-m{margin:0}
 .lv-dis{padding:10px 14px;border-radius:12px;background:var(--warn-bg);color:var(--warn);font-size:13.5px;line-height:1.55;text-align:center}
-.lv-ctl{position:sticky;bottom:12px;z-index:4;align-self:center;width:100%;max-width:588px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:24px;background:var(--surface);border:1px solid var(--line);box-shadow:0 10px 30px rgb(20 18 46 / .2)}
-@media (max-width:1199px){.lv-ctl{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
-.lv-ctl>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:64px;min-height:56px;padding:4px 6px;border:0;border-radius:16px;background:none;color:var(--ink);font:inherit;font-size:13px;line-height:1.3;cursor:pointer}
-.lv-ctl>button>span{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--sunk);color:var(--ink)} .lv-ctl>button b{font-weight:600} .lv-ctl small{font-size:12px;color:var(--muted)}
-.lv-ctl .lv-mic>span{width:58px;height:58px;background:var(--grad);color:#fff} .lv-ctl .lv-mic.on>span{background:var(--mint);color:#06201F;box-shadow:0 0 0 5px color-mix(in srgb,var(--mint) 28%,transparent)} .lv-mic.on small{color:var(--mint-ink)}
-.lv-ctl .lv-mic svg.ic{width:26px;height:26px} .lv-hand[aria-pressed="true"]>span{background:var(--warn-c);color:#3A2400}
-.lv-ctl>.lv-exit{flex:1;flex-direction:row;gap:8px;min-height:52px;margin-inline-start:auto;padding:0 14px;border-radius:999px;background:var(--crit-c);color:#fff;font-size:16px} .lv-ctl>.lv-exit b{font-weight:700}
-.lv-ctl>.lv-un{flex-basis:100%;min-height:48px} .lv-ctl:has(.lv-un){flex-wrap:wrap}
-.lv-ctl>button:focus-visible,.lv-pl>summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* 22.12: these are the voice room's bar only. The chat's "רמת ההסבר" row is .lv-ctl too (stage 7.2), and it took this bar's floating look, over צ׳יקו's answers (the owner: "כן, להזיז"). :where adds no weight, so the rules below win as before */
+.lv-ctl:where(#lvCtl){position:sticky;bottom:12px;z-index:4;align-self:center;width:100%;max-width:588px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:24px;background:var(--surface);border:1px solid var(--line);box-shadow:0 10px 30px rgb(20 18 46 / .2)}
+@media (max-width:1199px){.lv-ctl:where(#lvCtl){bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+.lv-ctl:where(#lvCtl)>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:64px;min-height:56px;padding:4px 6px;border:0;border-radius:16px;background:none;color:var(--ink);font:inherit;font-size:13px;line-height:1.3;cursor:pointer}
+.lv-ctl:where(#lvCtl)>button>span{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--sunk);color:var(--ink)} .lv-ctl:where(#lvCtl)>button b{font-weight:600} .lv-ctl:where(#lvCtl) small{font-size:12px;color:var(--muted)}
+.lv-ctl:where(#lvCtl) .lv-mic>span{width:58px;height:58px;background:var(--grad);color:#fff} .lv-ctl:where(#lvCtl) .lv-mic.on>span{background:var(--mint);color:#06201F;box-shadow:0 0 0 5px color-mix(in srgb,var(--mint) 28%,transparent)} .lv-mic.on small{color:var(--mint-ink)}
+.lv-ctl:where(#lvCtl) .lv-mic svg.ic{width:26px;height:26px} .lv-hand[aria-pressed="true"]>span{background:var(--warn-c);color:#3A2400}
+.lv-ctl:where(#lvCtl)>.lv-exit{flex:1;flex-direction:row;gap:8px;min-height:52px;margin-inline-start:auto;padding:0 14px;border-radius:999px;background:var(--crit-c);color:#fff;font-size:16px} .lv-ctl:where(#lvCtl)>.lv-exit b{font-weight:700}
+.lv-ctl:where(#lvCtl)>.lv-un{flex-basis:100%;min-height:48px} .lv-ctl:where(#lvCtl):has(.lv-un){flex-wrap:wrap}
+.lv-ctl:where(#lvCtl)>button:focus-visible,.lv-pl>summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 /* the computer: a ניתוח room has the chart in the middle and the people at its side */
 @media (min-width:900px){.lv[data-kind="chart"]{max-width:none} .lv[data-kind="chart"] #lvMain{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px;align-items:start}
   .lv[data-kind="chart"] .lv-ch{grid-column:1;grid-row:1} .lv[data-kind="chart"] .lv-row{grid-column:2;grid-row:1;flex-direction:column;gap:2px;padding:12px;border-radius:16px;background:var(--surface);border:1px solid var(--line);overflow:visible}
@@ -12578,7 +12579,7 @@ function anaPendX(){const p=ANA_PENDX; if(!p||ANA_BUSY)return; const box=$('anaO
 function lvSet(k,from){if(!LEVEL[k])return; const was=levelOf();
   if(k!==was){if(S.profile)S.profile={...S.profile,level:k}; else S.level=k; if(canWrite)changed()}
   const box=$('anaOut'); for(const [id,f] of Object.entries(ANA_REDRAW)){if(box&&box.querySelector('[data-card="'+id+'"]')){try{f()}catch(e){}} else delete ANA_REDRAW[id]}
-  for(const b of document.querySelectorAll('.lv-ctl [data-lv]'))b.setAttribute('aria-pressed',String(b.dataset.lv===k));
+  for(const b of document.querySelectorAll('.lv-ctl:not(#lvCtl) [data-lv]'))b.setAttribute('aria-pressed',String(b.dataset.lv===k));   // not the voice room's bar: its raised hand is aria-pressed too
   if(from){const nb=(from==='hello'?document.querySelector('#anaOut .hello'):box&&box.querySelector('[data-card="'+from+'"]'))?.querySelector('.lv-ctl [data-lv="'+k+'"]'); try{nb&&nb.focus({preventScroll:true})}catch(e){}}
   anaLive(`רמת ההסבר: ${LEVEL[k]}${canWrite?'':'. השינוי לא נשמר, כי אין כאן הרשאת עריכה.'}`)}
 document.addEventListener('click',ev=>{const b=ev.target.closest('.lv-ctl [data-lv]'); if(!b)return; ev.preventDefault(); const c=b.closest('[data-card]'); lvSet(b.dataset.lv,c?c.dataset.card:b.closest('.hello')?'hello':null)});
@@ -23725,6 +23726,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-22.18',at:'2026-12-22',k:'fix',t:'צ׳יקו: "רמת ההסבר" כבר לא צפה מעל התשובות',d:'הבחירה ברמת ההסבר (מתחיל, מכיר את היסודות, מנוסה) צפה היום מעל הדמות והתשובות של צ׳יקו. היא חזרה למקומה, כשורה רגילה בתוך הברכה שלו ובתחתית כל הסבר.',go:'ov'},
   {v:'2026-12-22.17',at:'2026-12-22',k:'add',t:'חדר חי: צ׳אט והצבעה',d:'בתוך מפגש חי בקהילה יש עכשיו שתי לשוניות. צ׳אט: הודעות כתובות לכל מי שבחדר. הצבעה: מנהל החדר שואל שאלה של כן או לא, כל משתתף עונה פעם אחת ויכול לשנות, והתוצאה מוצגת לכולם. הצבעה פתוחה 3 דקות, והמנהל יכול לסגור אותה קודם. מה שנכתב בחדר נמחק כשהמפגש מסתיים.',go:'cmu'},
   {v:'2026-12-22.16',at:'2026-12-22',k:'change',t:'המשרד של צ׳יקו במחשב: מסך מלא',d:'במחשב המשרד של צ׳יקו נפתח עכשיו על כל המסך, כמו בטלפון, ולא כחלונית בצד. השיחה מוצגת בעמודה באמצע, וסוגרים ב-✕ או במקש Esc.',go:'ov'},
   {v:'2026-12-22.15',at:'2026-12-22',k:'fix',t:'קהילה: הציור שבפינה גם הוא ירוק',d:'הציור הדק שמאחורי כותרת הקהילה נשאר סגול אחרי המעבר לירוק־לבן. עכשיו הוא ירוק כמו שאר המסך.',go:'cmu'},
