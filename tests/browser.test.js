@@ -3145,8 +3145,8 @@ test('3.11 צ׳יקו across the site: what he found (seven parts, once, silence
     // what he remembers: told apart from inferred
     await pg.click('#anaBox [data-chicomem="m"]'); await pg.waitForSelector('#anaOut .chico-mem');
     const mem=await pg.evaluate(()=>[...document.querySelectorAll('#anaOut .chico-mem h4')].map(h=>h.textContent)); assert.equal(mem[0],'מה שסיפרת לי'); assert.match(mem[1],/מה הדף הסיק מהנתונים.*הסקה, לא מה שאמרת/);
-    // compact beside the page
-    await pg.click('#anaBox [data-chicomin]'); assert.ok(await pg.evaluate(()=>document.getElementById('anaBox').classList.contains('min')&&document.getElementById('anaOut').offsetParent===null)); await pg.click('#anaBox [data-chicomin]');
+    // 22.12 (the owner: "תעשה שהמשרד במחשב יהיה מסך מלא"): the office fills the screen, over the side menu, and there is nothing to shrink it to
+    assert.ok(await pg.evaluate(()=>{const r=document.getElementById('anaBox').getBoundingClientRect(), m=document.querySelector('#anaBox [data-chicomin]'); return r.width>=innerWidth-20&&r.height>=innerHeight-1&&!m.offsetParent&&!!document.elementFromPoint(innerWidth-40,innerHeight/2).closest('#anaBox')}),'a full screen');
     // a security's page: its own questions
     await pg.evaluate(()=>window.__ana.close()); await pg.evaluate(()=>window.__chico.go('sec:NVDA')); await pg.waitForTimeout(500); await pg.evaluate(()=>window.__ana.open()); await pg.waitForTimeout(200);
     const sq=await pg.evaluate(()=>[...document.querySelectorAll('#anaSugg .sg')].map(b=>b.textContent)); assert.ok(sq.includes('מה הקשר של NVDA לתיק שלי?')&&sq.includes('הסבר לי את NVDA'),JSON.stringify(sq));
