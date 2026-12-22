@@ -86,7 +86,7 @@ export function monthCal(db,uid,ym){const all=(s,...a)=>db.prepare(s).all(...a);
     ...all("select conf, state='hit' hit from cm_guess where uid=? and state in ('hit','miss') and substr(gday,1,7)=?",uid,ym),
     ...all("select v.conf, v.side=x.state hit from cm_votes v join cm_q x on x.id=v.q where v.uid=? and x.state in ('yes','no') and substr(x.closes,1,7)=?",uid,ym)].map(x=>({conf:x.conf,hit:x.hit?1:0})),MONTH_CAL)}
 // a question's points: the Brier rule, which pays for saying what one believes. 50% earns nothing; sure and right +25, sure and wrong -75
-export function qPoints(side,conf,yes){const P=side==='yes'?conf/100:1-conf/100, o=yes?1:0; return Math.round(100*(0.25-(P-o)**2))}
+export function qPoints(side,conf,yes){if(!conf)return (side==='yes')===!!yes?10:-10; const P=side==='yes'?conf/100:1-conf/100, o=yes?1:0; return Math.round(100*(0.25-(P-o)**2))}
 // the quarter of a day ('2026-12-21' → '2026-Q4') and a question's close: the Friday at least five days ahead
 export const quarterOf=d=>String(d).slice(0,4)+'-Q'+(Math.floor((+String(d).slice(5,7)-1)/3)+1);
 export function qClose(today){const t=new Date(today+'T12:00:00Z'); t.setUTCDate(t.getUTCDate()+5); while(t.getUTCDay()!==5)t.setUTCDate(t.getUTCDate()+1); return t.toISOString().slice(0,10)}
@@ -432,7 +432,7 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
   const IDXQ=['IDX:SPX','IDX:TA125'], unitOf=sym=>sym.startsWith('IDX:')?'PTS':sym.startsWith('TLV:')?'ILA':'USD';
   const qView=(x,me)=>{const V=q('select side, conf from cm_votes where q=?',x.id), my=one('select side, conf, pts from cm_votes where q=? and uid=?',x.id,me), n=V.length;
     return {id:x.id,sym:x.sym,name:x.name,thr:x.thr,ccy:x.ccy,made:x.made,closes:x.closes,state:x.state,res:x.res,resDay:x.res_day,open:x.state==='open'&&ilDay(new Date())<x.closes,
-      n,yes:n>=MIN_OPINIONS?Math.round(V.reduce((t,v)=>t+(v.side==='yes'?v.conf:100-v.conf),0)/n):null,mine:my?{side:my.side,conf:my.conf,pts:my.pts}:null}};
+      n,yes:n>=MIN_OPINIONS?Math.round(V.filter(v=>v.side==='yes').length/n*100):null,mine:my?{side:my.side,conf:my.conf,pts:my.pts}:null}};
   app.get(R+'/questions',needUser,(req,res)=>{const me=req.user.id, today=ilDay(new Date()), mine=mySyms(store,req.user,true).filter(s=>symOk(s)&&liquid(s)), want=[...new Set([...IDXQ,...mine])].slice(0,20), miss=[];
     for(const sym of want){if(one("select 1 from cm_q where sym=? and state='open' and closes>?",sym,today))continue; const r=one('select d, c from cm_px where sym=?',sym), d=r?JSON.parse(r.d):[], c=r?JSON.parse(r.c):[];
       if(!c.length||Date.now()-Date.parse(d[d.length-1])>7*DAY){miss.push(sym); continue}
@@ -445,9 +445,9 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
     L.sort((a,b)=>rel(a)-rel(b)||(a.state==='open'?(a.closes<b.closes?-1:a.closes>b.closes?1:0):(a.closes<b.closes?1:a.closes>b.closes?-1:0))||(a.sym<b.sym?-1:1));
     const done=q("select v.side, v.conf, x.state from cm_votes v join cm_q x on x.id=v.q where v.uid=? and x.state in ('yes','no')",me);
     res.json({questions:L.map(x=>({...qView(x,me),held:held.has(x.sym)})),held:mine.length,waiting:miss.length,rep:{pts:one('select coalesce(sum(pts),0) n from cm_votes where uid=? and pts is not null',me).n,answered:done.length,cal:calib(done.map(v=>({conf:v.conf,hit:v.side===v.state?1:0})))}})});
-  app.post(R+'/vote',needUser,needProfile,(req,res)=>{const b=req.body||{}, me=req.user.id, x=one('select * from cm_q where id=?',String(b.q||'')), conf=Number(b.conf);
+  app.post(R+'/vote',needUser,needProfile,(req,res)=>{const b=req.body||{}, me=req.user.id, x=one('select * from cm_q where id=?',String(b.q||'')), conf=0;   // the owner of 22.12: yes or no only
     if(!x)return bad(res,'השאלה לא נמצאה.',404,'not_found'); if(x.state!=='open'||ilDay(new Date())>=x.closes)return bad(res,'ההצבעה על השאלה הזאת נסגרה.',409,'closed');
-    if(!['yes','no'].includes(b.side))return bad(res,'צריך לבחור כן או לא.'); if(!(Number.isInteger(conf)&&conf>=50&&conf<=100))return bad(res,'צריך רמת ביטחון, בין 50% ל-100%.');
+    if(!['yes','no'].includes(b.side))return bad(res,'צריך לבחור כן או לא.');
     if(!run('insert or ignore into cm_votes(q,uid,side,conf,at) values(?,?,?,?,?)',x.id,me,b.side,conf,new Date().toISOString()).changes)return bad(res,'כבר הצבעת. הצבעה ננעלת ולא משתנה.',409,'locked');
     res.json({ok:true,question:qView(x,me)})});
 

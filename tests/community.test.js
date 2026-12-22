@@ -89,7 +89,7 @@ test('the calibration, the points of a question, its day, the quarter, what is l
   assert.equal(calib([{conf:70,hit:1}]).score,null,'not from one');
   const L=[...Array(7).fill({conf:70,hit:1}),...Array(3).fill({conf:70,hit:0})]; assert.deepEqual([calib(L).score,calib(L).hit,calib(L).conf],[100,70,70],'said 70, right in 70');
   const O=Array(5).fill({conf:90,hit:0}).concat(Array(5).fill({conf:90,hit:1})); assert.equal(calib(O).score,20,'said 90, right in 50: forty points apart'); assert.equal(calib(O).over,true);
-  assert.equal(qPoints('yes',50,true),0); assert.equal(qPoints('yes',100,true),25); assert.equal(qPoints('yes',100,false),-75); assert.equal(qPoints('no',80,false),21);
+  assert.equal(qPoints('yes',50,true),0); assert.equal(qPoints('yes',100,true),25); assert.equal(qPoints('yes',100,false),-75); assert.equal(qPoints('no',80,false),21); assert.deepEqual([qPoints('yes',0,true),qPoints('no',0,true),qPoints('no',0,false)],[10,-10,10],'22.12: yes or no only, ten either way');
   assert.equal(qClose('2026-12-21'),'2027-01-01','a Monday: five days on is Saturday, so the Friday after it (a holiday in New York: its answer is the close before)');
   assert.equal(qClose('2026-12-25'),'2027-01-01'); assert.equal(quarterOf('2026-12-21'),'2026-Q4'); assert.equal(quarterOf('2027-04-01'),'2027-Q2');
   _setCaps({NVDA:{k:'S',cap:5e6},TINY:{k:'S',cap:50},'TLV:LUMI':{k:'T',cap:111110}});
@@ -126,14 +126,14 @@ test('the questions: from one\'s liquid securities and the indices, a vote with 
   j=(await call('a','GET','questions')).j; assert.deepEqual(j.questions.map(x=>x.sym).sort(),['IDX:SPX','IDX:TA125','NVDA'],'not on a small share'); assert.equal(j.held,1);
   const x=j.questions.find(x=>x.sym==='NVDA'); assert.equal(x.thr,180); assert.equal(x.yes,null,'no bar under three voters'); assert.ok(x.open); assert.deepEqual(j.questions.map(q=>[q.sym,q.held]).sort(),[['IDX:SPX',false],['IDX:TA125',false],['NVDA',true]],'the tag of a question on what one holds');
   assert.equal((await call('b','POST','vote',{q:x.id,side:'yes',conf:70})).j.error.code,'no_profile');
-  for(const bad of [{side:'maybe',conf:70},{side:'yes'},{side:'yes',conf:30}])assert.equal((await call('a','POST','vote',{q:x.id,...bad})).s,400);
-  assert.equal((await call('a','POST','vote',{q:x.id,side:'yes',conf:80})).j.question.mine.conf,80); assert.equal((await call('a','POST','vote',{q:x.id,side:'no',conf:90})).j.error.code,'locked');
+  for(const bad of [{side:'maybe'},{}])assert.equal((await call('a','POST','vote',{q:x.id,...bad})).s,400);
+  assert.equal((await call('a','POST','vote',{q:x.id,side:'yes',conf:80})).j.question.mine.conf,0,'22.12: a confidence that is sent is not kept'); assert.equal((await call('a','POST','vote',{q:x.id,side:'no',conf:90})).j.error.code,'locked');
   for(const [w,h] of [['b','Beni'],['c','Carl']]){await join(w,h); await call(w,'POST','vote',{q:x.id,side:w==='b'?'no':'yes',conf:60})}
-  assert.equal((await call('a','GET','questions')).j.questions.find(q=>q.id===x.id).yes,Math.round((80+40+60)/3),'the community\'s chance of yes');
+  assert.equal((await call('a','GET','questions')).j.questions.find(q=>q.id===x.id).yes,67,'the share of yes votes: two of three');
   // its day is over: the close of that day answers it
   store.db.prepare("update cm_q set closes=?, made=? where id=?").run(d[3],d[0],x.id); const bars=async t=>t==='NVDA'?d.map((dd,i)=>({d:dd,c:i===3?190:180})):[];
   await communityTask(store,{now:new Date(),bars,pause:0}); const r=store.db.prepare('select state, res from cm_q where id=?').get(x.id); assert.deepEqual([r.state,r.res],['yes',190]);
-  j=(await call('a','GET','questions')).j; assert.equal(j.rep.pts,qPoints('yes',80,true)); assert.equal(j.rep.answered,1); assert.equal(j.questions.find(q=>q.id===x.id).state,'yes','kept in the list once answered');
+  j=(await call('a','GET','questions')).j; assert.equal(j.rep.pts,10); assert.equal(j.rep.answered,1); assert.equal(j.rep.cal.n,0,'a yes/no vote is not in the calibration'); assert.equal(j.questions.find(q=>q.id===x.id).state,'yes','kept in the list once answered');
   assert.equal((await call('b','GET','notes')).j.notes[0].kind,'qres');
 }));
 
