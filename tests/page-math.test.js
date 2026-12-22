@@ -13,7 +13,7 @@ const G={P:null,Q:null,HS:null,DY:null,DRAFT:null,PLD:null,S:null,NAMEOF:{},FUND
   acctIds:()=>['exc','blink'], acctCcy:a=>a==='blink'?'USD':'ILS'};
 const F=load(['GROUPS','NAMEOF','isFundLike','effGroup','allDep','ilDay','usdRate','depNet','stmtDay','markDay','coveredBy','planOpen','planDepExtra','depTotal','feesOf','yearCost',
   'planAdj','resetAdj','mAllNow','realBuys','model','planDeposit','project','ymAdd','entered','resultOf','realizedOf','CR_DAY','crisisInfo','txBag','txUse','historyWithTx',
-  'numOr','ymNow','upMonths','fxOfMonth','savedBefore','upCovers','planCovered','planExtraList','depUp','monthSeries','acctOpens','pots','potOutQ','potOutSnap','potFlowRec','potFlowList','potFlowTotal','monRows','seriesMap','depBumps','dailyBumped','dateBack','knownDay','US_IDX','expCcy','ccyOfPos','rateOf','CCYHE','CCYSYM','fmtPx','pxLag','pxLagInfo','dayOfIso','HDAY',
+  'numOr','ymNow','upMonths','fxOfMonth','savedBefore','upCovers','planCovered','planExtraList','depUp','monthSeries','acctOpens','pots','potOutQ','potOutSnap','potFlowRec','potFlowList','potFlowTotal','monRows','seriesMap','depBumps','dailyBumped','dateBack','knownDay','US_IDX','EUR_IDX','USD_IDX','expCcy','US_TRACK','ccyOfPos','rateOf','CCYHE','CCYSYM','fmtPx','pxLag','pxLagInfo','dayOfIso','HDAY',
   'fxAvg','costBasis','fxDay','realizedIls','divIls','divNetIls','decompOf','dollarCost','monthFlow','planActual','DIV_WH','divHistory'],G,['allBuy']);
 const plan=(deposits=[],purchases=[])=>{G.PLD={deposits,purchases,idx:{deposits:[],purchases:[]}}};
 plan();
@@ -120,7 +120,7 @@ test('the plan: a mark the account\'s cash already holds (cashOk) is not counted
   G.P={positions:[{sym:'MSFT',acct:'exc',ccy:'USD',qty:1,costIls:350}],cash:[{acct:'exc',ccy:'ILS',amount:1000}],asOf:{exc:'2026-10-10'}};
   plan([{amount:500,at:'2026-10-12T09:00:00Z'}],[{sym:'MSFT',paidIls:350,qty:1,at:'2026-10-12T10:00:00Z'}]);
   const G2=Object.assign(Object.create(G),{trackAcct:()=>'all'});
-  const C=load(['GROUPS','NAMEOF','isFundLike','effGroup','US_IDX','expCcy','ccyOfPos','rateOf','CCYHE','CCYSYM','allDep','ilDay','usdRate','stmtDay','markDay','coveredBy','cashOkAt','inCashOk','buyAcct','depAcct','planOpen','planAdj','resetAdj','mAllNow','model'],G2);
+  const C=load(['GROUPS','NAMEOF','isFundLike','effGroup','US_IDX','EUR_IDX','USD_IDX','expCcy','US_TRACK','ccyOfPos','rateOf','CCYHE','CCYSYM','allDep','ilDay','usdRate','stmtDay','markDay','coveredBy','cashOkAt','inCashOk','buyAcct','depAcct','planOpen','planAdj','resetAdj','mAllNow','model'],G2);
   // both marks came after the statement of 10.10: the deposit raises the cash, the purchase takes it and adds a unit
   let m=C.mAllNow(); near(m.cash,1000+500-350); near(m.total,2*350+1150);
   // the owner: the account's ₪1,000 already holds what was marked up to 12.10 noon
@@ -576,7 +576,7 @@ test('Claude: no forecast said as known, no promise, no alarm, no "the rise prov
 });
 
 // stress scenarios: arithmetic on today's values, checked by hand (made-up portfolios)
-const FUNDS={}, SR=load(['GROUPS','SEC_HE','isF','CCYHE','US_IDX','expCcy','exposures','stressRun'],{FUNDOF:FUNDS});
+const FUNDS={}, SR=load(['GROUPS','SEC_HE','isF','CCYHE','US_IDX','EUR_IDX','USD_IDX','expCcy','US_TRACK','exposures','stressRun'],{FUNDOF:FUNDS});
 const pos=(sym,val,o={})=>({sym,name:sym,group:'tech',ccy:'ILS',qty:1,px:val,val,w:0,dayPct:null,dayIls:0,...o});
 const mOf=(ps,cash=0,acct='all')=>{const total=ps.reduce((t,p)=>t+p.val,0)+cash; for(const p of ps)p.w=p.val/total*100; return {acct,pos:ps,cash,total,groups:{}}};
 test('stress: the plan\'s case — 100,000 ₪, a uniform 25% drop: 75,000, −25,000, −25%', ()=>{
@@ -642,7 +642,7 @@ test('crisis center: the comparison point, the move since then by holding, and t
 });
 
 // "הסבר את התיק שלי" (stage 7): what is in it, what stands out, concentration against the user's caps, and the questions
-const EX=load(['GROUPS','SEC_HE','isF','CCYHE','US_IDX','expCcy','exposures','pfExplain','flowsView','secPl','plPct','plIls','dcOf','dcAll'],{FUNDOF:FUNDS,P:{},Q:{},HS:[],DCALL:null,DCALL_AT:0,planOpen:()=>({buys:[]}),dollarCost:()=>({})});   // 29.11: pfExplain reads a security's profit through secPl
+const EX=load(['GROUPS','SEC_HE','isF','CCYHE','US_IDX','EUR_IDX','USD_IDX','expCcy','US_TRACK','exposures','pfExplain','flowsView','secPl','plPct','plIls','dcOf','dcAll'],{FUNDOF:FUNDS,P:{},Q:{},HS:[],DCALL:null,DCALL_AT:0,planOpen:()=>({buys:[]}),dollarCost:()=>({})});   // 29.11: pfExplain reads a security's profit through secPl
 const secs=k=>({MSFT:'Technology',KO:'Consumer Staples'}[k]||'');
 const exM=()=>mOf([pos('MSFT',5000,{ccy:'USD',cost:4000,costVal:5000}),pos('KO',3000,{ccy:'USD',group:'cons',cost:3500,costVal:3000}),
   pos('TA125',2000,{group:'il',noCost:true,cost:0,costVal:0}),pos('ZZZ',1000,{ccy:'USD',cost:1000,costVal:1000})],500);
@@ -733,7 +733,7 @@ test('the tax if everything were sold today: the gain in shekels, the losses tha
   const G3={...G,S:{taxPct:25},HS:null,PLD:{deposits:[],purchases:[],idx:{deposits:[],purchases:[]}}};
   G3.P={positions:[{sym:'MSFT',acct:'exc',ccy:'USD',qty:2,costIls:2800,costUsd:800,group:'tech'},{sym:'KO',acct:'blink',ccy:'USD',qty:10,costIls:2500,group:'cons'},{sym:'1159250',acct:'exc',ccy:'ILS',qty:10,costIls:500}],cash:[]};
   G3.Q={usdIls:3.5,prices:{MSFT:500,KO:60,'1159250':40},prev:{}};
-  const T=load(['taxNow','model','GROUPS','NAMEOF','isFundLike','effGroup','US_IDX','expCcy','ccyOfPos','rateOf','CCYHE','CCYSYM','mAllNow','planAdj','resetAdj','planOpen','allDep','usdRate','markDay','stmtDay','coveredBy','acctIds','dollarCost','costBasis','divHistory','fxOfMonth','DIV_WH','ilDay'],G3,['allBuy']);
+  const T=load(['taxNow','model','GROUPS','NAMEOF','isFundLike','effGroup','US_IDX','EUR_IDX','USD_IDX','expCcy','US_TRACK','ccyOfPos','rateOf','CCYHE','CCYSYM','mAllNow','planAdj','resetAdj','planOpen','allDep','usdRate','markDay','stmtDay','coveredBy','acctIds','dollarCost','costBasis','divHistory','fxOfMonth','DIV_WH','ilDay'],G3,['allBuy']);
   const x=T.taxNow(T.model(G3.P,G3.Q,'all'));
   // MSFT 3500 − 2800 = +700; KO 2100 − 2500 = −400; the fund 400 − 500 = −100
   near(x.gains,700); near(x.losses,500); near(x.net,200); near(x.tax,50); near(x.saved,125,'the losses save 25% of 500');
@@ -745,7 +745,7 @@ test('the profit against the cost, split: the prices\' part and the dollar\'s pa
   const G4={...G,S:{},HS:null,KV:'all',acct:'all',PLD:{deposits:[],purchases:[],idx:{deposits:[],purchases:[]}}};
   G4.P={positions:[{sym:'MSFT',acct:'exc',ccy:'USD',qty:2,costIls:2400,costUsd:800,group:'tech'},{sym:'KO',acct:'blink',ccy:'USD',qty:10,costIls:2500,group:'cons'},{sym:'1159250',acct:'exc',ccy:'ILS',qty:10,costIls:500}],cash:[]};
   G4.Q={usdIls:3.5,prices:{MSFT:500,KO:60,'1159250':40},prev:{}};
-  const names=['fxSplit','fxAvg','model','GROUPS','NAMEOF','isFundLike','effGroup','US_IDX','expCcy','ccyOfPos','rateOf','CCYHE','CCYSYM','mAllNow','planAdj','resetAdj','planOpen','allDep','usdRate','markDay','stmtDay','coveredBy','acctIds','dollarCost','costBasis','fxOfMonth','ilDay'];
+  const names=['fxSplit','fxAvg','model','GROUPS','NAMEOF','isFundLike','effGroup','US_IDX','EUR_IDX','USD_IDX','expCcy','US_TRACK','ccyOfPos','rateOf','CCYHE','CCYSYM','mAllNow','planAdj','resetAdj','planOpen','allDep','usdRate','markDay','stmtDay','coveredBy','acctIds','dollarCost','costBasis','fxOfMonth','ilDay'];
   let X=load(names,G4,['allBuy']);
   assert.equal(X.fxSplit(X.model(G4.P,G4.Q,'all')),null,'KO\'s dollar cost unknown: too little is known to split');
   G4.P.positions[1].costUsd=700; X=load(names,G4,['allBuy']);
@@ -1022,7 +1022,7 @@ test('30.11 the dollar gap (the owner\'s two cards): a holding kept with a dolla
   G5.Q={usdIls:3.3,prices:{DRAM:37.57,SOXX:134.07,NOCOST:10},prev:{},splits:{SOXX:{d:'2026-11-05',r:3}}};
   G5.HS={accounts:[{acct:'exc',ccy:'ILS',fxIls:3110,fxUsd:1000,trades:[{sym:'SOXX',date:'2026-02-18',qty:1,px:360.94,ccy:'USD'},{sym:'DRAM',date:'2026-06-18',qty:3,px:76.89,ccy:'USD'},{sym:'DRAM',date:'2026-07-02',qty:-1,px:60.635,ccy:'USD'}]},
     {acct:'blink',ccy:'USD',trades:[{sym:'DRAM',date:'2026-10-29',qty:1,px:52.02,ccy:'USD'}]}]};
-  const names=['fxAvg','model','GROUPS','NAMEOF','isFundLike','effGroup','US_IDX','expCcy','ccyOfPos','rateOf','CCYHE','CCYSYM','mAllNow','planAdj','resetAdj','planOpen','allDep','usdRate','markDay','stmtDay','coveredBy','acctIds','dollarCost','costBasis','fxOfMonth','ilDay','secPl','plPct','plIls','dcOf','dcAll'];
+  const names=['fxAvg','model','GROUPS','NAMEOF','isFundLike','effGroup','US_IDX','EUR_IDX','USD_IDX','expCcy','US_TRACK','ccyOfPos','rateOf','CCYHE','CCYSYM','mAllNow','planAdj','resetAdj','planOpen','allDep','usdRate','markDay','stmtDay','coveredBy','acctIds','dollarCost','costBasis','fxOfMonth','ilDay','secPl','plPct','plIls','dcOf','dcAll'];
   const X=load(names,{...G5,DCALL:null,DCALL_AT:0},['allBuy']);
   const m=X.model(G5.P,G5.Q,'all'), dram=m.pos.find(p=>p.sym==='DRAM'), soxx=m.pos.find(p=>p.sym==='SOXX'), none=m.pos.find(p=>p.sym==='NOCOST');
   // DRAM: the shekel cost of all three units (the dollar cost of the third at the average rate the dollars were bought at, 3.11), marked as an estimate
@@ -1246,12 +1246,14 @@ test('18.12 (the court, T-53): a journal entry\'s unknown or odd symbol is text,
 });
 
 test('20.12 (the court, T-36): a shekel fund that follows a US index moves with the dollar, a hedged one does not; an unknown security is "not classified"',()=>{
-  const C=load(['US_IDX','expCcy','GROUPS'],{});
+  const C=load(['US_IDX','EUR_IDX','USD_IDX','expCcy','US_TRACK','GROUPS'],{});
   assert.equal(C.expCcy({ccy:'ILS',name:'קסם S&P 500'}),'USD');
   assert.equal(C.expCcy({ccy:'ILS',name:'הראל סל נאסד״ק 100'}),'USD');
   assert.equal(C.expCcy({ccy:'ILS',name:'מגדל S&P 500 מנוטרל מטבע'}),'ILS');
   assert.equal(C.expCcy({ccy:'ILS',name:'תל אביב 125'}),'ILS');
   assert.equal(C.expCcy({ccy:'USD',name:'Apple'}),'USD');
+  // 22.12 (round 2, U-19, FIN2-06): the round's list of names, and a name with no words is unknown
+  for(const [n,c] of [['קסם MSCI World','USD'],['הראל MSCI ACWI','USD'],['מור STOXX 600','EUR'],['קרן כספית דולרית','USD'],['תכלית נסדק 100','USD'],['מדד שבבים','USD'],['אג"ח ממשלת ארה"ב','USD'],['S&P 500 גידור מט״ח','ILS'],['S&P 500 (H)','ILS'],['5130','unk']])assert.equal(C.expCcy({ccy:'ILS',name:n}),c,n);
   assert.equal(C.GROUPS.unk,'לא מסווג'); assert.equal(C.GROUPS.energy,'אנרגיה');
 });
 
