@@ -538,10 +538,10 @@ const H3=[1,5,20], rk=h=>'r'+h, WIDE=new Set(['macro','sector']);
 export function newsScore(store,{now=new Date(),mkt='SPY',minN=5}={}){
   const M=(()=>{try{const d=store.getDoc('quotes/c_'+mkt); return d.exists&&d.data&&Array.isArray(d.data.d)?d.data:null}catch(e){return null}})();
   const mktMove=(day,h)=>{if(!M)return null; const m=moveAfter(M,day); return m?m[rk(h)]:null};
-  const calls=[], seen=new Set(); let rules=0, items=0, first='';
+  const calls=[], seen=new Set(); let rules=0, views=0, items=0, first='';
   for(const r of store.listDocs(ARC)){for(const it of ((r.data||{}).items||[])){items++; const pub=String(it.at||'').slice(0,10); if(!/^\d{4}-\d\d-\d\d$/.test(pub))continue; if(!first||pub<first)first=pub;
     for(const z of (it.aff||[])){if(!z||!['pos','neg'].includes(z.dir))continue; const o=(it.out||{})[z.sym]; if(!o||o.giveUp||o.r1==null)continue;
-      if(it.rules){rules++; continue}
+      if(it.rules){rules++; continue} if(it.kind==='analysis'||it.kind==='opinion'){views++; continue}   // 22.12 (the owner: "כן, להוציא"): a writer's view is not an event
       const day=o.t?anchorDay(it.at,isIL(z.sym))||pub:pub, k=(it.ev||it.id)+'|'+z.sym+'|'+day; if(seen.has(k))continue; seen.add(k);   // the market over the same days as the share
       calls.push({day:pub,ad:day,kind:it.kind||'news',sym:z.sym,dir:z.dir,how:z.how||'direct',type:it.type||'other',level:it.level||'info',cert:it.cert||'est',he:String(it.he||'').slice(0,140),o,m:Object.fromEntries(H3.map(h=>[h,mktMove(day,h)]))})}}}
   const sgn=c=>c.dir==='pos'?1:-1, r2=v=>Math.round(v*100)/100, pct=(a,b)=>b?Math.round(a/b*100):null;
@@ -553,7 +553,7 @@ export function newsScore(store,{now=new Date(),mkt='SPY',minN=5}={}){
     return {n:W.length,hit:pct(hit,W.length),up:pct(up,W.length),avg:r2(mv),...(anyM?{nRel:W.length,hitRel:pct(rel,W.length)}:{})}};
   const by=(k,C=calls,h=5)=>{const G={}; for(const c of C)(G[c[k]]=G[c[k]]||[]).push(c); const out={}; for(const [g,L] of Object.entries(G)){const s=sum(L,h); if(s.n>=minN)out[g]=s} return out};
   const recent=calls.filter(c=>c.o.r5!=null).sort((a,b)=>a.day<b.day?1:-1).slice(0,12).map(c=>({day:c.day,sym:c.sym,dir:c.dir,type:c.type,he:c.he,r5:c.o.r5,hit:sgn(c)*c.o.r5>0}));
-  const doc={at:now.toISOString(),since:first||null,items,calls:calls.length,last:calls.reduce((t,c)=>c.day>t?c.day:t,'')||null,rules,mkt:M?mkt:null,h:Object.fromEntries(H3.map(h=>[h,sum(calls,h)])),
+  const doc={at:now.toISOString(),since:first||null,items,calls:calls.length,last:calls.reduce((t,c)=>c.day>t?c.day:t,'')||null,rules,views,mkt:M?mkt:null,h:Object.fromEntries(H3.map(h=>[h,sum(calls,h)])),
     by:{type:by('type'),level:by('level'),cert:by('cert'),how:by('how'),dir:by('dir')},recent,minN};
   // 22.12 (the owner: "איפה הוא צדק ואיפה הוא טעה לא טוב"): one share on one day is one call, its own most important event.
   // Several readings about a share on one day that pull opposite ways cannot all be right, and the small ones (and the

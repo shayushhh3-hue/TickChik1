@@ -400,8 +400,8 @@ test('22.12 thin patterns are filled from the history (a report against its fore
   assert.equal(B.past,12,'the report cases themselves are counted once'); assert.deepEqual(Object.keys(B.know).sort(),['dir','held','size'],'what the tests say it knows goes on the open record');
   const o=(r1,r5)=>({d0:'x',p0:1,r1,r5,r20:null,t:1}), it=(id,sym,level,dir,how,out)=>({id,at:'2026-11-02T15:00:00Z',type:'earnings',level,cert:'fact',ev:id,he:id,aff:[{sym,how,dir}],out:{[sym]:out}});
   s.setDoc(ARC+'/2026-11',{items:[it('big','JNJ','crit','neg','direct',o(-3,-4)),it('small','JNJ','info','pos','direct',o(-3,-4)),it('tie1','KO','imp','pos','direct',o(1,1)),it('tie2','KO','imp','neg','direct',o(1,1)),
-    it('far','AMD','crit','neg','competitor',o(2,2)),it('quiet','V','imp','pos','direct',o(0.5,-1))]});
-  const D=newsScore(s,{now,minN:1}); assert.equal(D.calls,6);
+    it('far','AMD','crit','neg','competitor',o(2,2)),it('quiet','V','imp','pos','direct',o(0.5,-1)),{...it('column','PG','imp','pos','direct',o(1,1)),kind:'opinion'}]});
+  const D=newsScore(s,{now,minN:1}); assert.equal(D.calls,6); assert.equal(D.views,1,'an opinion column is a view, counted apart');
   assert.equal(D.main.h[1].n,2,'JNJ by its critical event, V; KO pulled both ways and the competitor guess are out'); assert.equal(D.main.mixed,1); assert.equal(D.main.h[1].hit,100);
   assert.deepEqual(D.main.mv,{n:1,hit:100},'only JNJ moved 2% and more that day'); assert.equal(D.cut.kind.news.n,6);
 });
