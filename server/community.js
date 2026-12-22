@@ -286,12 +286,15 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
   // a newcomer writes less in a day (a wave of new accounts cannot flood a security); who manages the site is not limited
   const overLimit=(req,table,fresh,old,col='uid')=>!isMod(req.user)&&one(`select count(*) n from ${table} where ${col}=? and at>?`,req.user.id,ago(Date.now(),DAY)).n>=(Date.now()-Date.parse(req.cm.at)<7*DAY?fresh:old);
   const R='/api/community';
+  // 22.12 (Ori's command "30 אוואטרים"): a member's picture is the one field of their own settings, checked against the thirty ids; anything else is no picture
+  // shortcut: every member's picture goes out in one answer with /me, fine for the pilot's 20; with hundreds of members, send it beside each handle instead
+  const AV_RE=/^avatar_[mf]_(0[1-9]|1[0-5])$/, avOf=uid=>{const u=store.userById(uid), a=u&&(store.getDoc(pathsOf(u).settings).data||{}).avatar; return typeof a==='string'&&AV_RE.test(a)?a:''};
 
   // the bell: with the daily digest on, what came after this morning's 8:00 waits for tomorrow's (a message and an invitation do not)
   const digestAt=(now,H=8)=>{const P=ilParts(now), d=P.h<H?ilDay(new Date(+now-DAY)):P.iso; return ilAt(d,H).toISOString()};
   app.get(R+'/me',needUser,(req,res)=>{const me=req.user.id, f=prof(me), mod=isMod(req.user), pr=prefsOf(store,me);
     const hush=inQuiet(quietOf(store,me)), unread=hush?0:pr.digest?one("select count(*) n from cm_notes where uid=? and seen=0 and (at<=? or kind in ('dm','invite'))",me,digestAt(new Date(),pr.digestH)).n:one('select count(*) n from cm_notes where uid=? and seen=0 and at<=?',me,new Date().toISOString()).n;
-    res.json({me:f?{...person(f.uid,f.uid),bio:f.bio,held:!!f.held,dna:!!f.dna,mentor:f.mentor||''}:null,unread,quiet:hush,dms:hush?0:one('select count(*) n from cm_dm where too=? and seen=0 and status=\'live\'',me).n,mod,...(mod?{modN:modList().length}:{})})});
+    res.json({me:f?{...person(f.uid,f.uid),bio:f.bio,held:!!f.held,dna:!!f.dna,mentor:f.mentor||''}:null,avs:Object.fromEntries(q('select uid, handle from cm_profiles').map(x=>[x.handle,avOf(x.uid)]).filter(x=>x[1])),unread,quiet:hush,dms:hush?0:one('select count(*) n from cm_dm where too=? and seen=0 and status=\'live\'',me).n,mod,...(mod?{modN:modList().length}:{})})});
   app.put(R+'/me',needUser,(req,res)=>{const b=req.body||{}, f=prof(req.user.id), bio=clean(b.bio,160), style=STYLES.includes(b.style)?b.style:'';
     if(f){const mt=b.mentor===undefined?f.mentor||'':['offer','seek',''].includes(b.mentor)?b.mentor:null; if(mt===null)return bad(res,'בחירה לא מוכרת.');
       if(mt==='offer'&&f.mentor!=='offer'&&!recOf(f.uid).proven)return bad(res,'ללוות משקיע מתחיל אפשר עם התג ״משקיע מוכח״.',403,'not_proven');

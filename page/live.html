@@ -5588,6 +5588,31 @@ html body .cmu-top h2:not(#_#_#_){font-size:24px!important;font-weight:900!impor
 .cmu-g>span{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:10px;background:var(--sunk);color:var(--ink);font-size:13px;line-height:1.4} .cmu-g svg.ic{width:16px;height:16px;color:var(--accent-ink)}
 .cmu-g>.ok{background:var(--ok-bg);color:var(--ok-ink)} .cmu-g>.no{background:var(--crit-bg);color:var(--crit-ink)} .cmu-g>:is(.ok,.no) svg.ic{color:inherit} .cmu-g>.md{background:var(--accent-soft);color:var(--accent-ink)} .cmu-g>.wt{background:var(--warn-bg);color:var(--warn)}
 .cmu-w{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)} .cmu-w.o{border:0;padding:0} .cmu-w.in{border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+/* 22.12 (Ori's command "30 אוואטרים"): the person's picture. The drawing fills its round frame; its ground and the faint marks
+   behind the figure are the site's own tints, a shade deeper at night */
+.avx{display:block;width:100%;height:100%;border-radius:50%;color:var(--avm);flex:none} .avx-g{fill:var(--avb)}
+.avx-a{--avb:#E7DDFF;--avm:#BBA6FF} .avx-b{--avb:#D2F3EE;--avm:#84D9CD} .avx-c{--avb:#DFE2FF;--avm:#A9B4FB} .avx-d{--avb:#FFEBC8;--avm:#F4C169}
+html[data-theme="dark"] .avx-a{--avb:#D2C3FF;--avm:#A48CF4} html[data-theme="dark"] .avx-b{--avb:#B5E8E0;--avm:#62C6B8} html[data-theme="dark"] .avx-c{--avb:#C9CFFF;--avm:#8F9BF3} html[data-theme="dark"] .avx-d{--avb:#FADB9F;--avm:#E3A944}
+.cmu-av.pic{background:none;overflow:hidden}
+.sbav{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font:inherit;font-size:18px;font-weight:700;display:grid;place-items:center;cursor:pointer;overflow:hidden} .sbav:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.me-av{display:flex;align-items:center;gap:12px} .me-avi{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-ink);font-size:22px;font-weight:700;overflow:hidden} .me-avt{flex:1;min-width:0} .me-avt b{display:block;font-size:15px;font-weight:600} .me-avt small{display:block;font-size:13px;color:var(--ink2);line-height:1.4} .me-av .btn{min-height:44px}
+#avBan .acts{display:flex;gap:8px;flex-wrap:wrap} #avBan .btn{min-height:44px}
+/* choosing one: a window of its own. Two pills for the figure, a grid of its fifteen looks with the name under each, and the chosen one large on top */
+.avd{width:min(640px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 18px 48px rgb(11 18 32 / .28);overflow:hidden}
+.avd[open]{display:flex;flex-direction:column} .avd::backdrop{background:rgb(27 42 60 / .45)}
+.avd-h{padding:18px 18px 4px} .avd-h h2{margin:0;font-size:20px;font-weight:600;color:var(--ink)} .avd-h p{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--ink2)}
+.avd-pv{display:flex;align-items:center;gap:14px;padding:10px 18px} .avd-big{flex:none;width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:var(--sunk);color:var(--ink2);font-size:34px;font-weight:700;overflow:hidden}
+.avd-pv b{display:block;font-size:17px;font-weight:600} .avd-pv small{display:block;margin-top:2px;font-size:13.5px;line-height:1.45;color:var(--ink2)}
+.avd-tabs{display:flex;gap:8px;margin:0;padding:2px 18px 10px;border:0;min-width:0} .avd-tabs label{position:relative;flex:1} .avd-tabs input,.avd-o input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.avd-tabs b{display:grid;place-items:center;min-height:44px;border-radius:22px;background:var(--accent-soft);color:var(--accent-ink);font-size:15px;font-weight:500} .avd-tabs input:checked+b{background:var(--accent);color:var(--on-accent)} .avd-tabs input:focus-visible+b{outline:3px solid var(--focus);outline-offset:2px}
+.avd-grid{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:16px 8px;margin:0;padding:8px 18px 16px;border:0;min-width:0}
+.avd-o{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;cursor:pointer}
+.avd-i{position:relative;width:min(84px,86%);aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 2px var(--line)}
+.avd-o input:checked+.avd-i{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--accent)} .avd-o input:focus-visible+.avd-i{outline:3px solid var(--focus);outline-offset:8px}
+.avd-o input:checked+.avd-i::after{content:"✓";position:absolute;inset-inline-end:-4px;bottom:-4px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-size:15px;font-weight:700;box-shadow:0 0 0 2px var(--surface)}
+.avd-n{font-size:13px;line-height:1.3;color:var(--ink)} .avd-o input:checked~.avd-n{font-weight:600}
+.avd-b{display:flex;gap:10px;justify-content:flex-end;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)} .avd-b .btn{min-height:44px;min-width:96px} html .avd .avd-b .btn.pri:not(:disabled){background:var(--accent);border-color:transparent;color:var(--on-accent)}
+@media(min-width:620px){.avd-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .cmu-av{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:var(--c1);color:#fff;font-size:19px;font-weight:700} .cmu-av.k2{background:var(--c2t)} .cmu-av.k3{background:var(--c3t)} .cmu-av.k4{background:var(--c4)} .cmu-av.s{width:32px;height:32px;font-size:14px} html[data-theme="dark"] .cmu-av.k2{color:var(--c2o)} html[data-theme="dark"] .cmu-av.k3{color:var(--c3o)}
 .cmu-wn{flex:1;min-width:0;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:start} button.cmu-wn{cursor:pointer} .cmu-wn b{display:flex;align-items:center;gap:5px;font-size:16px;font-weight:600;line-height:1.35;overflow-wrap:anywhere} .cmu-wn small{display:block;font-size:13px;color:var(--ink2);line-height:1.4}
 .cmu-v{width:17px;height:17px;flex:none}
@@ -6110,7 +6135,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
   <button type="button" class="skiplink" id="skipLink">דלג לתוכן</button>
   <button class="navtab" id="navtab" type="button" aria-label="פתח את התפריט" aria-expanded="false" aria-controls="tabsbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <div class="scrim" id="scrim" hidden></div>
-  <div class="tabsbar" id="tabsbar"><div class="sbrand"><span class="sbmark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 20v-6M12 20V6M18 20v-9"/></svg></span><span class="sbname wm" aria-label="תיק צ׳יק"><span class="wm-a">Tik</span><span class="wm-b">Chik</span></span><button class="sbclose" id="navclose" type="button" aria-label="סגור את התפריט"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="gobox" role="search"><label for="goQ">לאן להגיע?</label><div class="goin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="goQ" name="tc-goto" data-nofill data-lpignore="true" data-1p-ignore data-form-type="other" placeholder="למשל: עמלות, לוח מסחר" autocomplete="off" enterkeyhint="go"></div><ul class="gores" id="goRes" hidden></ul></div><nav class="tabs" aria-label="אזורי הדף">
+  <div class="tabsbar" id="tabsbar"><div class="sbrand"><span class="sbmark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 20v-6M12 20V6M18 20v-9"/></svg></span><button type="button" class="sbav" id="sbAv" data-av="open" aria-label="בחירת דמות"></button><span class="sbname wm" aria-label="תיק צ׳יק"><span class="wm-a">Tik</span><span class="wm-b">Chik</span></span><button class="sbclose" id="navclose" type="button" aria-label="סגור את התפריט"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="gobox" role="search"><label for="goQ">לאן להגיע?</label><div class="goin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="goQ" name="tc-goto" data-nofill data-lpignore="true" data-1p-ignore data-form-type="other" placeholder="למשל: עמלות, לוח מסחר" autocomplete="off" enterkeyhint="go"></div><ul class="gores" id="goRes" hidden></ul></div><nav class="tabs" aria-label="אזורי הדף">
     <h2 class="tgh" id="navG1">התיק שלי</h2><h2 class="tgh" id="navG2">מה קורה עכשיו</h2><h2 class="tgh" id="navG3">עזרה ומערכת</h2>
     <button type="button" id="tab_overview" data-tab="overview" aria-current="page"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg><span>סקירה</span></button>
     <button type="button" id="tab_alerts" data-tab="alerts"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>התראות</span><small class="tst" id="tst_alerts" aria-hidden="true"></small></button>
@@ -6243,6 +6268,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
 
         <div class="idxrow" id="idxRow" hidden aria-label="המדדים שבחרת" data-adv></div>
     <div class="depban" id="depBan" hidden></div>
+    <div class="depban" id="avBan" hidden></div>
     <div class="depban repban" id="repBan" role="status" hidden></div>
     <div id="taxBanner" hidden></div>
     <section class="panel crisis" id="crisisBox" hidden aria-labelledby="hCrisis"></section>
@@ -7124,6 +7150,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
       <div class="row"><h2 id="hMe">הפרופיל שלי</h2><button class="btn sm" type="button" data-prof="edit" id="meEdit">לעריכה</button></div>
       <div class="panel" style="display:flex;flex-direction:column;gap:12px">
         <button type="button" class="me-one" id="meOne" data-prof="edit" hidden></button>
+        <div class="me-av"><span class="me-avi" id="meAv" aria-hidden="true"></span><span class="me-avt"><b id="meAvN"></b><small>הדמות שלך באתר ובקהילה</small></span><button type="button" class="btn sm" data-av="open" id="meAvB">בחירת דמות</button></div>
         <dl class="medl" id="meList" hidden></dl>
         <p class="note" id="meNote" style="max-width:none"></p>
         <h3 class="set-gh" id="setDispH">תצוגה ונגישות</h3>
@@ -7402,6 +7429,13 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
     </div>
     <p class="vh" role="status" id="anaLive"></p>
   </section>
+  <dialog class="avd" id="avDlg" aria-labelledby="hAvDlg" aria-describedby="avLead">
+    <header class="avd-h"><h2 id="hAvDlg">בחרו את הדמות שלכם</h2><p id="avLead">הדמות תלווה אותך באתר ובקהילה. אפשר להחליף אותה בכל עת.</p></header>
+    <div class="avd-pv" aria-live="polite"><span class="avd-big" id="avBig" aria-hidden="true"></span><div><b id="avNm"></b><small id="avDs"></small></div></div>
+    <div class="avd-tabs" role="radiogroup" aria-label="איזו דמות"><label><input type="radio" name="avGrp" value="m"><b>גבר</b></label><label><input type="radio" name="avGrp" value="f"><b>אישה</b></label></div>
+    <div class="avd-grid" id="avGrid" role="radiogroup" aria-label="חמישה עשר המראות"></div>
+    <div class="avd-b"><button type="button" class="btn" data-av="skip" id="avSkip">דילוג</button><button type="button" class="btn pri" data-av="save" id="avSave" disabled>המשך</button></div>
+  </dialog>
   <div class="pscrim" id="profScrim" data-prof="later" hidden></div>
   <section class="profdlg" id="profDlg" role="dialog" aria-modal="true" aria-labelledby="hProfDlg" aria-describedby="profLead" hidden>
     <header class="prof-h"><div class="t"><h2 id="hProfDlg">נעים להכיר</h2><p id="profLead">כמה פרטים כדי שהדף יתאים לך: איך לקרוא לך, באיזו שפה להציג את הדף, איזה משקיע אתה, כמה אתה מכיר את השוק, בשביל מה אתה משקיע ומתי אתה מפקיד. אפשר לשנות הכול אחר כך.</p></div><button class="chat-x" type="button" data-prof="later" aria-label="סגור ומלא אחר כך"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
@@ -9115,6 +9149,7 @@ function focBack(k){try{if(!k||(document.activeElement!==document.body&&document
 function render(){const k=focKey(); try{return render0()}finally{focBack(k)}}
 function render0(){
   try{dyDepFix()}catch(e){jsErr(e)}
+  try{avSync()}catch(e){}
   try{if(!render.cb&&P&&HS&&Q&&DY){render.cb=true; setTimeout(()=>{cashBackOffer().catch(()=>{})},4000)}}catch(e){jsErr(e)}
   setTimeout(()=>{try{riskNavSync()}catch(e){jsErr(e)}},0); rulesAutoApply();
   try{const w=document.querySelector('.wrap'), was=w.classList.contains('nopf'); w.classList.toggle('nopf',PFK&&(!P||!((P.positions||[]).length||(P.cash||[]).length))); if(was!==w.classList.contains('nopf'))pxLine(); if(w.classList.contains('nopf')&&!lastAl)$('alerts').innerHTML='<li class="alert info"><span class="tag">אין תיק</span><span>אחרי שתוסיף את התיק, הבדיקה מול הכללים שלך תופיע כאן.</span></li>'; if(w.classList.contains('nopf')){const x=$('mix'); if(x)x.innerHTML='<div class="empty">עוד אין כאן תיק. אחרי שתוסיף אותו, כאן תופיע החלוקה לקבוצות. <button type="button" class="btn sm pri" data-tab="mine">להוספת תיק</button></div>'}}catch(e){jsErr(e)}   /* 18.12 (T-26): the mix too */   // 16.12 (the audit): it said "ממתין" for good
@@ -14465,6 +14500,7 @@ document.addEventListener('click',ev=>{
   if(ev.target.closest('#btnRefresh, #navRefresh')){try{setNav(false)}catch(e){} refreshPage();return}
   if(ev.target.closest('#btnUpd')){try{setNav(false)}catch(e){} goUpload();return}
   const btp=ev.target.closest('[data-bottip]'); if(btp){botTipClose(); if(btp.dataset.bottip==='go'){const k=$('botTipGo').dataset.ana||'analyze'; anaRun(k,null,{src:$('chatFab')})} else {try{$('chatFab').focus({preventScroll:true})}catch(e){}} return}
+  {const avb=ev.target.closest('[data-av]'); if(avb){const k=avb.dataset.av; if(k==='open')avOpen(avb); else if(k==='save')avSave(); else if(k==='skip')$('avDlg').close(); else if(k==='banx')$('avBan').hidden=true; return}}
   const pfb=ev.target.closest('[data-prof]'); if(pfb){if(pfb.dataset.prof==='edit'){if(pfb.closest('#anaBox')&&!anaDock())anaClose(true); profOpen(pfb)} else profClose(true); return}
   if(ev.target.closest('[data-depban]')){try{localStorage.setItem('tr_depban',ymNow())}catch(e){} renderDepBan(); return}
   const i18b=ev.target.closest('[data-i18n]'); if(i18b){if(i18b.dataset.i18n==='go'){I18N.stop='';i18nPump();i18nPill()} else {if(S.profile&&S.profile.lang&&S.profile.lang!=='he'&&canWrite){S.profile={...S.profile,lang:'he'};changed()} i18nSet('he')} return}
@@ -22742,7 +22778,7 @@ document.addEventListener('click',ev=>{if(!(ev.target.closest&&ev.target.closest
 // here goes back to the account within a few seconds
 // this browser's choices (read before anything applies them: the theme's first application happens at load)
 const UXK=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, UXS=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
-const UI_KEYS=['tr_view','tr_holdccy','tr_holdv','tr_holdlite','tr_expv','tr_mixview','tr_tape','tr_fold','tr_more','tr_side','tr_sper','tr_rng','tr_sv','tr_fitk','tr_stress','tr_news','tr_tour','tr_tipmail','tr_repban','tr_depban','tr_crisis','tr_ob_skip','tr_prof_later','tr_a11y','tr_theme','tr_home','acct','tr_kv',
+const UI_KEYS=['tr_view','tr_holdccy','tr_holdv','tr_holdlite','tr_expv','tr_mixview','tr_tape','tr_fold','tr_more','tr_side','tr_sper','tr_rng','tr_sv','tr_fitk','tr_stress','tr_news','tr_tour','tr_tipmail','tr_repban','tr_depban','tr_crisis','tr_ob_skip','tr_prof_later','tr_av_ask','tr_a11y','tr_theme','tr_home','acct','tr_kv',
   // 31.10: and these, which stayed in one browser: the amounts hidden, the news' filters and its tab, the Impact's period,
   // its map and its levels, the views of the dividends, the regions and the watch chart, the pot, the recent searches
   'tr_hidenum','tr_seccc','tr_pm_ccy','tr_nwf','tr_rtt','tr_ixr','tr_ixmap','tr_nxlv','tr_dvv','tr_rgv','tr_wr','tr_pot','tr_recent','tr_daily','tr_calv','tr_bg'];
@@ -23159,7 +23195,101 @@ const cmuEx=s=>{const it=itemOf(s); return cmuIx(s)?(IDXIL.has(cmuKey(s))?'מד�
 const cmuSub=(s,name)=>[cmuIx(s)?'':(cmuHe(s)||name||'').replace(/,? (Inc|Corporation|Corp|Ltd|Company|Co)\.?$/i,''),cmuEx(s)].filter(Boolean).join(' · ');
 const cmuPct=x=>nn(spct(x*100)), cmuPx=p=>nn(fmtPx(p.px,cmuIx(p.sym)?'PTS':p.ccy)), cmuTone=x=>x>=0?'up':'down', cmuBn=b=>`<bdi dir="ltr">${esc(b)}</bdi>`;
 const cmuChg=x=>x==null?'':` <span class="${cmuTone(x)} n">${x>=0?'▲':'▼'} ${spct(x,2)}</span>`;
-const cmuAv=(h,s)=>{let k=0; for(const c of h)k=(k*31+c.codePointAt(0))%997; return `<span class="cmu-av k${k%4+1}${s?' s':''}" aria-hidden="true">${esc([...h][0]||'?')}</span>`};
+// 22.12 (Ori's command "30 אוואטרים", the owner: "תבצע את הפקודה הזאת"): the person's picture. One man and one woman, each the same
+// face, hair and skin in fifteen looks from the world of investing; what changes is the clothes, the thing held and what is
+// behind. One source for all thirty: the id says the figure and the look (avatar_m_01 … avatar_f_15), the drawing is built from
+// it, and an id that is not one of the thirty gives nothing, so the first letter is shown as before
+const AV_LOOKS=[['המשקיע הקלאסי','המשקיעה הקלאסית','חליפה, עניבה סגולה וסיכת גרף קטנה'],['האנליסט','האנליסטית','משקפיים, חולצה מכופתרת ונרות גרף ברקע'],
+  ['המגדל לטווח ארוך','המגדלת לטווח ארוך','סריג, נבט צמיחה ביד וקו עולה עדין'],['אוסף הדיבידנדים','אוספת הדיבידנדים','אפודה ועץ קטן עם פירות עגולים'],
+  ['נווט המדדים','נווטת המדדים','מעיל קל, מצפן וקווי מסלול ברקע'],['שומר הסיכון','שומרת הסיכון','מגן קטן עם גרף, בצבעים רגועים'],
+  ['החוקר','החוקרת','זכוכית מגדלת מעל דוח פשוט'],['משקיע הטכנולוגיה','משקיעת הטכנולוגיה','קפוצ׳ון, מעגל חשמלי וגרף משולבים'],
+  ['המשקיע הגלובלי','המשקיעה הגלובלית','גלובוס קטן וקווי חיבור בין יבשות'],['מתכנן האופק','מתכננת האופק','שמש עולה מעל קו אופק וגרף'],
+  ['צייד הערך','ציידת הערך','משקפת ונקודת אור אחת בולטת ברקע'],['אדריכל התיק','אדריכלית התיק','שרטוט ועוגת הקצאה מאחור'],
+  ['המפליג בשוק','המפליגה בשוק','מעיל רוח, גלים ומפרש בצורת גרף'],['הסבלני','הסבלנית','שעון חול קטן ועוגן, בהבעה רגועה'],
+  ['חבר הקהילה','חברת הקהילה','בועת שיחה וקרני שור עדינות ברקע']];
+const AV_RE=/^avatar_([mf])_(0[1-9]|1[0-5])$/;
+const AV_ALL=['m','f'].flatMap(g=>AV_LOOKS.map((x,i)=>'avatar_'+g+'_'+String(i+1).padStart(2,'0')));
+const avMeta=id=>{const m=AV_RE.exec(typeof id==='string'?id:''); if(!m)return null; const L=AV_LOOKS[+m[2]-1], f=m[1]==='f';
+  return {id:m[0],g:m[1],n:+m[2],name:L[f?1:0],desc:(f?'דמות האישה':'דמות הגבר')+': '+L[2]}};
+const avOk=id=>!!avMeta(id);
+// the drawing: 120 by 120, cut round by its frame. The head is the same size and place in all thirty
+const avL=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w||2.4}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const avP=(d,c,o)=>`<path d="${d}" fill="${c}"${o?` opacity="${o}"`:''}/>`;
+const avC=(x,y,r,c,o)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"${o?` opacity="${o}"`:''}/>`;
+const AVK={nv:'#1E1A4D',n2:'#2F2A72',vi:'#7C3AED',vd:'#5B21B6',tl:'#14B8A6',td:'#0D9488',in:'#6366F1',id:'#4338CA',wh:'#FFFFFF',li:'#F1EBFF',la:'#A78BFA',am:'#F59E0B',mn:'#2DD4BF',cc:'currentColor'};
+const AV_ART=(()=>{const K=AVK, cc=K.cc;
+  const vee=c=>avP('M49 85L60 106L71 85L66 82H54Z',c), lap=c=>avP('M48.5 85L60 107L50 108.5L42.5 91Z',c)+avP('M71.5 85L60 107L70 108.5L77.5 91Z',c);
+  const wing=c=>avP('M50.5 83L59.6 90L55 97L46.5 87.5Z',c)+avP('M69.5 83L60.4 90L65 97L73.5 87.5Z',c);
+  const band=c=>avL('M52.6 84.6Q60 92.6 67.4 84.6',c,3.4), open=c=>avP('M51 85L56.5 122H63.5L69 85L65 82H55Z',c), dots=c=>avC(60,101,1.4,c)+avC(60,109,1.4,c)+avC(60,117,1.4,c);
+  const hand=(x,y)=>s=>`<ellipse cx="${x}" cy="${y}" rx="6.6" ry="4.6" fill="${s.sk}"/>`;
+  return [
+  {bg:'a',cl:K.nv,back:avL('M12 60L22 51L29 55L40 41',cc,3)+avC(40,41,3,cc)+avL('M82 46L92 38L98 42L107 31',cc,3),
+    top:()=>vee(K.wh)+avP('M57.2 86.6h5.6l-1.2 4.5h-3.2Z',K.vd)+avP('M58.4 91.1h3.2l2.3 11-3.9 4.6-3.9-4.6Z',K.vi)+lap(K.n2)+avC(70.4,96.6,3.1,K.mn)+avL('M68.9 97l1.1 1 2-2.5',K.nv,1.1)},
+  {bg:'c',cl:K.in,gl:1,back:avL('M18 40V63M29 30V55M91 33V58M102 44V65',K.nv,1.6)+`<rect x="14.8" y="46" width="6.4" height="11" rx="1.6" fill="${K.td}"/><rect x="25.8" y="34" width="6.4" height="15" rx="1.6" fill="${K.vi}"/><rect x="87.8" y="38" width="6.4" height="13" rx="1.6" fill="${K.td}"/><rect x="98.8" y="48" width="6.4" height="11" rx="1.6" fill="${K.vi}"/>`,
+    top:()=>avP('M52 84.5L60 97L68 84.5L65 82H55Z',K.li)+wing(K.wh)+avC(60,104,1.4,K.wh)+avC(60,112,1.4,K.wh)},
+  {bg:'d',cl:K.vd,back:avL('M8 66C24 61 30 49 43 45',cc,3)+avL('M79 37C89 33 97 27 110 22',cc,3),
+    top:()=>band(K.la),front:s=>hand(90,103)(s)+avL('M90 100V85',K.td,2.6)+avP('M90 91C83 91 79 86 79 80C86 80 90 85 90 91Z',K.tl)+avP('M90 87C90 80 95 76 101 76C101 83 97 87 90 87Z',K.mn)},
+  {bg:'b',cl:K.li,back:avL('M24 63V47',K.nv,3)+avL('M15 63H33',cc,3)+avC(24,39,12,K.td)+avC(19,36,2.7,K.am)+avC(28,33,2.7,K.am)+avC(26,43,2.7,K.am)+avC(17,44,2.4,K.am),
+    top:()=>avP('M41 89L51.5 85.5L60 104L68.5 85.5L79 89L83 122H37Z',K.vi)+avP('M52 84.5L60 100L68 84.5L65 82H55Z',K.wh)+wing(K.wh)+avC(60,109,1.5,K.li)+avC(60,116.5,1.5,K.li)},
+  {bg:'a',cl:K.id,back:`<path d="M10 46C20 30 32 54 43 37" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-dasharray=".1 6.5"/><path d="M79 31C89 24 96 41 108 34" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-dasharray=".1 6.5"/>`+avC(10,46,3.4,cc)+avC(108,34,3.4,cc),
+    top:()=>avP('M52 84.5L60 98L68 84.5L65 82H55Z',K.wh)+avP('M49 84.5L58.6 98L52 105L43 90Z',K.in)+avP('M71 84.5L61.4 98L68 105L77 90Z',K.in)+avL('M60 99V122',K.la,1.8),
+    front:s=>hand(89,104.5)(s)+`<circle cx="89" cy="92" r="11.4" fill="${K.wh}" stroke="${K.nv}" stroke-width="2.6"/>`+avP('M89 83.6L92.4 92H85.6Z',K.am)+avP('M89 100.4L92.4 92H85.6Z',K.nv)+avC(89,92,1.5,K.wh)},
+  {bg:'c',cl:K.td,back:avL('M8 50Q15 44 22 50T36 50',cc,3)+avL('M84 38Q91 32 98 38T112 38',cc,3),
+    top:()=>band(K.mn),front:s=>hand(89,105.5)(s)+`<path d="M89 79.5L100.5 83.6V93C100.5 100.5 95.8 105.6 89 108C82.2 105.6 77.5 100.5 77.5 93V83.6Z" fill="${K.wh}" stroke="${K.vi}" stroke-width="2.6" stroke-linejoin="round"/>`+avL('M82.6 96.2L86.6 92L90 94.6L95.6 88.4',K.td,2.3)},
+  {bg:'c',cl:K.nv,back:avL('M15 58V47M23 58V40M31 58V50',cc,4),
+    top:()=>open(K.li)+wing(K.wh)+dots(K.la),front:()=>`<g transform="rotate(-7 85 97)"><rect x="74" y="83.5" width="21" height="27" rx="2.6" fill="${K.wh}"/>`+avL('M78 99.5H91M78 104.5H87',K.la,2)+'</g>'+`<circle cx="87.5" cy="90" r="8" fill="#D2F3EE" fill-opacity=".85" stroke="${K.nv}" stroke-width="2.7"/>`+avL('M93.6 96L99.4 101.6',K.am,4.2)},
+  {bg:'b',cl:K.vi,back:avL('M9 51H21L29 43H41M15 63H27L33 57',cc,2.8)+avC(9,51,3,cc)+avC(41,43,3,cc)+avC(33,57,3,cc)+avL('M81 46H89L95 37L103 41L109 30',K.td,2.8)+avC(81,46,3,K.td)+avC(95,37,3,K.td),
+    under:avP('M40 93C38 75 82 75 80 93C72 84.5 48 84.5 40 93Z',K.vd),top:()=>band(K.vd)+avL('M56 90.5V101M64 90.5V101',K.wh,1.8)+avC(56,102.4,1.5,K.wh)+avC(64,102.4,1.5,K.wh)},
+  {bg:'d',cl:K.tl,back:avL('M9 53Q25 27 43 35',cc,2.8)+avC(9,53,3.2,cc)+avC(43,35,3.2,cc)+avL('M79 31Q95 19 108 41',cc,2.8)+avC(108,41,3.2,cc),
+    top:()=>vee(K.wh)+lap(K.td),front:s=>hand(89,105)(s)+avC(89,92,11.6,K.in)+avP('M82.5 87.5q4-4.5 8.5-1.5q-.6 5.4-5.2 5.6q-3.5 0-3.3-4.1Z',K.mn)+avP('M90.5 96.5q5-2.4 7.4 1.6q-2 5-6.2 4.2Z',K.mn)+avL('M77.8 94.5Q89 99.5 100.2 94.5',K.wh,1.3)},
+  {bg:'d',cl:K.in,back:avP('M0 59H120V120H0Z',cc,'.4')+avP('M16.5 59A13.5 13.5 0 0 1 43.5 59Z',K.am)+avL('M30 39.5V35M17 46l-3.2-3.2M43 46l3.2-3.2',K.am,2.6)+avL('M0 59H120',cc,2.6)+avL('M80 52L88 44L95 48L106 34',K.vi,2.8)+avC(106,34,3,K.vi),
+    top:()=>open(K.wh)+wing(K.wh)+dots(K.la)},
+  {bg:'a',cl:K.td,back:avC(26,34,15,K.am,'.2')+avP('M26 22L28.7 31.3L38 34L28.7 36.7L26 46L23.3 36.7L14 34L23.3 31.3Z',K.am),
+    top:()=>avP('M52 84.5L60 97L68 84.5L65 82H55Z',K.wh)+avP('M49 84.5L58.6 97L52 104L43 90Z',K.tl)+avP('M71 84.5L61.4 97L68 104L77 90Z',K.tl)+avL('M54.4 95L52.6 99M65.6 95L67.4 99',K.nv,1.6)+`<rect x="47.6" y="98" width="10.6" height="14" rx="3.6" fill="${K.nv}"/><rect x="61.8" y="98" width="10.6" height="14" rx="3.6" fill="${K.nv}"/><rect x="57" y="101" width="6" height="4.4" fill="${K.n2}"/>`+avC(52.9,108.2,3,K.mn)+avC(67.1,108.2,3,K.mn)},
+  {bg:'c',cl:K.nv,back:`<path d="M0 24H120M0 48H120M0 72H120M24 0V120M48 0V120M72 0V120M96 0V120" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".7"/>`+avC(26,40,13.5,K.vi)+avP('M26 40V26.5A13.5 13.5 0 0 1 38.9 44Z',K.mn)+avP('M26 40L38.9 44A13.5 13.5 0 0 1 20 52.1Z',K.am)+avL('M88 52H106L88 31Z',K.in,2.6),
+    top:()=>avP('M51.4 76H68.6V86.5Q60 91.5 51.4 86.5Z',K.n2)+avL('M52.4 81.6Q60 84.8 67.6 81.6',K.nv,1.2)},
+  {bg:'b',cl:K.tl,back:avL('M2 76q6-6 12 0t12 0t12 0M82 76q6-6 12 0t12 0t12 0',cc,3)+avL('M-2 87q6-6 12 0t12 0M94 87q6-6 12 0t12 0',cc,3)+avP('M8 58V52L14 46L18 50L24 36L28 24V58Z',K.wh)+avL('M28 22V60',K.nv,2.2)+avP('M6 61.5H34L30 68H10Z',K.nv),
+    top:()=>avP('M49.4 79Q60 75.4 70.6 79L72 88.4Q60 94 48 88.4Z',K.td)+avL('M60 80V122',K.wh,1.6)+avP('M27 108.5L60 99.5L93 108.5V114.5L60 105.5L27 114.5Z',K.wh)},
+  {bg:'c',cl:'#8E7CF0',calm:1,back:`<circle cx="26" cy="28" r="3.4" fill="none" stroke="currentColor" stroke-width="2.8"/>`+avL('M26 31.5V54M20 37H32M14 45C14 51 20 54 26 54C32 54 38 51 38 45',cc,2.8),
+    top:()=>band(K.li),front:()=>avP('M84.2 81H96.8C96.8 87.5 92.5 90 90.5 92.5C88.5 90 84.2 87.5 84.2 81Z',K.wh)+avP('M84.2 104H96.8C96.8 97.5 92.5 95 90.5 92.5C88.5 95 84.2 97.5 84.2 104Z',K.wh)+avP('M87.2 86H93.8C93.3 88.3 91.6 89.8 90.5 91.4C89.4 89.8 87.7 88.3 87.2 86Z',K.am)+avP('M85.5 104H95.5C94.8 100.6 92.5 99 90.5 99C88.5 99 86.2 100.6 85.5 104Z',K.am)+avL('M82 80H99M82 105H99',K.nv,3.2)},
+  {bg:'d',cl:K.vi,back:avP('M12 27C11 37 17 43 26 43C35 43 41 37 40 27C37 33 32 36 26 36C20 36 15 33 12 27Z',cc)+`<ellipse cx="26" cy="48" rx="7.6" ry="9" fill="currentColor"/>`+avL('M82 40Q95 28 108 40',cc,2.8)+avL('M88 30Q95 24 102 30',cc,2.8),
+    top:()=>band(K.wh),front:()=>avP('M83 79H98A7.5 7.5 0 0 1 105.5 86.5V91.5A7.5 7.5 0 0 1 98 99H88L81 105L82.6 98.6A7.5 7.5 0 0 1 75.5 91.5V86.5A7.5 7.5 0 0 1 83 79Z',K.wh)+avC(84,89,1.9,K.vi)+avC(90.5,89,1.9,K.vi)+avC(97,89,1.9,K.vi)}]})();
+function avSvg(id){const m=avMeta(id); if(!m)return ''; const A=AV_ART[m.n-1], f=m.g==='f', s=f?{sk:'#F2C6A6',sh:'#DFA586',hr:'#5A3226'}:{sk:'#E8B48E',sh:'#D2976F',hr:'#2A2140'};
+  const hairBack=f?avP('M37 54C35 32 47 21.5 60 21.5C73 21.5 85 32 83 54C83 66 85 76 87.5 84C78 91 42 91 32.5 84C35 76 37 66 37 54Z',s.hr):'';
+  const shoulders=avP(f?'M21 122C21 99.5 35 89.5 49.5 85.6L53 84H67L70.5 85.6C85 89.5 99 99.5 99 122Z':'M16 122C16 98 32 88.5 48.5 85.4L53 84H67L71.5 85.4C88 88.5 104 98 104 122Z',A.cl);
+  const neck=avP('M53 62H67V84Q60 92 53 84Z',s.sh);
+  const hair=f?avP('M42.4 53C39.6 36 47.5 25.5 60 25.5C72.5 25.5 80.4 36 77.6 53C76.6 44.5 72 38 65 35C58.5 41.5 50 44.5 42.4 53Z',s.hr)
+    :avP('M42.4 49.5C39.8 34 48 25 60 25C72.5 25 80.2 34 77.6 49.5C76 43.5 73.5 39.8 70 38.2C64 41.4 52.5 41.2 47.2 37.6C44.6 40.2 43.4 44.2 42.4 49.5Z',s.hr);
+  const eyes=A.calm?avL('M50.4 51.6q2.6-2.6 5.2 0M64.4 51.6q2.6-2.6 5.2 0','#231B3F',1.9):avC(53,51,2.1,'#231B3F')+avC(67,51,2.1,'#231B3F');
+  const face=(f?'':avC(42.8,52,4.2,s.sh)+avC(77.2,52,4.2,s.sh))+`<ellipse cx="60" cy="50" rx="17" ry="20" fill="${s.sk}"/>`+(f?avC(49.6,58,3.2,'#F29C94','.45')+avC(70.4,58,3.2,'#F29C94','.45'):'')
+    +hair+avL('M49.6 45.6q3.4-2.2 6.8 0M63.6 45.6q3.4-2.2 6.8 0',s.hr,1.8)+eyes+avL('M60 53.4v3',s.sh,1.7)+avL('M54.4 60.4q5.6 4.4 11.2 0','#9C4A3C',2);
+  const glasses=A.gl?`<circle cx="52.6" cy="51" r="6.3" fill="#fff" fill-opacity=".3" stroke="${AVK.nv}" stroke-width="1.8"/><circle cx="67.4" cy="51" r="6.3" fill="#fff" fill-opacity=".3" stroke="${AVK.nv}" stroke-width="1.8"/>`+avL('M58.9 50.4h2.2M46.3 50.2l-3.4-1.2M73.7 50.2l3.4-1.2',AVK.nv,1.8):'';
+  return `<svg class="avx avx-${A.bg}" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><rect class="avx-g" width="120" height="120"/>${A.back||''}${hairBack}${shoulders}${A.under||''}${neck}${A.top(s)}${face}${glasses}${A.front?A.front(s):''}</svg>`}
+// the person's own picture is one field of their settings (S.avatar); everywhere else it is read, never kept a second time
+const avMine=()=>avOk(S&&S.avatar)?S.avatar:'';
+const avInit=()=>{const n=String((S&&S.profile&&S.profile.first)||(S&&S.name)||(window.__tc&&window.__tc.email)||'?').trim(); return ([...n][0]||'?').toUpperCase()};
+var AV_SEL='';
+function avShow(id){AV_SEL=avOk(id)?id:''; const m=avMeta(AV_SEL); $('avBig').innerHTML=m?avSvg(m.id):esc(avInit()); $('avNm').textContent=m?m.name:'עוד לא נבחרה דמות'; $('avDs').textContent=m?m.desc:'בלי דמות מוצגת האות הראשונה של השם.'; $('avSave').disabled=!m}
+// the grid is drawn when the window opens and when the figure is switched, fifteen at a time: nothing of it is in the page before
+function avGrid(g){$('avGrid').innerHTML=AV_ALL.filter(id=>id[7]===g).map(id=>{const m=avMeta(id); return `<label class="avd-o"><input type="radio" name="avPick" value="${id}"${id===AV_SEL?' checked':''} aria-label="${esc(m.name+'. '+m.desc)}"><span class="avd-i">${avSvg(id)}</span><span class="avd-n">${esc(m.name)}</span></label>`}).join('')}
+function avOpen(src,first){const d=$('avDlg'); if(!d||d.open||!canWrite||!d.showModal)return; const cur=avMine(), g=cur?cur[7]:'m';
+  for(const r of d.querySelectorAll('[name=avGrp]'))r.checked=r.value===g; avShow(cur); avGrid(g);
+  $('avSave').textContent=first?'המשך':'שמירה'; $('avSkip').textContent=first?'דילוג':'סגירה'; const b=$('avBan'); if(b)b.hidden=true; d.showModal()}
+function avSave(){if(!avOk(AV_SEL)||!canWrite)return; S.avatar=AV_SEL; $('avDlg').close(); changed()}
+// 22.12: a sign-up's step (the sign-up form leaves a note for this one load), and for an account from before a single quiet line on the home
+function avMaybe(){try{if(!canWrite||!MYID||avMine())return; let nw=''; try{nw=sessionStorage.getItem('tc_av_new'); sessionStorage.removeItem('tc_av_new')}catch(e){}
+  if(nw){try{localStorage.setItem('tr_av_ask','1')}catch(e){} avOpen(null,true); return}
+  let was=''; try{was=localStorage.getItem('tr_av_ask')}catch(e){} const el=$('avBan'); if(was||!el||document.body.dataset.page!=='overview')return;
+  try{localStorage.setItem('tr_av_ask','1')}catch(e){}
+  el.innerHTML='<p><b>חדש: דמות משלך.</b> אפשר לבחור דמות שתלווה אותך באתר ובקהילה.</p><div class="acts"><button class="btn sm pri" type="button" data-av="open">לבחירת דמות</button><button class="btn sm" type="button" data-av="banx">לא עכשיו</button></div>'; el.hidden=false}catch(e){}}
+// every place outside the community that shows the person: the menu's head and the profile's row. Called on each draw, works only on a change
+function avSync(){const id=avMine(), ini=avInit(), k=id+'|'+ini+'|'+canWrite, was=avSync.k; if(was===k)return; avSync.k=k; const m=avMeta(id), pic=m?avSvg(id):esc(ini);
+  const b=$('sbAv'); if(b){b.innerHTML=pic; b.setAttribute('aria-label',m?'הדמות שלי: '+m.name+'. להחלפה':'בחירת דמות'); b.disabled=!canWrite}
+  const a=$('meAv'); if(a){a.innerHTML=pic; $('meAvN').textContent=m?m.name:'עוד לא נבחרה דמות'; $('meAvB').textContent=m?'החלפת דמות':'בחירת דמות'; $('meAvB').hidden=!canWrite}
+  if(was!==undefined&&was.split('|')[0]!==id&&document.body.dataset.page==='community')try{cmuShow()}catch(e){}}
+try{$('avDlg').addEventListener('change',e=>{const t=e.target; if(t.name==='avGrp')avGrid(t.value); else if(t.name==='avPick')avShow(t.value)})}catch(e){}
+const cmuAv=(h,s)=>{let pic=''; try{pic=avSvg(CMU.me&&h===CMU.me.handle?avMine():(CMU.avs||{})[h])}catch(e){}   // a test loads this function alone: then the letter
+  if(pic)return `<span class="cmu-av pic${s?' s':''}" aria-hidden="true">${pic}</span>`; let k=0; for(const c of h)k=(k*31+c.codePointAt(0))%997; return `<span class="cmu-av k${k%4+1}${s?' s':''}" aria-hidden="true">${esc([...h][0]||'?')}</span>`};
 // the tick stands for one thing: a record that was measured (five theses that ended, or more)
 const cmuTick=r=>r&&r.hit!=null?'<svg class="cmu-v" viewBox="0 0 24 24" role="img" aria-label="עם תוצאות שנמדדו"><path d="M12 1.8l2.7 2 3.3-.1 1 3.2 2.7 2-1.1 3.1 1.1 3.1-2.7 2-1 3.2-3.3-.1-2.7 2-2.7-2-3.3.1-1-3.2-2.7-2L3.4 12 2.3 8.9l2.7-2 1-3.2 3.3.1z" fill="var(--accent)"/><path d="M8 12.2l2.8 2.8L16 9.6" fill="none" stroke="var(--on-accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>':'';
 const cmuMarks=u=>(u.rec&&u.rec.proven?'<svg class="cmu-v pv" viewBox="0 0 24 24" role="img" aria-label="משקיע מוכח"><title>משקיע מוכח: רקורד מדיד לאורך זמן</title><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z" fill="var(--warn-c)"/></svg>':'')+(u.adv?'<span class="cmu-adv" role="img" aria-label="יועץ השקעות מורשה" title="יועץ השקעות מורשה: הרישיון נבדק בידי הנהלת האתר">יועץ מורשה</span>':'');
@@ -23214,7 +23344,7 @@ const cmuCards=(L,e)=>L.map(p=>cmuCard(p)).join('')||e;
 // ---- moving between the views ----
 function cmuGo(v){const y0=window.scrollY; if(v==='join')CMU.after=CMU.v; CMU.v=v; if(document.body.dataset.page!=='community'){showTab('community'); return} navWant({},y0); try{window.scrollTo({top:0})}catch(e){} cmuShow(true)}
 function cmuBack(){const st=history.state||{}; if(st.cm&&st.prev&&st.prev.tab==='community')history.back(); else cmuGo('')}
-async function cmuMe(){const j=await cmuApi('GET','me'); Object.assign(CMU,{me:j.me,mod:j.mod,modN:j.modN||0,unread:j.unread,dms:j.dms||0,meAt:Date.now()})}
+async function cmuMe(){const j=await cmuApi('GET','me'); Object.assign(CMU,{me:j.me,avs:j.avs||{},mod:j.mod,modN:j.modN||0,unread:j.unread,dms:j.dms||0,meAt:Date.now()})}
 // ---- 21.12: the morning card at the top of the feed: the day of one's own portfolio (from the page's own numbers, the same as
 // the overview's "why it moved"; in percent, never an amount, here), and the community on one's securities (counts only) ----
 function cmuMyDay(){try{const m=mAllNow(); if(!m||!m.pos||!m.pos.length)return null; const W=whyMove(m,Q,P,(S&&S.rules)||{}); return W&&W.has?W:null}catch(e){return null}}
@@ -23326,7 +23456,7 @@ const CMU_V={
       <p class="cmu-s">${[CMU_ST[u.style],u.tag&&'כותב בעיקר על '+esc(u.tag),'מאז '+nn(dmy(u.at))].filter(Boolean).join(' · ')}</p>${u.bio?`<p class="cmu-tx">${esc(u.bio)}</p>`:''}${cmuFol(u)}
       <div class="cmu-st3">${stat(r.hit!=null?nn(r.hit+'%'):'—','Hit Rate',`${nn(r.hits)} מ־${nn(r.closed)} תזות`)}${stat(r.ex==null?'—':cmuPct(r.ex),'תשואה עודפת','ממוצעת מול מדד')}${stat(c&&c.score!=null?nn(c.score):'—','ציון כיול','מתוך 100')}</div>
       <p class="cmu-s">אין כאן מספר עוקבים ואין שווי תיק. רק מה שפרסמת — ומה שקרה אחר כך.</p>${dm}
-      ${u.mine?`<div class="cmu-br">${cmuGoB('join','לערוך את הפרופיל')}${cmuGoB('saved','פוסטים ששמרתי')}${cmuGoB('find','חיפוש נייר או משקיע')}</div>`:''}</section>
+      ${u.mine?`<div class="cmu-br">${cmuGoB('join','לערוך את הפרופיל')}<button type="button" class="btn" data-av="open">${avMine()?'החלפת דמות':'בחירת דמות'}</button>${cmuGoB('saved','פוסטים ששמרתי')}${cmuGoB('find','חיפוש נייר או משקיע')}</div>`:''}</section>
       <section class="cmu-b" aria-labelledby="hCmuCl"><h3 id="hCmuCl">מה זה ציון כיול?</h3><p class="cmu-s">הוא בודק אם הביטחון שלך תואם את המציאות. אמרת ״אני בטוח ב־70%״ בעשר שאלות —</p>
         <div class="cmu-dots" role="img" aria-label="${D.length?`צדקת ב-${D.filter(Boolean).length} מתוך ${D.length} ההכרעות האחרונות שסימנת בהן ביטחון של כ-70%`:'עוד אין הכרעות ברמת ביטחון של כ-70%'}">${dots}</div>
         <p class="cmu-s">צדקת ב־7 מתוך 10? אתה מכויל מצוין. צדקת רק ב־3 — בטוח מדי בעצמך. ב־10 — זהיר מדי.</p>
@@ -23912,6 +24042,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-22.43',at:'2026-12-22',k:'add',t:'דמות משלך: 30 דמויות לבחירה',d:'אפשר לבחור דמות שתלווה אותך באתר ובקהילה: גבר או אישה, כל אחד ב-15 מראות מעולם ההשקעות, מהמשקיע הקלאסי ועד חבר הקהילה. בוחרים בהרשמה, או בכל רגע בלחיצה על העיגול בראש התפריט, ב״הפרופיל שלי״ בהגדרות או בפרופיל בקהילה. הדמות מופיעה בראש התפריט ובכל מקום בקהילה: בפיד, בתגובות, בחדרים, בחדר החי ובשיח האישי. מי שלא בחר ממשיך לראות את האות הראשונה של שמו.',go:'cmu'},
   {v:'2026-12-22.42',at:'2026-12-22',k:'change',t:'הקהילה במראה חדש, לפי המפרט של אורי',d:'כל שבעת מסכי הקהילה נבנו מחדש באותה שפה: כרטיסים עגולים, תגים קטנים וכפתורי גלולה. בפיד: כרטיס בוקר סגול, בורר של שלוש לשוניות וחיפוש מתחתיו, וכרטיס תזה עם שלושה נתונים (מחיר נעול, מדד ייחוס, כמה נשאר). "תזה חדשה" נפתחת כגיליון: בוחרים נכס מהאחזקות, כיוון ואופק, וכותבים את התזה בשדה אחד. בפרופיל: שלושה מספרים וציון הכיול בנקודות ובפסים. בחדרים אפשר לסמן "אני בא" למפגש, ובתזה שנסגרה אפשר לסמן פגיעה, פספוס מכובד או מזל. הצבעים נשארו של תיק צ׳יק.',go:'cmu'},
   {v:'2026-12-22.41',at:'2026-12-22',k:'change',t:'לוח הציונים: מודל נפרד לדוחות רבעוניים',d:'עד היום מודל הדוחות למד משנה אחת של דוחות שיש להם תחזית אנליסטים. עכשיו הוא לומד מ-8,932 דוחות, לפי ההפתעה ברווח מול הרבעון המקביל בשנה שעברה, ונבדק על 5,355 דוחות שלא ראה. התוצאה: עדיין לא מעל ניחוש, והלוח אומר זאת. כך היה בעבר, לא תחזית ולא המלצה.',go:'news'},
   {v:'2026-12-22.40',at:'2026-12-22',k:'change',t:'התפריט: שלוש קבוצות ושורת מצב לכל שורה',d:'התפריט מחולק עכשיו לשלוש קבוצות: התיק שלי, מה קורה עכשיו, עזרה ומערכת. מתחת לכל שורה יש שורה קטנה מהנתונים שלך: כמה התראות לא נקראו, מתי הדיבידנד הבא, כמה מהיעד כבר הושג, והאם המסחר פתוח עכשיו. כשאין נתון, אין שורה. מתחת ל"דוחות" ול"יומן ההשקעות" כתוב מה ההבדל ביניהם, ויש להם אייקונים שונים. "לכתוב לנו" היא שורה רגילה בסוף התפריט.',go:'goq'},
@@ -24486,7 +24617,7 @@ try{refreshBack()}catch(e){}
     try{nsMuteAll()}catch(e){} try{renderLater()}catch(e){} try{if(document.body.dataset.page==='news')renderNewsX()}catch(e){} try{if(ST_GO)stGoOnce()}catch(e){}},()=>{})}catch(e){}
   // 1.11: the settings first (the name, the choices, the plans), then everything else: a document that arrives late is a
   // document another one's render may write over
-  pd('settings').onSnapshot(s=>{const first=!SETK;SETK=true;if(s.exists&&!dirty&&!saving&&!s.metadata.hasPendingWrites){S=mergeSettings(s.data());seenDoc('settings',s.v,S);renderLater()} if(first)try{uiApply()}catch(e){}i18nSync();if(first)setTimeout(profMaybe,900)},fail);
+  pd('settings').onSnapshot(s=>{const first=!SETK;SETK=true;if(s.exists&&!dirty&&!saving&&!s.metadata.hasPendingWrites){S=mergeSettings(s.data());seenDoc('settings',s.v,S);renderLater()} if(first)try{uiApply()}catch(e){}i18nSync();if(first){setTimeout(profMaybe,900);setTimeout(avMaybe,1500)}},fail);
   pd('plan').onSnapshot(s=>{PLK=true;if(s.exists&&!pDirty&&!pSaving&&!s.metadata.hasPendingWrites){PLD=normPlan(s.data());seenDoc('plan',s.v,PLD);setTrack()}renderLater()},fail);
   pd('portfolio').onSnapshot(s=>{if(!PFK)setTimeout(()=>{try{botTip()}catch(e){}},2600);PFK=true;setTimeout(()=>{try{profMaybe()}catch(e){}},3000);if(s.exists){P=JSON.parse(JSON.stringify(s.data()));try{grpAuto(P)}catch(e){}seenDoc('portfolio',s.v,P);mergeQ();renderLater()}else{$('fresh').textContent='עדיין אין נתוני תיק.';renderLater()}},fail);
   db.doc('quotes/latest').onSnapshot(s=>{if(s.exists){RAWQ=s.data();mergeQ();renderLater();try{ecoMxDraw()}catch(e){}try{if(document.body.dataset.page==='news')rtMarkets()}catch(e){}try{pxOnQuotes()}catch(e){} try{anaPendX()}catch(e){}}},fail);

@@ -387,3 +387,11 @@ test('a guess on an index while the live source refuses: the stored close, only 
   assert.equal(heldClose(Q,'NVDA',at('2026-12-22T12:11:00Z')),null,'a share has its own second source');
   assert.equal(heldClose({},'IDX:SPX',at('2026-12-22T12:11:00Z')),null,'nothing stored');
 });
+
+test('22.12 the avatars: each member\'s picture comes from their own settings, and only one of the thirty ids counts', ()=>site(async({store,U,call,join})=>{
+  await join('a','Anna_a'); await join('b','Beni_b'); await join('c','Carl_c');
+  const set=(u,avatar)=>store.setDoc(pathsOf(u).settings,{...store.getDoc(pathsOf(u).settings).data,avatar});
+  set(U.a,'avatar_f_07'); set(U.b,'avatar_m_16'); set(U.d,'avatar_m_02');   // b: not one of the thirty; d: not in the community
+  assert.deepEqual((await call('c','GET','me')).j.avs,{Anna_a:'avatar_f_07'});
+  set(U.b,'avatar_m_15'); set(U.a,'<svg onload=alert(1)>'); assert.deepEqual((await call('a','GET','me')).j.avs,{Beni_b:'avatar_m_15'},'a change shows at the next read; markup is never an id');
+}));
