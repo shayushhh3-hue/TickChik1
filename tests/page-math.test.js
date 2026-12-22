@@ -11,7 +11,7 @@ const dayAgo=k=>new Date(Date.now()-k*864e5).toLocaleDateString('en-CA',{timeZon
 // one set of globals, as the page has them; each test sets what it needs
 const G={P:null,Q:null,HS:null,DY:null,DRAFT:null,PLD:null,S:null,NAMEOF:{},FUNDOF:{},
   acctIds:()=>['exc','blink'], acctCcy:a=>a==='blink'?'USD':'ILS'};
-const F=load(['GROUPS','NAMEOF','isFundLike','effGroup','allDep','ilDay','usdRate','depNet','stmtDay','markDay','coveredBy','planOpen','planDepExtra','depTotal','feesOf',
+const F=load(['GROUPS','NAMEOF','isFundLike','effGroup','allDep','ilDay','usdRate','depNet','stmtDay','markDay','coveredBy','planOpen','planDepExtra','depTotal','feesOf','yearCost',
   'planAdj','resetAdj','mAllNow','realBuys','model','planDeposit','project','ymAdd','entered','resultOf','realizedOf','CR_DAY','crisisInfo','txBag','txUse','historyWithTx',
   'numOr','ymNow','upMonths','fxOfMonth','savedBefore','upCovers','planCovered','planExtraList','depUp','monthSeries','acctOpens','pots','potOutQ','potOutSnap','potFlowRec','potFlowList','potFlowTotal','monRows','seriesMap','depBumps','dailyBumped','dateBack','knownDay','US_IDX','expCcy','ccyOfPos','rateOf','CCYHE','CCYSYM','fmtPx','pxLag','pxLagInfo','dayOfIso','HDAY',
   'fxAvg','costBasis','fxDay','realizedIls','divIls','divNetIls','decompOf','dollarCost','monthFlow','planActual','DIV_WH','divHistory'],G,['allBuy']);
@@ -1304,4 +1304,16 @@ test('U-03: two devices, one document: what each changed stays, a trade\'s amoun
   const D=load(['depRecs','depMerged'],{fxDay:()=>3.5,usdRate:()=>3.5}).depMerged, h=(dep,...a)=>({depIlsNow:dep,accounts:[{acct:'b',ccy:'ILS',deposits:a.map(x=>({date:'2026-12-01',amount:x}))}]}), both=(f,m,c)=>D(f,m,c,merge3(f,m,c));
   near(both(h(0),h(3000,3000),h(5000,5000)),8000); near(both(h(0),h(3000,3000),h(3000,3000)),3000); near(both(h(0),h(8000,5000,3000),h(5000,5000)),8000);
   near(both(h(8000,5000,3000),h(5000,5000),h(8100,5000,3000,100)),5100);
+});
+
+test('22.12 the yearly cost in shekels: the last 12 months of fees, and the funds\' fees on their value',()=>{
+  const A=[{acct:'exc',ccy:'ILS',trades:[{date:'2025-01-10',sym:'X',qty:1,px:100,ccy:'ILS',feeIls:500},{date:'2026-03-10',sym:'X',qty:1,px:100,ccy:'ILS',feeIls:60},{date:'2026-12-01',sym:'X',qty:1,px:100,ccy:'ILS',feeIls:40}]}];
+  const pos=[{sym:'5113998',val:100000},{sym:'5100474',val:10000},{sym:'VOO',val:5000},{sym:'MSFT',val:5000}], meta={'5113998':{fee:{m:0.3,t:0.03}},'5100474':{fee:{m:1.85,t:0.04}}};
+  const y=F.yearCost(pos,meta,A,3.5,'2026-12');
+  near(y.comm,100,'only the last 12 months, not the 500 of 2025'); assert.equal(y.months,12); near(y.fundIls,330+189); near(y.total,619);
+  assert.deepEqual(y.unknown,['VOO'],'a fund with no fee figure is listed, a share is not');
+  const short=F.yearCost([],null,[{acct:'exc',ccy:'ILS',trades:[{date:'2026-10-05',sym:'X',qty:1,px:100,ccy:'ILS',feeIls:30}]}],3.5,'2026-12');
+  near(short.comm,120,'three months of history spread over a year'); assert.equal(short.months,3);
+  const none=F.yearCost([{sym:'MSFT',val:1}],{},[{acct:'blink',trades:[{date:'2026-05-27',sym:'NVTS',qty:10,px:31.81}]}],3.5,'2026-12');
+  assert.equal(none.commKnown,false); assert.equal(none.total,0); assert.deepEqual(none.unknown,[]);
 });

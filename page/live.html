@@ -6364,6 +6364,14 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
       <div class="panel movers" id="decRows" style="padding-inline:0"><div class="empty">הפירוק יופיע כאן אחרי טעינת ההיסטוריה.</div></div>
       <p class="note" id="decNote"></p>
     </section>
+    <section aria-labelledby="hYc" id="ycSec" hidden>
+      <div class="row"><h2 id="hYc">כמה התיק עולה לך בשנה</h2><span class="sub">הערכה, בשקלים</span></div>
+      <div class="strip">
+        <div class="cell"><div class="k">סך הכול בשנה</div><span class="v down" id="ycTot">—</span><div class="d" id="ycTotD">&nbsp;</div></div>
+        <div class="cell"><div class="k">עמלות קנייה ומכירה</div><span class="v" id="ycCom">—</span><div class="d" id="ycComD">&nbsp;</div></div>
+        <div class="cell"><div class="k">דמי ניהול בקרנות</div><span class="v" id="ycFun">—</span><div class="d" id="ycFunD">&nbsp;</div></div>
+      </div>
+    </section>
     <section aria-labelledby="hFees" data-adv>
       <div class="row"><h2 id="hFees">עמלות קנייה ומכירה מצטברות</h2><span class="sub" id="feeSrc"></span></div>
       <div class="strip">
@@ -7813,6 +7821,19 @@ function feesOf(A,fx){
   const tr=trades.reduce((s,x)=>s+x.fee,0);
   return {ils:tr+rows,trades,sep,tradeIls:tr,rowsIls:rows,per,own,known:per>0||own>0||rows>0};
 }
+// 22.12 (Ori's seven ideas, 1): what the portfolio costs in a year, in shekels. The buy and sell fees of the last 12 months
+// (a shorter history is spread over a year), and each Israeli fund's management and trustee fee (Maya's, % a year, in the
+// quotes' meta.fee) on its value today. A fund with no fee figure is listed in `unknown`, never guessed
+function yearCost(pos,meta,accts,fx,ym){
+  const F=(accts||[]).map(a=>feesOf(a,fx)).filter(f=>f.known), idx=s=>+s.slice(0,4)*12+ +s.slice(5);
+  const rows=F.flatMap(f=>f.trades.concat(f.sep)).filter(r=>/^\d{4}-\d\d$/.test(r.ym)&&r.ym<=ym), span=idx(ym)-idx(rows.reduce((a,r)=>r.ym<a?r.ym:a,ym))+1;
+  const comm=span>12?rows.filter(r=>idx(ym)-idx(r.ym)<12).reduce((t,r)=>t+r.fee,0):rows.reduce((t,r)=>t+r.fee,0)/span*12, funds=[], unknown=[];
+  for(const p of pos||[]){const f=meta&&meta[p.sym]&&meta[p.sym].fee;
+    if(f&&isFinite(+f.m)){const r=(+f.m||0)+(+f.t||0); funds.push({sym:p.sym,pct:r,ils:(+p.val||0)*r/100})}
+    else if(isFundLike(p.sym,p.name||NAMEOF[p.sym]))unknown.push(p.sym)}
+  const fundIls=funds.reduce((t,f)=>t+f.ils,0);
+  return {comm,commKnown:F.length>0,months:Math.min(12,span),funds,fundIls,unknown,total:comm+fundIls};
+}
 // the average rate the dollars were bought at, in shekels per dollar: the statements' totals (fxIls / fxUsd) and the
 // conversions saved from the screens (shekels to dollars, with the dollars received or the rate). null when none
 function fxAvg(hs=HS){
@@ -8602,7 +8623,7 @@ function healthOf(m){
   // 1.11 (18): the sector (not the group), the currencies, the costs, the swings, and the fit to the horizon
   try{const E=exposures(m,P,Q,k=>{try{const it=itemOf(k); return (it&&it.sec)||''}catch(e){return ''}}); if(E){const sTop=E.sector.filter(r=>r.k!=='cash'&&r.k!=='?')[0]; if(sTop)parts.push({k:'sec',t:'ריכוז בענף',w:8,s:lin(sTop.w,35,70),d:`${sTop.label} ${pct(sTop.w)} · מעל 35% מוריד נקודות`});
     const cTop=E.ccy[0]; if(cTop)parts.push({k:'ccy',t:'ריכוז במטבע',w:5,s:lin(cTop.w,80,100),d:`${cTop.label} ${pct(cTop.w)}${E.ccy.length>1?' · '+E.ccy.length+' מטבעות':' · מטבע אחד'}`})}}catch(e){}
-  try{const fx=Q.usdIls||0, A=(HS&&HS.accounts)||[], F=A.map(a=>feesOf(a,fx)), known=F.some(f=>f.known), fees=F.reduce((t,f)=>t+(f.known?f.ils:0),0), months=Math.max(1,Math.min(12,((HS&&HS.monthly)||[]).length)), yr=fees/months*12, r=m.total>0?yr/m.total*100:0;
+  try{const yc=yearCost([],null,(HS&&HS.accounts)||[],Q.usdIls||0,ymNow()), known=yc.commKnown, yr=yc.comm, months=yc.months, r=m.total>0?yr/m.total*100:0;
     if(known)parts.push({k:'cost',t:'עלויות',w:5,s:lin(r,0.3,1.5),d:`עמלות כ-${ils(yr)} בשנה (לפי ${months} חודשים), ${pct(r,2)} מהשווי`})}catch(e){}
   try{const rows=dnaMonths().filter(r=>r.chg!=null); if(rows.length>=3){const worst=Math.min(...rows.map(r=>r.chg)); parts.push({k:'vol',t:'תנודתיות',w:6,s:lin(-worst,4,15),d:`החודש הגרוע ${spct(worst)} מתוך ${rows.length} חודשים (אחרי ניכוי הפקדות)`})}}catch(e){}
   try{const yrs=+S.years||0, figs=fitFigs(), bw=m.pos.filter(p=>figs[p.sym]&&figs[p.sym].beta!=null), beta=bw.length?bw.reduce((t,p)=>t+figs[p.sym].beta*p.w,0)/bw.reduce((t,p)=>t+p.w,0):null;
@@ -9030,7 +9051,7 @@ function render0(){
   scrPart(['history'],'history',()=>renderHistory()); scrPart(['history'],'timeline',()=>renderTimeline());
   try{renderTrend()}catch(e){console.error(e)}
   scrPart(['history'],'decomp',()=>renderDecomp());
-  scrPart(['history'],'fees',()=>renderFees()); scrPart(['history'],'bench',()=>renderBench()); scrPart(['history'],'tax',()=>renderTax()); scrPart(['history','settings'],'dd',()=>renderDD());
+  scrPart(['history'],'fees',()=>renderFees()); scrPart(['history'],'yc',()=>renderYearCost(m)); scrPart(['history'],'bench',()=>renderBench()); scrPart(['history'],'tax',()=>renderTax()); scrPart(['history','settings'],'dd',()=>renderDD());
   scrPart(['ratings'],'profile',()=>renderProfile(m));
   scrPart(['forecast'],'divgot',()=>renderDivGot(m)); scrPart(['forecast'],'divs',()=>renderDividends(m)); scrPart(['forecast'],'divahead',()=>renderDivAhead(m)); scrPart(['forecast'],'divcalc',()=>renderDivCalc(m)); scrPart(['forecast'],'fxcalc',()=>renderFxCalc());
   scrPart(['risk'],'risk',()=>renderRisk(m));
@@ -9801,6 +9822,14 @@ function calcFixNote(){
   setH(el,`<b>תיקון בחישובים (13.10)</b><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul><div style="margin-top:8px">שום נתון שמור לא השתנה, רק אופן החישוב. <button class="btn sm" type="button" id="calcFixOk">הבנתי</button></div>`); el.hidden=false;
 }
 document.addEventListener('click',ev=>{if(!ev.target.closest('#calcFixOk'))return; try{localStorage.setItem('tr_calcfix_1310','1')}catch(e){} const el=$('calcFix'); if(el)el.hidden=true});
+function renderYearCost(m){
+  const sec=$('ycSec'); if(!sec||!m||!Q)return;
+  const yc=yearCost(m.pos,Q.meta,(HS&&HS.accounts)||[],Q.usdIls||0,ymNow()), nF=yc.funds.length, nU=yc.unknown.length, cnt=n=>n===1?'קרן אחת':n+' קרנות';
+  sec.hidden=!(yc.commKnown||nF); if(sec.hidden)return;
+  $('ycTot').textContent=ils(yc.total); $('ycTotD').textContent=[m.total>0?pct(yc.total/m.total*100,2)+' מהשווי':'',nU?`לא כולל ${cnt(nU)} בלי נתון`:''].filter(Boolean).join(' · ');
+  $('ycCom').textContent=yc.commKnown?ils(yc.comm):'לא ידוע'; $('ycComD').textContent=!yc.commKnown?'אין עמלות בדוחות':yc.months>=12?'12 החודשים האחרונים':yc.months===1?'לפי חודש אחד':`לפי ${yc.months} חודשים`;
+  $('ycFun').textContent=nF||!nU?ils(yc.fundIls):'לא ידוע'; $('ycFunD').textContent=nF?`דמי ניהול ונאמן של ${cnt(nF)}, לפי מאיה`:nU?'אין נתון לקרנות שבתיק':'אין קרנות בתיק';
+}
 function renderFees(){
   if(!HS||!HS.accounts||!Q)return;
   const fx=Q.usdIls, by={}, withFees=[], free=[]; let freeN=0, extra=0, dep=0, undated=0;
@@ -18893,7 +18922,7 @@ const PARTS={
   // controls) each in two
   settings:{me:['פרופיל',['hMe']],priv:['פרטיות',['hUse','hData']],news:['חדשות',['hNwSet']],notif:['התראות',['hNotifGo']],money:['חשבונות וכללים',['hAccts','hAlloc','hRules','hTaxSet']],sys:['המערכת',['hSys']]},
   forecast:{goal:['היעד שלי',['hGoal','hFlows','hFwd']],scen:['תרחישים',['hScen','hWhatIf']],div:['דיבידנדים',['hDivGot','hDiv','hDivAhead']],calc:['מחשבונים',['hDivCalc','hFxCalc']]},
-  history:{quick:['מבט מהיר',['hQuick','hSince','hTrend','hBench']],time:['לאורך זמן',['hDD','hMon','hTl','hDec']],cost:['עמלות ומס',['hFees','hTax']],acct:['לפי חשבון',['backWrap']]},
+  history:{quick:['מבט מהיר',['hQuick','hSince','hTrend','hBench']],time:['לאורך זמן',['hDD','hMon','hTl','hDec']],cost:['עמלות ומס',['hYc','hFees','hTax']],acct:['לפי חשבון',['backWrap']]},
   journal:{jrn:['היומן שלי',['hJrn']],dna:['טביעת האצבע שלי (DNA)',['hDna']]}};
 const PTV={}; try{Object.assign(PTV,JSON.parse(localStorage.getItem('tr_ptv')||'{}'))}catch(e){}
 // 5.11: a block that is not a section (the accounts' look back, drawn by the page) joins a part by data-ptid; before, it
@@ -23190,6 +23219,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-22.2',at:'2026-12-22',k:'add',t:'כמה התיק עולה לך בשנה, בשקלים',d:'במסך ההיסטוריה יש עכשיו מספר אחד: כמה התיק עולה בשנה. הוא מחבר את עמלות הקנייה והמכירה של 12 החודשים האחרונים עם דמי הניהול ושכר הנאמן של הקרנות הישראליות שבתיק, לפי מאיה. קרן שאין לה נתון נספרת בנפרד ולא מנוחשת. זו הערכה; מרווח המרת מטבע לא נכלל.',go:'hist'},
   {v:'2026-12-22.1',at:'2026-12-22',k:'fix',t:'צ׳יקו: תשובות שלמות ותאריך נכון',d:'כשצ׳יקו מסביר שהוא לא ממליץ, המשפט כבר לא נמחק מהתשובה. שינוי יומי של מניה אמריקאית נכתב עם התאריך שלו, ולא "היום", כל עוד המסחר בארה״ב לא נפתח.'},
   {v:'2026-12-21.18',at:'2026-12-21',k:'fix',t:'שווי התיק עם שעת עדכון, ציון Impact לכל אירוע, מרכז עזרה וקהילה מסודרת',d:'ליד שווי התיק מוצגת עכשיו השעה שבה הוא נכון, ובזמן שמחירים עוד בדרך כתוב "מחשב את השווי…" במקום מספר חלקי. במפת WORLD IMPACT לכל אירוע יש ציון משלו מ-1 עד 100, עם הסבר: למה זה חשוב, כמה מהתיק חשוף, ומה ידוע על הכיוון; לוח הציונים של המודל מסומן כציון מודל. בעמוד העזרה נוספו מדריכים ושאלות נפוצות. בהשוואה, שדה חסר של קרן ישראלית מציין מתי נבדק. שורה בטבלת התיק שחסר בה סימול או כמות לא נעלמת בשקט: לפני השמירה כתוב מה חסר. בקהילה: סדר תפריט חדש, "במעקב שלי" במקום "עוקבים", מסך סגירה עם רשימת התזות הפתוחות, כפתור דיווח בשיח האישי, פתיחת חדר פתוח מתוך החדרים הקיימים, ושאלות פולימרקט לפי מה שבתיק.'},
   {v:'2026-12-21.17',at:'2026-12-21',k:'add',t:'קהילה: מרפאת תיקים אנונימית, Hit Rate של העונה, והאחזקות שלי באמת',d:'בפרופיל נוספה מרפאת תיקים אנונימית: שואלים על התיק בלי שם ובלי סכומים, עם ה-DNA של התיק ואם רוצים גם החלוקה באחוזים, ומשקיעים עם התג "משקיע מוכח" עונים. בכרטיס התזה מוצג עכשיו ה-Hit Rate של הכותב בעונה הנוכחית. והלשונית "האחזקות שלי" מציגה רק ניירות שבתיק, לא את רשימת המעקב.'},

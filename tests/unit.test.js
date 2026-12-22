@@ -3291,3 +3291,12 @@ test('U-07: prices asked for right after a portfolio was saved are fetched altho
     assert.equal((await req('a','POST','/api/prices',{})).j.cached,true,'then the three minutes hold again');
   }finally{globalThis.fetch=real; srv.close()}
 });
+
+test('22.12 a fund\'s yearly fees from Maya are kept beside its price',async()=>{
+  const j={fundId:5113998,name:'תכלית SP500',redemptionPrice:250,ratesAsOf:'2026-12-17',yields:{dayYield:0.1},managementFee:0.3,trusteeFee:0.03,variableFee:0.3};
+  const q=await mayaFund('5113998',{fetch:async()=>({ok:true,status:200,json:async()=>j})}); assert.deepEqual(q.fee,{m:0.3,t:0.03});
+  const at=h=>new Date('2026-12-18T'+h+':00:00Z'), fetched=x=>({quotes:{'5113998':x},index:{},errors:[]});
+  const d1=buildQuotesDoc({prev:{},fetched:fetched({...q}),symbols:['5113998'],now:at('10')}); assert.deepEqual(d1.meta['5113998'].fee,{m:0.3,t:0.03});
+  const bare={...q}; delete bare.fee;
+  const d2=buildQuotesDoc({prev:d1,fetched:fetched(bare),symbols:['5113998'],now:at('11')}); assert.deepEqual(d2.meta['5113998'].fee,{m:0.3,t:0.03},'an answer without fees keeps the ones in hand');
+});

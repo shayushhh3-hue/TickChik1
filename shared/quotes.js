@@ -123,7 +123,8 @@ export const MAYA_URLS=id=>[`https://maya.tase.co.il/api/v1/funds/mutual/${encod
 function mayaParse(j){
   // the fund page's own answer (seen 20.10.2026): redemptionPrice, ratesAsOf, yields.dayYield, name and longName
   if(j&&+j.redemptionPrice>0){const px=+j.redemptionPrice, chg=j.yields&&j.yields.dayYield!=null?+j.yields.dayYield:null, d=dateOf(j.ratesAsOf||(j.yields||{}).dueDate);
-    return {px,prev:chg!=null?px/(1+chg/100):null,name:[j.name,j.longName].filter(Boolean).join(' · '),ccy:'ILS',time:d?new Date(d+'T13:00:00Z').getTime():Date.now(),closeDate:d,prevDate:null,exch:'TASE',src:'maya',chg}}
+    return {px,prev:chg!=null?px/(1+chg/100):null,name:[j.name,j.longName].filter(Boolean).join(' · '),ccy:'ILS',time:d?new Date(d+'T13:00:00Z').getTime():Date.now(),closeDate:d,prevDate:null,exch:'TASE',src:'maya',chg,
+      ...(j.managementFee!=null&&isFinite(+j.managementFee)?{fee:{m:+j.managementFee,t:+j.trusteeFee||0}}:{})}}   // 22.12: management and trustee fee, % a year
   return fundFromJson(j);
 }
 // the fund's daily history (the interface the fund page's price table uses, after pymaya): POST {pageSize, pageNumber,
@@ -175,6 +176,7 @@ export async function mayaFund(id,{fetch:f=timedFetch,now=Date.now,want=''}={}){
   // the newest date wins; on the same date the first interface (the fund page's own) is kept
   const best=got.reduce((a,b)=>(b.q.closeDate||'')>(a.q.closeDate||'')?b:a);
   if(!best.q.name){const n=got.map(g=>g.q.name).find(Boolean); if(n)best.q.name=n}
+  if(!best.q.fee){const fe=got.map(g=>g.q.fee).find(Boolean); if(fe)best.q.fee=fe}
   if(got.length>1)best.q.srcDates=Object.fromEntries(got.map(g=>[g.host,g.q.closeDate||null]));
   return best.q;
 }
@@ -354,7 +356,7 @@ export function buildQuotesDoc({prev:old={},fetched,symbols,positions=[],now=new
       if(k>40&&k<250){q.px/=100; if(q.prev)q.prev/=100} else if(k>0.004&&k<0.025){q.px*=100; if(q.prev)q.prev*=100}
       if(!(q.px>0))continue; got++;
       const om=old.meta&&old.meta[sym]||{}, nm=q.name||(posOf[sym]&&posOf[sym].name)||om.name||'';
-      meta[sym]={src:'maya',ccy:'ILS',...(nm?{name:nm}:{}),...(q.closeDate?{date:q.closeDate,at:q.time}:{}),...(q.dates?{dates:q.dates}:{}),...(q.srcDates?{srcDates:q.srcDates}:{})};
+      meta[sym]={src:'maya',ccy:'ILS',...(nm?{name:nm}:{}),...(q.closeDate?{date:q.closeDate,at:q.time}:{}),...(q.dates?{dates:q.dates}:{}),...(q.srcDates?{srcDates:q.srcDates}:{}),...(q.fee||om.fee?{fee:q.fee||om.fee}:{})};   // an answer without fees keeps the ones in hand
       if(q.closeDate&&q.closeDate>ilDate)ilDate=q.closeDate;
       // a fund has one official price a day, and its manager may publish it days late. A fund that follows a US index is
       // carried from its official price to now by that index (from the US close before the price day; overnight by its
