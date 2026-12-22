@@ -470,11 +470,11 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
   // ---- 22.12 (the owner's command, slides 8-12): the live voice room. The voice goes from browser to browser (WebRTC); the server
   // keeps, in memory, who is in the room and passes the short connection messages between them. Nothing said is kept anywhere: no
   // recording and no transcript. The meeting's own line (its manager, kind, topic and chart) is saved, so a deploy does not end it ----
-  const LV=new Map(), lvRow=id=>one('select * from cm_live where room=?',id), hOf=uid=>(prof(uid)||{}).handle||'';
+  const LV=new Map(), LV_BOOT=Date.now(), lvRow=id=>one('select * from cm_live where room=?',id), hOf=uid=>(prof(uid)||{}).handle||'';
   const lvMem=id=>{let m=LV.get(id); if(!m){m={P:new Map(),qs:[],chat:[],cn:0,vote:null,old:new Set(),v:1,qn:0,idle:Date.now()}; LV.set(id,m)} return m};
   const lvBump=m=>{m.v++; for(const p of [...m.P.values()])if(p.wake)p.wake()};
   const lvEnd=id=>{run('delete from cm_live where room=?',id); const m=LV.get(id); LV.delete(id); if(m)for(const p of [...m.P.values()])if(p.wake)p.wake()};
-  const lvOf=id=>{const L=lvRow(id); if(!L)return null; const m=lvMem(id), t=Date.now(); let ch=false; for(const [u,p] of [...m.P])if(t-p.seen>LIVE_GONE){m.P.delete(u); ch=true}
+  const lvOf=id=>{const L=lvRow(id); if(!L)return null; const was=LV.has(id), m=lvMem(id), t=Date.now(); if(!was)m.idle=Math.max(LV_BOOT,Date.parse(L.at)||0); let ch=false; for(const [u,p] of [...m.P])if(t-p.seen>LIVE_GONE){m.P.delete(u); ch=true}
     if(m.P.size)m.idle=t; else if(t-m.idle>LIVE_IDLE){lvEnd(id); return null} if(ch)lvBump(m); return {L,m}};
   const voiceOf=id=>{const x=lvOf(id); return x?{kind:x.L.kind,topic:x.L.topic,host:hOf(x.L.host),n:x.m.P.size,max:LIVE_MAX,at:x.L.at}:null};
   const rView=(r,me)=>{const [d,t]=r.slot.split('|'), nx=nextMeet(+d,t); return {id:r.id,name:r.name,about:r.about,style:r.style,priv:!!r.priv,day:+d,time:t,next:nx.day,sys:r.owner==='sys',
