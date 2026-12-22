@@ -5726,7 +5726,8 @@ html body .cmu-sw:not(#_#_){display:flex;flex-direction:row;flex-wrap:nowrap;ali
 .cmu-dm{gap:8px} .cmu-dm>div{max-width:82%;padding:8px 12px;border-radius:14px;background:var(--sunk)} .cmu-dm>div.me{align-self:flex-start;background:var(--accent-soft)} .cmu-dm>div.them{align-self:flex-end}
 .cmu-dm p{font-size:15.5px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere} .cmu-dm small{font-size:12px;color:var(--muted)} .cmu-dm small .cmu-lk{min-height:44px;font-size:12px;padding:0}
 /* a computer: the phone's cards, wider and in two columns (the owner's command: the phone is the source, a computer only lays it out wider) */
-@media (min-width:1100px){#cmuBox.cmu{max-width:1060px} #cmuBox #cmuList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;max-width:none}
+@media (min-width:1100px){#cmuBox.cmu{max-width:1060px} .cmu-nav:not(#_#_){grid-template-columns:repeat(7,minmax(0,1fr))} .cmu-nav button:nth-child(n):not(#_#_){grid-column:auto}   /* the owner of 22.12: one row on a computer */
+  #cmuBox #cmuList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;max-width:none}
   #cmuBox:has(.cmu-q) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start} #cmuBox:has(.cmu-q)>:not(.cmu-q){grid-column:1/-1}}
 .cmu-tds{display:flex;flex-wrap:wrap;gap:6px} .cmu-td{min-width:0;max-width:100%} .cmu-td>summary{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);font-size:13.5px;font-weight:600;cursor:pointer;list-style:none}
 .cmu-td>summary::-webkit-details-marker{display:none} .cmu-td>summary::after{content:"ⓘ";margin-inline-start:6px;font-weight:400} .cmu-td[open]{flex-basis:100%} .cmu-td>p{margin:8px 4px 0;font-size:14px;line-height:1.55;color:var(--ink)} .cmu-td>p.cmu-n{color:var(--muted);font-size:13px}
@@ -23668,6 +23669,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-22.31',at:'2026-12-22',k:'change',t:'קהילה: במחשב הלשוניות בשורה אחת',d:'במחשב שבע הלשוניות של הקהילה מסודרות בשורה אחת. בטלפון הן נשארות בשתי שורות.',go:'cmu'},
   {v:'2026-12-22.30',at:'2026-12-22',k:'change',t:'צ׳יקו רק במשרד שלו',d:'צ׳יקו ירד מכל המסכים: אין יותר ראש שלו בראש המסך, אין כרטיס "צ׳יקו אומר" בבית ואין "רוצה שאסביר?" ליד הנתונים. מגיעים אליו מהתפריט, בשורה "המשרד של צ׳יקו". הברכה בראש מסך הבית חזרה לכתב המודגש שהיה.',go:'ov'},
   {v:'2026-12-22.29',at:'2026-12-22',k:'change',t:'קהילה: כל הלשוניות נראות, וכרטיס שאלה חדש',d:'שבע הלשוניות של הקהילה מסודרות בשתי שורות, בלי לגלול הצידה. בפולימרקט כל שאלה היא כרטיס אחד: השאלה, פס הכן והלא, ושני כפתורים גדולים. "מקור הכרעה" נפתח בלחיצה. הכפתור "+ תזה חדשה" צף רק בפיד. ואם האתר מתעדכן בדיוק כשנכנסים, הקהילה מחכה רגע במקום להציג שגיאה.',go:'cmu'},
   {v:'2026-12-22.28',at:'2026-12-22',k:'fix',t:'קהילה: הניחוש היומי ננעל, והאחוז מוצג כמספר',d:'בניחוש היומי, הזזת רמת הביטחון הציגה שורת קוד במקום האחוז. עכשיו מוצג המספר. ניחוש על מדד נכשל עם "אין כרגע מחיר" כשמקור המחירים לא ענה. כשהשוק של המדד סגור, הניחוש ננעל עכשיו מול הסגירה האחרונה שכבר שמורה באתר.',go:'cmu'},
