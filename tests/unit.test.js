@@ -227,6 +227,19 @@ test('sign-up with the invite code',async()=>{
   }finally{srv.close()}
 });
 
+test('צ׳יקו: a question he had no answer to is kept without who asked, and capped a day',async()=>{
+  const {srv,req,store}=await startApp();
+  try{
+    assert.equal((await req('o','POST','/api/chico/miss',{q:'x'})).status,401);
+    await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'});
+    assert.equal((await req('o','POST','/api/chico/miss',{q:'  '})).status,400);
+    assert.equal((await req('o','POST','/api/chico/miss',{q:'מה זה  אג״ח?',screen:'mine'})).status,200);
+    const L=JSON.parse(store.getMeta('chicoMiss')); assert.deepEqual(Object.keys(L[0]).sort(),['day','q','screen']); assert.equal(L[0].q,'מה זה אג״ח?'); assert.equal(L[0].screen,'mine');
+    let last; for(let i=0;i<20;i++)last=await req('o','POST','/api/chico/miss',{q:'q'+i}); assert.equal(last.status,429);
+    assert.equal(JSON.parse(store.getMeta('chicoMiss')).length,20);
+  }finally{srv.close()}
+});
+
 test('צ׳יקו: the server key, the model list, errors',async()=>{
   const {srv,req}=await startApp();
   try{

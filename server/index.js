@@ -590,6 +590,15 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     const at=p=>{const d=store.getDoc(p); return d.exists?{updatedAt:d.data.updatedAt||null,source:d.data.source||null}:null};
     let news=null, newsx=null, x=null; try{news=JSON.parse(store.getMeta('newsStatus')||'null'); newsx=JSON.parse(store.getMeta('newsxStatus')||'null'); x=JSON.parse(store.getMeta('xStatus')||'null')}catch(e){}
     res.json({last,latest:at('research/latest'),fit:at('research/fit'),candidates:at('research/candidates'),news,newsx,x})});
+  // 22.12 (the owner's command "צ׳יקו הבוט"): a question צ׳יקו had no answer to, kept so that he can be taught it. Without who
+  // asked: the question (cut), the screen and the day only. At most 20 a day from one user, the last 300 in all
+  const missBy=new Map();
+  app.post('/api/chico/miss',needUser,(req,res)=>{const b=req.body||{}, q=String(b.q||'').replace(/\s+/g,' ').trim().slice(0,200), day=ilParts(new Date()).iso;
+    if(!q)return res.status(400).json({error:{code:'invalid_argument',message:'אין שאלה'}});
+    if(missBy.day!==day){missBy.clear(); missBy.day=day}
+    const n=(missBy.get(req.user.id)||0)+1; if(n>20)return res.status(429).json({error:{code:'rate_limited',message:'נרשמו מספיק שאלות להיום.'}}); missBy.set(req.user.id,n);
+    let L=[]; try{L=JSON.parse(store.getMeta('chicoMiss')||'[]')}catch(e){} if(!Array.isArray(L))L=[];
+    L.unshift({q,screen:String(b.screen||'').replace(/[^a-z]/g,'').slice(0,24),day}); store.setMeta('chicoMiss',JSON.stringify(L.slice(0,300))); res.json({ok:true})});
   // the owner checks the connection to Claude with one tiny question
   app.post('/api/ask/check',needP('system'),async(req,res)=>{
     const t0=Date.now(); const out=await askClaude({model:ALLOWED_MODELS.find(m=>/haiku/.test(m))||ALLOWED_MODELS[0],max_tokens:16,messages:[{role:'user',content:'Reply with the single word: ok'}]});

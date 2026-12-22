@@ -189,8 +189,7 @@ test('navigation: a bottom bar on a phone and a tablet, the menu at the side on 
     assert.deepEqual(await pg.evaluate(()=>{const h=document.getElementById('dHd'); return [h.getBoundingClientRect().width<=1,h.querySelectorAll('button').length,h.querySelector('h1').textContent]}),[true,0,'תיק צ׳יק'],'nor on the home: only its h1');
     await pg.click('#botbar [data-bb="more"]'); await pg.waitForTimeout(400); s=await st(pg); assert.ok(s.menu,'תפריט opens the menu');
     await pg.click('#tab_settings'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.page,'settings'); assert.ok(!s.menu,'and it closes');
-    const lay=await pg.evaluate(()=>{const bb=document.getElementById('botbar').getBoundingClientRect().top, f=document.getElementById('chatFab').getBoundingClientRect(); return {bb,fab:f.bottom}});
-    assert.ok(lay.fab<=lay.bb,'the chat button sits above the bar');
+    assert.equal(await pg.evaluate(()=>getComputedStyle(document.getElementById('chatFab')).display),'none','צ׳יקו is no floating button (the owner, 22.12)');
     assert.deepEqual(pg.errs,[]); await ctx.close()}
   {const {ctx,pg}=await open(820); let s=await st(pg); assert.equal(s.bar,'flex','the bar on a tablet too (28.10)'); assert.equal(s.edge,'none'); assert.ok(!s.menu);
     await tab(pg,'news'); await pg.waitForTimeout(300); await pg.click('#botbar [data-bb="more"]'); await pg.waitForTimeout(400); s=await st(pg); assert.ok(s.menu,'the menu on a tablet');
@@ -2088,6 +2087,19 @@ test('the dollar cost of a holding: typed in "התיק שלי" on a phone, off f
   assert.deepEqual(pg.errs,[]); await ctx.close();
 });
 
+// 22.12 (the owner's command "צ׳יקו הבוט"): his head in the top band opens the office, the home has his card, an explanation beside a figure opens and closes
+test('צ׳יקו lives in the top band, in a card on the home and beside a figure; nothing floats',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const {ctx,pg}=await open(390); await pg.waitForSelector('#ckSay details');
+  assert.equal(await pg.evaluate(()=>['chatFab','botTip','stBub'].some(i=>document.getElementById(i).offsetParent)),false,'nothing floats');
+  await pg.click('#ckSay summary'); await pg.click('#ckSay [data-ck="sayq"]'); assert.match(await pg.textContent('#ckSay'),/זה לא ייעוץ השקעות ולא המלצה/);
+  assert.ok((await pg.textContent('#ckSay .ck-say-a')).trim().length>20,'a follow-up question is answered in place');
+  await pg.click('#ovBan .ck-hd'); await pg.waitForSelector('#anaBox:not([hidden]) .ck-fig'); await pg.click('#anaBox [data-ana="hide"]');
+  await pg.evaluate(()=>{location.hash='#mix'}); await pg.waitForSelector('.ck-ask:visible'); const a=pg.locator('.ck-ask:visible').first(); await a.locator('summary').click(); assert.ok((await a.textContent()).length>60,'the explanation opens in place');
+  await a.locator('[data-ck="askx"]').click(); assert.equal(await a.evaluate(e=>e.open),false,'and closes');
+  for(const p of ['mine','community','alerts']){await pg.evaluate(p=>{location.hash='#'+p},p); await pg.waitForTimeout(500); assert.ok(await pg.locator('.ck-hd:visible').count(),'his head on '+p)}
+  assert.deepEqual(pg.errs,[]); await ctx.close();
+});
 test('the chat answers by itself when asked to decide or to know the future, and says when Claude fails',T,async t=>{
   if(skip())return t.skip('no browser');
   const {ctx,pg}=await open(390); await pg.evaluate(()=>document.getElementById('chatFab').click()); await pg.waitForTimeout(300);
@@ -2525,7 +2537,7 @@ test('the crisis center: up and down days, old prices, concentration, a missing 
 
 test('explain my portfolio: six parts from the portfolio, a checked summary, questions that lead to their screen',T,async t=>{
   if(skip())return t.skip('no browser');
-  for(const W of [390,1280]){const {ctx,pg}=await open(W); if(W<760)await pg.evaluate(()=>document.getElementById('chatFab').click()); else await pg.click('#chatFab'); await pg.waitForTimeout(300); const n0=seen.length;
+  for(const W of [390,1280]){const {ctx,pg}=await open(W); if(W<760)await pg.evaluate(()=>document.getElementById('chatFab').click()); else await pg.click('.ck-hd:visible'); await pg.waitForTimeout(300); const n0=seen.length;
     assert.equal(await pg.evaluate(()=>document.querySelector('#anaSugg .sg').textContent),'הסבר את התיק שלי','the first suggestion');
     await pg.click('#anaSugg [data-ana="explain"]');
     await pg.waitForFunction(()=>{const c=[...document.querySelectorAll('#anaOut .ana-card')].pop(); return c&&/שאלות שיכולות לעזור/.test(c.textContent)&&!c.querySelector('.ana-wait')},null,{timeout:15000});
@@ -3091,7 +3103,7 @@ test('3.11 צ׳יקו across the site: what he found (seven parts, once, silence
     await pg.waitForFunction(()=>document.getElementById('chatFab').dataset.mood==='alert',null,{timeout:15000});
     assert.match(await pg.evaluate(()=>document.getElementById('chatFab').getAttribute('aria-label')||''),/תובנ/);
     // what he found: up to three, each in the seven parts
-    await pg.click('#chatFab'); await pg.waitForSelector('#anaOut [data-chicoins] details');
+    await pg.click('.ck-hd:visible'); await pg.waitForSelector('#anaOut [data-chicoins] details');
     const ins=await pg.evaluate(()=>{const L=[...document.querySelectorAll('#anaOut [data-chicoins] details')]; L[0].open=true; return {n:L.length,first:L[0].querySelector('summary').textContent,dt:[...L[0].querySelectorAll('dt')].map(x=>x.textContent),k:L.map(x=>x.dataset.chicok)}});
     assert.ok(ins.n>=1&&ins.n<=3,JSON.stringify(ins)); assert.match(ins.first,/אנבידיה/); assert.match(ins.first,/אירוע שנוגע בכמה החזקות/,'one event, several holdings');
     // 6.11: three parts (the reason to turn to you and the guessed effect are gone); the source and how sure in one line
@@ -3235,7 +3247,7 @@ test('5.11 did it help: a row under each answer and each finding, counted for th
   store.setDoc('research/latest',{...R0,companies:{...R0.companies,NVDA:{...(R0.companies.NVDA||{}),rep:{...((R0.companies.NVDA||{}).rep||{}),at:ago(2),label:'Q3',now:{...(((R0.companies.NVDA||{}).rep||{}).now||{}),s:12}}}}},{silent:true});
   {const x={...S0,rulesAt:new Date().toISOString()}; delete x.chico; store.setDoc('settings/main',x,{silent:true})}   // the finding is a rule the person set (16.12, T-10: over the page's default rules צ׳יקו stays quiet)
   try{
-    const {ctx,pg}=await open(1280); await pg.click('#chatFab'); await pg.waitForSelector('#anaOut [data-chicoins] details');
+    const {ctx,pg}=await open(1280); await pg.click('.ck-hd:visible'); await pg.waitForSelector('#anaOut [data-chicoins] details');
     // 17.11 (the owner): צ׳יקו no longer asks whether the thesis holds after a report
     assert.equal(await pg.evaluate(()=>[...document.querySelectorAll('#anaOut details.chico-i')].some(x=>/התזה שלך/.test(x.textContent))),false,'no thesis question among the findings');
     // the finding: "לא ידעתי"
@@ -3490,7 +3502,7 @@ test('8.11 the pressure gauge on the control screen: the owner sees the part, th
     assert.match(v.text,/18\.4% מהתיק בניירות ב"גבוה" או "חריג": NVDA/); assert.match(v.text,/9\.1% מהתיק תלוי בדוחות של 5 הימים הקרובים: MSFT/); assert.match(v.text,/בעשרת הימים הקרובים/); assert.match(v.text,/מדד המחירים לצרכן/);
     assert.match(v.text,/במקרים דומים בשנה האחרונה של הנייר 31% נגמרו בירידה של 10%\+ תוך 20 ימי מסחר, מול 20% בסיס \(48 ימים\)/);
     // the rise today is a card of צ׳יקו's on the home: what, why it touches you, what to check, the record, a way to the gauge
-    await pg.click('#chatFab'); await pg.waitForSelector('#anaOut [data-chicoins] details');
+    await pg.click('.ck-hd:visible'); await pg.waitForSelector('#anaOut [data-chicoins] details');
     const card=await pg.evaluate(()=>{const d=[...document.querySelectorAll('#anaOut details.chico-i')].find(x=>/מד הלחץ עלה/.test(x.textContent)); if(!d)return null; d.open=true; return {k:d.dataset.chicok,t:d.innerText.replace(/\s+/g,' '),nav:d.querySelector('[data-anav]')&&d.querySelector('[data-anav]').dataset.anav}});
     assert.ok(card,'the rise is a card'); assert.match(card.k,/^press:NVDA:/); assert.match(card.t,/NVDA: מד הלחץ עלה ל"גבוה" \(ציון 5\)/); assert.match(card.t,/אתמול הרמה הייתה "מוגבר"/); assert.match(card.t,/במקרים דומים 31%/); assert.match(card.t,/אין כאן תחזית/); assert.equal(card.nav,'fold:hPress');
     assert.ok(!/מד הלחץ עלה.*MSFT|MSFT: מד הלחץ/.test(card.t),'the calm one has no card');

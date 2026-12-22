@@ -189,6 +189,7 @@ export function product(store,q={},{viewer,pageFile}){
   const value={shown:V('v:ins:shown'),opened:V('v:ins:open'),learned:fb('new','ins'),helped:fb('up','ins'),notRelevant:fb('down','ins'),
     answers:{up:fb('up','ans')+fb('up','focus'),down:fb('down','ans')+fb('down','focus')},prev:{learned:VP('v:fb:new:ins'),up:VP('v:fb:up:ans')+VP('v:fb:up:focus')+VP('v:fb:up:ins')}};
   value.rate=(value.answers.up+value.answers.down)>0?Math.round(value.answers.up/(value.answers.up+value.answers.down)*100):null;
+  value.misses=(meta(store,'chicoMiss')||[]).slice(0,60);   // 22.12: the questions צ׳יקו had no answer to (no user is kept with them)
   value.insRate=(value.learned+value.helped+value.notRelevant)>0?Math.round((value.learned+value.helped)/(value.learned+value.helped+value.notRelevant)*100):null;
   return {range:R,ok,k:K_ANON,contributors:contrib.size,own:!ok,rows,never,value,
     moves:Object.entries(moves).map(([k,n])=>{const [a,b]=k.split('>'); return {from:cat.tabs[a]||a,to:cat.tabs[b]||b,n}}).sort((a,b)=>b.n-a.n).slice(0,30),
