@@ -215,7 +215,8 @@ test('the patterns tested on the past: learned only from the years before, calle
 
 test("a news pattern with no cases of its own takes the history's pattern of the same event",()=>{
   const b={pats:{board_change:{n:9},contract_win:{n:5},agreement:{n:7}}};
-  assert.equal(patStatOf(b,'exec_change').n,9); assert.equal(patStatOf(b,'contract_win').n,5,'its own cases come first');
+  assert.equal(patStatOf(b,'exec_change').n,9); assert.equal(patStatOf(b,'contract_win').n,7,'22.12: under 30 cases of its own the history answers');
+  assert.equal(patStatOf({pats:{contract_win:{n:30},agreement:{n:7}}},'contract_win').n,30,'from 30 its own cases come first');
   assert.equal(patStatOf(b,'legal_hit'),null); assert.equal(patStatOf(null,'exec_change'),null);
 });
 
@@ -387,4 +388,20 @@ test('16.12 the press releases read by AI: found in the index, sent once in a ba
   const L=[...Array(80)].map((_,i)=>({d:'2026-'+String(1+i%11).padStart(2,'0')+'-'+String(1+i%27).padStart(2,'0'),g:i<40?'raised':'kept',t:'neutral',ar:[0.5,...Array(20).fill((i<40?0.3:0)+((i*13)%7-3)*0.04)]}));
   const T=estTest(L,{groups:READ_G}); assert.ok(T.guide_up&&T.guide_up.m.ok,JSON.stringify(T)); assert.equal(T.guide_up.d0,100); assert.equal(T.guide_down,undefined);
   assert.equal(estTest(L.map(c=>({...c,g:'kept'})),{groups:READ_G}).guide_up,undefined);
+});
+
+// 22.12 (the owner: "התבניות לא מלאות בדאטה", "איפה הוא צדק ואיפה הוא טעה לא טוב")
+test('22.12 thin patterns are filled from the history (a report against its forecast, the outlook its release states); the record counts one main event a share a day', async()=>{
+  const {HIST}=await import('../server/evhist.js'); const s=new Store(':memory:'), now=new Date('2026-12-22T10:00:00Z'), cases=[], est={}, read={};
+  for(let i=0;i<12;i++){const d='2026-'+String(1+i%12).padStart(2,'0')+'-10'; cases.push({p:i%2?'earn_up':'earn_down',d,sd:1,ar:[i%2?3:-3,0.1,0.1]});
+    est[d]={a:i%2?1.2:0.8,e:1}; read[d]={g:i%2?'raised':'lowered',t:'positive'}}
+  s.setDoc(HIST+'/AAA',{sym:'AAA',cases}); s.setDoc(HIST+'/_est',{by:{AAA:est}}); s.setDoc(HIST+'/_earnread',{by:{AAA:read}});
+  const B=modelBook(s,{now}); assert.equal(B.pats.earn_beat.n,6); assert.equal(B.pats.earn_miss.n,6); assert.equal(B.pats.guide_up.n,6); assert.equal(B.pats.guide_down.ar1,-3);
+  assert.equal(B.past,12,'the report cases themselves are counted once');
+  const o=(r1,r5)=>({d0:'x',p0:1,r1,r5,r20:null,t:1}), it=(id,sym,level,dir,how,out)=>({id,at:'2026-11-02T15:00:00Z',type:'earnings',level,cert:'fact',ev:id,he:id,aff:[{sym,how,dir}],out:{[sym]:out}});
+  s.setDoc(ARC+'/2026-11',{items:[it('big','JNJ','crit','neg','direct',o(-3,-4)),it('small','JNJ','info','pos','direct',o(-3,-4)),it('tie1','KO','imp','pos','direct',o(1,1)),it('tie2','KO','imp','neg','direct',o(1,1)),
+    it('far','AMD','crit','neg','competitor',o(2,2)),it('quiet','V','imp','pos','direct',o(0.5,-1))]});
+  const D=newsScore(s,{now,minN:1}); assert.equal(D.calls,6);
+  assert.equal(D.main.h[1].n,2,'JNJ by its critical event, V; KO pulled both ways and the competitor guess are out'); assert.equal(D.main.mixed,1); assert.equal(D.main.h[1].hit,100);
+  assert.deepEqual(D.main.mv,{n:1,hit:100},'only JNJ moved 2% and more that day'); assert.equal(D.cut.kind.news.n,6);
 });

@@ -542,7 +542,7 @@ export function newsScore(store,{now=new Date(),mkt='SPY',minN=5}={}){
     for(const z of (it.aff||[])){if(!z||!['pos','neg'].includes(z.dir))continue; const o=(it.out||{})[z.sym]; if(!o||o.giveUp||o.r1==null)continue;
       if(it.rules){rules++; continue}
       const day=o.t?anchorDay(it.at,isIL(z.sym))||pub:pub, k=(it.ev||it.id)+'|'+z.sym+'|'+day; if(seen.has(k))continue; seen.add(k);   // the market over the same days as the share
-      calls.push({day:pub,sym:z.sym,dir:z.dir,how:z.how||'direct',type:it.type||'other',level:it.level||'info',cert:it.cert||'est',he:String(it.he||'').slice(0,140),o,m:Object.fromEntries(H3.map(h=>[h,mktMove(day,h)]))})}}}
+      calls.push({day:pub,ad:day,kind:it.kind||'news',sym:z.sym,dir:z.dir,how:z.how||'direct',type:it.type||'other',level:it.level||'info',cert:it.cert||'est',he:String(it.he||'').slice(0,140),o,m:Object.fromEntries(H3.map(h=>[h,mktMove(day,h)]))})}}}
   const sgn=c=>c.dir==='pos'?1:-1, r2=v=>Math.round(v*100)/100, pct=(a,b)=>b?Math.round(a/b*100):null;
   const sum=(L,h)=>{const W=L.filter(c=>c.o[rk(h)]!=null); if(!W.length)return {n:0};
     const hit=W.filter(c=>sgn(c)*c.o[rk(h)]>0).length, up=W.filter(c=>c.o[rk(h)]>0).length, mv=W.reduce((t,c)=>t+sgn(c)*c.o[rk(h)],0)/W.length;
@@ -550,10 +550,21 @@ export function newsScore(store,{now=new Date(),mkt='SPY',minN=5}={}){
     // (its share moves with the market, against the market it is no test) by its own move
     const fair=c=>c.m[h]!=null&&!WIDE.has(c.how)?c.o[rk(h)]-c.m[h]:c.o[rk(h)], rel=W.filter(c=>sgn(c)*fair(c)>0).length, anyM=W.some(c=>c.m[h]!=null);
     return {n:W.length,hit:pct(hit,W.length),up:pct(up,W.length),avg:r2(mv),...(anyM?{nRel:W.length,hitRel:pct(rel,W.length)}:{})}};
-  const by=k=>{const G={}; for(const c of calls)(G[c[k]]=G[c[k]]||[]).push(c); const out={}; for(const [g,L] of Object.entries(G)){const s=sum(L,5); if(s.n>=minN)out[g]=s} return out};
+  const by=(k,C=calls,h=5)=>{const G={}; for(const c of C)(G[c[k]]=G[c[k]]||[]).push(c); const out={}; for(const [g,L] of Object.entries(G)){const s=sum(L,h); if(s.n>=minN)out[g]=s} return out};
   const recent=calls.filter(c=>c.o.r5!=null).sort((a,b)=>a.day<b.day?1:-1).slice(0,12).map(c=>({day:c.day,sym:c.sym,dir:c.dir,type:c.type,he:c.he,r5:c.o.r5,hit:sgn(c)*c.o.r5>0}));
   const doc={at:now.toISOString(),since:first||null,items,calls:calls.length,last:calls.reduce((t,c)=>c.day>t?c.day:t,'')||null,rules,mkt:M?mkt:null,h:Object.fromEntries(H3.map(h=>[h,sum(calls,h)])),
     by:{type:by('type'),level:by('level'),cert:by('cert'),how:by('how'),dir:by('dir')},recent,minN};
+  // 22.12 (the owner: "איפה הוא צדק ואיפה הוא טעה לא טוב"): one share on one day is one call, its own most important event.
+  // Several readings about a share on one day that pull opposite ways cannot all be right, and the small ones (and the
+  // guesses about suppliers and competitors) were judged by a move the big one made. `mv`: the days the share really moved
+  // (2% and more against the market on the event's day): did the reading name the side. That is understanding the news,
+  // not a forecast: the move is known when it is counted
+  {const LV={crit:3,imp:2,watch:1,info:0}, lv=c=>LV[c.level]||0, SD={}; for(const c of calls)if(c.how==='direct')(SD[c.sym+'|'+c.ad]=SD[c.sym+'|'+c.ad]||[]).push(c);
+    const main=[]; let mixed=0; for(const L of Object.values(SD)){const top=Math.max(...L.map(lv)), T=L.filter(c=>lv(c)===top); if(T.every(c=>c.dir===T[0].dir))main.push(T[0]); else mixed++}
+    const fair1=c=>c.m[1]!=null?c.o.r1-c.m[1]:c.o.r1, mvOf=L=>{const W=L.filter(c=>c.o.r1!=null&&Math.abs(fair1(c))>=2); return {n:W.length,hit:pct(W.filter(c=>sgn(c)*fair1(c)>0).length,W.length)}};
+    const mvBy={}; for(const c of main)(mvBy[c.type]=mvBy[c.type]||[]).push(c);
+    doc.main={h:Object.fromEntries(H3.map(h=>[h,sum(main,h)])),of:calls.length,mixed,mv:mvOf(main),type1:by('type',main,1),type5:by('type',main,5),mvType:Object.fromEntries(Object.entries(mvBy).map(([k,L])=>[k,mvOf(L)]).filter(([,s])=>s.n>=minN))};
+    doc.cut={kind:by('kind'),mvDirect:mvOf(calls.filter(c=>c.how==='direct')),mvAll:mvOf(calls)}}
   // 16.12 (the owner: "כן, להתחיל", stage 1 of the plan: speak only where it knows): how right the page is where it SHOWS a
   // direction. The page's own rule (live.html nsDir: a kind of event under 55 of 100, or a "how sure" / "how important" group
   // under 50, each from 20 calls) is applied to every call with only the calls whose five days had passed before its day,

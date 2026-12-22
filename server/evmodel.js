@@ -39,7 +39,10 @@ export const HIST_HE={bankruptcy:'פשיטת רגל או הסדר נושים',re
 // of the same event (the company's own filing of it); the page names what was measured. Reports are not tied: the
 // history's side of a report is the market's own answer, not better or worse than expected
 export const PAT_NEAR={exec_change:'board_change',contract_win:'agreement'};
-export const patStatOf=(book,pat)=>{const P=book&&book.pats; return (pat&&P&&(P[pat]||P[PAT_NEAR[pat]]))||null};
+// 22.12 (the owner: "התבניות לא מלאות בדאטה"): under THIN cases a pattern does not teach yet, so the history's pattern of the
+// same event answers before it
+export const THIN=30;
+export const patStatOf=(book,pat)=>{const P=book&&book.pats, own=pat&&P&&P[pat], near=pat&&P&&P[PAT_NEAR[pat]]; return (own&&own.n<THIN&&near?near:own||near)||null};
 // the side a pattern is on, for the page's grouping (good, bad, either); what the market really did is measured beside it
 const NEG=['earn_miss','guide_down','exec_scandal','product_fail','legal_hit','analyst_down','capital_raise','layoffs','cyber','strike','rate_hike','tariff','sanction','war_up','supply_shock','commodity_shock','disaster',
   'bankruptcy','restatement','delisting','impairment','deal_end','late_filing','earn_down','rate_hike_big','il_earn_down','il_legal','il_restatement','il_late_filing'];
@@ -153,7 +156,7 @@ export const whoKey=n=>String(n||'').toLowerCase().replace(/[^a-z0-9֐-׿ ]+/g,'
 export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='research/impacthist',minN=5,minAtt=3,post=20}={}){
   const CL=new Map(), cl=k=>{if(!CL.has(k)){let d=null; try{d=store.getDoc('quotes/c_'+String(k).replace(':','_')).data}catch(e){} CL.set(k,d&&Array.isArray(d.d)&&Array.isArray(d.c)&&d.d.length>=12?d:null)} return CL.get(k)};
   const bench=sym=>cl(isIL(sym)?'IDX:TA125':'IDX:SPX')||(isIL(sym)?null:cl('SPY'));
-  const G={}, A={}, seen=new Set(); let cases=0, first='';
+  const G={}, A={}, seen=new Set(), NK=new Set(); let cases=0, first='';
   const put=(pat,P)=>{if(!pat||!P||!(P.sd>0)||!P.ar.length)return; (G[pat]=G[pat]||[]).push(P)};
   for(const r of store.listDocs(arc))for(const it of ((r.data||{}).items||[])){
     if(!it||it.rules||it.kind==='move'||it.kind==='opinion'||!it.at)continue; const pat=it.pat||patOf(it), who=Array.isArray(it.who)?it.who:[];
@@ -162,16 +165,24 @@ export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='res
       const key=(it.ev||it.id)+'|'+z.sym+'|'+day; if(seen.has(key))continue; seen.add(key);
       const P=arPath(C,bench(z.sym),day,{post}); if(!P||!(P.sd>0)||!P.ar.length)continue; cases++; if(!first||day<first)first=day;
       const z0=Math.abs(P.ar[0])/P.sd; (A[z.sym+'|h:'+(z.how||'direct')]=A[z.sym+'|h:'+(z.how||'direct')]||[]).push(z0);
-      if(z.how==='direct'){for(const w of who){const k=whoKey(w&&w.n); if(k)(A[z.sym+'|w:'+k]=A[z.sym+'|w:'+k]||[]).push(z0)} put(pat,P)}}
+      if(z.how==='direct'){for(const w of who){const k=whoKey(w&&w.n); if(k)(A[z.sym+'|w:'+k]=A[z.sym+'|w:'+k]||[]).push(z0)} put(pat,P); NK.add(pat+'|'+z.sym+'|'+P.day0)}}
     // a pattern of the whole market with no company as its subject: the market's own index, its plain return
     if(pat&&WIDE.has(pat)&&!direct.length){const il=(it.regions||[]).length===1&&it.regions[0]==='israel', bk=il?'IDX:TA125':'IDX:SPX', day=anchorDay(it.at,il), key=(it.ev||it.id)+'|'+bk+'|'+day;
       if(day&&!seen.has(key)){seen.add(key); put(pat,arPath(cl(bk),null,day,{post}))}}}
   // 7.12: the history of events (server/evhist.js): cases measured the same way, from the companies' filings and the Fed
   const EB=(store.getDoc(hist+'/_est').data||{}).by||{}, ES=[], d4=d=>new Date(Date.parse(d)-4*864e5).toISOString().slice(0,10);   // 16.12: the analysts' surprise of a report (estTest)
-  let past=0; const PC=[], LK=new Map(); for(const r of store.listDocs(hist)){const eb=EB[(r.data||{}).sym]; for(const c of ((r.data||{}).cases||[]))if(c&&c.p&&c.sd>0&&Array.isArray(c.ar)&&c.ar.length){put(c.p,c); PC.push(c); past++; if(!first||c.d<first)first=c.d
-      if(eb&&/^earn_/.test(c.p)){const k=Object.keys(eb).filter(d=>d<=c.d&&d>=d4(c.d)).sort().pop(), x=k&&eb[k]; if(x&&Math.abs(x.e)>=0.01)ES.push({d:c.d,ar:c.ar,q:(x.a-x.e)/Math.abs(x.e)})}}
+  // 22.12 (the owner: "התבניות לא מלאות בדאטה"): four patterns had only the few cases the site itself read in two months. The
+  // history already holds them: a report against the analysts' forecast kept beside it (beat 5% and more, miss below it),
+  // and the outlook raised or lowered as the report's own press release says (earnread.js). The report's case joins them
+  // shortcut: a case the site also read is skipped only when both fall on the same day, a day apart counts twice; join by event if the two sources ever grow alike in size
+  const RB=(store.getDoc(hist+'/_earnread').data||{}).by||{}, FL=[], nearOf=(by,d)=>{const k=by&&Object.keys(by).filter(x=>x<=d&&x>=d4(d)).sort().pop(); return k?by[k]:null};
+  const fill=(p,sym,c)=>{if(NK.has(p+'|'+sym+'|'+c.d))return; put(p,c); FL.push({...c,p})};
+  let past=0; const PC=[], LK=new Map(); for(const r of store.listDocs(hist)){const sym=(r.data||{}).sym, eb=EB[sym]; for(const c of ((r.data||{}).cases||[]))if(c&&c.p&&c.sd>0&&Array.isArray(c.ar)&&c.ar.length){put(c.p,c); PC.push(c); past++; if(!first||c.d<first)first=c.d
+      if(/^earn_/.test(c.p)){const x=nearOf(eb,c.d), g=nearOf(RB[sym],c.d);
+        if(x&&Math.abs(x.e)>=0.01){const q=(x.a-x.e)/Math.abs(x.e); ES.push({d:c.d,ar:c.ar,q}); if(q>=0.05)fill('earn_beat',sym,c); else if(q<0)fill('earn_miss',sym,c)}
+        if(g&&g.g==='raised')fill('guide_up',sym,c); else if(g&&g.g==='lowered')fill('guide_down',sym,c)}}
     for(const c of ((r.data||{}).lk||[]))if(c&&c.pr)LK.set(c.pr+'|'+c.m+'|'+c.d,c)}   // a pair of two of the 400 is measured from both sides: once
-  const EN=past?patEndTest(PC):null, endOf=k=>{const e=EN&&EN.pats[k]; return e?{end:{d:e.d,n:e.n,...(e.lng?{lng:true}:{}),...(e.rev?{rev:true}:{})}}:{}};   // 16.12: how long it lasts
+  const EN=past?patEndTest(PC.concat(FL)):null, endOf=k=>{const e=EN&&EN.pats[k]; return e?{end:{d:e.d,n:e.n,...(e.lng?{lng:true}:{}),...(e.rev?{rev:true}:{})}}:{}};   // 16.12: how long it lasts
   const pats={}; for(const [k,L] of Object.entries(G)){if(L.length<minN)continue;
     const z=[]; for(let i=0;i<=post;i++){const W=L.filter(P=>P.ar[i]!=null); if(W.length<minN)break; z.push(r2(W.reduce((t,P)=>t+Math.abs(P.ar[i])/P.sd,0)/W.length))}
     const W5=L.filter(P=>P.ar.length>=5), W20=L.filter(P=>P.ar.length>=20), avg=(W,f)=>W.length?r2(W.reduce((t,P)=>t+f(P),0)/W.length):null, car=n=>P=>P.ar.slice(0,n).reduce((t,v)=>t+v,0);
