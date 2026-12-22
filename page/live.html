@@ -401,7 +401,7 @@ html body [data-pane="plan"] table.ladder.ladder button.lk-b,html body table.lad
 /* 22.10: the count of the rules' alerts on the button of בקרה */
 #botbar [data-bb="risk"],#tab_risk,#botbar [data-bb="alerts"],#botbar [data-bb="more"],#tab_alerts{position:relative}
 .bbadge{position:absolute;top:2px;inset-inline-end:calc(50% - 22px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--warn-c);color:#151B2E;font-size:12px;font-weight:600;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--navy)}
-.bbadge.crit{background:#D13B3B;color:#fff} #tab_risk .bbadge{position:static;margin-inline-start:auto;box-shadow:none}
+.bbadge.crit{background:#D13B3B;color:#fff} #tab_risk .bbadge,#tab_news .bbadge{position:static;margin-inline-start:auto;box-shadow:none}
 /* 22.10: the days of the held securities: a report (purple) and a dividend (green) under the two flags */
 .calgrid .dc .evs{display:flex;gap:3px;justify-content:center;min-height:7px} .calgrid .dc .evs i,.calleg i.ev{width:7px;height:7px;border-radius:50%;display:inline-block}
 .ev.rep,.calgrid .dc .evs i.rep{background:var(--info-c)} .ev.div,.calgrid .dc .evs i.div{background:var(--ok-c)}
@@ -2483,7 +2483,6 @@ html body .gobox .goin.goin:focus-within{border-color:var(--focus);box-shadow:no
 /* 25.11 (the owner: "תוסיף אופציה להתנתק מהמשתמש שלי"): signing out was a word, "יציאה", inside the account's menu */
 #sbOutQ{display:flex;flex-direction:column;gap:6px;padding:6px 12px 10px} #sbOutQ[hidden]{display:none} #sbOutWho{font-size:13px;line-height:1.45;overflow-wrap:anywhere}
 html body .sbx #sbOut,html body .sbx #sbOutQ button{min-height:44px} html body .sbx #sbOutQ button{justify-content:center;border:1px solid currentColor} html body .sbx #sbOutYes{font-weight:600}
-.sbdot{width:8px;height:8px;border-radius:50%;background:var(--gold);display:inline-block}
 /* 11.11 (the owner): the wordmark, refresh and the account leave the top of the home; refresh and the account are here,
    in the menu (the wordmark is already at its top) */
 .sbx svg{width:18px;height:18px;flex:none}
@@ -3578,7 +3577,6 @@ html[data-theme="dark"] .pane>.pghead{box-shadow:0 0 0 1px rgb(139 92 246 / .14)
   .toast,.bottip,.i18np{bottom:calc(146px + env(safe-area-inset-bottom,0px))}
 }
 html[data-theme="dark"] .botbar{background:var(--surface);border-color:rgb(139 92 246 / .35)}
-.botbar [data-bb="news"].dot2::after{content:"";position:absolute;top:9px;inset-inline-end:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:#B91C1C}
 .botbar [data-bb="more"].dot:not(:has(.bbadge))::after{content:"";position:absolute;top:9px;inset-inline-end:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:var(--v1);box-shadow:0 0 0 2px var(--surface)}
 @media (max-width:1199px){.navtab{display:none} .hero .top{padding-inline-start:6px}}
 /* the drawer and the desktop side bar in the page's own surface */
@@ -6026,7 +6024,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
     <button type="button" id="tab_overview" data-tab="overview" aria-current="page"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg><span>סקירה</span></button>
     <button type="button" id="tab_alerts" data-tab="alerts"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>התראות</span></button>
     <button type="button" id="tab_search" data-tab="search"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>חיפוש</span></button>
-    <button type="button" id="tab_news" data-tab="news"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span>חדשות</span><span class="sbdot" id="sbNxDot" hidden></span></button>
+    <button type="button" id="tab_news" data-tab="news"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span>חדשות</span></button>
     <button type="button" id="tab_plan" data-tab="plan"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg><span>תוכנית</span></button>
     <button type="button" id="tab_forecast" data-tab="forecast"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>יעד ותרחישים</span></button>
     <button type="button" id="tab_div" data-godiv="1"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5v1.5M12 16v1.5"/></svg><span>דיבידנדים</span></button>   <!-- 22.12 (round 2, U-27): dividends in two taps, from the menu -->
@@ -13104,25 +13102,11 @@ const chicoN=()=>{try{const v=JSON.parse(localStorage.getItem(CHICO_NK())||'{}')
 const chicoNSet=o=>{try{localStorage.setItem(CHICO_NK(),JSON.stringify({...chicoN(),...o}))}catch(e){}};
 const chicoSt=()=>{const c=(S&&S.chico)||{}, n=chicoN(); return {pro:c.pro!==false,seen:c.seen&&typeof c.seen==='object'?c.seen:{},nudge:n.nudge||'',nudged:n.nudged&&typeof n.nudged==='object'?n.nudged:{}}};
 function chicoSet(o){if(!canWrite||!S)return; S.chico={...((S&&S.chico)||{}),...o}; dirty=true; S_SEQ++; clearTimeout(timer); timer=setTimeout(save,700)}
-// 6.11: the moves an event card speaks of, from the site's own prices (the article's number is often from the middle of the
-// trading day): the held companies it names and the index it mentions, when the event is about the last US trading day
-function plMeasuredTxt(a,m){try{if(!Q||!Q.usDate)return ''; const t=Date.parse(a.first||a.at||a.up||((a.arts||[])[0]||{}).at||''); if(!isFinite(t))return '';
-    let d=new Date(t); const ny=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(d), hh=+(ny.find(x=>x.type==='hour')||{}).value||0, mi=+(ny.find(x=>x.type==='minute')||{}).value||0;
-    let day=tzDay('America/New_York',d); if(hh*60+mi<570){d=new Date(t-864e5); day=tzDay('America/New_York',d)}
-    for(let i=0;i<3&&[0,6].includes(new Date(day+'T12:00:00Z').getUTCDay());i++)day=isoAdd(day,-1);
-    if(day!==Q.usDate)return '';
-    const out=[], B=Q.bench||{}, txt=String(a.what||'')+' '+String(a.title||'');
-    for(const [re,k] of [[/נאסד|nasdaq/i,'NDX'],[/S&P|אס.?אנד.?פי/i,'SPX'],[/דאו|dow jones/i,'DJI'],[/ראסל|russell/i,'RUT']])if(re.test(txt)&&B[k]&&B[k].prev>0&&B[k].px>0){out.push(`${B[k].name||k} ${spct((B[k].px/B[k].prev-1)*100,1)}`); break}
-    for(const s of [...new Set((a.holds||[]).filter(h=>h.link==='direct').map(h=>h.sym))].slice(0,4)){const p=m.pos.find(x=>x.sym===s); if(p&&p.dayPct!=null&&(p.ccy||'USD')!=='ILS')out.push(`${lab(s)} ${spct(p.dayPct,2)}`)}
-    return out.length?`במחירי האתר, ${Q.usDate>=tzDay('Asia/Jerusalem')?'היום':'ב-'+dmy(Q.usDate)}: ${out.join(' · ')}.`:''}catch(e){return ''}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-spundo]'); if(b){e.preventDefault(); b.disabled=true; spUndo(b.dataset.spundo)}});
 function chicoInsights(){const out=[]; if(!hasPf())return out; let m=null; try{m=mAllNow()}catch(e){return out} if(!m||!m.pos||!m.pos.length)return out;
   const add=x=>{if(!out.some(y=>y.k===x.k))out.push(x)};
-  // 1. the personal alerts not read: an event, one that touches several holdings, a thesis to check
-  try{for(const a of plItems().filter(plUnread).filter(a=>a.lv==='crit'||a.lv==='imp').sort((a,b)=>PL_LVR[b.lv]-PL_LVR[a.lv]).slice(0,4)){const H=(a.holds||[]), multi=new Set(H.map(h=>h.sym)).size>=2;
-    add({k:'pl:'+a.k,kind:a.kind==='thesis'?'thesis':multi?'multi':'event',lv:a.lv,what:a.title,whatMore:[a.what||'',plMeasuredTxt(a,m)].filter(Boolean).join(' '),whyNow:a.lvWhy||'התראה חדשה שעוד לא נקראה',why:a.relWhy||(H.length?`נוגע ב-${H.map(h=>h.sym).join(', ')}`:'נוגע לענף שלך'),
-      impact:H.length?H.slice(0,4).map(h=>`${h.sym}${h.w!=null?' ('+pct(h.w,1)+' מהתיק)':''}: ${h.dir==='pos'?'השפעה חיובית אפשרית':h.dir==='neg'?'השפעה שלילית אפשרית':'כיוון לא ברור'}${h.link==='indirect'?', בעקיפין':''}`).join(' · '):'לא נמדדה השפעה',
-      check:'לקרוא את ההתראה ואת שרשרת ההשפעה, ולבדוק את משקל ההחזקות שנוגעות',src:(a.arts||[]).slice(0,3).map(z=>z.pub).filter(Boolean),cert:a.cert==='fact'?'עובדה מדווחת':a.cert==='est'?'הערכה':'פרשנות',limits:a.unknown||'כיוון ההשפעה הוא השערה מהקריאה, לא מדידה',nav:{t:'pl:'+a.k,l:'להתראה'}})}}catch(e){}
+  // 22.12 (the owner: "גם בצ'אט וגם בלשונית של החדשות, יענו פעמיים... מיותר"): the news alerts are not repeated here; they are in
+  // התראות and חדשות, and חדשות carries their count (nxNavDot)
   // 6.11: a share split applied to the units (the price fell by the ratio; the worth did not)
   try{for(const x of spRecent(14))add({k:'split:'+x.key,kind:'event',lv:'imp',what:`${lab(x.sym)}: פיצול ${spRatioH(+x.r)} ב-${dmy(x.d)}`,
     whatMore:`כל יחידה הפכה ל-${+(+x.r).toFixed(2)} יחידות, והמחיר ירד בהתאם. השווי שלך לא השתנה בגלל הפיצול עצמו. הכמות אצלך עודכנה: ${(x.rows||[]).filter(r=>!r.kept).map(r=>`${+(+r.q0).toFixed(4)} ← ${+(+r.q1).toFixed(4)}${r.acct?' ('+acctName(r.acct)+')':''}`).join(', ')}.`,
@@ -20373,7 +20357,10 @@ function nxForHoldings(m,{days=2,levels=['crit','imp']}={}){
   try{for(const it of newsAll()){if(!it.x||!levels.includes(it.x.level)||(it.at||it.seen)<from)continue; const rel=newsRel(it,m); const direct=rel.hits.filter(h=>h.held&&(h.how==='direct')); if(!direct.length&&!(it.x.macro&&it.x.level==='crit'))continue; out.push({it,rel,direct,read:!!(st.read||{})[it.id]})}}catch(e){}
   return out.sort((a,b)=>b.rel.score-a.rel.score);
 }
-function nxNavDot(){try{const n=plItems().filter(a=>(a.lv==='crit'||a.lv==='imp')&&plUnread(a)).length, d=$('sbNxDot'); if(d)d.hidden=!n; const b=document.querySelector('#botbar [data-bb="news"]'); if(b){b.classList.toggle('dot2',n>0); n>0?b.setAttribute('aria-label','חדשות, יש ידיעות חשובות שלא נקראו'):b.removeAttribute('aria-label')}}catch(e){}}
+function nxNavDot(){try{const n=plDedup(plItems()).filter(a=>(a.lv==='crit'||a.lv==='imp')&&plUnread(a)).length, b=$('tab_news'); if(!b)return; let g=b.querySelector('.bbadge');
+  if(!n){if(g)g.remove(); b.removeAttribute('aria-description'); return}
+  if(!g){g=document.createElement('span'); g.className='bbadge'; g.setAttribute('aria-hidden','true'); b.appendChild(g)}
+  g.textContent=n>99?'99+':String(n); b.setAttribute('aria-description',n===1?'ידיעה חשובה אחת שלא נקראה':n+' ידיעות חשובות שלא נקראו')}catch(e){}}
 // 30.10: the mark next to a holding: an unread critical or important personal alert that names it
 function nxDotH(sym){try{const L=plItems().filter(a=>(a.lv==='crit'||a.lv==='imp')&&plUnread(a)&&(a.holds||[]).some(h=>h.sym===sym&&h.link==='direct')).sort(plSort); if(!L.length)return ''; const lv=L[0].lv;
   return `<button type="button" class="nxdot${lv==='imp'?' imp':''}" data-plopen="${esc(L[0].k)}" aria-label="${lv==='crit'?'התראה קריטית':'התראה חשובה'}: ${esc(L[0].title)}" title="${esc(L[0].title)}"></button>`}catch(e){return ''}}
@@ -23743,6 +23730,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-22.27',at:'2026-12-22',k:'change',t:'התראות החדשות כבר לא קופצות בצ׳אט של צ׳יקו',d:'התראה על ידיעה חדשה הופיעה פעמיים: גם בצ׳אט של צ׳יקו וגם בחדשות. עכשיו היא מופיעה רק בהתראות ובחדשות. ליד "חדשות" בתפריט יש עיגול כתום עם מספר הידיעות החשובות שעוד לא נקראו.',go:'news'},
   {v:'2026-12-22.26',at:'2026-12-22',k:'change',t:'קהילה: הכפתור "תזה חדשה" רק בפיד',d:'הכפתור הצף "+ תזה חדשה" מופיע עכשיו רק בפיד של הקהילה. בחדרים, בפרופיל, בשאלות ובשאר המסכים הוא כבר לא מסתיר את התוכן. לחיצה עליו בפיד פותחת את אותו מסך כמו קודם.',go:'cmu'},
   {v:'2026-12-22.25',at:'2026-12-22',k:'change',t:'התיק בשלושה מסכים',d:'באזור "תיק" יש עכשיו שלושה מסכים: אחזקות, פיזור וסיכון, ומבט לאחור. "פיזור" ו"בקרה וסיכון" אוחדו למסך אחד. מבחן הלחץ, הסימולטור ומכונת הזמן עברו ל"תוכנית ויעד", תחת "יעד ותרחישים" ואז "סימולציות". במבט לאחור שלושה חלקים: ביצועים, עמלות ומס, לפי חשבון. "דוחות" ו"יומן ההשקעות" נמצאים בתפריט.',go:'risk'},
   {v:'2026-12-22.24',at:'2026-12-22',k:'add',t:'לוח הציונים: מודל מאומן לכיוון, עם דיוק, כיסוי וטווח',d:'בלוח הציונים של מודל החדשות יש חלק חדש, "המודל המאומן". המודל למד מ-42 אלף דיווחים של חברות ונבדק על תקופה מאוחרת יותר שהוא לא ראה. ליד כל טווח זמן (יום, 5 ימים, 20 ימי מסחר) כתוב כמה הוא צדק כשאמר כיוון, רווח הסמך, בכמה מהאירועים הוא אמר כיוון ועל כמה מקרים. איפה שהוא לא בטוח מספיק כתוב "לא ברור". הוא מתאמן מחדש בכל לילה, עם האירועים החדשים. כך היה בעבר, לא תחזית ולא המלצה.',go:'news'},

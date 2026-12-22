@@ -3104,7 +3104,7 @@ test('1.11 support and content: a partner writes from "עזרה ותמיכה", t
 test('3.11 צ׳יקו across the site: what he found (seven parts, once, silenced on request), the screen\'s questions, the engines a question needs, a change only with a "yes" and never a trade, the conversations kept in this browser, what he remembers, the page\'s own answer when he cannot answer',T,async t=>{
   if(skip())return t.skip('no browser');
   const N0=store.getDoc('research/news'), X0=store.getDoc('research/newsx'), ST0=store.getDoc('news/state'), PU0=store.getDoc('alerts/pulse'), S0=store.getDoc('settings/main').data;
-  const D=await rtData(); await rtSet(D); store.setDoc('news/state',{read:{},saved:{}},{silent:true}); {const x={...S0}; delete x.chico; store.setDoc('settings/main',x,{silent:true})}
+  const D=await rtData(); await rtSet(D); store.setDoc('news/state',{read:{},saved:{}},{silent:true}); {const x={...S0,rulesAt:new Date().toISOString()}; delete x.chico; store.setDoc('settings/main',x,{silent:true})}   // 22.12: the finding is a rule the person set; the unread news alerts are no longer his
   try{
     const {ctx,pg}=await open(1280);
     const say=async q=>{const n=await pg.evaluate(()=>document.querySelectorAll('#anaOut .msg.bot, #anaOut .ana-card').length), s0=seen.length; await pg.fill('#anaQ',q); await pg.click('#anaForm .chat-send');
@@ -3115,7 +3115,10 @@ test('3.11 צ׳יקו across the site: what he found (seven parts, once, silence
     // what he found: up to three, each in the seven parts
     await pg.click('.ck-hd:visible'); await pg.waitForSelector('#anaOut [data-chicoins] details');
     const ins=await pg.evaluate(()=>{const L=[...document.querySelectorAll('#anaOut [data-chicoins] details')]; L[0].open=true; return {n:L.length,first:L[0].querySelector('summary').textContent,dt:[...L[0].querySelectorAll('dt')].map(x=>x.textContent),k:L.map(x=>x.dataset.chicok)}});
-    assert.ok(ins.n>=1&&ins.n<=3,JSON.stringify(ins)); assert.match(ins.first,/אנבידיה/); assert.match(ins.first,/אירוע שנוגע בכמה החזקות/,'one event, several holdings');
+    assert.ok(ins.n>=1&&ins.n<=3,JSON.stringify(ins));
+    // 22.12 (the owner: "גם בצ'אט וגם בלשונית של החדשות, יענו פעמיים"): an unread news alert is not among his findings; חדשות in the menu carries the bell's count
+    assert.ok(!ins.k.some(k=>k.startsWith('pl:')),'no news alert in the chat: '+ins.k);
+    {const c=await pg.evaluate(()=>({news:(document.querySelector('#tab_news .bbadge')||{}).textContent||'',bell:(document.querySelector('#tab_alerts .bbadge')||{}).textContent||''})); assert.match(c.news,/^\d+$/,'a count on חדשות'); assert.equal(c.news,c.bell,'the same number as on התראות')}
     // 6.11: three parts (the reason to turn to you and the guessed effect are gone); the source and how sure in one line
     for(const x of ['למה זה נוגע לך','מה כדאי לבדוק'])assert.ok(ins.dt.includes(x),x+' in '+JSON.stringify(ins.dt)); for(const x of ['למה אני פונה עכשיו','ההשפעה האפשרית'])assert.ok(!ins.dt.includes(x),x);
     assert.match(await pg.evaluate(()=>document.querySelector('#anaOut [data-chicoins] details .ci-src').textContent),/\. /);
