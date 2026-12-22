@@ -32,6 +32,19 @@ export function portfolioState(store,u){
   return {has:pos.length>0,updatedAt:d.exists?d.updatedAt:null};
 }
 
+// 22.12 (round 2, U-16, GRO2-01): the pilot, by the week people signed up. Only those who came in with the invite code
+// (the owner and the partners he added are not in it); a week's column is counted once that week has passed for them
+const weekOf=d=>addDays(d,-new Date(d+'T12:00:00Z').getUTCDay());
+export function pilot(store){
+  const inv=new Set(store.db.prepare("select target from audit where action='user.register'").all().map(r=>r.target)), t=today(), W={};
+  const seen=store.db.prepare('select 1 from active_days where uid=? and day>=? and day<=? limit 1');
+  for(const u of store.users()){if(!inv.has(u.id)||u.role==='owner')continue; const c=iso(new Date(u.created_at)), wk=weekOf(c);
+    const w=W[wk]||(W[wk]={week:wk,n:0,pf:0,w2:0,w2of:0,w4:0,w4of:0,days:[]}); w.n++;
+    if(portfolioState(store,u).has){w.pf++; const f=meta(store,'pf1:'+u.id); if(f)w.days.push(Math.max(0,Math.round((Date.parse(f)-Date.parse(u.created_at))/DAY)))}
+    for(const [k,a,b] of [['w2',7,13],['w4',21,27]]){if(addDays(c,b)>=t)continue; w[k+'of']++; if(seen.get(u.id,addDays(c,a),addDays(c,b)))w[k]++}}
+  return Object.values(W).sort((a,b)=>a.week<b.week?1:-1).map(({days,...w})=>({...w,firstPf:days.length?days.sort((a,b)=>a-b)[days.length>>1]:null}));
+}
+
 // ---- the executive dashboard ----
 export function executive(store,q={}){
   const R=rangeOf(q), users=store.users(), now=nowIso(), t=today();
@@ -86,7 +99,7 @@ export function executive(store,q={}){
   const actDay=Object.fromEntries(store.db.prepare('select day, count(*) n from active_days where day>=? and day<=? group by day').all(D[0],R.to).map(r=>[r.day,r.n]));
   const aiDay=Object.fromEntries(store.db.prepare('select day, sum(calls) n from ai_usage where day>=? and day<=? group by day').all(D[0],R.to).map(r=>[r.day,r.n]));
   const cum=D.map(d=>users.filter(u=>created(u)<=d).length);
-  return {range:R,metrics:M,series:{days:D,active:D.map(d=>actDay[d]||0),ai:D.map(d=>aiDay[d]||0),users:cum},activeSince:since,at:now};
+  return {range:R,metrics:M,pilot:pilot(store),series:{days:D,active:D.map(d=>actDay[d]||0),ai:D.map(d=>aiDay[d]||0),users:cum},activeSince:since,at:now};
 }
 
 // ---- AI cost: the prices are the owner's input (per million tokens), kept in meta; without them there is no cost ----

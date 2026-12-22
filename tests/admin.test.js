@@ -4,7 +4,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Store} from '../server/store.js';
 import {adminSchema, permsOf, can, setPerms, audit, auditList, auditVerify, setStatus, touch, backfillActive, ipPrefix} from '../server/admin/core.js';
-import {rangeOf, executive, product, aiCost, funnel, catalog, K_ANON} from '../server/admin/metrics.js';
+import {rangeOf, executive, product, aiCost, funnel, catalog, K_ANON, pilot} from '../server/admin/metrics.js';
 import {bump, countersSince, setCounterStore} from '../server/admin/counter.js';
 import {createHash} from 'node:crypto';
 import {keysList,keyTest} from '../server/admin/keys.js';
@@ -653,4 +653,18 @@ test('29.11 the Israeli funds\' prices are watched (Maya answering, a price thre
   // no funds held: nothing is expected of Maya
   s.setDoc('quotes/latest',{updatedAt:iso,usdIls:3.3,prices:{MSFT:400},meta:{MSFT:{src:'yahoo',date:'2026-11-27'}}});
   assert.equal(healthCheck(s,{save:false}).items.find(i=>i.key==='maya').state,'off');
+});
+
+test('22.12 (round 2, U-16): the pilot by sign-up week: only the invited, week 2 and week 4 once they passed, "2 of 12"',()=>{
+  const s=new Store(':memory:'); adminSchema(s); const D=864e5, day=n=>new Date(Date.now()-n*D).toISOString().slice(0,10);
+  const act=(u,n)=>s.db.prepare('insert or ignore into active_days(uid,day,hits) values(?,?,1)').run(u,day(n));
+  const ow=s.addUser({email:'o@x.co',password:'password1',role:'owner'}), pa=s.addUser({email:'p@x.co',password:'password1',role:'friend'});
+  for(let i=0;i<28;i++){act(ow.id,i);act(pa.id,i)}
+  for(let i=0;i<12;i++){const u=s.addUser({email:`u${i}@x.co`,password:'password1',role:'friend'}); audit(s,{user:u,action:'user.register',target:u.id,detail:{},ip:''});
+    s.db.prepare('update users set created_at=? where id=?').run(new Date(Date.now()-29*D).toISOString(),u.id);
+    act(u.id,29); if(i<6)s.setDoc(`data/users/${u.id}/portfolio`,{positions:[{sym:'AAPL',qty:1}]}); if(i<2)for(const n of [20,13,6,1])act(u.id,n)}
+  const fresh=s.addUser({email:'new@x.co',password:'password1',role:'friend'}); audit(s,{user:fresh,action:'user.register',target:fresh.id,detail:{},ip:''});
+  const P=pilot(s); assert.equal(P.length,2,'two sign-up weeks; the owner and the partner he added are not in it');
+  assert.deepEqual([P[1].n,P[1].pf,P[1].w2,P[1].w2of,P[1].w4,P[1].w4of],[12,6,2,12,2,12]);
+  assert.deepEqual([P[0].n,P[0].w2of,P[0].w4of],[1,0,0],'a week that has not passed is not counted yet');
 });

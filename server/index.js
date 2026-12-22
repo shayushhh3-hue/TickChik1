@@ -400,6 +400,8 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   // 2.12: anyone but the owner exports their own documents only (the site's shared ones name everybody's securities)
   app.get('/api/db/export',needUser,(req,res)=>{const out={}; for(const [p,d] of store.allDocs()){if(!canWrite(req.user,p))continue; if(!isOwner(req.user)&&!p.startsWith('data/users/'+req.user.id+'/')&&p!=='watch/'+req.user.id)continue; out[p]=d} res.setHeader('content-disposition',`attachment; filename="tikchik-backup-${new Date().toISOString().slice(0,10)}.json"`); res.json({exportedAt:new Date().toISOString(),source:'tik-chik site',docs:out})});
   // live changes: an event per written path the viewer may read
+  // 22.12 (round 2, U-16): the day a person's first portfolio was saved, kept once for the pilot's table
+  store.onChange(ev=>{const m=/^data\/users\/([^/]+)\/portfolio$/.exec(ev&&ev.path||''); if(m&&!store.getMeta('pf1:'+m[1]))try{const d=store.getDoc(ev.path).data; if(d&&(d.positions||[]).some(p=>p&&p.sym&&+p.qty>0))store.setMeta('pf1:'+m[1],new Date().toISOString())}catch(e){}});
   app.locals.streams=new Set();   // 20.12 (round 2, U-14): closed first at a deploy, or they hold the closing for five seconds
   app.get('/api/db/stream',needUser,(req,res)=>{
     res.writeHead(200,{'content-type':'text/event-stream','cache-control':'no-store',connection:'keep-alive','x-accel-buffering':'no'}); res.write(':ok\n\n');
