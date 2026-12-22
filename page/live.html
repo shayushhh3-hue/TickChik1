@@ -23008,7 +23008,8 @@ const CMU_I={send:'M12 19V5M5 12l7-7 7 7',bell:'M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7
   clock:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 7v5l3 2',bars:'M5 20v-8M12 20V4M19 20v-5',add:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 8v8M8 12h8',heart:'M12 20C7 16.5 3 13 3 8.9A4.7 4.7 0 0 1 12 7a4.7 4.7 0 0 1 9 1.9C21 13 17 16.5 12 20z',
   talk:'M21 11.5a8.5 8 0 0 1-12.2 7.2L3 20.5l1.6-5A8 8 0 0 1 3.9 11.5a8.5 8 0 0 1 17.1 0z',share:'M18 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M6 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M18 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M8.2 13.2l7.6 4.1M15.8 6.7L8.2 10.8',
   save:'M6 3.5h12v17l-6-4-6 4z',lock:'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',flt:'M4 7h16M7 12h10M10 17h4',
-  quiet:'M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7M10 20.5a2.2 2.2 0 0 0 4 0M3 3l18 18',warn:'M12 3l9.5 17h-19zM12 10v4.5M12 17.5h.01'};
+  quiet:'M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7M10 20.5a2.2 2.2 0 0 0 4 0M3 3l18 18',warn:'M12 3l9.5 17h-19zM12 10v4.5M12 17.5h.01',
+  block:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M5.6 5.6l12.8 12.8',flag:'M6 21V4h12l-2.5 4.5L18 13H6'};
 const cmuI=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${CMU_I[k]}"${k==='dots'?' stroke-width="3"':''}/></svg>`;
 async function cmuApi(m,p,b,n=0){let r; try{r=await fetch('/api/community/'+p,{method:m,credentials:'same-origin',headers:{'x-tc':'1',...(b?{'content-type':'application/json'}:{})},...(b?{body:JSON.stringify(b)}:{})})}catch(e){throw new Error('אין חיבור לאתר. אפשר לנסות שוב.')}
   // shortcut: a deploy restarts the server and the proxy answers 502/503 for a few seconds (the feed's "משהו השתבש" on a first load); a read waits and asks again, twice. Longer restarts need more
@@ -23229,14 +23230,14 @@ const CMU_V={
       +(open.length?`<section class="cmu-b"><h3>עוקבים הדדית</h3><ul class="cmu-ul bt">${open.map(h=>`<li><button type="button" data-cmgo="dm:${esc(h)}">${cmuAv(h,1)}<span><b>${cmuNm(h)}</b><small>אפשר לשלוח הודעה</small></span></button></li>`).join('')}</ul></section>`:'')
 },
   // 22.12 (the owner: "תשפר את הצ'אט כמה שיותר... תמונת פרופיל לכל משתמש בצ'אט"): the head carries the other side's picture and "עוקבים
-  // הדדית", the messages are drawn by cmuDmList, the writing row stays in reach, and blocking and reporting are folded at the end
+  // הדדית", the messages are drawn by cmuDmList, the writing row stays in reach. Later that day (the owner: "תסיר מלמטה לחסום משתמש ולדווח על המשתמש ותשתמש באייקונים
+  // למעלה"): blocking and reporting are two icons in the head; what each does is said in its confirm. A blocked chat offers the way back in words
   async dm(h){const j=await cmuApi('GET','dm?h='+encodeURIComponent(h)), u=j.user, M=j.messages; CMU.dms=0; CMU.dmL=M[M.length-1]||null;
-    const act=`<div class="cmu-br">${u.blocked?`<button type="button" class="btn" data-cmdo="block:${esc(u.handle)}:off">לבטל את החסימה</button>`:`<button type="button" class="btn" data-cmdo="block:${esc(u.handle)}">לחסום</button>`}<button type="button" class="btn" data-cmdo="repu:${esc(u.handle)}">לדווח על המשתמש</button></div>`;
-    return `<div class="cmu-bar"><button type="button" class="cmu-ib" data-cmback aria-label="חזרה">${cmuI('back')}</button>${cmuAv(u.handle)}<div class="cmu-dh"><h2 id="hCmu" tabindex="-1"><span class="vh">שיח אישי עם </span>${cmuNm(u.handle)}</h2>${u.mutual&&!u.blocked?'<small>עוקבים הדדית ✓</small>':''}</div></div>`
+    const act=(u.blocked?'':`<button type="button" class="cmu-ib" data-cmdo="block:${esc(u.handle)}" aria-label="לחסום את המשתמש" title="לחסום את המשתמש">${cmuI('block')}</button>`)+`<button type="button" class="cmu-ib" data-cmdo="repu:${esc(u.handle)}" aria-label="לדווח על המשתמש" title="לדווח על המשתמש">${cmuI('flag')}</button>`;
+    return `<div class="cmu-bar"><button type="button" class="cmu-ib" data-cmback aria-label="חזרה">${cmuI('back')}</button>${cmuAv(u.handle)}<div class="cmu-dh"><h2 id="hCmu" tabindex="-1"><span class="vh">שיח אישי עם </span>${cmuNm(u.handle)}</h2>${u.mutual&&!u.blocked?'<small>עוקבים הדדית ✓</small>':''}</div>${act}</div>`
       +(M.length||j.open?`<div class="cmu-b" role="log" aria-live="polite" aria-relevant="additions" aria-label="ההודעות"><ol class="cmu-dm" id="cmuDl" role="list" data-h="${esc(u.handle)}">${M.length?cmuDmList(M,u):'<li class="e">עוד אין הודעות. אפשר לכתוב את הראשונה.</li>'}</ol></div>`:'')
       +(j.open?`<form class="cmu-dc" id="cmuDf" data-h="${esc(u.handle)}"><label class="vh" for="cmuDt">הודעה ל${cmuNm(u.handle)}</label><textarea id="cmuDt" rows="1" maxlength="1000" placeholder="כתיבת הודעה..." enterkeyhint="enter" aria-describedby="cmuDe"></textarea><button type="submit" aria-label="לשלוח">${cmuI('send')}</button><p class="cmu-err" id="cmuDe" role="alert"></p></form>`
-        :cmuEmpty('הודעה נעולה',u.blocked?'חסמת את המשתמש הזה.':`שיח אישי נפתח רק בין עוקבים הדדיים, וכך אין הודעות מזרים, ספאם או הרצות בפרטי.${u.following?` כבר עקבת; השיחה תיפתח כש${cmuNm(u.handle)} יעקוב בחזרה.`:u.followsMe?` ${cmuNm(u.handle)} כבר עוקב אחריך: לעקוב בחזרה פותח את השיחה.`:''}`,u.blocked?'':cmuFol(u)))
-      +`<details class="cmu-b cmu-ds"><summary><h3 id="hCmuSf">בטיחות בכל שיחה</h3></summary>${act}<p class="cmu-n">שיח אישי קיים רק בין עוקבים הדדיים. חסימה עוצרת מיד את השיחה ואת המעקב בשני הכיוונים. דיווח מעביר את המשתמש לבדיקה של מנהלי האתר, בלי שהצד השני יידע מי דיווח.</p></details>`},
+        :cmuEmpty('הודעה נעולה',u.blocked?'חסמת את המשתמש הזה.':`שיח אישי נפתח רק בין עוקבים הדדיים, וכך אין הודעות מזרים, ספאם או הרצות בפרטי.${u.following?` כבר עקבת; השיחה תיפתח כש${cmuNm(u.handle)} יעקוב בחזרה.`:u.followsMe?` ${cmuNm(u.handle)} כבר עוקב אחריך: לעקוב בחזרה פותח את השיחה.`:''}`,u.blocked?`<button type="button" class="btn" data-cmdo="block:${esc(u.handle)}:off">לבטל את החסימה</button>`:cmuFol(u)))},
   // ---- the quiet settings ----
   async quiet(){const j=await cmuApi('GET','prefs'), P=j.prefs;
     const Q=plPrefs().quiet, ro=typeof canWrite!=='undefined'&&!canWrite?' disabled':'', hr=h=>String(h).padStart(2,'0')+':00';
@@ -23389,7 +23390,7 @@ async function cmuDo(b){const [a,id,x]=b.dataset.cmdo.split(':'), p=CMU.P[id], o
   if(a==='dmlock'){rtSay('הודעה אישית נפתחת רק כששניכם עוקבים זה אחרי זה.'); return}
   if(a==='roomnew'){CMU.d={kind:'thesis',sym:'',name:'',sent:'',hz:'',holds:'',conf:'',title:'',body:'',room:id}; cmuGo('new'); return}
   if(['like','save','follow','report','block','joinroom','qside','repm','repu','mentor'].includes(a)&&!CMU.me){cmuGo('join'); return}
-  if(a==='block'&&x!=='off'&&!confirm('לחסום? השיח והמעקב ייעצרו מיד בשני הכיוונים.')||a==='closeroom'&&!confirm('לסגור את החדר? החברים יוצאו ממנו.')||a==='repm'&&!confirm('לדווח על ההודעה למנהלי האתר?')||a==='repu'&&!confirm('לדווח על המשתמש למנהלי האתר?'))return; if(a==='del'&&!confirm('למחוק את הפוסט?')||a==='delc'&&!confirm('למחוק את התגובה?'))return;
+  if(a==='block'&&x!=='off'&&!confirm('לחסום? השיח והמעקב ייעצרו מיד בשני הכיוונים.')||a==='closeroom'&&!confirm('לסגור את החדר? החברים יוצאו ממנו.')||a==='repm'&&!confirm('לדווח על ההודעה למנהלי האתר?')||a==='repu'&&!confirm('לדווח על המשתמש למנהלי האתר? הצד השני לא יידע מי דיווח.'))return; if(a==='del'&&!confirm('למחוק את הפוסט?')||a==='delc'&&!confirm('למחוק את התגובה?'))return;
   if(a==='cldel'&&!confirm('למחוק את השאלה מהמרפאה? גם התשובות יימחקו.'))return;
   b.dataset.busy='1'; try{
     if(a==='mark'){const k=b.dataset.cmdo.slice(5); await toggleMark(k); const now=wmarks().includes(k); b.setAttribute('aria-pressed',now); if(b.classList.contains('btn'))b.textContent=now?'במעקב שלי':'להוסיף למעקב'}
@@ -23684,6 +23685,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-22.35',at:'2026-12-22',k:'change',t:'שיח אישי: חסימה ודיווח עברו לראש השיחה',d:'הכפתורים "לחסום" ו"לדווח על המשתמש" ירדו מתחתית השיחה. במקומם יש שני סמלים בראש השיחה, ליד השם.',go:'cmu'},
   {v:'2026-12-22.34',at:'2026-12-22',k:'change',t:'פולימרקט: עונים רק כן או לא',d:'בשאלות פולימרקט כבר לא בוחרים רמת ביטחון: בוחרים כן או לא ונועלים. האחוז של הקהילה הוא עכשיו חלק המצביעים שענו כן. תשובה שצדקה מוסיפה 10 נקודות מוניטין, תשובה שטעתה מורידה 10. הצבעות שכבר ננעלו נשארות עם הניקוד הקודם.',go:'cmu'},
   {v:'2026-12-22.33',at:'2026-12-22',k:'change',t:'גם המשפטים של צ׳יקו ירדו מהמסכים',d:'המשפט "צ׳יקו: … ממנו בדולרים" ב"מבט לאחור" הוסר, והתמונה שלו ירדה מרשימת המעקב, מהודעת הירידה החדה ומשורת המקור של קריאת חדשות. שורת המקור עצמה נשארה, בלי השם שלו. צ׳יקו נמצא רק ב"המשרד של צ׳יקו" בתפריט.',go:'hist'},
   {v:'2026-12-22.32',at:'2026-12-22',k:'change',t:'קהילה: שיח אישי שנראה ומתנהג כמו צ׳אט',d:'ליד ההודעות של כל צד מופיעה תמונת הפרופיל שלו, וגם בראש השיחה. השיחה נפתחת בהודעה האחרונה, שורת הכתיבה תמיד בהישג יד בתחתית המסך, והודעה חדשה מופיעה בלי לרענן. הימים מופרדים (היום, אתמול, תאריך) ולכל הודעה יש שעה. חסימה ודיווח נשארו, מקופלים בסוף השיחה.',go:'cmu'},
