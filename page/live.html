@@ -1038,6 +1038,8 @@ html body #secPage.st-on .big:not(.bigf){padding-inline:26px!important}   /* roo
 html body[data-page="search"].sec-open.sec-open{background:linear-gradient(180deg,color-mix(in oklab,var(--accent) 17%,var(--bg)) 0,color-mix(in oklab,var(--accent) 12%,var(--bg)) 300px,var(--bg) 470px) no-repeat,var(--bg)!important}
 body[data-page="search"].sec-open #tcBack{opacity:.4!important;filter:blur(2.5px)} html[data-theme="dark"] body[data-page="search"].sec-open #tcBack{opacity:.3!important}
 html body #secPage .big:not(.bigf):not(#_#_){background:var(--surface)!important}
+/* 22.12 (round 2, U-24, UX2-06): the share's own chart on an opaque ground: the drawing behind the screens showed through it as a second violet line */
+html body #secPage #secChart{background:var(--surface);border-radius:12px}
 /* the price alert's bell by the name; the bookmark keeps its place after it */
 .secp .top .secbell+.secmark{margin-inline-start:0} .secp .top .secbell svg{width:21px;height:21px}
 @media (max-width:640px){#secPage .top{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"lg t bl mk";column-gap:10px} #secPage .top .secbell{grid-area:bl}}
@@ -10626,7 +10628,10 @@ function renderWChart(){
   const kf=kAmt;
   const lab='font-family="var(--sans)" style="fill:var(--muted)"';
   let g=`<defs><linearGradient id="wgA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient><linearGradient id="wgF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7C3AED" stop-opacity=".16"/><stop offset="1" stop-color="#2DD4BF" stop-opacity="0"/></linearGradient></defs>`;
-  if(!slim)for(let i=0;i<3;i++){const v=lo0+(hi0-lo0)*i/2, yy=y(v); g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" style="stroke:var(--line)" stroke-width="1"${i?'':' stroke-dasharray="3 4"'}/><text x="${cp?L-6:W-R+6}" y="${yy+4}" font-size="12" ${lab} text-anchor="${cp?'end':'start'}">${kf(v)}</text>`}
+  // 22.12 (round 2, U-24, VIZ2-06): a flat month gave "₪16.6K" three times, 8px apart: a label equal to the last one drawn, or
+  // closer than a line's height, is left out with its line
+  let yPrev=null, tPrev=null;
+  if(!slim)for(let i=0;i<3;i++){const v=lo0+(hi0-lo0)*i/2, yy=y(v); if(tPrev!=null&&(kf(v)===tPrev||Math.abs(yy-yPrev)<16))continue; yPrev=yy; tPrev=kf(v); g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" style="stroke:var(--line)" stroke-width="1"${i?'':' stroke-dasharray="3 4"'}/><text x="${cp?L-6:W-R+6}" y="${yy+4}" font-size="12" ${lab} text-anchor="${cp?'end':'start'}">${kf(v)}</text>`}
   const d=P0.map((p,i)=>(i?'L':'M')+x(p.t).toFixed(1)+' '+y(p.v).toFixed(1)).join(' ');
   // the money put in, dotted, when the whole portfolio is shown and the deposits are known: the gap to the line is the result
   const dps=P0.filter(p=>p.dep!=null&&p.dep>0&&p.dep>=lo&&p.dep<=hi); {const lg=$('wLegD'); if(lg)lg.hidden=!(dps.length>=2&&dps.length===P0.length)||!!IX} const band=dps.length>=2&&dps.length===P0.length;   // 18.12 (the court, T-21): the deposits are in the scale, so the band is there in a short range too; with no deposits, no area (a fill down to a cut scale made a rise look many times bigger)   // 1.12 the new design: a faint band between the value and the money put in, in place of the area under the line
@@ -10749,7 +10754,9 @@ function renderTrend(){
   const x=t=>L+(W-L-Rm)*(t1>t0?(t-t0)/(t1-t0):0.5), y=v=>H-Bm-(H-T-Bm)*(v-minV)/(maxV-minV), kf=kAmt;
   let g='';
   for(const v of tk3){g+=`<line x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)" stroke-width="1" stroke-dasharray="2 5"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--muted)" font-family="var(--mono)">${kf(v)}</text>`}
-  pts.forEach((p,i)=>{if(p.ym&&i%2===0)g+=`<text x="${x(p.t)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="var(--sans)">${['ינו׳','פבר׳','מרץ','אפר׳','מאי','יונ׳','יול׳','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'][+p.ym.slice(5)-1]||''} ${p.ym.slice(2,4)}</text>`});   // 9.11: "מאי 26", not "5/26" (read as a date)
+  // 22.12 (round 2, U-24, VIZ2-04): every second month overlapped after a year; the months are thinned by the width (about 52px a label)
+  const nYm=pts.filter(p=>p.ym).length, evM=Math.max(1,Math.ceil(nYm*52/Math.max(1,W-L-Rm))); let kM=-1;
+  pts.forEach((p,i)=>{if(p.ym&&++kM%evM===0)g+=`<text x="${x(p.t)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="var(--sans)">${['ינו׳','פבר׳','מרץ','אפר׳','מאי','יונ׳','יול׳','אוג׳','ספט׳','אוק׳','נוב׳','דצמ׳'][+p.ym.slice(5)-1]||''} ${p.ym.slice(2,4)}</text>`});   // 9.11: "מאי 26", not "5/26" (read as a date)
   const stepD=TPD.map((p,i)=>(i?`L${x(p.t).toFixed(1)} ${y(TPD[i-1].dep).toFixed(1)}L`:'M')+x(p.t).toFixed(1)+' '+y(p.dep).toFixed(1)).join('');
   const lineV=TPD.map((p,i)=>(i?'L':'M')+x(p.t).toFixed(1)+' '+y(p.val).toFixed(1)).join(' ');
   g+=(ok?`<path d="${stepD}" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4"/>`:'')+`<path d="${lineV}" fill="none" stroke="var(--s1)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -10868,7 +10875,7 @@ const cw=id=>{const el=$(id); if(paneOff(el))return 640; const w=el.clientWidth;
 const niceTicks=(lo,hi,n)=>{const raw=Math.max(1e-9,(hi-lo)/n),mag=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,2.5,5,10].map(k=>k*mag).find(k=>k>=raw)||mag*10,a=Math.floor(lo/st)*st,b=Math.ceil(hi/st)*st,t=[];for(let v=a;v<=b+st/2;v+=st)t.push(v);return t};
 // ---- overview charts: how the portfolio splits across groups, and the result on each holding -------------------
 let MIXSEL=null;
-const GCOL={tech:'#7C3AED',fin:'#2DD4BF',ind:'#6366F1',health:'#10B981',cons:'#F59E0B',space:'#C084FC',il:'#0EA5E9',etf:'#DB2777',energy:'#818CF8',unk:'#94A3B8',cash:'#A1A1AA'};   // 2.12 (the audit): the funds had no colour and were grey like the cash   // 28.10: the violet-and-mint family
+const GCOL={tech:'#7C3AED',fin:'#2DD4BF',ind:'#6366F1',health:'#10B981',cons:'#F59E0B',space:'#C084FC',il:'#0EA5E9',etf:'#DB2777',energy:'#818CF8',unk:'#FB923C',cash:'#A1A1AA'};   // 22.12 (U-24): the unclassified was a second grey beside the cash   // 2.12 (the audit): the funds had no colour and were grey like the cash   // 28.10: the violet-and-mint family
 function renderCharts(m){
   const R=S.rules||{}, tg=S.targets||{}, tot=m.total||0;
   const gs=Object.values(m.groups).filter(g=>g.val>0.5).sort((a,b)=>b.val-a.val);
@@ -13725,7 +13732,7 @@ const DISC0='הדוח משקף את הנתונים שבתיק צ׳יק: מידע
 const RC={ink:'#0f172a',ink2:'#1e293b',body:'#334155',lab:'#475569',mut:'#64748b',faint:'#94a3b8',line:'#e2e8f0',line2:'#cbd5e1',head:'#f1f5f9',zebra:'#f8fafc',acc:'#2563eb',
   up:'#15803d',down:'#dc2626',upBar:'#22a35a',downBar:'#e05252',upSoft:'#bfe6cd',downSoft:'#f6caca',s1:'#2563eb',s2:'#f59e0b',
   chipU:['#dbeafe','#1e40af'],chipI:['#dcfce7','#166534'],noteBg:'#eef4fb',noteBd:'#c9dbf0',noteAcc:'#2464a8',noteInk:'#1d3e66'};
-const GPAL={tech:'#2563eb',ind:'#0ea5e9',fin:'#8b5cf6',health:'#10b981',cons:'#f59e0b',space:'#6366f1',il:'#14b8a6',cash:'#94a3b8'};
+const GPAL=GCOL;   // 22.12 (round 2, U-24, VIZ2-05): the report had its own palette, without the funds, energy and the unclassified (all grey)
 const hasHe=s=>/[֐-׿]/.test(String(s));
 function renderPdf(R){
   const W=1240,H=1754,M=96,CW=W-2*M,BOT=H-136,C=RC, SANS='"Heebo","Assistant","Arial Hebrew",Arial,sans-serif';
@@ -14733,7 +14740,7 @@ function heatDraw(box,L,tot,W,H,card){const n=L.length;
     const words=name.split(/\s+/), two=name.length>9&&words.length>1, per=two?Math.min(...words.slice(1).map((_,i)=>Math.max(words.slice(0,i+1).join(' ').length,words.slice(i+1).join(' ').length))):name.length, tiny=w<24||h<24, link=!card&&SECKEY.test(p.sym)&&!tiny, slim=Math.min(w,h)<44;
     let has=false; try{has=!!(lgPos(p.sym)||(/^TLV:/.test(p.sym)&&lgPos(p.sym.slice(4))))}catch(e){}
     const inner=`<span class="hin"><span class="hlgw">${logoHtml(p.sym)}</span><span class="htx"><b dir="auto"${two?` class="w2" style="max-width:${(per*0.68).toFixed(1)}em"`:''}>${esc(name)}</b><span class="n hp" dir="ltr">${esc(pct)}</span><small class="n" dir="ltr">${sh}%</small></span></span>`;
-    return `<div class="ht${slim?' sm':''}${mix>=(themeDark()?55:88)&&!flat?' dk':''}${link?' secl':''}" data-pl="${c==null?'none':flat?'flat':c>0?'up':'down'}"${has?' data-lg="1"':''} ${link?`data-sec="${esc(p.sym)}" role="link" tabindex="0"`:'role="img"'} aria-label="${esc(aria)}" title="${esc(aria)}" style="left:${(x/W*100).toFixed(3)}%;top:${(y/H*100).toFixed(3)}%;width:${(w/W*100).toFixed(3)}%;height:${(h/H*100).toFixed(3)}%;background:${col}">${inner}</div>`}).join('');
+    return `<div class="ht${slim?' sm':''}${mix>=(themeDark()?55:88)&&!flat?' dk':''}${link?' secl':''}" data-pl="${c==null?'none':flat?'flat':c>0?'up':'down'}"${has?' data-lg="1"':''} ${link?`data-sec="${esc(p.sym)}" role="link" tabindex="0"`:'role="img"'} aria-label="${esc(aria)}" title="${esc(aria)}" style="left:${(x/W*100).toFixed(3)}%;top:${(y/H*100).toFixed(3)}%;width:${(w/W*100).toFixed(3)}%;height:${(h/H*100).toFixed(3)}%;background-color:${col}">${inner}</div>`}).join('');
   try{heatFit(box)}catch(e){console.error(e)}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-heatk]'); if(!b)return; HEATK=b.dataset.heatk; heatRender()});
 {const hb=$('heatMap'), again=()=>{if(hb&&hb.clientWidth>0&&Math.abs(hb.clientWidth-HEATW)>8)try{heatRender()}catch(e){console.error(e)}};
