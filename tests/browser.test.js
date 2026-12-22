@@ -365,7 +365,7 @@ test('the simple home: one to-do list, the prices\' trust mark, the same total i
       const r=await pg.evaluate(()=>({chip:document.getElementById('kTrust').textContent,chipOn:!document.getElementById('kTrust').hidden,row:document.getElementById('dkTrust').className,txt:document.getElementById('dkTrust').textContent,
         cats:[...document.querySelectorAll('#dkTodo .dk-cat')].map(x=>x.textContent),chk:window.__ux.check(),todo:window.__ux.todo()}));
       assert.ok(r.chipOn); assert.match(r.chip,/חלק מהמחירים לא עדכניים/); assert.match(r.row,/warn/); assert.match(r.txt,/TA125, TA90: לא הגיע מחיר מהבורסה/);
-      assert.ok(!r.cats.includes('מחיר'),'the prices are said once, above the list');
+      assert.ok(!r.cats.includes('מחיר'),'the prices are said once, above the list'); assert.ok(!r.cats.includes('הפקדה'),'22.12: the month\'s deposit is the plan\'s to-do, not said in the control');
       assert.deepEqual(r.chk.bad,[],'no gap between the views'); assert.ok(r.chk.ok.length>=6,'holdings, groups and the exposures add up to the total: '+r.chk.ok.length);
       assert.deepEqual(r.todo.filter(x=>x.sev==='tip').map(x=>x.cat),['מיילים'],'one suggestion at a time: '+JSON.stringify(r.todo));
       assert.ok(r.todo.findIndex(x=>x.cat==='הפקדה')<r.todo.findIndex(x=>x.cat==='מיילים'),'what needs doing comes before the suggestion');
@@ -1840,7 +1840,7 @@ test('the spread of the portfolio: one card answers what is most concentrated (1
   ({ctx,pg}=await open(390)); await tab(pg,'mix'); await pg.waitForTimeout(600);
   const a=await pg.evaluate(()=>{const b=document.getElementById('mixAns'), pn=document.querySelector('[data-pane="mix"] section[aria-labelledby="hPnl"]');
     return {shown:!!(b&&b.offsetParent),v:b?b.querySelector('.ma-v').textContent:'',bar:b?b.querySelectorAll('.ma-bar i').length:0,pie:document.querySelectorAll('#hpieSvg .hp-s').length,home:!!document.getElementById('mixHome').offsetParent,
-      on:(document.querySelector('#expBox [data-expv][aria-pressed="true"]')||{dataset:{}}).dataset.expv,tiles:getComputedStyle(document.querySelector('[data-pane="mix"] .mine3')).gridTemplateColumns.split(' ').length,
+      on:(document.querySelector('#expBox [data-expv][aria-pressed="true"]')||{dataset:{}}).dataset.expv,tiles:(()=>{const d=document.querySelector('#expBox details.tk-more'), closed=!!d&&!d.open; if(d)d.open=true; return closed?getComputedStyle(document.querySelector('[data-pane="mix"] .mine3')).gridTemplateColumns.split(' ').length:-1})(),   /* 22.12: the concentration tiles wait behind one line */
       folded:!!pn&&pn.classList.contains('fold1')&&!pn.querySelector('#pnl').offsetParent,ox:document.documentElement.scrollWidth>innerWidth+1}});
   assert.equal(a.shown,true,'the answer card'); assert.match(a.v,/^טכנולוגיה \d/); assert.equal(a.bar,0,'29.11: the bar gave way to the pie'); assert.ok(a.pie>=5,'the pie of the securities held: '+a.pie);
   // 29.11 (the owner): a press on a name, or on a slice, brings the slice forward and writes the security and its share of the portfolio
@@ -2120,7 +2120,7 @@ test('exposures and a stress test: the shares, the unknown overlap, a scenario w
   // 28.10: no folds any more: every section is open
   // 5.11: the screen in parts, one at a time: what moves together and the risk measures have their own
   // 10.11 (the owner): the exposures are "פיזור", a screen of its own, so the control has four parts
-  assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#riskNav [data-rg]')].filter(b=>!b.hidden).map(b=>b.textContent)),['מצב','מה זז יחד','תרחישים','מדדי סיכון'],'the gauge\'s part shows only when the gauge has run (8.11)');
+  assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#riskNav [data-rg]')].filter(b=>!b.hidden).map(b=>b.textContent)),['מצב','מה זז יחד','מה אם','מדדי סיכון'],'the gauge\'s part shows only when the gauge has run (8.11)');
   assert.ok(await pg.evaluate(()=>{const n=document.getElementById('riskNav'); return n.scrollWidth<=n.clientWidth+1}),'the four fit on a phone');
   for(const [k,id] of [['co','hCo'],['vol','hRk'],['risk','hStress']]){await pg.click(`#riskNav [data-rg="${k}"]`); await pg.waitForTimeout(150);
     assert.ok(await pg.evaluate(([k,id])=>!!document.getElementById(id).offsetParent&&!document.getElementById('hExp').offsetParent&&(k==='risk'||!document.getElementById('hStress').offsetParent)&&!document.querySelector('.fold-t'),[k,id]),'one part at a time: '+k)}
@@ -2144,7 +2144,7 @@ test('the simulator and the allocation lab: a buy, a sale and a deposit change t
   if(skip())return t.skip('no browser');
   const {ctx,pg}=await open(390); await tab(pg,'risk'); await pg.waitForTimeout(500); await pg.click('#riskNav [data-rg="risk"]'); await pg.waitForTimeout(300);
   const read=()=>pg.evaluate(()=>{const rows={}; for(const tr of document.querySelectorAll('#simBox .sim-g.cmp .sim-r:not(.h)')){const c=[...tr.children].map(x=>(x.firstChild&&x.firstChild.nodeType===3?x.firstChild.textContent:x.textContent).trim()); if(c[0])rows[c[0]]=[c[1],c[2]]} return {rows,txt:document.getElementById('simBox').textContent.replace(/\s+/g,' '),ox:document.documentElement.scrollWidth>innerWidth+1,inWrap:!!document.getElementById('simBox').closest('.wrap')}});
-  let r=await read(); assert.ok(r.inWrap,'the simulator sits inside the page'); assert.equal(r.ox,false,'no sideways scroll'); assert.match(r.txt,/עוד אין פעולות/);
+  let r=await read(); assert.ok(r.inWrap,'the simulator sits inside the page'); assert.equal(r.ox,false,'no sideways scroll'); assert.match(r.txt,/עוד אין פעולות/); assert.deepEqual(Object.keys(r.rows),[],'22.12: no before and after table before there is something to compare');
   const num=s=>+String(s).replace(/[^\d.-]/g,'');
   // a buy of 20 NVDA (the second-largest holding becomes the largest): the value stays, the cash falls, the top holding grows
   await pg.fill('#simSym','nvda'); await pg.fill('#simQty','20'); await pg.click('#simForm button[type=submit]'); await pg.waitForTimeout(300);
@@ -3765,7 +3765,7 @@ test('9.11 the control said short: a finding is its subject as a title and one s
     assert.ok(r.n>0&&r.titles===r.n,'every finding has its title line: '+JSON.stringify(r)); assert.equal(r.pills,0); assert.equal(r.legend,false); assert.deepEqual(r.long,[],'one short sentence each');
     // the to-do's buttons lead somewhere (an empty data-anav did nothing); the greeting's icon is the time of day, not an X
     const d=await pg.evaluate(()=>({empty:[...document.querySelectorAll('#desk [data-anav]')].filter(x=>!x.dataset.anav).length,all:document.querySelectorAll('#desk [data-anav]').length,tod:!!document.querySelector('#desk .dk-h .dk-tod'),x:!!document.querySelector('#desk .dk-h .ni-err')}));
-    assert.ok(d.all>0&&d.empty===0&&d.tod&&!d.x,JSON.stringify(d));
+    assert.ok(d.empty===0&&d.tod&&!d.x,JSON.stringify(d));   // 22.12: the month's deposit, whose button led to the plan, is no longer said here, so the list may hold no such button
     await pg.evaluate(()=>window.scrollTo(0,1800)); await pg.waitForTimeout(400);
     const s=await pg.evaluate(()=>{const p=document.querySelector('[data-pane="risk"]'), g=p.querySelector(':scope>.pgrows').getBoundingClientRect(), a=p.querySelector(':scope>.pgrows>.subtabs').getBoundingClientRect(), b=document.getElementById('riskNav').getBoundingClientRect(); return {a:a.bottom,b:b.top,at:a.top,g:g.top}});
     assert.ok(s.g>=-1&&s.g<12&&s.at<16&&s.b>=s.a-1,'the parts row under the screens row, not over it: '+JSON.stringify(s));
@@ -5526,6 +5526,7 @@ test('29.11 the heat map in "התיק שלי": a square for every security held,
   if(skip())return t.skip('no browser');
   for(const W of [1280,390]){const {ctx,pg}=await open(W);
     try{await tab(pg,'mine'); await pg.waitForSelector('#heatSec:not([hidden]) .ht',{timeout:12000});
+      assert.ok(await pg.evaluate(()=>document.getElementById('heatSec').getBoundingClientRect().top>document.getElementById('pfRows').getBoundingClientRect().top&&/[+−]?\d+\.\d% מהקנייה/.test(document.querySelector('#pfRows .ps-v').textContent)),'22.12: the list first and the map under it; a row says the gain against the purchase');
       const r=await pg.evaluate(()=>{const T=[...document.querySelectorAll('#heatMap .ht')].map(t=>{const b=t.getBoundingClientRect(); return {sym:t.dataset.sec||'',a:b.width*b.height,txt:t.innerText,bg:getComputedStyle(t).backgroundColor}}), box=document.getElementById('heatMap').getBoundingClientRect();
         return {T,area:box.width*box.height,ox:document.documentElement.scrollWidth>innerWidth+1}});
       const held=await pg.evaluate(()=>new Set(mAllNow().pos.filter(p=>p.val>0.5).map(p=>p.sym)).size).catch(()=>null);
