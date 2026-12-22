@@ -92,14 +92,14 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   app.disable('x-powered-by');
   app.set('trust proxy',1);
   // 8.11: the security headers on every answer (the plan's security review): HSTS in production, no sniffing, no framing,
-  // a strict referrer, no camera, microphone or location, and a content-security policy. The page is one file with
+  // a strict referrer, no camera or location (the microphone is the site's own alone, for the community's live voice room), and a content-security policy. The page is one file with
   // inline scripts and bundled libraries, so the policy runs in report-only mode first: the browsers send what an
   // enforced policy would have blocked to /api/csp-report, the security screen shows it, and CSP_ENFORCE=1 enforces it.
   const PROD=env.NODE_ENV==='production'||!!env.RAILWAY_ENVIRONMENT;
   const CSP="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; report-uri /api/csp-report";
   // 9.11: enforced or report-only by itself (server/csp.js), looked at once a minute
   let CSPM={mode:'report',at:0}; const cspMode=()=>{const t=Date.now(); if(t-CSPM.at>60e3){try{CSPM={mode:cspState(store,{env}).mode,at:t}}catch(e){CSPM.at=t}} return CSPM.mode};
-  app.use((req,res,next)=>{res.setHeader('x-content-type-options','nosniff'); res.setHeader('x-frame-options','DENY'); res.setHeader('referrer-policy','strict-origin-when-cross-origin'); res.setHeader('permissions-policy','camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+  app.use((req,res,next)=>{res.setHeader('x-content-type-options','nosniff'); res.setHeader('x-frame-options','DENY'); res.setHeader('referrer-policy','strict-origin-when-cross-origin'); res.setHeader('permissions-policy','camera=(), microphone=(self), geolocation=(), payment=(), usb=()');
     if(PROD)res.setHeader('strict-transport-security','max-age=15552000; includeSubDomains'); res.setHeader(cspMode()==='enforce'?'content-security-policy':'content-security-policy-report-only',CSP); next()});
   // 15.12 (the audit, P1-8): this address answers before the limiter of /api (a browser's report carries no header of ours), so it has its own: 20 a minute an address
   const CR=new Map();

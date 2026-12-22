@@ -5676,6 +5676,58 @@ html body .cmu-f label.cmu-ck{display:flex;flex-direction:row;justify-content:fl
 .cmu-nav button:not(#_#_){flex:1 0 auto;min-width:44px} .cmu-nav:not(#_#_){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;scroll-padding-inline:16px} .cmu-nav::-webkit-scrollbar{display:none} .cmu-me{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer} .cmu-me .cmu-av{width:40px;height:40px;font-size:17px}
 .cmu-me .cmu-av .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2} .cmu-h{margin:6px 0 0;font-size:18px} .cmu-in{font-size:15px;line-height:1.55;color:var(--ink2);margin:2px 0}
 .cmu-rms{list-style:none;margin:0;padding:0} .cmu-rm{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)} .cmu-rm:first-child{border-top:0}
+/* 22.12 (the owner's command, slides 8-12): the live voice room, in the site's own colours (the slides are its night mode). A person
+   is a round picture with the microphone's state on its corner; a ring says the microphone is open, a mint one that they are heard */
+.cmu:has(.lv){max-width:980px} .lv{display:flex;flex-direction:column;gap:14px;min-width:0;max-width:620px;width:100%;margin-inline:auto}
+.lv-live{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;background:var(--crit-c);color:#fff;font-size:12px;font-weight:700;letter-spacing:.04em;line-height:1.5;vertical-align:middle;direction:ltr}
+.lv-live::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff} html:not(.a11y-rm) .lv-live::before{animation:lvBlink 1.6s ease-in-out infinite} @keyframes lvBlink{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.lv-live::before{animation:none!important}}
+.lv-ln{display:block;margin-top:5px;font-size:13px;line-height:1.6;color:var(--ink2)}
+.lv-now{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:var(--accent-soft)} .lv-now p,.lv-lt{font-size:17px;overflow-wrap:anywhere} .lv-now small{color:var(--ink2);font-size:13.5px;line-height:1.5}
+.lv-top{display:flex;align-items:flex-start;gap:10px} .lv-top>div{flex:1;min-width:0} html body .lv-top h2:not(#_#_#_){font-size:24px!important;font-weight:700!important;line-height:1.25}
+#lvSub{display:flex;flex-direction:column;gap:2px;margin-top:4px} #lvSub b{font-size:16px;font-weight:600;overflow-wrap:anywhere} #lvSub small{color:var(--muted);font-size:13.5px}
+.lv-host{display:flex;flex-direction:row;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.lv-host>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px} .lv-host b{font-size:17px;overflow-wrap:anywhere} .lv-host small{color:var(--muted);font-size:13px}
+.lv-host .cmu-tag{display:inline-flex;align-items:center;gap:4px;vertical-align:middle} .lv-host .cmu-tag svg.ic{width:14px;height:14px}
+.lv-host .lv-tm{flex:none;align-items:flex-end} .lv-t{padding:4px 10px;border-radius:999px;background:var(--sunk);color:var(--ink);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;direction:ltr}
+.lv-on::before{content:"";display:inline-block;width:8px;height:8px;margin-inline-end:5px;border-radius:50%;background:var(--ok-c)}
+.lv-p{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center;list-style:none}
+.lv-p .cmu-av{width:56px;height:56px;font-size:23px;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--line)} .lv-p.on .cmu-av{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--v1)}
+.lv-p.spk .cmu-av{box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--mint),0 0 18px var(--mint)}
+.lv-p>i{position:absolute;top:36px;inset-inline-start:calc(50% + 12px);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--sunk);color:var(--ink2);box-shadow:0 0 0 2px var(--surface)} .lv-p>i svg.ic{width:14px;height:14px}
+.lv-p.on>i{background:var(--mint);color:#06201F} .lv-p.hand>i{background:var(--warn-c);color:#3A2400}
+.lv-p b{max-width:100%;margin-top:4px;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .lv-p small{max-width:100%;font-size:12px;line-height:1.35;color:var(--muted)} .lv-p.spk small{color:var(--mint-ink)} .lv-p.hand small{color:var(--warn)}
+.lv-row{display:flex;gap:4px;margin:0;padding:8px 2px;overflow-x:auto;scrollbar-width:none} .lv-row::-webkit-scrollbar{display:none} .lv-row .lv-p{flex:0 0 78px}
+/* שיחה: who is heard in the middle, the others around (slide 11) */
+.lv-stage{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:22px 6px;align-items:center;margin:0;padding:14px 0}
+.lv-stage .lv-p.big{grid-column:2;grid-row:1/span 2} .lv-p.big .cmu-av{width:136px;height:136px;font-size:54px;box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--line)} .lv-p.big.on .cmu-av{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--v1)}
+.lv-p.big.spk .cmu-av{box-shadow:0 0 0 3px var(--surface),0 0 0 7px var(--mint),0 0 38px var(--mint)} .lv-p.big>i{top:104px;inset-inline-start:calc(50% + 34px);width:32px;height:32px} .lv-p.big>i svg.ic{width:18px;height:18px}
+.lv-p.big b{margin-top:10px;font-size:21px} .lv-p.big small{font-size:14px}
+.lv-stage .lv-p:nth-child(2){grid-column:1;grid-row:1} .lv-stage .lv-p:nth-child(3){grid-column:3;grid-row:1} .lv-stage .lv-p:nth-child(4){grid-column:1;grid-row:2} .lv-stage .lv-p:nth-child(5){grid-column:3;grid-row:2}
+.lv-chh{display:flex;align-items:baseline;justify-content:space-between;gap:8px} .lv-chh small{color:var(--muted);font-size:13px}
+.lv-sec{display:flex;align-items:center;gap:10px} .lv-sec>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column} .lv-sec b{font-size:17px} .lv-sec small{color:var(--muted);font-size:13px} .lv-sec>.n{font-size:16px;font-weight:700}
+.lv-svg{display:block;width:100%;height:auto;max-height:340px} .lv-svg text{direction:ltr;font-size:10px;fill:var(--muted);font-family:inherit}
+.lv-topic{align-items:center;text-align:center;padding:28px 16px} .lv-topic small{color:var(--muted);font-size:13px} .lv-topic b{font-size:24px;line-height:1.3;overflow-wrap:anywhere}
+.lv-qs{list-style:none;margin:0;padding:0} .lv-qs li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)} .lv-qs li:first-child{border-top:0;padding-top:0} .lv-qs span{flex:1;min-width:0;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.lv-ask{display:none} .lv[data-kind="learn"] .lv-ask{display:flex;gap:6px} .lv-askr{display:flex;gap:8px} .lv-askr input{flex:1;min-width:0}
+.lv-pick{display:none} .lv[data-kind="chart"] .lv-pick,form[data-kind="chart"] .lv-pick{display:block} .lv-pick .cmu-hit{margin-top:6px}
+.lv-pl>summary{display:flex;align-items:center;min-height:44px;font-size:16px;font-weight:600;cursor:pointer} .lv-plu{list-style:none;margin:0;padding:0}
+.lv-plu li{display:flex;align-items:center;gap:10px;min-height:56px;border-top:1px solid var(--line)} .lv-plu li>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column} .lv-plu small{color:var(--muted);font-size:13px} .lv-plu .cmu-m{margin:0}
+.lv-dis{padding:10px 14px;border-radius:12px;background:var(--warn-bg);color:var(--warn);font-size:13.5px;line-height:1.55;text-align:center}
+.lv-ctl{position:sticky;bottom:12px;z-index:4;align-self:center;width:100%;max-width:588px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:24px;background:var(--surface);border:1px solid var(--line);box-shadow:0 10px 30px rgb(20 18 46 / .2)}
+@media (max-width:1199px){.lv-ctl{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+.lv-ctl>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:64px;min-height:56px;padding:4px 6px;border:0;border-radius:16px;background:none;color:var(--ink);font:inherit;font-size:13px;line-height:1.3;cursor:pointer}
+.lv-ctl>button>span{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--sunk);color:var(--ink)} .lv-ctl>button b{font-weight:600} .lv-ctl small{font-size:12px;color:var(--muted)}
+.lv-ctl .lv-mic>span{width:58px;height:58px;background:var(--grad);color:#fff} .lv-ctl .lv-mic.on>span{background:var(--mint);color:#06201F;box-shadow:0 0 0 5px color-mix(in srgb,var(--mint) 28%,transparent)} .lv-mic.on small{color:var(--mint-ink)}
+.lv-ctl .lv-mic svg.ic{width:26px;height:26px} .lv-hand[aria-pressed="true"]>span{background:var(--warn-c);color:#3A2400}
+.lv-ctl>.lv-exit{flex:1;flex-direction:row;gap:8px;min-height:52px;margin-inline-start:auto;padding:0 14px;border-radius:999px;background:var(--crit-c);color:#fff;font-size:16px} .lv-ctl>.lv-exit b{font-weight:700}
+.lv-ctl>.lv-un{flex-basis:100%;min-height:48px} .lv-ctl:has(.lv-un){flex-wrap:wrap}
+.lv-ctl>button:focus-visible,.lv-pl>summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* the computer: a ניתוח room has the chart in the middle and the people at its side */
+@media (min-width:900px){.lv[data-kind="chart"]{max-width:none} .lv[data-kind="chart"] #lvMain{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px;align-items:start}
+  .lv[data-kind="chart"] .lv-ch{grid-column:1;grid-row:1} .lv[data-kind="chart"] .lv-row{grid-column:2;grid-row:1;flex-direction:column;gap:2px;padding:12px;border-radius:16px;background:var(--surface);border:1px solid var(--line);overflow:visible}
+  .lv[data-kind="chart"] .lv-row .lv-p{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:center;min-height:56px;text-align:start} .lv[data-kind="chart"] .lv-row .cmu-av{grid-row:1/span 2;width:44px;height:44px;font-size:19px}
+  .lv[data-kind="chart"] .lv-row .lv-p>i{top:30px;inset-inline-start:28px} .lv[data-kind="chart"] .lv-row .lv-p b{margin:0;align-self:end} .lv[data-kind="chart"] .lv-row .lv-p small{align-self:start}}
 .cmu-rm>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px} .cmu-rm>div>b{font-size:16px} .cmu-rm>div>b .cmu-lk{font-weight:700;padding:0;min-height:0} .cmu-rm>div>span{color:var(--ink2);font-size:14.5px;line-height:1.45} .cmu-rm small{color:var(--muted);font-size:13px}
 .cmu-rm>.btn{flex:none} .cmu-rm .cmu-av .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2} .cmu-tag.up{background:color-mix(in srgb,var(--gain) 18%,transparent);color:var(--gain)}
 /* 21.12 (the owner's fix list): each switch sits at the side of its row, on the phone as on the computer */
@@ -23039,7 +23091,7 @@ async function cmuShow(focus){const el=$('cmuBox'); if(!el||!CMU)return; const n
   if(LOCAL){setH(el,'<h2 id="hCmu">קהילה</h2><p class="note">הקהילה פועלת רק באתר עצמו, אחרי כניסה לחשבון.</p>'); return}
   if(focus||CMU.vd!==CMU.v||!el.firstChild)setH(el,top()+'<p class="cmu-n c" role="status">טוען…</p>');
   CMU.vd=CMU.v; if(!db)return;   // on opening the site: drawn once the account is known
-  try{await Promise.all([!k||k==='mod'||CMU_SEC.includes(k)||Date.now()-CMU.meAt>60e3?cmuMe():0,loadSymDb()]); const h=await (CMU_V[k]||CMU_V[''])(arg); if(n!==CMU.n)return; setH(el,h); lgSoon(); {const nv=el.querySelector('.cmu-nav [aria-current]'), bar=nv&&nv.parentNode; if(bar&&bar.scrollWidth>bar.clientWidth){const r=nv.getBoundingClientRect(), b=bar.getBoundingClientRect(); bar.scrollLeft+=(r.left+r.width/2)-(b.left+b.width/2)}} if(CMU.d&&$('cmuNf'))cmuForm();
+  try{await Promise.all([!k||k==='mod'||CMU_SEC.includes(k)||Date.now()-CMU.meAt>60e3?cmuMe():0,loadSymDb()]); const h=await (CMU_V[k]||CMU_V[''])(arg); if(n!==CMU.n)return; setH(el,h); lgSoon(); {const nv=el.querySelector('.cmu-nav [aria-current]'), bar=nv&&nv.parentNode; if(bar&&bar.scrollWidth>bar.clientWidth){const r=nv.getBoundingClientRect(), b=bar.getBoundingClientRect(); bar.scrollLeft+=(r.left+r.width/2)-(b.left+b.width/2)}} if(CMU.d&&$('cmuNf'))cmuForm(); if(LVS)lvDraw();
     const f=focus&&$(k==='find'?'cmuFq':'hCmu'); if(f)f.focus({preventScroll:true})}
   catch(e){if(n===CMU.n)setH(el,top()+cmuEmpty(esc(e.message),'','<button type="button" class="btn" data-cmdo="again">לנסות שוב</button>'))}}
 const cmuTop=(sec='')=>`<header class="cmu-top"><div><h2 id="hCmu" tabindex="-1">קהילה</h2><p>תתי־קהילות וחדרים צדדיים</p></div>${CK_HD}<button type="button" class="cmu-ib${CMU.unread?' new':''}" data-cmgo="notes" aria-label="פעמון ההתראות${CMU.unread?`, ${CMU.unread} חדשות`:''}">${cmuI('bell')}</button><button type="button" class="cmu-me" data-cmgo="me" aria-label="${CMU.me?'הפרופיל שלי':'הצטרפות לקהילה'}">${CMU.me?cmuAv(CMU.me.handle):`<span class="cmu-av" aria-hidden="true">${cmuI('add')}</span>`}</button></header>
@@ -23136,15 +23188,16 @@ const CMU_V={
     return cmuTop('qs')+cmuGuess(G)+`<h3 class="cmu-h">שאלות פולימרקט</h3><p class="cmu-n">שאלות כן או לא, רק על מדדים ועל ניירות סחירים. שאלות נוצרות גם אוטומטית מהאחזקות שלך. קודם השאלות על מה שבתיק, ואז לפי מועד הסגירה.</p>`+(j.questions.map(cmuQCard).join('')||cmuEmpty('אין שאלות פתוחות כרגע',how+(j.waiting?'<p>המחירים לשאלות הראשונות בדרך. הן יופיעו בביקור הבא.</p>':''),j.held?'':`<p class="cmu-n">${j.waiting?'':'השאלות על המדדים ממתינות לסדרת המחירים. '}כדי לקבל שאלות על הניירות שלך: להוסיף מניה גדולה לתיק או למעקב.</p>`))+head},
   // ---- the rooms ----
   async rooms(){const j=await cmuApi('GET','rooms'), F=j.fixed||[], any=j.mine.length+j.invites.length+F.filter(r=>r.role&&r.role!=='invited').length;
-    const card=r=>{const inn=r.role&&r.role!=='invited'; return `<li class="cmu-rm"><span class="cmu-av s k${r.day%4+1}" aria-hidden="true">${esc([...r.name][0])}</span><div><b>${esc(r.name)}${r.live?' <span class="cmu-tag up">פעיל עכשיו</span>':''}</b><span>${esc(r.about)}</span>
-      <small>${nn(r.size)} חברים · מפגש שבועי: יום ${CMU_DAY[r.day]} ב-${nn(r.time)} · הבא: ${nn(dmy(r.next))}</small></div>${inn?`<button type="button" class="btn" data-cmgo="room:${r.id}">בחדר</button>`:`<button type="button" class="btn pri" data-cmdo="joinroom:${r.id}">הצטרף</button>`}</li>`};
-    const L=(t,R,b)=>R.length?`<section class="cmu-b"><h3>${t}</h3><ul class="cmu-ul bt">${R.map(r=>`<li${b?' class="rm"':''}><button type="button" data-cmgo="room:${r.id}"><span class="cmu-av s k${r.priv?2:1}" aria-hidden="true">${esc([...r.name][0])}</span><span><b>${esc(r.name)}</b><small>${cmuRoomSub(r)}</small></span></button>${b?b(r):''}</li>`).join('')}</ul></section>`:'';
+    const card=r=>{const inn=r.role&&r.role!=='invited'; return `<li class="cmu-rm"><span class="cmu-av s k${r.day%4+1}" aria-hidden="true">${esc([...r.name][0])}</span><div><b>${esc(r.name)}${r.live?' <span class="cmu-tag up">פעיל עכשיו</span>':''}</b><span>${esc(r.about)}</span>${lvLine(r)}
+      <small>${nn(r.size)} חברים · מפגש שבועי: יום ${CMU_DAY[r.day]} ב-${nn(r.time)} · הבא: ${nn(dmy(r.next))}</small></div>${inn?`<button type="button" class="btn${r.voice?' pri':''}" data-cmgo="${r.voice?'live':'room'}:${r.id}">${r.voice?'לחדר החי':'בחדר'}</button>`:`<button type="button" class="btn pri" data-cmdo="joinroom:${r.id}">הצטרף</button>`}</li>`};
+    const L=(t,R,b)=>R.length?`<section class="cmu-b"><h3>${t}</h3><ul class="cmu-ul bt">${R.map(r=>`<li${b?' class="rm"':''}><button type="button" data-cmgo="room:${r.id}"><span class="cmu-av s k${r.priv?2:1}" aria-hidden="true">${esc([...r.name][0])}</span><span><b>${esc(r.name)}</b><small>${cmuRoomSub(r)}</small>${lvLine(r)}</span></button>${b?b(r):''}</li>`).join('')}</ul></section>`:'';
     return cmuTop('rooms')+`<p class="cmu-in">חדרים לפי סגנון השקעה, לא לפי מניה: חדר לפי טיקר הופך מהר לחדר הרצה, חדר לפי סגנון בונה חברות. וגם בחדר פרטי, תזה ננעלת ונמדדת.</p>`
       +(any?'':`<p class="cmu-n l">עוד לא הצטרפת לחדר. אפשר להצטרף לאחד החדרים, או לפתוח חדר פרטי ראשון.</p>`)
       +`<section class="cmu-b"><ul class="cmu-rms">${F.map(card).join('')}<li class="cmu-rm"><span class="cmu-av s k2" aria-hidden="true">${cmuI('lock')}</span><div><b>החדר של החבר׳ה <span class="cmu-tag">פרטי · בהזמנה בלבד</span></b><span>קטן בכוונה, עד 20 עד 30 חברים, וככה הישיבות חברתיות.</span></div>${cmuGoB('newroom:1','פתיחת חדר פרטי')}</li>
         <li class="cmu-rm"><span class="cmu-av s k1" aria-hidden="true">${cmuI('add')}</span><div><b>פתיחת חדר פתוח</b></div>${cmuGoB('newroom:0','לפתוח')}</li></ul></section>`
       +L('הזמנות',j.invites,r=>`<button type="button" class="btn pri" data-cmdo="joinroom:${r.id}">להצטרף</button>`)+L('החדרים הפרטיים שלי',j.mine)+L('חדרים פתוחים של משתמשים',j.open,r=>`<button type="button" class="btn" data-cmdo="joinroom:${r.id}">להצטרף</button>`)
 },
+  async live(id){return lvView(id)},
   async newroom(pv){if(!CMU.me){CMU.after=CMU.v; return CMU_V.join()} const priv=pv==='1';
     // 21.12 (the owner's fix list): an open room is chosen from the existing rooms; a free name, words and style for a private room only
     const RS=priv?[]:((await cmuApi('GET','rooms').catch(()=>({}))).fixed||[]);
@@ -23153,10 +23206,11 @@ const CMU_V={
       <fieldset><legend>סגנון <span class="opt">(לא חובה)</span></legend>${cmuChips('סגנון',cmuOpt('style:',CMU_ST),'style:')}</fieldset>`
       :`<div><label for="cmuRn">איזה חדר</label><select id="cmuRn"><option value="">לבחור מהחדרים הקיימים</option>${RS.map(r=>`<option value="${esc(r.name)}">${esc(r.name)}</option>`).join('')}</select></div>`}
       <fieldset><legend>מפגש שבועי</legend><div class="cmu-two"><div><label for="cmuRd">יום</label><select id="cmuRd"><option value="">לבחור יום</option>${CMU_DAY.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select></div><div><label for="cmuRt">שעה</label><input type="time" id="cmuRt"></div></div></fieldset>
+      <fieldset><legend>סוג החדר במפגש חי</legend><div class="chips" role="group" aria-label="סוג החדר">${lvKinds('talk')}</div><p class="cmu-n">שיחה: ${LV_KD.talk} ניתוח: ${LV_KD.chart} לימוד: ${LV_KD.learn} מנהל החדר יכול להחליף תצוגה גם בתוך המפגש.</p></fieldset>
       <p class="cmu-n">${priv?'חדר פרטי: בהזמנה בלבד, עד 30 חברים כולל המוזמנים. רק מי שפתח את החדר מזמין אליו.':'חדר פתוח: כל חבר בקהילה יכול להצטרף. מה שנכתב בו נראה לחברי החדר בלבד.'} אפשר לפתוח חדר אחד בשבוע.</p><p class="cmu-err" role="alert"></p><button type="submit" class="btn pri w">לפתוח את החדר</button></form>`},
   async room(id){const j=await cmuApi('GET','room?id='+encodeURIComponent(id)), r=j.room, inn=r.role&&r.role!=='invited', own=r.role==='owner';
     const sum=j.posts.find(p=>p.kind==='update'&&p.by.handle===r.owner&&Date.now()-Date.parse(p.at)<8*864e5);
-    return cmuBar(esc(r.name))+`<section class="cmu-b"><p class="cmu-n l">${cmuRoomSub(r)}</p>${r.about?`<p class="cmu-tx">${esc(r.about)}</p>`:''}
+    return cmuBar(esc(r.name))+`<section class="cmu-b"><p class="cmu-n l">${cmuRoomSub(r)}</p>${r.about?`<p class="cmu-tx">${esc(r.about)}</p>`:''}${lvRoom(r)}
       ${inn?`<p class="cmu-n">חברים: ${j.members.map(cmuNm).join(', ')}</p>`:''}
       <div class="cmu-br">${inn?`<button type="button" class="btn pri" data-cmdo="roomnew:${r.id}">לכתוב תזה בחדר</button>`:`<button type="button" class="btn pri" data-cmdo="joinroom:${r.id}">להצטרף</button>`}${inn&&!own?`<button type="button" class="btn" data-cmdo="leaveroom:${r.id}">לעזוב</button>`:''}${own?`<button type="button" class="btn danger" data-cmdo="closeroom:${r.id}">לסגור את החדר</button>`:''}</div>
       ${own?`<form class="cmu-f" id="cmuSf" data-room="${r.id}"><fieldset><legend>המפגש השבועי (רק את/ה משנה)</legend><div class="cmu-two"><div><label for="cmuSd">יום</label><select id="cmuSd">${CMU_DAY.map((d,i)=>`<option value="${i}"${i===r.day?' selected':''}>${d}</option>`).join('')}</select></div><div><label for="cmuSt">שעה</label><input type="time" id="cmuSt" value="${esc(r.time)}"></div></div></fieldset><p class="cmu-err" role="alert"></p><button type="submit" class="btn">לשמור את המפגש</button></form>`:''}
@@ -23288,6 +23342,7 @@ document.addEventListener('input',ev=>{const t=ev.target, d=CMU.d;
   if(t.id==='cmuNt'&&d)d.title=t.value; else if(t.id==='cmuNb'&&d)d.body=t.value;
   else if(t.type==='range'&&t.closest('#cmuBox')){t.dataset.set='1'; const o=$(t.id+'o'); if(o)o.textContent=nn(t.value+'%'); if(t.id==='cmuNc'&&d)d.conf=t.value}
   else if(t.id==='cmuNs'){const h=cmuHits(t.value,'cmset','d.sym:'), u=$('cmuNr'); u.hidden=!h; setH(u,h); lgSoon()}
+  else if(t.id==='lvSq'){const h=cmuHits(t.value.trim(),'lvsym',''), u=$('lvSr'); u.hidden=!h; setH(u,h); lgSoon()}
   else if(t.id==='cmuFq'){clearTimeout(CMU.ft); CMU.ft=setTimeout(()=>cmuSearch(t.value.trim()),250)}});
 // 21.12 (the corrected command, screen 7): the digest's hour (the community's own), the quiet hours (the site's, the same as in the
 // settings of the alerts) and the offer to accompany a beginner: each saved at once
@@ -23296,16 +23351,18 @@ document.addEventListener('change',async ev=>{const t=ev.target; if(!t.dataset)r
   if(t.dataset.cmqn||t.dataset.cmmentor){t.disabled=true; try{if(t.dataset.cmqn)await cmuApi('PUT','prefs',{[t.dataset.cmqn]:+t.value}); else{await cmuApi('PUT','me',{mentor:t.checked?'offer':''}); await cmuMe()} rtSay('נשמר')}catch(e){if(t.dataset.cmmentor)t.checked=!t.checked; rtSay(e.message)} finally{t.disabled=false} return}
   if(!t.dataset.cmquiet)return; t.disabled=true;
   try{await cmuApi('PUT','prefs',{[t.dataset.cmquiet]:t.checked}); rtSay('נשמר')}catch(e){t.checked=!t.checked; rtSay(e.message)} finally{t.disabled=false}});
-document.addEventListener('submit',async ev=>{const f=ev.target; if(!['cmuNf','cmuJf','cmuCf','cmuRf','cmuDf','cmuXf','cmuIf','cmuAf','cmuKf','cmuSf'].includes(f.id)&&!(f.classList&&(f.classList.contains('cmu-qv')||f.classList.contains('cmu-ka'))))return; ev.preventDefault(); const b=f.querySelector('[type="submit"]'), er=f.querySelector('.cmu-err'); if(b.disabled)return; b.disabled=true; er.textContent='';
+document.addEventListener('submit',async ev=>{const f=ev.target; if(!['cmuNf','cmuJf','cmuCf','cmuRf','cmuDf','cmuXf','cmuIf','cmuAf','cmuKf','cmuSf','lvSf','lvQf'].includes(f.id)&&!(f.classList&&(f.classList.contains('cmu-qv')||f.classList.contains('cmu-ka'))))return; ev.preventDefault(); const b=f.querySelector('[type="submit"]'), er=f.querySelector('.cmu-err'); if(b.disabled)return; b.disabled=true; er.textContent='';
   try{
     if(f.id==='cmuJf'){const st=f.querySelector('[aria-pressed="true"]'), was=!!CMU.me; await cmuApi('PUT','me',{bio:$('cmuJb').value,style:st?st.dataset.cmset.slice(6):'',...(was?{dna:!!($('cmuJd2')&&$('cmuJd2').checked)}:{handle:$('cmuJh').value,agree:$('cmuJa').checked})}); await cmuMe(); rtSay(was?'הפרופיל נשמר':'הצטרפת לקהילה'); if(was)cmuBack(); else cmuGo(CMU.after)}
     else if(f.id==='cmuNf'){const d=CMU.d; if(d.kind==='thesis'&&!d.conf)throw new Error('צריך לבחור רמת ביטחון.');
       const j=await cmuApi('POST','post',{kind:d.kind,title:d.title,body:d.body,sym:d.sym||null,name:d.name,sent:d.sent,hz:+d.hz,holds:d.holds===''?null:d.holds==='1',conf:d.kind==='thesis'?+d.conf:null,room:d.room||null}); CMU.d=null; rtSay(j.post.status==='wait'?'הפוסט נשלח וממתין לאישור':j.post.kind==='thesis'?'התזה פורסמה והמחיר ננעל':'הפוסט פורסם'); cmuGo('post:'+j.post.id)}
+    else if(f.id==='lvSf'){const k=f.dataset.kind, s=k==='chart'?f.dataset.sym:''; await cmuApi('POST','live/start',{id:f.dataset.room,topic:$('lvSt').value,kind:k,sym:s||null,name:s?cmuHe(s)||'':''}); await lvJoin(f.dataset.room)}
+    else if(f.id==='lvQf'){await lvPost('ask',{text:$('lvQt').value}); $('lvQt').value=''; rtSay('השאלה נשלחה לחדר')}
     else if(f.id==='cmuSf'){if(!$('cmuSt').value)throw new Error('צריך לבחור שעה.'); await cmuApi('POST','room/slot',{id:f.dataset.room,day:+$('cmuSd').value,time:$('cmuSt').value}); rtSay('המפגש נשמר'); await cmuShow()}
     else if(f.id==='cmuKf'){const t=$('cmuKt').value.trim(); if(t.length<10)throw new Error('כדאי לכתוב שאלה של משפט אחד לפחות.'); const j=await cmuApi('POST','clinic',{text:t,mix:$('cmuKm')&&$('cmuKm').checked?cmuMix():null}); rtSay(j.case.status==='wait'?'השאלה נשלחה וממתינה לאישור':'השאלה נשלחה למרפאה'); await cmuShow()}
     else if(f.classList.contains('cmu-ka')){const ta=f.querySelector('textarea'); if(ta.value.trim().length<10)throw new Error('התשובה קצרה מדי.'); await cmuApi('POST','clinic/answer',{id:f.dataset.case,text:ta.value}); rtSay('התשובה נשלחה'); await cmuShow()}
     else if(f.id==='cmuXf'){if($('cmuXt').value.trim().length<10)throw new Error('כדי לסגור צריך לכתוב מה למדת (10 תווים לפחות).'); if(!confirm('לסגור את התזה? מה שכתבת לא יהיה ניתן לעריכה.'))return; await cmuApi('POST','close',{id:f.dataset.post,learned:$('cmuXt').value}); rtSay('התזה נסגרה'); await cmuShow()}
-    else if(f.id==='cmuRf'){const st=f.querySelector('[aria-pressed="true"]'), j=await cmuApi('POST','room',{name:$('cmuRn').value,about:$('cmuRa')?$('cmuRa').value:'',style:st?st.dataset.cmset.slice(6):'',priv:f.dataset.priv==='1',day:$('cmuRd').value===''?null:+$('cmuRd').value,time:$('cmuRt').value}); rtSay('החדר נפתח'); cmuGo('room:'+j.room.id)}
+    else if(f.id==='cmuRf'){const st=f.querySelector('[data-cmset^="style:"][aria-pressed="true"]'), kd=f.querySelector('[data-lv^="pick:"][aria-pressed="true"]'), j=await cmuApi('POST','room',{kind:kd?kd.dataset.lv.slice(5):'talk',name:$('cmuRn').value,about:$('cmuRa')?$('cmuRa').value:'',style:st?st.dataset.cmset.slice(6):'',priv:f.dataset.priv==='1',day:$('cmuRd').value===''?null:+$('cmuRd').value,time:$('cmuRt').value}); rtSay('החדר נפתח'); cmuGo('room:'+j.room.id)}
     else if(f.id==='cmuAf'){const off=ev.submitter&&ev.submitter.dataset.off; await cmuApi('POST','mod',{act:'advisor',target:$('cmuAh').value.trim(),license:$('cmuAl').value,on:!off}); rtSay(off?'התג הוסר':'סומן כיועץ מורשה'); $('cmuAh').value=$('cmuAl').value=''}
     else if(f.id==='cmuIf'){await cmuApi('POST','room/invite',{id:f.dataset.room,h:$('cmuIh').value.trim()}); rtSay('ההזמנה נשלחה'); $('cmuIh').value=''}
     else if(f.id==='cmuDf'){await cmuApi('POST','dm',{h:f.dataset.h,text:$('cmuDt').value}); await cmuShow(); const x=$('cmuDt'); if(x)x.focus({preventScroll:true})}
@@ -23353,6 +23410,140 @@ document.addEventListener('click',ev=>{const t=ev.target, B=s=>t.closest(s); if(
     else{CMU[k]=v; cmuRe(`#cmuFlt [data-cmset="${set}"]`)}}});
 document.addEventListener('keydown',ev=>{const t=ev.target; if(!t.closest)return; const d=ev.key==='Escape'&&t.closest('#cmuBox .cmu-m[open]'); if(d){d.open=false; d.querySelector('summary').focus()}
   if(t.dataset.cmtab&&/^Arrow(Left|Right)$/.test(ev.key)){ev.preventDefault(); const i=CMU_T.findIndex(x=>x[0]===t.dataset.cmtab); $('cmuT_'+CMU_T[(i+(ev.key==='ArrowLeft'?1:2))%3][0]).click()}});
+
+// ---- 22.12 (the owner's command, slides 8-12): the live voice room of a community room. The voice goes from browser to browser
+// (WebRTC, each one to every other); the server only keeps who is in the room and passes the connection messages. Nothing is
+// recorded and nothing is transcribed. One comes in as a listener; the microphone is asked for on the first press of "דבר" ----
+Object.assign(CMU_I,{mic:'M12 3.5a3 3 0 0 0-3 3V11a3 3 0 0 0 6 0V6.5a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21',micoff:'M12 3.5a3 3 0 0 0-3 3V11a3 3 0 0 0 6 0V6.5a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M4 4l16 16',
+  hand:'M8.5 12V5.6a1.4 1.4 0 0 1 2.8 0V11M11.3 10.5V4.4a1.4 1.4 0 0 1 2.8 0v6.1M14.1 11V5.9a1.4 1.4 0 0 1 2.8 0V14M8.5 12.5l-1.7-1.9a1.4 1.4 0 0 0-2.2 1.7l3.1 5.3A6 6 0 0 0 12.9 21h.6a5.4 5.4 0 0 0 5.4-5.4V9.4a1.4 1.4 0 0 0-2-1.3',
+  hang:'M3.5 14.5c5-5.3 12-5.3 17 0l-2.2 2.7-3.6-1.6V13a8 8 0 0 0-5.4 0v2.6l-3.6 1.6z',crown:'M4 18.5h16M4.5 15.5l-1-8 5 3.5L12 5.5l3.5 5.5 5-3.5-1 8z'});
+var LVS=null;   // the meeting one is in: its room, one's place (sid), the last state from the server, and a connection per person
+const LV_K={talk:'שיחה',chart:'ניתוח',learn:'לימוד'}, LV_KD={talk:'המשתתפים במרכז, בלי גרף.',chart:'גרף משותף במרכז, המשתתפים בצד.',learn:'הנושא והשאלות במרכז.'}, LV_RNG={'1w':['שבוע',7],'1m':['חודש',31],'3m':['3 חודשים',92],'1y':['שנה',366]},
+  LV_DIS='<p class="lv-dis"><b>לא ייעוץ השקעות. דעה אישית בלבד.</b> בלי הקלטה ובלי תמלול: מה שנאמר בחדר לא נשמר.</p>', LV_ICE=[{urls:'stun:stun.l.google.com:19302'}];
+const lvPost=(p,b)=>cmuApi('POST','live/'+p,{id:LVS.id,sid:LVS.sid,...b});
+const lvHm=iso=>{const d=new Date(iso), p=n=>String(n).padStart(2,'0'); return p(d.getHours())+':'+p(d.getMinutes())};
+const lvClock=at=>{const s=Math.max(0,Math.floor((Date.now()-Date.parse(at))/1000)), p=n=>String(n).padStart(2,'0'); return p(Math.floor(s/3600))+':'+p(Math.floor(s/60)%60)+':'+p(s%60)};
+const lvN=n=>n===1?'משתתף אחד':nn(n)+' משתתפים';
+const lvKinds=cur=>Object.entries(LV_K).map(([k,l])=>`<button type="button" class="chip" data-lv="pick:${k}" aria-pressed="${k===cur}">${l}</button>`).join('');
+// a room's line in the lists, and its block in the room's own page: the topic, since when, who manages, how many are in
+const lvLine=r=>r.voice?`<span class="lv-ln"><span class="lv-live">LIVE</span> ${esc(r.voice.topic)} · ${LV_K[r.voice.kind]} · משעה ${nn(lvHm(r.voice.at))} · מנהל: ${cmuNm(r.voice.host)} · ${lvN(r.voice.n)}</span>`:'';
+const lvCan=r=>r.role&&r.role!=='invited'&&(r.sys||r.role==='owner'||CMU.mod);
+const lvRoom=r=>{const v=r.voice, inn=r.role&&r.role!=='invited';
+  return v?`<div class="lv-now"><p><span class="lv-live">LIVE</span> <b>${esc(v.topic)}</b></p><small>${LV_K[v.kind]} · התחיל ב-${nn(lvHm(v.at))} · מנהל החדר: ${cmuNm(v.host)} · ${lvN(v.n)}</small>${inn?`<button type="button" class="btn pri w" data-cmgo="live:${r.id}">להיכנס לחדר החי</button>`:''}</div>`
+    :lvCan(r)?`<div class="lv-now"><button type="button" class="btn w" data-cmgo="live:${r.id}">לפתוח מפגש קולי חי</button><small>לחברי החדר בלבד. בלי הקלטה ובלי תמלול.</small></div>`:''};
+
+// ---- the connections: the one whose nickname sorts first calls the other, so two never call each other at once ----
+function lvSend(to,d){const S=LVS; if(!S)return; (S.out[to]=S.out[to]||[]).push(d); if(S.ft)return;
+  S.ft=setTimeout(()=>{S.ft=0; const O=S.out; S.out={}; if(LVS===S)for(const h in O)lvPost('signal',{to:h,data:O[h]}).catch(()=>{})},120)}
+function lvDrop(P){try{P.pc.onconnectionstatechange=null; P.pc.close()}catch(e){} try{P.au.srcObject=null}catch(e){}}
+async function lvOffer(P,again){try{if(again)P.pc.restartIce(); await P.pc.setLocalDescription(); lvSend(P.h,{sdp:P.pc.localDescription})}catch(e){}}
+function lvHear(P,tr){const S=LVS; P.rx=tr.receiver; if(P.au.srcObject)return; P.au.srcObject=new MediaStream([tr.receiver.track]); const y=P.au.play(); if(y&&y.catch)y.catch(()=>{if(LVS===S){S.locked=true; lvDraw()}})}
+function lvPeer(h,k){const S=LVS, pc=new RTCPeerConnection({iceServers:LV_ICE}), au=new Audio(), P={h,k,pc,au,q:[],rx:null,lv:0,e0:0,d0:0,lead:S.st.me.h<h}; au.autoplay=true; au.playsInline=true; S.pcs.set(h,P);
+  pc.onicecandidate=e=>{if(e.candidate)lvSend(h,{c:e.candidate})};
+  pc.onconnectionstatechange=()=>{if(LVS!==S||S.pcs.get(h)!==P)return; if(pc.connectionState==='failed'){if(P.lead)lvOffer(P,true); else lvSend(h,{re:1})} lvDraw()};
+  if(P.lead){const tr=pc.addTransceiver('audio',{direction:'sendrecv'}); lvHear(P,tr); if(S.track)tr.sender.replaceTrack(S.track).catch(()=>{}); lvOffer(P)}
+  return P}
+async function lvSig(from,d){const S=LVS; if(!S||!d)return; const who=S.st.people.find(p=>p.h===from); if(!who||who.blocked)return; const P=S.pcs.get(from)||lvPeer(from,who.k), pc=P.pc;
+  if(d.sdp){await pc.setRemoteDescription(d.sdp);
+    if(d.sdp.type==='offer'){const tr=pc.getTransceivers()[0]; if(tr){tr.direction='sendrecv'; lvHear(P,tr); if(S.track)await tr.sender.replaceTrack(S.track)} await pc.setLocalDescription(); lvSend(from,{sdp:pc.localDescription})}
+    for(const c of P.q.splice(0))await pc.addIceCandidate(c).catch(()=>{})}
+  else if(d.c){if(pc.remoteDescription)await pc.addIceCandidate(d.c).catch(()=>{}); else P.q.push(d.c)}
+  else if(d.re&&P.lead)lvOffer(P,true)}
+// the people of the last state against the connections in hand: who left or came in again (a new mark) is dropped, who is new is called
+function lvSync(){const S=LVS, me=S.st.me.h, W=new Map(S.st.people.filter(p=>p.h!==me&&!p.blocked).map(p=>[p.h,p.k]));
+  for(const [h,P] of [...S.pcs])if(W.get(h)!==P.k){lvDrop(P); S.pcs.delete(h)}
+  for(const [h,k] of W)if(!S.pcs.has(h)&&me<h)lvPeer(h,k)}
+function lvTake(S,live,sig){S.st=live; lvSync(); for(const m of sig||[])S.chain=S.chain.then(()=>LVS===S?lvSig(m.from,m.d):0).catch(()=>{}); lvDraw()}
+const lvIn=S=>cmuApi('POST','live/join',{id:S.id,sid:S.sid,k:S.k}).then(j=>{S.sid=j.live.me.sid; return j.live});
+async function lvLoop(S){let fail=0;
+  while(LVS===S){let r,j; try{r=await fetch(`/api/community/live/poll?id=${S.id}&sid=${S.sid}&v=${S.st.v}`,{credentials:'same-origin',headers:{'x-tc':'1'},signal:S.ac.signal}); j=await r.json()}
+    catch(e){if(LVS!==S)return; if(++fail>30){lvOver(S,'החיבור לאתר אבד, ויצאת מהחדר החי.'); return} await new Promise(y=>setTimeout(y,1500)); continue}
+    if(LVS!==S)return; fail=0; if(r.ok){lvTake(S,j.live,j.sig); continue}
+    const c=j.error&&j.error.code;
+    // the server started again (a new version went up) and forgot who was in: coming in again keeps the connections that are open
+    if(c==='gone'){try{const L=await lvIn(S); if(LVS!==S)return; if(!S.muted||S.hand)lvPost('set',{muted:S.muted,hand:S.hand}).catch(()=>{}); lvTake(S,L); continue}catch(e){lvOver(S,e.message); return}}
+    lvOver(S,c==='replaced'?'נכנסת לחדר החי ממכשיר או מלשונית אחרת.':c==='ended'?'המפגש החי הסתיים.':(j.error&&j.error.message)||'יצאת מהחדר החי.'); return}}
+async function lvJoin(id){if(LVS)await lvLeave(); const S={id,sid:'',k:Math.random().toString(36).slice(2,10),st:null,pcs:new Map(),track:null,muted:true,hand:false,out:{},ft:0,spk:{},last:'',cl:{},locked:false,chain:Promise.resolve(),ac:new AbortController(),tick:0};
+  S.st=await lvIn(S); LVS=S; S.tick=setInterval(lvTick,500); lvSync(); lvLoop(S); await cmuShow(true)}
+// leaving: the connections close, the microphone is released, and the server is told (also when the page itself is closed)
+async function lvLeave(silent){const S=LVS; if(!S)return; LVS=null; clearInterval(S.tick); clearTimeout(S.ft); S.ac.abort(); for(const P of S.pcs.values())lvDrop(P); S.pcs.clear(); if(S.track)try{S.track.stop()}catch(e){}
+  if(!silent)try{await fetch('/api/community/live/leave',{method:'POST',keepalive:true,credentials:'same-origin',headers:{'x-tc':'1','content-type':'application/json'},body:JSON.stringify({id:S.id,sid:S.sid})})}catch(e){}}
+function lvOver(S,msg){if(LVS!==S)return; lvLeave(true); rtSay(msg); if(CMU.v==='live:'+S.id)cmuGo('room:'+S.id)}
+window.addEventListener('pagehide',()=>{lvLeave()});
+async function lvMic(){const S=LVS;
+  if(!S.track){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){rtSay('הדפדפן הזה לא נותן גישה למיקרופון.'); return} let ms;
+    try{ms=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){rtSay(e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'אין הרשאה למיקרופון. אפשר לאשר אותה בהגדרות הדפדפן ולנסות שוב.':'לא נמצא מיקרופון במכשיר.'); return}
+    if(LVS!==S){ms.getTracks().forEach(t=>t.stop()); return} S.track=ms.getAudioTracks()[0]; S.track.enabled=false;
+    for(const P of S.pcs.values()){const tr=P.pc.getTransceivers()[0]; if(tr)tr.sender.replaceTrack(S.track).catch(()=>{})}}
+  S.muted=!S.muted; S.track.enabled=!S.muted; if(!S.muted)S.hand=false; lvDraw(); rtSay(S.muted?'המיקרופון הושתק':'המיקרופון פעיל'); await lvPost('set',{muted:S.muted,hand:S.hand})}
+// twice a second: who is heard now (by the level of what arrives from each), the clock, and leaving when the screen was left
+function lvTick(){const S=LVS; if(!S)return; if(document.body.dataset.page!=='community'||CMU.v!=='live:'+S.id){lvLeave(); return}
+  let top='', mx=.015; for(const P of S.pcs.values()){let l=P.lv; if(P.rx)P.rx.getStats().then(R=>R.forEach(r=>{if(r.type!=='inbound-rtp')return; const e=r.totalAudioEnergy||0, d=r.totalSamplesDuration||0; P.lv=d>P.d0?Math.sqrt(Math.max(0,e-P.e0)/(d-P.d0)):0; P.e0=e; P.d0=d})).catch(()=>{}); const w=S.st.people.find(p=>p.h===P.h); if(!w||w.muted)l=0; S.spk[P.h]=l>.015; if(l>mx){mx=l; top=P.h}}
+  for(const e of document.querySelectorAll('#lvBox [data-lvp]'))e.classList.toggle('spk',!!S.spk[e.dataset.lvp]);
+  const t=$('lvT'); if(t)t.textContent=lvClock(S.st.at); if(top&&top!==S.last){S.last=top; if(S.st.kind==='talk')lvDraw()}}
+
+// ---- the screen ----
+const lvDoes=p=>{const P=LVS.pcs.get(p.h), cs=P&&P.pc.connectionState; return p.blocked?'חסום':cs==='failed'?'אין חיבור קולי':P&&cs!=='connected'?'מתחבר…':p.hand?'רוצה לדבר':p.muted?'מאזין':'מיקרופון פתוח'};
+const lvTile=(p,big)=>`<li class="lv-p${big?' big':''}${p.hand?' hand':p.muted?'':' on'}" data-lvp="${esc(p.h)}">${cmuAv(p.h)}<i aria-hidden="true">${cmuI(p.hand?'hand':p.muted?'micoff':'mic')}</i><b>${cmuNm(p.h)}</b><small>${p.host?'מנהל החדר · ':''}${lvDoes(p)}</small></li>`;
+function lvSvg(D,c){const w=340, h=150, lo=Math.min(...c), hi=Math.max(...c), n=c.length-1, X=i=>+(i/n*(w-8)+4).toFixed(1), Y=v=>+(h-24-(hi>lo?(v-lo)/(hi-lo):.5)*(h-36)).toFixed(1), up=c[n]>=c[0], col=`var(--${up?'gain':'loss'})`, L=c.map((v,i)=>X(i)+' '+Y(v)).join('L');
+  return `<svg class="lv-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="המחיר מ-${dmy(D[0])} עד ${dmy(D[n])} ${up?'עלה':'ירד'} ב-${Math.abs((c[n]/c[0]-1)*100).toFixed(1)}%"><path d="M${L}L${X(n)} ${h-20}L4 ${h-20}Z" fill="${col}" opacity=".14"/><path d="M${L}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/><circle cx="${X(n)}" cy="${Y(c[n])}" r="4" fill="${col}"/>${[0,Math.round(n/2),n].map((i,j)=>`<text x="${X(i)}" y="${h-5}" text-anchor="${['start','middle','end'][j]}">${dmy(D[i])}</text>`).join('')}</svg>`}
+function lvChart(){const S=LVS, st=S.st, k=st.sym, boss=st.me.host;
+  if(!k)return `<section class="cmu-b lv-ch"><h3>גרף משותף</h3><p class="cmu-n l">${boss?'עוד לא נבחר נייר. בוחרים אותו ב״ניהול החדר״ למטה, והגרף שלו מוצג לכל החדר.':'מנהל החדר עוד לא בחר נייר לגרף.'}</p></section>`;
+  const d=CLOSES[k]; if(!d&&!S.cl[k]){S.cl[k]=1; loadCloses(k).catch(()=>{}).then(()=>{S.cl[k]=2; if(LVS===S)lvDraw()})}
+  const A=d&&d.d&&d.c?d.d.map((x,i)=>[x,+d.c[i]]).filter(x=>x[1]>0):[], from=A.length?Date.parse(A[A.length-1][0])-LV_RNG[st.rng][1]*864e5:0, B=A.filter(x=>Date.parse(x[0])>=from), c=B.map(x=>x[1]), chg=c.length>1?(c[c.length-1]/c[0]-1)*100:null;
+  return `<section class="cmu-b lv-ch"><div class="lv-chh"><h3>גרף משותף</h3><small>מוצג על ידי ${cmuNm(st.host)}</small></div>
+    <div class="lv-sec">${logoHtml(k,'',null)}<span><b>${cmuSym(k,st.name)}</b><small>${esc(cmuSub(k,st.name))}</small></span>${chg==null?'':`<span class="${cmuTone(chg)} n">${chg>=0?'▲':'▼'} ${spct(chg)}</span>`}</div>
+    <div class="chips" role="group" aria-label="טווח הגרף">${Object.entries(LV_RNG).map(([r,[l]])=>`<button type="button" class="chip" id="lvR_${r}" data-lv="rng:${r}" aria-pressed="${st.rng===r}"${boss?'':' disabled'}>${l}</button>`).join('')}</div>
+    ${c.length>2?lvSvg(B.map(x=>x[0]),c):`<p class="cmu-n c" role="status">${d||S.cl[k]===2?'אין נתוני מחיר לנייר הזה.':'טוען את הגרף…'}</p>`}<p class="cmu-n">${boss?'':'מנהל החדר בוחר את הנייר ואת הטווח. '}לפי מחירי הסגירה האחרונים. לא המלצה.</p></section>`}
+function lvMain(){const S=LVS, st=S.st, L=st.people, row=`<ul class="lv-row" aria-label="משתתפים בחדר">${L.slice(0,8).map(p=>lvTile(p)).join('')}${L.length>8?`<li class="lv-p"><span class="cmu-av" aria-hidden="true">+${L.length-8}</span><b>נוספים</b></li>`:''}</ul>`;
+  if(st.kind==='chart')return row+lvChart();
+  if(st.kind==='learn')return row+`<section class="cmu-b lv-topic"><small>הנושא</small><b>${esc(st.topic)}</b></section><section class="cmu-b"><h3>שאלות</h3>${st.qs.length?`<ul class="lv-qs">${st.qs.map(q=>`<li><span><b>${cmuNm(q.by)}</b> ${esc(q.text)}</span>${st.me.host||q.mine?`<button type="button" class="btn" id="lvQ_${q.id}" data-lv="answered:${q.id}">${st.me.host?'נענתה':'להסיר'}</button>`:''}</li>`).join('')}</ul>`:'<p class="cmu-n l">עוד אין שאלות. אפשר לכתוב שאלה למטה, או להרים יד ולשאול בקול.</p>'}</section>`;
+  const c=L.find(p=>p.h===S.last&&!p.muted)||L.find(p=>p.host)||L[0]; return `<ul class="lv-stage" aria-label="משתתפים בחדר">${lvTile(c,true)}${L.filter(p=>p!==c).map(p=>lvTile(p)).join('')}</ul>`}
+function lvShell(){const st=LVS.st;
+  return `<div class="lv" id="lvBox" data-kind="${st.kind}"><header class="lv-top"><button type="button" class="cmu-ib" id="lvBk" data-lv="leave" aria-label="יציאה מהחדר">${cmuI('back')}</button><div><h2 id="hCmu" tabindex="-1">מפגש חדר חי <span class="lv-live">LIVE</span></h2><p id="lvSub"></p></div></header>
+    <section class="lv-host" id="lvHc" aria-label="מנהל החדר"></section><div id="lvMain"></div>
+    <form class="cmu-f lv-ask" id="lvQf"><label for="lvQt">שאלה לחדר</label><div class="lv-askr"><input type="text" id="lvQt" maxlength="200" autocomplete="off"><button type="submit" class="btn pri">לשלוח</button></div><p class="cmu-err" role="alert"></p></form>
+    <details class="cmu-b lv-pl"><summary><span id="lvPs"></span></summary><ul class="lv-plu" id="lvPu"></ul></details>
+    ${st.me.host?`<details class="cmu-b lv-pl cmu-f" open><summary>ניהול החדר</summary><fieldset><legend>מה מוצג בחדר</legend><div class="chips" role="group" aria-label="סוג התצוגה">${Object.entries(LV_K).map(([k,l])=>`<button type="button" class="chip" id="lvK_${k}" data-lv="kind:${k}" aria-pressed="${k===st.kind}">${l}</button>`).join('')}</div><p class="cmu-n" id="lvKd"></p></fieldset>
+      <div class="lv-pick"><label for="lvSq">נייר לגרף המשותף</label><input type="search" id="lvSq" autocomplete="off" placeholder="שם או סימול"><ul class="cmu-hit" id="lvSr" hidden></ul></div>
+      <button type="button" class="btn danger w" id="lvEnd" data-lv="end">לסיים את המפגש לכולם</button></details>`:''}
+    ${LV_DIS}<div class="lv-ctl" id="lvCtl" role="group" aria-label="פעולות בחדר"></div></div>`}
+// the parts that change are drawn each on its own, so what is being typed (a question, the search of a security) stays
+function lvDraw(){const S=LVS, box=$('lvBox'); if(!S||!box||!S.st.me)return; const st=S.st, L=st.people, hp=L.find(p=>p.host), a=document.activeElement, fid=a&&box.contains(a)?a.id:''; box.dataset.kind=st.kind;
+  setH($('lvSub'),`<b>${esc(st.topic)}</b><small>${LV_K[st.kind]} · ${lvN(L.length)} · קול בלבד</small>`);
+  setH($('lvHc'),`${cmuAv(st.host)}<div><b>${cmuNm(st.host)} <span class="cmu-tag">${cmuI('crown')}מנהל החדר</span></b><small>${hp?(hp.muted?'מנחה':'מנחה · מיקרופון פתוח'):'לא בחדר כרגע'}</small></div><div class="lv-tm"><span class="lv-t n" id="lvT">${lvClock(st.at)}</span><small class="lv-on">החדר פעיל</small></div>`);
+  setH($('lvMain'),lvMain()); setH($('lvPs'),`משתתפים בחדר · ${nn(L.length)} מתוך ${nn(st.max)}`);
+  setH($('lvPu'),L.map(p=>`<li data-lvp="${esc(p.h)}">${cmuAv(p.h,1)}<span><b>${cmuNm(p.h)}</b><small>${p.host?'מנהל החדר · ':''}${lvDoes(p)}</small></span>${p.h===st.me.h?'<small>את/ה</small>':`<details class="cmu-m"><summary aria-label="פעולות על ${esc(p.h)}">${cmuI('dots')}</summary><div><button type="button" data-cmdo="repu:${esc(p.h)}">לדווח על המשתמש</button><button type="button" data-cmdo="block:${esc(p.h)}${p.blocked?':off':''}">${p.blocked?'לבטל חסימה':'לחסום'}</button></div></details>`}</li>`).join(''));
+  setH($('lvCtl'),(S.locked?`<button type="button" class="btn pri lv-un" id="lvUn" data-lv="unlock">להפעיל את הקול</button>`:'')+`<button type="button" class="lv-mic${S.muted?'':' on'}" id="lvBm" data-lv="mic" aria-pressed="${!S.muted}"><span>${cmuI(S.muted?'micoff':'mic')}</span><b>${S.muted?'דבר':'מיקרופון פעיל'}</b><small>${S.muted?'את/ה מאזין/ה כעת':'לחץ להשתקה'}</small></button>
+    <button type="button" class="lv-hand" id="lvBh" data-lv="hand" aria-pressed="${S.hand}"><span>${cmuI('hand')}</span><b>${S.hand?'להוריד יד':'להרים יד'}</b></button><button type="button" class="lv-exit" id="lvBx" data-lv="leave">${cmuI('hang')}<b>יציאה מהחדר</b></button>`);
+  for(const k in LV_K){const b=$('lvK_'+k); if(b)b.setAttribute('aria-pressed',k===st.kind)} {const d=$('lvKd'); if(d)d.textContent=LV_KD[st.kind]}
+  if(fid&&document.activeElement!==a){const e=$(fid); if(e)try{e.focus({preventScroll:true})}catch(x){}} lgSoon()}
+// the view "live:<room>": the room itself for who is in it; else the way in to a meeting that runs, or the form that opens one
+async function lvView(id){if(LVS&&LVS.id===id)return lvShell(); if(!CMU.me){CMU.after=CMU.v; return CMU_V.join()}
+  const r=(await cmuApi('GET','room?id='+encodeURIComponent(id))).room, v=r.voice, inn=r.role&&r.role!=='invited', back=cmuGoB('room:'+r.id,'לדף החדר');
+  if(v)return cmuBar('מפגש חדר חי')+`<section class="cmu-b"><p class="lv-lt"><span class="lv-live">LIVE</span> <b>${esc(v.topic)}</b></p><p class="cmu-n l">${esc(r.name)} · ${LV_K[v.kind]} · התחיל ב-${nn(lvHm(v.at))} · מנהל החדר: ${cmuNm(v.host)} · ${nn(v.n)} מתוך ${nn(v.max)} משתתפים</p>
+    <p class="cmu-n l">נכנסים כמאזינים, עם מיקרופון כבוי. כדי לדבר לוחצים על ״דבר״ בתוך החדר.</p><div class="cmu-br">${inn?`<button type="button" class="btn pri" data-lv="join:${r.id}">להיכנס לחדר</button>`:`<button type="button" class="btn pri" data-cmdo="joinroom:${r.id}">להצטרף לחדר</button>`}${back}</div></section>`+LV_DIS;
+  if(!lvCan(r))return cmuBar(esc(r.name))+cmuEmpty('אין מפגש חי כרגע',`המפגש השבועי של החדר: יום ${CMU_DAY[r.day]} ב-${nn(r.time)}.${r.sys?'':' רק מנהל החדר פותח מפגש חי.'}`,back);
+  return cmuBar('פתיחת מפגש חי')+`<form class="cmu-b cmu-f" id="lvSf" data-room="${r.id}" data-kind="${r.kind}" data-sym=""><div><label for="lvSt">נושא המפגש</label><input type="text" id="lvSt" maxlength="80" autocomplete="off" value="${esc(r.name)}"></div>
+    <fieldset><legend>סוג החדר</legend><div class="chips" role="group" aria-label="סוג החדר">${lvKinds(r.kind)}</div><p class="cmu-n">שיחה: ${LV_KD.talk} ניתוח: ${LV_KD.chart} לימוד: ${LV_KD.learn} אפשר להחליף תצוגה גם בתוך החדר.</p></fieldset>
+    <div class="lv-pick"><label for="lvSq">נייר לגרף המשותף <span class="opt">(אפשר לבחור גם בתוך החדר)</span></label><input type="search" id="lvSq" autocomplete="off" placeholder="שם או סימול"><ul class="cmu-hit" id="lvSr" hidden></ul><p class="cmu-n" id="lvSp" role="status"></p></div>
+    <p class="cmu-n l">המפגש נפתח עכשיו, לחברי החדר ״${esc(r.name)}״ בלבד, עד ${nn(12)} משתתפים. המפגש השבועי הקבוע של החדר: יום ${CMU_DAY[r.day]} ב-${nn(r.time)}.</p><p class="cmu-err" role="alert"></p><button type="submit" class="btn pri w">לפתוח את המפגש</button></form>`+LV_DIS}
+async function lvDo(b){const i=b.dataset.lv.indexOf(':'), a=i<0?b.dataset.lv:b.dataset.lv.slice(0,i), x=i<0?'':b.dataset.lv.slice(i+1), S=LVS; if(b.dataset.busy)return;
+  if(a==='pick'){for(const e of b.parentElement.children)e.setAttribute('aria-pressed',e===b); const f=b.closest('form'); if(f)f.dataset.kind=x; return}
+  b.dataset.busy='1';
+  try{if(a==='join')await lvJoin(x);
+    else if(!S)return;
+    else if(a==='leave'){await lvLeave(); rtSay('יצאת מהחדר החי'); cmuGo('room:'+S.id)}
+    else if(a==='mic')await lvMic();
+    else if(a==='hand'){S.hand=!S.hand; lvDraw(); rtSay(S.hand?'הרמת יד':'היד הורדה'); await lvPost('set',{hand:S.hand})}
+    else if(a==='unlock'){S.locked=false; for(const P of S.pcs.values()){const y=P.au.play(); if(y&&y.catch)y.catch(()=>{})} lvDraw()}
+    else if(a==='kind'||a==='rng')await lvPost('view',{[a]:x});
+    else if(a==='answered')await lvPost('answered',{q:+x});
+    else if(a==='end'){if(!confirm('לסיים את המפגש לכולם? כל המשתתפים יוצאו מהחדר.'))return; await lvPost('end',{}); await lvLeave(true); rtSay('המפגש הסתיים'); cmuGo('room:'+S.id)}}
+  catch(e){rtSay(e.message)} finally{delete b.dataset.busy}}
+document.addEventListener('click',ev=>{const t=ev.target; if(!t.closest||!t.closest('#cmuBox'))return; let b=t.closest('[data-lv]'); if(b){lvDo(b); return}
+  if(b=t.closest('[data-lvsym]')){const k=b.dataset.lvsym, f=b.closest('form'), nm=cmuHe(k)||cmuKey(k); $('lvSq').value=''; $('lvSr').hidden=true;
+    if(f){f.dataset.sym=k; $('lvSp').textContent='נבחר: '+nm} else if(LVS)lvPost('view',{sym:k,name:cmuHe(k)||''}).then(()=>rtSay('הגרף של '+nm+' מוצג לחדר'),e=>rtSay(e.message))}});
 
 // ---- "לאן להגיע?": every screen and the parts people look for, by the words they would type ----
 const GO=[
@@ -23464,6 +23655,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-22.12',at:'2026-12-22',k:'add',t:'קהילה: חדר חי, מפגש קולי בתוך החדר',d:'בכל חדר בקהילה אפשר עכשיו לפתוח מפגש קולי חי ולדבר בו, לחברי החדר בלבד. מנהל החדר בוחר נושא וסוג: שיחה (המשתתפים במרכז), ניתוח (גרף משותף של נייר) או לימוד (נושא ושאלות), ויכול להחליף תצוגה תוך כדי ולסיים את המפגש לכולם. בפנים: מיקרופון, הרמת יד, רשימת משתתפים, דיווח וחסימה. נכנסים כמאזינים. בלי הקלטה ובלי תמלול. עד 12 משתתפים. לא ייעוץ השקעות.',go:'cmu'},
   {v:'2026-12-22.11',at:'2026-12-22',k:'change',t:'צ׳יקו החדש: שור בחליפה, בסרגל העליון ובכרטיס בבית',d:'צ׳יקו הוא עכשיו שור בחליפה סגולה, והכפתור הצף שלו ירד מהמסך. הראש שלו יושב למעלה ליד הפעמון בכל מסך ראשי, ולחיצה עליו פותחת את "המשרד של צ׳יקו": שיחה מלאה, שאלות מוכנות, השיחות הקודמות שלך ומחיקה שלהן. בבית נוסף הכרטיס "צ׳יקו אומר" עם משפט אחד על מצב התיק, שנפתח במקום לשיחה קצרה. ליד גרף ההיסטוריה, הפיזור, החשיפות והתנועות החריגות יש "רוצה שאסביר מה קורה פה?", ואפשר להסתיר את זה. צ׳יקו עונה בעצמו על מה זה ריכוז, פיזור וחפיפה ואיך מעלים דוח, ועדיין לא ממליץ לקנות, למכור או להחזיק.',go:'ov'},
   {v:'2026-12-22.10',at:'2026-12-22',k:'change',t:'הצעד הראשון: יום ההפקדה, ודיבידנדים בתפריט',d:'בצעדים שבבית, הצעד הראשון הוא באיזה יום בחודש אתה מפקיד, ובאותו יום תופיע תזכורת. בתפריט יש עכשיו "דיבידנדים", שמגיע ישר לכרטיס שלהם. במצב "ניגודיות גבוהה" ציורי הבית כהים יותר. במחשב כמה טקסטים קטנים קלים יותר לקריאה. בחדשות, ליד התבניות כתוב מה יצא כשבדקו אותן על העבר. בהשוואה, שני ניירות עם אותו מספר כבר לא מדורגים זה מעל זה.',go:'ov'},
   {v:'2026-12-22.9',at:'2026-12-22',k:'change',t:'פחות עומס במסכי התיק',d:'באחזקות: רשימת הניירות ראשונה ומפת החום מתחתיה, ובכל שורה גם הרווח מול הקנייה. בפיזור: מדדי הריכוז וגורמי הסיכון המשותפים נפתחים בלחיצה. בבקרה וסיכון: הציון נאמר פעם אחת, ההפקדה החודשית כבר לא מופיעה שם (היא בהתראות ובתוכנית), "תרחישים" נקרא עכשיו "מה אם", טבלת לפני ואחרי מופיעה רק אחרי שמוסיפים פעולה, וכשאין ניירות שזזים יחד זה נאמר בשורה אחת.',go:'risk'},

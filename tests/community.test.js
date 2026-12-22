@@ -314,3 +314,26 @@ test('22.12 a vacation: quiet from its first day to its last, and a notice waits
   const pq=pulsePrefs({pulse:{vac:V}});   // with the default quiet hours, 00:00 to 09:00
   assert.equal(afterQuiet(pq,new Date('2026-12-25T10:00:00Z')).toISOString(),'2026-12-28T07:00:00.000Z','a notice of the vacation comes at 9:00 on the morning after it');
 });
+
+test('22.12 the live voice room: opened by the room\'s manager, for its members only; the connection messages pass between two in the room and never between two who blocked each other; the manager ends it for all, and nothing of it is kept', ()=>site(async({store,call,join})=>{
+  for(const [w,h] of [['owner','Boss'],['a','Anna'],['b','Beni'],['c','Carl']])await join(w,h);
+  const room=(await call('a','POST','room',{name:'חדר חברים',priv:true,day:0,time:'21:00',kind:'chart'})).j.room, id=room.id; assert.deepEqual([room.kind,room.voice],['chart',null]);
+  for(const [w,h] of [['b','Beni'],['c','Carl']]){await call('a','POST','room/invite',{id,h}); await call(w,'POST','room/join',{id})}
+  const poll=(w,L,v)=>call(w,'GET',`live/poll?id=${id}&sid=${L.me.sid}&v=${v}`);
+  assert.equal((await call('b','POST','live/start',{id})).s,403,'only the room\'s manager opens a meeting'); assert.equal((await call('a','POST','live/join',{id})).j.error.code,'ended','no meeting yet');
+  await call('a','POST','live/start',{id,topic:'דוח רבעוני',sym:'NVDA',name:'NVIDIA'}); assert.equal((await call('a','POST','live/start',{id})).s,409);
+  const v=(await call('b','GET','room?id='+id)).j.room.voice; assert.deepEqual([v.kind,v.topic,v.host,v.n],['chart','דוח רבעוני','Anna',0],'the room\'s own kind, the topic and the manager, seen from the room');
+  assert.equal((await call('owner','POST','live/join',{id})).s,404,'not a member of the room: not in its meeting');
+  const A=(await call('a','POST','live/join',{id})).j.live, B=(await call('b','POST','live/join',{id})).j.live, C=(await call('c','POST','live/join',{id})).j.live;
+  assert.deepEqual([A.me.host,B.me.host,B.sym,B.people.length,C.people.every(x=>x.muted)],[true,false,'NVDA',2,true],'everyone comes in muted');
+  const wait=poll('b',B,C.v); await call('a','POST','live/signal',{id,sid:A.me.sid,to:'Beni',data:[{sdp:{type:'offer',sdp:'x'}}]});
+  assert.deepEqual((await wait).j.sig,[{from:'Anna',d:{sdp:{type:'offer',sdp:'x'}}}],'the waiting request is answered when a message comes');
+  await call('b','POST','live/set',{id,sid:B.me.sid,muted:false,hand:true}); assert.deepEqual((await poll('a',A,0)).j.live.people.find(x=>x.h==='Beni'),{h:'Beni',k:'',muted:false,hand:true,host:false});
+  assert.equal((await call('b','POST','live/view',{id,kind:'learn'})).s,403,'the view is the manager\'s'); await call('a','POST','live/view',{id,kind:'learn'});
+  await call('c','POST','live/ask',{id,sid:C.me.sid,text:'מה ההבדל בין רווח תפעולי לרווח נקי?'}); assert.equal((await poll('a',A,0)).j.live.qs[0].by,'Carl');
+  await call('c','POST','block',{h:'Beni'}); assert.equal((await call('b','POST','live/signal',{id,sid:B.me.sid,to:'Carl',data:[{c:1}]})).j.ok,false,'no connection between two who blocked');
+  let L=(await poll('b',B,0)).j.live; assert.deepEqual([L.kind,L.sym,L.people.find(x=>x.h==='Carl').blocked,L.qs.length],['learn','NVDA',true,0],'and neither sees the other\'s question');
+  const B2=(await call('b','POST','live/join',{id})).j.live; assert.equal((await poll('b',B,0)).j.error.code,'replaced','a second tab takes the place of the first'); assert.equal((await poll('b',B2,0)).s,200);
+  assert.equal((await call('b','POST','live/end',{id})).s,403); assert.equal((await call('a','POST','live/end',{id})).s,200); assert.equal((await poll('b',B2,0)).j.error.code,'ended');
+  assert.equal((await call('b','GET','room?id='+id)).j.room.voice,null); assert.equal(store.db.prepare('select count(*) n from cm_live').get().n,0,'nothing of the meeting is kept');
+}));

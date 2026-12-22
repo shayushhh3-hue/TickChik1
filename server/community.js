@@ -27,6 +27,10 @@ export const QUIET_N={digestH:8};
 // 21.12 (the corrected command, screen 3): the rooms by investing style, as titled in the mockup; their members are real, from none
 export const SYS_ROOMS=[['rs-value','ערך לטווח ארוך','קונים חברות טובות בזול ומחכים.','value','0|20:30'],['rs-dca','DCA בלי דרמה','הפקדה קבועה, אפס פאניקה.','long','1|20:30'],
   ['rs-macro','מאקרו ישראל','ריבית, שקל, תקציב, ומה זה עושה לתיק.','macro','2|20:30'],['rs-live','דוחות בלייב','קוראים דוח יחד ברגע שהוא יוצא.','','3|20:30']];
+// 22.12 (the owner's command, slides 8-12): the live voice room. Each browser sends its voice straight to every other one in the
+// room, so a meeting is small; who stopped asking for 45 seconds has left, and a meeting nobody is in ends after two minutes
+// shortcut: browser to browser with a public STUN address only, no relay: two phones on some mobile networks will not hear each other; a TURN relay (a paid service, the owner's decision) fixes that and a media server lifts the 12
+export const LIVE_MAX=12, LIVE_KINDS=['talk','chart','learn'], LIVE_RNG=['1w','1m','3m','1y'], LIVE_GONE=45e3, LIVE_IDLE=120e3, LIVE_WAIT=20e3;
 export const ROOM_MAX=30, ROOM_OPEN_MAX=200, ROOM_DAYS=['א','ב','ג','ד','ה','ו','ש'];
 export const LIQ_CAP=10000;   // a share is liquid enough for a question from a market value of 10 billion (dollars, or shekels in Tel Aviv)
 export const SMALL_CAP=2000, JUMP=10;   // a security under 2 billion that moved 10% in a day is marked: an unusual move in a small stock
@@ -63,7 +67,8 @@ export function communitySchema(store){
     create table if not exists cm_gres(sym text not null, gday text not null, dret real, primary key(sym,gday));`);
   // columns added on 21.12 to tables that already exist: the confidence of a thesis, what its writer learned, its room; a notice's count
   const add=(t,c,d)=>{if(!store.db.prepare(`pragma table_info(${t})`).all().some(x=>x.name===c))store.db.exec(`alter table ${t} add column ${c} ${d}`)};
-  add('cm_posts','conf','integer'); add('cm_posts','learned','text'); add('cm_posts','learned_at','text'); add('cm_posts','room','text'); add('cm_notes','n','integer'); add('cm_notes','m','integer'); add('cm_profiles','adv','text'); add('cm_profiles','dna','integer'); add('cm_profiles','mentor','text');
+  add('cm_posts','conf','integer'); add('cm_posts','learned','text'); add('cm_posts','learned_at','text'); add('cm_posts','room','text'); add('cm_notes','n','integer'); add('cm_notes','m','integer'); add('cm_profiles','adv','text'); add('cm_profiles','dna','integer'); add('cm_profiles','mentor','text'); add('cm_rooms','kind','text');
+  store.db.exec('create table if not exists cm_live(room text primary key, host text not null, kind text not null, topic text not null, sym text, name text, rng text, at text not null)');
   for(const [id,name,about,style,slot] of SYS_ROOMS)store.db.prepare("insert or ignore into cm_rooms(id,owner,name,about,style,priv,slot,at) values(?,'sys',?,?,?,0,?,?)").run(id,name,about,style,slot,'2026-12-21T00:00:00.000Z');
 }
 
@@ -457,8 +462,18 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
   // the weekly meeting's next date (Israel's clock; on its day until an hour after it starts), and "active now": the meeting is on,
   // or something was written in the room in the last hour
   const nextMeet=(d,t,now=new Date())=>{const P=ilParts(now), [h,m]=t.split(':').map(Number); let a=(d-P.wd+7)%7; if(a===0&&P.h*60+P.min>=h*60+m+60)a=7; return {day:ilDay(new Date(+now+a*DAY)),on:a===0&&P.h*60+P.min>=h*60+m}};
+  // ---- 22.12 (the owner's command, slides 8-12): the live voice room. The voice goes from browser to browser (WebRTC); the server
+  // keeps, in memory, who is in the room and passes the short connection messages between them. Nothing said is kept anywhere: no
+  // recording and no transcript. The meeting's own line (its manager, kind, topic and chart) is saved, so a deploy does not end it ----
+  const LV=new Map(), lvRow=id=>one('select * from cm_live where room=?',id), hOf=uid=>(prof(uid)||{}).handle||'';
+  const lvMem=id=>{let m=LV.get(id); if(!m){m={P:new Map(),qs:[],old:new Set(),v:1,qn:0,idle:Date.now()}; LV.set(id,m)} return m};
+  const lvBump=m=>{m.v++; for(const p of [...m.P.values()])if(p.wake)p.wake()};
+  const lvEnd=id=>{run('delete from cm_live where room=?',id); const m=LV.get(id); LV.delete(id); if(m)for(const p of [...m.P.values()])if(p.wake)p.wake()};
+  const lvOf=id=>{const L=lvRow(id); if(!L)return null; const m=lvMem(id), t=Date.now(); let ch=false; for(const [u,p] of [...m.P])if(t-p.seen>LIVE_GONE){m.P.delete(u); ch=true}
+    if(m.P.size)m.idle=t; else if(t-m.idle>LIVE_IDLE){lvEnd(id); return null} if(ch)lvBump(m); return {L,m}};
+  const voiceOf=id=>{const x=lvOf(id); return x?{kind:x.L.kind,topic:x.L.topic,host:hOf(x.L.host),n:x.m.P.size,max:LIVE_MAX,at:x.L.at}:null};
   const rView=(r,me)=>{const [d,t]=r.slot.split('|'), nx=nextMeet(+d,t); return {id:r.id,name:r.name,about:r.about,style:r.style,priv:!!r.priv,day:+d,time:t,next:nx.day,sys:r.owner==='sys',
-    live:nx.on||!!one("select 1 from cm_posts where room=? and status='live' and at>?",r.id,ago(Date.now(),36e5/1)),role:roleIn(r.id,me),size:sizeOf(r.id),max:r.priv?ROOM_MAX:ROOM_OPEN_MAX,owner:(prof(r.owner)||{}).handle||''}};
+    live:nx.on||!!one("select 1 from cm_posts where room=? and status='live' and at>?",r.id,ago(Date.now(),36e5/1)),role:roleIn(r.id,me),size:sizeOf(r.id),max:r.priv?ROOM_MAX:ROOM_OPEN_MAX,owner:(prof(r.owner)||{}).handle||'',kind:LIVE_KINDS.includes(r.kind)?r.kind:'talk',voice:voiceOf(r.id)}};
   app.get(R+'/rooms',needUser,(req,res)=>{const me=req.user.id, sel=role=>q(`select r.* from cm_rooms r join cm_members m on m.room=r.id where m.uid=? and m.role${role} and r.status='live' order by r.at`,me).map(r=>rView(r,me));
     res.json({fixed:SYS_ROOMS.map(x=>roomOf(x[0])).filter(Boolean).map(r=>rView(r,me)),mine:sel("<>'invited' and r.owner<>'sys'"),invites:sel("='invited'"),open:q("select * from cm_rooms where priv=0 and status='live' and owner<>'sys' and id not in (select room from cm_members where uid=?) order by at desc limit 50",me).map(r=>rView(r,me))})});
   app.get(R+'/room',needUser,(req,res)=>{const me=req.user.id, r=roomOf(req.query.id); if(!r||r.priv&&!roleIn(r.id,me))return bad(res,'החדר לא נמצא.',404,'not_found'); const v=rView(r,me), inn=!!v.role&&v.role!=='invited';
@@ -470,7 +485,7 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
     const name=sys?sys[1]:clean(b.name,40).replace(/\n/g,' '), about=clean(b.about,200)||(sys?sys[2]:''); if(sys)b.style=sys[3];
     if(name.length<3)return bad(res,'לחדר צריך שם של 3 תווים לפחות.'); if(!(Number.isInteger(day)&&day>=0&&day<=6)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))return bad(res,'לחדר צריך מפגש שבועי: יום ושעה.');
     if(!isMod(req.user)&&one('select count(*) n from cm_rooms where owner=? and at>?',me,ago(Date.now(),7*DAY)).n>=1)return bad(res,'אפשר לפתוח חדר אחד בשבוע.',429,'rate_limited');
-    const id='r'+randomBytes(9).toString('hex'), now=new Date().toISOString(); run('insert into cm_rooms(id,owner,name,about,style,priv,slot,at) values(?,?,?,?,?,?,?,?)',id,me,name,about,STYLES.includes(b.style)?b.style:'',b.priv?1:0,day+'|'+time,now);
+    const id='r'+randomBytes(9).toString('hex'), now=new Date().toISOString(); run('insert into cm_rooms(id,owner,name,about,style,priv,slot,at,kind) values(?,?,?,?,?,?,?,?,?)',id,me,name,about,STYLES.includes(b.style)?b.style:'',b.priv?1:0,day+'|'+time,now,LIVE_KINDS.includes(b.kind)?b.kind:'talk');
     run("insert into cm_members(room,uid,role,at) values(?,?,'owner',?)",id,me,now); res.json({ok:true,room:rView(roomOf(id),me)})});
   // the room's weekly meeting: its owner changes it, in the room's management (the owner's fix list: the time is the manager's alone)
   app.post(R+'/room/slot',needUser,needProfile,(req,res)=>{const b=req.body||{}, r=roomOf(b.id), day=Number(b.day), time=String(b.time||''); if(!r||r.owner!==req.user.id)return bad(res,'רק מי שפתח את החדר משנה את המפגש.',403,'permission_denied');
@@ -485,7 +500,43 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
     if(sizeOf(r.id,1)>=(r.priv?ROOM_MAX:ROOM_OPEN_MAX))return bad(res,'החדר מלא.',409,'full');
     run("insert into cm_members(room,uid,role,at) values(?,?,'invited',?)",r.id,f.uid,new Date().toISOString()); note(store,f.uid,'invite',me,r.id); res.json({ok:true})});
   app.delete(R+'/room',needUser,(req,res)=>{const me=req.user.id, r=roomOf(req.query.id); if(!r||r.owner!==me&&!isMod(req.user))return bad(res,'החדר לא נמצא.',404,'not_found');
-    run("update cm_rooms set status='gone' where id=?",r.id); run('delete from cm_members where room=?',r.id); res.json({ok:true})});
+    run("update cm_rooms set status='gone' where id=?",r.id); run('delete from cm_members where room=?',r.id); lvEnd(r.id); res.json({ok:true})});
+  // the live room's routes. A meeting is opened by the room's manager (in one of the site's fixed rooms, which have none: by the
+  // member who opens it, who manages that meeting); only members of the room come in; a person is named by their nickname alone
+  const lvView=(x,me)=>{const {L,m}=x, p=m.P.get(me), out=u=>u!==me&&blocked(me,u); return {room:L.room,kind:L.kind,topic:L.topic,sym:L.sym,name:L.name,rng:L.rng||'3m',at:L.at,v:m.v,max:LIVE_MAX,host:hOf(L.host),
+    me:p?{h:p.h,sid:p.sid,host:L.host===me}:null,people:[...m.P].map(([u,q])=>({h:q.h,k:q.k,muted:q.muted,hand:q.hand,host:u===L.host,...(out(u)?{blocked:true}:{})})),qs:m.qs.filter(q=>!out(q.u)).map(q=>({id:q.id,by:q.by,text:q.text,mine:q.u===me}))}};
+  const lvIn=(req,res,open)=>{const b=req.method==='GET'?req.query:req.body||{}, me=req.user.id, r=roomOf(b.id), role=r&&roleIn(r.id,me); if(!r||!role||role==='invited'){bad(res,'החדר לא נמצא.',404,'not_found'); return null}
+    const x=lvOf(r.id); if(!x&&!open){bad(res,'המפגש החי הסתיים.',410,'ended'); return null} return {r,x,b,me,boss:!!x&&(x.L.host===me||isMod(req.user))}};
+  // the caller's own place in the meeting: lost when they came in again from another tab or device, or after 45 silent seconds
+  const lvMine=(c,req,res)=>{const m=c.x.m, sid=String(c.b.sid||''), p=m.P.get(c.me); if(req.cm.held&&p){m.P.delete(c.me); lvBump(m)}
+    if(!p||p.sid!==sid||req.cm.held){bad(res,'יצאת מהחדר החי.',410,m.old.has(sid)?'replaced':'gone'); return null} p.seen=Date.now(); return p};
+  const lvLine=s=>clean(s,80).replace(/\n/g,' ');
+  app.post(R+'/live/start',needUser,needProfile,(req,res)=>{const c=lvIn(req,res,true); if(!c)return; const {r,b,me}=c; if(c.x)return bad(res,'כבר יש מפגש חי בחדר הזה.',409,'exists');
+    if(r.owner!=='sys'&&r.owner!==me&&!isMod(req.user))return bad(res,'רק מנהל החדר פותח בו מפגש חי.',403,'permission_denied'); if(req.cm.held)return bad(res,'מה שכתבת ממתין לבדיקת מנהל. עד אז אי אפשר לפתוח מפגש חי.',403,'held');
+    const sym=b.sym&&symOk(String(b.sym))?String(b.sym):null;
+    run('insert into cm_live(room,host,kind,topic,sym,name,rng,at) values(?,?,?,?,?,?,?,?)',r.id,me,LIVE_KINDS.includes(b.kind)?b.kind:LIVE_KINDS.includes(r.kind)?r.kind:'talk',lvLine(b.topic)||r.name,sym,sym?clean(b.name,60):null,'3m',new Date().toISOString()); res.json({ok:true})});
+  app.post(R+'/live/join',needUser,needProfile,(req,res)=>{const c=lvIn(req,res); if(!c)return; const {x,b,me}=c, m=x.m, old=m.P.get(me), sid=String(b.sid||''); if(req.cm.held)return bad(res,'מה שכתבת ממתין לבדיקת מנהל. עד אז אין כניסה לחדר חי.',403,'held');
+    if(!old&&m.P.size>=LIVE_MAX)return bad(res,`החדר החי מלא: עד ${LIVE_MAX} משתתפים.`,409,'full'); const same=old&&old.sid===sid; if(old&&!same)m.old.add(old.sid);
+    const p={h:req.cm.handle,k:String(b.k||'').slice(0,12),sid:same?sid:randomBytes(8).toString('hex'),muted:true,hand:false,seen:Date.now(),box:same?old.box:[],wake:null}; m.P.set(me,p); m.idle=Date.now(); if(old&&old.wake)old.wake(); lvBump(m); res.json({live:lvView(x,me)})});
+  // the one waiting request of each person in the room: answered at once when something changed or a message waits, else after 20 seconds
+  app.get(R+'/live/poll',needUser,needProfile,(req,res)=>{const c=lvIn(req,res); if(!c)return; const p=lvMine(c,req,res); if(!p)return; const {x,me}=c, S=app.locals.streams, id=x.L.room; if(p.wake)p.wake(); let done=false, t=null;
+    const stop=()=>{done=true; clearTimeout(t); if(p.wake===send)p.wake=null; if(S)S.delete(res)};
+    const send=()=>{if(done)return; stop(); const y=lvOf(id); if(!y||y.m.P.get(me)!==p)return bad(res,'המפגש החי הסתיים.',410,!y?'ended':y.m.old.has(p.sid)?'replaced':'gone'); p.seen=Date.now(); res.json({live:lvView(y,me),sig:p.box.splice(0)})};
+    if(p.box.length||x.m.v!==+req.query.v)return send(); p.wake=send; t=setTimeout(send,app.locals.lvWait||LIVE_WAIT); if(S)S.add(res); res.on('close',()=>{if(!done)stop()})});
+  app.post(R+'/live/set',needUser,needProfile,(req,res)=>{const c=lvIn(req,res); if(!c)return; const p=lvMine(c,req,res); if(!p)return; const b=c.b; if(typeof b.muted==='boolean')p.muted=b.muted; if(typeof b.hand==='boolean')p.hand=b.hand; lvBump(c.x.m); res.json({ok:true})});
+  // a connection message goes to one person in the room, as it is; never between two who blocked each other
+  app.post(R+'/live/signal',needUser,needProfile,(req,res)=>{const c=lvIn(req,res); if(!c)return; const p=lvMine(c,req,res); if(!p)return; const D=Array.isArray(c.b.data)?c.b.data.slice(0,40):[], to=[...c.x.m.P].find(([,q])=>q.h===c.b.to);
+    if(!to||to[0]===c.me||blocked(c.me,to[0])||JSON.stringify(D).length>120000||to[1].box.length>400)return res.json({ok:false}); for(const d of D)to[1].box.push({from:p.h,d}); if(to[1].wake)to[1].wake(); res.json({ok:true})});
+  // the manager changes what the room shows while it runs: its kind, its topic, the shared chart's security and range
+  app.post(R+'/live/view',needUser,needProfile,(req,res)=>{const c=lvIn(req,res); if(!c)return; const {x,b}=c, L=x.L; if(!c.boss)return bad(res,'רק מנהל החדר משנה את התצוגה.',403,'permission_denied');
+    const sym=b.sym===undefined?L.sym:b.sym&&symOk(String(b.sym))?String(b.sym):null;
+    run('update cm_live set kind=?, topic=?, sym=?, name=?, rng=? where room=?',LIVE_KINDS.includes(b.kind)?b.kind:L.kind,b.topic===undefined?L.topic:lvLine(b.topic)||L.topic,sym,b.sym===undefined?L.name:sym?clean(b.name,60):null,LIVE_RNG.includes(b.rng)?b.rng:L.rng,L.room); lvBump(x.m); res.json({ok:true})});
+  // a study room's questions: typed, short, shown to the room until answered; gone with the meeting (nothing spoken is written)
+  app.post(R+'/live/ask',needUser,needProfile,(req,res)=>{const c=lvIn(req,res); if(!c)return; const p=lvMine(c,req,res); if(!p)return; const m=c.x.m, text=clean(c.b.text,200).replace(/\n/g,' '); if(text.length<3)return bad(res,'השאלה קצרה מדי.');
+    if(m.qs.filter(q=>q.u===c.me).length>=3||m.qs.length>=30)return bad(res,'יש כבר שאלות שמחכות לתשובה. אפשר לשאול שוב אחרי שייענו.',429,'rate_limited'); m.qs.push({id:++m.qn,u:c.me,by:p.h,text}); lvBump(m); res.json({ok:true})});
+  app.post(R+'/live/answered',needUser,needProfile,(req,res)=>{const c=lvIn(req,res); if(!c)return; const m=c.x.m, n=m.qs.length; m.qs=m.qs.filter(q=>q.id!==+c.b.q||!(c.boss||q.u===c.me)); if(m.qs.length<n)lvBump(m); res.json({ok:true})});
+  app.post(R+'/live/leave',needUser,(req,res)=>{const b=req.body||{}, x=lvOf(String(b.id||'')), p=x&&x.m.P.get(req.user.id); if(p&&p.sid===String(b.sid||'')){x.m.P.delete(req.user.id); if(p.wake)p.wake(); lvBump(x.m)} res.json({ok:true})});
+  app.post(R+'/live/end',needUser,needProfile,(req,res)=>{const c=lvIn(req,res); if(!c)return; if(!c.boss&&c.r.owner!==c.me)return bad(res,'רק מנהל החדר מסיים את המפגש לכולם.',403,'permission_denied'); lvEnd(c.r.id); res.json({ok:true})});
 
   // personal messages: only between two who follow each other. A block ends the conversation and both follows at once; each
   // message can be reported from the conversation itself. Someone whose writing waits for a moderator sends none
@@ -505,7 +556,8 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
     if(!one("select 1 from cm_notes where uid=? and kind='dm' and frm=? and seen=0",f.uid,me))note(store,f.uid,'dm',me,null); res.json({ok:true,id:'m'+r.lastInsertRowid})});
   app.post(R+'/block',needUser,needProfile,(req,res)=>{const b=req.body||{}, me=req.user.id, f=byHandle(b.h), on=b.on!==false; if(!f||f.uid===me)return bad(res,'אין משתמש כזה.',404,'not_found');
     if(on){run("insert or ignore into cm_marks(uid,kind,target,at) values(?,'block',?,?)",me,f.uid,new Date().toISOString()); run("delete from cm_marks where kind='follow' and ((uid=? and target=?) or (uid=? and target=?))",me,f.uid,f.uid,me)}
-    else run("delete from cm_marks where uid=? and kind='block' and target=?",me,f.uid); res.json({ok:true,on})});
+    else run("delete from cm_marks where uid=? and kind='block' and target=?",me,f.uid); for(const m of LV.values())if(m.P.has(me)&&m.P.has(f.uid))lvBump(m);   // a live room both are in hears of it at once
+    res.json({ok:true,on})});
 
   // 21.12 (the corrected command, screen 6): mentor and mentee. Who has "משקיע מוכח" may offer a monthly accompaniment; anyone may
   // ask one. Asking follows the mentor and tells them, with the asker's portfolio DNA (the anonymous clinic: no securities, no
