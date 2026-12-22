@@ -10184,11 +10184,14 @@ function simH(){
     ${saved?`<p class="nm" style="margin:8px 0 2px"><b>תרחישים שמורים:</b></p><ul class="sim-acts">${saved}</ul>`:''}
     <p class="note" style="margin:6px 0 0">חישוב על המחירים של היום. "מחיר (אם אין)" רק לנייר שאין לו מחיר בדף. לא ייעוץ: הסימולטור מראה איך התיק ייראה, לא אם זה כדאי.</p>`;
 }
-function renderSim(){const b=$('simBox'); if(!b)return; const a=document.activeElement, keep=a&&b.contains(a)?{id:a.id,v:a.value,s:a.selectionStart}:null; setH(b,simH()); if(keep&&keep.id){const el=$(keep.id); if(el){el.focus({preventScroll:true}); try{el.setSelectionRange(keep.s,keep.s)}catch(e){}}}}
+// 22.12: a render that comes while the form is being filled (new prices, a save) must not empty it: what was typed is put back (the owner: "תתקן את בדיקת ההשוואה והסימולטור שנכשלות"; the test lost its fields to such a render one run in three)
+const SIM_F=['simT','simSym','simQty','simIls','simPx'];
+function renderSim(){const b=$('simBox'); if(!b)return; const a=document.activeElement, keep=a&&b.contains(a)?{id:a.id,v:a.value,s:a.selectionStart}:null, typed=SIM_F.map(id=>($(id)||{}).value); setH(b,simH()); SIM_F.forEach((id,i)=>{const el=$(id); if(el&&typed[i]!=null)el.value=typed[i]}); if(keep&&keep.id){const el=$(keep.id); if(el){el.focus({preventScroll:true}); try{el.setSelectionRange(keep.s,keep.s)}catch(e){}}}}
 document.addEventListener('submit',ev=>{const f=ev.target; if(!f||f.id!=='simForm')return; ev.preventDefault(); const t=$('simT').value, sym=$('simSym').value.trim().toUpperCase(), qty=+$('simQty').value||0, ilsV=+$('simIls').value||0, px=+$('simPx').value||0;
   if(t==='cash'){if(!ilsV){rtSay('כמה להפקיד או למשוך?');return} SIM.acts.push({t:'cash',ils:$('simSym').value.trim().startsWith('-')?-ilsV:ilsV})}
   else{if(!sym){rtSay('איזה נייר?');return} if(!qty&&!ilsV){rtSay('כמות או סכום');return} const a={t,sym}; if(qty)a.qty=qty; else a.ils=ilsV; if(px)a.px=px; if(!simPx(sym)&&!px){rtSay(`ל-${sym} אין מחיר בדף. אפשר להזין מחיר בשדה "מחיר".`);return} SIM.acts.push(a)}
-  for(const id of ['simSym','simQty','simIls','simPx'])$(id).value=''; try{useAdd('sim')}catch(e){} renderSim()});
+  for(const id of ['simSym','simQty','simIls','simPx'])$(id).value=''; $('simT').value='buy'; try{useAdd('sim')}catch(e){} renderSim()});
+window.__sim={draw:renderSim};   // for the page's tests
 document.addEventListener('click',ev=>{const t=ev.target; if(!t.closest||!t.closest('#simBox'))return;
   const d=t.closest('[data-simdel]'); if(d){SIM.acts.splice(+d.dataset.simdel,1); renderSim(); return}
   if(t.closest('[data-simclr]')){SIM={acts:[],name:'',targets:null}; renderSim(); return}
@@ -23729,6 +23732,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-22.22',at:'2026-12-22',k:'fix',t:'הסימולטור: מה שהקלדת לא נמחק',d:'בסימולטור "מה אם" הטופס היה מתרוקן אם הדף התרענן באמצע ההקלדה, למשל כשהגיעו מחירים חדשים. עכשיו סוג הפעולה, הסימול, הכמות, הסכום והמחיר נשארים עד שלוחצים "להוסיף פעולה".',go:'risk'},
   {v:'2026-12-22.21',at:'2026-12-22',k:'add',t:'קהילה: אתגר הכיול החודשי',d:'בכל חודש נספרות התחזיות שלך שהוכרעו בו ושנתת להן רמת ביטחון: תזות, ניחושים יומיים ושאלות. מחמש ומעלה, בראשון לחודש הבא תופיע בעדכוני הקהילה שורה אחת: מה היה הביטחון הממוצע שלך ובכמה מהן צדקת. בפרופיל שלך, תחת "ציון כיול", רואים איפה החודש עומד. רק אתה רואה את זה.',go:'cmu'},
   {v:'2026-12-22.20',at:'2026-12-22',k:'change',t:'קהילה: כפתור צף לתזה חדשה, בחצי גיליון',d:'בכל מסכי הקהילה יש עכשיו כפתור צף "+ תזה חדשה" מעל הסרגל התחתון. התזה החדשה נפתחת כחצי גיליון מלמטה, מעל המסך שבו היית. הקהילה חזרה לצבעים של תיק צ׳יק: המראה הירוק שעלה היום ירד.',go:'cmu'},
   {v:'2026-12-22.19',at:'2026-12-22',k:'add',t:'קהילה: תזכורת לכתוב מה למדת מתזה שהסתיימה',d:'תזה שהגיעה לתאריך היעד שלה נמדדת, ואז מחכה שתכתוב "מה למדתי". אם עבר שבוע ועוד לא כתבת, תופיע בעדכוני הקהילה תזכורת אחת, והיא מובילה ישר לתזה. אין תזכורת שנייה, והיא כבויה למי שכיבה את עדכוני הסגירה בהגדרות השקט של הקהילה.',go:'cmu'},

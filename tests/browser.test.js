@@ -2162,7 +2162,10 @@ test('the simulator and the allocation lab: a buy, a sale and a deposit change t
   let r=await read(); assert.ok(r.inWrap,'the simulator sits inside the page'); assert.equal(r.ox,false,'no sideways scroll'); assert.match(r.txt,/עוד אין פעולות/); assert.deepEqual(Object.keys(r.rows),[],'22.12: no before and after table before there is something to compare');
   const num=s=>+String(s).replace(/[^\d.-]/g,'');
   // a buy of 20 NVDA (the second-largest holding becomes the largest): the value stays, the cash falls, the top holding grows
-  await pg.fill('#simSym','nvda'); await pg.fill('#simQty','20'); await pg.click('#simForm button[type=submit]'); await pg.waitForTimeout(300);
+  await pg.fill('#simSym','nvda'); await pg.fill('#simQty','20');
+  // 22.12: a render that comes while the form is being filled does not empty it
+  await pg.evaluate(()=>window.__sim.draw()); assert.deepEqual(await pg.evaluate(()=>[document.getElementById('simSym').value,document.getElementById('simQty').value]),['nvda','20']);
+  await pg.click('#simForm button[type=submit]'); await pg.waitForTimeout(300);
   r=await read(); assert.match(r.txt,/קנייה NVDA 20 יח׳/);
   const v=r.rows['שווי התיק'], c=r.rows['מזומן'], top=r.rows['הנייר הגדול ביותר'];
   assert.equal(num(v[0]),num(v[1]),'a buy moves cash into a holding, the value does not change');
@@ -2246,7 +2249,7 @@ test('1.11 the comparison: two to four securities side by side, the same figures
   r=await read(); assert.equal(r.ox,false,'no sideways scroll'); assert.match(r.heads[0],/^MSFT.*Microsoft/); assert.match(r.heads[1],/^NVDA.*NVIDIA/);
   // the figures from the research, with "more" marked only among those compared, and the way to read each
   assert.deepEqual(r.rows['מכפיל רווח'].map(c=>c.t),['36.0','52.0']); assert.equal(r.rows['מכפיל רווח'][0].best,true,'the lower multiple is marked'); assert.equal(r.rows['מכפיל רווח'][1].worst,true);
-  assert.deepEqual(r.rows['צמיחת הכנסות'].map(c=>c.best),[false,true]); assert.deepEqual(r.rows['חוב להון'].map(c=>c.t),['0.30','0.13']); assert.match(r.txt,/נמוך = יותר/); assert.match(r.txt,/גבוה = יותר/);
+  assert.deepEqual(r.rows['צמיחת הכנסות'].map(c=>c.best),[false,true]); assert.deepEqual(r.rows['חוב להון'].map(c=>c.t),['0.30','0.13']); assert.doesNotMatch(r.txt,/= יותר/,'22.12 (round 2, U-29): the "גבוה = יותר" under the rows is gone, the marks say it');
   // the price over the period from the closes the page has (NVDA has them in the fixture), said when they fall short; a figure the page lacks says so
   assert.match(r.rows['מחיר בתקופה'][1].t,/[+−]\d.*%/,'NVDA: a change over the period'); assert.match(r.rows['מחיר בתקופה'][0].t,/אין נתון/,'MSFT: no closes, said so'); assert.match(r.rows['תזרים חופשי מההכנסות'][0].t,/אין נתון/);
   assert.match(r.rows['הדוח הבא'][0].t,/בעוד 20 ימים/); assert.match(r.rows['בתיק שלי'][0].t,/%/);
