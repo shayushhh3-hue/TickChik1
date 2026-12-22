@@ -5642,8 +5642,13 @@ html body .cmu-f label.cmu-ck{display:flex;flex-direction:row;justify-content:fl
 .cmu :is(button,summary,input,textarea):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 /* 21.12 (the owner's mockup of the community): the screens' row, the morning card, the result card, the confidence, the quiet switches,
    the questions and the messages. The same cards and colours as the rest: violet for an action, mint for up, pink for down */
-.cmu-nav{display:flex;flex-direction:column;gap:6px} .cmu-nav>div{display:flex;gap:6px;min-width:0} .cmu-nav button{position:relative;flex:0 1 auto;min-width:0;min-height:36px;padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink2);font:inherit;font-size:13.5px;font-weight:700;line-height:1.2;cursor:pointer;white-space:nowrap}
-.cmu-nav button[aria-current="page"]{background:var(--grad);border-color:transparent;color:var(--on-accent)} .cmu-nav button.new::after{content:"";position:absolute;top:6px;inset-inline-end:8px;width:8px;height:8px;border-radius:50%;background:var(--crit-c)}
+/* 22.12 (the owner, of three sketches: "תעלה את ב'"): the head as on the home and in research. A sky band with the title, and a drawing
+   over the name of each of the four main screens, the open one in colour in a folder's tab that slides (rsSlide); the band and the
+   screen are one card. Research's arrows and sideways pull (pgPull) move between the four. The profile is the picture in the head */
+html body #cmuBox:has(>.cmu-nav){--sky:color-mix(in oklab,var(--v1) 18%,var(--blue-soft));padding:0 12px 16px!important;border-radius:20px!important;background:var(--blue-soft)!important;box-shadow:var(--lift)!important} html body.tc-ngt #cmuBox:has(>.cmu-nav){--sky:var(--navy)}
+.cmu-nav{--pad:24px;--tab:96px;--rn:4;position:relative;display:flex;height:74px;margin:0 -12px;padding:0 var(--pad);background:linear-gradient(to top,var(--blue-soft) 27px,var(--sky) 27px)}
+.cmu-nav button{position:relative;display:flex;flex:1 1 0;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-width:0;padding:4px 0 6px;border:0;background:none;color:var(--ink2);font:inherit;font-size:12.5px;font-weight:600;line-height:16px;cursor:pointer;white-space:nowrap}
+.cmu-nav button[aria-current="page"]{color:var(--ink);font-weight:700} .cmu-nav button.new::after{content:"";position:absolute;top:8px;inset-inline-end:12px;width:8px;height:8px;border-radius:50%;background:var(--crit-c)}
 .cmu-dis{margin:0 0 10px;font-size:12px;line-height:1.45;color:var(--muted)}
 .cmu-g>.wn{background:var(--warn-bg);color:var(--warn)} .cmu-g>.wn svg.ic{color:inherit}
 .cmu-mo{background:linear-gradient(160deg,var(--accent-soft),var(--surface) 70%)} .cmu-mo1{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap} .cmu-mo1>b{font-size:26px;font-weight:800} .cmu-mo1>span{flex:1;min-width:0;font-size:15px;line-height:1.5;color:var(--ink2);overflow-wrap:anywhere}
@@ -5668,8 +5673,8 @@ html body .cmu-f label.cmu-ck{display:flex;flex-direction:row;justify-content:fl
 .cmu-ul li.rm{display:flex;align-items:center;gap:8px} .cmu-ul li.rm>button:first-child{flex:1;min-width:0} .cmu-ul li.rm>.btn{flex:none;width:auto}
 /* 21.12 (the corrected command): the seven tabs on two rows at most, the avatar in the head, the rooms as cards, the quiet rows */
 /* 22.12 (Ori's fix command): the seven screens on two fixed rows, four and three, nothing to scroll sideways */
-@media (min-width:1100px){.cmu-nav{flex-direction:row}} @media (max-width:359px){.cmu-nav button{padding-inline:9px}}
-@media (max-width:359px){.cmu-nav button{font-size:13px}} .cmu-me{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer} .cmu-me .cmu-av{width:40px;height:40px;font-size:17px}
+@media (max-width:359px){.cmu-nav{--pad:6px;--tab:80px}}
+.cmu-me{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer} .cmu-me .cmu-av{width:40px;height:40px;font-size:17px}
 .cmu-me .cmu-av .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2} .cmu-h{margin:6px 0 0;font-size:18px} .cmu-in{font-size:15px;line-height:1.55;color:var(--ink2);margin:2px 0}
 .cmu-rms{list-style:none;margin:0;padding:0} .cmu-rm{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)} .cmu-rm:first-child{border-top:0}
 /* 22.12 (the owner's command, slides 8-12): the live voice room, in the site's own colours (the slides are its night mode). A person
@@ -5766,7 +5771,7 @@ html body .cmu-sw:not(#_#_){display:flex;flex-direction:row;flex-wrap:nowrap;ali
 .cmu-ds{display:block;padding:4px 16px} .cmu-ds[open]{padding-bottom:16px} .cmu-ds>summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer;list-style:none} .cmu-ds>summary::-webkit-details-marker{display:none} .cmu-ds>summary h3{margin:0;font-size:16px}
 .cmu-ds>summary::after{content:"";flex:none;width:8px;height:8px;margin-inline:6px;border:solid var(--ink2);border-width:0 2px 2px 0;transform:rotate(45deg)} .cmu-ds[open]>summary::after{transform:rotate(-135deg)} .cmu-ds[open]>summary{margin-bottom:8px} .cmu-ds>.cmu-n{margin:12px 0 0}
 /* a computer: the phone's cards, wider and in two columns (the owner's command: the phone is the source, a computer only lays it out wider) */
-@media (min-width:1100px){#cmuBox.cmu{max-width:1060px}   /* the owner of 22.12: the screens' buttons on one row on a computer (.cmu-nav above) */
+@media (min-width:1100px){#cmuBox.cmu{max-width:1060px}
   #cmuBox #cmuList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;max-width:none}
   #cmuBox:has(.cmu-q) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start} #cmuBox:has(.cmu-q)>:not(.cmu-q){grid-column:1/-1}}
 .cmu-tds{display:flex;flex-wrap:wrap;gap:6px} .cmu-td{min-width:0;max-width:100%} .cmu-td>summary{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);font-size:13.5px;font-weight:600;cursor:pointer;list-style:none}
@@ -5802,11 +5807,10 @@ body:has(.cmu-shw){overflow:hidden}
 #cmuBox :is(.cmu-nav button,.cmu-fo,.cmu-pill,.cmu-pl2,.cmu-x,.cmu-seg button,.cmu-ft>button,.cmu-ft>.cmu-m>summary,.cmu-top .cmu-ib,.cmu-me,.cmu-cf .btn,.cmu-aun){position:relative}
 #cmuBox :is(.cmu-nav button,.cmu-fo,.cmu-pill,.cmu-pl2,.cmu-x,.cmu-seg button,.cmu-ft>button,.cmu-ft>.cmu-m>summary,.cmu-top .cmu-ib,.cmu-me,.cmu-cf .btn,.cmu-aun)::before{content:"";position:absolute;inset:-4px}
 /* the frame: the head, the cards, a card's title, small text, a tag, a section's title, an empty state */
-#cmuBox .cmu-top{align-items:center;gap:8px;padding:8px 2px 10px;margin-bottom:-14px}
+#cmuBox .cmu-top{align-items:center;gap:8px;margin:0 -12px -16px;padding:10px 16px 4px;border-radius:20px 20px 0 0;background:var(--sky)} body.tc-ngt #cmuBox .cmu-top :is(h2,p){color:var(--on-accent)}
 #cmuBox .cmu-top .cmu-ib{width:40px;height:40px;border:1px solid var(--line);background:var(--surface);color:var(--ink)} #cmuBox .cmu-top .cmu-ib.new::after{display:none}
 #cmuBox .cmu-top .cmu-ib>i{position:absolute;top:-5px;inset-inline-end:-5px;display:grid;place-items:center;box-sizing:border-box;min-width:19px;height:19px;padding:0 4px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:11px;font-weight:900;font-style:normal;line-height:1}
 #cmuBox .cmu-me{width:40px;height:40px} #cmuBox .cmu-me .cmu-av{width:40px;height:40px;font-size:17px}
-#cmuBox .cmu-nav button[aria-current="page"]{background:var(--accent);border-color:transparent;color:var(--on-accent)}
 #cmuBox :is(.cmu-b,.cmu-c,.cmu-e){border-radius:20px;padding:16px;box-shadow:none} #cmuBox h3{font-size:16.5px;font-weight:800;line-height:1.35}
 #cmuBox .cmu-s{font-size:13px;line-height:1.55;color:var(--ink2);overflow-wrap:anywhere} #cmuBox .cmu-s.c{text-align:center} #cmuBox .cmu-s b{color:var(--ink)}
 .cmu-tg{display:inline-flex;align-items:center;flex:none;padding:3px 9px;border-radius:999px;background:var(--sunk);color:var(--ink2);font-size:11.5px;font-weight:800;line-height:1.5;white-space:nowrap}
@@ -6025,11 +6029,11 @@ html body [data-pane="ratings"] .panel:has(>#evList)>h3{margin:0;font-size:16px;
   .pane.reshd>.row>.sub:empty,.pane.reshd>.row>.band-art,.pane.reshd>.pghead .band-art{display:none}
   html body .pane.reshd>:is(.pgrows,.subtabs):not(#_#_#_#_#_){top:0!important;height:74px;margin:calc(-1*var(--g)) 0 calc(14px - var(--g))!important;padding:0 var(--pad)!important;gap:0!important;align-items:stretch!important;border:0!important;border-radius:0 0 20px 20px!important;box-shadow:0 14px 16px -12px rgb(20 18 46 / .3)!important;background:var(--sky)!important;overflow:hidden!important;-webkit-mask-image:none!important;mask-image:none!important}
   .pane.reshd>:is(.pgrows,.subtabs)::before{content:"";position:absolute;inset:auto 0 0;height:27px;background:var(--blue-soft)}
-  .rs-tab{display:block;position:absolute;right:calc(var(--pad) + (var(--i,0) + .5)*(100% - 2*var(--pad))/5 - var(--tab)/2);bottom:26px;width:var(--tab);height:47px;fill:var(--blue-soft)}
+  .rs-tab{display:block;position:absolute;right:calc(var(--pad) + (var(--i,0) + .5)*(100% - 2*var(--pad))/var(--rn,5) - var(--tab)/2);bottom:26px;width:var(--tab);height:47px;fill:var(--blue-soft)}
   html body .pane.reshd>:is(.pgrows,.subtabs) .chip:not(#_#_#_#_#_){position:relative;display:flex;flex:1 1 0!important;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-width:0;padding:4px 0 6px!important;border-radius:12px!important;background:none!important;box-shadow:none!important;color:var(--ink2)!important;font-size:12.5px!important;line-height:16px}
   html body .pane.reshd>:is(.pgrows,.subtabs) .chip[aria-pressed="true"]:not(#_#_#_#_#_){color:var(--ink)!important;font-weight:700!important}
   html body .pane.reshd>:is(.pgrows,.subtabs) .chip:focus-visible:not(#_#_#_#_#_){outline:3px solid var(--focus);outline-offset:-3px}
-  .rs-art{display:block;height:38px;width:auto;flex:none;transform-origin:50% 100%;transform:scale(.72);opacity:.5;filter:grayscale(1)} body.tc-ngt .rs-art{opacity:.75} html body .chip[aria-pressed="true"]>.rs-art{transform:none;opacity:1;filter:none}
+  .rs-art{display:block;height:38px;width:auto;flex:none;transform-origin:50% 100%;transform:scale(.72);opacity:.5;filter:grayscale(1)} body.tc-ngt .rs-art{opacity:.75} html body :is(.chip[aria-pressed="true"],.cmu-nav [aria-current])>.rs-art{transform:none;opacity:1;filter:none}
 }
 /* 20.12 (the owner: "צריך להוסיף חצים בדף מניה", "במחקר", "הכי נגיש שהחצים יהיו באמצע המסך", then "חיצים כמו דף הבית שיהיה אפשר
    לגלול ... שעושים משיכה"): on the phone the home's round arrows stay at the middle of the screen's sides while it scrolls, and a
@@ -18689,8 +18693,8 @@ function stStep(d){const pg=$('secPage'); if(!pg||!pg.classList.contains('st-on'
 // gives a little and returns. Not from a chart, a field, a row that scrolls sideways itself, or the edge that is the phone's own "back"
 (function pgPull(){let h=null, x0, y0, dx, on; const HOST='#secPage.st-on,.pane.reshd:not([hidden]):not(.sec-open)';
   const own=t=>{for(let e=t;e&&e!==h;e=e.parentElement)if(e.matches('canvas,input,textarea,select,.stabs')||(e.scrollWidth>e.clientWidth+2&&/auto|scroll/.test(getComputedStyle(e).overflowX)))return true; return false};
-  const body=h=>h.id?[...h.querySelectorAll(':scope>.stp>*')]:[...h.children].filter(e=>!e.matches('.pghead,.tc-band,.pgrows,.subtabs,.rs-ar')), at=v=>{for(const e of body(h))e.style.translate=v};
-  const arrow=()=>h.querySelector((h.id?'.big':':scope>.rs-ar')+'>.ovsw-'+(dx>0?'n':'p')+':not([hidden])');
+  const body=h=>h.id?[...h.querySelectorAll(':scope>.stp>*')]:[...(h.querySelector(':scope>.cmu')||h).children].filter(e=>!e.matches('.pghead,.tc-band,.pgrows,.subtabs,.rs-ar,.cmu-top,.cmu-nav,.cmu-fab')), at=v=>{for(const e of body(h))e.style.translate=v};
+  const arrow=()=>h.querySelector((h.id?'.big':'.rs-ar')+'>.ovsw-'+(dx>0?'n':'p')+':not([hidden])');
   const move=t=>{dx=t.clientX-x0; const dy=t.clientY-y0; if(!on){if(Math.abs(dx)<10&&Math.abs(dy)<10)return; if(Math.abs(dy)>Math.abs(dx)*.6){h=null; return} on=true} if(!arrow())dx/=4; at(dx+'px')};
   const end=go=>{if(!h||!on){h=null; return} at(''); const a=go&&Math.abs(dx)>=60&&arrow(); if(a){a.click(); if(!h.id)h=document.querySelector('.pane.reshd:not([hidden])'); dx-=Math.sign(dx)*innerWidth}
     if(h&&!document.documentElement.classList.contains('a11y-rm')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)for(const e of body(h))e.animate([{translate:dx+'px'},{translate:'0px'}],{duration:260,easing:'cubic-bezier(.2,.7,.2,1)'}); h=null};
@@ -19256,8 +19260,8 @@ const RSTAB='<svg class="rs-tab" viewBox="0 0 128 58" preserveAspectRatio="none"
 let RSAT=-1;   // the place in the row of the research screen on show, -1 on any other screen
 function rsSlide(pane,row,a,b){const go=a>=0&&a!==b; pane.classList.add('reshd'); pane.classList.toggle('rs-in',go); row.style.setProperty('--i',b);
   if(!go||document.documentElement.classList.contains('a11y-rm')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const B=row.querySelectorAll('.chip'), mv=(e,f)=>e.animate([f,{}],{duration:280,easing:'cubic-bezier(.3,.7,.2,1)'});
-  mv(row.querySelector('.rs-tab'),{transform:`translateX(${(b-a)*B[b].offsetWidth}px)`}); mv(B[b].querySelector('.rs-art'),{transform:'scale(.72)',opacity:.5,filter:'grayscale(1)'}); mv(B[a].querySelector('.rs-art'),{transform:'none',opacity:1,filter:'none'})}
+  const B=row.querySelectorAll('.chip,.cmu-nav>button'), mv=(e,f)=>e.animate([f,{}],{duration:280,easing:'cubic-bezier(.3,.7,.2,1)'});
+  return [mv(row.querySelector('.rs-tab'),{transform:`translateX(${(b-a)*B[b].offsetWidth}px)`}),mv(B[b].querySelector('.rs-art'),{transform:'scale(.72)',opacity:.5,filter:'grayscale(1)'}),mv(B[a].querySelector('.rs-art'),{transform:'none',opacity:1,filter:'none'})]}
 function subTabs(t){const g=navGroup(t),list=(NAVROW[g]?NAVROW[g](t):NAVG[g])||[t],rs=g==='search'?list.indexOf(t):-1,was=RSAT; RSAT=rs; const pane=document.querySelector('[data-pane="'+t+'"]');if(!pane)return;
   if(t==='overview'){const r0=pane.querySelector(':scope>.subtabs'); if(r0)r0.remove(); pageHead(t); return}   // 10.11: the home has its own row of views (#ovTabs)
   let row=pane.querySelector(':scope>.subtabs,:scope>.pgrows>.subtabs');
@@ -23165,7 +23169,7 @@ function cmuHash(){const m=/^#cm-(p[0-9a-f]{18})$/.exec(location.hash||''); retu
 var CMU={v:cmuHash(),tab:'mine',kind:'',sent:'',flt:false,me:null,meAt:0,mod:false,modN:0,unread:0,dms:0,P:{},d:null,n:0,after:'',next:null,mo:null};
 const CMU_K={thesis:'תזה',news:'תגובה לחדשות',question:'שאלה',update:'עדכון תיק'}, CMU_H={30:'חודש',90:'3 חודשים',180:'6 חודשים',365:'שנה'},
   // 21.12 (the owner's mockup of the community): the community's own screens, one row under its title; the feed's tabs stay under the feed
-  CMU_NAV=[['','פיד'],['qs','פולימרקט'],['rooms','חדרים'],['dms','שיח אישי'],['close','סגירת תזה'],['me','פרופיל'],['quiet','שקט']], CMU_SEC=['qs','rooms','close','me','quiet','dms','season'], CMU_DAY=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'], CMU_ST={long:'טווח ארוך',swing:'סווינג',value:'ערך',macro:'מאקרו'},
+  CMU_NAV=[['','פיד'],['qs','פולימרקט'],['rooms','חדרים'],['dms','שיח אישי']], CMU_SEC=['qs','rooms','close','me','quiet','dms','season'], CMU_DAY=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'], CMU_ST={long:'טווח ארוך',swing:'סווינג',value:'ערך',macro:'מאקרו'},
   CMU_R={spam:'ספאם',pump:'קידום של מניה',abuse:'תוכן פוגעני',other:'סיבה אחרת'}, CMU_EX={Q:'NASDAQ',N:'NYSE',P:'NYSE Arca',A:'NYSE American',Z:'Cboe',TLV:'בורסת תל אביב'},
   CMU_T=[['mine','האחזקות שלי'],['following','במעקב שלי'],['hot','תזות חמות']],
   CMU_DIS='הדברים מהווים דעה אישית בלבד ואינם ייעוץ או שיווק השקעות.',
@@ -23355,11 +23359,11 @@ async function cmuShow(focus){const el=$('cmuBox'); if(!el||!CMU)return; const n
   if(LOCAL){setH(el,'<h2 id="hCmu">קהילה</h2><p class="note">הקהילה פועלת רק באתר עצמו, אחרי כניסה לחשבון.</p>'); return}
   // the owner of 22.12: the new thesis is a half sheet over the screen it was opened from; with nothing drawn under it, a screen of its own as before
   const sh=CMU.sh=k==='new'&&!!CMU.me&&!!el.firstChild&&(!!CMU.sh||CMU.vd!==CMU.v&&!el.querySelector('#cmuNf,#cmuJf'));
-  if(!sh&&(focus||CMU.vd!==CMU.v||!el.firstChild))setH(el,top()+'<p class="cmu-n c" role="status">טוען…</p>');
+  if(!sh&&(focus||CMU.vd!==CMU.v||!el.firstChild)){setH(el,top()+'<p class="cmu-n c" role="status">טוען…</p>'); cmuHd(el)}
   CMU.vd=CMU.v; if(!db)return;   // on opening the site: drawn once the account is known
-  try{await Promise.all([!k||k==='mod'||CMU_SEC.includes(k)||Date.now()-CMU.meAt>60e3?cmuMe():0,loadSymDb()]); const h=await (CMU_V[k]||CMU_V[''])(arg); if(n!==CMU.n)return; if(sh)cmuSheet(el,h); else setH(el,h); lgSoon(); {const nv=el.querySelector('.cmu-nav [aria-current]'), bar=nv&&nv.parentNode; if(bar&&bar.scrollWidth>bar.clientWidth){const r=nv.getBoundingClientRect(), b=bar.getBoundingClientRect(); bar.scrollLeft+=(r.left+r.width/2)-(b.left+b.width/2)}} if(CMU.d&&$('cmuNf'))cmuForm(); if(LVS)lvDraw(); cmuDmEnd();
+  try{await Promise.all([!k||k==='mod'||CMU_SEC.includes(k)||Date.now()-CMU.meAt>60e3?cmuMe():0,loadSymDb()]); const h=await (CMU_V[k]||CMU_V[''])(arg); if(n!==CMU.n)return; if(sh)cmuSheet(el,h); else{setH(el,h); cmuHd(el)} lgSoon(); if(CMU.d&&$('cmuNf'))cmuForm(); if(LVS)lvDraw(); cmuDmEnd();
     const f=focus&&$(k==='find'?'cmuFq':'hCmu'); if(f)f.focus({preventScroll:true})}
-  catch(e){if(n===CMU.n)setH(el,top()+cmuEmpty(esc(e.message),'','<button type="button" class="btn" data-cmdo="again">לנסות שוב</button>'))}}
+  catch(e){if(n===CMU.n){setH(el,top()+cmuEmpty(esc(e.message),'','<button type="button" class="btn" data-cmdo="again">לנסות שוב</button>')); cmuHd(el)}}}
 // ---- 22.12 the personal chat's messages ----
 const cmuDay=iso=>{const d=new Date(iso).toDateString(), n=Date.now(); return d===new Date(n).toDateString()?'היום':d===new Date(n-864e5).toDateString()?'אתמול':dmy(iso)};
 // M: the messages to draw, in order; prev: the one drawn before them. A day opens with its name; a picture opens each run of one writer's messages
@@ -23375,10 +23379,23 @@ async function cmuDmPull(end){const el=$('cmuDl'); if(!el||document.hidden)retur
 setInterval(()=>cmuDmPull(),15e3); document.addEventListener('visibilitychange',()=>cmuDmPull());
 document.addEventListener('input',e=>{const x=e.target; if(x.id==='cmuDt'){x.style.height='auto'; x.style.height=Math.min(x.scrollHeight,132)+'px'}});
 // 22.12 (the visual spec): the title with the screen's own line, the bell (its number only when there is news) and one's picture, 40 each;
-// the seven screens on two fixed rows of pills (one row on a computer, the owner's word of the same day); "תזה חדשה" floats on the feed only
-const cmuTop=(sec='')=>{const tab=([k,l])=>`<button type="button" data-cmgo="${k}"${k===sec?' aria-current="page"':''}${k==='dms'&&CMU.dms?' class="new"':''}><span>${l}</span>${k==='dms'&&CMU.dms?`<span class="vh">, ${CMU.dms} חדשות</span>`:''}</button>`;
+// the four main screens as drawings over their names, with research's arrows to the next and the one before (the owner's "תעלה את ב'" of
+// the same day; "סגירת תזה" and "שקט" open from the profile); "תזה חדשה" floats on the feed only
+const CMU_ART={'':'<rect x="6" y="6" width="52" height="40" rx="8" fill="var(--v1)"/><circle cx="18" cy="17" r="5" fill="var(--warn-c)"/><rect x="27" y="14" width="22" height="6" rx="3" fill="var(--on-accent)"/><polyline points="14,38 25,30 34,34 50,24" stroke="var(--mint)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+  qs:'<rect x="3" y="10" width="27" height="34" rx="9" fill="var(--mint)"/><path d="M10 27l5 6 9-11" stroke="var(--on-accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="34" y="10" width="27" height="34" rx="9" fill="var(--v1)"/><path d="M42 21l11 12M53 21l-11 12" stroke="var(--on-accent)" stroke-width="4" stroke-linecap="round"/>',
+  rooms:'<circle cx="12" cy="24" r="6.5" fill="var(--mint)"/><rect x="1" y="33" width="22" height="15" rx="7.5" fill="var(--mint)"/><circle cx="52" cy="24" r="6.5" fill="var(--v2)"/><rect x="41" y="33" width="22" height="15" rx="7.5" fill="var(--v2)"/><circle cx="32" cy="15" r="9" fill="var(--v1)"/><rect x="16" y="27" width="32" height="21" rx="10.5" fill="var(--v1)"/>',
+  dms:'<rect x="3" y="4" width="40" height="25" rx="10" fill="var(--v1)"/><path d="M12 26v11l11-11Z" fill="var(--v1)"/><circle cx="14" cy="16.5" r="2.6" fill="var(--on-accent)"/><circle cx="23" cy="16.5" r="2.6" fill="var(--on-accent)"/><circle cx="32" cy="16.5" r="2.6" fill="var(--on-accent)"/><rect x="25" y="23" width="36" height="21" rx="9" fill="var(--mint)"/><path d="M53 42v8l-9-8Z" fill="var(--mint)"/>'};
+for(const k in CMU_ART)CMU_ART[k]=`<svg class="rs-art" viewBox="0 0 64 50" fill="none" aria-hidden="true" focusable="false">${CMU_ART[k]}</svg>`;
+const cmuMore=()=>cmuGoB('close','סגירת תזה')+cmuGoB('quiet','שקט');
+// the tab slides from the screen left to the one opened. A screen is drawn twice (loading, then its content), so the slide goes on from where it was
+function cmuHd(el){const row=el.querySelector('.cmu-nav'), b=row?[...row.querySelectorAll('button')].findIndex(x=>x.hasAttribute('aria-current')):-1, S=CMU.sl, pane=el.parentNode;
+  if(b<0){pane.classList.remove('reshd'); CMU.sl=null; return}
+  if(!S||S.b!==b)CMU.sl={a:S?S.b:-1,b,t:performance.now()};
+  const t=performance.now()-CMU.sl.t; for(const x of rsSlide(pane,row,t<280?CMU.sl.a:-1,b)||[])x.currentTime=t}
+const cmuTop=(sec='')=>{const i=CMU_NAV.findIndex(x=>x[0]===sec), ar=d=>{const x=i<0?null:CMU_NAV[i+d]; return x?pgArr(d,`data-cmgo="${x[0]}" aria-label="${d>0?'למסך הבא':'למסך הקודם'}: ${x[1]}"`):''},
+  tab=([k,l])=>`<button type="button" data-cmgo="${k}"${k===sec?' aria-current="page"':''}${k==='dms'&&CMU.dms?' class="new"':''}>${CMU_ART[k]}<span>${l}</span>${k==='dms'&&CMU.dms?`<span class="vh">, ${CMU.dms} חדשות</span>`:''}</button>`;
   return `<header class="cmu-top"><div><h2 id="hCmu" tabindex="-1">קהילה</h2><p>${CMU_SUBT[sec]||CMU_SUBT['']}</p></div><button type="button" class="cmu-ib${CMU.unread?' new':''}" data-cmgo="notes" aria-label="פעמון ההתראות${CMU.unread?`, ${CMU.unread} חדשות`:''}">${cmuI('bell')}${CMU.unread?`<i class="n">${CMU.unread>9?'9+':CMU.unread}</i>`:''}</button><button type="button" class="cmu-me" data-cmgo="me" aria-label="${CMU.me?'הפרופיל שלי':'הצטרפות לקהילה'}">${CMU.me?cmuAv(CMU.me.handle):`<span class="cmu-av" aria-hidden="true">${cmuI('add')}</span>`}</button></header>
-  <nav class="cmu-nav" aria-label="מסכי הקהילה"><div>${CMU_NAV.slice(0,4).map(tab).join('')}</div><div>${CMU_NAV.slice(4).map(tab).join('')}</div></nav>${sec?'':`<button type="button" class="cmu-fab" data-cmgo="new" aria-label="תזה חדשה">${cmuI('plus')}<span>תזה חדשה</span></button>`}`};
+  <nav class="cmu-nav" aria-label="מסכי הקהילה">${i<0?'':RSTAB}${CMU_NAV.map(tab).join('')}</nav><div class="rs-ar">${ar(-1)}${ar(1)}</div>${sec?'':`<button type="button" class="cmu-fab" data-cmgo="new" aria-label="תזה חדשה">${cmuI('plus')}<span>תזה חדשה</span></button>`}`};
 // the owner of 21.12: "האחזקות שלי" is by holdings only, so with none the way is to the portfolio (no longer a picker of the watchlist)
 const cmuNoHeld=()=>cmuEmpty('עוד אין ניירות בתיק','הלשונית הזאת מציגה תזות על הניירות שמוחזקים בתיק שלך. כשיהיו ניירות בתיק, התזות עליהם יופיעו כאן.','<div class="cmu-br c"><button type="button" class="btn pri" data-cmtabgo="state">לתיק</button><button type="button" class="btn" data-cmtab="hot">לתזות החמות</button></div>');
 const CMU_V={
@@ -23423,10 +23440,10 @@ const CMU_V={
       <div><h3>מה חושבים בקהילה, 7 ימים</h3>${b==null?`<p class="cmu-n l">יוצג אחרי ששלושה משתמשים יכתבו כיוון. עכשיו: ${j.mood.n}.</p>`:`<div class="cmu-md" aria-hidden="true"><i style="width:${b}%"></i><i></i></div><p class="cmu-mdl"><span class="up">${cmuL(b+'% Bullish')}</span><span class="down">${cmuL(100-b+'% Bearish')}</span></p><p class="cmu-n">לפי ${j.mood.n} משתמשים</p>`}</div>
       ${ev.length?`<div><h3>אירועים</h3><ul class="cmu-ul">${ev.slice(0,6).map(([x,l])=>`<li>${nn(dmy(x))} · ${l}</li>`).join('')}</ul></div>`:''}
       <div class="cmu-br">${cmuGoB('new:'+s,'לכתוב על הנייר',1)}${cmuIx(s)?'':`<button type="button" class="btn" data-cmdo="mark:${esc(s)}" aria-pressed="${on}">${on?'במעקב שלי':'להוסיף למעקב'}</button>`}<button type="button" class="btn" data-cmsec="${esc(s)}">חדשות ונתונים</button></div></section><h3>פוסטים על הנייר</h3>${cmuCards(j.posts,cmuEmpty('עוד לא כתבו על הנייר הזה',''))}`},
-  async me(){if(!CMU.me)return cmuTop('me')+cmuEmpty('עוד אין לך פרופיל בקהילה','בוחרים כינוי, ואז אפשר לפרסם תזות, לעקוב ולבנות Track Record. שווי התיק והסכומים לא מוצגים לאף אחד.',cmuGoB('join','לבחור כינוי ולהצטרף',1)); return CMU_V.user(CMU.me.handle,1)},
+  async me(){if(!CMU.me)return cmuTop('me')+cmuEmpty('עוד אין לך פרופיל בקהילה','בוחרים כינוי, ואז אפשר לפרסם תזות, לעקוב ולבנות Track Record. שווי התיק והסכומים לא מוצגים לאף אחד.',`<div class="cmu-br c">${cmuGoB('join','לבחור כינוי ולהצטרף',1)}${cmuMore()}</div>`); return CMU_V.user(CMU.me.handle,1)},
   async user(h,top){const j=await cmuApi('GET','user?h='+encodeURIComponent(h)), u=j.user, r=u.rec, X=j.calx||{b:{},dots:[]}, T=j.posts.filter(p=>p.t), M=u.mine&&!r.proven?await cmuApi('GET','mentors').catch(()=>({mentors:[]})):null;
     // 21.12 (the executive command): no number of followers and nothing of the person's portfolio; what they wrote and what it did
-    const dm=u.mine?'':u.blocked?`<p class="cmu-n">חסמת את ${cmuNm(u.handle)}. אין ביניכם מעקב ושיח.</p><div class="cmu-br"><button type="button" class="btn" data-cmdo="block:${esc(u.handle)}:off">לבטל את החסימה</button></div>`
+    const dm=u.mine?`<div class="cmu-br">${cmuMore()}</div>`:u.blocked?`<p class="cmu-n">חסמת את ${cmuNm(u.handle)}. אין ביניכם מעקב ושיח.</p><div class="cmu-br"><button type="button" class="btn" data-cmdo="block:${esc(u.handle)}:off">לבטל את החסימה</button></div>`
       :`<div class="cmu-br">${u.mutual?cmuGoB('dm:'+u.handle,'הודעה אישית',1):`<button type="button" class="btn" aria-disabled="true" aria-describedby="cmuDmW" data-cmdo="dmlock">${cmuI('lock')}<span>הודעה אישית</span></button>`}<button type="button" class="btn" data-cmdo="block:${esc(u.handle)}">לחסום</button></div>${u.mutual?'':`<p class="cmu-n" id="cmuDmW">הודעה אישית נפתחת רק כששניכם עוקבים זה אחרי זה.${u.following?' כבר עקבת; היא תיפתח כש'+cmuNm(u.handle)+' יעקוב בחזרה.':''}</p>`}`;
     const tg=(k,l)=>{const t=CMU_TAGS.find(x=>x[0]===k); return `<details class="cmu-td"><summary>${CMU_MED[k]?cmuMedal(k,1):''}<span>${l}</span></summary><p>${t[2]}</p><p class="cmu-n">${t[3]}</p></details>`}, G=r.guess||{n:0};
     const tags=[r.proven&&tg('proven','משקיע מוכח'),u.adv&&tg('adv','יועץ השקעות מורשה'),r.hit!=null&&tg('measured','עם תוצאות שנמדדו'),u.dna&&tg('dna','DNA: '+esc(u.dna)),u.style&&tg('style',CMU_ST[u.style]),u.tag&&tg('expert','כותב בעיקר על '+esc(u.tag)),u.mutual&&tg('mutual','עוקבים הדדית')].filter(Boolean);
@@ -24035,6 +24052,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-23.3',at:'2026-12-23',k:'change',t:'הקהילה: מעבר בין המסכים כמו בדף הבית',d:'בראש הקהילה יש עכשיו ארבעה איורים: פיד, פולימרקט, חדרים ושיח אישי, והמסך הפתוח בצבע. עוברים בין המסכים בלחיצה על איור, בחצים שבצידי המסך או במשיכה הצידה. הפרופיל נפתח מהעיגול שלך למעלה, ו״סגירת תזה״ ו״שקט״ נמצאים בתוכו.',go:'cmu'},
   {v:'2026-12-23.2',at:'2026-12-23',k:'change',t:'התפריט מסודר לפי מה שפותחים הכי הרבה',d:'סדר השורות בתפריט השתנה: למעלה «מה קורה עכשיו» עם חדשות, התראות ולוח מסחר, אחריו «התיק שלי» עם תוכנית ויעד, דוחות, יומן ההשקעות ודיבידנדים, ובסוף עזרה ומערכת. שום שורה לא נוספה ולא ירדה.',go:'goq'},
   {v:'2026-12-23.1',at:'2026-12-23',k:'change',t:'תגי הקהילה מצוירים כמדליות',d:'שלושת התגים שליד שם בקהילה מצוירים עכשיו באותה צורה: מדליה סגולה עם וי למי שיש לו תוצאות שנמדדו, מדליה כתומה עם כוכב למשקיע מוכח, ומדליה ירוקה עם עניבה ליועץ השקעות מורשה. אותן מדליות מופיעות גם ליד ההסבר של כל תג, בפרופיל ובמסך "מה אומרים התגים".',go:'cmu'},
   {v:'2026-12-22.44',at:'2026-12-22',k:'change',t:'כרטיס התזה בקהילה חזר למבנה הקודם',d:'בכרטיס של תזה או פוסט שוב רואים את הלוגו ושם הנייר עם השינוי היומי, גרף קטן, מתי ובאיזה מחיר התזה ננעלה, עד מתי היא פתוחה, רמת הביטחון וסנטימנט הקהילה. מתחת: מי כתב, ואז לב, תגובות, שיתוף ושמירה. שאר מסכי הקהילה נשארו במראה החדש.',go:'cmu'},
