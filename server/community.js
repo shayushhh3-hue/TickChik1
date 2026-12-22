@@ -163,6 +163,11 @@ export async function communityTask(store,{now=new Date(),log=()=>{},bars=yahooB
       db.prepare('update cm_posts set t_state=?, t_ret=?, t_bret=?, t_ex=?, t_day=? where id=?').run(st,m.ret,m.bret,m.ex,m.day,p.id); if(over){closed++; note(store,p.uid,'closed',null,p.id,now)}}
     else if(over&&+now-Date.parse(p.due)>30*DAY){db.prepare("update cm_posts set t_state='void' where id=?").run(p.id); note(store,p.uid,'closed',null,p.id,now)}
     else if(over)waiting++}
+  // 22.12 (Ori's seven ideas, 6: "תזכורת לחזור לתזה שפרסמת ולבדוק מה למדת"): a thesis whose result came a week ago and whose
+  // writer has not written what they learned gets one reminder, never a second. One whose day passed more than 30 days ago
+  // gets none (the first run does not wake old theses)
+  let remind=0;
+  for(const p of db.prepare("select p.id, p.uid from cm_posts p where p.kind='thesis' and p.status<>'gone' and p.t_state in ('hit','miss') and (p.learned is null or p.learned='') and p.due<=? and p.due>? and not exists (select 1 from cm_notes n where n.kind='learn' and n.post=p.id)").all(ilDay(new Date(+now-7*DAY)),ilDay(new Date(+now-30*DAY)))){note(store,p.uid,'learn',null,p.id,now); remind++}
   // 21.12: a question whose day is over gets its answer from that day's close, in the series its line was drawn from
   let answered=0; for(const x of qs.filter(x=>x.closes<today)){const e=(S[x.sym]||[]).filter(b=>b.d<=x.closes&&b.d>x.made).pop();
     if(e&&Date.parse(x.closes)-Date.parse(e.d)<=4*DAY){const yes=e.c>x.thr; db.prepare('update cm_q set state=?, res=?, res_day=? where id=?').run(yes?'yes':'no',e.c,e.d,x.id); answered++;
@@ -185,11 +190,11 @@ export async function communityTask(store,{now=new Date(),log=()=>{},bars=yahooB
     if(pr.general){const n=cnt("select count(*) n from cm_posts where kind='thesis' and status='live' and room is null and uid<>? and at>?",uid,since); if(n){note(store,uid,'hot',null,null,now,n); told++}}
     if(P.wd===5)note(store,uid,'week',null,null,now,cnt("select count(*) n from cm_posts where uid=? and kind='thesis' and t_state in ('hit','miss','void') and due>?",uid,ilDay(new Date(+now-7*DAY))));
     if(P.d===1)note(store,uid,'month',null,null,now)}
-  log(`community: ${Object.keys(S).length} of ${syms.length} series, ${open.length} open theses, ${closed} closed${waiting?`, ${waiting} waiting for a price`:''}${answered?`, ${answered} questions answered`:''}${guessed?`, ${guessed} guesses measured`:''}${told?`, ${told} quiet notices`:''}`);
+  log(`community: ${Object.keys(S).length} of ${syms.length} series, ${open.length} open theses, ${closed} closed${waiting?`, ${waiting} waiting for a price`:''}${answered?`, ${answered} questions answered`:''}${guessed?`, ${guessed} guesses measured`:''}${told?`, ${told} quiet notices`:''}${remind?`, ${remind} to write what was learned`:''}`);
   return {read:Object.keys(S).length,open:open.length,closed,waiting}}
 
 // each notice under the switch that the quiet settings give it (a room's invitation has none: it waits for an answer)
-const NOTE_PREF={comment:'replies',reply:'replies',closed:'closing',qres:'closing',guess:'closing',dm:'dm',follow:'dm',mentor:'dm',clinic:'replies',digest:'mine',hot:'general',week:'week',month:'month'};
+const NOTE_PREF={comment:'replies',reply:'replies',closed:'closing',learn:'closing',qres:'closing',guess:'closing',dm:'dm',follow:'dm',mentor:'dm',clinic:'replies',digest:'mine',hot:'general',week:'week',month:'month'};
 const note=(store,uid,kind,frm,post,now=new Date(),n=null,m=null)=>{if(uid===frm)return; const k=NOTE_PREF[kind]; if(k&&!prefsOf(store,uid)[k])return;
   store.db.prepare('insert into cm_notes(uid,kind,frm,post,at,n,m) values(?,?,?,?,?,?,?)').run(uid,kind,frm,post,afterQuiet(quietOf(store,uid),now).toISOString(),n,m)};
 

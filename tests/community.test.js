@@ -347,3 +347,18 @@ test('22.12 the live voice room: opened by the room\'s manager, for its members 
   await call('a','POST','live/start',{id,kind:'talk',topic:'x'}); const A3=(await call('a','POST','live/join',{id})).j.live; await call('a','POST','live/leave',{id,sid:A3.me.sid});
   assert.equal((await call('b','GET','room?id='+id)).j.room.voice,null,'the last one out closes the meeting: no LIVE room with nobody in it');
 }));
+
+test('22.12 a thesis whose result came a week ago with nothing learned written gets one reminder, once',()=>site(async({store,call,join})=>{
+  const now=new Date(), day=n=>new Date(+now-n*864e5).toISOString().slice(0,10), ids={};
+  for(const [w,h,d] of [['a','Anna',8],['b','Beni',1],['c','Carl',40],['d','Dora',8]]){await join(w,h);
+    ids[w]=(await call(w,'POST','post',{kind:'thesis',title:'מובילה בתשתיות ל-AI',sym:'NVDA',sent:'bull',hz:30,holds:false,conf:70})).j.post.id;
+    store.db.prepare("update cm_posts set t_state='miss', t_ret=-0.1, t_ex=-0.04, t_day=?, due=? where id=?").run(day(d),day(d),ids[w])}
+  assert.equal((await call('d','POST','close',{id:ids.d,learned:'הדוח הרבעוני היה המפתח'})).s,200);
+  const go=()=>communityTask(store,{now,bars:async()=>[],pause:0}), learn=()=>store.db.prepare("select post from cm_notes where kind='learn' order by id").all().map(r=>r.post);
+  await go(); assert.deepEqual(learn(),[ids.a],'only the one a week old and still open: not yesterday\'s, not a 40 days old one, not one already closed');
+  await go(); assert.deepEqual(learn(),[ids.a],'never a second reminder');
+  const n=(await call('a','GET','notes')).j.notes.find(x=>x.kind==='learn'); assert.deepEqual([n.post,n.state,n.learned],[ids.a,'miss',false],'the page gets the thesis, its result and that nothing was written');
+  // the quiet settings' switch for closing notices stops it
+  await call('b','PUT','prefs',{closing:false}); store.db.prepare('update cm_posts set t_day=?, due=? where id=?').run(day(9),day(9),ids.b);
+  await go(); assert.deepEqual(learn(),[ids.a],'off with the closing notices');
+}));
