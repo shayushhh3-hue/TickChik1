@@ -157,7 +157,7 @@ test('the rooms: open by style, private by invitation; a room\'s thesis is locke
 
 test('personal messages: locked until both follow, a block ends the conversation and the follows, a message is reported from inside', ()=>site(async({call,join})=>{
   for(const [w,h] of [['owner','Boss'],['a','Anna'],['b','Beni']])await join(w,h);
-  assert.deepEqual((await call('a','GET','dms')).j,{mutual:[],convs:[]},'the empty state');
+  assert.deepEqual((await call('a','GET','dms')).j,{mutual:[],pending:[],convs:[]},'the empty state');
   await call('a','POST','mark',{kind:'follow',target:'Beni'}); let j=(await call('a','GET','dm?h=Beni')).j; assert.equal(j.open,false); assert.equal(j.user.mutual,false);
   assert.equal((await call('a','POST','dm',{h:'Beni',text:'שלום'})).j.error.code,'not_mutual');
   await call('b','POST','mark',{kind:'follow',target:'Anna'}); assert.equal((await call('a','GET','dm?h=Beni')).j.open,true); assert.deepEqual((await call('a','GET','dms')).j.mutual,['Beni']);
@@ -171,7 +171,7 @@ test('personal messages: locked until both follow, a block ends the conversation
 
 test('the morning card and the hot theses: counts of others on one\'s securities, and the writer\'s record weighs before the likes', ()=>site(async({store,U,call,join})=>{
   for(const [w,h] of [['a','Anna'],['b','Beni'],['c','Carl']])await join(w,h);
-  assert.deepEqual((await call('a','GET','morning')).j,{syms:0,theses:0,open:0,mood:[]},'the empty state: no securities, nothing made up');
+  assert.deepEqual((await call('a','GET','morning')).j,{syms:0,theses:0,open:0,mood:[],closed:0,qsoon:0},'the empty state: no securities, nothing made up');
   store.setDoc(`data/users/${U.a.id}/portfolio`,{positions:[{sym:'NVDA',qty:9,ccy:'USD'}],cash:[]});
   const x=(await call('b','POST','post',TH)).j.post.id; await call('c','POST','post',{...TH,sym:'AAPL',name:'Apple'});
   const M=(await call('a','GET','morning')).j; assert.deepEqual([M.syms,M.theses,M.open],[1,1,1]); assert.ok(!JSON.stringify(M).includes('9'),'no amount');
