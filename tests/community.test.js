@@ -336,4 +336,6 @@ test('22.12 the live voice room: opened by the room\'s manager, for its members 
   const B2=(await call('b','POST','live/join',{id})).j.live; assert.equal((await poll('b',B,0)).j.error.code,'replaced','a second tab takes the place of the first'); assert.equal((await poll('b',B2,0)).s,200);
   assert.equal((await call('b','POST','live/end',{id})).s,403); assert.equal((await call('a','POST','live/end',{id})).s,200); assert.equal((await poll('b',B2,0)).j.error.code,'ended');
   assert.equal((await call('b','GET','room?id='+id)).j.room.voice,null); assert.equal(store.db.prepare('select count(*) n from cm_live').get().n,0,'nothing of the meeting is kept');
+  await call('a','POST','live/start',{id,kind:'talk',topic:'x'}); const A3=(await call('a','POST','live/join',{id})).j.live; await call('a','POST','live/leave',{id,sid:A3.me.sid});
+  assert.equal((await call('b','GET','room?id='+id)).j.room.voice,null,'the last one out closes the meeting: no LIVE room with nobody in it');
 }));

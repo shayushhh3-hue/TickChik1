@@ -535,7 +535,7 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
   app.post(R+'/live/ask',needUser,needProfile,(req,res)=>{const c=lvIn(req,res); if(!c)return; const p=lvMine(c,req,res); if(!p)return; const m=c.x.m, text=clean(c.b.text,200).replace(/\n/g,' '); if(text.length<3)return bad(res,'השאלה קצרה מדי.');
     if(m.qs.filter(q=>q.u===c.me).length>=3||m.qs.length>=30)return bad(res,'יש כבר שאלות שמחכות לתשובה. אפשר לשאול שוב אחרי שייענו.',429,'rate_limited'); m.qs.push({id:++m.qn,u:c.me,by:p.h,text}); lvBump(m); res.json({ok:true})});
   app.post(R+'/live/answered',needUser,needProfile,(req,res)=>{const c=lvIn(req,res); if(!c)return; const m=c.x.m, n=m.qs.length; m.qs=m.qs.filter(q=>q.id!==+c.b.q||!(c.boss||q.u===c.me)); if(m.qs.length<n)lvBump(m); res.json({ok:true})});
-  app.post(R+'/live/leave',needUser,(req,res)=>{const b=req.body||{}, x=lvOf(String(b.id||'')), p=x&&x.m.P.get(req.user.id); if(p&&p.sid===String(b.sid||'')){x.m.P.delete(req.user.id); if(p.wake)p.wake(); lvBump(x.m)} res.json({ok:true})});
+  app.post(R+'/live/leave',needUser,(req,res)=>{const b=req.body||{}, x=lvOf(String(b.id||'')), p=x&&x.m.P.get(req.user.id); if(p&&p.sid===String(b.sid||'')){x.m.P.delete(req.user.id); if(p.wake)p.wake(); if(x.m.P.size)lvBump(x.m); else lvEnd(x.L.room)} res.json({ok:true})});
   app.post(R+'/live/end',needUser,needProfile,(req,res)=>{const c=lvIn(req,res); if(!c)return; if(!c.boss&&c.r.owner!==c.me)return bad(res,'רק מנהל החדר מסיים את המפגש לכולם.',403,'permission_denied'); lvEnd(c.r.id); res.json({ok:true})});
 
   // personal messages: only between two who follow each other. A block ends the conversation and both follows at once; each
