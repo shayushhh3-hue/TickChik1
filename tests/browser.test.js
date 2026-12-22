@@ -6165,7 +6165,7 @@ test('21.12 stage 1: no debug block for the owner, the Israeli funds compared wi
     await pg2.waitForFunction(()=>/[₪$][\d•]/.test(document.getElementById('kTotal')?.textContent||''),null,{timeout:60000}); await pg2.waitForTimeout(3000);
     const tot=await pg2.evaluate(()=>window.__tot.filter(v=>/[₪$][\d•]/.test(v)));
     assert.equal(tot.length,1,'one total from the first: '+JSON.stringify(tot));
-    assert.match(await pg2.evaluate(()=>document.getElementById('kTotT').textContent),/נכון ל-(\d{1,2}\.\d{1,2}(\.\d\d)? )?\d{1,2}:\d\d/,'21.12 (A3): the time the total holds for, beside it');
+    assert.match(await pg2.evaluate(()=>document.getElementById('kTotT').textContent),/^(מעדכן…|עודכן (עכשיו|לפני [^·]+|ב-(\d{1,2}\.\d{1,2}(\.\d\d)? )?\d{1,2}:\d\d))/,'21.12 (A3), 22.12 the stamp: when the total was updated, beside it');
     if(process.env.CMU_SHOTS)await pg2.screenshot({path:process.env.CMU_SHOTS+'/home-total.png'});
     await ctx2.close()}
 });

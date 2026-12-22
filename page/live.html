@@ -5356,6 +5356,7 @@ body.home-clean[data-page="overview"] #holdSec .sec-v{display:none}
   html body.home-clean[data-page="overview"] .worth .wgrid .wv.wv{display:flex!important;flex-direction:column!important;gap:6px!important;border-radius:0!important;border-bottom:0!important}
   html body.home-clean[data-page="overview"] .worth .wgrid .wv.wv>*{order:3}
   html body.home-clean[data-page="overview"] .worth .wgrid .wv.wv>#kTotal{order:0;margin-bottom:6px}
+  html body.home-clean[data-page="overview"] .worth .wgrid .wv.wv>#kTotT{order:0;margin:-8px 0 4px}   /* 22.12 (Ori: "ליד שווי התיק"): the stamp right under the value, not after the day's lines */
   html body.home-clean[data-page="overview"] .worth .wgrid .wv.wv>#kKpis{order:1} html body.home-clean[data-page="overview"] .worth .wgrid .wv.wv>#kPnlK{order:2}
   html body.home-clean[data-page="overview"] .worth :is(#kKpis,#kPnlK).kpis:not([hidden]){display:flex!important;flex-direction:column!important;gap:6px!important;margin:0!important}
   html body.home-clean[data-page="overview"] .worth :is(#kKpis,#kPnlK) .kpi{display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;gap:2px 6px!important;width:100%;flex-basis:auto!important}
@@ -8383,7 +8384,16 @@ function nopfSync(){if(!noPf())return; for(const [k,t] of Object.entries(NOPF)){
   const s=document.createElement('section'); s.className='nopf-only'; s.innerHTML=`<div class="panel"><div class="empty">עוד אין כאן תיק. אחרי שתוסיף אותו, ${t}. <button type="button" class="btn sm pri" data-tab="mine">להוספת תיק</button></div></div>`;
   const at=k==='alerts'?$('alInSec'):null; at?at.before(s):p.appendChild(s)}}
 const noPf=()=>!!document.querySelector('.wrap.nopf');
+// 22.12 (Ori: "חותמת עדכון ליד שווי התיק"): the stamp beside the portfolio's value. "מעדכן…" while a refresh of the prices is
+// on its way; then when they were last updated: within the hour as "לפני 3 דקות", today as the hour, earlier with its date
+function updStamp(at,busy){if(busy)return 'מעדכן…'; if(!at)return ''; const t=new Date(at), m=(Date.now()-t)/6e4;
+  return m<1?'עודכן עכשיו':m<60?'עודכן '+ago(at):'עודכן ב-'+(t.toDateString()===new Date().toDateString()?'':dmy(at)+' ')+hm(at)}
+// written on every draw of the home and whenever a refresh starts, lands or the minutes pass (pxLine). The minutes passing are
+// not news to a screen reader: only a refresh starting or landing, or the figure changing, is announced
+function kStamp(chg){const tt=$('kTotT'); if(!tt||!Q||!Q.updatedAt)return; const x=tt.dataset.x||'', k=(PXF?'b':'')+Q.updatedAt+x, t=!x?'':(chg&&!PXF?'עודכן עכשיו':updStamp(Q.updatedAt,!!PXF))+x.slice(1);
+  if(t===tt.textContent)return; tt.setAttribute('aria-live',chg||k!==tt.dataset.k?'polite':'off'); tt.dataset.k=k; tt.textContent=t}
 function pxLine(){
+  try{kStamp()}catch(e){}
   const el=$('fresh'), b=$('pxNow'); if(!el)return;
   if(noPf()){const t='עוד אין כאן תיק. אחרי שתוסיף אותו, יופיעו כאן השווי שלו והשינוי היומי.'; if(el.textContent!==t)el.textContent=t; el.classList.remove('busy'); if(b)b.hidden=true; return}
   {const r=$('btnRefresh'); if(r)r.classList.toggle('spin',!!PXF)}
@@ -9041,7 +9051,7 @@ function render0(){
   const pw=pxWait(m).length, early=pw&&performance.now()<25000; if(early&&!render0.wt){render0.wt=setTimeout(()=>{try{render()}catch(e){}},25500-performance.now())}
   const totTxt=early||!(mH.total>0)&&pw?'מחשב את השווי…':HC==='usd'?dlr(mH.total/fxV):ils(mH.total), kT=$('kTotal'), was=kT.dataset.v;
   PFALL=m.total; try{PFTOT=m.acct==='all'?m.total:model(P,Q,'all',planAdj()).total}catch(e){PFTOT=0} kT.textContent=totTxt; kT.dataset.v=early?'':totTxt;
-  {const tt=$('kTotT'); if(tt&&Q&&Q.updatedAt)tt.textContent=early?'':(was&&was!==totTxt?'עודכן עכשיו · ':'')+'נכון ל-'+(new Date(Q.updatedAt).toDateString()===new Date().toDateString()?'':dmy(Q.updatedAt)+' ')+hm(Q.updatedAt)+(pw?` · בלי ${pw===1?'נייר אחד':pw+' ניירות'} שהמחיר שלו${pw===1?'':'הם'} בדרך`:'')} $('kTotK').textContent=mH.fund?'שווי הקרנות':mH.stock?'שווי המניות':'שווי התיק';
+  {const tt=$('kTotT'); if(tt){tt.dataset.x=early?'':' '+(pw?` · בלי ${pw===1?'נייר אחד':pw+' ניירות'} שהמחיר שלו${pw===1?'':'הם'} בדרך`:''); kStamp(!!was&&was!==totTxt)}}   // 22.12: the stamp (kStamp) $('kTotK').textContent=mH.fund?'שווי הקרנות':mH.stock?'שווי המניות':'שווי התיק';
   $('kTotalD').textContent=(HC==='usd'?ils(mH.total)+' · ':HC==='both'?dlr(mH.total/fxV)+' · ':'')+(mH.fund?`${mH.pos.length===1?'קרן אחת':mH.pos.length+' קרנות'} · ${pct(m.total?mH.total/m.total*100:0)} מהתיק · כל התיק ${ils(m.total)}`:mH.stock?`${mH.pos.length===1?'מניה אחת':mH.pos.length+' מניות'} · ${pct(m.total?mH.total/m.total*100:0)} מהתיק · כל התיק ${ils(m.total)}`:`מזומן ${ils(m.cash)} · ${m.pos.length} ניירות`);
   try{renderMixHome(m)}catch(e){jsErr(e)}
   try{renderAnaNow(m)}catch(e){jsErr(e)}
@@ -23679,6 +23689,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-22.14',at:'2026-12-22',k:'change',t:'חותמת עדכון ליד שווי התיק',d:'מתחת לשווי התיק במסך הבית כתוב עכשיו מתי המחירים עודכנו: "עודכן לפני 3 דקות", ואחרי שעה "עודכן ב-09:42". בזמן שעדכון מחירים בדרך כתוב שם "מעדכן…", כך שמספר שמשתנה באותו רגע הוא עדכון ולא טעות.',go:'ov'},
   {v:'2026-12-22.13',at:'2026-12-22',k:'change',t:'קהילה: מראה חדש בירוק־לבן',d:'במצב יום הקהילה היא עכשיו בירוק ולבן, עם כרטיס בוקר ירוק בראש הפיד והלשונית הפעילה בשחור. הכפתור "+ תזה חדשה" צף מעל הסרגל התחתון בכל מסכי הקהילה, והתזה החדשה נפתחת מלמטה למעלה. מצב לילה לא השתנה.',go:'cmu'},
   {v:'2026-12-22.12',at:'2026-12-22',k:'add',t:'קהילה: חדר חי, מפגש קולי בתוך החדר',d:'בכל חדר בקהילה אפשר עכשיו לפתוח מפגש קולי חי ולדבר בו, לחברי החדר בלבד. מנהל החדר בוחר נושא וסוג: שיחה (המשתתפים במרכז), ניתוח (גרף משותף של נייר) או לימוד (נושא ושאלות), ויכול להחליף תצוגה תוך כדי ולסיים את המפגש לכולם. בפנים: מיקרופון, הרמת יד, רשימת משתתפים, דיווח וחסימה. נכנסים כמאזינים. בלי הקלטה ובלי תמלול. עד 12 משתתפים. לא ייעוץ השקעות.',go:'cmu'},
   {v:'2026-12-22.11',at:'2026-12-22',k:'change',t:'צ׳יקו החדש: שור בחליפה, בסרגל העליון ובכרטיס בבית',d:'צ׳יקו הוא עכשיו שור בחליפה סגולה, והכפתור הצף שלו ירד מהמסך. הראש שלו יושב למעלה ליד הפעמון בכל מסך ראשי, ולחיצה עליו פותחת את "המשרד של צ׳יקו": שיחה מלאה, שאלות מוכנות, השיחות הקודמות שלך ומחיקה שלהן. בבית נוסף הכרטיס "צ׳יקו אומר" עם משפט אחד על מצב התיק, שנפתח במקום לשיחה קצרה. ליד גרף ההיסטוריה, הפיזור, החשיפות והתנועות החריגות יש "רוצה שאסביר מה קורה פה?", ואפשר להסתיר את זה. צ׳יקו עונה בעצמו על מה זה ריכוז, פיזור וחפיפה ואיך מעלים דוח, ועדיין לא ממליץ לקנות, למכור או להחזיק.',go:'ov'},

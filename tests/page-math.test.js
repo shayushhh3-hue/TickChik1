@@ -1331,3 +1331,11 @@ test('22.12 two held funds that hold the same companies: the shared part, the sa
   assert.equal(P[0].same,true); near(P[0].w,60,1e-9);
   assert.equal(P[1].same,false); near(P[1].ov,20,1e-9); assert.deepEqual(P[1].top,['NVDA','AAPL','MSFT']); near(P[1].w,70,1e-9);
 });
+
+test('22.12 the stamp beside the portfolio\'s value: updating, then how long ago, then the hour',()=>{
+  const S=load(['hm','ago','dmy','updStamp'],{}), at=min=>new Date(Date.now()-min*6e4).toISOString(), hh=iso=>{const d=new Date(iso); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+  assert.equal(S.updStamp(at(3),true),'מעדכן…','a refresh on its way says so, whatever the time');
+  assert.equal(S.updStamp(at(0.2),false),'עודכן עכשיו'); assert.equal(S.updStamp(at(1),false),'עודכן לפני דקה'); assert.equal(S.updStamp(at(12),false),'עודכן לפני 12 דקות');
+  const old=at(26*60); assert.match(S.updStamp(old,false),/^עודכן ב-\d{1,2}\.\d{1,2}(\.\d\d)? \d\d:\d\d$/,'another day carries its date'); assert.ok(S.updStamp(old,false).endsWith(hh(old)));
+  assert.equal(S.updStamp('',false),'','no time, no stamp');
+});
