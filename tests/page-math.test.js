@@ -1358,3 +1358,18 @@ test('22.12 the personal chat: a day opens with its name, a picture opens each r
   const mine=S.cmuDmList([{id:'m6',text:'six',at:t(0,3),mine:true}],u,M[3]); assert.ok(mine.includes('<li class="me f">')&&mine.includes('cmu-av')&&!mine.includes('class="d"'),'the other writer opens a new run');
   assert.equal(S.cmuDay(t(5,0)),S.dmy(t(5,0)),'an older day by its date');
 });
+
+test('22.12 the menu\'s status lines: only from the person\'s own figures, and nothing when there is none',()=>{
+  const G={S:{goal:0,taxPct:25},LRM:''}, F=load(['pct','dmy','goalNet','navStatOf'],G), iso=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10), m={total:60000,pnl:8000,pos:[{sym:'MSFT'}]};
+  assert.deepEqual(F.navStatOf(m,null,null,false),{div:'',plan:'',calendar:''},'no goal, no dividend board, no exchange calendar: three empty lines');
+  G.S.goal=116000; assert.equal(F.navStatOf(m,null,null,false).plan,'50% מהיעד שקבעת','(60,000 - 25% of the 8,000 gain) of 116,000');
+  assert.equal(F.navStatOf({total:0,pnl:0,pos:[]},null,null,false).plan,'','an empty portfolio says nothing about the goal');
+  G.S.goal=1000; assert.equal(F.navStatOf(m,null,null,false).plan,'100% מהיעד שקבעת','never over 100');
+  const D={rows:[{sym:'KO',declared:[{ex:iso(-2),pay:iso(9)}],expected:[{ex:iso(80),est:true}]},{sym:'MSFT',declared:[],expected:[{ex:iso(5),est:true}]},{sym:'OLD',declared:[{ex:iso(-40),pay:iso(-20)}],expected:[]}]};
+  assert.equal(F.navStatOf(m,D,null,false).div,'האקס הבא: ~'+F.dmy(iso(5))+' · MSFT · צפוי','the nearest date ahead of all the securities (the payment when it is known, else the ex-day), an estimate marked as one');
+  D.rows[1].expected=[{ex:iso(5),pay:iso(30),est:true}]; assert.equal(F.navStatOf(m,D,null,false).div,'התשלום הבא: '+F.dmy(iso(9))+' · KO','a known payment day is what is compared');
+  D.rows[1].expected=[]; assert.equal(F.navStatOf(m,D,null,false).div,'התשלום הבא: '+F.dmy(iso(9))+' · KO','a declared payment whose ex-day has passed');
+  assert.equal(F.navStatOf(m,{rows:[D.rows[2]]},null,false).div,'','only past dates: no line');
+  assert.equal(F.navStatOf(m,null,true,false).calendar,'המסחר פתוח עכשיו: תל אביב'); assert.equal(F.navStatOf(m,null,true,true).calendar,'המסחר פתוח עכשיו: תל אביב, ניו יורק'); assert.equal(F.navStatOf(m,null,null,true).calendar,'המסחר פתוח עכשיו: ניו יורק');
+  assert.equal(F.navStatOf(m,null,false,false).calendar,'המסחר סגור עכשיו'); assert.equal(F.navStatOf(m,null,null,false).calendar,'','without the exchange\'s calendar a closed Tel Aviv is not claimed');
+});
