@@ -1555,7 +1555,7 @@ test('31.10 the story behind the headline: one per event from its readings, ever
 });
 
 test('11.11 the off-site copy: AWS Signature V4 (AWS\'s own example), the full copy sealed and uploaded to the bucket, checked, the old ones pruned; never in the clear',async()=>{
-  const {s3Sign,offsiteBackup,keepOf,offsiteConf}=await import('../server/offsite.js'); const {backupNow,openBackup}=await import('../server/backup.js');
+  const {s3Sign,offsiteBackup,keepOf,offsiteConf,offsiteDrill}=await import('../server/offsite.js'); const {backupNow,openBackup}=await import('../server/backup.js');
   const fs=await import('node:fs'); const os=await import('node:os'); const path=await import('node:path');
   // AWS's example "GET Bucket (List Objects)", in the Signature V4 documentation
   const ex=s3Sign({endpoint:'https://s3.amazonaws.com',bucket:'examplebucket',region:'us-east-1',key:'AKIAIOSFODNN7EXAMPLE',secret:'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',style:'virtual'},'GET','',{query:'max-keys=2&prefix=J',now:new Date('2013-05-24T00:00:00Z')});
@@ -1570,6 +1570,7 @@ test('11.11 the off-site copy: AWS Signature V4 (AWS\'s own example), the full c
   const fake=async(url,o)=>{const u=new URL(url), key=decodeURIComponent(u.pathname.slice(1)); calls.push([o.method,u.host,key,u.search]);
     if(o.method==='PUT'){store[key]=Buffer.from(o.body); return new Response('',{status:200})}
     if(o.method==='HEAD')return new Response(null,{status:200,headers:{'content-length':String(store[key].length)}});
+    if(o.method==='GET'&&key)return store[key]?new Response(store[key],{status:200}):new Response('',{status:404});
     if(o.method==='GET')return new Response(`<ListBucketResult>${[...old,...Object.keys(store)].map(k=>`<Contents><Key>${k}</Key></Contents>`).join('')}</ListBucketResult>`,{status:200});
     if(o.method==='DELETE')return new Response(null,{status:204}); return new Response('',{status:400})};
   const r=await offsiteBackup(s,{file,now,env,fetch:fake});
@@ -1580,6 +1581,10 @@ test('11.11 the off-site copy: AWS Signature V4 (AWS\'s own example), the full c
   // kept: the last 30 days (10-20, today) and the first of each month for a year (01-01, 09-02); gone: 01-09 and 2025-08
   assert.deepEqual(calls.filter(c=>c[0]==='DELETE').map(c=>c[2]).sort(),['tikchik/full-2025-08-01.sqlite.gz.enc','tikchik/full-2026-01-09.sqlite.gz.enc']);
   assert.equal(r.removed,2); assert.equal(JSON.parse(s.getMeta('lastOffsite')).ok,true);
+  // 22.12 (round 2, U-01): the drill downloads that copy, opens it apart from the live one and counts it; a wrong key fails it
+  {const d=await offsiteDrill(s,{dataDir:dir,now,env,fetch:fake}); assert.deepEqual([d.ok,d.users,d.liveUsers],[true,1,1]); assert.ok(d.docs>0);
+   assert.ok(!fs.readdirSync(path.join(dir,'backups')).some(n=>n.startsWith('drill-')),'the opened copy is not left on the disk');
+   const w=await offsiteDrill(s,{dataDir:dir,now,env:{...env,BACKUP_KEY:'another'},fetch:fake}); assert.equal(w.ok,false); assert.match(w.err,/passphrase/)}
   // without the passphrase nothing leaves; without the bucket's settings neither
   calls.length=0; assert.equal((await offsiteBackup(s,{file,now,env:{...env,BACKUP_KEY:''},fetch:fake})).why,'no_key'); assert.equal((await offsiteBackup(s,{file,now,env:{},fetch:fake})).why,'not_set'); assert.equal(calls.length,0);
   // a bucket that keeps a different size: not counted as a copy
