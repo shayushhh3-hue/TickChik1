@@ -35,16 +35,19 @@ export const pathsOf=u=>!u||u.role==='owner'
 // ---- the preferences (settings → "חדשות והתראות"), with their defaults ----
 const LVS=['crit','imp','upd'], SENS=['low','mid','high'], FREQ=['live','hour','day'];
 const hhmm=v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v)?v:null;
+const ymd=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v)?v:null;
 export function pulsePrefs(S){
-  const a=(S&&typeof S.pulse==='object'&&S.pulse)||{}, lv=a.lv||{}, q=a.quiet||{}, pu=a.push||{};
+  const a=(S&&typeof S.pulse==='object'&&S.pulse)||{}, lv=a.lv||{}, q=a.quiet||{}, pu=a.push||{}, va=a.vac||{};
   return {on:a.on!==false,lv:{crit:lv.crit!==false,imp:lv.imp!==false,upd:lv.upd!==false},sens:SENS.includes(a.sens)?a.sens:'mid',
     themes:Array.isArray(a.themes)?a.themes.filter(x=>typeof x==='string').slice(0,30):[],syms:Array.isArray(a.syms)?a.syms.filter(x=>typeof x==='string').map(x=>x.toUpperCase()).slice(0,40):[],
     freq:FREQ.includes(a.freq)?a.freq:'live',quiet:{on:q.on!==false,from:hhmm(q.from)||'00:00',to:hhmm(q.to)||'09:00'},critQuiet:a.critQuiet===true,icons:a.icons!==false,
-    push:{crit:pu.crit!==false,imp:pu.imp===true},types:(S&&S.newsAl&&S.newsAl.types)||{}};
+    push:{crit:pu.crit!==false,imp:pu.imp===true},types:(S&&S.newsAl&&S.newsAl.types)||{},vac:ymd(va.from)&&ymd(va.to)&&va.from<=va.to?{from:va.from,to:va.to}:null};
 }
 const ilHM=now=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit',hour12:false}).format(now); return p.replace(/^24/,'00')};
 // in the quiet hours: from "from" to "to", over midnight when "to" is earlier
-export function inQuiet(pr,now=new Date()){if(!pr||!pr.quiet||!pr.quiet.on)return false; const t=ilHM(now), {from,to}=pr.quiet; if(from===to)return false; return from<to?t>=from&&t<to:t>=from||t<to}
+// 22.12 (Ori's seven ideas, 5): a vacation is quiet all day, from its first day to its last (Israel's dates), also with the quiet hours off
+export function inVac(pr,now=new Date()){if(!pr||!pr.vac)return false; const d=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem'}).format(now); return d>=pr.vac.from&&d<=pr.vac.to}
+export function inQuiet(pr,now=new Date()){if(inVac(pr,now))return true; if(!pr||!pr.quiet||!pr.quiet.on)return false; const t=ilHM(now), {from,to}=pr.quiet; if(from===to)return false; return from<to?t>=from&&t<to:t>=from||t<to}
 
 // ---- the holdings: weights only when they can be computed reliably ----
 let SECMAP=null, KINDMAP=null;

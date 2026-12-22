@@ -301,3 +301,16 @@ test('the owner of 21.12: the anonymous portfolio clinic, a question with no nam
   assert.equal((await call('b','DELETE','clinic?id='+id)).s,404,'only the asker removes it'); assert.equal((await call('c','DELETE','clinic?id='+id)).j.ok,true); assert.equal((await call('a','GET','clinic')).j.cases.length,0);
 
 }));
+
+test('22.12 a vacation: quiet from its first day to its last, and a notice waits for the morning after it',async()=>{
+  const {pulsePrefs,inQuiet}=await import('../server/pulse.js'), V={from:'2026-12-24',to:'2026-12-27'};
+  const pr=pulsePrefs({pulse:{quiet:{on:false},vac:V}}); assert.deepEqual(pr.vac,V);
+  assert.equal(inQuiet(pr,new Date('2026-12-23T21:59:00Z')),false,'the evening before, in Israel');
+  assert.equal(inQuiet(pr,new Date('2026-12-23T22:00:00Z')),true,'midnight in Israel: the first day, also with the quiet hours off');
+  assert.equal(inQuiet(pr,new Date('2026-12-27T21:59:00Z')),true,'the last minute of the last day');
+  assert.equal(inQuiet(pr,new Date('2026-12-27T22:00:00Z')),false,'the day after');
+  assert.equal(pulsePrefs({pulse:{vac:{from:'2026-12-27',to:'2026-12-24'}}}).vac,null,'an end before the start is no vacation');
+  assert.equal(pulsePrefs({pulse:{vac:null}}).vac,null); assert.equal(pulsePrefs({}).vac,null);
+  const pq=pulsePrefs({pulse:{vac:V}});   // with the default quiet hours, 00:00 to 09:00
+  assert.equal(afterQuiet(pq,new Date('2026-12-25T10:00:00Z')).toISOString(),'2026-12-28T07:00:00.000Z','a notice of the vacation comes at 9:00 on the morning after it');
+});

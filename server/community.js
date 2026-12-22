@@ -7,7 +7,7 @@ import {randomBytes} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {pathsOf, pulsePrefs, inQuiet} from './pulse.js';
+import {pathsOf, pulsePrefs, inQuiet, inVac} from './pulse.js';
 import {tick, usable} from './research.js';
 import {audit, can} from './admin/core.js';
 import {pullOff} from './health.js';
@@ -107,7 +107,8 @@ export function ilAt(day,h,m=0){const t=`${day}T${String(h).padStart(2,'0')}:${S
 // the person's quiet hours are the site's own (settings → "חדשות והתראות", one setting for the alerts and the community): a notice
 // that comes in them waits for their end, and goes into the morning with the rest
 export const quietOf=(store,uid)=>{const u=store.userById(uid); return u?pulsePrefs(store.getDoc(pathsOf(u).settings).data||{}):null};
-export function afterQuiet(pr,at){if(!inQuiet(pr,at))return at; let t=+at; for(let i=0;i<100&&inQuiet(pr,new Date(t));i++)t+=15*60e3; for(let i=0;i<15&&!inQuiet(pr,new Date(t-60e3));i++)t-=60e3; return new Date(t)}
+// 22.12: in a vacation the wait starts at the night its last day ends (22:00 UTC: 00:00 in Israel's winter, 01:00 in summer)
+export function afterQuiet(pr,at){if(!inQuiet(pr,at))return at; let t=inVac(pr,at)?Date.parse(pr.vac.to+'T22:00:00Z'):+at; for(let i=0;i<100&&inQuiet(pr,new Date(t));i++)t+=15*60e3; for(let i=0;i<15&&!inQuiet(pr,new Date(t-60e3));i++)t-=60e3; return new Date(t)}
 
 // ---- the securities ----
 export const symKey=s=>String(s||'').replace(/^(TLV|IDX):/,'');

@@ -3315,7 +3315,8 @@ html[data-theme="dark"] .pl-nw.up{color:#7DD3FC}
 /* the settings "חדשות והתראות" */
 .nws{display:flex;flex-direction:column;gap:16px} .nws-g{display:flex;flex-direction:column;gap:10px} .nws-g h3{margin:0;font-size:15px}
 .nws-r{display:flex;flex-direction:column;gap:6px;font-size:13.5px} .nws-r>b{font-size:13.5px} .nws-c{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.nws-r select,.nws-c input[type="time"]{font:inherit;font-size:14px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);min-height:40px;max-width:100%}
+.nws-r .nws-c input[type="date"],.nws-c #plsVx{min-height:44px}
+.nws-r select,.nws-c input[type="time"],.nws-c input[type="date"]{font:inherit;font-size:14px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);min-height:40px;max-width:100%}
 .nws-add{display:inline-flex;gap:6px;align-items:center} .nws-add input{font:inherit;font-size:14px;width:120px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);min-height:34px;direction:ltr}
 /* the links that are buttons in the new parts: a target of 24px at least */
 .nw-cgh .lnk,.nws .lnk,.liveal .lnk,.imp-l .lnk,.imp-t .lnk,.nw-active .lnk,.pl .lnk{min-height:24px;display:inline-flex;align-items:center}
@@ -16973,8 +16974,9 @@ const PL_LVR={crit:3,imp:2,upd:1};
 // the preferences, the same as the server reads them (server/pulse.js pulsePrefs)
 function plPrefs(){const a=(S&&S.pulse)||{}, lv=a.lv||{}, q=a.quiet||{}, pu=a.push||{}, hm2=v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v)?v:null;
   return {on:a.on!==false,lv:{crit:lv.crit!==false,imp:lv.imp!==false,upd:lv.upd!==false},sens:['low','mid','high'].includes(a.sens)?a.sens:'mid',themes:Array.isArray(a.themes)?a.themes:[],syms:Array.isArray(a.syms)?a.syms:[],
-    freq:['live','hour','day'].includes(a.freq)?a.freq:'live',quiet:{on:q.on!==false,from:hm2(q.from)||'00:00',to:hm2(q.to)||'09:00'},critQuiet:a.critQuiet===true,icons:a.icons!==false,push:{crit:pu.crit!==false,imp:pu.imp===true}}}
-function plQuiet(pr){pr=pr||plPrefs(); if(!pr.quiet.on)return false; const t=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()).replace(/^24/,'00'), {from,to}=pr.quiet; if(from===to)return false; return from<to?t>=from&&t<to:t>=from||t<to}
+    freq:['live','hour','day'].includes(a.freq)?a.freq:'live',quiet:{on:q.on!==false,from:hm2(q.from)||'00:00',to:hm2(q.to)||'09:00'},critQuiet:a.critQuiet===true,icons:a.icons!==false,push:{crit:pu.crit!==false,imp:pu.imp===true},vac:(v=>v&&/^\d{4}-\d\d-\d\d$/.test(v.from)&&/^\d{4}-\d\d-\d\d$/.test(v.to)&&v.from<=v.to?{from:v.from,to:v.to}:null)(a.vac)}}
+function plQuiet(pr){pr=pr||plPrefs(); if(pr.vac){const d=ilDay(); if(d>=pr.vac.from&&d<=pr.vac.to)return true}   // 22.12: a vacation is quiet all day
+  if(!pr.quiet.on)return false; const t=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()).replace(/^24/,'00'), {from,to}=pr.quiet; if(from===to)return false; return from<to?t>=from&&t<to:t>=from||t<to}
 const plSt=()=>{const st=NEWSST=nxState(); st.pl=st.pl||{}; return st.pl};
 // the alerts to show: what the server made, under the preferences as they are now (a level switched off is not shown)
 // 17.11 (the owner): the pressure gauge's signals without the insiders' one (a reading kept from before still has it)
@@ -21549,6 +21551,8 @@ function nwSetFill(){const box=$('nwSetBox'); if(!box)return; const F=nwPrefs(),
       <div class="nws-r"><b>תדירות הודעות לטלפון ולמייל</b><select id="plsFreq" aria-label="תדירות ההתראות"${dis}><option value="live"${pr.freq==='live'?' selected':''}>מיד (לכל היותר הודעה ב-20 דקות)</option><option value="hour"${pr.freq==='hour'?' selected':''}>לכל היותר הודעה בשעה</option><option value="day"${pr.freq==='day'?' selected':''}>רק קריטיות מיד; השאר במרכז ההתראות</option></select></div>
       <div class="nws-r"><b>שעות שקטות</b><div class="nws-c"><label class="check"><input type="checkbox" id="plsQ"${pr.quiet.on?' checked':''}${dis}><span>פעילות</span></label><label>מ-<input type="time" id="plsQf" value="${pr.quiet.from}"${dis}></label><label>עד <input type="time" id="plsQt" value="${pr.quiet.to}"${dis}></label></div>
         <label class="check"><input type="checkbox" id="plsCq"${pr.critQuiet?' checked':''}${dis}><span>התראה קריטית מותרת גם בשעות השקטות</span></label></div>
+      ${(()=>{const v=pr.vac, td=ilDay(), live=!!v&&v.to>=td, on=live&&v.from<=td;   // 22.12 (Ori's seven ideas, 5): no alerts between two dates
+        return `<div class="nws-r"><b>מצב חופשה</b><span class="nm" id="plsVs" role="status">${on?`בחופשה עד ${dmy(v.to)}. בלי התראות עד אז.`:live?`חופשה מ-${dmy(v.from)} עד ${dmy(v.to)}.`:'בלי התראות בין שני התאריכים, כמו בשעות השקטות.'}</span><div class="nws-c"><label>מ-<input type="date" id="plsVf" value="${live?v.from:''}"${dis}></label><label>עד <input type="date" id="plsVt" value="${live?v.to:''}" min="${td}"${dis}></label>${live?`<button type="button" class="btn sm" id="plsVx"${dis}>${on?'לסיים את החופשה':'לבטל את החופשה'}</button>`:''}</div></div>`})()}
       <div class="nws-r"><b>לטלפון</b><div class="nws-c"><label class="check"><input type="checkbox" data-plspu="crit"${pr.push.crit?' checked':''}${dis}><span>קריטיות</span></label><label class="check"><input type="checkbox" data-plspu="imp"${pr.push.imp?' checked':''}${dis}><span>גם חשובות</span></label></div><span class="nm">התראות "לידיעה" לא נשלחות לטלפון. חיבור המכשיר: <button type="button" class="lnk" data-anav="set:pushBox">התראות לטלפון ‹</button></span></div>
       <details class="nx-tpk" id="nxTypesBox"><summary><b>סוגי אירועים</b><span class="nx-tps" id="nxTypesSum"></span></summary><div class="nx-tpl" id="nxTypesAl" role="group" aria-label="סוגי האירועים להתראה">${Object.entries(NX_TYPE).filter(([k])=>k!=='other').map(([k,v])=>`<label class="check"><input type="checkbox" data-nxat="${k}"${((S.newsAl||{}).types||{})[k]===false?'':' checked'}${dis}><span>${esc(v)}</span></label>`).join('')}</div>
         <div class="acts" style="justify-content:flex-start"><button type="button" class="btn sm" data-nxatall="1"${dis}>לבחור הכול</button><button type="button" class="btn sm" data-nxatall="0"${dis}>לנקות הכול</button></div></details>
@@ -21559,10 +21563,15 @@ document.addEventListener('change',ev=>{const el=ev.target; if(!el||!el.closest|
   if(el.id==='nwsSort'){if(!canWrite)return; S.news={...(S.news||{}),sort:el.value}; changed(); return}
   if(el.id==='plsOn')return plSetPr({on:el.checked}); if(el.dataset.plslv)return plSetPr({lv:{...pr.lv,[el.dataset.plslv]:el.checked}}); if(el.id==='plsSens')return plSetPr({sens:el.value}); if(el.id==='plsFreq')return plSetPr({freq:el.value});
   if(el.id==='plsQ')return plSetPr({quiet:{...pr.quiet,on:el.checked}}); if(el.id==='plsQf'&&el.value)return plSetPr({quiet:{...pr.quiet,from:el.value}}); if(el.id==='plsQt'&&el.value)return plSetPr({quiet:{...pr.quiet,to:el.value}});
-  if(el.id==='plsCq')return plSetPr({critQuiet:el.checked}); if(el.dataset.plspu)return plSetPr({push:{...pr.push,[el.dataset.plspu]:el.checked}}); if(el.id==='plsIcons')return plSetPr({icons:el.checked});
+  if(el.id==='plsCq')return plSetPr({critQuiet:el.checked});
+  if(el.id==='plsVf'||el.id==='plsVt'){const f=$('plsVf').value, t=$('plsVt').value, id=el.id; if(!f||!t)return;
+    if(f>t||t<ilDay()){$('plsVs').textContent='תאריך הסיום צריך להיות אחרי ההתחלה, ולא בעבר.'; return}
+    plSetPr({vac:{from:f,to:t}}); nwSetFill(); try{$(id).focus()}catch(e){} return}
+  if(el.dataset.plspu)return plSetPr({push:{...pr.push,[el.dataset.plspu]:el.checked}}); if(el.id==='plsIcons')return plSetPr({icons:el.checked});
   if(el.dataset.nxat){if(!canWrite)return; const T={...((S.newsAl||{}).types||{})}; if(el.checked)delete T[el.dataset.nxat]; else T[el.dataset.nxat]=false; S.newsAl={...(S.newsAl||{}),types:T}; changed(); nwSetFill(); return}});
 document.addEventListener('click',ev=>{const t=ev.target; if(!t.closest)return;
   const th=t.closest('#nwSetBox [data-plsth]'); if(th){const pr=plPrefs(), L=new Set(pr.themes), v=th.dataset.plsth; L.has(v)?L.delete(v):L.add(v); plSetPr({themes:[...L]}); nwSetFill(); return}
+  if(t.closest('#nwSetBox #plsVx')){plSetPr({vac:null}); nwSetFill(); try{$('plsVf').focus()}catch(e){} return}
   const sy=t.closest('#nwSetBox [data-plssym]'); if(sy){plSetPr({syms:plPrefs().syms.filter(k=>k!==sy.dataset.plssym)}); nwSetFill(); return}
   const aa=t.closest('#nwSetBox [data-nxatall]'); if(aa){if(!canWrite)return; const T={}; if(aa.dataset.nxatall==='0')for(const k of Object.keys(NX_TYPE))if(k!=='other')T[k]=false; S.newsAl={...(S.newsAl||{}),types:T}; changed(); nwSetFill(); return}
   const ch=t.closest('[data-chiko]'); if(ch){ev.preventDefault(); chikoAsk(ch.dataset.chiko); return}
@@ -23146,7 +23155,7 @@ const GO=[
   {id:'nx',l:'חיבור למציאות: מערכת החדשות',k:'חדשות כתבות ידיעות אירועים מה קורה מציאות חיבור שוק חיפוש',fn:()=>{showTab('news',true); rtGo('news')}},
   {id:'pulse',l:'חיבור למציאות: ההתראות האישיות',k:'התראות אישיות פולס קריטי חשוב לידיעה עדכון תיק',fn:()=>{showTab('news',true); rtGo('al')}},
   {id:'imap',l:'מפת ההשפעה: מה בחדשות נוגע לתיק שלי',k:'מפה השפעה קשרים שרשרת גרף',fn:()=>imOpenFrom('pf:')},
-  {id:'nwset',l:'הגדרות: חדשות והתראות',k:'הגדרות חדשות התראות שעות שקטות רגישות מעקב נושאים',tab:'settings',el:'hNwSet'},
+  {id:'nwset',l:'הגדרות: חדשות והתראות',k:'הגדרות חדשות התראות שעות שקטות חופשה רגישות מעקב נושאים',tab:'settings',el:'hNwSet'},
   {id:'risk',l:'בקרה: הכללים מול התיק',k:'בקרה סיכון התראות כללים',tab:'risk',el:'hCtl'},
   {id:'exp',l:'חשיפה: ענף, מטבע ובורסה',k:'חשיפה ענף מטבע בורסה דולר סקטור',tab:'risk',el:'hExp'},
   {id:'stress',l:'מבחן לחץ: מה אם המחירים יורדים',k:'לחץ ירידה תרחיש',tab:'risk',el:'hStress'},
@@ -23219,6 +23228,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-22.3',at:'2026-12-22',k:'add',t:'מצב חופשה: בלי התראות בין שני תאריכים',d:'בהגדרות החדשות וההתראות, תחת "התראות אישיות", אפשר לבחור תאריך התחלה ותאריך סיום. בימים האלה לא נשלחות התראות, כמו בשעות השקטות, והודעות הקהילה מחכות לבוקר שאחרי החופשה. כשחוזרים, "מאז הביקור הקודם שלך" במסך מבט לאחור מסכם מה קרה בתיק.',go:'nwset'},
   {v:'2026-12-22.2',at:'2026-12-22',k:'add',t:'כמה התיק עולה לך בשנה, בשקלים',d:'במסך ההיסטוריה יש עכשיו מספר אחד: כמה התיק עולה בשנה. הוא מחבר את עמלות הקנייה והמכירה של 12 החודשים האחרונים עם דמי הניהול ושכר הנאמן של הקרנות הישראליות שבתיק, לפי מאיה. קרן שאין לה נתון נספרת בנפרד ולא מנוחשת. זו הערכה; מרווח המרת מטבע לא נכלל.',go:'hist'},
   {v:'2026-12-22.1',at:'2026-12-22',k:'fix',t:'צ׳יקו: תשובות שלמות ותאריך נכון',d:'כשצ׳יקו מסביר שהוא לא ממליץ, המשפט כבר לא נמחק מהתשובה. שינוי יומי של מניה אמריקאית נכתב עם התאריך שלו, ולא "היום", כל עוד המסחר בארה״ב לא נפתח.'},
   {v:'2026-12-21.18',at:'2026-12-21',k:'fix',t:'שווי התיק עם שעת עדכון, ציון Impact לכל אירוע, מרכז עזרה וקהילה מסודרת',d:'ליד שווי התיק מוצגת עכשיו השעה שבה הוא נכון, ובזמן שמחירים עוד בדרך כתוב "מחשב את השווי…" במקום מספר חלקי. במפת WORLD IMPACT לכל אירוע יש ציון משלו מ-1 עד 100, עם הסבר: למה זה חשוב, כמה מהתיק חשוף, ומה ידוע על הכיוון; לוח הציונים של המודל מסומן כציון מודל. בעמוד העזרה נוספו מדריכים ושאלות נפוצות. בהשוואה, שדה חסר של קרן ישראלית מציין מתי נבדק. שורה בטבלת התיק שחסר בה סימול או כמות לא נעלמת בשקט: לפני השמירה כתוב מה חסר. בקהילה: סדר תפריט חדש, "במעקב שלי" במקום "עוקבים", מסך סגירה עם רשימת התזות הפתוחות, כפתור דיווח בשיח האישי, פתיחת חדר פתוח מתוך החדרים הקיימים, ושאלות פולימרקט לפי מה שבתיק.'},
