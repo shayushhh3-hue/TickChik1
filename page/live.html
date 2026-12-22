@@ -5775,9 +5775,9 @@ html body .cmu-sw:not(#_#_){display:flex;flex-direction:row;flex-wrap:nowrap;ali
 
 /* 22.12 (Ori's mockup command, then the owner: "למה עיצוב ירוק? תשמור על העיצוב והצבעים של תיק צ'יק"): the community keeps the site's own
    colours and shapes. What stays of the command: the floating "+ תזה חדשה", the icon of an empty state, the new thesis as a sheet */
-#cmuBox{padding-bottom:72px}
+#cmuBox:has(.cmu-fab){padding-bottom:72px}
 .cmu-ei{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink)} .cmu-ei svg.ic{width:26px;height:26px}
-/* the floating "+ תזה חדשה": above the phone's bottom bar, on every screen of the community's row; out of the way while typing */
+/* the floating "+ תזה חדשה": above the phone's bottom bar; out of the way while typing. 22.12 (Ori's command: "השאר אותו רק בפיד"): on the feed only */
 .cmu-fab{position:fixed;z-index:41;inset-inline-end:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));min-height:52px;padding:0 22px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 35%,transparent)}
 @media (max-width:1199px){.cmu-fab{bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
 .cmu:has(:is(input:not([type=checkbox]),textarea,select):focus) .cmu-fab{display:none}
@@ -23161,7 +23161,7 @@ async function cmuShow(focus){const el=$('cmuBox'); if(!el||!CMU)return; const n
     const f=focus&&$(k==='find'?'cmuFq':'hCmu'); if(f)f.focus({preventScroll:true})}
   catch(e){if(n===CMU.n)setH(el,top()+cmuEmpty(esc(e.message),'','<button type="button" class="btn" data-cmdo="again">לנסות שוב</button>'))}}
 const cmuTop=(sec='')=>`<header class="cmu-top"><div><h2 id="hCmu" tabindex="-1">קהילה</h2><p>התיק שלך, בעיניים של משקיעים אחרים</p></div>${CK_HD}<button type="button" class="cmu-ib${CMU.unread?' new':''}" data-cmgo="notes" aria-label="פעמון ההתראות${CMU.unread?`, ${CMU.unread} חדשות`:''}">${cmuI('bell')}</button><button type="button" class="cmu-me" data-cmgo="me" aria-label="${CMU.me?'הפרופיל שלי':'הצטרפות לקהילה'}">${CMU.me?cmuAv(CMU.me.handle):`<span class="cmu-av" aria-hidden="true">${cmuI('add')}</span>`}</button></header>
-  <button type="button" class="cmu-fab" data-cmgo="new">+ תזה חדשה</button><nav class="cmu-nav" aria-label="מסכי הקהילה">${CMU_NAV.map(([k,l])=>`<button type="button" data-cmgo="${k}"${k===sec?' aria-current="page"':''}${k==='dms'&&CMU.dms?' class="new"':''}><span>${l}</span>${k==='dms'&&CMU.dms?`<span class="vh">, ${CMU.dms} חדשות</span>`:''}</button>`).join('')}</nav>
+  ${sec?'':'<button type="button" class="cmu-fab" data-cmgo="new">+ תזה חדשה</button>'}<nav class="cmu-nav" aria-label="מסכי הקהילה">${CMU_NAV.map(([k,l])=>`<button type="button" data-cmgo="${k}"${k===sec?' aria-current="page"':''}${k==='dms'&&CMU.dms?' class="new"':''}><span>${l}</span>${k==='dms'&&CMU.dms?`<span class="vh">, ${CMU.dms} חדשות</span>`:''}</button>`).join('')}</nav>
   ${sec?'':`<div class="rt-tabs" role="tablist" aria-label="הפיד">${CMU_T.map(([k,l])=>`<button type="button" role="tab" id="cmuT_${k}" data-cmtab="${k}" aria-selected="${CMU.tab===k}" tabindex="${CMU.tab===k?0:-1}" aria-controls="cmuList"><span>${l}</span></button>`).join('')}</div>`}`;
 // the owner of 21.12: "האחזקות שלי" is by holdings only, so with none the way is to the portfolio (no longer a picker of the watchlist)
 const cmuNoHeld=()=>cmuEmpty('עוד אין ניירות בתיק','הלשונית הזאת מציגה תזות על הניירות שמוחזקים בתיק שלך. כשיהיו ניירות בתיק, התזות עליהם יופיעו כאן.','<div class="cmu-br c"><button type="button" class="btn pri" data-cmtabgo="state">לתיק</button><button type="button" class="btn" data-cmtab="hot">לתזות החמות</button></div>');
@@ -23743,6 +23743,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-22.26',at:'2026-12-22',k:'change',t:'קהילה: הכפתור "תזה חדשה" רק בפיד',d:'הכפתור הצף "+ תזה חדשה" מופיע עכשיו רק בפיד של הקהילה. בחדרים, בפרופיל, בשאלות ובשאר המסכים הוא כבר לא מסתיר את התוכן. לחיצה עליו בפיד פותחת את אותו מסך כמו קודם.',go:'cmu'},
   {v:'2026-12-22.25',at:'2026-12-22',k:'change',t:'התיק בשלושה מסכים',d:'באזור "תיק" יש עכשיו שלושה מסכים: אחזקות, פיזור וסיכון, ומבט לאחור. "פיזור" ו"בקרה וסיכון" אוחדו למסך אחד. מבחן הלחץ, הסימולטור ומכונת הזמן עברו ל"תוכנית ויעד", תחת "יעד ותרחישים" ואז "סימולציות". במבט לאחור שלושה חלקים: ביצועים, עמלות ומס, לפי חשבון. "דוחות" ו"יומן ההשקעות" נמצאים בתפריט.',go:'risk'},
   {v:'2026-12-22.24',at:'2026-12-22',k:'add',t:'לוח הציונים: מודל מאומן לכיוון, עם דיוק, כיסוי וטווח',d:'בלוח הציונים של מודל החדשות יש חלק חדש, "המודל המאומן". המודל למד מ-42 אלף דיווחים של חברות ונבדק על תקופה מאוחרת יותר שהוא לא ראה. ליד כל טווח זמן (יום, 5 ימים, 20 ימי מסחר) כתוב כמה הוא צדק כשאמר כיוון, רווח הסמך, בכמה מהאירועים הוא אמר כיוון ועל כמה מקרים. איפה שהוא לא בטוח מספיק כתוב "לא ברור". הוא מתאמן מחדש בכל לילה, עם האירועים החדשים. כך היה בעבר, לא תחזית ולא המלצה.',go:'news'},
   {v:'2026-12-22.23',at:'2026-12-22',k:'change',t:'חדשות: "כיוון לא ברור", ולצידו כמה המניה עשויה לזוז',d:'כשהמודל לא הוכיח שהוא צודק בכיוון, כתוב עכשיו ליד הידיעה "כיוון לא ברור" במקום "עשוי להשפיע". לצידו מופיע מה שכן ידוע: פי כמה מיום רגיל זזו מניות ביום הראשון באירועים דומים בעבר, למעלה או למטה, ועל כמה מקרים זה נשען. כיוון ייכתב רק כשהמודל יצדק בו ב-55 מכל 100 לפחות. זה מידע, לא המלצה.',go:'news'},

@@ -6279,6 +6279,7 @@ test('21.12 the community mockup: the feed with its morning card, questions, roo
       // 7. the quiet settings
       await go(pg,'quiet','#cmuBox .cmu-sws'); await clean(pg,'quiet '+W); await shot(pg,`quiet-${dev}`);
       // 8. the composer: empty, nothing chosen; the order of the mockup; the warning and the violet button
+      assert.equal(await pg.$('#cmuBox .cmu-fab'),null,'22.12 (Ori): no floating button outside the feed'); await go(pg,'','#cmuBox .cmu-fab');
       await pg.click('#cmuBox .cmu-fab'); await pg.waitForSelector('#cmuBox .cmu-sh #cmuNf #cmuNc');   // 22.12: the floating button opens it, as a half sheet over the screen
       const C=await pg.evaluate(()=>{const f=document.getElementById('cmuNf'); return {pressed:[...f.querySelectorAll('[data-cmset^="d.sent"],[data-cmset^="d.hz"],[data-cmset^="d.holds"]')].filter(b=>b.getAttribute('aria-pressed')==='true').length,set:f.querySelector('#cmuNc').dataset.set,sym:!!f.querySelector('#cmuNs')&&!f.querySelector('#cmuNs').value,
         order:[...f.querySelectorAll('legend,label,.cmu-rg>label')].map(e=>e.textContent.trim().split(' ')[0]),btn:f.querySelector('[type=submit]').textContent,warn:!!f.querySelector('.cmu-wa'),title:f.querySelector('#cmuNt').value,body:f.querySelector('#cmuNb').value}});
