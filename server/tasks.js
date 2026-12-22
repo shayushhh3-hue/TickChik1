@@ -129,19 +129,21 @@ export async function closesFor(key,map={}){
 // the flag so the run can stop asking Yahoo for a while instead of failing every security in turn
 // 22.12 (the owner: "כן, להתחיל"): the trained news model had closes only for the securities people hold, so half of the
 // readings that named a share with a side could not be measured (650 of 1,294 share-days, 367 shares). A year of closes for
-// every share a reading named so: from Yahoo (Stooq's daily quota stays the holdings'), the most named first, each again
-// once a week (a label needs the closes of the weeks after the news, not today's). A symbol the source does not know is
-// marked missing, as the page's own chart read does, and asked again after a week
-export async function newsClosesTask(store,{log=()=>{},now=new Date(),max=120,get=series,wait=600}={}){
+// every share a reading named so, the most named first, each again once a week (a label needs the closes of the weeks
+// after the news, not today's). A US share from Nasdaq's year of days: the first run asked Yahoo, was refused after twenty
+// and Yahoo was paused for the live prices too; Stooq's daily quota stays the holdings'. Tel Aviv from Yahoo. A refusal
+// or three failures in a row end the run. A symbol the source does not know is marked missing and asked again after a week
+export async function newsClosesTask(store,{log=()=>{},now=new Date(),max=120,get=(t,key)=>key.startsWith('TLV:')?series(t,'1y','1d'):nasdaqHist(t,{now}),wait=600}={}){
   const N=new Map(); for(const r of store.listDocs('research/newsarc'))for(const it of ((r.data||{}).items||[])){if(!it||it.rules)continue;
     for(const z of (it.aff||[]))if(z&&z.how==='direct'&&(z.dir==='pos'||z.dir==='neg')&&/^[A-Z]{1,5}([.\-][A-Z])?$|^TLV:[A-Z0-9]{1,7}$/.test(z.sym||''))N.set(z.sym,(N.get(z.sym)||0)+1)}
   const map=((store.getDoc('settings/main').data||{}).symMap)||{}, p=k=>'quotes/c_'+k.replace(':','_'), old=k=>{const o=store.getDoc(p(k)); return o.exists&&o.data?o.data:null};
-  const due=[...N.keys()].filter(k=>{const o=old(k); return !(o&&now-Date.parse(o.updatedAt||0)<6*864e5)}).sort((a,b)=>N.get(b)-N.get(a)), fails=[]; let ok=0, gone=0;
+  const due=[...N.keys()].filter(k=>{const o=old(k); return !(o&&now-Date.parse(o.updatedAt||0)<6*864e5)}).sort((a,b)=>N.get(b)-N.get(a)), fails=[]; let ok=0, gone=0, bad=0;
   for(const key of due.slice(0,max)){const o=old(key);
-    try{const d=await get(key.startsWith('TLV:')?(map[key]||key.slice(4)+'.TA'):tickerFor(key,null,map),'1y','1d'); if(!d||!d.d||d.d.length<12)throw new Error('no result');
-      store.setDoc(p(key),{...(o&&!o.missing?o:{}),key,d:d.d,c:d.c,...(d.v?{v:d.v}:{}),updatedAt:now.toISOString(),source:'Yahoo Finance'},{silent:true}); ok++}
-    catch(e){if(e&&e.rate){fails.push('Yahoo: rate-limited, stopped'); break} const why=String(e&&e.message||e).slice(0,120);
-      if(/HTTP 404|no result/.test(why)&&!(o&&o.d)){store.setDoc(p(key),{key,missing:true,why,updatedAt:now.toISOString()},{silent:true}); gone++} else fails.push(key+': '+why)}
+    try{const d=await get(key.startsWith('TLV:')?(map[key]||key.slice(4)+'.TA'):tickerFor(key,null,map),key); if(!d||!d.d||d.d.length<12)throw new Error('no result');
+      store.setDoc(p(key),{...(o&&!o.missing?o:{}),key,d:d.d,c:d.c,...(d.v?{v:d.v}:{}),updatedAt:now.toISOString(),source:key.startsWith('TLV:')?'Yahoo Finance':'Nasdaq'},{silent:true}); ok++; bad=0}
+    catch(e){const why=String(e&&e.message||e).slice(0,120); if(e&&(e.rate||e.paused)){fails.push('stopped: '+why); break}
+      if(/HTTP 404|no result|no rows/.test(why)){bad=0; if(!(o&&o.d)){store.setDoc(p(key),{key,missing:true,why,updatedAt:now.toISOString()},{silent:true}); gone++}}
+      else{fails.push(key+': '+why); if(++bad>=3){fails.push('stopped after three failures in a row'); break}}}
     if(wait)await new Promise(r=>setTimeout(r,wait))}
   log(`news closes: ${ok} of ${Math.min(due.length,max)} fetched (${due.length} due of ${N.size} shares the readings named${gone?', '+gone+' unknown to the source':''})${fails.length?'; failed: '+fails.slice(0,4).join(' | '):''}`);
   return {ok,due:due.length,named:N.size,gone};

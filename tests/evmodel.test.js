@@ -435,4 +435,7 @@ test('22.12 the closes of the shares the readings named: the most named first, o
   assert.deepEqual([r.ok,r.due,r.named,r.gone],[2,3,4,1]); assert.equal(store.getDoc('quotes/c_AVGO').data.d.length,30); assert.equal(store.getDoc('quotes/c_ZZZZ').data.missing,true);
   await newsClosesTask(store,{now:new Date(now.getTime()+864e5),get,wait:0}); assert.equal(asked.length,3,'not again within the week');
   await newsClosesTask(store,{now:new Date(now.getTime()+7*864e5),get,wait:0}); assert.equal(asked.length,7,'again after a week (and a series nobody refreshed since)'); assert.ok(store.getDoc('quotes/c_MSFT').data.w,'what the night keeps beside a series stays');
+  const s2=new Store(':memory:'); s2.setDoc(ARC+'/2026-12',{items:['A','B','C','D','E'].map(x=>it(x))}); let n=0;
+  await newsClosesTask(s2,{now,wait:0,get:async()=>{n++; throw Object.assign(new Error('paused'),{paused:true})}}); assert.equal(n,1,'a source that refuses is left alone for the run');
+  n=0; await newsClosesTask(s2,{now,wait:0,get:async()=>{n++; throw new Error('timeout')}}); assert.equal(n,3,'and so is one that fails three times in a row'); assert.equal(s2.getDoc('quotes/c_A').exists,false,'a failure of the moment marks nothing');
 });
