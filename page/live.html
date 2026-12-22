@@ -2521,12 +2521,11 @@ html[data-theme="dark"] #pgIc{opacity:.3}
 @media (min-width:1100px){#pgIc{inset-inline-end:28px;width:240px}}   /* 26.11 (the owner: "bigger, more prominent") */
 html[data-bg="none"] #pgBg,html.a11y-hc #pgBg,html:not([data-bg="page"]) #pgIc,html.a11y-hc #pgIc{display:none}
 @media (prefers-contrast:more),(forced-colors:active),print{#pgBg,#pgIc,.scr-emb{display:none}}
-/* 18.12 (the court, T-37, VIZ-04): a loss is told from a gain without colour: thin light stripes on a square in loss (red and green were the same brightness) */
+/* 22.12 (the owner: "תוריד את הפסים"): the stripes of 18.12 (T-37) on a square in loss are gone; the minus sign tells a loss without colour */
 /* 18.12 (the court, T-56, VIZ-09): on a phone a wide table keeps its first column in place while the rest scrolls */
 @media (max-width:759px){html body .scroll>table :is(th,td):first-child{position:sticky;inset-inline-start:0;z-index:1;background:var(--surface);box-shadow:-6px 0 6px -6px rgb(20 18 46 / .25)}}
 /* 20.12 (the court, T-44, A11Y-07): a table's column names in the darker grey (the light one was 3.88:1 on the cards) */
 html body th{color:var(--ink2)}
-html body .ht[data-pl="down"]{background-image:repeating-linear-gradient(135deg,rgb(255 255 255 / .28) 0 3px,transparent 3px 9px)}
 /* 18.12 (the court, T-49; the owner: "כן, לבצע"): with the side menu open on a computer, Chiko sits in its bottom corner: on the page it covered a button ("הכל") */
 @media (min-width:1200px){html body .chatfab{inset-inline-end:auto;inset-inline-start:16px;z-index:51} html body.homeA[data-page="overview"] #chatFab{transform-origin:right bottom}}
 /* 18.12 (the court, T-48): the account filter and the holdings' more-button had their look only under 760px: on a computer they were the browser's grey buttons */
@@ -14907,7 +14906,7 @@ function heatLayout(items,x,y,w,h){const out=[]; let rest=items.slice();
 // 29.11 (the owner: "אתה צריך להגדיר את הצבעים לפי מחירי עלות"): a square's colour is the holding's profit or loss against
 // its cost, the figure every other screen calls "מהעלות" ((value − cost) / cost); green above the cost, red under it, deeper
 // to ±HEAT_CAP%. A holding with no cost is grey and says so
-const HEAT_CAP=25;
+const HEAT_CAP=25, HEAT_POW=0.6;
 // 18.12 (the court, T-37): the label says the currency: a dollar security against its dollar price, without the rate (the header is in shekels)
 const heatPl=p=>{const x=secPl(p); return x?x.pct:null};   // the security's own profit against its purchase price (secPl)
 // what a square shows (the owner: "תגרום לזה שיופיע פשוט בקטן יותר מהריבועים הגדולים"): the same in every square, the logo,
@@ -14940,10 +14939,12 @@ function heatRender(){
 function heatDraw(box,L,tot,W,H,card){const n=L.length;
   // 29.11 (the owner: no square without data): a square never gets less room than a short name needs (FL); the others give
   // that room up in proportion. The percent written in a square stays the holding's true share
-  const A=W*H, FL=Math.min(640,A/n*0.6), items=L.slice().sort((a,b)=>b.val-a.val).map(p=>({p,share:p.val/tot})), low=new Set(); let kk=1;
+  // 22.12 (the owner: "תקטין את המלבנים הגדולים ותגדיל את ההכי קטנות"): a square's room is its share to the power HEAT_POW,
+  // so the order stays and the gap between the largest and the smallest narrows; the note under the map says so
+  const A=W*H, FL=Math.min(640,A/n*0.6), items=L.slice().sort((a,b)=>b.val-a.val).map(p=>({p,share:Math.pow(p.val/tot,HEAT_POW)})), low=new Set(); let kk=1;
   for(let i=0;i<8;i++){const rest=items.filter(x=>!low.has(x)), sum=rest.reduce((t,x)=>t+x.share,0); kk=sum>0?(1-low.size*FL/A)/sum:1; const add=rest.filter(x=>x.share*kk*A<FL); if(!add.length)break; for(const x of add)low.add(x)}
   const areas=items.map(x=>low.has(x)?FL:x.share*kk*A), sumA=areas.reduce((t,x)=>t+x,0)||1;
-  {const nt=$('heatNote'); if(nt&&!card)nt.textContent='ממחיר העלות'+(low.size?' · הקטנים מוגדלים מעט כדי שייקראו':'')}
+  {const nt=$('heatNote'); if(nt&&!card)nt.textContent='ממחיר העלות'+(n>1?' · הגודל מקורב: גדולים מוקטנים, קטנים מוגדלים':'')}
   const T=heatLayout(items.map((x,i)=>({p:x.p,area:areas[i]*A/sumA})),0,0,W,H), sg=(v,dp)=>(v>0?'+':v<0?'−':'')+(Math.abs(v)>=100?String(Math.round(Math.abs(v))):Math.abs(v).toFixed(dp))+'%';
   box.innerHTML=T.map(({p,x,y,w,h})=>{const c=heatPl(p), k=c==null?0:Math.min(1,Math.abs(c)/HEAT_CAP), mix=Math.round(22+k*78), flat=c==null||Math.abs(c)<0.05, col=flat?'var(--heat-0)':`color-mix(in oklab, var(${c>0?'--gain':'--loss'}) ${mix}%, var(--surface))`;
     const base=PFTOT>=tot?PFTOT:tot, sh=Math.round(p.val/base*1000)/10, pct=c==null?'אין עלות':sg(c,1), name=lab(p.sym);
@@ -23687,6 +23688,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-22.39',at:'2026-12-22',k:'change',t:'מפת החום: בלי פסים, והגדלים מאוזנים יותר',d:'הפסים ירדו מהריבועים האדומים: הפסד מסומן באדום ובסימן מינוס. הריבועים הגדולים קטנו והקטנים גדלו, כדי שכל נייר ייקרא. הסדר נשאר לפי החלק בתיק, והאחוז שכתוב בריבוע הוא החלק האמיתי.',go:'mine'},
   {v:'2026-12-22.38',at:'2026-12-22',k:'change',t:'מפת החום חזרה למעלה',d:'ב״התיק שלי״ מפת החום שוב מעל רשימת הניירות, במקום שבו הייתה.',go:'mine'},
   {v:'2026-12-22.37',at:'2026-12-22',k:'change',t:'לוח הציונים: מודל הידיעות נבדק על הרבה יותר מקרים',d:'עד היום אפשר היה למדוד רק ידיעות על ניירות שמישהו מחזיק. עכשיו נשמרים מחירי סגירה לכל מניה שידיעה נקבה בשמה, ולכן המודל המאומן למד מ-1,078 מקרים במקום 460 ונבדק על 514 במקום 79. בלוח יש עכשיו שורה לידיעות, עם הדיוק, הטווח והכיסוי שלה. היא עדיין לא מוכחת מעל ניחוש. כך היה בעבר, לא תחזית ולא המלצה.',go:'news'},
   {v:'2026-12-22.36',at:'2026-12-22',k:'change',t:'כפתורי "שאל את צ׳יקו" ירדו מהמסכים',d:'הכפתורים ששאלו את צ׳יקו מתוך מסך (בדף של נייר, ליד תזה, ביומן, בסימולטור, בחדשות, ברשימת המעקב ובסיכון) הוסרו. שואלים אותו ב"המשרד של צ׳יקו" שבתפריט. "למה?" ליד שווי התיק נשאר.',go:'ov'},
