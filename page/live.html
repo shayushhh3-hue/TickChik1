@@ -156,7 +156,7 @@ h3{font-size:15px;font-weight:600;margin:0}
 .ht b.w2{white-space:normal;overflow-wrap:break-word}
 .ht .n{font-family:var(--display);font-weight:600;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.2}
 .ht .htx{display:flex;flex-direction:column;align-items:center}
-.ht small{font-size:10px;opacity:.85}
+.ht small{font-size:10px}   /* 22.12 (U-28): no fading: 4.02:1 on a green tile */
 .ht.dk{color:#fff} html[data-theme="dark"] .ht.dk{color:#07071A} html[data-theme="dark"] .ht.dk[data-pl="down"]{color:#fff}   /* 5.12: dark ink on the deep red tile was 3.3:1; white is 6:1 */
 /* 29.11 (the owner: "עם לוגואים ואייקונים של החברות"): the company's logo on every square big enough to hold it */
 .hlgw{display:block;flex:none;margin-bottom:3px}
@@ -1238,7 +1238,7 @@ svg.rq-i{flex:none;width:24px;height:24px;color:var(--muted)} .rq.good svg.rq-i{
 .wy{margin-top:8px;padding:10px 12px;background:var(--sunk);border-radius:8px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .wy dl{margin:0;display:grid;gap:5px;width:100%}
 .wy dl>div{display:grid;grid-template-columns:minmax(92px,auto) minmax(0,1fr);gap:10px;font-size:12.5px;line-height:1.5}
-.wy dt{color:var(--muted)} .wy dd{margin:0;color:var(--ink)}
+.wy dt{color:var(--ink2)}   /* 22.12 (U-28, A11Y2-10): 4.29:1 on the tinted rows; now about 6:1 */ .wy dd{margin:0;color:var(--ink)}
 .wsrc{font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink2)}
 /* the viewer's rules against the portfolio */
 .rules td{white-space:normal;vertical-align:middle;padding-block:9px} .rules td:first-child{font-weight:600;white-space:nowrap} .rules tr:last-child td{border-bottom:0}
@@ -2413,7 +2413,7 @@ body:not([data-page="overview"]) .hero .sidemore{display:none!important}
 @keyframes uxlit{0%,30%{box-shadow:0 0 0 3px var(--gold),0 10px 30px rgb(11 18 32 / .12)}100%{box-shadow:0 0 0 0 transparent}}
 /* the drawer: the search, and the two links under the menu */
 .gobox{display:flex;flex-direction:column;gap:6px;position:relative}
-.gobox label{font-size:12.5px;font-weight:600;color:#5977A6;padding-inline-start:4px}   /* 2.12: 1.58:1 was unreadable; the same blue-grey, darker (4.55:1) */
+.gobox label{font-size:12.5px;font-weight:600;color:#5977A6;padding-inline-start:4px} html[data-theme="dark"] .gobox label{color:#8FA6CC}   /* 22.12 (U-28, A11Y2-10): 3.98:1 at night, now 7.3:1 */   /* 2.12: 1.58:1 was unreadable; the same blue-grey, darker (4.55:1) */
 .goin{display:flex;align-items:center;gap:8px;background:rgb(255 255 255 / .1);border:1px solid rgb(255 255 255 / .18);border-radius:10px;padding:0 10px}
 .goin svg{width:18px;height:18px;flex:none;color:#D5DEE9}
 .goin input{font:inherit;font-size:16px;flex:1;min-width:0;min-height:42px;background:transparent;border:0;color:#fff;outline:0}
