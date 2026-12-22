@@ -4,7 +4,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import {Store} from '../server/store.js';
-import {legReturn, measure, isHit, communityTask, communitySchema, benchOf, calib, qPoints, qClose, quarterOf, liquid, jumpy, _setCaps, QUIET, QUIET_N, guessDay, guessRet, PROVEN, SYS_ROOMS, ilAt, afterQuiet} from '../server/community.js';
+import {legReturn, measure, isHit, communityTask, communitySchema, benchOf, calib, qPoints, qClose, quarterOf, liquid, jumpy, _setCaps, QUIET, QUIET_N, guessDay, guessRet, heldClose, PROVEN, SYS_ROOMS, ilAt, afterQuiet} from '../server/community.js';
 import {pathsOf} from '../server/pulse.js';
 import {ilParts} from '../shared/market.js';
 
@@ -376,3 +376,14 @@ test('22.12 the month\'s calibration challenge: five decided forecasts of the mo
   const mine=(await call('a','GET','user?h=Anna')).j.user, seen=(await call('b','GET','user?h=Anna')).j.user;
   assert.equal(mine.month.need,5); assert.equal(typeof mine.month.n,'number'); assert.equal(seen.month,undefined,'nobody else sees one\'s month');
 }));
+
+test('a guess on an index while the live source refuses: the stored close, only while its market is closed', ()=>{
+  const Q={bench:{SPX:{px:7349.16,prev:7301.33,date:'2026-12-21',prevDate:'2026-12-18',at:Date.parse('2026-12-21T21:00:00Z')},TA125:{px:4108,prev:4127,date:'2026-12-22',prevDate:'2026-12-21',at:Date.parse('2026-12-22T12:00:00Z')}}};
+  const at=z=>Date.parse(z);
+  assert.deepEqual(heldClose(Q,'IDX:SPX',at('2026-12-22T12:11:00Z')),{px:7349.16,ccy:'USD',day:'2026-12-21',prev:7301.33,prevDay:'2026-12-18',at:'2026-12-21T21:00:00.000Z',name:''},'14:11 in Israel, New York closed: Monday\'s close');
+  assert.equal(heldClose(Q,'IDX:SPX',at('2026-12-22T15:00:00Z')),null,'New York trades: a stored reading is not the price of now');
+  assert.equal(heldClose(Q,'IDX:SPX',at('2026-12-22T22:00:00Z')),null,'after Tuesday\'s close the stored close is still Monday\'s: too old');
+  assert.equal(heldClose(Q,'IDX:TA125',at('2026-12-22T12:11:00Z')),null,'Tel Aviv trades at 14:11');
+  assert.equal(heldClose(Q,'NVDA',at('2026-12-22T12:11:00Z')),null,'a share has its own second source');
+  assert.equal(heldClose({},'IDX:SPX',at('2026-12-22T12:11:00Z')),null,'nothing stored');
+});

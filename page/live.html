@@ -23395,7 +23395,7 @@ async function cmuSearch(q){const L=q?cmuHits(q,'cmgo','asset:'):'', j=q?await c
   setH($('cmuFr'),(j.people.length?`<h3>משתמשים</h3><ul class="cmu-hit">${j.people.map(u=>`<li><button type="button" data-cmgo="user:${esc(u.handle)}">${cmuAv(u.handle,1)}<span><b>${cmuNm(u.handle)}</b><small>${cmuRec(u.rec)}</small></span></button></li>`).join('')}</ul>`:'')+(L?`<h3>ניירות</h3><ul class="cmu-hit">${L}</ul>`:'')||(q?'<p class="cmu-n l">לא נמצא.</p>':'')); lgSoon()}
 document.addEventListener('input',ev=>{const t=ev.target, d=CMU.d;
   if(t.id==='cmuNt'&&d)d.title=t.value; else if(t.id==='cmuNb'&&d)d.body=t.value;
-  else if(t.type==='range'&&t.closest('#cmuBox')){t.dataset.set='1'; const o=$(t.id+'o'); if(o)o.textContent=nn(t.value+'%'); if(t.id==='cmuNc'&&d)d.conf=t.value}
+  else if(t.type==='range'&&t.closest('#cmuBox')){t.dataset.set='1'; const o=$(t.id+'o'); if(o)o.innerHTML=nn(t.value+'%'); if(t.id==='cmuNc'&&d)d.conf=t.value}
   else if(t.id==='cmuNs'){const h=cmuHits(t.value,'cmset','d.sym:'), u=$('cmuNr'); u.hidden=!h; setH(u,h); lgSoon()}
   else if(t.id==='lvSq'){const h=cmuHits(t.value.trim(),'lvsym',''), u=$('lvSr'); u.hidden=!h; setH(u,h); lgSoon()}
   else if(t.id==='cmuFq'){clearTimeout(CMU.ft); CMU.ft=setTimeout(()=>cmuSearch(t.value.trim()),250)}});
@@ -23730,6 +23730,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-22.28',at:'2026-12-22',k:'fix',t:'קהילה: הניחוש היומי ננעל, והאחוז מוצג כמספר',d:'בניחוש היומי, הזזת רמת הביטחון הציגה שורת קוד במקום האחוז. עכשיו מוצג המספר. ניחוש על מדד נכשל עם "אין כרגע מחיר" כשמקור המחירים לא ענה. כשהשוק של המדד סגור, הניחוש ננעל עכשיו מול הסגירה האחרונה שכבר שמורה באתר.',go:'cmu'},
   {v:'2026-12-22.27',at:'2026-12-22',k:'change',t:'התראות החדשות כבר לא קופצות בצ׳אט של צ׳יקו',d:'התראה על ידיעה חדשה הופיעה פעמיים: גם בצ׳אט של צ׳יקו וגם בחדשות. עכשיו היא מופיעה רק בהתראות ובחדשות. ליד "חדשות" בתפריט יש עיגול כתום עם מספר הידיעות החשובות שעוד לא נקראו.',go:'news'},
   {v:'2026-12-22.26',at:'2026-12-22',k:'change',t:'קהילה: הכפתור "תזה חדשה" רק בפיד',d:'הכפתור הצף "+ תזה חדשה" מופיע עכשיו רק בפיד של הקהילה. בחדרים, בפרופיל, בשאלות ובשאר המסכים הוא כבר לא מסתיר את התוכן. לחיצה עליו בפיד פותחת את אותו מסך כמו קודם.',go:'cmu'},
   {v:'2026-12-22.25',at:'2026-12-22',k:'change',t:'התיק בשלושה מסכים',d:'באזור "תיק" יש עכשיו שלושה מסכים: אחזקות, פיזור וסיכון, ומבט לאחור. "פיזור" ו"בקרה וסיכון" אוחדו למסך אחד. מבחן הלחץ, הסימולטור ומכונת הזמן עברו ל"תוכנית ויעד", תחת "יעד ותרחישים" ואז "סימולציות". במבט לאחור שלושה חלקים: ביצועים, עמלות ומס, לפי חשבון. "דוחות" ו"יומן ההשקעות" נמצאים בתפריט.',go:'risk'},

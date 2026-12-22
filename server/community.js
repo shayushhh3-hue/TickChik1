@@ -11,7 +11,7 @@ import {pathsOf, pulsePrefs, inQuiet, inVac} from './pulse.js';
 import {tick, usable} from './research.js';
 import {audit, can} from './admin/core.js';
 import {pullOff} from './health.js';
-import {ilDay, ilParts, nyParts, NYSE_CLOSED, NYSE_EARLY, ilClosedDay, ilDayType} from '../shared/market.js';
+import {ilDay, ilParts, nyParts, NYSE_CLOSED, NYSE_EARLY, ilClosedDay, ilDayType, ilOpen, usOpen, lastSession} from '../shared/market.js';
 import {BENCH, yahooChart, yahooBars, nasdaqQuote} from '../shared/quotes.js';
 
 const DAY=864e5, ago=(now,ms)=>new Date(now-ms).toISOString();
@@ -131,9 +131,15 @@ export const benchOf=sym=>sym.startsWith('TLV:')||/^IDX:TA/.test(sym)?'IDX:TA125
 const tickerOf=(store,sym)=>sym.startsWith('IDX:')?BENCH[sym.slice(4)].t:tick(sym,(store.getDoc('settings/main').data||{}).symMap||{});
 
 // the price of now, with the close before it and that close's day (they tie the locked price to the series read later)
+// 22.12 (the owner: "הוא לא נועל את התחזית שלי"): the live source refused (a pause after a 429) and an index has no second
+// source. While its market is closed, the last session's close the price run already holds (quotes/latest, bench) is the
+// price of now, exactly. While it trades, a stored reading is minutes old and is not a line to measure from: no answer
+export function heldClose(Q,sym,now=Date.now()){if(!sym.startsWith('IDX:'))return null;
+  const b=((Q||{}).bench||{})[sym.slice(4)], il=/^IDX:TA/.test(sym), t=new Date(now);
+  return b&&b.px>0&&b.prev>0&&b.prevDate&&!(il?ilOpen(t):usOpen(t))&&b.date===lastSession(il?'il':'us',t)?{px:b.px,ccy:il?'ILS':'USD',day:b.date,prev:b.prev,prevDay:b.prevDate,at:b.at?new Date(b.at).toISOString():null,name:''}:null}
 async function priceNow(store,sym,{chart=yahooChart,quote=nasdaqQuote,now=Date.now()}={}){
   const t=tickerOf(store,sym); let q;
-  try{q=await chart(t)}catch(e){if(!/^[A-Z]{1,5}(-[A-Z])?$/.test(t))throw e; q=await quote(t)}
+  try{q=await chart(t)}catch(e){const h=heldClose(store.getDoc('quotes/latest').data,sym,now); if(h)return h; if(!/^[A-Z]{1,5}(-[A-Z])?$/.test(t))throw e; q=await quote(t)}
   if(!(q&&q.px>0))throw new Error('no price');
   if(q.time&&now-q.time>7*DAY)throw new Error('old price');   // nothing traded for a week: not a price to measure from
   return {px:q.px,ccy:q.ccy||(sym.startsWith('TLV:')?'ILS':'USD'),day:q.closeDate||ilDay(new Date(now)),prev:q.prev>0?q.prev:null,prevDay:q.prevDate||null,at:q.time?new Date(q.time).toISOString():null,name:q.name||''}}
