@@ -159,7 +159,7 @@ export async function bars(t,{fetch:f,from=null,range='10y'}){
   const off=+(res.meta||{}).gmtoffset||0, ts=res.timestamp||[], cl=((res.indicators||{}).quote||[{}])[0].close||[], d=[], c=[];
   ts.forEach((s,i)=>{if(cl[i]>0){d.push(new Date((s+off)*1000).toISOString().slice(0,10)); c.push(cl[i])}}); return {d,c}}
 // the book again, and its patterns on the open record (no securities in them); also after Tel Aviv's history (ilhist.js)
-export function rebook(store,now){const book=modelBook(store,{now}); store.setDoc(BOOK_DOC,book,{silent:true}); store.setDoc(SCORE_DOC,{...(store.getDoc(SCORE_DOC).data||{}),pats:book.pats}); return book}
+export function rebook(store,now){const book=modelBook(store,{now}); store.setDoc(BOOK_DOC,book,{silent:true}); store.setDoc(SCORE_DOC,{...(store.getDoc(SCORE_DOC).data||{}),pats:book.pats,know:book.know}); return book}
 export async function evhistTask(store,{fetch:f=globalThis.fetch,now=new Date(),log=()=>{},syms=null,per=80,pause=600,budgetMs=7*60e3,refreshDays=30,wideDays=90}={}){
   const t0=Date.now(), st={companies:0,cases:0,fail:0};
   // the S&P 500 by day since 1982: the benchmark of every company's case and the subject of the Fed's

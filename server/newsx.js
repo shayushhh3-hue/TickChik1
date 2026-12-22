@@ -382,8 +382,9 @@ export async function newsxTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=n
   // 29.11: the model's record, for everyone (no securities in it); the last calls with their outcome for the owner alone
   // 5.12: the book of the patterns and of the ties (server/evmodel.js), from the same archive; the closes change once a
   // night, so it is made again after six hours. The patterns (no securities in them) go on the open record
-  let book=null; try{const B0=store.getDoc(BOOK_DOC).data; book=B0&&B0.at&&now-Date.parse(B0.at)<6*36e5?B0:modelBook(store,{now}); if(book!==B0){store.setDoc(BOOK_DOC,book,{silent:true}); st.book={cases:book.cases,pats:Object.keys(book.pats).length,ties:Object.keys(book.att).length}}}catch(e){st.first=st.first||'book: '+e.message}
-  try{const sc=newsScore(store,{now}), {recent,...pub}=sc; if(book)pub.pats=book.pats; store.setDoc(SCORE_DOC,pub); store.setDoc(SCORE_DOC+'_own',{at:sc.at,recent}); st.score={calls:sc.calls,h5:sc.h[5]||{},sp:sc.spoke||{}}}catch(e){st.first=st.first||'score: '+e.message}
+  let book=null; try{const B0=store.getDoc(BOOK_DOC).data; book=B0&&B0.at&&B0.know&&now-Date.parse(B0.at)<6*36e5?B0:modelBook(store,{now}); if(book!==B0){store.setDoc(BOOK_DOC,book,{silent:true}); st.book={cases:book.cases,pats:Object.keys(book.pats).length,ties:Object.keys(book.att).length}}}catch(e){st.first=st.first||'book: '+e.message}
+  try{const sc=newsScore(store,{now}), {recent,...pub}=sc; if(book){pub.pats=book.pats; pub.know=book.know} {const old=store.getDoc(SCORE_DOC).data||{}; for(const k of ['sizeLive','optLive'])if(old[k]!=null)pub[k]=old[k]}   // 22.12: the research run's live tallies were written over every ten minutes
+    store.setDoc(SCORE_DOC,pub); store.setDoc(SCORE_DOC+'_own',{at:sc.at,recent}); st.score={calls:sc.calls,h5:sc.h[5]||{},sp:sc.spoke||{}}}catch(e){st.first=st.first||'score: '+e.message}
   // 30.10: a reading made meanwhile on someone's request (newsxReadNow) is kept, not written over by this run's older copy
   {const cur=store.getDoc(NEWSX_DOC).data||{}; for(const [k,v] of Object.entries(cur.by||{}))if(v&&!v.rules&&(!by[k]||by[k].rules))by[k]=v}
   // keep a week on the page: an analysis whose article is gone goes too

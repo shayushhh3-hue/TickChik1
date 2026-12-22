@@ -153,6 +153,13 @@ export function halfLife(z){
 // usual days. Facts about the past
 const med=L=>{const S=L.slice().sort((a,b)=>a-b), m=S.length>>1; return S.length%2?S[m]:(S[m-1]+S[m])/2};
 export const whoKey=n=>String(n||'').toLowerCase().replace(/[^a-z0-9֐-׿ ]+/g,' ').replace(/\s+/g,' ').trim();
+// 22.12 (the owner: "איפה הוא צדק ואיפה הוא טעה לא טוב"): what the tests on the past say the book knows, for the open record
+// (no securities in it). `size`: of 100 report days, how many fell inside the nine-of-ten range learned from the years
+// before. `held`: a pattern whose side, learned from the years before, came true in 55 of 100 and more, beyond the bar.
+// `dir`: the side after any company filing, all patterns together: the coin the rest is
+export const knowOf=bt=>!bt?{}:{size:Object.fromEntries(['earn','il_earn'].filter(k=>bt.size&&bt.size[k]).map(k=>[k,{n:bt.size[k].n,cover:bt.size[k].cover}])),
+  held:Object.entries(bt.pats||{}).flatMap(([k,r])=>['d0','w','m'].filter(h=>r[h]&&r[h].ok&&r[h].hit>=55).map(h=>({k,he:r.he,h,hit:r[h].hit,n:r[h].n,up:r[h].up>=50}))),
+  dir:Object.fromEntries(['w','m'].filter(h=>bt.tot&&bt.tot[h]).map(h=>[h,{hit:bt.tot[h].hit,n:bt.tot[h].n}]))};
 export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='research/impacthist',minN=5,minAtt=3,post=20}={}){
   const CL=new Map(), cl=k=>{if(!CL.has(k)){let d=null; try{d=store.getDoc('quotes/c_'+String(k).replace(':','_')).data}catch(e){} CL.set(k,d&&Array.isArray(d.d)&&Array.isArray(d.c)&&d.d.length>=12?d:null)} return CL.get(k)};
   const bench=sym=>cl(isIL(sym)?'IDX:TA125':'IDX:SPX')||(isIL(sym)?null:cl('SPY'));
@@ -191,8 +198,8 @@ export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='res
   const att={}; for(const [k,L] of Object.entries(A))if(L.length>=minAtt)att[k]={n:L.length,z:r2(med(L))};
   // 14.12: the range eight of ten report days fell in, in the share's usual days (tested on the past below: it held 81 of 100)
   const EZ=PC.filter(c=>/^earn_/.test(c.p)).map(c=>c.ar[0]/c.sd), size=EZ.length>=200?{earn:{n:EZ.length,lo:r2(qt(EZ,0.05)),hi:r2(qt(EZ,0.95)),q:90}}:null;   // 16.12 (stage 2 of the plan): nine of ten, was eight
-  return {at:now.toISOString(),since:first||null,cases:cases+past,past,minN,pats,att,...(size?{size}:{}),...(past?{bt:{...patBacktest(PC),size:patSizeTest(PC),...(ES.length?{est:estTest(ES)}:{}),sur:patBacktest(PC.filter(c=>c.s),{key:c=>'earn|'+c.s+'|'+(c.ar[0]>=0?'up':'dn')}).pats,
-    pre:patBacktest(PC.filter(c=>c.ru!=null),{key:c=>c.p+'|'+runOf(c),d0:true}),end:EN,...(LK.size?{link:linkTest([...LK.values()])}:{})}}:{})};   // 14.12: the patterns tested on the past (below)
+  const book={at:now.toISOString(),since:first||null,cases:cases+past,past,minN,pats,att,...(size?{size}:{}),...(past?{bt:{...patBacktest(PC),size:patSizeTest(PC),...(ES.length?{est:estTest(ES)}:{}),sur:patBacktest(PC.filter(c=>c.s),{key:c=>'earn|'+c.s+'|'+(c.ar[0]>=0?'up':'dn')}).pats,
+    pre:patBacktest(PC.filter(c=>c.ru!=null),{key:c=>c.p+'|'+runOf(c),d0:true}),end:EN,...(LK.size?{link:linkTest([...LK.values()])}:{})}}:{})}; book.know=knowOf(book.bt); return book;   // 14.12: the patterns tested on the past (below)
 }
 
 // ---- 14.12 (the owner: "צריך לבחון את המודל על העתיד ולהבין אם הוא מדייק"): the patterns tested on the past, walking

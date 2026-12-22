@@ -397,7 +397,7 @@ test('22.12 thin patterns are filled from the history (a report against its fore
     est[d]={a:i%2?1.2:0.8,e:1}; read[d]={g:i%2?'raised':'lowered',t:'positive'}}
   s.setDoc(HIST+'/AAA',{sym:'AAA',cases}); s.setDoc(HIST+'/_est',{by:{AAA:est}}); s.setDoc(HIST+'/_earnread',{by:{AAA:read}});
   const B=modelBook(s,{now}); assert.equal(B.pats.earn_beat.n,6); assert.equal(B.pats.earn_miss.n,6); assert.equal(B.pats.guide_up.n,6); assert.equal(B.pats.guide_down.ar1,-3);
-  assert.equal(B.past,12,'the report cases themselves are counted once');
+  assert.equal(B.past,12,'the report cases themselves are counted once'); assert.deepEqual(Object.keys(B.know).sort(),['dir','held','size'],'what the tests say it knows goes on the open record');
   const o=(r1,r5)=>({d0:'x',p0:1,r1,r5,r20:null,t:1}), it=(id,sym,level,dir,how,out)=>({id,at:'2026-11-02T15:00:00Z',type:'earnings',level,cert:'fact',ev:id,he:id,aff:[{sym,how,dir}],out:{[sym]:out}});
   s.setDoc(ARC+'/2026-11',{items:[it('big','JNJ','crit','neg','direct',o(-3,-4)),it('small','JNJ','info','pos','direct',o(-3,-4)),it('tie1','KO','imp','pos','direct',o(1,1)),it('tie2','KO','imp','neg','direct',o(1,1)),
     it('far','AMD','crit','neg','competitor',o(2,2)),it('quiet','V','imp','pos','direct',o(0.5,-1))]});
