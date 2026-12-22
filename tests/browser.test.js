@@ -3225,8 +3225,8 @@ test('4.11 the long screens in parts: one part at a time, the choice kept, a lin
   // 5.11: the accounts' look back is its own part, not under each of the others
   {const v=await pg.evaluate(()=>{const b=document.getElementById('backWrap'), on=()=>!!b.offsetParent&&b.getBoundingClientRect().height>0, out=[]; for(const k of ['perf','cost','acct']){document.querySelector(`[data-pt="history:${k}"]`).click(); out.push(on())} return out});
     assert.deepEqual(v,[false,false,true])}
-  // 7.12 (the owner: each thing is said once): צ׳יקו says what the card and the tiles do not, here the share in dollars
-  assert.match(await pg.evaluate(()=>document.getElementById('quickSay').textContent),/^צ׳יקו: \d+% ממנו בדולרים/,'צ׳יקו says what the screen does not');
+  // 22.12 (the owner: "כן, להוריד"): no sentence of צ׳יקו on this screen
+  assert.equal(await pg.evaluate(()=>/צ׳יקו:/.test(document.querySelector('[data-pane="history"]').innerText)),false,'צ׳יקו says nothing on the screen');
   assert.equal(await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false); assert.deepEqual(pg.errs,[]); await ctx.close();
 });
 
