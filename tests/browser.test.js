@@ -4357,7 +4357,7 @@ test('19.11 TikChik WORLD IMPACT (22.11 the correction): four views, one asset a
     assert.match(nv,/קשר ישיר/); assert.match(ms,/קשר עקיף/); assert.match(ms,/קונה מעבדים גרפיים למרכזי הנתונים/); assert.match(ms,/buys large numbers of graphics processors/); assert.match(ms,/מה יכול לחזק: מחסור מתמשך בשבבים/); assert.doesNotMatch(nv,/קונה מעבדים גרפיים למרכזי הנתונים/,'not the same explanation under both');
     assert.ok(sh.cos.some(c=>/NVDA/.test(c)&&/בתיק שלך/.test(c)),'NVIDIA among the companies, marked as held: '+sh.cos); assert.ok(sh.cos.some(c=>/MSFT/.test(c)&&/הסקה של קריאת הכתבה/.test(c)),'Microsoft is the reader\'s inference, not named in the article: '+sh.cos);
     // the evidence is the sources, each with what it confirms; not the story again
-    assert.equal(sh.evd.length,2); assert.equal(sh.links,2); for(const l of sh.evd){assert.match(l,/מה זה מאמת:/); assert.doesNotMatch(l,/החברה דיווחה על הכנסות מעל הצפי/)}
+    assert.equal(sh.evd.length,2); assert.equal(sh.links,0,'4.11 (the owner, 22.12): the source named, no link out'); for(const l of sh.evd){assert.match(l,/מה זה מאמת:/); assert.doesNotMatch(l,/החברה דיווחה על הכנסות מעל הצפי/)}
     // a link: why it is there, from what
     await pg.click('#wiSheet #wiImp-MSFT [data-wilk]'); await pg.waitForTimeout(200); assert.match(await pg.evaluate(()=>document.getElementById('wiLkD').innerText),/קשר (ישיר|עקיף)/);
     await pg.keyboard.press('Escape'); await pg.waitForTimeout(200); assert.equal(await pg.evaluate(()=>document.getElementById('wiSheet').hidden),true,'Escape closes the card');
@@ -6215,7 +6215,7 @@ test('21.12 the community mockup: the feed with its morning card, questions, roo
   try{for(const W of [390,1280]){const {ctx,pg}=await open(W), dev=W<600?'phone':'desk';
     try{// 1. the feed: the morning card on top, follow on every card, the disclaimer under each thesis, the new-thesis button at the bottom
       await go(pg,'','#cmuBox article.cmu-c'); await pg.click('#cmuT_hot'); await pg.waitForSelector('#cmuT_hot[aria-selected="true"]'); await pg.waitForFunction(()=>/לא לפי מספר עוקבים/.test(document.getElementById('cmuBox').innerText)); let T=await txt(pg);
-      for(const w of ['בוקר טוב, מה השתנה בתיק?','האחזקות שלי','Dana_V','Hit Rate העונה 60% (3 מתוך 5)','עוקב','ביטחון 65%','+ תזה חדשה','לא לפי מספר עוקבים','דעה אישית בלבד, לא ייעוץ השקעות'])assert.ok(T.includes(w),w+' in feed: '+T.slice(0,500));
+      for(const w of ['בוקר טוב, מה השתנה בתיק?','האחזקות שלי','Dana_V','עוקב','ביטחון 65%','+ תזה חדשה','לא לפי מספר עוקבים','דעה אישית בלבד, לא ייעוץ השקעות'])assert.ok(T.includes(w),w+' in feed: '+T.slice(0,500)); assert.ok(!T.includes('Hit Rate העונה'),'22.12 (the owner): no Hit Rate on the thesis card');
       assert.ok(await pg.$$eval('#cmuList article.cmu-c',L=>L.every(a=>a.querySelector('.cmu-dis'))),'the disclaimer under each thesis'); await clean(pg,'feed '+W); await shot(pg,`feed-${dev}`);
       // 2. the questions: made from the indices' series; a side, then a confidence, then locked
       await go(pg,'qs','#cmuBox article.cmu-q'); T=await txt(pg); assert.ok(/שאלות פולימרקט/.test(T)&&/האם S&P 500 ייסגר/.test(T)&&/מקור ההכרעה/.test(T)&&/יוצג משלושה מצביעים/.test(T)&&!/צריך לצדוק ב-70% מהמקרים/.test(T)&&/מה זה ציון כיול: בפרופיל/.test(T)&&/תוצאות/.test(T),T.slice(0,400));   // the calibration's explanation in the profile only (the owner's fix list) await clean(pg,'questions '+W);
