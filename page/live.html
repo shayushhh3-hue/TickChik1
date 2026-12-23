@@ -19544,13 +19544,15 @@ function nsKnow(D){const K=D&&D.know, N=v=>Number(v).toLocaleString('en-US'), ro
 // 23.12 (the three systems' plan, phase 3): the primary measure, from the forward log (server/fwd.js): calls written before
 // their session opened, decided by the one registry of outcomes. No figure under the least count of decided calls, and
 // no word of success that is not the measured figure itself
+// 23.12, the owner on the five days that have no fit yet: "לקבל יום אחד בינתיים". Until the five-day count has a figure of
+// its own, the one-day count is the measure and the target is looked at on it (the same 200, the same target)
 function nsFwd(D){const F=D&&D.fwd; if(!F||!F.from)return ''; const N=v=>Number(v||0).toLocaleString('en-US');
-  const part=(F,name)=>{const n=F.n||0, min=F.min||30;
+  const mean=!!F.d1&&!((F.n||0)>=(F.min||30)), part=(F,name,goal)=>{const n=F.n||0, min=F.min||30;
     if(F.fit===false&&!F.events&&!F.wait)return `<p class="ns-so"><b>${name}:</b> למודל עוד אין מספיק ידיעות כדי לומר כיוון לטווח הזה. הרישום יתחיל כשיהיו.</p>`;
     if(n<min)return `<p class="ns-so"><b>${name}: עוד אין מספר.</b> נרשמו ${N((F.events||0)+(F.wait||0))} אירועים, ב-${N(n+(F.waitShown||0))} מהם המודל היה אומר כיוון, ו-${N(n)} כבר נבדקו. המספר יוצג מ-${min} קריאות שנבדקו.</p>`;
     const cal=(F.cal||[]).map(c=>`אמר ${c.said}, צדק ב-${c.was}`).join(' · '), top=F.top&&F.top.n>=min?` · בביטחון ${F.top.c} ומעלה: ${F.top.hit} מכל 100 (${N(F.top.n)})`:'';
-    return `<ul class="ns-by ns-kn"><li><span>${name}: צדק בכיוון שאמר</span><span><b class="n">${F.hit}</b> מכל 100</span><span class="ns-tn">${N(n)} קריאות</span><small>טווח ${F.lo} עד ${F.hi} · כיוון נאמר ב-${F.cover} מכל 100 אירועים${F.bar!=null?` · ניחוש לצד אחד: ${F.bar} מכל 100`:''}${top}${F.h===5?' · '+(n<F.need?`היעד ייבדק ב-${N(F.need)} קריאות`:F.ok?'היעד הושג':'היעד לא הושג'):''}</small></li></ul>`+(cal?`<p class="ns-so">כיול, מכל 100: ${cal}.</p>`:'')};
-  return `<h3 class="ns-h">המדד הראשי: כיוון שנרשם מראש</h3><p class="ns-so">מאז ${esc(dmy(F.from))} כל כיוון שהמודל המאומן אומר על מניה בארה״ב אחרי ידיעה נרשם לפני פתיחת המסחר, ואי אפשר לשנות אותו. אחר כך הוא נבדק מול השוק. באתר עצמו הכיוון עדיין לא מוצג.</p>`+part(F,'5 ימי מסחר (המדד הראשי)')+(F.d1?part(F.d1,'יום מסחר אחד'):'')}
+    return `<ul class="ns-by ns-kn"><li><span>${name}: צדק בכיוון שאמר</span><span><b class="n">${F.hit}</b> מכל 100</span><span class="ns-tn">${N(n)} קריאות</span><small>טווח ${F.lo} עד ${F.hi} · כיוון נאמר ב-${F.cover} מכל 100 אירועים${F.bar!=null?` · ניחוש לצד אחד: ${F.bar} מכל 100`:''}${top}${goal?' · '+(n<F.need?`היעד ייבדק ב-${N(F.need)} קריאות`:F.ok?'היעד הושג':'היעד לא הושג'):''}</small></li></ul>`+(cal?`<p class="ns-so">כיול, מכל 100: ${cal}.</p>`:'')};
+  return `<h3 class="ns-h">המדד הראשי: כיוון שנרשם מראש</h3><p class="ns-so">מאז ${esc(dmy(F.from))} כל כיוון שהמודל המאומן אומר על מניה בארה״ב אחרי ידיעה נרשם לפני פתיחת המסחר, ואי אפשר לשנות אותו. אחר כך הוא נבדק מול השוק. באתר עצמו הכיוון עדיין לא מוצג.</p>`+part(F,'5 ימי מסחר (המדד הראשי)',true)+(F.d1?part(F.d1,mean?'יום מסחר אחד (המדד בינתיים)':'יום מסחר אחד',mean):'')}
 // 22.12 (the partner's command "אימון מודל החדשות לניבוי כיוון"): the trained direction model (server/evmodel.js dirTrain),
 // as its test on the later period it never saw says: how right where it is sure enough to name a side, the 95% range,
 // in how many of 100 events it named one, and on how many. Where it is not sure: "כיוון לא ברור"
@@ -24102,6 +24104,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-23.13',at:'2026-12-23',k:'change',t:'לוח הציונים: יום מסחר אחד הוא המדד בינתיים',d:'למודל עוד אין מספיק ידיעות כדי לומר כיוון ל-5 ימי מסחר. עד שיהיו, המדד הוא הכיוון ליום מסחר אחד, והיעד ייבדק עליו. כשל-5 ימים יהיה מספר משלו, הוא יחזור להיות המדד הראשי. באתר עצמו הכיוון עדיין לא מוצג.',go:'news'},
   {v:'2026-12-23.12',at:'2026-12-23',k:'change',t:'מעבדת המחקר: כל הרצה מחכה לאישור',d:'גם הרצה של מעבדת המחקר נכנסת לתור האישורים, ויוצאת לדרך רק אחרי שבעל האתר אישר אותה. בלי אישור היא לא רצה.',adm:'lab'},
   {v:'2026-12-23.11',at:'2026-12-23',k:'add',t:'מרכז הניהול: מעבדת המחקר',d:'מסך חדש במרכז הניהול. שישה חוקרים כותבים כל אחד מזכר על שאלה אחת, מבקרים זה את זה, והתוצר הוא מזכר החלטה של עמוד אחד שמחכה לבעלי האתר. תקרות העלות עומדות על 0, כך ששום חקירה לא רצה עד שמגדירים אותן.',adm:'lab'},
   {v:'2026-12-23.10',at:'2026-12-23',k:'change',t:'סוכן רץ רק אחרי אישור של מנהל',d:'ההרצות הקבועות של הסוכנים כבר לא יוצאות לבד. כל הרצה שמה בקשה בתור האישורים: מה היא בודקת, מאיפה ובאיזו עלות. אושרה, היא רצה פעם אחת. סורבה או לא נענתה, היא לא רצה.',adm:'agents'},
