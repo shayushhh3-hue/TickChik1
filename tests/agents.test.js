@@ -101,7 +101,11 @@ test('the portfolio\'s data: a dividend written twice, one that stopped coming, 
       {date:'2025-09-15',sym:'KO',div:true,total:2.3},{date:'2025-12-15',sym:'KO',div:true,total:2.4},{date:'2026-03-15',sym:'KO',div:true,total:2.4},{date:'2026-03-15',sym:'KO',div:true,total:2.4},
       {date:'2026-02-01',sym:'KO',qty:1,px:60,fee:7},{date:'2026-02-02',sym:'KO',qty:10,px:60,fee:7}]}]}};
   const F=dataFindings(docs,{now:new Date('2026-12-20T08:00:00Z')});
-  assert.deepEqual(F.map(f=>f.k).sort(),['divDup','divMiss','fee']); for(const f of F)assert.match(f.ref,/^history › exc › KO \d{4}-\d\d-\d\d$/);
+  assert.deepEqual(F.map(f=>f.k).sort(),['divDup','divMiss','fee']);
+  // a minimum fee on every small monthly buy is the account's usual, not a finding; one far above it is
+  const small=n=>Array.from({length:n},(_,i)=>({date:'2026-0'+(i+1)+'-05',sym:'VOO',qty:1,px:200,fee:6}));
+  assert.deepEqual(dataFindings({'history/main':{accounts:[{acct:'exc',through:'2026-07-01',trades:small(6)}]}}),[]);
+  assert.deepEqual(dataFindings({'history/main':{accounts:[{acct:'exc',through:'2026-07-01',trades:[...small(6),{date:'2026-06-20',sym:'VOO',qty:1,px:200,fee:40}]}]}}).map(f=>f.k),['fee']); for(const f of F)assert.match(f.ref,/^history › exc › KO \d{4}-\d\d-\d\d$/);
   const {s,o,a,f}=mk(); for(const [p,d] of Object.entries(docs))s.setDoc(p,d);
   s.setDoc(`data/users/${f.id}/history`,docs['history/main']); s.setDoc(`data/users/${f.id}/portfolio`,docs['portfolio/main']);
   let walked=0; await agentRun(s,'qa',{now:new Date('2026-12-20T08:00:00Z'),walk:async()=>{walked++; return {n:40,links:12,F:[{k:'wide',sev:'warn',at:['התיק שלי (נייד, יום)'],t:'המסך רחב מהטלפון וגולש הצידה'}]}}});

@@ -224,9 +224,12 @@ export function dataFindings(docs,{now=new Date()}={}){
     for(const [sym,set] of Object.entries(by)){const D=[...set].sort(); if(D.length<3||!A.through||!((P&&P.positions)||[]).some(p=>p&&p.sym===sym&&(p.acct||null)===(A.acct||null)&&+p.qty>0))continue;
       const gaps=D.slice(1).map((d,i)=>day(d)-day(D[i])).sort((a,b)=>a-b), g=gaps[Math.floor(gaps.length/2)], last=D[D.length-1];
       if(day(A.through)-day(last)>2*g+30)out.push({k:'divMiss',sev:'warn',t:`${sym} בחשבון ${A.acct}: הדיבידנד האחרון מ-${dmy(last)}, והדוח מגיע עד ${dmy(A.through)} (בדרך כלל כל ${Math.round(g)} ימים)`,ref:ref(`${sym} ${last}`)})}
-    // shortcut: the fee and the price are taken to be in one currency; a fee over 2% of the trade (and at least 5) is unusual
-    for(const t of T){if(t.div||!(+t.fee>0)||!(+t.qty)||!(+t.px>0))continue; const v=Math.abs(t.qty*t.px), pc=t.fee/v*100;
-      if(pc>2&&+t.fee>=5)out.push({k:'fee',sev:'warn',t:`עמלה של ${(+t.fee).toFixed(2)} על עסקה של ${Math.round(v).toLocaleString('en-US')} (${pc.toFixed(1)}%) ב-${t.sym||'?'}, ${dmy(t.date)}, חשבון ${A.acct}`,ref:ref(`${t.sym||'?'} ${String(t.date).slice(0,10)}`)})}}
+    // shortcut: the fee and the price are taken to be in one currency; a fee over 2% of the trade (and at least 5) is unusual.
+    // 23.12, the first live run gave 59 in one portfolio: a broker's minimum fee on small monthly buys is that account's
+    // usual, so from five fee'd trades on a fee is unusual only when it is also three times the account's own median share
+    const FE=T.filter(t=>!t.div&&+t.fee>0&&+t.qty&&+t.px>0).map(t=>({t,v:Math.abs(t.qty*t.px)})).map(x=>({...x,pc:x.t.fee/x.v*100})), med=FE.map(x=>x.pc).sort((a,b)=>a-b)[Math.floor(FE.length/2)];
+    for(const {t,v,pc} of FE){
+      if(pc>2&&+t.fee>=5&&(FE.length<5||pc>3*med))out.push({k:'fee',sev:'warn',t:`עמלה של ${(+t.fee).toFixed(2)} על עסקה של ${Math.round(v).toLocaleString('en-US')} (${pc.toFixed(1)}%) ב-${t.sym||'?'}, ${dmy(t.date)}, חשבון ${A.acct}`,ref:ref(`${t.sym||'?'} ${String(t.date).slice(0,10)}`)})}}
   return out}
 
 async function qaRun(store,{now,page=null,walk=null}){
