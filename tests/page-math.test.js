@@ -4,6 +4,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {load} from './page-src.js';
+import fs from 'node:fs';
 
 const near=(a,b,eps=0.005,msg='')=>{if(typeof eps==='string'){msg=eps;eps=0.005} assert.ok(Math.abs(a-b)<=eps,`${a} ≠ ${b} ${msg}`)};
 const dayAgo=k=>new Date(Date.now()-k*864e5).toLocaleDateString('en-CA',{timeZone:'Asia/Jerusalem'});
@@ -756,10 +757,13 @@ test('the profit against the cost, split: the prices\' part and the dollar\'s pa
 
 test('"מה חדש" and "לאן להגיע?": every item is dated and versioned, and every way to a screen leads somewhere',()=>{
   const W=load(['GO','NEWS','TABS'],{...G,FIT_HOLD:true,$:()=>null,newsOpen:()=>{},tourStart:()=>{},offerUndo:()=>{},location:{}});
-  const ids=new Set(W.GO.map(g=>g.id));
+  const ids=new Set(W.GO.map(g=>g.id)), admin=fs.readFileSync(new URL('../page/admin.html',import.meta.url),'utf8');
   assert.equal(ids.size,W.GO.length,'no two with one id');
   for(const g of W.GO)assert.ok(g.fn||W.TABS.includes(g.tab),'a screen that exists: '+g.id);
-  for(const n of W.NEWS){assert.ok(['add','fix','change'].includes(n.k),'29.11: every update says its kind (נוסף, תוקן, שונה): '+n.t); assert.match(n.at,/^\d{4}-\d\d-\d\d$/,n.t); assert.ok(n.t&&n.d,n.t); if(n.go)assert.ok(ids.has(n.go)||n.go==='goq','"קח אותי לשם" leads somewhere: '+n.t)}
+  for(const n of W.NEWS){assert.ok(['add','fix','change'].includes(n.k),'29.11: every update says its kind (נוסף, תוקן, שונה): '+n.t); assert.match(n.at,/^\d{4}-\d\d-\d\d$/,n.t); assert.ok(n.t&&n.d,n.t); if(n.go)assert.ok(ids.has(n.go)||n.go==='goq','"קח אותי לשם" leads somewhere: '+n.t);
+    if(n.adm!=null){assert.ok(!n.go&&/^[a-z]*$/.test(n.adm),'23.12: a management update leads to the centre only: '+n.t); assert.ok(n.adm===''||admin.includes("'"+n.adm+"'"),'a screen the centre has: '+n.t)}}
+  assert.ok(W.NEWS.some(n=>n.adm!=null),'the management centre\'s updates are in the list');
+  {const P=fs.readFileSync(new URL('../page/live.html',import.meta.url),'utf8'); assert.ok(P.includes('const newsFor=()=>NEWS.filter(n=>n.adm==null||MGR());')&&P.includes('NL=newsFor()')&&P.includes('return newsFor().filter('),'and only a manager is shown them, in the list and in the dot'); assert.ok(P.includes('data-newsadm=')&&P.includes("location.href='/admin'+(ad.dataset.newsadm?"),'with a way to the centre')}
   // 19.11: a version is a day and a number ("2026-11-17.10" after "2026-11-17.9"), compared as the page compares them (newsVK)
   const vk=load(['newsVK'],{...G}).newsVK, V=n=>vk(n.v||n.at+'.1');
   assert.ok(W.NEWS[0].v&&W.NEWS.every((n,i)=>i===0||V(n)<=V(W.NEWS[i-1])),'the newest first, so the release adds at the top');

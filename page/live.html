@@ -24102,6 +24102,11 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-23.12',at:'2026-12-23',k:'change',t:'מעבדת המחקר: כל הרצה מחכה לאישור',d:'גם הרצה של מעבדת המחקר נכנסת לתור האישורים, ויוצאת לדרך רק אחרי שבעל האתר אישר אותה. בלי אישור היא לא רצה.',adm:'lab'},
+  {v:'2026-12-23.11',at:'2026-12-23',k:'add',t:'מרכז הניהול: מעבדת המחקר',d:'מסך חדש במרכז הניהול. שישה חוקרים כותבים כל אחד מזכר על שאלה אחת, מבקרים זה את זה, והתוצר הוא מזכר החלטה של עמוד אחד שמחכה לבעלי האתר. תקרות העלות עומדות על 0, כך ששום חקירה לא רצה עד שמגדירים אותן.',adm:'lab'},
+  {v:'2026-12-23.10',at:'2026-12-23',k:'change',t:'סוכן רץ רק אחרי אישור של מנהל',d:'ההרצות הקבועות של הסוכנים כבר לא יוצאות לבד. כל הרצה שמה בקשה בתור האישורים: מה היא בודקת, מאיפה ובאיזו עלות. אושרה, היא רצה פעם אחת. סורבה או לא נענתה, היא לא רצה.',adm:'agents'},
+  {v:'2026-12-23.9',at:'2026-12-23',k:'fix',t:'סוכן הבדיקות: עמלה חריגה נמדדת מול הרגיל של החשבון',d:'עמלת מינימום על קניות חודשיות קטנות סומנה כחריגה עשרות פעמים באותו תיק. מעכשיו עמלה היא ממצא רק כשהיא גבוהה גם מול העמלות הרגילות של אותו חשבון.',adm:'agents'},
+  {v:'2026-12-23.8',at:'2026-12-23',k:'add',t:'מרכז הניהול: מסך הסוכנים',d:'מסך חדש במרכז הניהול: רשימת הסוכנים, מתג לכל אחד ומתג אחד לכולם, יומן של מה שכל סוכן עשה, ותור אישורים לכל פעולה שיוצאת החוצה או שאי אפשר לבטל. שלושה סוכנים פועלים: מנהל, חדשות ובדיקות. השאר רשומים וכבויים.',adm:'agents'},
   {v:'2026-12-23.7',at:'2026-12-23',k:'change',t:'כיוון ליד ידיעה ייפתח רק לפי המדד הראשי',d:'עד היום כיוון היה חוזר לבד אם המודל היה צודק ב-55 מכל 100 ידיעות. מעכשיו הוא ייפתח רק אחרי שהמדד הראשי, כיוון שנרשם מראש, ייבדק ויעמוד ביעד. כרגע אין שינוי במסכים: ליד ידיעה כתוב "כיוון לא ברור".',go:'news'},
   {v:'2026-12-23.6',at:'2026-12-23',k:'add',t:'לוח הציונים: כיוון שנרשם מראש',d:'מהיום כל כיוון של המודל המאומן נרשם לפני פתיחת המסחר, ואי אפשר לשנות אותו אחר כך. בראש לוח הציונים יש חלק חדש, ״המדד הראשי״: כמה קריאות נרשמו, וכשיהיו מספיק שנבדקו, כמה מהן צדקו, עם הטווח והכיסוי, ל-5 ימי מסחר וליום מסחר אחד. עד אז כתוב שעוד אין מספר. באתר עצמו הכיוון עדיין לא מוצג.',go:'news'},
   {v:'2026-12-23.5',at:'2026-12-23',k:'change',t:'רישום ולא מסחר, ופרטיות במרפאה',d:'בטופס של קנייה ומכירה ובתוכנית ההפקדה כתוב עכשיו שזה רישום בתיק צ׳יק, ואת הפעולה עצמה מבצעים בבית ההשקעות. במרפאת התיקים החלוקה באחוזים וה-DNA של התיק מצורפים רק אם הדלקת את המתג, ולבקשת ליווי ה-DNA מצורף רק אם בחרת להציג אותו בפרופיל. בקהילה ירדו שלוש הבטחות שלא קיימות, וליד מפת החום, העוגה ושווי התיק כתוב של מתי המחירים.',go:'mine'},
@@ -24584,15 +24589,19 @@ for(const n of NEWS)if(!n.v)n.v=n.at+'.1';
 const newsVK=v=>{const m=/^(\d{4}-\d\d-\d\d)\.(\d+)$/.exec(String(v||'')); return m?m[1]+'.'+m[2].padStart(4,'0'):String(v||'')};
 const NEWSV=NEWS.map(n=>n.v).sort((a,b)=>newsVK(a)<newsVK(b)?-1:newsVK(a)>newsVK(b)?1:0).pop();
 // 18.12 (the court, T-26): somebody who never opened "מה חדש" (a new account) is not shown hundreds of updates from before they came: only the last week's
-const newsUnseen=()=>{const s=newsVK(UXK('tr_news')||''), wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10); return NEWS.filter(n=>n.k!=='fix'&&newsVK(n.v)>s&&(s||n.at>=wk))};   // 20.12 (the court, T-60; the owner: yes): a fix does not mark the menu
+// 23.12 (the owner: "אם עולים במערכת ניהול תיקונים ושיפורים... תכניס אותם גם במה חדש ותפנה למערכת ניהול"): an update of the
+// management centre carries `adm` (the centre's screen, '' for its first one) in place of `go`. Its button leads to the
+// centre, and only a manager is shown it: nobody else can open the centre
+const newsFor=()=>NEWS.filter(n=>n.adm==null||MGR());
+const newsUnseen=()=>{const s=newsVK(UXK('tr_news')||''), wk=new Date(Date.now()-7*864e5).toISOString().slice(0,10); return newsFor().filter(n=>n.k!=='fix'&&newsVK(n.v)>s&&(s||n.at>=wk))};   // 20.12 (the court, T-60; the owner: yes): a fix does not mark the menu
 function newsSeen(){UXS('tr_news',NEWSV); newsDot()}
 function newsDot(){const n=!!newsUnseen().length, d=$('sbNewsDot'); if(d)d.hidden=!n; const b=document.querySelector('#botbar [data-bb="more"]'); if(b)b.classList.toggle('dot',n)}   // 18.12 (the court, T-50): the site's updates mark the menu, where "מה חדש באתר" is; the news button's dot is for news only
 function newsOpen(){
   try{useAdd('news')}catch(e){}
   const dl=$('newsDlg'); if(!dl)return; NEWS_FROM=document.activeElement&&document.activeElement!==document.body?document.activeElement:null; try{setNav(false)}catch(e){} const fresh=new Set(newsUnseen().map(n=>n.t));
-  const li=n=>`<li${fresh.has(n.t)?' class="nw"':''}><div>${n.k?`<span class="pill nwk nwk-${n.k}">${{add:'נוסף',fix:'תוקן',change:'שונה'}[n.k]||''}</span>`:''}<b>${esc(n.t)}</b><span class="sub">${esc(dmy(n.at))}</span></div><p>${esc(n.d)}</p>${n.go?`<button type="button" class="btn sm" data-newsgo="${n.go}">קח אותי לשם ‹</button>`:''}</li>`, fx=NEWS.filter(n=>n.k==='fix');
+  const li=n=>`<li${fresh.has(n.t)?' class="nw"':''}><div>${n.k?`<span class="pill nwk nwk-${n.k}">${{add:'נוסף',fix:'תוקן',change:'שונה'}[n.k]||''}</span>`:''}<b>${esc(n.t)}</b><span class="sub">${esc(dmy(n.at))}</span></div><p>${esc(n.d)}</p>${n.go?`<button type="button" class="btn sm" data-newsgo="${n.go}">קח אותי לשם ‹</button>`:''}${n.adm!=null?`<button type="button" class="btn sm" data-newsadm="${esc(n.adm)}">למרכז הניהול ‹</button>`:''}</li>`, NL=newsFor(), fx=NL.filter(n=>n.k==='fix');
   // 20.12 (the court, T-60): what was added or changed in the list; the fixes folded at its end
-  setH($('newsList'),NEWS.filter(n=>n.k!=='fix').map(li).join('')+(fx.length?`<li class="nwfix"><details><summary>תיקונים (${fx.length})</summary><ul>${fx.map(li).join('')}</ul></details></li>`:''));
+  setH($('newsList'),NL.filter(n=>n.k!=='fix').map(li).join('')+(fx.length?`<li class="nwfix"><details><summary>תיקונים (${fx.length})</summary><ul>${fx.map(li).join('')}</ul></details></li>`:''));
   dl.hidden=false; $('newsScrim').hidden=false; document.body.classList.add('prof-open'); newsSeen(); try{render()}catch(e){}
   try{dl.querySelector('[data-newsx]').focus({preventScroll:true})}catch(e){}}
 function newsClose(){const dl=$('newsDlg'); if(!dl||dl.hidden)return; dl.hidden=true; $('newsScrim').hidden=true; document.body.classList.remove('prof-open');
@@ -24600,6 +24609,7 @@ function newsClose(){const dl=$('newsDlg'); if(!dl||dl.hidden)return; dl.hidden=
 var NEWS_FROM=null;
 document.addEventListener('click',ev=>{
   if(ev.target.closest&&ev.target.closest('[data-newsx]')){newsClose();return}
+  const ad=ev.target.closest&&ev.target.closest('[data-newsadm]'); if(ad){location.href='/admin'+(ad.dataset.newsadm?'#'+ad.dataset.newsadm:''); return}
   const g=ev.target.closest&&ev.target.closest('[data-newsgo]'); if(g){newsClose(); const k=g.dataset.newsgo; if(k==='goq'){goOpen();return} goTo(GO.find(x=>x.id===k))}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if($('newsDlg')&&!$('newsDlg').hidden)newsClose(); else if(TOUR_I!=null)tourEnd()}});
 
