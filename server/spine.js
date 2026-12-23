@@ -119,7 +119,7 @@ export async function spineTask(store,{now=new Date(),log=()=>{}}={}){
       cmp('thesis|'+p.id,'thesis',(1+p.t_ret)*p.px/p.prev-1,r&&r.d1===p.t_day?r:null,r&&r.ret,1e-4,'הסדרה של הלילה שונה מהסגירות ששמרה הקהילה')}
     // (e) phase 3, the forward log (server/fwd.js): each call made before the session gets the same registry row the
     // archive's five days use, so the model's score is read from the one outcome and never computed apart
-    for(const p of all('select sec, d0 from sp_fwd where up is not null'))reg(p.sec,p.d0,'5t',{h:5},ID('SPY'));
+    for(const p of all('select sec, d0, h from sp_fwd where up is not null'))reg(p.sec,p.d0,p.h,{h:parseInt(p.h)},ID('SPY'));
     // the identities, as they stand tonight
     const putSec=db.prepare('insert or replace into sp_sec(id,kind,num,ticker,forms,held,series,at) values(?,?,?,?,?,?,?,?)'), putAl=db.prepare('insert or replace into sp_alias(form,id) values(?,?)');
     for(const s of SEC.values()){const f0=[...s.forms][0]||s.id, bare=f0.replace(/\|ILS$/,''), c=closes(s.id);
