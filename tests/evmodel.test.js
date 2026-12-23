@@ -408,7 +408,7 @@ test('22.12 thin patterns are filled from the history (a report against its fore
 
 // 22.12 (the partner's command "אימון מודל החדשות לניבוי כיוון"): the trained direction model
 test('22.12 the trained direction model: finds a planted surprise on the later, unseen part; shows nothing on noise; news inside the session is not its own label', async()=>{
-  const {dirTrain, dirSay, sessOf}=await import('../server/evmodel.js');
+  const {dirTrain, dirSay, sessOf, trainTop}=await import('../server/evmodel.js');
   let s=7; const rnd=()=>{s=(s+0x6D2B79F5)|0; let t=Math.imul(s^(s>>>15),1|s); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296}, g=()=>{let t=0; for(let i=0;i<6;i++)t+=rnd(); return (t-3)*1.41};
   const mk=(n,sig)=>Array.from({length:n},(_,i)=>{const d=new Date(Date.UTC(2020,0,1)+Math.floor(i/n*1500)*864e5).toISOString().slice(0,10), q=g(), x={q,vol:g(),has_q:1}; return {d,x,y:{1:sig*q+g(),20:g()*6}}});
   const A=dirTrain(mk(6000,0.5),{H:[1,20]}), a=A.h[1];
@@ -418,6 +418,10 @@ test('22.12 the trained direction model: finds a planted surprise on the later, 
   const F=dirTrain(mk(6000,0.5),{H:[1],fwd:'2023-06-01'}).h[1], c70=F.curve.find(o=>o.c===70);
   assert.ok(F.fwd.from==='2023-06-01'&&F.fwd.c===70&&F.fwd.top.n>0&&F.fwd.top.n<c70.n&&F.fwd.top.hit>=58&&F.fwd.shown.n>0&&F.fwd.shown.n<F.shown.n, 'the calls from a set day on are counted apart: '+JSON.stringify(F.fwd));
   assert.equal(a.fwd.top.n, 0, 'no rows after the real day yet: nothing counted');
+  const c75=a.curve.find(o=>o.c===75), c80=a.curve.find(o=>o.c===80), c70b=a.curve.find(o=>o.c===70);
+  assert.ok(c75&&c80&&c80.n<=c75.n&&c75.n<=c70b.n, 'the report goes on to 75 and 80, each a part of the level under it: '+JSON.stringify([c70b,c75,c80]));
+  assert.ok(dirTrain(mk(3000,0),{H:[1]}).h[1].curve.some(o=>o.c===80), 'the 80 level is reported also when nothing is said there');
+  assert.deepEqual(trainTop({v:6,at:'x',news:A}).news[1], {70:[c70b.hit,c70b.n],75:[c75.hit??null,c75.n],80:[c80.hit??null,c80.n],fwd:[null,0]});
   const up=dirSay(a.m,{q:2,has_q:1}), dn=dirSay(a.m,{q:-2,has_q:1}); assert.ok(up.up&&up.show&&!dn.up&&dn.show&&up.p>0.7, 'the fit calls a new event, with its confidence');
   assert.equal(dirSay(a.m,{q:0,has_q:1}).show, false, 'no surprise: no direction is shown');
   const N=dirTrain(mk(3000,0),{H:[1]}); assert.ok(!N.h[1].pass, 'noise: nothing passes');

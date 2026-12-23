@@ -356,6 +356,9 @@ const clip=(v,a)=>Math.max(-a,Math.min(a,v)), TRAIN_V=6;
 // 23.12 (the owner's target: 80 of 100 right): the confidence's top level, counted apart from this day on. Written down
 // before any of these rows was seen, so do not move the day or the level after reading a result
 const FWD='2026-12-23', FWD_C=0.7;
+// 23.12: two levels above those a direction is chosen from, for the report only (is anything said at 80, and how right);
+// never used to choose what is shown, so the fit and the count from FWD stay as they were
+const TOP=[0.75,0.8];
 // the fit: Newton steps with the curvature at its bound (a quarter of X'X: exact where the chances are near a half, as
 // here), so X'X is built once and each step is one pass over the rows
 function logitFit(X,y,l2){const n=X.length, k=X[0].length, w=new Float64Array(k), A0=Array.from({length:k},()=>new Float64Array(k));
@@ -397,10 +400,12 @@ export function dirTrain(rows,{H=[1,5,20],blocks=6,start=0.4,minFit=300,minF=20,
     const shown={...st(S),of:T.length,cover:Math.round(S.length/T.length*100),...(S.length?{up:Math.round(S.filter(t=>t.up).length/S.length*100)}:{}),...(C=>C.length?{cut:C.length,cutHit:st(C).hit}:{})(T.filter(t=>t.cut))};
     out.h[h]={n:L.length,from,to:T[T.length-1].d,all:st(T),shown,bar,pass:shown.n>=100&&shown.lo>bar,
       fwd:{from:fwd,c:FWD_C*100,top:st(T.filter(t=>t.d>=fwd&&t.conf>=FWD_C)),shown:st(S.filter(t=>t.d>=fwd))},
-      curve:CONF.map(c=>{const X=T.filter(t=>t.conf>=c); return {c:Math.round(c*100),...st(X)}}).filter(o=>o.n>=minShow),
+      curve:CONF.concat(TOP).map(c=>{const X=T.filter(t=>t.conf>=c); return {c:Math.round(c*100),...st(X)}}).filter(o=>o.n>=minShow||o.c>=75),
       cal:[[0.5,0.55],[0.55,0.6],[0.6,0.65],[0.65,1.01]].map(([a,z])=>{const X=T.filter(t=>t.conf>=a&&t.conf<z); return {said:X.length?Math.round(X.reduce((s,t)=>s+t.conf,0)/X.length*100):null,was:st(X).hit,n:X.length}}).filter(o=>o.n>=minShow),
       m:(adj(L,L),learn(L))}}
   out.ms=Date.now()-t0; return out}
+// the top of each set's confidence in one short piece, for the night job's log line: {set:{horizon:{70:[hit,n],75:…,80:…,fwd:[hit,n]}}}
+export const trainTop=T=>Object.fromEntries(Object.entries(T||{}).filter(([,t])=>t&&t.h).map(([k,t])=>[k,Object.fromEntries(Object.entries(t.h).map(([h,o])=>[h,{...Object.fromEntries((o.curve||[]).filter(c=>c.c>=70).map(c=>[c.c,[c.hit??null,c.n]])),...(o.fwd?{fwd:[o.fwd.top.hit??null,o.fwd.top.n]}:{})}]))]));
 // the session an event's minute falls in: before the open, inside the session, after the close
 export const sessOf=(iso,il=false)=>{const t=new Date(iso); if(!iso||isNaN(t))return null; const p=il?ilParts(t):nyParts(t), m=p.h*60+p.min, close=il?(p.wd===5?14*60:17*60+30):(NYSE_EARLY.has(p.iso)?780:960); return m<(il?600:570)?'pre':m<close?'in':'post'};
 export const END_K=[0,1,2,3,5,10,20,...FAR];

@@ -10,7 +10,7 @@
 // Every pattern from today's 400 largest US companies; the rare ones also from every smaller company that still trades
 // (discover, below). Companies that no longer trade are out: no free source keeps their prices.
 import {secCiks, secSubmissions, secUA} from './fundamentals.js';
-import {arPath, anchorDay, modelBook, BOOK_DOC} from './evmodel.js';
+import {arPath, anchorDay, modelBook, BOOK_DOC, trainTop} from './evmodel.js';
 import {defaultUniverse} from './research.js';
 import {SCORE_DOC} from './newsx.js';
 import {fhKey, fhPastEarnings} from './finnhub.js';
@@ -208,7 +208,7 @@ export async function evhistTask(store,{fetch:f=globalThis.fetch,now=new Date(),
     await sleep(pause)}
   // the book again, and its patterns on the open record (no securities in them)
   if(st.companies||st.fed){const book=rebook(store,now); st.pats=Object.keys(book.pats).length; st.past=book.past; if(book.bt){const ok=B=>Object.fromEntries(Object.entries(B.pats).map(([k,r])=>[k,Object.fromEntries(['d0','w','m'].filter(h=>r[h]&&r[h].ok).map(h=>[h,r[h]]))]).filter(([,r])=>Object.keys(r).length));
-      st.bt={...book.bt.tot,tests:book.bt.tests,bar:book.bt.bar,held:Object.keys(ok(book.bt)),sur:book.bt.sur,...(book.bt.est?{est:book.bt.est}:{}),size:book.bt.size,pre:{cases:book.bt.pre.cases,tests:book.bt.pre.tests,bar:book.bt.pre.bar,held:ok(book.bt.pre)},...(book.bt.link?{link:book.bt.link}:{}),...(book.bt.end?{end:{bar:book.bt.end.bar,...Object.fromEntries(Object.entries(book.bt.end.pats).map(([k,e])=>[k,(e.lng?'>':'')+e.d+(e.rev?'r':'')+'/'+e.upto]))}}:{})}}}
+      st.bt={...book.bt.tot,tests:book.bt.tests,bar:book.bt.bar,held:Object.keys(ok(book.bt)),sur:book.bt.sur,...(book.bt.est?{est:book.bt.est}:{}),size:book.bt.size,pre:{cases:book.bt.pre.cases,tests:book.bt.pre.tests,bar:book.bt.pre.bar,held:ok(book.bt.pre)},...(book.bt.link?{link:book.bt.link}:{}),...(book.bt.train?{top:trainTop(book.bt.train)}:{}),...(book.bt.end?{end:{bar:book.bt.end.bar,...Object.fromEntries(Object.entries(book.bt.end.pats).map(([k,e])=>[k,(e.lng?'>':'')+e.d+(e.rev?'r':'')+'/'+e.upto]))}}:{})}}}
   st.left=big.filter(s=>stale(s,refreshDays)).length+wide.filter(s=>stale(s,wideDays)).length; st.wide=wide.length; st.found=W.at?'done':Object.keys(W.done).length+' searches';
   log(`event history: ${st.companies} companies, ${st.cases} cases${st.fed?`, the Fed: ${st.fed} rate changes`:''}${st.est!=null?`, analysts' estimates kept: ${st.est} new`:''}${st.nq?`, from Nasdaq: ${st.nq} new`:''}; ${st.left} companies left (${st.wide} smaller ones with a rare event, their search ${st.found}); ${st.pats??'-'} patterns from ${st.past??'-'} past cases${st.bt?'; tested on the past: '+JSON.stringify(st.bt):''}${st.fail?`; failed ${st.fail}: ${st.first}`:''}`);
   return st}
