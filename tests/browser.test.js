@@ -1693,7 +1693,7 @@ test('31.10 a long line on the home screen ("אין מחיר ל-…") is cut wit
   const extra=['AXP','AMZN','LMT','GOOGL','PLTR','CVNA','SOXX','JNJ'].map(sym=>({sym,name:sym,qty:1,ccy:'USD',acct:'exc',group:'tech',costIls:1000}));
   store.setDoc('portfolio/main',{...P0,positions:[...(P0.positions||[]),...extra]},{silent:true});
   const syms=[...(P0.positions||[]).map(p=>p.sym),...extra.map(p=>p.sym)], prices={...q0.prices}, prev={...q0.prev}; for(const e of extra){prices[e.sym]=100; prev[e.sym]=99}
-  const stale={}; for(const k of syms)stale[k]='סגירה קודמת'; store.setDoc('quotes/latest',{...q0,prices,prev,stale},{silent:true});
+  const stale={}; for(const k of syms)stale[k]='סגירה קודמת'; store.setDoc('quotes/latest',{...q0,prices,prev,stale,updatedAt:new Date().toISOString()},{silent:true});   // fresh: half an hour into a full run the fixture's prices read as "not updated", and בקרה says that instead of this line
   try{const {ctx,pg}=await open(390); await pg.waitForFunction(()=>!!document.querySelector('#desk .dk-cut'),null,{timeout:15000}).catch(async e=>{throw new Error('DESK: '+await pg.evaluate(()=>{const d=document.getElementById('desk'); return (d?d.innerText:'none').slice(0,600)+' | hidden:'+document.getElementById('deskSec').hidden}))});
     const before=await pg.evaluate(()=>({cut:document.querySelector('#desk .dk-cut').textContent,full:document.querySelector('#desk .dk-full').hidden}));
     assert.match(before.cut,/…/); assert.equal(before.full,true);
@@ -5576,6 +5576,8 @@ test('29.11 the heat map in "התיק שלי": a square for every security held,
 
 test('29.11 "חיפוש או בחירת נייר" is a page of its own with three steps: the securities, the quantity and the cost, the save, through the same draft as the table',T,async t=>{
   if(skip())return t.skip('no browser');
+  // the two securities it saves stayed in the owner's portfolio with no price, and the tests after it counted them
+  const P0=store.getDoc('portfolio/main').data, H0=store.getDoc('history/main').data; t.after(()=>{store.setDoc('portfolio/main',P0,{silent:true}); store.setDoc('history/main',H0)});
   for(const W of [390,1280]){const {ctx,pg}=await open(W);
     try{await tab(pg,'mine'); await pg.waitForSelector('#heatSec:not([hidden]) .ht',{timeout:12000});
       const st=()=>pg.evaluate(()=>{const sec=document.querySelector('[data-pane="mine"] section'); return [sec.dataset.mvv,sec.dataset.addst||'']});
