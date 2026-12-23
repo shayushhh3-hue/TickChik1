@@ -474,7 +474,7 @@ test('a lighter page: the PDF and Excel libraries are not loaded at the start, a
   assert.deepEqual(await pg.evaluate(()=>({pdf:!!window.pdfjsLib,x:!!window.XLSX,j:!!window.jspdf})),{pdf:false,x:false,j:false});
   await tab(pg,'mine'); await pg.waitForTimeout(2600);
   assert.deepEqual(await pg.evaluate(()=>({pdf:!!window.pdfjsLib,worker:!!window.pdfjsWorker,x:!!window.XLSX})),{pdf:true,worker:true,x:true},'ready before a statement is picked');
-  assert.ok(libs.every(u=>/\.js\?v=[0-9a-f]{10}$/.test(u)),libs.join());
+  assert.ok(libs.every(u=>/\.(js|txt)\?v=[0-9a-f]{10}$/.test(u)),libs.join());   // the list of securities (symdb.txt, 28.10) is asked for now and then after the listener is set
   await pg.evaluate(()=>window.__tcLib('jspdf')); assert.ok(await pg.evaluate(()=>!!(window.jspdf&&window.jspdf.jsPDF)));
   assert.deepEqual(pg.errs,[]); await ctx.close();
 });
