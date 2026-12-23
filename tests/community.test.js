@@ -250,7 +250,7 @@ test('the corrected command: the rooms of the mockup with real members, the dige
   store.setDoc(`data/users/${U.b.id}/portfolio`,{positions:[{sym:'SPY',qty:3},{sym:'NVDA',qty:2},{sym:'AAPL',qty:1}],cash:[]}); _setCaps({SPY:{k:'E',cap:0},NVDA:{k:'S',cap:5e6},AAPL:{k:'S',cap:4e6}});
   assert.equal((await call('b','POST','mentor',{h:'Anna'})).s,200); assert.equal((await call('b','POST','mentor',{h:'Anna'})).s,409,'once a month');
   assert.equal((await call('b','GET','user?h=Anna')).j.user.following,true,'asking follows the mentor');
-  const N=(await call('a','GET','notes')).j.notes.find(n=>n.kind==='mentor'); assert.equal(N.from,'Beni'); assert.ok(N.dna,'the portfolio\'s DNA'); assert.ok(!/SPY|NVDA|AAPL|"qty"/.test(JSON.stringify(N)),'no security, no amount');
+  const N=(await call('a','GET','notes')).j.notes.find(n=>n.kind==='mentor'); assert.equal(N.from,'Beni'); assert.equal(N.dna,null,'no DNA while the profile does not show it'); await call('b','PUT','me',{dna:true}); assert.ok((await call('a','GET','notes')).j.notes.find(n=>n.kind==='mentor').dna,'the portfolio\'s DNA, once the asker shows it'); assert.ok((await call('b','POST','clinic',{text:'האם התיק שלי מפוזר מספיק בין הקבוצות?',dna:true})).j.case.dna,'the clinic: the DNA by the asker\'s switch'); assert.ok(!/SPY|NVDA|AAPL|"qty"/.test(JSON.stringify(N)),'no security, no amount');
   await call('a','PUT','prefs',{dm:false}); await call('c','PUT','me',{handle:'Carl',agree:true}); assert.equal((await call('c','POST','mentor',{h:'Anna'})).s,200);
   assert.equal((await call('a','GET','notes')).j.notes.filter(n=>n.kind==='mentor').length,1,'its switch (a personal message) off: no new notice');
   // the quiet hours are the site's own (one setting): a notice in them waits for their end; the bell is silent meanwhile
@@ -284,7 +284,7 @@ test('the owner of 21.12: the anonymous portfolio clinic, a question with no nam
   for(const [w,h] of [['a','Anna'],['b','Beni'],['c','Carl']])await join(w,h);
   for(let i=0;i<10;i++)store.db.prepare("insert into cm_posts(id,uid,kind,title,sym,skey,sent,hz,holds,at,px,bsym,due,status,t_state,t_ex,t_day,conf) values(?,?,'thesis','t','MSFT','MSFT','bull',30,0,?,1,'IDX:SPX',?,'live',?,0.02,?,75)").run('kc'+i,U.a.id,'2026-01-01T00:00:00Z',`2026-0${1+Math.floor(i/2)}-1${i%2}`,i<8?'hit':'miss',`2026-0${1+Math.floor(i/2)}-1${i%2}`);
   assert.equal((await call('c','POST','clinic',{text:'יש לי 50,000 ₪ בקרן אחת, זה בסדר?'})).j.error.code,'amount','no amounts');
-  let r=await call('c','POST','clinic',{text:'האם התיק שלי מפוזר מספיק? רוב הכסף בקרן מחקה אחת.',mix:[['מניות',40],['קרנות',55],['מזומן',5],['x'.repeat(50),1],['bad',0]]}); assert.equal(r.s,200); const id=r.j.case.id;
+  let r=await call('c','POST','clinic',{text:'האם התיק שלי מפוזר מספיק? רוב הכסף בקרן מחקה אחת.',mix:[['מניות',40],['קרנות',55],['מזומן',5],['x'.repeat(50),1],['bad',0]]}); assert.equal(r.s,200); const id=r.j.case.id; assert.equal(r.j.case.dna,null,'no DNA unless the asker chose it');
   assert.deepEqual(r.j.case.mix.map(x=>x[1]),[40,55,5,1],'whole percents, nothing at 0'); assert.equal(r.j.case.mix[3][0].length,30,'a label is short');
   assert.equal((await call('c','POST','clinic',{text:'עוד שאלה אחת על התיק שלי'})).s,429,'once a week');
   let j=(await call('b','GET','clinic')).j; assert.equal(j.cases.length,1); assert.equal(j.canAnswer,false); assert.equal(j.cases[0].mine,false); assert.ok(!/Carl/.test(JSON.stringify(j))&&!JSON.stringify(j).includes(U.c.id),'the asker is not named');

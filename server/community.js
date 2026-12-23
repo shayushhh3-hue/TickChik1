@@ -642,7 +642,7 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
   app.post(R+'/clinic',needUser,needProfile,(req,res)=>{const b=req.body||{}, me=req.user.id, t=clean(b.text,600);
     if(t.length<10)return bad(res,'כדאי לכתוב שאלה של משפט אחד לפחות.'); if(/\d[\d,.]{3,}\s*(₪|ש"ח|ש״ח|שקל|\$|דולר)|(₪|\$)\s*\d/.test(t))return bad(res,'המרפאה בלי סכומים: אפשר לכתוב באחוזים.',400,'amount');
     if(one("select count(*) n from cm_clinic where uid=? and cid is null and at>?",me,ago(Date.now(),7*DAY)).n>=1)return bad(res,'אפשר לשאול במרפאה פעם בשבוע.',429,'rate_limited');
-    const id='k'+randomBytes(9).toString('hex'), mix=b.mix?mixOf(b.mix):null; run('insert into cm_clinic(id,cid,uid,text,dna,mix,at,status) values(?,null,?,?,?,?,?,?)',id,me,t,dnaOf(me),mix?JSON.stringify(mix):null,new Date().toISOString(),req.cm.held?'wait':'live');
+    const id='k'+randomBytes(9).toString('hex'), mix=b.mix?mixOf(b.mix):null; run('insert into cm_clinic(id,cid,uid,text,dna,mix,at,status) values(?,null,?,?,?,?,?,?)',id,me,t,b.dna===true?dnaOf(me):null,mix?JSON.stringify(mix):null,new Date().toISOString(),req.cm.held?'wait':'live');
     res.json({case:caseView(one('select * from cm_clinic where id=?',id),me)})});
   app.post(R+'/clinic/answer',needUser,needProfile,(req,res)=>{const b=req.body||{}, me=req.user.id, c=one("select * from cm_clinic where id=? and cid is null and status='live'",String(b.id||'')), t=clean(b.text,1000);
     if(!c||blocked(me,c.uid))return bad(res,'השאלה כבר לא במרפאה.',404,'not_found'); if(c.uid===me)return bad(res,'זו השאלה שלך.');
@@ -655,5 +655,5 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
     run("update cm_clinic set status='gone' where id=? or cid=?",c.id,c.id); res.json({ok:true})});
   app.get(R+'/notes',needUser,(req,res)=>{const nw=new Date().toISOString(), L=q('select * from cm_notes where uid=? and at<=? order by at desc, id desc limit 50',req.user.id,nw); run('update cm_notes set seen=1 where uid=? and at<=?',req.user.id,nw);
     res.json({notes:L.map(n=>{const x=n.post&&n.post[0]==='q'?one('select sym, name, state from cm_q where id=?',n.post):null, p=!x&&n.post&&n.post[0]==='p'&&one('select title, sym, t_state, t_ex, learned from cm_posts where id=?',n.post), r=n.post&&n.post[0]==='r'&&one('select name from cm_rooms where id=?',n.post);
-      return {kind:n.kind,at:n.at,fresh:!n.seen,n:n.n,m:n.m,...(n.kind==='mentor'?{dna:dnaOf(n.frm)}:{}),from:n.frm?(prof(n.frm)||{}).handle||'':null,post:n.post,title:p?p.title:r?r.name:x?x.name:null,sym:p?p.sym:x?x.sym:null,state:p?p.t_state:x?x.state:null,ex:p&&p.t_ex,learned:p?!!p.learned:null}})})});
+      return {kind:n.kind,at:n.at,fresh:!n.seen,n:n.n,m:n.m,...(n.kind==='mentor'?{dna:(prof(n.frm)||{}).dna?dnaOf(n.frm):null}:{}),from:n.frm?(prof(n.frm)||{}).handle||'':null,post:n.post,title:p?p.title:r?r.name:x?x.name:null,sym:p?p.sym:x?x.sym:null,state:p?p.t_state:x?x.state:null,ex:p&&p.t_ex,learned:p?!!p.learned:null}})})});
 }
