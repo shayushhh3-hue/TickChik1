@@ -1377,13 +1377,13 @@ test('22.12 the menu\'s status lines: only from the person\'s own figures, and n
 // 22.12 (Ori's command "30 אוואטרים"): exactly thirty pictures, fifteen of the man and fifteen of the woman, each its own drawing
 // with a name and a description; an id that is not one of them is no picture (the page then shows the first letter)
 test('the thirty avatars: fifteen and fifteen, each its own drawing, and an unknown id is no picture',()=>{
-  const A=load(['AV_LOOKS','AV_RE','AV_ALL','avMeta','avOk','avL','avP','avC','AVK','AV_ART','avSvg'],{});
+  const A=load(['AV_LOOKS','AV_RE','AV_ALL','avMeta','avOk','avL','avP','avC','AVK','AV_ART','AV_SKIN','AV_HC','AV_WHO','AV_HAIR','avSvg'],{});
   assert.equal(A.AV_ALL.length,30); assert.equal(new Set(A.AV_ALL).size,30); assert.equal(A.AV_ALL[0],'avatar_m_01'); assert.equal(A.AV_ALL[29],'avatar_f_15');
   for(const g of ['m','f'])assert.equal(A.AV_ALL.filter(id=>A.avMeta(id).g===g).length,15,g);
   const D=A.AV_ALL.map(A.avSvg); assert.equal(new Set(D).size,30,'no two drawings are the same'); for(const d of D)assert.ok(d.startsWith('<svg class="avx avx-')&&d.endsWith('</svg>')&&!d.includes('undefined')&&!d.includes('NaN'));
   for(const id of A.AV_ALL){const m=A.avMeta(id); assert.ok(m.name&&m.desc.includes(': '),id)}
   assert.equal(new Set(A.AV_ALL.map(id=>A.avMeta(id).name)).size,30,'a name of its own for each');
-  // one figure: the face and the hair are the same in all fifteen (what is drawn between the hair's path and the smile)
-  for(const g of ['m','f']){const face=d=>d.slice(d.indexOf('<ellipse cx="60" cy="50"'),d.indexOf('#9C4A3C')).replace(/<path d="M50\.4 51\.6[^>]*>|<circle cx="(53|67)" cy="51" r="2\.1"[^>]*>/g,''); assert.equal(new Set(A.AV_ALL.filter(id=>id[7]===g).map(id=>face(A.avSvg(id)))).size,1,'one face: '+g)}
+  // 23.12 (the owner: "דמויות אחרות לא דמות אחת"): fifteen different people in each group: no two share skin, hair colour and hair style
+  for(const g of ['m','f']){const W=A.AV_WHO[g]; assert.equal(W.length,15); assert.equal(new Set(W.map(w=>w.slice(0,3))).size,15,'fifteen people: '+g); assert.equal(new Set(W.map(w=>w[0])).size,5,'every skin tone: '+g); for(const w of W)assert.ok(A.AV_SKIN[w[0]]&&A.AV_HC[w[1]]&&A.AV_HAIR[g][w[2]]&&/^[BMGS]?$/.test(w.slice(3)),w)}
   for(const bad of ['','avatar_m_00','avatar_m_16','avatar_x_01','avatar_f_1',' avatar_m_01','AVATAR_M_01',null,undefined,7,{}]){assert.equal(A.avOk(bad),false,String(bad)); assert.equal(A.avSvg(bad),'')}
 });
