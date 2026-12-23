@@ -1991,7 +1991,7 @@ test('hard cases: a large portfolio, prices from yesterday, a broken server answ
     await ctx.route('**/*',r=>{const u=r.request().url(); if(u.includes('/api/db/doc?path=portfolio%2Fmain')&&broken>0){broken--; r.fulfill({status:200,contentType:'text/html',body:'<html>proxy error</html>'});return}
       if(u.includes('/api/prices')){r.fulfill({status:200,contentType:'application/json',body:'{"ok":true}'});return} if(u.startsWith(U)||u.startsWith('data:'))r.continue(); else r.abort()});
     const pg=await ctx.newPage(); await pg.goto(U); await pg.waitForSelector('#tcLogin'); await pg.fill('#tcEmail','owner@example.com'); await pg.fill('#tcPass','owner-pass-123'); await pg.click('#tcLogin button');
-    await pg.waitForFunction(()=>!document.getElementById('loadErr').hidden,null,{timeout:10000});
+    await pg.waitForFunction(()=>{const e=document.getElementById('loadErr'); return !!e&&!e.hidden},null,{timeout:10000});   // right after the sign-in the page is still being drawn: no such element yet on a busy machine
     const during=await pg.evaluate(()=>({err:document.getElementById('loadErr').textContent,nopf:!!document.querySelector('.wrap.nopf')}));
     assert.match(during.err,/לא תקינה/); assert.equal(during.nopf,false,'a failed load is not shown as an empty portfolio');
     await pg.waitForFunction(()=>/₪/.test(document.getElementById('kTotal').textContent)&&document.getElementById('loadErr').hidden,null,{timeout:20000});
