@@ -39,7 +39,7 @@ import {healthCheck} from './health.js';
 import {vapid, devices, addDevice, dropDevice, pushTo, putDevices} from './push.js';
 import {totpMatch, newSecret, otpUri, newBackupCodes, codeHash} from './totp.js';
 import {communityRoutes} from './community.js';
-import {adminSchema, audit, authEvent, touch, backfillActive, can as canMc} from './admin/core.js';
+import {adminSchema, audit, authEvent, touch, backfillActive, can as canMc, coOwner} from './admin/core.js';
 import {adminRoutes} from './admin/routes.js';
 import {reqMeter, startOps} from './admin/ops.js';
 import {startRadar} from './admin/intel.js';
@@ -125,7 +125,6 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   // alone; an admin's, and a partner's password, by an owner (the owner, or a co-owner: an admin the owner gave
   // "sensitive", which only the owner gives). Before, any admin could reset the owner's password and sign in as the owner
   const needP=p=>(req,res,next)=>canMc(req.user,p)?next():res.status(403).json({error:{code:'permission_denied',message:'אין הרשאה לפעולה הזו.'}});
-  const coOwner=u=>!!u&&(u.role==='owner'||(u.role==='admin'&&canMc(u,'sensitive')));
   const mayTouch=(actor,t)=>!!actor&&!!t&&(t.role==='owner'?actor.role==='owner'&&actor.id===t.id:t.role==='admin'?coOwner(actor):canMc(actor,'users'));
   const noTouch=res=>res.status(403).json({error:{code:'permission_denied',message:'רק הבעלים יכולים לשנות את החשבון הזה.'}});
   // state-changing calls must come from the page itself (a custom header no cross-site form can send)

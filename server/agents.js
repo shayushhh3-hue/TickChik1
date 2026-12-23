@@ -11,7 +11,7 @@
 //                  link; closed by the agent when its next check no longer finds the problem
 // The three agents read and report. They use no AI and no paid source, so their own cost is 0; a budget of 0 means that no
 // paid action is allowed. They change no code, no person's data and no rule of what the site shows.
-import {audit, auditList, can} from './admin/core.js';
+import {audit, auditList, can, coOwner} from './admin/core.js';
 import {opsSchema} from './admin/ops.js';
 import {runLog, alert as mcAlert} from './admin/runs.js';
 import {healthCheck, pullOff} from './health.js';
@@ -91,7 +91,7 @@ export function agentAsk(store,id,{kind,what,why='',src='',payload={},text=''}){
   agentLog(store,id,'ask',{src,result:'ממתין לאישור של אדם',what,ask:Number(r.lastInsertRowid)}); return {id:Number(r.lastInsertRowid)}}
 export async function agentDecide(store,user,askId,ok,{ip='',send,runJob}={}){ready(store);
   const r=store.db.prepare('select * from agent_asks where id=?').get(+askId); if(!r)throw new Error('not_found'); if(r.status!=='pending')throw new Error('decided');
-  const a=agentOf(r.agent); if(!a||(r.kind!=='run'&&a.approve==='owner'?user.role!=='owner':!can(user,'system')))throw new Error('permission_denied');   // shortcut: a run is approved by any manager with the system permission; the owners did not say who
+  const a=agentOf(r.agent); if(!a||(r.kind!=='run'&&a.approve==='owner'?!coOwner(user):!can(user,'system')))throw new Error('permission_denied');   // shortcut: a run is approved by any manager with the system permission; the owners did not say who
   let status='rejected', result='נדחה: לא בוצע';
   if(ok){if(!agentOn(store,r.agent))throw new Error('off');
     // taken first, so that a second press cannot perform it twice

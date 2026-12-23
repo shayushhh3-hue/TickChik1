@@ -3,7 +3,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Store} from '../server/store.js';
-import {adminSchema, auditList, auditVerify} from '../server/admin/core.js';
+import {adminSchema, auditList, auditVerify, setPerms} from '../server/admin/core.js';
 import {AGENTS, agentDecide, agentsView} from '../server/agents.js';
 import {SCHEDULE} from '../server/jobs.js';
 import {CHARTER, ROLES, labOpen, labGo, labExpose, labExtend, labBuild, labClose, labSwitch, labConfig, labHyp, labRead, labWork, labView, labInquiry} from '../server/lab.js';
@@ -156,4 +156,12 @@ test('a run goes through the approvals: a press only asks, the owner alone appro
   // it stopped; going on is a new request, also for "run a job now"
   await labWork(s,{ask}); assert.equal(seen.length,0); assert.equal(labInquiry(s,id).memos.length,5);
   const q2=labGo(s,a,id); assert.match(labInquiry(s,id).asks[0].what,/להמשיך את חקירה/); await agentDecide(s,o,q2.ask,true); await labWork(s,{ask}); assert.equal(labInquiry(s,id).inq.status,'wait');
+});
+// 23.12 (the owner: "שים אותו גם עם כל ההרשאות שיש לי"): an admin the owner gave "sensitive" acts as the owner in the lab
+test('a co-owner approves a run, sets the ceilings and rejects; an admin without "sensitive" still does not',async()=>{
+  const {s,o,a}=mk(); setPerms(s,o,a.id,['view','edit','users','system','sensitive']); const c=s.userById(a.id), {id}=labOpen(s,o,Q);
+  assert.equal(labView(s,c).owner,true); assert.equal(labConfig(s,c,{monthCap:20}).monthCap,20);
+  const r=await agentDecide(s,c,labGo(s,o,id).ask,true); assert.equal(r.status,'done'); assert.equal(labInquiry(s,id).inq.status,'r1');
+  labClose(s,c,labOpen(s,o,Q).id,{outcome:'rejected',why:'לא מעניין'});
+  setPerms(s,o,a.id,['view','edit','users','system']); assert.equal(labView(s,s.userById(a.id)).owner,false); assert.throws(()=>labConfig(s,s.userById(a.id),{monthCap:50}),/permission_denied/);
 });

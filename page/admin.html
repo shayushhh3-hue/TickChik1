@@ -247,7 +247,7 @@ $('themeB').addEventListener('click',()=>{const r=document.documentElement, dark
 // ---- the menu on a phone ----
 const side=$('side'), scrim=$('scrim'), menuOpen=on=>{side.classList.toggle('on',on); scrim.classList.toggle('on',on); $('menuB').setAttribute('aria-expanded',String(on))};
 $('menuB').addEventListener('click',()=>menuOpen(!side.classList.contains('on'))); scrim.addEventListener('click',()=>menuOpen(false));
-function navRender(cur){$('nav').innerHTML=NAV.map(g=>`<h4>${esc(g.h)}</h4>`+g.items.filter(it=>it.id!=='world'||(ME&&ME.role==='owner')).map(it=>it.soon
+function navRender(cur){$('nav').innerHTML=NAV.map(g=>`<h4>${esc(g.h)}</h4>`+g.items.filter(it=>it.id!=='world'||(ME&&ME.co)).map(it=>it.soon
     ?`<a class="soon" aria-disabled="true" title="נבנה ב${esc(it.soon)}">${ico(it.id)}<span>${esc(it.l)}</span><span class="tag">${esc(it.soon)}</span></a>`
     :`<a href="#${it.id}" ${cur===it.id?'aria-current="page"':''}>${ico(it.id)}<span>${esc(it.l)}</span>${it.id==='health'&&HEALTH_BAD?'<span class="dot" aria-label="יש תקלה"></span>':''}</a>`).join('')).join('')}
 // ---- pieces ----
@@ -389,7 +389,7 @@ SCREENS.lab=async(arg)=>{if(arg)return labOne(arg);
   if($('lbF'))$('lbF').onsubmit=async e=>{e.preventDefault(); const m=$('lbM'); try{const r=await post('lab/inq',{q:$('lbQ').value,background:$('lbB').value,sources:$('lbSrc').value,rounds:+$('lbR').value,budget:+$('lbBud').value,test:$('lbT').checked}); location.hash='#lab/'+r.id}catch(err){m.className='msg bad'; m.textContent=err.message}};
   if($('lbCF'))$('lbCF').onsubmit=async e=>{e.preventDefault(); try{await post('lab/config',{monthCap:+$('lbCM').value,inqCap:+$('lbCI').value}); route()}catch(err){const m=$('lbCMsg'); m.className='msg bad'; m.textContent=err.message}}};
 async function labOne(id){head('חקירה #'+id,''); view.innerHTML=loading(4);
-  const d=await api('lab/inq/'+encodeURIComponent(id)), I=d.inq, sys=can('system'), own=ME&&ME.role==='owner', nm=k=>d.names[k]||k, KH={agree:['p-ok','הסכמה'],object:['p-bad','התנגדות'],withdraw:['p-warn','חזרה מעמדה']}, run=/^(r\d+|synth)$/.test(I.status), asked=d.asks.some(q=>q.kind==='lab.run'&&q.status==='pending');
+  const d=await api('lab/inq/'+encodeURIComponent(id)), I=d.inq, sys=can('system'), own=ME&&ME.co, nm=k=>d.names[k]||k, KH={agree:['p-ok','הסכמה'],object:['p-bad','התנגדות'],withdraw:['p-warn','חזרה מעמדה']}, run=/^(r\d+|synth)$/.test(I.status), asked=d.asks.some(q=>q.kind==='lab.run'&&q.status==='pending');
   $('sub').textContent=I.q; const ev=L=>L&&L.length?`<ul class="plain">${L.map(e=>`<li>${esc(e.claim)} ${e.src?`<span class="pill p-ok">${esc(e.src)}</span>`:'<span class="pill p-off">השערה בלי מקור</span>'}</li>`).join('')}</ul>`:'<p class="hint" style="margin:0">לא הובאו ראיות.</p>';
   const f=(l,t)=>t?`<h3 style="font-size:13.5px;margin:12px 0 4px">${l}</h3><p style="font-size:13.5px;margin:0;white-space:pre-wrap">${esc(t)}</p>`:'', li=L=>L.length?`<ul class="plain">${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="hint" style="margin:0">לא נכתב.</p>';
   const rounds=[...new Set(d.memos.map(m=>m.round))], rn=n=>n===1?'סבב עצמאי':n===2?'סבב ביקורת':n===0?'סיכום':'סבב תיקון'+(n>3?' '+(n-2):''), spent=I.cost, pc=I.budget>0?Math.round(spent/I.budget*100):null;

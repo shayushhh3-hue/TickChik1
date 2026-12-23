@@ -10,7 +10,7 @@
 // whose query returns nothing until the independent round was opened; a memo, a review and a run are never updated or deleted
 // (triggers); a call that could pass the inquiry's or the month's ceiling is not made. The lab reads no person's documents:
 // its only inputs are what a manager typed when opening the inquiry. It sends nothing out and changes no code.
-import {audit, auditList} from './admin/core.js';
+import {audit, auditList, coOwner} from './admin/core.js';
 import {alert as mcAlert} from './admin/runs.js';
 import {EXTRA, EXEC, ready as agentsReady, agentAsk, agentLog, agentOn, agentSwitch, gate, tickets} from './agents.js';
 import {aiMeter} from './admin/counter.js';
@@ -265,7 +265,7 @@ EXEC['lab.build']=(store,p)=>{const I=inq(store,p.inq); if(!I||I.status!=='wait'
 // closed without building: rejected (the owner's word) or dropped. "Approved" has one way only, the approvals
 export function labClose(store,user,id,{outcome,why='',back=''}={}){ready(store); const I=inq(store,id), w=S(why,300); if(!I)throw new Error('not_found'); if(I.status==='closed')throw new Error('bad_status');
   if(outcome==='approved'){note(store,user,'build-blocked',{inq:I.id,result:'ניסיון לאשר מזכר החלטה שלא דרך תור האישורים נעצר'}); throw new Error('needs_approval')}
-  if(!OUT_HE[outcome])throw new Error('bad_value'); if(outcome==='rejected'&&user.role!=='owner')throw new Error('permission_denied'); if(w.length<5)throw new Error('why');
+  if(!OUT_HE[outcome])throw new Error('bad_value'); if(outcome==='rejected'&&!coOwner(user))throw new Error('permission_denied'); if(w.length<5)throw new Error('why');
   const iso=new Date().toISOString();
   store.db.prepare('update lab_inq set outcome=?, closed_at=?, decision=? where id=?').run(outcome,iso,JSON.stringify({outcome,at:iso,by:user.email,why:w}),I.id); move(store,I,'closed',user,`${OUT_HE[outcome]}: ${w}`);
   if(outcome==='dropped')store.db.prepare('insert into lab_dropped(inq,by,idea,why,back,at) values(?,?,?,?,?,?)').run(I.id,I.by,S(I.q,300),w,S(back,300),iso);
@@ -278,7 +278,7 @@ export function labSwitch(store,user,id,on,ip=''){ready(store); if(id==='lab')re
   if(!ROLES.some(r=>r.id===id))throw new Error('not_found'); const C=cfg(store); (C.r[id]=C.r[id]||{}).on=!!on; store.setMeta('lab',JSON.stringify(C));
   note(store,user,'switch',{result:`${nameOf(id)}: ${on?'הודלק':'כובה'}`,who:id}); return {id,on:!!on}}
 // the ceilings are the owner's alone
-export function labConfig(store,user,b={}){ready(store); if(user.role!=='owner')throw new Error('permission_denied'); const C=cfg(store), v=x=>{const n=+x; if(!(n>=0&&n<=1000))throw new Error('bad_value'); return Math.round(n*100)/100};
+export function labConfig(store,user,b={}){ready(store); if(!coOwner(user))throw new Error('permission_denied'); const C=cfg(store), v=x=>{const n=+x; if(!(n>=0&&n<=1000))throw new Error('bad_value'); return Math.round(n*100)/100};
   if(b.monthCap!=null)C.monthCap=v(b.monthCap); if(b.inqCap!=null)C.inqCap=v(b.inqCap); store.setMeta('lab',JSON.stringify(C));
   note(store,user,'config',{result:`תקרה חודשית ${usd(C.monthCap)}, תקרה לחקירה ${usd(C.inqCap)}`}); budgetTickets(store); return {monthCap:C.monthCap,inqCap:C.inqCap}}
 const HYP_HE={open:'פתוחה',confirmed:'אוששה',refuted:'הופרכה',dropped:'נזנחה'};
@@ -297,7 +297,7 @@ function sample(store){const D=store.getDoc('research/newsscore').data||{}, L=[]
   return {q:SAMPLE_Q,background:'חקירת דוגמה של המעבדה. המקורות הם המדידות של האתר עצמו על מודל החדשות, כפי שהן רשומות עכשיו. אין כאן נתוני משתמשים.',sources:L.join('\n')}}
 export function labView(store,user,{env=process.env,now=new Date()}={}){ready(store); settle(store); const C=cfg(store), db=store.db, model=pickModel(env), p=priceOf(store,model), mo=monthSpent(store,now);
   const cost=Object.fromEntries(db.prepare('select researcher, sum(cost) c, count(*) n from lab_runs group by researcher').all().map(r=>[r.researcher,r])), memN=Object.fromEntries(db.prepare('select researcher, count(*) n from lab_memory group by researcher').all().map(r=>[r.researcher,r.n]));
-  return {on:agentOn(store,'lab'),keyOff:!env.ANTHROPIC_API_KEY,model,price:p?{in:p.in,out:p.out,def:!!p.def}:null,owner:!!user&&user.role==='owner',
+  return {on:agentOn(store,'lab'),keyOff:!env.ANTHROPIC_API_KEY,model,price:p?{in:p.in,out:p.out,def:!!p.def}:null,owner:coOwner(user),
     // the dearest a call can be, and so a whole default inquiry (six memos, six reviews, six rewrites, the synthesis and the decision memo)
     worst:p?{call:worst(p,model,9000),inquiry:(ROLES.length*ROUNDS+2)*worst(p,model,9000)}:null,
     caps:{month:C.monthCap,inq:C.inqCap},month:{spent:mo,near:C.monthCap>0&&mo>=NEAR*C.monthCap,over:C.monthCap>0&&mo>=C.monthCap},charter:CHARTER,sample:sample(store),stHe:ST_HE,outHe:OUT_HE,hypHe:HYP_HE,kindHe:KIND_HE,

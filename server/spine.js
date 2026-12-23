@@ -14,6 +14,7 @@ import {pathsOf} from './pulse.js';
 import {communitySchema} from './community.js';
 import {ARC} from './newsx.js';
 import {TRACK_DOC} from './pressure.js';
+import {coOwner} from './admin/core.js';
 
 const READY=new WeakSet();
 export function spineSchema(store){if(READY.has(store))return; communitySchema(store);
@@ -140,6 +141,6 @@ export async function spineTask(store,{now=new Date(),log=()=>{}}={}){
   log(`spine: ${D.secs.n} securities (${D.secs.noNum.length} Tel Aviv without a number, ${D.secs.noSeries.length} held without closes), ${D.ev.n} events (+${added}), ${D.out.n} outcomes, compared: ${run.same} same, ${run.diff} differ, ${run.wait} wait`);
   return D}
 
-// the management centre's view: an admin gets the counts; the names of securities (held, or in a difference) are the owner's
+// the management centre's view: an admin gets the counts; the names of securities (held, or in a difference) are the owner's and a co-owner's
 export function spineView(store,user){const D=jget(store,'spine'); if(!D)return {at:null};
-  if(user&&user.role==='owner')return D; const {noNum,noSeries,...secs}=D.secs; return {...D,secs:{...secs,noNum:noNum.length,noSeries:noSeries.length},diffs:D.diffs.length}}
+  if(coOwner(user))return D; const {noNum,noSeries,...secs}=D.secs; return {...D,secs:{...secs,noNum:noNum.length,noSeries:noSeries.length},diffs:D.diffs.length}}
