@@ -88,23 +88,24 @@ export function adminRoutes(app,{store,pageFile,adminFile,setRole,mayTouch=(a)=>
     if(!/^[a-z\-]{2,20}$/.test(req.params.name)||!j.run(req.params.name,req.user.name||req.user.email||'מנהל'))return res.status(404).json({error:{code:'not_found',message:'אין משימה כזאת.'}});
     audit(store,{user:req.user,action:'system.job',target:req.params.name,ip:req.ip}); res.json({ok:true})});
 
+  // nothing here runs the lab: "go" puts a request in the approvals, and the approval (the agents' route below) starts the job.
+  // The work is the scheduler's job "lab"; on a server without jobs it runs here, and the answer does not wait for it
+  const labKick=by=>{const j=app.locals.jobs; if(j&&!app.locals.labAsk)return j.run('lab',by); labWork(store,{log,ask:app.locals.labAsk}).catch(e=>log('lab: '+(e&&e.message||e))); return true};
   // ---- 23.12: the agents: the register and its switches, the approvals, a threshold's change (server/agents.js). A run by hand
   // is the ordinary "run a job now" above (agent-admin, agent-news, agent-qa) ----
   app.get('/api/admin/agents',need('view'),(req,res)=>res.json(agentsView(store,req.user)));
   app.post('/api/admin/agents/switch',need('system'),(req,res)=>{try{res.json({ok:true,...agentSwitch(store,req.user,String((req.body||{}).id||''),!!(req.body||{}).on,req.ip)})}catch(e){fail(res,e)}});
-  app.post('/api/admin/agents/asks/:id',need('system'),async(req,res)=>{try{res.json({ok:true,ask:await agentDecide(store,req.user,req.params.id,!!(req.body||{}).ok,{ip:req.ip,runJob:app.locals.jobs?(n,by)=>app.locals.jobs.run(n,by):null})})}catch(e){fail(res,e,e.message==='not_found'?404:400)}});
+  app.post('/api/admin/agents/asks/:id',need('system'),async(req,res)=>{try{res.json({ok:true,ask:await agentDecide(store,req.user,req.params.id,!!(req.body||{}).ok,{ip:req.ip,runJob:(n,by)=>n==='lab'?labKick(by):!!app.locals.jobs&&app.locals.jobs.run(n,by)})})}catch(e){fail(res,e,e.message==='not_found'?404:400)}});
   app.post('/api/admin/agents/threshold',need('system'),(req,res)=>{try{res.json({ok:true,...thresholdAsk(store,req.user,req.body||{})})}catch(e){fail(res,e)}});
 
   // ---- 23.12: the research lab (server/lab.js). Seeing it needs "view", acting in it "system"; the ceilings are the owner's.
   // An approval or a rejection of its requests is the agents' own route above ----
   {const run=f=>(req,res)=>{try{res.json({ok:true,...f(req)})}catch(e){const m=String(e.message); m.startsWith('gate:')?res.status(400).json({error:{code:'gate',message:'הטקסט נעצר בשער הציות: '+m.slice(5)}}):fail(res,e,m==='not_found'?404:400)}};
-    // the work itself is the scheduler's job "lab"; on a server without jobs it runs here, and the answer does not wait for it
-    const kick=req=>{const j=app.locals.jobs; if(j&&!app.locals.labAsk)return j.run('lab',req.user.name||req.user.email||'מנהל'); labWork(store,{log,ask:app.locals.labAsk}).catch(e=>log('lab: '+(e&&e.message||e))); return true};
     app.get('/api/admin/lab',need('view'),(req,res)=>res.json(labView(store,req.user)));
     app.get('/api/admin/lab/inq/:id',need('view'),(req,res)=>{try{res.json(labInquiry(store,req.params.id))}catch(e){fail(res,e,404)}});
     app.post('/api/admin/lab/inq',need('system'),run(req=>labOpen(store,req.user,req.body||{})));
-    app.post('/api/admin/lab/inq/:id/go',need('system'),run(req=>{const r=labGo(store,req.user,req.params.id); kick(req); return r}));
-    app.post('/api/admin/lab/inq/:id/expose',need('system'),run(req=>{const r=labExpose(store,req.user,req.params.id,(req.body||{}).why); kick(req); return r}));
+    app.post('/api/admin/lab/inq/:id/go',need('system'),run(req=>labGo(store,req.user,req.params.id)));
+    app.post('/api/admin/lab/inq/:id/expose',need('system'),run(req=>labExpose(store,req.user,req.params.id,(req.body||{}).why)));
     app.post('/api/admin/lab/inq/:id/extend',need('system'),run(req=>labExtend(store,req.user,req.params.id,req.body||{})));
     app.post('/api/admin/lab/inq/:id/build',need('system'),run(req=>labBuild(store,req.user,req.params.id,(req.body||{}).why)));
     app.post('/api/admin/lab/inq/:id/close',need('system'),run(req=>labClose(store,req.user,req.params.id,req.body||{})));

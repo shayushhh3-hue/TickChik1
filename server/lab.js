@@ -11,6 +11,7 @@
 // (triggers); a call that could pass the inquiry's or the month's ceiling is not made. The lab reads no person's documents:
 // its only inputs are what a manager typed when opening the inquiry. It sends nothing out and changes no code.
 import {audit, auditList} from './admin/core.js';
+import {alert as mcAlert} from './admin/runs.js';
 import {EXTRA, EXEC, ready as agentsReady, agentAsk, agentLog, agentOn, agentSwitch, gate, tickets} from './agents.js';
 import {aiMeter} from './admin/counter.js';
 import {aiPrices} from './admin/metrics.js';
@@ -50,7 +51,7 @@ const src=id=>'חקירה #'+id;
 const usd=n=>'$'+(+n||0).toFixed(2);
 
 // the lab's unit in the agents' layer: it asks for approvals and is switched like an agent, and has no run of its own
-if(!EXTRA.some(a=>a.id==='lab'))EXTRA.push({id:'lab',name:'מעבדת המחקר',role:'שישה חוקרים, מזכר החלטה אחד. רצה רק לפי חקירה שמנהל פתח',perms:['ask'],asks:['lab.build','lab.extend'],approve:'owner',budget:0,
+if(!EXTRA.some(a=>a.id==='lab'))EXTRA.push({id:'lab',name:'מעבדת המחקר',role:'שישה חוקרים, מזכר החלטה אחד. רצה רק לפי חקירה שמנהל פתח ובעל האתר אישר',perms:['ask'],asks:['lab.run','lab.build','lab.extend'],approve:'owner',budget:0,
   run:async()=>({src:'',note:'המעבדה רצה רק לפי חקירה שנפתחה'})});
 
 const READY=new WeakSet();
@@ -220,7 +221,8 @@ async function finish(store,I,o){const db=store.db, M=latest(db.prepare('select 
 // ---- the job: every inquiry that is in a round goes as far as it can ----
 let BUSY=false;
 export async function labWork(store,o={}){ready(store); if(BUSY)return {state:'כבר רץ'}; BUSY=true; let moved=0;
-  try{for(const row of store.db.prepare("select id from lab_inq where status like 'r%' or status='synth' order by id").all())
+  try{const C=cfg(store), pass=new Set(C.go||[]); if(pass.size){delete C.go; store.setMeta('lab',JSON.stringify(C))}
+    for(const row of store.db.prepare("select id from lab_inq where status like 'r%' or status='synth' order by id").all())if(pass.has(row.id))
       for(let i=0;i<12;i++){const I=inq(store,row.id); if(!/^(r\d+|synth)$/.test(I.status)||!(await step(store,I,o)))break; moved++}}
   finally{BUSY=false; budgetTickets(store,o.now)}
   if(o.log)o.log(`lab: ${moved} step(s)`); return {state:`${moved} שלבים הושלמו`}}
@@ -234,8 +236,18 @@ export function labOpen(store,user,b={}){ready(store); const C=cfg(store), q=S(b
   const rounds=Math.min(ROUNDS,Math.max(1,Math.round(+b.rounds)||ROUNDS)), budget=Math.min(C.inqCap,+b.budget>0?+b.budget:C.inqCap);
   const r=store.db.prepare('insert into lab_inq(at,by,q,background,sources,test,max_rounds,budget) values(?,?,?,?,?,?,?,?)').run(new Date().toISOString(),user.email,q,bg,JSON.stringify(L),b.test?1:0,rounds,budget), id=Number(r.lastInsertRowid);
   note(store,user,'opened',{inq:id,result:`נפתחה${b.test?' כבדיקה פנימית':''}: ${S(q,120)} · ${rounds} סבבים · תקציב ${usd(budget)}`}); return {id}}
+// 23.12 (the owner: "שגם המעבדה תעבור בתור האישורים"): a press asks, it does not run. One open request per inquiry, with what
+// will run and the most it can cost; the managers are told once. Approved: the inquiry gets one pass and the job works it until
+// it ends or stops; going on after a stop is a new request. Refused or not answered: not run (also not by "run a job now").
 export function labGo(store,user,id){ready(store); const I=inq(store,id); if(!I)throw new Error('not_found'); if(I.status==='closed'||I.status==='wait')throw new Error('bad_status');
-  if(I.status==='open')move(store,I,'r1',user); else note(store,user,'again',{inq:I.id,result:`הרצה חוזרת ב"${stHe(I.status)}"`}); return {id:I.id}}
+  const why=`${ROLES.length} חוקרים, עד ${I.max_rounds} סבבים, סינתזה ומזכר החלטה · קריאות למודל בתשלום: התקרה לחקירה ${usd(I.budget)}, נרשמו עד עכשיו ${usd(spent(store,I.id))} · ביקש ${user.email}`;
+  const q=agentAsk(store,'lab',{kind:'lab.run',what:`${I.status==='open'?'להתחיל את':'להמשיך את'} חקירה #${I.id}: ${S(I.q,160)}`,why,src:src(I.id),payload:{inq:I.id}});
+  if(!q.dup)mcAlert(store,{title:`מעבדת המחקר מבקשת לרוץ: חקירה #${I.id}`,body:why,tag:'mc-lab-'+I.id,url:'/admin#lab/'+I.id});
+  return {id:I.id,ask:q.id,dup:!!q.dup}}
+EXEC['lab.run']=(store,p,{runJob,by='אישור'}={})=>{const I=inq(store,p.inq); if(!I||I.status==='closed'||I.status==='wait')throw new Error('החקירה כבר לא מחכה לריצה');
+  if(I.status==='open')move(store,I,'r1',null,'הריצה אושרה בתור האישורים בידי '+by); else note(store,null,'again',{inq:I.id,result:`הרצה חוזרת ב"${stHe(I.status)}", אושרה בתור האישורים בידי ${by}`});
+  const C=cfg(store); C.go=[...new Set([...(C.go||[]),I.id])]; store.setMeta('lab',JSON.stringify(C));
+  if(runJob)runJob('lab',by); return `אושר: חקירה #${I.id} רצה עד שתסתיים או תיעצר`};
 // the independent round closed by hand, with a reason that is kept
 export function labExpose(store,user,id,why){ready(store); const I=inq(store,id), w=S(why,300); if(!I)throw new Error('not_found'); if(I.status!=='r1'||I.exposed_at)throw new Error('bad_status'); if(w.length<5)throw new Error('why');
   if(store.db.prepare('select count(*) n from lab_memos where inq=? and round=1').get(I.id).n<2)throw new Error('few');
