@@ -170,16 +170,14 @@ export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='res
   // 22.12 (dirTrain): the training rows. A reading: one share on one session is one row, its most important event that day
   // (opposite readings of the same weight: no row). News inside the session is measured from that session's close, so the
   // label never holds a move made before the news; an analysis is a writer's view, not an event
-  const NR=new Map(), LV={crit:3,imp:2,watch:1,info:0}, yOf=ar=>{const s=n=>ar.slice(0,n).reduce((a,b)=>a+b,0); return {1:ar[0],...(ar.length>=5?{5:s(5)}:{}),...(ar.length>=20?{20:s(20)}:{})}};
+  const NR=new Map(), yOf=ar=>{const s=n=>ar.slice(0,n).reduce((a,b)=>a+b,0); return {1:ar[0],...(ar.length>=5?{5:s(5)}:{}),...(ar.length>=20?{20:s(20)}:{})}};
   // 22.12 (the owner: "כן, להתחיל"): where the share's move from the news' own minute was kept (server/intraday.js: to that
   // session's close, beside the index's), news inside the session is measured from that minute, so the reaction itself is
   // the label; only the readings by that minute are the row's. Without it: from the session's close, as before
   const IN=new Map(); try{for(const v of Object.values((store.getDoc('research/impactintra').data||{}).by||{}))if(v&&v.sym&&v.day&&v.eod!=null&&v.ts){const k=v.sym+'|'+v.day, o=IN.get(k); if(!o||v.ts<o.ts)IN.set(k,v)}}catch(e){}
   const newsRow=(it,z,C,day)=>{const il=isIL(z.sym), ss=sessOf(it.at,il), I=ss==='in'?IN.get(z.sym+'|'+day):null, min=!!I&&Date.parse(it.at)<=I.ts+6e5, P=arPath(C,bench(z.sym),ss==='in'&&!min?dayBack(day,-1):day,{post}); if(!P||!(P.sd>0)||!P.ar.length)return;
     const k=z.sym+'|'+P.day0+(min?'|m':''); (NR.get(k)||NR.set(k,{d:P.day0,P,il,L:[],...(min?{y0:r2(I.eod-(I.beod||0))}:{})}).get(k)).L.push({it,dir:z.dir==='pos'?1:-1,ss})};
-  const newsRows=()=>{const out=[]; for(const e of NR.values()){const lv=o=>LV[o.it.level]||0, top=Math.max(...e.L.map(lv)), T=e.L.filter(o=>lv(o)===top); if(!T.every(o=>o.dir===T[0].dir))continue;
-      const o=T[0], it=o.it, d=o.dir, P=e.P, x={d,['d_'+(it.level||'info')]:d,['d_'+(it.cert||'est')]:d,['d_t_'+(it.type||'other')]:d,['d_'+o.ss]:d,d_src:d*Math.log2(new Set(e.L.map(q=>q.it.pub||'')).size),vol:Math.log(P.sd)};
-      if(it.kind==='pr')x.d_pr=d; if(P.ru!=null){x.ru=clip(P.ru/(P.sd*Math.sqrt(5)),3); x.d_ru=d*x.ru}
+  const newsRows=()=>{const out=[]; for(const e of NR.values()){const P=e.P, x=newsFeat(e.L,P); if(!x)continue;
       out.push({d:e.d,g:(e.il?'i':'u')+(e.y0!=null?'m':''),x,y:yOf(e.y0!=null?[e.y0,...P.ar.slice(1)]:P.ar)})} return out};
   for(const r of store.listDocs(arc))for(const it of ((r.data||{}).items||[])){
     if(!it||it.rules||it.kind==='move'||it.kind==='opinion'||!it.at)continue; const pat=it.pat||patOf(it), who=Array.isArray(it.who)?it.who:[];
@@ -353,6 +351,15 @@ export function estTest(L,{minN=30,groups=EST_G}={}){
 // shortcut: plain Newton steps on the server's own thread (about a second per 40,000 rows); move to a worker if the rows
 // pass a few hundred thousand
 const clip=(v,a)=>Math.max(-a,Math.min(a,v)), TRAIN_V=6;
+export {TRAIN_V};
+// 23.12 (the three systems' plan, phase 3): what a share-session's readings say to the fit: its most important reading
+// (opposite readings of the same weight: nothing), and the share's usual day and run-up before it. One place for the
+// training rows (modelBook) and for the forward log (server/fwd.js), so the two can never drift apart
+const NEWS_LV={crit:3,imp:2,watch:1,info:0};
+export function newsFeat(L,P){const lv=o=>NEWS_LV[o.it.level]||0, top=Math.max(...L.map(lv)), T=L.filter(o=>lv(o)===top); if(!T.length||!T.every(o=>o.dir===T[0].dir))return null;
+  const o=T[0], it=o.it, d=o.dir, x={d,['d_'+(it.level||'info')]:d,['d_'+(it.cert||'est')]:d,['d_t_'+(it.type||'other')]:d,['d_'+o.ss]:d,d_src:d*Math.log2(new Set(L.map(q=>q.it.pub||'')).size),vol:Math.log(P.sd)};
+  if(it.kind==='pr')x.d_pr=d; if(P.ru!=null){x.ru=clip(P.ru/(P.sd*Math.sqrt(5)),3); x.d_ru=d*x.ru}
+  return x}
 // 23.12 (the owner's target: 80 of 100 right): the confidence's top level, counted apart from this day on. Written down
 // before any of these rows was seen, so do not move the day or the level after reading a result
 const FWD='2026-12-23', FWD_C=0.7;
@@ -379,7 +386,7 @@ const sayV=(m,v)=>{let z=m.w[0]; for(let j=0;j<v.length;j++)z+=m.w[j+1]*(v[j]-m.
 // the chance of a rise the fit gives an event, and whether it may be shown: {p, up, conf, show}
 export const dirSay=(m,x)=>!m||!m.w?null:sayV(m,m.f.map(k=>+(x||{})[k]||0));
 const CONF=[0.52,0.54,0.56,0.58,0.6,0.62,0.65,0.7], dayBack=(d,n)=>new Date(Date.parse(d)-n*864e5).toISOString().slice(0,10);
-const rate=(L,D)=>{if(!L.length)return {n:0}; const s=mst(L,D), se=s.t>0?s.m/s.t:0; return {n:s.n,hit:Math.round(s.m*100),lo:Math.round(Math.max(0,s.m-1.96*se)*100),hi:Math.round(Math.min(1,s.m+1.96*se)*100)}};
+export const rate=(L,D)=>{if(!L.length)return {n:0}; const s=mst(L,D), se=s.t>0?s.m/s.t:0; return {n:s.n,hit:Math.round(s.m*100),lo:Math.round(Math.max(0,s.m-1.96*se)*100),hi:Math.round(Math.min(1,s.m+1.96*se)*100)}};
 export function dirTrain(rows,{H=[1,5,20],blocks=6,start=0.4,minFit=300,minF=20,minShow=30,edge=0.55,l2=5,fwd=FWD}={}){
   const R0=(rows||[]).filter(r=>r&&/^\d{4}-\d\d-\d\d$/.test(r.d||'')&&r.x&&r.y).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0), out={rows:R0.length,h:{}};
   const cnt={}; for(const r of R0)for(const k in r.x)if(r.x[k])cnt[k]=(cnt[k]||0)+1; const f=Object.keys(cnt).filter(k=>cnt[k]>=minF).sort(), t0=Date.now(), R=R0.map(r=>{const v=new Float64Array(f.length); for(let j=0;j<f.length;j++)v[j]=+r.x[f[j]]||0; return {d:r.d,y:r.y,g:r.g||'',v}});

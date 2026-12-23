@@ -14,7 +14,7 @@ const H=36e5;
 // 6.12 PULL_OFF (server/jobs.js): the jobs that pull from outside, and the sources they feed. Switched off by the owner,
 // nothing is expected of them: "off", so no incident is opened and nobody is alerted about what was done on purpose
 export const pullOff=(e=process.env)=>/^(1|on|true|yes)$/i.test(String(e.PULL_OFF||'').trim());
-export const PULLS=new Set(['prices','research','etf','earnings','bench','ilsyms','ipos','pxwatch','news','newsx','world','intra','x','research-new','evhist','ilhist','newscl','community']);
+export const PULLS=new Set(['fwd','prices','research','etf','earnings','bench','ilsyms','ipos','pxwatch','news','newsx','world','intra','x','research-new','evhist','ilhist','newscl','community']);
 const PULLED=new Set(['prices','maya','fx','rt','research','finnhub','fmp','sec','divs','news','newsx','x']);
 const meta=(store,k)=>{try{return JSON.parse(store.getMeta(k)||'null')}catch(e){return null}};
 const doc=(store,k)=>{try{const d=store.getDoc(k); return d.exists?d.data:null}catch(e){return null}};
@@ -120,7 +120,7 @@ export function healthProblems(store,{env=process.env,now=new Date()}={}){
 
 // 8.11: a job that did not run at all is the silence nobody reports: how many hours each scheduled job may go between
 // runs (weekends and the night included), judged from its last run or from the server's start, whichever is later
-export const EXPECT={spine:26,nightly:74,morning:26,consist:26,pressure:19,backup:26,research:80,ecocal:26,etf:26,bench:26,ilsyms:26,live:2,news:10,newsx:10,earnings:7,weekly:170,pxwatch:12,
+export const EXPECT={spine:26,fwd:2,nightly:74,morning:26,consist:26,pressure:19,backup:26,research:80,ecocal:26,etf:26,bench:26,ilsyms:26,live:2,news:10,newsx:10,earnings:7,weekly:170,pxwatch:12,
   world:2,intra:2,earnread:3,evhist:26,ilhist:26,newscl:26,community:26,'agent-admin':26};   // 23.12: the news model's six jobs and the community's nightly were not watched
 export function silentJobs(store,{now=new Date(),start=null}={}){
   const J=meta(store,'jobs')||{}, ss=meta(store,'serverStart'), since=start||(ss?new Date(ss):null)||new Date(Date.now()-process.uptime()*1000), out=[];

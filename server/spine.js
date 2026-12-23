@@ -23,6 +23,9 @@ export function spineSchema(store){if(READY.has(store))return; communitySchema(s
     create index if not exists sp_ev_sec on sp_ev(sec,at);
     create trigger if not exists sp_ev_no_update before update on sp_ev begin select raise(abort,'the event ledger is append-only'); end;
     create table if not exists sp_out(key text primary key, sec text not null, d0 text not null, h text not null, bench text, p0 real, d1 text, p1 real, ret real, bret real, src text, at text not null);
+    create table if not exists sp_fwd(key text primary key, sec text not null, d0 text not null, day text not null, h text not null, at text not null, up integer, conf real, show integer not null default 0, c real, v integer, fit text, ev text, dir integer, p0 real, why text);
+    create trigger if not exists sp_fwd_no_update before update on sp_fwd begin select raise(abort,'the forward log is append-only'); end;
+    create trigger if not exists sp_fwd_no_delete before delete on sp_fwd begin select raise(abort,'the forward log is append-only'); end;
     create table if not exists sp_cmp(key text primary key, kind text not null, out text, theirs real, ours real, state text not null, why text, at text not null);`);
   READY.add(store)}
 
@@ -114,6 +117,9 @@ export async function spineTask(store,{now=new Date(),log=()=>{}}={}){
     for(const p of all("select id, sym, bsym, px, prev, prev_day, t_ret, t_day from cm_posts where kind='thesis' and t_state in ('hit','miss') and t_ret is not null and prev>0 and prev_day is not null")){
       const s=ID(p.sym), r=reg(s,p.prev_day,'to:'+p.t_day,{to:p.t_day},p.bsym&&p.bsym!==p.sym?ID(p.bsym):null);
       cmp('thesis|'+p.id,'thesis',(1+p.t_ret)*p.px/p.prev-1,r&&r.d1===p.t_day?r:null,r&&r.ret,1e-4,'הסדרה של הלילה שונה מהסגירות ששמרה הקהילה')}
+    // (e) phase 3, the forward log (server/fwd.js): each call made before the session gets the same registry row the
+    // archive's five days use, so the model's score is read from the one outcome and never computed apart
+    for(const p of all('select sec, d0 from sp_fwd where up is not null'))reg(p.sec,p.d0,'5t',{h:5},ID('SPY'));
     // the identities, as they stand tonight
     const putSec=db.prepare('insert or replace into sp_sec(id,kind,num,ticker,forms,held,series,at) values(?,?,?,?,?,?,?,?)'), putAl=db.prepare('insert or replace into sp_alias(form,id) values(?,?)');
     for(const s of SEC.values()){const f0=[...s.forms][0]||s.id, bare=f0.replace(/\|ILS$/,''), c=closes(s.id);

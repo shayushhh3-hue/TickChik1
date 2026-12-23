@@ -19539,8 +19539,16 @@ function nsKnow(D){const K=D&&D.know, N=v=>Number(v).toLocaleString('en-US'), ro
     for(const [h,l] of [['w','כיוון המניה בשבוע שאחרי דיווח של החברה'],['m','כיוון המניה בחודש שאחרי דיווח של החברה']])if(K.dir&&K.dir[h])no.push(row(l,K.dir[h].hit,K.dir[h].n,'מקרים'))}
   const h5=D&&D.h&&D.h[5], f=s=>s.nRel?s.hitRel:s.hit; if(h5&&h5.n>=20){no.unshift(row('כיוון המניה 5 ימים אחרי ידיעה שהאתר קרא',f(h5),h5.n,'ידיעות'));
     const KH={news:'מתוכן: ידיעות חדשותיות',pr:'מתוכן: הודעות של החברה עצמה'}, C=(D.cut&&D.cut.kind)||{}; let i=1; for(const k of Object.keys(KH))if(C[k]&&C[k].n>=20)no.splice(i++,0,row(KH[k],f(C[k]),C[k].n,'ידיעות'))}
-  return (ok.length?`<h3 class="ns-h">איפה הוא צודק</h3><ul class="ns-by ns-kn">${ok.join('')}</ul><p class="ns-so">לפני דוח המודל אומר טווח תזוזה, ו-9 מכל 10 דוחות אמורים ליפול בתוכו. נבדק על שנים שהוא לא למד מהן.</p>`:'')
+  return nsFwd(D)+(ok.length?`<h3 class="ns-h">איפה הוא צודק</h3><ul class="ns-by ns-kn">${ok.join('')}</ul><p class="ns-so">לפני דוח המודל אומר טווח תזוזה, ו-9 מכל 10 דוחות אמורים ליפול בתוכו. נבדק על שנים שהוא לא למד מהן.</p>`:'')
     +(no.length?`<h3 class="ns-h">איפה הוא לא צודק יותר מניחוש</h3><ul class="ns-by ns-kn">${no.join('')}</ul>`:'')+nsTrain(K)}
+// 23.12 (the three systems' plan, phase 3): the primary measure, from the forward log (server/fwd.js): calls written before
+// their session opened, decided by the one registry of outcomes. No figure under the least count of decided calls, and
+// no word of success that is not the measured figure itself
+function nsFwd(D){const F=D&&D.fwd; if(!F||!F.from)return ''; const N=v=>Number(v||0).toLocaleString('en-US'), n=F.n||0, min=F.min||30, all=(F.events||0)+(F.wait||0), sh=n+(F.waitShown||0);
+  const head='<h3 class="ns-h">המדד הראשי: כיוון שנרשם מראש</h3>', how=`<p class="ns-so">מאז ${esc(dmy(F.from))} כל כיוון של המודל המאומן נרשם לפני פתיחת המסחר, ואי אפשר לשנות אותו. הוא נבדק ${F.h} ימי מסחר אחרי ידיעה על מניה בארה״ב, מול השוק. באתר עצמו הכיוון עדיין לא מוצג.</p>`;
+  if(n<min)return head+how+`<p class="ns-so"><b>עוד אין מספר.</b> נרשמו ${N(all)} אירועים, ב-${N(sh)} מהם המודל היה אומר כיוון, ו-${N(n)} כבר נבדקו. המספר יוצג מ-${min} קריאות שנבדקו.</p>`;
+  const cal=(F.cal||[]).map(c=>`אמר ${c.said}, צדק ב-${c.was}`).join(' · ');
+  return head+`<ul class="ns-by ns-kn"><li><span>צדק בכיוון שאמר</span><span><b class="n">${F.hit}</b> מכל 100</span><span class="ns-tn">${N(n)} קריאות</span><small>טווח ${F.lo} עד ${F.hi} · כיוון נאמר ב-${F.cover} מכל 100 אירועים${F.bar!=null?` · ניחוש לצד אחד: ${F.bar} מכל 100`:''} · ${n<F.need?`היעד ייבדק ב-${N(F.need)} קריאות`:F.ok?'היעד הושג':'היעד לא הושג'}</small></li></ul>`+(cal?`<p class="ns-so">כיול, מכל 100: ${cal}.</p>`:'')+how}
 // 22.12 (the partner's command "אימון מודל החדשות לניבוי כיוון"): the trained direction model (server/evmodel.js dirTrain),
 // as its test on the later period it never saw says: how right where it is sure enough to name a side, the 95% range,
 // in how many of 100 events it named one, and on how many. Where it is not sure: "כיוון לא ברור"
@@ -24087,6 +24095,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-23.6',at:'2026-12-23',k:'add',t:'לוח הציונים: כיוון שנרשם מראש',d:'מהיום כל כיוון של המודל המאומן נרשם לפני פתיחת המסחר, ואי אפשר לשנות אותו אחר כך. בראש לוח הציונים יש חלק חדש, ״המדד הראשי״: כמה קריאות נרשמו, וכשיהיו מספיק שנבדקו, כמה מהן צדקו, עם הטווח והכיסוי. עד אז כתוב שעוד אין מספר. באתר עצמו הכיוון עדיין לא מוצג.',go:'news'},
   {v:'2026-12-23.5',at:'2026-12-23',k:'change',t:'רישום ולא מסחר, ופרטיות במרפאה',d:'בטופס של קנייה ומכירה ובתוכנית ההפקדה כתוב עכשיו שזה רישום בתיק צ׳יק, ואת הפעולה עצמה מבצעים בבית ההשקעות. במרפאת התיקים החלוקה באחוזים וה-DNA של התיק מצורפים רק אם הדלקת את המתג, ולבקשת ליווי ה-DNA מצורף רק אם בחרת להציג אותו בפרופיל. בקהילה ירדו שלוש הבטחות שלא קיימות, וליד מפת החום, העוגה ושווי התיק כתוב של מתי המחירים.',go:'mine'},
   {v:'2026-12-23.4',at:'2026-12-23',k:'change',t:'הדמויות: 30 אנשים שונים',d:'כל אחת מ-30 הדמויות היא עכשיו אדם אחר: גוון עור, תסרוקת וצבע שיער משלו, ולחלק מהגברים זקן או שפם. הבגדים, האביזר והרקע של כל מראה נשארו. מי שכבר בחר דמות יראה אותה במראה החדש, ואפשר להחליף בכל רגע מהעיגול בראש התפריט.',go:'cmu'},
   {v:'2026-12-23.3',at:'2026-12-23',k:'change',t:'הקהילה: מעבר בין המסכים כמו בדף הבית',d:'בראש הקהילה יש עכשיו ארבעה איורים: פיד, פולימרקט, חדרים ושיח אישי, והמסך הפתוח בצבע. עוברים בין המסכים בלחיצה על איור, בחצים שבצידי המסך או במשיכה הצידה. הפרופיל נפתח מהעיגול שלך למעלה, ו״סגירת תזה״ ו״שקט״ נמצאים בתוכו.',go:'cmu'},

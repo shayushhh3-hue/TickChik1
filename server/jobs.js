@@ -34,6 +34,7 @@ import {ilhistTask} from './ilhist.js';
 import {agentRun} from './agents.js';
 import {spineTask} from './spine.js';
 import {labWork} from './lab.js';
+import {fwdTask} from './fwd.js';
 
 // 19.11 TikChik WORLD IMPACT: the event graph after every reading (server/impact.js); a failure there never stops the alerts
 const impactSafe=(s,o)=>{try{impactTask(s,o)}catch(e){(o&&o.log||console.log)('impact failed:',e&&e.message||e)}};
@@ -120,6 +121,9 @@ export const SCHEDULE=[
   // night's closes, the community's measuring and the research. It reads what is saved and asks no source, so PULL_OFF
   // does not pause it; a lane of its own
   {name:'spine', lane:'spine', when:p=>p.h===3&&p.min===40, run:(s,o)=>spineTask(s,o)},
+  // 23.12 (phase 3): the forward log (server/fwd.js): what the trained news model would say about each share before its
+  // session opens, written once; every twenty minutes around the clock (a call after the close must be in before the open)
+  {name:'fwd', lane:'fwd', when:p=>p.min%20===17, run:(s,o)=>fwdTask(s,o)},
   {name:'agent-news', lane:'agents', when:p=>(p.h===7||p.h===19)&&p.min===45, run:(s,o)=>agentRun(s,'news',o)},
   {name:'agent-qa',   lane:'agents', when:p=>p.h===1&&p.min===5, run:(s,o)=>agentRun(s,'qa',o)},
   {name:'agent-admin',lane:'agents', when:p=>p.h===8&&p.min===20, run:(s,o)=>agentRun(s,'admin',o)},
