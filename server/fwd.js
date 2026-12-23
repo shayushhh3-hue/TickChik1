@@ -45,14 +45,16 @@ export function fwdPut(store,r,{now=new Date()}={}){spineSchema(store); const db
 
 // the summary the scoreboard shows: no security is named in it
 export function fwdSum(store,{now=new Date()}={}){spineSchema(store);
-  const R=store.db.prepare("select f.day, f.up, f.conf, f.show, o.ret, o.bret from sp_fwd f left join sp_out o on o.key=f.key||'|SPY' where f.day>?").all(DECL);
+  const R=store.db.prepare("select f.day, f.up, f.conf, f.show, o.ret, o.bret from sp_fwd f left join sp_out o on o.key=f.key||'|SPY' where f.day>? order by f.day, f.key").all(DECL);
   const C=R.filter(r=>r.up!=null), D=C.filter(r=>r.ret!=null&&r.bret!=null).map(r=>({...r,rose:r.ret-r.bret>0,ok:(r.ret-r.bret>0)===!!r.up?1:0})), st=X=>rate(X.map(r=>r.ok),X.map(r=>r.day));
-  const S=D.filter(r=>r.show), main=st(S), up=D.length?Math.round(D.filter(r=>r.rose).length/D.length*100):null;
+  // the owners' decision 2: the target is looked at on the first 200, 400... shown calls only, in the order of their
+  // sessions, never in between (a figure looked at after every call crosses any bar by chance sooner or later)
+  const S=D.filter(r=>r.show), K=Math.floor(S.length/NEED)*NEED, atK=K?st(S.slice(0,K)):null, main=st(S), up=D.length?Math.round(D.filter(r=>r.rose).length/D.length*100):null;
   return {at:now.toISOString(),from:DECL,h:H,need:NEED,min:MIN_SHOW,...main,cover:D.length?Math.round(S.length/D.length*100):null,events:D.length,
     wait:C.length-D.length,waitShown:C.filter(r=>r.show).length-S.length,late:R.length-C.length,all:st(D),...(up!=null?{bar:Math.max(50,up,100-up)}:{}),   // bar: a coin, or one side always
     top:{c:TOP_C*100,...st(D.filter(r=>r.conf>=TOP_C))},
     cal:[[0.5,0.55],[0.55,0.6],[0.6,0.65],[0.65,1.01]].map(([a,z])=>{const X=D.filter(r=>r.conf>=a&&r.conf<z); return {said:X.length?Math.round(X.reduce((t,r)=>t+r.conf,0)/X.length*100):null,was:st(X).hit,n:X.length}}).filter(o=>o.n>=MIN_SHOW),
-    ok:main.n>=NEED&&main.lo>=TARGET}}
+    checked:K,ok:!!atK&&atK.lo>=TARGET}}
 
 const TRIED=new Map();   // a share asked from the source is not asked again for half an hour (forgotten on a restart: one more question)
 export async function fwdTask(store,{now=new Date(),log=()=>{},get=t=>nasdaqHist(t,{now}),max=25,wait=400}={}){

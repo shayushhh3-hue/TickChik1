@@ -91,3 +91,12 @@ test('on the clock, watched, paused with the sources; the score keeps the summar
   const page=fs.readFileSync(new URL('../page/live.html',import.meta.url),'utf8'), a=page.indexOf('function nsKnow('), z=page.indexOf('function nsShut('), board=page.slice(a,z);
   assert.ok(a>0&&z>a&&board.includes('function nsFwd(')); assert.equal(/(^|[^\d.])80([^\d]|$)/.test(board),false,'the scoreboard writes no "80"');
   assert.equal(/80 מכל 100|80 אחוז|דיוק של 80|80% דיוק/.test(page),false,'and no screen claims it')});
+
+test('decision 2: the target is looked at on the first 200, 400... shown calls only, never in between',()=>{
+  const mk=()=>{const s=new Store(':memory:'); spineSchema(s); return s}, day=i=>new Date(Date.UTC(2027,0,1+i)).toISOString().slice(0,10);
+  const add=(s,i,ok)=>{const k=`S${i}|${day(i)}|5t`; s.db.prepare("insert into sp_fwd(key,sec,d0,day,h,at,up,conf,show) values(?,?,?,?,'5t','2026-12-24T00:00:00Z',1,0.75,1)").run(k,'S'+i,day(i),day(i+1));
+    s.db.prepare("insert into sp_out(key,sec,d0,h,bench,ret,bret,src,at) values(?,?,?,'5t','SPY',?,0.01,'x','2027-01-01')").run(k+'|SPY','S'+i,day(i),ok?0.03:-0.03)};
+  const a=mk(); for(let i=0;i<199;i++)add(a,i,true); let F=fwdSum(a); assert.deepEqual([F.n,F.checked,F.ok],[199,0,false],'not looked at before 200');
+  add(a,199,true); F=fwdSum(a); assert.deepEqual([F.n,F.checked,F.ok],[200,200,true]);
+  for(let i=200;i<260;i++)add(a,i,false); F=fwdSum(a); assert.deepEqual([F.n,F.checked,F.ok],[260,200,true],'the verdict of the first 200 stands until 400');
+  const b=mk(); for(let i=0;i<200;i++)add(b,i,i<166); F=fwdSum(b); assert.equal(F.hit,83); assert.equal(F.ok,false,'83 of 100 whose range starts under the bar')});

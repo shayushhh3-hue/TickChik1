@@ -1266,6 +1266,15 @@ test('20.12 no news direction while the record of the shown ones is under 55 of 
   for(const s of [null,{n:199,hit:40},{n:400,hit:55}])assert.deepEqual(run(s).L,mk(),'unknown, too few, or good enough: as before');
 });
 
+test('23.12 phase 3: once the server keeps the forward log, no direction is shown whatever the readings\' record is, and no screen names a figure for the target',()=>{
+  const W=NSC=>load(['NS_MIN','NS_LIVE','nsShut','nsWhy'],{NSC}), fwd={from:'2026-12-23',n:0};
+  const a=W({fwd,spoke:{n:400,hit:60,nRel:400,hitRel:58}}); assert.equal(a.nsShut(),58,'55 of 100 opens nothing any more'); assert.match(a.nsWhy(),/ב-58 מכל 100 ידיעות\. כיוון יוצג רק אחרי שהמדד הראשי ייבדק/);
+  assert.match(W({fwd,spoke:{n:400,hit:52}}).nsWhy(),/ב-52 מכל 100 ידיעות, לא יותר מניחוש/);
+  const b=W({fwd}); assert.equal(b.nsShut(),'','shut with no figure'); assert.equal(b.nsWhy(),'');
+  assert.equal(W({fwd:{...fwd,ok:true,n:200},spoke:{n:400,hit:90}}).nsShut(),90,'the gate does not open from the page');
+  assert.equal(W({spoke:{n:400,hit:60}}).nsShut(),null,'a server that keeps no log: as before');
+});
+
 test('22.12 with no direction the tag says "כיוון לא ברור", and beside it how far such events moved a share; a thin or unknown pattern says no size',()=>{
   const W=load(['NS_THIN','NS_MIN','NX_TYPE','NX_DIR','nsRec','nsWeakOf','nsSizeT','nsTagH'],{NSC:{pats:{guide_up:{n:424,z0:2.31},exec_change:{n:13,z0:1.4}}},esc:x=>String(x)});
   const t=W.nsTagH('earnings','unclear',{dir0:'pos',pat:'guide_up'}); assert.match(t,/כיוון לא ברור/); assert.match(t,/פי 2\.31 מיום רגיל, למעלה או למטה \(424 מקרים בעבר\)/); assert.doesNotMatch(t,/עשוי להשפיע/);
