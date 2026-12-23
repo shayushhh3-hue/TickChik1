@@ -5792,7 +5792,7 @@ html body .cmu-sw:not(#_#_){display:flex;flex-direction:row;flex-wrap:nowrap;ali
 .cmu-ei{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink)} .cmu-ei svg.ic{width:26px;height:26px}
 /* the floating "+ תזה חדשה": above the phone's bottom bar; out of the way while typing. 22.12 (Ori's command: "השאר אותו רק בפיד"): on the feed only */
 .cmu-fab{position:fixed;z-index:41;inset-inline-start:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:12px 18px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:inherit;font-size:14.5px;font-weight:900;cursor:pointer;box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 35%,transparent)} .cmu .cmu-fab svg.ic{width:18px;height:18px;stroke-width:2.6}
-@media (max-width:1199px){.cmu-fab{bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:1199px){.cmu-fab{bottom:calc(96px + env(safe-area-inset-bottom,0px))}} @media (min-width:1200px){.cmu-fab{inset-inline-start:248px}}   /* beside the side menu (232px), not under it */
 .cmu:has(:is(input:not([type=checkbox]),textarea,select):focus) .cmu-fab{display:none}
 /* the new thesis (the owner: "חצי גיליון מעל הפיד"): a sheet over the lower part of the screen it was opened from, scrolled inside
    shortcut: while a text field is focused the sheet grows to most of the screen, so the field is not under the phone's keyboard; not tried on an iPhone */
@@ -9195,7 +9195,7 @@ function render0(){
   const pw=pxWait(m).length, early=pw&&performance.now()<25000; if(early&&!render0.wt){render0.wt=setTimeout(()=>{try{render()}catch(e){}},25500-performance.now())}
   const totTxt=early||!(mH.total>0)&&pw?'מחשב את השווי…':HC==='usd'?dlr(mH.total/fxV):ils(mH.total), kT=$('kTotal'), was=kT.dataset.v;
   PFALL=m.total; try{PFTOT=m.acct==='all'?m.total:model(P,Q,'all',planAdj()).total}catch(e){PFTOT=0} kT.textContent=totTxt; kT.dataset.v=early?'':totTxt;
-  {const tt=$('kTotT'); if(tt){tt.dataset.x=early?'':' '+(pw?` · בלי ${pw===1?'נייר אחד':pw+' ניירות'} שהמחיר שלו${pw===1?'':'הם'} בדרך`:''); kStamp(!!was&&was!==totTxt)}}   // 22.12: the stamp (kStamp) $('kTotK').textContent=mH.fund?'שווי הקרנות':mH.stock?'שווי המניות':'שווי התיק';
+  {const tt=$('kTotT'); if(tt){tt.dataset.x=early?'':' '+(pw?` · בלי ${pw===1?'נייר אחד':pw+' ניירות'} שהמחיר שלו${pw===1?'':'הם'} בדרך`:''); kStamp(!!was&&was!==totTxt)}}   /* 22.12: the stamp (kStamp) */ $('kTotK').textContent=mH.fund?'שווי הקרנות':mH.stock?'שווי המניות':'שווי התיק';
   $('kTotalD').textContent=(HC==='usd'?ils(mH.total)+' · ':HC==='both'?dlr(mH.total/fxV)+' · ':'')+(mH.fund?`${mH.pos.length===1?'קרן אחת':mH.pos.length+' קרנות'} · ${pct(m.total?mH.total/m.total*100:0)} מהתיק · כל התיק ${ils(m.total)}`:mH.stock?`${mH.pos.length===1?'מניה אחת':mH.pos.length+' מניות'} · ${pct(m.total?mH.total/m.total*100:0)} מהתיק · כל התיק ${ils(m.total)}`:`מזומן ${ils(m.cash)} · ${m.pos.length} ניירות`);
   try{renderMixHome(m)}catch(e){jsErr(e)}
   try{renderAnaNow(m)}catch(e){jsErr(e)}
@@ -10307,7 +10307,7 @@ function simH(){
     ${acts.length?`<ul class="sim-acts">${acts.map(row).join('')}</ul>`:'<p class="nm" style="margin:6px 0">עוד אין פעולות. הוסף קנייה, מכירה או הפקדה, או שנה יעד בטבלת ההקצאה למטה.</p>'}
     ${acts.length||T?cmp:''}
     <details class="nx-more" ${T||acts.length?'open':''}><summary>מעבדת הקצאה: יעדים לקבוצות</summary>${t1?simLabH(t0,t1,T||S.targets||{}):''}<div class="acts" style="justify-content:flex-start"><button type="button" class="btn sm" data-simtgset="1"${!canWrite||!T?' disabled':''}>קבע יעדים אלה בהגדרות</button><button type="button" class="btn sm" data-simtgclr="1"${T?'':' disabled'}>לחזור ליעדים השמורים</button></div></details>
-    <div class="acts" style="justify-content:flex-start"><input type="text" id="simName" placeholder="שם לתרחיש" maxlength="40" aria-label="שם לתרחיש" style="max-width:180px"><button type="button" class="btn sm" data-simsave="1"${!canWrite||!(acts.length||T)?' disabled':''}>לשמור תרחיש</button><button type="button" class="btn sm" data-simclr="1"${acts.length||T?'':' disabled'}>לנקות</button><button type="button" class="btn sm" data-chiko="sim"${acts.length||T?'':' disabled'}>שאל את צ׳יקו על התרחיש</button></div>
+    <div class="acts" style="justify-content:flex-start"><input type="text" id="simName" placeholder="שם לתרחיש" maxlength="40" aria-label="שם לתרחיש" style="max-width:180px;min-height:44px"><button type="button" class="btn sm" data-simsave="1"${!canWrite||!(acts.length||T)?' disabled':''}>לשמור תרחיש</button><button type="button" class="btn sm" data-simclr="1"${acts.length||T?'':' disabled'}>לנקות</button><button type="button" class="btn sm" data-chiko="sim"${acts.length||T?'':' disabled'}>שאל את צ׳יקו על התרחיש</button></div>
     ${saved?`<p class="nm" style="margin:8px 0 2px"><b>תרחישים שמורים:</b></p><ul class="sim-acts">${saved}</ul>`:''}
     <p class="note" style="margin:6px 0 0">חישוב על המחירים של היום. "מחיר (אם אין)" רק לנייר שאין לו מחיר בדף. לא ייעוץ: הסימולטור מראה איך התיק ייראה, לא אם זה כדאי.</p>`;
 }
@@ -24113,6 +24113,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-23.15',at:'2026-12-23',k:'fix',t:'הבית: ״שווי הקרנות״ ו״שווי המניות״',d:'כשבוחרים בבית רק קרנות או רק מניות, הסכום היה של מה שנבחר אבל הכותרת מעליו נשארה ״שווי התיק״. עכשיו הכותרת אומרת ״שווי הקרנות״ או ״שווי המניות״. בנוסף, במחשב הכפתור ״תזה חדשה״ בקהילה הוסתר מאחורי התפריט ועכשיו הוא לידו, והשדה של שם התרחיש במסך התחזית גבוה יותר ונוח ללחיצה בטלפון.',go:'ov'},
   {v:'2026-12-23.14',at:'2026-12-23',k:'change',t:'״דורש טיפול״: רשימה אחת ומספר אחד',d:'השורה בסקירה סופרת עכשיו את כל מה שמחכה לך, לא רק את הכללים, והחץ שלה פותח את הרשימה בהתראות. אותו מספר מופיע בסקירה, על הלשונית ובכרטיס שבראש ההתראות. פער בין יומן הפעולות לתיק, שעד היום נאמר רק במבט לאחור, נכנס לרשימה. נייר בלי מחיר מופיע ברשימה גם כשהמחירים חלקיים.',go:'alrules'},
   {v:'2026-12-23.13',at:'2026-12-23',k:'change',t:'לוח הציונים: יום מסחר אחד הוא המדד בינתיים',d:'למודל עוד אין מספיק ידיעות כדי לומר כיוון ל-5 ימי מסחר. עד שיהיו, המדד הוא הכיוון ליום מסחר אחד, והיעד ייבדק עליו. כשל-5 ימים יהיה מספר משלו, הוא יחזור להיות המדד הראשי. באתר עצמו הכיוון עדיין לא מוצג.',go:'news'},
   {v:'2026-12-23.12',at:'2026-12-23',k:'change',t:'מעבדת המחקר: כל הרצה מחכה לאישור',d:'גם הרצה של מעבדת המחקר נכנסת לתור האישורים, ויוצאת לדרך רק אחרי שבעל האתר אישר אותה. בלי אישור היא לא רצה.',adm:'lab'},

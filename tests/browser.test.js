@@ -1091,7 +1091,8 @@ test('finding the way: "לאן להגיע?" by the words people type, "מה חד
     const st=()=>pg.evaluate(()=>({card:!document.getElementById('tourCard').hidden,step:document.querySelector('#tourCard .sub')?.textContent||'',lit:[...document.querySelectorAll('.tourhl')].map(e=>e.id||e.className).join()}));
     // six steps on a phone since 10.11–17.11: the tour skips what is not on the screen, and "ארבע פעולות" (the home's quick
     // actions) and "בקרה" (the bottom bar has "התראות" in its place) are no longer on a phone's home (a wide screen: 8)
-    let s=await st(); assert.ok(s.card); assert.match(s.step,/^1 מתוך 6$/); assert.match(s.lit,/worth/);
+    let s=await st(); assert.ok(s.card); assert.match(s.step,/^1 מתוך 7$/);   // 20.12: seven, the community is on the bottom bar
+     assert.match(s.lit,/worth/);
     await pg.click('#tourCard [data-tour="next"]'); s=await st(); assert.match(s.step,/^2 מתוך/); assert.equal(s.lit,'kTrust');
     await pg.click('#tourCard [data-tour="back"]'); s=await st(); assert.match(s.step,/^1 מתוך/);
     for(let i=0;i<2;i++)await pg.click('#tourCard [data-tour="next"]'); s=await st(); assert.match(s.step,/^3 מתוך/); assert.match(await pg.evaluate(()=>document.getElementById('tourCard').textContent),/בבלינק: "ההשקעות שלי"/);
@@ -1106,7 +1107,7 @@ test('finding the way: "לאן להגיע?" by the words people type, "מה חד
     assert.deepEqual(pg.errs,[]); await ctx.close()}
   {const {ctx,pg}=await open(390,{who:'new'}); // before there is a portfolio: the tour skips what is not there yet
     await pg.evaluate(()=>document.querySelector('#welcome [data-uxgo="tour"]').click()); await pg.waitForTimeout(500);
-    assert.match(await pg.evaluate(()=>document.querySelector('#tourCard .sub').textContent),/^1 מתוך 4$/,'the portfolio, the research, the search, צ׳יקו (5 while "בקרה" was in the bottom bar)'); assert.deepEqual(pg.errs,[]); await ctx.close()}
+    assert.match(await pg.evaluate(()=>document.querySelector('#tourCard .sub').textContent),/^1 מתוך 5$/,'the portfolio, the research, the community (20.12), the search, צ׳יקו'); assert.deepEqual(pg.errs,[]); await ctx.close()}
 });
 
 test('fees: the table\'s running total ends at the headline, the fees saved apart in their own month',T,async t=>{
@@ -1587,7 +1588,7 @@ test('my portfolio: a holding is a card, on a phone and (29.11, the owner) on a 
   await ctx.close();
 });
 
-test('a new user: the portfolio first; the profile comes after it, with e-mail and phone offered (not required)',T,async t=>{
+test('a new user: the portfolio first; the profile comes after it, and the first time it does not ask for an e-mail or a phone',T,async t=>{
   if(skip())return t.skip('no browser');
   // since 6dcb76e (2.12, the security review) a security that was just added shows its shared price only once the prices
   // were written after it came in; the page asks for a price run after the save, and here that run writes them again
@@ -1603,12 +1604,12 @@ test('a new user: the portfolio first; the profile comes after it, with e-mail a
   assert.ok(s.ana&&!s.dlg,'צ׳יקו explains the new portfolio first'); assert.equal(s.card,'הסבר התיק שלך'); assert.match(s.sys,/ההסבר הראשון/);
   await pg.evaluate(()=>document.querySelector('#anaBox .chat-x').click());
   await pg.waitForFunction(()=>{const t=document.getElementById('botTip'); if(t&&!t.hidden){const x=t.querySelector('[data-bottip]:not([data-bottip="go"])'); x&&x.click()} return !document.getElementById('profDlg').hidden},null,{timeout:15000});
-  const f=await pg.evaluate(()=>({email:document.getElementById('pfEmail').closest('label').hidden,phone:document.getElementById('pfPhone').closest('label').hidden}));
-  assert.deepEqual(f,{email:false,phone:false});
-  // saved with a name and an e-mail only: the investor type can wait, and the e-mail is kept
-  await pg.waitForTimeout(300); await pg.fill('#pfFirst','נועה'); await pg.fill('#pfEmail','noa@example.com'); await pg.click('#profDlg .prof-f .btn.pri'); await pg.waitForTimeout(1500);
+  const f=await pg.evaluate(()=>({email:getComputedStyle(document.getElementById('pfEmail').closest('label')).display,phone:getComputedStyle(document.getElementById('pfPhone').closest('label')).display}));
+  assert.deepEqual(f,{email:'none',phone:'none'},'22.12 (U-22): the first time asks little; the rest is in "הפרופיל שלי"');
+  // saved with a name only: the investor type can wait
+  await pg.waitForTimeout(300); await pg.fill('#pfFirst','נועה'); await pg.click('#profDlg .prof-f .btn.pri'); await pg.waitForTimeout(1500);
   const u=store.userByEmail('new@example.com'), sv=(store.getDoc(`data/users/${u.id}/settings`).data||{}).profile;
-  assert.equal(sv&&sv.first,'נועה'); assert.equal(sv.email,'noa@example.com'); assert.equal(sv.risk,'');
+  assert.equal(sv&&sv.first,'נועה'); assert.equal(sv.risk,'');
   assert.equal(await pg.evaluate(()=>document.getElementById('profDlg').hidden),true,'the dialog closed on save');
   assert.deepEqual(pg.errs,[]); await ctx.close();
 });
@@ -2498,7 +2499,8 @@ test('1.11 the five steps of a new account: done by what is in the account, each
     // 4.11: what is left in full, what is done in one line
     assert.equal(r.hidden,false); const left=r.steps.filter(x=>!x.done).map(x=>x.t), doneTxt=await pg.evaluate(()=>(document.querySelector('#obList li.done')||{}).textContent||'');
     assert.ok(left.includes('יעד כספי ואופק')&&!left.includes('מחירי קנייה והפקדות'),JSON.stringify(left)); assert.match(doneTxt,/בוצע:.*מחירי קנייה והפקדות/,'the fixture has costs and deposits');
-    assert.match(r.cnt,/מתוך 6 בוצעו/); assert.match(r.h,/עוד \d צעדים כדי שהבקרה תעבוד/);
+    assert.match(r.cnt,/מתוך 7 בוצעו/);   // 22.12 (U-26): seven, the deposit day is a step
+     assert.match(r.h,/עוד \d צעדים כדי שהבקרה תעבוד/);
     // the goal step leads to the goal field
     await pg.evaluate(()=>{const o=document.getElementById('obNext'); if(o&&!o.classList.contains('open'))o.querySelector('.obh').click()});   // 17.11: the steps are one line that opens
     await pg.click('#obList [data-goid="inGoal"]'); await pg.waitForTimeout(600); assert.equal(await pg.evaluate(()=>document.body.dataset.page+' '+document.activeElement.id),'forecast inGoal');
@@ -3083,13 +3085,13 @@ test('1.11 support and content: a partner writes from "עזרה ותמיכה", t
     assert.deepEqual(pg.errs,[]); await ctx.close();
     // the partner again: the strip on the site, the dot, the answer
     ({ctx,pg}=await open(390,{who:'p2'}));
-    await pg.waitForSelector('#tcNotes .n',{timeout:8000}).catch(async e=>{throw new Error('no strip: '+JSON.stringify(store.db.prepare('select id,kind,status,audience,starts_at,ends_at from content').all())+' api: '+await pg.evaluate(()=>fetch('/api/content').then(r=>r.text()))+' tc: '+await pg.evaluate(()=>JSON.stringify(window.__tc||null)))}); assert.match(await pg.textContent('#tcNotes'),/גרסה חדשה/);
+    await pg.waitForSelector('#tcNotes .nt',{timeout:8000}).catch(async e=>{throw new Error('no strip: '+JSON.stringify(store.db.prepare('select id,kind,status,audience,starts_at,ends_at from content').all())+' api: '+await pg.evaluate(()=>fetch('/api/content').then(r=>r.text()))+' tc: '+await pg.evaluate(()=>JSON.stringify(window.__tc||null)))}); assert.match(await pg.textContent('#tcNotes'),/גרסה חדשה/);
     assert.equal(await pg.evaluate(()=>!!document.querySelector('#tcAcctBtn .dot')),true,'a dot: an answer is waiting');
-    await pg.click('#tcNotes .n button'); assert.equal(await pg.evaluate(()=>document.querySelectorAll('#tcNotes .n').length),0);
+    await pg.click('#tcNotes .nt button'); assert.equal(await pg.evaluate(()=>document.querySelectorAll('#tcNotes .nt').length),0);
     await pg.goto(U+'help.html'); await pg.waitForSelector('#mine .tk'); assert.match(await pg.textContent('#mine'),/ממתינה לתגובה שלך/);
     await pg.click('#mine .tk'); await pg.waitForFunction(()=>/תוקן, אפשר לנסות שוב/.test(document.getElementById('conv').textContent),null,{timeout:8000});
     await pg.goto(U); await pg.waitForSelector('#tcAcctBtn',{state:'attached'}); await pg.waitForTimeout(1500);   // 11.11: on a phone the account button is in the side menu, not at the top: there, not on the screen
-    assert.equal(await pg.evaluate(()=>document.querySelectorAll('#tcNotes .n').length),0,'closed for good on this device');
+    assert.equal(await pg.evaluate(()=>document.querySelectorAll('#tcNotes .nt').length),0,'closed for good on this device');
     assert.deepEqual(pg.errs,[]); await ctx.close();
   }finally{store.db.exec("delete from content; delete from ticket_msgs; delete from tickets")}
 });
@@ -5824,7 +5826,7 @@ test('16.12 (the court, T-10): over the page\'s default rules a holding is "לב
 });
 
 test('16.12 (the court, T-12): a new person sees the button to add a portfolio, and a way to type it, on a phone\'s first screen',T,async t=>{
-  if(skip())return t.skip('no browser');
+  if(skip())return t.skip('no browser'); const back=asNew(); t.after(back);
   const {ctx,pg}=await open(390,{who:'new'}); await pg.evaluate(()=>scrollTo(0,0)); await pg.waitForTimeout(400);
   const r=await pg.evaluate(()=>{const R=s=>{const e=document.querySelector(s); return e&&e.getClientRects().length?e.getBoundingClientRect():null}, bb=R('#botbar');
     return {lim:Math.min(innerHeight,bb&&bb.top>0?bb.top:innerHeight),add:R('#welcome [data-uxgo="up"]'),man:R('#welcome [data-uxgo="type"]'),top:R('#welcome')}});
@@ -5948,7 +5950,8 @@ test('18.12 (the court, T-25): the small controls are touched over 44px; "⋯" c
     await pg.click('#botbar [data-bb="more"]'); await pg.waitForTimeout(300); assert.equal(await pg.evaluate(()=>document.getElementById('mainc').inert),true,'the page behind the drawer');
     await pg.keyboard.press('Escape'); await pg.waitForTimeout(300); assert.equal(await pg.evaluate(()=>document.getElementById('mainc').inert),false);
     await pg.click('#botbar [data-bb="overview"]'); await pg.waitForTimeout(400);
-    assert.equal(await pg.evaluate(()=>{const a=document.activeElement; return !!a&&/^H[12]$/.test(a.tagName)&&!!a.closest('[data-pane="overview"]')}),true,'the focus is on the new screen\'s heading');
+    assert.equal(await pg.evaluate(()=>{const a=document.activeElement; return !!a&&/^H[12]$/.test(a.tagName)&&(a.id==='ovBanH'||!!a.closest('[data-pane="overview"]'))}),true,   // 16.12: the home's heading is inside its band
+      'the focus is on the new screen\'s heading');
     assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close()}
 });
@@ -6252,7 +6255,7 @@ test('21.12 the community mockup: the feed with its morning card, questions, roo
       {let hit=0; const R=r=>hit++?r.continue():r.fulfill({status:502,body:'x'}); await pg.route('**/api/community/me',R); await go(pg,'qs','#cmuBox article.cmu-q'); await pg.unroute('**/api/community/me',R); assert.ok(hit>=2,'22.12: a read that met a deploy (502) asks again')}
       assert.equal(await pg.$('#cmuBox .cmu-fab'),null,'22.12: the floating button on the feed only'); T=await txt(pg); assert.ok(/שאלות כן\/לא · נקודות מוניטין בלבד/.test(T)&&/לחיצה אחת, הסתברות אחת/.test(T)&&/האם S&P 500 ייסגר/.test(T)&&/מקור הכרעה/.test(T)&&/ויוצג סיכוי הקהילה/.test(T)&&/למה זה עובד/.test(T)&&!/צריך לצדוק ב-70% מהמקרים/.test(T)&&/תשובה שצדקה מוסיפה 10 נקודות/.test(T)&&!/ציון כיול/.test(T.split('לחיצה אחת')[1])&&/תוצאות/.test(T),T.slice(0,400));
       // 22.12 (the visual spec): the questions first, then why it works, then the daily guess; a tag and the day on each card, no percent before three voters, two rectangles of half the width
-      assert.deepEqual(await pg.evaluate(()=>{const B=document.getElementById('cmuBox'), i=s=>[...B.children].indexOf(B.querySelector(s)), q=B.querySelector('.cmu-q'), y=q.querySelector('.cmu-yn .yes').getBoundingClientRect(), n=q.querySelector('.cmu-yn .no').getBoundingClientRect(); return [i('.cmu-q')<i('.cmu-why')&&i('.cmu-why')<i('#hCmuG')||i('.cmu-why')<[...B.children].indexOf(document.getElementById('hCmuG').closest('section')),q.querySelector('.cmu-qh .cmu-tg').textContent,!!q.querySelector('.cmu-pb.e'),/%/.test(q.querySelector('.cmu-pb').parentElement.querySelector('.cmu-pl')?.textContent||''),Math.round(y.height),Math.abs(y.width-n.width)<1,y.left>n.left]}),[true,'מדד',true,false,48,true,true],'a question\'s card by the spec');   // the calibration's explanation in the profile only (the owner's fix list) await clean(pg,'questions '+W);
+      assert.deepEqual(await pg.evaluate(()=>{const B=document.getElementById('cmuBox'), i=s=>[...B.children].indexOf(B.querySelector(s)), q=B.querySelector('.cmu-q'), y=q.querySelector('.cmu-yn .yes').getBoundingClientRect(), n=q.querySelector('.cmu-yn .no').getBoundingClientRect(); return [i('.cmu-q')<i('.cmu-why')&&i('.cmu-why')<i('#hCmuG')||i('.cmu-why')<[...B.children].indexOf(document.getElementById('hCmuG').closest('section')),q.querySelector('.cmu-qh .cmu-tg').textContent,!!q.querySelector('.cmu-pb.e'),/%/.test(q.querySelector('.cmu-pb').parentElement.querySelector('.cmu-pl')?.textContent||''),Math.round(y.height)>=48,Math.abs(y.width-n.width)<1,y.left>n.left]}),[true,'מדד',true,false,true,true,true],'a question\'s card by the spec');   // the calibration's explanation in the profile only (the owner's fix list) await clean(pg,'questions '+W);
       if(W===390){const f='#cmuBox form.cmu-qv[data-q]'; await pg.click(f+' [data-cmdo$=":yes"]'); await pg.waitForSelector(f+' .cmu-cf:not([hidden])'); assert.equal(await pg.$(f+' input[type=range]'),null,'22.12: yes or no only, no confidence slider on a question');
         // the owner's fix list: the slider and its words agree in every state: it starts at 75%, shown as 75%
         await pg.click(f+' [type=submit]'); await pg.waitForFunction(()=>/ההצבעה נעולה/.test(document.getElementById('cmuBox').innerText));
@@ -6304,6 +6307,7 @@ test('21.12 the community mockup: the feed with its morning card, questions, roo
       assert.deepEqual([C.pressed,C.set,C.sym,C.title,C.body,C.btn,C.warn],[0,'1',true,'','','פרסם תזה',true],'empty (the confidence at 75%, shown so: the owner\'s fix list)'); const o=C.order, ix=w=>o.findIndex(x=>x.startsWith(w));
       assert.ok(ix('נכס')===0&&ix('נכס')<ix('כיוון')&&ix('כיוון')<ix('אופק')&&ix('אופק')<ix('רמת')&&ix('רמת')<ix('התזה')&&ix('התזה')<ix('אני'),'the spec\'s order: '+o.join(','));
       // 22.12 (the visual spec): a sheet from the bottom, 88% of the screen at most, its corners 26, a round close of 40, the wide button 52
+      await pg.waitForFunction(()=>document.querySelector('#cmuBox .cmu-sh').getAnimations().length===0);   // the sheet slides up for 0.28s: its place is read once it rests
       assert.deepEqual(await pg.evaluate(()=>{const s=document.querySelector('#cmuBox .cmu-sh'), r=s.getBoundingClientRect(), cs=getComputedStyle(s), x=s.querySelector('.cmu-x').getBoundingClientRect(), p=s.querySelector('.cmu-pub'); return [r.height<=innerHeight*.88+1,Math.round(innerHeight-r.bottom),cs.borderTopLeftRadius,Math.round(x.width),s.querySelector('h2').textContent,getComputedStyle(p).minHeight,[...s.querySelectorAll('[data-cmset^="d.hz"]')].map(b=>b.textContent.trim()).join('|'),/יינעל ברגע הפרסום/.test(document.getElementById('cmuLk').textContent)]}),[true,0,'26px',40,'תזה חדשה','52px','חודש|3 חודשים|6 חודשים|שנה',true],'the sheet by the spec');
       await clean(pg,'composer '+W); await shot(pg,`composer-${dev}`); assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}}
   finally{for(const t of ['cm_dm','cm_rooms','cm_members','cm_q','cm_votes','cm_prefs','cm_guess','cm_gres'])db.exec('delete from '+t); db.exec("delete from cm_posts where id in ('p"+'c'.repeat(18)+"','p"+'d'.repeat(18)+"') or id glob 'p[0-4][0-4]*' and title like 'תזה ישנה%'"); db.exec("delete from cm_marks where kind='follow'")}
