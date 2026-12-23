@@ -23153,7 +23153,7 @@ function todoH(L,nAck,o){
   const need=L.filter(x=>x.sev==='crit'||x.sev==='warn'||x.sev==='rep'), first=L.slice(0,4), rest=L.slice(4);   // 23.12 (phase 4): the same count as the alerts' card and the home's line
 
   if(!L.length)return `<div class="dk-top ok"><b>${niH('ok')}${nAck?'אין דבר חדש שצריך לעשות.':'אין משהו שצריך לעשות עכשיו.'}</b>${ackLine}</div>`;
-  const k=o&&o.fold&&need.length?first.filter(x=>x.sev==='tip'||x.sev==='info').length+rest.length:0, kl='עוד '+k;   // 17.11 (proposal 14): the phone's control shows what is to do; the tips behind "עוד"
+  const k=o&&o.fold?first.filter(x=>x.sev==='tip'||x.sev==='info').length+rest.length:0, kl='עוד '+k;   // 23.12: also when nothing needs the person: the style hides the tips either way, so they need their button   // 17.11 (proposal 14): the phone's control shows what is to do; the tips behind "עוד"
   return `<div class="dk-top${k&&DKALL?' dk-all':''}" id="dkTodo"><b>${need.length?(need.length===1?'דבר אחד לעשות':need.length+' דברים לעשות'):'מה אפשר לעשות'}</b><ol>${first.map(li).join('')}</ol>${k?`<button type="button" class="dk-more2" data-dkall data-lab="${kl}" aria-expanded="${DKALL}">${DKALL?'פחות':kl}</button>`:''}${rest.length?`<details class="dk-rest"><summary>עוד ${rest.length}</summary><ol>${rest.map(li).join('')}</ol></details>`:''}${ackLine}</div>`;
 }
 // 31.10: the news, said as plainly as the prices: when they were gathered, how many צ׳יקו read today, how many wait, and
@@ -24127,6 +24127,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-23.18',at:'2026-12-23',k:'fix',t:'בקרה: הכפתור ״עוד״ ברשימה',d:'כשלא היה דבר שדורש טיפול, שאר השורות ברשימה שבבקרה (למשל ניירות בלי מחיר קנייה) הוסתרו בלי כפתור שפותח אותן. הכפתור ״עוד״ חזר.',go:'risk'},
   {v:'2026-12-23.17',at:'2026-12-23',k:'fix',t:'קריאת דוח: שמירה לפני שהבדיקה הסתיימה',d:'מי ששמר את התיק בזמן שהדוח עוד נבדק, הבדיקה דילגה אחר כך על חלק מהשורות: לא תיקנה אותן ולא סימנה ״לבדיקה״ נייר שלא נמצא בדוח. עכשיו היא בודקת את כל השורות שלא שינית בעצמך.',go:'mine'},
   {v:'2026-12-23.16',at:'2026-12-23',k:'add',t:'לוח הציונים: מדידה מהדקה של הידיעה',d:'עד היום כל קריאה נבדקה מסגירה לסגירה. מעכשיו המניה נמדדת גם מהמחיר האחרון לפני הפרסום: חצי שעה אחרי, שעתיים אחרי ועד סוף יום המסחר, מול המדד. המספרים יופיעו כשיצטברו 30 ידיעות. עוד בלוח: קריאה שנייה לאירועים חשובים מול הראשונה, כמה פעמים הקריאה נוקבת בצד, וכמה צר המדגם. המודל, הכיוון שנרשם מראש והיעד לא השתנו, ובאתר הכיוון עדיין לא מוצג.',go:'news'},
   {v:'2026-12-23.15',at:'2026-12-23',k:'fix',t:'הבית: ״שווי הקרנות״ ו״שווי המניות״',d:'כשבוחרים בבית רק קרנות או רק מניות, הסכום היה של מה שנבחר אבל הכותרת מעליו נשארה ״שווי התיק״. עכשיו הכותרת אומרת ״שווי הקרנות״ או ״שווי המניות״. בנוסף, במחשב הכפתור ״תזה חדשה״ בקהילה הוסתר מאחורי התפריט ועכשיו הוא לידו, והשדה של שם התרחיש במסך התחזית גבוה יותר ונוח ללחיצה בטלפון.',go:'ov'},
