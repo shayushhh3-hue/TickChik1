@@ -19541,9 +19541,22 @@ function nsKnow(D){const K=D&&D.know, N=v=>Number(v).toLocaleString('en-US'), ro
     for(const x of K.held||[])ok.push(row(`${esc(x.he)}: ${x.up?'עלייה':'ירידה'} ${HH[x.h]||''}`,x.hit,x.n,'מקרים'));
     for(const [h,l] of [['w','כיוון המניה בשבוע שאחרי דיווח של החברה'],['m','כיוון המניה בחודש שאחרי דיווח של החברה']])if(K.dir&&K.dir[h])no.push(row(l,K.dir[h].hit,K.dir[h].n,'מקרים'))}
   const h5=D&&D.h&&D.h[5], f=s=>s.nRel?s.hitRel:s.hit; if(h5&&h5.n>=20){no.unshift(row('כיוון המניה 5 ימים אחרי ידיעה שהאתר קרא',f(h5),h5.n,'ידיעות'));
-    const KH={news:'מתוכן: ידיעות חדשותיות',pr:'מתוכן: הודעות של החברה עצמה'}, C=(D.cut&&D.cut.kind)||{}; let i=1; for(const k of Object.keys(KH))if(C[k]&&C[k].n>=20)no.splice(i++,0,row(KH[k],f(C[k]),C[k].n,'ידיעות'))}
-  return nsFwd(D)+(ok.length?`<h3 class="ns-h">איפה הוא צודק</h3><ul class="ns-by ns-kn">${ok.join('')}</ul><p class="ns-so">לפני דוח המודל אומר טווח תזוזה, ו-9 מכל 10 דוחות אמורים ליפול בתוכו. נבדק על שנים שהוא לא למד מהן.</p>`:'')
+    const KH={news:'מתוכן: ידיעות חדשותיות',pr:'מתוכן: הודעות של החברה עצמה'}, C=(D.cut&&D.cut.kind)||{}; let i=1; for(const k of Object.keys(KH))if(C[k]&&C[k].n>=20)no.splice(i++,0,row(KH[k],f(C[k]),C[k].n,'ידיעות'));
+    const P=D.cut&&D.cut.pub&&D.cut.pub.lead; if(P&&P.n>=20)no.splice(i++,0,row('מתוכן: ממפרסמים מובילים',f(P),P.n,'ידיעות'))}
+  return nsFwd(D)+nsMin(D)+(ok.length?`<h3 class="ns-h">איפה הוא צודק</h3><ul class="ns-by ns-kn">${ok.join('')}</ul><p class="ns-so">לפני דוח המודל אומר טווח תזוזה, ו-9 מכל 10 דוחות אמורים ליפול בתוכו. נבדק על שנים שהוא לא למד מהן.</p>`:'')
     +(no.length?`<h3 class="ns-h">איפה הוא לא צודק יותר מניחוש</h3><ul class="ns-by ns-kn">${no.join('')}</ul>`:'')+nsTrain(K)}
+// 23.12 (the owner's command, on the review of the news model): the share from the news' own minute (server/newsx.js
+// newsScore `min`, measured by server/intraday.js), the second reading of an important event against the first (`chk`),
+// how often a reading names a side at all (`said`) and how narrow the sample is (`wide`). No figure under 30 cases
+function nsMin(D){const M=D&&D.min; if(!M)return ''; const N=v=>Number(v||0).toLocaleString('en-US'), MIN=30, R=[], T=[], row=(l,s)=>`<li><span>${l}</span><span><b class="n">${s.hit}</b> מכל 100</span><span class="ns-tn">${N(s.n)} ידיעות</span></li>`;
+  for(const [k,l] of [['m30','חצי שעה אחרי הידיעה: המניה הלכה לצד שנאמר'],['m120','שעתיים אחרי הידיעה'],['eod','עד סוף יום המסחר']])if(M[k]&&M[k].n>=MIN)R.push(row(l,M[k]));
+  if(M.cont&&M.cont.n>=MIN)R.push(row('אחרי חצי השעה הראשונה המניה המשיכה לאותו צד עד הסגירה',M.cont));
+  if(!R.length)T.push(`עוד אין מספר: נמדדו ${N((M.eod&&M.eod.n)||0)} ידיעות, והמספר יוצג מ-${MIN}.`);
+  const C=D.chk, S=D.said, W=D.wide;
+  if(C&&C.n)T.push(C.n>=MIN?`קריאה שנייה לאירועים חשובים: ב-${Math.round(C.same/C.n*100)} מכל 100 יצא אותו צד כמו בקריאה הראשונה (${N(C.n)} קריאות).`:`קריאה שנייה לאירועים חשובים: נבדקו ${N(C.n)}, והמספר יוצג מ-${MIN}.`);
+  if(S&&S.of>=MIN)T.push(`הקריאה נוקבת בצד ב-${Math.round(S.n/S.of*100)} מכל 100 ידיעות על מניה.`);
+  if(W&&W.syms>10)T.push(`המדגם צר: ${N(W.syms)} מניות, בעיקר כאלה שמחזיקים או עוקבים אחריהן באתר, ו-${W.top10} מכל 100 קריאות הן על עשר מהן.`);
+  return `<h3 class="ns-h">מדידה מהדקה של הידיעה</h3><p class="ns-so">כאן המניה נמדדת מהמחיר האחרון לפני הפרסום ולא מסגירה לסגירה, מול המדד. זה אומר אם הקריאה הבינה את הידיעה, לא אם אפשר היה לפעול לפיה: חלק מהתזוזה קורה לפני שמספיקים לקרוא.</p>`+(R.length?`<ul class="ns-by ns-kn">${R.join('')}</ul>`:'')+`<p class="ns-so">${T.join(' ')}</p>`}
 // 23.12 (the three systems' plan, phase 3): the primary measure, from the forward log (server/fwd.js): calls written before
 // their session opened, decided by the one registry of outcomes. No figure under the least count of decided calls, and
 // no word of success that is not the measured figure itself
@@ -19553,7 +19566,7 @@ function nsFwd(D){const F=D&&D.fwd; if(!F||!F.from)return ''; const N=v=>Number(
   const mean=!!F.d1&&!((F.n||0)>=(F.min||30)), part=(F,name,goal)=>{const n=F.n||0, min=F.min||30;
     if(F.fit===false&&!F.events&&!F.wait)return `<p class="ns-so"><b>${name}:</b> למודל עוד אין מספיק ידיעות כדי לומר כיוון לטווח הזה. הרישום יתחיל כשיהיו.</p>`;
     if(n<min)return `<p class="ns-so"><b>${name}: עוד אין מספר.</b> נרשמו ${N((F.events||0)+(F.wait||0))} אירועים, ב-${N(n+(F.waitShown||0))} מהם המודל היה אומר כיוון, ו-${N(n)} כבר נבדקו. המספר יוצג מ-${min} קריאות שנבדקו.</p>`;
-    const cal=(F.cal||[]).map(c=>`אמר ${c.said}, צדק ב-${c.was}`).join(' · '), top=F.top&&F.top.n>=min?` · בביטחון ${F.top.c} ומעלה: ${F.top.hit} מכל 100 (${N(F.top.n)})`:'';
+    const cal=(F.cal||[]).map(c=>`אמר ${c.said}, צדק ב-${c.was}`).join(' · '), top=F.top&&F.top.n>=min?` · בביטחון ${F.top.c} ומעלה: ${F.top.hit} מכל 100 (${N(F.top.n)} מתוך ${N(F.events)} אירועים)`:'';
     return `<ul class="ns-by ns-kn"><li><span>${name}: צדק בכיוון שאמר</span><span><b class="n">${F.hit}</b> מכל 100</span><span class="ns-tn">${N(n)} קריאות</span><small>טווח ${F.lo} עד ${F.hi} · כיוון נאמר ב-${F.cover} מכל 100 אירועים${F.bar!=null?` · ניחוש לצד אחד: ${F.bar} מכל 100`:''}${top}${goal?' · '+(n<F.need?`היעד ייבדק ב-${N(F.need)} קריאות`:F.ok?'היעד הושג':'היעד לא הושג'):''}</small></li></ul>`+(cal?`<p class="ns-so">כיול, מכל 100: ${cal}.</p>`:'')};
   return `<h3 class="ns-h">המדד הראשי: כיוון שנרשם מראש</h3><p class="ns-so">מאז ${esc(dmy(F.from))} כל כיוון שהמודל המאומן אומר על מניה בארה״ב אחרי ידיעה נרשם לפני פתיחת המסחר, ואי אפשר לשנות אותו. אחר כך הוא נבדק מול השוק. באתר עצמו הכיוון עדיין לא מוצג.</p>`+part(F,'5 ימי מסחר (המדד הראשי)',true)+(F.d1?part(F.d1,mean?'יום מסחר אחד (המדד בינתיים)':'יום מסחר אחד',mean):'')}
 // 22.12 (the partner's command "אימון מודל החדשות לניבוי כיוון"): the trained direction model (server/evmodel.js dirTrain),
@@ -24113,6 +24126,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-23.16',at:'2026-12-23',k:'add',t:'לוח הציונים: מדידה מהדקה של הידיעה',d:'עד היום כל קריאה נבדקה מסגירה לסגירה. מעכשיו המניה נמדדת גם מהמחיר האחרון לפני הפרסום: חצי שעה אחרי, שעתיים אחרי ועד סוף יום המסחר, מול המדד. המספרים יופיעו כשיצטברו 30 ידיעות. עוד בלוח: קריאה שנייה לאירועים חשובים מול הראשונה, כמה פעמים הקריאה נוקבת בצד, וכמה צר המדגם. המודל, הכיוון שנרשם מראש והיעד לא השתנו, ובאתר הכיוון עדיין לא מוצג.',go:'news'},
   {v:'2026-12-23.15',at:'2026-12-23',k:'fix',t:'הבית: ״שווי הקרנות״ ו״שווי המניות״',d:'כשבוחרים בבית רק קרנות או רק מניות, הסכום היה של מה שנבחר אבל הכותרת מעליו נשארה ״שווי התיק״. עכשיו הכותרת אומרת ״שווי הקרנות״ או ״שווי המניות״. בנוסף, במחשב הכפתור ״תזה חדשה״ בקהילה הוסתר מאחורי התפריט ועכשיו הוא לידו, והשדה של שם התרחיש במסך התחזית גבוה יותר ונוח ללחיצה בטלפון.',go:'ov'},
   {v:'2026-12-23.14',at:'2026-12-23',k:'change',t:'״דורש טיפול״: רשימה אחת ומספר אחד',d:'השורה בסקירה סופרת עכשיו את כל מה שמחכה לך, לא רק את הכללים, והחץ שלה פותח את הרשימה בהתראות. אותו מספר מופיע בסקירה, על הלשונית ובכרטיס שבראש ההתראות. פער בין יומן הפעולות לתיק, שעד היום נאמר רק במבט לאחור, נכנס לרשימה. נייר בלי מחיר מופיע ברשימה גם כשהמחירים חלקיים.',go:'alrules'},
   {v:'2026-12-23.13',at:'2026-12-23',k:'change',t:'לוח הציונים: יום מסחר אחד הוא המדד בינתיים',d:'למודל עוד אין מספיק ידיעות כדי לומר כיוון ל-5 ימי מסחר. עד שיהיו, המדד הוא הכיוון ליום מסחר אחד, והיעד ייבדק עליו. כשל-5 ימים יהיה מספר משלו, הוא יחזור להיות המדד הראשי. באתר עצמו הכיוון עדיין לא מוצג.',go:'news'},

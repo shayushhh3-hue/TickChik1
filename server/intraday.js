@@ -36,25 +36,41 @@ export function intraMove(B,ts,{il=false,day=anchorDay(new Date(ts).toISOString(
 
 // the run: the pairs (event, asset) of the registry that have a relation and no measurement yet, the oldest news first
 // among the ones whose session is over; `perRun` pairs a run, `dayCap` a day. A source that refuses (429) ends the run
-const benchT=il=>il?'^TA125.TA':'SPY';
+// 23.12 (the owner's command, on the review of the news model: "המדידה מסגירה לסגירה מפספסת את האירוע... יש רק ארבעה מקרים"):
+// the registry's pairs are the world's events; the site's own readings (a share named directly, with a side) were never
+// measured from their minute. They are measured here too: after the registry's pairs, in what is left of the run (so a
+// run asks the source no more than before), with a day's count of their own (INTRA_ARC_DAY_CAP), the oldest first, and
+// only once the session that could react is over, so each is asked once. They are kept in `arc`, beside `by`: the
+// training reads `by` alone (evmodel.js modelBook), so the fit and its forward count stay as they were
+const benchT=il=>il?'^TA125.TA':'SPY', okSym=sym=>!/^\d+$/.test(sym)&&(/^[A-Z][A-Z.\-]{0,5}$/.test(sym)||/^TLV:[A-Z0-9]{1,7}$/.test(sym));
 export const intraKey=(sym,first)=>sym+'|'+String(first||'').slice(0,16);
-export async function intraTask(store,{now=new Date(),log=()=>{},fetch:f=timedFetch,bars=intraBars,perRun=6,dayCap=+process.env.INTRA_DAY_CAP||60,keepDays=400,doc='research/impact'}={}){
-  const D=store.getDoc(INTRA_DOC).data||{}, by={...(D.by||{})}, today=now.toISOString().slice(0,10), used=D.day===today?(D.n||0):0, map=((store.getDoc('settings/main').data||{}).symMap)||{};
+export async function intraTask(store,{now=new Date(),log=()=>{},fetch:f=timedFetch,bars=intraBars,perRun=6,dayCap=+process.env.INTRA_DAY_CAP||60,arcCap=+process.env.INTRA_ARC_DAY_CAP||60,keepDays=400,doc='research/impact',arcDoc='research/newsarc'}={}){
+  const D=store.getDoc(INTRA_DOC).data||{}, by={...(D.by||{})}, arc={...(D.arc||{})}, iso=now.toISOString(), today=iso.slice(0,10), used=D.day===today?(D.n||0):0, usedA=D.day===today?(D.na||0):0, map=((store.getDoc('settings/main').data||{}).symMap)||{};
   const todo=[]; for(const e of ((store.getDoc(doc).data||{}).events||[])){const ts=Date.parse(e.first||''); if(!ts||String(e.first).length<16||now-ts>50*DAY||now-ts<3*36e5)continue;
-    for(const [sym,r] of Object.entries(e.rels||{})){if(!r||(r.rel!=='direct'&&r.rel!=='indirect'))continue; if(/^\d+$/.test(sym)||!(/^[A-Z][A-Z.\-]{0,5}$/.test(sym)||/^TLV:[A-Z0-9]{1,7}$/.test(sym)))continue;
+    for(const [sym,r] of Object.entries(e.rels||{})){if(!r||(r.rel!=='direct'&&r.rel!=='indirect'))continue; if(!okSym(sym))continue;
       const k=intraKey(sym,e.first), o=by[k]; if(o&&(o.eod!=null||o.none||now-Date.parse(o.at||0)<6*36e5))continue; todo.push({k,sym,ts})}}
   todo.sort((a,b)=>a.ts-b.ts);
+  const todoA=[], seenA=new Set(); for(const r of store.listDocs(arcDoc))for(const it of ((r.data||{}).items||[])){const ts=Date.parse((it&&it.at)||'');
+    if(!ts||it.rules||String(it.at).length<16||now-ts>50*DAY||['move','opinion','analysis'].includes(it.kind))continue;
+    for(const z of (it.aff||[])){if(!z||z.how!=='direct'||!(z.dir==='pos'||z.dir==='neg')||!okSym(z.sym||''))continue;
+      const k=intraKey(z.sym,it.at), o=arc[k]; if(seenA.has(k)||(o&&(!o.err||now-Date.parse(o.at||0)<6*36e5))||!(anchorDay(it.at,isIL(z.sym))<today))continue; seenA.add(k); todoA.push({k,sym:z.sym,ts})}}
+  todoA.sort((a,b)=>a.ts-b.ts);
   const C=new Map(), get=async(t,ts)=>{const w=Math.floor(ts/DAY), ck=t+'|'+w; if(!C.has(ck))C.set(ck,await bars(t,{fetch:f,from:(w-4)*DAY,to:Math.min(now.getTime(),(w+5)*DAY)})); return C.get(ck)};
-  let done=0, calls=0, stop='';
-  for(const x of todo){if(done>=perRun||used+done>=dayCap)break; const il=isIL(x.sym), t=x.sym.startsWith('TLV:')?(map[x.sym]||x.sym.slice(4)+'.TA'):tickerFor(x.sym,null,map);
+  let done=0, doneA=0, calls=0, stop='';
+  // one pair: its record, or a refusal by the source thrown on (it ends the run)
+  const one=async x=>{const il=isIL(x.sym), t=x.sym.startsWith('TLV:')?(map[x.sym]||x.sym.slice(4)+'.TA'):tickerFor(x.sym,null,map); let o;
     try{const n0=C.size, B=await get(t,x.ts), m=intraMove(B,x.ts,{il}); calls+=C.size-n0;
-      if(!m){by[x.k]={at:now.toISOString(),none:true}; done++; continue}
-      let b=null; try{const n1=C.size, BB=await get(benchT(il),x.ts); calls+=C.size-n1; b=intraMove(BB,x.ts,{il,day:m.day})}catch(e){if(e&&e.rate)throw e}
-      by[x.k]={at:now.toISOString(),sym:x.sym,ts:x.ts,...m,...(b?{b30:b.m30,b120:b.m120,beod:b.eod}:{})}; done++}
-    catch(e){if(e&&e.rate){stop='rate-limited'; break} by[x.k]={at:now.toISOString(),none:/no data|no result|404/i.test(String(e&&e.message))||undefined,err:String(e&&e.message||e).slice(0,80)}; done++}
-    await new Promise(r=>setTimeout(r,f===timedFetch?500:0))}
-  for(const [k,v] of Object.entries(by))if(now-Date.parse(v.at||0)>keepDays*DAY)delete by[k];
-  if(done)store.setDoc(INTRA_DOC,{at:now.toISOString(),day:today,n:used+done,by},{silent:true});
-  log(`intraday: ${done} measured of ${todo.length} waiting, ${calls} requests${stop?', '+stop:''}; today ${used+done}/${dayCap}`);
-  return {measured:done,waiting:todo.length,calls,...(stop?{stop}:{})};
+      if(!m)o={at:iso,none:true};
+      else{let b=null; try{const n1=C.size, BB=await get(benchT(il),x.ts); calls+=C.size-n1; b=intraMove(BB,x.ts,{il,day:m.day})}catch(e){if(e&&e.rate)throw e}
+        o={at:iso,sym:x.sym,ts:x.ts,...m,...(b?{b30:b.m30,b120:b.m120,beod:b.eod}:{})}}}
+    catch(e){if(e&&e.rate)throw e; o={at:iso,none:/no data|no result|404/i.test(String(e&&e.message))||undefined,err:String(e&&e.message||e).slice(0,80)}}
+    await new Promise(r=>setTimeout(r,f===timedFetch?500:0)); return o};
+  try{for(const x of todo){if(done>=perRun||used+done>=dayCap)break; by[x.k]=await one(x); done++}
+    // a reading's record is short: the key already says the share and the minute
+    for(const x of todoA){if(done+doneA>=perRun||usedA+doneA>=arcCap)break; const o=await one(x); arc[x.k]=o.p0?{at:o.at,m30:o.m30,m120:o.m120,eod:o.eod,b30:o.b30??null,b120:o.b120??null,beod:o.beod??null}:o; doneA++}}
+  catch(e){if(e&&e.rate)stop='rate-limited'; else throw e}
+  for(const M of [by,arc])for(const [k,v] of Object.entries(M))if(now-Date.parse(v.at||0)>keepDays*DAY)delete M[k];
+  if(done||doneA)store.setDoc(INTRA_DOC,{at:iso,day:today,n:used+done,na:usedA+doneA,by,arc},{silent:true});
+  log(`intraday: ${done} measured of ${todo.length} waiting, ${calls} requests${stop?', '+stop:''}; today ${used+done}/${dayCap}; the site's readings: ${doneA} of ${todoA.length} waiting, today ${usedA+doneA}/${arcCap}`);
+  return {measured:done,waiting:todo.length,readings:doneA,readingsWaiting:todoA.length,calls,...(stop?{stop}:{})};
 }

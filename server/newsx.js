@@ -20,6 +20,7 @@ import {xArticles} from './xfeed.js';
 import {fedNews} from './sources.js';
 import {coPick, worldTop} from './newspick.js';
 import {PATTERNS, PAT_HE, ROLES, cleanPat, cleanWho, patOf, modelBook, BOOK_DOC, anchorDay, isIL} from './evmodel.js';
+import {INTRA_DOC, intraKey} from './intraday.js';
 
 export const NEWSX_DOC='research/newsx';
 const DAY=864e5;
@@ -310,7 +311,7 @@ export async function analyzeBatch(arts,{fetch:f=globalThis.fetch,log=()=>{},ask
 
 // ---- the run: the articles not yet read (the securities' from research/news, the general ones from Finnhub), newest
 // first, a few batches a run; the analyses kept by article id for a week ----
-export async function newsxTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=new Date(),budgetMs=5*60e3,perBatch=readBatch(),maxBatches=6,keep=7,ask=null,general=generalNews,fed=fedNews,market=MARKET,genMax=300,mode=null,dayCap=null,genCap=null}={}){
+export async function newsxTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=new Date(),budgetMs=5*60e3,perBatch=readBatch(),maxBatches=6,keep=7,ask=null,general=generalNews,fed=fedNews,market=MARKET,genMax=300,mode=null,dayCap=null,genCap=null,chkCap=null}={}){
   const t0=Date.now(), iso=now.toISOString(), from=new Date(now.getTime()-keep*DAY).toISOString();
   try{const R0=store.getDoc(SCORE_DOC); setNewsRecord(R0.exists?R0.data:null)}catch(e){}   // 29.11: the model reads with its own record
   const old=store.getDoc(NEWSX_DOC), D=old.exists&&old.data?old.data:{}, by={...(D.by||{})}, gen=new Map();
@@ -370,6 +371,21 @@ export async function newsxTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=n
       if(eco){store.setMeta('newsxRead:'+day,String(ecoUsed+readCo)); if(readGen)store.setMeta('newsxGen:'+day,String(gUsed+readGen))}   // only what was really read is counted in the day, each in its own cap
       await sleep(300)}}
   if(st.eco){st.eco.usedNow=ecoUsed+readCo; st.eco.gen.usedNow=gUsed+readGen}
+  // 23.12 (the owner's command, on the review of the news model: "הקריאה האחת היא נקודת הכשל... קריאה שנייה רק לאירועים
+  // חשובים או כשיש סתירה בין כותרות, והשוואה בין הקריאות"): a second, separate reading of the last day's events that name
+  // a share with a side: first the ones whose story has a headline that pulls the other way, then the critical, then
+  // the important; a few a day (NEWS_CHECK_DAY_CAP, 10; 0 turns it off), one call a run, and only in a run with time to
+  // spare. Only the comparison is kept (`d2` beside the share's side, and in the archive): the first reading stays the
+  // site's and the model's, so nothing that is shown or counted moves. A test's own reader is not asked twice unless it says so
+  // shortcut: the same reader twice finds a shaky reading, not a mistake it makes both times; a stronger second reader once the record shows the comparison pays
+  if(eco){const cCap=chkCap!=null?chkCap:ask?0:capOf('NEWS_CHECK_DAY_CAP',10,200), cUsed=+(store.getMeta('newsxChk:'+day)||0), LV={crit:2,imp:1}, flip={pos:'neg',neg:'pos'};
+    const sided=y=>(y.aff||[]).filter(z=>z&&z.how==='direct'&&flip[z.dir]), arts=new Map(news.concat([...gen.values()]).map(a=>[a.id,a])), since=new Date(now.getTime()-DAY).toISOString();
+    const opp=new Set(Object.values(by).filter(x=>x&&x.sib&&by[x.sib]&&flip[x.dir]&&flip[x.dir]===by[x.sib].dir).map(x=>x.sib));
+    const C=Object.entries(by).filter(([id,y])=>y&&!y.rules&&!y.chk&&(y.at||'')>=since&&arts.has(id)&&!['move','opinion','analysis'].includes(y.kind)&&sided(y).length&&(LV[y.level]||opp.has(id)))
+      .sort((p,q)=>(+opp.has(q[0])-+opp.has(p[0]))||((LV[q[1].level]||0)-(LV[p[1].level]||0))||((q[1].at||'')>(p[1].at||'')?1:-1)).slice(0,Math.max(0,Math.min(perBatch,cCap-cUsed)));
+    if(C.length&&Date.now()-t0<budgetMs-2*60e3){const got=await analyzeBatch(C.map(([id])=>arts.get(id)),{fetch:f,log,ask}); let n=0, diff=0;
+      for(const [i,x] of Object.entries(got||{})){const c=C[+i]; if(!c)continue; n++; c[1].chk=1; for(const z of sided(c[1])){const z2=(x.aff||[]).find(q=>q&&q.sym===z.sym); z.d2=(z2&&z2.dir)||'none'; if(z.d2!==z.dir)diff++}}
+      if(n){store.setMeta('newsxChk:'+day,String(cUsed+n)); st.chk={n,diff,cap:cCap,used:cUsed+n}}}}
   // 30.10: what Claude did not read (no key, a refused or broken answer, or more than this run's share) gets a plain
   // reading by rules from the headline, said to be one, so the screen is never empty because of the reader; Claude's
   // reading replaces it in a later run
@@ -400,7 +416,7 @@ export async function newsxTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=n
   store.setDoc(NEWSX_DOC,{brief,by,gen:[...gen.values()].sort((a,b)=>String(b.at||b.seen)<String(a.at||a.seen)?-1:1).slice(0,genMax),updatedAt:iso,n:Object.keys(by).length,waiting,ai:st.ai,...(eco?{eco:true}:{}),...(eco&&+(store.getMeta('newsxRead:'+day)||0)>=ecoCap?{full:day}:{}),   /* 18.12 (the court, T-33): the day's reading is used up */arc:arc?{n:arc.n,months:arc.months,done20:arc.done20}:null,track:arc&&arc.track||null,source:'Finnhub, Yahoo Finance; הניתוח: Claude'});
   const S={...st,waiting,seconds:Math.round((Date.now()-t0)/1000)};
   store.setMeta('newsxStatus',JSON.stringify(S));
-  log(`newsx: ${st.read} articles read in ${st.batches} batches, ${st.gen} general new, ${S.waiting} waiting${st.eco?` (economical: ${st.eco.usedNow}/${st.eco.cap} today; of ${st.eco.held} articles about held shares ${st.eco.passed} stories are events, ${st.sibs||0} joined a story unread; general news for the markets' summary ${st.eco.gen.usedNow}/${st.eco.gen.cap} today, ${st.eco.gen.passed} of ${st.eco.gen.stories} stories are events)`:''}${st.score?`; record after 5 days: ${st.score.h5.hitRel??st.score.h5.hit??'-'} of 100 on ${st.score.h5.n||0} calls, where a direction is shown ${st.score.sp.hitRel??st.score.sp.hit??'-'} of 100 on ${st.score.sp.n||0} (${st.score.sp.share??'-'} of 100 shown)`:''}${st.stopped?', stopped: '+st.stopped:''}${st.off?'; the reading by Claude is off: '+st.off+', so only the rules read the headlines':''}${st.first?' (first: '+st.first+')':''}`);
+  log(`newsx: ${st.read} articles read in ${st.batches} batches, ${st.gen} general new, ${S.waiting} waiting${st.eco?` (economical: ${st.eco.usedNow}/${st.eco.cap} today; of ${st.eco.held} articles about held shares ${st.eco.passed} stories are events, ${st.sibs||0} joined a story unread; general news for the markets' summary ${st.eco.gen.usedNow}/${st.eco.gen.cap} today, ${st.eco.gen.passed} of ${st.eco.gen.stories} stories are events)`:''}${st.score?`; record after 5 days: ${st.score.h5.hitRel??st.score.h5.hit??'-'} of 100 on ${st.score.h5.n||0} calls, where a direction is shown ${st.score.sp.hitRel??st.score.sp.hit??'-'} of 100 on ${st.score.sp.n||0} (${st.score.sp.share??'-'} of 100 shown)`:''}${st.chk?`; second reading: ${st.chk.n} events, ${st.chk.diff} sides differ, ${st.chk.used}/${st.chk.cap} today`:''}${st.stopped?', stopped: '+st.stopped:''}${st.off?'; the reading by Claude is off: '+st.off+', so only the rules read the headlines':''}${st.first?' (first: '+st.first+')':''}`);
   return S;
 }
 
@@ -489,7 +505,10 @@ export function newsArchive(store,pairs,{now=new Date(),months=24}={}){
   const byM={}, iso=now.toISOString(); let added=0;
   for(const {a,x} of pairs){if(!a||!a.id||!x)continue; const m=ym(a.at||a.seen||iso); if(!/^\d{4}-\d\d$/.test(m))continue; (byM[m]=byM[m]||[]).push({a,x})}
   for(const [m,L] of Object.entries(byM)){const p=ARC+'/'+m, d=store.getDoc(p), doc=d.exists&&d.data?d.data:{items:[]}, have=new Set((doc.items||[]).map(i=>i.id));
-    for(const {a,x} of L){if(have.has(a.id)){const i=doc.items.findIndex(z=>z.id===a.id); if(i<0||!doc.items[i].rules||x.rules)continue; const out=doc.items[i].out; doc.items.splice(i,1); doc.items.push({...arcItem(a,x,iso),out}); added++; continue} have.add(a.id);
+    for(const {a,x} of L){if(have.has(a.id)){const i=doc.items.findIndex(z=>z.id===a.id);
+        // 23.12: the second reading's sides, when it came in a later run than the first
+        if(i>=0&&!doc.items[i].rules&&!x.rules&&x.chk&&!doc.items[i].chk){doc.items[i]={...doc.items[i],aff:arcItem(a,x,iso).aff,chk:1}; added++; continue}
+        if(i<0||!doc.items[i].rules||x.rules)continue; const out=doc.items[i].out; doc.items.splice(i,1); doc.items.push({...arcItem(a,x,iso),out}); added++; continue} have.add(a.id);
       doc.items.push({...arcItem(a,x,iso),out:{}}); added++}
     if(added)store.setDoc(p,{...doc,updatedAt:iso},{silent:true})}
   // the old months go
@@ -541,12 +560,13 @@ const H3=[1,5,20], rk=h=>'r'+h, WIDE=new Set(['macro','sector']);
 export function newsScore(store,{now=new Date(),mkt='SPY',minN=5}={}){
   const M=(()=>{try{const d=store.getDoc('quotes/c_'+mkt); return d.exists&&d.data&&Array.isArray(d.data.d)?d.data:null}catch(e){return null}})();
   const mktMove=(day,h)=>{if(!M)return null; const m=moveAfter(M,day); return m?m[rk(h)]:null};
-  const calls=[], seen=new Set(); let rules=0, views=0, items=0, first='';
+  const calls=[], seen=new Set(), said={n:0,of:0}; let rules=0, views=0, items=0, first='';
   for(const r of store.listDocs(ARC)){for(const it of ((r.data||{}).items||[])){items++; const pub=String(it.at||'').slice(0,10); if(!/^\d{4}-\d\d-\d\d$/.test(pub))continue; if(!first||pub<first)first=pub;
-    for(const z of (it.aff||[])){if(!z||!['pos','neg'].includes(z.dir))continue; const o=(it.out||{})[z.sym]; if(!o||o.giveUp||o.r1==null)continue;
+    for(const z of (it.aff||[])){if(!z)continue; if(z.how==='direct'&&!it.rules&&!['move','opinion','analysis'].includes(it.kind)){said.of++; if(['pos','neg'].includes(z.dir))said.n++}   // 23.12: how often the reading names a side at all
+      if(!['pos','neg'].includes(z.dir))continue; const o=(it.out||{})[z.sym]; if(!o||o.giveUp||o.r1==null)continue;
       if(it.rules){rules++; continue} if(it.kind==='analysis'||it.kind==='opinion'){views++; continue}   // 22.12 (the owner: "כן, להוציא"): a writer's view is not an event
       const day=o.t?anchorDay(it.at,isIL(z.sym))||pub:pub, k=(it.ev||it.id)+'|'+z.sym+'|'+day; if(seen.has(k))continue; seen.add(k);   // the market over the same days as the share
-      calls.push({day:pub,ad:day,kind:it.kind||'news',sym:z.sym,dir:z.dir,how:z.how||'direct',type:it.type||'other',level:it.level||'info',cert:it.cert||'est',he:String(it.he||'').slice(0,140),o,m:Object.fromEntries(H3.map(h=>[h,mktMove(day,h)]))})}}}
+      calls.push({day:pub,ad:day,at:it.at,pub:LEAD_PUB.test(it.pub||'')?'lead':'other',...(z.d2?{d2:z.d2}:{}),kind:it.kind||'news',sym:z.sym,dir:z.dir,how:z.how||'direct',type:it.type||'other',level:it.level||'info',cert:it.cert||'est',he:String(it.he||'').slice(0,140),o,m:Object.fromEntries(H3.map(h=>[h,mktMove(day,h)]))})}}}
   const sgn=c=>c.dir==='pos'?1:-1, r2=v=>Math.round(v*100)/100, pct=(a,b)=>b?Math.round(a/b*100):null;
   const sum=(L,h)=>{const W=L.filter(c=>c.o[rk(h)]!=null); if(!W.length)return {n:0};
     const hit=W.filter(c=>sgn(c)*c.o[rk(h)]>0).length, up=W.filter(c=>c.o[rk(h)]>0).length, mv=W.reduce((t,c)=>t+sgn(c)*c.o[rk(h)],0)/W.length;
@@ -568,7 +588,21 @@ export function newsScore(store,{now=new Date(),mkt='SPY',minN=5}={}){
     const fair1=c=>c.m[1]!=null?c.o.r1-c.m[1]:c.o.r1, mvOf=L=>{const W=L.filter(c=>c.o.r1!=null&&Math.abs(fair1(c))>=2); return {n:W.length,hit:pct(W.filter(c=>sgn(c)*fair1(c)>0).length,W.length)}};
     const mvBy={}; for(const c of main)(mvBy[c.type]=mvBy[c.type]||[]).push(c);
     doc.main={h:Object.fromEntries(H3.map(h=>[h,sum(main,h)])),of:calls.length,mixed,mv:mvOf(main),type1:by('type',main,1),type5:by('type',main,5),mvType:Object.fromEntries(Object.entries(mvBy).map(([k,L])=>[k,mvOf(L)]).filter(([,s])=>s.n>=minN))};
-    doc.cut={kind:by('kind'),mvDirect:mvOf(calls.filter(c=>c.how==='direct')),mvAll:mvOf(calls)}}
+    doc.cut={kind:by('kind'),pub:by('pub'),mvDirect:mvOf(calls.filter(c=>c.how==='direct')),mvAll:mvOf(calls)}}
+  // 23.12 (the owner's command, on the review of the news model): what the review asked the record to say. `min`: the
+  // share from the news' own minute (server/intraday.js: the last price before it, against the index): did it go the
+  // reading's way after half an hour, two hours, by the session's close (a share that did not move against the index is
+  // no case), and `cont`: when it moved in the first half hour, did the rest of the session go on the same way (what the
+  // first minutes say about what was already in the price). Understanding the news, not a forecast: part of the move is
+  // made before anybody can read. `chk`: the second reading of an important event against the first (newsxTask).
+  // `cut.pub`: the leading publishers apart. `said`: how often a reading names a side. `wide`: how narrow the sample is
+  {const I=(()=>{try{const d=store.getDoc(INTRA_DOC).data||{}; return k=>(d.arc||{})[k]||(d.by||{})[k]}catch(e){return ()=>null}})();
+    const W=calls.filter(c=>c.how==='direct').map(c=>({c,i:I(intraKey(c.sym,c.at))})).filter(x=>x.i), rel=(x,k,b)=>x.i[k]==null?null:x.i[k]-(x.i[b]||0), st=(L,ok)=>({n:L.length,hit:pct(L.filter(ok).length,L.length)});
+    const at=(k,b)=>st(W.filter(x=>rel(x,k,b)),x=>sgn(x.c)*rel(x,k,b)>0), rest=x=>rel(x,'eod','beod')-rel(x,'m30','b30');
+    doc.min={m30:at('m30','b30'),m120:at('m120','b120'),eod:at('eod','beod'),cont:st(W.filter(x=>rel(x,'m30','b30')&&rel(x,'eod','beod')!=null&&rest(x)),x=>rest(x)*rel(x,'m30','b30')>0)};
+    const K=calls.filter(c=>c.d2), same=K.filter(c=>c.d2===c.dir); doc.chk={n:K.length,same:same.length,hit:{same:sum(same,1),diff:sum(K.filter(c=>c.d2!==c.dir),1)}};
+    const cnt={}; for(const c of calls)cnt[c.sym]=(cnt[c.sym]||0)+1; const top=Object.values(cnt).sort((a,b)=>b-a);
+    doc.said=said; doc.wide={syms:top.length,top10:pct(top.slice(0,10).reduce((a,b)=>a+b,0),calls.length)}}
   // 16.12 (the owner: "כן, להתחיל", stage 1 of the plan: speak only where it knows): how right the page is where it SHOWS a
   // direction. The page's own rule (live.html nsDir: a kind of event under 55 of 100, or a "how sure" / "how important" group
   // under 50, each from 20 calls) is applied to every call with only the calls whose five days had passed before its day,
@@ -666,4 +700,4 @@ export function ruleRead(a){
     secx:(SEC_OF[type]||[]).map(g=>({g,via:(THEME_OF[type]||[])[0]||null,dir:'unclear',why:'ענף שאירוע מהסוג הזה נוגע לו בדרך כלל (קריאה אוטומטית)'})),
     macro,unknown:'מה בדיוק קרה ומה המשמעות: הכתבה עוד לא נקראה במלואה.',more:'',ev:null,rules:true,at:new Date().toISOString()};
 }
-const arcItem=(a,x,iso)=>({id:a.id,at:a.at||a.seen||iso,src:a.src||'co',pub:a.pub||null,he:x.he,type:x.type,level:x.level,dir:x.dir,cert:x.cert,kind:x.kind||'news',regions:x.regions||[],macro:!!x.macro,ev:x.ev||null,sectors:x.sectors||[],themes:x.themes||[],aff:(x.aff||[]).map(z=>({sym:z.sym,how:z.how,dir:z.dir})),syms:(a.syms||[]).slice(0,6),rules:!!x.rules,...(patOf(x,a.title)?{pat:patOf(x,a.title)}:{}),...(x.who&&x.who.length?{who:x.who}:{})});
+const arcItem=(a,x,iso)=>({id:a.id,at:a.at||a.seen||iso,src:a.src||'co',pub:a.pub||null,he:x.he,type:x.type,level:x.level,dir:x.dir,cert:x.cert,kind:x.kind||'news',regions:x.regions||[],macro:!!x.macro,ev:x.ev||null,sectors:x.sectors||[],themes:x.themes||[],aff:(x.aff||[]).map(z=>({sym:z.sym,how:z.how,dir:z.dir,...(z.d2?{d2:z.d2}:{})})),...(x.chk?{chk:1}:{}),syms:(a.syms||[]).slice(0,6),rules:!!x.rules,...(patOf(x,a.title)?{pat:patOf(x,a.title)}:{}),...(x.who&&x.who.length?{who:x.who}:{})});

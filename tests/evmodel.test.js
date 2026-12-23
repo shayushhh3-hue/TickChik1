@@ -446,3 +446,22 @@ test('22.12 the closes of the shares the readings named: the most named first, o
   await newsClosesTask(s2,{now,wait:0,get:async()=>{n++; throw Object.assign(new Error('paused'),{paused:true})}}); assert.equal(n,1,'a source that refuses is left alone for the run');
   n=0; await newsClosesTask(s2,{now,wait:0,get:async()=>{n++; throw new Error('timeout')}}); assert.equal(n,3,'and so is one that fails three times in a row'); assert.equal(s2.getDoc('quotes/c_A').exists,false,'a failure of the moment marks nothing');
 });
+
+test('23.12 the site\'s own readings are measured from their minute too: after the registry\'s pairs, once their session is over, kept apart from what the training reads, and counted on the record', async()=>{
+  const t0=Date.parse('2026-12-01T14:30:00Z')/1000, t=[], c=[]; for(let i=0;i<90;i++){t.push(t0+i*300); c.push(i<6?100:Math.min(110,100+(i-5)))}
+  const s=new Store(':memory:'), at='2026-12-01T15:02:00.000Z', now=new Date('2026-12-02T10:00:00Z'); let calls=[];
+  const item=(id,o)=>({id,at,kind:'news',rules:false,he:'x',type:'company',level:'imp',cert:'est',ev:id,aff:[{sym:'NVDA',how:'direct',dir:'pos'}],out:{NVDA:{r1:1,t:1}},...o});
+  s.setDoc(ARC+'/2026-12',{items:[item('a1'),item('a2',{aff:[{sym:'AMD',how:'direct',dir:'neg'}],out:{AMD:{r1:1,t:1}}}),item('a3',{rules:true,aff:[{sym:'AAPL',how:'direct',dir:'pos'}]}),
+    item('a4',{kind:'opinion',aff:[{sym:'MSFT',how:'direct',dir:'pos'}]}),item('a5',{aff:[{sym:'TSLA',how:'sector',dir:'pos'},{sym:'META',how:'direct',dir:'unclear'}]}),
+    item('a6',{at:'2026-12-02T09:00:00.000Z',aff:[{sym:'INTC',how:'direct',dir:'pos'}]})]});
+  const bars=async tk=>{calls.push(tk); return {t,c:tk==='SPY'?c.map(()=>50):c}};
+  const r=await intraTask(s,{now,bars}); assert.equal(r.measured,0); assert.equal(r.readings,2); assert.deepEqual(calls,['NVDA','SPY','AMD'],'a reading by the rules, a writer\'s view, a share with no side and a session that is not over are not asked');
+  const D=s.getDoc(INTRA_DOC).data, o=D.arc[intraKey('NVDA',at)]; assert.deepEqual([o.m30,o.eod,o.beod],[6,10,0]); assert.deepEqual(D.by,{},'what the training reads is as it was'); assert.equal(D.na,2);
+  calls=[]; assert.equal((await intraTask(s,{now,bars})).readings,0); assert.deepEqual(calls,[],'asked once');
+  // the registry's pairs first: a run with room for one takes the world's event
+  const s2=new Store(':memory:'); s2.setDoc(ARC+'/2026-12',{items:[item('a1')]}); s2.setDoc('research/impact',{events:[{k:'ev:x',first:'2026-12-01T16:00:00.000Z',rels:{XOM:{rel:'direct'}}}]});
+  const r2=await intraTask(s2,{now,bars,perRun:1}); assert.deepEqual([r2.measured,r2.readings,r2.readingsWaiting],[1,0,1]);
+  // on the record: NVDA was said to rise and rose (right), AMD was said to fall and rose (wrong); both went on after the first half hour
+  const S=newsScore(s,{now,minN:1}); assert.deepEqual(S.min.m30,{n:2,hit:50}); assert.deepEqual(S.min.eod,{n:2,hit:50}); assert.deepEqual(S.min.cont,{n:2,hit:100});
+  assert.deepEqual(S.said,{n:3,of:4},'four readings named a share directly, three with a side'); assert.deepEqual(S.wide,{syms:2,top10:100}); assert.equal(S.chk.n,0);
+});

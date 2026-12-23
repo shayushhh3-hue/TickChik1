@@ -1408,3 +1408,13 @@ test('the thirty avatars: fifteen and fifteen, each its own drawing, and an unkn
   for(const g of ['m','f']){const W=A.AV_WHO[g]; assert.equal(W.length,15); assert.equal(new Set(W.map(w=>w.slice(0,3))).size,15,'fifteen people: '+g); assert.equal(new Set(W.map(w=>w[0])).size,5,'every skin tone: '+g); for(const w of W)assert.ok(A.AV_SKIN[w[0]]&&A.AV_HC[w[1]]&&A.AV_HAIR[g][w[2]]&&/^[BMGS]?$/.test(w.slice(3)),w)}
   for(const bad of ['','avatar_m_00','avatar_m_16','avatar_x_01','avatar_f_1',' avatar_m_01','AVATAR_M_01',null,undefined,7,{}]){assert.equal(A.avOk(bad),false,String(bad)); assert.equal(A.avSvg(bad),'')}
 });
+
+test('23.12 the scoreboard from the news\' own minute: no figure under 30 readings; then the three moments, the second reading, how often a side is named and how narrow the sample is',()=>{
+  const M=load(['nsMin'],{}).nsMin, few={n:4,hit:75};
+  assert.equal(M({}),'','a server that does not measure it: nothing');
+  const t0=M({min:{m30:few,m120:few,eod:few,cont:few},chk:{n:0,same:0},said:{n:3,of:4},wide:{syms:2,top10:100}});
+  assert.match(t0,/עוד אין מספר: נמדדו 4 ידיעות, והמספר יוצג מ-30/); assert.doesNotMatch(t0,/75/); assert.doesNotMatch(t0,/קריאה שנייה|המדגם צר|נוקבת/);
+  const t1=M({min:{m30:{n:120,hit:61},m120:{n:118,hit:58},eod:{n:110,hit:55},cont:{n:90,hit:49}},chk:{n:40,same:30},said:{n:1659,of:2400},wide:{syms:631,top10:22}});
+  assert.match(t1,/חצי שעה אחרי הידיעה: המניה הלכה לצד שנאמר<\/span><span><b class="n">61<\/b> מכל 100<\/span><span class="ns-tn">120 ידיעות/); assert.match(t1,/עד סוף יום המסחר<\/span><span><b class="n">55<\/b>/); assert.match(t1,/המשיכה לאותו צד עד הסגירה<\/span><span><b class="n">49<\/b>/);
+  assert.match(t1,/ב-75 מכל 100 יצא אותו צד כמו בקריאה הראשונה \(40 קריאות\)/); assert.match(t1,/נוקבת בצד ב-69 מכל 100/); assert.match(t1,/המדגם צר: 631 מניות.*22 מכל 100 קריאות הן על עשר מהן/); assert.match(t1,/לא אם אפשר היה לפעול לפיה/);
+});

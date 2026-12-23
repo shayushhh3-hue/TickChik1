@@ -166,3 +166,26 @@ test('30.11 the markets\' summary, the economical way: a few events of the gener
   assert.equal((await newsxTask(s4,{now:new Date('2026-11-30T05:00:00Z'),general:many,fed:null,fetch:noNet,ask:reader,mode:'eco'})).read,4,'by 05:00 UTC two of the eight and two more');
   _setSymNames(null);
 });
+
+test('23.12 a headline carried word for word by other sites is one telling: the points and "critical" stand on the publishers that told it themselves', ()=>{
+  const T='Acme to acquire chip maker Widget in $5 billion takeover';
+  const copies=scoreStory(['Reuters','SiteA','SiteB','SiteC'].map((p,i)=>sg(it(T+(i?' - Reuters':''),p,i?'m':'h',1-i/10))),{now:at});
+  assert.deepEqual([copies.pubs,copies.own,copies.pts.pubs],[4,1,0],'four names, one telling');
+  const told=scoreStory([sg(it(T,'Reuters','h',1)),sg(it('Chip maker Widget agrees to $5 billion sale to Acme, sources say','Bloomberg','h',0.8)),sg(it('Acme strikes chip deal for rival Widget in biggest takeover this year','CNBC','h',0.6))],{now:at});
+  assert.deepEqual([told.pubs,told.own,told.pts.pubs,told.crit],[3,3,4,true],'three publishers that each told it: as before');
+});
+
+test('23.12 the second reading of an important event: asked once, within its own cap, also in a later run than the first; only the comparison is kept and the first reading stays', async()=>{
+  _setSymNames({NVDA:'NVIDIA Corporation'}); _setSectors({NVDA:'Technology'}); _setKinds({NVDA:'S'});
+  const s=mk(), now=at, iso=now.toISOString(), BUY={title:'Nvidia to acquire chip startup for $2 billion',pub:'Reuters',link:'https://n.test/second-reading',at:h(2),syms:['NVDA'],seen:iso}, id=newsId(BUY.link);
+  s.setDoc('portfolio/main',{positions:[{sym:'NVDA',qty:10}],cash:[]}); s.setDoc('research/news',{items:[BUY]});
+  let n=0; const twice=async prompt=>{const A=JSON.parse(prompt.slice(prompt.lastIndexOf('ARTICLES:')+9)), d=++n===1?'pos':'neg';
+    return JSON.stringify(A.map(a=>({i:a.i,he:'אנבידיה רוכשת חברת שבבים',what:'אנבידיה תרכוש חברת שבבים.',type:'ma',level:'imp',dir:d,cert:'fact',ev:'nvda-buys-startup',aff:[{sym:'NVDA',how:'direct',dir:d,why:'החברה שהכתבה עליה'}],sectors:['Semiconductors'],regions:['us']})))};
+  const run=chkCap=>newsxTask(s,{now,general:null,fed:null,fetch:noNet,ask:twice,mode:'eco',genCap:0,chkCap}), arc=()=>s.getDoc('research/newsarc/2026-11').data.items.find(x=>x.id===id);
+  const st=await run(0); assert.equal(st.read,1); assert.equal(n,1,'the cap at 0: no second reading'); assert.equal(arc().aff[0].d2,undefined);
+  const st2=await run(10); assert.equal(st2.read,0); assert.equal(n,2); assert.deepEqual([st2.chk.n,st2.chk.diff,st2.chk.used],[1,1,1]); assert.equal(s.getMeta('newsxChk:2026-11-30'),'1');
+  const y=s.getDoc('research/newsx').data.by[id]; assert.deepEqual([y.dir,y.aff[0].dir,y.aff[0].d2,y.chk],['pos','pos','neg',1],'the first reading stays the site\'s; the second is kept beside it');
+  assert.deepEqual([arc().aff[0].dir,arc().aff[0].d2,arc().chk],['pos','neg',1],'and reaches the archive though the item was already there');
+  await run(10); assert.equal(n,2,'an event is read a second time once');
+  _setSymNames(null);
+});
