@@ -15860,7 +15860,8 @@ async function readStatement0(J){
   const numN=v=>numOr(v,null), ccyOf=p=>p.ccy==='ILS'?'ILS':'USD';
   const eqQ=(x,y)=>Math.abs(x-y)<=Math.max(0.0001,Math.abs(y)*1e-6), eqN=(x,y,t)=>(x==null&&y==null)||(x!=null&&y!=null&&Math.abs(x-y)<=t);
   const eqP=(x,y)=>eqN(x,y,Math.max(0.01,Math.abs(y||0)*1e-4));
-  const rk=p=>JSON.stringify([canonSym(p.sym,p.name),String(p.name||p.sym||''),+p.qty||0,ccyOf(p),numN(p.costIls),numN(p.px),p.group||'',p.acct||'']);
+  // the group counts as the viewer's change only when the viewer chose it: the site corrects a default group by itself (grpAuto) once the portfolio is saved
+  const rk=p=>JSON.stringify([canonSym(p.sym,p.name),String(p.name||p.sym||''),+p.qty||0,ccyOf(p),numN(p.costIls),numN(p.px),p._g==='user'?p.group||'':'',p.acct||'']);
   const tkey=t=>[t.date,t.side,t.sym||'',t.qty!=null?(+t.qty).toFixed(4):'',t.amount!=null?Math.round(+t.amount):'',t.side==='fx'?(t.ccy||'')+'>'+(t.toCcy||''):''].join('|'), txK=a=>a.map(tkey).sort().join(',');
   // a statement's transactions join the ones waiting to be saved for its account (none twice); the keys that were added
   function mergeTx(ac,txs){if(!DRAFT)DRAFT=draftFromP(); const have=txBag((DRAFT.tx||[]).filter(t=>t.acct===ac),tkey), added=[];
@@ -24126,6 +24127,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-23.17',at:'2026-12-23',k:'fix',t:'קריאת דוח: שמירה לפני שהבדיקה הסתיימה',d:'מי ששמר את התיק בזמן שהדוח עוד נבדק, הבדיקה דילגה אחר כך על חלק מהשורות: לא תיקנה אותן ולא סימנה ״לבדיקה״ נייר שלא נמצא בדוח. עכשיו היא בודקת את כל השורות שלא שינית בעצמך.',go:'mine'},
   {v:'2026-12-23.16',at:'2026-12-23',k:'add',t:'לוח הציונים: מדידה מהדקה של הידיעה',d:'עד היום כל קריאה נבדקה מסגירה לסגירה. מעכשיו המניה נמדדת גם מהמחיר האחרון לפני הפרסום: חצי שעה אחרי, שעתיים אחרי ועד סוף יום המסחר, מול המדד. המספרים יופיעו כשיצטברו 30 ידיעות. עוד בלוח: קריאה שנייה לאירועים חשובים מול הראשונה, כמה פעמים הקריאה נוקבת בצד, וכמה צר המדגם. המודל, הכיוון שנרשם מראש והיעד לא השתנו, ובאתר הכיוון עדיין לא מוצג.',go:'news'},
   {v:'2026-12-23.15',at:'2026-12-23',k:'fix',t:'הבית: ״שווי הקרנות״ ו״שווי המניות״',d:'כשבוחרים בבית רק קרנות או רק מניות, הסכום היה של מה שנבחר אבל הכותרת מעליו נשארה ״שווי התיק״. עכשיו הכותרת אומרת ״שווי הקרנות״ או ״שווי המניות״. בנוסף, במחשב הכפתור ״תזה חדשה״ בקהילה הוסתר מאחורי התפריט ועכשיו הוא לידו, והשדה של שם התרחיש במסך התחזית גבוה יותר ונוח ללחיצה בטלפון.',go:'ov'},
   {v:'2026-12-23.14',at:'2026-12-23',k:'change',t:'״דורש טיפול״: רשימה אחת ומספר אחד',d:'השורה בסקירה סופרת עכשיו את כל מה שמחכה לך, לא רק את הכללים, והחץ שלה פותח את הרשימה בהתראות. אותו מספר מופיע בסקירה, על הלשונית ובכרטיס שבראש ההתראות. פער בין יומן הפעולות לתיק, שעד היום נאמר רק במבט לאחור, נכנס לרשימה. נייר בלי מחיר מופיע ברשימה גם כשהמחירים חלקיים.',go:'alrules'},

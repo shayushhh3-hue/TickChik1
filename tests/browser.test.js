@@ -2878,6 +2878,7 @@ test('reading a file: what the viewer changed or saved meanwhile stays; "quick o
   // the corrections saved: now the first portfolio's explanation comes, as it does after a first save
   await pg.evaluate(()=>document.getElementById('btnPfSave').click());
   await pg.waitForFunction(()=>document.body.dataset.page==='overview'&&/הסבר התיק שלך/.test(document.getElementById('anaOut')?.textContent||''),null,{timeout:20000});
+  await pg.evaluate(()=>document.querySelector('#anaBox .chat-x').click());   // 22.12: the office of צ׳יקו fills the screen, so it is closed before going on
   // the viewer moves to another screen while the check runs: when it ends, a note leads back to the table
   await tab(pg,'mine'); await pg.waitForTimeout(300); await R.pick('d.csv',BAD); await R.quick(); await tab(pg,'overview'); await R.done();
   // (the save's "undo" note is shown first, for 15 seconds; this one waits for it)
