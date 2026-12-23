@@ -13,7 +13,7 @@
 // paid action is allowed. They change no code, no person's data and no rule of what the site shows.
 import {audit, auditList, can} from './admin/core.js';
 import {opsSchema} from './admin/ops.js';
-import {runLog} from './admin/runs.js';
+import {runLog, alert as mcAlert} from './admin/runs.js';
 import {healthCheck, pullOff} from './health.js';
 import {dropAdvice} from './advice.js';
 import {sendMailR, mailReady, esc} from './mail.js';
@@ -31,9 +31,12 @@ const dmy=iso=>{const s=String(iso||'').slice(0,10); return s?`${+s.slice(8)}.${
 // ---- the register ----
 const P={read:'קריאת נתוני המערכת',ticket:'פתיחת טיקט',ask:'בקשה לתור האישורים',gate:'בדיקת תוכן לפני אישור',page:'הרצת הדף בלי מסך'};
 export const AGENTS=[
-  {id:'admin',name:'מנהל מערכת, ציות ופרטיות',role:'ביקורת יומית, שער ציות ופרטיות, ניצוח על שאר הסוכנים',perms:['read','ticket','ask','gate'],asks:['mail.owner'],approve:'system',budget:0,job:'agent-admin',every:26,run:adminRun},
-  {id:'news',name:'חדשות ומודל',role:'בדיקת האיסוף והמקורות, מעקב אחרי ביצועי מודל החדשות',perms:['read','ticket','ask'],asks:['news.threshold'],approve:'owner',budget:0,job:'agent-news',every:14,run:newsRun},
-  {id:'qa',name:'פיתוח, QA ואיכות נתוני תיק',role:'בדיקות קבלה למסכים ובקרת איכות על נתוני התיקים. מבקר ומדווח בלבד',perms:['read','ticket','page'],asks:[],approve:'owner',budget:0,job:'agent-qa',every:26,run:qaRun},
+  {id:'admin',name:'מנהל מערכת, ציות ופרטיות',role:'ביקורת יומית, שער ציות ופרטיות, ניצוח על שאר הסוכנים',perms:['read','ticket','ask','gate'],asks:['mail.owner'],approve:'system',budget:0,job:'agent-admin',every:26,run:adminRun,
+    plan:'ביקורת יומית: מקורות נתונים בתקלה, משימות שנכשלו או נתקעו, מיילים שלא נשלחו, חריגה מתקציב, סוכן שלא רץ במועדו',srcs:'תקינות המערכת, תקלות ואירועים, יומן ביצועים, רישום הסוכנים'},
+  {id:'news',name:'חדשות ומודל',role:'בדיקת האיסוף והמקורות, מעקב אחרי ביצועי מודל החדשות',perms:['read','ticket','ask'],asks:['news.threshold'],approve:'owner',budget:0,job:'agent-news',every:14,run:newsRun,
+    plan:'בדיקת האיסוף (ידיעות בלי מקור, כפילויות) ומדידת מודל החדשות מול הספים: דיוק כיוון, כיסוי וכיול',srcs:'research/news, research/newsscore, מצב האיסוף והקריאה'},
+  {id:'qa',name:'פיתוח, QA ואיכות נתוני תיק',role:'בדיקות קבלה למסכים ובקרת איכות על נתוני התיקים. מבקר ומדווח בלבד',perms:['read','ticket','page'],asks:[],approve:'owner',budget:0,job:'agent-qa',every:26,run:qaRun,
+    plan:'בדיקות קבלה ל-10 המסכים הראשיים (נייד ומחשב, יום ולילה) ובקרת נתוני התיקים: דיבידנדים, עמלות, דוחות שלא נקראו. בודק ומדווח בלבד',srcs:'הדף עצמו בלי מסך, history של כל תיק, מונה ה-AI, בדיקת העקביות הלילית'},
   ...['community:קהילה פנימית','support:תמיכה ומשוב','content:תוכן ו-SEO','social:רשתות חברתיות','growth:צמיחה ופרסום','bizdev:BizDev','release:שחרור גרסאות לאתר ול-PWA']
     .map(s=>{const [id,name]=s.split(':'); return {id,name,role:'רשום וכבוי. יופעל רק בפקודה נפרדת',perms:[],asks:[],approve:'owner',budget:0}})];
 export const agentOf=id=>AGENTS.find(a=>a.id===id)||null;
@@ -72,6 +75,9 @@ export const TH_HE={maxAgeH:'כמה שעות מותר למדידה לעמוד ב
 const thOf=S=>({...TH,...(slot(S,'news').th||{})});
 const EXEC={
   'mail.owner':async(store,p,{send=sendMailR}={})=>{const r=await send({subject:p.subject,text:p.text,html:`<div dir="rtl">${esc(p.text).replace(/\n/g,'<br>')}</div>`}); if(!r||!r.ok)throw new Error('המייל לא נשלח'+(r&&r.reason?': '+r.reason:'')); return 'המייל נשלח לבעל האתר'},
+  // an approved run: one pass for the agent's next run, which goes through the scheduler like any job (its lane, its time limit, the runs' log)
+  run:async(store,p,{runJob,by='אישור'}={})=>{const a=agentOf(p.agent), S=st(store); slot(S,a.id).go=true; save(store,S);
+    if(runJob&&runJob(a.job,by))return 'אושר: הריצה התחילה'; return 'אושר ורץ: '+(await agentRun(store,a.id,{})).state},
   'news.threshold':(store,p)=>{const S=st(store), was=thOf(S)[p.key]; (slot(S,'news').th=slot(S,'news').th||{})[p.key]=p.value; save(store,S); return `הסף שונה מ-${was} ל-${p.value}`}};
 export function agentAsk(store,id,{kind,what,why='',src='',payload={},text=''}){ready(store); const a=agentOf(id);
   if(!a||!a.perms.includes('ask')||!a.asks.includes(kind)||!EXEC[kind])throw new Error('not_allowed');
@@ -80,14 +86,14 @@ export function agentAsk(store,id,{kind,what,why='',src='',payload={},text=''}){
   const dup=store.db.prepare("select id from agent_asks where agent=? and kind=? and src=? and status='pending'").get(id,kind,src); if(dup)return {id:dup.id,dup:true};
   const r=store.db.prepare('insert into agent_asks(at,agent,kind,what,why,src,payload) values(?,?,?,?,?,?,?)').run(new Date().toISOString(),id,kind,String(what).slice(0,300),String(why).slice(0,300),String(src).slice(0,120),JSON.stringify(payload));
   agentLog(store,id,'ask',{src,result:'ממתין לאישור של אדם',what,ask:Number(r.lastInsertRowid)}); return {id:Number(r.lastInsertRowid)}}
-export async function agentDecide(store,user,askId,ok,{ip='',send}={}){ready(store);
+export async function agentDecide(store,user,askId,ok,{ip='',send,runJob}={}){ready(store);
   const r=store.db.prepare('select * from agent_asks where id=?').get(+askId); if(!r)throw new Error('not_found'); if(r.status!=='pending')throw new Error('decided');
-  const a=agentOf(r.agent); if(!a||(a.approve==='owner'?user.role!=='owner':!can(user,'system')))throw new Error('permission_denied');
+  const a=agentOf(r.agent); if(!a||(r.kind!=='run'&&a.approve==='owner'?user.role!=='owner':!can(user,'system')))throw new Error('permission_denied');   // shortcut: a run is approved by any manager with the system permission; the owners did not say who
   let status='rejected', result='נדחה: לא בוצע';
   if(ok){if(!agentOn(store,r.agent))throw new Error('off');
     // taken first, so that a second press cannot perform it twice
     if(!store.db.prepare("update agent_asks set status='running' where id=? and status='pending'").run(r.id).changes)throw new Error('decided');
-    try{result=await EXEC[r.kind](store,JSON.parse(r.payload||'{}'),{send}); status='done'}catch(e){status='failed'; result=String(e&&e.message||e).slice(0,200)}}
+    try{result=await EXEC[r.kind](store,JSON.parse(r.payload||'{}'),{send,runJob,by:user.name||user.email||'מנהל'}); status='done'}catch(e){status='failed'; result=String(e&&e.message||e).slice(0,200)}}
   store.db.prepare('update agent_asks set status=?, by=?, decided_at=?, result=? where id=?').run(status,user.email,new Date().toISOString(),result,r.id);
   audit(store,{user,action:`agent.${r.agent}.${ok?'approved':'rejected'}`,target:'agent:'+r.agent,detail:{src:r.src,cost:0,result,what:r.what,ask:r.id},ip});
   return store.db.prepare('select id,status,result from agent_asks where id=?').get(r.id)}
@@ -112,10 +118,26 @@ function tickets(store,id,found,{now=new Date(),keep=()=>false}={}){
     agentLog(store,id,'ticket-closed',{src:o.src||'',result:'נסגר טיקט: '+o.name})}
   return {opened,closed}}
 
-// ---- a run: only when the agent is on; its end is one row of the log ----
+// 23.12 (the owner: "לפני כל ביצוע של סוכן, תשלח הודעה מה הוא רוצה לעשות ואנחנו נבחן את הבקשה ונאשר או נעצור בהתאם"): a run is
+// asked for first. One open request per agent, with what it will check, from where and at what cost; the managers are told
+// once (the centre's own alert to their phones, and a mail when mail is set up). Not answered or refused: not run.
+// shortcut: a request does not lapse; it waits until a manager decides, and the next scheduled time adds no second one.
+function runAsk(store,a,{send=sendMailR}={}){
+  const dup=store.db.prepare("select id from agent_asks where agent=? and kind='run' and status='pending'").get(a.id); if(dup)return {id:dup.id,dup:true};
+  const what=`להריץ את הסוכן "${a.name}"`, why=`${a.plan} · עלות: $0, בלי AI ובלי מקור בתשלום`;
+  const id=Number(store.db.prepare("insert into agent_asks(at,agent,kind,what,why,src,payload) values(?,?,'run',?,?,?,?)").run(new Date().toISOString(),a.id,what,why,a.srcs,JSON.stringify({agent:a.id})).lastInsertRowid);
+  agentLog(store,a.id,'ask',{src:a.srcs,result:'מבקש לרוץ: ממתין לאישור של מנהל',what,ask:id});
+  mcAlert(store,{title:`סוכן מבקש לרוץ: ${a.name}`,body:why,tag:'mc-agent-'+a.id,url:'/admin#agents'});
+  if(mailReady())Promise.resolve(send({subject:`תיק צ׳יק: ${what}`,text:`${what}\n\nמה ייבדק: ${a.plan}\nמקורות: ${a.srcs}\nעלות: $0, בלי AI ובלי מקור בתשלום\n\nלאישור או לעצירה: מרכז הניהול, מסך "סוכנים"${process.env.SITE_URL?' ('+String(process.env.SITE_URL).replace(/\/+$/,'')+'/admin#agents)':''}.\nבלי אישור הסוכן לא רץ.`})).catch(()=>{});
+  return {id}}
+
+// ---- a run: only when the agent is on and a manager approved it; its end is one row of the log ----
 export async function agentRun(store,id,o={}){ready(store); const a=agentOf(id), log=o.log||(()=>{});
   if(!a||!a.run)return {state:'אין קוד פעיל'};
   if(!agentOn(store,id)){log(`agent ${id} is off: not run`); return {state:'כבוי, לא רץ'}}
+  if(!o.approved){const S0=st(store), s0=slot(S0,id);
+    if(s0.go){delete s0.go; save(store,S0)}
+    else{const q=runAsk(store,a,o); log(`agent ${id}: waits for a manager's approval (request ${q.id}${q.dup?', already open':''})`); return {state:'מחכה לאישור, לא רץ'}}}
   const t0=Date.now(), now=o.now||new Date(); let r, ok=true;
   try{r=await a.run(store,{...o,now})}catch(e){ok=false; r={src:'',note:'הריצה נכשלה: '+String(e&&e.message||e).slice(0,160)}}
   const S=st(store), s=slot(S,id); s.runs=(s.runs||0)+1; s.last={at:now.toISOString(),ok,ms:Date.now()-t0,note:r.note};
@@ -130,8 +152,10 @@ export async function agentRun(store,id,o={}){ready(store); const a=agentOf(id),
 // and not opened twice; a ticket is opened only for what nobody is told about elsewhere and a person must decide.
 async function adminRun(store,{now}){
   const HC=healthCheck(store,{now,save:false}), S=st(store), found=[], age=iso=>iso?(now-new Date(iso))/H:Infinity, L=meta(store,'runLog',[]);
+  // an agent whose run waits in the approvals is not late: the request is on the screen, and the decision is a person's
+  const waits=new Set(store.db.prepare("select agent from agent_asks where kind='run' and status='pending'").all().map(r=>r.agent));
   for(const a of AGENTS){const s=S.a[a.id]||{};
-    if(a.run&&a.id!=='admin'&&agentOn(store,a.id,S)){const from=(s.last&&s.last.at)||S.since, h=age(from);
+    if(a.run&&a.id!=='admin'&&agentOn(store,a.id,S)&&!waits.has(a.id)){const from=(s.last&&s.last.at)||S.since, h=age(from);
       if(h>a.every*1.5)found.push({key:'late:'+a.id,name:`הסוכן "${a.name}" לא רץ במועדו`,sev:'bad',note:`רץ לאחרונה לפני ${Math.round(h)} שעות; אמור לרוץ לפחות כל ${a.every}`,src:'רישום הסוכנים',link:'#agents'})}
     if((s.cost||0)>a.budget)found.push({key:'cost:'+a.id,name:`הסוכן "${a.name}" חרג מהתקציב`,sev:'bad',note:`עלות מצטברת $${(s.cost||0).toFixed(2)} מול תקציב $${a.budget}`,src:'רישום הסוכנים',link:'#agents'})}
   // a job that ran past its limit and never ended

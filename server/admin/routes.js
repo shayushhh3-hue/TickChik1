@@ -91,7 +91,7 @@ export function adminRoutes(app,{store,pageFile,adminFile,setRole,mayTouch=(a)=>
   // is the ordinary "run a job now" above (agent-admin, agent-news, agent-qa) ----
   app.get('/api/admin/agents',need('view'),(req,res)=>res.json(agentsView(store,req.user)));
   app.post('/api/admin/agents/switch',need('system'),(req,res)=>{try{res.json({ok:true,...agentSwitch(store,req.user,String((req.body||{}).id||''),!!(req.body||{}).on,req.ip)})}catch(e){fail(res,e)}});
-  app.post('/api/admin/agents/asks/:id',need('system'),async(req,res)=>{try{res.json({ok:true,ask:await agentDecide(store,req.user,req.params.id,!!(req.body||{}).ok,{ip:req.ip})})}catch(e){fail(res,e,e.message==='not_found'?404:400)}});
+  app.post('/api/admin/agents/asks/:id',need('system'),async(req,res)=>{try{res.json({ok:true,ask:await agentDecide(store,req.user,req.params.id,!!(req.body||{}).ok,{ip:req.ip,runJob:app.locals.jobs?(n,by)=>app.locals.jobs.run(n,by):null})})}catch(e){fail(res,e,e.message==='not_found'?404:400)}});
   app.post('/api/admin/agents/threshold',need('system'),(req,res)=>{try{res.json({ok:true,...thresholdAsk(store,req.user,req.body||{})})}catch(e){fail(res,e)}});
 
   // ---- the logs: management actions ("view"), sign-ins ("sensitive") ----

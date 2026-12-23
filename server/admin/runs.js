@@ -17,8 +17,8 @@ export const runAlerts=store=>({deploy:true,fail:true,done:false,...meta(store,'
 
 let PUSH=null, USERS=null, CANSYS=()=>false;
 export function runsSetup({push=null,users=null,canSystem=()=>false}={}){PUSH=push; USERS=users; CANSYS=canSystem}
-function alert(store,{title,body,tag}){if(!PUSH)return; try{const who=(USERS?USERS():store.users().map(u=>store.userById(u.id))).filter(u=>u&&CANSYS(u));
-  for(const u of who)PUSH(store,u.id,{title,body:String(body||'').slice(0,300),url:'/admin#runs',tag},{log:()=>{}}).catch(()=>{})}catch(e){}}
+export function alert(store,{title,body,tag,url='/admin#runs'}){if(!PUSH)return; try{const who=(USERS?USERS():store.users().map(u=>store.userById(u.id))).filter(u=>u&&CANSYS(u));
+  for(const u of who)PUSH(store,u.id,{title,body:String(body||'').slice(0,300),url,tag},{log:()=>{}}).catch(()=>{})}catch(e){}}
 
 let SEQ=0;
 export function runLog(store,e,{now=new Date()}={}){
