@@ -353,6 +353,9 @@ export function estTest(L,{minN=30,groups=EST_G}={}){
 // shortcut: plain Newton steps on the server's own thread (about a second per 40,000 rows); move to a worker if the rows
 // pass a few hundred thousand
 const clip=(v,a)=>Math.max(-a,Math.min(a,v)), TRAIN_V=6;
+// 23.12 (the owner's target: 80 of 100 right): the confidence's top level, counted apart from this day on. Written down
+// before any of these rows was seen, so do not move the day or the level after reading a result
+const FWD='2026-12-23', FWD_C=0.7;
 // the fit: Newton steps with the curvature at its bound (a quarter of X'X: exact where the chances are near a half, as
 // here), so X'X is built once and each step is one pass over the rows
 function logitFit(X,y,l2){const n=X.length, k=X[0].length, w=new Float64Array(k), A0=Array.from({length:k},()=>new Float64Array(k));
@@ -374,7 +377,7 @@ const sayV=(m,v)=>{let z=m.w[0]; for(let j=0;j<v.length;j++)z+=m.w[j+1]*(v[j]-m.
 export const dirSay=(m,x)=>!m||!m.w?null:sayV(m,m.f.map(k=>+(x||{})[k]||0));
 const CONF=[0.52,0.54,0.56,0.58,0.6,0.62,0.65,0.7], dayBack=(d,n)=>new Date(Date.parse(d)-n*864e5).toISOString().slice(0,10);
 const rate=(L,D)=>{if(!L.length)return {n:0}; const s=mst(L,D), se=s.t>0?s.m/s.t:0; return {n:s.n,hit:Math.round(s.m*100),lo:Math.round(Math.max(0,s.m-1.96*se)*100),hi:Math.round(Math.min(1,s.m+1.96*se)*100)}};
-export function dirTrain(rows,{H=[1,5,20],blocks=6,start=0.4,minFit=300,minF=20,minShow=30,edge=0.55,l2=5}={}){
+export function dirTrain(rows,{H=[1,5,20],blocks=6,start=0.4,minFit=300,minF=20,minShow=30,edge=0.55,l2=5,fwd=FWD}={}){
   const R0=(rows||[]).filter(r=>r&&/^\d{4}-\d\d-\d\d$/.test(r.d||'')&&r.x&&r.y).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0), out={rows:R0.length,h:{}};
   const cnt={}; for(const r of R0)for(const k in r.x)if(r.x[k])cnt[k]=(cnt[k]||0)+1; const f=Object.keys(cnt).filter(k=>cnt[k]>=minF).sort(), t0=Date.now(), R=R0.map(r=>{const v=new Float64Array(f.length); for(let j=0;j<f.length;j++)v[j]=+r.x[f[j]]||0; return {d:r.d,y:r.y,g:r.g||'',v}});
   for(const h of H){const L=R.filter(r=>r.y[h]!=null&&r.y[h]!==0), gap=Math.ceil(h*1.5)+1; if(L.length<minFit)continue;
@@ -393,6 +396,7 @@ export function dirTrain(rows,{H=[1,5,20],blocks=6,start=0.4,minFit=300,minF=20,
     if(!T.length)continue; const S=T.filter(t=>t.show), upAll=Math.round(T.filter(t=>t.rose).length/T.length*100), bar=Math.max(50,upAll,100-upAll), st=X=>rate(X.map(t=>t.ok),X.map(t=>t.d));
     const shown={...st(S),of:T.length,cover:Math.round(S.length/T.length*100),...(S.length?{up:Math.round(S.filter(t=>t.up).length/S.length*100)}:{}),...(C=>C.length?{cut:C.length,cutHit:st(C).hit}:{})(T.filter(t=>t.cut))};
     out.h[h]={n:L.length,from,to:T[T.length-1].d,all:st(T),shown,bar,pass:shown.n>=100&&shown.lo>bar,
+      fwd:{from:fwd,c:FWD_C*100,top:st(T.filter(t=>t.d>=fwd&&t.conf>=FWD_C)),shown:st(S.filter(t=>t.d>=fwd))},
       curve:CONF.map(c=>{const X=T.filter(t=>t.conf>=c); return {c:Math.round(c*100),...st(X)}}).filter(o=>o.n>=minShow),
       cal:[[0.5,0.55],[0.55,0.6],[0.6,0.65],[0.65,1.01]].map(([a,z])=>{const X=T.filter(t=>t.conf>=a&&t.conf<z); return {said:X.length?Math.round(X.reduce((s,t)=>s+t.conf,0)/X.length*100):null,was:st(X).hit,n:X.length}}).filter(o=>o.n>=minShow),
       m:(adj(L,L),learn(L))}}

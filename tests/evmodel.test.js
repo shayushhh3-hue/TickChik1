@@ -415,6 +415,9 @@ test('22.12 the trained direction model: finds a planted surprise on the later, 
   assert.ok(a.pass&&a.shown.hit>=58&&a.shown.lo>a.bar&&a.shown.n>=100, 'the planted surprise is found, beyond the bar: '+JSON.stringify(a.shown));
   assert.ok(a.from>='2021-08', 'the test starts after the first two fifths of the record: '+a.from);
   assert.ok(!A.h[20].pass, 'a label of noise passes nothing');
+  const F=dirTrain(mk(6000,0.5),{H:[1],fwd:'2023-06-01'}).h[1], c70=F.curve.find(o=>o.c===70);
+  assert.ok(F.fwd.from==='2023-06-01'&&F.fwd.c===70&&F.fwd.top.n>0&&F.fwd.top.n<c70.n&&F.fwd.top.hit>=58&&F.fwd.shown.n>0&&F.fwd.shown.n<F.shown.n, 'the calls from a set day on are counted apart: '+JSON.stringify(F.fwd));
+  assert.equal(a.fwd.top.n, 0, 'no rows after the real day yet: nothing counted');
   const up=dirSay(a.m,{q:2,has_q:1}), dn=dirSay(a.m,{q:-2,has_q:1}); assert.ok(up.up&&up.show&&!dn.up&&dn.show&&up.p>0.7, 'the fit calls a new event, with its confidence');
   assert.equal(dirSay(a.m,{q:0,has_q:1}).show, false, 'no surprise: no direction is shown');
   const N=dirTrain(mk(3000,0),{H:[1]}); assert.ok(!N.h[1].pass, 'noise: nothing passes');
