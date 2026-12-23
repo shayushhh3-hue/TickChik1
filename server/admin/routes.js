@@ -22,11 +22,12 @@ import {keysList,keyTest} from './keys.js';
 import {runsView} from './runs.js';
 import {SCHEDULE} from '../jobs.js';
 import {agentsView,agentSwitch,agentDecide,thresholdAsk} from '../agents.js';
+import {labView,labInquiry,labOpen,labGo,labExpose,labExtend,labBuild,labClose,labSwitch,labConfig,labHyp,labWork} from '../lab.js';
 import {bizSchema,ticketCreate,ticketsOfUser,ticketUserView,ticketUserReply,ticketStaff,ticketGet,ticketsList,supportStats,TOPIC_HE,roadmapSave,roadmapList,roadmapDelete,launchImpact,
   contentSave,contentStatus,contentList,contentFor,ledgerAdd,ledgerDelete,business,CAT_HE} from './biz.js';
 
 const ERR={not_found:'המשתמש לא נמצא.',owner:'אי אפשר לשנות את בעל המערכת.',self:'אי אפשר לשנות את עצמך.',owner_only:'רק בעל המערכת יכול לתת או לקחת את ההרשאה הזאת.',
-  permission_denied:'אין הרשאה.',no_code:'לסוכן הזה אין קוד פעיל. הוא יופעל רק בפקודה נפרדת.',decided:'הבקשה כבר הוכרעה.',off:'הסוכן כבוי. מדליקים אותו לפני שמאשרים או מבקשים פעולה שלו.',bad_value:'ערך לא תקין.',not_allowed:'הסוכן לא רשאי לבקש את הפעולה הזאת.',bad_status:'מצב לא מוכר.',bad_role:'תפקיד לא מוכר.'};
+  permission_denied:'אין הרשאה.',no_code:'לסוכן הזה אין קוד פעיל. הוא יופעל רק בפקודה נפרדת.',decided:'הבקשה כבר הוכרעה.',off:'הסוכן כבוי. מדליקים אותו לפני שמאשרים או מבקשים פעולה שלו.',bad_value:'ערך לא תקין.',short:'השאלה קצרה מדי.',why:'צריך נימוק של כמה מילים.',few:'אי אפשר לסגור את הסבב העצמאי לפני שהוגשו שני מזכרים.',needs_approval:'מזכר החלטה הופך לפקודת בנייה רק באישור בתור האישורים.',not_allowed:'הסוכן לא רשאי לבקש את הפעולה הזאת.',bad_status:'מצב לא מוכר.',bad_role:'תפקיד לא מוכר.'};
 const fail=(res,e,st=400)=>res.status(e.message==='permission_denied'?403:st).json({error:{code:e.message,message:ERR[e.message]||e.message}});
 
 // 1.12 (the security review): mayTouch/coOwner are the owner-only rules of /api/users (server/index.js); without them only an owner may act
@@ -93,6 +94,23 @@ export function adminRoutes(app,{store,pageFile,adminFile,setRole,mayTouch=(a)=>
   app.post('/api/admin/agents/switch',need('system'),(req,res)=>{try{res.json({ok:true,...agentSwitch(store,req.user,String((req.body||{}).id||''),!!(req.body||{}).on,req.ip)})}catch(e){fail(res,e)}});
   app.post('/api/admin/agents/asks/:id',need('system'),async(req,res)=>{try{res.json({ok:true,ask:await agentDecide(store,req.user,req.params.id,!!(req.body||{}).ok,{ip:req.ip,runJob:app.locals.jobs?(n,by)=>app.locals.jobs.run(n,by):null})})}catch(e){fail(res,e,e.message==='not_found'?404:400)}});
   app.post('/api/admin/agents/threshold',need('system'),(req,res)=>{try{res.json({ok:true,...thresholdAsk(store,req.user,req.body||{})})}catch(e){fail(res,e)}});
+
+  // ---- 23.12: the research lab (server/lab.js). Seeing it needs "view", acting in it "system"; the ceilings are the owner's.
+  // An approval or a rejection of its requests is the agents' own route above ----
+  {const run=f=>(req,res)=>{try{res.json({ok:true,...f(req)})}catch(e){const m=String(e.message); m.startsWith('gate:')?res.status(400).json({error:{code:'gate',message:'הטקסט נעצר בשער הציות: '+m.slice(5)}}):fail(res,e,m==='not_found'?404:400)}};
+    // the work itself is the scheduler's job "lab"; on a server without jobs it runs here, and the answer does not wait for it
+    const kick=req=>{const j=app.locals.jobs; if(j&&!app.locals.labAsk)return j.run('lab',req.user.name||req.user.email||'מנהל'); labWork(store,{log,ask:app.locals.labAsk}).catch(e=>log('lab: '+(e&&e.message||e))); return true};
+    app.get('/api/admin/lab',need('view'),(req,res)=>res.json(labView(store,req.user)));
+    app.get('/api/admin/lab/inq/:id',need('view'),(req,res)=>{try{res.json(labInquiry(store,req.params.id))}catch(e){fail(res,e,404)}});
+    app.post('/api/admin/lab/inq',need('system'),run(req=>labOpen(store,req.user,req.body||{})));
+    app.post('/api/admin/lab/inq/:id/go',need('system'),run(req=>{const r=labGo(store,req.user,req.params.id); kick(req); return r}));
+    app.post('/api/admin/lab/inq/:id/expose',need('system'),run(req=>{const r=labExpose(store,req.user,req.params.id,(req.body||{}).why); kick(req); return r}));
+    app.post('/api/admin/lab/inq/:id/extend',need('system'),run(req=>labExtend(store,req.user,req.params.id,req.body||{})));
+    app.post('/api/admin/lab/inq/:id/build',need('system'),run(req=>labBuild(store,req.user,req.params.id,(req.body||{}).why)));
+    app.post('/api/admin/lab/inq/:id/close',need('system'),run(req=>labClose(store,req.user,req.params.id,req.body||{})));
+    app.post('/api/admin/lab/switch',need('system'),run(req=>labSwitch(store,req.user,String((req.body||{}).id||''),!!(req.body||{}).on,req.ip)));
+    app.post('/api/admin/lab/config',need('system'),run(req=>labConfig(store,req.user,req.body||{})));
+    app.post('/api/admin/lab/hyp/:id',need('system'),run(req=>labHyp(store,req.user,req.params.id,req.body||{})))}
 
   // ---- the logs: management actions ("view"), sign-ins ("sensitive") ----
   app.get('/api/admin/audit',need('view'),(req,res)=>res.json({items:auditList(store,{limit:req.query.limit,before:req.query.before,target:req.query.target||null,action:req.query.action||null}),verify:auditVerify(store)}));

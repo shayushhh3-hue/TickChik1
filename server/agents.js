@@ -39,10 +39,13 @@ export const AGENTS=[
     plan:'בדיקות קבלה ל-10 המסכים הראשיים (נייד ומחשב, יום ולילה) ובקרת נתוני התיקים: דיבידנדים, עמלות, דוחות שלא נקראו. בודק ומדווח בלבד',srcs:'הדף עצמו בלי מסך, history של כל תיק, מונה ה-AI, בדיקת העקביות הלילית'},
   ...['community:קהילה פנימית','support:תמיכה ומשוב','content:תוכן ו-SEO','social:רשתות חברתיות','growth:צמיחה ופרסום','bizdev:BizDev','release:שחרור גרסאות לאתר ול-PWA']
     .map(s=>{const [id,name]=s.split(':'); return {id,name,role:'רשום וכבוי. יופעל רק בפקודה נפרדת',perms:[],asks:[],approve:'owner',budget:0}})];
-export const agentOf=id=>AGENTS.find(a=>a.id===id)||null;
+// 23.12 (the research lab, server/lab.js): a unit that is not one of the ten agents and stands above them. It adds itself here to
+// use the same switch, log, approvals and tickets; the register of ten and its screen do not list it
+export const EXTRA=[];
+export const agentOf=id=>AGENTS.find(a=>a.id===id)||EXTRA.find(a=>a.id===id)||null;
 
 const READY=new WeakSet();
-function ready(store){if(READY.has(store))return; opsSchema(store);
+export function ready(store){if(READY.has(store))return; opsSchema(store);
   store.db.exec(`create table if not exists agent_asks(id integer primary key autoincrement, at text not null, agent text not null, kind text not null, what text not null,
     why text, src text, payload text, status text not null default 'pending', by text, decided_at text, result text)`);
   const S=st(store); if(!S.since){S.since=new Date().toISOString(); save(store,S)} READY.add(store)}
@@ -62,18 +65,18 @@ export function agentLog(store,id,what,{src='',cost=0,result='',...more}={}){
 
 // ---- the compliance and privacy gate: what an agent prepared for publishing or sending is read before it may wait for approval ----
 const PROMISE=/תשואה\s+(?:מובטחת|בטוחה|ודאית)|רווח\s+(?:מובטח|בטוח|ודאי)|(?:בלי|ללא|אפס)\s+סיכון|guaranteed\s+(?:returns?|profit)|risk[- ]free/i;
-export function gate(store,text){const t=String(text||''), low=t.toLowerCase(), why=[];
+export function gate(store,text,{names=true}={}){const t=String(text||''), low=t.toLowerCase(), why=[];
   if(dropAdvice(t).dropped)why.push('המלצת השקעה או תחזית מחיר');
   if(PROMISE.test(t))why.push('הבטחת תשואה');
   // shortcut: a person is known here by their e-mail or their name only; a holding or a sum of theirs is not recognised. Upgrade when an agent writes about people
-  if(store.users().some(u=>(u.email&&low.includes(String(u.email).toLowerCase()))||(u.role!=='owner'&&String(u.name||'').trim().length>=3&&t.includes(String(u.name).trim()))))why.push('מידע פרטי של משתמש');
+  if(store.users().some(u=>(u.email&&low.includes(String(u.email).toLowerCase()))||(names&&u.role!=='owner'&&String(u.name||'').trim().length>=3&&t.includes(String(u.name).trim()))))why.push('מידע פרטי של משתמש');
   return {ok:!why.length,why}}
 
 // ---- the approvals: what each kind of action does once a person approved it ----
 export const TH={maxAgeH:48,minHit:45,minCover:2};
 export const TH_HE={maxAgeH:'כמה שעות מותר למדידה לעמוד בלי עדכון',minHit:'דיוק כיוון מינימלי, מכל 100 (5 ימים, מ-100 קריאות)',minCover:'כיסוי מינימלי במודל המאומן, מכל 100 אירועים'};
 const thOf=S=>({...TH,...(slot(S,'news').th||{})});
-const EXEC={
+export const EXEC={
   'mail.owner':async(store,p,{send=sendMailR}={})=>{const r=await send({subject:p.subject,text:p.text,html:`<div dir="rtl">${esc(p.text).replace(/\n/g,'<br>')}</div>`}); if(!r||!r.ok)throw new Error('המייל לא נשלח'+(r&&r.reason?': '+r.reason:'')); return 'המייל נשלח לבעל האתר'},
   // an approved run: one pass for the agent's next run, which goes through the scheduler like any job (its lane, its time limit, the runs' log)
   run:async(store,p,{runJob,by='אישור'}={})=>{const a=agentOf(p.agent), S=st(store); slot(S,a.id).go=true; save(store,S);
@@ -103,7 +106,7 @@ export function thresholdAsk(store,user,{key,value,why=''}){ready(store); const 
   return agentAsk(store,'news',{kind:'news.threshold',what:`שינוי סף: ${TH_HE[key]}, מ-${thOf(st(store))[key]} ל-${v}`,why:String(why||'').slice(0,200)||'בקשה ממרכז הניהול',src:'סף: '+key,payload:{key,value:v}})}
 
 // ---- the tickets: this agent's open incidents made equal to what it found now ----
-function tickets(store,id,found,{now=new Date(),keep=()=>false}={}){
+export function tickets(store,id,found,{now=new Date(),keep=()=>false}={}){
   const iso=now.toISOString(), pre=`agent:${id}:`, db=store.db, open=db.prepare("select * from incidents where kind='agent' and substr(key,1,?)=? and status in ('open','ack')").all(pre.length,pre), opened=[], closed=[];
   for(const f of found){const k=pre+f.key, o=open.find(x=>x.key===k);
     if(o){if(o.note!==f.note||o.sev!==f.sev)db.prepare('update incidents set sev=?, note=?, src=?, link=?, updated_at=? where id=?').run(f.sev,f.note,f.src||'',f.link||'#agents',iso,o.id); continue}
