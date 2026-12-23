@@ -2216,6 +2216,11 @@ html body .pstep .pc-un{min-height:44px!important;min-width:44px;padding:0 6px;b
 .pstep .pc-sync{color:var(--ink)}
 /* 29.11: the news model's record, in the home's look */
 .nx-rec{display:inline-block;font-size:12.5px;color:var(--ink2);margin-inline-start:6px;line-height:1.4}
+/* 23.12 (the partner's command): the scoreboard at the head of the news: the main figure open, the rest folded; not over the map */
+#nsSec{margin:0 0 16px}
+#nsSec .ns-all>summary{min-height:48px;display:flex;align-items:center;font-size:15px;font-weight:600;cursor:pointer;color:var(--accent-ink)}
+html body section.nxsec.map-on #nsSec{display:none!important}
+.ix-why{margin:6px 0 0;font-size:13px;line-height:1.5;color:var(--ink2)}
 #nsSec .ns-hero{background:var(--accent-soft);border-radius:8px;padding:16px;margin:0 0 12px}
 #nsSec .ns-say{margin:0 0 6px;font-size:17px;font-weight:600;color:var(--ink);line-height:1.4}
 #nsSec .ns-bar{position:relative;height:12px;border-radius:6px;background:var(--surface);margin:8px 0 22px;overflow:visible}
@@ -3942,6 +3947,9 @@ body:is(.bento-on,.home-clean)[data-page="overview"] .b-soon{grid-column:1/-1;di
 body.bento-on[data-page="overview"] .worth .wleg2 i.me{background:#FFFFFF}
 body:is(.bento-on,.home-clean)[data-page="overview"] .b-chk{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;background:#FFF4DB;border-color:#F3D9A4;color:#4A2E00;cursor:default}
 body:is(.bento-on,.home-clean)[data-page="overview"] .b-chk.ok{background:var(--ok-bg);border-color:transparent;color:var(--ok-ink)}
+/* 23.12 (the partner's command, the minute test): the "today" tile is a quiet one: the tile's own white, not the check's amber */
+body:is(.bento-on,.home-clean)[data-page="overview"] .b-chk.b-day,html[data-theme="dark"] body:is(.bento-on,.home-clean)[data-page="overview"] .b-chk.b-day{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.b-day .bc-ic,.b-day .bc-go{background:var(--accent-soft);color:var(--accent-ink)}
 .bc-ic{flex:none;width:40px;height:40px;border-radius:12px;background:#FFFFFF;display:grid;place-items:center} .bc-ic svg{width:20px;height:20px}
 .bc-t{flex:1;min-width:0;margin:0;font-size:14.5px;line-height:1.45} .bc-m{font-size:13px;opacity:.85;white-space:nowrap}
 .bc-go{flex:none;width:44px;height:44px;border-radius:12px;border:0;background:#FFFFFF;color:inherit;display:grid;place-items:center;cursor:pointer} .bc-go svg{width:18px;height:18px}
@@ -4365,7 +4373,7 @@ body.hidenum .ovsl .os-ils,body.hidenum .ovsl .hp-m{filter:blur(7px);user-select
   /* symmetry on the home: every card on the same edges, the same padding (16) and the same gap (16) */
   html body.home-clean[data-page="overview"] [data-pane="overview"] .hold{margin-inline:0!important;padding-inline:0!important}
   html body.home-clean[data-page="overview"] #holdSec .panel.scroll{margin-inline:0!important;padding:4px 16px!important}
-  html body.home-clean[data-page="overview"] .insight.insight,html body.home-clean[data-page="overview"] #bSoon.bt.bt,html body.home-clean[data-page="overview"] #bChk.bt.bt,html body.home-clean[data-page="overview"] #obNext#obNext{padding:16px!important;margin:0 0 16px!important;width:100%!important;box-sizing:border-box!important}
+  html body.home-clean[data-page="overview"] .insight.insight,html body.home-clean[data-page="overview"] #bSoon.bt.bt,html body.home-clean[data-page="overview"] #bChk.bt.bt,html body.home-clean[data-page="overview"] #bToday.bt.bt,html body.home-clean[data-page="overview"] #obNext#obNext{padding:16px!important;margin:0 0 16px!important;width:100%!important;box-sizing:border-box!important}
   html body.home-clean[data-page="overview"] #wChart#wChart{padding:16px 16px 0!important}
   html body.home-clean[data-page="overview"] #wchH#wchH{padding:8px 16px 16px!important}
   html body.home-clean[data-page="overview"] .worth .wtop{padding:6px 16px 2px!important}   /* its title level with the other cards' */
@@ -6233,7 +6241,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
     <section class="panel welcome" id="welcome" aria-labelledby="hWelcome">
       <h2 id="hWelcome">התיק שלך. עכשיו גם ברור לך מה קורה בו.</h2>
       <p class="lead">לא צריך להיות מומחה בשוק ההון כדי להבין את ההשקעות שלך.</p>
-      <p>בית ההשקעות מראה לך מה יש לך. תיק צ׳יק מראה מה זה אומר: כמה התיק שווה, מה הזיז אותו, והאם הוא עומד בכללים שקבעת לעצמך.</p>
+      <p>בית ההשקעות מראה לך מה יש לך. תיק צ׳יק מראה מה זה אומר: מה כל אירוע אומר לתיק שלך, כמה הוא יכול לזוז, ומה חושבים משקיעים כמוך, עם רישום גלוי של מי צדק.</p>
       <!-- 16.12 (the court, T-12): the buttons before the steps, so a new person sees them on a phone's first screen -->
       <div class="row2" style="justify-content:flex-start"><button class="btn pri" type="button" data-uxgo="up">הוסף תיק עכשיו</button><button class="btn" type="button" data-uxgo="type">להוסיף ידנית</button><button class="btn" type="button" data-uxgo="tour">סיור של דקה באתר</button></div>
       <p>ארבעה שלבים, כעשר דקות:</p>
@@ -6248,7 +6256,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
       <button type="button" class="insight" id="insightBar" hidden><span class="av chiko in-av" aria-hidden="true"></span><span class="in-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6" fill="currentColor" fill-opacity=".22" stroke="none"/><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.1.9 1.8V16h5.2v-.3c0-.7.3-1.3.9-1.8A6 6 0 0 0 12 3z"/></svg></span><span class="in-t"><b>מה קרה היום</b><span id="insightSub"></span><span class="in-why" aria-hidden="true">למה?</span></span><span class="in-go" aria-hidden="true">‹</span></button>
       <!-- 11.11 (the owner's choice, "לוח פסיפס"): on a phone the tiles under the violet value card: what is coming and the
            one thing to check (the day, the week and the profit are in the card; the split is "פיזור", in the card too) -->
-      <div class="bento" id="bento" hidden><button type="button" class="bt b-soon" id="bSoon" data-tab="calendar"></button><div class="bt b-chk" id="bChk" hidden></div></div>
+      <div class="bento" id="bento" hidden><div class="bt b-chk b-day" id="bToday" hidden></div><button type="button" class="bt b-soon" id="bSoon" data-tab="calendar"></button><div class="bt b-chk" id="bChk" hidden></div></div>
       <!-- 10.11 (the owner): the holdings right under the chart, before the quick actions and the stocks/funds tiles -->
       <section aria-labelledby="hHold" id="holdSec" class="hold lite top">
       <div class="row"><h2 id="hHold">ההחזקות שלי</h2><button type="button" class="lnk hold-all" id="holdAll" aria-expanded="false">הצג הכל ‹</button><div class="hsub"><span class="sub" id="holdSub"></span><div class="chips hkind" role="group" aria-label="מה להציג"><button type="button" class="chip" data-hv="all" aria-pressed="true">הכל</button><button type="button" class="chip" data-hv="stock" aria-pressed="false">מניות</button><button type="button" class="chip" data-hv="fund" aria-pressed="false">קרנות</button></div><div class="chips hkind hccy" role="group" aria-label="מטבע התצוגה"><button type="button" class="chip" data-hc="ils" aria-pressed="true" title="שווי, שינוי יומי, עלות ורווח בשקלים">₪</button><button type="button" class="chip" data-hc="usd" aria-pressed="false" title="בדולרים: הרווח מול העלות בלי שינוי השער">$</button></div><button class="btn sm" type="button" id="holdCols" aria-pressed="false">עוד פרטים</button></div></div>
@@ -6796,7 +6804,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
   <div class="pane" data-pane="news" hidden>
     <section aria-labelledby="hNewsT" class="nxsec">
       <!-- 10.11 (the owner): the screen's head is the impact's: the mark, "ההשפעה על התיק", "הדופק של תיק ההשקעות שלך", over
-           both tabs (7.12: how right the guesses of direction were is in the scoreboard at the foot, #nsSec) -->
+           both tabs (7.12: how right the guesses of direction were is in the scoreboard, #nsSec; 23.12: under the tabs) -->
       <div class="ix-top-head tc-band"><svg class="band-art" viewBox="0 0 360 100" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false"><path d="M146 20h8M150 16v8" stroke="var(--mint)" stroke-width="2.5" stroke-linecap="round"/><circle cx="182" cy="12" r="2" fill="var(--mint)"/><g transform="translate(0 -5) rotate(-6 56 78)"><rect x="24" y="58" width="64" height="40" rx="5" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><rect x="31" y="64" width="30" height="6" rx="3" fill="var(--v1)"/><rect x="31" y="75" width="20" height="16" rx="2" fill="var(--accent-soft)"/><path d="M33 88l5-5 4 3 6-7" fill="none" stroke="var(--mint-ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="56" y="76" width="25" height="4" rx="2" fill="var(--line)"/><rect x="56" y="83" width="20" height="4" rx="2" fill="var(--line)"/><rect x="56" y="90" width="23" height="4" rx="2" fill="var(--line)"/></g><circle cx="124" cy="76" r="18" fill="var(--surface)" stroke="var(--v1)" stroke-width="3"/><ellipse cx="124" cy="76" rx="8" ry="18" fill="none" stroke="var(--v1)" stroke-width="2"/><path d="M106 76h36M109 67h30M109 85h30" fill="none" stroke="var(--v1)" stroke-width="2"/><path d="M146 58a14 14 0 0 1 8 10M150 49a24 24 0 0 1 13 19" fill="none" stroke="var(--mint)" stroke-width="3" stroke-linecap="round"/><path d="M180 50h40a6 6 0 0 1 6 6v6a6 6 0 0 1 -6 6h-26l-8 6v-6h-6a6 6 0 0 1 -6-6v-6a6 6 0 0 1 6-6Z" fill="var(--surface)" stroke="var(--v2)" stroke-width="2"/><rect x="182" y="55" width="30" height="3.5" rx="1.75" fill="var(--v2)"/><rect x="182" y="61" width="20" height="3.5" rx="1.75" fill="var(--line)"/><rect x="176" y="80" width="170" height="16" rx="8" fill="var(--v1)"/><path d="M188 92l4-6 4 6Z" fill="var(--mint)"/><rect x="200" y="86" width="22" height="4" rx="2" fill="var(--on-accent)"/><path d="M232 86l4 6 4-6Z" fill="var(--v2)"/><rect x="244" y="86" width="18" height="4" rx="2" fill="var(--on-accent)"/><path d="M272 92l4-6 4 6Z" fill="var(--mint)"/><rect x="284" y="86" width="24" height="4" rx="2" fill="var(--on-accent)"/><path d="M318 86l4 6 4-6Z" fill="var(--v2)"/><rect x="330" y="86" width="10" height="4" rx="2" fill="var(--on-accent)"/></svg><div class="ix-title"><span class="ix-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/><path d="M12 12l7-7M16 5h3v3"/></svg></span><div><h1 id="hNewsT">חדשות</h1><span>הדופק של תיק ההשקעות שלך</span></div></div><span class="sub" id="newsFresh"></span><button type="button" class="ib-set" id="nxSetB" data-anav="set:nwSetSec" aria-label="הגדרות החדשות"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>
       <!-- 2.12 (the owner: "בלי מלא גלילה"): the tabs first; the map is the third tab's panel (it was the top of the screen, 10.11) -->
       <div class="rt-tabs" role="tablist" aria-label="חדשות">
@@ -6804,6 +6812,12 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
         <button type="button" role="tab" id="rtTabNews" data-rt="news" aria-selected="false" aria-controls="rtNews" tabindex="-1">כל החדשות</button>
         <button type="button" role="tab" id="rtTabMap" data-rtmap="1" aria-selected="false" aria-controls="rtMap" tabindex="-1">מפת השפעה</button>
       </div>
+      <!-- 29.11 (the owner: "לוח ציונים פתוח"): the news model's record: how often a share moved the way it said.
+           23.12 (the partner's command: "לוח הציונים בראש מסך החדשות, לא קבור בתחתית"): over the news, the main figure open, the rest folded -->
+      <section aria-labelledby="hNs" id="nsSec" hidden>
+        <div class="row"><h2 id="hNs">לוח הציונים של המודל <small class="ns-tag">ציון מודל: על כל הידיעות יחד, לא ציון של אירוע</small></h2></div>
+        <div id="nsBody"></div>
+      </section>
 <details class="ix-mapd" id="ixMapD"><summary class="ix-ms"><span class="ix-msi" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/></svg></span><span class="ix-mst"><b>TikChik WORLD IMPACT</b><small>הגלובוס של מה שמשפיע על התיק שלך, והקשרים שלו לכל נכס</small></span><span class="ix-msc" aria-hidden="true"></span></summary><div id="rtMap" role="tabpanel" aria-labelledby="rtTabMap">
             <!-- 19.11 TikChik WORLD IMPACT: the globe of what moves the portfolio (server/impact.js cuts it to the viewer's own
                  portfolio; an admin can switch to the whole world). The network map below stays, as "רשת" -->
@@ -6955,11 +6969,6 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
         </details>
         </div>
       </div>
-    </section>
-    <!-- 29.11 (the owner: "לוח ציונים פתוח"): the news model's record: how often a share moved the way it said -->
-    <section aria-labelledby="hNs" id="nsSec" hidden>
-      <div class="row"><h2 id="hNs">לוח הציונים של המודל <small class="ns-tag">ציון מודל: על כל הידיעות יחד, לא ציון של אירוע</small></h2></div>
-      <div id="nsBody"></div>
     </section>
   </div>
   <div class="pane" data-pane="compare" hidden>
@@ -10164,7 +10173,7 @@ function renderFees(){
 }
 function renderRisk(m){
   if(!PX||!PX.px)return;
-  const st={}; for(const p of m.pos){const ser=((PX.px[p.sym]||[]).filter(x=>x!=null)).concat([p.ccy==='USD'||PX.ccy&&PX.ccy[p.sym]==='ILS'?p.px:p.px]); if(ser.length<4)continue;
+  const st={}; for(const p of m.pos){const ser=pxSer(p.sym,p.ccy==='USD'?0:p.px).concat([p.px]); if(ser.length<4)continue;
     const r=[]; for(let i=1;i<ser.length;i++)r.push(ser[i]/ser[i-1]-1);
     const mean=r.reduce((a,b)=>a+b,0)/r.length, vol=Math.sqrt(r.reduce((a,b)=>a+(b-mean)**2,0)/(r.length-1));
     let peak=ser[0],dd=0; for(const x of ser){if(x>peak)peak=x; dd=Math.max(dd,1-x/peak)}
@@ -10610,7 +10619,7 @@ function renderComove(m){
   const tg=(CM.pairs||[]).filter(has), op=(CM.opposite||[]).filter(has);
   // month-to-month pairs, computed here from the month-end prices so they follow the portfolio
   const mon=[]; let monN=0;
-  if(PX&&PX.px){const rs={}; for(const p of m.pos){const ser=(PX.px[p.sym]||[]).filter(x=>x!=null).concat([p.px]); if(ser.length<4)continue; const r=[]; for(let i=1;i<ser.length;i++)r.push(ser[i]/ser[i-1]-1); rs[p.sym]=r}
+  if(PX&&PX.px){const rs={}; for(const p of m.pos){const ser=pxSer(p.sym,p.ccy==='USD'?0:p.px).concat([p.px]); if(ser.length<4)continue; const r=[]; for(let i=1;i<ser.length;i++)r.push(ser[i]/ser[i-1]-1); rs[p.sym]=r}
     const ks=Object.keys(rs).sort();
     for(let i=0;i<ks.length;i++)for(let j=i+1;j<ks.length;j++){const n=Math.min(rs[ks[i]].length,rs[ks[j]].length); if(n<7)continue; monN++;
       const ra=rs[ks[i]].slice(-n),rb=rs[ks[j]].slice(-n),ma=ra.reduce((t,x)=>t+x,0)/n,mb=rb.reduce((t,x)=>t+x,0)/n; let c=0,va=0,vb=0,sameN=0;
@@ -10813,17 +10822,29 @@ function homeArrange(){const ph=PHONE.matches, cl=ph&&homeStyle()==='clean', as=
   const so=$('bSoon');
   try{kOkSync()}catch(e){}
   if(cl){{const wc=$('wChart'), wh=$('wchH'); if(wc&&wh&&wc.nextElementSibling!==wh)wc.after(wh)} if(as&&wt&&as.parentElement!==wt)wt.append(as); {const sw=$('ovSwW')||w; if(ot&&sw&&ot.nextElementSibling!==sw)sw.before(ot)}   // 17.11 (the owner's Figma): the views right under the header, over the value
-    if(so&&ib&&so.previousElementSibling!==ib)ib.after(so);   // 22.11 fix: the 17.11 comment above was written in the middle of the line and swallowed this statement, so the coming two weeks stayed under the holdings
+    if(so&&ib&&so.previousElementSibling!==ib)ib.after(so); {const bd=$('bToday'); if(bd&&so&&bd.nextElementSibling!==so)so.before(bd)}   // 22.11 fix: the 17.11 comment above was written in the middle of the line and swallowed this statement, so the coming two weeks stayed under the holdings
     {const kc=$('kComp'); if(kc){kc.hidden=false; if(kr&&kc.nextElementSibling!==kr)kc.after(kr)}}   // 7.12: in the value's card, behind "ממה מורכב השווי"
     if(bx&&hs&&bx.previousElementSibling!==hs)hs.after(bx); return}
   {const kc=$('kComp'); if(kc)kc.hidden=true}
-  if(so&&bx&&so.parentElement!==bx)bx.prepend(so);
+  if(so&&bx&&so.parentElement!==bx)bx.prepend(so); {const bd=$('bToday'); if(bd&&bx&&bx.firstElementChild!==bd)bx.prepend(bd)}
   if(ot&&mt&&ot.previousElementSibling!==mt)mt.after(ot); if(as&&ot&&as.parentElement!==ot)ot.prepend(as);
   if(kr&&qa&&(kr.parentElement===w||kr.parentElement===hs)){if(ph)qa.before(kr); else qa.after(kr)}
   if(bx&&hs&&bx.nextElementSibling!==hs)hs.before(bx)}
+// 23.12 (the partner's command, "מבחן הדקה": the value and when it was updated, what happened today that touches the person,
+// and what people like them think, all within a minute). Under the value on the phone's home: today's first event on the
+// portfolio (the alerts' own order) and what the community holds on the same securities (GET community/morning, the
+// community's morning card's figures, asked at most once in ten minutes). Nothing to say, no tile
+var CMU_AM=null, CMU_AM_AT=0;
+function bToday(){const el=$('bToday'); if(!el)return; if(!PHONE.matches){el.hidden=true; return}
+  let E=[]; try{const day=ilDay(); E=ixItems().filter(a=>a.kind!=='mkt'&&ilDay(a.up||a.at)===day).sort(plSort)}catch(e){}
+  if(!LOCAL&&window.__tc&&Date.now()-CMU_AM_AT>6e5){CMU_AM_AT=Date.now(); cmuApi('GET','morning').then(j=>{CMU_AM=j; try{bToday()}catch(e){}}).catch(()=>{})}
+  const c=CMU_AM||{}, cm=[c.open?(c.open===1?'תזה פתוחה אחת':c.open+' תזות פתוחות')+' על ניירות שלך':'',c.closed?(c.closed===1?'אחת נסגרה':c.closed+' נסגרו')+' עם תוצאה מאתמול':''].filter(Boolean).join(' · ');
+  const L=[E.length?`<b>היום בחדשות:</b> ${esc(E[0].title)}${E.length>1?` <span class="bc-m">ועוד ${E.length-1}</span>`:''}`:'',cm?`<b>בקהילה:</b> ${cm}`:''].filter(Boolean);
+  el.hidden=!L.length; if(!L.length)return; const tab=E.length?'news':'community';
+  setH(el,`<span class="bc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><p class="bc-t">${L.join('<br>')}</p><button type="button" class="bc-go" data-tab="${tab}" aria-label="${tab==='news'?'לחדשות שנוגעות לתיק':'לקהילה'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>`)}
 function renderBento(m,A){
   const box=$('bento'); if(!box)return; BENTO={m,A}; homeSetSync(); try{homeArrange()}catch(e){}
-  const on=PHONE.matches&&!noPf()&&!!(m&&m.pos&&m.pos.length), clean=homeStyle()==='clean'; box.hidden=!on; {const so=$('bSoon'); if(so)so.hidden=!on}
+  const on=PHONE.matches&&!noPf()&&!!(m&&m.pos&&m.pos.length), clean=homeStyle()==='clean'; box.hidden=!on; {const so=$('bSoon'); if(so)so.hidden=!on} {const bd=$('bToday'); if(bd&&!on)bd.hidden=true}
   document.body.classList.toggle('bento-on',on&&!clean); document.body.classList.toggle('home-clean',on&&clean);
   {const ib=$('insightBar'); if(ib)ib.hidden=true}   // 1.12 (the owner: "מה קרה היום צ'יקו בדף הבית תסיר לגמרי"): never on the home
   if(!on)return;
@@ -10834,6 +10855,7 @@ function renderBento(m,A){
   let dv=null; try{if(RS&&RS.companies){const g=m.pos.reduce((t,p)=>{const y=(RS.companies[p.sym]||{}).dy; return t+(y>0?p.val*y/100:0)},0); if(g>0)dv=g}}catch(e){}
   $('bSoon').hidden=!ev.length;   // 7.12: nothing coming, no tile (the dividends' year is in the plan, as on the wide screen)
   setH($('bSoon'),`<span class="bt-k">בשבועיים הקרובים</span>${ev.length?ev.map(({d,e})=>`<span class="bs-e"><b>${esc(dayW(d))}</b><span>${esc(e.t)}${e.sym?' <bdi>'+esc(lab(e.sym))+'</bdi>':''}</span></span>`).join(''):'<span class="bs-e"><span>אין דוחות, דיבידנדים או חגים בניירות שלך</span></span>'}${nE>2?`<span class="bs-m">ועוד ${nE-2}</span>`:''}${dv?`<span class="bs-dv">כ-<b class="n">${ils(dv)}</b> בשנה מדיבידנדים</span>`:''}`);
+  try{bToday()}catch(e){console.error(e)}
   // the one thing to check: the first finding by the person's rules (the same as the control's count), or that there is none
   const N=ruleOpen(A), ck=$('bChk');
   const ic=p=>`<span class="bc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${p}</svg></span>`;
@@ -13682,6 +13704,10 @@ const monthRows=(S,months)=>months.filter(m=>S[m]).map(m=>({ym:m,...resultOf(S,[
 // 1.12 (the check of a partner's October against his broker): the month-end closes of Tel Aviv come from Yahoo in agorot
 // and the page's prices are in shekels, so a fund's October looked a hundred times bigger (-₪40,588 for a -2.1% month).
 // A close about a hundred times today's price is agorot: a fund never moves a hundredfold in the months kept here
+// 23.12 (the partner's command, "אמון לפני פיצ׳רים": "נפילה −99% בקרנות ישראליות"): the risk figures put today's price (shekels)
+// at the end of the same month-end closes (agorot), so a Tel Aviv fund "fell 99%" and was the most volatile holding. The
+// closes in the units of today's price, by pxAt's own rule; a dollar security is left as it is (now = 0)
+function pxSer(sym,now){return ((PX&&PX.px&&PX.px[sym])||[]).filter(x=>x!=null).map(v=>now>0&&v/now>30?v/100:v)}
 function pxAt(sym,ym){ if(ym===ymNow())return (Q.prices||{})[sym]??null; if(!PX||!PX.months)return null; const i=PX.months.indexOf(ym); let v=i<0?null:((PX.px[sym]||[])[i]??null); const now=+((Q&&Q.prices)||{})[sym]; if(v!=null&&now>0&&v/now>30)v=v/100; return v }
 // What each holding added in shekels between the month-end before `f` and the end of `l`. Month by month: the quantity
 // held at the start of the month (today's quantity minus every documented trade since) times the price move, plus each
@@ -17449,7 +17475,7 @@ function plMktH(a){const k=a.mk||{}, m=(()=>{try{return mAllNow()}catch(e){retur
 function plCard(a,o={}){
   const un=plUnread(a), sv=!!(plSt()[a.k]||{}).s, isNew=un&&(a.ver||1)===1, isUpd=un&&(a.ver||1)>1, M=plMeasured(a), lead=(a.arts||[])[0];
   const holds=(a.holds||[]).map(h=>`<${SECKEY.test(h.sym)?'button type="button"':'span'} class="nw-e held"${SECKEY.test(h.sym)?` data-gosec="${esc(h.sym)}"`:''}>${logoHtml(h.sym,'xs')}<b>${esc(h.sym)}</b>${h.w!=null?` <span class="n">${pct(h.w,1)}</span>`:''}<span class="how">${h.link==='direct'?'ישיר':'עקיף · '+(NX_HOW[h.how]||'')}</span></${SECKEY.test(h.sym)?'button':'span'}>`).join('');
-  const nsR=a.kind==='mkt'?null:nsRec(a.type), dirTxt=a.kind==='mkt'?'':a.dir0&&nsShut()!=null?`<p class="pl-p"><b>כיוון לא ברור.</b> ${nsWhy()}${nsSizeT(a)?` <b>טווח תזוזה וסיכון:</b> ${nsSizeT(a)}.`:''}</p>`:nsDir(a.type,a.dir)==='unclear'&&nsR&&nsR.weak?`<p class="pl-p"><b>כיוון לא ברור.</b> בידיעות מסוג זה המודל צדק רק ב-${nsR.v}% מ-${nsR.n} קריאות (לוח הציונים בתחתית החדשות).${nsSizeT(a)?` <b>טווח תזוזה וסיכון:</b> ${nsSizeT(a)}.`:''}</p>`:a.dir&&a.dir!=='unclear'?`<p class="pl-p"><b>כיוון אפשרי:</b> ${esc(NX_DIR[a.dir]||'')} <span class="nm">(השערה מהקריאה, לא השפעה שנמדדה${nsR?`; בסוג הזה המודל צדק ב-${nsR.v}% מ-${nsR.n} קריאות`:''})</span></p>`:`<p class="pl-p"><b>כיוון ההשפעה:</b> עוד לא ברור מהמידע שיש.</p>`;
+  const nsR=a.kind==='mkt'?null:nsRec(a.type), dirTxt=a.kind==='mkt'?'':a.dir0&&nsShut()!=null?`<p class="pl-p"><b>כיוון לא ברור.</b> ${nsWhy()}${nsSizeT(a)?` <b>טווח תזוזה וסיכון:</b> ${nsSizeT(a)}.`:''}</p>`:nsDir(a.type,a.dir)==='unclear'&&nsR&&nsR.weak?`<p class="pl-p"><b>כיוון לא ברור.</b> בידיעות מסוג זה המודל צדק רק ב-${nsR.v}% מ-${nsR.n} קריאות (לוח הציונים בראש החדשות).${nsSizeT(a)?` <b>טווח תזוזה וסיכון:</b> ${nsSizeT(a)}.`:''}</p>`:a.dir&&a.dir!=='unclear'?`<p class="pl-p"><b>כיוון אפשרי:</b> ${esc(NX_DIR[a.dir]||'')} <span class="nm">(השערה מהקריאה, לא השפעה שנמדדה${nsR?`; בסוג הזה המודל צדק ב-${nsR.v}% מ-${nsR.n} קריאות`:''})</span></p>`:`<p class="pl-p"><b>כיוון לא ברור.</b> מהמידע שיש עוד אי אפשר לומר.${nsSizeT(a)?` <b>טווח תזוזה וסיכון:</b> ${nsSizeT(a)}.`:''}</p>`;
   const msH=M.length?`<p class="pl-p"><b>נמדד מאז הפרסום:</b> ${M.map(z=>`${esc(z.h.sym)} <span class="n ${z.m.pct>=0?'up':'down'}">${spct(z.m.pct,1)}</span>${z.h.w!=null?` <span class="nm">(≈${spct(z.m.pct*z.h.w/100,2)} מהתיק)</span>`:''}`).join(' · ')} <span class="nm">נתון מהמחירים השמורים; הוא לא מוכיח שהאירוע הוא הסיבה.</span></p>`:a.kind!=='mkt'?`<p class="pl-p nm">השפעה בפועל על המחיר עוד לא נמדדה.</p>`:'';
   const meas=`<div class="pl-ms"><span class="pl-m" title="עד כמה האירוע משמעותי בפני עצמו"><i>חשיבות האירוע</i><b>${PL_IMP[a.imp]||'—'}</b></span><span class="pl-m" title="${esc(a.relWhy||'')}"><i>רלוונטיות לתיק</i><b>${PL_REL[a.rel]||'—'}</b></span><span class="pl-m c-${a.conf}" title="${esc(a.confWhy||'')}"><i>ביטחון בהסבר</i><b>${PL_CONF[a.conf]||'—'}</b></span></div>`;
   const srcs=(a.arts||[]).map(s=>`<li><span class="srcref"><bdi>${esc(s.pub||'מקור')}</bdi></span> · ${s.at?`${dmy(s.at)} ${hm(s.at)}`:''} · ${esc(NX_KIND[s.kind]||'ידיעה')}${s.rules?' · קריאה אוטומטית':''}<div class="nm"><bdi>${esc(s.title)}</bdi></div></li>`).join('');
@@ -18532,6 +18558,16 @@ const CMP_ROWS=[
   ['w','בתיק שלי',f=>f.w||null,v=>pct(v,1),'none','שלי','חלק מהתיק היום'],
 ];
 const CMP_FUND_ROWS=new Set(['ftype','fcls','fexpS','fexpC','ftrack']);
+// 23.12 (the partner's command, "אמון לפני פיצ׳רים": "השוואה שמסכמת ״חזק ב״ מנתון חסר"): first and last in a row only when every
+// compared security has the row's figure and, for the three figures made from the closes, only when all of them cover the
+// whole period. A missing figure is said as missing and nobody is crowned from it. (22.12, U-29: compared as shown: a
+// difference the rounding hides is a tie, and a first or last place shared by two is nobody's)
+function cmpRank(F,rows){const best={}, worst={};
+  for(const [id,,get,fmt,dir] of rows){if(dir==='none')continue; const vals=F.map(f=>{const v=get(f); return typeof v==='number'&&isFinite(v)?v:null});
+    if(vals.length<2||vals.some(v=>v==null)||(['perf','dd','vol'].includes(id)&&F.some(f=>f.perf&&f.perf.short)))continue;
+    const mx=Math.max(...vals), mn=Math.min(...vals), sh=v=>{try{return String(fmt(v,F[vals.indexOf(v)]))}catch(e){return String(v)}}, one=v=>vals.filter(x=>sh(x)===sh(v)).length===1;
+    if(mx===mn||sh(mx)===sh(mn))continue; const b=dir==='hi'?mx:mn, w=dir==='hi'?mn:mx; if(one(b))best[id]=vals.indexOf(b); if(one(w))worst[id]=vals.indexOf(w)}
+  return {best,worst}}
 // 7.12 (the owner: "השוואה ודירוג ... נראה ממש מיושן ולא נגיש ... יש מלא לשוניות שם"): three cards in the order read. What
 // is compared: the chosen as tiles, the field, and the portfolio's securities as one row of "+" buttons (they were ten pills
 // like the tabs). What each is strong and weak in. The figures, with the period as one segmented control over them (it was
@@ -18551,12 +18587,7 @@ function cmpH(){
   const rows=CMP_ROWS.filter(r=>{const id=r[0]; if(CMP_FUND_ROWS.has(id))return ilf; if(funds.length===F.length&&['pe','fpe','revg','epsg','gm','om','pm','roe','de','cr','fcfm','rating','up','next','rep'].includes(id))return false;
     if(funds.length===F.length&&['chg52','cap','beta','dy'].includes(id)&&none(r))return false; return true});
   const groups=[]; for(const r of rows){const g=r[5]; let G=groups[groups.length-1]; if(!G||G.g!==g){G={g,R:[]}; groups.push(G)} G.R.push(r)}
-  // "more" and "less" per row, among those that have the figure; a lone figure is not a comparison
-  const best={}, worst={}; for(const [id,,get,,dir] of rows){if(dir==='none')continue; const vals=F.map(f=>{const v=get(f); return typeof v==='number'&&isFinite(v)?v:null}); const have=vals.filter(v=>v!=null); if(have.length<2)continue; const mx=Math.max(...have), mn=Math.min(...have); if(mx===mn)continue;
-    // 22.12 (round 2, U-29, FIN2-11): compared as shown: a difference the rounding hides (SPY and VOO) is a tie, and a first or last place
-    // shared by two is nobody's
-    const fmt=rows.find(r=>r[0]===id)[3], sh=v=>{try{return String(fmt(v,F[vals.indexOf(v)]))}catch(e){return String(v)}}, one=v=>vals.filter(x=>x!=null&&sh(x)===sh(v)).length===1;
-    if(sh(mx)===sh(mn))continue; const b=dir==='hi'?mx:mn, w=dir==='hi'?mn:mx; if(one(b))best[id]=vals.indexOf(b); if(one(w))worst[id]=vals.indexOf(w)}
+  const {best,worst}=cmpRank(F,rows);
   const cell=(r,f,i)=>{const [id,,get,fmt,dir]=r; const v=get(f); const has=v!=null&&!(typeof v==='number'&&!isFinite(v)); return `<td class="n${best[id]===i?' best':worst[id]===i?' worst':''}">${has?fmt(v,f):'<span class="nm">'+(id==='vol'&&f.perf&&f.perf.volFew?'אין מספיק נתונים':'אין נתון')+'</span>'+((d=>d?`<small class="nm">נבדק ${dmy(d)}</small>`:'')(CMP_FUND_ROWS.has(id)?f.fday:id==='perf'||id==='vol'?null:f.at))}${id==='perf'&&f.perf&&f.perf.short?`<small class="nm">מ-${dmy(f.perf.since)}</small>`:''}</td>`};
   // the security's symbol first in the cell (its logo shows above it), the name and the price under it
   const table=`<table class="cmp-t n${F.length}"><caption class="vh">${F.map(f=>sy(f.k)).join(', ')}: אותם מספרים זה מול זה</caption><thead><tr><th scope="col"><span class="vh">מדד</span></th>${F.map(f=>`<th scope="col"><button type="button" class="cmp-h" data-gosec="${esc(f.k)}"><b dir="ltr">${sy(f.k)}</b>${logoHtml(f.k,'sm')}</button><small><bdi>${esc(imCut(f.name,26))}</bdi>${f.px?'<br>'+fmtPx(f.px,f.ccy):''}</small></th>`).join('')}</tr></thead>
@@ -18572,7 +18603,7 @@ function cmpH(){
   return `${pick}<section class="panel cmp-c" aria-labelledby="hCmpS"><div class="cmp-hd"><h3 id="hCmpS">במה כל אחד בולט</h3><span>רק מול הניירות שכאן</span></div><div class="cmp-sws">${sw}</div></section>
     <section class="panel cmp-c" aria-labelledby="hCmpT"><div class="cmp-hd"><h3 id="hCmpT">המספרים זה מול זה</h3><span>▲ ראשון בשורה · ▼ אחרון</span></div>${rng}${table}
     <div class="acts cmp-acts"><button type="button" class="btn sm" data-chiko="cmp">שאל את צ׳יקו על ההשוואה</button><button type="button" class="btn sm ghost" data-cmpclr="1">לנקות</button></div>
-    ${ilf?'<p class="note" style="margin:8px 0 0">קרנות בישראל: סוג, סיווג, חשיפות ונכס מעקב מרשימת הקרנות של הבורסה בתל אביב. דמי הניהול לא מגיעים לאתר; הם מתפרסמים במאיה.</p>':''}<p class="note" style="margin:8px 0 0">מקורות: ${esc(srcs.join('; ')||'ריצת המחקר של הדף')}${ats.length?' · עודכן '+dmy(ats[ats.length-1]):''}; המחירים כמו בדף. "מחיר בתקופה", "הנפילה" ו"תנודתיות" מחושבים כאן מהסגירות. אין בדף: מתחרים ונתח שוק, הערכות שווי של אנליסטים מעבר ליעד הממוצע, והיסטוריה של מכפילים. ההשוואה לא אומרת מה כדאי.</p></section>`}
+    ${ilf?'<p class="note" style="margin:8px 0 0">קרנות בישראל: סוג, סיווג, חשיפות ונכס מעקב מרשימת הקרנות של הבורסה בתל אביב. דמי הניהול לא מגיעים לאתר; הם מתפרסמים במאיה.</p>':''}<p class="note" style="margin:8px 0 0">מקורות: ${esc(srcs.join('; ')||'ריצת המחקר של הדף')}${ats.length?' · עודכן '+dmy(ats[ats.length-1]):''}; המחירים כמו בדף. "מחיר בתקופה", "הנפילה" ו"תנודתיות" מחושבים כאן מהסגירות. "חזק" ו"חלש" נקבעים רק בשורה שיש בה נתון לכל הניירות שבהשוואה. אין בדף: מתחרים ונתח שוק, הערכות שווי של אנליסטים מעבר ליעד הממוצע, והיסטוריה של מכפילים. ההשוואה לא אומרת מה כדאי.</p></section>`}
 document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-cmpmore]'); if(!x)return; const T=document.querySelector('#cmpBox .cmp-t'); if(T)T.classList.add('all'); x.setAttribute('aria-expanded','true'); x.hidden=true});
 function renderCmp(){const b=$('cmpBox'); if(!b||document.body.dataset.page!=='compare')return;
   // 17.11 (proposal 10): ready on the two largest holdings, once a session, when nothing is chosen
@@ -19596,10 +19627,13 @@ function nsPats(D){const P=Object.entries((D&&D.pats)||{}).map(([k,s])=>({k,...s
     +(thin.length?`<details class="ns-how"><summary>מעט מקרים, עוד לא מלמד (${thin.length})</summary><p>פחות מ-${NS_THIN} מקרים לתבנית. מספר כזה יכול להתהפך אחרי עוד כמה אירועים.</p><ul class="ns-by ns-pat">${thin.map(li).join('')}</ul></details>`:'');
   const bt=D.bt, btW=bt&&bt.w, btM=bt&&bt.m, btTxt=btW||btM?`<p class="ns-so"><b>במבחן על העבר</b> (ניחוש לפי התבנית, על שנים שהמודל לא ראה): ${[btW?`${btW.hit} מכל 100 בשבוע שאחרי`:'',btM?`${btM.hit} מכל 100 בחודש שאחרי`:''].filter(Boolean).join(', ')}. ${bt.held&&bt.held.length?`רק ${bt.held.length===1?'תבנית אחת עברה':bt.held.length+' תבניות עברו'} את מבחן המקרה; השאר לא עזרו לנחש את ההמשך.`:'זה לא עזר לנחש את ההמשך יותר מניחוש.'} הממוצעים כאן מתארים את העבר, לא מה יקרה.</p>`:'';
   return `<h3 class="ns-h">תבניות שחוזרות</h3>${btTxt}<p class="ns-so">בממוצע, כמה המניה זזה מעבר לשוק (<bdi>S&amp;P 500</bdi>) ביום האירוע ובחודש המסחר שמתחיל בו. מדיווחי החברות ל-SEC מאז 2016 (400 הגדולות בארה״ב, ואירועים נדירים גם מחברות קטנות), מהחלטות הריבית של הפד מאז 1982 ומהידיעות שהאתר קרא. שורות שמתחילות ב"ת״א": מדיווחי מאיה של חברות ת״א 125 ו-SME60, מול מדד ת״א 125. חברות שכבר לא נסחרות לא נכללות: אין להן מחירים ממקור חינמי. עובדות עבר, לא תחזית.</p>${G}`}
+// 23.12: the board's fold stays as the reader left it when the figures arrive again
+var NS_OPEN=false; document.addEventListener('toggle',e=>{const t=e.target; if(t&&t.classList&&t.classList.contains('ns-all'))NS_OPEN=t.open},true);
+function nsAllO(){return `<details class="ns-all"${NS_OPEN?' open':''}><summary>הלוח המלא: איפה המודל צודק, איפה לא, ואיך זה נבדק</summary>`}
 function renderNs(){for(const e of document.querySelectorAll('.nsd'))e.hidden=nsShut()!=null; const sec=$('nsSec'), el=$('nsBody'); if(!sec||!el)return; const D=NSC; if(!D||(!D.h&&!D.pats)){sec.hidden=true; return} sec.hidden=false;
   if(!D.h){setH(el,nsKnow(D)+nsPats(D)); return}
   const h5=D.h[5]||{}, n5=h5.n||0, min=20, dd=s=>s?dmy(s):'', T=k=>NX_TYPE[k]||k, fair=s=>s?(s.nRel?s.hitRel:s.hit):null, N=v=>Number(v).toLocaleString('en-US');
-  if(n5<min){setH(el,`<div class="ns-hero"><p class="ns-say">עוד אין מספיק בדיקות כדי לדעת כמה המודל צודק.</p><p class="ns-s">נבדקו ${n5} ידיעות. התשובה תופיע כאן אחרי ${min}.</p></div>${nsKnow(D)}${nsPats(D)}`); return}
+  if(n5<min){setH(el,`<div class="ns-hero"><p class="ns-say">עוד אין מספיק בדיקות כדי לדעת כמה המודל צודק.</p><p class="ns-s">נבדקו ${n5} ידיעות. התשובה תופיע כאן אחרי ${min}.</p></div>${nsAllO()}${nsKnow(D)}${nsPats(D)}</details>`); return}
   // 16.12: the main figure is where the page SHOWS a direction, scored walking forward (newsScore spoke); all calls until 20 such
   const sp=D.spoke&&D.spoke.n>=min?D.spoke:null, v=fair(sp||h5), say=nsSay(v);
   const vs=h5.nRel?'בהשוואה לשוק כולו באותם ימים':'';
@@ -19611,8 +19645,9 @@ function renderNs(){for(const e of document.querySelectorAll('.nsd'))e.hidden=ns
       <div class="ns-bar" role="img" aria-label="${v} מכל 100. ניחוש היה מגיע ל-50."><i style="width:${Math.max(0,Math.min(100,v))}%"></i><span class="ns-mid" aria-hidden="true">ניחוש: 50</span></div>
       <p class="ns-s">כשהמודל אמר שידיעה טובה או רעה למניה, בדקנו מה קרה למניה 5 ימי מסחר אחרי${vs?', '+vs:''}. ${N(sp?sp.n:n5)} ידיעות מאז ${dd(D.since)}.${sp&&nsShut()==null?` כיוון הוצג ב-${sp.share} מכל 100 ידיעות; בשאר כתוב "כיוון לא ברור".`:''}</p>
     </div>
-    <p class="ns-so"><b>ניחוש</b> הוא 50 מכל 100: כמו לבחור עלייה או ירידה באקראי. מודל שימושי צריך להיות מעל הקו.</p>
+    ${nsAllO()}
     ${nsShut()!=null?`<p class="ns-so"><b>מה זה עושה באתר:</b> כרגע ליד כל ידיעה כתוב "כיוון לא ברור", ולצידו כמה מניות זזו באירועים דומים בעבר. ${NXD&&NXD.ai===false?`המדידה עצרה${D.last?' ב-'+dd(D.last):''}, כי הקריאה האוטומטית של הכתבות כבויה.`:`המדידה ממשיכה ברקע, ${D.fwd?'וכיוון ייכתב רק אחרי שהיעד של המדד הראשי ייבדק ויושג.':`וכיוון ייכתב רק כשהמודל יצדק בו ב-${NS_EDGE} מכל 100 לפחות.`}`}</p>`:`<p class="ns-so"><b>מה זה עושה באתר:</b> ליד כל ידיעה כתוב כמה המודל צודק בסוג הזה. בסוג שבו הוא צודק פחות מ-55 מכל 100, ובידיעות מסוג שבו הוא חלש (למשל פרשנות במקום עובדה), כתוב "כיוון לא ברור", ולצידו כמה מניות זזו באירועים דומים בעבר. והמודל עצמו מקבל את הציונים שלו לפני שהוא קורא, כדי לדייק.</p>`}
+    <p class="ns-so"><b>ניחוש</b> הוא 50 מכל 100: כמו לבחור עלייה או ירידה באקראי. מודל שימושי צריך להיות מעל הקו.</p>
     ${nsKnow(D)}
     ${own}
     ${nsPats(D)}
@@ -19621,7 +19656,7 @@ function renderNs(){for(const e of document.querySelectorAll('.nsd'))e.hidden=ns
       <ul class="ns-by">${t(1,'אחרי יום')}${t(5,'אחרי 5 ימים')}${t(20,'אחרי 20 ימים')}</ul>
       <p>לשם השוואה, בלי להשוות לשוק: מי שהיה אומר תמיד "המניה תעלה" היה צודק ב-${h5.up} מכל 100 בתקופה הזו.${D.rules?` ${N(D.rules)} ידיעות שנקראו רק לפי מילים בכותרת לא נספרו.`:''}${D.views?` ${N(D.views)} ניתוחים וטורי דעה לא נספרו: זו דעה של כותב, לא אירוע.`:''}</p>
       <p>אלה תוצאות עבר של המודל, לא תחזית ולא המלצה.</p>
-    </details>`)}
+    </details></details>`)}
 // 29.11: the model's record on a kind of event (5 trading days, against the S&P 500 when it is kept), from 20 calls. A kind
 // where it was right in fewer than 55% of the calls shows no direction: "כיוון לא ברור" only, and says why
 const NS_MIN=20, NS_EDGE=55;
@@ -20589,9 +20624,17 @@ function ixKpis(F){const sp=F.bars, mx=Math.max(1,...sp), path=sp.map((v,i)=>`${
 function ixAffH(a){const h=(a.holds||[]).slice(0,3).map(x=>{const d=a.kind==='mkt'||a.rules||!IX_DW[x.dir]||x.dir==='unclear'?null:x.dir, w=d?CH_DIRF[d]:null; return `<button type="button" class="ix-chip${d?' d-'+d:''}" data-ixst="${esc(x.sym)}" aria-label="מה קורה ל-${esc(x.sym)}${w?', '+w[2]:''}"><bdi>${esc(x.sym)}</bdi>${w?` <span aria-hidden="true">${w[1]}</span>`:''}</button>`}), s=(a.secs||[]).slice(0,2).map(x=>`<span>ענף ${esc(NX_SEC_HE[x.g]||x.g)}</span>`), u=a.usd!=null&&!(a.holds||[]).length?['<span>החלק הדולרי</span>']:[], L=[...h,...s,...u];
   return L.length?`<p class="ix-af">משפיע על: ${L.join(' ')}</p>`:''}
 function ixAff(a){const h=(a.holds||[]).map(x=>x.sym), s=(a.secs||[]).map(x=>NX_SEC_HE[x.g]||x.g); return [...h.slice(0,3),...s.slice(0,2).map(x=>'ענף '+x)].concat(a.usd!=null&&!h.length?['החלק הדולרי']:[]).join(', ')}
+// 23.12 (the partner's command, "החדשותי מדבר או שותק בכבוד"): the short card says, in one line, where the news came from, how
+// much of the portfolio it touches, how far such events moved a share (the pattern's past cases, as nsSizeT), and the
+// direction or "כיוון לא ברור". The direction's rule is the full card's (the gate nsShut, then the kind's own record)
+function nsDirW(a){if(!a||a.kind==='mkt')return ''; const d=a.dir0&&nsShut()!=null?'unclear':nsDir(a.type,a.dir); return d==='pos'||d==='neg'?'כיוון אפשרי: '+(d==='pos'?'חיובי':'שלילי'):'כיוון לא ברור'}
+function ixWhyH(a){if(!a||a.kind==='mkt')return ''; const A=a.arts||[], pub=A[0]&&A[0].pub, H=a.holds||[], sum=L=>L.reduce((t,h)=>t+(+h.w||0),0), wd=sum(H.filter(h=>h.link==='direct')), wi=sum(H.filter(h=>h.link!=='direct'));
+  const s=a.pat&&NSC&&NSC.pats&&NSC.pats[a.pat], z=s&&s.n>=NS_THIN&&s.z0?`טווח: פי ${s.z0} מיום רגיל, למעלה או למטה`:'';
+  const L=[pub?`מקור: <bdi>${esc(pub)}</bdi>${A.length>1?` ועוד ${A.length-1}`:''}`:'',wd>0?`${+wd.toFixed(1)}% מהתיק`:wi>0?'נוגע לתיק בעקיפין':'',nsDirW(a),z].filter(Boolean);
+  return L.length?`<p class="ix-why">${L.join(' · ')}</p>`:''}
 function ixCard(a){const un=plUnread(a);
   return `<article class="ix-a lv-${a.lv}${un?' un':''}" data-ixopen="${esc(a.k)}"><div class="ix-at"><span class="pl-lv lv-${a.lv}">${PL_LV[a.lv]}</span><span class="ix-t">${agoH(a.up||a.at)}</span>${un?`<button type="button" class="ix-x" data-ixdis="${esc(a.k)}" aria-label="לסמן כנקראה (נשארת בהיסטוריה)">×</button>`:''}</div>
-    <h3><button type="button" class="ix-ttl" data-ixopen="${esc(a.k)}">${esc(a.title)}</button></h3>${a.rules?nxPendH((a.arts||[]).map(z=>z.id)):a.what&&a.kind!=='mkt'?`<p class="ix-aw">${esc(a.what)}</p>`:''}${ixAffH(a)}</article>`}   // 10.11: what happened in a line, not "על המפה" on every card (the map is below)
+    <h3><button type="button" class="ix-ttl" data-ixopen="${esc(a.k)}">${esc(a.title)}</button></h3>${a.rules?nxPendH((a.arts||[]).map(z=>z.id)):a.what&&a.kind!=='mkt'?`<p class="ix-aw">${esc(a.what)}</p>`:''}${ixAffH(a)}${ixWhyH(a)}</article>`}   // 10.11: what happened in a line, not "על המפה" on every card (the map is below)
 // the line of time: the period's events, the oldest on the right, each a point with its day
 function ixTimeline(L){const E=L.filter(a=>a.kind!=='mkt').sort((a,b)=>String(a.first||a.at)<String(b.first||b.at)?-1:1).slice(-7);
   if(!E.length)return '<p class="note" style="margin:0">אין אירועים בתקופה הזאת.</p>';
@@ -24127,6 +24170,11 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-23.25',at:'2026-12-23',k:'change',t:'עמוד הכניסה: משפט אחד שאומר מה האתר עושה',d:'בעמוד הכניסה כתוב עכשיו במשפט אחד מה תיק צ׳יק עושה: מה כל אירוע אומר לתיק שלך, כמה הוא יכול לזוז, ומה חושבים משקיעים כמוך, עם רישום גלוי של מי צדק.',go:'ov'},
+  {v:'2026-12-23.24',at:'2026-12-23',k:'add',t:'בדף הבית: מה קרה היום ומה בקהילה',d:'בטלפון, מתחת לשווי התיק, שורה אחת: הידיעה הראשונה של היום שנוגעת לתיק שלך, וכמה תזות יש בקהילה על הניירות שלך, פתוחות או שנסגרו עם תוצאה. החץ פותח את החדשות. כשאין מה לומר, השורה לא מופיעה.',go:'ov'},
+  {v:'2026-12-23.23',at:'2026-12-23',k:'change',t:'חדשות: לוח הציונים בראש המסך',d:'הציון של המודל עלה מתחתית מסך החדשות לראשו: כמה פעמים מכל 100 הוא צדק בכיוון. שאר הלוח מקופל מתחתיו, תחת ״הלוח המלא״. בכל כרטיס ידיעה נוספה שורה: המקור, כמה מהתיק נוגע לה, כמה מניות זזו באירועים דומים, וכיוון או ״כיוון לא ברור״.',go:'news'},
+  {v:'2026-12-23.22',at:'2026-12-23',k:'fix',t:'השוואת ניירות: ״חזק ב״ רק כשלכולם יש נתון',d:'כשלאחד הניירות חסר נתון בשורה, ההשוואה כבר לא מכתירה אף אחד כ״חזק״ או ״חלש״ בשורה הזו, והנתון נשאר כתוב כחסר. כך גם כשלאחד הניירות יש מחירים רק לחלק מהתקופה.',go:'srch'},
+  {v:'2026-12-23.21',at:'2026-12-23',k:'fix',t:'סיכון: קרן ישראלית כבר לא ״נופלת״ 99%',d:'במסך הסיכון, קרן או מניה מתל אביב יכלה להופיע עם ירידה של 99% מהשיא ועם תנודתיות ענקית. הסיבה: המחירים הישנים שלה נקראו באגורות והמחיר של היום בשקלים. עכשיו כולם בשקלים.',go:'risk'},
   {v:'2026-12-23.20',at:'2026-12-23',k:'change',t:'שותף־בעלים במרכז הניהול',d:'מנהל שבעל האתר נתן לו את ההרשאה ״מידע אישי רגיש״ עושה במרכז הניהול את מה שבעל האתר עושה: מאשר או דוחה הרצה של מעבדת המחקר, קובע את תקרות העלות שלה, ורואה את חדר החדשות העולמי. החשבון של בעל האתר והתיק שלו נשארים שלו בלבד.',adm:'lab'},
   {v:'2026-12-23.19',at:'2026-12-23',k:'change',t:'תיק צ׳יק כאפליקציה, בלי שורת הכתובת',d:'כשפותחים את תיק צ׳יק מהאייקון שבמסך הבית של הטלפון, הוא נפתח על כל המסך: בלי שורת הכתובת למעלה ובלי הסרגל של הדפדפן למטה. באייפון: בספארי, שיתוף ← ״הוספה למסך הבית״. באנדרואיד: בכרום, שלוש הנקודות ← ״הוספה למסך הבית״. אם האייקון כבר אצלך ועדיין רואים את שורת הכתובת, מוחקים אותו ומוסיפים מחדש.',go:'ov'},
   {v:'2026-12-23.18',at:'2026-12-23',k:'fix',t:'בקרה: הכפתור ״עוד״ ברשימה',d:'כשלא היה דבר שדורש טיפול, שאר השורות ברשימה שבבקרה (למשל ניירות בלי מחיר קנייה) הוסתרו בלי כפתור שפותח אותן. הכפתור ״עוד״ חזר.',go:'risk'},

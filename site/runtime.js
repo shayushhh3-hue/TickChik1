@@ -139,10 +139,10 @@ const INVITE=(()=>{try{return new URLSearchParams(location.search).get('invite')
 const RESET=(()=>{try{const u=new URL(location.href), t=u.searchParams.get('reset')||''; if(!t)return ''; u.searchParams.delete('reset'); history.replaceState(null,'',u.pathname+(u.searchParams.toString()?'?'+u.searchParams:'')+u.hash); return t}catch(e){return ''}})();
 const NEXT_ADMIN=(()=>{try{return new URLSearchParams(location.search).get('next')==='admin'}catch(e){return false}})();
 function showGate(kind,x={}){
-  const el=gateEl(), head=`${GATE_MARK}<h1 id="tcGateH">תיק צ׳יק</h1><p class="sub">חדר המסחר שלי</p>`, art=gateArt();
+  const el=gateEl(), hd=s=>`${GATE_MARK}<h1 id="tcGateH">תיק צ׳יק</h1><p class="sub">${s}</p>`, head=hd('חדר המסחר שלי'), art=gateArt();
   if(kind==='loading'){el.innerHTML=`<div class="card">${head}<p class="sub">טוען…</p></div>`;return}
   if(kind==='login'){
-    el.innerHTML=`${art}<div class="card">${head}<form id="tcLogin" novalidate><label for="tcEmail">מייל</label><input id="tcEmail" type="email" autocomplete="username" required value="${esc(x.email||'')}">
+    el.innerHTML=`${art}<div class="card">${hd('מה כל אירוע אומר לתיק שלך, כמה הוא יכול לזוז, ומה חושבים משקיעים כמוך. עם רישום גלוי של מי צדק.')}<form id="tcLogin" novalidate><label for="tcEmail">מייל</label><input id="tcEmail" type="email" autocomplete="username" required value="${esc(x.email||'')}">
       <label for="tcPass">סיסמה</label><input id="tcPass" type="password" autocomplete="current-password" required>
       <div id="tcCodeBox" hidden><label for="tcOtp">הקוד מאפליקציית האימות</label><input id="tcOtp" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="11" placeholder="6 ספרות"><p class="hint">אין את הטלפון? אפשר להקליד אחד מקודי הגיבוי.</p></div>
       <button class="btn" type="submit">כניסה</button><p class="err" id="tcErr" role="alert">${esc(x.err||'')}</p>${x.ok?`<p class="okm" role="status">${esc(x.ok)}</p>`:''}</form>

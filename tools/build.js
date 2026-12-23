@@ -110,7 +110,7 @@ html[data-theme="dark"] #tcAcctMenu a,html[data-theme="dark"] #tcAcctMenu button
 `;
   // 5.12: the link's preview (WhatsApp and the like read the head). An image's address must be whole: the site's address,
   // SITE_URL when the build has it. shortcut: the Railway address is written here, when the site moves, set SITE_URL
-  const OG_D='חדר המסחר שלי: התיק, התוכנית והחדשות שנוגעות אליו, בעברית ובמקום אחד.', OG_BASE=String(process.env.SITE_URL||'https://tickchik1-production.up.railway.app').replace(/\/+$/,'');
+  const OG_D='מה כל אירוע אומר לתיק שלך, כמה הוא יכול לזוז, ומה חושבים משקיעים כמוך, עם רישום גלוי של מי צדק.', OG_BASE=String(process.env.SITE_URL||'https://tickchik1-production.up.railway.app').replace(/\/+$/,'');
   const head=`<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">

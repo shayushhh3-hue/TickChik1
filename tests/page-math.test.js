@@ -1069,6 +1069,20 @@ test('a month-end close of Tel Aviv kept in agorot is read in shekels (a fund\'s
   near(A.pxAt('5129283','2026-10'),3.6716); near(A.pxAt('MSFT','2026-10'),521.91); assert.equal(A.pxAt('5129283','2026-09'),null);
 });
 
+test('23.12 (the partner\'s command): the risk figures read a Tel Aviv fund\'s month-end closes in shekels, so today\'s price is no fall of 99%', ()=>{
+  const A=load(['pxSer'],{PX:{months:['2026-09','2026-10','2026-11'],px:{'5129283':[360.1,null,367.16],MSFT:[500,510,521.91]}}});
+  assert.deepEqual(A.pxSer('5129283',3.58).map(v=>+v.toFixed(4)),[3.601,3.6716]); assert.deepEqual(A.pxSer('MSFT',0),[500,510,521.91]); assert.deepEqual(A.pxSer('NONE',5),[]);
+  const ser=A.pxSer('5129283',3.58).concat([3.58]); let peak=ser[0], dd=0; for(const x of ser){if(x>peak)peak=x; dd=Math.max(dd,1-x/peak)} assert.ok(dd<0.05,'a fall of a few percent, not 99');
+});
+
+test('23.12 (the partner\'s command): the comparison crowns nobody in a row where a figure is missing or a period is shorter', ()=>{
+  const {cmpRank}=load(['cmpRank'],{}), rows=[['pe','מכפיל רווח',f=>f.pe,v=>v.toFixed(1),'lo'],['revg','צמיחת הכנסות',f=>f.revg,v=>v+'%','hi'],['perf','מחיר בתקופה',f=>f.perf?f.perf.chg:null,v=>v+'%','hi'],['cap','שווי',f=>f.cap,v=>v,'none']];
+  const A={pe:20,revg:10,perf:{chg:5},cap:1}, B={pe:30,revg:null,perf:{chg:9},cap:2}, C={pe:25,revg:4,perf:{chg:1},cap:3};
+  let r=cmpRank([A,B,C],rows); assert.deepEqual(r.best,{pe:0,perf:1}); assert.deepEqual(r.worst,{pe:1,perf:2});   // revg: B has no figure, nobody is first
+  r=cmpRank([A,{...B,perf:{chg:9,short:true}}],rows); assert.equal(r.best.perf,undefined,'a shorter period is not compared'); assert.equal(r.best.pe,0);
+  r=cmpRank([A,C],rows); assert.deepEqual(r.best,{pe:0,revg:0,perf:0});
+});
+
 // 1.12 (the owner: "כן, לבנות"; Ori's statement read broke off when the server restarted for a new version): a read whose
 // answer was cut (invalid_response) or that found no server (server_unavailable) is read once more by itself; a refusal is not
 test('a statement read cut by a server restart is read once more by itself, a refusal is not', async()=>{
