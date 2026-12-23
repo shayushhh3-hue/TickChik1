@@ -1,0 +1,121 @@
+// 23.12: the agents' layer (server/agents.js): the register, the switches, the log, the approvals, the tickets, and what each
+// of the three core agents finds. No network, no screen.
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {Store} from '../server/store.js';
+import {adminSchema, auditList, auditVerify} from '../server/admin/core.js';
+import {AGENTS, agentOn, agentSwitch, agentRun, agentAsk, agentDecide, thresholdAsk, gate, dataFindings, agentsView, TH} from '../server/agents.js';
+import {SCHEDULE} from '../server/jobs.js';
+
+process.env.JOBS='0'; process.env.RESEND_API_KEY=''; process.env.MAIL_USER=''; process.env.MAIL_PASS='';
+const mk=()=>{const s=new Store(':memory:'); adminSchema(s);
+  const o=s.addUser({email:'o@x.co',password:'password1',role:'owner'}), a=s.addUser({email:'a@x.co',password:'password1',role:'admin'}), f=s.addUser({email:'dana@x.co',password:'password1',role:'friend'});
+  return {s,o:s.userById(o.id),a:s.userById(a.id),f:s.userById(f.id)}};
+const rows=s=>auditList(s,{action:'agent.',limit:500});
+const open=s=>s.db.prepare("select * from incidents where kind='agent' and status in ('open','ack')").all();
+
+test('the register: ten agents, three with code and a scheduled job, seven off that cannot be switched on',()=>{
+  const {s,o}=mk();
+  assert.equal(AGENTS.length,10); assert.deepEqual(AGENTS.filter(a=>a.run).map(a=>a.id),['admin','news','qa']);
+  for(const a of AGENTS.filter(a=>a.run))assert.ok(SCHEDULE.some(j=>j.name===a.job),a.job+' is scheduled');
+  const V=agentsView(s,o); assert.equal(V.agents.filter(a=>a.on).length,3); assert.equal(V.agents.filter(a=>!a.on).length,7);
+  for(const a of V.agents){assert.equal(a.cost,0); assert.equal(typeof a.budget,'number')}
+  assert.throws(()=>agentSwitch(s,o,'social',true),/no_code/); assert.equal(agentOn(s,'social'),false);
+});
+
+test('the switches: an agent that is off, or all of them, does not run and writes nothing',async()=>{
+  const {s,o}=mk(); await agentRun(s,'admin'); const n=rows(s).length; assert.ok(n>0,'a run leaves a row in the log');
+  agentSwitch(s,o,'admin',false); const before=rows(s).length;
+  assert.deepEqual(await agentRun(s,'admin'),{state:'כבוי, לא רץ'}); assert.equal(rows(s).length,before,'nothing written while off');
+  assert.equal(agentsView(s,o).agents.find(a=>a.id==='admin').runs,1);
+  agentSwitch(s,o,'admin',true); agentSwitch(s,o,'all',false);
+  for(const id of ['admin','news','qa'])assert.deepEqual(await agentRun(s,id),{state:'כבוי, לא רץ'});
+  assert.equal(agentsView(s,o).agents.filter(a=>a.on).length,0);
+  agentSwitch(s,o,'all',true); assert.equal(agentOn(s,'news'),true);
+});
+
+test('the approvals: an outside action waits, is not performed before a yes, and never after a no',async()=>{
+  const {s,o,a,f}=mk(), sent=[], send=async m=>{sent.push(m); return {ok:true,reason:'sent'}};
+  const q1=agentAsk(s,'admin',{kind:'mail.owner',what:'מייל לדוגמה',why:'בדיקה',src:'בדיקה 1',payload:{subject:'א',text:'נמצאו שני ממצאים.'},text:'נמצאו שני ממצאים.'});
+  assert.ok(q1.id); assert.equal(sent.length,0,'asking sends nothing');
+  assert.equal(agentAsk(s,'admin',{kind:'mail.owner',what:'מייל לדוגמה',src:'בדיקה 1',payload:{}}).dup,true,'the same request is not queued twice');
+  await assert.rejects(agentDecide(s,f,q1.id,true,{send}),/permission_denied/); assert.equal(sent.length,0);
+  const no=await agentDecide(s,a,q1.id,false,{send}); assert.equal(no.status,'rejected'); assert.equal(sent.length,0,'rejected: not performed');
+  await assert.rejects(agentDecide(s,o,q1.id,true,{send}),/decided/); assert.equal(sent.length,0);
+  const q2=agentAsk(s,'admin',{kind:'mail.owner',what:'מייל שני',src:'בדיקה 2',payload:{subject:'ב',text:'שלום'}});
+  agentSwitch(s,o,'all',false); await assert.rejects(agentDecide(s,o,q2.id,true,{send}),/off/); assert.equal(sent.length,0,'nothing is performed while the agents are off'); agentSwitch(s,o,'all',true);
+  const yes=await agentDecide(s,a,q2.id,true,{send}); assert.equal(yes.status,'done'); assert.equal(sent.length,1); assert.equal(sent[0].subject,'ב');
+  // the QA agent may ask for nothing; an agent may not ask for a kind that is not its own
+  assert.throws(()=>agentAsk(s,'qa',{kind:'mail.owner',what:'x',payload:{}}),/not_allowed/); assert.throws(()=>agentAsk(s,'news',{kind:'mail.owner',what:'x',payload:{}}),/not_allowed/);
+});
+
+test('a threshold of the news agent changes only after the owner approved it',async()=>{
+  const {s,o,a}=mk(); assert.throws(()=>thresholdAsk(s,a,{key:'nope',value:3}),/bad_value/);
+  const q=thresholdAsk(s,a,{key:'minHit',value:50,why:'בדיקה'}); assert.equal(agentsView(s,o).th.minHit,TH.minHit,'unchanged while it waits');
+  await assert.rejects(agentDecide(s,a,q.id,true),/permission_denied/,'the news agent needs the owner');
+  await agentDecide(s,o,q.id,true); assert.equal(agentsView(s,o).th.minHit,50);
+});
+
+test('the gate: advice, a promised return and a person\'s details are stopped before the queue, with the reason in the log',()=>{
+  const {s}=mk();
+  assert.equal(gate(s,'נבדקו 20 מקורות, אחד בתקלה.').ok,true);
+  assert.match(gate(s,'כדאי לקנות את המניה עכשיו.').why.join(),/המלצת השקעה/);
+  assert.match(gate(s,'תשואה מובטחת של 8% בשנה.').why.join(),/הבטחת תשואה/);
+  assert.match(gate(s,'המשתמש dana@x.co העלה דוח.').why.join(),/מידע פרטי/);
+  const r=agentAsk(s,'admin',{kind:'mail.owner',what:'מייל',src:'בדיקה',payload:{subject:'x',text:'y'},text:'מומלץ למכור היום, רווח מובטח.'});
+  assert.ok(r.blocked); assert.equal(s.db.prepare('select count(*) n from agent_asks').get().n,0);
+  assert.match(rows(s)[0].detail.result,/נחסם בשער הציות/);
+});
+
+test('the manager: an agent that did not run in its time opens a ticket, and the ticket closes once it ran',async()=>{
+  const {s}=mk(), t0=new Date('2026-12-20T08:00:00Z');
+  await agentRun(s,'news',{now:t0}); await agentRun(s,'qa',{now:t0}); await agentRun(s,'admin',{now:new Date(t0.getTime()+36e5)});
+  assert.equal(open(s).filter(i=>i.key.startsWith('agent:admin:late')).length,0);
+  const t1=new Date(t0.getTime()+3*864e5); await agentRun(s,'qa',{now:t1}); await agentRun(s,'admin',{now:t1});
+  const late=open(s).filter(i=>i.key.startsWith('agent:admin:late')); assert.deepEqual(late.map(i=>i.key),['agent:admin:late:news']); assert.equal(late[0].sev,'bad'); assert.ok(late[0].src&&late[0].link);
+  await agentRun(s,'news',{now:t1}); await agentRun(s,'admin',{now:new Date(t1.getTime()+6e4)});
+  assert.equal(open(s).filter(i=>i.key.startsWith('agent:admin:late')).length,0,'closed after the next check');
+  assert.equal(s.db.prepare("select resolution from incidents where key='agent:admin:late:news'").get().resolution,'נבדק שוב ולא נמצא');
+  assert.ok(rows(s).some(r=>r.action==='agent.admin.ticket')&&rows(s).some(r=>r.action==='agent.admin.ticket-closed'));
+});
+
+test('the news agent: a measure that stopped and a direction under the threshold open tickets; switched off by the owner is no fault',async()=>{
+  const {s}=mk(), now=new Date('2026-12-20T08:00:00Z'), iso=h=>new Date(now-h*36e5).toISOString();
+  s.setDoc('research/news',{items:[{title:'A rises',pub:'Reuters',link:'https://r/1'},{title:'A rises',pub:'Reuters',link:'https://r/2'},{title:'B',link:'https://x/3'}]});
+  s.setDoc('research/newsscore',{at:iso(60),calls:300,h:{1:{n:300,hit:51},5:{n:280,hit:44,hitRel:41},20:{n:100,hit:50}},spoke:{share:0},
+    know:{size:{earn:{n:900,cover:91}},train:{at:iso(60),hist:{rows:1000,h:{1:{all:{hit:52},shown:{hit:60,lo:56,n:800,cover:3},bar:52,pass:true,cal:[{said:57,was:55,n:40}]}}}}}});
+  await agentRun(s,'news',{now}); let K=open(s).map(i=>i.key).sort();
+  assert.deepEqual(K,['agent:news:acc','agent:news:stopped']);
+  const v=agentsView(s,null).agents.find(a=>a.id==='news').kpi; assert.equal(v.dups,1); assert.equal(v.noPub,1); assert.equal(v.live[5].hit,41); assert.equal(v.train.hist[1].calGap,2);
+  // the reading was switched off by the owner: the measure standing still is not a ticket
+  s.setMeta('newsxStatus',JSON.stringify({at:iso(1),ai:false})); await agentRun(s,'news',{now});
+  assert.deepEqual(open(s).map(i=>i.key),['agent:news:acc']);
+  // the trained model that passed no longer passes
+  const d=s.getDoc('research/newsscore').data; d.know.train.hist.h[1].pass=false; d.h[5].hitRel=52; s.setDoc('research/newsscore',d); await agentRun(s,'news',{now});
+  assert.deepEqual(open(s).map(i=>i.key),['agent:news:pass:hist:1']);
+});
+
+test('the portfolio\'s data: a dividend written twice, one that stopped coming, a fee out of size; a partner\'s findings as counts only',async()=>{
+  const docs={'portfolio/main':{positions:[{sym:'KO',acct:'exc',qty:5}]},'quotes/latest':{prices:{KO:70}},
+    'history/main':{accounts:[{acct:'exc',through:'2026-11-30',trades:[
+      {date:'2025-09-15',sym:'KO',div:true,total:2.3},{date:'2025-12-15',sym:'KO',div:true,total:2.4},{date:'2026-03-15',sym:'KO',div:true,total:2.4},{date:'2026-03-15',sym:'KO',div:true,total:2.4},
+      {date:'2026-02-01',sym:'KO',qty:1,px:60,fee:7},{date:'2026-02-02',sym:'KO',qty:10,px:60,fee:7}]}]}};
+  const F=dataFindings(docs,{now:new Date('2026-12-20T08:00:00Z')});
+  assert.deepEqual(F.map(f=>f.k).sort(),['divDup','divMiss','fee']); for(const f of F)assert.match(f.ref,/^history › exc › KO \d{4}-\d\d-\d\d$/);
+  const {s,o,a,f}=mk(); for(const [p,d] of Object.entries(docs))s.setDoc(p,d);
+  s.setDoc(`data/users/${f.id}/history`,docs['history/main']); s.setDoc(`data/users/${f.id}/portfolio`,docs['portfolio/main']);
+  let walked=0; await agentRun(s,'qa',{now:new Date('2026-12-20T08:00:00Z'),walk:async()=>{walked++; return {n:40,links:12,F:[{k:'wide',sev:'warn',at:['התיק שלי (נייד, יום)'],t:'המסך רחב מהטלפון וגולש הצידה'}]}}});
+  assert.equal(walked,1); const T=open(s); assert.deepEqual(T.map(i=>i.key).sort(),['agent:qa:acc:wide','agent:qa:data:divDup','agent:qa:data:divMiss','agent:qa:data:fee']);
+  const dup=T.find(i=>i.key.endsWith('divDup')); assert.match(dup.note,/1 בתיק של בעל האתר, 1 בתיקי שותפים/); assert.doesNotMatch(dup.note,/KO/,'the ticket names no security');
+  assert.equal(agentsView(s,o).agents.find(x=>x.id==='qa').detail.length,3); assert.equal(agentsView(s,a).agents.find(x=>x.id==='qa').detail,undefined,'the details are the owner\'s alone');
+  // the next round finds the screen fixed: its ticket closes, the data ones stay
+  await agentRun(s,'qa',{now:new Date('2026-12-21T08:00:00Z'),walk:async()=>({n:40,links:12,F:[]})});
+  assert.deepEqual(open(s).map(i=>i.key).sort(),['agent:qa:data:divDup','agent:qa:data:divMiss','agent:qa:data:fee']);
+});
+
+test('the log is the audit log: every row has its source, cost and result, the chain holds, and a row cannot be changed or removed',async()=>{
+  const {s,o}=mk(); await agentRun(s,'admin'); await agentRun(s,'news'); agentSwitch(s,o,'qa',false);
+  const L=rows(s); assert.ok(L.length>=3); for(const r of L){assert.equal(typeof r.detail.src,'string'); assert.equal(r.detail.cost,0); assert.ok(r.detail.result)}
+  assert.equal(auditVerify(s).ok,true);
+  assert.throws(()=>s.db.prepare('delete from audit').run(),/append-only/); assert.throws(()=>s.db.prepare("update audit set action='x'").run(),/append-only/);
+});

@@ -20,11 +20,12 @@ import {yahooStatus,marketData, splitsAdmin} from './yahoo.js';
 import {keysList,keyTest} from './keys.js';
 import {runsView} from './runs.js';
 import {SCHEDULE} from '../jobs.js';
+import {agentsView,agentSwitch,agentDecide,thresholdAsk} from '../agents.js';
 import {bizSchema,ticketCreate,ticketsOfUser,ticketUserView,ticketUserReply,ticketStaff,ticketGet,ticketsList,supportStats,TOPIC_HE,roadmapSave,roadmapList,roadmapDelete,launchImpact,
   contentSave,contentStatus,contentList,contentFor,ledgerAdd,ledgerDelete,business,CAT_HE} from './biz.js';
 
 const ERR={not_found:'המשתמש לא נמצא.',owner:'אי אפשר לשנות את בעל המערכת.',self:'אי אפשר לשנות את עצמך.',owner_only:'רק בעל המערכת יכול לתת או לקחת את ההרשאה הזאת.',
-  permission_denied:'אין הרשאה.',bad_status:'מצב לא מוכר.',bad_role:'תפקיד לא מוכר.'};
+  permission_denied:'אין הרשאה.',no_code:'לסוכן הזה אין קוד פעיל. הוא יופעל רק בפקודה נפרדת.',decided:'הבקשה כבר הוכרעה.',off:'הסוכן כבוי. מדליקים אותו לפני שמאשרים או מבקשים פעולה שלו.',bad_value:'ערך לא תקין.',not_allowed:'הסוכן לא רשאי לבקש את הפעולה הזאת.',bad_status:'מצב לא מוכר.',bad_role:'תפקיד לא מוכר.'};
 const fail=(res,e,st=400)=>res.status(e.message==='permission_denied'?403:st).json({error:{code:e.message,message:ERR[e.message]||e.message}});
 
 // 1.12 (the security review): mayTouch/coOwner are the owner-only rules of /api/users (server/index.js); without them only an owner may act
@@ -83,6 +84,13 @@ export function adminRoutes(app,{store,pageFile,adminFile,setRole,mayTouch=(a)=>
   app.post('/api/admin/jobs/:name',need('system'),(req,res)=>{const j=app.locals.jobs; if(!j)return res.status(503).json({error:{code:'upstream_error',message:'המשימות המתוזמנות כבויות בשרת הזה.'}});
     if(!/^[a-z\-]{2,20}$/.test(req.params.name)||!j.run(req.params.name,req.user.name||req.user.email||'מנהל'))return res.status(404).json({error:{code:'not_found',message:'אין משימה כזאת.'}});
     audit(store,{user:req.user,action:'system.job',target:req.params.name,ip:req.ip}); res.json({ok:true})});
+
+  // ---- 23.12: the agents: the register and its switches, the approvals, a threshold's change (server/agents.js). A run by hand
+  // is the ordinary "run a job now" above (agent-admin, agent-news, agent-qa) ----
+  app.get('/api/admin/agents',need('view'),(req,res)=>res.json(agentsView(store,req.user)));
+  app.post('/api/admin/agents/switch',need('system'),(req,res)=>{try{res.json({ok:true,...agentSwitch(store,req.user,String((req.body||{}).id||''),!!(req.body||{}).on,req.ip)})}catch(e){fail(res,e)}});
+  app.post('/api/admin/agents/asks/:id',need('system'),async(req,res)=>{try{res.json({ok:true,ask:await agentDecide(store,req.user,req.params.id,!!(req.body||{}).ok,{ip:req.ip})})}catch(e){fail(res,e,e.message==='not_found'?404:400)}});
+  app.post('/api/admin/agents/threshold',need('system'),(req,res)=>{try{res.json({ok:true,...thresholdAsk(store,req.user,req.body||{})})}catch(e){fail(res,e)}});
 
   // ---- the logs: management actions ("view"), sign-ins ("sensitive") ----
   app.get('/api/admin/audit',need('view'),(req,res)=>res.json({items:auditList(store,{limit:req.query.limit,before:req.query.before,target:req.query.target||null,action:req.query.action||null}),verify:auditVerify(store)}));

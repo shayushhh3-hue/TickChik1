@@ -1,0 +1,271 @@
+// 23.12 (the partner's command "תשתית סוכנים ושלושת סוכני הליבה", the owner: "פקודה לביצוע"): the agents' layer. It stands on
+// what the site already has and adds only the glue:
+//   the register   ten agents by name; three have code and run (admin, news, qa), seven are registered and off, with no
+//                  code and no outside connection, until a command of their own
+//   the switches   one per agent and one for all of them (meta 'agents'); an agent that is off does nothing, writes nothing
+//   the log        every action goes to the management's audit log (server/admin/core.js: append-only, each row carries
+//                  the hash of the one before), as agent.<id>.<what> with its source, its cost and its result
+//   the approvals  an outside or irreversible action waits in agent_asks for a person; nothing here performs one without
+//                  it, and a rejected one is never performed
+//   the tickets    the management's own incidents (server/admin/ops.js), key agent:<id>:<what>, with the source and a
+//                  link; closed by the agent when its next check no longer finds the problem
+// The three agents read and report. They use no AI and no paid source, so their own cost is 0; a budget of 0 means that no
+// paid action is allowed. They change no code, no person's data and no rule of what the site shows.
+import {audit, auditList, can} from './admin/core.js';
+import {opsSchema} from './admin/ops.js';
+import {runLog} from './admin/runs.js';
+import {healthCheck, pullOff} from './health.js';
+import {dropAdvice} from './advice.js';
+import {sendMailR, mailReady, esc} from './mail.js';
+import {CONSIST_DOC, docsOf} from './consist.js';
+import {ownerDocs, partnerDocs} from './tasks.js';
+import {withPage} from './headless.js';
+
+const H=36e5;
+const meta=(store,k,d=null)=>{try{return JSON.parse(store.getMeta(k)||'null')??d}catch(e){return d}};
+const st=store=>{const S=meta(store,'agents',{}); S.a=S.a||{}; return S};
+const save=(store,S)=>store.setMeta('agents',JSON.stringify(S));
+const slot=(S,id)=>S.a[id]||(S.a[id]={});
+const dmy=iso=>{const s=String(iso||'').slice(0,10); return s?`${+s.slice(8)}.${+s.slice(5,7)}.${s.slice(2,4)}`:''};
+
+// ---- the register ----
+const P={read:'קריאת נתוני המערכת',ticket:'פתיחת טיקט',ask:'בקשה לתור האישורים',gate:'בדיקת תוכן לפני אישור',page:'הרצת הדף בלי מסך'};
+export const AGENTS=[
+  {id:'admin',name:'מנהל מערכת, ציות ופרטיות',role:'ביקורת יומית, שער ציות ופרטיות, ניצוח על שאר הסוכנים',perms:['read','ticket','ask','gate'],asks:['mail.owner'],approve:'system',budget:0,job:'agent-admin',every:26,run:adminRun},
+  {id:'news',name:'חדשות ומודל',role:'בדיקת האיסוף והמקורות, מעקב אחרי ביצועי מודל החדשות',perms:['read','ticket','ask'],asks:['news.threshold'],approve:'owner',budget:0,job:'agent-news',every:14,run:newsRun},
+  {id:'qa',name:'פיתוח, QA ואיכות נתוני תיק',role:'בדיקות קבלה למסכים ובקרת איכות על נתוני התיקים. מבקר ומדווח בלבד',perms:['read','ticket','page'],asks:[],approve:'owner',budget:0,job:'agent-qa',every:26,run:qaRun},
+  ...['community:קהילה פנימית','support:תמיכה ומשוב','content:תוכן ו-SEO','social:רשתות חברתיות','growth:צמיחה ופרסום','bizdev:BizDev','release:שחרור גרסאות לאתר ול-PWA']
+    .map(s=>{const [id,name]=s.split(':'); return {id,name,role:'רשום וכבוי. יופעל רק בפקודה נפרדת',perms:[],asks:[],approve:'owner',budget:0}})];
+export const agentOf=id=>AGENTS.find(a=>a.id===id)||null;
+
+const READY=new WeakSet();
+function ready(store){if(READY.has(store))return; opsSchema(store);
+  store.db.exec(`create table if not exists agent_asks(id integer primary key autoincrement, at text not null, agent text not null, kind text not null, what text not null,
+    why text, src text, payload text, status text not null default 'pending', by text, decided_at text, result text)`);
+  const S=st(store); if(!S.since){S.since=new Date().toISOString(); save(store,S)} READY.add(store)}
+
+// ---- the switches ----
+export function agentOn(store,id,S=st(store)){const a=agentOf(id); return !!a&&!!a.run&&!S.off&&slot(S,id).on!==false}
+export function agentSwitch(store,user,id,on,ip=''){ready(store); const S=st(store);
+  if(id==='all')S.off=!on;
+  else{const a=agentOf(id); if(!a)throw new Error('not_found'); if(!a.run)throw new Error('no_code'); slot(S,id).on=!!on}
+  save(store,S); audit(store,{user,action:'agent.switch',target:'agent:'+id,detail:{src:'מרכז הניהול',cost:0,result:on?'הודלק':'כובה'},ip});
+  return {id,on:!!on}}
+
+// ---- the log: one row per action, in the audit log that cannot be edited ----
+export function agentLog(store,id,what,{src='',cost=0,result='',...more}={}){
+  if(cost>0){const S=st(store); slot(S,id).cost=(slot(S,id).cost||0)+cost; save(store,S)}
+  audit(store,{user:{id:null,email:'agent:'+id},action:`agent.${id}.${what}`,target:'agent:'+id,detail:{src,cost,result:String(result).slice(0,400),...more}})}
+
+// ---- the compliance and privacy gate: what an agent prepared for publishing or sending is read before it may wait for approval ----
+const PROMISE=/תשואה\s+(?:מובטחת|בטוחה|ודאית)|רווח\s+(?:מובטח|בטוח|ודאי)|(?:בלי|ללא|אפס)\s+סיכון|guaranteed\s+(?:returns?|profit)|risk[- ]free/i;
+export function gate(store,text){const t=String(text||''), low=t.toLowerCase(), why=[];
+  if(dropAdvice(t).dropped)why.push('המלצת השקעה או תחזית מחיר');
+  if(PROMISE.test(t))why.push('הבטחת תשואה');
+  // shortcut: a person is known here by their e-mail or their name only; a holding or a sum of theirs is not recognised. Upgrade when an agent writes about people
+  if(store.users().some(u=>(u.email&&low.includes(String(u.email).toLowerCase()))||(u.role!=='owner'&&String(u.name||'').trim().length>=3&&t.includes(String(u.name).trim()))))why.push('מידע פרטי של משתמש');
+  return {ok:!why.length,why}}
+
+// ---- the approvals: what each kind of action does once a person approved it ----
+export const TH={maxAgeH:48,minHit:45,minCover:2};
+export const TH_HE={maxAgeH:'כמה שעות מותר למדידה לעמוד בלי עדכון',minHit:'דיוק כיוון מינימלי, מכל 100 (5 ימים, מ-100 קריאות)',minCover:'כיסוי מינימלי במודל המאומן, מכל 100 אירועים'};
+const thOf=S=>({...TH,...(slot(S,'news').th||{})});
+const EXEC={
+  'mail.owner':async(store,p,{send=sendMailR}={})=>{const r=await send({subject:p.subject,text:p.text,html:`<div dir="rtl">${esc(p.text).replace(/\n/g,'<br>')}</div>`}); if(!r||!r.ok)throw new Error('המייל לא נשלח'+(r&&r.reason?': '+r.reason:'')); return 'המייל נשלח לבעל האתר'},
+  'news.threshold':(store,p)=>{const S=st(store), was=thOf(S)[p.key]; (slot(S,'news').th=slot(S,'news').th||{})[p.key]=p.value; save(store,S); return `הסף שונה מ-${was} ל-${p.value}`}};
+export function agentAsk(store,id,{kind,what,why='',src='',payload={},text=''}){ready(store); const a=agentOf(id);
+  if(!a||!a.perms.includes('ask')||!a.asks.includes(kind)||!EXEC[kind])throw new Error('not_allowed');
+  if(!agentOn(store,id))throw new Error('off');
+  if(text){const g=gate(store,text); if(!g.ok){agentLog(store,id,'blocked',{src,result:'נחסם בשער הציות: '+g.why.join(', '),what}); return {blocked:g.why}}}
+  const dup=store.db.prepare("select id from agent_asks where agent=? and kind=? and src=? and status='pending'").get(id,kind,src); if(dup)return {id:dup.id,dup:true};
+  const r=store.db.prepare('insert into agent_asks(at,agent,kind,what,why,src,payload) values(?,?,?,?,?,?,?)').run(new Date().toISOString(),id,kind,String(what).slice(0,300),String(why).slice(0,300),String(src).slice(0,120),JSON.stringify(payload));
+  agentLog(store,id,'ask',{src,result:'ממתין לאישור של אדם',what,ask:Number(r.lastInsertRowid)}); return {id:Number(r.lastInsertRowid)}}
+export async function agentDecide(store,user,askId,ok,{ip='',send}={}){ready(store);
+  const r=store.db.prepare('select * from agent_asks where id=?').get(+askId); if(!r)throw new Error('not_found'); if(r.status!=='pending')throw new Error('decided');
+  const a=agentOf(r.agent); if(!a||(a.approve==='owner'?user.role!=='owner':!can(user,'system')))throw new Error('permission_denied');
+  let status='rejected', result='נדחה: לא בוצע';
+  if(ok){if(!agentOn(store,r.agent))throw new Error('off');
+    // taken first, so that a second press cannot perform it twice
+    if(!store.db.prepare("update agent_asks set status='running' where id=? and status='pending'").run(r.id).changes)throw new Error('decided');
+    try{result=await EXEC[r.kind](store,JSON.parse(r.payload||'{}'),{send}); status='done'}catch(e){status='failed'; result=String(e&&e.message||e).slice(0,200)}}
+  store.db.prepare('update agent_asks set status=?, by=?, decided_at=?, result=? where id=?').run(status,user.email,new Date().toISOString(),result,r.id);
+  audit(store,{user,action:`agent.${r.agent}.${ok?'approved':'rejected'}`,target:'agent:'+r.agent,detail:{src:r.src,cost:0,result,what:r.what,ask:r.id},ip});
+  return store.db.prepare('select id,status,result from agent_asks where id=?').get(r.id)}
+// a threshold of the news agent is changed only through the approvals
+export function thresholdAsk(store,user,{key,value,why=''}){ready(store); const v=+value;
+  if(!(key in TH)||!(v>=0&&v<=1000))throw new Error('bad_value');
+  return agentAsk(store,'news',{kind:'news.threshold',what:`שינוי סף: ${TH_HE[key]}, מ-${thOf(st(store))[key]} ל-${v}`,why:String(why||'').slice(0,200)||'בקשה ממרכז הניהול',src:'סף: '+key,payload:{key,value:v}})}
+
+// ---- the tickets: this agent's open incidents made equal to what it found now ----
+function tickets(store,id,found,{now=new Date(),keep=()=>false}={}){
+  const iso=now.toISOString(), pre=`agent:${id}:`, db=store.db, open=db.prepare("select * from incidents where kind='agent' and substr(key,1,?)=? and status in ('open','ack')").all(pre.length,pre), opened=[], closed=[];
+  for(const f of found){const k=pre+f.key, o=open.find(x=>x.key===k);
+    if(o){if(o.note!==f.note||o.sev!==f.sev)db.prepare('update incidents set sev=?, note=?, src=?, link=?, updated_at=? where id=?').run(f.sev,f.note,f.src||'',f.link||'#agents',iso,o.id); continue}
+    const r=db.prepare("insert into incidents(key,kind,name,sev,opened_at,status,note,auto,updated_at,src,link) values(?,'agent',?,?,?,'open',?,1,?,?,?)").run(k,f.name,f.sev,iso,f.note,iso,f.src||'',f.link||'#agents');
+    opened.push({...f,id:Number(r.lastInsertRowid)});
+    try{runLog(store,{kind:'incident',state:f.sev==='bad'?'failed':'late',name:k,he:f.name,note:f.note,inc:Number(r.lastInsertRowid),link:'#agents'},{now})}catch(e){}
+    agentLog(store,id,'ticket',{src:f.src||'',result:'נפתח טיקט: '+f.name,sev:f.sev,link:f.link||'#agents'})}
+  // checked again and not found: closed, also when a person had taken it
+  for(const o of open){if(found.some(f=>pre+f.key===o.key)||keep(o.key.slice(pre.length)))continue;
+    db.prepare("update incidents set status='closed', closed_at=?, resolution=coalesce(resolution,'נבדק שוב ולא נמצא'), updated_at=? where id=?").run(iso,iso,o.id); closed.push(o);
+    try{runLog(store,{kind:'incident',state:'done',name:o.key,he:o.name,note:'נפתרה: נבדק שוב ולא נמצא',inc:o.id,link:'#agents'},{now})}catch(e){}
+    agentLog(store,id,'ticket-closed',{src:o.src||'',result:'נסגר טיקט: '+o.name})}
+  return {opened,closed}}
+
+// ---- a run: only when the agent is on; its end is one row of the log ----
+export async function agentRun(store,id,o={}){ready(store); const a=agentOf(id), log=o.log||(()=>{});
+  if(!a||!a.run)return {state:'אין קוד פעיל'};
+  if(!agentOn(store,id)){log(`agent ${id} is off: not run`); return {state:'כבוי, לא רץ'}}
+  const t0=Date.now(), now=o.now||new Date(); let r, ok=true;
+  try{r=await a.run(store,{...o,now})}catch(e){ok=false; r={src:'',note:'הריצה נכשלה: '+String(e&&e.message||e).slice(0,160)}}
+  const S=st(store), s=slot(S,id); s.runs=(s.runs||0)+1; s.last={at:now.toISOString(),ok,ms:Date.now()-t0,note:r.note};
+  if(r.kpi)s.kpi=r.kpi; if(r.keep)Object.assign(s,r.keep); save(store,S);
+  agentLog(store,id,'run',{src:r.src,result:r.note,ms:Date.now()-t0});
+  log(`agent ${id}: ${r.note}`); if(!ok)throw new Error(r.note);
+  return {state:r.note.slice(0,39)}}
+
+// ================= agent 1: the system's manager, compliance and privacy =================
+// The daily round over what the site already measures (the health of the data, the incidents, the runs' log) and over the
+// agents themselves. A source that stopped already opens an incident by itself (server/admin/ops.js), so it is counted here
+// and not opened twice; a ticket is opened only for what nobody is told about elsewhere and a person must decide.
+async function adminRun(store,{now}){
+  const HC=healthCheck(store,{now,save:false}), S=st(store), found=[], age=iso=>iso?(now-new Date(iso))/H:Infinity, L=meta(store,'runLog',[]);
+  for(const a of AGENTS){const s=S.a[a.id]||{};
+    if(a.run&&a.id!=='admin'&&agentOn(store,a.id,S)){const from=(s.last&&s.last.at)||S.since, h=age(from);
+      if(h>a.every*1.5)found.push({key:'late:'+a.id,name:`הסוכן "${a.name}" לא רץ במועדו`,sev:'bad',note:`רץ לאחרונה לפני ${Math.round(h)} שעות; אמור לרוץ לפחות כל ${a.every}`,src:'רישום הסוכנים',link:'#agents'})}
+    if((s.cost||0)>a.budget)found.push({key:'cost:'+a.id,name:`הסוכן "${a.name}" חרג מהתקציב`,sev:'bad',note:`עלות מצטברת $${(s.cost||0).toFixed(2)} מול תקציב $${a.budget}`,src:'רישום הסוכנים',link:'#agents'})}
+  // a job that ran past its limit and never ended
+  for(const x of L)if(x.kind==='job'&&x.state==='late'&&age(x.at)>1&&age(x.at)<48&&!L.some(y=>y!==x&&y.run===x.run&&(y.state==='done'||y.state==='failed'))&&!found.some(f=>f.key==='stuck:'+x.name))
+    found.push({key:'stuck:'+x.name,name:`משימה תקועה: ${x.he||x.name}`,sev:'warn',note:`התחילה לפני ${Math.round(age(x.at))} שעות ולא הסתיימה`,src:'יומן ביצועים',link:'#runs'});
+  // a serious incident open for more than a day that nobody took
+  for(const i of store.db.prepare("select id,name from incidents where status='open' and sev='bad' and kind!='agent' and owner is null and opened_at<?").all(new Date(now-24*H).toISOString()))
+    found.push({key:'unowned:'+i.id,name:`תקלה פתוחה יותר מיממה בלי אחראי: ${i.name}`,sev:'warn',note:'אף אחד לא לקח אותה במסך התקלות',src:'תקלות ואירועים',link:'#incidents'});
+  tickets(store,'admin',found,{now});
+  // the serious tickets of all the agents since the last round: a mail to the owner, which waits for approval like any sending
+  const since=(S.a.admin&&S.a.admin.last&&S.a.admin.last.at)||new Date(now-26*H).toISOString();
+  const fresh=store.db.prepare("select name,note from incidents where kind='agent' and sev='bad' and status='open' and opened_at>?").all(since);
+  if(fresh.length&&mailReady()){const text=`הביקורת היומית של מנהל המערכת, ${dmy(now.toISOString())}.\n`+fresh.map(f=>`• ${f.name}: ${f.note||''}`).join('\n')+'\nלפרטים: מרכז הניהול, מסך הסוכנים.';
+    agentAsk(store,'admin',{kind:'mail.owner',what:`מייל לבעל האתר על ${fresh.length} טיקטים חמורים חדשים`,why:'נפתחו טיקטים שדורשים החלטה של אדם',src:'הביקורת היומית',payload:{subject:`תיק צ׳יק – ביקורת יומית: ${fresh.length} ממצאים חמורים`,text},text})}
+  const mail=HC.items.find(i=>i.key==='mail'), fails=L.filter(x=>x.kind==='job'&&x.state==='failed'&&age(x.at)<24).length, MS={ok:'תקינים',warn:'באזהרה',bad:'בתקלה',off:'כבויים'};
+  const inc=store.db.prepare("select count(*) n from incidents where status in ('open','ack') and kind!='agent'").get().n, asks=store.db.prepare("select count(*) n from agent_asks where status='pending'").get().n;
+  return {src:'תקינות המערכת, תקלות ואירועים, יומן ביצועים, רישום הסוכנים',kpi:{sources:HC.items.length,bad:HC.bad,warn:HC.warn,jobFails:fails,mail:mail?mail.state:null,incidents:inc,asks,tickets:found.length},
+    note:`נבדקו ${HC.items.length} מקורות (${HC.bad} בתקלה, ${HC.warn} באזהרה), ${fails} משימות נכשלו ביממה, מיילים ${mail?MS[mail.state]||mail.state:'לא ידוע'}, ${inc} תקלות פתוחות במנגנון הקיים, ${found.length} טיקטים של המנהל`}}
+
+// ================= agent 2: the news and the model =================
+// The gathering, the removal of doubles and the readings are the site's own jobs (news, newsx, world); this agent checks what
+// they left and follows the model's record. It never changes what the site shows: a direction is shown only at a high,
+// calibrated confidence, otherwise "כיוון לא ברור" (the page's own rule).
+const SET_HE={hist:'דיווחי חברות',news:'ידיעות',rep:'דוחות כספיים'};
+async function newsRun(store,{now}){
+  const S=st(store), th=thOf(S), found=[], age=iso=>iso?(now-new Date(iso))/H:Infinity;
+  const N=meta(store,'newsStatus'), NX=meta(store,'newsxStatus'), D=store.getDoc('research/news').data||{}, SC=store.getDoc('research/newsscore').data||null, items=D.items||[];
+  // an article enters the gathering by its link (server/newsfeed.js); one without a link has no source that can be named
+  const noLink=items.filter(i=>!i||!i.link).length, noPub=items.filter(i=>i&&!i.pub).length, seen=new Set(); let dups=0;
+  for(const i of items){const k=String(i&&i.title||'').replace(/\s+/g,' ').trim().toLowerCase()+'|'+(i&&i.pub||''); if(seen.has(k))dups++; else seen.add(k)}
+  if(noLink)found.push({key:'nosrc',name:'ידיעות בלי מקור מזוהה באיסוף',sev:'bad',note:`${noLink} מתוך ${items.length} ידיעות בלי קישור למקור`,src:'research/news',link:'#news'});
+  // the measuring: the score is rewritten after every reading run, the trained model once a night. Switched off by the owner is not a fault
+  const paused=pullOff()||(!!NX&&NX.ai===false), T=SC&&SC.know&&SC.know.train||null;
+  if(!paused){if(!SC||age(SC.at)>th.maxAgeH)found.push({key:'stopped',name:'מדידת מודל החדשות נעצרה',sev:'bad',note:SC?`הציון עודכן לאחרונה לפני ${Math.round(age(SC.at))} שעות; מותר ${th.maxAgeH}`:'אין מסמך ציון',src:'research/newsscore',link:'#news'});
+    else if(T&&T.at&&age(T.at)>th.maxAgeH+24)found.push({key:'train',name:'אימון מודל הכיוון לא רץ',sev:'warn',note:`אומן לאחרונה לפני ${Math.round(age(T.at))} שעות`,src:'research/newsscore › know.train',link:'#news'})}
+  const live={}; for(const h of [1,5,20]){const x=SC&&SC.h&&SC.h[h]||{}; live[h]={n:x.n||0,hit:x.hitRel??x.hit??null}}
+  if(live[5].n>=100&&live[5].hit!=null&&live[5].hit<th.minHit)found.push({key:'acc',name:'דיוק הכיוון של מודל החדשות מתחת לסף',sev:'bad',note:`${live[5].hit} מכל 100 על ${live[5].n} קריאות (5 ימים); הסף ${th.minHit}`,src:'research/newsscore › h.5',link:'#news'});
+  // the trained model, per set and per horizon: one that once passed its own bar and no longer does, or whose coverage fell
+  const passed={...(slot(S,'news').passed||{})}, train={};
+  for(const set of Object.keys(SET_HE)){const t=T&&T[set]; if(!t||!t.h)continue; train[set]={};
+    for(const [h,x] of Object.entries(t.h)){const sh=x.shown||{}, cal=(x.cal||[]).filter(c=>c.said!=null&&c.was!=null), k=set+':'+h;
+      const c=train[set][h]={all:x.all?x.all.hit:null,hit:sh.hit??null,lo:sh.lo??null,n:sh.n||0,cover:sh.cover??null,bar:x.bar??null,pass:!!x.pass,calGap:cal.length?Math.max(...cal.map(q=>Math.abs(q.said-q.was))):null};
+      if(c.pass)passed[k]=true;
+      else if(passed[k])found.push({key:'pass:'+k,name:'מודל מאומן שעבר את הרף כבר לא עובר',sev:'warn',note:`${SET_HE[set]}, ${h} ימים: ${c.hit??'אין'} מכל 100 על ${c.n} קריאות, מול רף ${c.bar}`,src:`research/newsscore › know.train.${set}.h.${h}`,link:'#news'});
+      if(c.pass&&c.cover!=null&&c.cover<th.minCover)found.push({key:'cover:'+k,name:'הכיסוי של המודל המאומן ירד מתחת לסף',sev:'warn',note:`${SET_HE[set]}, ${h} ימים: כיוון ב-${c.cover} מכל 100 אירועים; הסף ${th.minCover}`,src:`research/newsscore › know.train.${set}.h.${h}`,link:'#news'})}}
+  tickets(store,'news',found,{now});
+  const size=SC&&SC.know&&SC.know.size||{};
+  return {src:'research/news, research/newsscore, מצב האיסוף והקריאה',keep:{passed},
+    kpi:{items:items.length,noLink,noPub,dups,gathered:N&&N.at||null,read:NX?{at:NX.at||null,read:NX.read||0,rules:NX.rules||0,ai:NX.ai!==false}:null,paused,scoreAt:SC&&SC.at||null,calls:SC&&SC.calls||0,live,shown:SC&&SC.spoke?SC.spoke.share:null,train,trainAt:T&&T.at||null,size},
+    note:`${items.length} ידיעות באיסוף (${noLink} בלי מקור, ${noPub} בלי שם מפרסם, ${dups} כפולות לפי כותרת); ${SC&&SC.calls||0} קריאות במדידה, דיוק 5 ימים ${live[5].hit??'אין נתון'} מכל 100${paused?'; הקריאה כבויה בהגדרת הבעלים':''}; ${found.length} ממצאים`}}
+
+// ================= agent 3: development, QA and the quality of the portfolios' data =================
+// It inspects and reports. It changes no code, repairs nobody's data and deletes nothing.
+// ---- the acceptance round: the site's own page, without a screen, on the owner's documents ----
+// the main screens on a phone and on a computer, by day and by night: a script error, an empty screen, a screen wider than
+// the phone (the pane's own width: the page hides what overflows the document), colours that did not follow the theme; the same long text on two screens; a search target that leads nowhere.
+// Links out of the site are not followed: the agents ask no outside address.
+export async function acceptWalk(pg){
+  const errs=[], F=[], add=(k,sev,where,t)=>{const f=F.find(x=>x.k===k)||(F.push({k,sev,at:[],t}),F[F.length-1]); if(!f.at.includes(where))f.at.push(where)};
+  pg.on('pageerror',e=>errs.push(String(e&&e.message||e)));
+  const Q=await pg.evaluate(()=>window.__ux&&window.__ux.qa?window.__ux.qa.info():null); if(!Q)return {n:0,F:[{k:'hook',sev:'warn',at:[],t:'הדף לא נתן את רשימת המסכים לבדיקה'}]};
+  const texts=new Map(); let n=0;
+  for(const [vw,W,Hh] of [['נייד',390,844],['מחשב',1280,900]]){await pg.setViewportSize({width:W,height:Hh});
+    for(const mode of ['light','dark']){await pg.evaluate(m=>{document.documentElement.dataset.theme=m},mode);
+      for(const tab of Q.main){const e0=errs.length, he=Q.he[tab]||tab, where=`${he} (${vw}, ${mode==='dark'?'לילה':'יום'})`;
+        const s=await pg.evaluate(async tab=>{window.__ux.qa.open(tab); await new Promise(r=>setTimeout(r,250));
+          const p=document.querySelector(`[data-pane="${tab}"]`), m=/rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?/.exec(getComputedStyle(document.body).backgroundColor)||[];
+          return {shown:!!p&&!p.hidden&&p.offsetParent!==null,len:p?p.innerText.trim().length:0,over:p?p.scrollWidth-p.clientWidth:0,lum:m[4]==='0'||!m[1]?null:(0.2126*m[1]+0.7152*m[2]+0.0722*m[3])/255,
+            txt:[...(p?p.querySelectorAll('p,li'):[])].filter(x=>x.offsetParent!==null).map(x=>x.innerText.replace(/\s+/g,' ').trim()).filter(x=>x.length>=80)}},tab);
+        n++;
+        if(errs.length>e0)add('err','bad',where,'שגיאת סקריפט: '+errs[e0].slice(0,120));
+        if(!s.shown||s.len<20)add('empty','bad',where,'מסך ריק או שלא נפתח');
+        if(W<500&&s.over>4)add('wide','warn',where,'המסך רחב מהטלפון וגולש הצידה');
+        if(s.lum!=null&&(mode==='dark'?s.lum>0.5:s.lum<0.5))add('theme','warn',where,'הרקע לא התחלף עם מצב היום או הלילה');
+        if(W>500&&mode==='light')for(const x of s.txt){const k=x.replace(/\d+(?:[.,]\d+)*/g,'#'), was=texts.get(k); if(was&&was!==he)add('dup','warn',`${was} + ${he}: "${x.slice(0,60)}…"`,'אותו טקסט בשני מסכים'); else texts.set(k,he)}}}}
+  const dead=await pg.evaluate(async L=>{const out=[]; for(const d of L){window.__ux.qa.open(d.tab); await new Promise(r=>setTimeout(r,80));
+    if(!document.querySelector(`[data-pane="${d.tab}"]`)||(d.el&&!document.getElementById(d.el)))out.push(d.l)} return out},Q.links);
+  for(const l of dead)add('link','warn',l,'יעד בחיפוש המסכים שלא מוביל לשום מקום');
+  return {n,links:Q.links.length,F}}
+const ACC_HE={err:'שגיאת סקריפט במסך',empty:'מסך ריק',wide:'מסך שגולש לרוחב בנייד',theme:'מסך שלא עבר למצב לילה או יום',dup:'אותו טקסט בשני מסכים',link:'קישור פנימי שבור',hook:'בדיקות הקבלה לא רצו'};
+
+// ---- the portfolios' data: one person's documents, read as they are ----
+const KIND_HE={divDup:'דיבידנד שרשום פעמיים',divMiss:'דיבידנד שהפסיק להגיע',fee:'עמלה חריגה לגודל העסקה',read:'דוח ברוקר שלא נקרא'};
+export function dataFindings(docs,{now=new Date()}={}){
+  const at=n=>{const k=Object.keys(docs).find(p=>p===n||p.endsWith('/'+n)); return k?docs[k]:null}, HI=at('history/main')||at('history'), {P}=docsOf(docs), out=[], day=s=>Date.parse(String(s).slice(0,10)+'T12:00:00Z')/864e5;
+  for(const A of (HI&&HI.accounts)||[]){const T=(A.trades||[]).filter(t=>t&&t.date), ref=x=>`history › ${A.acct} › ${x}`, bag=new Map(), by={};
+    for(const t of T.filter(t=>t.div&&t.sym)){const d=String(t.date).slice(0,10), k=`${t.sym}|${d}|${t.total??''}`; bag.set(k,(bag.get(k)||0)+1); (by[t.sym]=by[t.sym]||new Set()).add(d)}
+    for(const [k,n] of bag)if(n>1){const [sym,d]=k.split('|'); out.push({k:'divDup',sev:'warn',t:`דיבידנד של ${sym} מ-${dmy(d)} רשום ${n} פעמים בחשבון ${A.acct}`,ref:ref(`${sym} ${d}`)})}
+    // a security still held that paid at least three times: the statement goes on well past its usual gap and no payment came
+    for(const [sym,set] of Object.entries(by)){const D=[...set].sort(); if(D.length<3||!A.through||!((P&&P.positions)||[]).some(p=>p&&p.sym===sym&&(p.acct||null)===(A.acct||null)&&+p.qty>0))continue;
+      const gaps=D.slice(1).map((d,i)=>day(d)-day(D[i])).sort((a,b)=>a-b), g=gaps[Math.floor(gaps.length/2)], last=D[D.length-1];
+      if(day(A.through)-day(last)>2*g+30)out.push({k:'divMiss',sev:'warn',t:`${sym} בחשבון ${A.acct}: הדיבידנד האחרון מ-${dmy(last)}, והדוח מגיע עד ${dmy(A.through)} (בדרך כלל כל ${Math.round(g)} ימים)`,ref:ref(`${sym} ${last}`)})}
+    // shortcut: the fee and the price are taken to be in one currency; a fee over 2% of the trade (and at least 5) is unusual
+    for(const t of T){if(t.div||!(+t.fee>0)||!(+t.qty)||!(+t.px>0))continue; const v=Math.abs(t.qty*t.px), pc=t.fee/v*100;
+      if(pc>2&&+t.fee>=5)out.push({k:'fee',sev:'warn',t:`עמלה של ${(+t.fee).toFixed(2)} על עסקה של ${Math.round(v).toLocaleString('en-US')} (${pc.toFixed(1)}%) ב-${t.sym||'?'}, ${dmy(t.date)}, חשבון ${A.acct}`,ref:ref(`${t.sym||'?'} ${String(t.date).slice(0,10)}`)})}}
+  return out}
+
+async function qaRun(store,{now,page=null,walk=null}){
+  const found=[], src=[], owner=store.users().find(u=>u.role==='owner');
+  // 1. the acceptance round
+  let acc=null, accErr=null; const docs=ownerDocs(store);
+  if(docs['portfolio/main']&&docs['quotes/latest']){
+    try{acc=walk?await walk():(await (page||withPage)(docs,{uid:owner?owner.id:'owner',email:owner?owner.email:'',owner:true},acceptWalk,{timeout:60000})).out}catch(e){accErr=String(e&&e.message||e).slice(0,160)}
+    src.push('הדף עצמו, בלי מסך')}
+  for(const f of (acc&&acc.F)||[])found.push({key:'acc:'+f.k,name:'בדיקות קבלה: '+(ACC_HE[f.k]||f.k),sev:f.sev,note:`${f.t}. איפה: ${f.at.slice(0,6).join('; ')}${f.at.length>6?` ועוד ${f.at.length-6}`:''}`,src:'בדיקות הקבלה על הדף',link:'#agents'});
+  if(accErr)found.push({key:'acc:run',name:'בדיקות הקבלה לא רצו',sev:'warn',note:accErr,src:'הדף עצמו, בלי מסך',link:'#agents'});
+  // 2. the data. The owner's findings are kept in full for the owner's eyes; a partner's as a kind and a count, never the contents
+  const rows=[]; let mine=[];
+  try{mine=dataFindings(docs,{now}); for(const f of mine)rows.push({k:f.k,own:true})}catch(e){}
+  for(const u of store.users().filter(u=>u.role!=='owner'))try{for(const f of dataFindings(partnerDocs(store,u),{now}))rows.push({k:f.k,own:false})}catch(e){}
+  src.push('history של כל תיק');
+  for(const k of ['divDup','divMiss','fee']){const R=rows.filter(r=>r.k===k); if(!R.length)continue; const o=R.filter(r=>r.own).length;
+    found.push({key:'data:'+k,name:'נתוני תיק: '+KIND_HE[k],sev:'warn',note:[o?`${o} בתיק של בעל האתר`:'',R.length-o?`${R.length-o} בתיקי שותפים`:''].filter(Boolean).join(', ')+'. הפירוט של התיק שלך במסך הסוכנים',src:'history של התיק',link:'#agents'})}
+  // a statement the reading failed on, in the last week (the AI meter's own list of failures)
+  const fails=meta(store,'aiFails',[]).filter(f=>/^files/.test(f.feature||'')&&(now-new Date(f.at))/H<7*24); src.push('מונה ה-AI');
+  if(fails.length)found.push({key:'data:read',name:'נתוני תיק: '+KIND_HE.read,sev:'warn',note:`${fails.length} קריאות של דוחות נכשלו ב-7 הימים האחרונים (האחרונה: ${fails[0].code})`,src:'מונה ה-AI: כישלונות קריאה',link:'#ai'});
+  // stale prices and figures that contradict each other are the nightly consistency check's (it opens its own incident): counted here
+  const C=store.getDoc(CONSIST_DOC).data||null, ci=C?(C.runs||[]).flatMap(r=>r.items||[]):[], stale=ci.filter(x=>x.k==='stalePrice'||x.k==='noPrice').length; src.push('בדיקת העקביות הלילית');
+  tickets(store,'qa',found,{now,keep:k=>(!acc&&k.startsWith('acc:')&&k!=='acc:run')});
+  const accN=found.filter(f=>f.key.startsWith('acc:')).length;
+  return {src:src.join(', '),keep:{detail:mine.slice(0,60)},
+    kpi:{screens:acc?acc.n:null,links:acc?acc.links:null,accFound:acc?accN:null,data:rows.length,dataOwn:mine.length,readFails:fails.length,consistAt:C&&C.at||null,consist:ci.length,consistBad:C?C.bad:null,stale},
+    note:`${acc?`בדיקות קבלה: ${acc.n} מסכים ו-${acc.links} יעדים פנימיים, ${accN} ממצאים`:accErr?'בדיקות הקבלה לא רצו':'בדיקות קבלה: אין תיק לבדוק עליו'}; נתוני תיק: ${rows.length} ממצאים, ${fails.length} דוחות שלא נקראו; בדיקת העקביות: ${C?`${ci.length} ממצאים (${stale} מחירים ישנים או חסרים)`:'עוד לא רצה'}`}}
+
+// after a new version went up: the acceptance round once per build, two and a half minutes in (after the smoke test)
+export function qaOnStart(store,{run,version='',delay=150e3}={}){
+  if(!version||typeof run!=='function'||meta(store,'agentQaVer')===version)return null;
+  const t=setTimeout(()=>{try{store.setMeta('agentQaVer',JSON.stringify(version)); run('agent-qa')}catch(e){}},delay); if(t.unref)t.unref(); return t}
+
+// ---- the management's view ----
+export function agentsView(store,viewer){ready(store); const S=st(store), own=!!viewer&&viewer.role==='owner';
+  const body=r=>{try{const p=JSON.parse(r.payload||'{}'); return p.text||(p.key?`${TH_HE[p.key]||p.key}: ${p.value}`:'')}catch(e){return ''}};
+  return {off:!!S.off,since:S.since||null,th:thOf(S),thHe:TH_HE,kinds:KIND_HE,
+    agents:AGENTS.map(a=>{const s=S.a[a.id]||{}; return {id:a.id,name:a.name,role:a.role,core:!!a.run,on:agentOn(store,a.id,S),sw:!!a.run&&s.on!==false,perms:a.perms.map(p=>P[p]),approve:a.approve,budget:a.budget,cost:s.cost||0,runs:s.runs||0,last:s.last||null,kpi:s.kpi||null,job:a.job||null,every:a.every||null,...(a.id==='qa'&&own?{detail:s.detail||[]}:{})}}),
+    tickets:store.db.prepare("select id,key,name,sev,status,opened_at,closed_at,note,src,link,resolution from incidents where kind='agent' and (status!='closed' or closed_at>?) order by (status='closed'), sev='bad' desc, opened_at desc limit 60").all(new Date(Date.now()-14*864e5).toISOString()),
+    asks:store.db.prepare("select * from agent_asks order by (status='pending') desc, id desc limit 40").all().map(({payload,...r})=>({...r,body:body({payload})})),
+    log:auditList(store,{action:'agent.',limit:120})}}

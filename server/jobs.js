@@ -31,6 +31,7 @@ import {evhistTask} from './evhist.js';
 import {communityTask} from './community.js';
 import {earnReadTask} from './earnread.js';
 import {ilhistTask} from './ilhist.js';
+import {agentRun} from './agents.js';
 
 // 19.11 TikChik WORLD IMPACT: the event graph after every reading (server/impact.js); a failure there never stops the alerts
 const impactSafe=(s,o)=>{try{impactTask(s,o)}catch(e){(o&&o.log||console.log)('impact failed:',e&&e.message||e)}};
@@ -110,13 +111,19 @@ export const SCHEDULE=[
   {name:'earnread', lane:'hist', when:p=>p.min===25, run:(s,o)=>earnReadTask(s,o)},
   // 29.10: what investors post on X about the securities (with a token that may read), twice a day, before the readings
   {name:'x',       when:p=>(p.h===9||p.h===17)&&p.min===15, run:(s,o)=>xTask(s,{...o,newsSyms})},
+  // 23.12: the three core agents (server/agents.js), in a lane of their own: the news agent after the morning's and the
+  // evening's readings, the QA agent after the night's consistency check, the manager after both. One that is switched off
+  // answers "off" and does nothing
+  {name:'agent-news', lane:'agents', when:p=>(p.h===7||p.h===19)&&p.min===45, run:(s,o)=>agentRun(s,'news',o)},
+  {name:'agent-qa',   lane:'agents', when:p=>p.h===1&&p.min===5, run:(s,o)=>agentRun(s,'qa',o)},
+  {name:'agent-admin',lane:'agents', when:p=>p.h===8&&p.min===20, run:(s,o)=>agentRun(s,'admin',o)},
   {name:'quarterly',when:p=>p.d===1&&[1,4,7,10].includes(p.m)&&p.h===9&&p.min===25, run:(s,o)=>reportTask(s,{...o,kind:'quarter'})},
   // never on the clock: the securities of a portfolio just saved, so their figures do not wait for the night
   {name:'research-new',when:()=>false, run:(s,o)=>{const only=takeQueued(); return only.length?researchTask(s,{...o,only,budgetMs:6*60e3}):Promise.resolve(null)}}
 ];
 
 // the longest a job may hold the queue: after that the next job starts (the late one may still finish in the background)
-export const LIMIT={newscl:6*60e3,community:6*60e3,evhist:9*60e3,earnread:9*60e3,ilhist:8*60e3,intra:3*60e3,ipos:3*60e3,consist:6*60e3,pressure:2*60e3,ilsyms:3*60e3,bench:3*60e3,pxwatch:60e3,prices:4*60e3,nightly:25*60e3,research:30*60e3,earnings:8*60e3,news:11*60e3,newsx:6*60e3,x:3*60e3,live:60e3};
+export const LIMIT={'agent-qa':6*60e3,'agent-news':2*60e3,'agent-admin':2*60e3,newscl:6*60e3,community:6*60e3,evhist:9*60e3,earnread:9*60e3,ilhist:8*60e3,intra:3*60e3,ipos:3*60e3,consist:6*60e3,pressure:2*60e3,ilsyms:3*60e3,bench:3*60e3,pxwatch:60e3,prices:4*60e3,nightly:25*60e3,research:30*60e3,earnings:8*60e3,news:11*60e3,newsx:6*60e3,x:3*60e3,live:60e3};
 // 9.11: onRun(entry) hears every step of every run (server/admin/runs.js, "יומן ביצועים"): queued by hand, started, done,
 // failed, still running past its limit (and its end after that), and a due run dropped because the same job already waited
 export function startJobs(store,{log=console.log,every=20000,dataDir,limits=LIMIT,fallback=12*60e3,schedule=SCHEDULE,onRun=()=>{},paused=pullOff()?PULLS:null}={}){
