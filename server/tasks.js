@@ -43,9 +43,11 @@ export async function nightlyTask(store,{log,maxSeries=160,pull=true}={}){
   // together" and "shakes the portfolio" need a series for every one of them
   const held=((docs['portfolio/main']||{}).positions||[]).map(x=>x.sym);
   for(const p of store.pathsUnder('data/users'))if(/\/portfolio$/.test(p))for(const x of ((store.getDoc(p).data||{}).positions||[]))if(x&&x.sym)held.push(x.sym);
-  const keys=new Set(held.filter(s=>/^[A-Z][A-Z.\-]{0,5}$/.test(s)||isIlFund(s)||PROXY[s]||/^TLV:[A-Z0-9]{1,7}$/.test(s))), heldN=keys.size;
-  for(const w of store.listDocs('watch'))for(const k of ['syms','marks','held','seen'])for(const s of ((w.data||{})[k]||[]))if(/^[A-Z][A-Z.\-]{0,5}$|^TLV:[A-Z0-9]{1,7}$/.test(s))keys.add(s);
+  // 23.12 (the three systems' plan, phase 2): a Tel Aviv security held by its bare number had no closes at all. The free
+  // source does not know numbers, so it is asked only when the map says how the source calls it
   const map=((docs['settings/main']||{}).symMap)||{};
+  const keys=new Set(held.filter(s=>/^[A-Z][A-Z.\-]{0,5}$/.test(s)||isIlFund(s)||PROXY[s]||/^TLV:[A-Z0-9]{1,7}$/.test(s)||(/^\d{5,9}$/.test(s)&&map[s]))), heldN=keys.size;
+  for(const w of store.listDocs('watch'))for(const k of ['syms','marks','held','seen'])for(const s of ((w.data||{})[k]||[]))if(/^[A-Z][A-Z.\-]{0,5}$|^TLV:[A-Z0-9]{1,7}$/.test(s))keys.add(s);
   let ok=0, yahooOff=false, stooqOff=false, stooqBad=0; const fails=[], until=Date.now()+12*60e3; Y429=0;
   const usShare=k=>/^[A-Z]{1,5}([.\-][A-Z])?$/.test(k)&&!PROXY[k];
   // 22.12 (round 2, U-17, ARC2-03): the held first, each night from the oldest series (missing first): the time limit cut the
