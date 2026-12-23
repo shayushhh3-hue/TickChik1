@@ -989,6 +989,10 @@ test('8.11 the ledger: a statement\'s holdings are the anchor, the sales written
   G.P.positions.push({sym:'KO',qty:1,acct:'exc'}); assert.deepEqual(F.ledgerCheck('exc').gaps,[{sym:'KO',expected:0,actual:1}]); G.P.positions.pop();
   // no anchor yet: nothing to judge
   assert.deepEqual(F.ledgerCheck('blink'),{anchor:null,gaps:[],ok:null});
+  // 23.12 (the three systems' plan, phase 4): the gap is a thing to do in the one list, not only a line in מבט לאחור
+  {const F2=load(['ledgerOf','ledgerCheck','ledgerGapA','HOMECAT','ACAT'],{...G,acctIds:()=>['exc','blink'],lab:x=>x}); assert.deepEqual(F2.ledgerGapA(),[],'no gap, nothing to do');
+    G.P.positions.push({sym:'KO',qty:1,acct:'exc'}); const g=F2.ledgerGapA(); G.P.positions.pop();
+    assert.equal(g.length,1); assert.deepEqual([g[0][0],g[0][1],g[0][3]],['warn','התאמה',['KO']]); assert.match(g[0][2],/נייר אחד: KO/); assert.ok(F2.HOMECAT.has('התאמה')&&F2.ACAT['התאמה']==='history','it is listed, with a way to the screen that explains it')}
   // the save: a landed statement writes the anchor (once per day and statement); a save without one writes the hand edits, removals included
   const pos=[{sym:'SOXX',qty:30,acct:'exc'},{sym:'NVDA',qty:3,acct:'exc'},{sym:'MSFT',qty:7,acct:'exc'}];
   let H=F.ledgerRecord(null,{P0:G.P,pos,landed:['exc'],asOf:{exc:'2026-11-07'},now}); const A=H.accounts[0];

@@ -407,7 +407,7 @@ html body [data-pane="plan"] table.ladder.ladder button.lk-b,html body table.lad
 .ev.rep,.calgrid .dc .evs i.rep{background:var(--info-c)} .ev.div,.calgrid .dc .evs i.div{background:var(--ok-c)}
 .calev{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.5}
 .calev li{display:flex;gap:8px;align-items:flex-start} .calev li>i.ev{width:9px;height:9px;border-radius:50%;flex:none;margin-top:6px}
-.calev button.lnk{font:inherit;background:none;border:0;padding:0;color:var(--navy-t);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.calev button.lnk,.dk-top button.lnk{font:inherit;background:none;border:0;padding:0;color:var(--navy-t);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .calday .calev{margin-top:6px}
 .calev details.cevd{width:100%} .calev details.cevd>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;min-height:34px;padding:2px 0}
 .calev details.cevd>summary::-webkit-details-marker{display:none} .calev details.cevd>summary>i.ev{width:9px;height:9px;border-radius:50%;flex:none}
@@ -10839,10 +10839,12 @@ function renderBento(m,A){
   const ic=p=>`<span class="bc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${p}</svg></span>`;
   const go=(t,l)=>`<button type="button" class="bc-go" data-anav="${esc(t)}" aria-label="${esc(l)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>`;
   ck.hidden=false;
+  // 23.12 (phase 4): the line counts the whole list, not the rules alone, and never says "אין מה לבדוק" while a thing to do is open
+  if(!N.length&&TODO_T){ck.className='bt b-chk'; setH(ck,`${ic('<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/>')}<p class="bc-t"><b>דורש טיפול:</b> ${TODO_T===1?'דבר אחד לעשות':TODO_T+' דברים לעשות'}</p>${go('alerts','לרשימה בהתראות')}`); return}
   if(!N.length){const pb=pxBlind(); let sv=''; if(!pb)try{sv=sinceVisit(m)}catch(e){} ck.className='bt b-chk'+(pb?'':' ok'); setH(ck,`${ic(pb?'<path d="M12 8v5M12 16v.5"/>':'<path d="M5 13l4 4L19 7"/>')}<p class="bc-t"><b>${sv?'אין מה לבדוק.':rulesOkT('התיק עומד בכללים שקבעת.')}</b>${sv?' מאז הביקור הקודם, '+esc(sv):''}</p>${go('risk','לבקרה')}`); return}   // 22.12 (round 2, U-27): one line: nothing to check (only when every price arrived), and what changed since the last visit
   const f=N[0], nv=alertNav(f)||{t:'risk',l:'לבקרה'};
   ck.className='bt b-chk';
-  setH(ck,`${ic('<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/>')}<p class="bc-t"><b>לבדוק · ${esc(f[1])}:</b> ${esc(fCut(fText(f),110).c)}${N.length>1?` <span class="bc-m">ועוד ${N.length-1}</span>`:''}</p>${go(nv.t,nv.l)}`)}
+  setH(ck,`${ic('<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/>')}<p class="bc-t"><b>לבדוק · ${esc(f[1])}:</b> ${esc(fCut(fText(f),110).c)}${N.length-1+TODO_T>0?` <span class="bc-m">ועוד ${N.length-1+TODO_T}</span>`:''}</p>${go(N.length-1+TODO_T>0?'alerts':nv.t,N.length-1+TODO_T>0?'לרשימה בהתראות':nv.l)}`)}
 function renderMonChip(m){
   // 11.11 (the owner): no chip beside "שווי התיק"; the period is said once, in the row of figures under the value
   const el=$('kMon'); if(el)el.hidden=true; return;
@@ -11653,10 +11655,11 @@ function renderDesk(m,A){
     // 28.10: a visitor who was away two days or more first reads what changed since (the value, the biggest mover)
     const sv=sinceVisit(m); ib.querySelector('.in-t b').textContent=sv?`מה השתנה מאז הביקור האחרון?`:'מה קרה היום';
     sb.textContent=sv?sv+(n?` ${ruleTxt(AH)}.`:''):plain; ib.hidden=true; /* 10.11: the day's updates are in התראות; no line about them on the home */ try{newsCount()}catch(e){}}}catch(e){}
-  const nAck=A.filter(a=>a[0]!=='ok'&&ackd(a)).length;
+  const nAck=[...A,...ledgerGapA()].filter(a=>a[0]!=='ok'&&ackd(a)).length;
   let T=null; try{T=pxTrust(m)}catch(e){} try{renderTrustChip(T)}catch(e){} try{renderNewsChip()}catch(e){} try{mailBoot()}catch(e){}
   let L=[]; try{L=todoOf(m,A,T)}catch(e){} try{ctlBadge(A)}catch(e){}
-  const LD=L.filter(x=>x.cat!=='הפקדה');   // 22.12: the month's deposit is the plan's to-do (התראות, the home, the plan), not a risk; it is not said here
+  TODO_T=L.filter(x=>x.cat!=='חדשות'&&(x.sev==='crit'||x.sev==='warn'||x.sev==='rep')).length;
+  const LD=L.filter(x=>x.cat!=='הפקדה'&&!x.px);   // 22.12: the month's deposit is the plan's to-do (התראות, the home, the plan), not a risk; it is not said here
   const need=LD.filter(x=>x.sev==='crit'||x.sev==='warn'||x.sev==='rep'), st=LD.some(x=>x.sev==='crit')?'crit':need.length?'warn':'ok';
   {const nr=L.filter(x=>x.key&&!DESK_REP.has(x.key)); nr.forEach(x=>DESK_REP.add(x.key)); if(nr.length)try{chime('sys')}catch(e){}}   // a new company report: the sound the banner had
   const hr=new Date().getHours(), gw=hr<5?'לילה טוב':hr<12?'בוקר טוב':hr<17?'צהריים טובים':hr<21?'ערב טוב':'לילה טוב', nm=(S.name||'').trim();
@@ -11688,7 +11691,7 @@ function renderAlerts(L,nAck,nDay,A,m){
 function alAnsFill(A,L){const box=$('alAns'); if(!box)return;
   const R=ruleOpen(A);
   const T=(L||[]).filter(x=>x.cat!=='חדשות'&&(x.sev==='crit'||x.sev==='warn'||x.sev==='rep')).length;
-  const pn=$('alPillNeed'), k=R.length?'מול הכללים':'דורש טיפול'; if(pn)pn.textContent=(R.length&&!rulesOwn()?'לבדיקה':'דורש טיפול')+(R.length||T?' · '+(R.length||T):'');   // the number on the tab is the card's
+  const pn=$('alPillNeed'), k=R.length?'מול הכללים':'דורש טיפול'; if(pn)pn.textContent=(R.length&&!rulesOwn()?'לבדיקה':'דורש טיפול')+(R.length+T?' · '+(R.length+T):'');   // the number on the tab is the card's
   if(noPf()){box.hidden=true; return} box.hidden=false;
   if(R.length){box.innerHTML=`<div class="ma-k"><span>${k}</span></div><div class="ma-v sm">${ruleTxt(R)}</div>${T?`<div class="ma-l">${T===1?'ועוד דבר אחד לעשות':`ועוד ${T} דברים לעשות`}</div>`:''}<div class="ma-ac"><button type="button" class="btn sm pri" data-aljump="alRulesSec">לפרטים</button></div>`; return}
   if(T){box.innerHTML=`<div class="ma-k"><span>דורש טיפול</span></div><div class="ma-v sm">${T===1?'דבר אחד לעשות':T+' דברים לעשות'}</div><div class="ma-l">${rulesOkT('התיק עומד בכל הכללים שקבעת.')}</div><div class="ma-ac"><button type="button" class="btn sm pri" data-aljump="alTodoSec">למה לעשות</button></div>`; return}
@@ -11721,7 +11724,7 @@ let SAMPLE=null, SAMPLE_OFF=false, ANA_READY=false, LAST_A=null, ANA_BUSY=false,
 const ANAV={news:'לידיעה',overview:'לסקירה',mine:'לתיק שלי',plan:'לתוכנית ההפקדה',forecast:'ליעד ולתרחישים',risk:'לבדיקת הסיכון',settings:'לכללים וליעדים',ratings:'לדירוג החברות',history:'להיסטוריה',watch:'למניות במעקב',fit:'למה שמתאים לתיק'};
 const ANAVD='risk = ריכוז, תנודתיות וניירות שנעים יחד; settings = כללים, יעדי הקצאה ומדיניות; plan = תוכנית ההפקדה החודשית; forecast = יעד כספי ותרחישים לפי הנחה של המשתמש; mine = האחזקות ומחירי הקנייה; ratings = ציון פיננסי ודוחות קרובים; history = פעולות ומכירות; watch = מניות במעקב; fit = מניות שמתאימות לכללים של המשתמש';
 // which screen answers each alert category of the page's own alert engine
-const ACAT={'שיא':'history','חדשות':'news','ריכוז':'risk','סטייה':'settings','ירידה':'mine','מחיר':'mine','הפקדה':'plan','הגדלה':'plan','יתרה':'plan','דוחות':'ratings','דירוג':'ratings','מדיניות':'history','חסר':'mine','נעים יחד':'risk','מטבע':'settings'};
+const ACAT={'התאמה':'history','שיא':'history','חדשות':'news','ריכוז':'risk','סטייה':'settings','ירידה':'mine','מחיר':'mine','הפקדה':'plan','הגדלה':'plan','יתרה':'plan','דוחות':'ratings','דירוג':'ratings','מדיניות':'history','חסר':'mine','נעים יחד':'risk','מטבע':'settings'};
 const ACTT={'שיא':'לבדוק מה הוריד את התיק מהשיא','ריכוז':'לבדוק את הריכוז בתיק','סטייה':'להשוות את ההקצאה ליעדים','ירידה':'לבדוק מה השתנה בנייר שירד','מחיר':'להשלים מחירים חסרים','נתונים':'לוודא שהמחירים עדכניים','הפקדה':'לסמן את הפקדת החודש','יתרה':'לבדוק את היתרה בתוכנית','דוחות':'לעבור על הדוחות הקרובים','דירוג':'לבדוק ציון פיננסי נמוך','מדיניות':'לבדוק מכירות מוקדמות','חסר':'להשלים מחירי קנייה','נעים יחד':'לבדוק ניירות שנעים יחד','הגדלה':'לבדוק את הבא בתוכנית','מטבע':'לבדוק את החשיפה לדולר','חפיפה':'לבדוק חפיפה בין קרנות למניות'};
 const ANA_DEF={
   'שיא':{why:'קבעת לעצמך כמה ירידה של כל התיק מהשיא מצדיקה עצירה ובדיקה.',check:'מה הוריד את התיק: כמה ניירות, ענף אחד או הדולר. ירידה של כל השוק היא לא סיבה להחלטה לבדה.'},
@@ -23072,7 +23075,11 @@ function mailSugg(){
   const M=(S&&S.mail)||{}, want=[['earnings','דוח חדש של מניה שלך'],['backup','גיבוי יומי של הנתונים'],['pxalert','התראה כשמשהו לא מתעדכן']].filter(([k])=>M[k]!==true); return want.length?want:null}
 function mailBoot(){if(!OWNER&&!LOCAL&&db&&window.__tc&&!MAILME&&!mailBoot.askedMe){mailBoot.askedMe=true; fetch('/api/mail/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(j=>{MAILME=j; renderLater()}).catch(()=>{})}
   if(MAILST||mailBoot.asked||!OWNER||LOCAL||!db)return; mailBoot.asked=true; try{db.doc('system/mail').get().then(s=>{MAILST=s&&s.exists?s.data():null; renderLater()}).catch(()=>{})}catch(e){}}
-const HOMECAT=new Set(['הפקדה','הגדלה','יתרה','מחיר','נתונים','חסר','דוחות','חדשות']);
+const HOMECAT=new Set(['הפקדה','הגדלה','יתרה','מחיר','נתונים','חסר','דוחות','חדשות','התאמה']);
+// 23.12 (the three systems' plan, phase 4, "דורש טיפול" אחד): a gap between the actions' ledger and the holdings was said only in
+// מבט לאחור; it is a thing to do like the others, with "בדקתי"
+const ledgerGapA=()=>{const o=[]; try{for(const ac of acctIds()){const g=ledgerCheck(ac).gaps; if(g.length)o.push(['warn','התאמה',`יומן הפעולות והתיק לא תואמים ב${g.length===1?'נייר אחד':'-'+g.length+' ניירות'}: ${g.map(x=>lab(x.sym)).join(', ')}.`,g.map(x=>x.sym)])}}catch(e){} return o};
+var TODO_T=0;   // how many of the list need the person (not tips, not news), for the home's one line
 // 20.12 (round 2, U-05): what the rules found and is not marked "בדקתי", the one list that every screen counts (צ׳יקו, the
 // alerts, the control, the home), and its words: a breach is only over a rule the person set or confirmed
 const ruleOpen=A=>(A||[]).filter(a=>(a[0]==='crit'||a[0]==='warn')&&!HOMECAT.has(a[1])&&!ackd(a)).sort((a,b)=>(b[0]==='crit')-(a[0]==='crit'));
@@ -23092,9 +23099,10 @@ function todoOf(m,A,T){
   // what there is to do (the alert engine): the deposit, the plan, prices, missing data, reports, without the price ones
   // (said once, above) and the new reports (below). 22.10: the rules' alerts (concentration, drift, a drop, the dollar...)
   // are not here: they are in בקרה, with a count on its button
-  for(const a of A){if(a[0]==='ok'||ackd(a)||!HOMECAT.has(a[1]))continue; if(pxIss&&(a[1]==='מחיר'||a[1]==='נתונים'))continue; if(a[1]==='דוחות'&&(a.each||[]).some(e=>String(e.key).startsWith('rep:')))continue;
+  for(const a of [...A,...ledgerGapA()]){if(a[0]==='ok'||ackd(a)||!HOMECAT.has(a[1]))continue; const px=pxIss&&(a[1]==='מחיר'||a[1]==='נתונים');   // px: בקרה says it once in its prices' line and drops it; the alerts' list keeps it
+    if(a[1]==='דוחות'&&(a.each||[]).some(e=>String(e.key).startsWith('rep:')))continue;
     const n=alertNav(a);
-    L.push({sev:a[0]==='crit'?'crit':a[0]==='warn'?'warn':'info',ic:SEVI[a[0]],cat:a[1],h:fShortH(a),b:(n?`<button type="button" class="dk-go" data-anav="${esc(n.t)}">${esc(n.l)} ‹</button>`:'')+(canWrite?`<button type="button" class="dk-ack" data-ack="${esc(ackSig(a))}" aria-label="סמן שבדקתי: ${esc(a[1])}" title="הנושא יורד מהרשימה עד שמשהו בו ישתנה, או לשבוע">בדקתי</button>`:'')})}
+    L.push({px,sev:a[0]==='crit'?'crit':a[0]==='warn'?'warn':'info',ic:SEVI[a[0]],cat:a[1],h:fShortH(a),b:(n?`<button type="button" class="dk-go" data-anav="${esc(n.t)}">${esc(n.l)} ‹</button>`:'')+(canWrite?`<button type="button" class="dk-ack" data-ack="${esc(ackSig(a))}" aria-label="סמן שבדקתי: ${esc(a[1])}" title="הנושא יורד מהרשימה עד שמשהו בו ישתנה, או לשבוע">בדקתי</button>`:'')})}
   // a company of the portfolio (or one followed) published a report
   if(notifOn('דוחות')){const seen=repSeenGet(); for(const e of newReports(10).filter(e=>!seen.has(e.key)).slice(0,3))
     L.push({sev:'rep',ic:'info',cat:'דוח חדש',h:`<b>${esc(e.name||lab(e.sym))}</b> פרסמה${e.atEst?'':' ב-'+nn(dmy(e.date))} את הדוח${e.label?' לרבעון '+esc(e.label):''}. ${(e.sum?repH:tx)(cut(e.first))}`,b:`<button type="button" class="dk-go" data-gosec="${esc(e.sym)}" data-sectab="rp">לניתוח הדוח ‹</button><button type="button" class="dk-ack" data-repban="${esc(e.key)}">הבנתי</button>`,key:e.key})}
@@ -23128,7 +23136,8 @@ const catIconH=(cat,sev)=>`<span class="ci-w ${sev==='tip'?'sev-tip':(sev||'info
 function todoH(L,nAck,o){
   const li=x=>`<li class="${x.sev==='tip'?'sev-tip':x.sev}">${catIconH(x.cat,x.sev==='tip'||x.sev==='setup'||x.sev==='info'||x.sev==='rep'?(x.sev==='tip'?'tip':'info'):x.sev)}<span><span class="dk-cat">${esc(catL(x.cat))}</span> ${x.h}<span class="dk-btns">${x.b}</span></span></li>`;
   const ackLine=nAck?`<p class="dk-ackd">${nAck===1?'סימנת שבדקת נושא אחד. הוא יחזור לרשימה אם משהו בו ישתנה, או בעוד שבוע.':`סימנת שבדקת ${nAck} נושאים. הם יחזרו לרשימה אם משהו בהם ישתנה, או בעוד שבוע.`}${canWrite?' <button type="button" class="dk-go" data-ackclear>להחזיר עכשיו</button>':''}</p>`:'';
-  const need=L.filter(x=>x.sev!=='tip'&&x.sev!=='info'), first=L.slice(0,4), rest=L.slice(4);
+  const need=L.filter(x=>x.sev==='crit'||x.sev==='warn'||x.sev==='rep'), first=L.slice(0,4), rest=L.slice(4);   // 23.12 (phase 4): the same count as the alerts' card and the home's line
+
   if(!L.length)return `<div class="dk-top ok"><b>${niH('ok')}${nAck?'אין דבר חדש שצריך לעשות.':'אין משהו שצריך לעשות עכשיו.'}</b>${ackLine}</div>`;
   const k=o&&o.fold&&need.length?first.filter(x=>x.sev==='tip'||x.sev==='info').length+rest.length:0, kl='עוד '+k;   // 17.11 (proposal 14): the phone's control shows what is to do; the tips behind "עוד"
   return `<div class="dk-top${k&&DKALL?' dk-all':''}" id="dkTodo"><b>${need.length?(need.length===1?'דבר אחד לעשות':need.length+' דברים לעשות'):'מה אפשר לעשות'}</b><ol>${first.map(li).join('')}</ol>${k?`<button type="button" class="dk-more2" data-dkall data-lab="${kl}" aria-expanded="${DKALL}">${DKALL?'פחות':kl}</button>`:''}${rest.length?`<details class="dk-rest"><summary>עוד ${rest.length}</summary><ol>${rest.map(li).join('')}</ol></details>`:''}${ackLine}</div>`;
@@ -24104,6 +24113,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-23.14',at:'2026-12-23',k:'change',t:'״דורש טיפול״: רשימה אחת ומספר אחד',d:'השורה בסקירה סופרת עכשיו את כל מה שמחכה לך, לא רק את הכללים, והחץ שלה פותח את הרשימה בהתראות. אותו מספר מופיע בסקירה, על הלשונית ובכרטיס שבראש ההתראות. פער בין יומן הפעולות לתיק, שעד היום נאמר רק במבט לאחור, נכנס לרשימה. נייר בלי מחיר מופיע ברשימה גם כשהמחירים חלקיים.',go:'alrules'},
   {v:'2026-12-23.13',at:'2026-12-23',k:'change',t:'לוח הציונים: יום מסחר אחד הוא המדד בינתיים',d:'למודל עוד אין מספיק ידיעות כדי לומר כיוון ל-5 ימי מסחר. עד שיהיו, המדד הוא הכיוון ליום מסחר אחד, והיעד ייבדק עליו. כשל-5 ימים יהיה מספר משלו, הוא יחזור להיות המדד הראשי. באתר עצמו הכיוון עדיין לא מוצג.',go:'news'},
   {v:'2026-12-23.12',at:'2026-12-23',k:'change',t:'מעבדת המחקר: כל הרצה מחכה לאישור',d:'גם הרצה של מעבדת המחקר נכנסת לתור האישורים, ויוצאת לדרך רק אחרי שבעל האתר אישר אותה. בלי אישור היא לא רצה.',adm:'lab'},
   {v:'2026-12-23.11',at:'2026-12-23',k:'add',t:'מרכז הניהול: מעבדת המחקר',d:'מסך חדש במרכז הניהול. שישה חוקרים כותבים כל אחד מזכר על שאלה אחת, מבקרים זה את זה, והתוצר הוא מזכר החלטה של עמוד אחד שמחכה לבעלי האתר. תקרות העלות עומדות על 0, כך ששום חקירה לא רצה עד שמגדירים אותן.',adm:'lab'},
