@@ -472,7 +472,8 @@ test('a lighter page: the PDF and Excel libraries are not loaded at the start, a
   if(skip())return t.skip('no browser');
   const {ctx,pg}=await open(390); const libs=[]; pg.on('request',r=>{if(/\/lib\//.test(r.url()))libs.push(r.url().split('/lib/')[1])});
   assert.deepEqual(await pg.evaluate(()=>({pdf:!!window.pdfjsLib,x:!!window.XLSX,j:!!window.jspdf})),{pdf:false,x:false,j:false});
-  await tab(pg,'mine'); await pg.waitForTimeout(2600);
+  // the page asks for them 1.5 s after the screen opens; a fixed 2.6 s left 1.1 s to fetch and run them, too little on a busy machine
+  await tab(pg,'mine'); await pg.waitForFunction(()=>!!(window.pdfjsLib&&window.pdfjsWorker&&window.XLSX),null,{timeout:15000}).catch(()=>{});
   assert.deepEqual(await pg.evaluate(()=>({pdf:!!window.pdfjsLib,worker:!!window.pdfjsWorker,x:!!window.XLSX})),{pdf:true,worker:true,x:true},'ready before a statement is picked');
   assert.ok(libs.every(u=>/\.(js|txt)\?v=[0-9a-f]{10}$/.test(u)),libs.join());   // the list of securities (symdb.txt, 28.10) is asked for now and then after the listener is set
   await pg.evaluate(()=>window.__tcLib('jspdf')); assert.ok(await pg.evaluate(()=>!!(window.jspdf&&window.jspdf.jsPDF)));
