@@ -4051,8 +4051,8 @@ body[data-page="overview"] #hHold{font-size:19px}
 #holdSec .hsub{display:flex;align-items:center;flex-wrap:wrap;width:100%;gap:8px} #holdSec #holdSub{flex:1 1 100%}   /* 5.12: nowrap squeezed the line to one word a line beside the chips (360px) */
 /* 27.12 (the load plan, decision 1): on the home the holdings are one line with a way to התיק שלי, and the dividends one line with a way to
    their screen; the list is still drawn underneath (one code, one set of figures), only not shown here */
-html body #holdSec.sum-on:not(#_#_)>:is(.panel,.sk-list),html body #holdSec.sum-on:not(#_#_) :is(.hsub,#holdAll){display:none!important}
-.worth .kwhyl{display:block;width:100%;margin:4px 0 2px;padding:0;border:0;background:none;color:var(--ink2);font:inherit;font-size:13.5px;line-height:1.5;text-align:start;cursor:pointer} .worth .kwhyl .kw-go{color:var(--accent);font-weight:600;white-space:nowrap} .worth .kwhyl:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+html body #holdSec.sum-on:not(#_#_)>:is(.panel,.sk-list),html body #holdSec.sum-on:not(#_#_) :is(.hsub>:not(.hkind),#holdAll){display:none!important}   /* 27.12: the ₪/$ and stocks/funds switches stay (they set the value above too; nowhere else) */
+.worth .kwhyl{display:block;width:100%;margin:4px 0 2px;padding:0;border:0;background:none;color:var(--ink2);font:inherit;font-size:13.5px;line-height:1.5;text-align:start;cursor:pointer} .worth .kwhyl .kw-go{color:inherit;font-weight:600;white-space:nowrap;text-decoration:underline;text-underline-offset:3px} .worth .kwhyl:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 /* 27.12 (the load plan): the second layer: a folded section shows its sign line alone; open, the sign stays on top as its fold */
 html body .l2:not(.l2-open):not(.l2-none):not(#_#_)>:not(.l2s){display:none!important}
 .l2s{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:0;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:14.5px;line-height:1.45;text-align:start;cursor:pointer}
@@ -4075,7 +4075,7 @@ html body [data-pane="risk"]:not(#_#_)>.rgx[aria-expanded="true"] .l2c{transform
 /* 27.12 (the load plan, step 3): an empty box: the sign line; the band and the open box for a manager */
 .plan-inv{display:grid;gap:8px;margin:10px 0} .plan-inv[hidden]{display:none} .plan-inv .eb-band{margin:0}
 .rt-mapl{margin:8px 0 4px} section.nxsec.map-on .rt-mapl{border-color:var(--accent);background:var(--accent-soft)}
-.cmu-top .cmu-tm{margin:0} .cmu-top .cmu-tm>summary{width:40px;height:40px;border:1px solid var(--line);background:var(--surface);color:var(--ink)} .cmu-top .cmu-tm>summary::-webkit-details-marker{display:none} .cmu-top .cmu-ib.on{border-color:var(--accent);background:var(--accent-soft)}
+.cmu-top .cmu-tm{margin:0} .cmu-top .cmu-tm>summary{position:relative;width:40px;height:40px;border:1px solid var(--line);background:var(--surface);color:var(--ink)} #cmuBox .cmu-top .cmu-tm>summary::before{content:"";position:absolute;inset:-4px}   /* 44px to the finger, like its neighbours */ .cmu-top .cmu-tm>summary::-webkit-details-marker{display:none} .cmu-top .cmu-ib.on{border-color:var(--accent);background:var(--accent-soft)}
 @media (max-width:759px){html body nav.tabs>:is(#tab_overview,#tab_mine,#tab_community,#tab_search):not(#_#_){display:none!important}}   /* 27.12 (the load plan): on the phone they are the bottom bar's */
 .eb{display:block;margin:0;grid-column:1/-1;width:100%} .eb>.eb-full>.empty{display:block;text-align:start} .eb:not(.eb-mgr):not(.eb-open)>.eb-full{display:none} .eb>.eb-full{margin-top:10px}
 .eb-band{margin:0 0 6px;padding:5px 10px;border:1px dashed var(--accent);border-radius:8px;background:var(--accent-soft);color:var(--ink2);font-size:12.5px;font-weight:600}
@@ -4085,7 +4085,8 @@ html body [data-pane="risk"]:not(#_#_)>.rgx[aria-expanded="true"] .l2c{transform
 #holdSec .hs-r{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
 #holdSec .hs-r:hover{border-color:var(--accent)} #holdSec .hs-r:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 #holdSec .hs-k{flex:none;min-width:72px;font-size:13px;font-weight:600;color:var(--muted)} #holdSec .hs-t{flex:1 1 auto;min-width:0;font-size:14.5px;line-height:1.45}
-#holdSec .hs-go{flex:none;font-size:20px;line-height:1;color:var(--accent)}
+#holdSec .hs-px{margin:2px 4px 0;font-size:12.5px;color:var(--ink2)}
+#holdSec .hs-go{flex:none;font-size:20px;line-height:1;color:var(--ink2)}   /* 27.12: the night test, 4.5:1 (the accent was 3.2) */
 #holdSec .hsub .hkind{margin:0;flex:none} #holdSec .hsub .hccy{margin-inline-start:auto}
 #holdSec .hsub .hkind .chip{min-height:38px;min-width:56px;justify-content:center;font-size:14px}
 body[data-page="overview"] #kindRow{display:none!important}
@@ -6091,7 +6092,7 @@ html body [data-pane="ratings"] .panel:has(>#evList)>h3{margin:0;font-size:16px;
   html:not(.zoomed) :is(.pane.reshd,#secPage.st-on){touch-action:pan-y pinch-zoom}
 }
 @media (min-width:641px){.pane.reshd{--g:30px}}
-@media (max-width:359px){.pane.reshd{--pad:6px;--tab:80px} html body .pane.reshd>:is(.pgrows,.subtabs) .chip:not(#_#_#_#_#_){font-size:12px!important;letter-spacing:-.02em}}
+@media (max-width:359px){.pane.reshd{--pad:2px;--tab:76px} html body .pane.reshd>:is(.pgrows,.subtabs) .chip:not(#_#_#_#_#_){font-size:12px!important;letter-spacing:-.045em}}   /* 27.12: "דירוג והשוואה" whole on a 320 phone (was 6px, -.02em) */
 @media (forced-colors:active){.rs-tab,.rs-art{display:none}}
 /* 15.12 (the audit, P3): what a scan on a phone found under 44px in the plan, the research and the menu; and a name in
    English that was cut at its start (the span takes its text's own direction, so the three dots come at its end) */
@@ -10784,7 +10785,8 @@ function homeSum(m){const sec=$('holdSec'); if(!sec)return; let el=$('holdSum');
   const today=ilDay(), day=d=>d===today?'היום':d===isoAdd(today,1)?'מחר':`ב-${dmy(d)}`;
   const r1=`<button type="button" class="hs-r" data-tab="mine"><span class="hs-k">ההחזקות</span><span class="hs-t"><b>${L.length===1?'נייר אחד':L.length+' ניירות'}</b> · הגדול: <bdi>${esc(lab(big.sym))}</bdi> <span class="n">${pct(w)}</span></span>${go}</button>`;
   const r2=dv>0||nx?`<button type="button" class="hs-r" data-godiv="1"><span class="hs-k">דיבידנדים</span><span class="hs-t">${dv>0?`כ-<b class="n">${ils(dv)}</b> בשנה, לפני מס`:''}${nx?`${dv>0?' · ':''}${esc(nx.e.t)} <bdi>${esc(lab(nx.e.sym||''))}</bdi> ${day(nx.d)}`:''}</span>${go}</button>`:'';
-  setH(el,r1+r2)}
+  let px=''; try{px=pxLbl()}catch(e){}   // 18.12 (the court, T-27): how old the prices are is said on the home (it was the list's line)
+  setH(el,r1+r2+(px?`<p class="hs-px">מחירים: ${esc(px)}</p>`:''))}
 function renderSoon(m){try{homeSum(m)}catch(e){console.error(e)}
   const sec=$('soonSec'), box=$('soonList'); if(!sec||!box)return; let L=[]; try{L=soonEvents(new Date())}catch(e){}
   if(!L.length){sec.hidden=true;return} sec.hidden=false;   // 4.11: nothing coming: no card (the dividends' year is in the plan)
@@ -11447,7 +11449,9 @@ function foldBoot(){
   const sub=$('riskSub'); if(sub&&!sub.children.length)sub.innerHTML=Object.keys(RG).map(k=>`<button type="button" data-rsub="${k}">${RGL[k]}</button>`).join('');
   {const svgC='<svg class="l2c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>';
    for(const k of ['co','vol']){const first=pane.querySelector(`:scope > [data-rg="${k}"]`); if(first&&!pane.querySelector(`.rgx[data-rgx="${k}"]`))first.insertAdjacentHTML('beforebegin',`<button type="button" class="l2s rgx" data-rgx="${k}" aria-expanded="false"><span class="l2t"><b>${RGL[k]}</b></span>${svgC}</button>`)}
-   const co=pane.querySelector('.rgx[data-rgx="co"]'); if(co&&!pane.querySelector('.rgx[data-rgx="mix"]'))co.insertAdjacentHTML('beforebegin','<button type="button" class="l2s rgx" data-rgx="mix" data-tab="mix"><span class="l2t"><b>פיזור</b></span><span class="hs-go" aria-hidden="true">‹</span></button>')}
+   const co=pane.querySelector('.rgx[data-rgx="co"]'); if(co&&!pane.querySelector('.rgx[data-rgx="mix"]'))co.insertAdjacentHTML('beforebegin','<button type="button" class="l2s rgx" data-rgx="mix" data-tab="mix"><span class="l2t"><b>פיזור</b></span><span class="hs-go" aria-hidden="true">‹</span></button>')
+   // the reading order is the order seen: the rows and their parts at the end of the screen, פיזור, מה זז יחד, מדדי סיכון
+   for(const x of [pane.querySelector('.rgx[data-rgx="mix"]'),pane.querySelector('.rgx[data-rgx="co"]'),...pane.querySelectorAll(':scope>[data-rg="co"]'),pane.querySelector('.rgx[data-rgx="vol"]'),...pane.querySelectorAll(':scope>[data-rg="vol"]')])if(x)pane.appendChild(x)}
   const nav=$('riskNav'); if(nav&&!nav.children.length){nav.innerHTML=Object.keys(RG).map(k=>`<button type="button" class="chip" data-rg="${k}" aria-pressed="false">${RGL[k]}</button>`).join(''); nav.setAttribute('role','group'); nav.setAttribute('aria-label','החלקים של פיזור וסיכון'); nav.children[0].insertAdjacentHTML('afterend','<button type="button" class="chip" data-tab="mix" aria-pressed="false">פיזור</button>')}
   {const mp=document.querySelector('[data-pane="mix"]'); if(mp&&!mp.querySelector('.ptnav')){const n=document.createElement('div'); n.className='ptnav'; n.setAttribute('role','group'); n.setAttribute('aria-label','החלקים של פיזור וסיכון');
     const b=k=>`<button type="button" class="chip" data-tab="risk" data-rgo="${k}" aria-pressed="false">${RGL[k]}</button>`; n.innerHTML=b('now')+'<button type="button" class="chip" data-tab="mix" aria-pressed="true">פיזור</button>'+Object.keys(RG).filter(k=>k!=='now').map(b).join(''); mp.prepend(n)}}
@@ -11465,10 +11469,10 @@ document.addEventListener('click',ev=>{
 function rgxSign(){const pane=document.querySelector('[data-pane="risk"]'); if(!pane)return; let m=null; try{m=mAllNow()}catch(e){} if(!m||!m.pos)return;
   const set=(k,h)=>{const r=pane.querySelector(`.rgx[data-rgx="${k}"] .l2t`); if(r)setH(r,`<b>${k==='mix'?'פיזור':RGL[k]}</b>${h?' · '+h:''}`)};
   {const tot=m.total||m.pos.reduce((t,p)=>t+p.val,0), G=Object.entries(m.groups||{}).map(([k,g])=>({k,v:(g&&g.val)||0})).filter(g=>g.v>0).sort((a,b)=>b.v-a.v);
-   set('mix',G.length&&tot>0?`הקבוצה הגדולה: ${esc(GROUPS[G[0].k]||G[0].k)} <span class="n">${pct(G[0].v/tot*100)}</span> מהתיק`:'')}
+   set('mix',G.length&&tot>0?`הקבוצה הגדולה: ${esc(GROUPS[G[0].k]||G[0].k)} <span class="n">${pct(G[0].v/tot*100)}</span> מהתיק`:'החלוקה לקבוצות, לענפים ולמטבעות')}
   {let h=''; try{if(CM&&CM.groups){const by={}; for(const p of m.pos)by[p.sym]=p; const R=CM.groups.map(g=>g.syms.filter(s=>by[s])).filter(x=>x.length>1).map(x=>({n:x.length,w:x.reduce((t,s)=>t+(by[s].w||0),0)})).sort((a,b)=>b.w-a.w);
-     h=R.length?`הקבוצה הגדולה שזזה יחד: ${R[0].n} ניירות, <span class="n">${pct(R[0].w)}</span> מהתיק`:'אין ניירות שזזים יחד באופן חזק'}}catch(e){} set('co',h)}
-  {const v=$('rkVol'), d=$('rkVolD'); set('vol',v&&/\S/.test(v.textContent)&&d&&/\S/.test(d.textContent)?`הכי תנודתי: <bdi>${esc(v.textContent.trim())}</bdi>, ${esc(d.textContent.trim())}`:'')}}
+     h=R.length?`הקבוצה הגדולה שזזה יחד: ${R[0].n} ניירות, <span class="n">${pct(R[0].w)}</span> מהתיק`:'אין ניירות שזזים יחד באופן חזק'}}catch(e){} set('co',h||'הבדיקה תופיע כשהיסטוריית המחירים תיטען')}
+  {const v=$('rkVol'), d=$('rkVolD'); set('vol',v&&/\S/.test(v.textContent)&&d&&/\S/.test(d.textContent)?`הכי תנודתי: <bdi>${esc(v.textContent.trim())}</bdi>, ${esc(d.textContent.trim())}`:'המדדים יופיעו כשהיסטוריית המחירים תיטען')}}
 function riskNavSync(){try{rgxSign()}catch(e){}   // 27.12: the rows' figures, after each drawing
   {const n=$('riskNav'); if(n)n.hidden=true; for(const x of document.querySelectorAll('[data-pane="mix"] .ptnav'))if(x.querySelector('[data-rgo]'))x.hidden=true}   // 27.12: one screen, no parts' row
 }
@@ -18854,7 +18858,11 @@ function stStep(d){const pg=$('secPage'); if(!pg||!pg.classList.contains('st-on'
   const P={passive:true}, vv=window.visualViewport; if(vv)vv.addEventListener('resize',()=>document.documentElement.classList.toggle('zoomed',vv.scale>1.01));
   document.addEventListener('touchstart',e=>{if(h&&on)at(''); h=null; const t=e.touches[0]; if(e.touches.length!==1||!ST_MQ||!ST_MQ.matches||(vv&&vv.scale>1.01)||t.clientX<20||t.clientX>innerWidth-20||!e.target.closest)return;
     h=e.target.closest(HOST)||(e.target.closest('.foot')||e.target.matches('html,body,.wrap'))&&[...document.querySelectorAll(HOST)].find(e=>e.getClientRects().length); if(h&&own(e.target))h=null;   // a short screen: also from the empty place under it
-    x0=t.clientX; y0=t.clientY; dx=0; on=false},P);
+    x0=t.clientX; y0=t.clientY; dx=0; on=false;
+    // 27.12: a touch's end goes to the element it began on; drawn again in the meantime (a screen's data arriving), that element is
+    // out of the page and the end never reached the document: the content stayed moved. It is heard on the element itself too
+    if(h){const tg=e.target, fin=ev=>{tg.removeEventListener('touchend',fin); tg.removeEventListener('touchcancel',fin); if(tg.isConnected||!h)return; if(ev.type==='touchend'){if(ev.changedTouches[0])move(ev.changedTouches[0]); end(true)} else end(false)};
+      tg.addEventListener('touchend',fin,P); tg.addEventListener('touchcancel',fin,P)}},P);
   document.addEventListener('touchmove',e=>{if(h)move(e.touches[0])},P);
   document.addEventListener('touchend',e=>{if(h)move(e.changedTouches[0]); end(true)},P); document.addEventListener('touchcancel',()=>end(false),P)})();
 document.addEventListener('toggle',e=>{const d=e.target; if(d&&d.classList&&d.classList.contains('sthold'))SECHOLD=d.open},true);
@@ -19412,7 +19420,7 @@ const RSART={search:'<g transform="matrix(.7 0 0 .7 -56 -22)"><circle cx="120" c
 for(const k in RSART)RSART[k]=`<svg class="rs-art" viewBox="0 0 64 50" fill="none" aria-hidden="true" focusable="false">${RSART[k]}</svg>`;
 const RSTAB='<svg class="rs-tab" viewBox="0 0 128 58" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 58C13 58 18 51 21 41L27 18C30 7 38 0 49 0H79C90 0 98 7 101 18L107 41C110 51 115 58 128 58Z"/></svg>';
 let RSAT=-1;   // the place in the row of the research screen on show, -1 on any other screen
-function rsSlide(pane,row,a,b){const go=a>=0&&a!==b; pane.classList.add('reshd'); pane.classList.toggle('rs-in',go); row.style.setProperty('--i',b);
+function rsSlide(pane,row,a,b){const go=a>=0&&a!==b; pane.classList.add('reshd'); pane.classList.toggle('rs-in',go); row.style.setProperty('--i',b); {const n=row.querySelectorAll(':scope>button:not([hidden])').length; if(n)row.style.setProperty('--rn',n)}   /* 27.12: the row's own count (research 4, the community 3) */
   if(!go||document.documentElement.classList.contains('a11y-rm')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const B=row.querySelectorAll('.chip,.cmu-nav>button'), mv=(e,f)=>e.animate([f,{}],{duration:280,easing:'cubic-bezier(.3,.7,.2,1)'});
   return [mv(row.querySelector('.rs-tab'),{transform:`translateX(${(b-a)*B[b].offsetWidth}px)`}),mv(B[b].querySelector('.rs-art'),{transform:'scale(.72)',opacity:.5,filter:'grayscale(1)'}),mv(B[a].querySelector('.rs-art'),{transform:'none',opacity:1,filter:'none'})]}
@@ -20114,6 +20122,9 @@ function nwImpactH(it,rel){const x=it.x; if(!x||x.rules&&!(it.syms||[]).some(k=>
       ||(x.fac||[]).slice(0,2).map(f=>`<div class="nwi-r f"><span class="nwi-s"><b>${esc(NX_THEME[f.k]||f.k)}</b>${chBadge(f.move==='up'?'up':f.move==='down'?'down':'unclear',false,true)}</span><span class="nwi-h">${esc(f.why||'')}</span></div>`).join('')}
   const held=R.filter(r=>r.p), top=held.length?`נוגע ב${held.slice(0,3).map(r=>`-<bdi>${esc(r.sym)}</bdi>`).join(' וב')} שבתיק שלך.`:ex.length?`לא מזכיר מניה שבתיק שלך בשמה; ${ex.length===1?'אחת':ex.length} מהן בענף שהוא נוגע בו.`:m&&m.pos&&m.pos.length?'לא נוגע במניות שבתיק שלך.':'';
   return `<details class="nwi"><summary class="nwi-hd"><b>על מי זה משפיע, ולמה</b>${top?`<span>${top}</span>`:''}</summary>${rows}${more}<p class="nwi-n nm">לגעת בשורה: המסלול צעד אחר צעד. הכיוון הוא השערה מהקריאה, לא מדידה.</p></details>`}
+// 27.12 (the load plan): a card opened stays open when the list is drawn again (a save, a read, a filter); kept for the visit
+function nwOpen(){return window.__nwOpen||(window.__nwOpen=new Set())}
+document.addEventListener('toggle',e=>{const d=e.target; if(!d||!d.classList||!d.classList.contains('nw-cd'))return; const a=d.closest('[data-nid]'); if(a)nwOpen()[d.open?'add':'delete'](a.dataset.nid)},true);
 function nwCard(z,E,o={}){
   if(z.it&&(!z.it.x||z.it.x.rules)&&z.it.src!=='x')nxWant(z.it.id);
   const it=z.it, x=it.x, st=nxState(), read=!!(st.read||{})[it.id], saved=!!(st.saved||{})[it.id], lv=nxLvOf(it), kind=nxKindOf(it), F=o.F||nwPrefs();
@@ -20154,7 +20165,7 @@ function nwCard(z,E,o={}){
     ${fol.length?`<p class="nw-why">במעקב שלך: ${[...new Set(fol.map(([k,v])=>NW_FK[k].he(v)))].slice(0,3).map(esc).join(', ')}</p>`:''}
     ${impH||(x&&!x.rules?'':it.src!=='x'?nxPendH([it.id]):'')}${ents.trim()?`<div class="nw-ents">${ents}</div>`:''}${acts}${more}`;
   const vis=lg.length?`<div class="nw-vis" aria-hidden="true">${lg.map(k=>logoHtml(k)).join('')}</div>`:'';
-  if(o.compact)return `<article class="nwc nw-c lv-${lv}${read?' read':''}" data-nid="${esc(it.id)}" data-ev="${esc(evk)}"><details class="nw-cd"><summary><span class="nw-cs"><b>${nxTitleH(it)}</b><span class="nw-cm">${x?`<span class="vh">${NX_LV[lv]||''}. </span>`:''}${lg.length?`<bdi>${lg.map(esc).join(', ')}</bdi> · `:`<span class="nw-k k-${kind}">${esc(NX_KIND[kind])}</span> `}${lg.length?'':`<bdi>${esc(it.pub||'')}</bdi>`}${it.at?(lg.length?'':' · ')+agoH(it.at):''}</span></span></summary><div class="nw-cb">${body}</div></details></article>`;
+  if(o.compact)return `<article class="nwc nw-c lv-${lv}${read?' read':''}" data-nid="${esc(it.id)}" data-ev="${esc(evk)}"><details class="nw-cd"${nwOpen().has(it.id)?' open':''}><summary><span class="nw-cs"><b>${nxTitleH(it)}</b><span class="nw-cm">${x?`<span class="vh">${NX_LV[lv]||''}. </span>`:''}${lg.length?`<bdi>${lg.map(esc).join(', ')}</bdi> · `:`<span class="nw-k k-${kind}">${esc(NX_KIND[kind])}</span> `}${lg.length?'':`<bdi>${esc(it.pub||'')}</bdi>`}${it.at?(lg.length?'':' · ')+agoH(it.at):''}</span></span></summary><div class="nw-cb">${body}</div></details></article>`;
   return `<article class="nx nwc lv-${lv}${read?' read':''}${o.hero?' hero':''}" data-nid="${esc(it.id)}" data-ev="${esc(evk)}">${vis}${body}</article>`;
 }
 // ---- 31.10: "מילון המשקיע": the financial terms that appear in the readings, the stories and the daily picture, each a
@@ -24305,6 +24316,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-27.1',at:'2026-12-27',k:'change',t:'פחות עומס במסכים: כל דבר פעם אחת, והשאר בשורה שנפתחת',d:'שום יכולת לא נמחקה. בדף הבית: השווי, השינוי של היום ומשפט אחד על הסיבה, ושורה אחת לאחזקות ושורה אחת לדיבידנדים. בתיק: מפת החום, ההתאמה מול בית ההשקעות ובדיקת הכפילויות הן שורה אחת עם המספר שלהן, ונפתחות בלחיצה; העלאת דוחות וביצוע פעולות הם כפתורים; פיזור וסיכון הוא מסך אחד עם שורות שנפתחות; במבט לאחור יש מסנן. ביעד: תרחישים, סימולציות ומחשבונים הם כלי אחד, "מה אם". בחדשות: כל ידיעה היא שורה אחת (כותרת, נייר וזמן) שנפתחת, ומפת ההשפעה היא שורה מתחת למסנן. בקהילה: שיח אישי, סגירת תזה ושקט עברו לאייקונים בראש המסך, ובכרטיס התזה שיתוף, שמירה ומעקב עברו לתפריט שלו. במחקר: חיפוש אחד בולט, והרשימות והענפים בשורה אחת מתחתיו; דירוג והשוואה הם לשונית אחת. ההגדרות נפתחות תמיד בתוכן העניינים.'},
   {v:'2026-12-23.25',at:'2026-12-23',k:'change',t:'עמוד הכניסה: משפט אחד שאומר מה האתר עושה',d:'בעמוד הכניסה כתוב עכשיו במשפט אחד מה תיק צ׳יק עושה: מה כל אירוע אומר לתיק שלך, כמה הוא יכול לזוז, ומה חושבים משקיעים כמוך, עם רישום גלוי של מי צדק.',go:'ov'},
   {v:'2026-12-23.24',at:'2026-12-23',k:'add',t:'בדף הבית: מה קרה היום ומה בקהילה',d:'בטלפון, מתחת לשווי התיק, שורה אחת: הידיעה הראשונה של היום שנוגעת לתיק שלך, וכמה תזות יש בקהילה על הניירות שלך, פתוחות או שנסגרו עם תוצאה. החץ פותח את החדשות. כשאין מה לומר, השורה לא מופיעה.',go:'ov'},
   {v:'2026-12-23.23',at:'2026-12-23',k:'change',t:'חדשות: לוח הציונים בראש המסך',d:'הציון של המודל עלה מתחתית מסך החדשות לראשו: כמה פעמים מכל 100 הוא צדק בכיוון. שאר הלוח מקופל מתחתיו, תחת ״הלוח המלא״. בכל כרטיס ידיעה נוספה שורה: המקור, כמה מהתיק נוגע לה, כמה מניות זזו באירועים דומים, וכיוון או ״כיוון לא ברור״.',go:'news'},
