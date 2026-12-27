@@ -6130,6 +6130,10 @@ html body .pane button.lnk.lnk:is(.pc-set,.scr-all,#candPrefsB:not([hidden])){di
   html body[data-page="overview"] [data-pane="overview"]>#holdSec{grid-area:hold}
   html body[data-page="overview"] [data-pane="overview"]>#bento{grid-area:chk}
   html body[data-page="overview"] [data-pane="overview"]>#obNext{grid-area:ob}
+  /* 27.12 (the owner: "כן, להעלות"): the day's line right under the value, as on the phone (it fell to the foot of the
+     columns); its row is in the grid only while the line is shown, so a hidden line leaves no gap */
+  html body[data-page="overview"] [data-pane="overview"]:has(>#bToday:not([hidden])):not(#_#_){grid-template-areas:"day day" "soon hold" "chk hold" "ob hold" ". hold";grid-template-rows:auto auto auto auto 1fr}
+  html body[data-page="overview"] [data-pane="overview"]>#bToday{grid-area:day}
   /* התיק שלי: the screen's full width (it was a column of a phone's width, 29.11); the holdings' cards two in a row, in the
      phone's order read from the right; one that opens (to edit it) takes the whole row */
   html body[data-page="mine"] [data-pane="mine"]:not(#_){max-width:none;margin-inline:0}
@@ -24433,6 +24437,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-27.7',at:'2026-12-27',k:'change',t:'דף הבית במחשב: שורת היום מתחת לשווי',d:'במחשב, השורה ״היום בחדשות״ ו״בקהילה״ עלתה מתחתית דף הבית אל מתחת לכרטיס השווי, כמו בטלפון.',go:'ov'},
   {v:'2026-12-27.6',at:'2026-12-27',k:'change',t:'מצב יום ולילה: אוטומטי, ולכל מכשיר בנפרד',d:'בהגדרות יש עכשיו שלוש אפשרויות: אוטומטי, תמיד יום ותמיד לילה. באוטומטי האתר מתחלף לבד יחד עם הטלפון או המחשב. הבחירה נשמרת במכשיר שבו בחרת: שינוי במחשב לא משנה את הטלפון, ולהפך.',go:'theme'},
   {v:'2026-12-27.5',at:'2026-12-27',k:'add',t:'מרכז הניהול נפתח ב״מצב היום״',d:'מסך אחד בראש מרכז הניהול: מה שבור, הטיקטים הפתוחים, מה מחכה לאישור, המדדים, העלויות ומתג ההשבתה, ומתחתיו רשימת הסוכנים. לכל סוכן יש רמה: מבצע לבד, מציע בלבד או מחכה לאישור. הביקורת היומית בודקת את הנתונים מול המקור ופותחת טיקט רק על מה שדורש אדם. נוסף גם מסך מדדים ורווחיות; מספר שאין לו מקור מוצג כחסר.',adm:'today'},
   {v:'2026-12-27.4',at:'2026-12-27',k:'change',t:'מעבדת המחקר: הדוחות מחכים לאישור, ואחריו נשמרים ב״אושרו״',d:'כשחקירה מסתיימת, הדוח שלה עובר ללשונית ״מחכים לאישור״ בשם ״דוח״ ואחריו השאלה של החקירה. דוח שמנהל אישר עובר ללשונית ״אושרו״ באותו שם, עם שם המאשר והשעה. דוח שנדחה לא עובר. תקרת תקציב שלא נקבעה כבר לא עוצרת חקירה, והעלות בפועל ממשיכה להירשם.',adm:'wait'},
