@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
-import {startLab, LAB, HISTORY, ROOT, newRunId, blocked} from './lab-server.mjs';
+import {startLab, LAB, HISTORY, ROOT, newRunId, blocked, seedMarket, repo} from './lab-server.mjs';
 import {Client} from './client.mjs';
 import {loadPopulation, CFG, SKILL} from '../personas/persona-generator.mjs';
 import {runSessions} from './behavior-simulator.mjs';
@@ -86,6 +86,11 @@ export async function runLab({level='smoke',only=null,users:nUsers=null,keep=fal
     say(`signing up ${chosen.length} synthetic users`);
     await pool(chosen,4,async p=>{if(ctx.stopped())return; const u=await seedUser(ctx,p); if(u)ctx.users.push(u)});
     ctx.users.sort((a,b)=>a.persona.index-b.persona.index);
+    await pool(ctx.users,4,u=>u.client.doc('quotes/latest','first-look')); await new Promise(r=>setTimeout(r,20)); seedMarket(lab.store);
+    // the second seed writes the news again: the impact engine runs again on it, or the users' events are gone. The site shows a
+    // person news on a security only from when it is theirs (the privacy rule): the lab's users held theirs from before the news
+    for(const u of ctx.users){const p='seen/'+u.uid, d=lab.store.getDoc(p).data; if(d&&d.at)lab.store.setDoc(p,{...d,at:Object.fromEntries(Object.keys(d.at).map(k=>[k,'2000-01-01T00:00:00.000Z']))})}
+    try{const {impactTask}=await import(repo('server/impact.js')); await impactTask(lab.store,{now:new Date(),log:()=>{}})}catch(e){say('impact engine after the second seed: '+(e&&e.message||e))}
     for(const s of which){const M=mods[s]; if(!M||!M.global||ctx.stopped())continue; say('scenario (once): '+s); try{await M.global(ctx)}catch(e){ctx.check(s,'scenario-crashed',false,{severity:'High',component:'scenarios/'+s,title:'התרחיש נפל באמצע',actual:String(e&&e.stack||e).slice(0,400)})}}
     for(const s of which){const M=mods[s]; if(!M||!M.user||ctx.stopped())continue; say(`scenario (each of ${ctx.users.length} users): `+s);
       await pool(ctx.users,M.concurrency||8,async(u,i)=>{if(ctx.stopped())return; try{await M.user(ctx,u,ctx.users[(i+1)%ctx.users.length])}catch(e){ctx.check(s,'scenario-crashed',false,{persona:u.persona,severity:'High',component:'scenarios/'+s,title:'התרחיש נפל באמצע',actual:String(e&&e.stack||e).slice(0,400)})}})}

@@ -103,9 +103,15 @@ export function scoreStory(m,{now=new Date(),kindOf=null}={}){
   // a headline in another language is not placed by these words: it stands on being told by two publishers at least
   if(!drop&&en&&!fields.length)drop='nofield'; if(!drop&&!en&&pubs<2)drop='lang';
   const big=BIG.test(a.title), scale=SCALE.test(a.title), wide=fields.includes('geo')||fields.includes('macro');
-  const pts={tier:TIER_W[a.tier]||1,pubs:Math.min(6,(pubs-1)*2),big:big?2:0,wide:wide?1:0,scale:scale?1:0,fresh:age<6?2:age<14?1:0};
+  // 23.12 (the owner's command, on the review of the news model: "עשרה אתרים שמעתיקים ידיעה אחת הם לא עשרה אישורים"): a
+  // headline that repeats an earlier telling nearly word for word is that telling carried by another site, not one more
+  // publisher that confirms it. `pubs` stays the count of the names; the points and "critical" stand on `own`, the
+  // publishers of the tellings that are not such a copy
+  const tell=[]; for(const c of m.slice().sort((p,q)=>p.t-q.t))if(!tell.some(o=>{let n=0; for(const w of o.w)if(c.w.has(w))n++; return n/((o.w.size+c.w.size-n)||1)>=0.8}))tell.push(c);
+  const own=new Set(tell.map(c=>c.a.pub)).size;
+  const pts={tier:TIER_W[a.tier]||1,pubs:Math.min(6,(own-1)*2),big:big?2:0,wide:wide?1:0,scale:scale?1:0,fresh:age<6?2:age<14?1:0};
   const score=Object.values(pts).reduce((x,y)=>x+y,0);
-  return {id:a.id,a,members:m.map(c=>c.a),pubs,age:Math.round(age*10)/10,fields,score,pts,drop,crit:!drop&&((pubs>=3&&big)||score>=11)};
+  return {id:a.id,a,members:m.map(c=>c.a),pubs,own,age:Math.round(age*10)/10,fields,score,pts,drop,crit:!drop&&((own>=3&&big)||score>=11)};
 }
 // the list: the stories not read yet (by any of their headlines), the ones that are events, by their points; `floor` is
 // the least a story must have to be worth one of the day's few readings (so a slow day is not filled with small things)

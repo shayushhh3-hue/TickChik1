@@ -25,6 +25,7 @@ import {startJobs, pullOff} from './jobs.js';
 import {runsSetup, runLog, deployOnStart} from './admin/runs.js';
 import {cspState, cspReport} from './csp.js';
 import {smokeOnStart, recheckOnStart, restoreOnStart} from './control.js';
+import {qaOnStart} from './agents.js';
 import {startRt} from './rt.js';
 import {closesFor,longClosesFor} from './tasks.js';
 import {logoStore} from './logos.js';
@@ -38,7 +39,7 @@ import {healthCheck} from './health.js';
 import {vapid, devices, addDevice, dropDevice, pushTo, putDevices} from './push.js';
 import {totpMatch, newSecret, otpUri, newBackupCodes, codeHash} from './totp.js';
 import {communityRoutes} from './community.js';
-import {adminSchema, audit, authEvent, touch, backfillActive, can as canMc} from './admin/core.js';
+import {adminSchema, audit, authEvent, touch, backfillActive, can as canMc, coOwner} from './admin/core.js';
 import {adminRoutes} from './admin/routes.js';
 import {reqMeter, startOps} from './admin/ops.js';
 import {startRadar} from './admin/intel.js';
@@ -92,14 +93,14 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   app.disable('x-powered-by');
   app.set('trust proxy',1);
   // 8.11: the security headers on every answer (the plan's security review): HSTS in production, no sniffing, no framing,
-  // a strict referrer, no camera, microphone or location, and a content-security policy. The page is one file with
+  // a strict referrer, no camera or location (the microphone is the site's own alone, for the community's live voice room), and a content-security policy. The page is one file with
   // inline scripts and bundled libraries, so the policy runs in report-only mode first: the browsers send what an
   // enforced policy would have blocked to /api/csp-report, the security screen shows it, and CSP_ENFORCE=1 enforces it.
   const PROD=env.NODE_ENV==='production'||!!env.RAILWAY_ENVIRONMENT;
   const CSP="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; report-uri /api/csp-report";
   // 9.11: enforced or report-only by itself (server/csp.js), looked at once a minute
   let CSPM={mode:'report',at:0}; const cspMode=()=>{const t=Date.now(); if(t-CSPM.at>60e3){try{CSPM={mode:cspState(store,{env}).mode,at:t}}catch(e){CSPM.at=t}} return CSPM.mode};
-  app.use((req,res,next)=>{res.setHeader('x-content-type-options','nosniff'); res.setHeader('x-frame-options','DENY'); res.setHeader('referrer-policy','strict-origin-when-cross-origin'); res.setHeader('permissions-policy','camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+  app.use((req,res,next)=>{res.setHeader('x-content-type-options','nosniff'); res.setHeader('x-frame-options','DENY'); res.setHeader('referrer-policy','strict-origin-when-cross-origin'); res.setHeader('permissions-policy','camera=(), microphone=(self), geolocation=(), payment=(), usb=()');
     if(PROD)res.setHeader('strict-transport-security','max-age=15552000; includeSubDomains'); res.setHeader(cspMode()==='enforce'?'content-security-policy':'content-security-policy-report-only',CSP); next()});
   // 15.12 (the audit, P1-8): this address answers before the limiter of /api (a browser's report carries no header of ours), so it has its own: 20 a minute an address
   const CR=new Map();
@@ -124,7 +125,6 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   // alone; an admin's, and a partner's password, by an owner (the owner, or a co-owner: an admin the owner gave
   // "sensitive", which only the owner gives). Before, any admin could reset the owner's password and sign in as the owner
   const needP=p=>(req,res,next)=>canMc(req.user,p)?next():res.status(403).json({error:{code:'permission_denied',message:'אין הרשאה לפעולה הזו.'}});
-  const coOwner=u=>!!u&&(u.role==='owner'||(u.role==='admin'&&canMc(u,'sensitive')));
   const mayTouch=(actor,t)=>!!actor&&!!t&&(t.role==='owner'?actor.role==='owner'&&actor.id===t.id:t.role==='admin'?coOwner(actor):canMc(actor,'users'));
   const noTouch=res=>res.status(403).json({error:{code:'permission_denied',message:'רק הבעלים יכולים לשנות את החשבון הזה.'}});
   // state-changing calls must come from the page itself (a custom header no cross-site form can send)
@@ -164,10 +164,13 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
       if(!code){authEvent(store,{...ev,user:u,ok:false,reason:'need_code'}); return res.status(401).json({error:{code:'need_code',message:'הקלד את הקוד מאפליקציית האימות.'}})}
       // 18.12 (the court, T-18, SEC-05): 10 wrong codes an hour per account, from any address (the password is already known
       // to whoever is here, so the limit cannot lock out someone who does not have it)
-      const tw=win('t:'+u.id,10,36e5); if(tw.over){authEvent(store,{...ev,user:u,ok:false,reason:'code_limit'}); return res.status(429).json(TOO_MANY)}
-      const k=tf.secret&&/^\d{6}$/.test(code.replace(/\s/g,''))?totpMatch(tf.secret,code,{after:tf.last}):-1;
+      // 22.12 (round 2, U-23, SEC2-08): a backup code has a limit of its own, so 10 wrong app codes do not lock out a person who
+      // still has one; and the 10th wrong app code sends the account's owner a mail: somebody has the password
+      const six=/^\d{6}$/.test(code.replace(/\s/g,'')), twk=(six?'t:':'tb:')+u.id, tw=win(twk,10,36e5); if(tw.over){authEvent(store,{...ev,user:u,ok:false,reason:'code_limit'}); return res.status(429).json(TOO_MANY)}
+      const k=tf.secret&&six?totpMatch(tf.secret,code,{after:tf.last}):-1;
       if(!tf.secret)log('two-step: the secret of '+u.id+' does not open (is TOTP_KEY missing or changed?); only a backup code is accepted');
-      if(k>=0)store.totpUsed(u.id,k); else if(!store.totpBackupUse(u.id,codeHash(code))){b.miss(); tw.L.push(tw.now); acctTries.set('t:'+u.id,tw.L); authEvent(store,{...ev,user:u,ok:false,reason:'bad_code'}); return res.status(401).json({error:{code:'bad_code',message:'הקוד לא נכון, או שכבר השתמשו בו. נסה את הקוד הבא באפליקציה.'}})}}
+      if(k>=0)store.totpUsed(u.id,k); else if(!store.totpBackupUse(u.id,codeHash(code))){b.miss(); tw.L.push(tw.now); acctTries.set(twk,tw.L); authEvent(store,{...ev,user:u,ok:false,reason:'bad_code'});
+        if(six&&tw.L.length===10)sendMailR({to:u.email,subject:'תיק צ׳יק – ניסיונות כניסה לחשבון שלך',text:'בשעה האחרונה הוקלדו 10 קודים שגויים של האימות הדו-שלבי בכניסה לחשבון שלך, אחרי סיסמה נכונה. אם זה לא היית אתה, כדאי להחליף סיסמה עכשיו. קוד גיבוי עדיין מכניס.',html:'<p dir="rtl">בשעה האחרונה הוקלדו 10 קודים שגויים של האימות הדו-שלבי בכניסה לחשבון שלך, אחרי סיסמה נכונה.</p><p dir="rtl">אם זה לא היית אתה, כדאי להחליף סיסמה עכשיו. קוד גיבוי עדיין מכניס.</p>'}).then(r=>log('two-step: 10 wrong codes, mail '+(r.ok?'sent':r.reason)),()=>{}); return res.status(401).json({error:{code:'bad_code',message:'הקוד לא נכון, או שכבר השתמשו בו. נסה את הקוד הבא באפליקציה.'}})}}
     b.clear(); const sid=store.newSession(u.id,req.headers['user-agent']); setCookie(res,sid,30*86400); authEvent(store,{...ev,user:u,ok:true,reason:tf&&tf.on?'2fa':'password'});
     res.json({ok:true,me:me(u)});
   });
@@ -186,7 +189,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     if(!sameCode(code,inv.code)){b.miss();return res.status(403).json({error:{code:'bad_code',message:'קוד ההזמנה לא נכון.'}})}
     // 18.12 (the court, T-02; the owner: up to 20 at first): a closed pilot. The owner's own account is not counted, and the
     // partners he adds himself are his choice; PILOT_MAX in Railway changes the number
-    if(store.users().filter(x=>x.role!=='owner').length>=(+env.PILOT_MAX||20))return res.status(403).json({error:{code:'full',message:'הפיילוט מלא כרגע. אין מקום פנוי להרשמה.'}});
+    if(store.users().filter(x=>x.role!=='owner').length>=(env.PILOT_MAX!=null&&String(env.PILOT_MAX).trim()!==''?+env.PILOT_MAX:20))return res.status(403).json({error:{code:'full',message:'הפיילוט מלא כרגע. אין מקום פנוי להרשמה.'}});
     let u; try{u=store.addUser({email,name:String(name||'').slice(0,60),password,role:'friend',mustChange:false})}
     catch(e){if(e.message!=='exists')b.miss(); return res.status(400).json({error:{code:e.message,message:{bad_email:'כתובת מייל לא תקינה.',short_password:'סיסמה של 8 תווים לפחות.',exists:'הכתובת כבר רשומה. אפשר להיכנס איתה.'}[e.message]||e.message}})}
     // 16.12 (the court, T-14): an account opened with the invite code starts with its own empty seen list. Without it, the
@@ -397,6 +400,8 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   // 2.12: anyone but the owner exports their own documents only (the site's shared ones name everybody's securities)
   app.get('/api/db/export',needUser,(req,res)=>{const out={}; for(const [p,d] of store.allDocs()){if(!canWrite(req.user,p))continue; if(!isOwner(req.user)&&!p.startsWith('data/users/'+req.user.id+'/')&&p!=='watch/'+req.user.id)continue; out[p]=d} res.setHeader('content-disposition',`attachment; filename="tikchik-backup-${new Date().toISOString().slice(0,10)}.json"`); res.json({exportedAt:new Date().toISOString(),source:'tik-chik site',docs:out})});
   // live changes: an event per written path the viewer may read
+  // 22.12 (round 2, U-16): the day a person's first portfolio was saved, kept once for the pilot's table
+  store.onChange(ev=>{const m=/^data\/users\/([^/]+)\/portfolio$/.exec(ev&&ev.path||''); if(m&&!store.getMeta('pf1:'+m[1]))try{const d=store.getDoc(ev.path).data; if(d&&(d.positions||[]).some(p=>p&&p.sym&&+p.qty>0))store.setMeta('pf1:'+m[1],new Date().toISOString())}catch(e){}});
   app.locals.streams=new Set();   // 20.12 (round 2, U-14): closed first at a deploy, or they hold the closing for five seconds
   app.get('/api/db/stream',needUser,(req,res)=>{
     res.writeHead(200,{'content-type':'text/event-stream','cache-control':'no-store',connection:'keep-alive','x-accel-buffering':'no'}); res.write(':ok\n\n');
@@ -404,7 +409,10 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     // path alone says that someone holds or follows it (before, research/s_<SYM> reached everybody)
     const user=req.user, mgr=isOwner(user), symOf=p=>{const m=/^(?:research\/s_|quotes\/[ch]_)(.+)$/.exec(p); return m?m[1]:null}, keyOf=s=>String(s).replace(':','_').replace(/[^A-Za-z0-9_.\-]/g,'_');
     let mine=null, mineAt=0; const isMine=k=>{if(!mine||Date.now()-mineAt>60e3){mine=new Set([...symsOfUser(store,user.id)].flatMap(s=>[keyOf(s),keyOf('TLV:'+s)])); mineAt=Date.now()} return mine.has(k)};
-    const off=store.onChange(ev=>{if(!canRead(user,ev.path))return; const k=mgr?null:symOf(ev.path); if(k&&!isMine(k))return; res.write(`data: ${JSON.stringify(ev)}\n\n`)});
+    // 22.12 (round 2, U-23, SEC2-09): a suspended or removed account hears nothing more on a stream it opened before
+    const off=store.onChange(ev=>{if(!canRead(user,ev.path))return;
+      {const cur=store.userById(user.id); if(!cur||(cur.status==='suspended'&&cur.role!=='owner')){try{res.end()}catch(e){} return}}
+      const k=mgr?null:symOf(ev.path); if(k&&!isMine(k))return; res.write(`data: ${JSON.stringify(ev)}\n\n`)});
     const ping=setInterval(()=>{try{res.write(':ping\n\n')}catch(e){}},25000); app.locals.streams.add(res);
     req.on('close',()=>{off();clearInterval(ping);app.locals.streams.delete(res)});
   });
@@ -489,6 +497,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     if(out.aborted){log('read cancelled by the page'); aiMeter({feature:feat,model:body.model,ms:Date.now()-t0,ok:false,code:'cancelled'}); return}
     aiMeter({feature:feat,model:out.message?out.message.model:att[att.length-1],usage:out.message&&out.message.usage,ms:Date.now()-t0,ok:!!out.message,code:out.message?'':(out.why||out.status)});
     if(out.message){count(out.message.model,out.message.usage||{});
+      try{for(const x of out.message.content||[])if(x&&x.type==='text'&&typeof x.text==='string')x.text=scrubAnswer(x.text).text}catch(e){}   // 22.12 (U-23, SEC2-03)
       {const us=out.message.usage||{}; log(`read: ${feat} ${out.message.model}, ${(us.input_tokens||0)+(us.cache_read_input_tokens||0)+(us.cache_creation_input_tokens||0)} tokens in, ${us.output_tokens||0} out, ${Math.round((Date.now()-t0)/1000)}s`)}   // 18.12 (the court, T-17): each upload's cost in the log
       const txt=JSON.stringify({...out.message,fallbackFrom:tried}); return started?res.end(txt):res.status(200).type('application/json').send(txt)}
     // nothing was read and nothing was billed (every model answered with an error at once): the read does not count
@@ -503,6 +512,8 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     if(!b||typeof b!=='object')return {err:'bad request'};
     const files=b.purpose==='files';
     if(!(files?[...FILE_MODELS,...FILE_QUICK_MODELS]:ALLOWED_MODELS).includes(b.model))return {err:'model not allowed'};
+    // 22.12 (round 2, U-23, SEC2-03): the page reads a statement only as JSON; a "file" asked as free text was a way around the chat's filter
+    if(files&&b.system!==AI_JSON_LINE)return {err:'files are read as JSON'};
     const msgs=Array.isArray(b.messages)?b.messages:null; if(!msgs||!msgs.length||msgs.length>AI_MAX_TURNS)return {err:'bad messages'};
     let imgs=0; const out=[];
     for(const m of msgs){
@@ -579,6 +590,15 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     const at=p=>{const d=store.getDoc(p); return d.exists?{updatedAt:d.data.updatedAt||null,source:d.data.source||null}:null};
     let news=null, newsx=null, x=null; try{news=JSON.parse(store.getMeta('newsStatus')||'null'); newsx=JSON.parse(store.getMeta('newsxStatus')||'null'); x=JSON.parse(store.getMeta('xStatus')||'null')}catch(e){}
     res.json({last,latest:at('research/latest'),fit:at('research/fit'),candidates:at('research/candidates'),news,newsx,x})});
+  // 22.12 (the owner's command "צ׳יקו הבוט"): a question צ׳יקו had no answer to, kept so that he can be taught it. Without who
+  // asked: the question (cut), the screen and the day only. At most 20 a day from one user, the last 300 in all
+  const missBy=new Map();
+  app.post('/api/chico/miss',needUser,(req,res)=>{const b=req.body||{}, q=String(b.q||'').replace(/\s+/g,' ').trim().slice(0,200), day=ilParts(new Date()).iso;
+    if(!q)return res.status(400).json({error:{code:'invalid_argument',message:'אין שאלה'}});
+    if(missBy.day!==day){missBy.clear(); missBy.day=day}
+    const n=(missBy.get(req.user.id)||0)+1; if(n>20)return res.status(429).json({error:{code:'rate_limited',message:'נרשמו מספיק שאלות להיום.'}}); missBy.set(req.user.id,n);
+    let L=[]; try{L=JSON.parse(store.getMeta('chicoMiss')||'[]')}catch(e){} if(!Array.isArray(L))L=[];
+    L.unshift({q,screen:String(b.screen||'').replace(/[^a-z]/g,'').slice(0,24),day}); store.setMeta('chicoMiss',JSON.stringify(L.slice(0,300))); res.json({ok:true})});
   // the owner checks the connection to Claude with one tiny question
   app.post('/api/ask/check',needP('system'),async(req,res)=>{
     const t0=Date.now(); const out=await askClaude({model:ALLOWED_MODELS.find(m=>/haiku/.test(m))||ALLOWED_MODELS[0],max_tokens:16,messages:[{role:'user',content:'Reply with the single word: ok'}]});
@@ -765,8 +785,14 @@ export function bootstrap(store){
   // 18.12 (the owner forgot the password; the site cannot mail a reset link from Resend's own sender): OWNER_NEW_PASSWORD
   // in Railway sets the owner's password once and signs the owner out everywhere. Its hash is kept, so a value left in the
   // environment does nothing on the next start; a new value applies once more
-  {const np=String(env.OWNER_NEW_PASSWORD||''), own=store.users().find(u=>u.role==='owner'), h=np?createHash('sha256').update('opw:'+np).digest('hex'):'';
-    if(np&&own&&np.length>=8&&store.getMeta('owner_pw_applied')!==h){store.setPassword(own.id,np); store.endSessions(own.id); store.setMeta('owner_pw_applied',h); log('owner password set from OWNER_NEW_PASSWORD (once); it can be removed from the environment')}
+  // 22.12 (round 2, U-23, SEC2-06): what marks it as done is a slow hash with its own salt (a fast sha256 of the password was
+  // kept before, and it goes when the variable is gone); the reset link is closed and the audit log has it
+  {const np=String(env.OWNER_NEW_PASSWORD||''), own=store.users().find(u=>u.role==='owner'), was=store.getMeta('owner_pw_applied')||'';
+    const same=()=>{const [s,x]=was.split(':'); if(!x)return was===createHash('sha256').update('opw:'+np).digest('hex'); return Store.hash(np,s)===x};
+    if(!np&&was)store.setMeta('owner_pw_applied','');
+    else if(np&&was&&!was.includes(':')&&same()){const s=randomBytes(16).toString('hex'); store.setMeta('owner_pw_applied',s+':'+Store.hash(np,s))}
+    if(np&&own&&np.length>=8&&!(was&&same())){const s=randomBytes(16).toString('hex'); store.setPassword(own.id,np); store.endSessions(own.id); store.setMeta('owner_pw_applied',s+':'+Store.hash(np,s)); store.setMeta('reset:'+own.id,'null');
+      audit(store,{user:own,action:'owner.password_from_env',target:own.id,detail:{},ip:''}); log('owner password set from OWNER_NEW_PASSWORD (once); it can be removed from the environment')}
     else if(np&&np.length<8)log('OWNER_NEW_PASSWORD shorter than 8 characters: not used')}
   if(!store.getMeta('instance'))store.setMeta('instance',randomBytes(8).toString('hex'));
   store.setMeta('serverStart',JSON.stringify(new Date().toISOString()));   // 8.11: the silence of a scheduled job is judged from here (server/health.js)
@@ -802,6 +828,8 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===path.resolve(process.argv[1
   if(env.JOBS!=='0'&&env.RT!=='0')try{app.locals.rt=startRt(store,{log})}catch(e){log('rt: '+e.message)}
   // 8.11: the smoke test once per build, 45 seconds after the start (server/control.js)
   if(env.JOBS!=='0')try{smokeOnStart(store,{port:PORT,version:app.locals.verOf?app.locals.verOf():'',log})}catch(e){log('smoke: '+e.message)}
+  // 23.12: the QA agent's acceptance round once per build, after the smoke test (server/agents.js)
+  if(env.JOBS!=='0')try{qaOnStart(store,{run:app.locals.jobs&&app.locals.jobs.run,version:app.locals.verOf?app.locals.verOf():''})}catch(e){log('agent-qa: '+e.message)}
   // 9.11: a consistency check that found gaps is run again after a deploy (server/control.js)
   if(env.JOBS!=='0')try{recheckOnStart(store,{run:app.locals.jobs&&app.locals.jobs.run,version:app.locals.verOf?app.locals.verOf():'',log})}catch(e){log('recheck: '+e.message)}
   // 9.11: the restore test once, three minutes after a start, when it never ran (server/control.js)

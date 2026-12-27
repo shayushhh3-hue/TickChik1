@@ -139,10 +139,10 @@ const INVITE=(()=>{try{return new URLSearchParams(location.search).get('invite')
 const RESET=(()=>{try{const u=new URL(location.href), t=u.searchParams.get('reset')||''; if(!t)return ''; u.searchParams.delete('reset'); history.replaceState(null,'',u.pathname+(u.searchParams.toString()?'?'+u.searchParams:'')+u.hash); return t}catch(e){return ''}})();
 const NEXT_ADMIN=(()=>{try{return new URLSearchParams(location.search).get('next')==='admin'}catch(e){return false}})();
 function showGate(kind,x={}){
-  const el=gateEl(), head=`${GATE_MARK}<h1 id="tcGateH">תיק צ׳יק</h1><p class="sub">חדר המסחר שלי</p>`, art=gateArt();
+  const el=gateEl(), hd=s=>`${GATE_MARK}<h1 id="tcGateH">תיק צ׳יק</h1><p class="sub">${s}</p>`, head=hd('חדר המסחר שלי'), art=gateArt();
   if(kind==='loading'){el.innerHTML=`<div class="card">${head}<p class="sub">טוען…</p></div>`;return}
   if(kind==='login'){
-    el.innerHTML=`${art}<div class="card">${head}<form id="tcLogin" novalidate><label for="tcEmail">מייל</label><input id="tcEmail" type="email" autocomplete="username" required value="${esc(x.email||'')}">
+    el.innerHTML=`${art}<div class="card">${hd('מה כל אירוע אומר לתיק שלך, כמה הוא יכול לזוז, ומה חושבים משקיעים כמוך. עם רישום גלוי של מי צדק.')}<form id="tcLogin" novalidate><label for="tcEmail">מייל</label><input id="tcEmail" type="email" autocomplete="username" required value="${esc(x.email||'')}">
       <label for="tcPass">סיסמה</label><input id="tcPass" type="password" autocomplete="current-password" required>
       <div id="tcCodeBox" hidden><label for="tcOtp">הקוד מאפליקציית האימות</label><input id="tcOtp" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="11" placeholder="6 ספרות"><p class="hint">אין את הטלפון? אפשר להקליד אחד מקודי הגיבוי.</p></div>
       <button class="btn" type="submit">כניסה</button><p class="err" id="tcErr" role="alert">${esc(x.err||'')}</p>${x.ok?`<p class="okm" role="status">${esc(x.ok)}</p>`:''}</form>
@@ -199,7 +199,7 @@ function showGate(kind,x={}){
     return;
   }
   if(kind==='register'){
-    el.innerHTML=`${art}<div class="card">${head}<p class="sub">הרשמה עם קוד הזמנה מבעל הדף</p><form id="tcReg" novalidate>
+    el.innerHTML=`${art}<div class="card">${head}<p class="sub">הרשמה עם קוד הזמנה מבעל הדף</p><p class="sub">תיק צ׳יק מרכז במקום אחד את ההשקעות שלך מכמה בתי השקעות: כמה הכול שווה, ממה הוא מורכב ומה השתנה. זה פיילוט סגור וחינמי של עד 20 איש.</p><form id="tcReg" novalidate>
       <label for="tcEmail">מייל</label><input id="tcEmail" type="email" autocomplete="username" required value="${esc(x.email||'')}">
       <label for="tcPass">סיסמה (8 תווים לפחות)</label><input id="tcPass" type="password" autocomplete="new-password" minlength="8" required>
       <label for="tcPass2">הסיסמה שוב</label><input id="tcPass2" type="password" autocomplete="new-password" minlength="8" required>
@@ -229,7 +229,7 @@ function showGate(kind,x={}){
       if(!v('tcCode').trim())return bad('tcCode','צריך קוד הזמנה מבעל הדף.');
       if(!document.getElementById('tcAgree').checked)return bad('tcAgree','כדי להירשם צריך לאשר את תנאי השימוש והפרטיות.');
       b.disabled=true;
-      try{await call('POST','/register',{email:v('tcEmail'),password:pw,code:v('tcCode'),agree:true}); location.replace(location.pathname)}
+      try{await call('POST','/register',{email:v('tcEmail'),password:pw,code:v('tcCode'),agree:true}); try{sessionStorage.setItem('tc_av_new','1')}catch(e){} location.replace(location.pathname)}   // 22.12: the page's first load after a sign-up opens the choice of a picture
       catch(e){b.disabled=false; const at={bad_email:'tcEmail',exists:'tcEmail',short_password:'tcPass',bad_code:'tcCode',closed:'tcCode',full:'tcCode',no_consent:'tcAgree'}[e.code]; if(at)bad(at,e.message||'ההרשמה לא הצליחה.'); else er.textContent=e.message||'ההרשמה לא הצליחה.'}});
     return;
   }

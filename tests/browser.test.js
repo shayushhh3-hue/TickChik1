@@ -171,12 +171,12 @@ test('navigation: a bottom bar on a phone and a tablet, the menu at the side on 
     await pg.click('#botbar [data-bb="more"]'); await pg.waitForTimeout(400); await pg.mouse.click(40,300); await pg.waitForTimeout(400); s=await st(pg); m=await mm(); assert.ok(!s.menu,'a tap beside it closes it'); assert.ok(m.focus,'and the focus is back on the button');
     await pg.click('#botbar [data-bb="more"]'); await pg.waitForTimeout(400); await pg.click('#tab_plan'); await pg.waitForTimeout(400); s=await st(pg); assert.equal(s.page,'plan'); assert.ok(!s.menu,'a pick closes it');
     await pg.click('#botbar [data-bb="mine"]'); await pg.waitForTimeout(300); s=await st(pg);
-    assert.deepEqual(s.row,['אחזקות','פיזור','בקרה וסיכון','מבט לאחור'],'the place\'s screens');
+    assert.deepEqual(s.row,['אחזקות','פיזור וסיכון','מבט לאחור'],'the place\'s screens');
     // a screen of a place marks its place: מבט לאחור is in התיק, with its reports and journal beside it; לוח מסחר is in מחקר
     await tab(pg,'history'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.page,'history'); assert.equal(s.cur,'mine');
-    // 14.12: on the phone the screens row is the same four everywhere; דוחות and יומן are in the look back's row of parts
-    assert.deepEqual(s.row,['אחזקות','פיזור','בקרה וסיכון','מבט לאחור']);
-    assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('[data-pane="history"] .ptnav .chip')].map(c=>c.textContent).slice(-2)),['דוחות','יומן']);
+    // 22.12 (the owner: "תאחד את המסכים לשלושה"): three screens; דוחות and יומן are lines of the menu
+    assert.deepEqual(s.row,['אחזקות','פיזור וסיכון','מבט לאחור']);
+    assert.deepEqual(await pg.evaluate(()=>[[...document.querySelectorAll('[data-pane="history"] .ptnav .chip')].map(c=>c.textContent),['tab_reports','tab_journal'].map(i=>document.getElementById(i).hidden)]),[['ביצועים','עמלות ומס','לפי חשבון'],[false,false]]);
     await tab(pg,'calendar'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.cur,'search');
     await pg.click('#botbar [data-bb="community"]'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.page,'community'); assert.equal(s.cur,'community');
     await pg.click('#botbar [data-bb="more"]'); await pg.waitForTimeout(400); await pg.click('#tab_news'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.page,'news','חדשות from the menu'); assert.equal(s.cur,'');
@@ -189,8 +189,7 @@ test('navigation: a bottom bar on a phone and a tablet, the menu at the side on 
     assert.deepEqual(await pg.evaluate(()=>{const h=document.getElementById('dHd'); return [h.getBoundingClientRect().width<=1,h.querySelectorAll('button').length,h.querySelector('h1').textContent]}),[true,0,'תיק צ׳יק'],'nor on the home: only its h1');
     await pg.click('#botbar [data-bb="more"]'); await pg.waitForTimeout(400); s=await st(pg); assert.ok(s.menu,'תפריט opens the menu');
     await pg.click('#tab_settings'); await pg.waitForTimeout(300); s=await st(pg); assert.equal(s.page,'settings'); assert.ok(!s.menu,'and it closes');
-    const lay=await pg.evaluate(()=>{const bb=document.getElementById('botbar').getBoundingClientRect().top, f=document.getElementById('chatFab').getBoundingClientRect(); return {bb,fab:f.bottom}});
-    assert.ok(lay.fab<=lay.bb,'the chat button sits above the bar');
+    assert.equal(await pg.evaluate(()=>getComputedStyle(document.getElementById('chatFab')).display),'none','צ׳יקו is no floating button (the owner, 22.12)');
     assert.deepEqual(pg.errs,[]); await ctx.close()}
   {const {ctx,pg}=await open(820); let s=await st(pg); assert.equal(s.bar,'flex','the bar on a tablet too (28.10)'); assert.equal(s.edge,'none'); assert.ok(!s.menu);
     await tab(pg,'news'); await pg.waitForTimeout(300); await pg.click('#botbar [data-bb="more"]'); await pg.waitForTimeout(400); s=await st(pg); assert.ok(s.menu,'the menu on a tablet');
@@ -365,7 +364,7 @@ test('the simple home: one to-do list, the prices\' trust mark, the same total i
       const r=await pg.evaluate(()=>({chip:document.getElementById('kTrust').textContent,chipOn:!document.getElementById('kTrust').hidden,row:document.getElementById('dkTrust').className,txt:document.getElementById('dkTrust').textContent,
         cats:[...document.querySelectorAll('#dkTodo .dk-cat')].map(x=>x.textContent),chk:window.__ux.check(),todo:window.__ux.todo()}));
       assert.ok(r.chipOn); assert.match(r.chip,/חלק מהמחירים לא עדכניים/); assert.match(r.row,/warn/); assert.match(r.txt,/TA125, TA90: לא הגיע מחיר מהבורסה/);
-      assert.ok(!r.cats.includes('מחיר'),'the prices are said once, above the list');
+      assert.ok(!r.cats.includes('מחיר'),'the prices are said once, above the list'); assert.ok(!r.cats.includes('הפקדה'),'22.12: the month\'s deposit is the plan\'s to-do, not said in the control');
       assert.deepEqual(r.chk.bad,[],'no gap between the views'); assert.ok(r.chk.ok.length>=6,'holdings, groups and the exposures add up to the total: '+r.chk.ok.length);
       assert.deepEqual(r.todo.filter(x=>x.sev==='tip').map(x=>x.cat),['מיילים'],'one suggestion at a time: '+JSON.stringify(r.todo));
       assert.ok(r.todo.findIndex(x=>x.cat==='הפקדה')<r.todo.findIndex(x=>x.cat==='מיילים'),'what needs doing comes before the suggestion');
@@ -390,7 +389,7 @@ test('the simple home: one to-do list, the prices\' trust mark, the same total i
       for(const x of td.L)assert.ok(x.b.length<=90,'a short line: '+x.b);
       assert.ok(td.news===null||/החדשות|צ׳יקו/.test(td.news),'the news chip: '+td.news);
       // a mail kind switched on from the list: the owner's consent, by a click
-      await pg.evaluate(()=>document.querySelector('[data-uxmail="earnings"]').click()); await pg.waitForTimeout(1600);
+      await pg.evaluate(()=>document.querySelector('[data-uxmail="earnings"]').click()); for(let i=0;i<40&&!(store.getDoc('settings/main').data.mail||{}).earnings;i++)await pg.waitForTimeout(200);   // 22.12: the save is waited for (a fixed 1.6s was too short one run in two)
       assert.equal((store.getDoc('settings/main').data.mail||{}).earnings,true,'saved '+JSON.stringify(pg.errs));
       assert.ok(await pg.evaluate(()=>!document.querySelector('[data-uxmail="earnings"]')&&!!document.querySelector('[data-uxmail="backup"]')),'only the one still off is offered');
       await pg.evaluate(()=>document.querySelector('[data-uxx="tr_tipmail"]').click()); await pg.waitForTimeout(300);
@@ -473,9 +472,10 @@ test('a lighter page: the PDF and Excel libraries are not loaded at the start, a
   if(skip())return t.skip('no browser');
   const {ctx,pg}=await open(390); const libs=[]; pg.on('request',r=>{if(/\/lib\//.test(r.url()))libs.push(r.url().split('/lib/')[1])});
   assert.deepEqual(await pg.evaluate(()=>({pdf:!!window.pdfjsLib,x:!!window.XLSX,j:!!window.jspdf})),{pdf:false,x:false,j:false});
-  await tab(pg,'mine'); await pg.waitForTimeout(2600);
+  // the page asks for them 1.5 s after the screen opens; a fixed 2.6 s left 1.1 s to fetch and run them, too little on a busy machine
+  await tab(pg,'mine'); await pg.waitForFunction(()=>!!(window.pdfjsLib&&window.pdfjsWorker&&window.XLSX),null,{timeout:15000}).catch(()=>{});
   assert.deepEqual(await pg.evaluate(()=>({pdf:!!window.pdfjsLib,worker:!!window.pdfjsWorker,x:!!window.XLSX})),{pdf:true,worker:true,x:true},'ready before a statement is picked');
-  assert.ok(libs.every(u=>/\.js\?v=[0-9a-f]{10}$/.test(u)),libs.join());
+  assert.ok(libs.every(u=>/\.(js|txt)\?v=[0-9a-f]{10}$/.test(u)),libs.join());   // the list of securities (symdb.txt, 28.10) is asked for now and then after the listener is set
   await pg.evaluate(()=>window.__tcLib('jspdf')); assert.ok(await pg.evaluate(()=>!!(window.jspdf&&window.jspdf.jsPDF)));
   assert.deepEqual(pg.errs,[]); await ctx.close();
 });
@@ -1003,7 +1003,7 @@ test('the impact map: opened from an article and from an alert; the chain with a
     assert.ok(await pg.evaluate(()=>!document.getElementById('imView').hidden&&document.querySelectorAll('#imG [data-imn="h:NVDA"]').length===1));
     // צ׳יקו with the link's context: the facts he is given, the answer apart from the portfolio's
     await pg.evaluate(()=>window.__im.sel('ev:nvda-q3-report>c:NVDA')); await pg.waitForTimeout(150); seen.length=0;
-    await pg.click('#imP [data-chiko]'); await pg.waitForTimeout(500);
+    await pg.evaluate(()=>document.querySelector('#imP [data-chiko]').click());   /* 22.12: the button is hidden on the screen (the owner), its question still works */ await pg.waitForTimeout(500);
     const ch=await pg.evaluate(()=>({open:!document.getElementById('anaBox').hidden,foc:(document.querySelector('#anaSugg .ana-foc')||{}).textContent||'',qs:[...document.querySelectorAll('#anaSugg .sg')].map(b=>b.textContent)}));
     assert.ok(ch.open); assert.match(ch.foc,/שואל על: .*NVDA/); assert.ok(ch.qs.includes('מה ידוע בפועל ומה עדיין לא ודאי?'));
     await pg.click('#anaSugg .sg:has-text("מה ידוע בפועל")'); await pg.waitForFunction(()=>/על קשר במפת ההשפעה/.test(document.getElementById('anaOut').textContent)&&!/קורא את הפריט/.test(document.getElementById('anaOut').textContent),null,{timeout:15000});
@@ -1092,7 +1092,8 @@ test('finding the way: "לאן להגיע?" by the words people type, "מה חד
     const st=()=>pg.evaluate(()=>({card:!document.getElementById('tourCard').hidden,step:document.querySelector('#tourCard .sub')?.textContent||'',lit:[...document.querySelectorAll('.tourhl')].map(e=>e.id||e.className).join()}));
     // six steps on a phone since 10.11–17.11: the tour skips what is not on the screen, and "ארבע פעולות" (the home's quick
     // actions) and "בקרה" (the bottom bar has "התראות" in its place) are no longer on a phone's home (a wide screen: 8)
-    let s=await st(); assert.ok(s.card); assert.match(s.step,/^1 מתוך 6$/); assert.match(s.lit,/worth/);
+    let s=await st(); assert.ok(s.card); assert.match(s.step,/^1 מתוך 7$/);   // 20.12: seven, the community is on the bottom bar
+     assert.match(s.lit,/worth/);
     await pg.click('#tourCard [data-tour="next"]'); s=await st(); assert.match(s.step,/^2 מתוך/); assert.equal(s.lit,'kTrust');
     await pg.click('#tourCard [data-tour="back"]'); s=await st(); assert.match(s.step,/^1 מתוך/);
     for(let i=0;i<2;i++)await pg.click('#tourCard [data-tour="next"]'); s=await st(); assert.match(s.step,/^3 מתוך/); assert.match(await pg.evaluate(()=>document.getElementById('tourCard').textContent),/בבלינק: "ההשקעות שלי"/);
@@ -1107,7 +1108,7 @@ test('finding the way: "לאן להגיע?" by the words people type, "מה חד
     assert.deepEqual(pg.errs,[]); await ctx.close()}
   {const {ctx,pg}=await open(390,{who:'new'}); // before there is a portfolio: the tour skips what is not there yet
     await pg.evaluate(()=>document.querySelector('#welcome [data-uxgo="tour"]').click()); await pg.waitForTimeout(500);
-    assert.match(await pg.evaluate(()=>document.querySelector('#tourCard .sub').textContent),/^1 מתוך 4$/,'the portfolio, the research, the search, צ׳יקו (5 while "בקרה" was in the bottom bar)'); assert.deepEqual(pg.errs,[]); await ctx.close()}
+    assert.match(await pg.evaluate(()=>document.querySelector('#tourCard .sub').textContent),/^1 מתוך 5$/,'the portfolio, the research, the community (20.12), the search, צ׳יקו'); assert.deepEqual(pg.errs,[]); await ctx.close()}
 });
 
 test('fees: the table\'s running total ends at the headline, the fees saved apart in their own month',T,async t=>{
@@ -1588,7 +1589,7 @@ test('my portfolio: a holding is a card, on a phone and (29.11, the owner) on a 
   await ctx.close();
 });
 
-test('a new user: the portfolio first; the profile comes after it, with e-mail and phone offered (not required)',T,async t=>{
+test('a new user: the portfolio first; the profile comes after it, and the first time it does not ask for an e-mail or a phone',T,async t=>{
   if(skip())return t.skip('no browser');
   // since 6dcb76e (2.12, the security review) a security that was just added shows its shared price only once the prices
   // were written after it came in; the page asks for a price run after the save, and here that run writes them again
@@ -1604,12 +1605,12 @@ test('a new user: the portfolio first; the profile comes after it, with e-mail a
   assert.ok(s.ana&&!s.dlg,'צ׳יקו explains the new portfolio first'); assert.equal(s.card,'הסבר התיק שלך'); assert.match(s.sys,/ההסבר הראשון/);
   await pg.evaluate(()=>document.querySelector('#anaBox .chat-x').click());
   await pg.waitForFunction(()=>{const t=document.getElementById('botTip'); if(t&&!t.hidden){const x=t.querySelector('[data-bottip]:not([data-bottip="go"])'); x&&x.click()} return !document.getElementById('profDlg').hidden},null,{timeout:15000});
-  const f=await pg.evaluate(()=>({email:document.getElementById('pfEmail').closest('label').hidden,phone:document.getElementById('pfPhone').closest('label').hidden}));
-  assert.deepEqual(f,{email:false,phone:false});
-  // saved with a name and an e-mail only: the investor type can wait, and the e-mail is kept
-  await pg.waitForTimeout(300); await pg.fill('#pfFirst','נועה'); await pg.fill('#pfEmail','noa@example.com'); await pg.click('#profDlg .prof-f .btn.pri'); await pg.waitForTimeout(1500);
+  const f=await pg.evaluate(()=>({email:getComputedStyle(document.getElementById('pfEmail').closest('label')).display,phone:getComputedStyle(document.getElementById('pfPhone').closest('label')).display}));
+  assert.deepEqual(f,{email:'none',phone:'none'},'22.12 (U-22): the first time asks little; the rest is in "הפרופיל שלי"');
+  // saved with a name only: the investor type can wait
+  await pg.waitForTimeout(300); await pg.fill('#pfFirst','נועה'); await pg.click('#profDlg .prof-f .btn.pri'); await pg.waitForTimeout(1500);
   const u=store.userByEmail('new@example.com'), sv=(store.getDoc(`data/users/${u.id}/settings`).data||{}).profile;
-  assert.equal(sv&&sv.first,'נועה'); assert.equal(sv.email,'noa@example.com'); assert.equal(sv.risk,'');
+  assert.equal(sv&&sv.first,'נועה'); assert.equal(sv.risk,'');
   assert.equal(await pg.evaluate(()=>document.getElementById('profDlg').hidden),true,'the dialog closed on save');
   assert.deepEqual(pg.errs,[]); await ctx.close();
 });
@@ -1692,7 +1693,7 @@ test('31.10 a long line on the home screen ("אין מחיר ל-…") is cut wit
   const extra=['AXP','AMZN','LMT','GOOGL','PLTR','CVNA','SOXX','JNJ'].map(sym=>({sym,name:sym,qty:1,ccy:'USD',acct:'exc',group:'tech',costIls:1000}));
   store.setDoc('portfolio/main',{...P0,positions:[...(P0.positions||[]),...extra]},{silent:true});
   const syms=[...(P0.positions||[]).map(p=>p.sym),...extra.map(p=>p.sym)], prices={...q0.prices}, prev={...q0.prev}; for(const e of extra){prices[e.sym]=100; prev[e.sym]=99}
-  const stale={}; for(const k of syms)stale[k]='סגירה קודמת'; store.setDoc('quotes/latest',{...q0,prices,prev,stale},{silent:true});
+  const stale={}; for(const k of syms)stale[k]='סגירה קודמת'; store.setDoc('quotes/latest',{...q0,prices,prev,stale,updatedAt:new Date().toISOString()},{silent:true});   // fresh: half an hour into a full run the fixture's prices read as "not updated", and בקרה says that instead of this line
   try{const {ctx,pg}=await open(390); await pg.waitForFunction(()=>!!document.querySelector('#desk .dk-cut'),null,{timeout:15000}).catch(async e=>{throw new Error('DESK: '+await pg.evaluate(()=>{const d=document.getElementById('desk'); return (d?d.innerText:'none').slice(0,600)+' | hidden:'+document.getElementById('deskSec').hidden}))});
     const before=await pg.evaluate(()=>({cut:document.querySelector('#desk .dk-cut').textContent,full:document.querySelector('#desk .dk-full').hidden}));
     assert.match(before.cut,/…/); assert.equal(before.full,true);
@@ -1840,7 +1841,7 @@ test('the spread of the portfolio: one card answers what is most concentrated (1
   ({ctx,pg}=await open(390)); await tab(pg,'mix'); await pg.waitForTimeout(600);
   const a=await pg.evaluate(()=>{const b=document.getElementById('mixAns'), pn=document.querySelector('[data-pane="mix"] section[aria-labelledby="hPnl"]');
     return {shown:!!(b&&b.offsetParent),v:b?b.querySelector('.ma-v').textContent:'',bar:b?b.querySelectorAll('.ma-bar i').length:0,pie:document.querySelectorAll('#hpieSvg .hp-s').length,home:!!document.getElementById('mixHome').offsetParent,
-      on:(document.querySelector('#expBox [data-expv][aria-pressed="true"]')||{dataset:{}}).dataset.expv,tiles:getComputedStyle(document.querySelector('[data-pane="mix"] .mine3')).gridTemplateColumns.split(' ').length,
+      on:(document.querySelector('#expBox [data-expv][aria-pressed="true"]')||{dataset:{}}).dataset.expv,tiles:(()=>{const d=document.querySelector('#expBox details.tk-more'), closed=!!d&&!d.open; if(d)d.open=true; return closed?getComputedStyle(document.querySelector('[data-pane="mix"] .mine3')).gridTemplateColumns.split(' ').length:-1})(),   /* 22.12: the concentration tiles wait behind one line */
       folded:!!pn&&pn.classList.contains('fold1')&&!pn.querySelector('#pnl').offsetParent,ox:document.documentElement.scrollWidth>innerWidth+1}});
   assert.equal(a.shown,true,'the answer card'); assert.match(a.v,/^טכנולוגיה \d/); assert.equal(a.bar,0,'29.11: the bar gave way to the pie'); assert.ok(a.pie>=5,'the pie of the securities held: '+a.pie);
   // 29.11 (the owner): a press on a name, or on a slice, brings the slice forward and writes the security and its share of the portfolio
@@ -1990,7 +1991,7 @@ test('hard cases: a large portfolio, prices from yesterday, a broken server answ
     await ctx.route('**/*',r=>{const u=r.request().url(); if(u.includes('/api/db/doc?path=portfolio%2Fmain')&&broken>0){broken--; r.fulfill({status:200,contentType:'text/html',body:'<html>proxy error</html>'});return}
       if(u.includes('/api/prices')){r.fulfill({status:200,contentType:'application/json',body:'{"ok":true}'});return} if(u.startsWith(U)||u.startsWith('data:'))r.continue(); else r.abort()});
     const pg=await ctx.newPage(); await pg.goto(U); await pg.waitForSelector('#tcLogin'); await pg.fill('#tcEmail','owner@example.com'); await pg.fill('#tcPass','owner-pass-123'); await pg.click('#tcLogin button');
-    await pg.waitForFunction(()=>!document.getElementById('loadErr').hidden,null,{timeout:10000});
+    await pg.waitForFunction(()=>{const e=document.getElementById('loadErr'); return !!e&&!e.hidden},null,{timeout:10000});   // right after the sign-in the page is still being drawn: no such element yet on a busy machine
     const during=await pg.evaluate(()=>({err:document.getElementById('loadErr').textContent,nopf:!!document.querySelector('.wrap.nopf')}));
     assert.match(during.err,/לא תקינה/); assert.equal(during.nopf,false,'a failed load is not shown as an empty portfolio');
     await pg.waitForFunction(()=>/₪/.test(document.getElementById('kTotal').textContent)&&document.getElementById('loadErr').hidden,null,{timeout:20000});
@@ -2088,6 +2089,15 @@ test('the dollar cost of a holding: typed in "התיק שלי" on a phone, off f
   assert.deepEqual(pg.errs,[]); await ctx.close();
 });
 
+// 22.12 (the owner, the same evening: "תוריד את צ׳יקו לגמרי מכל המסכים ותשאיר אותו בלשונית"): he is on no screen, and the menu's row opens his office
+test('צ׳יקו is on no screen: no head in a band, no card on the home, nothing beside a figure; the menu opens his office',T,async t=>{
+  if(skip())return t.skip('no browser');
+  for(const W of [390,1280]){const {ctx,pg}=await open(W);
+    for(const p of ['overview','mix','mine','community','alerts','risk','state','news','plan','journal','watch']){await pg.evaluate(p=>{location.hash='#'+p},p); await pg.waitForTimeout(500);
+      assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#chatFab,#botTip,#stBub,[class^="ck-"],[class*=" ck-"],.chiko,[data-chiko],.secask,#fitAsk,#anaSec')].filter(e=>e.offsetParent&&!e.closest('#anaBox,#tabsbar')).map(e=>e.id||e.className)),[],'nothing of his on '+p+' at '+W)}
+    await pg.evaluate(()=>document.getElementById('tab_chiko').click()); await pg.waitForSelector('#anaBox:not([hidden]) .ck-fig'); await pg.click('#anaBox [data-ana="hide"]');
+    assert.equal(await pg.evaluate(()=>document.getElementById('anaBox').hidden),true); assert.deepEqual(pg.errs,[]); await ctx.close()}
+});
 test('the chat answers by itself when asked to decide or to know the future, and says when Claude fails',T,async t=>{
   if(skip())return t.skip('no browser');
   const {ctx,pg}=await open(390); await pg.evaluate(()=>document.getElementById('chatFab').click()); await pg.waitForTimeout(300);
@@ -2120,16 +2130,20 @@ test('exposures and a stress test: the shares, the unknown overlap, a scenario w
   // 28.10: no folds any more: every section is open
   // 5.11: the screen in parts, one at a time: what moves together and the risk measures have their own
   // 10.11 (the owner): the exposures are "פיזור", a screen of its own, so the control has four parts
-  assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#riskNav [data-rg]')].filter(b=>!b.hidden).map(b=>b.textContent)),['מצב','מה זז יחד','תרחישים','מדדי סיכון'],'the gauge\'s part shows only when the gauge has run (8.11)');
+  assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#riskNav .chip')].filter(b=>!b.hidden).map(b=>b.textContent)),['מצב','פיזור','מה זז יחד','מדדי סיכון'],'the gauge\'s part shows only when the gauge has run (8.11)');
   assert.ok(await pg.evaluate(()=>{const n=document.getElementById('riskNav'); return n.scrollWidth<=n.clientWidth+1}),'the four fit on a phone');
-  for(const [k,id] of [['co','hCo'],['vol','hRk'],['risk','hStress']]){await pg.click(`#riskNav [data-rg="${k}"]`); await pg.waitForTimeout(150);
+  for(const [k,id] of [['co','hCo'],['vol','hRk']]){await pg.click(`#riskNav [data-rg="${k}"]`); await pg.waitForTimeout(150);
     assert.ok(await pg.evaluate(([k,id])=>!!document.getElementById(id).offsetParent&&!document.getElementById('hExp').offsetParent&&(k==='risk'||!document.getElementById('hStress').offsetParent)&&!document.querySelector('.fold-t'),[k,id]),'one part at a time: '+k)}
   // the exposures, on their own screen
   await tab(pg,'mix'); await pg.waitForTimeout(400);
   const e=await pg.evaluate(()=>({page:document.body.dataset.page,shown:!!document.getElementById('hExp').offsetParent&&!document.getElementById('hStress').offsetParent&&!document.querySelector('.fold-t'),txt:document.getElementById('expBox').textContent,ox:document.documentElement.scrollWidth>innerWidth+1}));
   assert.equal(e.page,'mix'); assert.ok(e.shown,'the exposures, and not the stress test');
+  // 22.12: one screen, "פיזור וסיכון": the same row of parts on the spread's pane, and a part pressed there opens the control on it
+  assert.deepEqual(await pg.evaluate(()=>[[...document.querySelectorAll('[data-pane="mix"] .subtabs .chip')].map(c=>(c.getAttribute('aria-pressed')==='true'?'*':'')+c.textContent).join('|'),[...document.querySelectorAll('[data-pane="mix"] .ptnav .chip')].map(c=>(c.getAttribute('aria-pressed')==='true'?'*':'')+c.textContent).join('|'),document.getElementById('hStress').closest('[data-pane]').dataset.pane]),['אחזקות|*פיזור וסיכון|מבט לאחור','מצב|*פיזור|מה זז יחד|מדדי סיכון','forecast']);
+  await pg.click('[data-pane="mix"] .ptnav [data-rgo="vol"]'); await pg.waitForTimeout(300);
+  assert.deepEqual(await pg.evaluate(()=>[document.body.dataset.page,document.querySelector('#riskNav [aria-pressed="true"]').textContent,!!document.getElementById('hRk').offsetParent]),['risk','מדדי סיכון',true]); await tab(pg,'mix'); await pg.waitForTimeout(300);
   assert.match(e.txt,/הנייר הגדול/); assert.match(e.txt,/חפיפה בין קרנות למניות: לא ידועה/,'fund holdings are unknown, said so'); assert.equal(e.ox,false,'no sideways scroll');
-  await tab(pg,'risk'); await pg.waitForTimeout(300); await pg.click('#riskNav [data-rg="risk"]');
+  await tab(pg,'forecast'); await pg.waitForTimeout(300); await pg.click('[data-pane="forecast"] .ptnav [data-pt="forecast:sim"]');
   for(const [k,re] of [['all',/ירידה אחידה של 20%/],['usd',/הדולר יורד ב-10%/],['group',/בקבוצת/]]){
     await pg.click(`#stKind [data-stk="${k}"]`); await pg.waitForTimeout(300);
     const r=await pg.evaluate(()=>{const R=window.__model.stress(), v=[...document.querySelectorAll('#stOut .st-bar [data-v]')].map(b=>+b.dataset.v), d=+document.querySelector('#stOut [data-d]').dataset.d;
@@ -2142,12 +2156,15 @@ test('exposures and a stress test: the shares, the unknown overlap, a scenario w
 
 test('the simulator and the allocation lab: a buy, a sale and a deposit change the after column, a target shows the drift, a scenario is saved, צ׳יקו gets before and after',T,async t=>{
   if(skip())return t.skip('no browser');
-  const {ctx,pg}=await open(390); await tab(pg,'risk'); await pg.waitForTimeout(500); await pg.click('#riskNav [data-rg="risk"]'); await pg.waitForTimeout(300);
+  const {ctx,pg}=await open(390); await tab(pg,'forecast'); await pg.waitForTimeout(500); await pg.click('[data-pane="forecast"] .ptnav [data-pt="forecast:sim"]'); await pg.waitForTimeout(300);
   const read=()=>pg.evaluate(()=>{const rows={}; for(const tr of document.querySelectorAll('#simBox .sim-g.cmp .sim-r:not(.h)')){const c=[...tr.children].map(x=>(x.firstChild&&x.firstChild.nodeType===3?x.firstChild.textContent:x.textContent).trim()); if(c[0])rows[c[0]]=[c[1],c[2]]} return {rows,txt:document.getElementById('simBox').textContent.replace(/\s+/g,' '),ox:document.documentElement.scrollWidth>innerWidth+1,inWrap:!!document.getElementById('simBox').closest('.wrap')}});
-  let r=await read(); assert.ok(r.inWrap,'the simulator sits inside the page'); assert.equal(r.ox,false,'no sideways scroll'); assert.match(r.txt,/עוד אין פעולות/);
+  let r=await read(); assert.ok(r.inWrap,'the simulator sits inside the page'); assert.equal(r.ox,false,'no sideways scroll'); assert.match(r.txt,/עוד אין פעולות/); assert.deepEqual(Object.keys(r.rows),[],'22.12: no before and after table before there is something to compare');
   const num=s=>+String(s).replace(/[^\d.-]/g,'');
   // a buy of 20 NVDA (the second-largest holding becomes the largest): the value stays, the cash falls, the top holding grows
-  await pg.fill('#simSym','nvda'); await pg.fill('#simQty','20'); await pg.click('#simForm button[type=submit]'); await pg.waitForTimeout(300);
+  await pg.fill('#simSym','nvda'); await pg.fill('#simQty','20');
+  // 22.12: a render that comes while the form is being filled does not empty it
+  await pg.evaluate(()=>window.__sim.draw()); assert.deepEqual(await pg.evaluate(()=>[document.getElementById('simSym').value,document.getElementById('simQty').value]),['nvda','20']);
+  await pg.click('#simForm button[type=submit]'); await pg.waitForTimeout(300);
   r=await read(); assert.match(r.txt,/קנייה NVDA 20 יח׳/);
   const v=r.rows['שווי התיק'], c=r.rows['מזומן'], top=r.rows['הנייר הגדול ביותר'];
   assert.equal(num(v[0]),num(v[1]),'a buy moves cash into a holding, the value does not change');
@@ -2182,7 +2199,7 @@ test('1.11 the journal: a trade from the statement written up with its reason, a
   const D=await rtData(); await rtSet(D); store.deleteDoc('journal/main');
   const {ctx,pg}=await open(390);
   try{
-    await tab(pg,'history'); await pg.waitForTimeout(300); await pg.evaluate(()=>document.querySelector('[data-pane="history"] .pgrows [data-tab="journal"]').click()); await pg.waitForTimeout(500);
+    await tab(pg,'journal'); await pg.waitForTimeout(500);
     const read=()=>pg.evaluate(()=>({page:document.body.dataset.page,txt:document.getElementById('jrnBox').innerText.replace(/\s+/g,' '),n:document.querySelectorAll('#jrnBox .jrn-e').length,ox:document.documentElement.scrollWidth>innerWidth+1,inWrap:!!document.getElementById('jrnBox').closest('.wrap')}));
     let r=await read(); assert.equal(r.page,'journal'); assert.ok(r.inWrap); assert.equal(r.ox,false,'no sideways scroll'); assert.match(r.txt,/היומן ריק/); assert.match(r.txt,/תנועות מהדוחות שעוד לא ביומן \(1\)/); assert.match(r.txt,/קנייה MSFT 2 יח׳ ב-470/);
     // the trade from the statement: the form is filled, the reason is the person's
@@ -2231,7 +2248,7 @@ test('1.11 the comparison: two to four securities side by side, the same figures
   r=await read(); assert.equal(r.ox,false,'no sideways scroll'); assert.match(r.heads[0],/^MSFT.*Microsoft/); assert.match(r.heads[1],/^NVDA.*NVIDIA/);
   // the figures from the research, with "more" marked only among those compared, and the way to read each
   assert.deepEqual(r.rows['מכפיל רווח'].map(c=>c.t),['36.0','52.0']); assert.equal(r.rows['מכפיל רווח'][0].best,true,'the lower multiple is marked'); assert.equal(r.rows['מכפיל רווח'][1].worst,true);
-  assert.deepEqual(r.rows['צמיחת הכנסות'].map(c=>c.best),[false,true]); assert.deepEqual(r.rows['חוב להון'].map(c=>c.t),['0.30','0.13']); assert.match(r.txt,/נמוך = יותר/); assert.match(r.txt,/גבוה = יותר/);
+  assert.deepEqual(r.rows['צמיחת הכנסות'].map(c=>c.best),[false,true]); assert.deepEqual(r.rows['חוב להון'].map(c=>c.t),['0.30','0.13']); assert.doesNotMatch(r.txt,/= יותר/,'22.12 (round 2, U-29): the "גבוה = יותר" under the rows is gone, the marks say it');
   // the price over the period from the closes the page has (NVDA has them in the fixture), said when they fall short; a figure the page lacks says so
   assert.match(r.rows['מחיר בתקופה'][1].t,/[+−]\d.*%/,'NVDA: a change over the period'); assert.match(r.rows['מחיר בתקופה'][0].t,/אין נתון/,'MSFT: no closes, said so'); assert.match(r.rows['תזרים חופשי מההכנסות'][0].t,/אין נתון/);
   assert.match(r.rows['הדוח הבא'][0].t,/בעוד 20 ימים/); assert.match(r.rows['בתיק שלי'][0].t,/%/);
@@ -2257,7 +2274,7 @@ test('1.11 the comparison: two to four securities side by side, the same figures
 
 test('1.11 the investor DNA: eight areas of facts from the holdings, the statements, the journal and the theses; the stated profile against the numbers; צ׳יקו carries a brief with every question',T,async t=>{
   if(skip())return t.skip('no browser');
-  const {ctx,pg}=await open(390); await tab(pg,'history'); await pg.waitForTimeout(300); await pg.evaluate(()=>document.querySelector('[data-pane="history"] .pgrows [data-tab="journal"]').click()); await pg.waitForTimeout(800);
+  const {ctx,pg}=await open(390); await tab(pg,'journal'); await pg.waitForTimeout(800);
   if(process.env.SHOT)await pg.locator('#dnaSec').screenshot({path:process.env.SHOT});
   const r=await pg.evaluate(()=>({cards:[...document.querySelectorAll('#dnaBox .dna-c')].map(c=>({h:c.querySelector('h3').textContent,txt:c.innerText.replace(/\s+/g,' ')})),ox:document.documentElement.scrollWidth>innerWidth+1,person:window.__person(),focus:window.__focus('dna')}));
   assert.equal(r.ox,false,'no sideways scroll'); assert.deepEqual(r.cards.map(c=>c.h),['סוגי חברות','ענפים','רמת הסיכון בפועל','אופק ההשקעה','דפוסי קנייה ומכירה','תגובה לירידות','התאמה בין ההחלטות למטרות','שינויים לאורך זמן']);
@@ -2328,7 +2345,7 @@ test('1.11 the time machine: an episode on the monthly closes the page has, per 
   store.setDoc('quotes/c_NVDA',{...C0,m:{d,c},mAt:now},{silent:true});
   const {ctx,pg}=await open(390);
   try{
-    await tab(pg,'risk'); await pg.waitForTimeout(500); await pg.click('#riskNav [data-rg="risk"]'); await pg.waitForTimeout(300);
+    await tab(pg,'forecast'); await pg.waitForTimeout(500); await pg.click('[data-pane="forecast"] .ptnav [data-pt="forecast:sim"]'); await pg.waitForTimeout(300);
     // before a choice: the episodes, none pressed, and the line that says to choose one (17.11, the owner: the explanations,
     // p.note, are not shown on a phone; the line is in the box for a wider screen)
     const r=await pg.evaluate(()=>({t:document.getElementById('tmBox').innerText.replace(/\s+/g,' '),note:[...document.querySelectorAll('#tmBox p.note')].map(p=>p.textContent).join(' '),on:document.querySelectorAll('#tmBox [data-tmep][aria-pressed="true"]').length}));
@@ -2433,7 +2450,7 @@ test('1.11 an account written by hand (no deposits, trades or snapshots) does no
   const H0=store.getDoc('history/main').data; store.setDoc('history/main',{...H0,accounts:[{acct:'exc',ccy:'ILS'}]},{silent:true});
   const {ctx,pg}=await open(390); const cons=[]; pg.on('console',m=>{if(m.type()==='error')cons.push(m.text().slice(0,300))});
   try{
-    await tab(pg,'risk'); await pg.waitForTimeout(600); await pg.click('#riskNav [data-rg="risk"]'); await pg.waitForTimeout(400);
+    await tab(pg,'forecast'); await pg.waitForTimeout(600); await pg.click('[data-pane="forecast"] .ptnav [data-pt="forecast:sim"]'); await pg.waitForTimeout(400);
     const r=await pg.evaluate(()=>({st:document.getElementById('stOut').innerText.length,sim:document.getElementById('simBox').innerText.length,back:document.getElementById('backWrap').innerText.replace(/\s+/g,' ').slice(0,80)}));
     assert.ok(r.st>50&&r.sim>50,JSON.stringify(r)+' errs='+JSON.stringify(pg.errs)+' cerr='+JSON.stringify(await pg.evaluate(()=>window.__cerr))); assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close(); store.setDoc('history/main',H0,{silent:true})}
@@ -2483,7 +2500,8 @@ test('1.11 the five steps of a new account: done by what is in the account, each
     // 4.11: what is left in full, what is done in one line
     assert.equal(r.hidden,false); const left=r.steps.filter(x=>!x.done).map(x=>x.t), doneTxt=await pg.evaluate(()=>(document.querySelector('#obList li.done')||{}).textContent||'');
     assert.ok(left.includes('יעד כספי ואופק')&&!left.includes('מחירי קנייה והפקדות'),JSON.stringify(left)); assert.match(doneTxt,/בוצע:.*מחירי קנייה והפקדות/,'the fixture has costs and deposits');
-    assert.match(r.cnt,/מתוך 6 בוצעו/); assert.match(r.h,/עוד \d צעדים כדי שהבקרה תעבוד/);
+    assert.match(r.cnt,/מתוך 7 בוצעו/);   // 22.12 (U-26): seven, the deposit day is a step
+     assert.match(r.h,/עוד \d צעדים כדי שהבקרה תעבוד/);
     // the goal step leads to the goal field
     await pg.evaluate(()=>{const o=document.getElementById('obNext'); if(o&&!o.classList.contains('open'))o.querySelector('.obh').click()});   // 17.11: the steps are one line that opens
     await pg.click('#obList [data-goid="inGoal"]'); await pg.waitForTimeout(600); assert.equal(await pg.evaluate(()=>document.body.dataset.page+' '+document.activeElement.id),'forecast inGoal');
@@ -2525,7 +2543,7 @@ test('the crisis center: up and down days, old prices, concentration, a missing 
 
 test('explain my portfolio: six parts from the portfolio, a checked summary, questions that lead to their screen',T,async t=>{
   if(skip())return t.skip('no browser');
-  for(const W of [390,1280]){const {ctx,pg}=await open(W); if(W<760)await pg.evaluate(()=>document.getElementById('chatFab').click()); else await pg.click('#chatFab'); await pg.waitForTimeout(300); const n0=seen.length;
+  for(const W of [390,1280]){const {ctx,pg}=await open(W); if(W<760)await pg.evaluate(()=>document.getElementById('chatFab').click()); else await pg.evaluate(()=>document.getElementById('tab_chiko').click()); await pg.waitForTimeout(300); const n0=seen.length;
     assert.equal(await pg.evaluate(()=>document.querySelector('#anaSugg .sg').textContent),'הסבר את התיק שלי','the first suggestion');
     await pg.click('#anaSugg [data-ana="explain"]');
     await pg.waitForFunction(()=>{const c=[...document.querySelectorAll('#anaOut .ana-card')].pop(); return c&&/שאלות שיכולות לעזור/.test(c.textContent)&&!c.querySelector('.ana-wait')},null,{timeout:15000});
@@ -2546,7 +2564,7 @@ test('explain my portfolio: six parts from the portfolio, a checked summary, que
       const d=store.getDoc('settings/main').data; delete d.rulesAt; store.setDoc('settings/main',d,{silent:true})}
     if(W===390){await pg.click('.stq [data-anav="fold:hStress:usd"]'); await pg.waitForTimeout(700);
       const r=await pg.evaluate(()=>({page:document.body.dataset.page,chat:!document.getElementById('anaBox').hidden,kind:document.querySelector('#stKind [aria-pressed="true"]')?.dataset.stk}));
-      assert.deepEqual(r,{page:'risk',chat:false,kind:'usd'},'the question opens the dollar scenario')}
+      assert.deepEqual(r,{page:'forecast',chat:false,kind:'usd'},'the question opens the dollar scenario')}
     assert.deepEqual(pg.errs,[]); await ctx.close()}
 });
 
@@ -2861,6 +2879,7 @@ test('reading a file: what the viewer changed or saved meanwhile stays; "quick o
   // the corrections saved: now the first portfolio's explanation comes, as it does after a first save
   await pg.evaluate(()=>document.getElementById('btnPfSave').click());
   await pg.waitForFunction(()=>document.body.dataset.page==='overview'&&/הסבר התיק שלך/.test(document.getElementById('anaOut')?.textContent||''),null,{timeout:20000});
+  await pg.evaluate(()=>document.querySelector('#anaBox .chat-x').click());   // 22.12: the office of צ׳יקו fills the screen, so it is closed before going on
   // the viewer moves to another screen while the check runs: when it ends, a note leads back to the table
   await tab(pg,'mine'); await pg.waitForTimeout(300); await R.pick('d.csv',BAD); await R.quick(); await tab(pg,'overview'); await R.done();
   // (the save's "undo" note is shown first, for 15 seconds; this one waits for it)
@@ -3068,13 +3087,13 @@ test('1.11 support and content: a partner writes from "עזרה ותמיכה", t
     assert.deepEqual(pg.errs,[]); await ctx.close();
     // the partner again: the strip on the site, the dot, the answer
     ({ctx,pg}=await open(390,{who:'p2'}));
-    await pg.waitForSelector('#tcNotes .n',{timeout:8000}).catch(async e=>{throw new Error('no strip: '+JSON.stringify(store.db.prepare('select id,kind,status,audience,starts_at,ends_at from content').all())+' api: '+await pg.evaluate(()=>fetch('/api/content').then(r=>r.text()))+' tc: '+await pg.evaluate(()=>JSON.stringify(window.__tc||null)))}); assert.match(await pg.textContent('#tcNotes'),/גרסה חדשה/);
+    await pg.waitForSelector('#tcNotes .nt',{timeout:8000}).catch(async e=>{throw new Error('no strip: '+JSON.stringify(store.db.prepare('select id,kind,status,audience,starts_at,ends_at from content').all())+' api: '+await pg.evaluate(()=>fetch('/api/content').then(r=>r.text()))+' tc: '+await pg.evaluate(()=>JSON.stringify(window.__tc||null)))}); assert.match(await pg.textContent('#tcNotes'),/גרסה חדשה/);
     assert.equal(await pg.evaluate(()=>!!document.querySelector('#tcAcctBtn .dot')),true,'a dot: an answer is waiting');
-    await pg.click('#tcNotes .n button'); assert.equal(await pg.evaluate(()=>document.querySelectorAll('#tcNotes .n').length),0);
+    await pg.click('#tcNotes .nt button'); assert.equal(await pg.evaluate(()=>document.querySelectorAll('#tcNotes .nt').length),0);
     await pg.goto(U+'help.html'); await pg.waitForSelector('#mine .tk'); assert.match(await pg.textContent('#mine'),/ממתינה לתגובה שלך/);
     await pg.click('#mine .tk'); await pg.waitForFunction(()=>/תוקן, אפשר לנסות שוב/.test(document.getElementById('conv').textContent),null,{timeout:8000});
     await pg.goto(U); await pg.waitForSelector('#tcAcctBtn',{state:'attached'}); await pg.waitForTimeout(1500);   // 11.11: on a phone the account button is in the side menu, not at the top: there, not on the screen
-    assert.equal(await pg.evaluate(()=>document.querySelectorAll('#tcNotes .n').length),0,'closed for good on this device');
+    assert.equal(await pg.evaluate(()=>document.querySelectorAll('#tcNotes .nt').length),0,'closed for good on this device');
     assert.deepEqual(pg.errs,[]); await ctx.close();
   }finally{store.db.exec("delete from content; delete from ticket_msgs; delete from tickets")}
 });
@@ -3082,7 +3101,7 @@ test('1.11 support and content: a partner writes from "עזרה ותמיכה", t
 test('3.11 צ׳יקו across the site: what he found (seven parts, once, silenced on request), the screen\'s questions, the engines a question needs, a change only with a "yes" and never a trade, the conversations kept in this browser, what he remembers, the page\'s own answer when he cannot answer',T,async t=>{
   if(skip())return t.skip('no browser');
   const N0=store.getDoc('research/news'), X0=store.getDoc('research/newsx'), ST0=store.getDoc('news/state'), PU0=store.getDoc('alerts/pulse'), S0=store.getDoc('settings/main').data;
-  const D=await rtData(); await rtSet(D); store.setDoc('news/state',{read:{},saved:{}},{silent:true}); {const x={...S0}; delete x.chico; store.setDoc('settings/main',x,{silent:true})}
+  const D=await rtData(); await rtSet(D); store.setDoc('news/state',{read:{},saved:{}},{silent:true}); {const x={...S0,rulesAt:new Date().toISOString()}; delete x.chico; store.setDoc('settings/main',x,{silent:true})}   // 22.12: the finding is a rule the person set; the unread news alerts are no longer his
   try{
     const {ctx,pg}=await open(1280);
     const say=async q=>{const n=await pg.evaluate(()=>document.querySelectorAll('#anaOut .msg.bot, #anaOut .ana-card').length), s0=seen.length; await pg.fill('#anaQ',q); await pg.click('#anaForm .chat-send');
@@ -3091,9 +3110,16 @@ test('3.11 צ׳יקו across the site: what he found (seven parts, once, silence
     await pg.waitForFunction(()=>document.getElementById('chatFab').dataset.mood==='alert',null,{timeout:15000});
     assert.match(await pg.evaluate(()=>document.getElementById('chatFab').getAttribute('aria-label')||''),/תובנ/);
     // what he found: up to three, each in the seven parts
-    await pg.click('#chatFab'); await pg.waitForSelector('#anaOut [data-chicoins] details');
+    await pg.evaluate(()=>document.getElementById('tab_chiko').click()); await pg.waitForSelector('#anaOut [data-chicoins] details');
     const ins=await pg.evaluate(()=>{const L=[...document.querySelectorAll('#anaOut [data-chicoins] details')]; L[0].open=true; return {n:L.length,first:L[0].querySelector('summary').textContent,dt:[...L[0].querySelectorAll('dt')].map(x=>x.textContent),k:L.map(x=>x.dataset.chicok)}});
-    assert.ok(ins.n>=1&&ins.n<=3,JSON.stringify(ins)); assert.match(ins.first,/אנבידיה/); assert.match(ins.first,/אירוע שנוגע בכמה החזקות/,'one event, several holdings');
+    assert.ok(ins.n>=1&&ins.n<=3,JSON.stringify(ins));
+    // 22.12 (the owner: "גם בצ'אט וגם בלשונית של החדשות, יענו פעמיים"): an unread news alert is not among his findings; חדשות in the menu carries the bell's count
+    assert.ok(!ins.k.some(k=>k.startsWith('pl:')),'no news alert in the chat: '+ins.k);
+    {const c=await pg.evaluate(()=>({news:(document.querySelector('#tab_news .bbadge')||{}).textContent||'',bell:(document.querySelector('#tab_alerts .bbadge')||{}).textContent||''})); assert.match(c.news,/^\d+$/,'a count on חדשות'); assert.equal(c.news,c.bell,'the same number as on התראות')}
+    // 22.12 (Ori's menu command): the menu says the count in words under the row, in place of the circle; a row without a figure of the person's has an empty line
+    {const L=await pg.evaluate(()=>{const g=id=>document.getElementById(id), t=id=>g(id).textContent, shown=e=>!!e&&e.getClientRects().length>0; return {news:t('tst_news'),nd:g('tab_news').getAttribute('aria-description'),al:t('tst_alerts'),ad:g('tab_alerts').getAttribute('aria-description'),circle:shown(document.querySelector('#tab_news .bbadge'))||shown(document.querySelector('#tab_alerts .bbadge')),order:[...document.querySelectorAll('#tabsbar .tabs>h2,#tabsbar .tabs>[id^=tab_]:not([hidden])')].map(e=>e.id).join(' '),help:g('tab_help').getBoundingClientRect().height}});
+      assert.match(L.news,/שלא נקרא/); assert.equal(L.news,L.nd); assert.match(L.al,/שלא נקרא/); assert.equal(L.al,L.ad); assert.equal(L.circle,false,'the line replaces the circle in the menu');
+      assert.match(L.order,/navG1 tab_news tab_alerts tab_calendar navG2 tab_plan tab_reports tab_journal tab_div navG3 tab_chiko tab_settings tab_help$/,L.order); assert.ok(L.help>=44,'לכתוב לנו is a row of the menu')}
     // 6.11: three parts (the reason to turn to you and the guessed effect are gone); the source and how sure in one line
     for(const x of ['למה זה נוגע לך','מה כדאי לבדוק'])assert.ok(ins.dt.includes(x),x+' in '+JSON.stringify(ins.dt)); for(const x of ['למה אני פונה עכשיו','ההשפעה האפשרית'])assert.ok(!ins.dt.includes(x),x);
     assert.match(await pg.evaluate(()=>document.querySelector('#anaOut [data-chicoins] details .ci-src').textContent),/\. /);
@@ -3111,10 +3137,10 @@ test('3.11 צ׳יקו across the site: what he found (seven parts, once, silence
     // the screen: the risk screen's questions; a typed question reaches the X-ray, and the card says what it leaned on
     await tab(pg,'risk'); await pg.evaluate(()=>window.__ana.open()); await pg.waitForTimeout(200);
     const sg=await pg.evaluate(()=>({h:(document.querySelector('#anaSugg .chico-scr')||{}).textContent||'',q:[...document.querySelectorAll('#anaSugg .sg')].map(b=>b.textContent)}));
-    assert.match(sg.h,/במסך הזה: בקרה וסיכון/); assert.ok(sg.q.includes('יש לי חשיפה כפולה?'),JSON.stringify(sg.q));
+    assert.match(sg.h,/במסך הזה: פיזור וסיכון/); assert.ok(sg.q.includes('יש לי חשיפה כפולה?'),JSON.stringify(sg.q));
     let P1=await say('יש לי חשיפה כפולה?'); const pr=P1.find(x=>x.includes('ענה על שאלה'))||'';
     assert.ok(pr.includes('chico_engines')&&pr.includes('funds_overlap_double_exposure')&&pr.includes('common_risk_factors'),'the X-ray reaches צ׳יקו');
-    assert.ok(pr.includes('screen_now')&&pr.includes('בקרה וסיכון'),'the screen too');
+    assert.ok(pr.includes('screen_now')&&pr.includes('פיזור וסיכון'),'the screen too');
     assert.match(await pg.evaluate(()=>[...document.querySelectorAll('#anaOut .chico-used')].pop().textContent),/נשען על: נתוני התיק והכללים · רנטגן התיק/);
     // two securities: the comparison engine
     P1=await say('השווה בין MSFT ל-NVDA'); {const x=P1.find(y=>y.includes('ענה על שאלה'))||''; assert.ok(x.includes('compare')&&x.includes('MSFT')&&x.includes('NVDA')&&x.includes('weight_in_my_portfolio'),'the comparison reaches צ׳יקו')}
@@ -3133,8 +3159,8 @@ test('3.11 צ׳יקו across the site: what he found (seven parts, once, silence
     // what he remembers: told apart from inferred
     await pg.click('#anaBox [data-chicomem="m"]'); await pg.waitForSelector('#anaOut .chico-mem');
     const mem=await pg.evaluate(()=>[...document.querySelectorAll('#anaOut .chico-mem h4')].map(h=>h.textContent)); assert.equal(mem[0],'מה שסיפרת לי'); assert.match(mem[1],/מה הדף הסיק מהנתונים.*הסקה, לא מה שאמרת/);
-    // compact beside the page
-    await pg.click('#anaBox [data-chicomin]'); assert.ok(await pg.evaluate(()=>document.getElementById('anaBox').classList.contains('min')&&document.getElementById('anaOut').offsetParent===null)); await pg.click('#anaBox [data-chicomin]');
+    // 22.12 (the owner: "תעשה שהמשרד במחשב יהיה מסך מלא"): the office fills the screen, over the side menu, and there is nothing to shrink it to
+    assert.ok(await pg.evaluate(()=>{const r=document.getElementById('anaBox').getBoundingClientRect(), m=document.querySelector('#anaBox [data-chicomin]'); return r.width>=innerWidth-20&&r.height>=innerHeight-1&&!m.offsetParent&&!!document.elementFromPoint(innerWidth-40,innerHeight/2).closest('#anaBox')}),'a full screen');
     // a security's page: its own questions
     await pg.evaluate(()=>window.__ana.close()); await pg.evaluate(()=>window.__chico.go('sec:NVDA')); await pg.waitForTimeout(500); await pg.evaluate(()=>window.__ana.open()); await pg.waitForTimeout(200);
     const sq=await pg.evaluate(()=>[...document.querySelectorAll('#anaSugg .sg')].map(b=>b.textContent)); assert.ok(sq.includes('מה הקשר של NVDA לתיק שלי?')&&sq.includes('הסבר לי את NVDA'),JSON.stringify(sq));
@@ -3200,15 +3226,15 @@ test('4.11 the long screens in parts: one part at a time, the choice kept, a lin
   await tab(pg,'overview'); await tab(pg,'settings'); await pg.waitForTimeout(200); assert.equal(await pg.evaluate(()=>document.querySelector('[data-pane="settings"] .ptnav [aria-pressed="true"]').textContent),'חדשות');
   // the goal screen: the goal part first; the home steps' "לקבוע יעד" reaches the field through its part
   await tab(pg,'forecast'); await pg.waitForTimeout(300); const f=await pg.evaluate(()=>({chips:[...document.querySelectorAll('[data-pane="forecast"] .ptnav .chip')].map(c=>c.textContent),h:document.documentElement.scrollHeight}));
-  assert.deepEqual(f.chips,['היעד שלי','תרחישים','דיבידנדים','מחשבונים']); assert.ok(f.h<5000,'the goal screen on a phone: '+f.h);
+  assert.deepEqual(f.chips,['היעד שלי','תרחישים','סימולציות','דיבידנדים','מחשבונים']); assert.ok(f.h<5000,'the goal screen on a phone: '+f.h);
   await pg.click('[data-pane="forecast"] .ptnav [data-pt="forecast:calc"]'); await pg.evaluate(()=>document.getElementById('inGoal').scrollIntoView()); await pg.waitForTimeout(200);
   assert.equal(await pg.evaluate(()=>!!document.getElementById('inGoal').offsetParent),true,'a scroll to a field opens its part');
-  await tab(pg,'history'); await pg.waitForTimeout(300); assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('[data-pane="history"] .ptnav .chip')].map(c=>c.textContent)),['מבט מהיר','לאורך זמן','עמלות ומס','לפי חשבון','דוחות','יומן']);   // 14.12: the look back's row of parts holds דוחות and יומן too on a phone
+  await tab(pg,'history'); await pg.waitForTimeout(300); assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('[data-pane="history"] .ptnav .chip')].map(c=>c.textContent)),['ביצועים','עמלות ומס','לפי חשבון']);   // 22.12: three parts; דוחות and יומן are in the menu
   // 5.11: the accounts' look back is its own part, not under each of the others
-  {const v=await pg.evaluate(()=>{const b=document.getElementById('backWrap'), on=()=>!!b.offsetParent&&b.getBoundingClientRect().height>0, out=[]; for(const k of ['quick','time','cost','acct']){document.querySelector(`[data-pt="history:${k}"]`).click(); out.push(on())} return out});
-    assert.deepEqual(v,[false,false,false,true])}
-  // 7.12 (the owner: each thing is said once): צ׳יקו says what the card and the tiles do not, here the share in dollars
-  assert.match(await pg.evaluate(()=>document.getElementById('quickSay').textContent),/^צ׳יקו: \d+% ממנו בדולרים/,'צ׳יקו says what the screen does not');
+  {const v=await pg.evaluate(()=>{const b=document.getElementById('backWrap'), on=()=>!!b.offsetParent&&b.getBoundingClientRect().height>0, out=[]; for(const k of ['perf','cost','acct']){document.querySelector(`[data-pt="history:${k}"]`).click(); out.push(on())} return out});
+    assert.deepEqual(v,[false,false,true])}
+  // 22.12 (the owner: "כן, להוריד"): no sentence of צ׳יקו on this screen
+  assert.equal(await pg.evaluate(()=>/צ׳יקו:/.test(document.querySelector('[data-pane="history"]').innerText)),false,'צ׳יקו says nothing on the screen');
   assert.equal(await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false); assert.deepEqual(pg.errs,[]); await ctx.close();
 });
 
@@ -3235,7 +3261,7 @@ test('5.11 did it help: a row under each answer and each finding, counted for th
   store.setDoc('research/latest',{...R0,companies:{...R0.companies,NVDA:{...(R0.companies.NVDA||{}),rep:{...((R0.companies.NVDA||{}).rep||{}),at:ago(2),label:'Q3',now:{...(((R0.companies.NVDA||{}).rep||{}).now||{}),s:12}}}}},{silent:true});
   {const x={...S0,rulesAt:new Date().toISOString()}; delete x.chico; store.setDoc('settings/main',x,{silent:true})}   // the finding is a rule the person set (16.12, T-10: over the page's default rules צ׳יקו stays quiet)
   try{
-    const {ctx,pg}=await open(1280); await pg.click('#chatFab'); await pg.waitForSelector('#anaOut [data-chicoins] details');
+    const {ctx,pg}=await open(1280); await pg.evaluate(()=>document.getElementById('tab_chiko').click()); await pg.waitForSelector('#anaOut [data-chicoins] details');
     // 17.11 (the owner): צ׳יקו no longer asks whether the thesis holds after a report
     assert.equal(await pg.evaluate(()=>[...document.querySelectorAll('#anaOut details.chico-i')].some(x=>/התזה שלך/.test(x.textContent))),false,'no thesis question among the findings');
     // the finding: "לא ידעתי"
@@ -3272,12 +3298,10 @@ test('5.11 the crowded screens in parts like the control screen: the deposit pla
   // the journal
   await tab(pg,'journal'); await pg.waitForTimeout(500);
   const j=()=>pg.evaluate(()=>[!!document.getElementById('jrnBox').offsetParent,!!document.getElementById('dnaBox').offsetParent,[...document.querySelectorAll('[data-pane="journal"] .ptnav [data-pt]')].map(b=>b.textContent).join('|')]);
-  // 14.12 (the owner, the tabs' proposal): on the phone the journal is one page, the DNA under the entries; its row holds the look back's parts
+  // 14.12 (the owner, the tabs' proposal): the journal is one page, the DNA under the entries; 22.12: a line of the menu, with no row of the portfolio's screens
   assert.deepEqual(await j(),[true,false,''],'14.12 (the design review): the DNA is folded under its title');
   await pg.click('#dnaSec .fold-b'); assert.deepEqual(await j(),[true,true,'']);
-  assert.deepEqual(await pg.evaluate(()=>[[...document.querySelectorAll('[data-pane="journal"] .subtabs .chip')].map(c=>(c.getAttribute('aria-pressed')==='true'?'*':'')+c.textContent).join('|'),[...document.querySelectorAll('[data-pane="journal"] .ptnav .chip')].map(c=>(c.getAttribute('aria-pressed')==='true'?'*':'')+c.textContent).join('|')]),['אחזקות|פיזור|בקרה וסיכון|*מבט לאחור','מבט מהיר|לאורך זמן|עמלות ומס|לפי חשבון|דוחות|*יומן']);
-  await pg.click('[data-pane="journal"] .ptnav [data-hpt="cost"]'); await pg.waitForTimeout(500);
-  assert.deepEqual(await pg.evaluate(()=>[document.body.dataset.page,[...document.querySelectorAll('[data-pane="history"] .ptnav [aria-pressed="true"]')].map(c=>c.textContent).join('|')]),['history','עמלות ומס'],'a part pressed from the journal opens the look back on it');
+  assert.deepEqual(await pg.evaluate(()=>[document.querySelectorAll('[data-pane="journal"] :is(.subtabs,.ptnav) .chip').length,document.getElementById('tab_journal').hidden,document.getElementById('tab_journal').getAttribute('aria-current')]),[0,false,'page']);
   assert.equal(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'no sideways scroll');
   assert.deepEqual(pg.errs,[]); await ctx.close();
 });
@@ -3490,7 +3514,7 @@ test('8.11 the pressure gauge on the control screen: the owner sees the part, th
     assert.match(v.text,/18\.4% מהתיק בניירות ב"גבוה" או "חריג": NVDA/); assert.match(v.text,/9\.1% מהתיק תלוי בדוחות של 5 הימים הקרובים: MSFT/); assert.match(v.text,/בעשרת הימים הקרובים/); assert.match(v.text,/מדד המחירים לצרכן/);
     assert.match(v.text,/במקרים דומים בשנה האחרונה של הנייר 31% נגמרו בירידה של 10%\+ תוך 20 ימי מסחר, מול 20% בסיס \(48 ימים\)/);
     // the rise today is a card of צ׳יקו's on the home: what, why it touches you, what to check, the record, a way to the gauge
-    await pg.click('#chatFab'); await pg.waitForSelector('#anaOut [data-chicoins] details');
+    await pg.evaluate(()=>document.getElementById('tab_chiko').click()); await pg.waitForSelector('#anaOut [data-chicoins] details');
     const card=await pg.evaluate(()=>{const d=[...document.querySelectorAll('#anaOut details.chico-i')].find(x=>/מד הלחץ עלה/.test(x.textContent)); if(!d)return null; d.open=true; return {k:d.dataset.chicok,t:d.innerText.replace(/\s+/g,' '),nav:d.querySelector('[data-anav]')&&d.querySelector('[data-anav]').dataset.anav}});
     assert.ok(card,'the rise is a card'); assert.match(card.k,/^press:NVDA:/); assert.match(card.t,/NVDA: מד הלחץ עלה ל"גבוה" \(ציון 5\)/); assert.match(card.t,/אתמול הרמה הייתה "מוגבר"/); assert.match(card.t,/במקרים דומים 31%/); assert.match(card.t,/אין כאן תחזית/); assert.equal(card.nav,'fold:hPress');
     assert.ok(!/מד הלחץ עלה.*MSFT|MSFT: מד הלחץ/.test(card.t),'the calm one has no card');
@@ -3709,7 +3733,7 @@ test('9.11 a security\'s page: "לקנייה" / "למכירה" open a small box 
     // 24.11: the month's row in the monthly table says the sale
     assert.match(await pg.evaluate(()=>document.querySelector('#monRows tr').textContent.replace(/s+/g,' ')),/מכירה: ?MSFT 1 יח׳/,'the sale under its month');
     // 24.11: and both wait in the journal for their reason
-    await pg.evaluate(()=>document.querySelector('[data-pane="history"] .pgrows [data-tab="journal"]').click()); await pg.waitForTimeout(600);
+    await tab(pg,'journal'); await pg.waitForTimeout(600);
     const jr=await pg.evaluate(()=>document.getElementById('jrnBox').textContent.replace(/s+/g,' '));
     assert.match(jr,/תנועות שעוד לא ביומן \(\d+\)/); assert.match(jr,/מכירה MSFT 1 יח׳/,'the sale waits: '+jr.slice(0,300)); assert.match(jr,/קנייה TSLA 2 יח׳/);
     assert.deepEqual(pg.errs,[]); await ctx.close();
@@ -3765,7 +3789,7 @@ test('9.11 the control said short: a finding is its subject as a title and one s
     assert.ok(r.n>0&&r.titles===r.n,'every finding has its title line: '+JSON.stringify(r)); assert.equal(r.pills,0); assert.equal(r.legend,false); assert.deepEqual(r.long,[],'one short sentence each');
     // the to-do's buttons lead somewhere (an empty data-anav did nothing); the greeting's icon is the time of day, not an X
     const d=await pg.evaluate(()=>({empty:[...document.querySelectorAll('#desk [data-anav]')].filter(x=>!x.dataset.anav).length,all:document.querySelectorAll('#desk [data-anav]').length,tod:!!document.querySelector('#desk .dk-h .dk-tod'),x:!!document.querySelector('#desk .dk-h .ni-err')}));
-    assert.ok(d.all>0&&d.empty===0&&d.tod&&!d.x,JSON.stringify(d));
+    assert.ok(d.empty===0&&d.tod&&!d.x,JSON.stringify(d));   // 22.12: the month's deposit, whose button led to the plan, is no longer said here, so the list may hold no such button
     await pg.evaluate(()=>window.scrollTo(0,1800)); await pg.waitForTimeout(400);
     const s=await pg.evaluate(()=>{const p=document.querySelector('[data-pane="risk"]'), g=p.querySelector(':scope>.pgrows').getBoundingClientRect(), a=p.querySelector(':scope>.pgrows>.subtabs').getBoundingClientRect(), b=document.getElementById('riskNav').getBoundingClientRect(); return {a:a.bottom,b:b.top,at:a.top,g:g.top}});
     assert.ok(s.g>=-1&&s.g<12&&s.at<16&&s.b>=s.a-1,'the parts row under the screens row, not over it: '+JSON.stringify(s));
@@ -3903,7 +3927,7 @@ test('11.11 the phone\'s home as the owner\'s mock-up ("כרטיס נקי", chos
     const r=await pg.evaluate(()=>{const R=e=>e.getBoundingClientRect(), w=document.querySelector('.worth'), v=R(document.getElementById('kTotal')), c=R(document.getElementById('wChart')), kr=document.getElementById('kindRow'), ot=document.getElementById('ovTabs'), ib=document.getElementById('insightBar'), bx=document.getElementById('bento');
       return {clean:document.body.classList.contains('home-clean'),bento:document.body.classList.contains('bento-on'),pressed:document.querySelector('[data-homeset="clean"]').getAttribute('aria-pressed'),saved:localStorage.getItem('tr_home'),
         violet:getComputedStyle(w).backgroundColor==='rgb(91, 33, 182)',beside:c.width>R(w).width*0.8&&c.top>=v.bottom-2,right:Math.round(R(w).right-v.right),
-        kind:kr.previousElementSibling===document.getElementById('kComp')&&kr.closest('.worth')===w&&!kr.offsetHeight&&kr.querySelectorAll('.kt').length>=2,/* 7.12: in the value's card, shut */soon:document.getElementById('bSoon').previousElementSibling===ib&&(document.getElementById('bSoon').offsetHeight>0||document.getElementById('bSoon').hidden),insight:!ib.offsetHeight,
+        kind:kr.previousElementSibling===document.getElementById('kComp')&&kr.closest('.worth')===w&&!kr.offsetHeight&&kr.querySelectorAll('.kt').length>=2,/* 7.12: in the value's card, shut */soon:document.getElementById('bSoon').previousElementSibling===document.getElementById('bToday')&&document.getElementById('bToday').previousElementSibling===ib&&(document.getElementById('bSoon').offsetHeight>0||document.getElementById('bSoon').hidden),insight:!ib.offsetHeight,
         tabs:ot.offsetHeight,row:getComputedStyle(document.querySelector('#ovBan .ovb-row')).display==='flex'&&getComputedStyle(document.querySelector('#ovBan .og')).display==='none',
         head:!!document.querySelector('.worth .wtop #acctSel'),after:bx.previousElementSibling===document.getElementById('holdSec')&&!bx.hidden,pills:[...document.querySelectorAll('#rows tr.hrow td:nth-child(6) .n')].filter(x=>x.offsetHeight>0).length,
         ox:document.documentElement.scrollWidth>innerWidth+1}});
@@ -3936,7 +3960,7 @@ test('11.11 "כרטיס נקי" chosen on another device: the style that arrives
   try{store.setDoc('settings/main',{...S0,ui:{...((S0&&S0.ui)||{}),tr_home:'clean'}},{silent:true});
     const {ctx,pg}=await open(390,{keepUi:true}); await pg.waitForFunction(()=>document.body.classList.contains('home-clean'),null,{timeout:15000}); await pg.waitForTimeout(400);
     const r=await pg.evaluate(()=>{const w=document.querySelector('.worth'), ot=document.getElementById('ovTabs'), kr=document.getElementById('kindRow');
-      return {saved:localStorage.getItem('tr_home'),tabsOverValue:!ot.closest('.worth')&&(ot.nextElementSibling===w||ot.nextElementSibling.contains(w)),soonUnderInsight:document.getElementById('bSoon').previousElementSibling===document.getElementById('insightBar')&&(document.getElementById('bSoon').offsetHeight>0||document.getElementById('bSoon').hidden),
+      return {saved:localStorage.getItem('tr_home'),tabsOverValue:!ot.closest('.worth')&&(ot.nextElementSibling===w||ot.nextElementSibling.contains(w)),soonUnderInsight:document.getElementById('bSoon').previousElementSibling===document.getElementById('bToday')&&document.getElementById('bToday').previousElementSibling===document.getElementById('insightBar')&&(document.getElementById('bSoon').offsetHeight>0||document.getElementById('bSoon').hidden),
         kindInCard:kr.parentElement===w&&kr.previousElementSibling===document.getElementById('kComp')&&!document.getElementById('kComp').hidden,acctInHead:!!document.querySelector('.worth .wtop #acctSel'),after:document.getElementById('bento').previousElementSibling===document.getElementById('holdSec'),
         pressed:document.querySelector('[data-homeset="clean"]').getAttribute('aria-pressed')}});
     // 17.11 (the owner's Figma): the views are out of the card, right over the value (12.11: under it, in the pane); the coming two weeks under "מה קרה היום בתיק?"
@@ -4104,7 +4128,7 @@ test('17.11 a security\'s page in tabs on a phone (the owner: "the scroll feels 
       let r=await info(pg); if(process.env.NQ_DEBUG)console.log(JSON.stringify(r,null,1));
       assert.ok(r.on,'the tabs are a phone\'s'); assert.equal(r.cur,'ov'); assert.match(r.first,/\bstabs\b/,'above the name'); assert.equal(r.role,'tablist');
       assert.deepEqual(r.tabs,['סקירה!','החברה','דוח*','אנליסטים','חדשות*'],'the five tabs; a dot on the report of this week and on today\'s news');
-      assert.deepEqual(r.v,{top:true,px:true,chart:true,trade:true,abx:false,rep:false,an:false,nq:false,ask:true,pxal:false},'the overview: the chart and the trade buttons; the other tabs\' cards are not drawn');
+      assert.deepEqual(r.v,{top:true,px:true,chart:true,trade:true,abx:false,rep:false,an:false,nq:false,ask:false,pxal:false},'the overview: the chart and the trade buttons; the other tabs\' cards are not drawn');
       assert.equal(r.rows.length,3); assert.match(r.rows[0],/^rp\|הדוח האחרון · לפני 5 ימים חדש\|החברה הרוויחה יותר ממה שציפו ממנה/); assert.match(r.rows[1],/^nw\|מה קרה לאחרונה חדש\|(דבר אחד קרה|שני דברים קרו|שלושה דברים קרו)/); assert.equal(r.rows[2],'an|מה האנליסטים חושבים|13 מתוך 32 אנליסטים ממליצים לקנות','a sentence per tab, the card\'s own');
       assert.match(r.hold,/^האחזקה שלך ?₪[\d,]+ · (ברווח|בהפסד) של [\d.]+%/,'the holding in one row: '+r.hold); assert.ok(r.h<2.3*r.vh,'the overview is about two screens, not five: '+r.h); assert.ok(r.ox,'nothing sideways');
       // a tab is a screen of its own, under the name and the price, from its top; its dot goes
@@ -5526,12 +5550,16 @@ test('29.11 the heat map in "התיק שלי": a square for every security held,
   if(skip())return t.skip('no browser');
   for(const W of [1280,390]){const {ctx,pg}=await open(W);
     try{await tab(pg,'mine'); await pg.waitForSelector('#heatSec:not([hidden]) .ht',{timeout:12000});
+      assert.ok(await pg.evaluate(()=>document.getElementById('heatSec').getBoundingClientRect().top<document.getElementById('pfRows').getBoundingClientRect().top&&/[+−]?\d+\.\d% מהקנייה/.test(document.querySelector('#pfRows .ps-v').textContent)),'22.12: the map above the list again (the owner); a row says the gain against the purchase');
       const r=await pg.evaluate(()=>{const T=[...document.querySelectorAll('#heatMap .ht')].map(t=>{const b=t.getBoundingClientRect(); return {sym:t.dataset.sec||'',a:b.width*b.height,txt:t.innerText,bg:getComputedStyle(t).backgroundColor}}), box=document.getElementById('heatMap').getBoundingClientRect();
         return {T,area:box.width*box.height,ox:document.documentElement.scrollWidth>innerWidth+1}});
       const held=await pg.evaluate(()=>new Set(mAllNow().pos.filter(p=>p.val>0.5).map(p=>p.sym)).size).catch(()=>null);
       assert.ok(r.T.length>=5,`a square a security (${W}px): ${r.T.length}`); if(held!=null)assert.equal(r.T.length,held);
       const sum=r.T.reduce((s,x)=>s+x.a,0); assert.ok(sum>r.area*0.9&&sum<=r.area*1.01,'the squares fill the map');
       const big=r.T.slice().sort((a,b)=>b.a-a.a)[0]; {const xs=await pg.evaluate(()=>{const T=[...document.querySelectorAll('#heatMap .ht')].map(t=>{const b=t.getBoundingClientRect(); return {a:b.width*b.height,x:b.left+b.width/2}}).sort((p,q)=>q.a-p.a); return [T[0].x,T[T.length-1].x]}); assert.ok(xs[0]<xs[1],'the largest on the left, the smallest on the right')} assert.ok(big.txt.includes('%'),'the largest says its profit or loss'); assert.ok(await pg.evaluate(()=>{const L=[...document.querySelectorAll('#heatMap .ht')].sort((x,y)=>y.getBoundingClientRect().width*y.getBoundingClientRect().height-x.getBoundingClientRect().width*x.getBoundingClientRect().height)[0]; return !!L.querySelector('.hlgw .lg')}),'the largest square carries the logo of its company'); assert.equal(r.ox,false,'no sideways scroll');
+      // 22.12 (the owner: "תוריד את הפסים. תקטין את המלבנים הגדולים ותגדיל את ההכי קטנות")
+      {const m=big.txt.match(/[\d.]+%/g)||[]; if(m.length>1)assert.ok(big.a/sum*100<parseFloat(m[m.length-1]),'the largest square takes less room than its share: '+big.txt)}
+      assert.ok(await pg.evaluate(()=>[...document.querySelectorAll('#heatMap .ht')].every(t=>getComputedStyle(t).backgroundImage==='none')),'no stripes on a square');
       // 29.11 (the owner: "המילים נבלעות", "הצבעים לפי מחירי עלות"): the colour by the cost, and every square holds what it shows
       {const q=await pg.evaluate(()=>{const box=document.getElementById('heatMap'), T=[...box.querySelectorAll('.ht')], out=[], cut=[];
           for(const t of T){const r=t.getBoundingClientRect(); for(const e of t.querySelectorAll('b,.n,.hlgw')){const c=e.getBoundingClientRect(); if(c.left<r.left-0.5||c.right>r.right+0.5||c.top<r.top-0.5||c.bottom>r.bottom+0.5)out.push(t.title)} for(const b of t.querySelectorAll('b'))if(b.scrollWidth>b.clientWidth+1)cut.push(t.title)}
@@ -5548,6 +5576,8 @@ test('29.11 the heat map in "התיק שלי": a square for every security held,
 
 test('29.11 "חיפוש או בחירת נייר" is a page of its own with three steps: the securities, the quantity and the cost, the save, through the same draft as the table',T,async t=>{
   if(skip())return t.skip('no browser');
+  // the two securities it saves stayed in the owner's portfolio with no price, and the tests after it counted them
+  const P0=store.getDoc('portfolio/main').data, H0=store.getDoc('history/main').data; t.after(()=>{store.setDoc('portfolio/main',P0,{silent:true}); store.setDoc('history/main',H0)});
   for(const W of [390,1280]){const {ctx,pg}=await open(W);
     try{await tab(pg,'mine'); await pg.waitForSelector('#heatSec:not([hidden]) .ht',{timeout:12000});
       const st=()=>pg.evaluate(()=>{const sec=document.querySelector('[data-pane="mine"] section'); return [sec.dataset.mvv,sec.dataset.addst||'']});
@@ -5800,7 +5830,7 @@ test('16.12 (the court, T-10): over the page\'s default rules a holding is "לב
 });
 
 test('16.12 (the court, T-12): a new person sees the button to add a portfolio, and a way to type it, on a phone\'s first screen',T,async t=>{
-  if(skip())return t.skip('no browser');
+  if(skip())return t.skip('no browser'); const back=asNew(); t.after(back);
   const {ctx,pg}=await open(390,{who:'new'}); await pg.evaluate(()=>scrollTo(0,0)); await pg.waitForTimeout(400);
   const r=await pg.evaluate(()=>{const R=s=>{const e=document.querySelector(s); return e&&e.getClientRects().length?e.getBoundingClientRect():null}, bb=R('#botbar');
     return {lim:Math.min(innerHeight,bb&&bb.top>0?bb.top:innerHeight),add:R('#welcome [data-uxgo="up"]'),man:R('#welcome [data-uxgo="type"]'),top:R('#welcome')}});
@@ -5816,7 +5846,7 @@ test('16.12 (the court, T-05): a save refused because the sign-in ran out waits,
   const J0=store.getDoc('journal/main'); store.deleteDoc('journal/main');
   const {ctx,pg}=await open(390);
   try{
-    await tab(pg,'history'); await pg.waitForTimeout(300); await pg.evaluate(()=>document.querySelector('[data-pane="history"] .pgrows [data-tab="journal"]').click()); await pg.waitForTimeout(500);
+    await tab(pg,'journal'); await pg.waitForTimeout(500);
     await pg.evaluate(()=>{window.__same=1; document.querySelector('#jrnBox .jrn-new').open=true});
     await pg.fill('#jrnForm [data-j="why"]','EXPIRED-SESSION draft'); await ctx.clearCookies();
     await pg.evaluate(()=>document.getElementById('jrnForm').requestSubmit()); await pg.waitForSelector('#tcLogin',{timeout:20000});   // the sign-in may already cover the page (another request met the 401 first)
@@ -5924,7 +5954,8 @@ test('18.12 (the court, T-25): the small controls are touched over 44px; "⋯" c
     await pg.click('#botbar [data-bb="more"]'); await pg.waitForTimeout(300); assert.equal(await pg.evaluate(()=>document.getElementById('mainc').inert),true,'the page behind the drawer');
     await pg.keyboard.press('Escape'); await pg.waitForTimeout(300); assert.equal(await pg.evaluate(()=>document.getElementById('mainc').inert),false);
     await pg.click('#botbar [data-bb="overview"]'); await pg.waitForTimeout(400);
-    assert.equal(await pg.evaluate(()=>{const a=document.activeElement; return !!a&&/^H[12]$/.test(a.tagName)&&!!a.closest('[data-pane="overview"]')}),true,'the focus is on the new screen\'s heading');
+    assert.equal(await pg.evaluate(()=>{const a=document.activeElement; return !!a&&/^H[12]$/.test(a.tagName)&&(a.id==='ovBanH'||!!a.closest('[data-pane="overview"]'))}),true,   // 16.12: the home's heading is inside its band
+      'the focus is on the new screen\'s heading');
     assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close()}
 });
@@ -6094,15 +6125,17 @@ test('20.12 the community on a phone: joining with a nickname, a thesis with its
   const {ctx,pg}=await open(390); const V=()=>pg.evaluate(()=>(history.state||{}).cm||'');
   try{await pg.click('#botbar [data-bb="community"]'); await pg.waitForSelector('#cmuBox .cmu-sub'); await pg.click('#cmuBox [data-cmgo="new"]'); await pg.waitForSelector('#cmuJf');   // writing asks for a nickname first, then goes on to the writing
     await pg.fill('#cmuJh','בודק_ראשון'); await pg.click('#cmuJf [type=submit]'); await pg.waitForFunction(()=>/לאשר/.test(document.querySelector('#cmuJf .cmu-err').textContent)); await pg.check('#cmuJa'); await pg.click('#cmuJf [type=submit]'); await pg.waitForSelector('#cmuNf');
-    await pg.fill('#cmuNt','הביקוש ימשיך לעלות'); await pg.fill('#cmuNs','nvda'); await pg.click('#cmuNr button'); assert.equal(await pg.inputValue('#cmuNt'),'הביקוש ימשיך לעלות','what was typed stays when a choice is made');
-    for(const x of ['d.sent:bull','d.hz:90','d.holds:0'])await pg.click(`[data-cmset="${x}"]`); await pg.waitForFunction(()=>/182\.40/.test(document.getElementById('cmuLk').textContent));
+    // 22.12 (the visual spec): the thesis is one text; the security from a list (what is held first), any other through "נכס אחר…"; not ticking the box says "לא מחזיק"
+    assert.ok((await pg.$$eval('#cmuNa option',L=>L.map(o=>o.textContent))).some(t=>/NVDA.*מהאחזקות שלך/.test(t)),'what is held is offered first, said so');
+    await pg.fill('#cmuNb','הביקוש ימשיך לעלות'); await pg.selectOption('#cmuNa','+'); await pg.fill('#cmuNs','nvda'); await pg.click('#cmuNr button'); await pg.waitForFunction(()=>document.getElementById('cmuNa').value==='NVDA'); assert.equal(await pg.inputValue('#cmuNb'),'הביקוש ימשיך לעלות','what was typed stays when a choice is made');
+    for(const x of ['d.sent:bull','d.hz:90'])await pg.click(`[data-cmset="${x}"]`); await pg.waitForFunction(()=>/182\.40/.test(document.getElementById('cmuLk').textContent));
     assert.equal(await pg.inputValue('#cmuNc'),'75','21.12 (B6): the slider starts where its words say, 75%');
     await pg.$eval('#cmuNc',e=>{e.value='70'; e.dispatchEvent(new Event('input',{bubbles:true}))}); await pg.click('#cmuNf [type=submit]'); await pg.waitForSelector('#cmuCf');
-    const txt=await pg.evaluate(()=>document.getElementById('cmuBox').innerText.replace(/\s+/g,' ')); for(const w of ['$NVDA','Bullish','לא מחזיק בנכס','182.40','רבעון','ביטחון 70%','בודק_ראשון','דעה אישית'])assert.ok(txt.includes(w),w+' in '+txt.slice(0,400)); assert.ok(!/owner@|Infinity|NaN|undefined/.test(txt));
+    const txt=await pg.evaluate(()=>document.getElementById('cmuBox').innerText.replace(/\s+/g,' ')); for(const w of ['$NVDA','Bullish','לא מחזיק בנכס','182.40','3 חודשים','ביטחון 70%','בודק_ראשון','דעה אישית'])assert.ok(txt.includes(w),w+' in '+txt.slice(0,400)); assert.ok(!/owner@|Infinity|NaN|undefined/.test(txt));
     await pg.fill('#cmuCt','עדכון: אין שינוי'); await pg.click('#cmuCf [type=submit]'); await pg.waitForSelector('.cmu-cm'); await pg.click('.cmu-ft [data-cmdo^="like"]'); await pg.waitForSelector('.cmu-ft [data-cmdo^="like"][aria-pressed="true"]');
     await pg.click('#botbar [data-bb="community"]'); await pg.waitForSelector('#cmuT_mine'); assert.equal(await V(),'','the tab\'s own tap is the way back to the feed'); await pg.waitForSelector('article.cmu-c'); await pg.click('.cmu-t'); await pg.waitForSelector('#cmuCf'); assert.match(await V(),/^post:/);
     await pg.goBack(); await pg.waitForSelector('#cmuT_mine'); assert.equal(await V(),'','and so is the phone\'s back');
-    const bad=await pg.evaluate(()=>({wide:document.documentElement.scrollWidth-innerWidth,small:[...document.querySelectorAll('#cmuBox button,#cmuBox summary')].filter(e=>e.offsetParent).map(e=>[e.className,e.getBoundingClientRect()]).filter(x=>x[1].height<43.5||x[1].width<43.5).map(x=>x[0])})); assert.deepEqual(bad,{wide:0,small:[]}); assert.deepEqual(pg.errs,[]);
+    const bad=await pg.evaluate(()=>({wide:document.documentElement.scrollWidth-innerWidth,small:[...document.querySelectorAll('#cmuBox button,#cmuBox summary')].filter(e=>e.offsetParent).map(e=>[e.className,(()=>{const r=e.getBoundingClientRect(), b=getComputedStyle(e,'::before'), x=b.content!=='none'&&b.position==='absolute'?-2*Math.min(0,parseFloat(b.top)||0):0; return {height:r.height+x,width:r.width+x}})()]).filter(x=>x[1].height<43.5||x[1].width<43.5).map(x=>x[0])})); assert.deepEqual(bad,{wide:0,small:[]}); assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close()}
 });
 
@@ -6152,7 +6185,7 @@ test('21.12 stage 1: no debug block for the owner, the Israeli funds compared wi
     await pg2.waitForFunction(()=>/[₪$][\d•]/.test(document.getElementById('kTotal')?.textContent||''),null,{timeout:60000}); await pg2.waitForTimeout(3000);
     const tot=await pg2.evaluate(()=>window.__tot.filter(v=>/[₪$][\d•]/.test(v)));
     assert.equal(tot.length,1,'one total from the first: '+JSON.stringify(tot));
-    assert.match(await pg2.evaluate(()=>document.getElementById('kTotT').textContent),/נכון ל-(\d{1,2}\.\d{1,2}(\.\d\d)? )?\d{1,2}:\d\d/,'21.12 (A3): the time the total holds for, beside it');
+    assert.match(await pg2.evaluate(()=>document.getElementById('kTotT').textContent),/^(מעדכן…|עודכן (עכשיו|לפני [^·]+|ב-(\d{1,2}\.\d{1,2}(\.\d\d)? )?\d{1,2}:\d\d))/,'21.12 (A3), 22.12 the stamp: when the total was updated, beside it');
     if(process.env.CMU_SHOTS)await pg2.screenshot({path:process.env.CMU_SHOTS+'/home-total.png'});
     await ctx2.close()}
 });
@@ -6164,37 +6197,42 @@ test('21.12 the community mockup: the feed with its morning card, questions, roo
   const px=async k=>({px:k==='^GSPC'?6000:182.4,prev:k==='^GSPC'?5990:180,prevDate:'2026-12-17',closeDate:TODAY,ccy:'USD',time:Date.now()}); CMAPP.locals.cmChart=px; CMAPP.locals.cmQuote=px; CMAPP.locals.cmBars=async()=>[];
   const {communitySchema}=await import('../server/community.js'); communitySchema(store); const db=store.db, now=new Date().toISOString(), D=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
   const SHOT=process.env.CMU_SHOTS, shot=async(pg,name)=>{if(!SHOT)return; for(const c of ['dark','light']){await pg.emulateMedia({colorScheme:c}); await pg.waitForTimeout(150); await pg.screenshot({path:`${SHOT}/${name}-${c}.png`,fullPage:true})} await pg.emulateMedia({colorScheme:'dark'})};
-  const go=async(pg,v,sel)=>{await pg.evaluate(v=>{location.hash=''; document.querySelector('#botbar [data-bb="community"],[data-tab="community"]').click()},v); await pg.waitForSelector('#cmuBox .cmu-nav'); if(v){await pg.click(`#cmuBox .cmu-nav [data-cmgo="${v}"]`).catch(async()=>{await pg.evaluate(v=>{const b=document.createElement('button'); b.dataset.cmgo=v; document.getElementById('cmuBox').appendChild(b); b.click(); b.remove()},v)})} await pg.waitForSelector(sel)};
+  const go=async(pg,v,sel)=>{await pg.evaluate(v=>{location.hash=''; document.querySelector('#botbar [data-bb="community"],[data-tab="community"]').click()},v); await pg.waitForSelector('#cmuBox .cmu-nav'); if(v){const q=`#cmuBox .cmu-nav [data-cmgo="${v}"]`; await (await pg.$(q)?pg.click(q):Promise.reject()).catch(async()=>{await pg.evaluate(v=>{const b=document.createElement('button'); b.dataset.cmgo=v; document.getElementById('cmuBox').appendChild(b); b.click(); b.remove()},v)})} await pg.waitForSelector(sel)};
   const txt=pg=>pg.evaluate(()=>document.getElementById('cmuBox').innerText.replace(/\s+/g,' '));
   // the 44-pixel touch size is checked on the phone; on a computer the feed's tabs are the site's own desktop tabs (smaller, by a
   // mouse). The choice pills are the site's one pill size (34, the owner's rule of 17.11), not checked here
-  const clean=async(pg,w)=>{const bad=await pg.evaluate(()=>({wide:document.documentElement.scrollWidth-innerWidth,small:[...document.querySelectorAll('#cmuBox button:not(.chip),#cmuBox summary')].filter(e=>e.offsetParent).map(e=>[e.className||e.textContent.trim().slice(0,20),e.getBoundingClientRect()]).filter(x=>innerWidth<600&&(x[1].height<43.5||x[1].width<43.5)).map(x=>x[0]),
-    cut:[...document.querySelectorAll('#cmuBox b,#cmuBox h3,#cmuBox small,#cmuBox dd')].filter(e=>e.offsetParent&&e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflow!=='visible').map(e=>e.textContent.slice(0,30))})); assert.deepEqual(bad,{wide:0,small:[],cut:[]},w); const T=await txt(pg); assert.ok(!/Infinity|NaN|undefined|null|עוקבים: \d|\d+ עוקבים/.test(T),w+': '+T.slice(0,300))};
+  const clean=async(pg,w)=>{const bad=await pg.evaluate(()=>({wide:document.documentElement.scrollWidth-innerWidth,small:[...document.querySelectorAll('#cmuBox button:not(.chip),#cmuBox summary')].filter(e=>e.offsetParent).map(e=>[e.className||e.textContent.trim().slice(0,20),(()=>{const r=e.getBoundingClientRect(), b=getComputedStyle(e,'::before'), x=b.content!=='none'&&b.position==='absolute'?-2*Math.min(0,parseFloat(b.top)||0):0; return {height:r.height+x,width:r.width+x}})()]).filter(x=>innerWidth<600&&(x[1].height<43.5||x[1].width<43.5)).map(x=>x[0]),
+    cut:[...document.querySelectorAll('#cmuBox b,#cmuBox h3,#cmuBox small:not(.cmu-cvb>small),#cmuBox dd')].filter(e=>e.offsetParent&&e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflow!=='visible').map(e=>e.textContent.slice(0,30))})); assert.deepEqual(bad,{wide:0,small:[],cut:[]},w); const T=await txt(pg); assert.ok(!/Infinity|NaN|undefined|null|עוקבים: \d|\d+ עוקבים/.test(T),w+': '+T.slice(0,300))};
   // ---- empty: a new account with nothing (no portfolio, no profile, no community) ----
   for(const W of [390,1280]){const {ctx,pg}=await open(W,{who:'nw'});
-    try{await go(pg,'','#cmuBox .cmu-mo'); let T=await txt(pg); assert.ok(/בוקר טוב, מה השתנה בתיק\?/.test(T)&&/כשיהיו ניירות בתיק/.test(T)&&/\+ תזה חדשה/.test(T)&&/פולימרקט/.test(T)&&/שיח אישי/.test(T)&&/תתי־קהילות וחדרים צדדיים/.test(T),T.slice(0,300));
-      assert.deepEqual(await pg.$$eval('#cmuBox .cmu-nav button',L=>L.map(b=>b.textContent.trim())),['פיד','פולימרקט','חדרים','שיח אישי','סגירת תזה','פרופיל','שקט'],'the seven tabs, in the order of the owner\'s fix list');
-      assert.deepEqual(await pg.$$eval('#cmuBox .rt-tabs button',L=>L.map(b=>b.textContent.trim())),['האחזקות שלי','במעקב שלי','תזות חמות']);
-      assert.equal(await pg.$eval('#cmuBox .cmu-nav',n=>new Set([...n.children].map(b=>Math.round(b.getBoundingClientRect().top))).size),1,'the screens\' buttons in one row, not 5+2');
+    try{await go(pg,'','#cmuBox .cmu-mo'); let T=await txt(pg); assert.ok(/מה השתנה בתיק שלך ולמה/.test(T)&&/30 שניות/.test(T)&&/כשיהיו ניירות בתיק/.test(T)&&/תזה חדשה/.test(T)&&/פולימרקט/.test(T)&&/שיח אישי/.test(T)&&/התיק שלך, בעיניים של משקיעים אחרים/.test(T),T.slice(0,300));
+      assert.deepEqual(await pg.$$eval('#cmuBox .cmu-nav button',L=>L.map(b=>b.textContent.trim())),['פיד','פולימרקט','חדרים','שיח אישי'],'22.12 (the owner: "תעלה את ב\'"): the four main screens, a drawing over each name');
+      assert.deepEqual(await pg.evaluate(()=>[document.querySelector('[data-pane="community"]').classList.contains('reshd'),!!document.querySelector('#cmuBox .cmu-nav>.rs-tab'),[...document.querySelectorAll('#cmuBox .rs-ar>.ovsw-a')].map(a=>a.dataset.cmgo)]),[true,true,['qs']],'the open one in the tab, and research\'s arrow to the next screen');
+      assert.deepEqual(await pg.$$eval('#cmuBox .cmu-seg button',L=>L.map(b=>b.textContent.trim())),['האחזקות שלי','במעקב שלי','תזות חמות']);
+      // 22.12 (the visual spec): the title 24 and heavy with the screen's own line, the bell and the picture 40 each, a pill 36 high, a card's corners 20, the search under the choice
+      assert.deepEqual(await pg.evaluate(()=>{const q=s=>document.querySelector('#cmuBox '+s), cs=(s,p)=>getComputedStyle(q(s))[p], r=s=>Math.round(q(s).getBoundingClientRect().height); return [cs('.cmu-top h2','fontSize'),cs('.cmu-top h2','fontWeight'),cs('.cmu-top p','fontSize'),r('.cmu-top .cmu-ib'),r('.cmu-me'),r('.cmu-nav button'),cs('.cmu-mo','borderRadius'),cs('.cmu-e','borderRadius'),r('.cmu-seg button'),!!q('.cmu-seg+.cmu-srw #cmuFq')]}),['24px','900','12.5px',40,40,74,'20px','20px',40,true],'the frame by the spec');
+      assert.equal(await pg.$eval('#cmuBox .cmu-nav',n=>new Set([...n.querySelectorAll('button')].map(b=>Math.round(b.getBoundingClientRect().top))).size),1,'22.12: the four screens on one row'); assert.equal(await pg.$eval('#cmuBox .cmu-nav',n=>n.scrollWidth-n.clientWidth),0,'nothing to scroll sideways');
       // the owner of 21.12: "האחזקות שלי" is by holdings only; with none, the way is to the portfolio
       await pg.waitForFunction(()=>/עוד אין ניירות בתיק/.test(document.getElementById('cmuBox').textContent)); assert.equal(await pg.$$eval('#cmuBox [data-cmtabgo="state"]',L=>L.length),1,'to the portfolio'); await clean(pg,'feed empty '+W); if(W===390)await shot(pg,'empty-feed-phone');
       await go(pg,'qs','#cmuBox .cmu-e'); T=await txt(pg); assert.ok(/אין שאלות פתוחות כרגע/.test(T)&&/פעם בשבוע נוצרת שאלה/.test(T)&&/אין כאן כסף אמיתי/.test(T)); assert.ok(/ניחוש יומי/.test(T)&&/נשארו לך היום: 5 מתוך 5/.test(T)&&/עוד אין תוצאות/.test(T),'the daily guess, empty: '+T.slice(0,400)); await clean(pg,'questions empty '+W);
-      await go(pg,'rooms','#cmuBox .cmu-rms'); T=await txt(pg); for(const w of ['חדרים לפי סגנון השקעה, לא לפי מניה','ערך לטווח ארוך','DCA בלי דרמה','מאקרו ישראל','דוחות בלייב','החדר של החבר׳ה','פרטי · בהזמנה בלבד','עוד לא הצטרפת לחדר','0 חברים','הבא:','פתיחת חדר פרטי'])assert.ok(T.includes(w),w+' in rooms: '+T.slice(0,300));
-      assert.equal(await pg.$$eval('#cmuBox [data-cmgo="newroom:1"]',L=>L.length),1,'one "פתיחת חדר פרטי", not two'); assert.equal(await pg.$$eval('#cmuBox .cmu-rms li.cmu-rm',L=>L.at(-1).textContent.trim().startsWith('פתיחת חדר פתוח')),true,'the open room\'s card under the friends\'');
+      await go(pg,'rooms','#cmuBox .cmu-rk'); T=await txt(pg); for(const w of ['חדרים צדדיים','חדרים לפי סגנון השקעה, לא לפי מניה','ערך לטווח ארוך','קונים חברות טובות בזול ומחכים.','DCA בלי דרמה','מאקרו ישראל','ריבית, שקל, תקציב — ומה זה עושה לתיק.','דוחות בלייב','החדר של החבר׳ה','פרטי · בהזמנה בלבד','0 מתוך 30 מקומות','עדיין לא נקבע מפגש','0 חברים','פתיחת חדר פרטי','שיחות אישיות'])assert.ok(T.includes(w),w+' in rooms: '+T.slice(0,300));
+      assert.equal(await pg.$$eval('#cmuBox [data-cmgo="newroom:1"]',L=>L.length),1,'one "פתיחת חדר פרטי", not two'); assert.equal(await pg.$eval('#cmuBox .cmu-pv+.cmu-rk',e=>e.textContent.trim().startsWith('פתיחת חדר פתוח')),true,'the open room\'s card under the friends\''); assert.equal(await pg.$('#cmuBox [data-cmdo^="rsvp:"]'),null,'no "אני בא" without a meeting');
       assert.ok(!T.includes('מי שפותח את החדר בוחר יום ושעה'),'no time settings beside the join');
-      assert.equal(await pg.$$eval('#cmuBox .cmu-rms [data-cmdo^="joinroom:"]',L=>L.length),4,'a join button on each room'); await clean(pg,'rooms empty '+W); if(W===390)await shot(pg,'empty-rooms-phone');
-      await go(pg,'dms','#cmuBox .cmu-e'); T=await txt(pg); assert.ok(/אין שיחות עדיין/.test(T)&&/כשהוא יעקוב בחזרה תיפתח שיחה אישית/.test(T)&&/שיחות/.test(T)); await clean(pg,'messages empty '+W);
-      await go(pg,'close','#cmuBox #hCmuSe'); T=await txt(pg); for(const w of ['כרטיס תוצאה','אין תזות שנסגרו עדיין','כשתזה שלך תגיע לתאריך היעד','מה למדתי','עונת תזות רבעונית','Hit Rate שלי העונה','לא לפי עוקבים'])assert.ok(T.includes(w),w+' in close: '+T.slice(0,300)); await clean(pg,'close empty '+W); if(W===390)await shot(pg,'empty-close-phone');
-      await go(pg,'me','#cmuBox .cmu-e'); T=await txt(pg); assert.ok(/עוד אין לך פרופיל בקהילה/.test(T)&&/לבחור כינוי ולהצטרף/.test(T)); await clean(pg,'profile empty '+W);
+      assert.equal(await pg.$$eval('#cmuBox [data-cmdo^="joinroom:"]',L=>L.length),4,'a join button on each room'); await clean(pg,'rooms empty '+W); if(W===390)await shot(pg,'empty-rooms-phone');
+      await go(pg,'dms','#cmuBox .cmu-e'); T=await txt(pg); assert.ok(/אין שיחות עדיין/.test(T)&&/כשהוא יעקוב בחזרה תיפתח שיחה אישית/.test(T)&&/רק לעוקבים הדדיים/.test(T)&&/איך זה עובד:/.test(T),T.slice(0,300)); await clean(pg,'messages empty '+W);
+      await go(pg,'close','#cmuBox #hCmuSe'); T=await txt(pg); for(const w of ['כרטיס התוצאה','אין תזות שנסגרו עדיין','כשתזה תגיע לתאריך היעד','מה למדתי — שורת החובה של המחברת','בלי שורת הלקח','טעות החודש','אנונימי','עונת תזות: רבעון','Hit Rate שלי העונה','לא לפי עוקבים'])assert.ok(T.includes(w),w+' in close: '+T.slice(0,300)); await clean(pg,'close empty '+W); if(W===390)await shot(pg,'empty-close-phone');
+      await go(pg,'me','#cmuBox .cmu-e'); T=await txt(pg); assert.ok(/עוד אין לך פרופיל בקהילה/.test(T)&&/לבחור כינוי ולהצטרף/.test(T)); assert.deepEqual(await pg.$$eval('#cmuBox .cmu-e [data-cmgo]',L=>L.map(b=>b.dataset.cmgo)),['join','close','quiet'],'22.12: "סגירת תזה" and "שקט" open from the profile'); assert.equal(await pg.$$eval('#cmuBox .cmu-nav [aria-current],#cmuBox .rs-ar>*',L=>L.length),0,'off the four: no tab and no arrows'); await clean(pg,'profile empty '+W);
       await go(pg,'quiet','#cmuBox .cmu-sws'); const sw=await pg.$$eval('[data-cmquiet]',L=>Object.fromEntries(L.map(e=>[e.dataset.cmquiet,e.checked]))); assert.deepEqual(sw,{digest:true,mine:true,closing:true,replies:true,dm:true,general:false,proven:false,week:true,month:true},'quiet from the first moment');
-      T=await txt(pg); for(const w of ['תקציר יומי אחד','שעות שקט','רק על האחזקות שלי','סגירת תזה שלי','תגובה לשאלה שלי','הודעה אישית מעוקב הדדי','פעילות כללית בקהילה','בפיד: רק משקיעים מוכחים','סיכום שבועי ביום שישי','בדיקת דופק חודשית'])assert.ok(T.includes(w),w);
+      await pg.$eval('#cmuBox .cmu-more',d=>{d.open=true});   // 22.12 (the visual spec): the spec's seven switches in two cards; the site's other ones folded under "עוד הגדרות"
+      T=await txt(pg); for(const w of ['שקט, בכוונה','מצב שקט','כפתור אחד, והרעש נעלם','תקציר יומי אחד','סיכום שבועי ביום שישי','בדיקת דופק חודשית','מתריעים רק על שלושה דברים','תזה חדשה על אחזקה שלך','סגירת תזה שלך','תגובה לשאלה שלך','ככה ייראה התקציר של מחר בבוקר','תקציר יומי · 08:00','אין עדכונים חדשים. זה הכול.','משתמשים חדשים מוגבלים בקצב פרסום','שעות שקט','הודעה אישית מעוקב הדדי','פעילות כללית בקהילה'])assert.ok(T.includes(w),w);
+      assert.deepEqual(await pg.$eval('#cmuBox [data-cmquiet="proven"]',e=>{const r=e.getBoundingClientRect(); return [Math.round(r.width),Math.round(r.height)]}),[52,32],'the switch by the spec');
       assert.equal(await pg.$eval('#cmuQd',e=>e.value),'8','the digest at 8:00 unless chosen'); assert.equal(await pg.$eval('[data-cmqh="on"]',e=>e.checked),true,'the site\'s quiet hours, on'); await clean(pg,'quiet '+W); if(W===390)await shot(pg,'quiet-phone');
       if(W===390){await pg.click('[data-cmquiet="general"]'); await pg.waitForFunction(()=>!document.querySelector('[data-cmquiet="general"]').disabled); const r=await pg.evaluate(()=>fetch('/api/community/prefs',{headers:{'x-tc':'1'}}).then(r=>r.json())); assert.equal(r.prefs.general,true,'a switch is kept'); await pg.click('[data-cmquiet="general"]'); await pg.waitForTimeout(300);
         // the digest's hour and the quiet hours: each saved at once (the hours are the site's own setting, the same as the alerts')
         // the owner of 21.12: in quiet mode, the feed of the proven only; kept, shown on the feed, and off again
         await pg.click('[data-cmquiet="proven"]'); await pg.waitForFunction(()=>!document.querySelector('[data-cmquiet="proven"]').disabled); assert.equal((await pg.evaluate(()=>fetch('/api/community/prefs',{headers:{'x-tc':'1'}}).then(r=>r.json()))).prefs.proven,true,'the proven-only switch is kept');
         await go(pg,'','#cmuBox #cmuT_hot'); await pg.click('#cmuT_hot'); await pg.waitForFunction(()=>/אין כאן עדיין תזות של משקיעים מוכחים/.test(document.getElementById('cmuBox').textContent)); T=await txt(pg); assert.ok(T.includes('מצב שקט: מוצגים רק משקיעים מוכחים'),'the feed says so'); await pg.click('#cmuT_mine');
-        await go(pg,'quiet','#cmuBox .cmu-sws'); await pg.click('[data-cmquiet="proven"]'); await pg.waitForFunction(()=>!document.querySelector('[data-cmquiet="proven"]').disabled);
+        await go(pg,'quiet','#cmuBox .cmu-sws'); assert.equal(await pg.$eval('[data-cmquiet="proven"]',e=>e.checked),true,'a switch keeps its state when the screen is drawn again'); await pg.click('[data-cmquiet="proven"]'); await pg.waitForFunction(()=>!document.querySelector('[data-cmquiet="proven"]').disabled); await pg.$eval('#cmuBox .cmu-more',d=>{d.open=true});
         await pg.selectOption('#cmuQd','7'); await pg.waitForFunction(()=>!document.getElementById('cmuQd').disabled); assert.equal((await pg.evaluate(()=>fetch('/api/community/prefs',{headers:{'x-tc':'1'}}).then(r=>r.json()))).prefs.digestH,7,'the hour is kept');
         await pg.fill('#cmuQf','23:00'); await pg.$eval('#cmuQf',e=>e.dispatchEvent(new Event('change',{bubbles:true}))); await pg.click('[data-cmqh="on"]');
         const nw=store.users().find(u=>u.email.startsWith('nw')), {pathsOf}=await import('../server/pulse.js'); let q=null; for(let i=0;i<40&&!(q&&q.from==='23:00'&&q.on===false);i++){await pg.waitForTimeout(250); q=((store.getDoc(pathsOf(nw).settings).data||{}).pulse||{}).quiet}
@@ -6214,35 +6252,43 @@ test('21.12 the community mockup: the feed with its morning card, questions, roo
   const dd=[...Array(5)].map((_,i)=>D(i-4)); for(const [s,c] of [['IDX:SPX',6000],['IDX:TA125',2500]])db.prepare('insert or replace into cm_px(sym,d,c,at) values(?,?,?,?)').run(s,JSON.stringify(dd),JSON.stringify([c,c,c,c,c]),now);
   try{for(const W of [390,1280]){const {ctx,pg}=await open(W), dev=W<600?'phone':'desk';
     try{// 1. the feed: the morning card on top, follow on every card, the disclaimer under each thesis, the new-thesis button at the bottom
-      await go(pg,'','#cmuBox article.cmu-c'); await pg.click('#cmuT_hot'); await pg.waitForSelector('#cmuT_hot[aria-selected="true"]'); await pg.waitForFunction(()=>/לא לפי מספר עוקבים/.test(document.getElementById('cmuBox').innerText)); let T=await txt(pg);
-      for(const w of ['בוקר טוב, מה השתנה בתיק?','האחזקות שלי','Dana_V','עוקב','ביטחון 65%','+ תזה חדשה','לא לפי מספר עוקבים','דעה אישית בלבד, לא ייעוץ השקעות'])assert.ok(T.includes(w),w+' in feed: '+T.slice(0,500)); assert.ok(!T.includes('Hit Rate העונה'),'22.12 (the owner): no Hit Rate on the thesis card');
+      await go(pg,'','#cmuBox article.cmu-c'); await pg.click('#cmuT_hot'); await pg.waitForSelector('#cmuT_hot[aria-selected="true"]'); await pg.waitForFunction(()=>/כאן רק מה שהקהילה חושבת/.test(document.getElementById('cmuBox').innerText)&&document.querySelector('#cmuList article.cmu-c')); let T=await txt(pg);
+      for(const w of ['מה השתנה בתיק שלך ולמה','האחזקות שלי','Dana_V','עוקב ✓','(3 חודשים)','ביטחון 65%','תזה חדשה','תזות על מניות דלילות לא נכנסות לתזות החמות','גרפים ומחקר נשארים בלשונית מחקר','דעה אישית בלבד ואינם ייעוץ או שיווק השקעות'])assert.ok(T.includes(w),w+' in feed: '+T.slice(0,500)); assert.ok(!T.includes('Hit Rate העונה'),'22.12 (the owner): no Hit Rate on the thesis card');
       assert.ok(await pg.$$eval('#cmuList article.cmu-c',L=>L.every(a=>a.querySelector('.cmu-dis'))),'the disclaimer under each thesis'); await clean(pg,'feed '+W); await shot(pg,`feed-${dev}`);
       // 2. the questions: made from the indices' series; a side, then a confidence, then locked
-      await go(pg,'qs','#cmuBox article.cmu-q'); T=await txt(pg); assert.ok(/שאלות פולימרקט/.test(T)&&/האם S&P 500 ייסגר/.test(T)&&/מקור ההכרעה/.test(T)&&/יוצג משלושה מצביעים/.test(T)&&!/צריך לצדוק ב-70% מהמקרים/.test(T)&&/מה זה ציון כיול: בפרופיל/.test(T)&&/תוצאות/.test(T),T.slice(0,400));   // the calibration's explanation in the profile only (the owner's fix list) await clean(pg,'questions '+W);
-      if(W===390){const f='#cmuBox form.cmu-qv[data-q]'; await pg.click(f+' [data-cmdo$=":yes"]'); await pg.waitForSelector(f+' .cmu-cf:not([hidden])'); assert.ok(/רמת הביטחון שלי/.test(await txt(pg)),'the slider after a side');
+      {let hit=0; const R=r=>hit++?r.continue():r.fulfill({status:502,body:'x'}); await pg.route('**/api/community/me',R); await go(pg,'qs','#cmuBox article.cmu-q'); await pg.unroute('**/api/community/me',R); assert.ok(hit>=2,'22.12: a read that met a deploy (502) asks again')}
+      assert.equal(await pg.$('#cmuBox .cmu-fab'),null,'22.12: the floating button on the feed only'); T=await txt(pg); assert.ok(/שאלות כן\/לא · נקודות מוניטין בלבד/.test(T)&&/לחיצה אחת, הסתברות אחת/.test(T)&&/האם S&P 500 ייסגר/.test(T)&&/מקור הכרעה/.test(T)&&/ויוצג סיכוי הקהילה/.test(T)&&/למה זה עובד/.test(T)&&!/צריך לצדוק ב-70% מהמקרים/.test(T)&&/תשובה שצדקה מוסיפה 10 נקודות/.test(T)&&!/ציון כיול/.test(T.split('לחיצה אחת')[1])&&/תוצאות/.test(T),T.slice(0,400));
+      // 22.12 (the visual spec): the questions first, then why it works, then the daily guess; a tag and the day on each card, no percent before three voters, two rectangles of half the width
+      assert.deepEqual(await pg.evaluate(()=>{const B=document.getElementById('cmuBox'), i=s=>[...B.children].indexOf(B.querySelector(s)), q=B.querySelector('.cmu-q'), y=q.querySelector('.cmu-yn .yes').getBoundingClientRect(), n=q.querySelector('.cmu-yn .no').getBoundingClientRect(); return [i('.cmu-q')<i('.cmu-why')&&i('.cmu-why')<i('#hCmuG')||i('.cmu-why')<[...B.children].indexOf(document.getElementById('hCmuG').closest('section')),q.querySelector('.cmu-qh .cmu-tg').textContent,!!q.querySelector('.cmu-pb.e'),/%/.test(q.querySelector('.cmu-pb').parentElement.querySelector('.cmu-pl')?.textContent||''),Math.round(y.height)>=48,Math.abs(y.width-n.width)<1,y.left>n.left]}),[true,'מדד',true,false,true,true,true],'a question\'s card by the spec');   // the calibration's explanation in the profile only (the owner's fix list) await clean(pg,'questions '+W);
+      if(W===390){const f='#cmuBox form.cmu-qv[data-q]'; await pg.click(f+' [data-cmdo$=":yes"]'); await pg.waitForSelector(f+' .cmu-cf:not([hidden])'); assert.equal(await pg.$(f+' input[type=range]'),null,'22.12: yes or no only, no confidence slider on a question');
         // the owner's fix list: the slider and its words agree in every state: it starts at 75%, shown as 75%
-        assert.deepEqual(await pg.$eval(f+' input[type=range]',e=>[e.value,document.getElementById(e.id+'o').textContent.trim()]),['75','75%']);
-        await pg.$eval(f+' input[type=range]',e=>{e.value='80'; e.dispatchEvent(new Event('input',{bubbles:true}))}); await pg.click(f+' [type=submit]'); await pg.waitForFunction(()=>/ההצבעה נעולה/.test(document.getElementById('cmuBox').innerText));
+        await pg.click(f+' [type=submit]'); await pg.waitForFunction(()=>/ההצבעה נעולה/.test(document.getElementById('cmuBox').innerText));
         // the daily guess: up or down, a confidence, locked with its time and the price of the moment; one of five used
         const g='#cmuBox form.cmu-qv[data-g="IDX:SPX"]'; await pg.click(g+' [data-cmdo$=":up"]'); await pg.$eval(g+' input[type=range]',e=>{e.value='70'; e.dispatchEvent(new Event('input',{bubbles:true}))}); await pg.click(g+' [type=submit]');
         await pg.waitForFunction(()=>/ניחשת יעלה/.test(document.getElementById('cmuBox').innerText)&&/נשארו לך היום: 4 מתוך 5/.test(document.getElementById('cmuBox').innerText))}
       await shot(pg,`questions-${dev}`);
       // 3. the rooms: the room with its weekly meeting; inside, its writing
-      const RE='#cmuBox [data-cmgo="room:r'+'e'.repeat(18)+'"]'; await go(pg,'rooms',RE); T=await txt(pg); assert.ok(/משקיעי ערך/.test(T)&&/מפגש שבועי: יום חמישי ב-20:30/.test(T)&&/ערך לטווח ארוך/.test(T)&&/פתיחת חדר פרטי/.test(T)); await clean(pg,'rooms '+W); await shot(pg,`rooms-${dev}`);
+      const RE='#cmuBox [data-cmgo="room:r'+'e'.repeat(18)+'"]'; await go(pg,'rooms',RE); T=await txt(pg); assert.ok(/משקיעי ערך/.test(T)&&/2 חברים/.test(T)&&/חבר ✓/.test(T)&&/ערך לטווח ארוך/.test(T)&&/פתיחת חדר פרטי/.test(T),T.slice(0,400));
+      // 22.12 (the visual spec): joining a fixed room from the list stays on the list, and the pill says so
+      if(W===390){await pg.click('#cmuBox [data-cmdo="joinroom:rs-value"]'); await pg.waitForSelector('#cmuBox [data-cmgo="room:rs-value"].cmu-pill.on'); assert.ok((await txt(pg)).includes('ערך לטווח ארוך קונים חברות טובות בזול ומחכים. חבר אחד'),'the real count of members')} await clean(pg,'rooms '+W); await shot(pg,`rooms-${dev}`);
       await pg.click(RE); await pg.waitForSelector('#cmuBox [data-cmdo^="roomnew:"]'); T=await txt(pg); assert.ok(/ננעלת בפרסום ונמדדת בסגירה/.test(T)&&/Dana_V/.test(T)); await clean(pg,'room '+W);
       // 4. the messages: open between two who follow each other, block and report in view
-      await go(pg,'dms','#cmuBox [data-cmgo="dm:Dana_V"]'); await pg.click('#cmuBox [data-cmgo="dm:Dana_V"]'); await pg.waitForSelector('#cmuDf'); T=await txt(pg);
-      for(const w of ['עוקבים הדדית ✓','השיחה נפתחה רק אחרי מעקב הדדי','Dana_V','בטיחות בכל שיחה','לחסום','לדווח','שיח אישי קיים רק בין עוקבים הדדיים','בלי שהצד השני יידע מי דיווח','מה דעתך על הדוח'])assert.ok(T.includes(w),w); assert.equal(await pg.$eval('#cmuDt',e=>e.placeholder),'כתיבת הודעה...'); await clean(pg,'dm '+W); assert.equal(await pg.$$eval('#hCmuSf ~ .cmu-br [data-cmdo^="repu:"],#hCmuSf + .cmu-br [data-cmdo^="repu:"]',L=>L.length),1,'report beside block'); await shot(pg,`messages-${dev}`);
+      await go(pg,'dms','#cmuBox [data-cmgo="dm:Dana_V"]'); await pg.click('#cmuBox [data-cmgo="dm:Dana_V"]'); await pg.waitForSelector('#cmuDf'); T=await txt(pg);   // 22.12: blocking and reporting are two icons in the chat's head, nothing of them at its end
+      // 22.12 (the visual spec): the conversation is one card: the head with "עוקבים זה אחרי זה" and the writer's record, the messages (the other side at the start, mine at the end), the writing row with the name
+      for(const w of ['Hit Rate 60% · עוקבים זה אחרי זה','Dana_V','מה דעתך על הדוח','שליחה'])assert.ok(T.includes(w),w); assert.equal(await pg.$eval('#cmuDt',e=>e.placeholder),'הודעה לDana_V...'); await clean(pg,'dm '+W); assert.deepEqual(await pg.evaluate(()=>['.cmu-chh [data-cmdo^="block:"][aria-label]','.cmu-chh [data-cmdo^="repu:"][aria-label]','.cmu-ds','.cmu-ch~* [data-cmdo^="repu:"]'].map(s=>document.querySelectorAll('#cmuBox '+s).length)),[1,1,0,0],'block and report are icons in the head only'); assert.deepEqual(await pg.evaluate(()=>[document.querySelectorAll('#cmuBox .cmu-chh .cmu-av').length,document.querySelectorAll('#cmuDl li.f .cmu-av').length>0,!!document.querySelector('#cmuBox [role=log] #cmuDl'),getComputedStyle(document.getElementById('cmuDf')).position]),[1,true,true,'sticky'],'22.12 the chat: a picture in the head and at each run, a log, the writing row in reach'); await shot(pg,`messages-${dev}`);
       // 5. the thesis whose day came: the result card, fixed; "what I learned" before it closes
       await pg.evaluate(()=>{location.hash='#cm-p'+'c'.repeat(18)}); await go(pg,'','#cmuBox article.cmu-c'); await pg.evaluate(()=>{const b=document.createElement('button'); b.dataset.cmgo='post:p'+'c'.repeat(18); document.getElementById('cmuBox').appendChild(b); b.click()});
-      await pg.waitForSelector('#cmuBox .cmu-rc.hit'); T=await txt(pg); for(const w of ['מחיר נעילה','מחיר סגירה','יעד','ביטחון','תוצאה','70%','מה למדתי'])assert.ok(T.includes(w),w+' in '+T.slice(0,400));
+      await pg.waitForSelector('#cmuBox .cmu-rc.hit'); T=await txt(pg); for(const w of ['פגיעה','פרסם/ה במחיר נעול','נסגרה ב־','תשואת הנכס','מול S&P 500 באותו חלון','התשואה העודפת חיובית והכיוון היה Bullish — לכן זו פגיעה','70%','מה למדתי — שורת החובה של המחברת','התוצאה נכנסת ל־Track Record גם בלי שורת הלקח'])assert.ok(T.includes(w),w+' in '+T.slice(0,600));
+      assert.equal(await pg.$('#cmuBox .cmu-vd'),null,'on one\'s own thesis the others call it');
       if(W===390){await pg.click('#cmuXf [type=submit]'); await pg.waitForFunction(()=>/10 תווים/.test(document.querySelector('#cmuXf .cmu-err').textContent)); assert.ok(await pg.$('#cmuXf'),'no closing without it')}
       await clean(pg,'result '+W);
       // the tab "סגירת תזה": the thesis that waits, its result card and "what I learned" on top; the season under them
-      await go(pg,'close','#cmuBox .cmu-rc.hit'); T=await txt(pg); for(const w of ['סגירת תזה ופרסום כרטיס תוצאה','מה למדתי','עונת תזות רבעונית','Hit Rate שלי העונה'])assert.ok(T.includes(w),w+' in close: '+T.slice(0,300)); await clean(pg,'close '+W); await shot(pg,`close-${dev}`);
+      await go(pg,'close','#cmuBox .cmu-rc.hit'); T=await txt(pg); for(const w of ['סגירת תזה ופרסום כרטיס תוצאה','מה למדתי','טעות החודש','עונת תזות: רבעון','בסופה נסגרת טבלת ה־Hit Rate של העונה','Hit Rate שלי העונה'])assert.ok(T.includes(w),w+' in close: '+T.slice(0,300)); await clean(pg,'close '+W); await shot(pg,`close-${dev}`);
       // 6. a profile: the record and the calibration, no count of followers, the personal message open (they follow each other)
       await pg.evaluate(()=>{const b=document.createElement('button'); b.dataset.cmgo='user:Dana_V'; document.getElementById('cmuBox').appendChild(b); b.click()}); await pg.waitForSelector('#cmuBox #hCmuTr'); T=await txt(pg);
-      for(const w of ['פרופיל משקיע','ערך','תגי מומחיות','ניתנים רק מתזות שנסגרו ונמדדו','Track Record','תזות שנסגרו','Hit Rate','מול מדד הייחוס','ציון כיול','לא שאני תמיד צודק','צריך לצדוק ב-70% מהמקרים','הודעה אישית','מנטור־מתלמד'])assert.ok(T.includes(w),w+' in '+T.slice(0,500)); assert.ok(!/עוקבים\b(?! הדדית)/.test(T.replace('לעקוב','')),'no followers on a profile: '+T.slice(0,300)); await clean(pg,'profile '+W); await shot(pg,`profile-${dev}`);
+      for(const w of ['ערך','60% Hit Rate 3 מ־5 תזות','תשואה עודפת ממוצעת מול מדד','ציון כיול מתוך 100','אין כאן מספר עוקבים ואין שווי תיק','מה זה ציון כיול?','צדקת ב־7 מתוך 10? אתה מכויל מצוין','אמרת 55%','אמרת 70%','אמרת 85%','הקו הצהוב הוא מה שאמרת, הפס הוא מה שקרה.','תגי מומחיות','ניתנים רק על סמך תזות שנסגרו באותו תחום. לא על לייקים.','Track Record','פגיעה','פספוס','עודף','הסיכום מוצג רק אחרי 5 תזות שנסגרו','הודעה אישית','מנטור־מתלמד'])assert.ok(T.includes(w),w+' in '+T.slice(0,700)); assert.ok(!/עוקבים\b(?! הדדית)/.test(T.replace('לעקוב','').replace('אין כאן מספר עוקבים','')),'no followers on a profile: '+T.slice(0,300));
+      // the dots of the 70% step: ten places, the decided ones filled (two theses at 60% here: a hit, a miss... by the fixture, five at 60%), the rest empty
+      assert.deepEqual(await pg.evaluate(()=>{const D=[...document.querySelectorAll('#cmuBox .cmu-dots>i')], a=document.querySelector('#cmuBox .cmu-pf>.cmu-av').getBoundingClientRect(); return [D.length,new Set(D.map(d=>Math.round(d.getBoundingClientRect().top))).size,document.querySelectorAll('#cmuBox .cmu-cb').length,Math.round(a.width)]}),[10,1,3,70],'ten dots on one row, three bars, the picture 70'); await clean(pg,'profile '+W); await shot(pg,`profile-${dev}`);
       // the tags: each with its definition, on the profile and on a screen of their own ("משקיע מוכח" in the owner's words)
       await pg.click('#cmuBox .cmu-td summary'); assert.ok(await pg.$eval('#cmuBox .cmu-td',d=>d.open&&d.innerText.length>40));
       await pg.click('#cmuBox [data-cmgo="tags"]'); await pg.waitForSelector('#cmuBox #cmuTag_proven'); T=await txt(pg);
@@ -6251,18 +6297,22 @@ test('21.12 the community mockup: the feed with its morning card, questions, roo
       await go(pg,'me','#cmuBox #hCmuMt'); T=await txt(pg); assert.ok(/עוד אין מנטורים זמינים/.test(T)&&/בלי ניירות ובלי סכומים/.test(T),T.slice(0,300)); await clean(pg,'my profile '+W); await shot(pg,`me-${dev}`);
       // the owner of 21.12: the anonymous portfolio clinic, from the profile; a question once, with the split in percents and no amounts
       await pg.click('#cmuBox [data-cmgo="clinic"]'); await pg.waitForSelector('#cmuBox #hCmuKl'); T=await txt(pg); for(const w of ['מרפאת תיקים אנונימית','בלי שם ובלי סכומים','השאלות במרפאה'])assert.ok(T.includes(w),w);
-      if(W===390){assert.ok(T.includes('עוד אין שאלות במרפאה'),'the empty state'); assert.equal(await pg.$eval('#cmuKm',e=>e.checked),true,'the split, by default'); await pg.fill('#cmuKt','האם התיק שלי מפוזר מספיק בין הקבוצות?'); await pg.click('#cmuKf [type="submit"]');
+      if(W===390){assert.ok(T.includes('עוד אין שאלות במרפאה'),'the empty state'); assert.equal(await pg.$eval('#cmuKm',e=>e.checked),false,'the split only by choice'); await pg.$eval('#cmuKm',e=>e.click()); await pg.fill('#cmuKt','האם התיק שלי מפוזר מספיק בין הקבוצות?'); await pg.click('#cmuKf [type="submit"]');
         await pg.waitForFunction(()=>/השאלה שלך/.test(document.getElementById('cmuBox').textContent)); assert.ok(await pg.$$eval('#cmuBox .cmu-mx li',L=>L.length>=1&&L.every(e=>/^\S.*\d+%$/.test(e.textContent.trim())&&!/₪|\$/.test(e.textContent))),'percents only')}
       else assert.ok((await txt(pg)).includes('השאלה שלך'));
       await clean(pg,'clinic '+W); await shot(pg,`clinic-${dev}`);
       // 7. the quiet settings
       await go(pg,'quiet','#cmuBox .cmu-sws'); await clean(pg,'quiet '+W); await shot(pg,`quiet-${dev}`);
       // 8. the composer: empty, nothing chosen; the order of the mockup; the warning and the violet button
-      await pg.evaluate(()=>{const b=document.createElement('button'); b.dataset.cmgo='new'; document.getElementById('cmuBox').appendChild(b); b.click()}); await pg.waitForSelector('#cmuNf #cmuNc');
-      const C=await pg.evaluate(()=>{const f=document.getElementById('cmuNf'); return {pressed:[...f.querySelectorAll('[data-cmset^="d.sent"],[data-cmset^="d.hz"],[data-cmset^="d.holds"]')].filter(b=>b.getAttribute('aria-pressed')==='true').length,set:f.querySelector('#cmuNc').dataset.set,sym:!!f.querySelector('#cmuNs')&&!f.querySelector('#cmuNs').value,
-        order:[...f.querySelectorAll('legend,label,.cmu-rg>label')].map(e=>e.textContent.trim().split(' ')[0]),btn:f.querySelector('[type=submit]').textContent,warn:!!f.querySelector('.cmu-wa'),title:f.querySelector('#cmuNt').value,body:f.querySelector('#cmuNb').value}});
-      assert.deepEqual([C.pressed,C.set,C.sym,C.title,C.body,C.btn,C.warn],[0,'1',true,'','','פרסום תזה נעולה',true],'empty (the confidence at 75%, shown so: the owner\'s fix list)'); const o=C.order, ix=w=>o.findIndex(x=>x.startsWith(w));
-      assert.ok(ix('נייר')<ix('כיוון')&&ix('כיוון')<ix('אופק')&&ix('אופק')<ix('רמת')&&ix('רמת')<ix('התזה')&&ix('התזה')<ix('גילוי'),'the mockup\'s order: '+o.join(','));
+      assert.equal(await pg.$('#cmuBox .cmu-fab'),null,'22.12 (Ori): no floating button outside the feed'); await go(pg,'','#cmuBox .cmu-fab');
+      await pg.click('#cmuBox .cmu-fab'); await pg.waitForSelector('#cmuBox .cmu-sh #cmuNf #cmuNc');   // 22.12: the floating button opens it, as a half sheet over the screen
+      const C=await pg.evaluate(()=>{const f=document.getElementById('cmuNf'); return {pressed:[...f.querySelectorAll('[data-cmset^="d.sent"],[data-cmset^="d.hz"],[data-cmset^="d.holds"]')].filter(b=>b.getAttribute('aria-pressed')==='true').length,set:f.querySelector('#cmuNc').dataset.set,sym:f.querySelector('#cmuNa').value==='',
+        order:[...f.querySelectorAll('legend,label,.cmu-rg>label')].map(e=>e.textContent.trim().split(' ')[0]),btn:f.querySelector('[type=submit]').textContent,warn:!!f.querySelector('.cmu-lkr'),title:'',body:f.querySelector('#cmuNb').value}});
+      assert.deepEqual([C.pressed,C.set,C.sym,C.title,C.body,C.btn,C.warn],[0,'1',true,'','','פרסם תזה',true],'empty (the confidence at 75%, shown so: the owner\'s fix list)'); const o=C.order, ix=w=>o.findIndex(x=>x.startsWith(w));
+      assert.ok(ix('נכס')===0&&ix('נכס')<ix('כיוון')&&ix('כיוון')<ix('אופק')&&ix('אופק')<ix('רמת')&&ix('רמת')<ix('התזה')&&ix('התזה')<ix('אני'),'the spec\'s order: '+o.join(','));
+      // 22.12 (the visual spec): a sheet from the bottom, 88% of the screen at most, its corners 26, a round close of 40, the wide button 52
+      await pg.waitForFunction(()=>document.querySelector('#cmuBox .cmu-sh').getAnimations().length===0);   // the sheet slides up for 0.28s: its place is read once it rests
+      assert.deepEqual(await pg.evaluate(()=>{const s=document.querySelector('#cmuBox .cmu-sh'), r=s.getBoundingClientRect(), cs=getComputedStyle(s), x=s.querySelector('.cmu-x').getBoundingClientRect(), p=s.querySelector('.cmu-pub'); return [r.height<=innerHeight*.88+1,Math.round(innerHeight-r.bottom),cs.borderTopLeftRadius,Math.round(x.width),s.querySelector('h2').textContent,getComputedStyle(p).minHeight,[...s.querySelectorAll('[data-cmset^="d.hz"]')].map(b=>b.textContent.trim()).join('|'),/יינעל ברגע הפרסום/.test(document.getElementById('cmuLk').textContent)]}),[true,0,'26px',40,'תזה חדשה','52px','חודש|3 חודשים|6 חודשים|שנה',true],'the sheet by the spec');
       await clean(pg,'composer '+W); await shot(pg,`composer-${dev}`); assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}}
   finally{for(const t of ['cm_dm','cm_rooms','cm_members','cm_q','cm_votes','cm_prefs','cm_guess','cm_gres'])db.exec('delete from '+t); db.exec("delete from cm_posts where id in ('p"+'c'.repeat(18)+"','p"+'d'.repeat(18)+"') or id glob 'p[0-4][0-4]*' and title like 'תזה ישנה%'"); db.exec("delete from cm_marks where kind='follow'")}
 });

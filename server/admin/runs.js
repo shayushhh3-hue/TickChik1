@@ -8,7 +8,7 @@ import {ilParts} from '../../shared/market.js';
 
 export const JOB_HE={prices:'מחירים',nightly:'ריצת הלילה',morning:'מייל הבוקר',consist:'בדיקת עקביות',pressure:'מד לחץ',monthly:'דוח חודשי',weekly:'סיכום שבועי',backup:'גיבוי',
   restore:'בדיקת שחזור',smoke:'בדיקת עשן',research:'נתוני חברות',ecocal:'לוח כלכלי',insiders:'בעלי עניין',etf:'הרכב קרנות סל',earnings:'דוחות ביום הדוחות',bench:'מדדים להשוואה',
-  ilsyms:'ניירות ישראליים',ipos:'הנפקות וניירות חדשים',live:'התראות חיות',pxwatch:'בדיקת זרימת מחירים',news:'איסוף חדשות וקריאה',newsx:'קריאת כתבות',x:'פוסטים מ-X',quarterly:'דוח רבעוני','research-new':'נתונים לניירות חדשים'};
+  ilsyms:'ניירות ישראליים',ipos:'הנפקות וניירות חדשים',live:'התראות חיות',pxwatch:'בדיקת זרימת מחירים',news:'איסוף חדשות וקריאה',newsx:'קריאת כתבות',x:'פוסטים מ-X',quarterly:'דוח רבעוני',lab:'מעבדת המחקר','agent-admin':'סוכן: מנהל המערכת','agent-news':'סוכן: חדשות ומודל','agent-qa':'סוכן: QA ונתוני תיק','research-new':'נתונים לניירות חדשים'};
 // the big ones: their end is worth a notification when the owner asks for it
 export const BIG=new Set(['nightly','morning','research','backup','consist','pressure','restore','smoke','weekly','monthly','quarterly']);
 const MAX=500;
@@ -17,8 +17,8 @@ export const runAlerts=store=>({deploy:true,fail:true,done:false,...meta(store,'
 
 let PUSH=null, USERS=null, CANSYS=()=>false;
 export function runsSetup({push=null,users=null,canSystem=()=>false}={}){PUSH=push; USERS=users; CANSYS=canSystem}
-function alert(store,{title,body,tag}){if(!PUSH)return; try{const who=(USERS?USERS():store.users().map(u=>store.userById(u.id))).filter(u=>u&&CANSYS(u));
-  for(const u of who)PUSH(store,u.id,{title,body:String(body||'').slice(0,300),url:'/admin#runs',tag},{log:()=>{}}).catch(()=>{})}catch(e){}}
+export function alert(store,{title,body,tag,url='/admin#runs'}){if(!PUSH)return; try{const who=(USERS?USERS():store.users().map(u=>store.userById(u.id))).filter(u=>u&&CANSYS(u));
+  for(const u of who)PUSH(store,u.id,{title,body:String(body||'').slice(0,300),url,tag},{log:()=>{}}).catch(()=>{})}catch(e){}}
 
 let SEQ=0;
 export function runLog(store,e,{now=new Date()}={}){

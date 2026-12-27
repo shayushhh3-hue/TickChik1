@@ -215,7 +215,8 @@ test('the patterns tested on the past: learned only from the years before, calle
 
 test("a news pattern with no cases of its own takes the history's pattern of the same event",()=>{
   const b={pats:{board_change:{n:9},contract_win:{n:5},agreement:{n:7}}};
-  assert.equal(patStatOf(b,'exec_change').n,9); assert.equal(patStatOf(b,'contract_win').n,5,'its own cases come first');
+  assert.equal(patStatOf(b,'exec_change').n,9); assert.equal(patStatOf(b,'contract_win').n,7,'22.12: under 30 cases of its own the history answers');
+  assert.equal(patStatOf({pats:{contract_win:{n:30},agreement:{n:7}}},'contract_win').n,30,'from 30 its own cases come first');
   assert.equal(patStatOf(b,'legal_hit'),null); assert.equal(patStatOf(null,'exec_change'),null);
 });
 
@@ -387,4 +388,80 @@ test('16.12 the press releases read by AI: found in the index, sent once in a ba
   const L=[...Array(80)].map((_,i)=>({d:'2026-'+String(1+i%11).padStart(2,'0')+'-'+String(1+i%27).padStart(2,'0'),g:i<40?'raised':'kept',t:'neutral',ar:[0.5,...Array(20).fill((i<40?0.3:0)+((i*13)%7-3)*0.04)]}));
   const T=estTest(L,{groups:READ_G}); assert.ok(T.guide_up&&T.guide_up.m.ok,JSON.stringify(T)); assert.equal(T.guide_up.d0,100); assert.equal(T.guide_down,undefined);
   assert.equal(estTest(L.map(c=>({...c,g:'kept'})),{groups:READ_G}).guide_up,undefined);
+});
+
+// 22.12 (the owner: "התבניות לא מלאות בדאטה", "איפה הוא צדק ואיפה הוא טעה לא טוב")
+test('22.12 thin patterns are filled from the history (a report against its forecast, the outlook its release states); the record counts one main event a share a day', async()=>{
+  const {HIST}=await import('../server/evhist.js'); const s=new Store(':memory:'), now=new Date('2026-12-22T10:00:00Z'), cases=[], est={}, read={};
+  for(let i=0;i<12;i++){const d='2026-'+String(1+i%12).padStart(2,'0')+'-10'; cases.push({p:i%2?'earn_up':'earn_down',d,sd:1,ar:[i%2?3:-3,0.1,0.1]});
+    est[d]={a:i%2?1.2:0.8,e:1}; read[d]={g:i%2?'raised':'lowered',t:'positive'}}
+  s.setDoc(HIST+'/AAA',{sym:'AAA',cases}); s.setDoc(HIST+'/_est',{by:{AAA:est}}); s.setDoc(HIST+'/_earnread',{by:{AAA:read}});
+  const B=modelBook(s,{now}); assert.equal(B.pats.earn_beat.n,6); assert.equal(B.pats.earn_miss.n,6); assert.equal(B.pats.guide_up.n,6); assert.equal(B.pats.guide_down.ar1,-3);
+  assert.equal(B.past,12,'the report cases themselves are counted once'); assert.deepEqual(Object.keys(B.know).sort(),['dir','held','size','train'],'what the tests say it knows goes on the open record');
+  const o=(r1,r5)=>({d0:'x',p0:1,r1,r5,r20:null,t:1}), it=(id,sym,level,dir,how,out)=>({id,at:'2026-11-02T15:00:00Z',type:'earnings',level,cert:'fact',ev:id,he:id,aff:[{sym,how,dir}],out:{[sym]:out}});
+  s.setDoc(ARC+'/2026-11',{items:[it('big','JNJ','crit','neg','direct',o(-3,-4)),it('small','JNJ','info','pos','direct',o(-3,-4)),it('tie1','KO','imp','pos','direct',o(1,1)),it('tie2','KO','imp','neg','direct',o(1,1)),
+    it('far','AMD','crit','neg','competitor',o(2,2)),it('quiet','V','imp','pos','direct',o(0.5,-1)),{...it('column','PG','imp','pos','direct',o(1,1)),kind:'opinion'}]});
+  const D=newsScore(s,{now,minN:1}); assert.equal(D.calls,6); assert.equal(D.views,1,'an opinion column is a view, counted apart');
+  assert.equal(D.main.h[1].n,2,'JNJ by its critical event, V; KO pulled both ways and the competitor guess are out'); assert.equal(D.main.mixed,1); assert.equal(D.main.h[1].hit,100);
+  assert.deepEqual(D.main.mv,{n:1,hit:100},'only JNJ moved 2% and more that day'); assert.equal(D.cut.kind.news.n,6);
+});
+
+// 22.12 (the partner's command "אימון מודל החדשות לניבוי כיוון"): the trained direction model
+test('22.12 the trained direction model: finds a planted surprise on the later, unseen part; shows nothing on noise; news inside the session is not its own label', async()=>{
+  const {dirTrain, dirSay, sessOf, trainTop}=await import('../server/evmodel.js');
+  let s=7; const rnd=()=>{s=(s+0x6D2B79F5)|0; let t=Math.imul(s^(s>>>15),1|s); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296}, g=()=>{let t=0; for(let i=0;i<6;i++)t+=rnd(); return (t-3)*1.41};
+  const mk=(n,sig)=>Array.from({length:n},(_,i)=>{const d=new Date(Date.UTC(2020,0,1)+Math.floor(i/n*1500)*864e5).toISOString().slice(0,10), q=g(), x={q,vol:g(),has_q:1}; return {d,x,y:{1:sig*q+g(),20:g()*6}}});
+  const A=dirTrain(mk(6000,0.5),{H:[1,20]}), a=A.h[1];
+  assert.ok(a.pass&&a.shown.hit>=58&&a.shown.lo>a.bar&&a.shown.n>=100, 'the planted surprise is found, beyond the bar: '+JSON.stringify(a.shown));
+  assert.ok(a.from>='2021-08', 'the test starts after the first two fifths of the record: '+a.from);
+  assert.ok(!A.h[20].pass, 'a label of noise passes nothing');
+  const F=dirTrain(mk(6000,0.5),{H:[1],fwd:'2023-06-01'}).h[1], c70=F.curve.find(o=>o.c===70);
+  assert.ok(F.fwd.from==='2023-06-01'&&F.fwd.c===70&&F.fwd.top.n>0&&F.fwd.top.n<c70.n&&F.fwd.top.hit>=58&&F.fwd.shown.n>0&&F.fwd.shown.n<F.shown.n, 'the calls from a set day on are counted apart: '+JSON.stringify(F.fwd));
+  assert.equal(a.fwd.top.n, 0, 'no rows after the real day yet: nothing counted');
+  const c75=a.curve.find(o=>o.c===75), c80=a.curve.find(o=>o.c===80), c70b=a.curve.find(o=>o.c===70);
+  assert.ok(c75&&c80&&c80.n<=c75.n&&c75.n<=c70b.n, 'the report goes on to 75 and 80, each a part of the level under it: '+JSON.stringify([c70b,c75,c80]));
+  assert.ok(dirTrain(mk(3000,0),{H:[1]}).h[1].curve.some(o=>o.c===80), 'the 80 level is reported also when nothing is said there');
+  assert.deepEqual(trainTop({v:6,at:'x',news:A}).news[1], {70:[c70b.hit,c70b.n],75:[c75.hit??null,c75.n],80:[c80.hit??null,c80.n],fwd:[null,0]});
+  const up=dirSay(a.m,{q:2,has_q:1}), dn=dirSay(a.m,{q:-2,has_q:1}); assert.ok(up.up&&up.show&&!dn.up&&dn.show&&up.p>0.7, 'the fit calls a new event, with its confidence');
+  assert.equal(dirSay(a.m,{q:0,has_q:1}).show, false, 'no surprise: no direction is shown');
+  const N=dirTrain(mk(3000,0),{H:[1]}); assert.ok(!N.h[1].pass, 'noise: nothing passes');
+  assert.equal(dirTrain(mk(100,1)).h[1], undefined, 'too few rows: no model');
+  // a group that simply rises (today's largest companies) is no forecast: a rise is a move above the group's own usual one
+  const G=dirTrain(mk(4000,0).map((r,i)=>({...r,g:i%2?'big':'small',x:{...r.x,big:i%2},y:{1:r.y[1]+(i%2?0.6:-0.6)}})),{H:[1]});
+  assert.ok(!G.h[1].pass&&G.h[1].all.hit<=53&&G.h[1].bar<=52, 'a group\'s drift is not counted as being right: '+JSON.stringify(G.h[1].all));
+  assert.deepEqual([sessOf('2026-12-21T13:00:00Z'),sessOf('2026-12-21T15:00:00Z'),sessOf('2026-12-21T21:30:00Z')], ['pre','in','post']);
+});
+
+// 22.12 (the owner: "כן, להתחיל"): closes for every share a reading named with a side, so the trained model can measure it
+test('22.12 the closes of the shares the readings named: the most named first, once a week, an unknown symbol marked and left', async()=>{
+  const {newsClosesTask}=await import('../server/tasks.js'); const store=new Store(':memory:'), now=new Date('2026-12-22T21:25:00Z'), it=(sym,how='direct',dir='pos')=>({id:sym+how+Math.random(),at:'2026-12-01T12:00:00Z',aff:[{sym,how,dir}]});
+  store.setDoc(ARC+'/2026-12',{items:[it('AVGO'),it('AVGO'),it('TSM'),it('ZZZZ'),it('AMD','sector'),it('INTC','direct','mixed'),it('MSFT'),{...it('RULE'),rules:true}]});
+  store.setDoc('quotes/c_MSFT',{key:'MSFT',d:['2026-12-21'],c:[1],w:{d:[1]},updatedAt:now.toISOString()});   // held: fresh from the night, not asked
+  const asked=[], days=Array.from({length:30},(_,i)=>'2026-11-'+String(i+1).padStart(2,'0')), get=async t=>{asked.push(t); if(t==='ZZZZ')throw new Error('HTTP 404'); return {d:days,c:days.map((_,i)=>100+i)}};
+  const r=await newsClosesTask(store,{now,get,wait:0}); assert.deepEqual(asked,['AVGO','TSM','ZZZZ'],'only a share named directly with a side, without a fresh series; the most named first');
+  assert.deepEqual([r.ok,r.due,r.named,r.gone],[2,3,4,1]); assert.equal(store.getDoc('quotes/c_AVGO').data.d.length,30); assert.equal(store.getDoc('quotes/c_ZZZZ').data.missing,true);
+  await newsClosesTask(store,{now:new Date(now.getTime()+864e5),get,wait:0}); assert.equal(asked.length,3,'not again within the week');
+  await newsClosesTask(store,{now:new Date(now.getTime()+7*864e5),get,wait:0}); assert.equal(asked.length,7,'again after a week (and a series nobody refreshed since)'); assert.ok(store.getDoc('quotes/c_MSFT').data.w,'what the night keeps beside a series stays');
+  const s2=new Store(':memory:'); s2.setDoc(ARC+'/2026-12',{items:['A','B','C','D','E'].map(x=>it(x))}); let n=0;
+  await newsClosesTask(s2,{now,wait:0,get:async()=>{n++; throw Object.assign(new Error('paused'),{paused:true})}}); assert.equal(n,1,'a source that refuses is left alone for the run');
+  n=0; await newsClosesTask(s2,{now,wait:0,get:async()=>{n++; throw new Error('timeout')}}); assert.equal(n,3,'and so is one that fails three times in a row'); assert.equal(s2.getDoc('quotes/c_A').exists,false,'a failure of the moment marks nothing');
+});
+
+test('23.12 the site\'s own readings are measured from their minute too: after the registry\'s pairs, once their session is over, kept apart from what the training reads, and counted on the record', async()=>{
+  const t0=Date.parse('2026-12-01T14:30:00Z')/1000, t=[], c=[]; for(let i=0;i<90;i++){t.push(t0+i*300); c.push(i<6?100:Math.min(110,100+(i-5)))}
+  const s=new Store(':memory:'), at='2026-12-01T15:02:00.000Z', now=new Date('2026-12-02T10:00:00Z'); let calls=[];
+  const item=(id,o)=>({id,at,kind:'news',rules:false,he:'x',type:'company',level:'imp',cert:'est',ev:id,aff:[{sym:'NVDA',how:'direct',dir:'pos'}],out:{NVDA:{r1:1,t:1}},...o});
+  s.setDoc(ARC+'/2026-12',{items:[item('a1'),item('a2',{aff:[{sym:'AMD',how:'direct',dir:'neg'}],out:{AMD:{r1:1,t:1}}}),item('a3',{rules:true,aff:[{sym:'AAPL',how:'direct',dir:'pos'}]}),
+    item('a4',{kind:'opinion',aff:[{sym:'MSFT',how:'direct',dir:'pos'}]}),item('a5',{aff:[{sym:'TSLA',how:'sector',dir:'pos'},{sym:'META',how:'direct',dir:'unclear'}]}),
+    item('a6',{at:'2026-12-02T09:00:00.000Z',aff:[{sym:'INTC',how:'direct',dir:'pos'}]})]});
+  const bars=async tk=>{calls.push(tk); return {t,c:tk==='SPY'?c.map(()=>50):c}};
+  const r=await intraTask(s,{now,bars}); assert.equal(r.measured,0); assert.equal(r.readings,2); assert.deepEqual(calls,['NVDA','SPY','AMD'],'a reading by the rules, a writer\'s view, a share with no side and a session that is not over are not asked');
+  const D=s.getDoc(INTRA_DOC).data, o=D.arc[intraKey('NVDA',at)]; assert.deepEqual([o.m30,o.eod,o.beod],[6,10,0]); assert.deepEqual(D.by,{},'what the training reads is as it was'); assert.equal(D.na,2);
+  calls=[]; assert.equal((await intraTask(s,{now,bars})).readings,0); assert.deepEqual(calls,[],'asked once');
+  // the registry's pairs first: a run with room for one takes the world's event
+  const s2=new Store(':memory:'); s2.setDoc(ARC+'/2026-12',{items:[item('a1')]}); s2.setDoc('research/impact',{events:[{k:'ev:x',first:'2026-12-01T16:00:00.000Z',rels:{XOM:{rel:'direct'}}}]});
+  const r2=await intraTask(s2,{now,bars,perRun:1}); assert.deepEqual([r2.measured,r2.readings,r2.readingsWaiting],[1,0,1]);
+  // on the record: NVDA was said to rise and rose (right), AMD was said to fall and rose (wrong); both went on after the first half hour
+  const S=newsScore(s,{now,minN:1}); assert.deepEqual(S.min.m30,{n:2,hit:50}); assert.deepEqual(S.min.eod,{n:2,hit:50}); assert.deepEqual(S.min.cont,{n:2,hit:100});
+  assert.deepEqual(S.said,{n:3,of:4},'four readings named a share directly, three with a side'); assert.deepEqual(S.wide,{syms:2,top10:100}); assert.equal(S.chk.n,0);
 });

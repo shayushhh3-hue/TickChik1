@@ -48,6 +48,10 @@ export function permsOf(u){
   return new Set((Array.isArray(L)?L:(ROLE_DEF[u.role]||[])).filter(p=>PERMS.includes(p)));
 }
 export const can=(u,p)=>permsOf(u).has(p);
+// 23.12 (the owner: "שים אותו גם עם כל ההרשאות שיש לי"): a co-owner is an admin the owner gave "sensitive" (only the owner gives
+// it). In the management centre a co-owner does what the owner does: the lab's approvals and ceilings, the world's news, the
+// names in the data spine. The owner's account, the owner's own documents and who is a co-owner stay the owner's alone
+export const coOwner=u=>!!u&&(u.role==='owner'||(u.role==='admin'&&can(u,'sensitive')));
 export const need=p=>(req,res,next)=>can(req.user,p)?next():res.status(403).json({error:{code:'permission_denied',message:`אין הרשאה: ${PERM_HE[p]||p}`}});
 // who may set whose permissions: needs "users", never the owner's, never one's own, and the owner-only ones by the owner
 export function setPerms(store,actor,targetId,list){

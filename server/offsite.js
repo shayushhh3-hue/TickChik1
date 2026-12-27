@@ -9,7 +9,8 @@
 // A request is signed by AWS Signature V4 here, without a library (s3Sign; tested against AWS's own example).
 import fs from 'node:fs';
 import {createHash, createHmac} from 'node:crypto';
-import {sealBackup} from './backup.js';
+import path from 'node:path';
+import {sealBackup, openBackup, verifyCopy} from './backup.js';
 
 const pick=(e,...ks)=>{for(const k of ks)if(e[k])return String(e[k]).trim(); return ''};
 export function offsiteConf(e=process.env){
@@ -67,7 +68,23 @@ export async function offsiteBackup(store,{file,now=new Date(),log=()=>{},env=pr
     return note({ok:true,key,size:sealed.length,removed});
   }catch(e){log('offsite: the upload failed: '+e.message); return note({ok:false,why:'error',err:String(e.message||e).slice(0,200)})}
 }
+// 22.12 (round 2, U-01): the restore drill. The newest copy in the bucket is downloaded, opened with BACKUP_KEY and read as a
+// database apart from the live one; its users and documents are counted against the live site. Weekly with the restore test
+export async function offsiteDrill(store,{dataDir='.',now=new Date(),log=()=>{},env=process.env,fetch:f=globalThis.fetch}={}){
+  const c=offsiteConf(env), pass=env.BACKUP_KEY||'', note=o=>{try{store.setMeta('offsiteDrill',JSON.stringify({at:now.toISOString(),...o}))}catch(e){} return o};
+  let last=null; try{last=JSON.parse(store.getMeta('lastOffsite')||'null')}catch(e){}
+  if(!c.ready||!pass||!last||!last.key)return note({ok:false,why:!c.ready?'not_set':!pass?'no_key':'no_copy'});
+  const tmp=path.join(dataDir,'backups',`drill-${Date.now()}.sqlite`);
+  try{const r=await s3(c,'GET',last.key,{fetch:f,now}), sealed=Buffer.from(await r.arrayBuffer());
+    fs.mkdirSync(path.dirname(tmp),{recursive:true}); fs.writeFileSync(tmp,openBackup(sealed,pass));
+    const v=verifyCopy(tmp); if(!v)throw new Error('opened, but not a readable database');
+    const users=store.users().length, ok=v.users>=Math.max(1,users-1);
+    log(`offsite drill: ${last.key} downloaded ${(sealed.length/1e6).toFixed(1)}MB, opened: ${v.docs} documents, ${v.users}/${users} users ${ok?'ok':'FAILED'}`);
+    return note({ok,key:last.key,docs:v.docs,users:v.users,liveUsers:users})}
+  catch(e){log('offsite drill: FAILED '+e.message); return note({ok:false,key:last.key,why:'error',err:String(e.message||e).slice(0,200)})}
+  finally{try{fs.rmSync(tmp,{force:true})}catch(e){}}
+}
 export function offsiteStatus(store,env=process.env){
-  const c=offsiteConf(env); let last=null; try{last=JSON.parse(store.getMeta('lastOffsite')||'null')}catch(e){}
-  return {ready:c.ready,key:!!env.BACKUP_KEY,bucket:c.ready?c.bucket:null,last};
+  const c=offsiteConf(env); let last=null, drill=null; try{last=JSON.parse(store.getMeta('lastOffsite')||'null'); drill=JSON.parse(store.getMeta('offsiteDrill')||'null')}catch(e){}
+  return {ready:c.ready,key:!!env.BACKUP_KEY,bucket:c.ready?c.bucket:null,last,drill};
 }

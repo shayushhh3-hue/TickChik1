@@ -4,7 +4,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import {Store} from '../server/store.js';
-import {legReturn, measure, isHit, communityTask, communitySchema, benchOf, calib, qPoints, qClose, quarterOf, liquid, jumpy, _setCaps, QUIET, QUIET_N, guessDay, guessRet, PROVEN, SYS_ROOMS, ilAt, afterQuiet} from '../server/community.js';
+import {legReturn, measure, isHit, communityTask, communitySchema, benchOf, calib, qPoints, qClose, quarterOf, liquid, jumpy, _setCaps, QUIET, QUIET_N, guessDay, guessRet, heldClose, PROVEN, SYS_ROOMS, ilAt, afterQuiet} from '../server/community.js';
 import {pathsOf} from '../server/pulse.js';
 import {ilParts} from '../shared/market.js';
 
@@ -89,7 +89,7 @@ test('the calibration, the points of a question, its day, the quarter, what is l
   assert.equal(calib([{conf:70,hit:1}]).score,null,'not from one');
   const L=[...Array(7).fill({conf:70,hit:1}),...Array(3).fill({conf:70,hit:0})]; assert.deepEqual([calib(L).score,calib(L).hit,calib(L).conf],[100,70,70],'said 70, right in 70');
   const O=Array(5).fill({conf:90,hit:0}).concat(Array(5).fill({conf:90,hit:1})); assert.equal(calib(O).score,20,'said 90, right in 50: forty points apart'); assert.equal(calib(O).over,true);
-  assert.equal(qPoints('yes',50,true),0); assert.equal(qPoints('yes',100,true),25); assert.equal(qPoints('yes',100,false),-75); assert.equal(qPoints('no',80,false),21);
+  assert.equal(qPoints('yes',50,true),0); assert.equal(qPoints('yes',100,true),25); assert.equal(qPoints('yes',100,false),-75); assert.equal(qPoints('no',80,false),21); assert.deepEqual([qPoints('yes',0,true),qPoints('no',0,true),qPoints('no',0,false)],[10,-10,10],'22.12: yes or no only, ten either way');
   assert.equal(qClose('2026-12-21'),'2027-01-01','a Monday: five days on is Saturday, so the Friday after it (a holiday in New York: its answer is the close before)');
   assert.equal(qClose('2026-12-25'),'2027-01-01'); assert.equal(quarterOf('2026-12-21'),'2026-Q4'); assert.equal(quarterOf('2027-04-01'),'2027-Q2');
   _setCaps({NVDA:{k:'S',cap:5e6},TINY:{k:'S',cap:50},'TLV:LUMI':{k:'T',cap:111110}});
@@ -124,16 +124,16 @@ test('the questions: from one\'s liquid securities and the indices, a vote with 
   const d=[...Array(5)].map((_,i)=>new Date(Date.now()-(4-i)*864e5).toISOString().slice(0,10)); for(const [s,c] of [['IDX:SPX',6000],['IDX:TA125',2500],['NVDA',180],['TINY',2]])store.db.prepare('insert into cm_px(sym,d,c,at) values(?,?,?,?)').run(s,JSON.stringify(d),JSON.stringify([c,c,c,c,c]),new Date().toISOString());
   store.setDoc(`data/users/${U.a.id}/portfolio`,{positions:[{sym:'NVDA',qty:5,ccy:'USD'},{sym:'TINY',qty:5,ccy:'USD'}],cash:[]});
   j=(await call('a','GET','questions')).j; assert.deepEqual(j.questions.map(x=>x.sym).sort(),['IDX:SPX','IDX:TA125','NVDA'],'not on a small share'); assert.equal(j.held,1);
-  const x=j.questions.find(x=>x.sym==='NVDA'); assert.equal(x.thr,180); assert.equal(x.yes,null,'no bar under three voters'); assert.ok(x.open);
+  const x=j.questions.find(x=>x.sym==='NVDA'); assert.equal(x.thr,180); assert.equal(x.yes,null,'no bar under three voters'); assert.ok(x.open); assert.deepEqual(j.questions.map(q=>[q.sym,q.held]).sort(),[['IDX:SPX',false],['IDX:TA125',false],['NVDA',true]],'the tag of a question on what one holds');
   assert.equal((await call('b','POST','vote',{q:x.id,side:'yes',conf:70})).j.error.code,'no_profile');
-  for(const bad of [{side:'maybe',conf:70},{side:'yes'},{side:'yes',conf:30}])assert.equal((await call('a','POST','vote',{q:x.id,...bad})).s,400);
-  assert.equal((await call('a','POST','vote',{q:x.id,side:'yes',conf:80})).j.question.mine.conf,80); assert.equal((await call('a','POST','vote',{q:x.id,side:'no',conf:90})).j.error.code,'locked');
+  for(const bad of [{side:'maybe'},{}])assert.equal((await call('a','POST','vote',{q:x.id,...bad})).s,400);
+  assert.equal((await call('a','POST','vote',{q:x.id,side:'yes',conf:80})).j.question.mine.conf,0,'22.12: a confidence that is sent is not kept'); assert.equal((await call('a','POST','vote',{q:x.id,side:'no',conf:90})).j.error.code,'locked');
   for(const [w,h] of [['b','Beni'],['c','Carl']]){await join(w,h); await call(w,'POST','vote',{q:x.id,side:w==='b'?'no':'yes',conf:60})}
-  assert.equal((await call('a','GET','questions')).j.questions.find(q=>q.id===x.id).yes,Math.round((80+40+60)/3),'the community\'s chance of yes');
+  assert.equal((await call('a','GET','questions')).j.questions.find(q=>q.id===x.id).yes,67,'the share of yes votes: two of three');
   // its day is over: the close of that day answers it
   store.db.prepare("update cm_q set closes=?, made=? where id=?").run(d[3],d[0],x.id); const bars=async t=>t==='NVDA'?d.map((dd,i)=>({d:dd,c:i===3?190:180})):[];
   await communityTask(store,{now:new Date(),bars,pause:0}); const r=store.db.prepare('select state, res from cm_q where id=?').get(x.id); assert.deepEqual([r.state,r.res],['yes',190]);
-  j=(await call('a','GET','questions')).j; assert.equal(j.rep.pts,qPoints('yes',80,true)); assert.equal(j.rep.answered,1); assert.equal(j.questions.find(q=>q.id===x.id).state,'yes','kept in the list once answered');
+  j=(await call('a','GET','questions')).j; assert.equal(j.rep.pts,10); assert.equal(j.rep.answered,1); assert.equal(j.rep.cal.n,0,'a yes/no vote is not in the calibration'); assert.equal(j.questions.find(q=>q.id===x.id).state,'yes','kept in the list once answered');
   assert.equal((await call('b','GET','notes')).j.notes[0].kind,'qres');
 }));
 
@@ -157,7 +157,7 @@ test('the rooms: open by style, private by invitation; a room\'s thesis is locke
 
 test('personal messages: locked until both follow, a block ends the conversation and the follows, a message is reported from inside', ()=>site(async({call,join})=>{
   for(const [w,h] of [['owner','Boss'],['a','Anna'],['b','Beni']])await join(w,h);
-  assert.deepEqual((await call('a','GET','dms')).j,{mutual:[],convs:[]},'the empty state');
+  assert.deepEqual((await call('a','GET','dms')).j,{mutual:[],pending:[],convs:[]},'the empty state');
   await call('a','POST','mark',{kind:'follow',target:'Beni'}); let j=(await call('a','GET','dm?h=Beni')).j; assert.equal(j.open,false); assert.equal(j.user.mutual,false);
   assert.equal((await call('a','POST','dm',{h:'Beni',text:'שלום'})).j.error.code,'not_mutual');
   await call('b','POST','mark',{kind:'follow',target:'Anna'}); assert.equal((await call('a','GET','dm?h=Beni')).j.open,true); assert.deepEqual((await call('a','GET','dms')).j.mutual,['Beni']);
@@ -171,7 +171,7 @@ test('personal messages: locked until both follow, a block ends the conversation
 
 test('the morning card and the hot theses: counts of others on one\'s securities, and the writer\'s record weighs before the likes', ()=>site(async({store,U,call,join})=>{
   for(const [w,h] of [['a','Anna'],['b','Beni'],['c','Carl']])await join(w,h);
-  assert.deepEqual((await call('a','GET','morning')).j,{syms:0,theses:0,open:0,mood:[]},'the empty state: no securities, nothing made up');
+  assert.deepEqual((await call('a','GET','morning')).j,{syms:0,theses:0,open:0,mood:[],closed:0,qsoon:0},'the empty state: no securities, nothing made up');
   store.setDoc(`data/users/${U.a.id}/portfolio`,{positions:[{sym:'NVDA',qty:9,ccy:'USD'}],cash:[]});
   const x=(await call('b','POST','post',TH)).j.post.id; await call('c','POST','post',{...TH,sym:'AAPL',name:'Apple'});
   const M=(await call('a','GET','morning')).j; assert.deepEqual([M.syms,M.theses,M.open],[1,1,1]); assert.ok(!JSON.stringify(M).includes('9'),'no amount');
@@ -250,7 +250,7 @@ test('the corrected command: the rooms of the mockup with real members, the dige
   store.setDoc(`data/users/${U.b.id}/portfolio`,{positions:[{sym:'SPY',qty:3},{sym:'NVDA',qty:2},{sym:'AAPL',qty:1}],cash:[]}); _setCaps({SPY:{k:'E',cap:0},NVDA:{k:'S',cap:5e6},AAPL:{k:'S',cap:4e6}});
   assert.equal((await call('b','POST','mentor',{h:'Anna'})).s,200); assert.equal((await call('b','POST','mentor',{h:'Anna'})).s,409,'once a month');
   assert.equal((await call('b','GET','user?h=Anna')).j.user.following,true,'asking follows the mentor');
-  const N=(await call('a','GET','notes')).j.notes.find(n=>n.kind==='mentor'); assert.equal(N.from,'Beni'); assert.ok(N.dna,'the portfolio\'s DNA'); assert.ok(!/SPY|NVDA|AAPL|"qty"/.test(JSON.stringify(N)),'no security, no amount');
+  const N=(await call('a','GET','notes')).j.notes.find(n=>n.kind==='mentor'); assert.equal(N.from,'Beni'); assert.equal(N.dna,null,'no DNA while the profile does not show it'); await call('b','PUT','me',{dna:true}); assert.ok((await call('a','GET','notes')).j.notes.find(n=>n.kind==='mentor').dna,'the portfolio\'s DNA, once the asker shows it'); assert.ok((await call('b','POST','clinic',{text:'האם התיק שלי מפוזר מספיק בין הקבוצות?',dna:true})).j.case.dna,'the clinic: the DNA by the asker\'s switch'); assert.ok(!/SPY|NVDA|AAPL|"qty"/.test(JSON.stringify(N)),'no security, no amount');
   await call('a','PUT','prefs',{dm:false}); await call('c','PUT','me',{handle:'Carl',agree:true}); assert.equal((await call('c','POST','mentor',{h:'Anna'})).s,200);
   assert.equal((await call('a','GET','notes')).j.notes.filter(n=>n.kind==='mentor').length,1,'its switch (a personal message) off: no new notice');
   // the quiet hours are the site's own (one setting): a notice in them waits for their end; the bell is silent meanwhile
@@ -284,7 +284,7 @@ test('the owner of 21.12: the anonymous portfolio clinic, a question with no nam
   for(const [w,h] of [['a','Anna'],['b','Beni'],['c','Carl']])await join(w,h);
   for(let i=0;i<10;i++)store.db.prepare("insert into cm_posts(id,uid,kind,title,sym,skey,sent,hz,holds,at,px,bsym,due,status,t_state,t_ex,t_day,conf) values(?,?,'thesis','t','MSFT','MSFT','bull',30,0,?,1,'IDX:SPX',?,'live',?,0.02,?,75)").run('kc'+i,U.a.id,'2026-01-01T00:00:00Z',`2026-0${1+Math.floor(i/2)}-1${i%2}`,i<8?'hit':'miss',`2026-0${1+Math.floor(i/2)}-1${i%2}`);
   assert.equal((await call('c','POST','clinic',{text:'יש לי 50,000 ₪ בקרן אחת, זה בסדר?'})).j.error.code,'amount','no amounts');
-  let r=await call('c','POST','clinic',{text:'האם התיק שלי מפוזר מספיק? רוב הכסף בקרן מחקה אחת.',mix:[['מניות',40],['קרנות',55],['מזומן',5],['x'.repeat(50),1],['bad',0]]}); assert.equal(r.s,200); const id=r.j.case.id;
+  let r=await call('c','POST','clinic',{text:'האם התיק שלי מפוזר מספיק? רוב הכסף בקרן מחקה אחת.',mix:[['מניות',40],['קרנות',55],['מזומן',5],['x'.repeat(50),1],['bad',0]]}); assert.equal(r.s,200); const id=r.j.case.id; assert.equal(r.j.case.dna,null,'no DNA unless the asker chose it');
   assert.deepEqual(r.j.case.mix.map(x=>x[1]),[40,55,5,1],'whole percents, nothing at 0'); assert.equal(r.j.case.mix[3][0].length,30,'a label is short');
   assert.equal((await call('c','POST','clinic',{text:'עוד שאלה אחת על התיק שלי'})).s,429,'once a week');
   let j=(await call('b','GET','clinic')).j; assert.equal(j.cases.length,1); assert.equal(j.canAnswer,false); assert.equal(j.cases[0].mine,false); assert.ok(!/Carl/.test(JSON.stringify(j))&&!JSON.stringify(j).includes(U.c.id),'the asker is not named');
@@ -300,4 +300,98 @@ test('the owner of 21.12: the anonymous portfolio clinic, a question with no nam
   assert.equal((await call('c','POST','report',{target:'u:Carl',reason:'abuse'})).s,400,'not oneself'); assert.equal((await call('b','POST','report',{target:'u:Nobody'})).s,404);
   assert.equal((await call('b','DELETE','clinic?id='+id)).s,404,'only the asker removes it'); assert.equal((await call('c','DELETE','clinic?id='+id)).j.ok,true); assert.equal((await call('a','GET','clinic')).j.cases.length,0);
 
+}));
+
+test('22.12 a vacation: quiet from its first day to its last, and a notice waits for the morning after it',async()=>{
+  const {pulsePrefs,inQuiet}=await import('../server/pulse.js'), V={from:'2026-12-24',to:'2026-12-27'};
+  const pr=pulsePrefs({pulse:{quiet:{on:false},vac:V}}); assert.deepEqual(pr.vac,V);
+  assert.equal(inQuiet(pr,new Date('2026-12-23T21:59:00Z')),false,'the evening before, in Israel');
+  assert.equal(inQuiet(pr,new Date('2026-12-23T22:00:00Z')),true,'midnight in Israel: the first day, also with the quiet hours off');
+  assert.equal(inQuiet(pr,new Date('2026-12-27T21:59:00Z')),true,'the last minute of the last day');
+  assert.equal(inQuiet(pr,new Date('2026-12-27T22:00:00Z')),false,'the day after');
+  assert.equal(pulsePrefs({pulse:{vac:{from:'2026-12-27',to:'2026-12-24'}}}).vac,null,'an end before the start is no vacation');
+  assert.equal(pulsePrefs({pulse:{vac:null}}).vac,null); assert.equal(pulsePrefs({}).vac,null);
+  const pq=pulsePrefs({pulse:{vac:V}});   // with the default quiet hours, 00:00 to 09:00
+  assert.equal(afterQuiet(pq,new Date('2026-12-25T10:00:00Z')).toISOString(),'2026-12-28T07:00:00.000Z','a notice of the vacation comes at 9:00 on the morning after it');
+});
+
+test('22.12 the live voice room: opened by the room\'s manager, for its members only; the connection messages pass between two in the room and never between two who blocked each other; the manager ends it for all, and nothing of it is kept', ()=>site(async({store,call,join})=>{
+  for(const [w,h] of [['owner','Boss'],['a','Anna'],['b','Beni'],['c','Carl']])await join(w,h);
+  const room=(await call('a','POST','room',{name:'חדר חברים',priv:true,day:0,time:'21:00',kind:'chart'})).j.room, id=room.id; assert.deepEqual([room.kind,room.voice],['chart',null]);
+  for(const [w,h] of [['b','Beni'],['c','Carl']]){await call('a','POST','room/invite',{id,h}); await call(w,'POST','room/join',{id})}
+  const poll=(w,L,v)=>call(w,'GET',`live/poll?id=${id}&sid=${L.me.sid}&v=${v}`);
+  assert.equal((await call('b','POST','live/start',{id})).s,403,'only the room\'s manager opens a meeting'); assert.equal((await call('a','POST','live/join',{id})).j.error.code,'ended','no meeting yet');
+  await call('a','POST','live/start',{id,topic:'דוח רבעוני',sym:'NVDA',name:'NVIDIA'}); assert.equal((await call('a','POST','live/start',{id})).s,409);
+  const v=(await call('b','GET','room?id='+id)).j.room.voice; assert.deepEqual([v.kind,v.topic,v.host,v.n],['chart','דוח רבעוני','Anna',0],'the room\'s own kind, the topic and the manager, seen from the room');
+  assert.equal((await call('owner','POST','live/join',{id})).s,404,'not a member of the room: not in its meeting');
+  const A=(await call('a','POST','live/join',{id})).j.live, B=(await call('b','POST','live/join',{id})).j.live, C=(await call('c','POST','live/join',{id})).j.live;
+  assert.deepEqual([A.me.host,B.me.host,B.sym,B.people.length,C.people.every(x=>x.muted)],[true,false,'NVDA',2,true],'everyone comes in muted');
+  const wait=poll('b',B,C.v); await call('a','POST','live/signal',{id,sid:A.me.sid,to:'Beni',data:[{sdp:{type:'offer',sdp:'x'}}]});
+  assert.deepEqual((await wait).j.sig,[{from:'Anna',d:{sdp:{type:'offer',sdp:'x'}}}],'the waiting request is answered when a message comes');
+  await call('b','POST','live/set',{id,sid:B.me.sid,muted:false,hand:true}); assert.deepEqual((await poll('a',A,0)).j.live.people.find(x=>x.h==='Beni'),{h:'Beni',k:'',muted:false,hand:true,host:false});
+  assert.equal((await call('b','POST','live/view',{id,kind:'learn'})).s,403,'the view is the manager\'s'); await call('a','POST','live/view',{id,kind:'learn'});
+  await call('c','POST','live/ask',{id,sid:C.me.sid,text:'מה ההבדל בין רווח תפעולי לרווח נקי?'}); assert.equal((await poll('a',A,0)).j.live.qs[0].by,'Carl');
+  // the chat and the vote: in memory only, the vote is the manager's, one answer each and it can be changed until it closes
+  await call('b','POST','live/chat',{id,sid:B.me.sid,text:'שלום לכולם'}); assert.equal((await call('b','POST','live/chat',{id,sid:B.me.sid,text:'שוב'})).s,429,'not a flood'); await call('c','POST','live/chat',{id,sid:C.me.sid,text:'היי'});
+  assert.deepEqual((await poll('a',A,0)).j.live.chat.map(x=>[x.by,x.text,x.mine]),[['Beni','שלום לכולם',false],['Carl','היי',false]]);
+  assert.equal((await call('b','POST','live/vote',{id,q:'נמשיך גם בשבוע הבא?'})).s,403,'a vote is opened by the manager'); assert.equal((await call('b','POST','live/ballot',{id,sid:B.me.sid,a:'yes'})).s,409,'no vote yet');
+  await call('a','POST','live/vote',{id,q:'נמשיך גם בשבוע הבא?'}); await call('b','POST','live/ballot',{id,sid:B.me.sid,a:'yes'}); await call('c','POST','live/ballot',{id,sid:C.me.sid,a:'yes'}); await call('b','POST','live/ballot',{id,sid:B.me.sid,a:'no'});
+  {const V=(await poll('b',B,0)).j.live.vote; assert.deepEqual([V.q,V.yes,V.no,V.mine,V.left>170e3],['נמשיך גם בשבוע הבא?',1,1,'no',true],'one answer each, and it can be changed')}
+  await call('a','POST','live/vote',{id,close:true}); assert.equal((await call('c','POST','live/ballot',{id,sid:C.me.sid,a:'no'})).s,409,'closed: the result stays as it was'); assert.deepEqual((v2=>[v2.yes,v2.no,v2.left])((await poll('a',A,0)).j.live.vote),[1,1,0]);
+  await call('c','POST','block',{h:'Beni'}); assert.equal((await call('b','POST','live/signal',{id,sid:B.me.sid,to:'Carl',data:[{c:1}]})).j.ok,false,'no connection between two who blocked');
+  assert.deepEqual([(await poll('b',B,0)).j.live.chat.length,(await poll('c',C,0)).j.live.chat.map(x=>x.by).join()],[1,'Carl'],'nor each other\'s chat lines');
+  let L=(await poll('b',B,0)).j.live; assert.deepEqual([L.kind,L.sym,L.people.find(x=>x.h==='Carl').blocked,L.qs.length],['learn','NVDA',true,0],'and neither sees the other\'s question');
+  const B2=(await call('b','POST','live/join',{id})).j.live; assert.equal((await poll('b',B,0)).j.error.code,'replaced','a second tab takes the place of the first'); assert.equal((await poll('b',B2,0)).s,200);
+  assert.equal((await call('b','POST','live/end',{id})).s,403); assert.equal((await call('a','POST','live/end',{id})).s,200); assert.equal((await poll('b',B2,0)).j.error.code,'ended');
+  assert.equal((await call('b','GET','room?id='+id)).j.room.voice,null); assert.equal(store.db.prepare('select count(*) n from cm_live').get().n,0,'nothing of the meeting is kept');
+  await call('a','POST','live/start',{id,kind:'talk',topic:'x'}); const A3=(await call('a','POST','live/join',{id})).j.live; await call('a','POST','live/leave',{id,sid:A3.me.sid});
+  assert.equal((await call('b','GET','room?id='+id)).j.room.voice,null,'the last one out closes the meeting: no LIVE room with nobody in it');
+}));
+
+test('22.12 a thesis whose result came a week ago with nothing learned written gets one reminder, once',()=>site(async({store,call,join})=>{
+  const now=new Date(), day=n=>new Date(+now-n*864e5).toISOString().slice(0,10), ids={};
+  for(const [w,h,d] of [['a','Anna',8],['b','Beni',1],['c','Carl',40],['d','Dora',8]]){await join(w,h);
+    ids[w]=(await call(w,'POST','post',{kind:'thesis',title:'מובילה בתשתיות ל-AI',sym:'NVDA',sent:'bull',hz:30,holds:false,conf:70})).j.post.id;
+    store.db.prepare("update cm_posts set t_state='miss', t_ret=-0.1, t_ex=-0.04, t_day=?, due=? where id=?").run(day(d),day(d),ids[w])}
+  assert.equal((await call('d','POST','close',{id:ids.d,learned:'הדוח הרבעוני היה המפתח'})).s,200);
+  const go=()=>communityTask(store,{now,bars:async()=>[],pause:0}), learn=()=>store.db.prepare("select post from cm_notes where kind='learn' order by id").all().map(r=>r.post);
+  await go(); assert.deepEqual(learn(),[ids.a],'only the one a week old and still open: not yesterday\'s, not a 40 days old one, not one already closed');
+  await go(); assert.deepEqual(learn(),[ids.a],'never a second reminder');
+  const n=(await call('a','GET','notes')).j.notes.find(x=>x.kind==='learn'); assert.deepEqual([n.post,n.state,n.learned],[ids.a,'miss',false],'the page gets the thesis, its result and that nothing was written');
+  // the quiet settings' switch for closing notices stops it
+  await call('b','PUT','prefs',{closing:false}); store.db.prepare('update cm_posts set t_day=?, due=? where id=?').run(day(9),day(9),ids.b);
+  await go(); assert.deepEqual(learn(),[ids.a],'off with the closing notices');
+}));
+
+test('22.12 the month\'s calibration challenge: five decided forecasts of the month and more, told once on the first; one\'s own profile shows the month',()=>site(async({store,U,call,join})=>{
+  const {monthCal}=await import('../server/community.js'); await join('a','Anna'); await join('b','Beni');
+  const g=(u,i,d,conf,st)=>store.db.prepare("insert into cm_guess(id,uid,sym,gday,side,conf,px,at,state) values(?,?,?,?,?,?,?,?,?)").run('gt'+u.id+i,u.id,'NVDA',d,'up',conf,100,d+'T10:00:00Z',st);
+  ['hit','hit','miss','miss','miss'].forEach((st,i)=>g(U.a,i,'2026-11-'+String(10+i).padStart(2,'0'),80,st)); g(U.a,9,'2026-10-30',80,'hit'); g(U.a,8,'2026-11-20',80,'open');
+  ['hit','miss','miss','miss'].forEach((st,i)=>g(U.b,i,'2026-11-'+String(10+i).padStart(2,'0'),90,st));
+  const c=monthCal(store.db,U.a.id,'2026-11'); assert.deepEqual([c.n,c.conf,c.hit,c.score,c.over],[5,80,40,20,true],'November only, and only what was decided');
+  assert.equal(monthCal(store.db,U.b.id,'2026-11').score,null,'four are not enough');
+  await communityTask(store,{now:new Date('2026-12-01T03:00:00Z'),bars:async()=>[],pause:0});
+  const N=store.db.prepare("select uid, n, m from cm_notes where kind='cal'").all(); assert.deepEqual(N.map(x=>[x.uid,x.n,x.m]),[[U.a.id,80,40]],'one notice, to who had five: the confidence said and the part that was right');
+  await communityTask(store,{now:new Date('2026-12-02T03:00:00Z'),bars:async()=>[],pause:0}); assert.equal(store.db.prepare("select count(*) n from cm_notes where kind='cal'").get().n,1,'only on the first');
+  const mine=(await call('a','GET','user?h=Anna')).j.user, seen=(await call('b','GET','user?h=Anna')).j.user;
+  assert.equal(mine.month.need,5); assert.equal(typeof mine.month.n,'number'); assert.equal(seen.month,undefined,'nobody else sees one\'s month');
+}));
+
+test('a guess on an index while the live source refuses: the stored close, only while its market is closed', ()=>{
+  const Q={bench:{SPX:{px:7349.16,prev:7301.33,date:'2026-12-21',prevDate:'2026-12-18',at:Date.parse('2026-12-21T21:00:00Z')},TA125:{px:4108,prev:4127,date:'2026-12-22',prevDate:'2026-12-21',at:Date.parse('2026-12-22T12:00:00Z')}}};
+  const at=z=>Date.parse(z);
+  assert.deepEqual(heldClose(Q,'IDX:SPX',at('2026-12-22T12:11:00Z')),{px:7349.16,ccy:'USD',day:'2026-12-21',prev:7301.33,prevDay:'2026-12-18',at:'2026-12-21T21:00:00.000Z',name:''},'14:11 in Israel, New York closed: Monday\'s close');
+  assert.equal(heldClose(Q,'IDX:SPX',at('2026-12-22T15:00:00Z')),null,'New York trades: a stored reading is not the price of now');
+  assert.equal(heldClose(Q,'IDX:SPX',at('2026-12-22T22:00:00Z')),null,'after Tuesday\'s close the stored close is still Monday\'s: too old');
+  assert.equal(heldClose(Q,'IDX:TA125',at('2026-12-22T12:11:00Z')),null,'Tel Aviv trades at 14:11');
+  assert.equal(heldClose(Q,'NVDA',at('2026-12-22T12:11:00Z')),null,'a share has its own second source');
+  assert.equal(heldClose({},'IDX:SPX',at('2026-12-22T12:11:00Z')),null,'nothing stored');
+});
+
+test('22.12 the avatars: each member\'s picture comes from their own settings, and only one of the thirty ids counts', ()=>site(async({store,U,call,join})=>{
+  await join('a','Anna_a'); await join('b','Beni_b'); await join('c','Carl_c');
+  const set=(u,avatar)=>store.setDoc(pathsOf(u).settings,{...store.getDoc(pathsOf(u).settings).data,avatar});
+  set(U.a,'avatar_f_07'); set(U.b,'avatar_m_16'); set(U.d,'avatar_m_02');   // b: not one of the thirty; d: not in the community
+  assert.deepEqual((await call('c','GET','me')).j.avs,{Anna_a:'avatar_f_07'});
+  set(U.b,'avatar_m_15'); set(U.a,'<svg onload=alert(1)>'); assert.deepEqual((await call('a','GET','me')).j.avs,{Beni_b:'avatar_m_15'},'a change shows at the next read; markup is never an id');
 }));

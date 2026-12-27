@@ -43,12 +43,18 @@ export async function nightlyTask(store,{log,maxSeries=160,pull=true}={}){
   // together" and "shakes the portfolio" need a series for every one of them
   const held=((docs['portfolio/main']||{}).positions||[]).map(x=>x.sym);
   for(const p of store.pathsUnder('data/users'))if(/\/portfolio$/.test(p))for(const x of ((store.getDoc(p).data||{}).positions||[]))if(x&&x.sym)held.push(x.sym);
-  const keys=new Set(held.filter(s=>/^[A-Z][A-Z.\-]{0,5}$/.test(s)||isIlFund(s)||PROXY[s]||/^TLV:[A-Z0-9]{1,7}$/.test(s))), heldN=keys.size;
-  for(const w of store.listDocs('watch'))for(const k of ['syms','marks','held','seen'])for(const s of ((w.data||{})[k]||[]))if(/^[A-Z][A-Z.\-]{0,5}$|^TLV:[A-Z0-9]{1,7}$/.test(s))keys.add(s);
+  // 23.12 (the three systems' plan, phase 2): a Tel Aviv security held by its bare number had no closes at all. The free
+  // source does not know numbers, so it is asked only when the map says how the source calls it
   const map=((docs['settings/main']||{}).symMap)||{};
-  let ok=0, yahooOff=false, stooqOff=false; const fails=[], until=Date.now()+12*60e3; Y429=0;
+  const keys=new Set(held.filter(s=>/^[A-Z][A-Z.\-]{0,5}$/.test(s)||isIlFund(s)||PROXY[s]||/^TLV:[A-Z0-9]{1,7}$/.test(s)||(/^\d{5,9}$/.test(s)&&map[s]))), heldN=keys.size;
+  for(const w of store.listDocs('watch'))for(const k of ['syms','marks','held','seen'])for(const s of ((w.data||{})[k]||[]))if(/^[A-Z][A-Z.\-]{0,5}$|^TLV:[A-Z0-9]{1,7}$/.test(s))keys.add(s);
+  let ok=0, yahooOff=false, stooqOff=false, stooqBad=0; const fails=[], until=Date.now()+12*60e3; Y429=0;
   const usShare=k=>/^[A-Z]{1,5}([.\-][A-Z])?$/.test(k)&&!PROXY[k];
-  for(const key of [...keys].slice(0,Math.max(maxSeries,heldN))){   // 18.12 (the court, T-09): the cap cuts the watch lists only
+  // 22.12 (round 2, U-17, ARC2-03): the held first, each night from the oldest series (missing first): the time limit cut the
+  // same ones every night; then the watch lists, in their order
+  const age=k=>{const o=store.getDoc('quotes/c_'+k.replace(':','_')); return o.exists&&o.data&&o.data.updatedAt?Date.parse(o.data.updatedAt)||0:0};
+  const order=[...[...keys].slice(0,heldN).sort((a,b)=>age(a)-age(b)),...[...keys].slice(heldN)];
+  for(const key of order.slice(0,Math.max(maxSeries,heldN))){   // 18.12 (the court, T-09): the cap cuts the watch lists only
     if(Date.now()>until){fails.push('stopped after 12 minutes');break}
     const t=PROXY[key]?PROXY[key].index:key.startsWith('TLV:')?(map[key]||key.slice(4)+'.TA'):tickerFor(key,null,map);
     const old=store.getDoc('quotes/c_'+key.replace(':','_')), oldW=old.exists&&old.data&&old.data.w&&old.data.wAt&&now-Date.parse(old.data.wAt)<7*864e5?old.data.w:null;
@@ -59,7 +65,7 @@ export async function nightlyTask(store,{log,maxSeries=160,pull=true}={}){
       if(isIlFund(key)){d=await mayaFundSeries(key,{pageSize:300}); src='מאיה (הבורסה)'; if(!d.d.length)throw new Error('Maya: no prices')}
       // 5.11: a US share from Stooq first (the year by day with its volumes and five years by week, in one request); Yahoo
       // only when Stooq has nothing
-      else if(usShare(key)&&!stooqOff&&await (async()=>{try{const h=await stooqHist(t,{now}); d={d:h.d,c:h.c,...(h.v?{v:h.v}:{})}; w=h.w&&h.w.d.length>=3?h.w:null; src='Stooq'; return true}catch(e){if(/daily limit/.test(e.message))stooqOff=true; return false}})()){}
+      else if(usShare(key)&&!stooqOff&&await (async()=>{try{const h=await stooqHist(t,{now}); d={d:h.d,c:h.c,...(h.v?{v:h.v}:{})}; w=h.w&&h.w.d.length>=3?h.w:null; src='Stooq'; return true}catch(e){if(/daily limit/.test(e.message)||(/timeout|abort|HTTP|fetch failed/i.test((e.name||'')+' '+(e.message||''))&&++stooqBad>=2)){if(!stooqOff)fails.push('Stooq: '+(e.message||e)+', the rest from Yahoo'); stooqOff=true} return false}})()){}   // 22.12 (U-17): a Stooq that does not answer cost 12 seconds a security
       else{try{if(yahooOff)throw Object.assign(new Error('Yahoo rate-limited this run'),{rate:true}); d=await series(t,'1y','1d'); if(oldW)w=oldW; else try{w=await series(t,'5y','1wk')}catch(e){if(e.rate)Y429++}}
         catch(e){if(Y429>=3&&!yahooOff){yahooOff=true; fails.push('Yahoo: rate-limited, the rest from Stooq')} if(!/^[A-Z][A-Z.\-]{0,5}$/.test(key))throw e; d=await stooqSeries(t); src='Stooq'; if(oldW)w=oldW}}
       const doc={...(old.exists?old.data:{}),key,d:d.d,c:d.c,...(d.v?{v:d.v}:{}),updatedAt:now.toISOString(),source:src}; if(w&&w.d.length>=3){doc.w=w; if(w!==oldW)doc.wAt=now.toISOString()}
@@ -123,6 +129,27 @@ export async function closesFor(key,map={}){
 }
 // 1.11 (6): Yahoo rate-limits a busy address (HTTP 429): one wait of 45 seconds and one more try, then the error carries
 // the flag so the run can stop asking Yahoo for a while instead of failing every security in turn
+// 22.12 (the owner: "כן, להתחיל"): the trained news model had closes only for the securities people hold, so half of the
+// readings that named a share with a side could not be measured (650 of 1,294 share-days, 367 shares). A year of closes for
+// every share a reading named so, the most named first, each again once a week (a label needs the closes of the weeks
+// after the news, not today's). A US share from Nasdaq's year of days: the first run asked Yahoo, was refused after twenty
+// and Yahoo was paused for the live prices too; Stooq's daily quota stays the holdings'. Tel Aviv from Yahoo. A refusal
+// or three failures in a row end the run. A symbol the source does not know is marked missing and asked again after a week
+export async function newsClosesTask(store,{log=()=>{},now=new Date(),max=120,get=(t,key)=>key.startsWith('TLV:')?series(t,'1y','1d'):nasdaqHist(t,{now}),wait=600}={}){
+  const N=new Map(); for(const r of store.listDocs('research/newsarc'))for(const it of ((r.data||{}).items||[])){if(!it||it.rules)continue;
+    for(const z of (it.aff||[]))if(z&&z.how==='direct'&&(z.dir==='pos'||z.dir==='neg')&&/^[A-Z]{1,5}([.\-][A-Z])?$|^TLV:[A-Z0-9]{1,7}$/.test(z.sym||''))N.set(z.sym,(N.get(z.sym)||0)+1)}
+  const map=((store.getDoc('settings/main').data||{}).symMap)||{}, p=k=>'quotes/c_'+k.replace(':','_'), old=k=>{const o=store.getDoc(p(k)); return o.exists&&o.data?o.data:null};
+  const due=[...N.keys()].filter(k=>{const o=old(k); return !(o&&now-Date.parse(o.updatedAt||0)<6*864e5)}).sort((a,b)=>N.get(b)-N.get(a)), fails=[]; let ok=0, gone=0, bad=0;
+  for(const key of due.slice(0,max)){const o=old(key);
+    try{const d=await get(key.startsWith('TLV:')?(map[key]||key.slice(4)+'.TA'):tickerFor(key,null,map),key); if(!d||!d.d||d.d.length<12)throw new Error('no result');
+      store.setDoc(p(key),{...(o&&!o.missing?o:{}),key,d:d.d,c:d.c,...(d.v?{v:d.v}:{}),updatedAt:now.toISOString(),source:key.startsWith('TLV:')?'Yahoo Finance':'Nasdaq'},{silent:true}); ok++; bad=0}
+    catch(e){const why=String(e&&e.message||e).slice(0,120); if(e&&(e.rate||e.paused)){fails.push('stopped: '+why); break}
+      if(/HTTP 404|no result|no rows/.test(why)){bad=0; if(!(o&&o.d)){store.setDoc(p(key),{key,missing:true,why,updatedAt:now.toISOString()},{silent:true}); gone++}}
+      else{fails.push(key+': '+why); if(++bad>=3){fails.push('stopped after three failures in a row'); break}}}
+    if(wait)await new Promise(r=>setTimeout(r,wait))}
+  log(`news closes: ${ok} of ${Math.min(due.length,max)} fetched (${due.length} due of ${N.size} shares the readings named${gone?', '+gone+' unknown to the source':''})${fails.length?'; failed: '+fails.slice(0,4).join(' | '):''}`);
+  return {ok,due:due.length,named:N.size,gone};
+}
 let Y429=0;
 async function series(t,range,interval){
   let r=await fetchFor(20000)(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(t)}?range=${range}&interval=${interval}&includePrePost=false`,{headers:{'user-agent':UA}});

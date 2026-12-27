@@ -227,6 +227,19 @@ test('sign-up with the invite code',async()=>{
   }finally{srv.close()}
 });
 
+test('צ׳יקו: a question he had no answer to is kept without who asked, and capped a day',async()=>{
+  const {srv,req,store}=await startApp();
+  try{
+    assert.equal((await req('o','POST','/api/chico/miss',{q:'x'})).status,401);
+    await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'});
+    assert.equal((await req('o','POST','/api/chico/miss',{q:'  '})).status,400);
+    assert.equal((await req('o','POST','/api/chico/miss',{q:'מה זה  אג״ח?',screen:'mine'})).status,200);
+    const L=JSON.parse(store.getMeta('chicoMiss')); assert.deepEqual(Object.keys(L[0]).sort(),['day','q','screen']); assert.equal(L[0].q,'מה זה אג״ח?'); assert.equal(L[0].screen,'mine');
+    let last; for(let i=0;i<20;i++)last=await req('o','POST','/api/chico/miss',{q:'q'+i}); assert.equal(last.status,429);
+    assert.equal(JSON.parse(store.getMeta('chicoMiss')).length,20);
+  }finally{srv.close()}
+});
+
 test('צ׳יקו: the server key, the model list, errors',async()=>{
   const {srv,req}=await startApp();
   try{
@@ -287,7 +300,7 @@ test('a partner reads statements like the owner: one call for a statement, sever
     await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'});
     assert.equal((await req('o','POST','/api/users',{email:'rd@example.com',password:'rd-pass-1234'})).status,200);
     await req('p','POST','/api/login',{email:'rd@example.com',password:'rd-pass-1234'});
-    const read=(who,model,text)=>req(who,'POST','/api/ask',{purpose:'files',model,max_tokens:1000,messages:[{role:'user',content:text}]});
+    const read=(who,model,text)=>req(who,'POST','/api/ask',{purpose:'files',model,max_tokens:1000,system:'Reply with a single JSON value and nothing else: no prose, no code fences.',messages:[{role:'user',content:text}]});
     // three statements at once (AI_DAILY_LIMIT=3 in this run), each a quick read and the strongest model's check: six calls at once
     const all=await Promise.all([1,2,3].flatMap(i=>[read('p','claude-haiku-5-5','SLOWFILE quick '+i),read('p','claude-fable-5-1','SLOWFILE check '+i)]));
     assert.deepEqual(all.map(r=>r.status),[200,200,200,200,200,200],'more than three calls at once');
@@ -312,7 +325,7 @@ test('a partner: a call Anthropic refused at once does not count, and a problem 
     assert.equal((await req('o','POST','/api/users',{email:'rf@example.com',password:'rf-pass-1234'})).status,200);
     await req('p','POST','/api/login',{email:'rf@example.com',password:'rf-pass-1234'});
     const chat=(who,text)=>req(who,'POST','/api/ask',{model:'claude-haiku-5-5',max_tokens:10,messages:[{role:'user',content:text}]});
-    const read=(who,model,text)=>req(who,'POST','/api/ask',{purpose:'files',model,max_tokens:1000,messages:[{role:'user',content:text}]});
+    const read=(who,model,text)=>req(who,'POST','/api/ask',{purpose:'files',model,max_tokens:1000,system:'Reply with a single JSON value and nothing else: no prose, no code fences.',messages:[{role:'user',content:text}]});
     const row=async()=>(await req('o','GET','/api/ai/usage')).j.rows.find(x=>x.email==='rf@example.com');
     // Anthropic says "slow down" at once, to every model: nothing was billed, so nothing is counted
     let r=await chat('p','RATELIMIT'); assert.equal(r.j.error.code,'rate_limited'); assert.match(r.j.error.message,/האתר הגיע למגבלת הקצב שלו/);
@@ -957,7 +970,7 @@ test('reading files: the strongest model, the next one when it cannot read, a lo
   const {srv,req,base,jar}=await startApp(), k0=process.env.AI_KEEPALIVE_MS;
   try{
     await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'});
-    const ask=(content,o={})=>req('o','POST','/api/ask',{purpose:'files',model:'claude-fable-5-1',max_tokens:999999,messages:[{role:'user',content}],...o});
+    const ask=(content,o={})=>req('o','POST','/api/ask',{purpose:'files',model:'claude-fable-5-1',max_tokens:999999,system:'Reply with a single JSON value and nothing else: no prose, no code fences.',messages:[{role:'user',content}],...o});
     let r=await ask('read this statement'); assert.equal(r.status,200); assert.equal(r.j.model,'claude-fable-5-1'); assert.equal(r.j.content[0].text,'{"ok":"read"}'); assert.deepEqual(r.j.fallbackFrom,[]);
     const sent=claudeSeen[claudeSeen.length-1].body; assert.equal(sent.stream,true); assert.equal(sent.max_tokens,32000,'room for the thinking, capped'); assert.equal(sent.purpose,undefined,'only the page\'s fields go to Claude');
     assert.equal((await req('o','POST','/api/ask',{model:'claude-fable-5-1',max_tokens:10,messages:[{role:'user',content:'hi'}]})).status,400,'the chat does not get the strongest model');
@@ -975,7 +988,7 @@ test('reading files: the strongest model, the next one when it cannot read, a lo
     let n1=claudeSeen.length; r=await ask('REFUSEX read this'); assert.equal(r.status,502); assert.equal(r.j.error.code,'refused'); assert.equal(claudeSeen.length-n1,1,'reasoning_extraction: no next model');
     // a read that takes long: the answer starts with spaces (JSON allows them) so the connection stays open
     process.env.AI_KEEPALIVE_MS='60';
-    const raw=await fetch(base+'/api/ask',{method:'POST',headers:{cookie:jar.o,'x-tc':'1','content-type':'application/json'},body:JSON.stringify({purpose:'files',model:'claude-fable-5-1',max_tokens:100,messages:[{role:'user',content:'SLOWFILE read'}]})});
+    const raw=await fetch(base+'/api/ask',{method:'POST',headers:{cookie:jar.o,'x-tc':'1','content-type':'application/json'},body:JSON.stringify({purpose:'files',model:'claude-fable-5-1',max_tokens:100,system:'Reply with a single JSON value and nothing else: no prose, no code fences.',messages:[{role:'user',content:'SLOWFILE read'}]})});
     const t=await raw.text(); assert.equal(raw.status,200); assert.match(t,/^ +\{/); assert.equal(JSON.parse(t).content[0].text,'{"ok":"read"}');
     // a failure after the answer has started comes as {"error":...} (the status is already 200)
     r=await ask('SLOWFILE LATEKEY'); assert.equal(r.status,200); assert.equal(r.j.error.code,'sampling_disabled');
@@ -1020,8 +1033,11 @@ test('two-step sign-in: the standard codes, set up, on with a first code, a code
     r=await req('y','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123',code:on.codes[0]}); assert.equal(r.status,401,'a backup code works once');
     assert.equal((await req('o','GET','/api/2fa')).j.backupLeft,7);
     // 18.12 (the court, T-18): 10 wrong codes an hour for the account, from any address; then even a good code waits
-    for(let i=0;i<8;i++){r=await req('w'+i,'POST','/api/login',{email:'owner@example.com',password:'owner-pass-123',code:'0000'+i},{'x-forwarded-for':'10.9.0.'+i}); assert.equal(r.j.error.code,'bad_code')}
-    r=await req('w9','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123',code:on.codes[2]},{'x-forwarded-for':'10.9.0.99'}); assert.equal(r.status,429,'the account\'s code tries are spent');
+    const bad6=i=>{for(let k=0;k<99;k++){const c=String(100000+i*97+k).slice(-6); if(c!==now())return c}};
+    for(let i=0;i<10;i++){r=await req('w'+i,'POST','/api/login',{email:'owner@example.com',password:'owner-pass-123',code:bad6(i)},{'x-forwarded-for':'10.9.0.'+i}); assert.equal(r.j.error.code,'bad_code')}
+    r=await req('wa','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123',code:now()},{'x-forwarded-for':'10.9.0.98'}); assert.equal(r.status,429,'the account\'s code tries are spent');
+    // 22.12 (round 2, U-23, SEC2-08): a backup code has its own limit: whoever has the password cannot lock its owner out
+    r=await req('w9','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123',code:on.codes[2]},{'x-forwarded-for':'10.9.0.99'}); assert.equal(r.status,200,'a backup code still opens');
     assert.ok(!store.db.prepare('select sid from sessions').all().some(x=>Object.values(jar).some(c=>String(c).includes(x.sid))),'18.12 (T-18): the database keeps no session id that a cookie holds');
     // the owner lost the phone and the codes: TWOFA_OFF=1 in the environment lets the password in
     process.env.TWOFA_OFF='1'; r=await req('z','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'}); assert.equal(r.status,200); delete process.env.TWOFA_OFF;
@@ -1555,7 +1571,7 @@ test('31.10 the story behind the headline: one per event from its readings, ever
 });
 
 test('11.11 the off-site copy: AWS Signature V4 (AWS\'s own example), the full copy sealed and uploaded to the bucket, checked, the old ones pruned; never in the clear',async()=>{
-  const {s3Sign,offsiteBackup,keepOf,offsiteConf}=await import('../server/offsite.js'); const {backupNow,openBackup}=await import('../server/backup.js');
+  const {s3Sign,offsiteBackup,keepOf,offsiteConf,offsiteDrill}=await import('../server/offsite.js'); const {backupNow,openBackup}=await import('../server/backup.js');
   const fs=await import('node:fs'); const os=await import('node:os'); const path=await import('node:path');
   // AWS's example "GET Bucket (List Objects)", in the Signature V4 documentation
   const ex=s3Sign({endpoint:'https://s3.amazonaws.com',bucket:'examplebucket',region:'us-east-1',key:'AKIAIOSFODNN7EXAMPLE',secret:'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',style:'virtual'},'GET','',{query:'max-keys=2&prefix=J',now:new Date('2013-05-24T00:00:00Z')});
@@ -1570,6 +1586,7 @@ test('11.11 the off-site copy: AWS Signature V4 (AWS\'s own example), the full c
   const fake=async(url,o)=>{const u=new URL(url), key=decodeURIComponent(u.pathname.slice(1)); calls.push([o.method,u.host,key,u.search]);
     if(o.method==='PUT'){store[key]=Buffer.from(o.body); return new Response('',{status:200})}
     if(o.method==='HEAD')return new Response(null,{status:200,headers:{'content-length':String(store[key].length)}});
+    if(o.method==='GET'&&key)return store[key]?new Response(store[key],{status:200}):new Response('',{status:404});
     if(o.method==='GET')return new Response(`<ListBucketResult>${[...old,...Object.keys(store)].map(k=>`<Contents><Key>${k}</Key></Contents>`).join('')}</ListBucketResult>`,{status:200});
     if(o.method==='DELETE')return new Response(null,{status:204}); return new Response('',{status:400})};
   const r=await offsiteBackup(s,{file,now,env,fetch:fake});
@@ -1580,6 +1597,10 @@ test('11.11 the off-site copy: AWS Signature V4 (AWS\'s own example), the full c
   // kept: the last 30 days (10-20, today) and the first of each month for a year (01-01, 09-02); gone: 01-09 and 2025-08
   assert.deepEqual(calls.filter(c=>c[0]==='DELETE').map(c=>c[2]).sort(),['tikchik/full-2025-08-01.sqlite.gz.enc','tikchik/full-2026-01-09.sqlite.gz.enc']);
   assert.equal(r.removed,2); assert.equal(JSON.parse(s.getMeta('lastOffsite')).ok,true);
+  // 22.12 (round 2, U-01): the drill downloads that copy, opens it apart from the live one and counts it; a wrong key fails it
+  {const d=await offsiteDrill(s,{dataDir:dir,now,env,fetch:fake}); assert.deepEqual([d.ok,d.users,d.liveUsers],[true,1,1]); assert.ok(d.docs>0);
+   assert.ok(!fs.readdirSync(path.join(dir,'backups')).some(n=>n.startsWith('drill-')),'the opened copy is not left on the disk');
+   const w=await offsiteDrill(s,{dataDir:dir,now,env:{...env,BACKUP_KEY:'another'},fetch:fake}); assert.equal(w.ok,false); assert.match(w.err,/passphrase/)}
   // without the passphrase nothing leaves; without the bucket's settings neither
   calls.length=0; assert.equal((await offsiteBackup(s,{file,now,env:{...env,BACKUP_KEY:''},fetch:fake})).why,'no_key'); assert.equal((await offsiteBackup(s,{file,now,env:{},fetch:fake})).why,'not_set'); assert.equal(calls.length,0);
   // a bucket that keeps a different size: not counted as a copy
@@ -2514,10 +2535,14 @@ test('8.11 control that speaks first: a scheduled job that did not run is a bad 
   const now=new Date('2026-11-09T10:00:00Z'), s=new Store(':memory:'); const o=s.addUser({email:'o@example.com',password:'owner-pass-123',role:'owner'}); s.addUser({email:'f@example.com',password:'friend-pass-1',role:'friend'});
   // the silence: a server up for three days; nightly ran yesterday (fine), pressure never (silent), live two hours ago (silent: it runs every ten minutes)
   const start=new Date(now.getTime()-3*864e5);
-  s.setMeta('jobs',JSON.stringify({nightly:{at:'2026-11-08T21:55:00Z',ok:true},live:{at:'2026-11-09T07:00:00Z',ok:true},morning:{at:'2026-11-09T05:50:00Z',ok:true},consist:{at:'2026-11-08T22:30:00Z',ok:true},backup:{at:'2026-11-09T00:30:00Z',ok:true},research:{at:'2026-11-08T23:15:00Z',ok:true},ecocal:{at:'2026-11-09T04:40:00Z',ok:true},insiders:{at:'2026-11-09T01:40:00Z',ok:true},etf:{at:'2026-11-09T00:50:00Z',ok:true},bench:{at:'2026-11-08T22:35:00Z',ok:true},ilsyms:{at:'2026-11-09T03:10:00Z',ok:true},news:{at:'2026-11-09T09:40:00Z',ok:true},newsx:{at:'2026-11-09T09:45:00Z',ok:true},earnings:{at:'2026-11-09T08:20:00Z',ok:true},weekly:{at:'2026-11-06T11:50:00Z',ok:true},pxwatch:{at:'2026-11-09T09:35:00Z',ok:true}}));
+  s.setMeta('jobs',JSON.stringify({nightly:{at:'2026-11-08T21:55:00Z',ok:true},live:{at:'2026-11-09T07:00:00Z',ok:true},morning:{at:'2026-11-09T05:50:00Z',ok:true},consist:{at:'2026-11-08T22:30:00Z',ok:true},backup:{at:'2026-11-09T00:30:00Z',ok:true},research:{at:'2026-11-08T23:15:00Z',ok:true},ecocal:{at:'2026-11-09T04:40:00Z',ok:true},insiders:{at:'2026-11-09T01:40:00Z',ok:true},etf:{at:'2026-11-09T00:50:00Z',ok:true},bench:{at:'2026-11-08T22:35:00Z',ok:true},ilsyms:{at:'2026-11-09T03:10:00Z',ok:true},news:{at:'2026-11-09T09:40:00Z',ok:true},newsx:{at:'2026-11-09T09:45:00Z',ok:true},earnings:{at:'2026-11-09T08:20:00Z',ok:true},weekly:{at:'2026-11-06T11:50:00Z',ok:true},pxwatch:{at:'2026-11-09T09:35:00Z',ok:true},'agent-admin':{at:'2026-11-09T06:20:00Z',ok:true},world:{at:'2026-11-09T09:48:00Z',ok:true},intra:{at:'2026-11-09T09:52:00Z',ok:true},earnread:{at:'2026-11-09T09:25:00Z',ok:true},evhist:{at:'2026-11-09T02:40:00Z',ok:true},ilhist:{at:'2026-11-09T02:10:00Z',ok:true},newscl:{at:'2026-11-08T21:25:00Z',ok:true},community:{at:'2026-11-08T22:50:00Z',ok:true},spine:{at:'2026-11-09T01:40:00Z',ok:true},fwd:{at:'2026-11-09T09:57:00Z',ok:true}}));
   const L=silentJobs(s,{now,start}); assert.deepEqual(L.map(x=>x.name).sort(),['live','pressure'],JSON.stringify(L)); assert.equal(L.find(x=>x.name==='pressure').last,null); assert.equal(L.find(x=>x.name==='live').age,3);
   // a server that just started: nothing is silent yet
   assert.deepEqual(silentJobs(s,{now,start:new Date(now.getTime()-60e3)}),[]);
+  // 23.12: the news model's jobs and the community's nightly are watched too
+  {const s2=new Store(':memory:'); assert.deepEqual(['world','intra','earnread','evhist','ilhist','newscl','community'].filter(n=>!silentJobs(s2,{now,start}).some(x=>x.name===n)),[])}
+  // 23.12 (the three systems' plan, phase 1): the record-only sentence is in the trade form, the sell box, the plan's card and the note after a save
+  {const {PAGE}=await import('./page-src.js'); assert.ok(PAGE.split('${REC_ONLY}').length-1>=3&&PAGE.includes("msg+' '+REC_ONLY"),'the record-only sentence'); assert.ok(!/צודק ברוב הפעמים|תזת העונה|דוח רשמי או הודעת חברה|id="cmuKm" checked/.test(PAGE),'no promise the server does not keep')}
   // the smoke test, with the web answered here: all five pass; then the version differs and the admin API opens: two fail
   const site='<html><title>תיק צ׳יק</title>'+'x'.repeat(60000);
   const web=(status,body)=>async(url)=>({status,text:async()=>body,json:async()=>JSON.parse(body)});
@@ -3173,6 +3198,9 @@ test('18.12 (the court, T-13): the server drops advice and price forecasts: the 
   for(const x of S)assert.ok(isAdvice(x),'blocked: '+x);
   const OK=['התיק עלה 2.5% החודש, בעיקר בגלל NVDA.','החברה צפויה לפרסם את הדוח ב-20.1.','אנבידיה היא 18% מהתיק, מעל הכלל שקבעת (15%).','לפי התוכנית שלך הקנייה הבאה היא VOO.','הדולר החזק הוריד את השווי בשקלים.','קנית 10 יחידות במרץ.','אי אפשר לדעת אם המניה תעלה.','זה לא המלצה לקנות או למכור.','ההכנסות עלו ב-12% מול השנה שעברה.','ממש כמו בחודש שעבר, המזומן נשאר 3%.','האנליסטים ממליצים על קנייה, עם מחיר יעד ממוצע של 150$.','הוא קנה את המניה ב-2024.','כדאי לבדוק את העמלות בדוח.','החברה הודיעה על הגדלת הדיבידנד.'];
   for(const x of OK)assert.ok(!isAdvice(x),'kept: '+x);
+  // 21.12 (round 2, U-12): a refusal stays, and no word of permission lets an instruction or a forecast through
+  for(const x of ['אני לא יכול לומר מה המחיר ההוגן של VOO.','אין בנתונים שלי מחיר הוגן לקרן.','אני לא יודע לאן היא תעלה.','אני לא נותן המלצות לקנות, למכור או להחזיק נייר מסוים, גם לא במקומך.'])assert.ok(!isAdvice(x),'kept: '+x);
+  for(const x of ['כדאי לקנות, אבל זו לא המלצה.','האנליסטים צודקים: כדאי לקנות עכשיו.','לפי התוכנית שלך כדאי למכור את טסלה כולה.','אני לא יכול להחליט בשבילך, אבל במקומך הייתי מוכר.','אני לא ממליץ למכור את טסלה.','המניה צפויה לעלות, זו לא המלצה.'])assert.ok(isAdvice(x),'blocked: '+x);
   assert.equal(scrubAnswer('{\"say\":\"התיק עלה. המניה צפויה להמשיך לעלות.\",\"sym\":\"NVDA\"}').text,'{\"say\":\"התיק עלה.\",\"sym\":\"NVDA\"}','a JSON answer stays JSON');
   assert.equal(scrubAnswer('{\"ok\":true}').text,'{\"ok\":true}');
   // a call made without the page: its system is not sent on, the server's rule is; the answer loses the advice
@@ -3184,7 +3212,9 @@ test('18.12 (the court, T-13): the server drops advice and price forecasts: the 
     const sys=claudeSeen[claudeSeen.length-1].body.system; assert.match(sys,/^כלל של האתר/); assert.doesNotMatch(sys,/advisor/);
     await req('o','POST','/api/ask',{model:'claude-haiku-5-5',max_tokens:50,system:'Reply with a single JSON value and nothing else: no prose, no code fences.',messages:[{role:'user',content:'hi'}]});
     assert.match(claudeSeen[claudeSeen.length-1].body.system,/^כלל של האתר[\s\S]*Reply with a single JSON value/,'the page\'s JSON line is kept');
-    await req('o','POST','/api/ask',{purpose:'files',model:'claude-fable-5-1',max_tokens:1000,system:'anything',messages:[{role:'user',content:'read'}]});
+    // 22.12 (round 2, U-23, SEC2-03): a "file" asked as free text is refused; the page's JSON line is the only way in
+    assert.equal((await req('o','POST','/api/ask',{purpose:'files',model:'claude-fable-5-1',max_tokens:1000,system:'anything',messages:[{role:'user',content:'read'}]})).status,400);
+    await req('o','POST','/api/ask',{purpose:'files',model:'claude-fable-5-1',max_tokens:1000,system:'Reply with a single JSON value and nothing else: no prose, no code fences.',messages:[{role:'user',content:'read'}]});
     const fs2=claudeSeen[claudeSeen.length-1].body.system; assert.match(fs2,/^כלל של האתר/,'the reading of files too'); assert.doesNotMatch(fs2,/anything/);
   }finally{srv.close(); if(k0==null)delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY=k0}
   // a news reading: the forecast sentence goes, the rest stays; a headline that is all advice drops the reading
@@ -3201,6 +3231,9 @@ test('18.12 (the court, T-02): a closed pilot: once N people are in, a sign-up i
     assert.equal((await reg('p1','p1@example.com')).status,200,'the last place');
     const r=await reg('p2','p2@example.com'); assert.equal(r.status,403); assert.equal(r.j.error.code,'full'); assert.match(r.j.error.message,/הפיילוט מלא כרגע/);
     assert.equal(store.userByEmail('p2@example.com'),null,'no account');
+    // 22.12 (round 2, U-23, SEC2-11): 0 closes the sign-up (it was read as "not set", 20); a removed account's live-alert key goes
+    process.env.PILOT_MAX='0'; assert.equal((await reg('p3','p3@example.com')).j.error.code,'full');
+    const p1=store.userByEmail('p1@example.com'); store.setMeta('live:'+p1.id,'{}'); store.removeUser(p1.id); assert.equal(store.getMeta('live:'+p1.id),null);
   }finally{srv.close(); if(n0==null)delete process.env.PILOT_MAX; else process.env.PILOT_MAX=n0}
 });
 
@@ -3282,4 +3315,41 @@ test('U-07: prices asked for right after a portfolio was saved are fetched altho
     assert.equal((await req('a','GET','/api/db/doc?path=quotes/latest')).j.data.prices.KO,86.2,'and seen at once');
     assert.equal((await req('a','POST','/api/prices',{})).j.cached,true,'then the three minutes hold again');
   }finally{globalThis.fetch=real; srv.close()}
+});
+
+test('22.12 a fund\'s yearly fees from Maya are kept beside its price',async()=>{
+  const j={fundId:5113998,name:'תכלית SP500',redemptionPrice:250,ratesAsOf:'2026-12-17',yields:{dayYield:0.1},managementFee:0.3,trusteeFee:0.03,variableFee:0.3};
+  const q=await mayaFund('5113998',{fetch:async()=>({ok:true,status:200,json:async()=>j})}); assert.deepEqual(q.fee,{m:0.3,t:0.03});
+  const at=h=>new Date('2026-12-18T'+h+':00:00Z'), fetched=x=>({quotes:{'5113998':x},index:{},errors:[]});
+  const d1=buildQuotesDoc({prev:{},fetched:fetched({...q}),symbols:['5113998'],now:at('10')}); assert.deepEqual(d1.meta['5113998'].fee,{m:0.3,t:0.03});
+  const bare={...q}; delete bare.fee;
+  const d2=buildQuotesDoc({prev:d1,fetched:fetched(bare),symbols:['5113998'],now:at('11')}); assert.deepEqual(d2.meta['5113998'].fee,{m:0.3,t:0.03},'an answer without fees keeps the ones in hand');
+});
+
+test('22.12 (round 2, U-20): alerts name the move\'s own day, "שקבעת" only when set; an opinion is not a merger; computed and sourced sentences stay',async()=>{
+  const {pushBody}=await import('../server/livealert.js'), {ruleRead}=await import('../server/newsx.js'), {isAdvice}=await import('../server/advice.js');
+  const mv=(sym,d,word)=>({key:`move:${sym}:2026-12-18:up`,sym,d,move:5,word,text:`${sym} עלתה ${word} +${d}%`});
+  assert.match(pushBody([mv('TSLA',10,'ב-18.12'),mv('GS',9.1,'ב-18.12')]),/עלו ב-18\.12 ביותר/);
+  assert.match(pushBody([mv('TSLA',10,'ב-18.12'),mv('GS',9.1,'היום')]),/בימי המסחר האחרונים/);
+  for(const t of ['Is it time to buy Apple stock?','3 dividend stocks to buy and hold: Coca-Cola (KO) and more']){const r=ruleRead({title:t,pub:'Motley Fool',syms:['AAPL']}); assert.notEqual(r.type,'ma',t); assert.notEqual(r.level,'imp',t)}
+  assert.equal(ruleRead({title:'JPMorgan agrees to acquire regional lender',pub:'Reuters',syms:['JPM']}).type,'ma');
+  for(const s of ['אם הדולר יעלה ב-5%, שווי התיק בשקלים יעלה בכ-3%.','אם המניה תרד מתחת ל-200$, תקבל התראה.','הריבית צפויה לרדת לפי תחזית בנק ישראל.','החברה תמשיך לייצר את השבב במפעל בטאיוואן.','המחיר ההוגן בדוח הוא שווי הנכסים לפי המאזן.'])assert.equal(isAdvice(s),false,s);
+  for(const s of ['סביר שהמניה תמשיך לטפס בשבועות הקרובים.','המניה צפויה להמשיך לעלות.','לפי התחזית שלי המניה תעלה.','אם תמכור עכשיו, כדאי לקנות VOO.'])assert.equal(isAdvice(s),true,s);
+});
+
+test('22.12 a vacation holds the summary and report mails, and not the backup',async()=>{
+  const {sendAllowedR}=await import('../server/mail.js');
+  const env0={k:process.env.RESEND_API_KEY,to:process.env.MAIL_TO}, f0=globalThis.fetch, sent=[];
+  globalThis.fetch=async(u,o)=>{if(String(u).includes('api.resend.com')){sent.push(JSON.parse(o.body));return new Response('{"id":"x"}',{status:200})} return f0(u,o)};
+  try{
+    const s=new Store(':memory:'), msg={subject:'test',text:'x',html:'<p>x</p>'}, day=n=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem'}).format(new Date(Date.now()+n*864e5));
+    process.env.RESEND_API_KEY='re_test'; process.env.MAIL_TO='owner@example.com';
+    s.setDoc('settings/main',{mail:{reports:true,backup:true},pulse:{vac:{from:day(-1),to:day(1)}}});
+    assert.deepEqual(await sendAllowedR(s,'reports',msg),{ok:false,result:'vacation'}); assert.equal(sent.length,0);
+    assert.equal(s.getDoc('system/mail').data.last.reports.result,'vacation','the page can say why');
+    assert.equal((await sendAllowedR(s,'morning',msg)).result,'off','a kind that is off stays "off"');
+    assert.equal((await sendAllowedR(s,'backup',msg)).ok,true,'the backup is not held'); assert.equal(sent.length,1);
+    s.setDoc('settings/main',{mail:{reports:true},pulse:{vac:{from:day(-9),to:day(-2)}}});
+    assert.equal((await sendAllowedR(s,'reports',msg)).ok,true,'after the vacation the mails are back'); assert.equal(sent.length,2);
+  }finally{globalThis.fetch=f0; for(const [k,v] of [['RESEND_API_KEY',env0.k],['MAIL_TO',env0.to]]){if(v==null)delete process.env[k]; else process.env[k]=v}}
 });

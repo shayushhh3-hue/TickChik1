@@ -2,7 +2,7 @@
 // heavy); a job that is due while another runs waits its turn. 25.10: the prices (and the check that they are flowing)
 // have a lane of their own (lane:'px'), so a long run of company figures never holds the live prices back. A missed run (the server was down) is not made up.
 import {ilParts, pxDue} from '../shared/market.js';
-import {pricesTask, nightlyTask, morningTask, monthlyTask, reportTask} from './tasks.js';
+import {pricesTask, nightlyTask, morningTask, monthlyTask, reportTask, newsClosesTask} from './tasks.js';
 import {backupTask} from './backup.js';
 import {researchTask, earningsTask, takeQueued} from './research.js';
 import {benchTask} from './bench.js';
@@ -13,6 +13,7 @@ import {newsxTask} from './newsx.js';
 import {consistTask} from './consist.js';
 import {pressureTask} from './pressure.js';
 import {smokeTask, restoreTest} from './control.js';
+import {offsiteDrill} from './offsite.js';
 import {xTask} from './xfeed.js';
 import {liveTask} from './livealert.js';
 import {pulseTask} from './pulse.js';
@@ -30,6 +31,10 @@ import {evhistTask} from './evhist.js';
 import {communityTask} from './community.js';
 import {earnReadTask} from './earnread.js';
 import {ilhistTask} from './ilhist.js';
+import {agentRun} from './agents.js';
+import {spineTask} from './spine.js';
+import {labWork} from './lab.js';
+import {fwdTask} from './fwd.js';
 
 // 19.11 TikChik WORLD IMPACT: the event graph after every reading (server/impact.js); a failure there never stops the alerts
 const impactSafe=(s,o)=>{try{impactTask(s,o)}catch(e){(o&&o.log||console.log)('impact failed:',e&&e.message||e)}};
@@ -56,7 +61,7 @@ export const SCHEDULE=[
   {name:'weekly',  when:p=>p.wd===5&&p.h===13&&p.min===50, run:(s,o)=>reportTask(s,{...o,kind:'week'})},
   {name:'backup',  when:p=>p.h===2&&p.min===30, run:(s,o)=>backupTask(s,o)},
   // 8.11: the newest backup copy opened the way a restore would, once a week; the smoke test, by name from the management center
-  {name:'restore', when:p=>p.wd===6&&p.h===3&&p.min===10, run:(s,o)=>restoreTest(s,o)},
+  {name:'restore', when:p=>p.wd===6&&p.h===3&&p.min===10, run:async(s,o)=>{restoreTest(s,o); await offsiteDrill(s,o)}},
   {name:'smoke',   when:()=>false, run:(s,o)=>smokeTask(s,{...o,port:process.env.PORT||3000,version:o.version||''})},
   // analysts' views and company figures, after the US close: Tuesday to Saturday at 01:15
   {name:'research',when:p=>p.wd>=2&&p.wd<=6&&p.h===1&&p.min===15, run:async(s,o)=>{const r=await researchTask(s,o); try{await ecocalTask(s,o)}catch(e){} return r}},
@@ -101,18 +106,36 @@ export const SCHEDULE=[
   // 14.12: Tel Aviv's history of events (server/ilhist.js): the companies' reports on Maya and the closes, in the same lane, five
   // short runs a night (a hundred and twenty questions to Maya a run at most; after the first sweep, once a week)
   {name:'ilhist',  lane:'hist', when:p=>p.h<=4&&p.min===10, run:(s,o)=>ilhistTask(s,o)},
+  // 22.12: a year of closes for every share a reading named with a side (server/tasks.js newsClosesTask), so the trained news
+  // model can measure it: 120 a run, three runs before the night's history runs train the model
+  {name:'newscl',  lane:'hist', when:p=>p.h>=21&&p.h<=23&&p.min===25, run:(s,o)=>newsClosesTask(s,o)},
   // 16.12: the reports' press releases read by AI, a pilot a year back (server/earnread.js): every hour at :25 in the same lane
   // until all are read; after that a run only tests what was read (no request to the SEC or to Claude)
   {name:'earnread', lane:'hist', when:p=>p.min===25, run:(s,o)=>earnReadTask(s,o)},
   // 29.10: what investors post on X about the securities (with a token that may read), twice a day, before the readings
   {name:'x',       when:p=>(p.h===9||p.h===17)&&p.min===15, run:(s,o)=>xTask(s,{...o,newsSyms})},
+  // 23.12: the three core agents (server/agents.js), in a lane of their own: the news agent after the morning's and the
+  // evening's readings, the QA agent after the night's consistency check, the manager after both. One that is switched off
+  // answers "off" and does nothing
+  // 23.12 (the three systems' plan, phase 2): the shared spine's foundations, in the shade (server/spine.js): after the
+  // night's closes, the community's measuring and the research. It reads what is saved and asks no source, so PULL_OFF
+  // does not pause it; a lane of its own
+  {name:'spine', lane:'spine', when:p=>p.h===3&&p.min===40, run:(s,o)=>spineTask(s,o)},
+  // 23.12 (phase 3): the forward log (server/fwd.js): what the trained news model would say about each share before its
+  // session opens, written once; every twenty minutes around the clock (a call after the close must be in before the open)
+  {name:'fwd', lane:'fwd', when:p=>p.min%20===17, run:(s,o)=>fwdTask(s,o)},
+  {name:'agent-news', lane:'agents', when:p=>(p.h===7||p.h===19)&&p.min===45, run:(s,o)=>agentRun(s,'news',o)},
+  {name:'agent-qa',   lane:'agents', when:p=>p.h===1&&p.min===5, run:(s,o)=>agentRun(s,'qa',o)},
+  {name:'agent-admin',lane:'agents', when:p=>p.h===8&&p.min===20, run:(s,o)=>agentRun(s,'admin',o)},
+  // 23.12: the research lab (server/lab.js). Never on the clock: it runs when a manager starts or continues an inquiry
+  {name:'lab', lane:'agents', when:()=>false, run:(s,o)=>labWork(s,o)},
   {name:'quarterly',when:p=>p.d===1&&[1,4,7,10].includes(p.m)&&p.h===9&&p.min===25, run:(s,o)=>reportTask(s,{...o,kind:'quarter'})},
   // never on the clock: the securities of a portfolio just saved, so their figures do not wait for the night
   {name:'research-new',when:()=>false, run:(s,o)=>{const only=takeQueued(); return only.length?researchTask(s,{...o,only,budgetMs:6*60e3}):Promise.resolve(null)}}
 ];
 
 // the longest a job may hold the queue: after that the next job starts (the late one may still finish in the background)
-export const LIMIT={community:6*60e3,evhist:9*60e3,earnread:9*60e3,ilhist:8*60e3,intra:3*60e3,ipos:3*60e3,consist:6*60e3,pressure:2*60e3,ilsyms:3*60e3,bench:3*60e3,pxwatch:60e3,prices:4*60e3,nightly:25*60e3,research:30*60e3,earnings:8*60e3,news:11*60e3,newsx:6*60e3,x:3*60e3,live:60e3};
+export const LIMIT={lab:25*60e3,'agent-qa':6*60e3,'agent-news':2*60e3,'agent-admin':2*60e3,newscl:6*60e3,community:6*60e3,evhist:9*60e3,earnread:9*60e3,ilhist:8*60e3,intra:3*60e3,ipos:3*60e3,consist:6*60e3,pressure:2*60e3,ilsyms:3*60e3,bench:3*60e3,pxwatch:60e3,prices:4*60e3,nightly:25*60e3,research:30*60e3,earnings:8*60e3,news:11*60e3,newsx:6*60e3,x:3*60e3,live:60e3};
 // 9.11: onRun(entry) hears every step of every run (server/admin/runs.js, "יומן ביצועים"): queued by hand, started, done,
 // failed, still running past its limit (and its end after that), and a due run dropped because the same job already waited
 export function startJobs(store,{log=console.log,every=20000,dataDir,limits=LIMIT,fallback=12*60e3,schedule=SCHEDULE,onRun=()=>{},paused=pullOff()?PULLS:null}={}){

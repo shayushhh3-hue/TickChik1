@@ -25,7 +25,9 @@ const sum=L=>L.reduce((a,r)=>a+(+r.n||0),0);
 export function opsSchema(store){
   store.db.exec(`create table if not exists incidents(id integer primary key autoincrement, key text not null, kind text not null, name text not null, sev text not null,
       opened_at text not null, closed_at text, status text not null default 'open', note text, owner text, resolution text, auto integer not null default 1, updated_at text not null);
-    create index if not exists inc_open on incidents(status, key);`)}
+    create index if not exists inc_open on incidents(status, key);`);
+  // 23.12: an agent's ticket (server/agents.js) is an incident with its source and a link to the figure it came from
+  for(const c of ['src','link'])if(!store.db.prepare("select 1 from pragma_table_info('incidents') where name=?").get(c))store.db.exec(`alter table incidents add column ${c} text`)}
 
 // ---- every API request: how long it took and whether the server failed it (5xx), per area (the path's first part) ----
 export function reqMeter(app){
@@ -119,7 +121,7 @@ function resolvedNotify(store,o,took,{push,users,log}){const cfg=meta(store,'mcA
 export function incLink(key,kind){key=String(key||''); if(key==='consist')return '#health/consist'; if(key==='smoke'||key==='restore'||key==='silent'||key.startsWith('src:'))return '#health';
   if(kind==='ai')return '#ai'; if(kind==='errors')return '#system'; if(kind==='alerts')return '#health'; return '#incidents'}
 export function incidents(store,{days=30}={}){opsSchema(store); const from=new Date(Date.now()-days*864e5).toISOString();
-  return store.db.prepare("select * from incidents where status!='closed' or opened_at>=? order by (status='closed'), opened_at desc limit 300").all(from).map(i=>({...i,link:incLink(i.key,i.kind)}))}
+  return store.db.prepare("select * from incidents where status!='closed' or opened_at>=? order by (status='closed'), opened_at desc limit 300").all(from).map(i=>({...i,link:i.link||incLink(i.key,i.kind)}))}
 export function incidentUpdate(store,user,id,{status,owner,note,resolution},ip){opsSchema(store);
   const o=store.db.prepare('select * from incidents where id=?').get(+id); if(!o)throw new Error('not_found');
   const next={status:['open','ack','closed'].includes(status)?status:o.status,owner:owner===undefined?o.owner:(owner||null),note:note===undefined?o.note:String(note).slice(0,500),resolution:resolution===undefined?o.resolution:String(resolution).slice(0,500)};

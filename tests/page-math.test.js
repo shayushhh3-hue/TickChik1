@@ -4,6 +4,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {load} from './page-src.js';
+import fs from 'node:fs';
 
 const near=(a,b,eps=0.005,msg='')=>{if(typeof eps==='string'){msg=eps;eps=0.005} assert.ok(Math.abs(a-b)<=eps,`${a} ≠ ${b} ${msg}`)};
 const dayAgo=k=>new Date(Date.now()-k*864e5).toLocaleDateString('en-CA',{timeZone:'Asia/Jerusalem'});
@@ -11,9 +12,9 @@ const dayAgo=k=>new Date(Date.now()-k*864e5).toLocaleDateString('en-CA',{timeZon
 // one set of globals, as the page has them; each test sets what it needs
 const G={P:null,Q:null,HS:null,DY:null,DRAFT:null,PLD:null,S:null,NAMEOF:{},FUNDOF:{},
   acctIds:()=>['exc','blink'], acctCcy:a=>a==='blink'?'USD':'ILS'};
-const F=load(['GROUPS','NAMEOF','isFundLike','effGroup','allDep','ilDay','usdRate','depNet','stmtDay','markDay','coveredBy','planOpen','planDepExtra','depTotal','feesOf',
+const F=load(['GROUPS','NAMEOF','isFundLike','effGroup','allDep','ilDay','usdRate','depNet','stmtDay','markDay','coveredBy','planOpen','planDepExtra','depTotal','feesOf','yearCost',
   'planAdj','resetAdj','mAllNow','realBuys','model','planDeposit','project','ymAdd','entered','resultOf','realizedOf','CR_DAY','crisisInfo','txBag','txUse','historyWithTx',
-  'numOr','ymNow','upMonths','fxOfMonth','savedBefore','upCovers','planCovered','planExtraList','depUp','monthSeries','acctOpens','pots','potOutQ','potOutSnap','potFlowRec','potFlowList','potFlowTotal','monRows','seriesMap','depBumps','dailyBumped','dateBack','knownDay','US_IDX','expCcy','ccyOfPos','rateOf','CCYHE','CCYSYM','fmtPx','pxLag','pxLagInfo','dayOfIso','HDAY',
+  'numOr','ymNow','upMonths','fxOfMonth','savedBefore','upCovers','planCovered','planExtraList','depUp','monthSeries','acctOpens','pots','potOutQ','potOutSnap','potFlowRec','potFlowList','potFlowTotal','monRows','seriesMap','depBumps','dailyBumped','dateBack','knownDay','US_IDX','EUR_IDX','USD_IDX','expCcy','US_TRACK','ccyOfPos','rateOf','CCYHE','CCYSYM','fmtPx','pxLag','pxLagInfo','dayOfIso','HDAY',
   'fxAvg','costBasis','fxDay','realizedIls','divIls','divNetIls','decompOf','dollarCost','monthFlow','planActual','DIV_WH','divHistory'],G,['allBuy']);
 const plan=(deposits=[],purchases=[])=>{G.PLD={deposits,purchases,idx:{deposits:[],purchases:[]}}};
 plan();
@@ -120,7 +121,7 @@ test('the plan: a mark the account\'s cash already holds (cashOk) is not counted
   G.P={positions:[{sym:'MSFT',acct:'exc',ccy:'USD',qty:1,costIls:350}],cash:[{acct:'exc',ccy:'ILS',amount:1000}],asOf:{exc:'2026-10-10'}};
   plan([{amount:500,at:'2026-10-12T09:00:00Z'}],[{sym:'MSFT',paidIls:350,qty:1,at:'2026-10-12T10:00:00Z'}]);
   const G2=Object.assign(Object.create(G),{trackAcct:()=>'all'});
-  const C=load(['GROUPS','NAMEOF','isFundLike','effGroup','US_IDX','expCcy','ccyOfPos','rateOf','CCYHE','CCYSYM','allDep','ilDay','usdRate','stmtDay','markDay','coveredBy','cashOkAt','inCashOk','buyAcct','depAcct','planOpen','planAdj','resetAdj','mAllNow','model'],G2);
+  const C=load(['GROUPS','NAMEOF','isFundLike','effGroup','US_IDX','EUR_IDX','USD_IDX','expCcy','US_TRACK','ccyOfPos','rateOf','CCYHE','CCYSYM','allDep','ilDay','usdRate','stmtDay','markDay','coveredBy','cashOkAt','inCashOk','buyAcct','depAcct','planOpen','planAdj','resetAdj','mAllNow','model'],G2);
   // both marks came after the statement of 10.10: the deposit raises the cash, the purchase takes it and adds a unit
   let m=C.mAllNow(); near(m.cash,1000+500-350); near(m.total,2*350+1150);
   // the owner: the account's ₪1,000 already holds what was marked up to 12.10 noon
@@ -487,7 +488,7 @@ test('the date in Israel, not in UTC', ()=>{
 });
 
 // ---- what Claude's sentences may not say ----
-const A=load(['HEW','ANA_ADVICE','ANA_SOFT','ANA_SOFT_OK','anaAdvice','ANA_MOVE','ANA_CAUSE','ANA_EVENT','anaInvented','ANA_UP','anaWrongWay','ANA_FUTURE','ANA_FUTURE_OK','anaPromise','anaNumSet','anaBad','anaReject'],{});
+const A=load(['HEW','ANA_ADVICE','ANA_SOFT','ANA_SOFT_OK','NO_T','ANA_NO','anaNoRef','anaAdvice','ANA_MOVE','ANA_CAUSE','ANA_EVENT','anaInvented','ANA_UP','anaWrongWay','ANA_FUTURE','ANA_FUTURE_OK','ANA_ATTR','ANA_FWORD','anaPromise','anaNumSet','anaBad','anaReject'],{});
 const FACTS=JSON.stringify({usd_ils:'3.055',holdings:[{sym:'NVDA',weight:'12.0%',last_day:'‎−2.10%',vs_cost:'‎+35.0%'},{sym:'KO',weight:'5.0%',last_day:'‎+1.50%'}],
   movers:['NVDA ‎−2.10% (‎−₪45)','KO ‎+1.50% (‎+₪12)'],last_trading_day:'‎−₪33 (‎−0.20%)'});
 const SET=A.anaNumSet(FACTS);
@@ -496,6 +497,17 @@ test('Claude: no buy or sell advice, in any wording', ()=>{
     assert.equal(A.anaAdvice(s),true,s);
   for(const s of ['כדאי לבדוק את הכללים שלך.','האנליסטים ממליצים בממוצע על קנייה.','לפי התוכנית שלך, יש מספיק מזומן לקנות את הבא בתור.','אני לא נותן המלצות לקנות או למכור.','כדאי להוסיף יעד בהגדרות.','הקנייה האחרונה הייתה בספטמבר.'])
     assert.equal(A.anaAdvice(s),false,s);
+});
+// 21.12 (round 2, U-12): a refusal was dropped for its "לקנות" or its "תעלה", and the person was left without the answer itself
+test('Claude: a refusal stays, an instruction beside a refusal goes', ()=>{
+  for(const s of ['אני לא יכול לבחור בשבילך מניה לקנות, וההחלטה היא שלך.','אני לא יודע לאן היא תעלה.','אני לא נותן המלצות לקנות, למכור או להחזיק נייר מסוים, גם לא במקומך.','אני לא ממליץ על סקטור או נייר מסוים להוסיף.','אם תמכור היום, הדף מעריך מס של ₪1,038.'])assert.equal(A.anaAdvice(s)||A.anaPromise(s),false,s);
+  assert.equal(A.anaWrongWay('LULU היא היחידה שמתחת לעלות, ב-9.0%.',{hold:{LULU:{all:[9],signed:[-9]}}}),false,'"עלות" is a cost, not a rise');
+  for(const s of ['אני לא נותן המלצות, אבל כדאי לקנות VOO.','אני לא יודע הכול אבל המניה תעלה.','אני לא ממליץ למכור את טסלה.','אי אפשר לדעת, לכן כדאי למכור.'])assert.equal(A.anaAdvice(s)||A.anaPromise(s),true,s);
+});
+// 21.12 (round 2, U-12): on a Monday morning צ׳יקו called Friday's New York change "today", since Tel Aviv was already trading
+test('Claude: a holding\'s day is named by its own market', ()=>{
+  const F=load(['dmy','ilPos','dayOfPos'],{tzDay:()=>'2026-12-21',Q:{usDate:'2026-12-18',ilDate:'2026-12-21'}});
+  assert.equal(F.dayOfPos({sym:'VOO',ccy:'USD'}),' ב-'+F.dmy('2026-12-18')); assert.equal(F.dayOfPos({sym:'POLI',ccy:'ILS'}),' היום');
 });
 test('Claude: no reason the facts do not give, no move the wrong way, no number of another holding', ()=>{
   for(const s of ['NVDA ירדה בגלל דוח רבעוני חלש.','המניות ירדו על רקע עליית הריבית.','KO עלתה בעקבות הודעה על דיבידנד.'])assert.equal(A.anaReject(s,SET),true,s);
@@ -565,7 +577,7 @@ test('Claude: no forecast said as known, no promise, no alarm, no "the rise prov
 });
 
 // stress scenarios: arithmetic on today's values, checked by hand (made-up portfolios)
-const FUNDS={}, SR=load(['GROUPS','SEC_HE','isF','CCYHE','US_IDX','expCcy','exposures','stressRun'],{FUNDOF:FUNDS});
+const FUNDS={}, SR=load(['GROUPS','SEC_HE','isF','CCYHE','US_IDX','EUR_IDX','USD_IDX','expCcy','US_TRACK','exposures','stressRun'],{FUNDOF:FUNDS});
 const pos=(sym,val,o={})=>({sym,name:sym,group:'tech',ccy:'ILS',qty:1,px:val,val,w:0,dayPct:null,dayIls:0,...o});
 const mOf=(ps,cash=0,acct='all')=>{const total=ps.reduce((t,p)=>t+p.val,0)+cash; for(const p of ps)p.w=p.val/total*100; return {acct,pos:ps,cash,total,groups:{}}};
 test('stress: the plan\'s case — 100,000 ₪, a uniform 25% drop: 75,000, −25,000, −25%', ()=>{
@@ -631,7 +643,7 @@ test('crisis center: the comparison point, the move since then by holding, and t
 });
 
 // "הסבר את התיק שלי" (stage 7): what is in it, what stands out, concentration against the user's caps, and the questions
-const EX=load(['GROUPS','SEC_HE','isF','CCYHE','US_IDX','expCcy','exposures','pfExplain','flowsView','secPl','plPct','plIls','dcOf','dcAll'],{FUNDOF:FUNDS,P:{},Q:{},HS:[],DCALL:null,DCALL_AT:0,planOpen:()=>({buys:[]}),dollarCost:()=>({})});   // 29.11: pfExplain reads a security's profit through secPl
+const EX=load(['GROUPS','SEC_HE','isF','CCYHE','US_IDX','EUR_IDX','USD_IDX','expCcy','US_TRACK','exposures','pfExplain','flowsView','secPl','plPct','plIls','dcOf','dcAll'],{FUNDOF:FUNDS,P:{},Q:{},HS:[],DCALL:null,DCALL_AT:0,planOpen:()=>({buys:[]}),dollarCost:()=>({})});   // 29.11: pfExplain reads a security's profit through secPl
 const secs=k=>({MSFT:'Technology',KO:'Consumer Staples'}[k]||'');
 const exM=()=>mOf([pos('MSFT',5000,{ccy:'USD',cost:4000,costVal:5000}),pos('KO',3000,{ccy:'USD',group:'cons',cost:3500,costVal:3000}),
   pos('TA125',2000,{group:'il',noCost:true,cost:0,costVal:0}),pos('ZZZ',1000,{ccy:'USD',cost:1000,costVal:1000})],500);
@@ -722,7 +734,7 @@ test('the tax if everything were sold today: the gain in shekels, the losses tha
   const G3={...G,S:{taxPct:25},HS:null,PLD:{deposits:[],purchases:[],idx:{deposits:[],purchases:[]}}};
   G3.P={positions:[{sym:'MSFT',acct:'exc',ccy:'USD',qty:2,costIls:2800,costUsd:800,group:'tech'},{sym:'KO',acct:'blink',ccy:'USD',qty:10,costIls:2500,group:'cons'},{sym:'1159250',acct:'exc',ccy:'ILS',qty:10,costIls:500}],cash:[]};
   G3.Q={usdIls:3.5,prices:{MSFT:500,KO:60,'1159250':40},prev:{}};
-  const T=load(['taxNow','model','GROUPS','NAMEOF','isFundLike','effGroup','US_IDX','expCcy','ccyOfPos','rateOf','CCYHE','CCYSYM','mAllNow','planAdj','resetAdj','planOpen','allDep','usdRate','markDay','stmtDay','coveredBy','acctIds','dollarCost','costBasis','divHistory','fxOfMonth','DIV_WH','ilDay'],G3,['allBuy']);
+  const T=load(['taxNow','model','GROUPS','NAMEOF','isFundLike','effGroup','US_IDX','EUR_IDX','USD_IDX','expCcy','US_TRACK','ccyOfPos','rateOf','CCYHE','CCYSYM','mAllNow','planAdj','resetAdj','planOpen','allDep','usdRate','markDay','stmtDay','coveredBy','acctIds','dollarCost','costBasis','divHistory','fxOfMonth','DIV_WH','ilDay'],G3,['allBuy']);
   const x=T.taxNow(T.model(G3.P,G3.Q,'all'));
   // MSFT 3500 − 2800 = +700; KO 2100 − 2500 = −400; the fund 400 − 500 = −100
   near(x.gains,700); near(x.losses,500); near(x.net,200); near(x.tax,50); near(x.saved,125,'the losses save 25% of 500');
@@ -734,7 +746,7 @@ test('the profit against the cost, split: the prices\' part and the dollar\'s pa
   const G4={...G,S:{},HS:null,KV:'all',acct:'all',PLD:{deposits:[],purchases:[],idx:{deposits:[],purchases:[]}}};
   G4.P={positions:[{sym:'MSFT',acct:'exc',ccy:'USD',qty:2,costIls:2400,costUsd:800,group:'tech'},{sym:'KO',acct:'blink',ccy:'USD',qty:10,costIls:2500,group:'cons'},{sym:'1159250',acct:'exc',ccy:'ILS',qty:10,costIls:500}],cash:[]};
   G4.Q={usdIls:3.5,prices:{MSFT:500,KO:60,'1159250':40},prev:{}};
-  const names=['fxSplit','fxAvg','model','GROUPS','NAMEOF','isFundLike','effGroup','US_IDX','expCcy','ccyOfPos','rateOf','CCYHE','CCYSYM','mAllNow','planAdj','resetAdj','planOpen','allDep','usdRate','markDay','stmtDay','coveredBy','acctIds','dollarCost','costBasis','fxOfMonth','ilDay'];
+  const names=['fxSplit','fxAvg','model','GROUPS','NAMEOF','isFundLike','effGroup','US_IDX','EUR_IDX','USD_IDX','expCcy','US_TRACK','ccyOfPos','rateOf','CCYHE','CCYSYM','mAllNow','planAdj','resetAdj','planOpen','allDep','usdRate','markDay','stmtDay','coveredBy','acctIds','dollarCost','costBasis','fxOfMonth','ilDay'];
   let X=load(names,G4,['allBuy']);
   assert.equal(X.fxSplit(X.model(G4.P,G4.Q,'all')),null,'KO\'s dollar cost unknown: too little is known to split');
   G4.P.positions[1].costUsd=700; X=load(names,G4,['allBuy']);
@@ -745,10 +757,13 @@ test('the profit against the cost, split: the prices\' part and the dollar\'s pa
 
 test('"מה חדש" and "לאן להגיע?": every item is dated and versioned, and every way to a screen leads somewhere',()=>{
   const W=load(['GO','NEWS','TABS'],{...G,FIT_HOLD:true,$:()=>null,newsOpen:()=>{},tourStart:()=>{},offerUndo:()=>{},location:{}});
-  const ids=new Set(W.GO.map(g=>g.id));
+  const ids=new Set(W.GO.map(g=>g.id)), admin=fs.readFileSync(new URL('../page/admin.html',import.meta.url),'utf8');
   assert.equal(ids.size,W.GO.length,'no two with one id');
   for(const g of W.GO)assert.ok(g.fn||W.TABS.includes(g.tab),'a screen that exists: '+g.id);
-  for(const n of W.NEWS){assert.ok(['add','fix','change'].includes(n.k),'29.11: every update says its kind (נוסף, תוקן, שונה): '+n.t); assert.match(n.at,/^\d{4}-\d\d-\d\d$/,n.t); assert.ok(n.t&&n.d,n.t); if(n.go)assert.ok(ids.has(n.go)||n.go==='goq','"קח אותי לשם" leads somewhere: '+n.t)}
+  for(const n of W.NEWS){assert.ok(['add','fix','change'].includes(n.k),'29.11: every update says its kind (נוסף, תוקן, שונה): '+n.t); assert.match(n.at,/^\d{4}-\d\d-\d\d$/,n.t); assert.ok(n.t&&n.d,n.t); if(n.go)assert.ok(ids.has(n.go)||n.go==='goq','"קח אותי לשם" leads somewhere: '+n.t);
+    if(n.adm!=null){assert.ok(!n.go&&/^[a-z]*$/.test(n.adm),'23.12: a management update leads to the centre only: '+n.t); assert.ok(n.adm===''||admin.includes("'"+n.adm+"'"),'a screen the centre has: '+n.t)}}
+  assert.ok(W.NEWS.some(n=>n.adm!=null),'the management centre\'s updates are in the list');
+  {const P=fs.readFileSync(new URL('../page/live.html',import.meta.url),'utf8'); assert.ok(P.includes('const newsFor=()=>NEWS.filter(n=>n.adm==null||MGR());')&&P.includes('NL=newsFor()')&&P.includes('return newsFor().filter('),'and only a manager is shown them, in the list and in the dot'); assert.ok(P.includes('data-newsadm=')&&P.includes("location.href='/admin'+(ad.dataset.newsadm?"),'with a way to the centre')}
   // 19.11: a version is a day and a number ("2026-11-17.10" after "2026-11-17.9"), compared as the page compares them (newsVK)
   const vk=load(['newsVK'],{...G}).newsVK, V=n=>vk(n.v||n.at+'.1');
   assert.ok(W.NEWS[0].v&&W.NEWS.every((n,i)=>i===0||V(n)<=V(W.NEWS[i-1])),'the newest first, so the release adds at the top');
@@ -974,6 +989,10 @@ test('8.11 the ledger: a statement\'s holdings are the anchor, the sales written
   G.P.positions.push({sym:'KO',qty:1,acct:'exc'}); assert.deepEqual(F.ledgerCheck('exc').gaps,[{sym:'KO',expected:0,actual:1}]); G.P.positions.pop();
   // no anchor yet: nothing to judge
   assert.deepEqual(F.ledgerCheck('blink'),{anchor:null,gaps:[],ok:null});
+  // 23.12 (the three systems' plan, phase 4): the gap is a thing to do in the one list, not only a line in מבט לאחור
+  {const F2=load(['ledgerOf','ledgerCheck','ledgerGapA','HOMECAT','ACAT'],{...G,acctIds:()=>['exc','blink'],lab:x=>x}); assert.deepEqual(F2.ledgerGapA(),[],'no gap, nothing to do');
+    G.P.positions.push({sym:'KO',qty:1,acct:'exc'}); const g=F2.ledgerGapA(); G.P.positions.pop();
+    assert.equal(g.length,1); assert.deepEqual([g[0][0],g[0][1],g[0][3]],['warn','התאמה',['KO']]); assert.match(g[0][2],/נייר אחד: KO/); assert.ok(F2.HOMECAT.has('התאמה')&&F2.ACAT['התאמה']==='history','it is listed, with a way to the screen that explains it')}
   // the save: a landed statement writes the anchor (once per day and statement); a save without one writes the hand edits, removals included
   const pos=[{sym:'SOXX',qty:30,acct:'exc'},{sym:'NVDA',qty:3,acct:'exc'},{sym:'MSFT',qty:7,acct:'exc'}];
   let H=F.ledgerRecord(null,{P0:G.P,pos,landed:['exc'],asOf:{exc:'2026-11-07'},now}); const A=H.accounts[0];
@@ -1011,7 +1030,7 @@ test('30.11 the dollar gap (the owner\'s two cards): a holding kept with a dolla
   G5.Q={usdIls:3.3,prices:{DRAM:37.57,SOXX:134.07,NOCOST:10},prev:{},splits:{SOXX:{d:'2026-11-05',r:3}}};
   G5.HS={accounts:[{acct:'exc',ccy:'ILS',fxIls:3110,fxUsd:1000,trades:[{sym:'SOXX',date:'2026-02-18',qty:1,px:360.94,ccy:'USD'},{sym:'DRAM',date:'2026-06-18',qty:3,px:76.89,ccy:'USD'},{sym:'DRAM',date:'2026-07-02',qty:-1,px:60.635,ccy:'USD'}]},
     {acct:'blink',ccy:'USD',trades:[{sym:'DRAM',date:'2026-10-29',qty:1,px:52.02,ccy:'USD'}]}]};
-  const names=['fxAvg','model','GROUPS','NAMEOF','isFundLike','effGroup','US_IDX','expCcy','ccyOfPos','rateOf','CCYHE','CCYSYM','mAllNow','planAdj','resetAdj','planOpen','allDep','usdRate','markDay','stmtDay','coveredBy','acctIds','dollarCost','costBasis','fxOfMonth','ilDay','secPl','plPct','plIls','dcOf','dcAll'];
+  const names=['fxAvg','model','GROUPS','NAMEOF','isFundLike','effGroup','US_IDX','EUR_IDX','USD_IDX','expCcy','US_TRACK','ccyOfPos','rateOf','CCYHE','CCYSYM','mAllNow','planAdj','resetAdj','planOpen','allDep','usdRate','markDay','stmtDay','coveredBy','acctIds','dollarCost','costBasis','fxOfMonth','ilDay','secPl','plPct','plIls','dcOf','dcAll'];
   const X=load(names,{...G5,DCALL:null,DCALL_AT:0},['allBuy']);
   const m=X.model(G5.P,G5.Q,'all'), dram=m.pos.find(p=>p.sym==='DRAM'), soxx=m.pos.find(p=>p.sym==='SOXX'), none=m.pos.find(p=>p.sym==='NOCOST');
   // DRAM: the shekel cost of all three units (the dollar cost of the third at the average rate the dollars were bought at, 3.11), marked as an estimate
@@ -1048,6 +1067,20 @@ test('the dividend calculator grows the dividend once, by the dividend growth', 
 test('a month-end close of Tel Aviv kept in agorot is read in shekels (a fund\'s month was a hundred times too big)', ()=>{
   const A=load(['ymNow','ymAdd','pxAt'],{Q:{prices:{'5129283':3.58,MSFT:487.2}},PX:{months:['2026-10'],px:{'5129283':[367.16],MSFT:[521.91]}}});
   near(A.pxAt('5129283','2026-10'),3.6716); near(A.pxAt('MSFT','2026-10'),521.91); assert.equal(A.pxAt('5129283','2026-09'),null);
+});
+
+test('23.12 (the partner\'s command): the risk figures read a Tel Aviv fund\'s month-end closes in shekels, so today\'s price is no fall of 99%', ()=>{
+  const A=load(['pxSer'],{PX:{months:['2026-09','2026-10','2026-11'],px:{'5129283':[360.1,null,367.16],MSFT:[500,510,521.91]}}});
+  assert.deepEqual(A.pxSer('5129283',3.58).map(v=>+v.toFixed(4)),[3.601,3.6716]); assert.deepEqual(A.pxSer('MSFT',0),[500,510,521.91]); assert.deepEqual(A.pxSer('NONE',5),[]);
+  const ser=A.pxSer('5129283',3.58).concat([3.58]); let peak=ser[0], dd=0; for(const x of ser){if(x>peak)peak=x; dd=Math.max(dd,1-x/peak)} assert.ok(dd<0.05,'a fall of a few percent, not 99');
+});
+
+test('23.12 (the partner\'s command): the comparison crowns nobody in a row where a figure is missing or a period is shorter', ()=>{
+  const {cmpRank}=load(['cmpRank'],{}), rows=[['pe','מכפיל רווח',f=>f.pe,v=>v.toFixed(1),'lo'],['revg','צמיחת הכנסות',f=>f.revg,v=>v+'%','hi'],['perf','מחיר בתקופה',f=>f.perf?f.perf.chg:null,v=>v+'%','hi'],['cap','שווי',f=>f.cap,v=>v,'none']];
+  const A={pe:20,revg:10,perf:{chg:5},cap:1}, B={pe:30,revg:null,perf:{chg:9},cap:2}, C={pe:25,revg:4,perf:{chg:1},cap:3};
+  let r=cmpRank([A,B,C],rows); assert.deepEqual(r.best,{pe:0,perf:1}); assert.deepEqual(r.worst,{pe:1,perf:2});   // revg: B has no figure, nobody is first
+  r=cmpRank([A,{...B,perf:{chg:9,short:true}}],rows); assert.equal(r.best.perf,undefined,'a shorter period is not compared'); assert.equal(r.best.pe,0);
+  r=cmpRank([A,C],rows); assert.deepEqual(r.best,{pe:0,revg:0,perf:0});
 });
 
 // 1.12 (the owner: "כן, לבנות"; Ori's statement read broke off when the server restarted for a new version): a read whose
@@ -1235,12 +1268,14 @@ test('18.12 (the court, T-53): a journal entry\'s unknown or odd symbol is text,
 });
 
 test('20.12 (the court, T-36): a shekel fund that follows a US index moves with the dollar, a hedged one does not; an unknown security is "not classified"',()=>{
-  const C=load(['US_IDX','expCcy','GROUPS'],{});
+  const C=load(['US_IDX','EUR_IDX','USD_IDX','expCcy','US_TRACK','GROUPS'],{});
   assert.equal(C.expCcy({ccy:'ILS',name:'קסם S&P 500'}),'USD');
   assert.equal(C.expCcy({ccy:'ILS',name:'הראל סל נאסד״ק 100'}),'USD');
   assert.equal(C.expCcy({ccy:'ILS',name:'מגדל S&P 500 מנוטרל מטבע'}),'ILS');
   assert.equal(C.expCcy({ccy:'ILS',name:'תל אביב 125'}),'ILS');
   assert.equal(C.expCcy({ccy:'USD',name:'Apple'}),'USD');
+  // 22.12 (round 2, U-19, FIN2-06): the round's list of names, and a name with no words is unknown
+  for(const [n,c] of [['קסם MSCI World','USD'],['הראל MSCI ACWI','USD'],['מור STOXX 600','EUR'],['קרן כספית דולרית','USD'],['תכלית נסדק 100','USD'],['מדד שבבים','USD'],['אג"ח ממשלת ארה"ב','USD'],['S&P 500 גידור מט״ח','ILS'],['S&P 500 (H)','ILS'],['5130','unk']])assert.equal(C.expCcy({ccy:'ILS',name:n}),c,n);
   assert.equal(C.GROUPS.unk,'לא מסווג'); assert.equal(C.GROUPS.energy,'אנרגיה');
 });
 
@@ -1251,6 +1286,25 @@ test('20.12 no news direction while the record of the shown ones is under 55 of 
   assert.deepEqual([a.L[0].dir,a.L[0].dir0,a.L[0].aff[0].dir,a.L[0].aff[1].dir,a.L[0].secx[0].dir],['unclear','pos','unclear','mixed','unclear']);
   assert.equal(a.L[1].holds[0].dir,'neg','a measured price move'); assert.equal(a.L[2].holds[0].dir,'unclear');
   for(const s of [null,{n:199,hit:40},{n:400,hit:55}])assert.deepEqual(run(s).L,mk(),'unknown, too few, or good enough: as before');
+});
+
+test('23.12 phase 3: once the server keeps the forward log, no direction is shown whatever the readings\' record is, and no screen names a figure for the target',()=>{
+  const W=NSC=>load(['NS_MIN','NS_LIVE','nsShut','nsWhy'],{NSC}), fwd={from:'2026-12-23',n:0};
+  const a=W({fwd,spoke:{n:400,hit:60,nRel:400,hitRel:58}}); assert.equal(a.nsShut(),58,'55 of 100 opens nothing any more'); assert.match(a.nsWhy(),/ב-58 מכל 100 ידיעות\. כיוון יוצג רק אחרי שהמדד הראשי ייבדק/);
+  assert.match(W({fwd,spoke:{n:400,hit:52}}).nsWhy(),/ב-52 מכל 100 ידיעות, לא יותר מניחוש/);
+  const b=W({fwd}); assert.equal(b.nsShut(),'','shut with no figure'); assert.equal(b.nsWhy(),'');
+  assert.equal(W({fwd:{...fwd,ok:true,n:200},spoke:{n:400,hit:90}}).nsShut(),90,'the gate does not open from the page');
+  // the owner, 23.12: "לקבל יום אחד בינתיים". While five days has no figure, one day is named the measure and carries the target's line
+  const B=load(['nsFwd'],{esc:x=>String(x),dmy:x=>x}).nsFwd, one={from:'2026-12-23',h:1,need:200,min:30,n:40,hit:60,lo:48,hi:71,cover:35,events:114,wait:2,fit:true}, five={from:'2026-12-23',h:5,need:200,min:30,n:0,events:0,wait:0};
+  const t1=B({fwd:{...five,fit:false,d1:one}}); assert.match(t1,/יום מסחר אחד \(המדד בינתיים\): צדק בכיוון שאמר/); assert.match(t1,/היעד ייבדק ב-200 קריאות/); assert.match(t1,/5 ימי מסחר \(המדד הראשי\):<\/b> למודל עוד אין מספיק ידיעות/);
+  const t2=B({fwd:{...five,fit:true,n:30,hit:57,lo:40,hi:72,cover:30,events:100,d1:one}}); assert.equal(t2.includes('בינתיים'),false,'five days has its own figure: it is the measure again'); assert.equal(t2.split('היעד ייבדק').length,2,'and the target is looked at on it alone');
+  assert.equal(W({spoke:{n:400,hit:60}}).nsShut(),null,'a server that keeps no log: as before');
+});
+
+test('22.12 with no direction the tag says "כיוון לא ברור", and beside it how far such events moved a share; a thin or unknown pattern says no size',()=>{
+  const W=load(['NS_THIN','NS_MIN','NX_TYPE','NX_DIR','nsRec','nsWeakOf','nsSizeT','nsTagH'],{NSC:{pats:{guide_up:{n:424,z0:2.31},exec_change:{n:13,z0:1.4}}},esc:x=>String(x)});
+  const t=W.nsTagH('earnings','unclear',{dir0:'pos',pat:'guide_up'}); assert.match(t,/כיוון לא ברור/); assert.match(t,/פי 2\.31 מיום רגיל, למעלה או למטה \(424 מקרים בעבר\)/); assert.doesNotMatch(t,/עשוי להשפיע/);
+  for(const x of [{dir0:'pos',pat:'exec_change'},{dir0:'pos',pat:'nope'},{dir0:'pos'}])assert.equal(W.nsTagH('earnings','unclear',x),'<span class="nx-tag">כיוון לא ברור</span>');
 });
 
 // ---- 20.12, the second review (U-02): the portfolios the fixture did not have. Each of these failed on c8285d4 ----
@@ -1293,4 +1347,88 @@ test('U-03: two devices, one document: what each changed stays, a trade\'s amoun
   const D=load(['depRecs','depMerged'],{fxDay:()=>3.5,usdRate:()=>3.5}).depMerged, h=(dep,...a)=>({depIlsNow:dep,accounts:[{acct:'b',ccy:'ILS',deposits:a.map(x=>({date:'2026-12-01',amount:x}))}]}), both=(f,m,c)=>D(f,m,c,merge3(f,m,c));
   near(both(h(0),h(3000,3000),h(5000,5000)),8000); near(both(h(0),h(3000,3000),h(3000,3000)),3000); near(both(h(0),h(8000,5000,3000),h(5000,5000)),8000);
   near(both(h(8000,5000,3000),h(5000,5000),h(8100,5000,3000,100)),5100);
+});
+
+test('22.12 the yearly cost in shekels: the last 12 months of fees, and the funds\' fees on their value',()=>{
+  const A=[{acct:'exc',ccy:'ILS',trades:[{date:'2025-01-10',sym:'X',qty:1,px:100,ccy:'ILS',feeIls:500},{date:'2026-03-10',sym:'X',qty:1,px:100,ccy:'ILS',feeIls:60},{date:'2026-12-01',sym:'X',qty:1,px:100,ccy:'ILS',feeIls:40}]}];
+  const pos=[{sym:'5113998',val:100000},{sym:'5100474',val:10000},{sym:'VOO',val:5000},{sym:'MSFT',val:5000}], meta={'5113998':{fee:{m:0.3,t:0.03}},'5100474':{fee:{m:1.85,t:0.04}}};
+  const y=F.yearCost(pos,meta,A,3.5,'2026-12');
+  near(y.comm,100,'only the last 12 months, not the 500 of 2025'); assert.equal(y.months,12); near(y.fundIls,330+189); near(y.total,619);
+  assert.deepEqual(y.unknown,['VOO'],'a fund with no fee figure is listed, a share is not');
+  const short=F.yearCost([],null,[{acct:'exc',ccy:'ILS',trades:[{date:'2026-10-05',sym:'X',qty:1,px:100,ccy:'ILS',feeIls:30}]}],3.5,'2026-12');
+  near(short.comm,120,'three months of history spread over a year'); assert.equal(short.months,3);
+  const none=F.yearCost([{sym:'MSFT',val:1}],{},[{acct:'blink',trades:[{date:'2026-05-27',sym:'NVTS',qty:10,px:31.81}]}],3.5,'2026-12');
+  assert.equal(none.commKnown,false); assert.equal(none.total,0); assert.deepEqual(none.unknown,[]);
+});
+
+test('22.12 two held funds that hold the same companies: the shared part, the same index, and nothing under 5%',()=>{
+  const top=(...a)=>({top:a}), by={QQQ:{etf:'QQQ',...top(['NVDA',9],['AAPL',8],['MSFT',7],['AVGO',5])},VOO:{etf:'VOO',...top(['NVDA',7],['AAPL',7],['MSFT',6],['BRK.B',2])},
+    '5113998':{etf:'QQQ',proxy:'לפי QQQ',...top(['NVDA',9],['AAPL',8],['MSFT',7],['AVGO',5])},XLE:{etf:'XLE',...top(['XOM',23],['CVX',17],['MSFT',1])}};
+  const X=load(['GROUPS','SEC_HE','isF','CCYHE','US_IDX','EUR_IDX','USD_IDX','expCcy','US_TRACK','exposures'],{FUNDOF:FUNDS,P:{},Q:{},HS:[],ETFD:{by}});
+  for(const k of Object.keys(by))FUNDS[k]=true;
+  const m=mOf([pos('QQQ',4000,{ccy:'USD'}),pos('VOO',3000,{ccy:'USD'}),pos('5113998',2000),pos('XLE',1000,{ccy:'USD'})],0), E=X.exposures(m,{cash:[]},{usdIls:3.7},()=>'');
+  const P=E.look.pairs, key=x=>x.a+'+'+x.b;
+  assert.deepEqual(P.map(key),['QQQ+5113998','QQQ+VOO','VOO+5113998'],'the same index first, then by the shared part; the energy fund shares 1% and is left out');
+  assert.equal(P[0].same,true); near(P[0].w,60,1e-9);
+  assert.equal(P[1].same,false); near(P[1].ov,20,1e-9); assert.deepEqual(P[1].top,['NVDA','AAPL','MSFT']); near(P[1].w,70,1e-9);
+});
+
+test('22.12 the stamp beside the portfolio\'s value: updating, then how long ago, then the hour',()=>{
+  const S=load(['hm','ago','dmy','updStamp'],{}), at=min=>new Date(Date.now()-min*6e4).toISOString(), hh=iso=>{const d=new Date(iso); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+  assert.equal(S.updStamp(at(3),true),'מעדכן…','a refresh on its way says so, whatever the time');
+  assert.equal(S.updStamp(at(0.2),false),'עודכן עכשיו'); assert.equal(S.updStamp(at(1),false),'עודכן לפני דקה'); assert.equal(S.updStamp(at(12),false),'עודכן לפני 12 דקות');
+  const old=at(26*60); assert.match(S.updStamp(old,false),/^עודכן ב-\d{1,2}\.\d{1,2}(\.\d\d)? \d\d:\d\d$/,'another day carries its date'); assert.ok(S.updStamp(old,false).endsWith(hh(old)));
+  assert.equal(S.updStamp('',false),'','no time, no stamp');
+});
+
+test('22.12 the personal chat: a day opens with its name, a picture opens each run of one writer, and what is added follows what was drawn',()=>{
+  const S=load(['esc','hm','dmy','cmuAv','cmuDay','cmuDmList'],{CMU:{me:{handle:'Shay'}},cmuNm:h=>h}), u={handle:'Ori'}, now=Date.now(), at=h=>new Date(now-h*36e5).toISOString();
+  const noon=new Date(); noon.setHours(12,0,0,0); const t=(d,m)=>new Date(+noon-d*864e5+m*6e4).toISOString(), count=(h,re)=>(h.match(re)||[]).length;
+  const M=[{id:'m1',text:'one',at:t(1,0),mine:true},{id:'m2',text:'two',at:t(1,1),mine:true},{id:'m3',text:'<b>three</b>',at:t(0,0),mine:false},{id:'m4',text:'four',at:t(0,1),mine:false}], h=S.cmuDmList(M,u);
+  assert.deepEqual([...h.matchAll(/<li class="d"><h3>([^<]+)</g)].map(x=>x[1]),['אתמול','היום'],'each day once, by its name');
+  assert.deepEqual([...h.matchAll(/<li class="((?:me|them)[^"]*)"/g)].map(x=>x[1]),['me f','me','them f','them'],'the first of a run is marked');
+  assert.equal(count(h,/class="cmu-av /g),2,'one picture a run, for both sides'); assert.equal(count(h,/data-cmdo="repm:/g),2,'reporting only on the other side\'s messages');
+  assert.ok(h.includes('&lt;b&gt;three&lt;/b&gt;')&&!h.includes('<b>three'),'a message is text, never markup'); assert.ok(h.includes('<span class="vh">אני: </span>')&&h.includes('<span class="vh">Ori: </span>'),'the writer in words on every message');
+  const more=S.cmuDmList([{id:'m5',text:'five',at:t(0,2),mine:false}],u,M[3]); assert.ok(!more.includes('class="d"')&&!more.includes('cmu-av')&&more.includes('<li class="them">'),'added to the same run: no day and no picture again');
+  const mine=S.cmuDmList([{id:'m6',text:'six',at:t(0,3),mine:true}],u,M[3]); assert.ok(mine.includes('<li class="me f">')&&mine.includes('cmu-av')&&!mine.includes('class="d"'),'the other writer opens a new run');
+  assert.equal(S.cmuDay(t(5,0)),S.dmy(t(5,0)),'an older day by its date');
+});
+
+test('22.12 the menu\'s status lines: only from the person\'s own figures, and nothing when there is none',()=>{
+  const G={S:{goal:0,taxPct:25},LRM:''}, F=load(['pct','dmy','goalNet','navStatOf'],G), iso=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10), m={total:60000,pnl:8000,pos:[{sym:'MSFT'}]};
+  assert.deepEqual(F.navStatOf(m,null,null,false),{div:'',plan:'',calendar:''},'no goal, no dividend board, no exchange calendar: three empty lines');
+  G.S.goal=116000; assert.equal(F.navStatOf(m,null,null,false).plan,'50% מהיעד שקבעת','(60,000 - 25% of the 8,000 gain) of 116,000');
+  assert.equal(F.navStatOf({total:0,pnl:0,pos:[]},null,null,false).plan,'','an empty portfolio says nothing about the goal');
+  G.S.goal=1000; assert.equal(F.navStatOf(m,null,null,false).plan,'100% מהיעד שקבעת','never over 100');
+  const D={rows:[{sym:'KO',declared:[{ex:iso(-2),pay:iso(9)}],expected:[{ex:iso(80),est:true}]},{sym:'MSFT',declared:[],expected:[{ex:iso(5),est:true}]},{sym:'OLD',declared:[{ex:iso(-40),pay:iso(-20)}],expected:[]}]};
+  assert.equal(F.navStatOf(m,D,null,false).div,'האקס הבא: ~'+F.dmy(iso(5))+' · MSFT · צפוי','the nearest date ahead of all the securities (the payment when it is known, else the ex-day), an estimate marked as one');
+  D.rows[1].expected=[{ex:iso(5),pay:iso(30),est:true}]; assert.equal(F.navStatOf(m,D,null,false).div,'התשלום הבא: '+F.dmy(iso(9))+' · KO','a known payment day is what is compared');
+  D.rows[1].expected=[]; assert.equal(F.navStatOf(m,D,null,false).div,'התשלום הבא: '+F.dmy(iso(9))+' · KO','a declared payment whose ex-day has passed');
+  assert.equal(F.navStatOf(m,{rows:[D.rows[2]]},null,false).div,'','only past dates: no line');
+  assert.equal(F.navStatOf(m,null,true,false).calendar,'המסחר פתוח עכשיו: תל אביב'); assert.equal(F.navStatOf(m,null,true,true).calendar,'המסחר פתוח עכשיו: תל אביב, ניו יורק'); assert.equal(F.navStatOf(m,null,null,true).calendar,'המסחר פתוח עכשיו: ניו יורק');
+  assert.equal(F.navStatOf(m,null,false,false).calendar,'המסחר סגור עכשיו'); assert.equal(F.navStatOf(m,null,null,false).calendar,'','without the exchange\'s calendar a closed Tel Aviv is not claimed');
+});
+
+// 22.12 (Ori's command "30 אוואטרים"): exactly thirty pictures, fifteen of the man and fifteen of the woman, each its own drawing
+// with a name and a description; an id that is not one of them is no picture (the page then shows the first letter)
+test('the thirty avatars: fifteen and fifteen, each its own drawing, and an unknown id is no picture',()=>{
+  const A=load(['AV_LOOKS','AV_RE','AV_ALL','avMeta','avOk','avL','avP','avC','AVK','AV_ART','AV_SKIN','AV_HC','AV_WHO','AV_HAIR','avSvg'],{});
+  assert.equal(A.AV_ALL.length,30); assert.equal(new Set(A.AV_ALL).size,30); assert.equal(A.AV_ALL[0],'avatar_m_01'); assert.equal(A.AV_ALL[29],'avatar_f_15');
+  for(const g of ['m','f'])assert.equal(A.AV_ALL.filter(id=>A.avMeta(id).g===g).length,15,g);
+  const D=A.AV_ALL.map(A.avSvg); assert.equal(new Set(D).size,30,'no two drawings are the same'); for(const d of D)assert.ok(d.startsWith('<svg class="avx avx-')&&d.endsWith('</svg>')&&!d.includes('undefined')&&!d.includes('NaN'));
+  for(const id of A.AV_ALL){const m=A.avMeta(id); assert.ok(m.name&&m.desc.includes(': '),id)}
+  assert.equal(new Set(A.AV_ALL.map(id=>A.avMeta(id).name)).size,30,'a name of its own for each');
+  // 23.12 (the owner: "דמויות אחרות לא דמות אחת"): fifteen different people in each group: no two share skin, hair colour and hair style
+  for(const g of ['m','f']){const W=A.AV_WHO[g]; assert.equal(W.length,15); assert.equal(new Set(W.map(w=>w.slice(0,3))).size,15,'fifteen people: '+g); assert.equal(new Set(W.map(w=>w[0])).size,5,'every skin tone: '+g); for(const w of W)assert.ok(A.AV_SKIN[w[0]]&&A.AV_HC[w[1]]&&A.AV_HAIR[g][w[2]]&&/^[BMGS]?$/.test(w.slice(3)),w)}
+  for(const bad of ['','avatar_m_00','avatar_m_16','avatar_x_01','avatar_f_1',' avatar_m_01','AVATAR_M_01',null,undefined,7,{}]){assert.equal(A.avOk(bad),false,String(bad)); assert.equal(A.avSvg(bad),'')}
+});
+
+test('23.12 the scoreboard from the news\' own minute: no figure under 30 readings; then the three moments, the second reading, how often a side is named and how narrow the sample is',()=>{
+  const M=load(['nsMin'],{}).nsMin, few={n:4,hit:75};
+  assert.equal(M({}),'','a server that does not measure it: nothing');
+  const t0=M({min:{m30:few,m120:few,eod:few,cont:few},chk:{n:0,same:0},said:{n:3,of:4},wide:{syms:2,top10:100}});
+  assert.match(t0,/עוד אין מספר: נמדדו 4 ידיעות, והמספר יוצג מ-30/); assert.doesNotMatch(t0,/75/); assert.doesNotMatch(t0,/קריאה שנייה|המדגם צר|נוקבת/);
+  const t1=M({min:{m30:{n:120,hit:61},m120:{n:118,hit:58},eod:{n:110,hit:55},cont:{n:90,hit:49}},chk:{n:40,same:30},said:{n:1659,of:2400},wide:{syms:631,top10:22}});
+  assert.match(t1,/חצי שעה אחרי הידיעה: המניה הלכה לצד שנאמר<\/span><span><b class="n">61<\/b> מכל 100<\/span><span class="ns-tn">120 ידיעות/); assert.match(t1,/עד סוף יום המסחר<\/span><span><b class="n">55<\/b>/); assert.match(t1,/המשיכה לאותו צד עד הסגירה<\/span><span><b class="n">49<\/b>/);
+  assert.match(t1,/ב-75 מכל 100 יצא אותו צד כמו בקריאה הראשונה \(40 קריאות\)/); assert.match(t1,/נוקבת בצד ב-69 מכל 100/); assert.match(t1,/המדגם צר: 631 מניות.*22 מכל 100 קריאות הן על עשר מהן/); assert.match(t1,/לא אם אפשר היה לפעול לפיה/);
 });

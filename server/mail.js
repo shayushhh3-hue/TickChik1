@@ -3,6 +3,7 @@
 // portfolio's numbers, and Railway's log is not the place for them.
 import {bump} from './admin/counter.js';
 import nodemailer from 'nodemailer';
+import {pathsOf, pulsePrefs, inVac} from './pulse.js';
 const opt=(n,d='')=>process.env[n]||d, log=(...a)=>console.log(new Date().toISOString().slice(11,19),...a);
 
 // 21.12 (audit F03: "מיילים לא נשלחים"): the log of 20-21.12 shows why: Resend answers 403 "You can only send testing
@@ -67,7 +68,13 @@ export const mailFromOwnDomain=()=>!opt('RESEND_API_KEY')||!/resend\.dev/i.test(
 // 21.12: sendAllowedR also says what happened ({ok, result}: sent, off, not_ready, failed or domain), so that a caller
 // can tell a message that was not wanted from one that failed (livealert keeps a failed one for another try)
 export async function sendAllowed(...a){return (await sendAllowedR(...a)).ok}
+// 22.12 (the owner: "כן, להשהות"): in one's vacation the morning summary, the earnings reminder and the reports are not
+// mailed (a report is still kept in the archive). The backup and the site's own warnings go out as always; a live alert
+// follows the quiet hours' rule (server/livealert.js)
+export const VAC_HOLD=['morning','earnings','reports'];
 export async function sendAllowedR(store,kind,msg,log=()=>{},user=null){
+  if(VAC_HOLD.includes(kind)&&mailAllowedFor(store,user,kind)){let vac=false; try{vac=inVac(pulsePrefs(store.getDoc(pathsOf(user).settings).data||{}))}catch(e){}
+    if(vac){log(`mail (${kind}): on vacation, not sent`); mailNoteFor(store,user,kind,'vacation'); return {ok:false,result:'vacation'}}}
   if(user&&user.role!=='owner'){
     if(!mailAllowedFor(store,user,kind)){mailNoteFor(store,user,kind,'off'); return {ok:false,result:'off'}}
     if(!mailReady()||!user.email){mailNoteFor(store,user,kind,'not_ready'); return {ok:false,result:'not_ready'}}

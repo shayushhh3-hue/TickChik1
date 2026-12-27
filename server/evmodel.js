@@ -39,7 +39,10 @@ export const HIST_HE={bankruptcy:'פשיטת רגל או הסדר נושים',re
 // of the same event (the company's own filing of it); the page names what was measured. Reports are not tied: the
 // history's side of a report is the market's own answer, not better or worse than expected
 export const PAT_NEAR={exec_change:'board_change',contract_win:'agreement'};
-export const patStatOf=(book,pat)=>{const P=book&&book.pats; return (pat&&P&&(P[pat]||P[PAT_NEAR[pat]]))||null};
+// 22.12 (the owner: "התבניות לא מלאות בדאטה"): under THIN cases a pattern does not teach yet, so the history's pattern of the
+// same event answers before it
+export const THIN=30;
+export const patStatOf=(book,pat)=>{const P=book&&book.pats, own=pat&&P&&P[pat], near=pat&&P&&P[PAT_NEAR[pat]]; return (own&&own.n<THIN&&near?near:own||near)||null};
 // the side a pattern is on, for the page's grouping (good, bad, either); what the market really did is measured beside it
 const NEG=['earn_miss','guide_down','exec_scandal','product_fail','legal_hit','analyst_down','capital_raise','layoffs','cyber','strike','rate_hike','tariff','sanction','war_up','supply_shock','commodity_shock','disaster',
   'bankruptcy','restatement','delisting','impairment','deal_end','late_filing','earn_down','rate_hike_big','il_earn_down','il_legal','il_restatement','il_late_filing'];
@@ -150,28 +153,63 @@ export function halfLife(z){
 // usual days. Facts about the past
 const med=L=>{const S=L.slice().sort((a,b)=>a-b), m=S.length>>1; return S.length%2?S[m]:(S[m-1]+S[m])/2};
 export const whoKey=n=>String(n||'').toLowerCase().replace(/[^a-z0-9֐-׿ ]+/g,' ').replace(/\s+/g,' ').trim();
-export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='research/impacthist',minN=5,minAtt=3,post=20}={}){
+// 22.12 (the owner: "איפה הוא צדק ואיפה הוא טעה לא טוב"): what the tests on the past say the book knows, for the open record
+// (no securities in it). `size`: of 100 report days, how many fell inside the nine-of-ten range learned from the years
+// before. `held`: a pattern whose side, learned from the years before, came true in 55 of 100 and more, beyond the bar.
+// `dir`: the side after any company filing, all patterns together: the coin the rest is
+export const knowOf=bt=>!bt?{}:{size:Object.fromEntries(['earn','il_earn'].filter(k=>bt.size&&bt.size[k]).map(k=>[k,{n:bt.size[k].n,cover:bt.size[k].cover}])),
+  held:Object.entries(bt.pats||{}).flatMap(([k,r])=>['d0','w','m'].filter(h=>r[h]&&r[h].ok&&r[h].hit>=55).map(h=>({k,he:r.he,h,hit:r[h].hit,n:r[h].n,up:r[h].up>=50}))),
+  dir:Object.fromEntries(['w','m'].filter(h=>bt.tot&&bt.tot[h]).map(h=>[h,{hit:bt.tot[h].hit,n:bt.tot[h].n}])),
+  // 22.12: the trained direction model's test, without the fit itself
+  train:Object.fromEntries(Object.entries(bt.train||{}).map(([k,t])=>k==='at'||k==='v'?[k,t]:[k,{rows:t.rows,...(t.gone!=null?{gone:t.gone}:{}),...(t.min!=null?{min:t.min}:{}),h:Object.fromEntries(Object.entries(t.h||{}).map(([h,{m,...o}])=>[h,o]))}]))};
+export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='research/impacthist',minN=5,minAtt=3,post=20,train=false}={}){
   const CL=new Map(), cl=k=>{if(!CL.has(k)){let d=null; try{d=store.getDoc('quotes/c_'+String(k).replace(':','_')).data}catch(e){} CL.set(k,d&&Array.isArray(d.d)&&Array.isArray(d.c)&&d.d.length>=12?d:null)} return CL.get(k)};
   const bench=sym=>cl(isIL(sym)?'IDX:TA125':'IDX:SPX')||(isIL(sym)?null:cl('SPY'));
-  const G={}, A={}, seen=new Set(); let cases=0, first='';
+  const G={}, A={}, seen=new Set(), NK=new Set(); let cases=0, first='';
   const put=(pat,P)=>{if(!pat||!P||!(P.sd>0)||!P.ar.length)return; (G[pat]=G[pat]||[]).push(P)};
+  // 22.12 (dirTrain): the training rows. A reading: one share on one session is one row, its most important event that day
+  // (opposite readings of the same weight: no row). News inside the session is measured from that session's close, so the
+  // label never holds a move made before the news; an analysis is a writer's view, not an event
+  const NR=new Map(), yOf=ar=>{const s=n=>ar.slice(0,n).reduce((a,b)=>a+b,0); return {1:ar[0],...(ar.length>=5?{5:s(5)}:{}),...(ar.length>=20?{20:s(20)}:{})}};
+  // 22.12 (the owner: "כן, להתחיל"): where the share's move from the news' own minute was kept (server/intraday.js: to that
+  // session's close, beside the index's), news inside the session is measured from that minute, so the reaction itself is
+  // the label; only the readings by that minute are the row's. Without it: from the session's close, as before
+  const IN=new Map(); try{for(const v of Object.values((store.getDoc('research/impactintra').data||{}).by||{}))if(v&&v.sym&&v.day&&v.eod!=null&&v.ts){const k=v.sym+'|'+v.day, o=IN.get(k); if(!o||v.ts<o.ts)IN.set(k,v)}}catch(e){}
+  const newsRow=(it,z,C,day)=>{const il=isIL(z.sym), ss=sessOf(it.at,il), I=ss==='in'?IN.get(z.sym+'|'+day):null, min=!!I&&Date.parse(it.at)<=I.ts+6e5, P=arPath(C,bench(z.sym),ss==='in'&&!min?dayBack(day,-1):day,{post}); if(!P||!(P.sd>0)||!P.ar.length)return;
+    const k=z.sym+'|'+P.day0+(min?'|m':''); (NR.get(k)||NR.set(k,{d:P.day0,P,il,L:[],...(min?{y0:r2(I.eod-(I.beod||0))}:{})}).get(k)).L.push({it,dir:z.dir==='pos'?1:-1,ss})};
+  const newsRows=()=>{const out=[]; for(const e of NR.values()){const P=e.P, x=newsFeat(e.L,P); if(!x)continue;
+      out.push({d:e.d,g:(e.il?'i':'u')+(e.y0!=null?'m':''),x,y:yOf(e.y0!=null?[e.y0,...P.ar.slice(1)]:P.ar)})} return out};
   for(const r of store.listDocs(arc))for(const it of ((r.data||{}).items||[])){
     if(!it||it.rules||it.kind==='move'||it.kind==='opinion'||!it.at)continue; const pat=it.pat||patOf(it), who=Array.isArray(it.who)?it.who:[];
     const direct=(it.aff||[]).filter(z=>z&&z.how==='direct');
     for(const z of (it.aff||[])){if(!z||!z.sym)continue; const C=cl(z.sym); if(!C)continue; const day=anchorDay(it.at,isIL(z.sym)); if(!day)continue;
+      if(z.how==='direct'&&(z.dir==='pos'||z.dir==='neg')&&it.kind!=='analysis')newsRow(it,z,C,day);
       const key=(it.ev||it.id)+'|'+z.sym+'|'+day; if(seen.has(key))continue; seen.add(key);
       const P=arPath(C,bench(z.sym),day,{post}); if(!P||!(P.sd>0)||!P.ar.length)continue; cases++; if(!first||day<first)first=day;
       const z0=Math.abs(P.ar[0])/P.sd; (A[z.sym+'|h:'+(z.how||'direct')]=A[z.sym+'|h:'+(z.how||'direct')]||[]).push(z0);
-      if(z.how==='direct'){for(const w of who){const k=whoKey(w&&w.n); if(k)(A[z.sym+'|w:'+k]=A[z.sym+'|w:'+k]||[]).push(z0)} put(pat,P)}}
+      if(z.how==='direct'){for(const w of who){const k=whoKey(w&&w.n); if(k)(A[z.sym+'|w:'+k]=A[z.sym+'|w:'+k]||[]).push(z0)} put(pat,P); NK.add(pat+'|'+z.sym+'|'+P.day0)}}
     // a pattern of the whole market with no company as its subject: the market's own index, its plain return
     if(pat&&WIDE.has(pat)&&!direct.length){const il=(it.regions||[]).length===1&&it.regions[0]==='israel', bk=il?'IDX:TA125':'IDX:SPX', day=anchorDay(it.at,il), key=(it.ev||it.id)+'|'+bk+'|'+day;
       if(day&&!seen.has(key)){seen.add(key); put(pat,arPath(cl(bk),null,day,{post}))}}}
   // 7.12: the history of events (server/evhist.js): cases measured the same way, from the companies' filings and the Fed
   const EB=(store.getDoc(hist+'/_est').data||{}).by||{}, ES=[], d4=d=>new Date(Date.parse(d)-4*864e5).toISOString().slice(0,10);   // 16.12: the analysts' surprise of a report (estTest)
-  let past=0; const PC=[], LK=new Map(); for(const r of store.listDocs(hist)){const eb=EB[(r.data||{}).sym]; for(const c of ((r.data||{}).cases||[]))if(c&&c.p&&c.sd>0&&Array.isArray(c.ar)&&c.ar.length){put(c.p,c); PC.push(c); past++; if(!first||c.d<first)first=c.d
-      if(eb&&/^earn_/.test(c.p)){const k=Object.keys(eb).filter(d=>d<=c.d&&d>=d4(c.d)).sort().pop(), x=k&&eb[k]; if(x&&Math.abs(x.e)>=0.01)ES.push({d:c.d,ar:c.ar,q:(x.a-x.e)/Math.abs(x.e)})}}
+  // 22.12 (the owner: "התבניות לא מלאות בדאטה"): four patterns had only the few cases the site itself read in two months. The
+  // history already holds them: a report against the analysts' forecast kept beside it (beat 5% and more, miss below it),
+  // and the outlook raised or lowered as the report's own press release says (earnread.js). The report's case joins them
+  // shortcut: a case the site also read is skipped only when both fall on the same day, a day apart counts twice; join by event if the two sources ever grow alike in size
+  const RB=(store.getDoc(hist+'/_earnread').data||{}).by||{}, FL=[], nearOf=(by,d)=>{const k=by&&Object.keys(by).filter(x=>x<=d&&x>=d4(d)).sort().pop(); return k?by[k]:null};
+  const fill=(p,sym,c)=>{if(NK.has(p+'|'+sym+'|'+c.d))return; put(p,c); FL.push({...c,p})};
+  let past=0, gone=0; const PC=[], LK=new Map(), HD=new Map(); for(const r of store.listDocs(hist)){const doc=r.data||{}, sym=doc.sym, eb=EB[sym]; if(doc.why==='no prices')gone++;
+    for(const c of (doc.cases||[]))if(c&&c.p&&c.sd>0&&Array.isArray(c.ar)&&c.ar.length){put(c.p,c); PC.push(c); past++; if(!first||c.d<first)first=c.d
+      const E=WIDE.has(c.p)||/^rate_/.test(c.p)||!sym?{x:{}}:HD.get(sym+'|'+c.d)||HD.set(sym+'|'+c.d,{d:c.d,x:{},y:yOf(c.ar)}).get(sym+'|'+c.d), X=E.x;
+      E.g=(doc.wide?'s':/^il_/.test(c.p)?'i':'u')+(E.g&&E.g[1]||(/^(il_)?earn_/.test(c.p)?'e':''));
+      X['p_'+c.p.replace(/^((?:il_)?earn)_.*/,'$1')]=1; X.vol=Math.log(c.sd); if(c.ru!=null)X.ru=clip(c.ru/(c.sd*Math.sqrt(5)),3); if(doc.sic)X['sic'+String(doc.sic)[0]]=1;
+      if(c.s){X.has_srw=1; X.srw=c.s==='hi'?1:c.s==='lo'?-1:0}
+      if(/^earn_/.test(c.p)){const x=nearOf(eb,c.d), g=nearOf(RB[sym],c.d); if(X.ru!=null)X.ru_e=X.ru;
+        if(x&&Math.abs(x.e)>=0.01){const q=(x.a-x.e)/Math.abs(x.e); X.has_q=1; X.q=clip(q,1); ES.push({d:c.d,ar:c.ar,q}); if(q>=0.05)fill('earn_beat',sym,c); else if(q<0)fill('earn_miss',sym,c)}
+        if(g&&g.g==='raised'){X.g=1; fill('guide_up',sym,c)} else if(g&&g.g==='lowered'){X.g=-1; fill('guide_down',sym,c)}}}
     for(const c of ((r.data||{}).lk||[]))if(c&&c.pr)LK.set(c.pr+'|'+c.m+'|'+c.d,c)}   // a pair of two of the 400 is measured from both sides: once
-  const EN=past?patEndTest(PC):null, endOf=k=>{const e=EN&&EN.pats[k]; return e?{end:{d:e.d,n:e.n,...(e.lng?{lng:true}:{}),...(e.rev?{rev:true}:{})}}:{}};   // 16.12: how long it lasts
+  const EN=past?patEndTest(PC.concat(FL)):null, endOf=k=>{const e=EN&&EN.pats[k]; return e?{end:{d:e.d,n:e.n,...(e.lng?{lng:true}:{}),...(e.rev?{rev:true}:{})}}:{}};   // 16.12: how long it lasts
   const pats={}; for(const [k,L] of Object.entries(G)){if(L.length<minN)continue;
     const z=[]; for(let i=0;i<=post;i++){const W=L.filter(P=>P.ar[i]!=null); if(W.length<minN)break; z.push(r2(W.reduce((t,P)=>t+Math.abs(P.ar[i])/P.sd,0)/W.length))}
     const W5=L.filter(P=>P.ar.length>=5), W20=L.filter(P=>P.ar.length>=20), avg=(W,f)=>W.length?r2(W.reduce((t,P)=>t+f(P),0)/W.length):null, car=n=>P=>P.ar.slice(0,n).reduce((t,v)=>t+v,0);
@@ -180,8 +218,8 @@ export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='res
   const att={}; for(const [k,L] of Object.entries(A))if(L.length>=minAtt)att[k]={n:L.length,z:r2(med(L))};
   // 14.12: the range eight of ten report days fell in, in the share's usual days (tested on the past below: it held 81 of 100)
   const EZ=PC.filter(c=>/^earn_/.test(c.p)).map(c=>c.ar[0]/c.sd), size=EZ.length>=200?{earn:{n:EZ.length,lo:r2(qt(EZ,0.05)),hi:r2(qt(EZ,0.95)),q:90}}:null;   // 16.12 (stage 2 of the plan): nine of ten, was eight
-  return {at:now.toISOString(),since:first||null,cases:cases+past,past,minN,pats,att,...(size?{size}:{}),...(past?{bt:{...patBacktest(PC),size:patSizeTest(PC),...(ES.length?{est:estTest(ES)}:{}),sur:patBacktest(PC.filter(c=>c.s),{key:c=>'earn|'+c.s+'|'+(c.ar[0]>=0?'up':'dn')}).pats,
-    pre:patBacktest(PC.filter(c=>c.ru!=null),{key:c=>c.p+'|'+runOf(c),d0:true}),end:EN,...(LK.size?{link:linkTest([...LK.values()])}:{})}}:{})};   // 14.12: the patterns tested on the past (below)
+  const book={at:now.toISOString(),since:first||null,cases:cases+past,past,minN,pats,att,...(size?{size}:{}),...(past?{bt:{...patBacktest(PC),size:patSizeTest(PC),...(ES.length?{est:estTest(ES)}:{}),sur:patBacktest(PC.filter(c=>c.s),{key:c=>'earn|'+c.s+'|'+(c.ar[0]>=0?'up':'dn')}).pats,
+    pre:patBacktest(PC.filter(c=>c.ru!=null),{key:c=>c.p+'|'+runOf(c),d0:true}),end:EN,train:(()=>{let old=null; try{old=((store.getDoc(BOOK_DOC).data||{}).bt||{}).train||null}catch(e){} return train&&!(old&&old.v===TRAIN_V&&now-Date.parse(old.at)<20*36e5)?{at:now.toISOString(),v:TRAIN_V,hist:{...dirTrain([...HD.values()]),gone},rep:dirTrain([...HD.values()].filter(r=>r.g.endsWith('e')&&r.x.has_srw)),news:(R=>({...dirTrain(R,{blocks:4}),min:R.filter(r=>r.g.endsWith('m')).length}))(newsRows())}:old||{}})(),...(LK.size?{link:linkTest([...LK.values()])}:{})}}:{})}; book.know=knowOf(book.bt); return book;   // 14.12: the patterns tested on the past (below)
 }
 
 // ---- 14.12 (the owner: "צריך לבחון את המודל על העתיד ולהבין אם הוא מדייק"): the patterns tested on the past, walking
@@ -288,6 +326,95 @@ export function estTest(L,{minN=30,groups=EST_G}={}){
       out[g][h]={hit:Math.round(v.filter(x=>x>0).length/v.length*100),avg:r2(s.m),t:r2(s.t)}}}
   const bar=r2(zOf(0.05/Math.max(1,tests))); for(const o of Object.values(out))for(const h of ['w','m'])if(o[h]&&o[h].t>=bar)o[h].ok=true;
   return {n:L.length,since:L.map(c=>c.d).sort()[0]||null,bar,...out}}
+// ---- 22.12 (the partner's command "אימון מודל החדשות לניבוי כיוון"): a TRAINED direction model, tested fairly.
+// A row is one event about one share on one day: `d` the session that could first react, `x` what was known BEFORE that
+// session (never the day's own move), `y[h]` the move against the index from the close before it to 1, 5 and 20 sessions on.
+// Per horizon, walking forward in time: the later part of the record is cut into `blocks`; for each, a logistic regression
+// is fit on the first three quarters of what ended before it (a gap of the horizon, so no label reaches forward), the
+// confidence from which a direction may be shown is chosen on the last quarter (the lowest at which the calls there were
+// right in `edge` of 100 and more, from `minShow` calls; none: nothing is shown), and only then is the block called. The
+// block's rows are never seen by the fit or by the choice of the confidence.
+// `all`: every test row called; `shown`: only the calls confident enough: `hit` of 100 right, `lo`-`hi` the 95% range (a
+// day's rows are one piece of evidence), `cover` of 100 rows shown, `up` of 100 called up; `bar`: the better of a coin and
+// of calling every row the same side; `pass`: 100 shown calls or more whose `lo` is above the bar. `curve`: how right
+// against how many, by confidence; `cal`: what was said against what was (a calibrated 60 is right 60 of 100).
+// `m`: the fit on everything, for the next events.
+// 22.12, after the first real test: at its very highest confidence (62 of 100 and more, about a hundred calls) the fit was
+// right in fewer than half. `m.top` is a ceiling chosen on the same last quarter as the floor. It was written after seeing
+// that test, so the same period flatters it a little: the proof is the events from 22.12.2026 on. Tried the same day and
+// taken out: counting a feature only up to three of its own spreads. The top stayed under half (48 of 100 on 155) and
+// every level of confidence was a point lower, with more calls
+// `g`, a row's group (today's large companies, the smaller ones, Tel Aviv; a report apart): a rise is a move ABOVE the
+// middle move of the group's earlier events. Found on the first real run (42,255 events): without it the fit scored 55 of
+// 100 by calling "up" for today's largest companies, which are the ones that rose (and "down" for those that stayed
+// small). That is the choice of companies, known only today, not a forecast
+// shortcut: plain Newton steps on the server's own thread (about a second per 40,000 rows); move to a worker if the rows
+// pass a few hundred thousand
+const clip=(v,a)=>Math.max(-a,Math.min(a,v)), TRAIN_V=6;
+export {TRAIN_V};
+// 23.12 (the three systems' plan, phase 3): what a share-session's readings say to the fit: its most important reading
+// (opposite readings of the same weight: nothing), and the share's usual day and run-up before it. One place for the
+// training rows (modelBook) and for the forward log (server/fwd.js), so the two can never drift apart
+const NEWS_LV={crit:3,imp:2,watch:1,info:0};
+export function newsFeat(L,P){const lv=o=>NEWS_LV[o.it.level]||0, top=Math.max(...L.map(lv)), T=L.filter(o=>lv(o)===top); if(!T.length||!T.every(o=>o.dir===T[0].dir))return null;
+  const o=T[0], it=o.it, d=o.dir, x={d,['d_'+(it.level||'info')]:d,['d_'+(it.cert||'est')]:d,['d_t_'+(it.type||'other')]:d,['d_'+o.ss]:d,d_src:d*Math.log2(new Set(L.map(q=>q.it.pub||'')).size),vol:Math.log(P.sd)};
+  if(it.kind==='pr')x.d_pr=d; if(P.ru!=null){x.ru=clip(P.ru/(P.sd*Math.sqrt(5)),3); x.d_ru=d*x.ru}
+  return x}
+// 23.12 (the owner's target: 80 of 100 right): the confidence's top level, counted apart from this day on. Written down
+// before any of these rows was seen, so do not move the day or the level after reading a result
+const FWD='2026-12-23', FWD_C=0.7;
+// 23.12: two levels above those a direction is chosen from, for the report only (is anything said at 80, and how right);
+// never used to choose what is shown, so the fit and the count from FWD stay as they were
+const TOP=[0.75,0.8];
+// the fit: Newton steps with the curvature at its bound (a quarter of X'X: exact where the chances are near a half, as
+// here), so X'X is built once and each step is one pass over the rows
+function logitFit(X,y,l2){const n=X.length, k=X[0].length, w=new Float64Array(k), A0=Array.from({length:k},()=>new Float64Array(k));
+  for(let i=0;i<n;i++){const x=X[i]; for(let j=0;j<k;j++){const v=x[j]/4, a=A0[j]; for(let m=j;m<k;m++)a[m]+=v*x[m]}}
+  for(let j=0;j<k;j++){for(let m=0;m<j;m++)A0[j][m]=A0[m][j]; A0[j][j]+=j?l2:1e-9}
+  for(let s=0;s<25;s++){const A=A0.map((r,j)=>{const o=new Float64Array(k+1); o.set(r); o[k]=j?-l2*w[j]:0; return o});
+    for(let i=0;i<n;i++){const x=X[i]; let z=0; for(let j=0;j<k;j++)z+=w[j]*x[j]; const e=y[i]-1/(1+Math.exp(-clip(z,30))); for(let j=0;j<k;j++)A[j][k]+=e*x[j]}
+    for(let c=0;c<k;c++){let p=c; for(let r=c+1;r<k;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r; [A[c],A[p]]=[A[p],A[c]]; const d=A[c][c]; if(Math.abs(d)<1e-12)continue;
+      for(let r=0;r<k;r++)if(r!==c){const q=A[r][c]/d; if(q)for(let m=c;m<=k;m++)A[r][m]-=q*A[c][m]}}
+    let mv=0; for(let j=0;j<k;j++){const d=Math.abs(A[j][j])<1e-12?0:A[j][k]/A[j][j]; w[j]+=d; mv=Math.max(mv,Math.abs(d))} if(mv<1e-4)break}
+  return w}
+// rows here carry `v`: their features as numbers, in the order of `f`
+const stdOf=(m,v)=>{const o=new Float64Array(v.length+1); o[0]=1; for(let j=0;j<v.length;j++)o[j+1]=(v[j]-m.mu[j])/m.sd[j]; return o};
+const fitOf=(F,f,l2)=>{const k=f.length, mu=new Array(k).fill(0), sd=new Array(k).fill(0);
+  for(const r of F)for(let j=0;j<k;j++){mu[j]+=r.v[j]; sd[j]+=r.v[j]*r.v[j]} for(let j=0;j<k;j++){mu[j]/=F.length; sd[j]=Math.sqrt(Math.max(sd[j]/F.length-mu[j]*mu[j],0))||1}
+  const m={f,mu,sd}; m.w=Array.from(logitFit(F.map(r=>stdOf(m,r.v)),F.map(r=>r.t>0?1:0),l2)); return m};
+const sayV=(m,v)=>{let z=m.w[0]; for(let j=0;j<v.length;j++)z+=m.w[j+1]*(v[j]-m.mu[j])/m.sd[j]; const p=1/(1+Math.exp(-clip(z,30))), conf=Math.max(p,1-p); return {p,up:p>=0.5,conf,show:m.c!=null&&conf>=m.c&&!(conf>=m.top)}};
+// the chance of a rise the fit gives an event, and whether it may be shown: {p, up, conf, show}
+export const dirSay=(m,x)=>!m||!m.w?null:sayV(m,m.f.map(k=>+(x||{})[k]||0));
+const CONF=[0.52,0.54,0.56,0.58,0.6,0.62,0.65,0.7], dayBack=(d,n)=>new Date(Date.parse(d)-n*864e5).toISOString().slice(0,10);
+export const rate=(L,D)=>{if(!L.length)return {n:0}; const s=mst(L,D), se=s.t>0?s.m/s.t:0; return {n:s.n,hit:Math.round(s.m*100),lo:Math.round(Math.max(0,s.m-1.96*se)*100),hi:Math.round(Math.min(1,s.m+1.96*se)*100)}};
+export function dirTrain(rows,{H=[1,5,20],blocks=6,start=0.4,minFit=300,minF=20,minShow=30,edge=0.55,l2=5,fwd=FWD}={}){
+  const R0=(rows||[]).filter(r=>r&&/^\d{4}-\d\d-\d\d$/.test(r.d||'')&&r.x&&r.y).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0), out={rows:R0.length,h:{}};
+  const cnt={}; for(const r of R0)for(const k in r.x)if(r.x[k])cnt[k]=(cnt[k]||0)+1; const f=Object.keys(cnt).filter(k=>cnt[k]>=minF).sort(), t0=Date.now(), R=R0.map(r=>{const v=new Float64Array(f.length); for(let j=0;j<f.length;j++)v[j]=+r.x[f[j]]||0; return {d:r.d,y:r.y,g:r.g||'',v}});
+  for(const h of H){const L=R.filter(r=>r.y[h]!=null&&r.y[h]!==0), gap=Math.ceil(h*1.5)+1; if(L.length<minFit)continue;
+    // the fit on what ended `gap` days before `day`, and the confidence chosen on its last quarter
+    const learn=(T)=>{if(T.length<minFit)return null; const cutK=T[Math.floor(T.length*0.75)].d, cutF=dayBack(cutK,gap), F=T.filter(r=>r.d<cutF), K=T.filter(r=>r.d>=cutK); if(F.length<minFit*0.6||!K.length)return null;
+      const m=fitOf(F,f,l2), P=K.map(r=>sayV(m,r.v)); m.c=null;
+      for(const c of CONF){const I=K.map((r,i)=>i).filter(i=>P[i].conf>=c); if(I.length<minShow)break; const s=rate(I.map(i=>(K[i].t>0)===P[i].up?1:0),I.map(i=>K[i].d)); if(s.hit>=edge*100&&s.lo>50){m.c=c; break}}
+      // and a ceiling: the lowest confidence above it from which the calls there were right in fewer than half
+      if(m.c!=null)for(const c of CONF){if(c<=m.c)continue; const I=K.map((r,i)=>i).filter(i=>P[i].conf>=c); if(I.length<minShow)break; if(I.filter(i=>(K[i].t>0)===P[i].up).length*2<I.length){m.top=c; break}}
+      return m};
+    const adj=(Tr,X)=>{const B={}, G={}; for(const r of Tr)(B[r.g]=B[r.g]||[]).push(r.y[h]); for(const k in B)G[k]=med(B[k]); for(const r of X)r.t=r.y[h]-(G[r.g]||0)};
+    const i0=Math.floor(L.length*start), T=[]; let from=null;
+    for(let b=0;b<blocks;b++){const a=L[i0+Math.floor((L.length-i0)*b/blocks)].d, z=b+1<blocks?L[i0+Math.floor((L.length-i0)*(b+1)/blocks)].d:'9'; if(z<=a)continue;
+      const cutT=dayBack(a,gap), Tr=L.filter(r=>r.d<cutT), Bk=L.filter(r=>r.d>=a&&r.d<z); adj(Tr,Tr.concat(Bk)); const m=learn(Tr); if(!m)continue; if(!from)from=a;
+      for(const r of Bk){const s=sayV(m,r.v); T.push({d:r.d,ok:(r.t>0)===s.up?1:0,up:s.up,conf:s.conf,show:s.show,rose:r.t>0,cut:!s.show&&m.c!=null&&s.conf>=m.c})}}
+    if(!T.length)continue; const S=T.filter(t=>t.show), upAll=Math.round(T.filter(t=>t.rose).length/T.length*100), bar=Math.max(50,upAll,100-upAll), st=X=>rate(X.map(t=>t.ok),X.map(t=>t.d));
+    const shown={...st(S),of:T.length,cover:Math.round(S.length/T.length*100),...(S.length?{up:Math.round(S.filter(t=>t.up).length/S.length*100)}:{}),...(C=>C.length?{cut:C.length,cutHit:st(C).hit}:{})(T.filter(t=>t.cut))};
+    out.h[h]={n:L.length,from,to:T[T.length-1].d,all:st(T),shown,bar,pass:shown.n>=100&&shown.lo>bar,
+      fwd:{from:fwd,c:FWD_C*100,top:st(T.filter(t=>t.d>=fwd&&t.conf>=FWD_C)),shown:st(S.filter(t=>t.d>=fwd))},
+      curve:CONF.concat(TOP).map(c=>{const X=T.filter(t=>t.conf>=c); return {c:Math.round(c*100),...st(X)}}).filter(o=>o.n>=minShow||o.c>=75),
+      cal:[[0.5,0.55],[0.55,0.6],[0.6,0.65],[0.65,1.01]].map(([a,z])=>{const X=T.filter(t=>t.conf>=a&&t.conf<z); return {said:X.length?Math.round(X.reduce((s,t)=>s+t.conf,0)/X.length*100):null,was:st(X).hit,n:X.length}}).filter(o=>o.n>=minShow),
+      m:(adj(L,L),learn(L))}}
+  out.ms=Date.now()-t0; return out}
+// the top of each set's confidence in one short piece, for the night job's log line: {set:{horizon:{70:[hit,n],75:…,80:…,fwd:[hit,n]}}}
+export const trainTop=T=>Object.fromEntries(Object.entries(T||{}).filter(([,t])=>t&&t.h).map(([k,t])=>[k,Object.fromEntries(Object.entries(t.h).map(([h,o])=>[h,{...Object.fromEntries((o.curve||[]).filter(c=>c.c>=70).map(c=>[c.c,[c.hit??null,c.n]])),...(o.fwd?{fwd:[o.fwd.top.hit??null,o.fwd.top.n]}:{})}]))]));
+// the session an event's minute falls in: before the open, inside the session, after the close
+export const sessOf=(iso,il=false)=>{const t=new Date(iso); if(!iso||isNaN(t))return null; const p=il?ilParts(t):nyParts(t), m=p.h*60+p.min, close=il?(p.wd===5?14*60:17*60+30):(NYSE_EARLY.has(p.iso)?780:960); return m<(il?600:570)?'pre':m<close?'in':'post'};
 export const END_K=[0,1,2,3,5,10,20,...FAR];
 const carK=(c,k)=>{if(k<=20)return c.ar.length>k?c.ar.slice(0,k+1).reduce((a,b)=>a+b,0):null; const v=c.lc?c.lc[FAR.indexOf(k)]:null; return v==null?null:v};
 export function patEndTest(cases,{minN=30}={}){
