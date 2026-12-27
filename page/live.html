@@ -4075,6 +4075,8 @@ html body [data-pane="risk"]:not(#_#_)>.rgx[aria-expanded="true"] .l2c{transform
 /* 27.12 (the load plan, step 3): an empty box: the sign line; the band and the open box for a manager */
 .plan-inv{display:grid;gap:8px;margin:10px 0} .plan-inv[hidden]{display:none} .plan-inv .eb-band{margin:0}
 .rt-mapl{margin:8px 0 4px} section.nxsec.map-on .rt-mapl{border-color:var(--accent);background:var(--accent-soft)}
+.cmu-top .cmu-tm{margin:0} .cmu-top .cmu-tm>summary{width:40px;height:40px;border:1px solid var(--line);background:var(--surface);color:var(--ink)} .cmu-top .cmu-tm>summary::-webkit-details-marker{display:none} .cmu-top .cmu-ib.on{border-color:var(--accent);background:var(--accent-soft)}
+@media (max-width:759px){html body nav.tabs>:is(#tab_overview,#tab_mine,#tab_community,#tab_search):not(#_#_){display:none!important}}   /* 27.12 (the load plan): on the phone they are the bottom bar's */
 .eb{display:block;margin:0;grid-column:1/-1;width:100%} .eb>.eb-full>.empty{display:block;text-align:start} .eb:not(.eb-mgr):not(.eb-open)>.eb-full{display:none} .eb>.eb-full{margin-top:10px}
 .eb-band{margin:0 0 6px;padding:5px 10px;border:1px dashed var(--accent);border-radius:8px;background:var(--accent-soft);color:var(--ink2);font-size:12.5px;font-weight:600}
 .eb.eb-mgr>.eb-s{cursor:default} .eb.eb-mgr>.eb-s .l2c{display:none} .eb.eb-open>.eb-s .l2c{transform:rotate(180deg)}
@@ -11801,7 +11803,7 @@ function alAnsFill(A,L){const box=$('alAns'); if(!box)return;
   if(T){box.innerHTML=`<div class="ma-k"><span>דורש טיפול</span></div><div class="ma-v sm">${T===1?'דבר אחד לעשות':T+' דברים לעשות'}</div><div class="ma-l">${rulesOkT('התיק עומד בכל הכללים שקבעת.')}</div><div class="ma-ac"><button type="button" class="btn sm pri" data-aljump="alTodoSec">למה לעשות</button></div>`; return}
   box.innerHTML=rulesOkT('<div class="ma-k"><span>דורש טיפול</span></div><div class="ma-v sm">אין משהו דחוף</div><div class="ma-l">התיק עומד בכל הכללים שקבעת, ואין משימה פתוחה.</div>')}
 document.addEventListener('click',ev=>{const t=ev.target; if(!t||!t.closest)return;
-  const v=t.closest('[data-alv]'); if(v){const s=document.querySelector('section.al-scr'); if(s)s.dataset.alv=v.dataset.alv; for(const b of document.querySelectorAll('[data-alv]'))b.setAttribute('aria-pressed',String(b===v)); return}
+  const v=t.closest('[data-alv]'); if(v){const s=document.querySelector('section.al-scr'); if(s)s.dataset.alv=v.dataset.alv; if(v.dataset.alv==='soon')try{l2Toggle($('alSoonSec'),true)}catch(e){}   /* 27.12: the pill opens the folded line */ for(const b of document.querySelectorAll('[data-alv]'))b.setAttribute('aria-pressed',String(b===v)); return}
   const j=t.closest('[data-aljump]'); if(j){const s=document.querySelector('section.al-scr'); if(s&&s.dataset.alv&&s.dataset.alv!=='all'){s.dataset.alv='all'; for(const b of document.querySelectorAll('[data-alv]'))b.setAttribute('aria-pressed',String(b.dataset.alv==='all'))} const el=$(j.dataset.aljump); if(el)try{el.scrollIntoView({block:'start',behavior:'smooth'})}catch(e){} return}
   if(t.closest('#alSetB')){const d=$('alSetD'); if(d){d.open=true; try{d.scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}} return}});
 // 15.12 (the audit, P1-6): while a holding has no price the rules cannot all be checked, so nothing says they are all met
@@ -11815,6 +11817,8 @@ function alRules(A){const el=$('alRules'); if(!el)return;
   const li=a=>{const n=alertNav(a); return `<li class="${a[0]}">${catIconH(a[1],a[0])}<span><span class="dk-cat">${esc(catL(a[1]))}</span> ${fShortH(a)}<span class="dk-btns">${n?`<button type="button" class="dk-go" data-anav="${esc(n.t)}">${esc(n.l)} ‹</button>`:''}${canWrite?`<button type="button" class="dk-ack" data-ack="${esc(ackSig(a))}" aria-label="סמן שבדקתי: ${esc(a[1])}" title="הנושא יורד מהרשימה עד שמשהו בו ישתנה, או לשבוע">בדקתי</button>`:''}</span></span></li>`};
   setH(el,`<div class="dk-top"><b>${ruleTxt(R)}</b><ol>${R.map(li).join('')}</ol></div>`)}
 function alSoon(){const el=$('alSoon'); if(!el)return; let L=[]; try{L=soonEvents(new Date())}catch(e){}
+  // 27.12 (the load plan: "התראות: יורד לשכבה שנייה: ... השבועיים הקרובים"): in "הכל", one line that names the first day's first event
+  try{const F=L[0]&&L[0].E&&L[0].E[0]; l2Set('alSoonSec',()=>F?`<b>בשבועיים הקרובים</b> · ${(n=>n===1?'אירוע אחד':n+' אירועים')(L.reduce((n,x)=>n+x.E.length,0))}, הראשון ${esc(L[0].d===ilDay()?'היום':dmy(L[0].d).split('.').slice(0,2).join('.'))}: ${esc(F.t)}${F.sym?` <bdi>${esc(lab(F.sym))}</bdi>`:''}`:'<b>בשבועיים הקרובים</b> · אין דוחות, דיבידנדים, ימי הפקדה או חגים')}catch(e){console.error(e)}
   if(!L.length){setH(el,'<p class="al-empty">אין דוחות, דיבידנדים, ימי הפקדה או חגים בשבועיים הקרובים בניירות שלך.</p>'); return}
   const today=ilDay(), IC={rep:'rep',ex:'div',pay:'div',dep:'dep',mkt:'mkt'}, day=d=>d===today?'היום':d===isoAdd(today,1)?'מחר':`${HDAY[wdOf(d)]} ${dmy(d).split('.').slice(0,2).join('.')}`;
   setH(el,L.map(x=>`<div class="soon-d${x.d===today?' now':''}"><b class="soon-day">${day(x.d)}</b><ul>${x.E.map(e=>`<li class="sk-${IC[e.k]}">${e.sym?`<button type="button" class="soon-e" data-gosec="${esc(e.sym)}">`:'<span class="soon-e">'}<i aria-hidden="true"></i><span>${esc(e.t)}${e.sym?` <b class="sym">${esc(lab(e.sym))}</b>`:''}${e.est?' <small>(משוער)</small>':''}${e.x?` <small>${bdiT(e.x)}</small>`:''}</span>${e.sym?'</button>':'</span>'}</li>`).join('')}</ul></div>`).join(''))}
@@ -18154,7 +18158,8 @@ function scrItems(s){const D=SYMDB||[], cat=SCR_CATS.find(c=>c[0]===s.k); let L;
   return L}
 function scrWhen(){return ALLQ&&ALLQ.date?'לפי הסגירה של '+dmy(ALLQ.date):'לפי הסגירה האחרונה'}
 var SCRDAY=(()=>{try{return localStorage.getItem('tr_pt_all')==='1'}catch(e){return false}})();   // 2.12: "השוק היום" open or folded, as left
-document.addEventListener('toggle',e=>{const d=e.target; if(d&&d.classList&&d.classList.contains('scr-day'))SCRDAY=d.open},true);
+var SCRLST=SCRDAY;   // 27.12 (the load plan: "מובילים והצעות חיפוש עוברים לשכבה שנייה"): the lists and the sectors, one line under the search
+document.addEventListener('toggle',e=>{const d=e.target; if(d&&d.classList&&d.classList.contains('scr-day'))(d.classList.contains('scr-lst')?(SCRLST=d.open):(SCRDAY=d.open))},true);
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-pemore]'); if(!b)return; const w=b.parentElement, f=w.querySelector('.chip[hidden]'); w.querySelectorAll('.chip[hidden]').forEach(c=>c.hidden=false); b.remove(); if(f)try{f.focus()}catch(x){}});
 function scrHome(row){
   if(!ALLQ&&!SCRQ){SCRQ=true; try{loadAllQ().then(()=>{SCRQD=true; if(!SQ.trim()&&!SEC&&document.body.dataset.page==='search')srchRender()})}catch(e){SCRQD=true}}
@@ -18187,6 +18192,9 @@ function scrHome(row){
   for(const it of held){if(it.t!=='S')continue; const r=(RS&&RS.companies&&RS.companies[it.sym])||RSX[it.sym]||null; for(const s of ((r&&r.peers)||[])){if(pe.length>=8)break; if(H.has(s)||W.has(s)||pe.some(x=>x.sym===s))continue; let x=null; try{x=itemOf(s)}catch(e){} if(x&&x.t==='S'&&x.sym===s)pe.push(x)}}
   const peN=x=>{const w=String(x.name||'').split(/[ ,]/)[0]; return w&&w.toUpperCase()!==String(x.sym).toUpperCase()?' '+esc(w):''};   // "Pony PONY" says one thing twice
   if(pe.length)out+=sec('דומות למה שיש לך','מתחרות של המניות בתיק',`<div class="chips scr-pe">${pe.map((x,i)=>`<button type="button" class="chip" data-open="${esc(x.sym)}" title="${esc(x.name||x.sym)}"${i>=4?' hidden':''}><b dir="ltr">${esc(x.sym)}</b>${peN(x)}</button>`).join('')}${pe.length>4?`<button type="button" class="chip scr-pemore" data-pemore>עוד ${pe.length-4}</button>`:''}</div>`);
+  // 27.12 (the load plan): the quick lists, the sectors and the peers fold under one line that names what is held most
+  {const top=Object.entries(mineN).sort((a,b)=>b[1]-a[1])[0], tn=top?((SCR_CATS.find(c=>c[0]===top[0])||[])[1]||''):'';
+   out=`<details class="scr-day scr-lst"${SCRLST?' open':''}><summary><span><b>רשימות וענפים</b> · ${tn?`הכי הרבה בתיק שלך: ${esc(tn)} (${top[1]} ניירות)`:'עלו, ירדו, הגדולות ו-12 ענפים'}</span></summary>${out}</details>`}
   // 2.12: the day's moves and the new listings, folded at the foot (open as the person left it)
   let day='';
   // the day's moves: companies of $2B and more, no funds (a leveraged fund is not a company's day)
@@ -19388,9 +19396,10 @@ const SUBL={overview:'סקירה',mine:'אחזקות',mix:'פיזור',calendar:
 const HEADL={alerts:'התראות',community:'קהילה',mix:'פיזור',news:'חדשות',search:'מחקר שוק',watch:'מניות במעקב',plan:'תוכנית ויעד',history:'מבט לאחור',settings:'הגדרות'};
 const navGroup=t=>{for(const g in NAVG)if(NAVG[g].includes(t))return g;return t};
 // 18.12 (the owner: "דוחות ולוח מסחר ... תכניס לתוך תוכן העניינים"): two parts with a line of their own in the menu
-const NAVSOLO=['reports','calendar'];
+const NAVSOLO=['reports'];   // 27.12 (the load plan: "בתפריט רק מה שאין לו מקום אחר"): לוח מסחר lives in מחקר שוק's row, דיבידנדים in יעד ומה אם (navBoot hides its row)
 function navBoot(){for(const g in NAVG){const hb=$('tab_'+g);if(hb&&HEADL[g]){const sp=hb.querySelector('span');if(sp)sp.textContent=HEADL[g]}
   for(const t of NAVG[g].slice(1)){const b=$('tab_'+t);if(b)b.hidden=!NAVSOLO.includes(t)}}
+  {const d=$('tab_div'); if(d)d.hidden=true}
   try{const box=$('tab_overview').parentElement;for(const g of ['tab_overview','tab_mine','tab_community','tab_search','navG1','tab_news','tab_alerts','tab_calendar','navG2','tab_plan','tab_reports','tab_journal','tab_div','navG3','tab_chiko','tab_settings','tab_help']){const hb=$(g);if(hb)box.appendChild(hb)}   /* 22.12 (Ori's menu command): three named groups; 23.12 (the owner: "לסדר את התפריט בהתאם לדברים שהכי נצרכים"): the groups and their rows by how often each is opened */}catch(e){}}
 // the arrow to the next screen (d 1, on the left) or to the one before (-1), with the home's marks (#ovSwN, #ovSwP); at: its attributes, cls: more classes
 function pgArr(d,at,cls=''){return `<button type="button" class="ovsw-a ovsw-${d>0?'n':'p'}${cls}" ${at}><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${d>0?'M15 6l-6 6 6 6':'M9 6l6 6-6 6'}"/></svg></span></button>`}
@@ -19574,6 +19583,7 @@ function showTab(t,user){const y0=window.scrollY;
   for(const s of document.querySelectorAll('[data-pane]'))s.hidden=s.dataset.pane!==t;
   try{if(t!=='plan'&&t!=='forecast'&&t!=='history')scrShow(t)}catch(e){}   // 5.12: the parts that waited for this screen (those three draw themselves a few lines down)
   if(t!=='mine')try{addPgLeave()}catch(e){}   // 29.11: the add page, once saved, closes when the screen is left
+  if(t==='settings')PTV.settings='me';   // 27.12 (the load plan: "הגדרות: אינדקס אחד, לא נחיתה באמצע חלק"): the screen opens on its index; a jump to a place opens that place's part after (goPlace, ptReveal)
   try{subTabs(t)}catch(e){} try{if(PARTS[t])ptSet(t,PTV[t])}catch(e){}
   try{stickH()}catch(e){}
   try{localStorage.setItem('tab',t)}catch(e){}
@@ -23379,7 +23389,7 @@ function cmuHash(){const m=/^#cm-(p[0-9a-f]{18})$/.exec(location.hash||''); retu
 var CMU={v:cmuHash(),tab:'mine',kind:'',sent:'',flt:false,me:null,meAt:0,mod:false,modN:0,unread:0,dms:0,P:{},d:null,n:0,after:'',next:null,mo:null};
 const CMU_K={thesis:'תזה',news:'תגובה לחדשות',question:'שאלה',update:'עדכון תיק'}, CMU_H={30:'חודש',90:'3 חודשים',180:'6 חודשים',365:'שנה'},
   // 21.12 (the owner's mockup of the community): the community's own screens, one row under its title; the feed's tabs stay under the feed
-  CMU_NAV=[['','פיד'],['qs','פולימרקט'],['rooms','חדרים'],['dms','שיח אישי']], CMU_SEC=['qs','rooms','close','me','quiet','dms','season'], CMU_DAY=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'], CMU_ST={long:'טווח ארוך',swing:'סווינג',value:'ערך',macro:'מאקרו'},
+  CMU_NAV=[['','פיד'],['qs','פולימרקט'],['rooms','חדרים']],   /* 27.12 (the load plan, the owner's "כן, לאייקונים"): שיח אישי, סגירה, פרופיל ושקט are the header's icons and menu (cmuTop) */ CMU_SEC=['qs','rooms','close','me','quiet','dms','season'], CMU_DAY=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'], CMU_ST={long:'טווח ארוך',swing:'סווינג',value:'ערך',macro:'מאקרו'},
   CMU_R={spam:'ספאם',pump:'קידום של מניה',abuse:'תוכן פוגעני',other:'סיבה אחרת'}, CMU_EX={Q:'NASDAQ',N:'NYSE',P:'NYSE Arca',A:'NYSE American',Z:'Cboe',TLV:'בורסת תל אביב'},
   CMU_T=[['mine','האחזקות שלי'],['following','במעקב שלי'],['hot','תזות חמות']],
   CMU_DIS='הדברים מהווים דעה אישית בלבד ואינם ייעוץ או שיווק השקעות.',
@@ -23637,7 +23647,7 @@ function cmuHd(el){const row=el.querySelector('.cmu-nav'), b=row?[...row.querySe
   const t=performance.now()-CMU.sl.t; for(const x of rsSlide(pane,row,t<280?CMU.sl.a:-1,b)||[])x.currentTime=t}
 const cmuTop=(sec='')=>{const i=CMU_NAV.findIndex(x=>x[0]===sec), ar=d=>{const x=i<0?null:CMU_NAV[i+d]; return x?pgArr(d,`data-cmgo="${x[0]}" aria-label="${d>0?'למסך הבא':'למסך הקודם'}: ${x[1]}"`):''},
   tab=([k,l])=>`<button type="button" data-cmgo="${k}"${k===sec?' aria-current="page"':''}${k==='dms'&&CMU.dms?' class="new"':''}>${CMU_ART[k]}<span>${l}</span>${k==='dms'&&CMU.dms?`<span class="vh">, ${CMU.dms} חדשות</span>`:''}</button>`;
-  return `<header class="cmu-top"><div><h2 id="hCmu" tabindex="-1">קהילה</h2><p>${CMU_SUBT[sec]||CMU_SUBT['']}</p></div><button type="button" class="cmu-ib${CMU.unread?' new':''}" data-cmgo="notes" aria-label="פעמון ההתראות${CMU.unread?`, ${CMU.unread} חדשות`:''}">${cmuI('bell')}${CMU.unread?`<i class="n">${CMU.unread>9?'9+':CMU.unread}</i>`:''}</button><button type="button" class="cmu-me" data-cmgo="me" aria-label="${CMU.me?'הפרופיל שלי':'הצטרפות לקהילה'}">${CMU.me?cmuAv(CMU.me.handle):`<span class="cmu-av" aria-hidden="true">${cmuI('add')}</span>`}</button></header>
+  return `<header class="cmu-top"><div><h2 id="hCmu" tabindex="-1">קהילה</h2><p>${CMU_SUBT[sec]||CMU_SUBT['']}</p></div><button type="button" class="cmu-ib${CMU.unread?' new':''}" data-cmgo="notes" aria-label="פעמון ההתראות${CMU.unread?`, ${CMU.unread} חדשות`:''}">${cmuI('bell')}${CMU.unread?`<i class="n">${CMU.unread>9?'9+':CMU.unread}</i>`:''}</button><button type="button" class="cmu-ib cmu-dmi${CMU.dms?' new':''}${sec==='dms'?' on':''}" data-cmgo="dms" aria-label="שיח אישי${CMU.dms?`, ${CMU.dms} חדשות`:''}"${sec==='dms'?' aria-current="page"':''}>${cmuI('talk')}${CMU.dms?`<i class="n">${CMU.dms>9?'9+':CMU.dms}</i>`:''}</button><details class="cmu-m cmu-tm"><summary aria-label="עוד בקהילה: סגירת תזה ושקט">${cmuI('dots')}</summary><div><button type="button" data-cmgo="close">סגירת תזה</button><button type="button" data-cmgo="quiet">שקט: מתי ועל מה מקבלים התראות</button></div></details><button type="button" class="cmu-me" data-cmgo="me" aria-label="${CMU.me?'הפרופיל שלי':'הצטרפות לקהילה'}">${CMU.me?cmuAv(CMU.me.handle):`<span class="cmu-av" aria-hidden="true">${cmuI('add')}</span>`}</button></header>
   <nav class="cmu-nav" aria-label="מסכי הקהילה">${i<0?'':RSTAB}${CMU_NAV.map(tab).join('')}</nav><div class="rs-ar">${ar(-1)}${ar(1)}</div>${sec?'':`<button type="button" class="cmu-fab" data-cmgo="new" aria-label="תזה חדשה">${cmuI('plus')}<span>תזה חדשה</span></button>`}`};
 // the owner of 21.12: "האחזקות שלי" is by holdings only, so with none the way is to the portfolio (no longer a picker of the watchlist)
 const cmuNoHeld=()=>cmuEmpty('עוד אין ניירות בתיק','הלשונית הזאת מציגה תזות על הניירות שמוחזקים בתיק שלך. כשיהיו ניירות בתיק, התזות עליהם יופיעו כאן.','<div class="cmu-br c"><button type="button" class="btn pri" data-cmtabgo="state">לתיק</button><button type="button" class="btn" data-cmtab="hot">לתזות החמות</button></div>');
