@@ -40,6 +40,23 @@ export function comoveOf(series,{days=60,min=0.7,sameDays=21,names={},groupNames
   return {days:dates.length,from:dates[0],to:dates[dates.length-1],groups,pairs,opposite,solo,nodata,whyPairs:{},pairRule:{min,n:dates.length,sig,pairs:pairs.length},n:keys.length};
 }
 
+// 27.12 (the owner: "לקחת את כל המניות הגדולות ולהציג מי זז עם מי בדרך כלל, ומי מנוגד לגמרי אחד מהשני"): the largest
+// companies over a year of days: the pairs that move together the most, and the pairs whose days point opposite ways
+// (a negative tie). `same`: of the days both moved, the share on which they moved the same way. Only a whole and fresh
+// series joins: a short or a stale one would cut everybody's common days
+export function comoveBigOf(series,{days=250,top=8}={}){
+  const S=Object.entries(series).filter(([,s])=>s&&s.d&&s.c&&s.d.length>=days*0.95), newest=S.map(([,s])=>s.d[s.d.length-1]).sort().pop();
+  const floor=newest?new Date(Date.parse(newest)-10*864e5).toISOString().slice(0,10):'', R={}; for(const [k,s] of S)if(s.d[s.d.length-1]>=floor)R[k]=rets(s);
+  const keys=Object.keys(R).sort(), dates=aligned(R,keys,days), all=[];
+  if(keys.length>=2&&dates.length>=days/2)for(let i=0;i<keys.length;i++)for(let j=i+1;j<keys.length;j++){const a=dates.map(d=>R[keys[i]][d]), b=dates.map(d=>R[keys[j]][d]); let s=0, o=0;
+    for(let k=0;k<a.length;k++){const x=a[k]*b[k]; if(x>0)s++; else if(x<0)o++}
+    all.push({a:keys[i],b:keys[j],r:r3(corr(a,b)),same:s+o?r3(s/(s+o)):0.5})}
+  all.sort((x,y)=>y.r-x.r);
+  // a tie of 0.99 is one company's two share classes (GOOG, GOOGL), not a pair; a share is named twice in a list at most
+  const pick=L=>{const c={}, out=[]; for(const o of L){if(out.length>=top)break; if(o.r>=0.99||c[o.a]>=2||c[o.b]>=2)continue; c[o.a]=(c[o.a]||0)+1; c[o.b]=(c[o.b]||0)+1; out.push(o)} return out};
+  return {days:dates.length,from:dates[0]||null,to:dates[dates.length-1]||null,n:keys.length,pairs:pick(all.filter(o=>o.r>0)),opposite:pick(all.filter(o=>o.r<0).reverse())};
+}
+
 // the last close in each month of a series, as {ym: close}
 export function monthEnds(s){const o={}; if(!s||!s.d)return o; for(let i=0;i<s.d.length;i++)if(s.c[i]>0)o[s.d[i].slice(0,7)]=s.c[i]; return o}
 

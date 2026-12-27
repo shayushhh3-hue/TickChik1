@@ -3353,3 +3353,22 @@ test('22.12 a vacation holds the summary and report mails, and not the backup',a
     assert.equal((await sendAllowedR(s,'reports',msg)).ok,true,'after the vacation the mails are back'); assert.equal(sent.length,2);
   }finally{globalThis.fetch=f0; for(const [k,v] of [['RESEND_API_KEY',env0.k],['MAIL_TO',env0.to]]){if(v==null)delete process.env[k]; else process.env[k]=v}}
 });
+
+// 27.12 (the owner: "לקחת את כל המניות הגדולות ולהציג מי זז עם מי בדרך כלל, ומי מנוגד לגמרי אחד מהשני")
+test('27.12 who moves with whom among the largest: a year of days, no twin share classes, a share twice in a list at most, kept by the news closes job',async()=>{
+  const {comoveBigOf}=await import('../shared/comove.js');
+  const days=[]; {let t=Date.UTC(2026,0,5); while(days.length<251){const d=new Date(t); if(d.getUTCDay()!==0&&d.getUTCDay()!==6)days.push(d.toISOString().slice(0,10)); t+=864e5}}
+  let seed=5; const rnd=()=>{seed=(seed*16807)%2147483647; return seed/2147483647-0.5}; const f=days.map(()=>rnd()*0.04);
+  const mk=(g,D=days)=>{const c=[100]; for(let i=1;i<D.length;i++)c.push(c[i-1]*(1+g*f[i]+rnd()*0.01)); return {d:D,c}};
+  const A=mk(1), S={A,A2:{d:days,c:A.c.map(x=>x*2)},B:mk(1),C:mk(-1),SHORT:mk(1,days.slice(-100)),OLD:mk(1,days.slice(0,240))};
+  const o=comoveBigOf(S);
+  assert.equal(o.n,4,'a short series and a stale one are left out'); assert.equal(o.days,250); assert.equal(o.to,days[250]);
+  assert.deepEqual(o.pairs.map(p=>p.a+'|'+p.b).sort(),['A2|B','A|B'],'two classes of one company are not a pair');
+  assert.ok(o.pairs[0].same>0.7&&o.pairs[0].r>0.7,'together: most days the same way');
+  assert.equal(o.opposite.length,2,'C is against all three, and is named twice at most'); assert.ok(o.opposite[0].same<0.3&&o.opposite[0].r<-0.7,'opposite: most days opposite ways');
+  const {Store}=await import('../server/store.js'); const {comoveBigTask,newsClosesTask}=await import('../server/tasks.js'); const st=new Store(':memory:');
+  comoveBigTask(st,{big:['ZZ']}); assert.equal(st.getDoc('research/comovebig').exists,false,'nothing found: nothing written');
+  for(const k of ['A','B','C'])st.setDoc('quotes/c_'+k,{key:k,...S[k]});
+  comoveBigTask(st,{big:['A','B','C','ZZ']}); const D=st.getDoc('research/comovebig').data; assert.equal(D.of,4); assert.equal(D.n,3); assert.deepEqual([D.pairs[0].a,D.pairs[0].b],['A','B']); assert.equal(D.opposite.length,2);
+  const asked=[]; await newsClosesTask(st,{big:['ZZ','A'],wait:0,now:new Date('2027-06-01'),get:async t=>{asked.push(t); return {d:days,c:A.c}}}); assert.deepEqual(asked,['ZZ','A'],'the largest are kept by the same job');
+});

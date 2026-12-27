@@ -2221,7 +2221,7 @@ html body .pstep .pc-un{min-height:44px!important;min-width:44px;padding:0 6px;b
 .nx-rec{display:inline-block;font-size:12.5px;color:var(--ink2);margin-inline-start:6px;line-height:1.4}
 /* 23.12 (the partner's command): the scoreboard at the head of the news: the main figure open, the rest folded; not over the map */
 #nsSec{margin:0 0 16px}
-#nsSec .ns-all>summary{min-height:48px;display:flex;align-items:center;font-size:15px;font-weight:600;cursor:pointer;color:var(--accent-ink)}
+#nsSec .ns-all>summary,.ns-co>summary{min-height:48px;display:flex;align-items:center;font-size:15px;font-weight:600;cursor:pointer;color:var(--accent-ink)}
 html body section.nxsec.map-on #nsSec{display:none!important}
 .ix-why{margin:6px 0 0;font-size:13px;line-height:1.5;color:var(--ink2)}
 #nsSec .ns-hero{background:var(--accent-soft);border-radius:8px;padding:16px;margin:0 0 12px}
@@ -19882,12 +19882,26 @@ function nsPats(D){const P=Object.entries((D&&D.pats)||{}).map(([k,s])=>({k,...s
   const bt=D.bt, btW=bt&&bt.w, btM=bt&&bt.m, btTxt=btW||btM?`<p class="ns-so"><b>במבחן על העבר</b> (ניחוש לפי התבנית, על שנים שהמודל לא ראה): ${[btW?`${btW.hit} מכל 100 בשבוע שאחרי`:'',btM?`${btM.hit} מכל 100 בחודש שאחרי`:''].filter(Boolean).join(', ')}. ${bt.held&&bt.held.length?`רק ${bt.held.length===1?'תבנית אחת עברה':bt.held.length+' תבניות עברו'} את מבחן המקרה; השאר לא עזרו לנחש את ההמשך.`:'זה לא עזר לנחש את ההמשך יותר מניחוש.'} הממוצעים כאן מתארים את העבר, לא מה יקרה.</p>`:'';
   return `<h3 class="ns-h">תבניות שחוזרות</h3>${btTxt}<p class="ns-so">בממוצע, כמה המניה זזה מעבר לשוק (<bdi>S&amp;P 500</bdi>) ביום האירוע ובחודש המסחר שמתחיל בו. מדיווחי החברות ל-SEC מאז 2016 (400 הגדולות בארה״ב, ואירועים נדירים גם מחברות קטנות), מהחלטות הריבית של הפד מאז 1982 ומהידיעות שהאתר קרא. שורות שמתחילות ב"ת״א": מדיווחי מאיה של חברות ת״א 125 ו-SME60, מול מדד ת״א 125. חברות שכבר לא נסחרות לא נכללות: אין להן מחירים ממקור חינמי. עובדות עבר, לא תחזית.</p>${G}`}
 // 23.12: the board's fold stays as the reader left it when the figures arrive again
-var NS_OPEN=false; document.addEventListener('toggle',e=>{const t=e.target; if(t&&t.classList&&t.classList.contains('ns-all'))NS_OPEN=t.open},true);
+var NS_OPEN=false, NS_CO=false; document.addEventListener('toggle',e=>{const t=e.target; if(t&&t.classList&&t.classList.contains('ns-all'))NS_OPEN=t.open; else if(t&&t.classList&&t.classList.contains('ns-co'))NS_CO=t.open},true);
+// 27.12 (the owner: "מניות שמזיזות זו את זו, ומניות שמנוגדות אחת לשנייה — להכניס את זה למודל החדשותי"): the largest US
+// companies over a year of days (research/comovebig, shared/comove.js comoveBigOf). The figure is days out of 100, not the tie's number
+let CMB=null;
+function nsCo(){const D=CMB; if(!D||!D.days||!(D.pairs||[]).length)return ''; const op=D.opposite||[];
+  // the companies' names come with the list of securities, read at a quiet moment (as the health score's sectors are)
+  if(!SYMDB&&!nsCo.asked){nsCo.asked=true; try{symdbLater($('nsSec')).then(()=>{try{renderNs()}catch(e){}})}catch(e){}}
+  const nm=s=>{const it=SYMDB&&SYMDB.find(x=>x.sym===s); return it?(it.he||it.name):''};
+  const row=(o,opp)=>{const na=nm(o.a), nb=nm(o.b); return `<li><span><bdi>${esc(lab(o.a))}</bdi> · <bdi>${esc(lab(o.b))}</bdi></span><span><b class="n">${Math.round((opp?1-o.same:o.same)*100)}</b> מכל 100 ימים</span><span class="ns-tn">${opp?'לכיוונים הפוכים':'לאותו כיוון'}</span>${na&&nb?`<small><bdi>${esc(na)}</bdi> · <bdi>${esc(nb)}</bdi></small>`:''}</li>`};
+  return `<details class="ns-co"${NS_CO?' open':''}><summary>מי זז עם מי: מניות שזזות יחד, ומניות שזזות הפוך</summary>
+    <p class="ns-so">${D.n} החברות הגדולות בארה״ב, ${D.days} ימי מסחר עד ${dmy(D.to)}. שתי מניות שזזות יחד מגיבות לאותן חדשות; שתיים שזזות הפוך מאזנות זו את זו.</p>
+    <h3 class="ns-h">זזות יחד</h3><ul class="ns-by ns-kn">${D.pairs.map(o=>row(o)).join('')}</ul>
+    <h3 class="ns-h">זזות הפוך</h3>${op.length?`<ul class="ns-by ns-kn">${op.map(o=>row(o,1)).join('')}</ul>`:'<p class="ns-so">בשנה האחרונה אין בין המניות הגדולות צמד שזז הפוך.</p>'}
+    <p class="ns-so">מדידה של העבר לפי מחירי הסגירה היומיים, לכל היותר שני צמדים למניה. קשר בין מניות משתנה עם הזמן. לא המלצה.</p></details>`}
 function nsAllO(){return `<details class="ns-all"${NS_OPEN?' open':''}><summary>הלוח המלא: איפה המודל צודק, איפה לא, ואיך זה נבדק</summary>`}
 function renderNs(){for(const e of document.querySelectorAll('.nsd'))e.hidden=nsShut()!=null; const sec=$('nsSec'), el=$('nsBody'); if(!sec||!el)return; const D=NSC; if(!D||(!D.h&&!D.pats)){sec.hidden=true; return} sec.hidden=false;
-  if(!D.h){setH(el,nsKnow(D)+nsPats(D)); return}
+  const co=nsCo();
+  if(!D.h){setH(el,co+nsKnow(D)+nsPats(D)); return}
   const h5=D.h[5]||{}, n5=h5.n||0, min=20, dd=s=>s?dmy(s):'', T=k=>NX_TYPE[k]||k, fair=s=>s?(s.nRel?s.hitRel:s.hit):null, N=v=>Number(v).toLocaleString('en-US');
-  if(n5<min){setH(el,`<div class="ns-hero"><p class="ns-say">עוד אין מספיק בדיקות כדי לדעת כמה המודל צודק.</p><p class="ns-s">נבדקו ${n5} ידיעות. התשובה תופיע כאן אחרי ${min}.</p></div>${nsAllO()}${nsKnow(D)}${nsPats(D)}</details>`); return}
+  if(n5<min){setH(el,`<div class="ns-hero"><p class="ns-say">עוד אין מספיק בדיקות כדי לדעת כמה המודל צודק.</p><p class="ns-s">נבדקו ${n5} ידיעות. התשובה תופיע כאן אחרי ${min}.</p></div>${co}${nsAllO()}${nsKnow(D)}${nsPats(D)}</details>`); return}
   // 16.12: the main figure is where the page SHOWS a direction, scored walking forward (newsScore spoke); all calls until 20 such
   const sp=D.spoke&&D.spoke.n>=min?D.spoke:null, v=fair(sp||h5), say=nsSay(v);
   const vs=h5.nRel?'בהשוואה לשוק כולו באותם ימים':'';
@@ -19899,6 +19913,7 @@ function renderNs(){for(const e of document.querySelectorAll('.nsd'))e.hidden=ns
       <div class="ns-bar" role="img" aria-label="${v} מכל 100. ניחוש היה מגיע ל-50."><i style="width:${Math.max(0,Math.min(100,v))}%"></i><span class="ns-mid" aria-hidden="true">ניחוש: 50</span></div>
       <p class="ns-s">כשהמודל אמר שידיעה טובה או רעה למניה, בדקנו מה קרה למניה 5 ימי מסחר אחרי${vs?', '+vs:''}. ${N(sp?sp.n:n5)} ידיעות מאז ${dd(D.since)}.${sp&&nsShut()==null?` כיוון הוצג ב-${sp.share} מכל 100 ידיעות; בשאר כתוב "כיוון לא ברור".`:''}</p>
     </div>
+    ${co}
     ${nsAllO()}
     ${nsShut()!=null?`<p class="ns-so"><b>מה זה עושה באתר:</b> כרגע ליד כל ידיעה כתוב "כיוון לא ברור", ולצידו כמה מניות זזו באירועים דומים בעבר. ${NXD&&NXD.ai===false?`המדידה עצרה${D.last?' ב-'+dd(D.last):''}, כי הקריאה האוטומטית של הכתבות כבויה.`:`המדידה ממשיכה ברקע, ${D.fwd?'וכיוון ייכתב רק אחרי שהיעד של המדד הראשי ייבדק ויושג.':`וכיוון ייכתב רק כשהמודל יצדק בו ב-${NS_EDGE} מכל 100 לפחות.`}`}</p>`:`<p class="ns-so"><b>מה זה עושה באתר:</b> ליד כל ידיעה כתוב כמה המודל צודק בסוג הזה. בסוג שבו הוא צודק פחות מ-55 מכל 100, ובידיעות מסוג שבו הוא חלש (למשל פרשנות במקום עובדה), כתוב "כיוון לא ברור", ולצידו כמה מניות זזו באירועים דומים בעבר. והמודל עצמו מקבל את הציונים שלו לפני שהוא קורא, כדי לדייק.</p>`}
     <p class="ns-so"><b>ניחוש</b> הוא 50 מכל 100: כמו לבחור עלייה או ירידה באקראי. מודל שימושי צריך להיות מעל הקו.</p>
@@ -24437,6 +24452,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-28.2',at:'2026-12-28',k:'add',t:'מי זז עם מי: מניות שזזות יחד, ומניות שזזות הפוך',d:'במסך החדשות, מתחת ללוח הציונים של המודל, יש שורה חדשה. היא נפתחת לשתי רשימות מתוך 100 החברות הגדולות בארה״ב, לפי שנה של ימי מסחר: צמדים שזזים יחד כמעט כל יום, וצמדים שזזים לכיוונים הפוכים ברוב הימים. ליד כל צמד כתוב בכמה ימים מכל 100 זה קרה. מדידה של העבר, לא המלצה.',go:'news'},
   {v:'2026-12-28.1',at:'2026-12-28',k:'change',t:'מרכז ניהול חדש: לוח שבועי, תור פקודות ומנצח',d:'מרכז הניהול קיבל מבנה חדש, וכל מה שהיה בו נשאר. הוא נפתח בלוח שבועי של הפקודות לקלוד, העניינים לשי והדיונים, עם לוח חודשי קטן לידו ופרטים בצד. לכל פקודה שישה שלבים שמסמנים בלחיצה, ומגבלת עומס יומית שמזהירה. נוספו: תור שליחה לקלוד, דיונים עם שי, החלטות שנסגרו, סיכום יומי ב־20:00 וסיכום שבועי בכל יום שישי ב־12:00. בלשונית ״מנצח״ כל אישור עומד בכרטיס אחד: מה, למה, סיכון ותוצאה. דחייה נשמרת עם הסיבה, ומה שאושר עובר ל״אושרו״ עם שם המאשר והשעה. שאר המסכים נמצאים תחת ״שאר המרכז״.',adm:'week'},
   {v:'2026-12-27.7',at:'2026-12-27',k:'change',t:'דף הבית במחשב: שורת היום מתחת לשווי',d:'במחשב, השורה ״היום בחדשות״ ו״בקהילה״ עלתה מתחתית דף הבית אל מתחת לכרטיס השווי, כמו בטלפון.',go:'ov'},
   {v:'2026-12-27.6',at:'2026-12-27',k:'change',t:'מצב יום ולילה: אוטומטי, ולכל מכשיר בנפרד',d:'בהגדרות יש עכשיו שלוש אפשרויות: אוטומטי, תמיד יום ותמיד לילה. באוטומטי האתר מתחלף לבד יחד עם הטלפון או המחשב. הבחירה נשמרת במכשיר שבו בחרת: שינוי במחשב לא משנה את הטלפון, ולהפך.',go:'theme'},
@@ -25081,6 +25097,7 @@ try{refreshBack()}catch(e){}
     try{db.doc('research/pressure_track').onSnapshot(s=>{PTRACK=s.exists?s.data():null; try{renderPress()}catch(e){}},()=>{})}catch(e){}}
   else try{renderPress()}catch(e){}   // a partner: the part is not offered
   // 29.11: the news model's record (everyone), and its last calls (the owner)
+  try{db.doc('research/comovebig').onSnapshot(s=>{CMB=s.exists?s.data():null; try{renderNs()}catch(e){console.error(e)}},()=>{})}catch(e){}
   try{db.doc('research/newsscore').onSnapshot(s=>{NSC=s.exists?s.data():null; try{renderNs()}catch(e){console.error(e)} try{if(nsMuteAll()){renderLater(); if(document.body.dataset.page==='news')renderNews()}}catch(e){console.error(e)}},()=>{})}catch(e){}
   if(OWNER)try{db.doc('research/newsscore_own').onSnapshot(s=>{NSO=s.exists?s.data():null; try{renderNs()}catch(e){}},()=>{})}catch(e){}
   db.doc('research/newsx').onSnapshot(s=>{NXD=s.exists?s.data():null; try{nsMuteAll(); renderNs()}catch(e){} try{renderNewsChip()}catch(e){} try{for(const x of Object.values((NXD&&NXD.by)||{}))if(x){x.he=factFix(x.he); x.what=factFix(x.what); if(x.more)x.more=factFix(x.more)}}catch(e){} try{if(document.body.dataset.page==='news')renderNews()}catch(e){} try{renderLater()}catch(e){} try{newsCount()}catch(e){}},fail);

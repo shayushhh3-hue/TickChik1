@@ -10,7 +10,8 @@ import {healthCheck} from './health.js';
 import {confirmSplits, symbolChanges} from './fmp.js';
 import {tickerFor, BENCH, PROXY, isIlFund, mayaFundSeries, stooqSeries, stooqHist, nasdaqHist, MINOR} from '../shared/quotes.js';
 import {ilParts} from '../shared/market.js';
-import {comoveOf, longtermOf, monthlyCloses} from '../shared/comove.js';
+import {comoveOf, comoveBigOf, longtermOf, monthlyCloses} from '../shared/comove.js';
+import {defaultUniverse} from './research.js';
 
 const UA='Mozilla/5.0 (compatible; tik-chik/1.0)';
 // every call out has a time limit, so one site that hangs cannot hold up the whole night (and every job queued after it)
@@ -135,9 +136,17 @@ export async function closesFor(key,map={}){
 // after the news, not today's). A US share from Nasdaq's year of days: the first run asked Yahoo, was refused after twenty
 // and Yahoo was paused for the live prices too; Stooq's daily quota stays the holdings'. Tel Aviv from Yahoo. A refusal
 // or three failures in a row end the run. A symbol the source does not know is marked missing and asked again after a week
-export async function newsClosesTask(store,{log=()=>{},now=new Date(),max=120,get=(t,key)=>key.startsWith('TLV:')?series(t,'1y','1d'):nasdaqHist(t,{now}),wait=600}={}){
+// 27.12 (the owner: "לקחת את כל המניות הגדולות ולהציג מי זז עם מי בדרך כלל, ומי מנוגד לגמרי"): the largest US companies of
+// the page's list (`big`) are kept the same way, first in line, and comoveBigTask reads who moves with whom from them
+export const bigKeys=(store,n=100)=>(((store.getDoc('research/universe').data||{}).keys)||defaultUniverse()).filter(k=>/^[A-Z]{1,5}([.\-][A-Z])?$/.test(k)).slice(0,n);
+export function comoveBigTask(store,{log=()=>{},now=new Date(),big=bigKeys(store)}={}){
+  const S={}; for(const k of big){const d=store.getDoc('quotes/c_'+k).data; if(d&&d.d&&d.c)S[k]=d}
+  const cb=comoveBigOf(S); if(cb.pairs.length)store.setDoc('research/comovebig',{...cb,of:big.length,updatedAt:now.toISOString()},{silent:true});
+  log(`comove big: ${cb.n} of ${big.length} largest with a year of closes, ${cb.days} common days, ${cb.pairs.length} pair(s) together, ${cb.opposite.length} opposite${cb.pairs.length?'':'; nothing written'}`); return cb}
+export async function newsClosesTask(store,{log=()=>{},now=new Date(),max=120,big=[],get=(t,key)=>key.startsWith('TLV:')?series(t,'1y','1d'):nasdaqHist(t,{now}),wait=600}={}){
   const N=new Map(); for(const r of store.listDocs('research/newsarc'))for(const it of ((r.data||{}).items||[])){if(!it||it.rules)continue;
     for(const z of (it.aff||[]))if(z&&z.how==='direct'&&(z.dir==='pos'||z.dir==='neg')&&/^[A-Z]{1,5}([.\-][A-Z])?$|^TLV:[A-Z0-9]{1,7}$/.test(z.sym||''))N.set(z.sym,(N.get(z.sym)||0)+1)}
+  for(const k of big)N.set(k,(N.get(k)||0)+1e6);
   const map=((store.getDoc('settings/main').data||{}).symMap)||{}, p=k=>'quotes/c_'+k.replace(':','_'), old=k=>{const o=store.getDoc(p(k)); return o.exists&&o.data?o.data:null};
   const due=[...N.keys()].filter(k=>{const o=old(k); return !(o&&now-Date.parse(o.updatedAt||0)<6*864e5)}).sort((a,b)=>N.get(b)-N.get(a)), fails=[]; let ok=0, gone=0, bad=0;
   for(const key of due.slice(0,max)){const o=old(key);
@@ -147,7 +156,7 @@ export async function newsClosesTask(store,{log=()=>{},now=new Date(),max=120,ge
       if(/HTTP 404|no result|no rows/.test(why)){bad=0; if(!(o&&o.d)){store.setDoc(p(key),{key,missing:true,why,updatedAt:now.toISOString()},{silent:true}); gone++}}
       else{fails.push(key+': '+why); if(++bad>=3){fails.push('stopped after three failures in a row'); break}}}
     if(wait)await new Promise(r=>setTimeout(r,wait))}
-  log(`news closes: ${ok} of ${Math.min(due.length,max)} fetched (${due.length} due of ${N.size} shares the readings named${gone?', '+gone+' unknown to the source':''})${fails.length?'; failed: '+fails.slice(0,4).join(' | '):''}`);
+  log(`news closes: ${ok} of ${Math.min(due.length,max)} fetched (${due.length} due of ${N.size} shares the readings named${big.length?' or among the largest':''}${gone?', '+gone+' unknown to the source':''})${fails.length?'; failed: '+fails.slice(0,4).join(' | '):''}`);
   return {ok,due:due.length,named:N.size,gone};
 }
 let Y429=0;

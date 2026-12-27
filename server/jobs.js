@@ -2,7 +2,7 @@
 // heavy); a job that is due while another runs waits its turn. 25.10: the prices (and the check that they are flowing)
 // have a lane of their own (lane:'px'), so a long run of company figures never holds the live prices back. A missed run (the server was down) is not made up.
 import {ilParts, pxDue} from '../shared/market.js';
-import {pricesTask, nightlyTask, morningTask, monthlyTask, reportTask, newsClosesTask} from './tasks.js';
+import {pricesTask, nightlyTask, morningTask, monthlyTask, reportTask, newsClosesTask, comoveBigTask, bigKeys} from './tasks.js';
 import {backupTask} from './backup.js';
 import {researchTask, earningsTask, takeQueued} from './research.js';
 import {benchTask} from './bench.js';
@@ -108,7 +108,7 @@ export const SCHEDULE=[
   {name:'ilhist',  lane:'hist', when:p=>p.h<=4&&p.min===10, run:(s,o)=>ilhistTask(s,o)},
   // 22.12: a year of closes for every share a reading named with a side (server/tasks.js newsClosesTask), so the trained news
   // model can measure it: 120 a run, three runs before the night's history runs train the model
-  {name:'newscl',  lane:'hist', when:p=>p.h>=21&&p.h<=23&&p.min===25, run:(s,o)=>newsClosesTask(s,o)},
+  {name:'newscl',  lane:'hist', when:p=>p.h>=21&&p.h<=23&&p.min===25, run:async(s,o)=>{const big=bigKeys(s), r=await newsClosesTask(s,{...o,big}); comoveBigTask(s,{...o,big}); return r}},   // 27.12: and who moves with whom among the largest
   // 16.12: the reports' press releases read by AI, a pilot a year back (server/earnread.js): every hour at :25 in the same lane
   // until all are read; after that a run only tests what was read (no request to the SEC or to Claude)
   {name:'earnread', lane:'hist', when:p=>p.min===25, run:(s,o)=>earnReadTask(s,o)},
