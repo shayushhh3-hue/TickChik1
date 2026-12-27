@@ -4053,6 +4053,25 @@ body[data-page="overview"] #hHold{font-size:19px}
    their screen; the list is still drawn underneath (one code, one set of figures), only not shown here */
 html body #holdSec.sum-on:not(#_#_)>:is(.panel,.sk-list),html body #holdSec.sum-on:not(#_#_) :is(.hsub,#holdAll){display:none!important}
 .worth .kwhyl{display:block;width:100%;margin:4px 0 2px;padding:0;border:0;background:none;color:var(--ink2);font:inherit;font-size:13.5px;line-height:1.5;text-align:start;cursor:pointer} .worth .kwhyl .kw-go{color:var(--accent);font-weight:600;white-space:nowrap} .worth .kwhyl:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+/* 27.12 (the load plan): the second layer: a folded section shows its sign line alone; open, the sign stays on top as its fold */
+html body .l2:not(.l2-open):not(.l2-none):not(#_#_)>:not(.l2s){display:none!important}
+.l2s{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:0;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:14.5px;line-height:1.45;text-align:start;cursor:pointer}
+.l2s:hover{border-color:var(--accent)} .l2s:focus-visible{outline:3px solid var(--focus);outline-offset:2px} .l2s[hidden]{display:none}
+.l2s .l2t{flex:1 1 auto;min-width:0} .l2s .l2t b{font-weight:600} .l2s .l2c{flex:none;width:20px;height:20px;color:var(--accent);transition:transform .18s}
+.l2.l2-open>.l2s{margin-bottom:10px} .l2.l2-open>.l2s .l2c{transform:rotate(180deg)}
+/* 27.12 (the load plan: "העלאת דוחות וביצוע פעולות: כפתורי פעולה, לא תת־לשוניות שוות משקל"): on the holdings the row is two action
+   buttons at the side; in an action, the way back to the holdings is its first button */
+html body #mvTabs.mvtabs:not(#_#_){display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px;padding:0;margin:4px 0 12px;background:none;border:0;box-shadow:none}
+html body #mvTabs.mvtabs:not(#_#_)>[data-mv]{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:600;box-shadow:none}
+html body #mvTabs.mvtabs:not(#_#_)>[data-mv][aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
+html body [data-mvv="hold"] #mvTabs.mvtabs:not(#_#_)>[data-mv="hold"]{display:none}
+html body section:not([data-mvv="hold"]) #mvTabs.mvtabs:not(#_#_)>[data-mv="hold"]::before{content:"‹ ";color:var(--accent)}
+html body #mvTabs.mvtabs:not(#_#_)>[data-mv="up"]::before{content:"⬆ ";color:var(--accent)} html body #mvTabs.mvtabs:not(#_#_)>[data-mv="sell"]::before{content:"⇄ ";color:var(--accent)}
+/* 27.12 (the load plan): פיזור וסיכון is one screen; the parts' rows under מצב open them in place; the old pills are gone */
+html body:not(#_#_) :is(#riskNav,#riskSub),html body [data-pane="mix"]:not(#_#_)>.ptnav:has([data-rgo]){display:none!important}
+html body [data-pane="risk"].rgo-co:not(#_#_)>[data-rg="co"]:not([hidden]),html body [data-pane="risk"].rgo-vol:not(#_#_)>[data-rg="vol"]:not([hidden]){display:block!important}
+html body [data-pane="risk"]:not(#_#_)>.rgx{order:5;margin:10px 0 0} html body [data-pane="risk"]:not(#_#_)>:is(.rgx[data-rgx="co"],[data-rg="co"]){order:6} html body [data-pane="risk"]:not(#_#_)>:is(.rgx[data-rgx="vol"],[data-rg="vol"]){order:7}
+html body [data-pane="risk"]:not(#_#_)>.rgx[aria-expanded="true"] .l2c{transform:rotate(180deg)}
 #holdSec .hsum{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 #holdSec .hs-r{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
 #holdSec .hs-r:hover{border-color:var(--accent)} #holdSec .hs-r:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
@@ -4704,7 +4723,7 @@ body.hidenum .ovsl .os-ils,body.hidenum .ovsl .hp-m{filter:blur(7px);user-select
      each thing said once. "במילים פשוטות" repeats the home and the rules' list: off the phone. The screen's row holds its
      four parts only (התיק's other screens are one tap away in the bottom bar) */
   html body #briefSec{display:none!important}
-  html body [data-pane="risk"].pane>.pgrows.pgrows>.subtabs.subtabs:not([hidden]):not(#_){display:none!important}   /* :not(#_): above the row's own rule, whose :is(…,#riskNav) counts as an id */
+  /* 27.12 (the load plan): the four parts' row is gone (one screen with rows that open), so the screen keeps התיק's row like its siblings */
   html body #riskAns .ma-h{font:inherit;color:inherit;margin:0;letter-spacing:normal}
   html body #alerts .f-t>.f-sev{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;display:inline-block;margin-inline-start:8px;padding:1px 8px;border-radius:12px;background:var(--crit-bg);color:var(--crit-ink);font-size:12px;font-weight:600;vertical-align:middle}
   html body section.fold1>.row .fold-b{display:flex;align-items:center;width:100%;min-height:44px;margin:0;padding:0;border:0;background:none;box-shadow:none;font:inherit;color:inherit;text-align:start;cursor:pointer}
@@ -11370,9 +11389,14 @@ function foldIs(){return true}
 const RG={now:['hDesk','hHealth','hCtl','hRulesOv','hAnaE','hBrief'],co:['hCo','hPr','hOp'],vol:['hKpi','hRk','hPress']};   // 10.11 (the owner): the pressure gauge is one of the risk measures (as a part of its own, its chip hid nothing and opened the whole control)
 const RGL={now:'מצב',co:'מה זז יחד',vol:'מדדי סיכון'};   // 22.12: the "what if" tools are a part of יעד ותרחישים (PARTS.forecast.sim)
 const rgOf=id=>{for(const k in RG)if(RG[k].includes(id))return k;return 'now'};
-let RGV='now'; try{const v=localStorage.getItem('tr_rgv'); if(RG[v])RGV=v}catch(e){}
-function rgSet(k){if(!RG[k])k='now'; RGV=k; try{localStorage.setItem('tr_rgv',k)}catch(e){}
-  const pane=document.querySelector('[data-pane="risk"]'); if(pane)pane.dataset.rgv=k;
+let RGV='now';   // 27.12: the screen opens on מצב with its parts folded (tr_rgv is no longer read)
+// 27.12 (the load plan: "מצב, פיזור, מה זז יחד ומדדי סיכון הופכים למסך אחד עם הרחבות, לא ארבע תת־לשוניות"): one screen. מצב is
+// always shown; מה זז יחד and מדדי סיכון are lines under it, each with its own figure, that open in place (rgx rows, rgSet adds
+// them); פיזור is a line to its own screen, the only place it is now (it left the home)
+const RGO=new Set();
+function rgSet(k,off){if(!RG[k])k='now'; RGV='now';
+  const pane=document.querySelector('[data-pane="risk"]'); if(pane)pane.dataset.rgv='now';
+  if(k!=='now'){off?RGO.delete(k):RGO.add(k); if(pane)pane.classList.toggle('rgo-'+k,!off); for(const r of document.querySelectorAll(`[data-pane="risk"] .rgx[data-rgx="${k}"]`))r.setAttribute('aria-expanded',String(!off)); if(!off)try{rgxSign()}catch(e){}}
   for(const x of document.querySelectorAll('#riskNav [data-rg],#riskSub [data-rsub]'))x.setAttribute('aria-pressed',String((x.dataset.rg||x.dataset.rsub)===k));
   for(const x of document.querySelectorAll('#riskSub [data-rsub]'))x.classList.toggle('on',x.dataset.rsub===k)}
 function foldSet(id){rgSet(rgOf(id))}
@@ -11406,6 +11430,9 @@ function foldBoot(){
   const pane=document.querySelector('[data-pane="risk"]'); if(!pane)return;
   for(const s of pane.querySelectorAll(':scope > section,:scope > details')){const h=s.querySelector('h2'); s.dataset.rg=rgOf(s.getAttribute('aria-labelledby')||(h&&h.id)||'')}
   const sub=$('riskSub'); if(sub&&!sub.children.length)sub.innerHTML=Object.keys(RG).map(k=>`<button type="button" data-rsub="${k}">${RGL[k]}</button>`).join('');
+  {const svgC='<svg class="l2c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>';
+   for(const k of ['co','vol']){const first=pane.querySelector(`:scope > [data-rg="${k}"]`); if(first&&!pane.querySelector(`.rgx[data-rgx="${k}"]`))first.insertAdjacentHTML('beforebegin',`<button type="button" class="l2s rgx" data-rgx="${k}" aria-expanded="false"><span class="l2t"><b>${RGL[k]}</b></span>${svgC}</button>`)}
+   const co=pane.querySelector('.rgx[data-rgx="co"]'); if(co&&!pane.querySelector('.rgx[data-rgx="mix"]'))co.insertAdjacentHTML('beforebegin','<button type="button" class="l2s rgx" data-rgx="mix" data-tab="mix"><span class="l2t"><b>פיזור</b></span><span class="hs-go" aria-hidden="true">‹</span></button>')}
   const nav=$('riskNav'); if(nav&&!nav.children.length){nav.innerHTML=Object.keys(RG).map(k=>`<button type="button" class="chip" data-rg="${k}" aria-pressed="false">${RGL[k]}</button>`).join(''); nav.setAttribute('role','group'); nav.setAttribute('aria-label','החלקים של פיזור וסיכון'); nav.children[0].insertAdjacentHTML('afterend','<button type="button" class="chip" data-tab="mix" aria-pressed="false">פיזור</button>')}
   {const mp=document.querySelector('[data-pane="mix"]'); if(mp&&!mp.querySelector('.ptnav')){const n=document.createElement('div'); n.className='ptnav'; n.setAttribute('role','group'); n.setAttribute('aria-label','החלקים של פיזור וסיכון');
     const b=k=>`<button type="button" class="chip" data-tab="risk" data-rgo="${k}" aria-pressed="false">${RGL[k]}</button>`; n.innerHTML=b('now')+'<button type="button" class="chip" data-tab="mix" aria-pressed="true">פיזור</button>'+Object.keys(RG).filter(k=>k!=='now').map(b).join(''); mp.prepend(n)}}
@@ -11417,9 +11444,18 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 document.addEventListener('click',ev=>{
   const r=ev.target.closest('#riskSub [data-rsub]'); if(r){const k=r.dataset.rsub; const t=$('tab_risk'); if(t&&t.getAttribute('aria-current')!=='page')t.click(); else if(t){const sb=document.querySelector('.sbclose'); if(sb&&getComputedStyle(sb).display!=='none')sb.click()}
     rgSet(k); setTimeout(()=>{const n=$('riskNav'); if(n)try{n.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}},80); return}
+  {const x=ev.target.closest('.rgx[data-rgx]:not([data-tab])'); if(x){const k=x.dataset.rgx; rgSet(k,RGO.has(k)); return}}
   const c=ev.target.closest('#riskNav [data-rg]'); if(c){rgSet(c.dataset.rg); try{const n=$('riskNav'),top=n.getBoundingClientRect().top; if(top<0)n.scrollIntoView({block:'start'})}catch(e){} return}
 });
-function riskNavSync(){
+function rgxSign(){const pane=document.querySelector('[data-pane="risk"]'); if(!pane)return; let m=null; try{m=mAllNow()}catch(e){} if(!m||!m.pos)return;
+  const set=(k,h)=>{const r=pane.querySelector(`.rgx[data-rgx="${k}"] .l2t`); if(r)setH(r,`<b>${k==='mix'?'פיזור':RGL[k]}</b>${h?' · '+h:''}`)};
+  {const tot=m.total||m.pos.reduce((t,p)=>t+p.val,0), G=Object.entries(m.groups||{}).map(([k,g])=>({k,v:(g&&g.val)||0})).filter(g=>g.v>0).sort((a,b)=>b.v-a.v);
+   set('mix',G.length&&tot>0?`הקבוצה הגדולה: ${esc(GROUPS[G[0].k]||G[0].k)} <span class="n">${pct(G[0].v/tot*100)}</span> מהתיק`:'')}
+  {let h=''; try{if(CM&&CM.groups){const by={}; for(const p of m.pos)by[p.sym]=p; const R=CM.groups.map(g=>g.syms.filter(s=>by[s])).filter(x=>x.length>1).map(x=>({n:x.length,w:x.reduce((t,s)=>t+(by[s].w||0),0)})).sort((a,b)=>b.w-a.w);
+     h=R.length?`הקבוצה הגדולה שזזה יחד: ${R[0].n} ניירות, <span class="n">${pct(R[0].w)}</span> מהתיק`:'אין ניירות שזזים יחד באופן חזק'}}catch(e){} set('co',h)}
+  {const v=$('rkVol'), d=$('rkVolD'); set('vol',v&&/\S/.test(v.textContent)&&d&&/\S/.test(d.textContent)?`הכי תנודתי: <bdi>${esc(v.textContent.trim())}</bdi>, ${esc(d.textContent.trim())}`:'')}}
+function riskNavSync(){try{rgxSign()}catch(e){}   // 27.12: the rows' figures, after each drawing
+  {const n=$('riskNav'); if(n)n.hidden=true; for(const x of document.querySelectorAll('[data-pane="mix"] .ptnav'))if(x.querySelector('[data-rgo]'))x.hidden=true}   // 27.12: one screen, no parts' row
 }
 // ---- 8.11: "מד לחץ": the server's gauge (research/pressure) and its record (research/pressure_track), the owner's alone.
 // Which signals are lit, with their numbers; the level; the security's own base rate; and the record so far ----
@@ -15145,6 +15181,11 @@ function heatRender(){
   const all=((m&&m.pos)||[]).filter(p=>p&&p.sym&&p.val>0.5), fund=p=>{try{return isFundLike(p.sym,p.name,p.group)}catch(e){return false}};
   const L=all.filter(p=>HEATK==='all'||(HEATK==='fund')===fund(p));
   sec.hidden=!all.length; if(!all.length){box.innerHTML=''; return}
+  // 27.12 (the load plan, "יורד לשכבה שנייה: מפת חום"): in its place above the list (the owner's 22.12), folded to a line that names
+  // the holding up most and the one down most against their purchase price; a press opens the map
+  l2Set(sec,()=>{const X=all.map(p=>({p,v:heatPl(p)})).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v); if(!X.length)return `<b>מפת החום</b> · ${all.length} ניירות לפי גודל`;
+    const hi=X[0], lo=X[X.length-1], t=x=>`<bdi>${esc(lab(x.p.sym))}</bdi> <span class="n">${esc(spct(x.v,1))}</span>`;
+    return `<b>מפת החום</b> · מאז הקנייה: הכי עלה ${t(hi)}${X.length>1&&lo.v<hi.v?` · הכי ירד ${t(lo)}`:''}`},()=>setTimeout(()=>{try{heatRender()}catch(e){console.error(e)}},0));
   for(const b of sec.querySelectorAll('[data-heatk]'))b.setAttribute('aria-pressed',String(b.dataset.heatk===HEATK));
   // 29.11 (the owner: "או שתאריך את זה ללמטה"): the map grows downward with the number of holdings, so that a square of one
   // percent still holds its name; on a phone up to one and a half times its width
@@ -15290,6 +15331,8 @@ function renderDup(){
     if(Math.abs(gap)>0.12)L.push(`<li>לפי הדוח, חשבון ${ACCTS[LASTREAD.acct]} שווה בערך <b class="n">${ils(st)}</b>, אבל הטבלה מסתכמת ב-<b class="n">${ils(mine)}</b> (${gap>0?'יותר':'פחות'} ב-${pct(Math.abs(gap)*100,0)}). ${gap>0.12?'בדרך כלל זה אומר שנייר נספר פעמיים או שכמות נקראה לא נכון.':'כנראה חסרים ניירות או שכמות נקראה נמוך מדי.'} עבור על הטבלה לפני השמירה.</li>`)
     else L.push(`<li class="ok">הטבלה מסתכמת ב-<b class="n">${ils(mine)}</b>, קרוב לסכום שבדוח (<b class="n">${ils(st)}</b>).</li>`)}
   box.hidden=!L.length; box.innerHTML=L.length?`<b>${d.within.length||d.across.length?'בדיקת כפילויות':'בדיקה'}</b><ul>${L.join('')}</ul>`:'';
+  // 27.12 (the load plan, "יורד לשכבה שנייה: בדיקת כפילויות"): one line with how many findings; a press opens them
+  if(L.length){const nOk=L.filter(x=>x.startsWith('<li class="ok"')).length, nI=L.length-nOk; l2Set(box,()=>`<b>${d.within.length||d.across.length?'בדיקת כפילויות':'בדיקה מול הדוח'}</b> · ${nI?(nI===1?'ממצא אחד לבדיקה':nI+' ממצאים לבדיקה'):'נראה תקין'}`)}
   const tt=$('pfTot'); if(tt)tt.textContent=DRAFT.positions.length?`סה"כ בטבלה, במחירים של היום: ${ils(d.all)} (${Object.keys(d.totals).map(a=>esc(acctName(a))+' '+ils(d.totals[a])).join(' · ')})`:'';
 }
 // the monthly results read from a file, waiting to be saved, per account. A month read again replaces the earlier row,
@@ -17820,7 +17863,8 @@ function renderRecon(){
       ${big.length?`<div class="scroll"><table><thead><tr><th>נייר</th><th class="num">אצלם</th><th class="num">כאן</th><th class="num">הפרש</th></tr></thead><tbody>${big.map(r=>`<tr><td><b class="sym">${esc(lab(r.sym))}</b><div class="rc-why">${r.why==='qty'?`כמות ${+(+r.qtyThere).toFixed(4)} אצלם, ${+(+r.qtyHere).toFixed(4)} כאן`:r.why==='price'&&r.pxThere!=null?`מחיר ${fmtPx(r.pxThere,r.ccy)} אצלם, ${fmtPx(r.pxHere,r.ccy)} כאן`:r.why==='fx'&&r.bRate?`דולר ${r.bRate.toFixed(3)} אצלם, ${X.fx.toFixed(3)} כאן`:esc(RC_WHY[r.why]||'')}</div></td><td class="num"><span class="n">${r.there!=null?ils(r.there):'—'}</span></td><td class="num"><span class="n">${ils(r.here)}</span></td><td class="num"><span class="n ${(r.diff||0)>=0?'up':'down'}">${r.diff!=null?sgn(r.diff):'—'}</span></td></tr>`).join('')}</tbody></table></div>`:''}
       </div>`};
   setH(box,`<h3 style="font-size:16px">התאמה מול בית ההשקעות</h3>${parts.map(one).join('')}
-    <p class="note" style="margin:0">ההשוואה היא בין מה שנקרא מהדוח או מהצילום האחרון של החשבון לבין המחירים והשער כאן עכשיו (${esc(Q.fxLabel||'שער הדולר')}${Q.updatedAt?', '+hm(Q.updatedAt):''}). "מחירים": תנועת המחירים מאז, או מחיר ממקור אחר כשהצילום מאותו רגע. "שער הדולר": השער שבית ההשקעות השתמש בו מול השער כאן. כדי לבדוק פער ברגע מסוים, מעלים צילום של רשימת הניירות באותו רגע.</p>`)}
+    <p class="note" style="margin:0">ההשוואה היא בין מה שנקרא מהדוח או מהצילום האחרון של החשבון לבין המחירים והשער כאן עכשיו (${esc(Q.fxLabel||'שער הדולר')}${Q.updatedAt?', '+hm(Q.updatedAt):''}). "מחירים": תנועת המחירים מאז, או מחיר ממקור אחר כשהצילום מאותו רגע. "שער הדולר": השער שבית ההשקעות השתמש בו מול השער כאן. כדי לבדוק פער ברגע מסוים, מעלים צילום של רשימת הניירות באותו רגע.</p>`); // 27.12 (the load plan, "יורד לשכבה שנייה: התאמה מול בית ההשקעות"): one line, the largest gap in shekels and its account
+  l2Set(box,()=>{const X=parts.slice().sort((a,b)=>Math.abs(b.gap||0)-Math.abs(a.gap||0))[0]; return X?`<b>התאמה מול בית ההשקעות</b> · ${esc(acctName(X.ac))}: הפרש <span class="n">${sgn(X.gap||0)}</span>${X.there?` (<span class="n">${esc(spct((X.gap||0)/X.there*100,2))}</span>)`:''}`:''})}
 // ---- 30.10: the health of the data, for the owner: every source the site lives on and the last time it worked
 // (/api/health, server/health.js). A source is "לא עובד" only when it has not worked for longer than it may.
 const SYSH_RUN={prices:'prices',fx:'prices',research:'research',finnhub:'research',sec:'research',divs:'research',news:'news',newsx:'newsx',x:'x',backup:'backup',backupmail:'backup'};
@@ -19404,15 +19448,30 @@ function ptSecs(t){const pane=document.querySelector(`[data-pane="${t}"]`); if(!
 function ptOf(t,sec){const id=sec.dataset.ptid||sec.getAttribute('aria-labelledby'); for(const [k,[,ids]] of Object.entries(PARTS[t]||{}))if(ids.includes(id))return k; return null}
 function ptSet(t,k){const P=PARTS[t]; if(!P)return; if(t==='settings')try{for(const x of document.querySelectorAll('[data-pane="settings"] .so-off'))x.classList.remove('so-off')}catch(e){} const pane=document.querySelector(`[data-pane="${t}"]`); if(!pane)return;
   // a part whose every section is hidden by its own logic (the system's health for a viewer) is not offered
-  const live=Object.keys(P).filter(x=>ptSecs(t).some(sec=>ptOf(t,sec)===x&&!sec.hidden&&!(sec.dataset.ptid&&!sec.children.length))); if(!live.length)return; if(!live.includes(k))k=live.includes(PTV[t])?PTV[t]:live[0];
+  const live=Object.keys(P).filter(x=>ptSecs(t).some(sec=>ptOf(t,sec)===x&&!sec.hidden&&!(sec.dataset.ptid&&!sec.children.length))); if(!live.length)return; const ALLP=t==='history'&&live.length>1; if(!(ALLP&&k==='all')&&!live.includes(k))k=(ALLP&&PTV[t]==='all')||live.includes(PTV[t])?PTV[t]:live[0];
   PTV[t]=k; try{localStorage.setItem('tr_ptv',JSON.stringify(PTV))}catch(e){}
   let nav=pane.querySelector(':scope>.ptnav,:scope>.pgrows>.ptnav'); if(!nav){nav=document.createElement('div'); nav.className='ptnav'; nav.setAttribute('role','group'); nav.setAttribute('aria-label','החלקים של המסך'); const sub=pane.querySelector(':scope>.subtabs,:scope>.pgrows>.subtabs'); sub?sub.after(nav):pane.prepend(nav); try{pageHead(t)}catch(e){}}
-  nav.innerHTML=live.map(x=>`<button type="button" class="chip" data-pt="${t}:${x}" aria-pressed="${x===k}">${P[x][0]}</button>`).join('');
+  nav.innerHTML=(ALLP?[['all','הכל']]:[]).concat(live.map(x=>[x,P[x][0]])).map(([x,l])=>`<button type="button" class="chip" data-pt="${t}:${x}" aria-pressed="${x===k}">${l}</button>`).join(''); if(ALLP)nav.setAttribute('aria-label','מסנן: מה להציג במסך');
   let all=false; try{all=localStorage.getItem('tr_pt_all')==='1'}catch(e){}   // every part at once (the page's own tests of each screen)
-  for(const sec of ptSecs(t)){const o=ptOf(t,sec); if(o)sec.classList.toggle('pt-off',!all&&o!==k)}}
+  for(const sec of ptSecs(t)){const o=ptOf(t,sec); if(o)sec.classList.toggle('pt-off',!all&&k!=='all'&&o!==k)}}
+// 27.12 (the load plan: "מבט לאחור, עמלות ומס ולפי חשבון הופכים למסך היסטוריה אחד עם מסנן"): the row is a filter, its first choice "הכל" (ALLP above)
 // every scroll to a place on these screens (a link from the home steps, a check's "go there") opens its part first
 try{const _siv=Element.prototype.scrollIntoView; Element.prototype.scrollIntoView=function(...a){try{const fd=this.closest&&this.closest('details.pl-fd:not([open])'); if(fd)fd.open=true}catch(e){} try{if(this.closest&&this.closest('.so-off'))for(const x of document.querySelectorAll('.so-off'))x.classList.remove('so-off')}catch(e){} try{ptReveal(this)}catch(e){} try{stReveal(this)}catch(e){} try{revealUp(this)}catch(e){} return _siv.apply(this,a)}}catch(e){}
-function ptReveal(el){if(!el||!el.closest)return; try{plUnfold(el)}catch(e){} {const dp=el.closest('[data-dvp].dv-off'); if(dp)try{dvSet(dp.dataset.dvp.split(' ').find(k=>DVK.includes(k))||'month')}catch(e){}} const pane=el.closest('[data-pane]'); if(!pane)return; const t=pane.dataset.pane; if(!PARTS[t])return; const sec=el.closest('section[aria-labelledby]'); const blk=el.closest('[data-ptid]'), k=blk?ptOf(t,blk):sec?ptOf(t,sec):null; if(k&&PTV[t]!==k)ptSet(t,k)}
+// 27.12 (the load plan, "עקרון השילוט"): the second layer. A section marked l2 shows one line, its sign, with real content (a number,
+// a date or a name, never a bare "עוד"); a press opens it in place and a second press folds it. A sign with nothing to say leaves the
+// section open as before: nothing is hidden without a sign. Search, צ׳יקו and every jump to a place open the layer on the way
+// (ptReveal below, which every scrollIntoView passes through)
+function l2o(){return window.__l2||(window.__l2={})}   // a section can be drawn before this line runs
+function l2Set(id,sign,open){const sec=typeof id==='string'?$(id):id; if(!sec)return; const k=sec.id, L2=l2o(); L2[k]=Object.assign(L2[k]||{},sign?{sign}:{},open?{open}:{}); sec.classList.add('l2');
+  let b=sec.querySelector(':scope>.l2s'); if(!b){b=document.createElement('button'); b.type='button'; b.className='l2s'; b.dataset.l2=k; b.setAttribute('aria-expanded',String(sec.classList.contains('l2-open'))); sec.prepend(b)}
+  let h=''; try{h=L2[k].sign?L2[k].sign():''}catch(e){console.error(e)}
+  if(!h){b.hidden=true; sec.classList.add('l2-none'); return} b.hidden=false; sec.classList.remove('l2-none');
+  setH(b,`<span class="l2t">${h}</span><svg class="l2c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>`)}
+function l2Toggle(sec,on){if(!sec)return; on=on==null?!sec.classList.contains('l2-open'):on; sec.classList.toggle('l2-open',on); const b=sec.querySelector(':scope>.l2s'); if(b)b.setAttribute('aria-expanded',String(on));
+  if(on){const o=l2o()[sec.id]; if(o&&o.open)try{o.open()}catch(e){console.error(e)}}}
+function l2Reveal(el){for(let x=el&&el.closest&&el.closest('.l2:not(.l2-open)');x;x=x.parentElement&&x.parentElement.closest('.l2:not(.l2-open)'))l2Toggle(x,true)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.l2s[data-l2]'); if(!b)return; l2Toggle(b.parentElement)});
+function ptReveal(el){if(!el||!el.closest)return; try{l2Reveal(el)}catch(e){} try{plUnfold(el)}catch(e){} {const dp=el.closest('[data-dvp].dv-off'); if(dp)try{dvSet(dp.dataset.dvp.split(' ').find(k=>DVK.includes(k))||'month')}catch(e){}} const pane=el.closest('[data-pane]'); if(!pane)return; const t=pane.dataset.pane; if(!PARTS[t])return; const sec=el.closest('section[aria-labelledby]'); const blk=el.closest('[data-ptid]'), k=blk?ptOf(t,blk):sec?ptOf(t,sec):null; if(k&&PTV[t]!==k)ptSet(t,k)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.ptnav [data-pt]'); if(!b)return; const [t,k]=b.dataset.pt.split(':'); ptSet(t,k); try{const n=b.closest('.ptnav'), top=n.getBoundingClientRect().top; if(top<0)n.scrollIntoView({block:'start'})}catch(x){}});
 // 11.11 (the owner): the browser's back and forward (Safari, Chrome, a phone's own back) move between the site's screens.
 // Every screen opened is an entry of its own (#mine, #watch…; the home is the bare address), a security's page is one too
