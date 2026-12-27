@@ -21,13 +21,14 @@ import {yahooStatus,marketData, splitsAdmin} from './yahoo.js';
 import {keysList,keyTest} from './keys.js';
 import {runsView} from './runs.js';
 import {SCHEDULE} from '../jobs.js';
-import {agentsView,agentSwitch,agentDecide,thresholdAsk} from '../agents.js';
-import {labView,labInquiry,labOpen,labGo,labExpose,labExtend,labBuild,labClose,labSwitch,labConfig,labHyp,labWork} from '../lab.js';
+import {agentsView,agentSwitch,agentDecide,agentLevel,thresholdAsk,todayView} from '../agents.js';
+import {labView,labInquiry,labOpen,labGo,labExpose,labExtend,labBuild,labClose,labSwitch,labConfig,labHyp,labWork,approvalsView,labMonthCost} from '../lab.js';
+import {kpiView} from './kpi.js';
 import {bizSchema,ticketCreate,ticketsOfUser,ticketUserView,ticketUserReply,ticketStaff,ticketGet,ticketsList,supportStats,TOPIC_HE,roadmapSave,roadmapList,roadmapDelete,launchImpact,
   contentSave,contentStatus,contentList,contentFor,ledgerAdd,ledgerDelete,business,CAT_HE} from './biz.js';
 
 const ERR={not_found:'המשתמש לא נמצא.',owner:'אי אפשר לשנות את בעל המערכת.',self:'אי אפשר לשנות את עצמך.',owner_only:'רק בעל המערכת יכול לתת או לקחת את ההרשאה הזאת.',
-  permission_denied:'אין הרשאה.',no_code:'לסוכן הזה אין קוד פעיל. הוא יופעל רק בפקודה נפרדת.',decided:'הבקשה כבר הוכרעה.',off:'הסוכן כבוי. מדליקים אותו לפני שמאשרים או מבקשים פעולה שלו.',bad_value:'ערך לא תקין.',short:'השאלה קצרה מדי.',why:'צריך נימוק של כמה מילים.',few:'אי אפשר לסגור את הסבב העצמאי לפני שהוגשו שני מזכרים.',needs_approval:'מזכר החלטה הופך לפקודת בנייה רק באישור בתור האישורים.',not_allowed:'הסוכן לא רשאי לבקש את הפעולה הזאת.',bad_status:'מצב לא מוכר.',bad_role:'תפקיד לא מוכר.'};
+  permission_denied:'אין הרשאה.',no_code:'לסוכן הזה אין קוד פעיל. הוא יופעל רק בפקודה נפרדת, ורמת האוטונומיה שלו לא משתנה כאן.',decided:'הבקשה כבר הוכרעה.',off:'הסוכן כבוי. מדליקים אותו לפני שמאשרים או מבקשים פעולה שלו.',bad_value:'ערך לא תקין.',short:'השאלה קצרה מדי.',why:'צריך נימוק של כמה מילים.',few:'אי אפשר לסגור את הסבב העצמאי לפני שהוגשו שני מזכרים.',needs_approval:'דוח מאושר רק בלשונית "מחכים לאישור".',not_allowed:'הסוכן לא רשאי לבקש את הפעולה הזאת.',bad_status:'מצב לא מוכר.',bad_role:'תפקיד לא מוכר.'};
 const fail=(res,e,st=400)=>res.status(e.message==='permission_denied'?403:st).json({error:{code:e.message,message:ERR[e.message]||e.message}});
 
 // 1.12 (the security review): mayTouch/coOwner are the owner-only rules of /api/users (server/index.js); without them only an owner may act
@@ -97,6 +98,20 @@ export function adminRoutes(app,{store,pageFile,adminFile,setRole,mayTouch=(a)=>
   app.post('/api/admin/agents/switch',need('system'),(req,res)=>{try{res.json({ok:true,...agentSwitch(store,req.user,String((req.body||{}).id||''),!!(req.body||{}).on,req.ip)})}catch(e){fail(res,e)}});
   app.post('/api/admin/agents/asks/:id',need('system'),async(req,res)=>{try{res.json({ok:true,ask:await agentDecide(store,req.user,req.params.id,!!(req.body||{}).ok,{ip:req.ip,runJob:(n,by)=>n==='lab'?labKick(by):!!app.locals.jobs&&app.locals.jobs.run(n,by)})})}catch(e){fail(res,e,e.message==='not_found'?404:400)}});
   app.post('/api/admin/agents/threshold',need('system'),(req,res)=>{try{res.json({ok:true,...thresholdAsk(store,req.user,req.body||{})})}catch(e){fail(res,e)}});
+  // ---- 24.12 (Ori's command, the layer of operation): an agent's level of autonomy; "מחכים לאישור" and "אושרו" (the two tabs under
+  // the lab); the KPI and profitability screen; and "מצב היום", the screen at the top of the centre: the manager agent's daily
+  // round, the open tickets, what waits for approval, the KPI, the costs that were really paid, and the switch ----
+  const labCost=m=>{try{return labMonthCost(store,m)}catch(e){return 0}};
+  const fxOf=()=>{const q=store.getDoc('quotes/latest').data; return q&&+q.usdIls>0?+q.usdIls:null};
+  app.post('/api/admin/agents/level',need('system'),(req,res)=>{try{res.json({ok:true,...agentLevel(store,req.user,String((req.body||{}).id||''),String((req.body||{}).level||''),req.ip)})}catch(e){fail(res,e)}});
+  app.get('/api/admin/approvals',need('view'),(req,res)=>res.json(approvalsView(store,req.user)));
+  app.get('/api/admin/kpi',need('view'),(req,res)=>res.json(kpiView(store,{fx:fxOf(),q:req.query,labCost})));
+  app.get('/api/admin/today',need('view'),(req,res)=>{const T=todayView(store,req.user), A=approvalsView(store,req.user), K=kpiView(store,{fx:fxOf(),labCost}), L=(()=>{try{return labView(store,req.user)}catch(e){return null}})();
+    const m=k=>K.metrics.find(x=>x.k===k)||null, cur=new Date().toISOString().slice(0,7), ai=aiCost(store,cur+'-01',cur+'-31');
+    res.json({...T,wait:A.wait.map(q=>({id:q.id,what:q.what,agentName:q.agentName,at:q.at,report:!!q.report})),approvedN:A.approved.length,
+      kpi:['new','mau','activation','retention','perUser','revenue','profit'].map(m).filter(Boolean),
+      // the costs as they were really written down: the AI of the month from its tokens and prices, the lab's own calls, the agents' own
+      costs:{month:cur,ai:ai.total,aiNone:!ai.by.length,aiNote:ai.note,lab:L?L.month.spent:null,labAll:L?L.total.c:null,agents:T.cost.agents,all:m('cost')}})});
 
   // ---- 23.12: the research lab (server/lab.js). Seeing it needs "view", acting in it "system"; the ceilings are the owner's.
   // An approval or a rejection of its requests is the agents' own route above ----

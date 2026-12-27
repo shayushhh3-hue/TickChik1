@@ -1462,7 +1462,7 @@ test('the trading calendar with the held securities\' days: reports (the next on
   }finally{store.setDoc('research/latest',L0); store.setDoc('history/main',H0)}
 });
 
-test('day and night: the switch at the top, the choice in the settings (day, night, as the phone), kept after a reload and with the account; the text readable at night',T,async t=>{
+test('day and night: the switch at the top, the three choices in the settings (automatic, always day, always night), kept after a reload and on this device alone; the text readable at night',T,async t=>{
   if(skip())return t.skip('no browser');
   const S0=store.getDoc('settings/main').data;
   try{
@@ -1493,11 +1493,20 @@ test('day and night: the switch at the top, the choice in the settings (day, nig
     await tab(pg,'settings'); await pg.evaluate(()=>document.querySelector('[data-themeset="auto"]').click()); await pg.emulateMedia({colorScheme:'light'}); await pg.waitForTimeout(200);
     assert.equal(await pg.evaluate(()=>document.documentElement.dataset.theme),'light');
     await pg.emulateMedia({colorScheme:'dark'}); await pg.waitForTimeout(200); assert.equal(await pg.evaluate(()=>document.documentElement.dataset.theme),'dark');
-    await pg.evaluate(()=>document.querySelector('[data-themeset="dark"]').click());
-    for(let i=0;i<30&&((store.getDoc('settings/main').data.ui||{}).tr_theme!=='dark');i++)await pg.waitForTimeout(250);
+    // 24.12 (Ori's command): three choices, the automatic first, and the names as agreed
+    assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('[data-themeset]')].map(b=>b.dataset.themeset+':'+b.textContent.replace(/[^\p{L}\s]/gu,'').trim())),['auto:אוטומטי','light:תמיד יום','dark:תמיד לילה']);
+    // "תמיד יום" on a device set to night: the day stays, whatever the device does, and the automatic is off on this device
+    await pg.evaluate(()=>document.querySelector('[data-themeset="light"]').click()); await pg.waitForTimeout(200);
+    assert.equal(await pg.evaluate(()=>document.documentElement.dataset.theme),'light'); await pg.emulateMedia({colorScheme:'light'}); await pg.emulateMedia({colorScheme:'dark'}); await pg.waitForTimeout(200);
+    assert.equal(await pg.evaluate(()=>document.documentElement.dataset.theme),'light','always day does not follow the device');
+    // the choice is this device's alone: the other choices go to the account (the text size), this one does not
+    await pg.evaluate(()=>document.querySelector('[data-a11y="size:l"]').click());
+    for(let i=0;i<30&&!((store.getDoc('settings/main').data.ui||{}).tr_a11y);i++)await pg.waitForTimeout(250);
+    assert.ok((store.getDoc('settings/main').data.ui||{}).tr_a11y,'the other choices still travel with the account'); assert.equal((store.getDoc('settings/main').data.ui||{}).tr_theme,undefined,'day and night is not kept with the account');
     assert.deepEqual(pg.errs,[]); await ctx.close();
-    // another device: the same mode, with the account
-    ({ctx,pg}=await open(390,{keepUi:true})); assert.equal(await pg.evaluate(()=>document.documentElement.dataset.theme),'dark','the choice came with the account'); assert.deepEqual(pg.errs,[]); await ctx.close();
+    // another device (set to night, no choice made on it): automatic, at night, although the first device is on "always day"
+    ({ctx,pg}=await open(390,{keepUi:true})); await pg.waitForTimeout(600);
+    assert.deepEqual(await pg.evaluate(()=>[document.documentElement.dataset.theme,localStorage.getItem('tr_theme'),document.documentElement.dataset.tsize]),['dark',null,'l'],'the other device keeps its own mode'); assert.deepEqual(pg.errs,[]); await ctx.close();
   }finally{store.setDoc('settings/main',S0,{silent:true})}
 });
 
@@ -3031,7 +3040,14 @@ test('1.11 TikChik Management Center: the owner opens it from the account menu; 
     const {ctx,pg}=await open(W); const cerr=[]; pg.on('console',m=>{if(m.type()==='error'&&!/fonts\.g|ERR_FAILED|net::/.test(m.text()))cerr.push(m.text())});
     // the way in: the account menu, for someone with "view"
     assert.equal(await pg.evaluate(()=>{const a=document.querySelector('#tcAcctMenu a[href="/admin"]'); return !!a&&!a.hidden}),true,'the account menu leads to the management center');
-    await pg.goto(U+'admin'); await pg.waitForSelector('#view .kpi',{timeout:15000});
+    // 24.12 (Ori's command): the centre opens on "מצב היום": the day, the open tickets, what waits for approval, the KPI, the costs and the switch
+    await pg.goto(U+'admin'); await pg.waitForSelector('#view .today6',{timeout:15000}); assert.match(await pg.textContent('#h1'),/מצב היום/);
+    assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#view .today6 .tile .l')].map(l=>l.firstChild.textContent.trim())),['מצב היום','טיקטים פתוחים','מחכים לאישור','KPI','עלויות בפועל','מתג השבתה']);
+    assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#nav a')].slice(0,7).map(a=>a.textContent.replace(/\d+/g,'').trim())),['מצב היום','מעבדת המחקר','מחכים לאישור','אושרו','סוכנים','KPI ורווחיות','תמונת מצב'],'the lab above the agents, its two tabs under it');
+    assert.equal(await pg.evaluate(()=>document.querySelector('#view .agt tbody tr td b').textContent),'מעבדת המחקר','the lab is the first row of the agents\' list');
+    assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#view .agt thead th')].map(x=>x.textContent)),['שם ותפקיד','פעיל או כבוי','רמת אוטונומיה','פעולה אחרונה','עלות אחרונה','טיקטים פתוחים']);
+    assert.doesNotMatch(await pg.evaluate(()=>document.querySelector('#view .today6').textContent),/\$0\.00/,'no ceiling of $0.00, and a figure with no source is "חסר"');
+    await pg.evaluate(()=>location.hash='#exec'); await pg.waitForSelector('#view .kpi',{timeout:15000});
     const ex=await pg.evaluate(()=>({n:document.querySelectorAll('#view .kpi').length,src:[...document.querySelectorAll('#view .kpi .src')].every(s=>s.textContent.trim().length>3),
       labels:[...document.querySelectorAll('#view .kpi .l')].map(l=>l.textContent),charts:document.querySelectorAll('#view .chart svg').length,soon:document.querySelectorAll('#nav a.soon').length,ox:document.documentElement.scrollWidth>innerWidth+1}));
     assert.ok(ex.n>=14,'figures: '+ex.n); assert.ok(ex.src,'a source on every figure'); assert.ok(ex.labels.some(l=>/פעילים היום/.test(l))&&ex.labels.some(l=>/עלות שרתים/.test(l)));
@@ -3040,9 +3056,14 @@ test('1.11 TikChik Management Center: the owner opens it from the account menu; 
     // the range
     await pg.click('#range [data-r="7"]'); await pg.waitForFunction(()=>/7 ימים/.test(document.getElementById('sub').textContent),null,{timeout:8000});
     // every screen
-    for(const [h,sel,re] of [['users','#view tbody tr.click',/משתמשים/],['product','#view .card',/מודיעין מוצר/],['ai','#view .card',/מנועי AI/],['health','#view tbody tr',/תקינות/],['runs','#view tbody tr',/יומן ביצועים/],['incidents','#view .card',/תקלות/],['news','#view tbody tr',/מערכת החדשות/],['security','#view tbody tr',/אבטחה/],['access','#view tbody tr',/תפקידים/],['support','#view .card',/שירות ותמיכה/],['roadmap','#view section',/ניהול מוצר/],['content','#view .card',/מרכז תוכן/],['biz','#view .card',/Business Intelligence/],['radar','#view .card',/Radar/],['voice','#view .card',/קול המשתמשים/],['intel','#view .card',/Intelligence/]]){
+    for(const [h,sel,re] of [['users','#view tbody tr.click',/משתמשים/],['product','#view .card',/מודיעין מוצר/],['ai','#view .card',/מנועי AI/],['health','#view tbody tr',/תקינות/],['runs','#view tbody tr',/יומן ביצועים/],['incidents','#view .card',/תקלות/],['news','#view tbody tr',/מערכת החדשות/],['security','#view tbody tr',/אבטחה/],['access','#view tbody tr',/תפקידים/],['support','#view .card',/שירות ותמיכה/],['roadmap','#view section',/ניהול מוצר/],['content','#view .card',/מרכז תוכן/],['biz','#view .card',/Business Intelligence/],['radar','#view .card',/Radar/],['voice','#view .card',/קול המשתמשים/],['intel','#view .card',/Intelligence/],
+      ['today','#view .today6',/מצב היום/],['agents','#view .agt',/סוכנים/],['lab','#view .tabs3',/מעבדת המחקר/],['wait','#view .tabs3',/מחכים לאישור/],['approved','#view .tabs3',/אושרו/],['kpi','#view .kpi',/KPI/]]){
       await pg.evaluate(x=>location.hash='#'+x,h); await pg.waitForSelector(sel,{timeout:10000}); assert.match(await pg.textContent('#h1'),re,h);
       assert.equal(await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,h+': no sideways scroll')}
+    // 24.12: the lab's three tabs in their order, the same strip on the three screens; a missing figure on the KPI screen is "חסר"
+    assert.match(await pg.evaluate(()=>document.querySelector('#view .kpi[data-k="revenue"] .v').textContent),/חסר/); assert.match(await pg.evaluate(()=>document.querySelector('#view .kpi[data-k="revenue"] .src').textContent),/Business Intelligence/);
+    for(const h of ['lab','wait','approved']){await pg.evaluate(x=>location.hash='#'+x,h); await pg.waitForFunction(x=>(document.querySelector('#view .tabs3 a[aria-current="page"]')||{}).hash==='#'+x,h,{timeout:10000});
+      assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#view .tabs3 a')].map(a=>a.textContent.replace(/\s*\(\d+\)/,'').trim())),['מעבדת המחקר','מחכים לאישור','אושרו'],h)}
     // the table: search and sort
     await pg.evaluate(()=>location.hash='#users'); await pg.waitForSelector('#view tbody tr.click');
     await pg.fill('#view input[type=search]','p2@'); assert.equal(await pg.evaluate(()=>document.querySelectorAll('#view tbody tr.click').length),1);
@@ -3461,7 +3482,7 @@ test('8.11 the Management Center lists the splits applied: the security, the day
   if(skip())return t.skip('no browser');
   const Q0=store.getDoc('quotes/latest').data;
   try{store.setDoc('quotes/latest',{...Q0,splits:{SOXX:{d:'2026-11-05',r:3,src:'prices',conf:'fmp'}}});
-    const {ctx,pg}=await open(1280); await pg.goto(U+'admin'); await pg.waitForSelector('#view .kpi',{timeout:15000});
+    const {ctx,pg}=await open(1280); await pg.goto(U+'admin#exec'); await pg.waitForSelector('#view .kpi',{timeout:15000});
     await pg.evaluate(()=>location.hash='#yahoo'); await pg.waitForFunction(()=>/פיצולי מניות/.test(document.getElementById('view').textContent),null,{timeout:10000});
     const row=await pg.evaluate(()=>{const h=[...document.querySelectorAll('#view h2')].find(x=>x.textContent==='פיצולי מניות'); return h.closest('section').querySelector('tbody tr').innerText.replace(/\s+/g,' ').trim()});
     assert.match(row,/^SOXX 5\.11\.2026 3 ל-1 מהמחירים, ביום עצמו אומת \d+ הוחל/,row); assert.deepEqual(pg.errs,[]); await ctx.close();
@@ -6275,4 +6296,35 @@ test('21.12 the community mockup: the feed with its morning card, questions, roo
       assert.deepEqual(await pg.evaluate(()=>{const s=document.querySelector('#cmuBox .cmu-sh'), r=s.getBoundingClientRect(), cs=getComputedStyle(s), x=s.querySelector('.cmu-x').getBoundingClientRect(), p=s.querySelector('.cmu-pub'); return [r.height<=innerHeight*.88+1,Math.round(innerHeight-r.bottom),cs.borderTopLeftRadius,Math.round(x.width),s.querySelector('h2').textContent,getComputedStyle(p).minHeight,[...s.querySelectorAll('[data-cmset^="d.hz"]')].map(b=>b.textContent.trim()).join('|'),/יינעל ברגע הפרסום/.test(document.getElementById('cmuLk').textContent)]}),[true,0,'26px',40,'תזה חדשה','52px','חודש|3 חודשים|6 חודשים|שנה',true],'the sheet by the spec');
       await clean(pg,'composer '+W); await shot(pg,`composer-${dev}`); assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}}
   finally{for(const t of ['cm_dm','cm_rooms','cm_members','cm_q','cm_votes','cm_prefs','cm_guess','cm_gres'])db.exec('delete from '+t); db.exec("delete from cm_posts where id in ('p"+'c'.repeat(18)+"','p"+'d'.repeat(18)+"') or id glob 'p[0-4][0-4]*' and title like 'תזה ישנה%'"); db.exec("delete from cm_marks where kind='follow'")}
+});
+
+// 24.12 (Ori's command "לגבי מעבדת המחקר והחוקרים"): the report's way on the screen. The six researchers answer from a stand-in
+// (no model is called here); what is checked is the way itself: the name, the tab, who approved and when
+test('24.12 the lab\'s report: it waits in "מחכים לאישור" as "דוח" and the question, a manager (an admin) approves it there, and it stands in "אושרו" under the very same name with who approved and when; no ceiling of $0.00 on the lab\'s screen',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const L=await import('../server/lab.js'), A=await import('../server/agents.js'), adm=store.userByEmail('adm@example.com'), QN='מה דעתכם על המודל החדשותי?';
+  const ask=async P=>{let o; if(P.who==='synth')o={agree:['המדידה קצרה'],disputes:[{topic:'האם להרחיב את המדידה',sides:[{who:['decision'],says:'כן'},{who:['method'],says:'לא'}]}],unknown:['הדיוק מעבר ל-20 ימים']};
+    else if(P.who==='memo')o={hypothesis:'המודל מועיל רק כשהביטחון גבוה ומכויל',evidence:[{claim:'כיוון ב-5 ימים: 51 מכל 100',src:'נ1'}],objection:'המדגם קטן',experiment:'למדוד 60 ימים',giveup:'אם הדיוק לא עולה',checkBy:null};
+    else if(P.round===2)o={reviews:L.ROLES.filter(r=>r.id!==P.who).map((r,i)=>({target:r.id,kind:i?'agree':'object',reason:'נימוק קצר'}))};
+    else o={hypothesis:'השערה של '+P.who,evidence:[{claim:'כיוון ב-5 ימים: 51 מכל 100',src:'נ1'}],objection:'המדגם קטן',giveup:'אם המדידה תראה אחרת'};
+    return {text:JSON.stringify(o),usage:{input_tokens:1000,output_tokens:500}}};
+  const {id}=L.labOpen(store,adm,{q:QN,background:'בדיקה פנימית.',sources:'נ1 | כיוון ב-5 ימים: 51 מכל 100 | מדידת מודל החדשות',test:true});
+  await A.agentDecide(store,adm,L.labGo(store,adm,id).ask,true); await L.labWork(store,{ask}); assert.equal(L.labInquiry(store,id).inq.status,'wait');
+  const {ctx,pg}=await open(1280,{who:'adm'});
+  try{
+    // the lab's screen: the three tabs in their order, and a ceiling that was not set is said so
+    await pg.goto(U+'admin#lab'); await pg.waitForSelector('#view .tabs3'); await pg.waitForSelector('#view [data-inq]');
+    assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#view .tabs3 a')].map(a=>a.textContent.replace(/\s*\(\d+\)/,'').trim())),['מעבדת המחקר','מחכים לאישור','אושרו']);
+    const row=await pg.evaluate(i=>document.querySelector('#view [data-inq="'+i+'"]').innerText.replace(/\s+/g,' '),id); assert.match(row,/לא נקבעה/); assert.doesNotMatch(row,/\$0\.00\b/);
+    assert.doesNotMatch(await pg.textContent('#view'),/עוד לא נקבעה תקרת תקציב/,'no ceiling, no stop');
+    // waiting: the name, the report itself to read, and the two buttons for a manager
+    await pg.evaluate(()=>location.hash='#wait'); await pg.waitForSelector('#view .wq[data-name^="דוח"]'); const card='#view .wq[data-name^="דוח"]';
+    const name=await pg.textContent(card+' .wqn'); assert.equal(name,'דוח ״'+QN+'״'); assert.match(await pg.textContent(card+' details.rep'),/השערה.*המודל מועיל רק כשהביטחון גבוה ומכויל/s);
+    await pg.click(card+' [data-ok="1"]'); await pg.waitForFunction(()=>location.hash==='#approved'&&!!document.querySelector('#view .wq .wqn'),null,{timeout:10000});
+    // approved: the very same name, who and when
+    assert.equal(await pg.textContent('#view .wq .wqn'),name,'the same name in "אושרו"'); assert.match(await pg.textContent('#view .wq'),/אושר בידי adm@example\.com · \d+\.\d+/);
+    const D=L.labInquiry(store,id).inq; assert.equal(D.outcome,'approved'); assert.equal(D.decision.by,'adm@example.com'); assert.ok(D.decision.at);
+    await pg.evaluate(()=>location.hash='#wait'); await pg.waitForFunction(()=>(document.querySelector('#view .tabs3 a[aria-current="page"]')||{}).hash==='#wait'); assert.equal(await pg.evaluate(()=>document.querySelectorAll('#view .wq[data-name^="דוח"]').length),0,'it left the waiting tab');
+    assert.deepEqual(pg.errs,[]);
+  }finally{await ctx.close()}
 });

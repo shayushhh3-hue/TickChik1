@@ -6,7 +6,7 @@ import {Store} from '../server/store.js';
 import {adminSchema, auditList, auditVerify, setPerms} from '../server/admin/core.js';
 import {AGENTS, agentDecide, agentsView} from '../server/agents.js';
 import {SCHEDULE} from '../server/jobs.js';
-import {CHARTER, ROLES, labOpen, labGo, labExpose, labExtend, labBuild, labClose, labSwitch, labConfig, labHyp, labRead, labWork, labView, labInquiry} from '../server/lab.js';
+import {CHARTER, ROLES, labOpen, labGo, labExpose, labExtend, labBuild, labClose, labSwitch, labConfig, labHyp, labRead, labWork, labView, labInquiry, reportName, approvalsView, labMonthCost} from '../server/lab.js';
 
 process.env.JOBS='0';
 const mk=({caps=true}={})=>{const s=new Store(':memory:'); adminSchema(s);
@@ -65,8 +65,8 @@ test('the round closed by hand: a manager, a reason, at least two memos; a resea
 
 test('the flow and its history: every change of state is logged, a rewrite is a new version beside the old memo, nothing is updated or deleted',async()=>{
   const {s,o}=mk(), {ask}=stand(); const {id}=labOpen(s,o,Q); await go(s,id); await labWork(s,{ask});
-  const V=labInquiry(s,id); assert.equal(V.inq.status,'wait'); assert.equal(V.inq.statusHe,'ממתינה להחלטת אורי ושי');
-  assert.deepEqual(log(s,'state').map(r=>r.detail.to).reverse(),['r1','r2','r3','synth','wait']); assert.match(log(s,'state').pop().detail.result,/אושרה בתור האישורים בידי o@x\.co/); assert.equal(log(s,'approved')[0].actor,'o@x.co');
+  const V=labInquiry(s,id); assert.equal(V.inq.status,'wait'); assert.equal(V.inq.statusHe,'הדוח מחכה לאישור של אורי או שי'); assert.equal(V.inq.report,'דוח ״'+Q.q+'״');
+  assert.deepEqual(log(s,'state').map(r=>r.detail.to).reverse(),['r1','r2','r3','synth','wait']); assert.match(log(s,'state').pop().detail.result,/אושרה ב"מחכים לאישור" בידי o@x\.co/); assert.equal(log(s,'approved')[0].actor,'o@x.co');
   assert.equal(V.memos.length,12); const d=V.memos.filter(m=>m.researcher==='decision'); assert.deepEqual(d.map(m=>[m.round,m.v,m.hypothesis]),[[1,1,'השערת-decision-1'],[3,2,'השערת-decision-3']]); assert.equal(d[1].why,'חידדתי');
   assert.equal(V.reviews.length,30); assert.equal(V.reviews.filter(x=>x.kind==='object').length,6);
   for(const t of ['lab_memos','lab_reviews','lab_runs']){assert.throws(()=>s.db.prepare(`delete from ${t}`).run(),/append-only/); assert.throws(()=>s.db.prepare(`update ${t} set inq=0`).run(),/append-only/)}
@@ -90,40 +90,76 @@ test('the synthesis: a summary that lost the dispute is not accepted; the one ke
   const M=V.inq.memo; for(const k of ['hypothesis','objection','experiment','giveup'])assert.ok(M[k]); assert.ok(JSON.stringify(M).length<2600,'one page');
 });
 
-test('the cost: every call is a row, per researcher and round, against ceilings that only the owner sets and no call may pass',async()=>{
+test('the cost: every call is a row, per researcher and round. 24.12: a ceiling that nobody set stops no inquiry and is never shown as $0.00; a sum set in so many words (the owner\'s, or typed for one inquiry) no call may pass',async()=>{
   const {s,o,a}=mk({caps:false}), {ask,seen}=stand();
-  // no ceiling was set: nothing runs and nothing is spent
-  const z=labOpen(s,a,Q); await go(s,z.id,a); await labWork(s,{ask}); assert.equal(seen.length,0); assert.match(labInquiry(s,z.id).inq.hold,/תקרת התקציב/);
-  assert.throws(()=>labConfig(s,a,{monthCap:50}),/permission_denied/); labConfig(s,o,{monthCap:40,inqCap:10}); labClose(s,a,z.id,{outcome:'dropped',why:'נפתחה בלי תקציב'});
+  // no ceiling was set: the inquiry runs to its end, and what it really cost is kept
+  const z=labOpen(s,a,Q); assert.equal(labView(s,o).inquiries[0].budget,0); assert.match(log(s,'opened')[0].detail.result,/בלי תקרת תקציב/);
+  const g=labGo(s,a,z.id); assert.match(labInquiry(s,z.id).asks[0].why,/לא נקבעה תקרה לחקירה, העלות בפועל נרשמת/); await agentDecide(s,o,g.ask,true); await labWork(s,{ask});
+  assert.equal(seen.length,20); const Z=labInquiry(s,z.id); assert.equal(Z.inq.status,'wait'); assert.equal(Z.inq.hold,null); assert.ok(Math.abs(Z.inq.cost-20*0.007)<1e-9,'the cost is written down all the same');
+  let W=labView(s,o); assert.deepEqual(W.caps,{month:0,inq:0}); assert.equal(W.month.over,false); assert.equal(W.month.near,false); assert.ok(Math.abs(W.month.spent-Z.inq.cost)<1e-9);
+  for(const r of auditList(s,{action:'agent.lab.',limit:500}))assert.doesNotMatch(JSON.stringify(r.detail),/תקרה[^·]*\$0\.00|תקציב \$0\.00/,'no "$0.00" ceiling in the log');
+  assert.ok(Math.abs(labMonthCost(s,new Date().toISOString().slice(0,7))-Z.inq.cost)<1e-4); assert.equal(labMonthCost(s,'2020-01'),0);
+  // a sum typed for one inquiry is a ceiling set in so many words: the call that could pass it does not leave
+  const e=labOpen(s,a,{...Q,budget:0.05}), st0=stand(); await go(s,e.id,a); await labWork(s,{ask:st0.ask}); assert.equal(st0.seen.length,0); assert.match(labInquiry(s,e.id).inq.hold,/נעצרה בתקרת התקציב של החקירה/);
+  labView(s,o); assert.ok(s.db.prepare("select 1 from incidents where key=? and status='open'").get('agent:lab:over:'+e.id)); labClose(s,a,e.id,{outcome:'dropped',why:'נעצרה בתקרה שהוקלדה'});
+  // the ceilings are the owner's alone; an inquiry that is dropped takes its report out of the queue
+  assert.throws(()=>labConfig(s,a,{monthCap:50}),/permission_denied/); labConfig(s,o,{monthCap:40,inqCap:10});
+  assert.equal(approvalsView(s,o).wait.length,1); labClose(s,a,z.id,{outcome:'dropped',why:'נסגרה אחרי הבדיקה'}); assert.equal(approvalsView(s,o).wait.length,0); assert.equal(approvalsView(s,o).approved.length,0);
   assert.equal(labOpen(s,a,{...Q,budget:500}).id>0&&labView(s,o).inquiries[0].budget,10,'an inquiry cannot be given more than the owner\'s ceiling');
   const {id}=labOpen(s,o,Q); await go(s,id); await labWork(s,{ask});
   const V=labInquiry(s,id); assert.equal(V.runs.length,20); assert.ok(V.runs.every(r=>r.ok===1&&r.cost>0&&r.input===1000&&r.output===500));
   assert.equal(V.costBy.length,20); assert.ok(Math.abs(V.inq.cost-V.costBy.reduce((t,r)=>t+r.cost,0))<1e-9); assert.ok(Math.abs(V.inq.cost-20*0.007)<1e-9,'sonnet at the list price: 1,000 in and 500 out a call');
-  assert.ok(Math.abs(labView(s,o).month.spent-V.inq.cost)<1e-9); assert.ok(Math.abs(agentsView(s,o).log.filter(r=>r.action==='agent.lab.run').reduce((t,r)=>t+r.detail.cost,0)-V.inq.cost)<1e-9,'the same cost in the signed log');
+  assert.ok(Math.abs(labView(s,o).month.spent-2*V.inq.cost)<1e-9); assert.ok(Math.abs(agentsView(s,o).log.filter(r=>r.action==='agent.lab.run').reduce((t,r)=>t+r.detail.cost,0)-2*V.inq.cost)<1e-9,'the same cost in the signed log');
   // a ceiling under the dearest the next round can be: stopped before the call, with a ticket; the month's ceiling the same way
   const st=stand(); labConfig(s,o,{inqCap:0.5}); const t=labOpen(s,o,Q); await go(s,t.id); await labWork(s,{ask:st.ask});
   assert.equal(st.seen.length,0); assert.match(labInquiry(s,t.id).inq.hold,/נעצרה בתקרת התקציב של החקירה/); assert.equal(log(s,'stopped').length,2);
   assert.ok(s.db.prepare("select 1 from incidents where key=? and status='open'").get('agent:lab:over:'+t.id));
   labConfig(s,o,{inqCap:10,monthCap:0.3}); const m=labOpen(s,o,Q); await go(s,m.id); await labWork(s,{ask:st.ask});
   assert.equal(st.seen.length,0); assert.match(labInquiry(s,m.id).inq.hold,/תקרה החודשית/);
-  // spent 0.14 of 0.17: near the month's ceiling
-  labConfig(s,o,{monthCap:0.17}); assert.ok(s.db.prepare("select 1 from incidents where key='agent:lab:near:month' and status='open'").get());
+  // spent 0.28 of 0.33: near the month's ceiling
+  labConfig(s,o,{monthCap:0.33}); assert.ok(s.db.prepare("select 1 from incidents where key='agent:lab:near:month' and status='open'").get());
+  // back to no ceiling: 0 means that none is set, and the alert closes by itself
+  labConfig(s,o,{monthCap:0,inqCap:0}); W=labView(s,o); assert.deepEqual(W.caps,{month:0,inq:0}); assert.equal(W.month.near,false); assert.ok(!s.db.prepare("select 1 from incidents where key='agent:lab:near:month' and status='open'").get());
 });
 
-test('the approval gate: a decision memo becomes a build command only by the owner\'s yes in the approvals; more rounds the same way',async()=>{
-  const {s,o,a}=mk(), {ask}=stand(); const {id}=labOpen(s,o,Q); await go(s,id);
-  // more rounds than the default wait for the owner
-  const x=labExtend(s,a,id,{rounds:4,why:'עוד סבב'}); assert.equal(labInquiry(s,id).inq.max_rounds,3); await assert.rejects(agentDecide(s,a,x.id,true),/permission_denied/);
-  await agentDecide(s,o,x.id,true); assert.equal(labInquiry(s,id).inq.max_rounds,4);
+test('24.12 the report: when an inquiry ends its report waits in "מחכים לאישור" as "דוח" and the question; a manager approves and it stands in "אושרו" under the very same name, with who approved and when; a rejected report does not get there; more rounds wait the same way',async()=>{
+  const {s,o,a,f}=mk(), {ask}=stand(); const {id}=labOpen(s,o,Q); await go(s,id);
+  // more rounds than the default wait for a manager (Ori, an admin, approves as one), not for a partner
+  const x=labExtend(s,a,id,{rounds:4,why:'עוד סבב'}); assert.equal(labInquiry(s,id).inq.max_rounds,3); await assert.rejects(agentDecide(s,f,x.id,true),/permission_denied/);
+  await agentDecide(s,a,x.id,true); assert.equal(labInquiry(s,id).inq.max_rounds,4);
   await labWork(s,{ask}); assert.deepEqual(log(s,'state').map(r=>r.detail.to).reverse(),['r1','r2','r3','r4','synth','wait']); assert.equal(labInquiry(s,id).memos.length,18);
+  // the report left the lab by itself, once, under its name
+  const NAME='דוח ״'+Q.q+'״'; assert.equal(reportName({q:Q.q}),NAME);
+  let A=approvalsView(s,a); assert.equal(A.can,true); assert.equal(approvalsView(s,f).can,false);
+  assert.equal(A.wait.length,1); const w=A.wait[0]; assert.equal(w.what,NAME); assert.equal(w.kind,'lab.report'); assert.equal(w.report.inq,id); assert.ok(w.report.memo.hypothesis,'the one-page memo is read in the tab');
+  assert.equal(A.approved.length,0); assert.deepEqual(A.tabs,{wait:1,approved:0}); assert.equal(log(s,'report').length,1); assert.match(log(s,'report')[0].detail.result,/מחכה ב"מחכים לאישור"/);
+  assert.equal(labBuild(s,a,id).dup,true,'never twice'); labView(s,o); labInquiry(s,id); assert.equal(approvalsView(s,a).wait.length,1); assert.equal(labInquiry(s,id).asks[0].what,NAME);
   // the way around the approvals is shut, and logged
   assert.throws(()=>labClose(s,o,id,{outcome:'approved',why:'נראה לי טוב'}),/needs_approval/); assert.equal(log(s,'build-blocked').length,1); assert.equal(labInquiry(s,id).inq.status,'wait');
-  const q=labBuild(s,a,id); assert.ok(q.id); assert.equal(labInquiry(s,id).inq.status,'wait','asking builds nothing'); assert.equal(labBuild(s,a,id).dup,true);
-  await assert.rejects(agentDecide(s,a,q.id,true),/permission_denied/); assert.equal(labInquiry(s,id).inq.status,'wait');
-  await agentDecide(s,o,q.id,false); let V=labInquiry(s,id); assert.equal(V.inq.status,'closed'); assert.equal(V.inq.outcome,'rejected'); assert.equal(V.inq.decision.by,'o@x.co');
-  const b=labOpen(s,o,Q); await go(s,b.id); await labWork(s,{ask}); const q2=labBuild(s,a,b.id); const r=await agentDecide(s,o,q2.id,true);
-  assert.equal(r.status,'done'); V=labInquiry(s,b.id); assert.equal(V.inq.outcome,'approved'); assert.equal(V.asks[0].by,'o@x.co');
-  assert.throws(()=>labClose(s,a,labOpen(s,o,Q).id,{outcome:'rejected',why:'לא מעניין'}),/permission_denied/,'rejecting is the owner\'s');
+  await assert.rejects(agentDecide(s,f,w.id,true),/permission_denied/); assert.equal(labInquiry(s,id).inq.status,'wait');
+  // rejected: closed, and not in "אושרו"
+  await agentDecide(s,a,w.id,false); let V=labInquiry(s,id); assert.equal(V.inq.status,'closed'); assert.equal(V.inq.outcome,'rejected'); assert.equal(V.inq.decision.by,'a@x.co');
+  A=approvalsView(s,a); assert.equal(A.wait.length,0); assert.equal(A.approved.length,0,'a rejected report does not move');
+  // approved by Ori as a manager: the same name, his name and the time; the approval builds nothing and orders nothing
+  s.db.prepare("update users set name='אורי' where id=?").run(a.id); const ori=s.userById(a.id);
+  const b=labOpen(s,o,Q); await go(s,b.id); await labWork(s,{ask}); const q2=approvalsView(s,ori).wait[0]; assert.equal(q2.what,NAME);
+  const r=await agentDecide(s,ori,q2.id,true); assert.equal(r.status,'done'); assert.match(r.result,/אישור הדוח אינו פקודה/);
+  V=labInquiry(s,b.id); assert.equal(V.inq.status,'closed'); assert.equal(V.inq.outcome,'approved'); assert.equal(V.inq.decision.name,'אורי'); assert.equal(V.inq.decision.by,'a@x.co'); assert.ok(V.inq.decision.at); assert.equal(V.asks[0].by,'a@x.co');
+  A=approvalsView(s,o); assert.equal(A.wait.length,0); assert.equal(A.approved.length,1); const ok=A.approved[0];
+  assert.equal(ok.name,q2.what,'exactly the name it waited under'); assert.equal(ok.name,NAME); assert.equal(ok.approver,'אורי'); assert.equal(ok.at,V.inq.decision.at); assert.equal(ok.inq,b.id); assert.ok(ok.memo.hypothesis);
+  assert.ok(log(s,'approved').some(x=>x.actor==='a@x.co'),'who approved is in the signed log');
+  // a manager rejects from the inquiry's own screen too (a partner does not); what it had in the queue leaves with the reason
+  const c=labOpen(s,o,Q); await go(s,c.id); await labWork(s,{ask}); assert.throws(()=>labClose(s,f,c.id,{outcome:'rejected',why:'לא מעניין'}),/permission_denied/);
+  labClose(s,a,c.id,{outcome:'rejected',why:'לא מעניין אותנו'}); A=approvalsView(s,o); assert.equal(A.wait.length,0); assert.equal(A.approved.length,1);
+  assert.equal(labInquiry(s,c.id).asks[0].status,'rejected');
+  // a report that was asked for under the old wording (before 24.12) shows under the report's name and is decided the same way
+  const d=labOpen(s,o,Q); await go(s,d.id); await labWork(s,{ask}); const old=approvalsView(s,o).wait[0];
+  s.db.prepare("update agent_asks set kind='lab.build', what='להפוך את מזכר ההחלטה לפקודת בנייה' where id=?").run(old.id);
+  A=approvalsView(s,o); assert.equal(A.wait.length,1); assert.equal(A.wait[0].what,NAME); assert.ok(A.wait[0].report);
+  await agentDecide(s,o,old.id,true); A=approvalsView(s,o); assert.equal(A.approved.length,2); assert.equal(A.approved[0].name,NAME); assert.equal(A.approved[0].approver,'o@x.co');
+  // an inquiry that ended before 24.12 and has no request in the queue gets its report there the next time the lab is looked at
+  const g=labOpen(s,o,Q); await go(s,g.id); await labWork(s,{ask}); s.db.prepare("delete from agent_asks where agent='lab' and kind='lab.report' and status='pending'").run();
+  assert.equal(s.db.prepare("select count(*) n from agent_asks where status='pending'").get().n,0); assert.equal(approvalsView(s,o).wait.length,1);
 });
 
 test('the content gate and the switches: advice is taken out and the memo marked, a promise stops the answer, a person\'s address stays out, off means off',async()=>{
@@ -142,12 +178,12 @@ test('the content gate and the switches: advice is taken out and the memo marked
   assert.equal(labInquiry(s,id).inq.status,'wait'); assert.equal(labInquiry(s,id).memos.filter(m=>m.round===3).length,5);
 });
 
-test('a run goes through the approvals: a press only asks, the owner alone approves, one approval is one run',async()=>{
-  const {s,o,a}=mk(), {ask,seen}=stand(); const {id}=labOpen(s,o,Q);
+test('a run goes through the approvals: a press only asks, a manager approves (24.12: Ori as an admin too, a partner never), one approval is one run',async()=>{
+  const {s,o,a,f}=mk(), {ask,seen}=stand(); const {id}=labOpen(s,o,Q);
   const q=labGo(s,a,id); assert.ok(q.ask); assert.equal(labGo(s,o,id).dup,true,'one open request per inquiry'); assert.equal(labInquiry(s,id).inq.status,'open');
   const A=labInquiry(s,id).asks[0]; assert.equal(A.kind,'lab.run'); assert.match(A.what,/להתחיל את חקירה/); assert.match(A.why,/התקרה לחקירה \$10\.00/);
   await labWork(s,{ask}); assert.equal(seen.length,0,'asked for, not approved: nothing runs');
-  await assert.rejects(agentDecide(s,a,q.ask,true),/permission_denied/); await agentDecide(s,o,q.ask,false);
+  await assert.rejects(agentDecide(s,f,q.ask,true),/permission_denied/); await agentDecide(s,a,q.ask,false);
   await labWork(s,{ask}); assert.equal(seen.length,0,'refused: nothing runs'); assert.equal(labInquiry(s,id).inq.status,'open');
   // approved: the job is started once, and works this inquiry only
   const other=labOpen(s,o,Q), jobs=[]; const r=await agentDecide(s,o,labGo(s,a,id).ask,true,{runJob:(n,by)=>jobs.push(n)});
