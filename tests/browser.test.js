@@ -5976,6 +5976,50 @@ test('18.12 (the court, T-24): the forecast\'s main card says it is before infla
   }finally{await ctx.close()}
 });
 
+test('27.12 (the owner: "מחשבונים: הפרדת מניות וקרנות"): the forecast calculates each kind apart: a sum for the stocks, a sum for the funds, and only then the portfolio; "מניות", "קרנות" and one holding alone leave the rest out',T,async t=>{
+  if(skip())return t.skip('no browser');
+  for(const W of [390,1280]){
+    const {ctx,pg}=await open(W);
+    try{
+      await tab(pg,'forecast'); await pg.waitForFunction(()=>{const b=document.getElementById('fwdBase'); return b&&!b.hidden&&b.querySelector('tbody tr')},null,{timeout:15000});
+      const read=()=>pg.evaluate(()=>{const num=t=>{const m=String(t).replace(/[\u200e\u200f,]/g,'').match(/([−-]?)₪\s*([\d.]+)/); return m?(m[1]?-1:1)*+m[2]:null}, T=id=>document.getElementById(id).textContent, box=document.getElementById('fwdBaseT');
+        return {h2:T('hFwd'),rows:[...box.querySelectorAll('tbody tr')].map(tr=>({k:tr.dataset.fb,sec:tr.classList.contains('sec'),txt:tr.cells[0].innerText.replace(/\s+/g,' '),v:num(tr.cells[1].textContent),f:tr.cells[2]?num(tr.cells[2].textContent):null})),
+          chips:[...document.querySelectorAll('#fwdScope [data-fwdkv]')].map(b=>b.textContent+(b.getAttribute('aria-pressed')==='true'?'*':'')).join('|'),one:document.getElementById('fwdOne').value,
+          fVal:T('fVal'),before:num(T('fValD')),ans:document.getElementById('fwdAns').innerText,taxD:T('fTaxD'),hero:T('kTotK'),total:num(T('kTotal')),wide:box.scrollWidth-box.clientWidth}});
+      const near=(a,b,m)=>assert.ok(Math.abs(a-b)<0.006,m+': '+a+' / '+b), sum=L=>L.reduce((a,r)=>a+r.v,0), formula=r=>{const m=r.txt.replace(/[\u200e,]/g,'').match(/(כמות|יחידות) ([\d.]+) × (מחיר שוק|שער) [₪$]([\d.]+)(?: × שער (?:הדולר|המטבע) ([\d.]+))?/); assert.ok(m,'the formula is written: '+r.txt); near(+m[2]*+m[4]*(m[5]?+m[5]:1),r.v,'quantity × price is the value: '+r.txt); return m};
+      // the whole portfolio: the stocks, the funds and the cash, each a line of its own, and only then their sum
+      const A=await read(), by=k=>A.rows.find(r=>r.k===k);
+      assert.equal(A.chips,'מניות|קרנות|הכול ביחד*',W+': three buttons, the whole portfolio first'); assert.equal(A.one,'','no holding chosen'); assert.equal(A.hero,'שווי התיק');
+      assert.deepEqual(A.rows.map(r=>r.k),['stock','fund','cash','dep','total'].filter(k=>by(k)),'the kinds, then the cash and the deposits, then the total: '+A.rows.map(r=>r.k)); assert.ok(by('stock')&&by('fund')&&by('total'));
+      assert.match(by('stock').txt,/^מניות · /); assert.match(by('fund').txt,/^קרנות · /); assert.match(by('fund').txt,/דמי ניהול ונאמן, בנפרד ולא בתוך הסכום/); assert.doesNotMatch(by('stock').txt,/דמי ניהול|יחידות/,'no fund words in the stocks\' line'); assert.equal(by('total').txt,'סך תיק');
+      near(sum(A.rows.filter(r=>r.k!=='total'&&r.v!=null)),by('total').v,W+': the lines add up to the total, nothing twice'); assert.ok(Math.abs(by('total').v-A.total)<=0.5,'and the total is the portfolio\'s value on the page: '+by('total').v+' / '+A.total);
+      assert.equal(A.rows.filter(r=>r.k!=='total').reduce((a,r)=>a+r.f,0),by('total').f,W+': so do the rounded values after the years'); assert.equal(by('total').f,A.before,'whose total is the forecast\'s "לפני מס"');
+      assert.ok(A.wide<=1,W+': the table fits its box, nothing is cut ('+A.wide+')');
+      // "מניות": the stocks alone, each as quantity × market price, with its day's change; no fund, no cash, no portfolio total
+      await pg.click('#fwdScope [data-fwdkv="stock"]'); await pg.waitForFunction(()=>/המניות/.test(document.getElementById('hFwd').textContent));
+      const St=await read(), sh=St.rows.filter(r=>!r.sec);
+      assert.equal(St.chips,'מניות*|קרנות|הכול ביחד'); assert.ok(St.rows.every(r=>r.k==='stock')&&sh.length>1,'only stocks: '+St.rows.map(r=>r.k)); assert.equal(St.rows.filter(r=>r.sec).length,1); assert.match(St.rows[St.rows.length-1].txt,/^סיכום המניות/);
+      for(const r of sh){assert.equal(formula(r)[1],'כמות'); assert.match(r.txt,/מחיר שוק/); assert.match(r.txt,/שינוי|אין שינוי יומי/); assert.doesNotMatch(r.txt,/דמי ניהול|יחידות/,'no fund fields: '+r.txt)}
+      near(sum(sh),St.rows[St.rows.length-1].v,W+': the stocks add up to their sum'); near(St.rows[St.rows.length-1].v,by('stock').v,'which is the stocks\' line of the whole portfolio');
+      assert.equal(St.hero,'שווי המניות','one switch with the home\'s tiles'); assert.match(St.ans,/בלי שאר התיק ובלי הפקדות חדשות/); assert.match(St.taxD,/של המניות/);
+      // "קרנות": units × rate, the management fees said apart; no stock fields
+      await pg.click('#fwdScope [data-fwdkv="fund"]'); await pg.waitForFunction(()=>/הקרנות/.test(document.getElementById('hFwd').textContent));
+      const Fu=await read(), fh=Fu.rows.filter(r=>!r.sec);
+      assert.ok(Fu.rows.every(r=>r.k==='fund')&&fh.length>0,'only funds: '+Fu.rows.map(r=>r.k)); assert.match(Fu.rows[Fu.rows.length-1].txt,/^סיכום הקרנות/); assert.match(Fu.rows[Fu.rows.length-1].txt,/דמי ניהול ונאמן, בנפרד ולא בתוך הסכום/);
+      for(const r of fh){assert.equal(formula(r)[1],'יחידות'); assert.match(r.txt,/דמי ניהול/); assert.doesNotMatch(r.txt,/כמות|מחיר שוק|שינוי/,'no stock fields: '+r.txt)}
+      near(sum(fh),Fu.rows[Fu.rows.length-1].v,W+': the funds add up to their sum'); near(Fu.rows[Fu.rows.length-1].v,by('fund').v,'which is the funds\' line of the whole portfolio'); assert.equal(Fu.hero,'שווי הקרנות');
+      // one holding out of a portfolio with others: its own line only, no other holding and no total
+      const sym=await pg.evaluate(()=>document.querySelector('#fwdOne optgroup option').value); await pg.selectOption('#fwdOne',sym); await pg.waitForFunction(()=>/נכס אחד/.test(document.getElementById('hFwd').textContent));
+      const One=await read();
+      assert.equal(One.rows.length,1,'one line: '+One.rows.map(r=>r.txt)); assert.equal(One.rows[0].sec,false,'and no total'); formula(One.rows[0]); assert.equal(One.one,sym); assert.equal(One.chips,'מניות|קרנות|הכול ביחד','no kind is pressed'); assert.equal(One.hero,'שווי התיק');
+      assert.match(One.ans,/בלי שאר התיק ובלי הפקדות חדשות/); assert.match(One.taxD,/של הנכס הזה/);
+      // and back: the whole portfolio, as it was
+      await pg.click('#fwdScope [data-fwdkv="all"]'); await pg.waitForFunction(()=>/התיק מגיע/.test(document.getElementById('hFwd').textContent));
+      const B=await read(); assert.equal(B.fVal,A.fVal,W+': back to the whole portfolio\'s figure'); assert.deepEqual(B.rows.map(r=>[r.k,r.v,r.f]),A.rows.map(r=>[r.k,r.v,r.f])); assert.equal(B.one,'');
+      assert.deepEqual(pg.errs,[]);
+    }finally{await ctx.close()}}
+});
+
 test('18.12 (the court, T-04): the fit ranking is on hold (the owner): the watch screen, the search and the tour offer no security the person did not ask about',T,async t=>{
   if(skip())return t.skip('no browser');
   const {ctx,pg}=await open(390);

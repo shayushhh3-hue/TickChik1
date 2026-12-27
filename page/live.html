@@ -2144,6 +2144,9 @@ table.pf .ps-v .ps-g{font-weight:500}
 .fl-r.past{opacity:.7} .fl-r .sub{flex:1 1 100%} .fl-r .btn{margin-inline-start:auto}
 .fl-sum{margin:0;font-size:14px;line-height:1.6}
 .st-form{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:12px 0}
+/* 27.12 ("מחשבונים: הפרדת מניות וקרנות"): what the future calculator is made on; the first cell wraps (the formula under the name) */
+.fwd-base{margin:0 0 14px} .fwd-base[hidden]{display:none} .fwd-base .st-form{margin:0 0 12px} .fwd-base .st-form:empty{display:none} #fwdBaseT td:first-child{white-space:normal;min-width:160px} #fwdBaseT td .nm{line-height:1.55}
+@media (max-width:600px){#fwdBaseT th{white-space:normal;vertical-align:bottom} #fwdBaseT th,#fwdBaseT td{padding-inline:6px} #fwdBaseT td:first-child{min-width:0}}   /* a phone: the three columns fit, nothing is cut */
 .st-form label{min-width:150px} .st-gs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;width:100%}
 .st-h{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:baseline;margin:6px 0 10px;font-size:14px}
 .st-bars{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
@@ -6483,6 +6486,8 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
     </section>
     <section aria-labelledby="hFwd">
       <h2 id="hFwd">לאן התיק מגיע אם ממשיכים ככה?</h2>
+      <!-- 27.12 (the owner's command "מחשבונים: הפרדת מניות וקרנות"): what the calculation is made on, each kind apart -->
+      <div class="panel fwd-base" id="fwdBase" hidden><div class="st-form" id="fwdScope"></div><div class="scroll" id="fwdBaseT"></div></div>
       <div class="m-ans" id="fwdAns" role="group" aria-label="לאן התיק מגיע" hidden></div>
       <div class="strip">
         <div class="cell"><div class="k">שווי אחרי מס</div><span class="v" id="fVal">—</span><div class="d" id="fValD">&nbsp;</div></div>
@@ -6619,7 +6624,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
         <div class="form">
           <label for="fcUsd">הושקע בדולרים ($)<input type="number" id="fcUsd" min="0" step="100"></label>
           <label for="fcFx0">שער הדולר בקנייה (₪)<input type="number" id="fcFx0" min="1" max="10" step="0.001"></label>
-          <label for="fcChg">המניות השתנו בדולרים (%)<input type="number" id="fcChg" min="-100" max="500" step="0.5"></label>
+          <label for="fcChg">הניירות בדולרים השתנו (%)<input type="number" id="fcChg" min="-100" max="500" step="0.5"></label>
           <label for="fcFx1">שער הדולר היום (₪)<input type="number" id="fcFx1" min="1" max="10" step="0.001"></label>
         </div>
         <div class="strip" style="margin-top:14px">
@@ -9658,7 +9663,9 @@ function renderPlan(mAll){
        if(!later){carry+=cost; continue}
        pd+=B; pi+=cost+carry; carry=0; pts.push({ym:c.ym,pd,pi,ad:pd,ai:pi,act:false,cur:false,buys:c.buys})}}
    drawChart(L?pts:CH)}
-  drawFwd(project(mAll.total,MTOT(),Math.max(1,Math.min(40,+S.years||1)),+S.ratePct||0),todo.length&&st.lad.complete?(lastM-st.cur+1)/12:null,mAll.pnl,mAll.missingCost);
+  // 27.12: the future calculator starts from what its scope says (calcScope): the whole portfolio, one kind or one holding
+  {let SC=null; try{SC=calcScope(mAll)}catch(e){jsErr(e)} const B=SC||{start:mAll.total,monthly:MTOT(),pnl:mAll.pnl,missing:mAll.missingCost};
+   drawFwd(project(B.start,B.monthly,Math.max(1,Math.min(40,+S.years||1)),+S.ratePct||0),todo.length&&st.lad.complete?(lastM-st.cur+1)/12:null,B.pnl,B.missing,SC)}
   try{renderGoal(mAll)}catch(e){}
   // 5.11: three months ahead, the rest a tap away (the plan ran 17 rows to its end)
   // 24.11 (one page): the months ahead are in "הניירות בתוכנית" already (when each is bought), so this table opens with what was
@@ -10038,8 +10045,12 @@ function renderDivGot(m){
   $('dgWhere').textContent=!has?'—':T.re>0&&T.cash>0?`${ils(T.re)} הושקעו`:T.re>0?'הושקעו מחדש':'במזומן';
   $('dgWhereD').textContent=!has?'':T.re>0&&T.cash>0?`ו-${ils(T.cash)} נשארו במזומן`:T.re>0?'באותם ניירות, כיחידות נוספות':'נשארו ביתרת המזומן של החשבון';
   const where=r=>r.stmt?'לפי סיכום הדוח, בלי פירוט':r.re>0&&r.cash>0?`הושקע מחדש: ${+r.units.toFixed(4)} יח׳ (${ils(r.re)}) · מזומן ${ils(r.cash)}`:r.re>0?`הושקע מחדש: ${+r.units.toFixed(4)} יח׳`:'נשאר במזומן';
+  // 27.12: the stocks' dividends, the funds' and what a statement gave only as a sum, each with its own line before the total
+  const gK=r=>r.stmt?'stmt':isF(r.sym)||isFundLike(r.sym,NAMEOF[r.sym]||'')?'fund':'stock', gL={stock:'מזה מניות',fund:'מזה קרנות',stmt:'מזה לפי סיכום הדוח, בלי פירוט לפי נייר'}, gKs=['stock','fund','stmt'].filter(k=>D.rows.some(r=>gK(r)===k));
+  const gSub=gKs.length>1?gKs.map(k=>{const L=D.rows.filter(r=>gK(r)===k), x=f=>L.reduce((t,r)=>t+(+r[f]||0),0), n=L.some(r=>r.n!=null)?x('n'):null;
+    return `<tr class="sec" data-dk="${k}"><td>${gL[k]}</td><td class="num"><span class="n">${n==null?'—':n}</span></td><td class="num"><span class="n">${ils(x('gross'),2)}</span></td><td class="num"><span class="n down">${LRM}−${ils(x('tax'),2)}</span></td><td class="num"><span class="n">${ils(x('net'),2)}</span></td><td></td></tr>`}).join(''):'';
   $('dgRows').innerHTML=has?D.rows.map(r=>`<tr><td>${r.stmt?esc(acctName(r.acct)):`<span class="sym">${esc(lab(r.sym))}</span><div class="nm">${esc(nm(r.sym))}${r.first?` · ${dmy(r.first)}${r.last!==r.first?'–'+dmy(r.last):''}`:''}</div>`}</td><td class="num"><span class="n">${r.n==null?'—':r.n}</span></td><td class="num"><span class="n">${ils(r.gross,2)}</span></td><td class="num"><span class="n down">${LRM}−${ils(r.tax,2)}${r.est?' ≈':''}</span></td><td class="num"><span class="n">${ils(r.net,2)}</span></td><td><span class="nm">${where(r)}</span></td></tr>`).join('')
-    +`<tr class="sec"><td>סך הכול</td><td class="num"><span class="n">${T.n||'—'}</span></td><td class="num"><span class="n">${ils(T.gross,2)}</span></td><td class="num"><span class="n down">${LRM}−${ils(T.tax,2)}</span></td><td class="num"><span class="n">${ils(T.net,2)}</span></td><td></td></tr>`
+    +gSub+`<tr class="sec"><td>סך הכול</td><td class="num"><span class="n">${T.n||'—'}</span></td><td class="num"><span class="n">${ils(T.gross,2)}</span></td><td class="num"><span class="n down">${LRM}−${ils(T.tax,2)}</span></td><td class="num"><span class="n">${ils(T.net,2)}</span></td><td></td></tr>`
     :'<tr><td colspan="6" class="empty">'+artH('coin')+'בדוחות ובצילומים שנקראו עד היום לא רשומים דיבידנדים שהתקבלו.</td></tr>';
   $('dgNote').textContent=has?`הנטו, ${ils(T.net)}, הוא חלק מהתוצאה שלך: הוא נמצא בשווי התיק (${T.re>0?'כיחידות נוספות':''}${T.re>0&&T.cash>0?' וגם ':''}${T.cash>0?'כמזומן':''}) ובשורה "דיבידנדים, נטו" בפירוק התוצאה. המס, ${ils(T.tax)}, יצא מהתיק.`+(T.est?' בתשלומים שבהם הדוח או הצילום לא הראו את המס, הוא מוערך כ-25% מהברוטו (מסומן ≈), שזה הניכוי הרגיל במקור על דיבידנד של חברה אמריקאית.':'')+' כל תשלום נספר פעם אחת, גם אם אותו דוח נקרא שוב. הסכומים בדולרים מומרים לפי שער החודש שבו שולמו כשהוא שמור, ואחרת לפי השער היום.'
     :'כדי לראות כאן דיבידנדים, העלה ב"התיק שלי" דוח תנועות שיש בו שורות דיבידנד.';
@@ -10053,10 +10064,15 @@ function renderDividends(m){
   $('dvGross').textContent=ils(g); $('dvGrossD').textContent=`כ-${ils(g/12,1)} בחודש בממוצע`;
   $('dvNet').textContent=ils(g*(1-WH)); $('dvNetD').textContent='25% מנוכים במקור, כמו בדוחות שלך';
   $('dvYld').textContent=pct(m.total?g/m.total*100:0,2); $('dvYldD').textContent=`על תיק של ${ils(m.total)}`;
-  $('divRows').innerHTML=rows.map(r=>`<tr><td><span class="sym">${esc(lab(r.p.sym))}</span><div class="nm">${esc(r.p.name)}</div></td><td class="num"><span class="n">${pct(r.dy,2)}</span></td><td class="num"><span class="n">${ils(r.p.val)}</span></td><td class="num"><span class="n">${ils(r.g,1)}</span></td><td class="num"><span class="n down">${LRM}−${ils(r.g*WH,1)}</span></td><td class="num"><span class="n">${ils(r.g*(1-WH),1)}</span></td></tr>`).join('')
-    +(rows.length?`<tr class="sec"><td colspan="3">סך הכול בשנה</td><td class="num"><span class="n">${ils(g)}</span></td><td class="num"><span class="n down">${LRM}−${ils(g*WH)}</span></td><td class="num"><span class="n">${ils(g*(1-WH))}</span></td></tr>`:'')||'<tr><td colspan="6" class="empty">אין בתיק ניירות שמחלקים דיבידנד.</td></tr>';
+  // 27.12 ("מחשבונים: הפרדת מניות וקרנות"): with both kinds paying, the stocks and the funds are listed apart, each with its sum
+  const dRow=r=>`<tr><td><span class="sym">${esc(lab(r.p.sym))}</span><div class="nm">${esc(r.p.name)}</div></td><td class="num"><span class="n">${pct(r.dy,2)}</span></td><td class="num"><span class="n">${ils(r.p.val)}</span></td><td class="num"><span class="n">${ils(r.g,1)}</span></td><td class="num"><span class="n down">${LRM}−${ils(r.g*WH,1)}</span></td><td class="num"><span class="n">${ils(r.g*(1-WH),1)}</span></td></tr>`;
+  const dS=rows.filter(r=>!isF(r.p.sym)), dF=rows.filter(r=>isF(r.p.sym)), dMix=dS.length>0&&dF.length>0;
+  // in tenths of a shekel, as the rows are shown, so the two sums add up to the year's total
+  const d10=L=>{const x=L.reduce((a,r)=>a+r.g,0); return [x,x*WH,x*(1-WH)].map(v=>Math.round(v*10))}, dLine=(k,t,v)=>`<tr class="sec" data-dk="${k}"><td colspan="3">${t}</td><td class="num"><span class="n">${ils(v[0]/10,1)}</span></td><td class="num"><span class="n down">${LRM}−${ils(v[1]/10,1)}</span></td><td class="num"><span class="n">${ils(v[2]/10,1)}</span></td></tr>`, dvS=d10(dS), dvF=d10(dF);
+  $('divRows').innerHTML=(dMix?dS.map(dRow).join('')+dLine('stock','סיכום מניות, בשנה',dvS)+dF.map(dRow).join('')+dLine('fund','סיכום קרנות שמחלקות, בשנה',dvF)+dLine('total','סך הכול בשנה',dvS.map((v,i)=>v+dvF[i])):rows.map(dRow).join(''))
+    +(rows.length&&!dMix?`<tr class="sec"><td colspan="3">סך הכול בשנה</td><td class="num"><span class="n">${ils(g)}</span></td><td class="num"><span class="n down">${LRM}−${ils(g*WH)}</span></td><td class="num"><span class="n">${ils(g*(1-WH))}</span></td></tr>`:'')||'<tr><td colspan="6" class="empty">אין בתיק ניירות שמחלקים דיבידנד.</td></tr>';
   {const d=divReinvest(g); $('divRe').innerHTML=g>0?`הדיבידנד נטו, ${nn(ils(d.net))} בשנה, מושקע מחדש: בעוד ${nn(d.Y)} שנים, ב-${nn(pct(d.R))} בשנה, כ-${nn(ils(d.fv))}, מול ${nn(ils(d.flat))} במזומן. ריבית דריבית, לא תחזית.`:''}
-  $('divNote').textContent=`בדיבידנד ${pct(WH*100,0)} יוצאים כמס בכל תשלום; על עליית מחיר משלמים רק כשמוכרים. הצפי מניח שהחלוקה, המחיר והכמות לא ישתנו. בלי קרנות המדד.`;
+  $('divNote').textContent=`בדיבידנד ${pct(WH*100,0)} יוצאים כמס בכל תשלום; על עליית מחיר משלמים רק כשמוכרים. הצפי מניח שהחלוקה, המחיר והכמות לא ישתנו. ${dF.length?'קרן שמחלקת מופיעה בנפרד, בחלק הקרנות.':'בלי קרנות המדד.'}`;
 }
 // ---- 1.11 (10): the dividends ahead and behind, per holding: the last amount per share and its rhythm, a raise or a cut
 // against the one before, a stop (nothing for well over the rhythm), the declared ones (an ex-dividend day and a payment
@@ -10077,13 +10093,14 @@ function renderDivAhead(m){
   const sec=$('divAheadSec'), box=$('divAhead'); if(!sec||!box)return; if(!RS||!RS.companies||!m||!m.pos.length){sec.hidden=true;return}
   const D=divAheadOf(m); if(!D.rows.length&&!D.noPlan.length){sec.hidden=true;return} sec.hidden=false;
   const FREQ={monthly:'חודשי',quarterly:'רבעוני',semi:'חצי שנתי',yearly:'שנתי'}, WH=0.25;
-  $('divAheadSub').textContent=`${D.rows.length} ניירות עם לוח · ${ils(D.year)} ברוטו בשנה הקרובה לפי הלוח${D.noPlan.length?' · '+D.noPlan.length+' בלי לוח עדיין':''}`;
+  const aF=D.rows.filter(r=>isF(r.sym)), aMix=aF.length>0&&aF.length<D.rows.length, aFy=aF.reduce((t,r)=>t+r.yearInc,0);   // 27.12: the year's sum by kind, when both kinds pay
+  $('divAheadSub').textContent=`${D.rows.length} ניירות עם לוח · ${ils(D.year)} ברוטו בשנה הקרובה לפי הלוח${aMix?` (מניות ${ils(D.year-aFy)}, קרנות ${ils(aFy)})`:''}${D.noPlan.length?' · '+D.noPlan.length+' בלי לוח עדיין':''}`;
   const ms=[]; {const d=new Date(); d.setUTCDate(1); for(let i=0;i<12;i++){const ym=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+i,1)).toISOString().slice(0,7); ms.push({ym,...(D.months[ym]||{sure:0,est:0,n:0})})}}
   const mx=Math.max(1,...ms.map(x=>x.sure+x.est)), MN=['ינו','פבר','מרץ','אפר','מאי','יונ','יול','אוג','ספט','אוק','נוב','דצמ'];
   const bars=`<div class="dva-m" role="img" aria-label="הכנסה מדיבידנדים לפי חודש, שנה קדימה">${ms.map(x=>`<div class="dva-c"><div class="dva-b"><i class="s" style="height:${(x.sure/mx*100).toFixed(1)}%"></i><i class="e" style="height:${(x.est/mx*100).toFixed(1)}%"></i></div><span class="nm">${MN[+x.ym.slice(5)-1]}</span><span class="n">${x.sure+x.est>0?ils(x.sure+x.est):''}</span></div>`).join('')}</div><p class="nm" style="margin:2px 0 8px"><i class="dva-k s"></i> הוכרז <i class="dva-k e"></i> צפוי (משוער). ברוטו, לפני 25% מס.</p>`;
   const row=r=>{const d=r.declared[0], e=r.expected[0], gotH=r.got?`שולם לחשבון: ${r.got.n||'?'} תשלומים, ברוטו ${ils(r.got.gross)}, נטו ${ils(r.got.net)}${r.got.last?' (אחרון '+dmy(r.got.last)+')':''}`:'בדוחות שנקראו: עוד לא נרשם תשלום';
     const chgH=r.stopped?'<span class="nx-tag lv-crit">הפסקה: לא חולק זמן רב מהקצב הרגיל</span>':r.chg==null?'':Math.abs(r.chg)<0.5?'<span class="nx-tag">ללא שינוי מול הקודם</span>':r.chg>0?`<span class="nx-tag lv-imp">הועלה ${spct(r.chg,1)} מול הקודם</span>`:`<span class="nx-tag lv-crit">הופחת ${spct(r.chg,1)} מול הקודם</span>`;
-    return `<li class="dva-r"><div class="dva-h"><span class="sym">${esc(lab(r.sym))}</span><span class="nm">${esc(r.name||'')}</span>${r.freq?`<span class="nx-tag">${FREQ[r.freq]||r.freq}</span>`:''}${chgH}</div>
+    return `<li class="dva-r"><div class="dva-h"><span class="sym">${esc(lab(r.sym))}</span><span class="nm">${esc(r.name||'')}</span>${aMix?`<span class="nx-tag">${isF(r.sym)?'קרן':'מניה'}</span>`:''}${r.freq?`<span class="nx-tag">${FREQ[r.freq]||r.freq}</span>`:''}${chgH}</div>
       <div class="dva-b2">${r.last?`<span>אחרון: <span class="n">${r.ccy}${r.last.amt!=null?r.last.amt:'?'}</span> למניה, אקס ${dmy(r.last.ex)}${r.last.pay?', שולם '+dmy(r.last.pay):''}</span>`:''}
       ${d?`<span><b>הוכרז:</b> אקס ${dmy(d.ex)}${d.pay?', תשלום '+dmy(d.pay):''}, <span class="n">${r.ccy}${d.amt}</span> למניה → <span class="n">${d.inc!=null?ils(d.inc):'—'}</span> ברוטו על ${r.qty} יח׳ (נטו כ-${d.inc!=null?ils(d.inc*(1-WH)):'—'})</span>`:''}
       ${!d&&e?`<span><b>צפוי (משוער לפי הקצב):</b> אקס ~${dmy(e.ex)}${e.pay?', תשלום ~'+dmy(e.pay):''}, <span class="n">${r.ccy}${e.amt!=null?e.amt:'?'}</span> למניה → <span class="n">${e.inc!=null?ils(e.inc):'—'}</span> ברוטו</span>`:''}
@@ -10150,8 +10167,8 @@ function renderFxCalc(){
   put('fcPx',pxE,`${spct(chg,1)} על $${Math.round(usd).toLocaleString('en-US')}, בשער היום`); put('fcFxE',fxE,`הדולר ${f1>=f0?'עלה':'ירד'} מ-${f0.toFixed(3)} ל-${f1.toFixed(3)} (${spct((f1/f0-1)*100,1)})`);
   put('fcTot',tot,`${ils(usd*f0)} הפכו ל-${ils(now*f1)} (${spct(tot/(usd*f0)*100,1)})`);
   const bl=$('fcBe'); bl.textContent=be.toFixed(3); bl.className='v'; $('fcBeD').textContent=`מעל שער ${be.toFixed(3)} ₪ התוצאה בשקלים חיובית`;
-  $('fcOut').innerHTML=chg>0&&tot<0?`המניות עלו ${nn(spct(chg,1))} בדולרים, אבל הדולר ירד ${nn(spct((f1/f0-1)*100,1))}. ירידת השער גרעה ${nn(ils(-fxE))}, יותר ממה שהמחירים הוסיפו, ולכן בשקלים התוצאה היא ${nn(sgn(tot),'down')}. הדולרים עצמם לא נעלמו: ${nn('$'+Math.round(now).toLocaleString('en-US'))} במקום ${nn('$'+Math.round(usd).toLocaleString('en-US'))}.`
-    :chg<0&&tot>0?`המניות ירדו ${nn(spct(chg,1))} בדולרים, אבל הדולר עלה ${nn(spct((f1/f0-1)*100,1))} והוסיף ${nn(ils(fxE))}. בשקלים התוצאה היא ${nn(sgn(tot),'up')}.`
+  $('fcOut').innerHTML=chg>0&&tot<0?`הניירות בדולרים עלו ${nn(spct(chg,1))}, אבל הדולר ירד ${nn(spct((f1/f0-1)*100,1))}. ירידת השער גרעה ${nn(ils(-fxE))}, יותר ממה שהמחירים הוסיפו, ולכן בשקלים התוצאה היא ${nn(sgn(tot),'down')}. הדולרים עצמם לא נעלמו: ${nn('$'+Math.round(now).toLocaleString('en-US'))} במקום ${nn('$'+Math.round(usd).toLocaleString('en-US'))}.`
+    :chg<0&&tot>0?`הניירות בדולרים ירדו ${nn(spct(chg,1))}, אבל הדולר עלה ${nn(spct((f1/f0-1)*100,1))} והוסיף ${nn(ils(fxE))}. בשקלים התוצאה היא ${nn(sgn(tot),'up')}.`
     :`מחירים: ${nn(sgn(pxE))}. שער: ${nn(sgn(fxE))}. יחד בשקלים: ${nn(sgn(tot),tot>=0?'up':'down')}.`;
 }
 function renderDecomp(){
@@ -10261,6 +10278,8 @@ document.addEventListener('click',ev=>{const tr=ev.target.closest&&ev.target.clo
 document.addEventListener('keydown',ev=>{if(ev.key!=='Enter'&&ev.key!==' ')return; const tr=ev.target.closest&&ev.target.closest('#rows tr.hrow'); if(!tr||ev.target!==tr)return; ev.preventDefault(); holdToggle(tr)});
 function holdToggle(tr){const d=$(tr.getAttribute('aria-controls')); if(!d)return; const o=d.hidden; d.hidden=!o; tr.setAttribute('aria-expanded',String(o)); tr.classList.toggle('open',o);
   const k=tr.getAttribute('aria-controls'); if(o)HOPEN.add(k); else HOPEN.delete(k)}
+// 27.12: the one switch between the whole view, the stocks and the funds: the home's tiles and the future calculator's buttons
+function kvSet(v){KV=v==='stock'||v==='fund'?v:'all'; if(KV!=='all')acct='all'; try{localStorage.setItem('tr_kv',KV); localStorage.setItem('acct',acct)}catch(e){} render()}
 function kindView(m,kind){const pos=m.pos.filter(p=>(kind==='fund')===isF(p.sym)), total=pos.reduce((s,p)=>s+p.val,0), dayIls=pos.reduce((s,p)=>s+p.dayIls,0), dayFx=pos.reduce((s,p)=>s+(p.dayFx||0),0), dayBase=total-dayIls,
     cost=pos.reduce((s,p)=>s+p.cost,0), costVal=pos.reduce((s,p)=>s+p.costVal,0);
   return {...m,[kind==='fund'?'fund':'stock']:true,all:m,pos,total,cash:0,dayIls,dayFx,dayPct:dayBase>0?dayIls/dayBase*100:null,hasDay:pos.some(p=>p.dayPct!=null),cost,pnl:costVal-cost,pnlPct:cost?(costVal-cost)/cost*100:0,missingCost:pos.filter(p=>p.noCost).length}}
@@ -10459,10 +10478,14 @@ function renderStress(m){
     ...(cg?[`הקבוצה "${cg.name}" נבנתה מתנועות יומיות עד ${CM&&CM.to?dmy(CM.to):'?'}.`]:[]),
     'דיבידנדים, מס ועמלות.'];
   const cov=`${R.rows.length} ניירות עם מחיר מתוך ${R.rows.length+R.missing.length}; התרחיש פוגע ב-${R.hit.length} מהם (${pct(R.hitVal/R.before*100)} מהשווי).`;
+  // 27.12 ("מחשבונים: הפרדת מניות וקרנות"): each kind before and after, to the agora so the lines add up, and only then the portfolio
+  const kd={stock:{b:0,a:0,n:0},fund:{b:0,a:0,n:0}}; for(const r of R.rows){const o=kd[isF(r.sym)?'fund':'stock']; o.b+=Math.round(r.val*100); o.a+=Math.round(r.after*100); o.n++}
+  const kc={b:Math.round((R.cash.val||0)*100),a:Math.round(((R.cash.val||0)+(R.cash.d||0))*100)}, kl=(k,l,o)=>`<li data-sk="${k}"><b>${l}</b>: מ-${nn(ils(o.b/100,2))} ל-${nn(ils(o.a/100,2))} ${nn('('+sgn((o.a-o.b)/100,2)+')',o.a<o.b?'down':o.a>o.b?'up':'')}</li>`;
+  const kinds=kd.stock.n&&kd.fund.n?`<h4>לפי סוג, ואז סך התיק</h4><ul class="why-l">${kl('stock','מניות',kd.stock)}${kl('fund','קרנות',kd.fund)}${kc.b?kl('cash','מזומן',kc):''}${kl('total','סך תיק',{b:kd.stock.b+kd.fund.b+kc.b,a:kd.stock.a+kd.fund.a+kc.a})}</ul>`:'';
   out.innerHTML=`<div class="st-h"><span class="tag an">תרחיש, לא תחזית</span> <b>${esc(label)}</b></div>
     <div class="st-bars" role="img" aria-label="שווי היום ${ils(R.before)}, בתרחיש ${ils(R.after)}">${bar('היום',R.before,'')}${bar('בתרחיש',R.after,'lo')}</div>
     <p class="st-d">השינוי בתרחיש: <b class="n ${R.d<0?'down':R.d>0?'up':''}" data-d="${Math.round(R.d)}">${sgn(R.d)} (${spct(R.pct)})</b></p>
-    ${R.hit.length?`<h4>הניירות שמושפעים</h4><ul class="why-l">${hit}</ul>`:'<p class="note">התרחיש לא פוגע באף נייר בתיק.</p>'}
+    ${kinds}${R.hit.length?`<h4>הניירות שמושפעים</h4><ul class="why-l">${hit}</ul>`:'<p class="note">התרחיש לא פוגע באף נייר בתיק.</p>'}
     <details class="tk-more"><summary>ההנחות ומה לא נכלל</summary><h4>ההנחות</h4><ul class="why-l">${as.map(x=>`<li>${tx(x)}</li>`).join('')}</ul>
     <h4>מה לא נכלל</h4><ul class="why-l">${ex.map(x=>`<li>${tx(x)}</li>`).join('')}</ul>
     <p class="note">על מה זה מבוסס: הכמויות בתיק, המחירים (${esc(pxLbl())}${Q.updatedAt?', עודכנו '+esc(ago(Q.updatedAt)):''}) והשער. ${tx(cov)}</p>
@@ -13570,10 +13593,14 @@ document.addEventListener('change',ev=>{if(ev.target&&ev.target.id==='flAI'&&can
 function renderGoal(mAll){
   try{renderFlows(mAll)}catch(e){}
   if(!$('goalBox'))return;
-  const start=mAll.total, M=MTOT(), Y=Math.max(1,Math.min(40,+S.years||1)), R=+S.ratePct||0, U=mAll.pnl, goal=Math.max(0,+S.goal||0), tr=Math.max(0,+S.taxPct||0)/100, netNow=start-Math.max(0,U||0)*tr;
-  const basis=`לפי הפקדה של ${ils(M)} בחודש ותשואה שנתית מונחת של ${pct(R)}. התשואה היא הנחה שלך ולא תחזית.`;
+  // 27.12: the goal's card is the whole portfolio's (gS, gM, gU); the scenarios, the sensitivities and "מה אם?" are of what the
+  // calculator is set to (calcScope: the whole portfolio, one kind or one holding), where the goal is not measured
+  let SC=null; try{SC=calcScope(mAll)}catch(e){jsErr(e)} const part=!!SC&&SC.k!=='all';
+  const gS=mAll.total, gM=MTOT(), gU=mAll.pnl, start=part?SC.start:gS, M=part?SC.monthly:gM, U=part?SC.pnl:gU;
+  const Y=Math.max(1,Math.min(40,+S.years||1)), R=+S.ratePct||0, goalAll=Math.max(0,+S.goal||0), goal=part?0:goalAll, tr=Math.max(0,+S.taxPct||0)/100, netNow=gS-Math.max(0,gU||0)*tr;
+  const basis=`לפי הפקדה של ${ils(gM)} בחודש ותשואה שנתית מונחת של ${pct(R)}. התשואה היא הנחה שלך ולא תחזית.`;
   let gh, ov='';
-  if(goal>0){const p=Math.max(0,Math.min(100,netNow/goal*100)), k=goalMonths(start,M,R,U,goal);
+  if(goalAll>0){const goal=goalAll, p=Math.max(0,Math.min(100,netNow/goal*100)), k=goalMonths(gS,gM,R,gU,goal);
     const Yh=+S.years>0?+S.years:0, pu=purposeOf(), fitH=k!=null&&k>0&&Yh?(k<=Yh*12?` זה בתוך האופק שקבעת (${Yh} שנים).`:` זה אחרי האופק שקבעת (${Yh} שנים). מה שמקרב את היעד הוא ההפקדה החודשית והתשואה; אפשר לבדוק בתרחישים.`):'';
     if($('hGoalOv'))$('hGoalOv').textContent='היעד שלי'+(pu?': '+PURPOSE[pu]:'');
     const core=`<div class="gl-h">${pu?`<span class="gl-p">${esc(PURPOSE[pu])}</span>`:''}<span class="gl-v">${ils(goal)}</span><span class="sub">היום, אחרי מס: ${ils(netNow)} · ${pct(p,0)} מהיעד</span></div><div class="gbar" role="img" aria-label="${pct(p,0)} מהיעד"><i style="width:${p.toFixed(1)}%"></i></div>${k===0?artH('flag'):''}<p class="gl-eta">${k===0?'הגעת ליעד.':k==null?'בקצב הנוכחי היעד לא מושג בתוך 60 שנה.':`בקצב הנוכחי תגיע ליעד ${whenH(k)}.`}${esc(fitH)}</p>`;
@@ -13586,7 +13613,7 @@ function renderGoal(mAll){
   const sc=[['תשואה נמוכה ב-3 נקודות',R-3],['לפי ההנחה שלך',R],['תשואה גבוהה ב-3 נקודות',R+3]].map(([t,r])=>{const v=fwdNet(start,M,Y,r,U), k=goal>0?goalMonths(start,M,r,U,goal):undefined;
     return `<div class="cell"><div class="k">${t}</div><span class="v">${ils(v)}</span><div class="d">תשואה של ${pct(r)} בשנה${k===undefined?'':' · ליעד: '+(k==null?'לא בתוך 60 שנה':k===0?'כבר היום':'בשנת '+(new Date().getFullYear()+Math.floor((new Date().getMonth()+k)/12)))}</div></div>`}).join('');
   setH($('scen'),sc);
-  $('scenSub').innerHTML=`שווי אחרי מס בעוד ${Y} שנים · מבוסס על ${pct(R)} בשנה, הפקדה של ${ils(M)} בחודש <span class="tag an">ניתוח</span><br><span style="font-size:12px">בשקלים, לפני אינפלציה. שוק אמיתי יכול לסטות יותר מ-3 נקודות, גם בשנה אחת. זה מודל, לא נבואה.</span>`;
+  $('scenSub').innerHTML=`שווי אחרי מס בעוד ${Y} שנים · ${part?esc(SC.lab2)+', ':''}מבוסס על ${pct(R)} בשנה, ${part?'בלי הפקדות חדשות':`הפקדה של ${ils(M)} בחודש`} <span class="tag an">ניתוח</span><br><span style="font-size:12px">בשקלים, לפני אינפלציה. שוק אמיתי יכול לסטות יותר מ-3 נקודות, גם בשנה אחת. זה מודל, לא נבואה.</span>`;
   const base=fwdNet(start,M,Y,R,U), sens=[['עוד ₪100 בחודש',fwdNet(start,M+100,Y,R,U)-base],['עוד נקודת אחוז בתשואה',fwdNet(start,M,Y,R+1,U)-base],['עוד שנה אחת של השקעה',fwdNet(start,M,Y+1,R,U)-base]].sort((a,b)=>b[1]-a[1]);
   const sh=sens.map(x=>`<li><span>${x[0]}</span>${nn(sgn(x[1]),x[1]>=0?'up':'down')}</li>`).join(''); setH($('sens'),sh);
   // what if: nothing here is saved
@@ -14175,7 +14202,7 @@ function buildRange(kind,key){
     B.push(...activityBlocks(da,db,'כל התנועות בשנה'));
     if(r.cur){
       B.push({t:'h',title:'מבט קדימה'});
-      B.push({t:'list',lines:[`תוכנית ההגדלה: הוגדלו ${txtOf('pDone')}, נשאר לממן ${txtOf('pLeft')}, סיום משוער ${txtOf('pEnd')}.`,`חישוב לפי ההנחות שהגדרת (לא תחזית): שווי אחרי מס ${txtOf('fVal')}, מתוכו רווח נטו ${txtOf('fNet')}. ${txtOf('fwdNote')}`]});
+      B.push({t:'list',lines:[`תוכנית ההגדלה: הוגדלו ${txtOf('pDone')}, נשאר לממן ${txtOf('pLeft')}, סיום משוער ${txtOf('pEnd')}.`,`חישוב לפי ההנחות שהגדרת (לא תחזית): שווי אחרי מס ${FWDREP?FWDREP.val:txtOf('fVal')}, מתוכו רווח נטו ${FWDREP?FWDREP.net:txtOf('fNet')}. ${FWDREP?FWDREP.note:txtOf('fwdNote')}`]});
       const rk=domTable('riskRows'); if(rk){B.push({t:'h',title:'סיכון: כמה כל נייר זז',sub:txtOf('riskSrc')});B.push({t:'table',xl:'סיכון',heads:rk.heads,w:[1.6,0.8,1.3,1.1,1.2,1.1],num:[0,1,1,1,1,1],rows:rk.rows.map(r=>r.map((c,i)=>i===0?{t:String(c).split('\n')[0],b:1,sub:String(c).split('\n')[1]||''}:typeof c==='number'?{t:String(c),n:c}:String(c)))})}
       B.push(...alertBlocks());
     }
@@ -14528,8 +14555,85 @@ function renderCompass(pts,e,unreal){
       <li>כל <b>₪100</b> נוספים בחודש: עוד כ-<b>${ils(plus(100))}</b> אחרי מס בסוף התקופה; <b>₪500</b>: עוד כ-<b>${ils(plus(500))}</b>.</li>
     </ul>
     <p class="note" style="margin:6px 0 0">הכול לפי התשואה שהנחת; לא תחזית ולא טווח הסתברויות (אין לדף מודל מאומת לכך). שינוי ההנחה למעלה משנה את כל המספרים כאן.</p>${potH}`}
-function drawFwd(raw,planEndY,unreal,missing){
-  const tr=Math.max(0,+S.taxPct||0)/100, pts=raw.map(p=>{const basis=p.dep-(unreal||0),gain=p.val-basis,tax=Math.max(0,gain)*tr;return {y:p.y,val:p.val,dep:basis,gain,tax,net:p.val-tax}});
+// ---- 27.12 (the owner's command "מחשבונים: הפרדת מניות וקרנות"; "אל תבצע כפילויות"): the future calculator works on one
+// kind of asset at a time. One source (calcScope) says what the calculation starts from: the whole portfolio, the stocks
+// alone, the funds alone or one holding alone. Nothing here is a second calculator: the kinds are the page's own (isF),
+// their sums and their day are kindView's, the funds' fees are yearCost's, and "מניות / קרנות / הכול ביחד" is the home's own
+// switch (KV, kvSet): one choice for the whole site. The owner's three decisions (27.12): cash is a line of its own
+// before the total (so the total is the portfolio's value); a part of the portfolio is calculated on what is held today,
+// with no new deposits (the monthly deposit belongs to the plan of the whole portfolio; "מה אם?" adds one, unsaved); the
+// funds' fees are shown apart and are not taken off the projection (a fund's price already carries them). The goal, its
+// compass and the report stay on the whole portfolio ----
+let CALC1='', FWDREP=null;   // one holding chosen in the calculator (this visit only); the whole portfolio's result, for the report
+const agr=v=>Math.round((+v||0)*100)/100;   // to the agora: the lines of the table add up to its total exactly
+const pxDayOf=p=>((Q&&Q.meta&&Q.meta[p.sym])||{}).date||(Q?(ilPos(p)?Q.ilDate:Q.usDate):'')||'';
+function calcScope(mAll){
+  const pos=(mAll&&mAll.pos)||[], st=pos.filter(p=>!isF(p.sym)), fu=pos.filter(p=>isF(p.sym)), both=st.length>0&&fu.length>0;
+  const one=CALC1?pos.find(p=>p.sym===CALC1)||null:null; if(CALC1&&!one)CALC1='';
+  const k=one?'one':both&&(KV==='stock'||KV==='fund')?KV:'all';
+  const fees=(()=>{try{return yearCost(fu,(Q&&Q.meta)||{},[],(Q&&Q.usdIls)||0,ymNow())}catch(e){return {funds:[],unknown:fu.map(p=>p.sym),fundIls:0}}})();
+  const row=p=>{const f=isF(p.sym); return {sym:p.sym,name:p.name,fund:f,qty:p.qty,px:p.px,ccy:p.ccy,rate:p.px?p.pxIls/p.px:1,val:agr(p.val),dayPct:p.dayPct,dayIls:dayOwn(p),mday:Q?(ilPos(p)?Q.ilDate:Q.usDate)||'':'',day:f?pxDayOf(p):'',fee:f?fees.funds.find(x=>x.sym===p.sym)||null:null}};
+  const part=(kind,L)=>{const v=kindView(mAll,kind), rows=L.map(row); return {k:kind,n:L.length,rows,tot:v.total,val:agr(rows.reduce((t,r)=>t+r.val,0)),dayIls:v.dayIls,dayFx:v.dayFx||0,dayPct:v.dayPct,hasDay:v.hasDay,pnl:v.pnl,missing:v.missingCost}};
+  const S1=st.length?part('stock',st):null, F1=fu.length?part('fund',fu):null;
+  if(F1){const D=F1.rows.map(r=>r.day).filter(Boolean).sort(); Object.assign(F1,{feeIls:fees.fundIls,feeN:fees.funds.length,feeUnk:F1.n-fees.funds.length,dayLo:D[0]||'',dayHi:D[D.length-1]||''})}
+  const cash=mAll?+mAll.cash||0:0, all={start:mAll?mAll.total:0,monthly:MTOT(),pnl:mAll?mAll.pnl:0,missing:mAll?mAll.missingCost:0};
+  const o={mAll,k,both,n:pos.length,stock:S1,fund:F1,cash,all,total:agr((S1?S1.val:0)+(F1?F1.val:0)+agr(cash))};
+  if(k==='all')return {...o,...all,label:'התיק',lab2:'כל התיק'};
+  if(k==='one')return {...o,one:row(one),start:one.val,monthly:0,pnl:one.cost?one.costVal-one.cost:0,missing:one.noCost?1:0,label:lab(one.sym),lab2:lab(one.sym)+' בלבד'};
+  const p1=k==='stock'?S1:F1; return {...o,start:p1.tot,monthly:0,pnl:p1.pnl,missing:p1.missing,label:k==='stock'?'המניות':'הקרנות',lab2:k==='stock'?'המניות בלבד':'הקרנות בלבד'};
+}
+// the parts of a rounded total, rounded so that they add up to it: the largest remainders take what is left
+function roundParts(vals,q,total){const fl=vals.map(v=>Math.floor(v/q)), ord=vals.map((v,i)=>[v/q-fl[i],i]).sort((a,b)=>b[0]-a[0]); let left=Math.round(total/q)-fl.reduce((a,b)=>a+b,0);
+  for(let j=0;j<ord.length&&left>0;j++,left--)fl[ord[j][1]]++; return fl.map(x=>x*q)}
+const fwdPt=(p,unreal,tr)=>{const basis=p.dep-(unreal||0),gain=p.val-basis,tax=Math.max(0,gain)*tr;return {y:p.y,val:p.val,dep:basis,gain,tax,net:p.val-tax}};
+const fwdNoteTxt=(sc,start,missing)=>(sc.k==='all'?`מתחילים משווי התיק היום, ${ils(start)}, ומפקידים ${ils(sc.monthly)} בחודש.`:sc.k==='one'?`מתחילים מהשווי של ${sc.label} היום, ${ils(start)}, בלי שאר התיק ובלי הפקדות חדשות.`:`מתחילים משווי ${sc.label} היום, ${ils(start)}, בלי שאר התיק ובלי הפקדות חדשות.`)
+  +' התשואה היא הנחה שלך, לא תחזית; המס כאילו מוכרים הכול בסוף.'+(missing?(sc.k==='one'?' לנייר הזה חסרה עלות, והרווח שכבר נצבר בו לא נספר.':` ל-${missing} ניירות חסרה עלות, והרווח שכבר נצבר בהם לא נספר.`):'');
+const FWD_H={all:'לאן התיק מגיע אם ממשיכים ככה?',stock:'לאן המניות מגיעות אם ממשיכים להחזיק?',fund:'לאן הקרנות מגיעות אם ממשיכים להחזיק?',one:'לאן נכס אחד מגיע אם ממשיכים להחזיק?'};
+// the day a list of holdings' change is of: "היום", one date, or each market's own last day
+const dayOfRows=L=>{const D=[...new Set(L.filter(r=>r.dayPct!=null).map(r=>r.mday).filter(Boolean))]; return !D.length?'':D.length>1?' ביום המסחר האחרון של כל נייר':D[0]>=tzDay('Asia/Jerusalem')?' היום':' ב-'+dmy(D[0])};
+function fwdScopeH(SC,mAll){
+  const pos=(mAll&&mAll.pos)||[], chip=(kv,l)=>`<button type="button" class="chip" data-fwdkv="${kv}" aria-pressed="${SC.k===kv}">${l}</button>`;
+  const opt=p=>{const l=lab(p.sym), n=p.name&&p.name!==l&&!NUMSYM.test(p.sym)?' · '+(p.name.length>26?p.name.slice(0,25)+'…':p.name):''; return `<option value="${esc(p.sym)}"${SC.k==='one'&&SC.one.sym===p.sym?' selected':''}>${esc(l+n)}</option>`};
+  const grp=(l,L)=>L.length?`<optgroup label="${l}">${L.map(opt).join('')}</optgroup>`:'';
+  return (SC.both?`<div class="chips" role="group" aria-label="על מה לחשב">${chip('stock','מניות')}${chip('fund','קרנות')}${chip('all','הכול ביחד')}</div>`:'')
+    +(pos.length>1?`<label for="fwdOne">או נכס אחד לבד<select id="fwdOne"><option value="">לא נבחר</option>${grp('מניות',pos.filter(p=>!isF(p.sym)))}${grp('קרנות',pos.filter(p=>isF(p.sym)))}</select></label>`:'')}
+function fwdBaseH(SC,e){
+  const all=SC.k==='all', Y=e?e.y:0, R=+S.ratePct||0, g=Math.pow(1+R/100,Y), q=e&&Math.abs(e.val)>=1e4?1000:100, S1=SC.stock, F1=SC.fund;
+  const nw=t=>`<span style="white-space:nowrap">${t}</span>`;   // each factor stays whole on a narrow screen
+  const calc=r=>nw(`${r.fund?'יחידות':'כמות'} ${nn(String(+(+r.qty||0).toFixed(4)))}`)+' '+nw(`× ${r.fund?'שער':'מחיר שוק'} ${nn(esc(fmtPx(r.px,r.ccy)))}`)+(r.ccy&&r.ccy!=='ILS'?' '+nw(`× ${r.ccy==='USD'?'שער הדולר':'שער המטבע'} ${nn(r.rate.toFixed(3))}`):'');
+  const dayS=r=>r.dayPct==null?'אין שינוי יומי: המחיר לא מיום המסחר האחרון':`שינוי${esc(dayOfRows([r]))}: ${nn(sgn(r.dayIls,2)+' ('+spct(r.dayPct,2)+')',r.dayPct>=0?'up':'down')}`;
+  const feeS=r=>r.fee?`דמי ניהול ונאמן ${nn(pct(r.fee.pct,2))} בשנה, כ-${nn(ils(r.fee.ils))} בשנה`:'דמי ניהול: אין נתון';
+  const fut=v=>all?`<td class="num">${v==null?'':v}</td>`:'';
+  const hold=r=>`<tr data-fb="${r.fund?'fund':'stock'}"><td><span class="sym">${esc(lab(r.sym))}</span><div class="nm">${esc(NUMSYM.test(r.sym)?(r.name&&r.name!==lab(r.sym)?r.name+' · ':'')+'נייר מס׳ '+r.sym:r.name||'')}</div><div class="nm">${calc(r)}</div><div class="nm">${r.fund?(r.day?'שער מ-'+esc(dmy(r.day))+' · ':'')+feeS(r):dayS(r)}</div></td><td class="num">${nn(ils(r.val,2))}</td>${fut(null)}</tr>`;
+  const stSub=p=>p.hasDay&&p.dayPct!=null?`שינוי${esc(dayOfRows(p.rows))}: ${nn(sgn(p.dayIls,2)+' ('+spct(p.dayPct,2)+')',p.dayIls>=0?'up':'down')}${Math.abs(p.dayFx)>=0.005?`, מזה שער המטבע ${nn(sgn(p.dayFx,2))}`:''}`:'אין שינוי יומי: המחירים לא מיום המסחר האחרון';
+  const fuSub=p=>`${p.dayHi?`שער אחרון: ${esc(p.dayLo&&p.dayLo!==p.dayHi?dmy(p.dayLo)+' עד '+dmy(p.dayHi):dmy(p.dayHi))} · `:''}דמי ניהול ונאמן, בנפרד ולא בתוך הסכום: ${p.feeN?`כ-${nn(ils(p.feeIls))} בשנה${p.feeUnk>0?`, בלי ${p.feeUnk===1?'קרן אחת':p.feeUnk+' קרנות'} שאין לה${p.feeUnk===1?'':'ן'} נתון`:''}`:'אין נתון'}`;
+  // what each line is after the horizon, before tax: only when the whole portfolio is calculated, where the lines add up to the total
+  const L=[]; if(all){if(S1)L.push({k:'stock',v:S1.tot*g}); if(F1)L.push({k:'fund',v:F1.tot*g}); if(Math.abs(SC.cash)>=0.005)L.push({k:'cash',v:SC.cash*g}); if(SC.monthly>0&&e)L.push({k:'dep',v:e.val-SC.start*g})}
+  const FV={}; if(all&&e){const r=roundParts(L.map(x=>x.v),q,e.val); L.forEach((x,i)=>{FV[x.k]=x.v>0&&r[i]===0?`פחות מ-${nn(ils(q))}`:nn('≈ '+ils(r[i]))})}
+  const sum=(k,t,sub,v,cls)=>`<tr data-fb="${k}"${cls?` class="${cls}"`:''}><td><b>${t}</b>${sub?`<div class="nm">${sub}</div>`:''}</td><td class="num">${v==null?'':nn(ils(v,2))}</td>${fut(FV[k])}</tr>`;
+  const cnt=(n,a,b)=>n===1?a:n+' '+b;
+  let h='';
+  if(SC.k==='one')h=hold(SC.one);
+  else if(all&&SC.both){h=sum('stock','מניות · '+cnt(S1.n,'מניה אחת','מניות'),stSub(S1),S1.val)+sum('fund','קרנות · '+cnt(F1.n,'קרן אחת','קרנות'),fuSub(F1),F1.val)}
+  else{const P1=SC.k==='fund'?F1:SC.k==='stock'?S1:(S1||F1), f=P1.k==='fund'; h=P1.rows.map(hold).join('')+sum(P1.k,f?'סיכום הקרנות':'סיכום המניות',f?fuSub(P1):stSub(P1),P1.val,'sec')}
+  if(all){
+    if(FV.cash!=null)h+=sum('cash','מזומן','לא מניה ולא קרן. בחישוב לעתיד הוא גדל באותה תשואה, כאילו יושקע',agr(SC.cash));
+    if(FV.dep!=null)h+=sum('dep','הפקדות חדשות · '+ils(SC.monthly)+' בחודש','לפי התוכנית של כל התיק, לא משויכות לסוג',null);
+    if(L.length>1){FV.total=e?nn('≈ '+ils(fwdR(e.val))):''; h+=sum('total','סך תיק','',SC.total,'sec')}}
+  const feeN=F1&&SC.k!=='stock'&&!(SC.k==='one'&&!SC.one.fund)?' דמי הניהול של קרן יורדים מתוך השער שלה, ולכן הם לא מופחתים כאן פעם נוספת.':'';
+  const note=SC.k==='one'?'רק הנכס הזה: בלי שאר ההשקעות, בלי המזומן ובלי סך התיק.'+feeN
+    :all?(SC.both?'כל סוג מחושב בנפרד, ורק אחרי שני הסיכומים הם מחוברים לסך התיק. המס מחושב פעם אחת, על הרווח של כל התיק.':'')+feeN
+    :`רק ${SC.label}: בלי ${SC.k==='stock'?'הקרנות':'המניות'} ובלי המזומן.`+feeN;
+  // the one line that stays (the page folds its notes, 17.11): a part of the portfolio is calculated with no new deposits
+  const keep=all?'':'בלי הפקדות חדשות: ההפקדה החודשית שייכת לתוכנית של כל התיק. אפשר להוסיף הפקדה ב"מה אם?" למטה, בלי לשמור.';
+  return `<h3 style="margin:0 0 8px">על מה החישוב: ${esc(SC.lab2)}</h3><table><thead><tr><th>מה מחושב</th><th class="num">שווי היום ₪</th>${all?`<th class="num">בעוד ${Y} שנים, לפני מס ₪</th>`:''}</tr></thead><tbody>${h}</tbody></table>${keep?`<p class="note keep" style="margin-top:10px">${keep}</p>`:''}${note.trim()?`<p class="note" style="margin-top:10px">${note.trim()}</p>`:''}`}
+function fwdBaseFill(SC,mAll,e){
+  const box=$('fwdBase'); if(!box)return; const has=!!(SC&&(SC.stock||SC.fund)); box.hidden=!has; {const h2=$('hFwd'), t=FWD_H[has?SC.k:'all']; if(h2&&h2.textContent!==t)h2.textContent=t} if(!has)return;
+  setH($('fwdScope'),fwdScopeH(SC,mAll)); setH($('fwdBaseT'),fwdBaseH(SC,e))}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('#fwdScope [data-fwdkv]'); if(!b)return; const k=b.dataset.fwdkv; CALC1=''; kvSet(k); try{const n=document.querySelector('#fwdScope [data-fwdkv="'+k+'"]'); if(n)n.focus({preventScroll:true})}catch(e){}});
+document.addEventListener('change',ev=>{const t=ev.target; if(!t||t.id!=='fwdOne')return; CALC1=t.value||''; try{kvSet('all')}catch(e){jsErr(e)} try{const s=$('fwdOne'); if(s)s.focus({preventScroll:true})}catch(e){}});
+function drawFwd(raw,planEndY,unreal,missing,SC){
+  const tr=Math.max(0,+S.taxPct||0)/100, pts=raw.map(p=>fwdPt(p,unreal,tr)), sc=SC||{k:'all',monthly:MTOT(),label:'התיק'};
   FP=pts; const W=cw('chart2'),sm=W<480,H=sm?230:260,L=sm?46:58,Rm=sm?64:74,T=14,Bm=30, n=pts.length-1;
   const maxV=Math.max(1,...pts.map(p=>Math.max(p.val,p.dep)))*1.08;
   const step=Math.pow(10,Math.floor(Math.log10(maxV/4))); const nice=[1,2,2.5,5,10].map(k=>k*step).find(s=>maxV/s<=3)||step*10;
@@ -14549,20 +14653,26 @@ function drawFwd(raw,planEndY,unreal,missing){
   g+=`<line id="cross2" x1="0" x2="0" y1="${T}" y2="${H-Bm}" stroke="var(--muted)" stroke-width="1" visibility="hidden"/>`;
   $('svg2').setAttribute('viewBox','0 0 '+W+' '+H); $('svg2').innerHTML=g; $('svg2').dataset.geo=JSON.stringify({L,Rm,W,n});
   const gp=$('fGain'); gp.textContent='≈ '+sgn(fwdR(e.gain)); gp.className='v '+(e.gain>=0?'up':'down'); $('fGainD').textContent=`אחרי ${e.y} שנים, על ${ils(e.dep)} שהשקעת`;
-  $('fTax').textContent='≈ '+ils(fwdR(e.tax)); $('fTaxD').textContent=`${pct(tr*100,0)} מהרווח, בעת מכירה`;
+  $('fTax').textContent='≈ '+ils(fwdR(e.tax)); $('fTaxD').textContent=`${pct(tr*100,0)} מהרווח${sc.k==='stock'?' של המניות':sc.k==='fund'?' של הקרנות':sc.k==='one'?' של הנכס הזה':''}, בעת מכירה`;
   const np=$('fNet'); np.textContent='≈ '+sgn(fwdR(e.gain-e.tax)); np.className='v '+(e.gain-e.tax>=0?'up':'down'); $('fNetD').textContent=e.dep>0?`${spct((e.gain-e.tax)/e.dep*100)} על מה שהשקעת`:'';
   $('fVal').textContent='≈ '+ils(fwdR(e.net)); $('fValD').textContent=`לפני מס: ≈ ${ils(fwdR(e.val))} · לפני אינפלציה`;
-  $('fwdNote').textContent=`מתחילים משווי התיק היום, ${ils(pts[0].val)}, ומפקידים ${ils(MTOT())} בחודש. התשואה היא הנחה שלך, לא תחזית; המס כאילו מוכרים הכול בסוף.`+(missing?` ל-${missing} ניירות חסרה עלות, והרווח שכבר נצבר בהם לא נספר.`:'');
-  try{renderCompass(pts,e,unreal)}catch(x){console.error(x)}
-  try{fwdAnsFill(e,tr)}catch(x){console.error(x)}
+  $('fwdNote').textContent=fwdNoteTxt(sc,pts[0].val,missing);
+  // the report's "מבט קדימה" is the whole portfolio's, whatever the calculator shows
+  try{const a=sc.all; if(sc.k==='all'||!a)FWDREP={val:'≈ '+ils(fwdR(e.net)),net:'≈ '+sgn(fwdR(e.gain-e.tax)),note:fwdNoteTxt(sc,pts[0].val,missing)};
+    else{const z=fwdPt(project(a.start,a.monthly,e.y,+S.ratePct||0).pop(),a.pnl,tr); FWDREP={val:'≈ '+ils(fwdR(z.net)),net:'≈ '+sgn(fwdR(z.gain-z.tax)),note:fwdNoteTxt({k:'all',monthly:a.monthly},a.start,a.missing)}}}catch(x){FWDREP=null}
+  // the goal and its compass are measured on the whole portfolio: with a part of it calculated, they say so and step aside
+  try{if(sc.k==='all')renderCompass(pts,e,unreal); else{const c=$('goalCompass'); if(c){c.hidden=!(+S.goal>0); c.innerHTML=c.hidden?'':'<p class="note" style="margin:6px 0 0">היעד ומצפן המטרות נמדדים על כל התיק, ולכן הם מוצגים כשמחשבים את כל התיק.</p>'}}}catch(x){console.error(x)}
+  try{fwdAnsFill(e,tr,sc)}catch(x){console.error(x)}
+  try{fwdBaseFill(SC,SC&&SC.mAll,e)}catch(x){console.error(x)}
 }
 // 17.11 (the owner's proposal 12, "יעד ותרחישים"): the phone's answer card (where the portfolio gets to after tax, at the
 // monthly deposit, and the net gain), the assumptions in one line with "עריכה" (the four fields open under it), and
 // "כסף שתצטרך, או שתוסיף" folded under its title
 // 18.12 (the court, T-24): years ahead are not known to the shekel: rounded, with ≈, and the card says what it assumes
 const fwdR=v=>{const q=Math.abs(v)>=1e4?1000:100; return Math.round(v/q)*q};
-function fwdAnsFill(e,tr){const box=$('fwdAns'); if(!box||!e)return; box.hidden=false; const nt=e.gain-e.tax, pn=e.dep>0?nt/e.dep*100:null;
-  box.innerHTML=`<div class="ma-k"><span>לאן התיק מגיע בעוד ${e.y} שנים</span></div><div class="ma-v n">≈ ${ils(fwdR(e.net))}</div><div class="ma-l">אחרי מס, אם ממשיכים להפקיד <span class="n" dir="ltr">${ils(MTOT())}</span> בחודש</div><div class="ma-l">לפני אינפלציה · זו הנחה, לא תחזית</div><div class="ma-l">רווח נטו <span class="${nt>=0?'up':'down'}"><span class="n" dir="ltr">≈ ${sgn(fwdR(nt))}</span></span>${pn!=null?` (<span class="n" dir="ltr">${spct(pn)}</span> על מה שהושקע)`:''}</div>`;
+function fwdAnsFill(e,tr,sc){const box=$('fwdAns'); if(!box||!e)return; box.hidden=false; const nt=e.gain-e.tax, pn=e.dep>0?nt/e.dep*100:null, k=(sc&&sc.k)||'all';
+  const ttl=k==='stock'?'לאן המניות מגיעות':k==='fund'?'לאן הקרנות מגיעות':k==='one'?'השווי של '+esc(sc.label):'לאן התיק מגיע'; box.setAttribute('aria-label',k==='one'?'השווי של '+sc.label:ttl);
+  box.innerHTML=`<div class="ma-k"><span>${ttl} בעוד ${e.y} שנים</span></div><div class="ma-v n">≈ ${ils(fwdR(e.net))}</div><div class="ma-l">${k==='all'?`אחרי מס, אם ממשיכים להפקיד <span class="n" dir="ltr">${ils(MTOT())}</span> בחודש`:'אחרי מס, בלי שאר התיק ובלי הפקדות חדשות'}</div><div class="ma-l">לפני אינפלציה · זו הנחה, לא תחזית</div><div class="ma-l">רווח נטו <span class="${nt>=0?'up':'down'}"><span class="n" dir="ltr">≈ ${sgn(fwdR(nt))}</span></span>${pn!=null?` (<span class="n" dir="ltr">${spct(pn)}</span> על מה שהושקע)`:''}</div>`;
   const a=$('fwdAsm'); if(a){const t=a.querySelector('.fa-t'); if(t)t.textContent=`${e.y} שנים · תשואה ${+S.ratePct||0}% בשנה · מס ${Math.round((tr||0)*100)}%`}
   try{foldSec(document.querySelector('[data-pane="forecast"] section[aria-labelledby="hFlows"]'))}catch(x){}}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-goalset]'); if(!b)return; const a=document.querySelector('[data-fwdasm]'), p=a&&a.closest('.panel'); if(p&&!p.classList.contains('asm-open'))a.click(); const g=$('inGoal'); if(g){try{g.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){} setTimeout(()=>{try{g.focus()}catch(e){}},250)}});
@@ -14647,7 +14757,7 @@ document.addEventListener('click',ev=>{
   const md=ev.target.closest('[data-mode]'); if(md){planAct('mode',md.dataset);return}
   const c=ev.target.closest('.chip[data-a]'); if(c){acct=c.dataset.a; KV='all'; try{localStorage.setItem('acct',acct); localStorage.setItem('tr_kv','all')}catch(e){};render();return}
   if(ev.target.closest('#holdAll')){HOLDALL=!HOLDALL; render(); return}
-  const kc=ev.target.closest('#acctChips .chip[data-kv],#kindRow [data-kv]'); if(kc){KV=KV===kc.dataset.kv?'all':kc.dataset.kv; if(KV!=='all')acct='all'; try{localStorage.setItem('tr_kv',KV); localStorage.setItem('acct',acct)}catch(e){}; render(); return}
+  const kc=ev.target.closest('#acctChips .chip[data-kv],#kindRow [data-kv]'); if(kc){kvSet(KV===kc.dataset.kv?'all':kc.dataset.kv); return}
   if(ev.target.closest('[data-acctall]')){acct='all'; KV='all';try{localStorage.setItem('acct',acct); localStorage.setItem('tr_kv','all')}catch(e){};render();return}
   if(ev.target.closest('#acctEmptyUp')){const a=acct, sel=$('upAcct'); if(sel&&[...sel.options].some(o=>o.value===a))sel.value=a; goUpload();return}
   const td=ev.target.closest('[data-txdel]'); if(td&&DRAFT){(DRAFT.tx||[]).splice(+td.dataset.txdel,1);renderTx();return}
@@ -24322,6 +24432,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-27.2',at:'2026-12-27',k:'change',t:'יעד ותרחישים: מניות וקרנות מחושבות בנפרד',d:'ב״לאן התיק מגיע״ יש עכשיו שלושה כפתורים: מניות, קרנות והכול ביחד, וגם בחירה של נכס אחד לבד. לכל סוג חישוב משלו: במניות כמות כפול מחיר שוק והשינוי היומי, ובקרנות יחידות כפול שער, תאריך השער ודמי הניהול בנפרד. ב״הכול ביחד״ מופיעים סיכום למניות, סיכום לקרנות והמזומן, ורק אחריהם סך התיק. חלק מהתיק מחושב על מה שמוחזק היום, בלי הפקדות חדשות. גם בדיבידנדים ובמבחן הלחץ יש עכשיו סיכום לכל סוג.',go:'goal'},
   {v:'2026-12-27.1',at:'2026-12-27',k:'change',t:'פחות עומס במסכים: כל דבר פעם אחת, והשאר בשורה שנפתחת',d:'שום יכולת לא נמחקה. בדף הבית: השווי, השינוי של היום ומשפט אחד על הסיבה, ושורה אחת לאחזקות ושורה אחת לדיבידנדים. בתיק: מפת החום, ההתאמה מול בית ההשקעות ובדיקת הכפילויות הן שורה אחת עם המספר שלהן, ונפתחות בלחיצה; העלאת דוחות וביצוע פעולות הם כפתורים; פיזור וסיכון הוא מסך אחד עם שורות שנפתחות; במבט לאחור יש מסנן. ביעד: תרחישים, סימולציות ומחשבונים הם כלי אחד, "מה אם". בחדשות: כל ידיעה היא שורה אחת (כותרת, נייר וזמן) שנפתחת, ומפת ההשפעה היא שורה מתחת למסנן. בקהילה: שיח אישי, סגירת תזה ושקט עברו לאייקונים בראש המסך, ובכרטיס התזה שיתוף, שמירה ומעקב עברו לתפריט שלו. במחקר: חיפוש אחד בולט, והרשימות והענפים בשורה אחת מתחתיו; דירוג והשוואה הם לשונית אחת. ההגדרות נפתחות תמיד בתוכן העניינים.'},
   {v:'2026-12-23.25',at:'2026-12-23',k:'change',t:'עמוד הכניסה: משפט אחד שאומר מה האתר עושה',d:'בעמוד הכניסה כתוב עכשיו במשפט אחד מה תיק צ׳יק עושה: מה כל אירוע אומר לתיק שלך, כמה הוא יכול לזוז, ומה חושבים משקיעים כמוך, עם רישום גלוי של מי צדק.',go:'ov'},
   {v:'2026-12-23.24',at:'2026-12-23',k:'add',t:'בדף הבית: מה קרה היום ומה בקהילה',d:'בטלפון, מתחת לשווי התיק, שורה אחת: הידיעה הראשונה של היום שנוגעת לתיק שלך, וכמה תזות יש בקהילה על הניירות שלך, פתוחות או שנסגרו עם תוצאה. החץ פותח את החדשות. כשאין מה לומר, השורה לא מופיעה.',go:'ov'},
