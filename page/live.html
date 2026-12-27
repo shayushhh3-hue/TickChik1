@@ -7152,6 +7152,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
   </div>
 
   <div class="pane" data-pane="ratings" hidden>
+    <button type="button" class="l2s cmp-line" id="cmpLine" data-tab="compare"><span class="l2t"><b>השוואת ניירות</b> · 2 עד 4 ניירות, אותם מספרים זה מול זה</span><span class="hs-go" aria-hidden="true">‹</span></button>
     <section aria-labelledby="hProf" data-adv>
       <div class="row"><h2 id="hProf">פרופיל התיק</h2><span class="sub" id="profCov"></span></div>
       <div class="m-ans" id="profAns" role="group" aria-label="במה התיק חזק ובמה חלש" hidden></div>
@@ -19355,8 +19356,8 @@ window.__srch={find:q=>findSyms(q),load:loadSymDb,open:openSec};
 const TABS=['overview','alerts','mix','search','fit','plan','forecast','pots','history','reports','ratings','watch','news','risk','state','settings','mine','calendar','journal','compare','community'];
 // 2.12 (the owner: "5 יעדים, חדשות בסרגל"): five places, every screen in one of them
 const NAVG={overview:['overview','state'],alerts:['alerts'],mine:['mine','mix','risk','history'],reports:['reports'],journal:['journal'],plan:['plan','forecast','pots'],news:['news'],community:['community'],search:['search','watch','ratings','compare','calendar'],settings:['settings']};
-const NAVROW={mine:()=>['mine','risk','history']};   // 22.12 (the owner: "תאחד את המסכים לשלושה"): פיזור is a part of "פיזור וסיכון" (its pane stays; rgRowH), דוחות and יומן are lines of the menu
-const SUBL={overview:'סקירה',mine:'אחזקות',mix:'פיזור',calendar:'לוח מסחר',journal:'יומן ההשקעות',compare:'השוואה',news:'חדשות',plan:'מה לעשות בהפקדה הבאה',forecast:'יעד ותרחישים',pots:'חסכונות לפי מטרה',risk:'פיזור וסיכון',state:'מה קורה בתיק',search:'מחקר שוק',fit:'מניות במעקב',ratings:'דירוג',watch:'מניות במעקב',history:'מבט לאחור',reports:'דוחות'};
+const NAVROW={mine:()=>['mine','risk','history'],search:()=>['search','watch','ratings','calendar']};   // 27.12 (the load plan: "דירוג והשוואה: מסך אחד"): השוואה opens from the ranking (#cmpLine) and keeps its tab lit   // 22.12 (the owner: "תאחד את המסכים לשלושה"): פיזור is a part of "פיזור וסיכון" (its pane stays; rgRowH), דוחות and יומן are lines of the menu
+const SUBL={overview:'סקירה',mine:'אחזקות',mix:'פיזור',calendar:'לוח מסחר',journal:'יומן ההשקעות',compare:'השוואה',news:'חדשות',plan:'מה לעשות בהפקדה הבאה',forecast:'יעד ותרחישים',pots:'חסכונות לפי מטרה',risk:'פיזור וסיכון',state:'מה קורה בתיק',search:'מחקר שוק',fit:'מניות במעקב',ratings:'דירוג והשוואה',watch:'מניות במעקב',history:'מבט לאחור',reports:'דוחות'};
 const HEADL={alerts:'התראות',community:'קהילה',mix:'פיזור',news:'חדשות',search:'מחקר שוק',watch:'מניות במעקב',plan:'תוכנית ויעד',history:'מבט לאחור',settings:'הגדרות'};
 const navGroup=t=>{for(const g in NAVG)if(NAVG[g].includes(t))return g;return t};
 // 18.12 (the owner: "דוחות ולוח מסחר ... תכניס לתוך תוכן העניינים"): two parts with a line of their own in the menu
@@ -19379,13 +19380,13 @@ function rsSlide(pane,row,a,b){const go=a>=0&&a!==b; pane.classList.add('reshd')
   if(!go||document.documentElement.classList.contains('a11y-rm')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const B=row.querySelectorAll('.chip,.cmu-nav>button'), mv=(e,f)=>e.animate([f,{}],{duration:280,easing:'cubic-bezier(.3,.7,.2,1)'});
   return [mv(row.querySelector('.rs-tab'),{transform:`translateX(${(b-a)*B[b].offsetWidth}px)`}),mv(B[b].querySelector('.rs-art'),{transform:'scale(.72)',opacity:.5,filter:'grayscale(1)'}),mv(B[a].querySelector('.rs-art'),{transform:'none',opacity:1,filter:'none'})]}
-function subTabs(t){const g=navGroup(t),list=(NAVROW[g]?NAVROW[g](t):NAVG[g])||[t],rs=g==='search'?list.indexOf(t):-1,was=RSAT; RSAT=rs; const pane=document.querySelector('[data-pane="'+t+'"]');if(!pane)return;
+function subTabs(t){const g=navGroup(t),list=(NAVROW[g]?NAVROW[g](t):NAVG[g])||[t],rs=g==='search'?list.indexOf(t==='compare'?'ratings':t):-1,was=RSAT; RSAT=rs; const pane=document.querySelector('[data-pane="'+t+'"]');if(!pane)return;
   if(t==='overview'){const r0=pane.querySelector(':scope>.subtabs'); if(r0)r0.remove(); pageHead(t); return}   // 10.11: the home has its own row of views (#ovTabs)
   let row=pane.querySelector(':scope>.subtabs,:scope>.pgrows>.subtabs');
   if(list.length<2){if(row)row.remove(); pageHead(t); return}
   if(!row){row=document.createElement('div');row.className='chips subtabs';row.setAttribute('role','group');row.setAttribute('aria-label','חלקי '+(HEADL[g]||{mine:'התיק'}[g]||g));pane.prepend(row)}
   pageHead(t);
-  const chip=(x,l,pot)=>{const on=(x===t||(x==='risk'&&t==='mix'))&&(pot==null||potSel()===pot); return `<button type="button" class="chip${pot==='new'?' potnew':''}" data-tab="${x}"${pot!=null?` data-pot="${esc(pot)}"`:''} aria-pressed="${on}">${rs<0?'':RSART[x]||''}${l}</button>`};
+  const chip=(x,l,pot)=>{const on=(x===t||(x==='risk'&&t==='mix')||(x==='ratings'&&t==='compare'))&&(pot==null||potSel()===pot); return `<button type="button" class="chip${pot==='new'?' potnew':''}" data-tab="${x}"${pot!=null?` data-pot="${esc(pot)}"`:''} aria-pressed="${on}">${rs<0?'':RSART[x]||''}${l}</button>`};
   // 11.11 (the owner): the savings goals are one tab here ("חסכונות לפי מטרה", opening on "החסכונות שלי"); a goal of its
   // own is a tab inside that page (#potTabs)
   // 7.12 (the owner): the plan's row was cut on a phone (484px of tabs in 358): short names in the row only; the screen's
@@ -19558,6 +19559,7 @@ function showTab(t,user){const y0=window.scrollY;
   if(t==='community'){try{cmuShow()}catch(e){console.error(e)}}
   if(t==='journal'){try{renderJrn()}catch(e){console.error(e)} try{renderDna()}catch(e){console.error(e)}}
   if(t==='compare'){try{loadSymDb().then(()=>renderCmp()); renderCmp()}catch(e){console.error(e)}}
+  if(t==='ratings'){const b=$('cmpLine'), L=(CMP&&CMP.syms||[]).slice(0,4); if(b)setH(b.querySelector('.l2t'),`<b>השוואת ניירות</b> · ${L.length>=2?L.map(x=>`<bdi>${esc(lab(x))}</bdi>`).join(' מול '):'2 עד 4 ניירות, אותם מספרים זה מול זה'}`)}   // 27.12: the line names the comparison kept
   if(t==='mine'&&window.__tcLib)setTimeout(()=>{libNeed('pdf');libNeed('xlsx')},1500);   // ready before a statement is picked
   if(t==='watch'){try{Promise.all([loadSymDb(),loadFit().then(()=>{FITTRIED=true}),loadAllQ()]).then(()=>{try{renderCands(mAllNow())}catch(e){}})}catch(e){}}
   if(t==='watch'){try{wvSet(WV)}catch(e){}}
@@ -20115,7 +20117,7 @@ function nwCard(z,E,o={}){
     ${fol.length?`<p class="nw-why">במעקב שלך: ${[...new Set(fol.map(([k,v])=>NW_FK[k].he(v)))].slice(0,3).map(esc).join(', ')}</p>`:''}
     ${impH||(x&&!x.rules?'':it.src!=='x'?nxPendH([it.id]):'')}${ents.trim()?`<div class="nw-ents">${ents}</div>`:''}${acts}${more}`;
   const vis=lg.length?`<div class="nw-vis" aria-hidden="true">${lg.map(k=>logoHtml(k)).join('')}</div>`:'';
-  if(o.compact)return `<article class="nwc nw-c lv-${lv}${read?' read':''}" data-nid="${esc(it.id)}" data-ev="${esc(evk)}"><details class="nw-cd"><summary><span class="nw-cs"><b>${nxTitleH(it)}</b><span class="nw-cm">${x?`<span class="vh">${NX_LV[lv]||''}. </span>`:''}${lg.length?`<bdi>${lg.map(esc).join(', ')}</bdi> · `:`<span class="nw-k k-${kind}">${esc(NX_KIND[kind])}</span> `}<bdi>${esc(it.pub||'')}</bdi>${it.at?' · '+agoH(it.at):''}</span></span></summary><div class="nw-cb">${body}</div></details></article>`;
+  if(o.compact)return `<article class="nwc nw-c lv-${lv}${read?' read':''}" data-nid="${esc(it.id)}" data-ev="${esc(evk)}"><details class="nw-cd"><summary><span class="nw-cs"><b>${nxTitleH(it)}</b><span class="nw-cm">${x?`<span class="vh">${NX_LV[lv]||''}. </span>`:''}${lg.length?`<bdi>${lg.map(esc).join(', ')}</bdi> · `:`<span class="nw-k k-${kind}">${esc(NX_KIND[kind])}</span> `}${lg.length?'':`<bdi>${esc(it.pub||'')}</bdi>`}${it.at?(lg.length?'':' · ')+agoH(it.at):''}</span></span></summary><div class="nw-cb">${body}</div></details></article>`;
   return `<article class="nx nwc lv-${lv}${read?' read':''}${o.hero?' hero':''}" data-nid="${esc(it.id)}" data-ev="${esc(evk)}">${vis}${body}</article>`;
 }
 // ---- 31.10: "מילון המשקיע": the financial terms that appear in the readings, the stories and the daily picture, each a
@@ -20565,8 +20567,9 @@ function renderNewsX0(){
     return}
   L=oneEv(L).sort(sort==='imp'||NWV==='imp'?byImp:byTime);
   const shown=L.slice(0,NWLIM);
-  if(sort==='imp'||NWV==='imp')box.innerHTML=shown.map(z=>card(z)).join('')+more(L.length);
-  else{const D={}; for(const z of shown){const d=ilDay(z._t||z.it.at||z.it.seen); (D[d]=D[d]||[]).push(z)} box.innerHTML=Object.keys(D).sort((a,b)=>a<b?1:-1).map(d=>`<h3 class="news-d">${newsDayL(d)}</h3>`+D[d].map(z=>card(z)).join('')).join('')+more(L.length)}
+  // 27.12 (the load plan: "כרטיס חדשה: כותרת, נייר, זמן. סנטימנט, השפעה ומקור נפתחים בלחיצה"): the list's cards are one line that opens
+  if(sort==='imp'||NWV==='imp')box.innerHTML=shown.map(z=>card(z,{compact:true})).join('')+more(L.length);
+  else{const D={}; for(const z of shown){const d=ilDay(z._t||z.it.at||z.it.seen); (D[d]=D[d]||[]).push(z)} box.innerHTML=Object.keys(D).sort((a,b)=>a<b?1:-1).map(d=>`<h3 class="news-d">${newsDayL(d)}</h3>`+D[d].map(z=>card(z,{compact:true})).join('')).join('')+more(L.length)}
 }
 // 29.10: for the owner, under the feed: when the articles were last gathered and last read, and the first error of each
 // run, so an empty screen says why without the server's log
@@ -23540,11 +23543,14 @@ function cmuCard(p,full){CMU.P[p.id]=p; const th=p.kind==='thesis', r=th&&CMU_RE
   if(p.mood&&p.mood.bull!=null)g.push(`<span class="md">${cmuI('bars')}<span>סנטימנט קהילתי: ${cmuL(p.mood.bull+'% Bullish')}</span></span>`);
   if(r)g.push(`<span class="${r[0]}">${cmuI(r[1])}<span>${r[2]}${p.t.ex==null?'':p.bench?`: ${cmuPct(p.t.ex)} מול ${cmuBn(p.bench)}`:`: ${cmuPct(p.t.ex)}`}</span></span>`);
   if(r&&p.by.mine&&!p.learned)g.push(`<span class="wt">${cmuI('clock')}<span>ממתינה ל״מה למדתי״</span></span>`);
-  return `<article class="cmu-c" aria-label="${CMU_K[p.kind]} של ${esc(p.by.handle)}"><div class="cmu-a">${p.sym?`${logoHtml(p.sym,'',null)}<button type="button" class="cmu-an" data-cmgo="asset:${esc(p.sym)}"><b><span>${cmuSym(p.sym,p.name)}</span></b><small><span>${esc(cmuSub(p.sym,p.name))}</span>${cmuChg(p.chg)}</small></button>`:'<span class="cmu-an"></span>'}${th?'':`<span class="cmu-p">${CMU_K[p.kind]}</span>`}${cmuDir(p.sent)}${cmuMenu(p.id,p.by.mine,own)}</div>
+  // 27.12 (the load plan: "כרטיס תזה: כותב, נייר, כיוון, נימוק. ציונים, תגיות, שיתוף, שמירה ומעקב עוברים ללחיצה או לתפריט הכרטיס"):
+  // in the feed the chips are the waiting state and the warning; the rest are on the thesis's own page (a press on its title)
+  const gF=full?g:g.filter(x=>/^<span class="(wt|wn)"/.test(x)), more=full?'':(p.by.mine||p.by.blocked?'':`<button type="button" data-cmdo="follow:${esc(p.by.handle)}" aria-pressed="${!!p.by.following}">${p.by.following?'עוקב ✓':(p.by.followsMe?'לעקוב בחזרה אחרי ':'לעקוב אחרי ')+cmuNm(p.by.handle)}</button>`)+`<button type="button" data-cmdo="share:${p.id}">לשתף</button><button type="button" data-cmdo="save:${p.id}" aria-pressed="${p.saved}">${p.saved?'נשמר ✓':'לשמור'}</button>`+(g.length>gF.length?`<button type="button" data-cmgo="post:${p.id}">כל הפרטים: נעילה, יעד וביטחון</button>`:'');
+  return `<article class="cmu-c" aria-label="${CMU_K[p.kind]} של ${esc(p.by.handle)}"><div class="cmu-a">${p.sym?`${logoHtml(p.sym,'',null)}<button type="button" class="cmu-an" data-cmgo="asset:${esc(p.sym)}"><b><span>${cmuSym(p.sym,p.name)}</span></b><small><span>${esc(cmuSub(p.sym,p.name))}</span>${cmuChg(p.chg)}</small></button>`:'<span class="cmu-an"></span>'}${th?'':`<span class="cmu-p">${CMU_K[p.kind]}</span>`}${cmuDir(p.sent)}${cmuMenu(p.id,p.by.mine,more+own)}</div>
     <div class="cmu-tl">${full?(long?'<span class="cmu-t"></span>':`<h3>${esc(p.title)}</h3>`):`<button type="button" class="cmu-t" data-cmgo="post:${p.id}"><b${long?' class="l"':''}>${esc(p.title)}${long?'…':''}</b>${p.body&&!dup?`<span>${esc(p.body)}</span>`:''}</button>`}${cmuSpark(p.spark)}</div>
-    ${full&&p.body&&(!dup||long)?`<p class="cmu-tx">${esc(p.body)}</p>`:''}${g.length?`<div class="cmu-g">${g.join('')}</div>`:''}
-    <div class="cmu-w">${cmuAv(p.by.handle)}<button type="button" class="cmu-wn" data-cmgo="user:${esc(p.by.handle)}"><b><span>${cmuNm(p.by.handle)}</span>${cmuTick(p.by.rec)}${cmuMarks(p.by)}</b><small>${ago(p.at)}</small></button>${cmuFol(p.by)}</div>${th?`<p class="cmu-dis">${CMU_DIS}</p>`:''}
-    <div class="cmu-ft"><button type="button" data-cmdo="like:${p.id}" aria-pressed="${p.liked}" aria-label="אהבתי">${cmuI('heart')}<span class="n">${p.likes||''}</span></button><button type="button" data-cmgo="post:${p.id}" aria-label="תגובות: ${p.comments}">${cmuI('talk')}<span class="n">${p.comments||''}</span></button><button type="button" data-cmdo="share:${p.id}" aria-label="לשתף">${cmuI('share')}</button><button type="button" data-cmdo="save:${p.id}" aria-pressed="${p.saved}" aria-label="לשמור">${cmuI('save')}</button></div></article>`}
+    ${full&&p.body&&(!dup||long)?`<p class="cmu-tx">${esc(p.body)}</p>`:''}${gF.length?`<div class="cmu-g">${gF.join('')}</div>`:''}
+    <div class="cmu-w">${cmuAv(p.by.handle)}<button type="button" class="cmu-wn" data-cmgo="user:${esc(p.by.handle)}"><b><span>${cmuNm(p.by.handle)}</span>${cmuTick(p.by.rec)}${cmuMarks(p.by)}</b><small>${ago(p.at)}</small></button>${full?cmuFol(p.by):''}</div>${th?`<p class="cmu-dis">${CMU_DIS}</p>`:''}
+    <div class="cmu-ft"><button type="button" data-cmdo="like:${p.id}" aria-pressed="${p.liked}" aria-label="אהבתי">${cmuI('heart')}<span class="n">${p.likes||''}</span></button><button type="button" data-cmgo="post:${p.id}" aria-label="תגובות: ${p.comments}">${cmuI('talk')}<span class="n">${p.comments||''}</span></button>${full?`<button type="button" data-cmdo="share:${p.id}" aria-label="לשתף">${cmuI('share')}</button><button type="button" data-cmdo="save:${p.id}" aria-pressed="${p.saved}" aria-label="לשמור">${cmuI('save')}</button>`:''}</div></article>`}
 const cmuCards=(L,e)=>L.map(p=>cmuCard(p)).join('')||e;
 
 // ---- moving between the views ----
