@@ -2736,7 +2736,7 @@ test('1.12 accessibility (the owner: "כן תבצע את הנגישות"): the s
       assert.ok(await pg.evaluate(()=>!!document.activeElement.closest('#tcGate')||document.activeElement===document.body),'Tab stays in the sign-in');
       await pg.fill('#tcEmail','owner@example.com'); await pg.fill('#tcPass','owner-pass-123'); await pg.click('#tcLogin button');
       await pg.waitForFunction(()=>!document.getElementById('tcGate'),null,{timeout:30000});
-      assert.equal(await pg.evaluate(()=>document.querySelectorAll('[inert],[data-gate-inert]').length),0,'nothing stays inert');
+      assert.equal(await pg.evaluate(()=>document.querySelectorAll('[inert]:not([id^="ovSl"]),[data-gate-inert]').length),0,'nothing stays inert');   // 20.12: the home's cards that are not in view are inert on purpose; they are drawn a moment after the sign-in
       assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}
   const {ctx,pg}=await open(390); try{ await pg.keyboard.press('Tab'); /* a keyboard user: the ring shows on focus */
     const r=await pg.evaluate(()=>{const c=[...document.querySelectorAll('.chip[aria-pressed="true"]')].find(x=>x.offsetParent); c.focus(); const s=getComputedStyle(c);
@@ -5196,8 +5196,12 @@ test('25.11 a security taken out of the plan has two ways out, always shown: "ל
     await out(); await pg.click('#planRows [data-pa="unskip"]'); await pg.waitForFunction(()=>!document.querySelector('#planRows tr.sec.gone'),null,{timeout:8000});
     assert.ok(await wait(()=>D().items[ix0].sym===s0&&D().items[ix0].status==='todo'),'back in its place: '+syms());
     // "למחוק לגמרי": asked once more in place, "לא" keeps it
-    await out(); await pg.focus('#planRows [data-pa="delAsk"]'); await pg.keyboard.press('Enter'); await pg.waitForSelector('#planRows .pl-sure',{timeout:5000}); await pg.waitForFunction(()=>document.activeElement&&document.activeElement.dataset.pa==='delNo',null,{timeout:5000});   // 29.11: the page moves the focus a moment after it draws the question (30ms): reading it at once failed now and then (runs 429, 455)
-    const q=await pg.evaluate(()=>({t:document.querySelector('#planRows .pl-sure').innerText.replace(/\s+/g,' '),f:document.activeElement&&document.activeElement.dataset.pa,g:document.querySelector('#planRows .pl-sure').getAttribute('role')}));
+    await out(); await pg.evaluate(()=>{window.__fo=[]; document.addEventListener('focusin',e=>window.__fo.push((e.target.dataset&&e.target.dataset.pa)||''),true)});
+    await pg.focus('#planRows [data-pa="delAsk"]'); await pg.keyboard.press('Enter'); await pg.waitForSelector('#planRows .pl-sure',{timeout:5000}); await pg.waitForFunction(()=>document.activeElement&&document.activeElement.dataset.pa==='delNo',null,{timeout:5000});   // 29.11: the page moves the focus a moment after it draws the question (30ms): reading it at once failed now and then (runs 429, 455)
+    // 27.12: the focus never stands on "כן, למחוק לגמרי", not even for a moment (the page's focus keeper put it there first, and on a busy machine it stayed)
+    assert.ok(!(await pg.evaluate(()=>window.__fo)).includes('delYes'),'the focus went through "כן": '+JSON.stringify(await pg.evaluate(()=>window.__fo)));
+    // read once the focus rests: the rows are drawn again when the saved plan comes back, and the focus is put back a moment after
+    const q=await pg.evaluate(async()=>{for(let i=0;i<40&&!(document.activeElement&&document.activeElement.dataset.pa==='delNo');i++)await new Promise(r=>setTimeout(r,25)); return {t:document.querySelector('#planRows .pl-sure').innerText.replace(/\s+/g,' '),f:document.activeElement&&document.activeElement.dataset.pa,g:document.querySelector('#planRows .pl-sure').getAttribute('role')}});
     assert.match(q.t,/מהתוכנית לגמרי\?.*האחזקה בתיק ומה שכבר נקנה לא משתנים.*לא, להשאיר.*כן, למחוק לגמרי/); assert.equal(q.f,'delNo','the focus on the way that changes nothing'); assert.equal(q.g,'group');
     await pg.keyboard.press('Enter'); await pg.waitForFunction(()=>!document.querySelector('#planRows .pl-sure')&&document.activeElement&&document.activeElement.dataset.pa==='delAsk',null,{timeout:5000});
     await pg.click('#planRows [data-pa="delAsk"]'); await pg.click('#planRows [data-pa="delYes"]'); await pg.waitForFunction(()=>!document.querySelector('#planRows tr.sec.gone'),null,{timeout:8000});
