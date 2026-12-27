@@ -4049,6 +4049,15 @@ body.home-clean[data-page="overview"] .hold.lite .hwb{display:none!important}
 body[data-page="overview"] #hHold{font-size:19px}
 /* 10.11 (the owner): the holdings' two switches as one balanced line across the width: the kinds at one edge, the currency at the other, of the same height */
 #holdSec .hsub{display:flex;align-items:center;flex-wrap:wrap;width:100%;gap:8px} #holdSec #holdSub{flex:1 1 100%}   /* 5.12: nowrap squeezed the line to one word a line beside the chips (360px) */
+/* 27.12 (the load plan, decision 1): on the home the holdings are one line with a way to התיק שלי, and the dividends one line with a way to
+   their screen; the list is still drawn underneath (one code, one set of figures), only not shown here */
+html body #holdSec.sum-on:not(#_#_)>:is(.panel,.sk-list),html body #holdSec.sum-on:not(#_#_) :is(.hsub,#holdAll){display:none!important}
+.worth .kwhyl{display:block;width:100%;margin:4px 0 2px;padding:0;border:0;background:none;color:var(--ink2);font:inherit;font-size:13.5px;line-height:1.5;text-align:start;cursor:pointer} .worth .kwhyl .kw-go{color:var(--accent);font-weight:600;white-space:nowrap} .worth .kwhyl:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+#holdSec .hsum{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+#holdSec .hs-r{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+#holdSec .hs-r:hover{border-color:var(--accent)} #holdSec .hs-r:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+#holdSec .hs-k{flex:none;min-width:72px;font-size:13px;font-weight:600;color:var(--muted)} #holdSec .hs-t{flex:1 1 auto;min-width:0;font-size:14.5px;line-height:1.45}
+#holdSec .hs-go{flex:none;font-size:20px;line-height:1;color:var(--accent)}
 #holdSec .hsub .hkind{margin:0;flex:none} #holdSec .hsub .hccy{margin-inline-start:auto}
 #holdSec .hsub .hkind .chip{min-height:38px;min-width:56px;justify-content:center;font-size:14px}
 body[data-page="overview"] #kindRow{display:none!important}
@@ -6205,6 +6214,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
             <span class="big" id="kTotal">—</span><span class="ktt" id="kTotT" aria-live="polite"></span>
             <div class="kpis kpi-pnl" id="kPnlK" role="group" aria-label="רווח מול עלות" hidden></div>
             <div class="dayline"><span class="v" id="kDay">—</span><span class="d" id="kDayD"></span><span class="dpill" id="kDayPill"></span><span class="dw" id="kDayW"></span><i class="dl-br" aria-hidden="true"></i><span class="dm" id="kDayM" hidden></span><button type="button" class="whybtn" id="kWhy" data-ana="why" hidden>למה?</button></div>
+            <button type="button" class="kwhyl" id="kWhyL" data-tab="state" hidden></button>
             <div class="kpis" id="kKpis" role="group" aria-label="השינוי בתיק" hidden></div>
             <div class="ktoday" id="kToday" aria-live="polite" hidden></div>
             <div class="pnlline" id="kPnlL" hidden></div><div class="pnlline pnlsub" id="kFxL" hidden></div><div class="pnlline pnlsub" id="kBenchL" hidden></div>
@@ -6225,7 +6235,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
       <!-- 7.12 (the owner: "קשה להבין בתור משתמש שאפשר לעשות את זה", then "אפשרות 1: חץ בצד הכרטיס"): an arrow on each side of
            the cards, half outside them, to the card before and the next; none past the ends. 18.12 (the owner: "שהחץ יהיה באמצע של הדף
            של שווי התיק ואז תהיה הבנה שיש מעבר"): at the middle of the card's side, out of the greeting's band -->
-      <button type="button" class="ovsw-a ovsw-p" id="ovSwP" aria-label="לכרטיס הקודם" hidden><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></span></button><button type="button" class="ovsw-a ovsw-n" id="ovSwN" aria-label="לכרטיס הבא"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></span></button>
+      <!-- 27.12 (the load plan): the floating arrows to the next card are gone; the home is one card -->
       </div>
       <div class="ktiles" id="kindRow" role="group" aria-label="מניות, קרנות ומזומן"></div>
     </div>
@@ -9005,7 +9015,11 @@ document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest||!t.cl
 // on a slice or a name marks it and writes it in the middle, a second press (or a tap anywhere off the ring and the names) lets it go; under the
 // names the split by the person's own groups, as "פיזור לפי הקבוצות שלך". A tap elsewhere on the card opens the screen
 var OVPIE_SEL=null, OVPIE_M=null;
-function ovSlides(m){const a=$('ovSlMix'), b=$('ovSlSt'); if(!a||!b)return; OVPIE_M=m;
+// 27.12 (the load plan, Ori and the owner: "ארבעת כרטיסי הבית הם בעצם מסכי התיק. הבית מפסיק לשכפל אותם ומקשר אליהם"): the home is
+// the value's card alone; פיזור, מה קורה בתיק and התיק שלי are the drawings over it, each opening its own screen. The cards' code
+// stays for the day the owner wants them back (OV_ONE=false)
+const OV_ONE=true;
+function ovSlides(m){const a=$('ovSlMix'), b=$('ovSlSt'); if(!a||!b)return; OVPIE_M=m; if(OV_ONE){a.hidden=b.hidden=true; return}
   const I=hpieItems(m); a.hidden=!I;
   if(I){if(OVPIE_SEL&&!I.items.some(x=>x.key===OVPIE_SEL))OVPIE_SEL=null;
     const top=I.items.slice(0,6), more=I.items.length-top.length, f=document.activeElement, fk=f&&a.contains(f)&&f.dataset?f.dataset.hpie:null;
@@ -9038,7 +9052,7 @@ document.addEventListener('click',ev=>{const a=$('ovSlMix'), t=ev.target; if(!a|
   OVPIE_SEL=sl&&OVPIE_SEL!==sl.dataset.hpie?sl.dataset.hpie:null;
   setTimeout(()=>{try{ovSlides(OVPIE_M)}catch(x){console.error(x)}},0)},true);
 var OVHEAT='';
-function ovSlPf(m){const c=$('ovSlPf'); if(!c)return; const L=((m&&m.pos)||[]).filter(p=>p&&p.sym&&p.val>0.5), tot=L.reduce((t,p)=>t+p.val,0); c.hidden=!L.length||!(tot>0); if(c.hidden)return;
+function ovSlPf(m){const c=$('ovSlPf'); if(!c)return; if(OV_ONE){c.hidden=true; return} const L=((m&&m.pos)||[]).filter(p=>p&&p.sym&&p.val>0.5), tot=L.reduce((t,p)=>t+p.val,0); c.hidden=!L.length||!(tot>0); if(c.hidden)return;
   const n=L.length; c.setAttribute('aria-label',`התיק שלי: ${n===1?'נייר אחד':n+' ניירות'}. לפתוח את התיק שלי`);
   if(!$('ovHeat')){c.innerHTML=`<span class="os-h"><b>התיק שלי</b><span>${n} ${n===1?'נייר':'ניירות'} · הצבע: מול מחיר הקנייה, במטבע של הנייר</span></span><span class="heat-m os-heat" id="ovHeat" aria-hidden="true"></span><span class="os-go">לתיק שלי ‹</span>`; OVHEAT=''}
   else c.querySelector('.os-h span').textContent=`${n} ${n===1?'נייר':'ניירות'} · הצבע: מול מחיר הקנייה, במטבע של הנייר · מחירים: ${pxLbl()}`;
@@ -9054,7 +9068,7 @@ function ovSlPf(m){const c=$('ovSlPf'); if(!c)return; const L=((m&&m.pos)||[]).f
   // the card in view: its pill and its drawing in the band marked (18.12: the pills are hidden; a hidden line says its name), the arrows to the next and the one before named by their card (none past the ends);
   // an arrow that goes away hands the keyboard's focus to the other
   const mark=i=>{const s=$('ovSw'); if(!s)return; const K=kids(s), t=K[i]?tabOf(K[i]):'overview', f=document.activeElement, n=$('ovSwN'), p=$('ovSwP'), nm=c=>{const b=c&&pill(tabOf(c)); return b?b.textContent.trim():''};
-    for(const b of document.querySelectorAll('#ovBan [data-tab]'))b.hidden=!K.some(c=>tabOf(c)===b.dataset.tab);
+    for(const b of document.querySelectorAll('#ovBan [data-tab]'))b.hidden=OV_ONE?false:!K.some(c=>tabOf(c)===b.dataset.tab);   // 27.12: every drawing stays, a way to its screen
     for(const b of document.querySelectorAll('#ovTabs>[data-tab]:not(.ov-add),#ovBan [data-tab]')){const h=b.dataset.tab===t; b.classList.toggle('ov-here',h); if(h)b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current')}
     if(n){n.hidden=i>=K.length-1; n.setAttribute('aria-label','לכרטיס הבא'+(n.hidden?'':': '+nm(K[i+1])))}
     if(p){p.hidden=i<=0; p.setAttribute('aria-label','לכרטיס הקודם'+(p.hidden?'':': '+nm(K[i-1])))}
@@ -9068,7 +9082,8 @@ function ovSlPf(m){const c=$('ovSlPf'); if(!c)return; const L=((m&&m.pos)||[]).f
   window.__ovSw=()=>{const s=$('ovSw'); if(s&&on()){mark(at(s)); slide(s)} else if(s)for(const c of kids(s))c.inert=false};
   document.addEventListener('click',ev=>{const s=$('ovSw'); if(!s||!on()||!ev.target.closest)return;
     const a=ev.target.closest('#ovSwN,#ovSwP'); if(a){go(s,at(s)+(a.id==='ovSwN'?1:-1)); return}
-    const b=ev.target.closest('#ovBan [data-tab]'); if(!b)return; ev.preventDefault(); ev.stopPropagation(); const i=kids(s).findIndex(x=>tabOf(x)===b.dataset.tab); if(i>=0)go(s,i)},true);
+    const b=ev.target.closest('#ovBan [data-tab]'); if(!b)return; const i=kids(s).findIndex(x=>tabOf(x)===b.dataset.tab); if(i<0)return;   // 27.12: a drawing with no card on the home opens its screen (the page's own data-tab)
+    ev.preventDefault(); ev.stopPropagation(); go(s,i)},true);
   document.addEventListener('scroll',ev=>{const s=ev.target; if(!s||s.id!=='ovSw'||!on())return; slide(s); if(Date.now()>=lock)mark(at(s))},true)})();
 function renderMixHome(m){
   try{hpieFill(m)}catch(e){console.error(e)}
@@ -9211,6 +9226,11 @@ function render0(){
   try{renderHealth(m)}catch(e){jsErr(e)}
   try{renderIdx()}catch(e){jsErr(e)}
   {const w=$('kWhy'); if(w)w.hidden=!(!mH.fund&&!mH.stock&&m.hasDay&&m.dayPct!=null&&Math.abs(m.dayPct)>=WHY_FLAT)}
+  // 27.12 (the load plan: "נשאר במבט ראשון: ... משפט אחד מה השתנה ולמה"): one line from the day's own figures, who moved the
+  // portfolio; a press opens מה קורה בתיק, where the whole day is. Facts of the prices, no reading of them
+  {const L=$('kWhyL'); if(L){let W=null; try{if(!mH.fund&&!mH.stock&&m.hasDay&&m.dayPct!=null)W=whyMove(m,Q,P,S.rules||{})}catch(e){}
+    const T=W&&W.dir!=='flat'?W.top.slice(0,2):[], sy=x=>`<bdi>${esc(lab(x.sym))}</bdi> <span class="n">${esc(spct(x.pct,1))}</span>`;
+    L.hidden=!W; if(W)setH(L,W.dir==='flat'?'היום כמעט בלי שינוי בתיק. <span class="kw-go">מה קורה בתיק ‹</span>':T.length?`${W.dir==='up'?'עלה':'ירד'} בעיקר בגלל ${T.map(sy).join(' ו-')}${W.top.length>2?` ועוד ${W.top.length-2}`:''}. <span class="kw-go">מה קורה בתיק ‹</span>`:'<span class="kw-go">מה קורה בתיק ‹</span>')}}
   const de=$('kDay'); de.innerHTML=mH.hasDay?ar0(mH.dayIls>=0?1:-1)+(HC==='usd'?dlr(Math.abs(mH.dayIls-(mH.dayFx||0))/fxV):ils(Math.abs(mH.dayIls))):'—'; de.className='v '+(mH.hasDay?(mH.dayIls>=0?'up':'down'):''); $('kDayD').textContent=mH.hasDay?`${spct(mH.dayPct,2)} ${dayShortW()}`+(HC==='usd'?' · '+sgn(mH.dayIls):HC==='both'?' · '+sgnDlr(mH.dayIls/fxV):''):''; $('hero').dataset.d=mH.hasDay?(mH.dayIls>=0?'up':'down'):''; try{dayMkt(mH)}catch(e){jsErr(e)}
   try{const pl=$('kDayPill'), dw=$('kDayW'); if(pl){pl.textContent=mH.hasDay?`${de.textContent} · ${spct(mH.dayPct,2)}`:''; pl.className='dpill '+(mH.hasDay?(mH.dayIls>=0?'up':'down'):'')} if(dw)dw.textContent=mH.hasDay?dayShortW():''}catch(e){jsErr(e)}
   const pe=$('kPnl'), uP=DU&&DU.cost>0?{d:DU.val-DU.cost,pct:(DU.val-DU.cost)/DU.cost*100,ap:DU.est?'≈':''}:null;
@@ -10718,15 +10738,29 @@ function soonEvents(now){
   for(let k=0;k<=14;k++){const d=isoAdd(today,k), wd=wdOf(d); if(wd===0||wd===6)continue; const M=mktDay(d);
     for(const [mk,nm] of [['il','ת״א'],['us','ארה״ב']]){const x=M[mk]; if(x&&x.st==='closed'&&x.why)put(d,{k:'mkt',t:`${nm}: אין מסחר`,x:x.why}); else if(x&&x.st==='short')put(d,{k:'mkt',t:`${nm}: יום מקוצר`,x:x.why||''})}}
   return Object.keys(D).sort().map(d=>({d,E:D[d]}))}
-function renderSoon(m){
+// 27.12 (the load plan, decision 1: "שורת סיכום אחת עם קישור"): the home no longer repeats the portfolio's list or the dividends'
+// screen. In their place one line each, with real content: how many holdings and the largest, and the year's dividends with the
+// next payment; a press opens the full screen. The list is still drawn (hidden on the home), so its code and its figures stay one
+function homeSum(m){const sec=$('holdSec'); if(!sec)return; let el=$('holdSum');
+  if(!el){el=document.createElement('div'); el.className='hsum'; el.id='holdSum'; const r=sec.querySelector('.row'); r?r.after(el):sec.prepend(el)}
+  sec.classList.add('sum-on');
+  const L=((m&&m.pos)||[]).filter(p=>p&&p.sym&&p.val>0.5).sort((a,b)=>b.val-a.val), tot=L.reduce((t,p)=>t+p.val,0), go='<span class="hs-go" aria-hidden="true">‹</span>';
+  if(!L.length){setH(el,`<button type="button" class="hs-r" data-tab="mine"><span class="hs-t"><b>עדיין אין ניירות בתיק.</b> להוספת נייר ראשון</span>${go}</button>`); return}
+  const big=L[0], w=big.w!=null?big.w:tot>0?big.val/tot*100:0;   // the weight the list shows (of the whole, cash included)
+  let dv=0; try{if(RS&&RS.companies)dv=L.reduce((t,p)=>{const y=(RS.companies[p.sym]||{}).dy; return t+(y>0?p.val*y/100:0)},0)}catch(e){}
+  let nx=null; try{for(const x of soonEvents(new Date())){const e=x.E.find(e=>e.k==='pay'||e.k==='ex'); if(e){nx={d:x.d,e}; break}}}catch(e){}
+  const today=ilDay(), day=d=>d===today?'היום':d===isoAdd(today,1)?'מחר':`ב-${dmy(d)}`;
+  const r1=`<button type="button" class="hs-r" data-tab="mine"><span class="hs-k">ההחזקות</span><span class="hs-t"><b>${L.length===1?'נייר אחד':L.length+' ניירות'}</b> · הגדול: <bdi>${esc(lab(big.sym))}</bdi> <span class="n">${pct(w)}</span></span>${go}</button>`;
+  const r2=dv>0||nx?`<button type="button" class="hs-r" data-godiv="1"><span class="hs-k">דיבידנדים</span><span class="hs-t">${dv>0?`כ-<b class="n">${ils(dv)}</b> בשנה, לפני מס`:''}${nx?`${dv>0?' · ':''}${esc(nx.e.t)} <bdi>${esc(lab(nx.e.sym||''))}</bdi> ${day(nx.d)}`:''}</span>${go}</button>`:'';
+  setH(el,r1+r2)}
+function renderSoon(m){try{homeSum(m)}catch(e){console.error(e)}
   const sec=$('soonSec'), box=$('soonList'); if(!sec||!box)return; let L=[]; try{L=soonEvents(new Date())}catch(e){}
-  let dv=null; try{if(RS&&RS.companies&&m&&m.pos){const g=m.pos.reduce((t,p)=>{const y=(RS.companies[p.sym]||{}).dy; return t+(y>0?p.val*y/100:0)},0); if(g>0)dv=g}}catch(e){}
   if(!L.length){sec.hidden=true;return} sec.hidden=false;   // 4.11: nothing coming: no card (the dividends' year is in the plan)
   const today=ilDay(), IC={rep:'rep',ex:'div',pay:'div',dep:'dep',mkt:'mkt'};
   const day=d=>d===today?'היום':d===isoAdd(today,1)?'מחר':`${HDAY[wdOf(d)]} ${dmy(d).split('.').slice(0,2).join('.')}`;
   setH(box,L.length?L.map(x=>`<div class="soon-d${x.d===today?' now':''}"><b class="soon-day">${day(x.d)}</b><ul>${x.E.map(e=>`<li class="sk-${IC[e.k]}">${e.sym?`<button type="button" class="soon-e" data-gosec="${esc(e.sym)}">`:'<span class="soon-e">'}<i aria-hidden="true"></i><span>${esc(e.t)}${e.sym?` <b class="sym">${esc(lab(e.sym))}</b>`:''}${e.est?' <small>(משוער)</small>':''}${e.x?` <small>${esc(e.x)}</small>`:''}</span>${e.sym?'</button>':'</span>'}</li>`).join('')}</ul></div>`).join('')
     :'<p class="soon-none">אין דוחות, דיבידנדים או חגים בשבועיים הקרובים בניירות שלך.</p>');
-  const el=$('soonDiv'); if(el){el.hidden=!dv; if(dv)el.innerHTML=`<span class="sd-ic" aria-hidden="true"></span>התיק מייצר כ-<b class="n">${ils(dv)}</b> בשנה מדיבידנדים, לפני מס (כ-<span class="n">${ils(dv/12)}</span> בחודש) <button type="button" class="hold-all" data-godiv="1">לפירוט ‹</button>`}
+  {const el=$('soonDiv'); if(el)el.hidden=true}   // 27.12 (the load plan): the year's dividends are in the home's summary line (homeSum), not twice
 }
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-godiv]'); if(!b)return; showTab('forecast',true); try{setNav(false)}catch(e){}
   setTimeout(()=>{const s=document.querySelector('section[aria-labelledby="hDiv"]'); if(s){if(s.closest('[data-adv]')&&VIEW==='calm'){try{setView('full')}catch(e){}} try{s.scrollIntoView({block:'start'})}catch(e){}}},80)});
@@ -10852,9 +10886,8 @@ function renderBento(m,A){
   // the coming two weeks: the first two events, how many more, and the dividends the portfolio pays in a year
   let S=[]; try{S=soonEvents(new Date())}catch(e){} const today=ilDay(), dayW=d=>d===today?'היום':d===isoAdd(today,1)?'מחר':`${HDAY[wdOf(d)]} ${dmy(d).split('.').slice(0,2).join('.')}`;
   const ev=[]; for(const x of S)for(const e of x.E)if(ev.length<2)ev.push({d:x.d,e}); const nE=S.reduce((t,x)=>t+x.E.length,0);
-  let dv=null; try{if(RS&&RS.companies){const g=m.pos.reduce((t,p)=>{const y=(RS.companies[p.sym]||{}).dy; return t+(y>0?p.val*y/100:0)},0); if(g>0)dv=g}}catch(e){}
   $('bSoon').hidden=!ev.length;   // 7.12: nothing coming, no tile (the dividends' year is in the plan, as on the wide screen)
-  setH($('bSoon'),`<span class="bt-k">בשבועיים הקרובים</span>${ev.length?ev.map(({d,e})=>`<span class="bs-e"><b>${esc(dayW(d))}</b><span>${esc(e.t)}${e.sym?' <bdi>'+esc(lab(e.sym))+'</bdi>':''}</span></span>`).join(''):'<span class="bs-e"><span>אין דוחות, דיבידנדים או חגים בניירות שלך</span></span>'}${nE>2?`<span class="bs-m">ועוד ${nE-2}</span>`:''}${dv?`<span class="bs-dv">כ-<b class="n">${ils(dv)}</b> בשנה מדיבידנדים</span>`:''}`);
+  setH($('bSoon'),`<span class="bt-k">בשבועיים הקרובים</span>${ev.length?ev.map(({d,e})=>`<span class="bs-e"><b>${esc(dayW(d))}</b><span>${esc(e.t)}${e.sym?' <bdi>'+esc(lab(e.sym))+'</bdi>':''}</span></span>`).join(''):'<span class="bs-e"><span>אין דוחות, דיבידנדים או חגים בניירות שלך</span></span>'}${nE>2?`<span class="bs-m">ועוד ${nE-2}</span>`:''}`);
   try{bToday()}catch(e){console.error(e)}
   // the one thing to check: the first finding by the person's rules (the same as the control's count), or that there is none
   const N=ruleOpen(A), ck=$('bChk');
