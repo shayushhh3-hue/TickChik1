@@ -27,7 +27,8 @@ export function opsSchema(store){
       opened_at text not null, closed_at text, status text not null default 'open', note text, owner text, resolution text, auto integer not null default 1, updated_at text not null);
     create index if not exists inc_open on incidents(status, key);`);
   // 23.12: an agent's ticket (server/agents.js) is an incident with its source and a link to the figure it came from
-  for(const c of ['src','link'])if(!store.db.prepare("select 1 from pragma_table_info('incidents') where name=?").get(c))store.db.exec(`alter table incidents add column ${c} text`)}
+  // 24.12: and with the time it was last checked against its source, whether that check could be made, and why not
+  for(const [c,t] of [['src','text'],['link','text'],['checked_at','text'],['verified','integer'],['vnote','text']])if(!store.db.prepare("select 1 from pragma_table_info('incidents') where name=?").get(c))store.db.exec(`alter table incidents add column ${c} ${t}`)}
 
 // ---- every API request: how long it took and whether the server failed it (5xx), per area (the path's first part) ----
 export function reqMeter(app){
