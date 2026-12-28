@@ -219,7 +219,7 @@ const TOPICS=[
     return {say:W.length?`${W.length===1?'דבר אחד מחכה לאישור':`מחכים לאישור ${W.length} דברים`}: ${W.slice(0,4).map(w=>w.what).join('; ')}${W.length>4?` ועוד ${W.length-4}`:''}. שום דבר מזה לא בוצע: הכול מחכה לאישור של אורי או של שי.`:'שום דבר לא מחכה לאישור כרגע.',
       data:W.slice(0,8).map(w=>row(w.what,`${w.from}, מאז ${dm(w.since)}`,F.generatedAt))}}},
   {k:'mail',src:['תקינות המערכת','health'],re:/מייל/,run:F=>{const h=k=>(F.health||[]).find(x=>x.key===k), m=h('mail'), p=h('mailp'), c=F.ops&&F.ops.round&&F.ops.round.checks.find(x=>x.k==='mail'); if(!m)return {say:'אין נתון על שליחת המיילים: בדיקת התקינות לא נקראה.',miss:true};
-    const S={ok:'המיילים נשלחים',warn:'שליחה של מייל נכשלה',bad:'המיילים לא נשלחים',off:'שליחת המיילים כבויה'}, at=F.generatedAt;
+    const S={ok:m.note==='נשלח'?'המיילים נשלחים':'שליחת המיילים מוגדרת',warn:'שליחה של מייל נכשלה',bad:'המיילים לא נשלחים',off:'שליחת המיילים כבויה'}, at=F.generatedAt;
     return {say:`${S[m.state]||m.state}${m.note&&m.note!=='נשלח'?` (${nd(m.note)})`:''}.${p&&p.state!=='ok'&&p.state!=='off'?` ${p.source}: ${nd(p.note)}.`:''}${c?` בביקורת היומית: ${nd(c.note)}.`:''}`,
       data:[row(m.source,ST_HE[m.state]||m.state,at),...(p?[row(p.source,ST_HE[p.state]||p.state,at)]:[]),...(c?[row('הביקורת היומית: '+c.name,ST_HE[c.state]||c.state,c.at,!c.verified,['מנצח','today'])]:[])]}}},
   {k:'model',src:['מערכת החדשות','news'],re:/מודל|ציון|דיוק/,run:F=>{const M=F.newsModel; if(!M)return {say:'אין נתון על מודל החדשות: אין מסמך ציון.',miss:true};
