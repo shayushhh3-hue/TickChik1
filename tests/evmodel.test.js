@@ -165,6 +165,9 @@ test('7.12 the history of events: filings and the Fed into cases, the book by si
   assert.equal(B.pats.cyber.n20,7); assert.ok(B.pats.cyber.car20<-3,'the month adds to the day'); assert.equal(B.pats.board_change.he,'שינוי בהנהלה או בדירקטוריון');
   assert.equal(B.pats.board_change.dir,undefined,'either side'); assert.equal(B.pats.board_change.car20,undefined,'no month measured'); assert.equal(B.pats.rate_cut.n,11); assert.equal(B.past,4+2+5+5+21);
   assert.equal(s.getDoc(SCORE_DOC).data.h[5].n,3,'the record is kept, the patterns are added to it'); assert.ok(s.getDoc(SCORE_DOC).data.pats.rate_hike);
+  // 28.12 a night with no company to ask still builds the book (and so trains the model) once its training is a day old
+  {const st3=await evhistTask(s,{fetch:f,now:new Date(now.getTime()+864e5),syms:['AAA','ZZZ'],pause:0});
+    assert.equal(st3.companies,0); assert.equal(st3.fed,undefined); assert.ok(st3.pats>0,'the book is built on a night with nothing new')}
   // asked too often: the run stops and keeps nothing for the company, so it is asked again next time
   const s2=new Store(':memory:'); s2.setDoc('research/secmap',{map:{AAA:1},updatedAt:now.toISOString()});
   const st2=await evhistTask(s2,{fetch:async u=>u.includes('/chart/AAA')?{ok:false,status:429}:u.includes('efts')?J({hits:{hits:[]}}):f(u),now,syms:['AAA'],pause:0});
