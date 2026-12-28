@@ -11,5 +11,8 @@ COPY . .
 RUN node tools/build.js
 # The unit tests gate the deploy: a red test fails the build, so the live site keeps the previous version (the court of 1.12).
 RUN env -u NODE_ENV npm test
+# 28.12: the headless browser runs as the image's user "node", not as root, with none of the server's keys (server/headless.js).
+# Chromium's own sandbox cannot start on Railway. Set after the tests, which run here as they do everywhere else.
+ENV HL_UID=1000
 EXPOSE 3000
 CMD ["node","--disable-warning=ExperimentalWarning","server/index.js"]

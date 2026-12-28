@@ -807,6 +807,8 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===path.resolve(process.argv[1
   const dbFile=env.DB_FILE||path.join(DATA_DIR,'tikchik.sqlite');
   if(!fs.existsSync(DATA_DIR)){log(`DATA_DIR ${DATA_DIR} does not exist: creating it. On Railway, add a Volume mounted at ${DATA_DIR} or the data is lost on every deploy.`)}
   const store=new Store(dbFile); bootstrap(store);
+  // 28.12 (the security pass): the headless browser runs as another user (server/headless.js), so the data folder is the server's alone
+  if(process.getuid&&process.getuid()===0)try{fs.chmodSync(DATA_DIR,0o700)}catch(e){log('data folder: could not close it to other users: '+e.message)}
   const siteDir=path.join(ROOT,'site'); try{buildSite(ROOT)}catch(e){log('build failed:',e.message)}
   const app=createApp({store,siteDir}); app.locals.squeezeSite();
   if(!PERSIST)log('WARNING: no Railway Volume is attached to this service: the data is lost at every deploy');
@@ -829,6 +831,8 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===path.resolve(process.argv[1
   if(env.JOBS!=='0')app.locals.jobs=startJobs(store,{log,dataDir:DATA_DIR,onRun:e=>runLog(store,e)});
   // 8.11: live US prices from Finnhub's trade stream during the New York session (server/rt.js)
   if(env.JOBS!=='0'&&env.RT!=='0')try{app.locals.rt=startRt(store,{log})}catch(e){log('rt: '+e.message)}
+  // 28.12: one line on how the headless browser runs, 20 seconds after a start: its version, and that it is not the server's user
+  if(env.JOBS!=='0'&&env.HL_UID){const t=setTimeout(()=>import('./headless.js').then(m=>m.hlWho()).then(w=>log('headless: '+w),e=>log('headless: the browser did not start: '+(e&&e.message||e))),20e3); t.unref()}
   // 8.11: the smoke test once per build, 45 seconds after the start (server/control.js)
   if(env.JOBS!=='0')try{smokeOnStart(store,{port:PORT,version:app.locals.verOf?app.locals.verOf():'',log})}catch(e){log('smoke: '+e.message)}
   // 23.12: the QA agent's acceptance round once per build, after the smoke test (server/agents.js)

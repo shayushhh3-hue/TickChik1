@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {spawn} from 'node:child_process';
 import {chromium} from 'playwright';
 
 const HERE=path.dirname(fileURLToPath(import.meta.url));
@@ -33,8 +34,29 @@ const HL_MAX=2, HL_IDLE=60*1000; let BR=null, busy=0, idle=null; const LINE=[];
 // On Railway the folder does not exist, and playwright launches the Chromium its own version installed (the Dockerfile).
 export const cloudExe=(d='/opt/pw-browsers')=>{let ns=[]; try{ns=fs.readdirSync(d)}catch(e){}
   return [d+'/chromium',...ns.filter(n=>/^chromium-\d+$/.test(n)).sort((a,b)=>b.slice(9)-a.slice(9)).flatMap(n=>['chrome-linux64','chrome-linux'].map(s=>`${d}/${n}/${s}/chrome`))].find(p=>fs.existsSync(p))};
-const browser=()=>BR||(BR=(async()=>{const exe=cloudExe();
-  const b=await chromium.launch({...(exe?{executablePath:exe}:process.env.PW_CHANNEL?{channel:process.env.PW_CHANNEL}:{}),args:['--disable-dev-shm-usage','--no-sandbox']}); b.on('disconnected',()=>{BR=null}); return b})().catch(e=>{BR=null; throw e}));
+// 28.12 (the security pass, step 2; the owner: "כן, לבנות"): on Railway Chromium's sandbox cannot start (measured in the live
+// container: no CAP_SYS_ADMIN, user namespaces off), so the browser at least is not root. With HL_UID set (the Dockerfile:
+// 1000, the image's user "node") a small process of that user launches it (headless-child.js), with none of the server's keys
+// in its environment, and the server connects to it; the server stays root and keeps the data folder, closed to others
+// (index.js). If that fails the browser is launched as before, and the log says so. Without HL_UID nothing changes.
+const HL_UID=+process.env.HL_UID||0, ARGS=['--disable-dev-shm-usage','--no-sandbox']; let WHO='';
+const viaChild=()=>new Promise((ok,no)=>{
+  const root=!!(process.getuid&&process.getuid()===0), E=process.env;
+  const ch=spawn(process.execPath,[path.join(HERE,'headless-child.js'),PAGE,...ARGS],{stdio:['pipe','pipe','inherit'],
+    ...(root?{uid:HL_UID,gid:HL_UID,env:{PATH:E.PATH,PLAYWRIGHT_BROWSERS_PATH:E.PLAYWRIGHT_BROWSERS_PATH||'',TZ:E.TZ||'',HOME:'/tmp'}}:{})});
+  const stop=()=>{try{ch.stdin.end()}catch(e){} setTimeout(()=>{try{if(ch.exitCode===null&&ch.signalCode===null)ch.kill('SIGKILL')}catch(e){}},5000).unref()};
+  let out='', seen=false; const t=setTimeout(()=>{stop(); no(new Error('its process did not answer in 30 seconds'))},30e3);
+  ch.on('error',e=>{clearTimeout(t); no(e)}); ch.on('exit',c=>{clearTimeout(t); no(new Error('its process ended with code '+c))}); ch.stdin.on('error',()=>{});
+  ch.stdout.on('data',d=>{out+=d; const i=out.indexOf('\n'); if(seen||i<0)return; seen=true; clearTimeout(t); const [ws,uid]=out.slice(0,i).trim().split(' ');
+    chromium.connect(ws,{timeout:15e3}).then(b=>{b.on('disconnected',stop); ok({b,uid})},e=>{stop(); no(e)})});
+});
+const browser=()=>BR||(BR=(async()=>{let b=null;
+  if(HL_UID)try{const r=await viaChild(); b=r.b; WHO='as uid '+r.uid+', apart from the server'}
+    catch(e){WHO='as the server\'s own user: it could not start as uid '+HL_UID+' ('+String(e&&e.message||e).replace(/\s+/g,' ').slice(0,200)+')'; console.log(new Date().toISOString().slice(11,19),'headless: the browser runs '+WHO)}
+  if(!b){const exe=cloudExe(); b=await chromium.launch({...(exe?{executablePath:exe}:process.env.PW_CHANNEL?{channel:process.env.PW_CHANNEL}:{}),args:ARGS}); if(!HL_UID)WHO='as the server\'s own user'}
+  b.on('disconnected',()=>{BR=null}); return b})().catch(e=>{BR=null; throw e}));
+// one line for the log after a start (index.js): the browser's version and whose process it is
+export async function hlWho(){await take(); try{const b=await browser(); return 'Chromium '+b.version()+' '+WHO}finally{give()}}
 const take=()=>new Promise(r=>{clearTimeout(idle); if(busy<HL_MAX){busy++; r()} else LINE.push(r)});
 const give=()=>{const n=LINE.shift(); if(n)return n(); busy--; if(!busy)idle=setTimeout(()=>{const p=BR; BR=null; if(p)p.then(b=>b.close()).catch(()=>{})},HL_IDLE)};
 export const hlState=()=>({open:!!BR,busy,waiting:LINE.length});
