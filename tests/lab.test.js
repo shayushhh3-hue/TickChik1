@@ -132,7 +132,7 @@ test('24.12 the report: when an inquiry ends its report waits in "מחכים ל�
   const NAME='דוח ״'+Q.q+'״'; assert.equal(reportName({q:Q.q}),NAME);
   let A=approvalsView(s,a); assert.equal(A.can,true); assert.equal(approvalsView(s,f).can,false);
   assert.equal(A.wait.length,1); const w=A.wait[0]; assert.equal(w.what,NAME); assert.equal(w.kind,'lab.report'); assert.equal(w.report.inq,id); assert.ok(w.report.memo.hypothesis,'the one-page memo is read in the tab');
-  assert.equal(A.approved.length,0); assert.deepEqual(A.tabs,{wait:1,approved:0}); assert.equal(log(s,'report').length,1); assert.match(log(s,'report')[0].detail.result,/מחכה ב"מחכים לאישור"/);
+  assert.equal(A.approved.length,0); assert.deepEqual(A.tabs,{wait:1,approved:2},'27.12: the two requests a manager already approved (the run, the extra round) stand in "אושרו" too'); assert.equal(log(s,'report').length,1); assert.match(log(s,'report')[0].detail.result,/מחכה ב"מחכים לאישור"/);
   assert.equal(labBuild(s,a,id).dup,true,'never twice'); labView(s,o); labInquiry(s,id); assert.equal(approvalsView(s,a).wait.length,1); assert.equal(labInquiry(s,id).asks[0].what,NAME);
   // the way around the approvals is shut, and logged
   assert.throws(()=>labClose(s,o,id,{outcome:'approved',why:'נראה לי טוב'}),/needs_approval/); assert.equal(log(s,'build-blocked').length,1); assert.equal(labInquiry(s,id).inq.status,'wait');

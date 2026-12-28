@@ -21,8 +21,7 @@
 //                  sum set in so many words still stops a call that could pass it. What was really paid is kept as before
 //   who approves   a manager (the owner, or an admin with the system permission): Ori approves as a manager
 import {audit, auditList, coOwner} from './admin/core.js';
-import {alert as mcAlert} from './admin/runs.js';
-import {EXTRA, EXEC, LEVEL_HE, ready as agentsReady, agentAsk, agentLog, agentOf, agentOn, agentSwitch, askBody, gate, manager, tickets} from './agents.js';
+import {EXTRA, EXEC, RULES, ruleOf, tell, LEVEL_HE, ready as agentsReady, agentAsk, agentLog, agentOf, agentOn, agentSwitch, askBody, gate, manager, tickets} from './agents.js';
 import {aiMeter} from './admin/counter.js';
 import {aiPrices} from './admin/metrics.js';
 import {aiThinks, aiEffort} from './newsx.js';
@@ -242,8 +241,15 @@ const lastReportAsk=(store,id)=>store.db.prepare("select * from agent_asks where
 function reportAsk(store,I){const last=lastReportAsk(store,I.id); if(last&&last.status!=='failed'&&last.status!=='lapsed')return {id:last.id,dup:true};
   const id=Number(store.db.prepare("insert into agent_asks(at,agent,kind,what,why,src,payload) values(?,'lab','lab.report',?,?,?,?)").run(new Date().toISOString(),reportName(I).slice(0,300),'החקירה הסתיימה. הדוח מחכה לקריאה ולהחלטה של אורי או שי',src(I.id),JSON.stringify({inq:I.id})).lastInsertRowid);
   note(store,null,'report',{inq:I.id,result:`${reportName(I)}: יצא מהמעבדה ומחכה ב"מחכים לאישור"`,ask:id});
-  try{mcAlert(store,{title:'דוח של מעבדת המחקר מחכה לאישור',body:reportName(I),tag:'mc-lab-'+I.id,url:'/admin#wait'})}catch(e){}
+  try{tell(store,'lab.report',{title:'דוח של מעבדת המחקר מחכה לאישור',body:reportName(I),tag:'mc-lab-'+I.id,url:'/admin#wait'})}catch(e){}
   return {id}}
+
+// 27.12: the lab's kinds on the conductor's map of rules (server/agents.js). A run spends money, so it is the one that alerts a phone
+Object.assign(RULES,{
+  'lab.run':{he:'ריצה של חקירה במעבדה',hard:true,risk:'קריאות למודל עולות כסף. מה ששולם לא חוזר',ok:'החקירה מתחילה לרוץ, והעלות בפועל נרשמת',no:'החקירה לא רצה'},
+  'lab.extend':{he:'עוד סבבים לחקירה',hard:false,risk:'כל סבב נוסף הוא עוד קריאות למודל בתשלום',ok:'מספר הסבבים של החקירה גדל',no:'מספר הסבבים נשאר כמו שהוא'},
+  'lab.report':{he:'דוח של מעבדת המחקר',hard:false,risk:'אין: אישור של דוח אינו פקודה ולא משנה דבר באתר',ok:'הדוח עובר ל"אושרו" באותו שם, עם שם המאשר והשעה',no:'הדוח לא עובר ל"אושרו", והדחייה נרשמת עם הסיבה'}});
+RULES['lab.build']=RULES['lab.report'];
 
 // ---- the job: every inquiry that is in a round goes as far as it can ----
 let BUSY=false;
@@ -270,7 +276,7 @@ export function labOpen(store,user,b={}){ready(store); const C=cfg(store), q=S(b
 export function labGo(store,user,id){ready(store); const I=inq(store,id); if(!I)throw new Error('not_found'); if(I.status==='closed'||I.status==='wait')throw new Error('bad_status');
   const why=`${ROLES.length} חוקרים, עד ${I.max_rounds} סבבים, סינתזה ומזכר החלטה · קריאות למודל בתשלום: ${I.budget>0?'התקרה לחקירה '+usd(I.budget):'לא נקבעה תקרה לחקירה, העלות בפועל נרשמת'}, נרשמו עד עכשיו ${usd(spent(store,I.id))} · ביקש ${user.email}`;
   const q=agentAsk(store,'lab',{kind:'lab.run',what:`${I.status==='open'?'להתחיל את':'להמשיך את'} חקירה #${I.id}: ${S(I.q,160)}`,why,src:src(I.id),payload:{inq:I.id}});
-  if(!q.dup)mcAlert(store,{title:`מעבדת המחקר מבקשת לרוץ: חקירה #${I.id}`,body:why,tag:'mc-lab-'+I.id,url:'/admin#lab/'+I.id});
+  if(!q.dup)tell(store,'lab.run',{title:`מעבדת המחקר מבקשת לרוץ: חקירה #${I.id}`,body:why,tag:'mc-lab-'+I.id,url:'/admin#lab/'+I.id});
   return {id:I.id,ask:q.id,dup:!!q.dup}}
 EXEC['lab.run']=(store,p,{runJob,by='אישור'}={})=>{const I=inq(store,p.inq); if(!I||I.status==='closed'||I.status==='wait')throw new Error('החקירה כבר לא מחכה לריצה');
   if(I.status==='open')move(store,I,'r1',null,'הריצה אושרה ב"מחכים לאישור" בידי '+by); else note(store,null,'again',{inq:I.id,result:`הרצה חוזרת ב"${stHe(I.status)}", אושרה ב"מחכים לאישור" בידי ${by}`});
@@ -342,14 +348,19 @@ export function labView(store,user,{env=process.env,now=new Date()}={}){ready(st
 // ---- 24.12: the two tabs under the lab. "מחכים לאישור": everything that waits for a manager's yes or no, the reports first,
 // each report with its one-page memo; "אושרו": the reports that were approved, under the very same name, with who approved
 // each and when. Nothing here is shown to a user of the site ----
-const tabsOf=store=>({wait:store.db.prepare("select count(*) n from agent_asks where status='pending'").get().n,approved:store.db.prepare("select count(*) n from lab_inq where status='closed' and outcome='approved'").get().n});
+const tabsOf=store=>({wait:store.db.prepare("select count(*) n from agent_asks where status='pending'").get().n,approved:store.db.prepare("select count(*) n from lab_inq where status='closed' and outcome='approved'").get().n
+  +store.db.prepare("select count(*) n from agent_asks where status in ('done','failed') and kind not in ('lab.report','lab.build')").get().n});
 export function approvalsView(store,user){ready(store); settle(store); const db=store.db, P=v=>{try{return v?JSON.parse(v):null}catch(e){return null}};
   const rep=I=>({inq:I.id,name:reportName(I),q:I.q,test:!!I.test,opener:I.by,opened:I.at,memo:P(I.memo),cost:spent(store,I.id)});
   const wait=db.prepare("select * from agent_asks where status='pending' order by id").all().map(({payload,...q})=>{const p=P(payload)||{}, I=q.agent==='lab'&&REPORT.includes(q.kind)?inq(store,p.inq):null, a=agentOf(q.agent);
-    return {...q,agentName:a?a.name:q.agent,body:askBody({payload}),report:I?rep(I):null,what:I?reportName(I):q.what,inq:q.agent==='lab'?p.inq||null:null}});
+    return {...q,agentName:a?a.name:q.agent,body:askBody({payload}),rule:ruleOf(q.kind),report:I?rep(I):null,what:I?reportName(I):q.what,inq:q.agent==='lab'?p.inq||null:null}});
+  // 27.12: what was decided and is not a report: an approval keeps the name it waited with, who approved and when; a rejection keeps its reason
+  const names=Object.fromEntries(store.users().map(u=>[u.email,u.name||u.email]));
+  const decided=db.prepare("select id,at,agent,kind,what,why,status,by,decided_at,result from agent_asks where status in ('done','failed','rejected') and not (kind in ('lab.report','lab.build') and status!='rejected') order by decided_at desc limit 150").all().map(q=>({...q,agentName:(agentOf(q.agent)||{}).name||q.agent,approver:names[q.by]||q.by||'לא נרשם',rule:ruleOf(q.kind)}));
   const approved=db.prepare("select * from lab_inq where status='closed' and outcome='approved' order by closed_at desc, id desc limit 200").all().map(I=>{const d=P(I.decision)||{}, a=d.by?null:lastReportAsk(store,I.id);
     return {...rep(I),at:d.at||I.closed_at,approver:d.name||d.by||(a&&a.by)||'לא נרשם',email:d.by||(a&&a.by)||null}});
-  return {can:manager(user),wait:[...wait.filter(q=>q.report),...wait.filter(q=>!q.report)],approved,tabs:tabsOf(store),levelHe:LEVEL_HE}}
+  return {can:manager(user),wait:[...wait.filter(q=>q.report),...wait.filter(q=>!q.report)],approved,done:decided.filter(q=>q.status!=='rejected'),rejected:decided.filter(q=>q.status==='rejected'),
+    rules:RULES,map:(()=>{try{return JSON.parse(store.getMeta('agentMap')||'{}')}catch(e){return {}}})(),tabs:tabsOf(store),levelHe:LEVEL_HE}}
 export function labInquiry(store,id){ready(store); settle(store); const I=inq(store,id); if(!I)throw new Error('not_found'); const db=store.db, P=v=>{try{return v?JSON.parse(v):null}catch(e){return null}};
   return {inq:{...I,statusHe:stHe(I.status),report:I.memo?reportName(I):null,sources:P(I.sources)||[],synth:P(I.synth),memo:P(I.memo),decision:P(I.decision),cost:spent(store,I.id)},
     roles:ROLES.map(r=>({id:r.id,name:r.name})),names:{...Object.fromEntries(ROLES.map(r=>[r.id,r.name])),...WHO},

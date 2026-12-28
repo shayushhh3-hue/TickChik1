@@ -50,15 +50,15 @@ export const ACTIONS={
   propose:['שינוי במוצר או במסך','שינוי מחיר או חבילה','פתיחת סוכן דחוי','תוכן שיווקי או פוסט קהילה','פנייה לשיתוף פעולה עסקי'],
   approve:['דוח של מעבדת המחקר, תמיד','שליחת מייל או הודעה למשתמשים','פרסום חיצוני','הוצאה כספית או פרסום בתשלום','שינוי נתוני משתמש או תיק','מחיקה','כיבוי מערכת','שינוי הרשאות וכל פעולה בלתי הפיכה']};
 export const AGENTS=[
-  {id:'admin',name:'מנהל מערכת, ציות ופרטיות',role:'ביקורת יומית, שער ציות ופרטיות, ניצוח על שאר הסוכנים',perms:['read','ticket','ask','gate'],asks:['mail.owner'],level:'auto',budget:null,job:'agent-admin',every:26,run:adminRun,
+  {id:'admin',name:'מנהל מערכת, ציות ופרטיות',role:'ביקורת יומית, שער ציות ופרטיות, ניצוח על שאר הסוכנים',perms:['read','ticket','ask','gate'],asks:['mail.owner'],level:'auto',budget:null,job:'agent-admin',every:26,run:adminRun,trig:'כל יום ב-8:20',
     plan:'ביקורת יומית: מקורות נתונים בתקלה, משימות שנכשלו או נתקעו, מיילים שלא נשלחו, חריגה מתקציב, סוכן שלא רץ במועדו',srcs:'תקינות המערכת, תקלות ואירועים, יומן ביצועים, רישום הסוכנים'},
-  {id:'news',name:'חדשות ומודל',role:'בדיקת האיסוף והמקורות, מעקב אחרי ביצועי מודל החדשות',perms:['read','ticket','ask'],asks:['news.threshold'],level:'auto',budget:null,job:'agent-news',every:14,run:newsRun,
+  {id:'news',name:'חדשות ומודל',role:'בדיקת האיסוף והמקורות, מעקב אחרי ביצועי מודל החדשות',perms:['read','ticket','ask'],asks:['news.threshold'],level:'auto',budget:null,job:'agent-news',every:14,run:newsRun,trig:'כל יום ב-7:45 וב-19:45',
     plan:'בדיקת האיסוף (ידיעות בלי מקור, כפילויות) ומדידת מודל החדשות מול הספים: דיוק כיוון, כיסוי וכיול',srcs:'research/news, research/newsscore, מצב האיסוף והקריאה'},
-  {id:'qa',name:'פיתוח, QA ואיכות נתוני תיק',role:'בדיקות קבלה למסכים ובקרת איכות על נתוני התיקים. מבקר ומדווח בלבד',perms:['read','ticket','page'],asks:[],level:'auto',budget:null,job:'agent-qa',every:26,run:qaRun,
+  {id:'qa',name:'פיתוח, QA ואיכות נתוני תיק',role:'בדיקות קבלה למסכים ובקרת איכות על נתוני התיקים. מבקר ומדווח בלבד',perms:['read','ticket','page'],asks:[],level:'auto',budget:null,job:'agent-qa',every:26,run:qaRun,trig:'כל לילה ב-1:05, ופעם אחת אחרי כל גרסה חדשה של האתר',
     plan:'בדיקות קבלה ל-10 המסכים הראשיים (נייד ומחשב, יום ולילה) ובקרת נתוני התיקים: דיבידנדים, עמלות, דוחות שלא נקראו. בודק ומדווח בלבד',srcs:'הדף עצמו בלי מסך, history של כל תיק, מונה ה-AI, בדיקת העקביות הלילית'},
   ...['community:קהילה פנימית','support:תמיכה ומשוב','content:תוכן ו-SEO','social:רשתות חברתיות','growth:צמיחה ופרסום','bizdev:BizDev','release:שחרור גרסאות לאתר ול-PWA']
     // a deferred agent has no code: opening one is a proposal; the one that would write to users waits for approval
-    .map(s=>{const [id,name]=s.split(':'); return {id,name,role:'רשום וכבוי. יופעל רק בפקודה נפרדת',perms:[],asks:[],level:id==='support'?'approve':'propose',budget:null}})];
+    .map(s=>{const [id,name]=s.split(':'); return {id,name,role:'רשום וכבוי. יופעל רק בפקודה נפרדת',perms:[],asks:[],level:id==='support'?'approve':'propose',budget:null,trig:'פקודה נפרדת של אורי ושי. עד אז הסוכן כבוי, וגם המנצח לא מדליק אותו'}})];
 // 23.12 (the research lab, server/lab.js): a unit that is not one of the ten agents and stands above them. It adds itself here to
 // use the same switch, log, approvals and tickets; the register of ten and its screen do not list it
 export const EXTRA=[];
@@ -111,22 +111,46 @@ export const EXEC={
   // an approved run: one pass for the agent's next run, which goes through the scheduler like any job (its lane, its time limit, the runs' log)
   run:async(store,p,{runJob,by='אישור'}={})=>{const a=agentOf(p.agent), S=st(store); slot(S,a.id).go=true; save(store,S);
     if(runJob&&runJob(a.job,by))return 'אושר: הריצה התחילה'; return 'אושר ורץ: '+(await agentRun(store,a.id,{})).state},
-  'news.threshold':(store,p)=>{const S=st(store), was=thOf(S)[p.key]; (slot(S,'news').th=slot(S,'news').th||{})[p.key]=p.value; save(store,S); return `הסף שונה מ-${was} ל-${p.value}`}};
+  'news.threshold':(store,p)=>{const S=st(store), was=thOf(S)[p.key]; (slot(S,'news').th=slot(S,'news').th||{})[p.key]=p.value; save(store,S); return `הסף שונה מ-${was} ל-${p.value}`},
+  // 27.12: the answer to "where does this kind go" enters the map; a kind that was put on the map by an answer has no code, so a person performs it
+  map:(store,p)=>{const M=meta(store,'agentMap',{}); M[p.kind]='approve'; store.setMeta('agentMap',JSON.stringify(M)); return `"${p.kind}" נכנס למפת הכללים: כל בקשה כזאת מחכה לאישור`},
+  manual:()=>'אושר. לסוג הזה אין ביצוע אוטומטי: הביצוע בידי אדם'};
+// 27.12 (Ori's command "מרכז ניהול חדש", the conductor): the map of rules. Every kind of request that can wait for a person:
+// what is at risk, what an approval does and what a rejection does, written before the request exists, so that the routing
+// after a yes or a no is read from here and never guessed. `hard` marks what cannot be taken back or leaves the centre: only
+// such a request alerts a phone. The lab adds its own kinds (server/lab.js)
+export const RULES={
+  'mail.owner':{he:'מייל לבעל האתר',hard:true,risk:'מייל שנשלח אי אפשר להחזיר',ok:'המייל נשלח לבעל האתר, והשליחה נרשמת ביומן',no:'המייל לא נשלח'},
+  run:{he:'ריצה של סוכן',hard:false,risk:'אין: הסוכן רק קורא ומדווח, בלי עלות',ok:'הסוכן רץ פעם אחת, והתוצאה נרשמת ביומן',no:'הסוכן לא רץ עד הבקשה הבאה'},
+  'news.threshold':{he:'שינוי סף של סוכן החדשות',hard:false,risk:'הסף קובע מתי נפתח טיקט. אפשר להחזיר אותו בבקשה נוספת',ok:'הסף משתנה מיד',no:'הסף נשאר כמו שהוא'},
+  map:{he:'סוג פעולה שעוד לא במפה',hard:false,risk:'אין: התשובה רק קובעת איך ינותב הסוג הזה מעכשיו',ok:'הסוג נכנס למפה: כל בקשה כזאת תחכה לאישור, והביצוע בידי אדם',no:'הסוג נכנס למפה כחסום: בקשה כזאת לא תיפתח שוב'}};
+// how many requests wait for a manager: the number beside "מחכים לאישור" on every screen of the centre
+export const waitCount=store=>{ready(store); return store.db.prepare("select count(*) n from agent_asks where status='pending'").get().n};
+export const ruleOf=kind=>RULES[kind]||{he:kind,hard:false,risk:'סוג שנכנס למפה בתשובה של מנהל: אין לו ביצוע אוטומטי',ok:'נרשם כמאושר, והביצוע בידי אדם',no:'לא מתבצע'};
+// a phone is alerted only for an approval that cannot be undone (a live fault that touches users alerts from server/admin/ops.js)
+export const tell=(store,kind,m)=>{if(ruleOf(kind).hard)mcAlert(store,m)};
 export function agentAsk(store,id,{kind,what,why='',src='',payload={},text=''}){ready(store); const a=agentOf(id);
-  if(!a||!a.perms.includes('ask')||!a.asks.includes(kind)||!EXEC[kind])throw new Error('not_allowed');
+  if(!a||!a.perms.includes('ask')||(RULES[kind]&&(!a.asks.includes(kind)||!EXEC[kind])))throw new Error('not_allowed');
   if(!agentOn(store,id))throw new Error('off');
+  // a kind that is not on the map: the managers are asked once where it goes, and nothing is done meanwhile
+  if(!RULES[kind]){const M=meta(store,'agentMap',{}), s='מפה: '+String(kind).slice(0,60); if(M[kind]==='never')throw new Error('not_allowed');
+    if(M[kind]!=='approve'){const dup=store.db.prepare("select id from agent_asks where kind='map' and src=? and status='pending'").get(s); if(dup)return {id:dup.id,dup:true,map:true};
+      const r=store.db.prepare("insert into agent_asks(at,agent,kind,what,why,src,payload) values(?,?,'map',?,?,?,?)").run(new Date().toISOString(),id,`סוג פעולה שלא במפת הכללים: ${String(kind).slice(0,60)}`,`"${a.name}" ביקש: ${String(what).slice(0,200)}`,s,JSON.stringify({kind}));
+      agentLog(store,id,'ask',{src:s,result:'סוג פעולה לא ממופה: נשאל, לא בוצע',what,ask:Number(r.lastInsertRowid)}); return {id:Number(r.lastInsertRowid),map:true}}}
   if(text){const g=gate(store,text); if(!g.ok){agentLog(store,id,'blocked',{src,result:'נחסם בשער הציות: '+g.why.join(', '),what}); return {blocked:g.why}}}
   const dup=store.db.prepare("select id from agent_asks where agent=? and kind=? and src=? and status='pending'").get(id,kind,src); if(dup)return {id:dup.id,dup:true};
   const r=store.db.prepare('insert into agent_asks(at,agent,kind,what,why,src,payload) values(?,?,?,?,?,?,?)').run(new Date().toISOString(),id,kind,String(what).slice(0,300),String(why).slice(0,300),String(src).slice(0,120),JSON.stringify(payload));
   agentLog(store,id,'ask',{src,result:'ממתין לאישור של אדם',what,ask:Number(r.lastInsertRowid)}); return {id:Number(r.lastInsertRowid)}}
-export async function agentDecide(store,user,askId,ok,{ip='',send,runJob}={}){ready(store);
+export async function agentDecide(store,user,askId,ok,{ip='',send,runJob,reason=''}={}){ready(store);
   const r=store.db.prepare('select * from agent_asks where id=?').get(+askId); if(!r)throw new Error('not_found'); if(r.status!=='pending')throw new Error('decided');
   const a=agentOf(r.agent); if(!a||!manager(user))throw new Error('permission_denied');   // 24.12: every approval is a manager's (Ori or Shay)
-  let status='rejected', result='נדחה: לא בוצע';
+  // 27.12: a rejection is kept with its reason (the centre's route refuses one without it)
+  let status='rejected', result='נדחה: '+(String(reason||'').trim().slice(0,200)||'לא בוצע');
+  if(!ok&&r.kind==='map'){const M=meta(store,'agentMap',{}); M[JSON.parse(r.payload||'{}').kind]='never'; store.setMeta('agentMap',JSON.stringify(M))}
   if(ok){if(!agentOn(store,r.agent))throw new Error('off');
     // taken first, so that a second press cannot perform it twice
     if(!store.db.prepare("update agent_asks set status='running' where id=? and status='pending'").run(r.id).changes)throw new Error('decided');
-    try{result=await EXEC[r.kind](store,JSON.parse(r.payload||'{}'),{send,runJob,by:user.name||user.email||'מנהל',email:user.email}); status='done'}catch(e){status='failed'; result=String(e&&e.message||e).slice(0,200)}}
+    try{result=await (EXEC[r.kind]||EXEC.manual)(store,JSON.parse(r.payload||'{}'),{send,runJob,by:user.name||user.email||'מנהל',email:user.email}); status='done'}catch(e){status='failed'; result=String(e&&e.message||e).slice(0,200)}}
   store.db.prepare('update agent_asks set status=?, by=?, decided_at=?, result=? where id=?').run(status,user.email,new Date().toISOString(),result,r.id);
   audit(store,{user,action:`agent.${r.agent}.${ok?'approved':'rejected'}`,target:'agent:'+r.agent,detail:{src:r.src,cost:0,result,what:r.what,ask:r.id},ip});
   return store.db.prepare('select id,status,result from agent_asks where id=?').get(r.id)}
@@ -166,7 +190,7 @@ function runAsk(store,a,{send=sendMailR}={}){
   const what=`להריץ את הסוכן "${a.name}"`, why=`${a.plan} · עלות: $0, בלי AI ובלי מקור בתשלום`;
   const id=Number(store.db.prepare("insert into agent_asks(at,agent,kind,what,why,src,payload) values(?,?,'run',?,?,?,?)").run(new Date().toISOString(),a.id,what,why,a.srcs,JSON.stringify({agent:a.id})).lastInsertRowid);
   agentLog(store,a.id,'ask',{src:a.srcs,result:'מבקש לרוץ: ממתין לאישור של מנהל',what,ask:id});
-  mcAlert(store,{title:`סוכן מבקש לרוץ: ${a.name}`,body:why,tag:'mc-agent-'+a.id,url:'/admin#wait'});
+  tell(store,'run',{title:`סוכן מבקש לרוץ: ${a.name}`,body:why,tag:'mc-agent-'+a.id,url:'/admin#wait'});
   if(mailReady())Promise.resolve(send({subject:`תיק צ׳יק: ${what}`,text:`${what}\n\nמה ייבדק: ${a.plan}\nמקורות: ${a.srcs}\nעלות: $0, בלי AI ובלי מקור בתשלום\n\nלאישור או לעצירה: מרכז הניהול, לשונית "מחכים לאישור"${process.env.SITE_URL?' ('+String(process.env.SITE_URL).replace(/\/+$/,'')+'/admin#wait)':''}.\nבלי אישור הסוכן לא רץ.`})).catch(()=>{});
   return {id}}
 
@@ -385,7 +409,7 @@ const ACT_HE={run:'סבב בדיקה',failed:'ריצה שנכשלה',ticket:'פ�
 // one unit's row: the name, the role, on or off, the level, the last thing it did by itself and what that cost, its open tickets
 function rowOf(store,S,a,own){const s=S.a[a.id]||{}, t='agent:'+a.id, db=store.db, cost=d=>{try{return +JSON.parse(d||'{}').cost||0}catch(e){return 0}};
   const la=db.prepare('select at, action, detail from audit where target=? and uid is null order by id desc limit 1').get(t), lr=db.prepare("select at, detail from audit where target=? and uid is null and action in (?,?) order by id desc limit 1").get(t,`agent.${a.id}.run`,`agent.${a.id}.failed`);
-  return {id:a.id,name:a.name,role:a.role,core:!!a.run,on:agentOn(store,a.id,S),sw:!!a.run&&s.on!==false,perms:a.perms.map(p=>P[p]||p),level:levelOf(S,a),canLevel:!!a.job,budget:a.budget>0?a.budget:null,cost:s.cost||0,runs:s.runs||0,last:s.last||null,
+  return {id:a.id,name:a.name,role:a.role,trig:a.trig||null,core:!!a.run,on:agentOn(store,a.id,S),sw:!!a.run&&s.on!==false,perms:a.perms.map(p=>P[p]||p),level:levelOf(S,a),canLevel:!!a.job,budget:a.budget>0?a.budget:null,cost:s.cost||0,runs:s.runs||0,last:s.last||null,
     lastAct:la?{at:la.at,what:ACT_HE[la.action.split('.').pop()]||la.action.split('.').pop(),note:(()=>{try{return String(JSON.parse(la.detail||'{}').result||'').slice(0,160)}catch(e){return ''}})()}:null,lastCost:lr?{at:lr.at,cost:cost(lr.detail)}:null,
     open:db.prepare("select count(*) n from incidents where kind='agent' and status in ('open','ack') and substr(key,1,?)=?").get(t.length+1,t+':').n,
     kpi:s.kpi||null,job:a.job||null,every:a.every||null,...(a.id==='qa'&&own?{detail:s.detail||[]}:{})}}
@@ -393,7 +417,8 @@ export function agentsView(store,viewer){ready(store); const S=st(store), own=!!
   return {off:!!S.off,since:S.since||null,th:thOf(S),thHe:TH_HE,kinds:KIND_HE,can:manager(viewer),levelHe:LEVEL_HE,actions:ACTIONS,
     agents:AGENTS.map(a=>rowOf(store,S,a,own)),above:EXTRA.map(a=>rowOf(store,S,a,own)),
     tickets:store.db.prepare("select id,key,name,sev,status,opened_at,closed_at,note,src,link,resolution,checked_at,verified,vnote from incidents where kind='agent' and (status!='closed' or closed_at>?) order by (status='closed'), sev='bad' desc, opened_at desc limit 60").all(new Date(Date.now()-14*864e5).toISOString()),
-    asks:store.db.prepare("select * from agent_asks order by (status='pending') desc, id desc limit 40").all().map(({payload,...r})=>({...r,body:askBody({payload})})),
+    asks:store.db.prepare("select * from agent_asks order by (status='pending') desc, id desc limit 40").all().map(({payload,...r})=>({...r,body:askBody({payload}),rule:ruleOf(r.kind)})),
+    rules:RULES,map:meta(store,'agentMap',{}),
     log:auditList(store,{action:'agent.',limit:120})}}
 // 24.12 "מצב היום": the manager agent's last daily round as it wrote it (what is broken, what is stuck, which data is missing
 // or wrong, what needs a person, and the day's checks with their source and time), beside what is read now: the open tickets,

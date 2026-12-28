@@ -3040,10 +3040,14 @@ test('1.11 TikChik Management Center: the owner opens it from the account menu; 
     const {ctx,pg}=await open(W); const cerr=[]; pg.on('console',m=>{if(m.type()==='error'&&!/fonts\.g|ERR_FAILED|net::/.test(m.text()))cerr.push(m.text())});
     // the way in: the account menu, for someone with "view"
     assert.equal(await pg.evaluate(()=>{const a=document.querySelector('#tcAcctMenu a[href="/admin"]'); return !!a&&!a.hidden}),true,'the account menu leads to the management center');
-    // 24.12 (Ori's command): the centre opens on "מצב היום": the day, the open tickets, what waits for approval, the KPI, the costs and the switch
-    await pg.goto(U+'admin'); await pg.waitForSelector('#view .today6',{timeout:15000}); assert.match(await pg.textContent('#h1'),/מצב היום/);
+    // 27.12 (Ori's command "מרכז ניהול חדש"): the centre opens on the weekly board; its own tabs stand in the command's order (the lab above
+    // the agents, its two tabs under it), and every other screen of the centre is folded under them: none was left out
+    await pg.goto(U+'admin'); await pg.waitForSelector('#view .wkg',{timeout:15000}); assert.match(await pg.textContent('#h1'),/לוח שבועי/);
+    assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#nav > a')].map(a=>a.querySelector('span').textContent)),['לוח שבועי','תור שליחה לקלוד','מעבדת המחקר','מחכים לאישור','אושרו','מצב סוכנים','דיונים עם שי','תקלות פתוחות','החלטות שנסגרו','עלות ומשתמשים','צ׳אט הנהלה','סיכום יומי','סיכום שבועי','מנצח']);
+    assert.ok(await pg.evaluate(()=>document.querySelectorAll('#navMore a').length)>=17,'the rest of the centre stands under "שאר המרכז"'); assert.ok(await pg.$('#q')&&await pg.$('#newB'),'the search and the top action');
+    // 24.12: the day's state stands in the conductor's tab: the day, the open tickets, what waits for approval, the KPI, the costs and the switch
+    await pg.evaluate(()=>location.hash='#today'); await pg.waitForSelector('#view .today6',{timeout:15000}); assert.match(await pg.textContent('#h1'),/מנצח/); assert.ok(await pg.$('#cdMap'),'the conductor\'s map of rules');
     assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#view .today6 .tile .l')].map(l=>l.firstChild.textContent.trim())),['מצב היום','טיקטים פתוחים','מחכים לאישור','KPI','עלויות בפועל','מתג השבתה']);
-    assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#nav a')].slice(0,7).map(a=>a.textContent.replace(/\d+/g,'').trim())),['מצב היום','מעבדת המחקר','מחכים לאישור','אושרו','סוכנים','KPI ורווחיות','תמונת מצב'],'the lab above the agents, its two tabs under it');
     assert.equal(await pg.evaluate(()=>document.querySelector('#view .agt tbody tr td b').textContent),'מעבדת המחקר','the lab is the first row of the agents\' list');
     assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#view .agt thead th')].map(x=>x.textContent)),['שם ותפקיד','פעיל או כבוי','רמת אוטונומיה','פעולה אחרונה','עלות אחרונה','טיקטים פתוחים']);
     assert.doesNotMatch(await pg.evaluate(()=>document.querySelector('#view .today6').textContent),/\$0\.00/,'no ceiling of $0.00, and a figure with no source is "חסר"');
@@ -3056,14 +3060,22 @@ test('1.11 TikChik Management Center: the owner opens it from the account menu; 
     // the range
     await pg.click('#range [data-r="7"]'); await pg.waitForFunction(()=>/7 ימים/.test(document.getElementById('sub').textContent),null,{timeout:8000});
     // every screen
-    for(const [h,sel,re] of [['users','#view tbody tr.click',/משתמשים/],['product','#view .card',/מודיעין מוצר/],['ai','#view .card',/מנועי AI/],['health','#view tbody tr',/תקינות/],['runs','#view tbody tr',/יומן ביצועים/],['incidents','#view .card',/תקלות/],['news','#view tbody tr',/מערכת החדשות/],['security','#view tbody tr',/אבטחה/],['access','#view tbody tr',/תפקידים/],['support','#view .card',/שירות ותמיכה/],['roadmap','#view section',/ניהול מוצר/],['content','#view .card',/מרכז תוכן/],['biz','#view .card',/Business Intelligence/],['radar','#view .card',/Radar/],['voice','#view .card',/קול המשתמשים/],['intel','#view .card',/Intelligence/],
-      ['today','#view .today6',/מצב היום/],['agents','#view .agt',/סוכנים/],['lab','#view .tabs3',/מעבדת המחקר/],['wait','#view .tabs3',/מחכים לאישור/],['approved','#view .tabs3',/אושרו/],['kpi','#view .kpi',/KPI/]]){
+    for(const [h,sel,re] of [['users','#view tbody tr.click',/משתמשים/],['product','#view .card',/מודיעין מוצר/],['ai','#view .card',/מנועי AI/],['health','#view tbody tr',/תקינות/],['runs','#view tbody tr',/יומן ביצועים/],['incidents','#view .card',/תקלות/],['news','#view tbody tr',/מערכת החדשות/],['security','#view tbody tr',/אבטחה/],['access','#view tbody tr',/תפקידים/],['support','#view .card',/שירות ותמיכה/],['roadmap','#view section',/ניהול מוצר/],['content','#view .card',/מרכז תוכן/],['biz','#view .card',/Business Intelligence/],['radar','#view .card',/Radar/],['voice','#view .card',/קול המשתמשים/],['intel','#view .card',/צ׳אט הנהלה/],
+      ['week','#view .wkg',/לוח שבועי/],['queue','#view .chips',/תור שליחה לקלוד/],['talks','#view .empty, #view .qli',/דיונים עם שי/],['decisions','#view .empty, #view article',/החלטות שנסגרו/],['daily','#view .sum',/סיכום יומי/],['weekly','#view .sum',/סיכום שבועי/],
+      ['today','#view .today6',/מנצח/],['agents','#view .agt',/מצב סוכנים/],['lab','#view .tabs3',/מעבדת המחקר/],['wait','#view .tabs3',/מחכים לאישור/],['approved','#view .tabs3',/אושרו/],['kpi','#view .kpi',/עלות ומשתמשים/]]){
       await pg.evaluate(x=>location.hash='#'+x,h); await pg.waitForSelector(sel,{timeout:10000}); assert.match(await pg.textContent('#h1'),re,h);
       assert.equal(await pg.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,h+': no sideways scroll')}
     // 24.12: the lab's three tabs in their order, the same strip on the three screens; a missing figure on the KPI screen is "חסר"
     assert.match(await pg.evaluate(()=>document.querySelector('#view .kpi[data-k="revenue"] .v').textContent),/חסר/); assert.match(await pg.evaluate(()=>document.querySelector('#view .kpi[data-k="revenue"] .src').textContent),/Business Intelligence/);
     for(const h of ['lab','wait','approved']){await pg.evaluate(x=>location.hash='#'+x,h); await pg.waitForFunction(x=>(document.querySelector('#view .tabs3 a[aria-current="page"]')||{}).hash==='#'+x,h,{timeout:10000});
       assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#view .tabs3 a')].map(a=>a.textContent.replace(/\s*\(\d+\)/,'').trim())),['מעבדת המחקר','מחכים לאישור','אושרו'],h)}
+    if(W===1280){
+      // 27.12: the top action adds a command to the board; one press marks its next stage; the last stage only with what was checked on the live site
+      await pg.evaluate(()=>location.hash='#week'); await pg.waitForSelector('#view .wkg'); await pg.click('#newB'); await pg.waitForSelector('#pane #itF'); await pg.fill('#itF [name=title]','פקודת בדיקה'); await pg.click('#itF button.pri');
+      await pg.waitForSelector('#view .it.st0'); assert.match(await pg.textContent('#view .it.st0'),/פקודת בדיקה.*טיוטה/s); assert.match(await pg.textContent('#pane .stl .cur'),/טיוטה/);
+      for(const [n,he] of [[1,'מחכה לאישור אורי'],[2,'אושרה'],[3,'אצל קלוד'],[4,'בוצעה']]){await pg.click('#stF button.pri'); await pg.waitForSelector('#view .it.st'+n); assert.match(await pg.textContent('#pane .stl .cur'),new RegExp(he))}
+      assert.equal(await pg.evaluate(()=>!!document.querySelector('#stF [name=note]')),true,'the last stage asks what was checked on the live site'); await pg.fill('#stF [name=note]','נפתח באתר החי'); await pg.click('#stF button.pri'); await pg.waitForSelector('#view .it.st5');
+      assert.equal(await pg.evaluate(()=>!!document.getElementById('stF')),false,'nothing after the last stage'); await pg.keyboard.press('Escape'); assert.equal(await pg.evaluate(()=>document.getElementById('pane').hidden),true)}
     // the table: search and sort
     await pg.evaluate(()=>location.hash='#users'); await pg.waitForSelector('#view tbody tr.click');
     await pg.fill('#view input[type=search]','p2@'); assert.equal(await pg.evaluate(()=>document.querySelectorAll('#view tbody tr.click').length),1);

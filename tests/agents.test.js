@@ -4,7 +4,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Store} from '../server/store.js';
 import {adminSchema, auditList, auditVerify} from '../server/admin/core.js';
-import {AGENTS, agentOn, agentSwitch, agentRun, agentAsk, agentDecide, agentLevel, thresholdAsk, gate, dataFindings, agentsView, todayView, manager, LEVEL_HE, ACTIONS, TH} from '../server/agents.js';
+import {tell,AGENTS, agentOn, agentSwitch, agentRun, agentAsk, agentDecide, agentLevel, thresholdAsk, gate, dataFindings, agentsView, todayView, manager, LEVEL_HE, ACTIONS, TH} from '../server/agents.js';
 import {PRESS_DOC} from '../server/pressure.js';
 import {kpiView} from '../server/admin/kpi.js';
 import {bizSchema} from '../server/admin/biz.js';
@@ -140,8 +140,8 @@ test('23.12 a run waits for a manager: the scheduled run only asks and tells the
   try{
     assert.deepEqual(await agentRun(s,'news'),{state:'מחכה לאישור, לא רץ'}); assert.equal(runs(),0);
     const q=waiting()[0]; assert.ok(q&&q.src,'what it reads is in the request'); assert.match(q.why,/עלות: \$0/); assert.match(q.what,/חדשות ומודל/);
-    assert.equal(told.length,2,'both managers, not the partner'); assert.equal(told[0].url,'/admin#wait');
-    await agentRun(s,'news'); assert.equal(waiting().length,1,'no second request while one waits'); assert.equal(told.length,2,'and no second message');
+    assert.equal(told.length,0,'27.12 (Ori\'s command): the phone rings only for an approval that cannot be undone and for a live incident; a run waits in the queue');
+    await agentRun(s,'news'); assert.equal(waiting().length,1,'no second request while one waits'); tell(s,'run',{title:'x',body:'y',url:'/admin#wait'}); assert.equal(told.length,0); tell(s,'mail.owner',{title:'x',body:'y',url:'/admin#wait'}); assert.equal(told.length,2,'what cannot be undone rings both managers, not the partner'); assert.equal(told[0].url,'/admin#wait');
     await agentDecide(s,a,q.id,false); assert.equal(runs(),0,'refused: not run');
     await agentRun(s,'news'); const q2=waiting()[0]; assert.notEqual(q2.id,q.id); await assert.rejects(agentDecide(s,f,q2.id,true),/permission_denied/);
     assert.equal((await agentDecide(s,a,q2.id,true)).status,'done'); assert.equal(runs(),1,'approved by a manager: run once');

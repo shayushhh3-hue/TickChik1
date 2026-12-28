@@ -41,27 +41,36 @@ input[type=number],input[type=text],input[type=date],select{background:var(--pan
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
 
-/* ---- shell ---- */
+/* ---- shell. 27.12 (Ori's command "מרכז ניהול חדש"): a deep purple side bar with turquoise accents, a top bar with the search
+   and the top action, and a details pane on the side opposite the side bar (a bottom sheet on a phone) ---- */
 .shell{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100dvh}
 .scrim{position:fixed;inset:0;background:rgb(10 8 30/.45);z-index:39;display:none}
-.side{position:sticky;top:0;height:100dvh;overflow-y:auto;background:var(--bg2);border-inline-start:1px solid var(--line);padding:18px 14px 24px;display:flex;flex-direction:column;gap:14px}
-.brand{display:flex;align-items:center;gap:10px;padding:2px 6px 10px;border-bottom:1px solid var(--line)}
-.brand .mk{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;flex:none;box-shadow:0 6px 16px rgb(109 40 217/.35)}
+.side{--s-bg:#2A1160;--s-bg2:#1E0C47;--s-ink2:#D6CCF5;--s-mut:#A99DD6;--s-line:rgb(255 255 255/.13);--s-hov:rgb(255 255 255/.09);--s-cur:rgb(45 212 191/.17);--s-acc:#2DD4BF;
+  position:sticky;top:0;height:100dvh;overflow-y:auto;background:linear-gradient(180deg,var(--s-bg),var(--s-bg2));color:#fff;padding:18px 14px 24px;display:flex;flex-direction:column;gap:14px}
+:root[data-theme="dark"] .side{--s-bg:#1B0C42;--s-bg2:#120830}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .side{--s-bg:#1B0C42;--s-bg2:#120830}}
+.side :focus-visible{outline-color:var(--s-acc)}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 6px 12px;border-bottom:1px solid var(--s-line)}
+.brand .mk{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#8B5CF6,var(--s-acc));display:grid;place-items:center;flex:none}
 .brand .mk svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.brand b{display:block;font-size:15px;letter-spacing:.2px} .brand span{display:block;font-size:11.5px;color:var(--muted);letter-spacing:1.4px;text-transform:uppercase;font-weight:700}
+.brand b{display:block;font-size:15px;letter-spacing:.2px} .brand span{display:block;font-size:11.5px;color:var(--s-mut);letter-spacing:1.4px;text-transform:uppercase;font-weight:700}
 .nav{display:flex;flex-direction:column;gap:2px}
-.nav h4{margin:12px 8px 4px;font-size:11px;font-weight:800;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase}
-.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;color:var(--ink2);text-decoration:none;font-weight:500;font-size:14px;min-height:38px}
-.nav a svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.nav a:hover{background:var(--panel2);color:var(--ink)}
-.nav a[aria-current="page"]{background:var(--panel);color:var(--ink);font-weight:700;box-shadow:var(--sh)}
-.nav a[aria-current="page"] svg{stroke:var(--acc)}
-.nav a.soon{opacity:.55;cursor:default} .nav a.soon:hover{background:none;color:var(--ink2)}
-.nav .tag{margin-inline-start:auto;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--off-bg);color:var(--off)}
-.nav .dot{margin-inline-start:auto;width:8px;height:8px;border-radius:50%;background:var(--bad)}
-.side .foot{margin-top:auto;padding:10px 8px 0;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:8px}
-.who{display:flex;align-items:center;gap:8px} .who .av{width:28px;height:28px;border-radius:50%;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
-.who b{color:var(--ink);font-size:13px;display:block;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav h4{margin:12px 8px 4px;font-size:11px;font-weight:800;letter-spacing:1.2px;color:var(--s-mut);text-transform:uppercase}
+.nav a,.nav summary{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;color:var(--s-ink2);text-decoration:none;font-weight:500;font-size:14px;min-height:40px;border-inline-start:3px solid transparent}
+.nav a svg,.nav summary svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nav a:hover,.nav summary:hover{background:var(--s-hov);color:#fff}
+.nav a[aria-current="page"]{background:var(--s-cur);color:#fff;font-weight:700;border-inline-start-color:var(--s-acc)}
+.nav a[aria-current="page"] svg{stroke:var(--s-acc)}
+.nav .tag{margin-inline-start:auto;font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;background:var(--s-acc);color:#04241F}
+.nav .dot{margin-inline-start:auto;width:8px;height:8px;border-radius:50%;background:#FB7185;flex:none}
+.nav details{margin-top:10px;border-top:1px solid var(--s-line);padding-top:8px}
+.nav summary{cursor:pointer;list-style:none;font-weight:700} .nav summary::-webkit-details-marker{display:none}
+.nav summary::after{content:"";margin-inline-start:auto;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s;flex:none}
+.nav details[open] summary::after{transform:rotate(-135deg)} .nav summary .dot{margin-inline-start:0}
+.side .foot{margin-top:auto;padding:12px 8px 0;border-top:1px solid var(--s-line);font-size:12.5px;color:var(--s-ink2);display:flex;flex-direction:column;gap:8px}
+.side .foot a{color:var(--s-ink2)} .side .foot .btn{background:transparent;border-color:var(--s-line);color:#fff} .side .foot .btn:hover{border-color:var(--s-acc)}
+.who{display:flex;align-items:center;gap:8px} .who .av{width:28px;height:28px;border-radius:50%;background:rgb(255 255 255/.14);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.who b{color:#fff;font-size:13px;display:block;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .main{min-width:0;padding:22px 28px 60px;max-width:1360px;width:100%}
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin-bottom:18px}
 .top h1{margin:0;font-size:24px;line-height:1.25;letter-spacing:-.2px} .top .sub{color:var(--muted);font-size:13.5px;margin-top:2px}
@@ -159,7 +168,7 @@ td.wrap{white-space:normal;min-width:220px}
 .funnel .tr{height:22px;background:var(--panel2);border-radius:6px;overflow:hidden} .funnel .fl{height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:6px}
 .chain{display:inline-flex;align-items:center;gap:6px;font-size:12.5px}
 /* 24.12: the lab's three tabs, the day screen's tiles and lists */
-.nav a.sub{padding-inline-start:28px;min-height:34px;font-size:13.5px}
+.nav a.sub{padding-inline-start:30px;font-size:13.5px}
 .tabs3{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 16px;overflow-x:auto}
 .tabs3 a{padding:9px 14px;border-radius:10px 10px 0 0;text-decoration:none;color:var(--ink2);font-weight:600;font-size:14px;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-1px;min-height:40px}
 .tabs3 a:hover{color:var(--ink);background:var(--panel2)} .tabs3 a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--acc);font-weight:800}
@@ -180,19 +189,95 @@ details.rep{margin-top:8px;border:1px solid var(--line);border-radius:10px;paddi
 @media (max-width:1100px){.row2{grid-template-columns:minmax(0,1fr)}} .row2>*{min-width:0}
 @media (max-width:900px){
   .shell{grid-template-columns:1fr}
-  .side{position:fixed;inset:0 0 0 auto;width:min(300px,86vw);z-index:40;transform:translateX(100%);transition:transform .2s;box-shadow:-10px 0 40px rgb(0 0 0/.25)}
-  .side.on{transform:none} .scrim.on{display:block}
+  .side{position:fixed;inset:0 0 0 auto;width:min(300px,86vw);z-index:40;transform:translateX(100%);transition:transform .2s}
+  .side.on{transform:none;box-shadow:-10px 0 40px rgb(0 0 0/.25)} .scrim.on{display:block}
   .iconb.menu-b{display:grid} .main{padding:14px 16px 60px}
   .top h1{font-size:20px} .kpi .v{font-size:24px}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .kpis .card{padding:12px} .kpi .l{font-size:12.5px} .kpi .src{font-size:11px}
   .bar{grid-template-columns:minmax(0,1fr) 90px 44px}
   .funnel .st{grid-template-columns:110px minmax(0,1fr) 54px}
 }
-@media (prefers-reduced-motion:reduce){.side{transition:none}}
+@media (prefers-reduced-motion:reduce){.side{transition:none} .nav summary::after{transition:none}}
+/* ---- 27.12 (Ori's command): the top bar, the details pane, the weekly board, the queue, the approval card, the summaries ---- */
+a.btn,a.iconb{text-decoration:none} a.iconb{color:var(--ink2);font-size:18px;line-height:1}
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:16px}
+.srch{position:relative;flex:1 1 auto;min-width:0;max-width:560px}
+.srch>svg{position:absolute;inset-inline-start:12px;top:50%;width:17px;height:17px;transform:translateY(-50%);stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;pointer-events:none}
+.srch input{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;padding-inline-start:38px;font-size:14.5px}
+.qr{position:absolute;inset-inline:0;top:calc(100% + 6px);background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:var(--sh);z-index:30;max-height:60dvh;overflow-y:auto;padding:6px}
+.qr a{display:flex;gap:8px;align-items:baseline;padding:9px 10px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:14px;min-height:40px}
+.qr a:hover,.qr a:focus-visible{background:var(--panel2)} .qr a span{min-width:0;overflow-wrap:anywhere} .qr a small{color:var(--muted);font-size:12px;margin-inline-start:auto;white-space:nowrap} .qr p{margin:0;padding:10px;color:var(--muted);font-size:13.5px}
+.bar .btn.pri{min-height:44px;padding-inline:16px;white-space:nowrap;margin-inline-start:auto} .bar .iconb{width:44px;height:44px;flex:none}
+.note{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--acc2-soft);color:var(--ink);font-size:14px;font-weight:600;margin-bottom:14px;text-decoration:none;border:1px solid color-mix(in srgb,var(--acc2) 40%,transparent)}
+.note svg{width:18px;height:18px;stroke:var(--acc2);fill:none;stroke-width:2;flex:none;stroke-linecap:round;stroke-linejoin:round}
+/* the details pane */
+.pane{position:sticky;top:0;height:100dvh;overflow-y:auto;background:var(--panel);border-inline-start:1px solid var(--line);padding:18px 18px 40px;min-width:0}
+.pane .ph2{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+.pane h2{margin:0;font-size:18px;line-height:1.3;overflow-wrap:anywhere} .pane h2:focus{outline:none} .pane h3{margin:20px 0 8px;font-size:14px} .pane .btn{min-height:44px} .pane .iconb{flex:none;width:44px;height:44px}
+.frm{display:flex;flex-direction:column;gap:12px} .frm label,.frm legend{font-size:13px;font-weight:700;color:var(--ink2)} .frm label{display:flex;flex-direction:column;gap:4px}
+.frm input[type=text],.frm input[type=date],.frm select,.frm textarea{width:100%;min-height:44px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14.5px;font-weight:400}
+.frm textarea{min-height:110px;resize:vertical;line-height:1.5} .frm fieldset{border:0;margin:0;padding:0} .frm .r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg3{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.frm .seg3 label{flex:1 1 auto;flex-direction:row;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line2);border-radius:10px;padding:8px 10px;min-height:44px;cursor:pointer;font-weight:600;color:var(--ink)}
+.seg3 input{accent-color:var(--acc)} .frm .seg3 label:has(input:checked){border-color:var(--acc);background:var(--acc-soft)}
+.stl{list-style:none;margin:0;padding:0}
+.stl li{display:flex;gap:10px;align-items:flex-start;padding:5px 0;font-size:13.5px;color:var(--muted)} .stl li::before{content:"";flex:none;width:14px;height:14px;border-radius:50%;border:2px solid var(--line2);margin-top:3px}
+.stl li.dn{color:var(--ink)} .stl li.dn::before{background:var(--acc2);border-color:var(--acc2)} .stl li.cur{color:var(--ink);font-weight:700} .stl li.cur::before{border-color:var(--acc);background:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.stl small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+/* the stages' colours: a card, a pill and a legend mark take them from the same six classes; the stage is always written beside the colour */
+.st0{--stc:var(--off);--stb:var(--off-bg)} .st1{--stc:var(--warn);--stb:var(--warn-bg)} .st2{--stc:var(--acc);--stb:var(--acc-soft)} .st3{--stc:var(--acc2);--stb:var(--acc2-soft)} .st4{--stc:var(--ok);--stb:var(--ok-bg)} .st5{--stc:var(--ok);--stb:var(--panel)} .stx{--stc:var(--c3);--stb:var(--panel2)} .stz{--stc:var(--muted);--stb:var(--panel2)}
+.pill.st0,.pill.st1,.pill.st2,.pill.st3,.pill.st4,.pill.st5,.pill.stx,.pill.stz{background:var(--stb);color:var(--stc);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--stc) 35%,transparent)}
+.it{display:block;width:100%;text-align:start;border:1px solid color-mix(in srgb,var(--stc) 35%,var(--line));border-inline-start:4px solid var(--stc);background:var(--stb);color:var(--ink);border-radius:9px;padding:6px 8px;cursor:pointer;min-height:44px;min-width:0}
+.it:hover{border-color:var(--stc)} .it b{display:block;font-size:13px;line-height:1.3;overflow-wrap:anywhere;font-weight:700} .it small{display:block;font-size:11.5px;color:var(--ink2);line-height:1.4}
+.it.on{outline:3px solid var(--acc);outline-offset:1px}
+/* the weekly board: a small month beside a week of seven days, a row for every hour that has a card */
+.wkl{display:grid;grid-template-columns:248px minmax(0,1fr);gap:14px;align-items:start}
+.mcal{padding:14px} .mch{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px} .mch b{font-size:14.5px}
+.mcg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center} .mcg span{font-size:11px;color:var(--muted);font-weight:700;padding:2px 0}
+.mcg a{position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:8px;text-decoration:none;color:var(--ink);font-size:12.5px;font-variant-numeric:tabular-nums}
+.mcg a:hover{background:var(--panel2)} .mcg a.out{color:var(--muted)} .mcg a.wkc{background:var(--acc-soft)} .mcg a.tdy{box-shadow:inset 0 0 0 2px var(--acc2);font-weight:800} .mcg a.sel{background:var(--acc);color:var(--on-acc);font-weight:800}
+.mcg a.has::after{content:"";position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:var(--acc2)} .mcg a.sel.has::after{background:var(--on-acc)}
+.wkb{padding:14px;min-width:0} .wkh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px} .wkh h2{margin:0;font-size:16px} .wkh .sp{margin-inline-start:auto;color:var(--muted);font-size:12.5px}
+.lgd{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:0 0 10px;padding:0;list-style:none} .lgd li{display:inline-flex;align-items:center;gap:5px} .lgd i,.chip i{width:10px;height:10px;border-radius:3px;background:var(--stc);flex:none}
+.wkg{display:grid;grid-template-columns:52px repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.wd{display:contents} .whr0{background:var(--panel2)}
+.wdh{margin:0;padding:8px 4px;background:var(--panel2);border-inline-start:1px solid var(--line);font-size:12.5px;font-weight:700;display:flex;flex-direction:column;gap:3px;align-items:center;text-align:center;min-width:0}
+.wdh b{font-size:15px} .wdh.tdy{background:var(--acc-soft)} .wdh.tdy b{color:var(--acc)}
+.wdh .ld{font-size:11px;font-weight:700;padding:0 7px;border-radius:999px;background:var(--off-bg);color:var(--off);white-space:nowrap} .wdh .ld.ov{background:var(--bad-bg);color:var(--bad)}
+.wdh .add{border:1px dashed var(--line2);background:none;border-radius:8px;min-width:32px;height:26px;cursor:pointer;color:var(--ink2);font-weight:800;font-size:15px;line-height:1} .wdh .add:hover{border-color:var(--acc);color:var(--acc)}
+.whr{grid-column:1;padding:8px 2px;font-size:11.5px;color:var(--muted);text-align:center;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.wc{border-inline-start:1px solid var(--line);border-top:1px solid var(--line);padding:4px;display:flex;flex-direction:column;gap:4px;min-height:58px;min-width:0} .wc.tdy{background:color-mix(in srgb,var(--acc-soft) 40%,transparent)}
+.wnone{display:none}
+/* the queue, the discussions */
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.chip{border:1px solid var(--line2);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:38px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;gap:6px;align-items:center} .chip[aria-pressed="true"]{background:var(--acc-soft);border-color:var(--acc)}
+.qday{margin-bottom:18px} .qdh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px;font-size:15px}
+.qli{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+/* the approval card: what, why, the risk, the result */
+.q4l{margin:10px 0 0;font-size:11.5px;font-weight:800;color:var(--muted)}
+.q4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px;margin:8px 0 0} .q4 div{min-width:0} .q4 dt{font-size:11.5px;font-weight:800;color:var(--muted)} .q4 dd{margin:1px 0 0;font-size:13.5px;overflow-wrap:anywhere}
+.rej[hidden]{display:none} .rej input[type=text]{min-height:40px;flex:1 1 200px}
+.sum h3{margin:16px 0 4px;font-size:14px} .sum ul{margin:0;padding-inline-start:20px;font-size:13.5px} .sum li{margin:3px 0;overflow-wrap:anywhere}
+@media (min-width:1400px){.shell.pn{grid-template-columns:260px minmax(0,1fr) 360px} .shell.pn .main{padding-inline:16px} .shell.pn .wkb{padding:10px} .shell.pn .wc{padding:3px} .shell.pn .wkg .it{padding:5px 6px} .shell.pn .wkg .it b{font-size:12.5px}}
+/* the pane beside the board leaves the week its full width: the small month steps aside while it is open */
+@media (min-width:1400px) and (max-width:1799px){.shell.pn .wkl{grid-template-columns:minmax(0,1fr)} .shell.pn .mcal{display:none}}
+@media (max-width:1399px){.pane{position:fixed;inset-block:0;inset-inline-end:0;width:min(380px,92vw);z-index:38;box-shadow:10px 0 40px rgb(0 0 0/.22)}}
+@media (max-width:1100px){.q4{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){
+  .nav a,.nav summary{min-height:44px} .bar #newB span{display:none} .bar .btn.pri{padding-inline:0;width:44px;justify-content:center;font-size:20px;flex:none}
+  .scrim.pon{display:block}
+  .pane{inset:auto 0 0 0;width:auto;height:auto;max-height:88dvh;border:0;border-radius:20px 20px 0 0;z-index:45;box-shadow:0 -12px 40px rgb(0 0 0/.3);padding:14px 16px calc(24px + env(safe-area-inset-bottom))}
+  .pane::before{content:"";display:block;width:44px;height:4px;border-radius:2px;background:var(--line2);margin:0 auto 10px}
+  .wkl{grid-template-columns:minmax(0,1fr)} .mcal{order:2;max-width:420px;width:100%;margin-inline:auto}
+  .wkg{display:block;border:0;border-radius:0;overflow:visible} .whr,.whr0{display:none} .wd{display:block;margin-bottom:14px}
+  .wdh{flex-direction:row;justify-content:flex-start;gap:8px;border:0;border-radius:10px;padding:8px 12px;font-size:14px;text-align:start} .wdh .add{margin-inline-start:auto;min-width:44px;height:36px}
+  .wc{border:0;padding:6px 0 0;min-height:0;background:none} .wc:empty{display:none} .wnone{display:block;margin:6px 4px 0;font-size:13px;color:var(--muted)}
+  .chip{min-height:44px} .mcg a{font-size:14px}
+}
 </style>
 </head>
 <body>
-<div class="shell">
+<div class="shell" id="shell">
   <div class="scrim" id="scrim"></div>
   <aside class="side" id="side" aria-label="ניווט במרכז הניהול">
     <div class="brand"><div class="mk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 8-9"/><path d="M15 6h5v5"/></svg></div><div><b>TikChik</b><span>Management Center</span></div></div>
@@ -200,12 +285,16 @@ details.rep{margin-top:8px;border:1px solid var(--line);border-radius:10px;paddi
     <div class="foot"><div class="who" id="who"></div><a href="/" class="btn sm" style="justify-content:center">חזרה לאתר</a><a href="/accessibility.html">הצהרת נגישות</a></div>
   </aside>
   <main class="main" id="main" tabindex="-1">
-    <header class="top"><div style="display:flex;gap:10px;align-items:center"><button class="iconb menu-b" id="menuB" aria-label="תפריט" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-      <div><h1 id="h1">טוען…</h1><div class="sub" id="sub"></div></div></div>
-      <div class="tools" id="tools"><div class="seg" id="range" role="group" aria-label="טווח זמן"></div><span class="custom" id="custom"><input type="date" id="cFrom" aria-label="מתאריך"><span>–</span><input type="date" id="cTo" aria-label="עד תאריך"><button class="btn sm" id="cGo">הצג</button></span>
-        <button class="iconb" id="themeB" aria-label="יום / לילה"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div></header>
+    <div class="bar"><button class="iconb menu-b" id="menuB" aria-label="תפריט" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div class="srch" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input type="search" id="q" placeholder="חיפוש במרכז" aria-label="חיפוש במרכז הניהול" autocomplete="off"><div class="qr" id="qr" role="region" aria-label="תוצאות החיפוש" aria-live="polite" hidden></div></div>
+      <button class="btn pri" id="newB" type="button" aria-label="פקודה חדשה" hidden>+<span>&nbsp;פקודה חדשה</span></button>
+      <button class="iconb" id="themeB" aria-label="יום / לילה"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
+    <div id="note"></div>
+    <header class="top"><div><h1 id="h1">טוען…</h1><div class="sub" id="sub"></div></div>
+      <div class="tools" id="tools"><div class="seg" id="range" role="group" aria-label="טווח זמן"></div><span class="custom" id="custom"><input type="date" id="cFrom" aria-label="מתאריך"><span>–</span><input type="date" id="cTo" aria-label="עד תאריך"><button class="btn sm" id="cGo">הצג</button></span></div></header>
     <div id="view"></div>
   </main>
+  <aside class="pane" id="pane" aria-label="פרטים ועריכה" hidden></aside>
 </div>
 <script>
 (()=>{
@@ -229,17 +318,22 @@ const IC={today:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',wait:'<
   support:'<path d="M4 5h16v11H8l-4 4z"/>',roadmap:'<path d="M4 6h10M4 12h16M4 18h7"/><circle cx="17" cy="6" r="2"/><circle cx="14" cy="18" r="2"/>',content:'<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8 12h8M8 16h5"/>',
   biz:'<path d="M12 2v20M17 6.5c0-1.9-2.2-3-5-3s-5 1.3-5 3.3S9 9.5 12 10s5 1.6 5 3.6-2.2 3.4-5 3.4-5-1.2-5-3"/>',radar:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/>',
   voice:'<path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',world:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',intel:'<path d="M12 3l2.4 5.2L20 9l-4.2 3.9L17 19l-5-2.8L7 19l1.2-6.1L4 9l5.6-.8z"/>'};
+Object.assign(IC,{today:'<circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>',week:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 14v4M15 14v4"/>',queue:'<path d="M21 3L3 10.5l7 2.5 2.5 7z"/><path d="M10 13l4-4"/>',
+  talks:'<path d="M4 5h12v8H9l-4 3v-3H4z"/><path d="M19 9h1v8h-1v3l-4-3h-4"/>',decisions:'<path d="M6 3h9l4 4v14H6z"/><path d="M9.5 13.5l2 2 4-4.5"/>',daily:'<path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  weekly:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h10M7 17.5h6"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'});
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]||''}</svg>`;
-// the six areas; the screens of the later stages are named, marked, and lead nowhere yet
-const NAV=[
-  // 24.12 (Ori's command): "מצב היום" at the top of the centre; the lab above the agents, and under it its two tabs in the agreed order
-  {h:'הנהלה',items:[{id:'today',l:'מצב היום'},{id:'lab',l:'מעבדת המחקר'},{id:'wait',l:'מחכים לאישור',sub:1},{id:'approved',l:'אושרו',sub:1},{id:'agents',l:'סוכנים'},{id:'kpi',l:'KPI ורווחיות'},{id:'exec',l:'תמונת מצב'}]},
+// 27.12 (Ori's command "מרכז ניהול חדש"): the centre's own tabs, in the command's order (the lab, and under it its two tabs).
+// Every other screen of the centre keeps its place under "שאר המרכז", under the heading it always had: none was left out
+const NAV=[{id:'week',l:'לוח שבועי'},{id:'queue',l:'תור שליחה לקלוד'},{id:'lab',l:'מעבדת המחקר'},{id:'wait',l:'מחכים לאישור',sub:1},{id:'approved',l:'אושרו',sub:1},{id:'agents',l:'מצב סוכנים'},{id:'talks',l:'דיונים עם שי'},
+  {id:'incidents',l:'תקלות פתוחות'},{id:'decisions',l:'החלטות שנסגרו'},{id:'kpi',l:'עלות ומשתמשים'},{id:'intel',l:'צ׳אט הנהלה'},{id:'daily',l:'סיכום יומי'},{id:'weekly',l:'סיכום שבועי'},{id:'today',l:'מנצח'}];
+const MORE=[
+  {h:'הנהלה',items:[{id:'exec',l:'תמונת מצב'}]},
   {h:'משתמשים ולקוחות',items:[{id:'users',l:'משתמשים'},{id:'support',l:'שירות ותמיכה'},{id:'voice',l:'קול המשתמשים'}]},
-  {h:'מודיעין ומוצר',items:[{id:'world',l:'חדר החדשות העולמי'},{id:'product',l:'מודיעין מוצר'},{id:'roadmap',l:'ניהול מוצר ופיתוח'},{id:'radar',l:'TikChik Radar'},{id:'intel',l:'TikChik Intelligence'}]},
-  {h:'תשתיות ואבטחה',items:[{id:'runs',l:'יומן ביצועים'},{id:'health',l:'תקינות המערכת'},{id:'incidents',l:'תקלות ואירועים'},{id:'ai',l:'מנועי AI'},{id:'news',l:'מערכת החדשות'},{id:'yahoo',l:'Yahoo ונתוני שוק'},{id:'keys',l:'מפתחות ו-API'},{id:'security',l:'מרכז אבטחה'},{id:'access',l:'תפקידים והרשאות'}]},
+  {h:'מודיעין ומוצר',items:[{id:'world',l:'חדר החדשות העולמי'},{id:'product',l:'מודיעין מוצר'},{id:'roadmap',l:'ניהול מוצר ופיתוח'},{id:'radar',l:'TikChik Radar'}]},
+  {h:'תשתיות ואבטחה',items:[{id:'runs',l:'יומן ביצועים'},{id:'health',l:'תקינות המערכת'},{id:'ai',l:'מנועי AI'},{id:'news',l:'מערכת החדשות'},{id:'yahoo',l:'Yahoo ונתוני שוק'},{id:'keys',l:'מפתחות ו-API'},{id:'security',l:'מרכז אבטחה'},{id:'access',l:'תפקידים והרשאות'}]},
   {h:'תוכן ותקשורת',items:[{id:'content',l:'מרכז תוכן'}]},
   {h:'עסקי וכספי',items:[{id:'biz',l:'Business Intelligence'}]}];
-let ME=null, PERMS=[], K=3, HEALTH_BAD=false, WAITN=null;
+let ME=null, PERMS=[], K=3, HEALTH_BAD=false, WAITN=null, WEEKLY=null;
 const can=p=>PERMS.includes(p);
 // ---- the server ----
 // 9.11: a call that gets no answer in 25 seconds (the server restarting after a deploy, a long job) ends with a message and
@@ -265,10 +359,14 @@ const rangeText=R=>R?(R.key==='today'?'היום':R.from===R.to?dmy(R.from):`${dm
 $('themeB').addEventListener('click',()=>{const r=document.documentElement, dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme=dark?'light':'dark'; try{localStorage.setItem('mc_theme',r.dataset.theme)}catch(e){}; if(LAST_CHART)LAST_CHART()});
 // ---- the menu on a phone ----
 const side=$('side'), scrim=$('scrim'), menuOpen=on=>{side.classList.toggle('on',on); scrim.classList.toggle('on',on); $('menuB').setAttribute('aria-expanded',String(on))};
-$('menuB').addEventListener('click',()=>menuOpen(!side.classList.contains('on'))); scrim.addEventListener('click',()=>menuOpen(false));
-function navRender(cur){$('nav').innerHTML=NAV.map(g=>`<h4>${esc(g.h)}</h4>`+g.items.filter(it=>it.id!=='world'||(ME&&ME.co)).map(it=>it.soon
-    ?`<a class="soon" aria-disabled="true" title="נבנה ב${esc(it.soon)}">${ico(it.id)}<span>${esc(it.l)}</span><span class="tag">${esc(it.soon)}</span></a>`
-    :`<a href="#${it.id}"${it.sub?' class="sub"':''} ${cur===it.id?'aria-current="page"':''}>${ico(it.id)}<span>${esc(it.l)}</span>${it.id==='health'&&HEALTH_BAD?'<span class="dot" aria-label="יש תקלה"></span>':''}${it.id==='wait'&&WAITN?`<span class="tag num" aria-label="${WAITN} מחכים לאישור">${WAITN}</span>`:''}</a>`).join('')).join('')}
+$('menuB').addEventListener('click',()=>menuOpen(!side.classList.contains('on'))); scrim.addEventListener('click',()=>{menuOpen(false); paneClose()});
+const navOk=it=>it.id!=='world'||(ME&&ME.co);
+const navA=(it,cur)=>`<a href="#${it.id}"${it.sub?' class="sub"':''} ${cur===it.id?'aria-current="page"':''}>${ico(it.id)}<span>${esc(it.l)}</span>${it.id==='health'&&HEALTH_BAD?'<span class="dot" aria-label="יש תקלה"></span>':''}${it.id==='wait'&&WAITN?`<span class="tag num" aria-label="${WAITN} מחכים לאישור">${WAITN}</span>`:''}${it.id==='weekly'&&WEEKLY&&WEEKLY.fresh?'<span class="tag">הגיע</span>':''}</a>`;
+function navRender(cur){const more=MORE.flatMap(g=>g.items).filter(navOk); let open=more.some(it=>it.id===cur); try{open=open||localStorage.getItem('mc_more')==='1'}catch(e){}
+  $('nav').innerHTML=NAV.map(it=>navA(it,cur)).join('')+`<details id="navMore"${open?' open':''}><summary>${ico('more')}<span>שאר המרכז</span><span class="num" style="opacity:.75">(${more.length})</span>${HEALTH_BAD?'<span class="dot" aria-label="יש תקלה בתקינות המערכת"></span>':''}</summary>${MORE.map(g=>`<h4>${esc(g.h)}</h4>`+g.items.filter(navOk).map(it=>navA(it,cur)).join('')).join('')}</details>`;
+  $('navMore').ontoggle=e=>{try{localStorage.setItem('mc_more',e.target.open?'1':'0')}catch(x){}};
+  // "מסך הסיכום השבועי הגיע", with the summary's date, on every screen until the tab is opened
+  $('note').innerHTML=WEEKLY&&WEEKLY.fresh&&cur!=='weekly'?`<a class="note" href="#weekly"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>מסך הסיכום השבועי הגיע · ${esc(dmy(WEEKLY.at))}</span><span style="margin-inline-start:auto">לפתוח ›</span></a>`:''}
 // ---- pieces ----
 const loading=n=>`<div class="grid kpis">${Array.from({length:n||8},()=>`<div class="card"><div class="skel" style="width:50%"></div><div class="skel" style="height:28px;margin:12px 0;width:40%"></div><div class="skel" style="width:80%"></div></div>`).join('')}</div>`;
 const errBox=(e,again)=>`<div class="err" role="alert"><span>${e.status===403?'אין לך הרשאה לראות את זה.':'הנתונים לא נטענו: '+esc(e.message)}</span>${e.status===403?'':`<button class="btn sm" data-again="${esc(again)}">לנסות שוב</button>`}</div>`;
@@ -316,6 +414,83 @@ function table(el,{cols,rows,search=null,filters=[],onRow=null,empty='אין נ�
   if(onRow){const go=e=>{const tr=e.target.closest('tr[data-i]'); if(tr)onRow(rows[+tr.dataset.i])}; el.addEventListener('click',go); el.addEventListener('keydown',e=>{if(e.key==='Enter')go(e)})}
   draw()}
 
+// ---- 27.12 (Ori's command): the details pane: beside the screen on a wide window, a sheet from the bottom on a phone ----
+const pane=$('pane'); let PANE_BACK=null;
+function paneOpen(html,from){PANE_BACK=from||document.activeElement; pane.innerHTML=html; pane.hidden=false; $('shell').classList.add('pn'); scrim.classList.add('pon'); const h=pane.querySelector('h2'); if(h)h.focus({preventScroll:true})}
+function paneClose(back=true){if(pane.hidden)return; pane.hidden=true; pane.innerHTML=''; $('shell').classList.remove('pn'); scrim.classList.remove('pon'); for(const x of view.querySelectorAll('.it.on'))x.classList.remove('on');
+  if(back&&PANE_BACK&&document.contains(PANE_BACK))PANE_BACK.focus(); PANE_BACK=null}
+pane.addEventListener('click',e=>{if(e.target.closest('[data-pclose]'))paneClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pane.hidden)paneClose()});
+
+// ---- the board (server/admin/board.js): what Ori and Shay write by hand: a command for Claude, a matter for Shay alone, a matter
+// for discussion. Six stages, each marked by a person with one press; the centre does not know by itself what happened outside it ----
+let BOARD=null, OPEN_IT=0, QF=-1;
+const board=async()=>BOARD=await api('board');
+const DAYRE=/^\d{4}-\d\d-\d\d$/, WD=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'], MON=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const dAdd=(iso,n)=>{const d=new Date(iso+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10)}, dWd=iso=>new Date(iso+'T12:00:00Z').getUTCDay(), wk0=iso=>dAdd(iso,-dWd(iso));
+const dm=iso=>+iso.slice(8,10)+'.'+(+iso.slice(5,7)), hh=h=>String(h).padStart(2,'0')+':00', dayHe=d=>'יום '+WD[dWd(d)]+' '+dm(d);
+const itCls=i=>i.closed_at?'stz':i.dest==='discuss'?'stx':'st'+i.stage, itSt=i=>i.closed_at?'נסגר בהחלטה':i.dest==='discuss'?'פתוח לדיון':BOARD.stages[i.stage];
+const itCard=(i,day)=>`<button type="button" class="it ${itCls(i)}" data-it="${i.id}"><small>${day?esc(dm(i.day))+' · ':''}${i.hour==null?'':hh(i.hour)+' · '}${esc(BOARD.destHe[i.dest])}</small><b>${esc(i.title)}</b><small>${esc(itSt(i))}</small></button>`;
+const overWarn=()=>{const o=BOARD.over.filter(d=>d>=BOARD.today); return o.length?banner(`<b>עומס יומי:</b> ${o.map(d=>`ב${dayHe(d)} יש ${BOARD.load[d]} פקודות`).join(', ')}. המגבלה היא ${BOARD.limit} ביום. אפשר להעביר חלק ליום אחר.`,'warn'):''};
+const hashNow=()=>(location.hash||'#week').slice(1).split('/');
+async function reboard(id){const y=scrollY; await route(true); const i=id&&BOARD&&BOARD.items.find(x=>x.id===id); if(i){const el=view.querySelector('.it[data-it="'+id+'"]'); paneItem(i,el); if(el)el.classList.add('on')} else paneClose(false); scrollTo(0,y)}
+// after a save: the pane stays on the item; an item that is not on the screen in front (another week, a screen that is not the board's) is shown in its week
+const showIt=it=>{const [cid,carg]=hashNow(); if(!['week','queue','talks','decisions'].includes(cid)||(cid==='week'&&wk0(DAYRE.test(carg||'')?carg:BOARD.today)!==wk0(it.day))){OPEN_IT=it.id; location.hash='#week/'+it.day; return} return reboard(it.id)};
+function paneItem(i,from){const B=BOARD, ed=can('edit'), nw=!i.id, shut=!!i.closed_at, dsc=i.dest==='discuss', st=i.stage||0, last=B.stages.length-1, dis=ed&&!shut?'':' disabled', mark=n=>(i.log||[]).filter(l=>l.stage===n).pop();
+  paneOpen(`<div class="ph2"><h2 tabindex="-1">${nw?(dsc?'דיון חדש':'פקודה חדשה'):esc(i.title)}</h2><button type="button" class="iconb" data-pclose aria-label="לסגור את הפרטים"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    ${nw?'':`<p class="hint" style="margin:0 0 12px"><span class="pill ${itCls(i)}">${esc(itSt(i))}</span> נוצר בידי ${esc(i.by||'לא נרשם')} · ${esc(dt(i.at))}</p>`}
+    ${shut?banner(`<b>ההחלטה:</b> <span style="white-space:pre-wrap">${esc(i.decision)}</span><div style="font-size:12px;color:var(--muted);margin-top:4px">נסגר בידי ${esc(i.closed_by)} · ${esc(dt(i.closed_at))}</div>`):''}
+    <form class="frm" id="itF"><label>כותרת<input type="text" name="title" required minlength="2" maxlength="200" value="${esc(i.title||'')}"${dis}></label>
+      <label>פירוט<textarea name="body" maxlength="6000"${dis}>${esc(i.body||'')}</textarea></label>
+      <fieldset><legend>נמען</legend><div class="seg3">${Object.entries(B.destHe).map(([k,l])=>`<label><input type="radio" name="dest" value="${k}" ${i.dest===k?'checked':''}${dis}>${esc(l)}</label>`).join('')}</div></fieldset>
+      <div class="r2"><label>יום<input type="date" name="day" required value="${esc(i.day)}"${dis}></label><label>שעה<select name="hour"${dis}><option value="">בלי שעה</option>${Array.from({length:24},(_,h)=>`<option value="${h}" ${i.hour===h?'selected':''}>${hh(h)}</option>`).join('')}</select></label></div>
+      ${ed&&!shut?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri">${nw?'להוסיף ללוח':'לשמור'}</button>${!nw&&st===0?'<button type="button" class="btn danger" data-del>למחוק את הטיוטה</button>':''}</div>`:''}<div class="msg" role="status"></div></form>
+    ${nw?'':`${dsc?'':`<h3>שלב</h3><ol class="stl">${B.stages.map((s,n)=>{const l=mark(n); return `<li class="${n===st?'cur':n<st?'dn':''}"><span>${esc(s)}${n===st?' <span class="vh">(השלב הנוכחי)</span>':''}${l?`<small>${esc(l.by)} · ${esc(dt(l.at))}${l.note?' · '+esc(l.note):''}</small>`:''}</span></li>`}).join('')}</ol>
+      ${ed&&!shut&&st<last?`<form class="frm" id="stF" style="margin-top:10px">${st+1===last?'<label>מה נבדק באתר החי?<input type="text" name="note" required minlength="3" maxlength="300"></label>':''}<button class="btn pri">לסמן: ${esc(B.stages[st+1])}</button>
+        <label>לתקן לשלב אחר<select name="to"><option value="">לבחור שלב</option>${B.stages.map((s,n)=>n===st||n===last?'':`<option value="${n}">${esc(s)}</option>`).join('')}</select></label><div class="msg" role="status"></div></form>`:''}`}
+      ${ed&&!shut?`<h3>${dsc?'לסגור את הדיון בהחלטה':'לסגור בהחלטה'}</h3><form class="frm" id="clF"><label>מה הוחלט<textarea name="decision" required minlength="3" maxlength="2000" style="min-height:70px"></textarea></label><button class="btn">לסגור ולהעביר ל"החלטות שנסגרו"</button><div class="msg" role="status"></div></form>`:''}`}`,from);
+  const F=$('itF'), S=$('stF'), C=$('clF'), del=pane.querySelector('[data-del]');
+  const act=async(f,fn)=>{const bs=[...pane.querySelectorAll('button')]; for(const b of bs)b.disabled=true; try{const r=await fn(); if(r&&r.item)await showIt(r.item); else await reboard(0)}catch(e){for(const b of bs)b.disabled=false; const m=f.querySelector('.msg'); m.className='msg bad'; m.textContent=e.message}};
+  F.onsubmit=e=>{e.preventDefault(); const d=new FormData(F); act(F,()=>post('board',{id:i.id||0,title:d.get('title'),body:d.get('body'),dest:d.get('dest'),day:d.get('day'),hour:d.get('hour')}))};
+  if(del)del.onclick=()=>{if(confirm('למחוק את הטיוטה "'+i.title+'"?'))act(F,()=>post('board/'+i.id+'/delete'))};
+  if(S){S.onsubmit=e=>{e.preventDefault(); act(S,()=>post('board/'+i.id+'/stage',{stage:st+1,note:new FormData(S).get('note')||''}))}; S.elements.to.onchange=()=>{const v=S.elements.to.value; if(v!=='')act(S,()=>post('board/'+i.id+'/stage',{stage:+v}))}}
+  if(C)C.onsubmit=e=>{e.preventDefault(); act(C,()=>post('board/'+i.id+'/close',{decision:new FormData(C).get('decision')}))}}
+function boardBind(){for(const b of view.querySelectorAll('[data-it]'))b.onclick=()=>{const i=BOARD.items.find(x=>x.id===+b.dataset.it); if(!i)return; for(const x of view.querySelectorAll('.it.on'))x.classList.remove('on'); paneItem(i,b); b.classList.add('on')};
+  for(const b of view.querySelectorAll('[data-new]'))b.onclick=()=>paneItem({dest:b.dataset.dest||'claude',day:b.dataset.new||BOARD.today,hour:null},b);
+  if(OPEN_IT){const id=OPEN_IT, i=BOARD.items.find(x=>x.id===id), el=view.querySelector('.it[data-it="'+id+'"]'); OPEN_IT=0; if(i){paneItem(i,el); if(el)el.classList.add('on')}}}
+// the top action: a new command, on the day that is in front
+$('newB').onclick=async()=>{try{if(!BOARD)await board()}catch(e){return} const [cid,carg]=hashNow(); paneItem({dest:cid==='talks'?'discuss':'claude',day:cid==='week'&&DAYRE.test(carg||'')?carg:BOARD.today,hour:null},$('newB'))};
+
+// ---- the search of the top bar: the centre's screens by name, the board's items, what waits for approval ----
+let QD=null, QT=0;
+const qData=async()=>{if(QD&&Date.now()-QD.at<6e4)return QD; const [b,a]=await Promise.all([api('board').catch(()=>null),api('approvals').catch(()=>null)]); if(b)BOARD=b; return QD={at:Date.now(),items:b?b.items:[],destHe:b?b.destHe:{},wait:a?a.wait:[]}};
+const qClose=()=>{$('qr').hidden=true};
+async function qRun(){const v=$('q').value.trim().toLowerCase(); if(v.length<2){qClose(); return} const D=await qData(); if($('q').value.trim().toLowerCase()!==v)return;
+  const hit=[...NAV,...MORE.flatMap(g=>g.items)].filter(it=>navOk(it)&&it.l.toLowerCase().includes(v)).map(it=>`<a href="#${it.id}"><span>${esc(it.l)}</span><small>מסך</small></a>`)
+    .concat(D.items.filter(i=>(i.title+' '+(i.body||'')+' '+(i.decision||'')).toLowerCase().includes(v)).slice(0,8).map(i=>`<a href="#week/${i.day}" data-it="${i.id}"><span>${esc(i.title)}</span><small>${esc(D.destHe[i.dest]||'')} · ${esc(dm(i.day))}</small></a>`))
+    .concat(D.wait.filter(q=>String(q.what).toLowerCase().includes(v)).slice(0,5).map(q=>`<a href="#wait"><span>${esc(q.what)}</span><small>מחכה לאישור</small></a>`));
+  $('qr').innerHTML=hit.length?hit.join(''):'<p>לא נמצא דבר במרכז הניהול.</p>'; $('qr').hidden=false}
+$('q').addEventListener('input',()=>{clearTimeout(QT); QT=setTimeout(()=>qRun().catch(()=>{}),180)});
+$('q').addEventListener('keydown',e=>{const a=!$('qr').hidden&&$('qr').querySelector('a'); if(e.key==='Escape'){qClose(); $('q').value=''} else if(a&&e.key==='Enter'){e.preventDefault(); a.click()} else if(a&&e.key==='ArrowDown'){e.preventDefault(); a.focus()}});
+$('qr').addEventListener('click',e=>{const a=e.target.closest('a'); if(!a)return; if(a.dataset.it)OPEN_IT=+a.dataset.it; qClose(); $('q').value=''; if(a.getAttribute('href')===location.hash)route()});
+document.addEventListener('click',e=>{if(!e.target.closest('.srch'))qClose()});
+
+// ---- one card for every approval: what, why, the risk, the result, then אשר / דחה. The same card, over the same rows, stands in
+// "מחכים לאישור", in "מצב סוכנים" and in the conductor's tab. A rejection is sent with its reason, and stays ----
+let FLASH='';
+const askBtns=(ok,rep)=>ok?`<div class="inline"><button type="button" class="btn pri" data-ok="1">${rep?'אשר את הדוח':'אשר'}</button><button type="button" class="btn danger" data-ok="0">${rep?'דחה את הדוח':'דחה'}</button></div><form class="inline rej" hidden><input type="text" required minlength="3" maxlength="300" aria-label="סיבת הדחייה" placeholder="סיבת הדחייה (חובה)"><button class="btn danger">לדחות עם הסיבה</button></form>`:'<p class="hint" style="margin:8px 0 0">מחכה לאישור של אורי או שי.</p>';
+const askFacts=q=>{const r=q.rule||{}; return `<dl class="q4"><div><dt>למה</dt><dd>${esc(q.why||'לא צוין')}${q.src?' · מקור: '+esc(q.src):''}</dd></div><div><dt>סיכון</dt><dd>${r.hard?'<span class="pill p-bad">בלתי הפיך</span> ':''}${esc(r.risk||'לא הוגדר')}</dd></div><div><dt>תוצאה</dt><dd>אישור: ${esc(r.ok||'לא הוגדר')}.<br>דחייה: ${esc(r.no||'לא מתבצע')}.</dd></div></dl>`};
+const askCard=(q,ok,full)=>`<article class="card wq" style="margin-bottom:12px" data-ask="${q.id}" data-name="${esc(q.what)}"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill p-warn">${q.report?'דוח שמחכה לאישור':'בקשה שמחכה לאישור'}</span><span style="color:var(--muted);font-size:12.5px;margin-inline-start:auto">${esc(q.agentName||'')} · ${esc(dt(q.at))}</span></div>
+    <p class="q4l">מה</p><h2 style="margin:0 0 2px;font-size:17px" class="wqn">${esc(q.what)}</h2>
+    ${q.report&&full?`<p class="hint" style="margin:0 0 6px">חקירה #${q.report.inq} · נפתחה בידי ${esc(q.report.opener)} ב-${esc(dt(q.report.opened))}${q.report.test?' · בדיקה פנימית, לא נתוני משתמשים':''}</p>`:''}${askFacts(q)}
+    ${q.report?(full?repMemo(q.report,true):'<p style="margin:8px 0 0"><a href="#wait">לקרוא את הדוח ב"מחכים לאישור" ›</a></p>'):`${q.inq?`<p style="margin:8px 0 0"><a href="#lab/${q.inq}">לחקירה #${q.inq} ›</a></p>`:''}${q.body?`<details class="rep"><summary>לקרוא את הנוסח</summary><p style="white-space:pre-wrap;font-size:13.5px;margin:8px 0 0">${esc(q.body)}</p></details>`:''}`}
+    ${askBtns(ok,q.report)}<div class="msg" role="status"></div></article>`;
+function askBind(done){for(const a of view.querySelectorAll('article[data-ask]')){const y=a.querySelector('[data-ok="1"]'), n=a.querySelector('[data-ok="0"]'), f=a.querySelector('.rej'); if(!y||!n||!f)continue;
+    const lock=v=>{for(const x of a.querySelectorAll('button'))x.disabled=v}, name=esc(a.dataset.name||'הבקשה');
+    const send=async(ok,reason)=>{lock(true); try{const r=await post('agents/asks/'+a.dataset.ask,{ok,reason}); if(r.status==='failed'){lock(false); alertBox(a,'אושר, אבל הביצוע נכשל: '+(r.result||'')); return}
+        FLASH=ok?`"${name}" אושר ועבר ללשונית <a href="#approved">אושרו</a>, עם שם המאשר והשעה.`:`"${name}" נדחה. הדחייה נרשמה עם הסיבה.`; done(ok,a)}catch(e){lock(false); alertBox(a,e.message)}};
+    y.onclick=()=>send(true); n.onclick=()=>{f.hidden=false; f.querySelector('input').focus()}; f.onsubmit=e=>{e.preventDefault(); send(false,f.querySelector('input').value.trim())}}}
+
 // ================= the screens =================
 const SCREENS={};
 function head(t,s,{range=false}={}){$('h1').textContent=t; $('sub').textContent=s||''; document.title=t+' · TikChik Management Center'; rangeBar(range)}
@@ -333,7 +508,7 @@ const tkCard=(d,t,here)=>`<article class="card tk" style="margin-bottom:10px"><d
     <p style="margin:8px 0 0;font-size:13.5px">${esc(t.note||'')}</p>
     <p class="hint" style="margin:6px 0 0">מקור: ${esc(t.src||'לא צוין')} · נבדק: ${t.checked_at?esc(dt(t.checked_at)):'לא נרשם'} · ${t.verified===1?'<span class="pill p-ok">אומת מול המקור</span>':`<span class="pill p-warn">לא אומת</span> ${esc(t.vnote||'נפתח לפני שנרשם זמן הבדיקה')}`}${t.status==='closed'?` · סיבת הסגירה: ${esc(t.resolution||'לא נרשמה')}`:''}${t.link&&t.link!==here&&t.status!=='closed'?` · <button class="btn sm" type="button" data-go="${esc(t.link.slice(1))}">למקום במערכת ›</button>`:''}</p></article>`;
 const agSw=a=>`<button class="btn sm ${a.sw?'danger':'pri'}" data-sw="${esc(a.id)}" data-on="${a.sw?0:1}">${a.sw?'לכבות':'להדליק'}</button>`;
-const agRow=(d,a,sys,top)=>`<tr><td style="white-space:normal;min-width:170px"><b>${esc(a.name)}</b>${top?' <span class="pill p-off">מעל הסוכנים</span>':''}<br><span style="color:var(--muted);font-size:12.5px">${esc(a.role)}</span></td>
+const agRow=(d,a,sys,top)=>`<tr><td style="white-space:normal;min-width:170px"><b>${esc(a.name)}</b>${top?' <span class="pill p-off">מעל הסוכנים</span>':''}<br><span style="color:var(--muted);font-size:12.5px">${esc(a.role)}</span>${a.trig?`<br><span style="font-size:12.5px">טריגר: ${esc(a.trig)}</span>`:''}</td>
     <td>${a.on?'<span class="pill p-ok">פעיל</span>':'<span class="pill p-off">כבוי</span>'}${sys&&a.core?`<div style="margin-top:6px">${agSw(a)}</div>`:''}</td>
     <td style="white-space:normal;min-width:130px">${sys&&a.canLevel?`<select data-lv="${esc(a.id)}" style="max-width:150px" aria-label="רמת האוטונומיה של ${esc(a.name)}">${['auto','approve'].map(k=>`<option value="${k}" ${a.level===k?'selected':''}>${esc(d.levelHe[k])}</option>`).join('')}</select>`:`<span class="pill ${a.level==='auto'?'p-ok':a.level==='propose'?'p-off':'p-warn'}">${esc(d.levelHe[a.level]||a.level)}</span>`}</td>
     <td style="white-space:normal;min-width:160px;font-size:12.5px">${a.lastAct?`<b>${esc(a.lastAct.what)}</b> · ${esc(ago(a.lastAct.at))}${a.lastAct.note?`<br><span style="color:var(--muted)">${esc(a.lastAct.note)}</span>`:''}`:'<span style="color:var(--muted)">עוד לא פעל</span>'}${sys&&a.core&&a.job?`<div style="margin-top:6px"><button class="btn sm" data-run="${esc(a.job)}" data-auto="${a.level==='auto'?1:0}">${a.level==='auto'?'להריץ עכשיו':'לבקש ריצה'}</button></div>`:''}</td>
@@ -349,8 +524,8 @@ function agBind(say){
     b.disabled=true; try{await post('agents/switch',{id:b.dataset.sw,on}); route()}catch(e){b.disabled=false; say(e.message,false)}};
   for(const b of view.querySelectorAll('[data-run]'))b.onclick=async()=>{b.disabled=true; try{await post('jobs/'+b.dataset.run); say(b.dataset.auto==='1'?'הסבב התחיל. התוצאה תופיע כאן בעוד רגע.':'הבקשה ב"מחכים לאישור". הסוכן ירוץ רק אחרי אישור.',true); setTimeout(route,3000)}catch(e){b.disabled=false; say(e.message,false)}};
   for(const s of view.querySelectorAll('[data-lv]'))s.onchange=async()=>{try{await post('agents/level',{id:s.dataset.lv,level:s.value})}catch(e){alert(e.message)} route()}}
-SCREENS.agents=async()=>{head('סוכנים','עשרה סוכנים רשומים, שלושה מהם סוכני הליבה. לכל סוכן רמת אוטונומיה: מה שרק בודק ורושם מתבצע לבד, ומה שיוצא ממרכז הניהול או שאי אפשר לבטל מחכה לאישור של אורי או שי. כל פעולה נרשמת ביומן שאי אפשר לערוך.'); view.innerHTML=loading(6);
-  const d=await api('agents'), A=d.agents, sys=can('system'), open=d.tickets.filter(t=>t.status!=='closed'), shut=d.tickets.filter(t=>t.status==='closed'), pend=d.asks.filter(q=>q.status==='pending'), past=d.asks.filter(q=>q.status!=='pending'); WAITN=pend.length; navRender('agents');
+SCREENS.agents=async()=>{head('מצב סוכנים','עשרה סוכנים רשומים: שלושה פעילים, ושבעה כבויים עד הטריגר שלהם. לכל סוכן רמת אוטונומיה: מה שרק בודק ורושם מתבצע לבד, ומה שיוצא ממרכז הניהול או שאי אפשר לבטל מחכה לאישור של אורי או שי. כל פעולה נרשמת ביומן שאי אפשר לערוך.'); view.innerHTML=loading(6);
+  const [d,AP]=await Promise.all([api('agents'),api('approvals')]), A=d.agents, sys=can('system'), open=d.tickets.filter(t=>t.status!=='closed'), shut=d.tickets.filter(t=>t.status==='closed'), pend=AP.wait, past=d.asks.filter(q=>q.status!=='pending'); WAITN=pend.length; navRender('agents');
   const QS=AG_QS;
   const ACT=AG_ACT;
   const nm=id=>agName(d,id), v=x=>x==null?'אין נתון':nf(x);
@@ -364,7 +539,7 @@ SCREENS.agents=async()=>{head('סוכנים','עשרה סוכנים רשומים
     <section class="card" style="margin-top:14px" aria-labelledby="agT"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 id="agT" style="margin:0">רשימת הסוכנים</h2>${sys?`<span style="margin-inline-start:auto">${agKill(d)}</span>`:''}</div>
       <p class="hint" style="margin:6px 0 0">מעבדת המחקר עומדת מעל הסוכנים, ולכן היא ראשונה. מתג אחד לכולם ומתג נפרד לכל סוכן: השבתה עוצרת פעולות חדשות ולא מוחקת היסטוריה.</p><div class="msg" id="agM" role="status"></div>${agTable(d,sys)}</section>
     <section class="card" style="margin-top:14px" aria-labelledby="agLv"><h2 id="agLv">מה כל רמת אוטונומיה כוללת</h2>${agLevels(d)}</section>
-    <h2 style="margin:22px 0 10px;font-size:16px">מחכים לאישור (${pend.length})</h2><div class="card">${pend.length?`<ul class="dayl">${pend.slice(0,6).map(q=>`<li><b>${esc(q.what)}</b><small>${esc(nm(q.agent))} · ${esc(dt(q.at))}</small></li>`).join('')}</ul><p style="margin:10px 0 0"><button class="btn pri" type="button" data-go="wait">לקרוא ולהחליט בלשונית "מחכים לאישור" ›</button></p>`:'<div class="empty">אין פריט שמחכה לאישור.</div>'}</div>
+    <h2 style="margin:22px 0 10px;font-size:16px">מחכים לאישור (${pend.length})</h2>${pend.length?pend.map(q=>askCard(q,AP.can,false)).join(''):'<div class="card"><div class="empty">אין פריט שמחכה לאישור.</div></div>'}
     <h2 style="margin:22px 0 10px;font-size:16px">טיקטים פתוחים (${open.length})</h2>${open.length?open.map(tk).join(''):'<div class="card"><div class="empty">אין טיקט פתוח. סוכן פותח טיקט רק כשנדרשת החלטה של אדם.</div></div>'}
     <h2 style="margin:22px 0 10px;font-size:16px">מדדים</h2><div class="row2" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
       <section class="card"><h2>מנהל המערכת</h2>${M?`<p style="font-size:13.5px;margin:0">${v(M.sources)} מקורות נבדקו: ${v(M.bad)} בתקלה, ${v(M.warn)} באזהרה · ${v(M.jobFails)} משימות נכשלו ביממה · ${v(M.incidents)} תקלות פתוחות · ${v(M.asks)} בקשות ממתינות</p>`:'<div class="empty">אין נתון: עוד לא רץ.</div>'}</section>
@@ -381,7 +556,7 @@ SCREENS.agents=async()=>{head('סוכנים','עשרה סוכנים רשומים
     <section class="card" style="margin-top:22px" aria-labelledby="agL"><h2 id="agL">יומן הפעולות</h2><p class="hint">כל פעולה של סוכן וכל הכרעה של אדם, מהיומן החתום של מרכז הניהול. לקריאה בלבד: שורה לא נערכת ולא נמחקת.</p>
       <div class="tw"><table><thead><tr><th>זמן</th><th>סוכן</th><th>פעולה</th><th>מקור הנתונים</th><th>עלות</th><th>תוצאה</th></tr></thead><tbody>${d.log.length?d.log.map(r=>{const p=r.action.split('.'), id=r.target.replace('agent:',''), D=r.detail||{}; return `<tr><td style="white-space:nowrap">${esc(dt(r.at))}</td><td>${esc(nm(id))}</td><td>${esc(ACT[p[p.length-1]]||p[p.length-1])}${r.uid?`<br><span class="mono" style="font-size:12px;color:var(--muted)">${esc(r.actor)}</span>`:''}</td><td style="font-size:12.5px;white-space:normal;min-width:150px">${esc(D.src||'')}</td><td class="num">${usd(D.cost||0)}</td><td style="font-size:12.5px;white-space:normal;min-width:220px">${esc(D.what?D.what+': ':'')}${esc(D.result||'')}</td></tr>`}).join(''):'<tr><td colspan="6"><div class="empty">עוד אין רשומות.</div></td></tr>'}</tbody></table></div></section>`;
   const say=(t,ok)=>{const m=$('agM'); m.className='msg '+(ok?'ok':'bad'); m.textContent=t};
-  agBind(say);
+  agBind(say); askBind(()=>route());
   for(const b of view.querySelectorAll('[data-th]'))b.onclick=async()=>{const k=b.dataset.th, val=prompt(d.thHe[k]+'\nהערך היום: '+d.th[k]+'. הערך החדש:'); if(val==null||val.trim()==='')return; const why=prompt('למה לשנות? (יופיע ב"מחכים לאישור")')||'';
     try{await post('agents/threshold',{key:k,value:+val,why}); route()}catch(e){say(e.message,false)}}};
 
@@ -393,9 +568,9 @@ const labPaid=v=>+v>0?labC(v):'אין עלות';   // what was really paid; nil 
 const labSt=i=>i.status==='closed'?`<span class="pill ${i.outcome==='approved'?'p-ok':'p-off'}">נסגרה: ${esc(labOut[i.outcome]||'')}</span>`:`<span class="pill ${i.status==='open'?'p-off':'p-warn'}">${esc(i.statusHe)}</span>`;
 const labTest='<span class="pill p-off">בדיקה פנימית, לא נתוני משתמשים</span>';
 const labAsk=(q,ok)=>{const QS=AG_QS[q.status]||['p-bad',q.status];
-  return `<article class="card" style="margin-bottom:10px" data-ask="${q.id}"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill ${QS[0]}">${QS[1]}</span><b>${esc(q.what)}</b><span style="color:var(--muted);font-size:12.5px;margin-inline-start:auto">${esc(dt(q.at))}</span></div>
-    <p style="margin:8px 0 0;font-size:13.5px">למה: ${esc(q.why||'לא צוין')}</p>${q.status==='pending'?(ok?'<div class="inline"><button class="btn sm pri" data-ok="1">לאשר</button><button class="btn sm danger" data-ok="0">לדחות</button></div>':'<p class="hint" style="margin:6px 0 0">מחכה לאישור של אורי או שי.</p>'):`<p class="hint" style="margin:6px 0 0">${esc(q.result||'')} · ${esc(q.by||'')} · ${esc(dt(q.decided_at))}</p>`}<div class="msg" role="status"></div></article>`};
-const labAsks=()=>{for(const b of view.querySelectorAll('[data-ok]'))b.onclick=async()=>{const a=b.closest('[data-ask]'); b.disabled=true; try{await post('agents/asks/'+a.dataset.ask,{ok:b.dataset.ok==='1'}); route()}catch(e){b.disabled=false; alertBox(a,e.message)}}};
+  return `<article class="card" style="margin-bottom:10px" data-ask="${q.id}" data-name="${esc(q.what)}"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill ${QS[0]}">${QS[1]}</span><b>${esc(q.what)}</b><span style="color:var(--muted);font-size:12.5px;margin-inline-start:auto">${esc(dt(q.at))}</span></div>
+    <p style="margin:8px 0 0;font-size:13.5px">למה: ${esc(q.why||'לא צוין')}</p>${q.status==='pending'?askBtns(ok,false):`<p class="hint" style="margin:6px 0 0">${esc(q.result||'')} · ${esc(q.by||'')} · ${esc(dt(q.decided_at))}</p>`}<div class="msg" role="status"></div></article>`};
+const labAsks=()=>askBind(()=>route());
 const labTa='width:100%;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;margin-top:4px';
 // 24.12 (Ori's command): the lab's three tabs, in the agreed order. The same strip stands at the top of the three screens
 const labTabs=(cur,t)=>`<nav class="tabs3" aria-label="לשוניות מעבדת המחקר">${[['lab','מעבדת המחקר',null],['wait','מחכים לאישור',t?t.wait:null],['approved','אושרו',t?t.approved:null]].map(([id,l,n])=>`<a href="#${id}" ${cur===id?'aria-current="page"':''}>${l}${n!=null?` <span class="num">(${nf(n)})</span>`:''}</a>`).join('')}</nav>`;
@@ -408,7 +583,7 @@ SCREENS.lab=async(arg)=>{if(arg)return labOne(arg);
   const d=await api('lab'), sys=can('system'), pend=d.asks.filter(q=>q.status==='pending'), past=d.asks.filter(q=>q.status!=='pending'), HS={open:'p-warn',confirmed:'p-ok',refuted:'p-bad',dropped:'p-off'}, nm=id=>(d.researchers.find(r=>r.id===id)||{}).name||(id==='memo'?'מזכר החלטה':id||''); WAITN=d.tabs.wait; navRender('lab');
   const why=!d.on?'המעבדה כבויה במתג.':d.keyOff?'אין מפתח AI בשרת, ולכן המעבדה לא יכולה לרוץ.':!d.price?`אין מחיר למודל ${esc(d.model)} במסך "מנועי AI". בלי מחיר אין רישום עלות, והמעבדה לא רצה.`:'';
   view.innerHTML=`${labTabs('lab',d.tabs)}${why?banner('<b>המעבדה לא מריצה עכשיו.</b> '+why,d.on?'warn':'bad'):''}${d.month.over?banner('<b>התקרה החודשית שנקבעה נוצלה.</b> המעבדה לא תריץ עוד קריאה החודש.','bad'):d.month.near?banner('המעבדה מתקרבת לתקרה החודשית שנקבעה.','warn'):''}
-    <div class="grid kpis">${[{k:'inq',label:'חקירות',value:d.inquiries.length},{k:'wait',label:'מחכים לאישור',value:d.tabs.wait,state:d.tabs.wait?'warn':null,go:'wait',note:'דוחות ובקשות'},{k:'ok',label:'דוחות שאושרו',value:d.tabs.approved,go:'approved'},
+    <div class="grid kpis">${[{k:'inq',label:'חקירות',value:d.inquiries.length},{k:'wait',label:'מחכים לאישור',value:d.tabs.wait,state:d.tabs.wait?'warn':null,go:'wait',note:'דוחות ובקשות'},{k:'ok',label:'אושרו',value:d.tabs.approved,go:'approved'},
       {k:'mo',label:'עלות החודש',value:d.month.spent>0?labC(d.month.spent):'אין עלות',note:d.caps.month>0?'מתוך תקרה של '+labC(d.caps.month):'בלי תקרה: העלות בפועל נרשמת',state:d.month.over?'bad':d.month.near?'warn':null},{k:'all',label:'עלות מצטברת',value:d.total.c>0?labC(d.total.c):'אין עלות',note:nf(d.total.n)+' קריאות למודל'}].map(m=>kpi({src:'רישום העלות של המעבדה',...m})).join('')}</div>
     <section class="card" style="margin-top:14px" aria-labelledby="lbI"><h2 id="lbI">חקירות</h2>
       <div class="tw"><table><thead><tr><th>#</th><th>השאלה</th><th>מצב</th><th>מי פתח</th><th>סבבים</th><th>עלות בפועל</th><th>תקרה</th></tr></thead><tbody>${d.inquiries.length?d.inquiries.map(i=>`<tr class="click" tabindex="0" data-inq="${i.id}"><td class="num">${i.id}</td><td style="white-space:normal;min-width:240px"><b>${esc(i.q)}</b>${i.test?'<br>'+labTest:''}${i.hold?`<br><span style="font-size:12.5px;color:var(--warn)">${esc(i.hold)}</span>`:''}</td><td>${labSt(i)}</td><td class="mono" style="font-size:12px">${esc(i.by)}<br>${esc(dt(i.at))}</td><td class="num">${i.max_rounds}</td><td class="num">${labPaid(i.cost)}</td><td class="num">${labCap(i.budget)}</td></tr>`).join(''):'<tr><td colspan="7"><div class="empty">עוד לא נפתחה חקירה.</div></td></tr>'}</tbody></table></div></section>
@@ -474,29 +649,25 @@ async function labOne(id){head('חקירה #'+id,''); view.innerHTML=loading(4);
 
 // ---- 24.12 (Ori's command): "מחכים לאישור" and "אושרו", the two tabs under the lab. In the first a manager reads a report and
 // approves or rejects it; an approved report is listed in the second under the very same name, with who approved it and when ----
-SCREENS.wait=async()=>{head('מחכים לאישור','כל מה שמחכה להחלטה של אורי או שי: דוחות של מעבדת המחקר ובקשות של הסוכנים. דוח שאושר עובר ללשונית "אושרו" באותו שם בדיוק. דוח שנדחה לא עובר.'); view.innerHTML=loading(4);
+SCREENS.wait=async()=>{head('מחכים לאישור','כל מה שמחכה להחלטה של אורי או שי: דוחות של מעבדת המחקר ובקשות של הסוכנים. מה שאושר עובר ללשונית "אושרו" באותו שם בדיוק, עם שם המאשר והשעה. מה שנדחה נשמר עם הסיבה.'); view.innerHTML=loading(4);
   const d=await api('approvals'); WAITN=d.tabs.wait; navRender('wait');
-  const btn=q=>d.can?`<div class="inline"><button class="btn pri" data-ok="1">${q.report?'לאשר את הדוח':'לאשר'}</button><button class="btn danger" data-ok="0">${q.report?'לדחות את הדוח':'לדחות'}</button></div>`:'<p class="hint" style="margin:8px 0 0">מחכה לאישור של אורי או שי.</p>';
-  const item=q=>`<article class="card wq" style="margin-bottom:12px" data-ask="${q.id}" data-name="${esc(q.what)}"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill p-warn">${q.report?'דוח שמחכה לאישור':'בקשה שמחכה לאישור'}</span><span style="color:var(--muted);font-size:12.5px;margin-inline-start:auto">${esc(q.agentName)} · ${esc(dt(q.at))}</span></div>
-    <h2 style="margin:10px 0 2px;font-size:17px" class="wqn">${esc(q.what)}</h2>
-    ${q.report?`<p class="hint" style="margin:0 0 6px">חקירה #${q.report.inq} · נפתחה בידי ${esc(q.report.opener)} ב-${esc(dt(q.report.opened))}${q.report.test?' · בדיקה פנימית, לא נתוני משתמשים':''}</p>${repMemo(q.report,true)}`
-      :`<p style="margin:6px 0 0;font-size:13.5px">למה: ${esc(q.why||'לא צוין')}${q.src?' · מקור: '+esc(q.src):''}${q.inq?` · <a href="#lab/${q.inq}">לחקירה #${q.inq} ›</a>`:''}</p>${q.body?`<details class="rep"><summary>לקרוא את הנוסח</summary><p style="white-space:pre-wrap;font-size:13.5px;margin:8px 0 0">${esc(q.body)}</p></details>`:''}`}
-    ${btn(q)}<div class="msg" role="status"></div></article>`;
-  view.innerHTML=`${labTabs('wait',d.tabs)}${d.wait.length?d.wait.map(item).join(''):'<div class="card"><div class="empty">אין פריט שמחכה לאישור.</div></div>'}
+  view.innerHTML=`${labTabs('wait',d.tabs)}${d.wait.length?d.wait.map(q=>askCard(q,d.can,true)).join(''):'<div class="card"><div class="empty">אין פריט שמחכה לאישור.</div></div>'}
     <p class="hint" style="margin:14px 0 0">מי שמאשר או דוחה נרשם ביומן עם השעה. אישור של דוח אינו פקודה: הוא רק מעביר את הדוח ל"אושרו".</p>`;
-  for(const b of view.querySelectorAll('[data-ok]'))b.onclick=async()=>{const a=b.closest('[data-ask]'), ok=b.dataset.ok==='1'; if(!ok&&!confirm('לדחות את "'+a.dataset.name+'"?\nפריט שנדחה לא מתבצע, ודוח שנדחה לא עובר ל"אושרו".'))return;
-    for(const x of a.querySelectorAll('[data-ok]'))x.disabled=true;
-    try{const r=await post('agents/asks/'+a.dataset.ask,{ok}); if(r.status==='failed'){alertBox(a,'אושר, אבל הביצוע נכשל: '+(r.result||'')); return} location.hash=ok&&/^דוח /.test(a.dataset.name)?'#approved':'#wait'; if(location.hash==='#wait')route()}
-    catch(e){for(const x of a.querySelectorAll('[data-ok]'))x.disabled=false; alertBox(a,e.message)}}};
-SCREENS.approved=async()=>{head('אושרו','דוחות של מעבדת המחקר שאושרו, בשם שבו חיכו לאישור, עם שם המאשר ושעת האישור.'); view.innerHTML=loading(4);
+  // a report that was approved is shown where it went; any other decision leaves the person in the queue, with a line on what happened
+  askBind((ok,a)=>{if(ok&&/^דוח /.test(a.dataset.name)){FLASH=''; location.hash='#approved'} else route()})};
+SCREENS.approved=async()=>{head('אושרו','כל מה שאורי או שי אישרו, בשם שבו הוא חיכה לאישור, עם שם המאשר ושעת האישור.'); view.innerHTML=loading(4);
   const d=await api('approvals'); WAITN=d.tabs.wait; navRender('approved');
-  view.innerHTML=`${labTabs('approved',d.tabs)}${d.approved.length?d.approved.map(r=>`<article class="card wq" style="margin-bottom:12px" data-inq="${r.inq}"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill p-ok">אושר</span><span style="font-size:13px"><b>אושר בידי ${esc(r.approver)}</b> · ${esc(dt(r.at))}</span><span style="color:var(--muted);font-size:12.5px;margin-inline-start:auto">חקירה #${r.inq}${r.test?' · בדיקה פנימית':''}</span></div>
-      <h2 style="margin:10px 0 2px;font-size:17px" class="wqn">${esc(r.name)}</h2>${repMemo(r)}</article>`).join(''):'<div class="card"><div class="empty">עוד לא אושר דוח. דוח מגיע לכאן רק אחרי שאורי או שי אישרו אותו ב"מחכים לאישור".</div></div>'}
-    <div class="banner" style="margin-top:14px"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><div>אישור של דוח אינו פקודה לקלוד. אורי מעביר דוח מאושר לג׳ק, ג׳ק מנסח פקודה, אורי מאשר את הנוסח, ורק אז נשלח PDF לשי. דוח שנדחה לא מופיע כאן.</div></div>`};
+  view.innerHTML=`${labTabs('approved',d.tabs)}${d.approved.map(r=>`<article class="card wq" style="margin-bottom:12px" data-inq="${r.inq}" data-name="${esc(r.name)}"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill p-ok">אושר</span><span style="font-size:13px"><b>אושר בידי ${esc(r.approver)}</b> · ${esc(dt(r.at))}</span><span style="color:var(--muted);font-size:12.5px;margin-inline-start:auto">חקירה #${r.inq}${r.test?' · בדיקה פנימית':''}</span></div>
+      <h2 style="margin:10px 0 2px;font-size:17px" class="wqn">${esc(r.name)}</h2>${repMemo(r)}</article>`).join('')}
+    ${d.done.map(q=>`<article class="card wq" style="margin-bottom:12px" data-name="${esc(q.what)}"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill ${q.status==='failed'?'p-bad':'p-ok'}">${q.status==='failed'?'אושר, והביצוע נכשל':'אושר'}</span><span style="font-size:13px"><b>אושר בידי ${esc(q.approver)}</b> · ${esc(dt(q.decided_at))}</span><span style="color:var(--muted);font-size:12.5px;margin-inline-start:auto">${esc(q.agentName)}</span></div>
+      <h2 style="margin:10px 0 2px;font-size:17px" class="wqn">${esc(q.what)}</h2>${q.result?`<p class="hint" style="margin:4px 0 0">${esc(q.result)}</p>`:''}</article>`).join('')}
+    ${d.approved.length||d.done.length?'':'<div class="card"><div class="empty">עוד לא אושר דבר. פריט מגיע לכאן רק אחרי שאורי או שי אישרו אותו ב"מחכים לאישור".</div></div>'}
+    <div class="banner" style="margin-top:14px"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><div>אישור של דוח אינו פקודה לקלוד. אורי מעביר דוח מאושר לג׳ק, ג׳ק מנסח פקודה, אורי מאשר את הנוסח, ורק אז נשלח PDF לשי.</div></div>
+    ${d.rejected.length?`<details id="rejL" style="margin-top:14px"><summary style="cursor:pointer;font-size:14px;font-weight:700;padding:10px 0">נדחו (${nf(d.rejected.length)}): כל דחייה נשמרת עם הסיבה</summary>${d.rejected.map(q=>`<article class="card" style="margin:10px 0 0"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill p-off">נדחה</span><b>${esc(q.what)}</b><span style="color:var(--muted);font-size:12.5px;margin-inline-start:auto">${esc(q.approver)} · ${esc(dt(q.decided_at))}</span></div><p style="margin:8px 0 0;font-size:13.5px">${esc(q.result||'נדחה, בלי סיבה רשומה')}</p></article>`).join('')}</details>`:''}`};
 
 // ---- 24.12 (Ori's command, part 3): the KPI and profitability screen. A figure with no real source is "חסר", with the reason ----
 const missMo=v=>v==null?'<span style="color:var(--muted)">חסר</span>':usd(v);
-SCREENS.kpi=async()=>{head('KPI ורווחיות','',{range:true}); view.innerHTML=loading(8);
+SCREENS.kpi=async()=>{head('עלות ומשתמשים','',{range:true}); view.innerHTML=loading(8);
   const d=await api('kpi?'+rq()); $('sub').textContent=`משתמשים: ${rangeText(d.range)} · כסף: החודש הנוכחי · מספר בלי מקור אמיתי מוצג כ"חסר"`;
   const P=['new','mau','wau','dau','activation','retention'], M=d.metrics, by=k=>M.filter(m=>k.includes(m.k)).map(m=>kpi({...m,miss:'חסר'})).join('');
   view.innerHTML=`<h2 style="margin:0 0 10px;font-size:16px">משתמשים</h2><div class="grid kpis">${by(P)}</div>
@@ -510,19 +681,24 @@ SCREENS.kpi=async()=>{head('KPI ורווחיות','',{range:true}); view.innerHT
 // round (what is broken, what is blocked, which figure is missing or wrong, what needs a person), the open tickets, what waits
 // for approval, the KPI, the costs that were really paid, and the switch; under it the list of the agents, the lab first.
 // Every finding carries its source, the time it was checked, a way to the place, and "לא אומת" when it could not be checked ----
-SCREENS.today=async()=>{head('מצב היום','הביקורת היומית של סוכן המנהל, מול הנתונים של המערכת עצמה. טיקט נפתח רק למה שדורש אדם, ונסגר לבד כשהתקלה תוקנה.'); view.innerHTML=loading(8);
+SCREENS.today=async()=>{head('מנצח','מנצח אחד מעל עשרת הסוכנים וששת החוקרים. כל מה שמחכה לאורי או לשי עומד כאן בכרטיס אחד, ואחרי ההכרעה הניתוב נעשה לפי מפת כללים קבועה. מתחת: מצב היום, מהביקורת היומית של סוכן המנהל.'); view.innerHTML=loading(8);
   const d=await api('today'), sys=can('system'), D=d.day, n=k=>D?D[k].length:0; WAITN=d.wait.length; navRender('today');
   const ver=x=>x.verified===false?'<span class="pill p-warn">לא אומת</span>':'<span class="pill p-ok">אומת מול המקור</span>';
   const fl=(L,none)=>L.length?`<ul class="dayl">${L.map(x=>`<li>${esc(x.t)}<small>מקור: ${esc(x.src||'לא צוין')} · נבדק ${esc(dt(x.at))} · ${ver(x)}${x.link?` · <a href="${esc(x.link)}">למקום במערכת ›</a>`:''}</small></li>`).join('')}</ul>`:`<p class="hint" style="margin:6px 0 0">${none}</p>`;
   const CS={ok:['p-ok','תקין'],warn:['p-warn','לבדיקה'],bad:['p-bad','תקלה'],off:['p-off','כבוי'],unknown:['p-warn','לא אומת']};
   const kv=m=>m.value==null?'<b style="color:var(--muted)">חסר</b>':`<b class="num">${m.unit==='usd'?usd(m.value):m.unit==='pct'?nf(m.value)+'%':nf(m.value)}${m.of!=null?' מתוך '+nf(m.of):''}</b>`, K=k=>d.kpi.find(m=>m.k===k), kl=ks=>ks.map(K).filter(Boolean).map(m=>`<li><span>${esc(m.label)}</span>${kv(m)}</li>`).join('');
   const cu=v=>v==null?'<b style="color:var(--muted)">חסר</b>':`<b class="num">${usd(v)}</b>`, bad=n('broken')+n('blocked')+n('data');
+  // 27.12 (Ori's command): the conductor's own part: one card for every approval, and the map of rules by which a decision is routed
+  const cond=`<h2 style="margin:0 0 10px;font-size:16px">מחכה להכרעה של אורי או שי (${d.wait.length})</h2>${d.wait.length?d.wait.map(q=>askCard(q,d.can,false)).join(''):'<div class="card"><div class="empty">אין דבר שמחכה להכרעה.</div></div>'}
+    <section class="card" style="margin:14px 0 22px" aria-labelledby="cdMap"><h2 id="cdMap">מפת הכללים</h2><p class="hint">לאן הולכת כל בקשה אחרי אישור ואחרי דחייה. המנצח מנתב לפי המפה, לא לפי ניחוש. סוג פעולה שלא במפה נשאל פעם אחת, והתשובה נכנסת למפה. סוכן כבוי שאין לו טריגר לא נדלק בהחלטת מנצח.</p>
+      <div class="tw"><table><thead><tr><th>סוג הפעולה</th><th>אחרי אישור</th><th>אחרי דחייה</th><th>סיכון</th></tr></thead><tbody>${Object.entries(d.rules).filter(([k])=>k!=='lab.build').map(([k,r])=>`<tr><td><b>${esc(r.he)}</b>${r.hard?'<br><span class="pill p-bad">בלתי הפיך: התראה לטלפון</span>':''}</td><td class="wrap">${esc(r.ok)}</td><td class="wrap">${esc(r.no)}</td><td class="wrap">${esc(r.risk)}</td></tr>`).join('')}${Object.entries(d.map).map(([k,v])=>`<tr><td><b class="mono">${esc(k)}</b><br><span class="pill p-off">נוסף בתשובה של מנהל</span></td><td class="wrap" colspan="3">${v==='never'?'חסום: בקשה כזאת לא נפתחת שוב':'מחכה לאישור בכל פעם, והביצוע בידי אדם'}</td></tr>`).join('')}</tbody></table></div>
+      <details style="margin-top:12px"><summary style="cursor:pointer;font-size:13.5px;padding:8px 0">מה מתבצע לבד, מה רק מוצע ומה מחכה לאישור</summary><div style="margin-top:10px">${agLevels(d)}</div></details></section>`;
   const state=d.off?['p-off','הסוכנים מושבתים']:!D?['p-warn','הביקורת עוד לא רצה']:d.late?['p-warn','הביקורת האחרונה ישנה']:bad||n('human')?[n('broken')?'p-bad':'p-warn','דורש תשומת לב']:['p-ok','תקין'];
   view.innerHTML=`${d.off?banner('<b>כל הסוכנים מושבתים במתג.</b> פעולות חדשות לא יוצאות. ההיסטוריה, הטיקטים והיומן נשמרים.','bad'):!d.adminOn?banner('<b>סוכן המנהל כבוי.</b> הביקורת היומית לא רצה, ולכן התמונה כאן לא מתעדכנת.','warn'):''}
-    <div class="today6">
+    ${cond}<div class="today6">
       <button type="button" class="card tile" data-jump="tdDay"><span class="l">מצב היום <span class="pill ${state[0]}">${state[1]}</span></span>${D?`<ul class="tl"><li><span>שבור</span><b class="num">${n('broken')}</b></li><li><span>חסום</span><b class="num">${n('blocked')}</b></li><li><span>נתון חסר או שגוי</span><b class="num">${n('data')}</b></li><li><span>דורש טיפול של אדם</span><b class="num">${n('human')}</b></li></ul><span class="src">הביקורת האחרונה: ${esc(dt(D.at))}</span>`:'<span class="n">הביקורת היומית עוד לא רצה. היא רצה כל יום ב-8:20.</span>'}</button>
       <button type="button" class="card tile" data-jump="tdTk"><span class="l">טיקטים פתוחים</span><span class="v num">${nf(d.tickets.length)}</span><span class="n">${d.tickets.length?esc(d.tickets.slice(0,2).map(t=>t.name).join(' · ')):'אין טיקט פתוח'}</span><span class="src">${nf(d.closed.length)} נסגרו לבד ביממה האחרונה</span></button>
-      <button type="button" class="card tile" data-go="wait"><span class="l">מחכים לאישור</span><span class="v num">${nf(d.wait.length)}</span><span class="n">${d.wait.length?esc(d.wait[0].what):'אין פריט שמחכה'}</span><span class="src">${nf(d.approvedN)} דוחות ב"אושרו"</span></button>
+      <button type="button" class="card tile" data-go="wait"><span class="l">מחכים לאישור</span><span class="v num">${nf(d.wait.length)}</span><span class="n">${d.wait.length?esc(d.wait[0].what):'אין פריט שמחכה'}</span><span class="src">${nf(d.approvedN)} ב"אושרו"</span></button>
       <button type="button" class="card tile" data-go="kpi"><span class="l">KPI</span><ul class="tl">${kl(['new','mau','activation','retention'])}</ul><span class="src">מספר בלי מקור מוצג כ"חסר"</span></button>
       <button type="button" class="card tile" data-go="biz"><span class="l">עלויות בפועל</span><ul class="tl"><li><span>AI, החודש</span>${d.costs.ai==null&&d.costs.aiNone?'<b style="color:var(--muted)">אין שימוש</b>':cu(d.costs.ai)}</li><li><span>מעבדת המחקר, החודש</span>${d.costs.lab>0?cu(d.costs.lab):'<b style="color:var(--muted)">אין שימוש</b>'}</li><li><span>עלות למשתמש פעיל</span>${K('perUser')?kv(K('perUser')):cu(null)}</li><li><span>רווח או הפסד</span>${K('profit')?kv(K('profit')):cu(null)}</li></ul><span class="src">אין תקרה שחוסמת בלי סכום שנקבע</span></button>
       <div class="card tile"><span class="l">מתג השבתה <span class="pill ${d.off?'p-off':'p-ok'}">${d.off?'מושבתים':'פעילים'}</span></span><span class="n">מתג אחד לכל הסוכנים ולמעבדה. השבתה עוצרת פעולות חדשות ושומרת את ההיסטוריה. מתג נפרד לכל סוכן נמצא ברשימה למטה.</span>${sys?agKill(d):'<span class="src">רק מנהל עם הרשאת מערכת משנה את המתג</span>'}</div>
@@ -535,11 +711,69 @@ SCREENS.today=async()=>{head('מצב היום','הביקורת היומית של
       :'<div class="empty">הביקורת היומית עוד לא רצה מאז העדכון. היא רצה כל יום ב-8:20, ומנהל יכול להריץ אותה עכשיו.</div>'}</section>
     <h2 style="margin:22px 0 10px;font-size:16px" id="tdTk">טיקטים פתוחים (${d.tickets.length})</h2>${d.tickets.length?d.tickets.map(t=>tkCard(d,t,'#today')).join(''):'<div class="card"><div class="empty">אין טיקט פתוח. טיקט נפתח רק למשהו שדורש טיפול של אדם.</div></div>'}
     ${d.closed.length?`<h2 style="margin:22px 0 10px;font-size:16px">נסגרו לבד ביממה האחרונה (${d.closed.length})</h2>${d.closed.map(t=>tkCard(d,t,'#today')).join('')}`:''}
-    <h2 style="margin:22px 0 10px;font-size:16px">מחכים לאישור (${d.wait.length})</h2><div class="card">${d.wait.length?`<ul class="dayl">${d.wait.slice(0,6).map(q=>`<li><b>${esc(q.what)}</b><small>${esc(q.agentName)} · ${esc(dt(q.at))}</small></li>`).join('')}</ul><p style="margin:10px 0 0"><button class="btn pri" type="button" data-go="wait">לקרוא ולהחליט ›</button></p>`:'<div class="empty">אין פריט שמחכה לאישור.</div>'}</div>
-    <section class="card" style="margin-top:22px" aria-labelledby="tdAg"><h2 id="tdAg">רשימת הסוכנים</h2><p class="hint" style="margin:0">מעבדת המחקר עומדת מעל הסוכנים, עם הלשוניות מעבדת המחקר, מחכים לאישור ואושרו.</p>${agTable(d,sys)}
-      <details style="margin-top:12px"><summary style="cursor:pointer;font-size:13.5px">מה כל רמת אוטונומיה כוללת</summary><div style="margin-top:10px">${agLevels(d)}</div></details></section>`;
-  const say=(t,ok)=>{const m=$('agM'); m.className='msg '+(ok?'ok':'bad'); m.textContent=t}; agBind(say);
+    <section class="card" style="margin-top:22px" aria-labelledby="tdAg"><h2 id="tdAg">רשימת הסוכנים</h2><p class="hint" style="margin:0">מעבדת המחקר עומדת מעל הסוכנים, עם הלשוניות מעבדת המחקר, מחכים לאישור ואושרו.</p>${agTable(d,sys)}</section>`;
+  const say=(t,ok)=>{const m=$('agM'); m.className='msg '+(ok?'ok':'bad'); m.textContent=t}; agBind(say); askBind(()=>route());
   for(const b of view.querySelectorAll('[data-jump]'))b.onclick=()=>{const t=$(b.dataset.jump); if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}};
+
+// ---- 27.12 (Ori's command): the weekly board. A small month beside the week; in the week a column for every day and a row
+// for every hour that has a card; the colour of a card is its stage, and the stage is written on it. "#week/<day>" is that day's week ----
+SCREENS.week=async arg=>{head('לוח שבועי','פקודות לקלוד, עניינים לשי ודיונים, לפי יום ושעה. הצבע של כרטיס הוא השלב שלו. לחיצה על כרטיס פותחת את הפרטים.'); view.innerHTML=loading(6);
+  const B=await board(), ed=can('edit'), sel=DAYRE.test(arg||'')?arg:B.today, s0=wk0(sel), days=Array.from({length:7},(_,k)=>dAdd(s0,k));
+  const its=B.items.filter(i=>i.day>=days[0]&&i.day<=days[6]), hrs=[...new Set(its.map(i=>i.hour==null?-1:i.hour))].sort((a,b)=>a-b), has=new Set(B.items.map(i=>i.day)); if(!hrs.length)hrs.push(-1);
+  const m0=sel.slice(0,8)+'01', next=dAdd(m0,32).slice(0,8)+'01', g0=wk0(m0), c42=Array.from({length:42},(_,k)=>dAdd(g0,k)), cells=c42[35]<next?c42:c42.slice(0,35);
+  const cal=`<aside class="card mcal" aria-label="לוח חודשי"><div class="mch"><a class="iconb" href="#week/${dAdd(m0,-1).slice(0,8)}01" aria-label="החודש הקודם"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a><b>${MON[+sel.slice(5,7)-1]} ${sel.slice(0,4)}</b><a class="iconb" href="#week/${next}" aria-label="החודש הבא"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a></div>
+    <div class="mcg">${['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'].map(w=>`<span aria-hidden="true">${w}</span>`).join('')}${cells.map(d=>`<a href="#week/${d}" class="${[d.slice(0,7)!==sel.slice(0,7)?'out':'',d>=days[0]&&d<=days[6]?'wkc':'',d===B.today?'tdy':'',arg&&d===sel?'sel':'',has.has(d)?'has':''].join(' ').trim()}" aria-label="${dayHe(d)}${d===B.today?', היום':''}${has.has(d)?', יש פריטים':''}"${d===sel?' aria-current="date"':''}>${+d.slice(8)}</a>`).join('')}</div>
+    <p class="hint" style="margin:10px 0 0">נקודה מסמנת יום שיש בו פריטים. לחיצה על יום מציגה את השבוע שלו.</p></aside>`;
+  const grid=`<div class="wkg"><div class="whr0" style="grid-column:1;grid-row:1"></div>${hrs.map((h,r)=>`<div class="whr" style="grid-row:${r+2}" aria-hidden="true">${h<0?'בלי שעה':hh(h)}</div>`).join('')}${days.map((d,c)=>{const n=B.load[d]||0, mine=its.filter(i=>i.day===d), t=d===B.today?' tdy':'';
+    return `<section class="wd" aria-labelledby="wd${d}"><h3 class="wdh${t}" id="wd${d}" style="grid-column:${c+2};grid-row:1"><span>${WD[dWd(d)]}${d===B.today?' · היום':''}</span><b class="num">${dm(d)}</b><span class="ld${n>B.limit?' ov':''}"><span class="vh">פקודות מתוך המגבלה היומית: </span>${n>B.limit?'עומס ':''}<span class="num">${n}/${B.limit}</span></span>${ed?`<button type="button" class="add" data-new="${d}" aria-label="פריט חדש ל${dayHe(d)}">+</button>`:''}</h3>${hrs.map((h,r)=>`<div class="wc${t}" style="grid-column:${c+2};grid-row:${r+2}">${mine.filter(i=>(i.hour==null?-1:i.hour)===h).map(i=>itCard(i)).join('')}</div>`).join('')}${mine.length?'':'<p class="wnone">אין פריטים ביום הזה.</p>'}</section>`}).join('')}</div>`;
+  view.innerHTML=`${overWarn()}<div class="wkl">${cal}<section class="card wkb" aria-label="הלוח השבועי"><div class="wkh"><a class="iconb" href="#week/${dAdd(s0,-7)}" aria-label="השבוע הקודם"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a><h2>${dm(days[0])} – ${dm(days[6])}</h2><a class="iconb" href="#week/${dAdd(s0,7)}" aria-label="השבוע הבא"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>${wk0(B.today)===s0?'':'<a class="btn sm" href="#week">לשבוע הנוכחי</a>'}<span class="sp">${nf(its.length)} פריטים בשבוע</span></div>
+      <ul class="lgd" aria-label="מקרא הצבעים">${B.stages.map((s,n)=>`<li class="st${n}"><i></i>${esc(s)}</li>`).join('')}<li class="stx"><i></i>לדיון</li><li class="stz"><i></i>נסגר בהחלטה</li></ul>${grid}
+      ${its.length?'':`<p class="empty" style="padding-bottom:6px">אין פריטים בשבוע הזה.${ed?' פריט חדש נוסף בכפתור "פקודה חדשה" למעלה, או ב-+ של אחד הימים.':''}</p>`}</section></div>`;
+  boardBind()};
+
+// ---- the queue of commands for Claude, by days: the six stages, the day's load against its limit ----
+SCREENS.queue=async()=>{head('תור שליחה לקלוד','הפקודות לפי ימים, ושלב לכל אחת. כל שלב מסומן בלחיצה אחת בידי אדם: המרכז לא יודע לבד שפקודה נשלחה במייל או ניתנה לקלוד מחוץ למערכת.'); view.innerHTML=loading(6);
+  const B=await board(), ed=can('edit'), all=B.items.filter(i=>i.dest!=='discuss'&&!i.closed_at), last=B.stages.length-1, live=all.filter(i=>i.stage<last);
+  const show=QF<0?live:all.filter(i=>i.stage===QF), days=[...new Set(show.map(i=>i.day))].sort(); if(QF===last)days.reverse();
+  view.innerHTML=`${overWarn()}<div class="chips" role="group" aria-label="סינון לפי שלב"><button type="button" class="chip" data-qf="-1" aria-pressed="${QF<0}">כל הפתוחות <span class="num">${nf(live.length)}</span></button>${B.stages.map((s,n)=>`<button type="button" class="chip st${n}" data-qf="${n}" aria-pressed="${QF===n}"><i></i>${esc(s)} <span class="num">${nf(all.filter(i=>i.stage===n).length)}</span></button>`).join('')}</div>
+    ${days.length?days.map(d=>{const n=B.load[d]||0; return `<section class="qday" aria-labelledby="qd${d}"><h2 class="qdh" id="qd${d}">${d===B.today?'היום · ':''}${dayHe(d)}<span class="pill ${n>B.limit?'p-bad':'p-off'}">${n>B.limit?'עומס: ':''}<span class="num">${n}</span>&nbsp;מתוך&nbsp;<span class="num">${B.limit}</span>&nbsp;ביום</span>${d<B.today&&QF!==last?'<span class="pill p-warn">היום עבר</span>':''}</h2><div class="qli">${show.filter(i=>i.day===d).map(i=>itCard(i)).join('')}</div></section>`}).join('')
+      :`<div class="card"><div class="empty">${all.length?(QF<0?'אין פקודה פתוחה: כל מה שבתור נבדק במערכת החיה.':'אין פקודה בשלב הזה.'):'התור ריק.'+(ed?' פקודה חדשה נוספת בכפתור "פקודה חדשה" למעלה.':'')}</div></div>`}
+    <section class="card" style="margin-top:18px" aria-labelledby="qLim"><h2 id="qLim">מגבלת עומס יומית</h2><p class="hint">כמה פקודות אפשר לשבץ ליום אחד. מעבר לזה הלוח מזהיר, ולא חוסם.</p>
+      ${ed?`<form class="inline" id="qLF" style="margin-top:0"><label for="qLN">פקודות ביום</label><input type="number" id="qLN" min="1" max="50" required value="${B.limit}" style="width:80px"><button class="btn sm pri">לשמור</button><span class="msg" role="status" style="margin:0"></span></form>`:`<p style="margin:0;font-size:14px"><b class="num">${B.limit}</b> פקודות ביום</p>`}</section>
+    <p class="hint" style="margin:14px 0 0">סדר השלבים: ${B.stages.map(esc).join(' ← ')}. "${esc(B.stages[last])}" מסומן רק אחרי "${esc(B.stages[last-1])}", ועם מה שנבדק באתר החי.</p>`;
+  for(const b of view.querySelectorAll('[data-qf]'))b.onclick=()=>{QF=+b.dataset.qf; route(true)};
+  const F=$('qLF'); if(F)F.onsubmit=async e=>{e.preventDefault(); const m=F.querySelector('.msg'); try{await post('board/limit',{limit:+$('qLN').value}); route(true)}catch(x){m.className='msg bad'; m.textContent=x.message}};
+  boardBind()};
+
+// ---- the matters for discussion with Shay; one that was settled is closed with its decision and moves to the decisions ----
+SCREENS.talks=async()=>{head('דיונים עם שי','עניינים שסומנו "לדיון". דיון נסגר בהחלטה, ואז הוא עובר ל"החלטות שנסגרו".'); view.innerHTML=loading(4);
+  const B=await board(), ed=can('edit'), L=B.items.filter(i=>i.dest==='discuss'&&!i.closed_at).sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:a.id-b.id), shut=B.items.filter(i=>i.dest==='discuss'&&i.closed_at).length;
+  view.innerHTML=`${ed?`<p style="margin:0 0 14px"><button type="button" class="btn pri" data-new="${B.today}" data-dest="discuss">+ דיון חדש</button></p>`:''}
+    ${L.length?`<div class="qli">${L.map(i=>itCard(i,true)).join('')}</div>`:'<div class="card"><div class="empty">אין דיון פתוח.</div></div>'}
+    ${shut?`<p class="hint" style="margin:14px 0 0">${nf(shut)} דיונים נסגרו בהחלטה. <a href="#decisions">להחלטות שנסגרו ›</a></p>`:''}`;
+  boardBind()};
+SCREENS.decisions=async()=>{head('החלטות שנסגרו','כל פקודה, עניין או דיון שנסגרו בהחלטה של אורי או שי: מה הוחלט, מי סגר ומתי. החלטה לא נמחקת.'); view.innerHTML=loading(4);
+  const B=await board(), L=B.items.filter(i=>i.closed_at).sort((a,b)=>a.closed_at<b.closed_at?1:-1);
+  view.innerHTML=L.length?L.map(i=>`<article class="card" style="margin-bottom:12px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill p-ok">נסגר</span><span class="pill p-off">${esc(B.destHe[i.dest])}</span><span style="color:var(--muted);font-size:12.5px;margin-inline-start:auto">${esc(i.closed_by)} · ${esc(dt(i.closed_at))}</span></div>
+      <h2 style="margin:10px 0 4px;font-size:17px">${esc(i.title)}</h2><p style="margin:0;font-size:14px;white-space:pre-wrap"><b>ההחלטה:</b> ${esc(i.decision)}</p><p style="margin:8px 0 0"><button type="button" class="btn sm" data-it="${i.id}">לפרטים וליומן הסימונים ›</button></p></article>`).join('')
+    :'<div class="card"><div class="empty">עוד לא נסגרה החלטה. החלטה נסגרת מתוך הפרטים של פקודה או של דיון.</div></div>';
+  boardBind()};
+
+// ---- the two summaries: read from what was marked in the centre, between two fixed hours of Israel's clock (every day at 20:00,
+// every Friday at 12:00). The centre is not connected to the TikChik mail, and says so ----
+const sumScreen=wk=>async arg=>{head(wk?'סיכום שבועי':'סיכום יומי',wk?'מתעדכן כל יום שישי ב-12:00, שעון ישראל.':'נסגר כל יום ב-20:00, שעון ישראל: מה נשלח לשי, מה ניתן לקלוד ומה נעשה.'); view.innerHTML=loading(3);
+  const d=await api('summary?kind='+(wk?'week':'day')+(!wk&&DAYRE.test(arg||'')?'&day='+arg:''));
+  if(wk&&WEEKLY&&WEEKLY.fresh){try{await post('summary/seen')}catch(e){} WEEKLY.fresh=false; navRender('weekly')}
+  const shown=d.parts.filter(s=>s.lines.length);
+  view.innerHTML=`<section class="card sum" aria-labelledby="smH"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 id="smH" style="margin:0">${esc(d.title)}</h2><span style="margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center">${wk?'':`<label for="smD" style="font-size:13px;color:var(--ink2)">יום אחר</label><input type="date" id="smD" value="${esc(d.day)}">`}<button type="button" class="btn sm" id="smC">להעתיק</button><button type="button" class="btn sm" id="smL">להוריד</button></span></div>
+    <p class="hint" style="margin:4px 0 0">${esc(d.range)}</p><div class="msg" id="smM" role="status"></div>
+    ${d.empty?'<p style="margin:12px 0 0;font-size:14px">לא סומן דבר במרכז בטווח הזה.</p>':''}${shown.map(s=>`<h3>${esc(s.h)}</h3><ul>${s.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`).join('')}
+    <p class="hint" style="margin:16px 0 0">${esc(d.foot)}</p></section>`;
+  const say=t=>{$('smM').className='msg ok'; $('smM').textContent=t};
+  $('smC').onclick=async()=>{try{await navigator.clipboard.writeText(d.text)}catch(e){const t=document.createElement('textarea'); t.value=d.text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove()} say('הסיכום הועתק.')};
+  $('smL').onclick=()=>{const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([d.text],{type:'text/plain;charset=utf-8'})); a.download=`tikchik-${wk?'weekly':'daily'}-${d.day}.txt`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); say('הקובץ ירד.')};
+  if($('smD'))$('smD').onchange=()=>{if(DAYRE.test($('smD').value))location.hash='#daily/'+$('smD').value}};
+SCREENS.daily=sumScreen(false); SCREENS.weekly=sumScreen(true);
 
 // ---- the executive dashboard ----
 SCREENS.exec=async()=>{head('תמונת מצב','',{range:true}); view.innerHTML=loading(12);
@@ -814,11 +1048,11 @@ SCREENS.health=async(arg)=>{head('תקינות המערכת','',{range:true}); v
 };
 
 // ---- the incidents: opened by themselves, closed by themselves, or handled by a person ----
-SCREENS.incidents=async()=>{head('תקלות ואירועים','נפתחות לבד כשמקור מפסיק לעבוד או כשמדד חוצה את הסף, ונסגרות לבד כשהוא חוזר. מי שמטפל יכול לקחת, לתעד ולסגור.'); view.innerHTML=loading(3);
+SCREENS.incidents=async()=>{head('תקלות פתוחות','נפתחות לבד כשמקור מפסיק לעבוד או כשמדד חוצה את הסף, ונסגרות לבד כשהוא חוזר. מי שמטפל יכול לקחת, לתעד ולסגור.'); view.innerHTML=loading(3);
   const d=await api('incidents'), open=d.items.filter(i=>i.status!=='closed'), closed=d.items.filter(i=>i.status==='closed');
   const ST={open:['p-bad','פתוחה'],ack:['p-warn','בטיפול'],closed:['p-ok','נסגרה']}, KIND={source:'מקור נתונים',errors:'שגיאות שרת',ai:'AI',alerts:'התראות',uptime:'זמינות',data:'עקביות נתונים',agent:'סוכן'};
-  const card=i=>`<article class="card" style="margin-bottom:12px" data-inc="${i.id}"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill ${i.sev==='bad'?'p-bad':'p-warn'}">${i.sev==='bad'?'חמורה':'אזהרה'}</span><b style="font-size:15px">${esc(i.name)}</b><span class="pill ${ST[i.status][0]}">${ST[i.status][1]}</span><span style="color:var(--muted);font-size:12.5px;margin-inline-start:auto">${esc(KIND[i.kind]||i.kind)} · נפתחה ${esc(dt(i.opened_at))}${i.closed_at?' · נסגרה '+esc(dt(i.closed_at)):''}</span></div>
-      ${i.note?`<p style="margin:8px 0 0;font-size:13.5px">${esc(i.note)}</p>`:''}${i.link&&i.link!=='#incidents'?`<p style="margin:6px 0 0"><button class="btn sm" type="button" data-go="${esc(i.link.slice(1))}">לפרטים ›</button></p>`:''}${i.resolution?`<p class="hint" style="margin:6px 0 0">פתרון: ${esc(i.resolution)}</p>`:''}${i.ownerEmail?`<p class="hint" style="margin:4px 0 0">אחראי: <span class="mono">${esc(i.ownerEmail)}</span></p>`:''}
+  const card=i=>`<article class="card" style="margin-bottom:12px" data-inc="${i.id}"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="pill ${i.sev==='bad'?'p-bad':'p-warn'}">${i.sev==='bad'?'חמורה':'אזהרה'}</span><b style="font-size:15px">${esc(i.name)}</b><span class="pill ${ST[i.status][0]}">${ST[i.status][1]}</span><span style="color:var(--muted);font-size:12.5px;margin-inline-start:auto">${esc(KIND[i.kind]||i.kind)} · נפתחה ${esc(dt(i.opened_at))}${i.closed_at?' · נסגרה '+esc(dt(i.closed_at)):' · פתוחה '+esc(ago(i.opened_at).replace(/^לפני /,''))}</span></div>
+      ${i.note?`<p style="margin:8px 0 0;font-size:13.5px">${esc(i.note)}</p>`:''}${i.link&&i.link!=='#incidents'?`<p style="margin:6px 0 0"><button class="btn sm" type="button" data-go="${esc(i.link.slice(1))}">לפרטים ›</button></p>`:''}${i.resolution?`<p class="hint" style="margin:6px 0 0">פתרון: ${esc(i.resolution)}</p>`:''}${i.ownerEmail?`<p class="hint" style="margin:4px 0 0">אחראי: <span class="mono">${esc(i.ownerEmail)}</span></p>`:i.status!=='closed'?'<p class="hint" style="margin:4px 0 0">אחראי: עוד לא נקבע</p>':''}
       ${can('system')&&i.status!=='closed'?`<div class="inline"><label class="vh" for="own${i.id}">אחראי</label><select id="own${i.id}" class="btn sm"><option value="">בלי אחראי</option>${d.managers.map(m=>`<option value="${esc(m.id)}" ${m.id===i.owner?'selected':''}>${esc(m.name||m.email)}</option>`).join('')}</select>
         <input type="text" id="res${i.id}" placeholder="מה נעשה / הפתרון" maxlength="500" value="${esc(i.resolution||'')}"><button class="btn sm" data-iact="ack">לקחתי</button><button class="btn sm pri" data-iact="closed">לסגור</button></div>`:''}</article>`;
   view.innerHTML=`${can('system')?`<section class="card" style="margin-bottom:14px"><h2>התראות להנהלה</h2><p class="hint">כשנפתחת תקלה חמורה: התראה לטלפון לכל מי שיש לו הרשאת "מערכת" (אם הפעיל התראות בטלפון), ומייל לבעל המערכת אם המייל מוגדר. פעם בשש שעות לכל סוג.</p>
@@ -1041,17 +1275,17 @@ const SRC_HE={executive:'תמונת מצב',product:'מודיעין מוצר',su
 const answerH=(q,a)=>a.unavailable?`<article class="card" style="margin-bottom:12px"><b>${esc(q)}</b>${banner(esc(a.unavailable),'warn')}</article>`:`<article class="card" style="margin-bottom:12px">
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="color:var(--muted);font-size:12.5px">שאלה</span><b>${esc(q)}</b><span class="pill ${CERT[a.certainty][0]}" style="margin-inline-start:auto">${CERT[a.certainty][1]}</span></div>
     <h3 style="margin:12px 0 4px;font-size:13px;color:var(--muted)">מסקנה</h3><p style="margin:0;font-size:15px;line-height:1.7">${esc(a.conclusion)}</p>
-    ${a.data.length?`<h3 style="margin:14px 0 6px;font-size:13px;color:var(--muted)">הנתונים התומכים</h3><div class="tw"><table><thead><tr><th>מה</th><th>ערך</th><th>מקור</th></tr></thead><tbody>${a.data.map(x=>`<tr><td class="wrap">${esc(x.fact)}</td><td class="num">${esc(x.value)}</td><td>${esc(SRC_HE[x.source]||x.source)}</td></tr>`).join('')}</tbody></table></div>`:''}
+    ${a.data.length?`<h3 style="margin:14px 0 6px;font-size:13px;color:var(--muted)">הנתונים התומכים</h3><div class="tw"><table><thead><tr><th>מה</th><th>ערך</th><th>מקור</th><th>עודכן</th></tr></thead><tbody>${a.data.map(x=>`<tr><td class="wrap">${esc(x.fact)}</td><td class="num">${esc(x.value)}</td><td>${esc(SRC_HE[x.source]||x.source)}</td><td>${esc(dt(a.at))}</td></tr>`).join('')}</tbody></table></div>`:''}
     <div class="kv" style="margin-top:12px"><div><b>טווח שנבדק</b>${esc(a.range)}</div><div><b>מקורות</b>${esc(a.sources.map(s=>SRC_HE[s]||s).join(', ')||'—')}</div><div><b>למה הוודאות הזו</b>${esc(a.certaintyWhy||'—')}</div></div>
     ${a.action?`<div class="banner" style="margin:12px 0 0"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg><div><b>המלצה לפעולה:</b> ${esc(a.action)}<div style="font-size:12px;color:var(--muted);margin-top:4px">העוזר לא מבצע פעולות. כל פעולה נעשית על ידי מנהל במסך המתאים, ונרשמת ביומן.</div></div></div>`:''}
     ${a.missing?`<p class="hint" style="margin:10px 0 0"><b>מה לא ידוע:</b> ${esc(a.missing)}</p>`:''}
     <p style="margin:10px 0 0;font-size:12px" class="${a.check&&a.check.ok?'':'msg bad'}">${a.check?(a.check.ok?'✓ ':'⚠ ')+esc(a.check.note)+(a.check.unknown&&a.check.unknown.length?' ('+esc(a.check.unknown.join(', '))+')':''):''}</p>
     <p class="hint" style="margin:6px 0 0">${esc(dt(a.at))} · ${esc(a.model||'')}</p></article>`;
-SCREENS.intel=async()=>{head('TikChik Intelligence','',{range:true}); view.innerHTML=loading(2);
-  const d=await api('intel'); $('sub').textContent='עוזר להנהלה שעונה רק מתוך הנתונים של מרכז הניהול, בטווח שנבחר, לפי ההרשאות שלך.';
+SCREENS.intel=async()=>{head('צ׳אט הנהלה','',{range:true}); view.innerHTML=loading(2);
+  const d=await api('intel'); $('sub').textContent='עונה רק מנתוני תיק צ׳יק שבמרכז הניהול, בטווח שנבחר ולפי ההרשאות שלך. לכל מספר: המקור ושעת העדכון.';
   const EX=['למה חלה ירידה בשימוש השבוע?','איזה פיצ׳ר מצליח במיוחד?','מהן שלוש הבעיות שחוזרות אצל המשתמשים?','איפה אנחנו מוציאים הכי הרבה כסף?','אילו שירותים דורשים טיפול?','מה כדאי לשפר קודם?','אילו תקלות עדיין פתוחות?','מה השתנה בחודש האחרון?','האם יש מגמה שמחייבת התערבות?'];
   view.innerHTML=`${d.keyOff?banner('<b>צ׳יקו לא מחובר:</b> חסר ANTHROPIC_API_KEY ב-Railway, ולכן העוזר לא יכול לענות. כל הנתונים זמינים במסכים עצמם.','warn'):''}
-    ${banner('העוזר מקבל רק את המספרים של מרכז הניהול (בלי שמות, מיילים, כניסות או תוכן תיקים), ונדרש לומר כשאין מספיק מידע. כל מספר בתשובה נבדק מול הנתונים. הוא לא יכול לשנות, למחוק או לתת הרשאות. כל שאלה נרשמת ביומן.')}
+    ${banner('העוזר מקבל רק את המספרים של מרכז הניהול (בלי שמות, מיילים, כניסות או תוכן תיקים), ונדרש לומר כשאין מספיק מידע. כל מספר בתשובה נבדק מול הנתונים. הוא לא מבצע פעולות, לא שולח מיילים ולא משנה נתונים. כל שאלה נרשמת ביומן.')}
     <section class="card"><form id="iF"><label class="vh" for="iQ">שאלה</label><textarea id="iQ" rows="3" maxlength="600" placeholder="למשל: למה חלה ירידה בשימוש השבוע?" style="width:100%;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:15px"></textarea>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${EX.map(q=>`<button type="button" class="btn sm" data-iex="${esc(q)}">${esc(q)}</button>`).join('')}</div>
       <button class="btn pri" ${d.keyOff?'disabled':''}>לשאול</button><span class="msg" id="iM" role="status" style="margin-inline-start:10px"></span></form></section>
@@ -1128,12 +1362,13 @@ SCREENS.access=async()=>{head('תפקידים והרשאות','מי יכול ל�
       {k:'src',l:'מקור',f:u=>u.role==='owner'?'בעלים':u.perms?'מותאם':'לפי התפקיד'}],onRow:u=>location.hash='#user/'+u.id})};
 
 // ================= routing =================
-async function route(){const h=(location.hash||'#today').slice(1), [id,arg]=h.split('/'); menuOpen(false);
-  const known=SCREENS[id]?id:'today'; navRender(id==='user'?'users':id==='ticket'?'support':known); LAST_CHART=null;
-  try{await SCREENS[known](arg?decodeURIComponent(arg):undefined)}catch(e){view.innerHTML=errBox(e,known)}
-  $('main').focus({preventScroll:true}); scrollTo(0,0)}
+// route(true) draws the screen in front again (after a save) and leaves the pane, the scroll and the focus where they are
+async function route(keep){const h=(location.hash||'#week').slice(1), [id,arg]=h.split('/'); menuOpen(false); if(keep!==true)paneClose(false);
+  const known=SCREENS[id]?id:'week', fl=FLASH; FLASH=''; navRender(id==='user'?'users':id==='ticket'?'support':known); LAST_CHART=null;
+  try{await SCREENS[known](arg?decodeURIComponent(arg):undefined); if(fl)view.insertAdjacentHTML('afterbegin',`<div class="banner" role="status"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/></svg><div>${fl}</div></div>`)}catch(e){view.innerHTML=errBox(e,known)}
+  if(keep!==true){$('main').focus({preventScroll:true}); scrollTo(0,0)}}
 addEventListener('hashchange',route);
-(async()=>{try{const m=await api('me'); ME=m.me; PERMS=m.me.perms; K=m.k;
+(async()=>{try{const m=await api('me'); ME=m.me; PERMS=m.me.perms; K=m.k; WEEKLY=m.weekly||null; WAITN=m.wait||null; $('newB').hidden=!can('edit');
     $('who').innerHTML=`<span class="av">${ini(ME.name||ME.email)}</span><div><b>${esc(ME.name||ME.email)}</b>${esc(ROLE[ME.role]||ME.role)}</div>`;
     route()}catch(e){view.innerHTML=errBox(e,'exec'); $('h1').textContent='TikChik Management Center'}})();
 })();
