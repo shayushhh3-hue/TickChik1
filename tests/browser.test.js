@@ -2178,6 +2178,10 @@ test('the simulator and the allocation lab: a buy, a sale and a deposit change t
   r=await read(); assert.match(r.txt,/קנייה NVDA 20 יח׳/);
   const v=r.rows['שווי התיק'], c=r.rows['מזומן'], top=r.rows['הנייר הגדול ביותר'];
   assert.equal(num(v[0]),num(v[1]),'a buy moves cash into a holding, the value does not change');
+  // 28.12 (the owner: "מחשבונים: הפרדת מניות וקרנות"): the stocks, the funds and the cash, each on its own line, and only then the portfolio's value; the lines add up to it, today and after
+  {const sn=s=>(/[−-]/.test(String(s))?-1:1)*Math.abs(num(s)), K=Object.keys(r.rows), st=r.rows['מניות'], fu=r.rows['קרנות']; assert.deepEqual(K.slice(0,4),['מניות','קרנות','מזומן','שווי התיק'],'the kinds, the cash, then the total: '+K);
+   for(const i of [0,1])assert.equal(sn(st[i])+sn(fu[i])+sn(c[i]),sn(v[i]),'the lines add up to the portfolio\'s value, column '+i);
+   assert.ok(sn(st[1])>sn(st[0]),'a buy of a stock raises the stocks'); assert.equal(sn(fu[1]),sn(fu[0]),'and leaves the funds as they were')}
   assert.ok(num(c[1])<num(c[0]),'the cash falls by the cost'); assert.ok(num(top[1])>num(top[0]),'the biggest holding is bigger after');
   assert.match(r.txt,/NVDA/); assert.match(r.txt,/הכללים שלך מוצאים|לא מוצאים חריגה/);
   // a sale of more than held: the note says how many there are
@@ -2353,6 +2357,8 @@ test('1.11 the time machine: an episode on the monthly closes the page has, per 
   // NVDA: monthly closes from 2019, +1% a month, with the covid fall (March 2020 −34%) and a three-month regain
   const d=[], c=[]; let v=100; for(let y=2019;y<=2026;y++)for(let m=1;m<=12;m++){const ym=`${y}-${String(m).padStart(2,'0')}`; if(ym>now.slice(0,7))break; if(ym==='2020-03')v=66; else if(ym==='2020-04')v=85; else if(ym==='2020-05')v=95; else if(ym==='2020-06')v=101; else if(ym>'2020-06')v=Math.round(v*1.01*100)/100; d.push(ym+'-01'); c.push(v)}
   store.setDoc('quotes/c_NVDA',{...C0,m:{d,c},mAt:now},{silent:true});
+  // 28.12 (the owner: "מחשבונים: הפרדת מניות וקרנות"): a fund with its own months (flat, with a covid fall of 20%), so the stocks and the funds are said apart
+  const F0=store.getDoc('quotes/c_TA125'); store.setDoc('quotes/c_TA125',{m:{d,c:d.map(x=>x.slice(0,7)==='2020-03'?80:100)},mAt:now},{silent:true});
   const {ctx,pg}=await open(390);
   try{
     await tab(pg,'forecast'); await pg.waitForTimeout(500); await pg.click('[data-pane="forecast"] .ptnav [data-pt="forecast:sim"]'); await pg.waitForTimeout(300);
@@ -2367,11 +2373,12 @@ test('1.11 the time machine: an episode on the monthly closes the page has, per 
     assert.equal(T2.ox,false); assert.equal(T2.pressed,'true'); assert.match(T2.txt,/הקורונה 2020 \(2020-02 עד 2020-03\)/);
     const nv=T2.rows['NVIDIA']||T2.rows['NVDA']; assert.ok(nv,JSON.stringify(Object.keys(T2.rows))); assert.match(nv[0],/−34%/,'the fall to the trough'); assert.equal(nv[1],'1'); assert.equal(nv[2],'3 חוד׳','regained in three months'); assert.match(nv[3],/\+\d+%/,'the year after');
     assert.match((T2.rows['Microsoft']||T2.rows['MSFT'])[0],/אין סגירות חודשיות במקור/,'no monthly closes reachable: said, not invented');
-    assert.match(T2.txt,/התיק של היום, לפי המשקלים של היום, על \d+% ממנו שהיה קיים אז/); assert.match(T2.txt,/נפילה מתחילת התקופה לשפל: .?−34%/);
+    assert.match(T2.txt,/התיק של היום, לפי המשקלים של היום, על \d+% ממנו שהיה קיים אז/); assert.match(T2.txt,/נפילה לשפל לפי סוג: מניות .?−34% · קרנות .?−20%/,'each kind\'s fall, before the portfolio\'s');
+    {const pf=+((T2.txt.replace(/[\u200e\u200f]/g,'').match(/נפילה מתחילת התקופה לשפל: −(\d+)%/)||[])[1]); assert.ok(pf>20&&pf<34,'the portfolio\'s fall is between the two kinds\': '+pf)}
     assert.match(T2.note,/מגבלות:.*סימולציה היפותטית, לא תוצאה היסטורית/,'the limits, in the box\'s closing line (p.note: since 17.11 not shown on a phone, shown on a wider screen)');
     const f=await pg.evaluate(()=>window.__focus('tm')); assert.equal(f.kind,'tm'); assert.equal(f.data.episode.name,'הקורונה 2020'); const h=f.data.holdings.find(x=>x.symbol==='NVDA'); assert.equal(h.months_to_regain,3); assert.match(f.data.rule,/לא תוצאה היסטורית/);
     assert.deepEqual(pg.errs,[]);
-  }finally{await ctx.close(); store.setDoc('quotes/c_NVDA',C0,{silent:true})}
+  }finally{await ctx.close(); store.setDoc('quotes/c_NVDA',C0,{silent:true}); if(F0.exists)store.setDoc('quotes/c_TA125',F0.data,{silent:true}); else store.deleteDoc('quotes/c_TA125')}
 });
 
 test('1.11 anomalies: a day far outside the security\'s own range, an analysts\' change since the last run, each with "against what", when, why, a verified cause or none, and the confidence; a quiet portfolio says so',T,async t=>{

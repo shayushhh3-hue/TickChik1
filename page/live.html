@@ -10377,8 +10377,11 @@ function simH(){
       <input type="number" id="simQty" placeholder="כמות" min="0" step="0.0001" inputmode="decimal" aria-label="כמות"><span class="nm">או</span><input type="number" id="simIls" placeholder="סכום ב-₪" min="0" step="1" inputmode="numeric" aria-label="סכום בשקלים">
       <input type="number" id="simPx" placeholder="מחיר (אם אין)" min="0" step="0.01" inputmode="decimal" aria-label="מחיר"><button type="submit" class="btn sm pri">להוסיף פעולה</button></form>`;
   const K=(l,v0,v1,fmt,bad,s0,s1)=>{const f=fmt||(x=>x); const ch=v0!=null&&v1!=null&&Math.abs(v1-v0)>1e-9; return `<div class="sim-r" role="row"><span>${l}</span><span class="n">${v0==null?'—':f(v0)}${s0?`<small>${esc(s0)}</small>`:''}</span><span class="n ${ch?(bad?(v1>v0?'down':'up'):(v1>v0?'up':'down')):''}">${v1==null?'—':f(v1)}${s1?`<small>${esc(s1)}</small>`:''}</span></div>`};
+  // 28.12 (the owner's command "מחשבונים: הפרדת מניות וקרנות"): with both kinds held, the stocks, the funds and the cash before and
+  // after, each on its own line, and only then the portfolio's value; rounded so that the lines add up to it (roundParts)
+  const kv=t=>{const o=[0,0]; if(t)for(const p of t.m.pos)o[isF(p.sym)?1:0]+=p.val; return o}, k0=kv(t0), k1=kv(t1), kd=!!t1&&(k0[0]>0||k1[0]>0)&&(k0[1]>0||k1[1]>0), kr=(k,t)=>roundParts([k[0],k[1],t.m.cash],1,t.m.total), kr0=kd?kr(k0,t0):[], kr1=kd?kr(k1,t1):[];
   const cmp=t1?`<div class="sim-g cmp" role="table" aria-label="לפני ואחרי"><div class="sim-r h" role="row"><span></span><span>היום</span><span>אחרי</span></div>
-      ${K('שווי התיק',t0.m.total,t1.m.total,v=>ils(v))}${K('מזומן',t0.m.cash,t1.m.cash,v=>ils(v))}${K('ניירות',t0.m.pos.length,t1.m.pos.length)}
+      ${kd?K('מניות',kr0[0],kr1[0],v=>ils(v))+K('קרנות',kr0[1],kr1[1],v=>ils(v))+K('מזומן',kr0[2],kr1[2],v=>ils(v))+K('שווי התיק',t0.m.total,t1.m.total,v=>ils(v)):K('שווי התיק',t0.m.total,t1.m.total,v=>ils(v))+K('מזומן',t0.m.cash,t1.m.cash,v=>ils(v))}${K('ניירות',t0.m.pos.length,t1.m.pos.length)}
       ${K('הנייר הגדול ביותר',t0.top?t0.top.w:null,t1.top?t1.top.w:null,v=>pct(v,1),true,t0.top?t0.top.sym:'',t1.top?t1.top.sym:'')}
       ${K('הקבוצה הגדולה ביותר',t0.topG?t0.topG.w:null,t1.topG?t1.topG.w:null,v=>pct(v,1),true,t0.topG?GROUPS[t0.topG.id]||t0.topG.id:'',t1.topG?GROUPS[t1.topG.id]||t1.topG.id:'')}
       ${K('פיזור: כמו N ניירות שווים',t0.E?t0.E.conc.nEff:null,t1.E?t1.E.conc.nEff:null,v=>v.toFixed(1))}${K('חלק בדולרים',t0.m.usdPct,t1.m.usdPct,v=>pct(v,1))}
@@ -10444,12 +10447,15 @@ function tmH(){
   const ok=rows.filter(x=>x.r&&!x.r.missing&&!x.r.nodata), cov=ok.reduce((t,x)=>t+x.p.w,0), wsum=ok.reduce((t,x)=>t+x.p.w,0);
   const agg=k=>wsum>0?ok.filter(x=>x.r[k]!=null).reduce((t,x)=>t+x.r[k]*x.p.w,0)/Math.max(1e-9,ok.filter(x=>x.r[k]!=null).reduce((t,x)=>t+x.p.w,0)):null;
   const fall=agg('fall'), after=agg('after'), recMax=ok.length?Math.max(...ok.map(x=>x.r.recOpen?999:x.r.rec)):null;
+  // 28.12 ("מחשבונים: הפרדת מניות וקרנות"): the stocks' fall and the funds', each by its own weights, before the portfolio's
+  const fallOf=L=>{const w=L.reduce((t,x)=>t+x.p.w,0); return w>0?L.reduce((t,x)=>t+x.r.fall*x.p.w,0)/w:null}, fS=fallOf(ok.filter(x=>!isF(x.p.sym))), fF=fallOf(ok.filter(x=>isF(x.p.sym)));
+  const tmKinds=fS!=null&&fF!=null?`<li data-tmk="1">נפילה לשפל לפי סוג: מניות <b class="${fS<0?'down':'up'}">${spct(fS,0)}</b> · קרנות <b class="${fF<0?'down':'up'}">${spct(fF,0)}</b></li>`:'';
   const row=x=>{const r=x.r, p=x.p; if(!r)return `<tr><th>${esc(lab(p.sym))}</th><td colspan="5" class="nm">טוען…</td></tr>`; if(r.nodata)return `<tr><th>${esc(lab(p.sym))}</th><td colspan="5" class="nm">אין סגירות חודשיות במקור</td></tr>`;
     if(r.missing)return `<tr><th>${esc(lab(p.sym))}</th><td colspan="5" class="nm">לא נסחרה אז (הנתונים מתחילים ${r.first}${LISTED[p.sym]?'; הונפקה ב-'+LISTED[p.sym]:''})</td></tr>`;
     return `<tr><th>${esc(lab(p.sym))} <small class="nm">${pct(p.w,0)}</small></th><td class="n ${r.fall<0?'down':'up'}">${spct(r.fall,0)}</td><td class="n">${r.months}</td><td class="n">${r.recOpen?'לא חזר עד היום':r.rec+' חוד׳'}</td><td class="n ${r.after!=null?(r.after>=0?'up':'down'):''}">${r.after!=null?spct(r.after,0):'—'}</td><td class="n">${r.vol!=null?pct(r.vol,0):'—'}</td></tr>`};
   const ix=idx.map(k=>{const r=TMD[k]?tmRun(TMD[k],ep):null, name=k==='IDX:SPX'?'S&P 500':'ת״א 125'; return r&&!r.missing?`<tr class="ix"><th>${name}</th><td class="n ${r.fall<0?'down':'up'}">${spct(r.fall,0)}</td><td class="n">${r.months}</td><td class="n">${r.recOpen?'לא חזר':r.rec+' חוד׳'}</td><td class="n">${r.after!=null?spct(r.after,0):'—'}</td><td class="n">${r.vol!=null?pct(r.vol,0):'—'}</td></tr>`:`<tr class="ix"><th>${name}</th><td colspan="5" class="nm">${TMD[k]===undefined?'טוען…':'אין נתונים'}</td></tr>`}).join('');
   const sumH=ok.length?`<div class="tm-sum"><p><b>התיק של היום, לפי המשקלים של היום, על ${pct(cov,0)} ממנו שהיה קיים אז${cov<99.5?' (השאר לא נסחר או בלי נתונים; המשקלים חושבו מחדש על מה שקיים)':''}:</b></p>
-      <ul><li>נפילה מתחילת התקופה לשפל: <b class="${fall<0?'down':'up'}">${spct(fall,0)}</b> (ממוצע משוקלל של הניירות; בשקלים של היום זה כ-<b>${ils(m.total*cov/100*Math.abs(fall)/100)}</b>)</li>
+      <ul>${tmKinds}<li>נפילה מתחילת התקופה לשפל: <b class="${fall<0?'down':'up'}">${spct(fall,0)}</b> (ממוצע משוקלל של הניירות; בשקלים של היום זה כ-<b>${ils(m.total*cov/100*Math.abs(fall)/100)}</b>)</li>
       <li>השנה שאחרי השפל: <b class="${after>=0?'up':'down'}">${after!=null?spct(after,0):'—'}</b></li><li>עד שכל הניירות חזרו למחיר ההתחלה: ${recMax===999?'חלק מהם לא חזרו':recMax+' חודשים'}</li></ul></div>`:'';
   return `${chips}<p class="tm-what"><b>${esc(ep.name)}</b> (${ep.from} עד ${ep.to}): ${esc(ep.what)}</p>${loading?`<p class="nm">טוען סגירות חודשיות (${loading} נשארו)…</p>`:''}${sumH}
     <table class="tm-t"><thead><tr><th>נייר</th><th>נפילה לשפל</th><th>חודשים</th><th>חזרה למחיר ההתחלה</th><th>השנה שאחרי השפל</th><th>תנודתיות</th></tr></thead><tbody>${rows.map(row).join('')}${ix}</tbody></table>
@@ -14605,7 +14611,7 @@ function fwdScopeH(SC,mAll){
 function fwdBaseH(SC,e){
   const all=SC.k==='all', Y=e?e.y:0, R=+S.ratePct||0, g=Math.pow(1+R/100,Y), q=e&&Math.abs(e.val)>=1e4?1000:100, S1=SC.stock, F1=SC.fund;
   const nw=t=>`<span style="white-space:nowrap">${t}</span>`;   // each factor stays whole on a narrow screen
-  const calc=r=>nw(`${r.fund?'יחידות':'כמות'} ${nn(String(+(+r.qty||0).toFixed(4)))}`)+' '+nw(`× ${r.fund?'שער':'מחיר שוק'} ${nn(esc(fmtPx(r.px,r.ccy)))}`)+(r.ccy&&r.ccy!=='ILS'?' '+nw(`× ${r.ccy==='USD'?'שער הדולר':'שער המטבע'} ${nn(r.rate.toFixed(3))}`):'');
+  const calc=r=>nw(`${r.fund?'יחידות':'כמות'} ${nn(String(+(+r.qty||0).toFixed(4)))}`)+' '+nw(`× ${r.fund?'שער':'מחיר שוק'} ${nn(esc(fmtPx(r.px,r.ccy)))}`)+(r.ccy&&r.ccy!=='ILS'?' '+nw(`× ${r.ccy==='USD'?'שער הדולר':'שער המטבע'} ${nn(String(+r.rate.toFixed(4)))}`):'');
   const dayS=r=>r.dayPct==null?'אין שינוי יומי: המחיר לא מיום המסחר האחרון':`שינוי${esc(dayOfRows([r]))}: ${nn(sgn(r.dayIls,2)+' ('+spct(r.dayPct,2)+')',r.dayPct>=0?'up':'down')}`;
   const feeS=r=>r.fee?`דמי ניהול ונאמן ${nn(pct(r.fee.pct,2))} בשנה, כ-${nn(ils(r.fee.ils))} בשנה`:'דמי ניהול: אין נתון';
   const fut=v=>all?`<td class="num">${v==null?'':v}</td>`:'';
@@ -24452,6 +24458,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-28.3',at:'2026-12-28',k:'fix',t:'יעד ומה אם: שער הדולר המדויק, וסיכום לפי סוג גם בסימולטור ובמכונת הזמן',d:'בטבלה ״על מה החישוב״ שער הדולר כתוב עכשיו כפי שהוא בחישוב, כך שכמות כפול מחיר כפול שער נותן בדיוק את השווי שכתוב לידו. בסימולטור, כשיש בתיק גם מניות וגם קרנות, כתובים לפני ואחרי: מניות, קרנות, מזומן, ורק אז שווי התיק. במכונת הזמן הנפילה של המניות ושל הקרנות כתובה לכל סוג בנפרד, לפני הנפילה של כל התיק.',go:'goal'},
   {v:'2026-12-28.2',at:'2026-12-28',k:'add',t:'מי זז עם מי: מניות שזזות יחד, ומניות שזזות הפוך',d:'במסך החדשות, מתחת ללוח הציונים של המודל, יש שורה חדשה. היא נפתחת לשתי רשימות מתוך 100 החברות הגדולות בארה״ב, לפי שנה של ימי מסחר: צמדים שזזים יחד כמעט כל יום, וצמדים שזזים לכיוונים הפוכים ברוב הימים. ליד כל צמד כתוב בכמה ימים מכל 100 זה קרה. מדידה של העבר, לא המלצה.',go:'news'},
   {v:'2026-12-28.1',at:'2026-12-28',k:'change',t:'מרכז ניהול חדש: לוח שבועי, תור פקודות ומנצח',d:'מרכז הניהול קיבל מבנה חדש, וכל מה שהיה בו נשאר. הוא נפתח בלוח שבועי של הפקודות לקלוד, העניינים לשי והדיונים, עם לוח חודשי קטן לידו ופרטים בצד. לכל פקודה שישה שלבים שמסמנים בלחיצה, ומגבלת עומס יומית שמזהירה. נוספו: תור שליחה לקלוד, דיונים עם שי, החלטות שנסגרו, סיכום יומי ב־20:00 וסיכום שבועי בכל יום שישי ב־12:00. בלשונית ״מנצח״ כל אישור עומד בכרטיס אחד: מה, למה, סיכון ותוצאה. דחייה נשמרת עם הסיבה, ומה שאושר עובר ל״אושרו״ עם שם המאשר והשעה. שאר המסכים נמצאים תחת ״שאר המרכז״.',adm:'week'},
   {v:'2026-12-27.7',at:'2026-12-27',k:'change',t:'דף הבית במחשב: שורת היום מתחת לשווי',d:'במחשב, השורה ״היום בחדשות״ ו״בקהילה״ עלתה מתחתית דף הבית אל מתחת לכרטיס השווי, כמו בטלפון.',go:'ov'},
