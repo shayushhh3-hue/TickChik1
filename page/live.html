@@ -10311,7 +10311,11 @@ function simApply(P0,acts){
 // the model, exposures, health and rules of a portfolio that is not the saved one (they read the page's P: swapped for the call)
 function withP(P2,fn){const P0=P; P=P2; try{return fn()}finally{P=P0}}
 function simState(P2,targets){
-  return withP(P2,()=>{const m=model(P2,Q,'all',null); if(!(m.total>0))return null; const secOf=k=>{try{const it=itemOf(k); return (it&&it.sec)||''}catch(e){return ''}};
+  // 28.12 (the owner: "כן, לתקן"): the cash as every screen says it (the plan's ledger, planAdj), and on it what the simulated actions
+  // moved; with no plan in the model, "today" here was lower than the home by the deposits marked in the plan
+  // shortcut: a simulated sale of a security's whole saved quantity takes the units the plan marked for it out of "after" too, exact once simApply sells those units
+  const cs=X=>((X&&X.cash)||[]).reduce((t,c)=>t+(+c.amount||0)*(c.ccy==='USD'?(+Q.usdIls||0):1),0), adj=(()=>{try{const a=planAdj(); return a.cashNow!=null?{...a,cashNow:a.cashNow+cs(P2)-cs(P)}:a}catch(e){return null}})();
+  return withP(P2,()=>{const m=model(P2,Q,'all',adj); if(!(m.total>0))return null; const secOf=k=>{try{const it=itemOf(k); return (it&&it.sec)||''}catch(e){return ''}};
     let E=null, H=null, A=[]; try{E=exposures(m,P2,Q,secOf)}catch(e){} try{H=healthOf(m)}catch(e){} try{A=alertsOf(m).filter(a=>a[0]==='crit'||a[0]==='warn')}catch(e){}
     const T=targets||(S&&S.targets)||{}, tsum=Object.values(T).reduce((t,v)=>t+(+v||0),0), drift=tsum>0?Math.max(0,...Object.keys(GROUPS).map(k=>Math.abs((m.groups[k]||{w:0}).w-(+T[k]||0)))):null;
     const C=(RS&&RS.companies)||{}, divY=m.pos.reduce((t,p)=>{const c=C[p.sym]; return t+(c&&c.dy>0?p.val*c.dy/100:0)},0);
@@ -24330,6 +24334,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+   {v:'2026-12-28.6',at:'2026-12-28',k:'fix',t:'סימולטור ומכונת הזמן: המזומן המלא, וחודשים אמיתיים',d:'בסימולטור ״מה אם״ המזומן ושווי התיק של היום זהים עכשיו למה שכתוב בדף הבית, כולל הפקדות שסומנו בתוכנית ההפקדה. במכונת הזמן, מניות ותיקות כמו מיקרוסופט כבר לא מסומנות ״לא נסחרה אז״, ו־S&P 500 חזר להופיע; הנתונים שלהן הגיעו נקודה לרבעון במקום נקודה לחודש.',go:'goal'},
   {v:'2026-12-28.5',at:'2026-12-28',k:'change',t:'הקהילה: האייקונים בראש המסך והתפריט של כרטיס התזה חזרו',d:'בקהילה בלבד חזר מה שהיה ב־27.12. שיח אישי הוא אייקון בראש המסך, וסגירת תזה ושקט נמצאים בתפריט שלידו. בכרטיס התזה, שיתוף, שמירה ומעקב נמצאים בתפריט שלו. מקום ריק בקהילה הוא שורה אחת שנפתחת בלחיצה. שאר המסכים לא השתנו.',go:'cmu'},
   {v:'2026-12-28.4',at:'2026-12-28',k:'change',t:'המסכים חזרו למבנה שהיה לפני 27.12',d:'השינוי ״פחות עומס במסכים״ מ־27.12 בוטל. דף הבית, התיק, היעד, החדשות, המחקר, התפריט וההגדרות חזרו למבנה שהיה לפניו. כל שאר העדכונים נשארו.'},
   {v:'2026-12-28.3',at:'2026-12-28',k:'fix',t:'יעד ומה אם: שער הדולר המדויק, וסיכום לפי סוג גם בסימולטור ובמכונת הזמן',d:'בטבלה ״על מה החישוב״ שער הדולר כתוב עכשיו כפי שהוא בחישוב, כך שכמות כפול מחיר כפול שער נותן בדיוק את השווי שכתוב לידו. בסימולטור, כשיש בתיק גם מניות וגם קרנות, כתובים לפני ואחרי: מניות, קרנות, מזומן, ורק אז שווי התיק. במכונת הזמן הנפילה של המניות ושל הקרנות כתובה לכל סוג בנפרד, לפני הנפילה של כל התיק.',go:'goal'},

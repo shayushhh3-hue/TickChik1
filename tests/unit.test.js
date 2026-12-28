@@ -1256,6 +1256,20 @@ test('25.11 the exchange\'s lists about one security: a share\'s ISIN, sub-secto
 });
 
 // ---- co-movement, long-term ties and month-end closes from the close series ----
+import {longClosesFor} from '../server/tasks.js';
+test('28.12 the long monthly closes: the whole span is asked by its dates (to range=max Yahoo gave a point every three months), a summer month keeps its own month, a series kept before that is asked again',async()=>{
+  const s=new Store(':memory:'), f0=globalThis.fetch, urls=[];
+  // Yahoo stamps a month's bar at New York's midnight: 05:00 UTC in winter, 04:00 in summer; the offset it sends is today's (winter here)
+  const ts=['2020-02-01T05:00:00Z','2020-03-01T05:00:00Z','2020-04-01T04:00:00Z','2020-05-01T04:00:00Z'].map(x=>Date.parse(x)/1000);
+  globalThis.fetch=async u=>{urls.push(String(u)); return {ok:true,status:200,json:async()=>({chart:{result:[{meta:{gmtoffset:-18000,currency:'USD'},timestamp:ts,indicators:{quote:[{close:[100,80,90,95]}]}}]}})}};
+  try{
+    s.setDoc('quotes/c_IDX_SPX',{m:{d:['2019-12-01','2020-03-01','2020-05-31'],c:[1,2,3]},mAt:new Date().toISOString()});
+    const m=await longClosesFor(s,'IDX:SPX');
+    assert.equal(urls.length,1,'the series kept from before is asked again'); assert.match(urls[0],/period1=0&period2=\d+&interval=1mo/); assert.doesNotMatch(urls[0],/range=/);
+    assert.deepEqual(m,{d:['2020-02-01','2020-03-01','2020-04-01','2020-05-01'],c:[100,80,90,95]},'April and May in their own months');
+    await longClosesFor(s,'IDX:SPX'); assert.equal(urls.length,1,'and from then it is served from the store');
+  }finally{globalThis.fetch=f0}
+});
 import {comoveOf, longtermOf, monthlyCloses, corr} from '../shared/comove.js';
 test('comove: groups of securities that move together, pairs, opposite movers, the independent ones, those without data',()=>{
   // 120 trading days; A and B follow one factor, C follows the opposite of it, D is noise, E has no series

@@ -2350,14 +2350,32 @@ test('1.11 completions: the X-ray names the common factors and direct against in
   }finally{await ctx.close(); store.setDoc('settings/main',S0,{silent:true})}
 });
 
+test('28.12 (the owner: "כן, לתקן"): the simulator starts from the cash every screen says: a deposit marked in the plan is in its "today" column, and an action moves it from there',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const pl0=store.getDoc('plan/main').data, now=new Date().toISOString();
+  store.setDoc('plan/main',{...pl0,deposits:[{id:'d1',month:now.slice(0,7),amount:500,at:now}]},{silent:true});
+  const {ctx,pg}=await open(390);
+  try{
+    await tab(pg,'forecast'); await pg.waitForTimeout(500); await pg.click('[data-pane="forecast"] .ptnav [data-pt="forecast:sim"]'); await pg.waitForTimeout(300);
+    await pg.selectOption('#simT','cash'); await pg.fill('#simIls','1000'); await pg.click('#simForm button[type=submit]'); await pg.waitForTimeout(300);
+    const r=await pg.evaluate(()=>{const num=s=>{const x=String(s).replace(/[\u200e\u200f,]/g,''); return (/[−-]/.test(x)?-1:1)*+x.replace(/[^\d.]/g,'')}, rows={};
+      for(const tr of document.querySelectorAll('#simBox .sim-g.cmp .sim-r:not(.h)')){const c=[...tr.children].map(x=>(x.firstChild&&x.firstChild.nodeType===3?x.firstChild.textContent:x.textContent).trim()); if(c[0])rows[c[0]]=[num(c[1]),num(c[2])]}
+      return {rows,total:num(document.getElementById('kTotal').textContent)}});
+    const v=r.rows['שווי התיק'], c=r.rows['מזומן']; assert.ok(v&&c,'the before and after table: '+Object.keys(r.rows));
+    assert.equal(v[0],r.total,'today is the value the home says, the plan\'s deposit in it');
+    assert.equal(v[1]-v[0],1000,'the simulated deposit comes on top of it'); assert.equal(c[1]-c[0],1000,'and so does the cash');
+    assert.deepEqual(pg.errs,[]);
+  }finally{await ctx.close(); store.setDoc('plan/main',pl0,{silent:true})}
+});
+
 test('1.11 the time machine: an episode on the monthly closes the page has, per holding and for the portfolio by today\'s weights, what did not exist said, the limits said, צ׳יקו',T,async t=>{
   if(skip())return t.skip('no browser');
   const C0=store.getDoc('quotes/c_NVDA').data, now=new Date().toISOString();
   // NVDA: monthly closes from 2019, +1% a month, with the covid fall (March 2020 −34%) and a three-month regain
   const d=[], c=[]; let v=100; for(let y=2019;y<=2026;y++)for(let m=1;m<=12;m++){const ym=`${y}-${String(m).padStart(2,'0')}`; if(ym>now.slice(0,7))break; if(ym==='2020-03')v=66; else if(ym==='2020-04')v=85; else if(ym==='2020-05')v=95; else if(ym==='2020-06')v=101; else if(ym>'2020-06')v=Math.round(v*1.01*100)/100; d.push(ym+'-01'); c.push(v)}
-  store.setDoc('quotes/c_NVDA',{...C0,m:{d,c},mAt:now},{silent:true});
+  store.setDoc('quotes/c_NVDA',{...C0,m:{d,c},mAt:now,mV:2},{silent:true});
   // 28.12 (the owner: "מחשבונים: הפרדת מניות וקרנות"): a fund with its own months (flat, with a covid fall of 20%), so the stocks and the funds are said apart
-  const F0=store.getDoc('quotes/c_TA125'); store.setDoc('quotes/c_TA125',{m:{d,c:d.map(x=>x.slice(0,7)==='2020-03'?80:100)},mAt:now},{silent:true});
+  const F0=store.getDoc('quotes/c_TA125'); store.setDoc('quotes/c_TA125',{m:{d,c:d.map(x=>x.slice(0,7)==='2020-03'?80:100)},mAt:now,mV:2},{silent:true});
   const {ctx,pg}=await open(390);
   try{
     await tab(pg,'forecast'); await pg.waitForTimeout(500); await pg.click('[data-pane="forecast"] .ptnav [data-pt="forecast:sim"]'); await pg.waitForTimeout(300);

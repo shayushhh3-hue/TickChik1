@@ -104,13 +104,13 @@ export function comoveTask(store,{log=console.log}={}){
 // 1.11 (4): the monthly closes as far back as the source has them (for the time machine), merged into the stored closes
 export async function longClosesFor(store,key,map={}){
   const p='quotes/c_'+key.replace(':','_'), old=store.getDoc(p), have=old.exists&&old.data&&old.data.m&&Array.isArray(old.data.m.d)?old.data.m:null;
-  if(have&&have.d.length>=3&&old.data.mAt&&Date.now()-new Date(old.data.mAt).getTime()<30*864e5)return have;
+  if(have&&have.d.length>=3&&old.data.mV===2&&old.data.mAt&&Date.now()-new Date(old.data.mAt).getTime()<30*864e5)return have;
   if(key.startsWith('IDX:')&&!BENCH[key.slice(4)])throw new Error('unknown index');
   const t=key.startsWith('IDX:')?BENCH[key.slice(4)].t:key.startsWith('TLV:')?(map[key]||key.slice(4)+'.TA'):tickerFor(key,null,map);
   // 5.11: a US share's months from Stooq first (its whole history in one request); Yahoo when Stooq has nothing
   let m=null; if(/^[A-Z]{1,5}([.\-][A-Z])?$/.test(key)&&!PROXY[key]){try{const h=await stooqHist(t); if(h.m&&h.m.d.length>=3)m=h.m}catch(e){}}
   if(!m)m=await series(t,'max','1mo'); if(m.d.length<3)throw new Error('no monthly closes');
-  store.setDoc(p,{...(old.exists?old.data:{key,d:[],c:[]}),key,m,mAt:new Date().toISOString()},{silent:true}); return m;
+  store.setDoc(p,{...(old.exists?old.data:{key,d:[],c:[]}),key,m,mAt:new Date().toISOString(),mV:2},{silent:true}); return m;   // 28.12: mV 2 = asked by the month and dated in its own month (series); a series kept before that is asked again, once
 }
 export async function closesFor(key,map={}){
   // an index: IDX:SPX, IDX:TA125 (the indices the page knows, BENCH)
@@ -161,14 +161,20 @@ export async function newsClosesTask(store,{log=()=>{},now=new Date(),max=120,bi
 }
 let Y429=0;
 async function series(t,range,interval){
-  let r=await fetchFor(20000)(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(t)}?range=${range}&interval=${interval}&includePrePost=false`,{headers:{'user-agent':UA}});
-  if(r.status===429){await new Promise(x=>setTimeout(x,45000)); r=await fetchFor(20000)(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(t)}?range=${range}&interval=${interval}&includePrePost=false`,{headers:{'user-agent':UA}})}
+  // 28.12 (the owner: "כן, לתקן"): to range=max Yahoo answers a long history with a point every three months (the time machine read
+  // them as months and called Microsoft "not traded then"); the whole span asked by its dates comes by the month
+  const u=`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(t)}?${range==='max'?'period1=0&period2='+Math.floor(Date.now()/1000):'range='+range}&interval=${interval}&includePrePost=false`;
+  // a month's bar is stamped at its own local midnight, and today's offset reads a summer month's as 23:00 of the day before
+  // (April 2020 came out 2020-03-31): two hours on keep it in its month; a day's bar is stamped at the open and needs none
+  const lift=interval==='1d'?0:7200;
+  let r=await fetchFor(20000)(u,{headers:{'user-agent':UA}});
+  if(r.status===429){await new Promise(x=>setTimeout(x,45000)); r=await fetchFor(20000)(u,{headers:{'user-agent':UA}})}
   if(r.status===429){Y429++; throw Object.assign(new Error('HTTP 429 (Yahoo rate limit)'),{rate:true})} if(r.ok)Y429=0;
   if(!r.ok)throw new Error('HTTP '+r.status);
   const j=await r.json(); const res=j&&j.chart&&j.chart.result&&j.chart.result[0]; if(!res)throw new Error('no result');
   const off=+res.meta.gmtoffset||0, k=MINOR[res.meta.currency]?0.01:1, q0=((res.indicators||{}).quote||[{}])[0], cl=q0.close||[], vo=q0.volume||[];
   // 1.11: the day's volume beside the close (daily series only), for "an unusual volume" in the anomalies
-  const d=[],c=[],v=[]; let anyV=false; (res.timestamp||[]).forEach((ts,i)=>{if(cl[i]!=null&&cl[i]>0){d.push(new Date((ts+off)*1000).toISOString().slice(0,10));c.push(Math.round(cl[i]*k*1e4)/1e4); v.push(vo[i]!=null?+vo[i]:null); if(vo[i]!=null)anyV=true}});
+  const d=[],c=[],v=[]; let anyV=false; (res.timestamp||[]).forEach((ts,i)=>{if(cl[i]!=null&&cl[i]>0){d.push(new Date((ts+off+lift)*1000).toISOString().slice(0,10));c.push(Math.round(cl[i]*k*1e4)/1e4); v.push(vo[i]!=null?+vo[i]:null); if(vo[i]!=null)anyV=true}});
   if(!d.length)throw new Error('empty'); return anyV&&interval==='1d'?{d,c,v}:{d,c};
 }
 // the nightly GitHub mirror of the nasdaq.com screener → quotes/all and the bucket series quotes/h_<prefix>
