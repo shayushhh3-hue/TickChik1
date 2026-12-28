@@ -28,7 +28,12 @@ try{localStorage.setItem('tr_bot_tip','2099-01-01');localStorage.setItem('tr_pro
 // 18.12 (the court, T-28, ARC-04): one browser for every job and every user, at most HL_MAX pages at a time (the rest wait
 // in line), closed after a minute without work; it was a new Chromium for each page, one per user in the nightly run
 const HL_MAX=2, HL_IDLE=60*1000; let BR=null, busy=0, idle=null; const LINE=[];
-const browser=()=>BR||(BR=(async()=>{const exe=['/opt/pw-browsers/chromium','/opt/pw-browsers/chromium-1187/chrome-linux/chrome'].find(p=>fs.existsSync(p));
+// 28.12: a work machine in the cloud ships its own Chromium under /opt/pw-browsers, in a folder named by its build (it was
+// written here as chromium-1187, the build of one playwright version): the newest one there is taken, whatever its number.
+// On Railway the folder does not exist, and playwright launches the Chromium its own version installed (the Dockerfile).
+export const cloudExe=(d='/opt/pw-browsers')=>{let ns=[]; try{ns=fs.readdirSync(d)}catch(e){}
+  return [d+'/chromium',...ns.filter(n=>/^chromium-\d+$/.test(n)).sort((a,b)=>b.slice(9)-a.slice(9)).flatMap(n=>['chrome-linux64','chrome-linux'].map(s=>`${d}/${n}/${s}/chrome`))].find(p=>fs.existsSync(p))};
+const browser=()=>BR||(BR=(async()=>{const exe=cloudExe();
   const b=await chromium.launch({...(exe?{executablePath:exe}:process.env.PW_CHANNEL?{channel:process.env.PW_CHANNEL}:{}),args:['--disable-dev-shm-usage','--no-sandbox']}); b.on('disconnected',()=>{BR=null}); return b})().catch(e=>{BR=null; throw e}));
 const take=()=>new Promise(r=>{clearTimeout(idle); if(busy<HL_MAX){busy++; r()} else LINE.push(r)});
 const give=()=>{const n=LINE.shift(); if(n)return n(); busy--; if(!busy)idle=setTimeout(()=>{const p=BR; BR=null; if(p)p.then(b=>b.close()).catch(()=>{})},HL_IDLE)};

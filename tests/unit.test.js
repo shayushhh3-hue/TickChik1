@@ -3401,3 +3401,17 @@ test('28.12 the landing page: on the light page only, four parts in order, three
   for(const s of ['פלטפורמת מסחר אמיתית','כיוון לא ברור','אין המלצות קנייה או מכירה','אין כאן הבטחת תשואה'])assert.ok(text.includes(s),'the page says: '+s);
   const rt=fs.readFileSync(path.join(root,'site','runtime.js'),'utf8'); assert.ok(rt.includes("!INVITE&&!RESET&&!NEXT_ADMIN&&document.getElementById('tcLand')"),'an invitation, a reset or the management link still goes straight to the sign-in');
 });
+
+// 28.12: playwright went from 1.56.0 to 1.66.1, and the headless browser's path no longer names one build
+test('28.12 the headless browser of a cloud work machine is found by its folder, whatever the build number',async()=>{
+  const {cloudExe}=await import('../server/headless.js'), os=await import('node:os'), path=await import('node:path');
+  const d=fs.mkdtempSync(path.join(os.tmpdir(),'pw-')).replace(/\\/g,'/'), mk=p=>{fs.mkdirSync(path.dirname(p),{recursive:true}); fs.writeFileSync(p,'')};
+  try{
+    assert.equal(cloudExe(d),undefined,'an empty folder: playwright launches its own');
+    mk(d+'/chromium-1187/chrome-linux/chrome'); mk(d+'/chromium-999/chrome-linux/chrome'); mk(d+'/chromium_headless_shell-1300/chrome-linux/chrome');
+    assert.equal(cloudExe(d),d+'/chromium-1187/chrome-linux/chrome','the newest by number, not by text, and not the headless shell');
+    mk(d+'/chromium-1260/chrome-linux64/chrome');
+    assert.equal(cloudExe(d),d+'/chromium-1260/chrome-linux64/chrome','the folder is named chrome-linux64 since playwright 1.57');
+    assert.equal(cloudExe(d+'/none'),undefined,'a folder that does not exist');
+  }finally{fs.rmSync(d,{recursive:true,force:true})}
+});
