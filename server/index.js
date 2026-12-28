@@ -831,6 +831,12 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===path.resolve(process.argv[1
   if(env.JOBS!=='0'&&env.RT!=='0')try{app.locals.rt=startRt(store,{log})}catch(e){log('rt: '+e.message)}
   // 8.11: the smoke test once per build, 45 seconds after the start (server/control.js)
   if(env.JOBS!=='0')try{smokeOnStart(store,{port:PORT,version:app.locals.verOf?app.locals.verOf():'',log})}catch(e){log('smoke: '+e.message)}
+  // TEMPORARY 28.12 (one reading of the log, then removed): the smoke test once on the new Chromium (a version that changes
+  // the server alone gets none: it runs once per site hash), then whether Chromium can start sandboxed and not as root in
+  // this container (server/sandbox-probe.js)
+  if(env.RAILWAY_ENVIRONMENT&&env.JOBS!=='0'){const t=setTimeout(async()=>{
+    try{await (await import('./control.js')).smokeTask(store,{port:PORT,version:app.locals.verOf?app.locals.verOf():'',log})}catch(e){log('smoke failed: '+(e&&e.message||e))}
+    try{await (await import('./sandbox-probe.js')).sandboxProbe({log,dataDir:DATA_DIR,dbFile})}catch(e){log('sandbox probe failed: '+(e&&e.message||e))}},60e3); t.unref()}
   // 23.12: the QA agent's acceptance round once per build, after the smoke test (server/agents.js)
   if(env.JOBS!=='0')try{qaOnStart(store,{run:app.locals.jobs&&app.locals.jobs.run,version:app.locals.verOf?app.locals.verOf():''})}catch(e){log('agent-qa: '+e.message)}
   // 9.11: a consistency check that found gaps is run again after a deploy (server/control.js)
