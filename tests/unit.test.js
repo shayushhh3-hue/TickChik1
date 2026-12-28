@@ -3387,3 +3387,17 @@ test('27.12 who moves with whom among the largest: a year of days, no twin share
   comoveBigTask(st,{big:['A','B','C','ZZ']}); const D=st.getDoc('research/comovebig').data; assert.equal(D.of,4); assert.equal(D.n,3); assert.deepEqual([D.pairs[0].a,D.pairs[0].b],['A','B']); assert.equal(D.opposite.length,2);
   const asked=[]; await newsClosesTask(st,{big:['ZZ','A'],wait:0,now:new Date('2027-06-01'),get:async t=>{asked.push(t); return {d:days,c:A.c}}}); assert.deepEqual(asked,['ZZ','A'],'the largest are kept by the same job');
 });
+
+// 28.12 (the owner's command): the public landing page is the light page's own content; the full site never carries it
+test('28.12 the landing page: on the light page only, four parts in order, three sign-in buttons, no figures',async()=>{
+  const {buildSite}=await import('../tools/build.js'); const {fileURLToPath}=await import('node:url'); const fs=await import('node:fs'), path=await import('node:path');
+  const root=fileURLToPath(new URL('..',import.meta.url)); buildSite(root);
+  const gate=fs.readFileSync(path.join(root,'site','gate.html'),'utf8'), full=fs.readFileSync(path.join(root,'site','index.html'),'utf8');
+  assert.ok(!full.includes('id="tcLand"'),'a signed-in user never gets it'); const body=gate.slice(gate.indexOf('<div id="tcLand"')); assert.ok(body.length<gate.length,'the landing is on the light page');
+  const at=['class="lp-hero"','שלוש מערכות','מבחן דקה','אמון וגבולות','class="lp-foot"'].map(s=>body.indexOf(s)); assert.ok(at.every((p,i)=>p>0&&(!i||p>at[i-1])),'the parts in the order of the command: '+at);
+  assert.equal(body.split('data-tc-open=').length-1,3,'the quiet sign-in, the main button and its twin at the end, and no other way out');
+  const text=body.replace(/<svg[\s\S]*?<\/svg>|<script[\s\S]*?<\/script>|<[^>]+>/g,' ').replace('ת״א 125','');
+  assert.ok(text.includes('דוגמה'),'the example says it is one'); assert.ok(!/[₪$%]|\d{2,}/.test(text),'no price, percent or figure on the page');
+  for(const s of ['פלטפורמת מסחר אמיתית','כיוון לא ברור','אין המלצות קנייה או מכירה','אין כאן הבטחת תשואה'])assert.ok(text.includes(s),'the page says: '+s);
+  const rt=fs.readFileSync(path.join(root,'site','runtime.js'),'utf8'); assert.ok(rt.includes("!INVITE&&!RESET&&!NEXT_ADMIN&&document.getElementById('tcLand')"),'an invitation, a reset or the management link still goes straight to the sign-in');
+});

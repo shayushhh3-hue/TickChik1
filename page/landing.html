@@ -1,0 +1,293 @@
+<style>
+/* Hallmark · shape: the command's four parts (the top, three systems, a minute's test, trust) · genre: playful · theme: custom · job: sign up · idea: "the portfolio understood in a blink: the site's own sky band and candles open the page, and every part is one small scene that moves once" · vibe: "the site's violet sky, drawn and moving"
+ * paper: oklch(97% 0.01 290) · accent: oklch(54% 0.25 293) · display: Heebo · body: Heebo · hero: the head and the one action at the start side, the example vote beside them, a strip of candles closing the band · nav: the name and one quiet sign-in · footer: one quiet line, the name and two links that exist · imagery: drawings in the site's head-band idiom, asked for by the owner · signature: the example vote to try, on the sky band where the candles draw themselves
+ * axes: light/grotesk-heavy/chromatic-violet · posture: the sky band is a declared surface · surface: absolute · modes: light+dark · copy: verbatim · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V4 · weakest: R, six drawings on one page; each kept to one scene in three colours that moves once and rests */
+/* Hallmark · waive 80 · six inline scenes in the site's head-band idiom, each aria-hidden · the owner asked for drawings on this landing page, in his words "ותראה ציורים" */
+/* Hallmark · waive 3 · three equal cards, a scene above each heading · the owner's written command sets three equal blocks side by side for the three systems */
+/* Hallmark · waive 8 · the top, three systems, three steps, questions, one closing action · the parts and their order are fixed by the owner's written command for this landing */
+/* Hallmark · waive 7b · white only as the ink on the violet action, the mark and the step numbers · the owner's command asks for white text on the action colour of the system */
+/* Hallmark · waive 26b · five buttons, none of them a form control and none ever disabled · the landing only opens the existing sign-in and shows one example vote */
+/* Hallmark · dismissed 41 · the ink token itself turns light in the dark theme block, so every dark surface gets light text */
+/* Hallmark · dismissed 74 · the violet is the palette of the site itself, found in page/live.html */
+/* 28.12 (the owner's command "דף נחיתה ציבורי לתיק צ׳יק"; "תן עיצוב כמו שנראה לך, ותראה ציורים"): the page a visitor sees before
+   signing in. It lives only in site/gate.html; the tokens below are the site's own (page/live.html), day and night */
+:root{
+  --bg:#F6F5FC; --surface:#FFFFFF; --sunk:#F2F0FA; --ink:#14122E; --ink2:#44425F; --muted:#6A6886; --line:#E7E5F3;
+  --accent:#7C3AED; --accent-ink:#6D28D9; --accent-soft:#F1EBFF; --on-accent:#FFFFFF; --focus:#7C3AED;
+  --v1:#7C3AED; --v2:#A855F7; --mint:#2DD4BF; --gain:#13773A; --loss:#C81E1E; --warn-c:#F59E0B;
+  --sky:color-mix(in oklab,var(--v1) 18%,var(--accent-soft)); --sky-2:var(--accent-soft);
+  --art-k:var(--surface); --art-l:var(--line); --art-s:var(--line);
+  --edge:color-mix(in oklab,var(--ink) 30%,transparent); --ring:color-mix(in oklab,var(--accent) 32%,transparent);
+  --shadow:0 1px 2px rgb(20 18 46 / .04),0 10px 30px rgb(124 58 237 / .07);
+  --display:"Heebo","Assistant","Arial Hebrew",system-ui,sans-serif;
+  --space-3xs:2px; --space-2xs:4px; --space-xs:8px; --space-sm:12px; --space-md:16px; --space-lg:24px; --space-xl:40px; --space-2xl:64px; --space-3xl:96px;
+  --gutter:16px; --section-gap:clamp(72px,9vw,128px);
+  --text-hero:clamp(36px,10.2vw,56px); --text-section:clamp(28px,3.2vw + 14px,40px); --text-title:21px; --text-body:17px; --text-small:14px;
+  --r-card:20px; --r-band:32px; --r-pill:999px; --ease:cubic-bezier(.2,.7,.2,1);
+}
+html[data-theme="dark"]{
+  --bg:#07071A; --surface:#111233; --sunk:#181A3F; --ink:#F4F3FF; --ink2:#C9C8E6; --muted:#9A99C0; --line:#2A2B5C;
+  --accent-ink:#B9A3FF; --accent-soft:#221F4D; --focus:#C4B5FD;
+  --v1:#8B5CF6; --v2:#C084FC; --gain:#4ADE80; --loss:#F87171;
+  --sky:var(--surface); --sky-2:var(--sunk);
+  --art-k:#2B2A5C; --art-l:#4B4690; --art-s:#4B4690;
+  --shadow:0 1px 2px rgb(0 0 0 / .35);
+}
+@media (min-width:640px){:root{--gutter:24px}}
+@media (min-width:900px){:root{--gutter:32px; --text-hero:clamp(44px,4.4vw,60px); --text-body:18px}}
+
+html,body{overflow-x:clip}
+body{background:var(--bg)}
+#tcLand,#tcLand *,#tcLand *::before,#tcLand *::after{box-sizing:border-box}
+#tcLand{--t0:0s; direction:rtl; color:var(--ink); font:400 var(--text-body)/1.6 var(--display); font-variant-numeric:lining-nums; -webkit-font-smoothing:antialiased}
+html.intro-ran #tcLand{--t0:3.2s}   /* the opening mark plays first; the drawings wait for it */
+:where(#tcLand) :where(h1,h2,h3,p,ol,dl,dd){margin:0;padding:0}
+#tcLand :is(h1,h2,h3){font-family:var(--display);font-synthesis:none;overflow-wrap:break-word;min-width:0;text-wrap:balance;color:var(--ink)}
+#tcLand p{text-wrap:pretty}
+#tcLand svg{display:block}
+#tcLand :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.lp-wrap{width:100%;max-width:1120px;margin-inline:auto;padding-inline:var(--gutter)}
+
+/* ---- the top: the sky band ---- */
+.lp-hero{position:relative;background:var(--sky);border-radius:0 0 var(--r-band) var(--r-band);overflow:clip}
+html[data-theme="dark"] .lp-hero{border-bottom:1px solid var(--line)}
+.lp-top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-md);padding-block:var(--space-md)}
+.lp-brand{display:flex;align-items:center;gap:var(--space-xs);font-weight:800;font-size:20px;line-height:1.2}
+.lp-mk{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--accent);color:var(--on-accent)}
+.lp-mk svg{width:19px;height:19px}
+.lp-in{min-height:44px;padding:0 var(--space-md);border:1px solid var(--edge);border-radius:var(--r-pill);background:transparent;color:var(--ink);font:600 15px/1 var(--display);cursor:pointer;white-space:nowrap}
+.lp-in:hover{background:color-mix(in oklab,var(--surface) 55%,transparent)} .lp-in:active{transform:translateY(1px)}
+.lp-h-grid{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-lg);padding-block:var(--space-md) var(--space-lg)}
+.lp-h1{position:relative}
+.lp-h1 h1{font-size:var(--text-hero);font-weight:800;line-height:1.12;letter-spacing:-.01em}
+.lp-sun{position:absolute;inset-inline-end:0;bottom:var(--space-2xs);width:clamp(96px,26vw,150px);height:auto;pointer-events:none}
+.lp-sun .c{fill:var(--surface)} html[data-theme="dark"] .lp-sun{display:none}
+.lp-orb{position:absolute;z-index:0;inset-inline-end:max(7vw,calc(50% - 500px));bottom:clamp(14px,1.6vw,22px);width:clamp(76px,10vw,128px);height:auto;pointer-events:none}
+.lp-orb .s{fill:var(--warn-c)} .lp-orb .n{fill:var(--on-accent);display:none}
+html[data-theme="dark"] .lp-orb .s{display:none} html[data-theme="dark"] .lp-orb .n{display:inline}
+.lp-sub{margin-top:var(--space-sm);max-width:36ch;color:var(--ink2)}
+.lp-cta{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:var(--space-lg);padding:0 var(--space-xl);border:0;border-radius:var(--r-pill);background:var(--accent);color:var(--on-accent);font:700 18px/1 var(--display);cursor:pointer;white-space:nowrap;box-shadow:0 6px 16px var(--ring)}
+.lp-cta:hover{filter:brightness(1.08)} .lp-cta:active{transform:translateY(1px)}
+.lp-cta.nudge{animation:lpNudge 1.2s var(--ease)}
+.lp-ex::before{content:"";position:absolute;inset:0;z-index:-1;border:1px solid var(--line);border-radius:inherit;background:var(--surface);opacity:.6;transform:rotate(-3deg) translate(-8px,10px)}
+.lp-ex{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow);padding:var(--space-md)}
+html[data-theme="dark"] .lp-ex{background:var(--sunk)}
+.lp-ex-h{display:flex;align-items:center;gap:var(--space-xs);font-size:var(--text-small);line-height:1.4;color:var(--ink2)}
+.lp-tag{flex:none;padding:var(--space-3xs) var(--space-sm);border-radius:var(--r-pill);background:var(--accent-soft);color:var(--accent-ink);font-weight:700}
+.lp-ex-q{margin-top:var(--space-xs);font-size:19px;font-weight:700;line-height:1.35;color:var(--ink)}
+.lp-yn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-sm);margin-top:var(--space-sm)}
+.lp-yn button{min-height:52px;border:1.5px solid currentColor;border-radius:14px;background:transparent;font:700 17px/1 var(--display);cursor:pointer}
+.lp-yn .yes{color:var(--gain)} .lp-yn .no{color:var(--loss)}
+.lp-yn button:hover{background:color-mix(in oklab,currentColor 10%,transparent)} .lp-yn button:active{transform:translateY(1px)}
+.lp-ex-m{margin-top:var(--space-sm);font-size:15px;font-weight:600;line-height:1.5;color:var(--accent-ink)} .lp-ex-m:empty{display:none}
+.lp-strip{position:relative;z-index:1;width:100%;height:clamp(96px,12vw,160px)}
+.lp-strip .wk{stroke:var(--art-s);stroke-width:2.5;stroke-linecap:round} .lp-strip .up{fill:var(--mint)} .lp-strip .dn{fill:var(--v2)}
+.lp-strip .ln{fill:none;stroke:var(--v1);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:lpDraw 2.4s ease-out calc(var(--t0) + .2s) both}
+.lp-strip .cd{animation:lpRise .5s var(--ease) calc(var(--t0) + var(--i)*65ms) both}
+.lp-orb{animation:lpSun 2.4s var(--ease) calc(var(--t0) + .1s) both} .lp-sun .c{animation:lpDrift 4.5s ease-out var(--t0) both}
+
+/* ---- the parts ---- */
+.lp-sec{padding-top:var(--section-gap)}
+.lp-head{display:flex;align-items:center;gap:var(--space-lg);margin-bottom:var(--space-lg)}
+.lp-head h2{font-size:var(--text-section);font-weight:800;line-height:1.18;letter-spacing:-.01em}
+.lp-head p{margin-top:var(--space-xs);max-width:40ch;color:var(--ink2)}
+.lp-head svg{flex:none;width:clamp(92px,13vw,150px);height:auto}
+
+/* the drawings: white bodies with a hairline, the two violets and the mint, as in the bands at the head of the site's screens */
+.lp-art .k{fill:var(--art-k);stroke:var(--art-s);stroke-width:2} .lp-art .l{fill:var(--art-l)}
+.lp-art .a{fill:var(--v1)} .lp-art .b{fill:var(--v2)} .lp-art .m{fill:var(--mint)} .lp-art .o{fill:var(--on-accent)}
+.lp-art :is(.sa,.sb,.sm,.so,.sl){fill:none;stroke-linecap:round;stroke-linejoin:round}
+.lp-art .sa{stroke:var(--v1)} .lp-art .sb{stroke:var(--v2)} .lp-art .sm{stroke:var(--mint)} .lp-art .so{stroke:var(--on-accent)} .lp-art .sl{stroke:var(--art-l)}
+.lp-art .pop{transform-box:fill-box;transform-origin:50% 50%;animation:lpPop .55s var(--ease) calc(var(--i,0)*.22s + .15s) both}
+.lp-art .row{animation:lpIn .5s var(--ease) calc(var(--i,0)*.22s + .15s) both}
+.lp-art .arc{stroke-width:16;stroke-linecap:butt;animation:lpArc .9s ease-out calc(var(--i,0)*.25s + .5s) both}
+.lp-art .dr{stroke-dasharray:1;animation:lpDraw .7s ease-out calc(var(--i,0)*.22s + .3s) both}
+.lp-art .fill{transform-box:fill-box;transform-origin:100% 50%;animation:lpFill 1s var(--ease) 1s both}
+.lp-art .ndl{transform-origin:245px 186px;animation:lpNdl 2.2s var(--ease) .9s both}
+.lp-art .hand{transform-origin:80px 84px;animation:lpTurn 2.6s cubic-bezier(.45,0,.2,1) .3s both}
+.lp-art .lap{stroke-width:8;stroke-dasharray:100 0;animation:lpArc 2.6s cubic-bezier(.45,0,.2,1) .3s both}
+.lp-art .tk{fill:var(--v1);stroke:var(--art-k);stroke-width:3;animation:lpTk .3s ease-out calc(var(--i)*.87s + .3s) both}
+.lp-js .lp-sc:not(.in) *{animation-play-state:paused!important}   /* a scene below the first screen waits until it is seen */
+
+/* three systems */
+.lp-sys{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-md)}
+.lp-card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow);overflow:clip}
+.lp-card>svg{width:100%;height:auto;aspect-ratio:16/10;background:var(--sky-2)}
+.lp-card>div{display:flex;flex-direction:column;flex:1;gap:var(--space-xs);padding:var(--space-md) var(--space-lg) var(--space-lg)}
+.lp-card h3{font-size:var(--text-title);font-weight:700;line-height:1.3}
+.lp-card p{color:var(--ink2)} .lp-card p b{color:var(--ink);font-weight:700}
+.lp-card .lp-nb{margin-top:auto;padding-top:var(--space-sm);border-top:1px solid var(--line);font-size:15px;line-height:1.5;color:var(--ink)}
+
+/* a minute's test */
+.lp-steps{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-lg);list-style:none}
+.lp-steps::before{content:"";position:absolute;inset-block:var(--space-xs);inset-inline-start:21px;width:2px;background:var(--line)}
+.lp-steps li{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-md);align-items:start}
+.lp-n{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:800;font-size:20px;line-height:1;box-shadow:0 0 0 6px var(--bg)}
+.lp-steps h3{font-size:var(--text-title);font-weight:700;line-height:1.3;padding-top:var(--space-xs)}
+.lp-steps p{color:var(--ink2)}
+.lp-see{margin-top:var(--space-xl);padding:var(--space-lg);border-radius:var(--r-card);background:var(--accent-soft);color:var(--ink);font-size:19px;font-weight:600;line-height:1.5}
+
+/* trust and limits */
+.lp-qa>div{padding-block:var(--space-md);border-top:1px solid var(--line)} .lp-qa>div:last-child{border-bottom:1px solid var(--line)}
+.lp-qa dt{font-size:var(--text-title);font-weight:700;line-height:1.35;color:var(--ink)}
+.lp-qa dd{margin-top:var(--space-2xs);max-width:60ch;color:var(--ink2)}
+.lp-foot{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2xs) var(--space-lg);margin-top:var(--section-gap);padding-block:var(--space-md) var(--space-xl);border-top:1px solid var(--line);font-size:var(--text-small);color:var(--muted)}
+.lp-foot b{color:var(--ink2);font-weight:700}
+.lp-foot a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.lp-foot a:hover{color:var(--accent-ink)}
+
+@media (min-width:900px){
+  .lp-h-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:var(--space-2xl);padding-block:var(--space-2xl) var(--space-xl)}
+  .lp-cta{width:auto;display:inline-flex;min-height:56px}
+  .lp-ex{padding:var(--space-lg);max-width:440px;margin-inline-start:auto}
+  .lp-ex-q{font-size:22px}
+  .lp-sys{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-lg)}
+  .lp-steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-xl)}
+  .lp-steps::before{inset-block:21px auto;inset-inline:var(--space-xs);width:auto;height:2px}
+  .lp-steps li{grid-template-columns:minmax(0,1fr);gap:var(--space-sm)}
+  .lp-trust{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:var(--space-2xl);align-items:start}
+  .lp-trust .lp-head{flex-direction:column;align-items:flex-start;gap:var(--space-lg);margin-bottom:0}
+  .lp-trust .lp-head svg{width:min(100%,280px)}
+}
+
+@keyframes lpDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes lpRise{from{opacity:0;transform:translateY(12px)}}
+@keyframes lpSun{from{opacity:0;transform:translateY(56px)}}
+@keyframes lpDrift{from{opacity:0;transform:translateX(-22px)}}
+@keyframes lpPop{from{opacity:0;transform:scale(.72)}}
+@keyframes lpIn{from{opacity:0;transform:translateX(18px)}}
+@keyframes lpArc{from{stroke-dasharray:0 100}}
+@keyframes lpFill{from{transform:scaleX(0)}}
+@keyframes lpNdl{0%{transform:rotate(-78deg)}45%{transform:rotate(26deg)}70%{transform:rotate(-30deg)}100%{transform:rotate(-14deg)}}
+@keyframes lpTurn{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes lpTk{from{fill:var(--art-k)}}
+@keyframes lpNudge{0%{box-shadow:0 0 0 0 var(--ring)}30%{transform:scale(1.04);box-shadow:0 0 0 10px var(--ring)}100%{transform:none;box-shadow:0 6px 16px var(--ring)}}
+@media (prefers-reduced-motion:reduce){#tcLand *,#tcLand *::before,#tcLand *::after{animation:none!important;transition:none!important}}
+#tcLand.lp-calm *{animation:none!important;transition:none!important}   /* the site's own "less motion" setting */
+@media (forced-colors:active){.lp-strip,.lp-sun,.lp-orb{display:none}}
+</style>
+<div id="tcLand">
+<header class="lp-hero">
+  <div class="lp-wrap">
+    <div class="lp-top">
+      <div class="lp-brand"><span class="lp-mk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg></span>תיק צ׳יק</div>
+      <button type="button" class="lp-in" data-tc-open="login">התחברות</button>
+    </div>
+    <div class="lp-h-grid">
+      <div>
+        <div class="lp-h1"><h1>להבין את התיק שלך <br>בצ׳יק.</h1>
+          <svg class="lp-sun" viewBox="0 0 150 64" aria-hidden="true" focusable="false"><ellipse class="c" cx="92" cy="46" rx="38" ry="12"/><ellipse class="c" cx="34" cy="22" rx="22" ry="7"/></svg></div>
+        <p class="lp-sub">בפנים רואים כמה התיק שווה, ממה הוא מורכב, ואילו חדשות נוגעות לאחזקות שלך.</p>
+        <button type="button" class="lp-cta" id="lpCta" data-tc-open="join">הרשמה או התחברות</button>
+      </div>
+      <article class="lp-ex" aria-label="שאלת הצבעה לדוגמה">
+        <p class="lp-ex-h"><span class="lp-tag">דוגמה</span>אירוע: החלטת ריבית של בנק ישראל</p>
+        <p class="lp-ex-q">האם מדד ת״א 125 יסיים את השבוע גבוה יותר?</p>
+        <div class="lp-yn" role="group" aria-label="הצבעה לדוגמה, לא נשמרת"><button type="button" class="yes">כן</button><button type="button" class="no">לא</button></div>
+        <p class="lp-ex-m" id="lpExM" role="status"></p>
+      </article>
+    </div>
+  </div>
+  <svg class="lp-orb" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle class="s" cx="50" cy="50" r="50"/><path class="n" d="M56 4a44 44 0 1 0 38.5 71.5a33 33 0 1 1 -38.5-71.5Z"/></svg>
+  <svg class="lp-strip" viewBox="0 0 1200 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><g class="cd" style="--i:0"><path class="wk" d="M24 103V137"/><rect class="up" x="15" y="112" width="18" height="16" rx="4.5"/></g><g class="cd" style="--i:1"><path class="wk" d="M70 89.8V131.8"/><rect class="up" x="61" y="98.8" width="18" height="24" rx="4.5"/></g><g class="cd" style="--i:2"><path class="wk" d="M116 95.8V132.8"/><rect class="dn" x="107" y="104.8" width="18" height="19" rx="4.5"/></g><g class="cd" style="--i:3"><path class="wk" d="M162 82.6V127.6"/><rect class="up" x="153" y="91.6" width="18" height="27" rx="4.5"/></g><g class="cd" style="--i:4"><path class="wk" d="M208 86.2V126.2"/><rect class="up" x="199" y="95.2" width="18" height="22" rx="4.5"/></g><g class="cd" style="--i:5"><path class="wk" d="M254 94.6V130.6"/><rect class="up" x="245" y="103.6" width="18" height="18" rx="4.5"/></g><g class="cd" style="--i:6"><path class="wk" d="M300 79V123"/><rect class="dn" x="291" y="88" width="18" height="26" rx="4.5"/></g><g class="cd" style="--i:7"><path class="wk" d="M346 86.2V120.2"/><rect class="up" x="337" y="95.2" width="18" height="16" rx="4.5"/></g><g class="cd" style="--i:8"><path class="wk" d="M392 73V115"/><rect class="up" x="383" y="82" width="18" height="24" rx="4.5"/></g><g class="cd" style="--i:9"><path class="wk" d="M438 79V116"/><rect class="up" x="429" y="88" width="18" height="19" rx="4.5"/></g><g class="cd" style="--i:10"><path class="wk" d="M484 65.8V110.8"/><rect class="dn" x="475" y="74.8" width="18" height="27" rx="4.5"/></g><g class="cd" style="--i:11"><path class="wk" d="M530 69.4V109.4"/><rect class="up" x="521" y="78.4" width="18" height="22" rx="4.5"/></g><g class="cd" style="--i:12"><path class="wk" d="M576 77.8V113.8"/><rect class="up" x="567" y="86.8" width="18" height="18" rx="4.5"/></g><g class="cd" style="--i:13"><path class="wk" d="M622 62.2V106.2"/><rect class="up" x="613" y="71.2" width="18" height="26" rx="4.5"/></g><g class="cd" style="--i:14"><path class="wk" d="M668 69.4V103.4"/><rect class="dn" x="659" y="78.4" width="18" height="16" rx="4.5"/></g><g class="cd" style="--i:15"><path class="wk" d="M714 56.2V98.2"/><rect class="up" x="705" y="65.2" width="18" height="24" rx="4.5"/></g><g class="cd" style="--i:16"><path class="wk" d="M760 62.2V99.2"/><rect class="up" x="751" y="71.2" width="18" height="19" rx="4.5"/></g><g class="cd" style="--i:17"><path class="wk" d="M806 49V94"/><rect class="up" x="797" y="58" width="18" height="27" rx="4.5"/></g><g class="cd" style="--i:18"><path class="wk" d="M852 52.6V92.6"/><rect class="dn" x="843" y="61.6" width="18" height="22" rx="4.5"/></g><g class="cd" style="--i:19"><path class="wk" d="M898 61V97"/><rect class="up" x="889" y="70" width="18" height="18" rx="4.5"/></g><g class="cd" style="--i:20"><path class="wk" d="M944 45.4V89.4"/><rect class="up" x="935" y="54.4" width="18" height="26" rx="4.5"/></g><g class="cd" style="--i:21"><path class="wk" d="M990 52.6V86.6"/><rect class="up" x="981" y="61.6" width="18" height="16" rx="4.5"/></g><g class="cd" style="--i:22"><path class="wk" d="M1036 39.4V81.4"/><rect class="dn" x="1027" y="48.4" width="18" height="24" rx="4.5"/></g><g class="cd" style="--i:23"><path class="wk" d="M1082 45.4V82.4"/><rect class="up" x="1073" y="54.4" width="18" height="19" rx="4.5"/></g><g class="cd" style="--i:24"><path class="wk" d="M1128 32.2V77.2"/><rect class="up" x="1119" y="41.2" width="18" height="27" rx="4.5"/></g><g class="cd" style="--i:25"><path class="wk" d="M1174 35.8V75.8"/><rect class="up" x="1165" y="44.8" width="18" height="22" rx="4.5"/></g><polyline class="ln" pathLength="1" points="24,104 70,90.8 116,96.8 162,83.6 208,87.2 254,95.6 300,80 346,87.2 392,74 438,80 484,66.8 530,70.4 576,78.8 622,63.2 668,70.4 714,57.2 760,63.2 806,50 852,53.6 898,62 944,46.4 990,53.6 1036,40.4 1082,46.4 1128,33.2 1174,36.8"/></svg>
+</header>
+
+<main class="lp-wrap">
+<section class="lp-sec" aria-labelledby="lpH2a">
+  <div class="lp-head"><h2 id="lpH2a">שלוש מערכות סביב התיק שלך</h2></div>
+  <div class="lp-sys">
+    <article class="lp-card">
+      <svg class="lp-art lp-sc" viewBox="0 0 320 200" aria-hidden="true" focusable="false">
+        <rect class="k" x="26" y="24" width="178" height="154" rx="14"/><rect class="l" x="126" y="40" width="62" height="8" rx="4"/>
+        <g class="row" style="--i:0"><circle class="a" cx="178" cy="74" r="10"/><rect class="l" x="98" y="69.5" width="62" height="9" rx="4.5"/><rect class="m" x="42" y="69.5" width="30" height="9" rx="4.5"/></g>
+        <g class="row" style="--i:1"><circle class="m" cx="178" cy="102" r="10"/><rect class="l" x="112" y="97.5" width="48" height="9" rx="4.5"/><rect class="b" x="42" y="97.5" width="22" height="9" rx="4.5"/></g>
+        <g class="row" style="--i:2"><circle class="b" cx="178" cy="130" r="10"/><rect class="l" x="90" y="125.5" width="70" height="9" rx="4.5"/><rect class="m" x="42" y="125.5" width="36" height="9" rx="4.5"/></g>
+        <g class="row" style="--i:5"><circle class="a" cx="178" cy="157" r="9"/><path class="so" stroke-width="2.6" d="M178 152.5v9M173.5 157h9"/><rect class="a" x="104" y="152.5" width="56" height="9" rx="4.5"/></g>
+        <g transform="rotate(-90 256 128)"><circle class="sa arc" style="--i:0" cx="256" cy="128" r="30" pathLength="100" stroke-dasharray="44 56"/><circle class="sm arc" style="--i:1" cx="256" cy="128" r="30" pathLength="100" stroke-dasharray="30 70" stroke-dashoffset="-46"/><circle class="sb arc" style="--i:2" cx="256" cy="128" r="30" pathLength="100" stroke-dasharray="20 80" stroke-dashoffset="-78"/></g>
+        <g class="pop" style="--i:4"><path class="sa" stroke-width="4.5" d="M246 40v-6a5 5 0 0 1 5-5h10a5 5 0 0 1 5 5v6"/><rect class="a" x="232" y="40" width="48" height="32" rx="7"/><rect class="o" x="252" y="52" width="8" height="8" rx="2.5"/></g>
+      </svg>
+      <div><h3>ניהול תיק תיעודי</h3>
+        <p>רישום ומעקב אחרי התיק הפרטי: כל קנייה ומכירה מסומנות במערכת.</p>
+        <p><b>מה עושים שם:</b> מוסיפים אחזקות ורואים את התיק מסודר במקום אחד.</p>
+        <p class="lp-nb">הביצוע עצמו נעשה בפלטפורמת מסחר אמיתית, לא בתיק צ׳יק.</p></div>
+    </article>
+    <article class="lp-card">
+      <svg class="lp-art lp-sc" viewBox="0 0 320 200" aria-hidden="true" focusable="false">
+        <g class="pop" style="--i:0"><path class="k" d="M166 22h112a16 16 0 0 1 16 16v30a16 16 0 0 1-16 16h-6l-4 16-14-16h-88a16 16 0 0 1-16-16v-30a16 16 0 0 1 16-16z"/><circle class="a" cx="270" cy="53" r="12"/><rect class="l" x="172" y="42" width="76" height="8" rx="4"/><rect class="l" x="194" y="58" width="54" height="8" rx="4"/></g>
+        <g class="pop" style="--i:2"><path class="k" d="M42 66h92a16 16 0 0 1 16 16v24a16 16 0 0 1-16 16h-66l-14 16-4-16h-8a16 16 0 0 1-16-16v-24a16 16 0 0 1 16-16z"/><circle class="m" cx="50" cy="94" r="11"/><rect class="l" x="70" y="85" width="64" height="8" rx="4"/><rect class="l" x="70" y="101" width="44" height="8" rx="4"/></g>
+        <g class="pop" style="--i:4"><rect class="k" x="166" y="114" width="128" height="66" rx="14"/><rect class="l" x="180" y="128" width="100" height="9" rx="4.5"/><rect class="m fill" x="216" y="128" width="64" height="9" rx="4.5"/>
+          <rect class="m" x="232" y="147" width="48" height="23" rx="11.5"/><path class="so" stroke-width="3" d="M249 158.5l5 5 9-10"/>
+          <rect class="b" x="180" y="147" width="46" height="23" rx="11.5"/><path class="so" stroke-width="3" d="M198 153.5l10 10m0-10l-10 10"/></g>
+      </svg>
+      <div><h3>קהילה</h3>
+        <p>רשת חברתית של משקיעים: חדרי דיון ושאלות ניחוש בסגנון פולימרקט.</p>
+        <p><b>מה עושים שם:</b> קוראים תזות, מצביעים בשאלות ועוקבים אחרי מחברים.</p></div>
+    </article>
+    <article class="lp-card">
+      <svg class="lp-art lp-sc" viewBox="0 0 320 200" aria-hidden="true" focusable="false">
+        <g class="pop" style="--i:0"><rect class="k" x="26" y="24" width="132" height="152" rx="14"/><rect class="a" x="70" y="40" width="72" height="10" rx="5"/><rect class="l" x="42" y="60" width="100" height="7" rx="3.5"/><rect class="l" x="56" y="74" width="86" height="7" rx="3.5"/>
+          <rect class="l" x="42" y="92" width="100" height="44" rx="8"/><path class="sb" stroke-width="3" d="M52 124l18-12 14 8 20-18 28 10"/><rect class="l" x="82" y="148" width="60" height="7" rx="3.5"/></g>
+        <g class="row" style="--i:1"><rect class="k" x="196" y="22" width="98" height="34" rx="17"/><circle class="a" cx="277" cy="39" r="9"/><rect class="l" x="212" y="35" width="48" height="8" rx="4"/></g>
+        <g class="row" style="--i:2"><rect class="k" x="196" y="64" width="98" height="34" rx="17"/><circle class="m" cx="277" cy="81" r="9"/><rect class="l" x="222" y="77" width="38" height="8" rx="4"/></g>
+        <g class="row" style="--i:3"><rect class="k" x="196" y="106" width="98" height="34" rx="17"/><circle class="b" cx="277" cy="123" r="9"/><rect class="l" x="206" y="119" width="54" height="8" rx="4"/></g>
+        <path class="sa dr" style="--i:5" stroke-width="3" pathLength="1" d="M160 81h30"/><rect class="sa pop" style="--i:6" stroke-width="2.6" x="192" y="60" width="106" height="42" rx="21"/>
+        <path class="sl" stroke-width="8" d="M215 186a30 30 0 0 1 60 0"/><path class="sm" stroke-width="8" d="M266.2 164.8A30 30 0 0 1 275 186"/>
+        <path class="sa ndl" stroke-width="4" d="M245 186V161"/><circle class="a" cx="245" cy="186" r="5.5"/>
+      </svg>
+      <div><h3>מודל חדשותי</h3>
+        <p>חדשות שנוגעות לאחזקות שבתיק שלך, לא רעש כללי.</p>
+        <p><b>מה עושים שם:</b> רואים מה קשור לתיק ולמה.</p>
+        <p class="lp-nb">כיוון מוצג רק בביטחון גבוה מכויל. אחרת כתוב: כיוון לא ברור.</p></div>
+    </article>
+  </div>
+</section>
+
+<section class="lp-sec" aria-labelledby="lpH2b">
+  <div class="lp-head"><div><h2 id="lpH2b">מבחן דקה</h2><p>דקה אחת מספיקה כדי לראות את התיק שלך מסודר.</p></div>
+    <svg class="lp-art lp-sc" viewBox="0 0 160 150" aria-hidden="true" focusable="false">
+      <rect class="a" x="71" y="6" width="18" height="12" rx="4"/><rect class="a" x="76" y="16" width="8" height="12"/>
+      <circle class="k" cx="80" cy="84" r="56"/><circle class="sl" stroke-width="8" cx="80" cy="84" r="40"/>
+      <circle class="sm lap" cx="80" cy="84" r="40" pathLength="100" transform="rotate(-90 80 84)"/>
+      <circle class="tk" style="--i:1" cx="114.6" cy="104" r="6.5"/><circle class="tk" style="--i:2" cx="45.4" cy="104" r="6.5"/><circle class="tk" style="--i:3" cx="80" cy="44" r="6.5"/>
+      <path class="sa hand" stroke-width="4.5" d="M80 84V56"/><circle class="a" cx="80" cy="84" r="6"/>
+    </svg></div>
+  <ol class="lp-steps" role="list">
+    <li><span class="lp-n" aria-hidden="true">1</span><div><h3>נרשמים</h3><p>פותחים חשבון משלך.</p></div></li>
+    <li><span class="lp-n" aria-hidden="true">2</span><div><h3>מוסיפים את האחזקות</h3><p>מקלידים ניירות וכמויות, או מעלים דוח מבית ההשקעות.</p></div></li>
+    <li><span class="lp-n" aria-hidden="true">3</span><div><h3>רואים את התיק מסודר</h3><p>הכול במקום אחד, עם החדשות שנוגעות לאחזקות שלך.</p></div></li>
+  </ol>
+  <p class="lp-see">אחרי שהתיק מחובר רואים שלושה דברים: כמה הוא שווה, איך הוא מפוזר, ומה קורה בו.</p>
+</section>
+
+<section class="lp-sec lp-trust" aria-labelledby="lpH2c">
+  <div class="lp-head"><h2 id="lpH2c">אמון וגבולות</h2>
+    <svg class="lp-art lp-sc" viewBox="0 0 200 150" aria-hidden="true" focusable="false">
+      <path class="sa" stroke-width="6" d="M76 42V32a9 9 0 0 1 9-9h30a9 9 0 0 1 9 9v10"/><rect class="k" x="28" y="42" width="144" height="92" rx="15"/><rect class="l" x="29" y="76" width="142" height="7"/>
+      <rect class="a" x="89" y="66" width="22" height="27" rx="7"/><circle class="o" cx="100" cy="76.5" r="3.4"/><rect class="o" x="98.4" y="77" width="3.2" height="8.5" rx="1.6"/>
+      <g class="pop" style="--i:2"><path class="m" d="M168 84l24 9v19c0 17-10 29-24 35-14-6-24-18-24-35V93z"/><path class="so dr" style="--i:5" stroke-width="5" pathLength="1" d="M157 114l8 8 14-16"/></g>
+    </svg></div>
+  <div>
+    <dl class="lp-qa">
+      <div><dt>מה רואים עליי בקהילה, ומה לא?</dt><dd>רואים רק מה שבחרת לפרסם. שאר הנתונים שלך לא גלויים למשתמשים אחרים.</dd></div>
+      <div><dt>התיק שלי חשוף לאחרים?</dt><dd>לא. התיק הפרטי לא מוצג בקהילה.</dd></div>
+      <div><dt>יש כאן המלצות השקעה?</dt><dd>לא. אין המלצות קנייה או מכירה, רק מידע וניתוח.</dd></div>
+      <div><dt>מובטחת תשואה?</dt><dd>לא. אין כאן הבטחת תשואה.</dd></div>
+    </dl>
+    <button type="button" class="lp-cta" data-tc-open="join">הרשמה או התחברות</button>
+  </div>
+</section>
+
+<footer class="lp-foot"><b>תיק צ׳יק</b><a href="terms.html">תנאי שימוש ופרטיות</a><a href="accessibility.html">הצהרת נגישות</a></footer>
+</main>
+</div>
+<script>(function(){var L=document.getElementById('tcLand'); if(!L)return; L.classList.add('lp-js');
+  var calm=false; try{calm=matchMedia('(prefers-reduced-motion: reduce)').matches||!!(JSON.parse(localStorage.getItem('tr_a11y')||'{}')||{}).motion}catch(e){}
+  if(calm)L.classList.add('lp-calm');
+  // a drawing below the first screen moves once, when it comes into view
+  var S=L.querySelectorAll('.lp-sc'), io=!calm&&'IntersectionObserver' in window&&new IntersectionObserver(function(E){E.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in'); io.unobserve(e.target)}})},{threshold:.35});
+  S.forEach(function(s){if(io)io.observe(s); else s.classList.add('in')});
+  // the example vote saves nothing: a short message, and the sign-up button is pointed at
+  var m=document.getElementById('lpExM'), c=document.getElementById('lpCta');
+  L.querySelectorAll('.lp-yn button').forEach(function(b){b.addEventListener('click',function(){m.textContent='זו רק דוגמה ושום דבר לא נשמר. מצביעים באמת אחרי הרשמה, בכפתור ״הרשמה או התחברות״.'; c.classList.remove('nudge'); void c.offsetWidth; c.classList.add('nudge')})});
+})();</script>

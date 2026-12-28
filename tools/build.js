@@ -140,6 +140,8 @@ ${acct}</body>
   // sign-in alone, drawn by runtime.js as on the full page, with the same head, font and opening video, and the page's rules
   // that reach the sign-in (the reset, dark fields). About 1% of the full page; after signing in, the reload brings the site
   const intro=(body.match(/<div id="introSplash"[\s\S]*?<\/script>/)||[''])[0], font=(body.match(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]*>/)||[''])[0];
+  // 28.12 (the owner's command): the landing page (page/landing.html) is this page's own content; the sign-in opens over it (runtime.js)
+  const land=fs.readFileSync(path.join(root,'page','landing.html'),'utf8');
   fs.writeFileSync(path.join(root,'site','gate.html'),`<!doctype html>
 <html lang="he" dir="rtl" data-gate>
 <head>
@@ -151,6 +153,7 @@ html[data-theme="dark"]{color-scheme:dark}</style>
 <body>
 ${font}
 ${intro}
+${land}
 </body>
 </html>
 `);

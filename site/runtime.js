@@ -289,10 +289,15 @@ addEventListener('beforeunload',e=>{if(HELD>0){e.preventDefault(); e.returnValue
 const addL=(map,k,f)=>{const s=map.get(k)||new Set(); s.add(f); map.set(k,s); return()=>{s.delete(f)}};
 
 export async function boot(){
-  showGate('loading');
+  // 28.12 (the owner's command): on the light page the landing stands before the sign-in. Its buttons open the same sign-in over
+  // it, and the browser's back closes it again; a link with an invitation, a reset or ?next=admin goes straight to the sign-in
+  const land=!INVITE&&!RESET&&!NEXT_ADMIN&&document.getElementById('tcLand');
+  if(land){let from=null; land.addEventListener('click',e=>{const b=e.target.closest('[data-tc-open]'); if(!b)return; from=b; history.pushState({tcGate:1},''); showGate(b.dataset.tcOpen==='join'&&SIGNUP?'register':'login')});
+    addEventListener('popstate',()=>{hideGate(); if(from)from.focus()})}
+  else showGate('loading');
   let who=null; try{who=await call('GET','/me')}catch(e){showGate('error',{err:'השרת לא זמין כרגע. נסה שוב בעוד רגע.'});return {use:async()=>null}}
   if((!who||!who.me)&&RESET){SIGNUP=!!who&&!!who.signup; showGate('reset',{token:RESET}); return {use:()=>new Promise(()=>{})}}
-  if(!who||!who.me){SIGNUP=!!who&&!!who.signup; showGate(SIGNUP&&INVITE?'register':'login',INVITE&&!SIGNUP?{err:'ההרשמה סגורה כרגע. בקש מבעל הדף קוד הזמנה חדש.'}:{}); return {use:()=>new Promise(()=>{})}}
+  if(!who||!who.me){SIGNUP=!!who&&!!who.signup; if(!land)showGate(SIGNUP&&INVITE?'register':'login',INVITE&&!SIGNUP?{err:'ההרשמה סגורה כרגע. בקש מבעל הדף קוד הזמנה חדש.'}:{}); return {use:()=>new Promise(()=>{})}}
   const me=who.me;
   // 5.12: the light sign-in page (site/gate.html) of a visitor who signed in meanwhile (another tab): the site itself
   if(document.documentElement.hasAttribute('data-gate')){location.replace('/'+location.search+location.hash); return {use:()=>new Promise(()=>{})}}
