@@ -24,7 +24,7 @@ const meta=(store,k)=>{try{return JSON.parse(store.getMeta(k)||'null')}catch(e){
 const doc=(store,k)=>{try{const d=store.getDoc(k); return d.exists?d.data:null}catch(e){return null}};
 
 // ---- the smoke test ----
-export async function smokeTask(store,{port=process.env.PORT||3000,version='',log=()=>{},now=new Date(),fetch:f=globalThis.fetch,page=null}={}){
+export async function smokeTask(store,{port=process.env.PORT||3000,version='',log=()=>{},now=new Date(),fetch:f=globalThis.fetch,page=null,deploy=DEPLOY}={}){
   version=version||siteVersion(); const base=`http://127.0.0.1:${port}`, checks=[], t0=Date.now();
   const run=async(k,name,fn)=>{const t=Date.now(); try{const r=await fn(); checks.push({k,name,ok:r.ok!==false,ms:Date.now()-t,note:r.note||''})}catch(e){checks.push({k,name,ok:false,ms:Date.now()-t,note:String(e&&e.message||e).slice(0,160)})}};
   const get=async(p,o={})=>{const c=new AbortController(), to=setTimeout(()=>c.abort(),15e3); try{return await f(base+p,{...o,signal:c.signal})}finally{clearTimeout(to)}};
@@ -38,15 +38,18 @@ export async function smokeTask(store,{port=process.env.PORT||3000,version='',lo
     const r=page?await page(docs,user):await withPage(docs,user,pg=>pg.evaluate(()=>({d:window.__model.digest?window.__model.digest():null,a:window.__model.alerts?window.__model.alerts():null})));
     const out=r.out||{}; if(!out.d||!out.d.ready||!(out.d.total>0))return {ok:false,note:'השווי לא חושב'+(r.errs&&r.errs.length?': '+r.errs[0].slice(0,100):'')}; if(!out.a||!out.a.ready)return {ok:false,note:'מנוע ההתראות לא מוכן'};
     return {note:`שווי חושב, ${(out.a.items||[]).length} התראות${r.errs&&r.errs.length?`, ${r.errs.length} שגיאות בדף`:''}`}});
-  const res={at:now.toISOString(),version,ok:checks.every(c=>c.ok),checks,ms:Date.now()-t0};
+  const res={at:now.toISOString(),version,deploy,ok:checks.every(c=>c.ok),checks,ms:Date.now()-t0};
   try{store.setMeta('smoke',JSON.stringify(res))}catch(e){}
   log(`smoke: ${res.ok?'ok':'FAILED'} ${checks.map(c=>`${c.k}${c.ok?'✓':'✗'}`).join(' ')} (${res.ms}ms)`);
   return res;
 }
-// after a server start: the smoke test once per build (the version is the site's hash), 45 seconds in
-export function smokeOnStart(store,{port,version,log=()=>{},delay=45e3}={}){
-  const last=meta(store,'smoke'); if(last&&last.version&&last.version===version&&last.ok)return null;
-  const t=setTimeout(()=>{smokeTask(store,{port,version,log}).catch(e=>log('smoke failed: '+(e&&e.message||e)))},delay); if(t.unref)t.unref(); return t;
+// after a server start: the smoke test once per deploy, 45 seconds in. 28.12 (the owner: "כן, לתקן"): it ran once per site
+// hash, so a version that changed the server alone (a dependency, the headless browser) got none; now Railway's deployment
+// counts too. A restart inside a deployment that already passed is still not tested again; off Railway nothing changes
+const DEPLOY=process.env.RAILWAY_DEPLOYMENT_ID||'';
+export function smokeOnStart(store,{port,version,log=()=>{},delay=45e3,deploy=DEPLOY}={}){
+  const last=meta(store,'smoke'); if(last&&last.version&&last.version===version&&last.ok&&(last.deploy||'')===deploy)return null;
+  const t=setTimeout(()=>{smokeTask(store,{port,version,log,deploy}).catch(e=>log('smoke failed: '+(e&&e.message||e)))},delay); if(t.unref)t.unref(); return t;
 }
 
 // 9.11: after a deploy, a consistency check that found gaps runs again: a fix just deployed is judged by a fresh result,

@@ -2573,7 +2573,12 @@ test('8.11 control that speaks first: a scheduled job that did not run is a bad 
   const r3=await smokeTask(s,{port:1,version:'abc123',now,fetch:fetch1,page:async()=>({out:{d:{ready:false},a:null},errs:['TypeError x']})}); assert.equal(r3.checks.find(c=>c.k==='page').ok,false);
   // smokeOnStart: once per build; a failed one is tried again
   {const t=smokeOnStart(s,{version:'abc123'}); assert.ok(t,'the last run of this build failed: tried again'); clearTimeout(t);
-    s.setMeta('smoke',JSON.stringify({...r,version:'abc123'})); assert.equal(smokeOnStart(s,{version:'abc123'}),null,'this build already passed: not again'); assert.ok(smokeOnStart(s,{version:'new456',delay:1e6}),'a new build: once'); s.setMeta('smoke',JSON.stringify(r3))}
+    s.setMeta('smoke',JSON.stringify({...r,version:'abc123'})); assert.equal(smokeOnStart(s,{version:'abc123'}),null,'this build already passed: not again'); assert.ok(smokeOnStart(s,{version:'new456',delay:1e6}),'a new build: once');
+    // 28.12: the deploy counts too. The same site in a new deployment (a change to the server alone) is tested; a restart inside that deployment is not
+    await smokeTask(s,{port:1,version:'abc123',now,fetch:fetch1,deploy:'d1',page:async()=>({out:{d:{ready:true,total:1600},a:{ready:true,items:[]}},errs:[]})}); assert.equal(JSON.parse(s.getMeta('smoke')).deploy,'d1','the result names its deployment');
+    assert.equal(smokeOnStart(s,{version:'abc123',deploy:'d1'}),null,'the same deployment, already passed: not again');
+    {const t2=smokeOnStart(s,{version:'abc123',deploy:'d2',delay:1e6}); assert.ok(t2,'a new deployment of the same site: tested'); clearTimeout(t2)}
+    s.setMeta('smoke',JSON.stringify(r3))}
   // 9.11 recheckOnStart: a consistency result with gaps is run again after a deploy, once per build; a clean one is not
   {const {recheckOnStart}=await import('../server/control.js'); const ran=[], run=n=>ran.push(n);
     assert.equal(recheckOnStart(s,{run,version:'v1'}),null,'no result yet: nothing to run again');
