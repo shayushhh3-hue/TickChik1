@@ -167,6 +167,14 @@ test('the API: a partner gets 404 at /admin and 403 at the API; an admin sees, c
     // the owner gives "sensitive", then a prices change needs "edit" and is audited
     assert.equal((await req('o','POST',`/api/admin/users/${a.id}/perms`,{perms:['view','edit','users','system','sensitive']})).status,200);
     assert.equal((await req('a','GET','/api/admin/logins')).status,200,'now the admin may');
+    // 28.12 (the owner: "כן, להסתיר"): the co-owner gets everyone's sign-ins, sessions and AI use but the owner's; the owner gets all
+    {store.db.prepare('insert into ai_usage(uid,day,calls,quick,input,output) values(?,?,?,?,?,?)').run(owner.id,new Date().toISOString().slice(0,10),4,0,10,10);
+      const of=async who=>({l:(await req(who,'GET','/api/admin/logins')).j,s:(await req(who,'GET','/api/admin/sessions')).j,u:(await req(who,'GET','/api/admin/users')).j.users.find(x=>x.id===owner.id),d:(await req(who,'GET',`/api/admin/users/${owner.id}`)).j,ai:(await req(who,'GET','/api/ai/usage')).j.rows});
+      const A=await of('a'), O=await of('o');
+      assert.ok(A.l.veiled&&A.l.items.length&&!A.l.items.some(e=>e.uid===owner.id||e.email===owner.email),'the sign-in log, without the owner\'s rows'); assert.ok(A.s.veiled&&A.s.items.length&&!A.s.items.some(x=>x.uid===owner.id),'the open sessions too');
+      assert.equal(A.u.lastLogin,null); assert.equal(A.u.ai30,null); assert.ok(A.u.email,'the owner is still on the list'); assert.equal(A.d.veiled,true); assert.equal(A.d.logins,null); assert.deepEqual(A.d.ai,[]); assert.ok(!A.ai.some(r=>r.owner),'and the AI use per person');
+      assert.ok(!O.l.veiled&&O.l.items.some(e=>e.uid===owner.id),'the owner sees his own'); assert.ok(O.s.items.some(x=>x.uid===owner.id)); assert.ok(O.u.lastLogin); assert.equal(O.u.ai30,4); assert.ok(O.d.logins.length&&O.d.ai.length&&!O.d.veiled); assert.ok(O.ai.some(r=>r.owner));
+      const F=(await req('a','GET',`/api/admin/users/${f.id}`)).j; assert.ok(Array.isArray(F.logins)&&!F.veiled,'a partner\'s page is as it was')}
     assert.equal((await req('a','POST','/api/admin/ai/prices',{prices:{'claude-haiku-5-5':{in:1,out:5},'bad model!':{in:1,out:1}}})).status,200);
     assert.deepEqual(JSON.parse(store.getMeta('aiPrices')),{'claude-haiku-5-5':{in:1,out:5}});
     // the moves between screens: counted, no person; bad shapes dropped

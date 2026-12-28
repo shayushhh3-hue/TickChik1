@@ -36,6 +36,10 @@ const fail=(res,e,st=400)=>res.status(e.message==='permission_denied'?403:st).js
 // 1.12 (the security review): mayTouch/coOwner are the owner-only rules of /api/users (server/index.js); without them only an owner may act
 export function adminRoutes(app,{store,pageFile,adminFile,setRole,mayTouch=(a)=>!!a&&a.role==='owner',coOwner=(a)=>!!a&&a.role==='owner',dataDir='/data',dbFile='',persist=true,push=null,log=()=>{}}){
   const denied=res=>fail(res,new Error('permission_denied'));
+  // 28.12 (the owner: "כן, להסתיר"): the owner's own sign-ins, open sessions and use of the AI are shown to the owner alone.
+  // Every other manager, the co-owner too, gets the rest, and the page says that the owner's are not there
+  const veil=req=>{if(req.user.role==='owner')return null; const O=store.users().filter(u=>u.role==='owner'); return {ids:new Set(O.map(u=>u.id)),mails:new Set(O.map(u=>String(u.email||'').toLowerCase()))}};
+  const veilRow=(V,u)=>V&&u&&u.role==='owner'?{...u,lastLogin:null,ai30:null}:u;
   opsSchema(store); bizSchema(store); intelSchema(store);
   const me=u=>({id:u.id,email:u.email,name:u.name||'',role:u.role,co:coOwner(u),perms:[...permsOf(u)],permNames:PERM_HE});
   app.get('/api/admin/me',need('view'),(req,res)=>res.json({me:me(req.user),perms:PERMS,k:K_ANON,portfolioAccess:PORTFOLIO_ACCESS,weekly:weeklyBadge(store,req.user),wait:waitCount(store)}));
@@ -45,16 +49,16 @@ export function adminRoutes(app,{store,pageFile,adminFile,setRole,mayTouch=(a)=>
     // 1.11 stage E: the radar's open findings beside the company's figures
     try{const L=radarList(store).filter(r=>!['resolved','dismissed'].includes(r.status)), bad=L.filter(r=>r.sev==='bad').length; E.metrics.push({k:'radar',label:'ממצאים פתוחים ב-Radar',value:L.length,src:'TikChik Radar',how:'גלאים שרצים כל חצי שעה על השימוש, השגיאות, ה-AI, החדשות, המחירים והפניות',at:(()=>{try{return JSON.parse(store.getMeta('radarAt')||'null')}catch(e){return null}})(),go:'radar',state:bad?'bad':L.length?'warn':null,note:L.slice(0,2).map(r=>r.title).join(' · ')||null})}catch(e){}
     res.json(E)});
-  app.get('/api/admin/users',need('view'),(req,res)=>{const L=usersList(store), sens=can(req.user,'sensitive');
+  app.get('/api/admin/users',need('view'),(req,res)=>{const V=veil(req), L=usersList(store).map(u=>veilRow(V,u)), sens=can(req.user,'sensitive');
     res.json({users:L.map(u=>({...u,perms:u.perms,effective:[...permsOf(store.userById(u.id))]})),sensitive:sens,at:new Date().toISOString()})});
   app.get('/api/admin/users/:id',need('view'),(req,res)=>{const u=store.userById(req.params.id); if(!u)return res.status(404).json({error:{code:'not_found',message:ERR.not_found}});
-    const row=usersList(store).find(x=>x.id===u.id), sens=can(req.user,'sensitive');
+    const V=veil(req), vo=!!V&&u.role==='owner', row=veilRow(V,usersList(store).find(x=>x.id===u.id)), sens=can(req.user,'sensitive');
     const history=auditList(store,{target:u.id,limit:100});
     const days=store.db.prepare('select day, hits, src from active_days where uid=? order by day desc limit 90').all(u.id);
-    const ai=store.db.prepare('select day, calls, quick, input, output from ai_usage where uid=? order by day desc limit 60').all(u.id);
-    let logins=null; if(sens){logins=store.db.prepare('select at, ok, reason, ip, ua from auth_events where uid=? or email=? order by id desc limit 50').all(u.id,u.email);
+    const ai=vo?[]:store.db.prepare('select day, calls, quick, input, output from ai_usage where uid=? order by day desc limit 60').all(u.id);
+    let logins=null; if(sens&&!vo){logins=store.db.prepare('select at, ok, reason, ip, ua from auth_events where uid=? or email=? order by id desc limit 50').all(u.id,u.email);
       audit(store,{user:req.user,action:'sensitive.view',target:u.id,detail:{what:'sign-in log'},ip:req.ip})}
-    res.json({user:{...row,effective:[...permsOf(u)]},history,days,ai,logins,sensitive:sens,
+    res.json({user:{...row,effective:[...permsOf(u)]},history,days,ai,logins,sensitive:sens,veiled:vo,
       usage:'לא מוצג: פירוט המסכים של אדם מסוים נשמר באזור הפרטי שלו. במסך "מודיעין מוצר" מוצג רק סיכום של כולם, בלי שמות.',
       portfolioNote:PORTFOLIO_ACCESS?null:'תוכן התיק לא מוצג: האתר מבטיח למשתמשים שאיש, גם לא בעל האתר, לא רואה את התיק שלהם. מוצג רק אם קיים ומתי עודכן.'})});
   // suspend / restore, the role, the permissions: "users", never the owner, never oneself; audited
@@ -146,14 +150,14 @@ export function adminRoutes(app,{store,pageFile,adminFile,setRole,mayTouch=(a)=>
 
   // ---- the logs: management actions ("view"), sign-ins ("sensitive") ----
   app.get('/api/admin/audit',need('view'),(req,res)=>res.json({items:auditList(store,{limit:req.query.limit,before:req.query.before,target:req.query.target||null,action:req.query.action||null}),verify:auditVerify(store)}));
-  app.get('/api/admin/logins',need('sensitive'),(req,res)=>{const from=new Date(Date.now()-30*864e5).toISOString(), L=authSince(store,from);
+  app.get('/api/admin/logins',need('sensitive'),(req,res)=>{const from=new Date(Date.now()-30*864e5).toISOString(), V=veil(req), L=authSince(store,from).filter(e=>!V||(!V.ids.has(e.uid)&&!V.mails.has(String(e.email||'').toLowerCase())));
     audit(store,{user:req.user,action:'sensitive.view',target:'logins',detail:{what:'sign-in log, 30 days'},ip:req.ip});
     // unusual: an address that failed five times or more, an e-mail that is not a user, a success after many failures
     const byIp={}; for(const e of L){const k=e.ip||'?'; const o=byIp[k]||(byIp[k]={ip:k,fail:0,ok:0,emails:new Set()}); e.ok?o.ok++:o.fail++; if(e.email)o.emails.add(e.email)}
     const known=new Set(store.users().map(u=>u.email)), odd=[];
     for(const o of Object.values(byIp))if(o.fail>=5)odd.push({kind:'many_fail',ip:o.ip,fail:o.fail,ok:o.ok,emails:o.emails.size});
     for(const e of L)if(!e.ok&&e.email&&!known.has(e.email))odd.push({kind:'unknown_email',ip:e.ip,at:e.at});
-    res.json({items:L.slice(0,500),odd:odd.slice(0,50)})});
+    res.json({items:L.slice(0,500),odd:odd.slice(0,50),veiled:!!V})});
 
   // ---- stage C: the operations ----
   // 9.11: the personal alerts in the news system's screen: the owner's own list (title, level, the holding, when, read);
@@ -179,7 +183,7 @@ export function adminRoutes(app,{store,pageFile,adminFile,setRole,mayTouch=(a)=>
   app.get('/api/admin/sessions',need('sensitive'),(req,res)=>{const U=Object.fromEntries(store.users().map(u=>[u.id,u]));
     const L=store.db.prepare('select sid, uid, created_at, expires_at, ua from sessions where expires_at>? order by created_at desc').all(new Date().toISOString());
     audit(store,{user:req.user,action:'sensitive.view',target:'sessions',detail:{what:'open sessions'},ip:req.ip});
-    res.json({items:L.map(s=>({h:hid(s.sid),uid:s.uid,email:(U[s.uid]||{}).email||'?',role:(U[s.uid]||{}).role||'',created:s.created_at,expires:s.expires_at,ua:s.ua,mine:s.sid===store.sidH(req.sid)}))})});
+    const V=veil(req); res.json({items:L.filter(s=>!V||!V.ids.has(s.uid)).map(s=>({h:hid(s.sid),uid:s.uid,email:(U[s.uid]||{}).email||'?',role:(U[s.uid]||{}).role||'',created:s.created_at,expires:s.expires_at,ua:s.ua,mine:s.sid===store.sidH(req.sid)})),veiled:!!V})});
   app.post('/api/admin/sessions/end',need('users'),(req,res)=>{const {h,uid}=req.body||{}; const t=store.userById(uid); if(!t)return fail(res,new Error('not_found'),404);
     if(t.role==='owner'&&req.user.role!=='owner')return fail(res,new Error('owner')); if(t.id!==req.user.id&&!mayTouch(req.user,t))return denied(res);
     let n=0; if(h==='all'){if(t.id===req.user.id){store.endSessionsBut(t.id,req.sid)}else store.endSessions(t.id); n=-1}

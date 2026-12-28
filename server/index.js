@@ -577,7 +577,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     const users=store.users(), byId=Object.fromEntries(users.map(x=>[x.id,x])), month=store.aiSince(from), day=store.aiSince(today);
     const rows=users.map(x=>{const m=month.find(r=>r.uid===x.id)||{}, d=day.find(r=>r.uid===x.id)||{}; return {email:x.email,owner:x.role==='owner',today:d.calls||0,quickToday:d.quick||0,calls30:m.calls||0,quick30:m.quick||0,input30:m.input||0,output30:m.output||0}});
     for(const m of month)if(!byId[m.uid])rows.push({email:'(משתמש שהוסר)',owner:false,today:0,quickToday:0,calls30:m.calls,quick30:m.quick||0,input30:m.input,output30:m.output});
-    res.json({limit:AI_DAILY,models:ALLOWED_MODELS,fileModels:FILE_MODELS,fileQuick:FILE_QUICK_MODELS,rows,byModel:store.aiModelsSince(from)});
+    res.json({limit:AI_DAILY,models:ALLOWED_MODELS,fileModels:FILE_MODELS,fileQuick:FILE_QUICK_MODELS,rows:req.user.role==='owner'?rows:rows.filter(r=>!r.owner) /* 28.12 (the owner: "כן, להסתיר"): the owner's own use is the owner's to see */,byModel:store.aiModelsSince(from)});
   });
   app.get('/api/backup/status',needP('system'),(req,res)=>res.json(backupStatus(store,{dataDir})));
   // 1.11: what a daily copy holds of the asker's own documents, and a restore of them (the settings and the plans, or the
