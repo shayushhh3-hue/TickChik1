@@ -59,11 +59,11 @@ html body [data-pane="plan"] #planSetD fieldset.pls-g .chips .chip[aria-pressed=
 html body [data-pane="plan"] #planSetD fieldset.pls-g .btn:not(.pri){background:var(--surface)!important;border:0!important;color:var(--accent-ink)!important;border-radius:22px!important}
 html body [data-pane="plan"] #planSetD #planRowsP table{background:var(--surface);border-radius:10px;overflow:hidden} html body [data-pane="plan"] #planSetD #planRowsP tbody td{padding-inline:10px!important}
 /* 26.11 (the owner): "יעד ותרחישים" in the home's look: its figures as the home's tiles, the goal a card with a clear button */
-html body [data-pane="forecast"] .strip{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
-html body [data-pane="forecast"] .strip>.cell{background:var(--accent-soft)!important;border:0!important;border-radius:8px!important;padding:12px!important;box-shadow:none!important}
-html body [data-pane="forecast"] #goalBox{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:8px!important;padding:16px!important;display:flex;flex-direction:column;align-items:flex-start;gap:10px;box-shadow:none!important}
-html body [data-pane="forecast"] #goalBox .lnk,html body [data-pane="forecast"] #goalBox button:not(.chip){min-height:44px!important;padding:0 20px!important;border:0!important;border-radius:22px!important;background:var(--accent)!important;color:var(--on-accent,#fff)!important;font:inherit;font-size:15px;font-weight:500;text-decoration:none!important;cursor:pointer}
-html body [data-pane="forecast"] :is(.seccard>.panel,.panel.flows){border-radius:8px!important}
+html body :is([data-pane="forecast"],[data-pane="goal"]) .strip{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+html body :is([data-pane="forecast"],[data-pane="goal"]) .strip>.cell{background:var(--accent-soft)!important;border:0!important;border-radius:8px!important;padding:12px!important;box-shadow:none!important}
+html body [data-pane="goal"] #goalBox{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:8px!important;padding:16px!important;display:flex;flex-direction:column;align-items:flex-start;gap:10px;box-shadow:none!important}
+html body [data-pane="goal"] #goalBox .lnk,html body [data-pane="goal"] #goalBox button:not(.chip){min-height:44px!important;padding:0 20px!important;border:0!important;border-radius:22px!important;background:var(--accent)!important;color:var(--on-accent,#fff)!important;font:inherit;font-size:15px;font-weight:500;text-decoration:none!important;cursor:pointer}
+html body :is([data-pane="forecast"],[data-pane="goal"]) :is(.seccard>.panel,.panel.flows){border-radius:8px!important}
 html body [data-pane="plan"] #pmCard :is(.pm-once,.pm-chk .lnk){border:0!important;border-radius:20px!important;background:var(--accent-soft)!important;color:var(--accent-ink)!important;padding:0 14px!important;min-height:40px!important;font-weight:500;text-decoration:none!important;box-shadow:none!important;align-self:flex-start}
 html body [data-pane="plan"] #planMonth .pm-mo{border:0!important;border-radius:20px!important;background:var(--accent-soft)!important;color:var(--accent-ink)!important;min-height:44px}
 html body [data-pane="plan"] #planMonth .pm-mo[aria-pressed="true"]{background:var(--accent)!important;color:var(--on-accent,#fff)!important}
@@ -231,7 +231,7 @@ html body :is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden],
   /* 14.12 (the design review): seven filled "לצפייה" buttons in a list; the filled one stays in the card on top */
   html body .btn.sm.pri.rvb:not(#_#_){background:var(--surface)!important;background-image:none!important;color:var(--accent-ink)!important;border:1px solid var(--line)!important;box-shadow:none!important}
   /* fields and menu rows under 44px: the search field, the journal's fields, a report's download menu */
-  html body :is(#sq,.dlm button,[data-pane="journal"] :is(input,select)):not(#_#_){min-height:44px}
+  html body :is(#sq,.dlm button):not(#_#_){min-height:44px}
 }
 .wch{margin-top:12px} .wch[hidden]{display:none} .wch-rg[hidden],.wch-rg button[hidden]{display:none!important}
 .wch-h{display:flex;flex-direction:column;gap:6px}
@@ -3667,7 +3667,7 @@ html[data-theme="dark"].a11y-hc :focus-visible{outline-color:#C4B5FD!important}
    leads home; on every other screen nothing, so the screen's own content starts at the top */
 body:not([data-page="overview"]) .hero .main{display:none!important}
 .kline{display:none;align-self:flex-start;align-items:baseline;flex-wrap:wrap;gap:2px 8px;max-width:100%;box-sizing:border-box;margin:2px 6px 10px;padding:7px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink2);font:inherit;font-size:13px;line-height:1.4;text-align:start;cursor:pointer}
-body[data-page="mine"] .kline,body[data-page="risk"] .kline,body[data-page="state"] .kline,body[data-page="plan"] .kline,body[data-page="forecast"] .kline,body[data-page="pots"] .kline{display:inline-flex}
+body[data-page="mine"] .kline,body[data-page="risk"] .kline,body[data-page="state"] .kline,body[data-page="plan"] .kline,body[data-page="forecast"] .kline,body[data-page="goal"] .kline,body[data-page="pots"] .kline{display:inline-flex}
 .kline .kl-k{color:var(--muted)} .kline .kl-v{color:var(--ink);font-size:15px;font-weight:600} .kline .kl-s{color:var(--muted)}
 .kline .kl-d{font-weight:600;color:var(--ink2)} .kline .kl-d.up{color:var(--gain)} .kline .kl-d.down{color:var(--loss)}
 .kline .kl-go{color:var(--muted);font-size:16px;line-height:1;margin-inline-start:2px}
@@ -6167,11 +6167,11 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
     <button type="button" id="tab_search" data-tab="search"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>חיפוש</span></button>
     <button type="button" id="tab_news" data-tab="news"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span>חדשות</span><small class="tst" id="tst_news" aria-hidden="true"></small></button>
     <button type="button" id="tab_plan" data-tab="plan"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg><span>תוכנית</span><small class="tst" id="tst_plan"></small></button>
-    <button type="button" id="tab_forecast" data-tab="forecast"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>יעד ותרחישים</span></button>
+    <button type="button" id="tab_goal" data-tab="goal"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>יעד ודיבידנדים</span></button>
+    <button type="button" id="tab_forecast" data-tab="forecast"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg><span>מחשבונים</span><small class="tst">לאן התיק מגיע, ומה אם</small></button>   <!-- 28.12 (the owner: "תוציא מתוכנית ויעד את המחשבונים ותשים אותם במיקום של יומן ההשקעות") -->
     <button type="button" id="tab_div" data-godiv="1"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5v1.5M12 16v1.5"/></svg><span>דיבידנדים</span><small class="tst" id="tst_div"></small></button>   <!-- 22.12 (round 2, U-27): dividends in two taps, from the menu -->
     <button type="button" id="tab_history" data-tab="history"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".16" stroke="none"/><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg><span>מבט לאחור</span></button>
     <button type="button" id="tab_reports" data-tab="reports"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10.5 17.5v-3M13 17.5v-5.5M15.5 17.5v-2"/></svg><span>דוחות</span><small class="tst">סיכומים שהאתר מכין</small></button>
-    <button type="button" id="tab_journal" data-tab="journal"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.83 2.83 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>יומן ההשקעות</span><small class="tst">החלטות שכתבת בעצמך</small></button>
     <button type="button" id="tab_ratings" data-tab="ratings"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span>דירוג</span></button>
     <button type="button" id="tab_community" data-tab="community"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 19.5c0-3.6 2.9-5.5 6.5-5.5s6.5 1.9 6.5 5.5z" fill="currentColor" fill-opacity=".2" stroke="none"/><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19.5c0-3.6 2.9-5.5 6.5-5.5s6.5 1.9 6.5 5.5zM15.5 4.9a3.5 3.5 0 0 1 0 6.2M18 14.6c2.2.8 3.5 2.5 3.5 4.9"/></svg><span>קהילה</span></button>
     <button type="button" id="tab_watch" data-tab="watch"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>מניות במעקב</span></button>
@@ -6436,26 +6436,6 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
   </div>
 
   <div class="pane" data-pane="forecast" hidden>
-    <section aria-labelledby="hGoal">
-      <h2 id="hGoal">היעד שלי</h2>
-      <div class="panel goal" id="goalBox"></div>
-    </section>
-    <section aria-labelledby="hFlows">
-      <div class="row"><h2 id="hFlows">כסף שתצטרך, או שתוסיף</h2><span class="sub" id="flowsSub"></span></div>
-      <div class="panel flows">
-        <p class="note" style="margin:0;max-width:none">משיכה מתוכננת (למשל מקדמה לדירה) או הפקדה חד-פעמית: כמה זמן נשאר ואיזה חלק מהתיק זה. לא נכלל בחישוב למטה. לא המלצה.</p>
-        <div id="flowsList"></div>
-        <form id="flowForm" class="form fl-form" novalidate>
-          <label for="flWhen">מתי (חודש ושנה)<input type="month" id="flWhen" placeholder="2027-06"></label>
-          <label for="flKind">מה<select id="flKind"><option value="out">משיכה</option><option value="in">הפקדה חד-פעמית</option></select></label>
-          <label for="flAmt">סכום (₪)<input type="number" id="flAmt" min="0" step="1000" inputmode="numeric"></label>
-          <label for="flNote">בשביל מה <span class="opt">(לא חובה)</span><input type="text" id="flNote" maxlength="40" placeholder="לדוגמה: מקדמה לדירה"></label>
-          <div class="fl-add"><button class="btn" type="submit" id="flAdd">הוסף</button><span class="saved" id="flErr" role="status"></span></div>
-        </form>
-        <label class="check" for="flAI"><input type="checkbox" id="flAI">לכלול את הסכומים והתאריכים בתשובות של צ׳יקו (בלי מה שכתבת ב"בשביל מה")</label>
-        <p class="note keep" style="margin:0;max-width:none">גלוי רק לך. בלי הסימון זה לא נשלח לצ׳יקו.</p>
-      </div>
-    </section>
     <section aria-labelledby="hFwd">
       <h2 id="hFwd">לאן התיק מגיע אם ממשיכים ככה?</h2>
       <!-- 27.12 (the owner's command "מחשבונים: הפרדת מניות וקרנות"): what the calculation is made on, each kind apart -->
@@ -6520,48 +6500,6 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
       <div class="row"><h2 id="hTm">מכונת זמן: איך ההרכב של היום היה עובר משברים קודמים</h2><span class="sub">על הסגירות החודשיות האמיתיות של הניירות שלך; מה שלא היה קיים אז נאמר, לא מומצא. סימולציה, לא תוצאה היסטורית</span></div>
       <div class="panel tm" id="tmBox"></div>
     </section>
-    <section aria-labelledby="hDivGot" id="divGotSec" data-adv>
-      <div class="row"><h2 id="hDivGot">הדיבידנדים שקיבלת</h2><span class="sub" id="dgSub"></span></div>
-      <ol class="dflow" id="dgFlow" aria-label="הדרך של דיבידנד">
-        <li><b>החברה מחלקת</b><span>סכום לכל מניה, לרוב פעם ברבעון (ברוטו).</span></li>
-        <li><b>מס במקור, בכל תשלום</b><span>25% יורדים בכל תשלום, גם כשמושקע מחדש.</span></li>
-        <li><b>הנטו נכנס לחשבון</b><span>מושקע מחדש או נשאר במזומן.</span></li>
-        <li><b>ובתוך שווי התיק</b><span>הנטו כבר בתוך השווי, כיחידות או כמזומן. המס יצא מהתיק ולא חוזר.</span></li>
-      </ol>
-      <div class="strip" id="dgStrip">
-        <div class="cell"><div class="k">ברוטו, מה שהחברות חילקו</div><span class="v" id="dgGross">—</span><div class="d" id="dgGrossD">&nbsp;</div></div>
-        <div class="cell"><div class="k">מס שנוכה במקור</div><span class="v down" id="dgTax">—</span><div class="d" id="dgTaxD">&nbsp;</div></div>
-        <div class="cell"><div class="k">נטו שנכנס לחשבון</div><span class="v" id="dgNet">—</span><div class="d" id="dgNetD">&nbsp;</div></div>
-        <div class="cell"><div class="k">לאן הלך הנטו</div><span class="v" id="dgWhere">—</span><div class="d" id="dgWhereD">&nbsp;</div></div>
-      </div>
-      <div class="panel scroll">
-        <table>
-          <thead><tr><th>נייר</th><th class="num">תשלומים</th><th class="num">ברוטו ₪</th><th class="num">מס ₪</th><th class="num">נטו ₪</th><th>לאן</th></tr></thead>
-          <tbody id="dgRows"><tr><td colspan="6" class="empty">הדיבידנדים שקיבלת יופיעו כאן אחרי שההיסטוריה תיטען.</td></tr></tbody>
-        </table>
-        <p class="note" id="dgNote" style="margin-top:10px"></p>
-      </div>
-    </section>
-    <section aria-labelledby="hDiv" data-adv>
-      <div class="row"><h2 id="hDiv">הכנסה צפויה מדיבידנדים</h2><span class="sub" id="divSrc"></span></div>
-      <div class="strip">
-        <div class="cell"><div class="k">בשנה, לפני מס</div><span class="v" id="dvGross">—</span><div class="d" id="dvGrossD">&nbsp;</div></div>
-        <div class="cell"><div class="k">בשנה, אחרי ניכוי מס במקור</div><span class="v" id="dvNet">—</span><div class="d" id="dvNetD">&nbsp;</div></div>
-        <div class="cell"><div class="k">תשואת דיבידנד של התיק</div><span class="v" id="dvYld">—</span><div class="d" id="dvYldD">&nbsp;</div></div>
-      </div>
-      <div class="panel scroll">
-        <table>
-          <thead><tr><th>נייר</th><th class="num">תשואת דיבידנד</th><th class="num">שווי ₪</th><th class="num">בשנה ברוטו ₪</th><th class="num">מס במקור ₪</th><th class="num">בשנה נטו ₪</th></tr></thead>
-          <tbody id="divRows"><tr><td colspan="6" class="empty">הצפי יופיע כאן אחרי שנתוני החברות ייטענו.</td></tr></tbody>
-        </table>
-        <p class="note" id="divNote" style="margin-top:10px"></p>
-        <p class="note" id="divRe" style="margin-top:6px"></p>
-      </div>
-    </section>
-    <section aria-labelledby="hDivAhead" id="divAheadSec" hidden>
-      <div class="row"><h2 id="hDivAhead">לוח הדיבידנדים: הוכרז, צפוי, שולם</h2><span class="sub" id="divAheadSub"></span></div>
-      <div class="panel dva" id="divAhead"></div>
-    </section>
     <section aria-labelledby="hDivCalc" id="divCalc">
       <div class="row"><h2 id="hDivCalc">מחשבון דיבידנדים</h2><span class="sub" id="divCalcSub"></span></div>
       <div class="panel">
@@ -6608,6 +6546,72 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
         <p class="wi-out" id="fcOut"></p>
         <p class="note">ההפרש בין שער הקנייה לשער היום הוא השפעת השער; השאר הוא המחיר. ארגז חול: לא נשמר.</p>
       </div>
+    </section>
+  </div>
+
+  <!-- 28.12: what of "יעד ומה אם" is not a calculator: the goal, the planned flows and the dividends. The calculators keep the pane named forecast -->
+  <div class="pane" data-pane="goal" hidden>
+    <section aria-labelledby="hGoal">
+      <h2 id="hGoal">היעד שלי</h2>
+      <div class="panel goal" id="goalBox"></div>
+    </section>
+    <section aria-labelledby="hFlows">
+      <div class="row"><h2 id="hFlows">כסף שתצטרך, או שתוסיף</h2><span class="sub" id="flowsSub"></span></div>
+      <div class="panel flows">
+        <p class="note" style="margin:0;max-width:none">משיכה מתוכננת (למשל מקדמה לדירה) או הפקדה חד-פעמית: כמה זמן נשאר ואיזה חלק מהתיק זה. לא נכלל בחישוב למטה. לא המלצה.</p>
+        <div id="flowsList"></div>
+        <form id="flowForm" class="form fl-form" novalidate>
+          <label for="flWhen">מתי (חודש ושנה)<input type="month" id="flWhen" placeholder="2027-06"></label>
+          <label for="flKind">מה<select id="flKind"><option value="out">משיכה</option><option value="in">הפקדה חד-פעמית</option></select></label>
+          <label for="flAmt">סכום (₪)<input type="number" id="flAmt" min="0" step="1000" inputmode="numeric"></label>
+          <label for="flNote">בשביל מה <span class="opt">(לא חובה)</span><input type="text" id="flNote" maxlength="40" placeholder="לדוגמה: מקדמה לדירה"></label>
+          <div class="fl-add"><button class="btn" type="submit" id="flAdd">הוסף</button><span class="saved" id="flErr" role="status"></span></div>
+        </form>
+        <label class="check" for="flAI"><input type="checkbox" id="flAI">לכלול את הסכומים והתאריכים בתשובות של צ׳יקו (בלי מה שכתבת ב"בשביל מה")</label>
+        <p class="note keep" style="margin:0;max-width:none">גלוי רק לך. בלי הסימון זה לא נשלח לצ׳יקו.</p>
+      </div>
+    </section>
+    <section aria-labelledby="hDivGot" id="divGotSec" data-adv>
+      <div class="row"><h2 id="hDivGot">הדיבידנדים שקיבלת</h2><span class="sub" id="dgSub"></span></div>
+      <ol class="dflow" id="dgFlow" aria-label="הדרך של דיבידנד">
+        <li><b>החברה מחלקת</b><span>סכום לכל מניה, לרוב פעם ברבעון (ברוטו).</span></li>
+        <li><b>מס במקור, בכל תשלום</b><span>25% יורדים בכל תשלום, גם כשמושקע מחדש.</span></li>
+        <li><b>הנטו נכנס לחשבון</b><span>מושקע מחדש או נשאר במזומן.</span></li>
+        <li><b>ובתוך שווי התיק</b><span>הנטו כבר בתוך השווי, כיחידות או כמזומן. המס יצא מהתיק ולא חוזר.</span></li>
+      </ol>
+      <div class="strip" id="dgStrip">
+        <div class="cell"><div class="k">ברוטו, מה שהחברות חילקו</div><span class="v" id="dgGross">—</span><div class="d" id="dgGrossD">&nbsp;</div></div>
+        <div class="cell"><div class="k">מס שנוכה במקור</div><span class="v down" id="dgTax">—</span><div class="d" id="dgTaxD">&nbsp;</div></div>
+        <div class="cell"><div class="k">נטו שנכנס לחשבון</div><span class="v" id="dgNet">—</span><div class="d" id="dgNetD">&nbsp;</div></div>
+        <div class="cell"><div class="k">לאן הלך הנטו</div><span class="v" id="dgWhere">—</span><div class="d" id="dgWhereD">&nbsp;</div></div>
+      </div>
+      <div class="panel scroll">
+        <table>
+          <thead><tr><th>נייר</th><th class="num">תשלומים</th><th class="num">ברוטו ₪</th><th class="num">מס ₪</th><th class="num">נטו ₪</th><th>לאן</th></tr></thead>
+          <tbody id="dgRows"><tr><td colspan="6" class="empty">הדיבידנדים שקיבלת יופיעו כאן אחרי שההיסטוריה תיטען.</td></tr></tbody>
+        </table>
+        <p class="note" id="dgNote" style="margin-top:10px"></p>
+      </div>
+    </section>
+    <section aria-labelledby="hDiv" data-adv>
+      <div class="row"><h2 id="hDiv">הכנסה צפויה מדיבידנדים</h2><span class="sub" id="divSrc"></span></div>
+      <div class="strip">
+        <div class="cell"><div class="k">בשנה, לפני מס</div><span class="v" id="dvGross">—</span><div class="d" id="dvGrossD">&nbsp;</div></div>
+        <div class="cell"><div class="k">בשנה, אחרי ניכוי מס במקור</div><span class="v" id="dvNet">—</span><div class="d" id="dvNetD">&nbsp;</div></div>
+        <div class="cell"><div class="k">תשואת דיבידנד של התיק</div><span class="v" id="dvYld">—</span><div class="d" id="dvYldD">&nbsp;</div></div>
+      </div>
+      <div class="panel scroll">
+        <table>
+          <thead><tr><th>נייר</th><th class="num">תשואת דיבידנד</th><th class="num">שווי ₪</th><th class="num">בשנה ברוטו ₪</th><th class="num">מס במקור ₪</th><th class="num">בשנה נטו ₪</th></tr></thead>
+          <tbody id="divRows"><tr><td colspan="6" class="empty">הצפי יופיע כאן אחרי שנתוני החברות ייטענו.</td></tr></tbody>
+        </table>
+        <p class="note" id="divNote" style="margin-top:10px"></p>
+        <p class="note" id="divRe" style="margin-top:6px"></p>
+      </div>
+    </section>
+    <section aria-labelledby="hDivAhead" id="divAheadSec" hidden>
+      <div class="row"><h2 id="hDivAhead">לוח הדיבידנדים: הוכרז, צפוי, שולם</h2><span class="sub" id="divAheadSub"></span></div>
+      <div class="panel dva" id="divAhead"></div>
     </section>
   </div>
 
@@ -6706,18 +6710,12 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
       <div class="panel taxnow" id="taxBox"><div class="empty">החישוב יופיע כאן אחרי שהתיק והמחירים ייטענו.</div></div>
     </section>
     <div id="backWrap" data-ptid="backWrap" style="display:flex;flex-direction:column;gap:22px"></div>
-  </div>
-
-  <div class="pane" data-pane="journal" hidden>
-    <section aria-labelledby="hJrn" id="jrnSec">
-      <div class="row"><h2 id="hJrn">יומן ההשקעות: מה עשיתי, למה, ומה יצא מזה</h2><span class="sub">פעולות, החלטות וטעויות. נשלח לצ׳יקו רק כשאתה שואל</span></div>
-      <div class="panel jrn" id="jrnBox"></div>
-    </section>
     <section aria-labelledby="hDna" id="dnaSec">
-      <div class="row"><h2 id="hDna">טביעת האצבע שלי כמשקיע (DNA)</h2><span class="sub">מה התיק והיומן מראים בפועל. מספרים, לא תוויות</span></div>
+      <div class="row"><h2 id="hDna">טביעת האצבע שלי כמשקיע (DNA)</h2><span class="sub">מה התיק והדוחות מראים בפועל. מספרים, לא תוויות</span></div>
       <div class="panel dna" id="dnaBox"></div>
     </section>
   </div>
+
   <div class="pane" data-pane="reports" hidden>
     <section aria-labelledby="hRep">
       <h2 id="hRep">דוחות</h2>
@@ -8547,7 +8545,7 @@ const pxCan=()=>!!MCP&&(OWNER||!!window.__tc)&&!LOCAL&&!PXF&&!PXOFF&&!!Q&&!!Q.up
 // what the header line says while a refresh is in flight, and the button for a refresh the page may not start by itself yet
 // without a portfolio the line under the name says so, instead of the price times of securities the user does not hold
 // 20.12 (round 2, U-07): one sentence and a button on each screen that has nothing to show without a portfolio
-const NOPF={history:'יופיע כאן איך הוא השתנה מאז',forecast:'אפשר יהיה לקבוע יעד ולראות תרחישים',plan:'אפשר יהיה לבנות כאן תוכנית הפקדה',risk:'תופיע כאן הבדיקה מול הכללים',mix:'תופיע כאן החלוקה לקבוצות',alerts:'יופיעו כאן ההתראות על הניירות שבו'};
+const NOPF={history:'יופיע כאן איך הוא השתנה מאז',forecast:'אפשר יהיה לחשב לאן הוא מגיע',goal:'אפשר יהיה לקבוע יעד',plan:'אפשר יהיה לבנות כאן תוכנית הפקדה',risk:'תופיע כאן הבדיקה מול הכללים',mix:'תופיע כאן החלוקה לקבוצות',alerts:'יופיעו כאן ההתראות על הניירות שבו'};
 function nopfSync(){if(!noPf())return; for(const [k,t] of Object.entries(NOPF)){const p=document.querySelector(`.pane[data-pane="${k}"]`); if(!p||p.querySelector('.nopf-only'))continue;
   const s=document.createElement('section'); s.className='nopf-only'; s.innerHTML=`<div class="panel"><div class="empty">עוד אין כאן תיק. אחרי שתוסיף אותו, ${t}. <button type="button" class="btn sm pri" data-tab="mine">להוספת תיק</button></div></div>`;
   const at=k==='alerts'?$('alInSec'):null; at?at.before(s):p.appendChild(s)}}
@@ -9372,7 +9370,7 @@ function render0(){
   // (scrPart). renderTrend stays: the home's chart is drawn from its points. EXPM (the goal's tax reads the profit from it)
   // is set here, no longer only when the exposure is drawn
   EXPM=m;
-  scrPart(['plan','forecast'],'plan',()=>renderPlan(mAllNow()));
+  scrPart(['plan','forecast','goal'],'plan',()=>renderPlan(mAllNow()));
   scrPart(['ratings'],'ratings',()=>renderRatings(m));
   scrPart(['watch'],'cands',()=>renderCands(m));
   scrPart(['mix'],'charts',()=>renderCharts(m));
@@ -9381,7 +9379,7 @@ function render0(){
   scrPart(['history'],'decomp',()=>renderDecomp());
   scrPart(['history'],'fees',()=>renderFees()); scrPart(['history'],'yc',()=>renderYearCost(m)); scrPart(['history'],'bench',()=>renderBench()); scrPart(['history'],'tax',()=>renderTax()); scrPart(['history','settings'],'dd',()=>renderDD());
   scrPart(['ratings'],'profile',()=>renderProfile(m));
-  scrPart(['forecast'],'divgot',()=>renderDivGot(m)); scrPart(['forecast'],'divs',()=>renderDividends(m)); scrPart(['forecast'],'divahead',()=>renderDivAhead(m)); scrPart(['forecast'],'divcalc',()=>renderDivCalc(m)); scrPart(['forecast'],'fxcalc',()=>renderFxCalc());
+  scrPart(['goal'],'divgot',()=>renderDivGot(m)); scrPart(['goal'],'divs',()=>renderDividends(m)); scrPart(['goal'],'divahead',()=>renderDivAhead(m)); scrPart(['forecast'],'divcalc',()=>renderDivCalc(m)); scrPart(['forecast'],'fxcalc',()=>renderFxCalc());
   scrPart(['risk'],'risk',()=>renderRisk(m));
   scrPart(['risk'],'comove',()=>renderComove(m));
   scrPart(['mix'],'exposure',()=>renderExposure(m)); scrPart(['forecast'],'stress',()=>renderStress(m)); scrPart(['forecast'],'sim',()=>renderSim()); scrPart(['forecast'],'tm',()=>renderTm());
@@ -10583,7 +10581,7 @@ function renderState(){
     {const up=flowsView(S.flows,mAllNow(),+S.years||0).rows.filter(r=>!r.past);
       L.push(up.length?`משיכות והפקדות שתכננת: ${up.slice(0,3).map(r=>`${r.kind==='out'?'משיכה':'הפקדה'} של ${ils(r.amount)} ${moIn(r.months)} (${r.share!=null?pct(r.share):'—'} מהתיק היום)`).join('; ')}${up.length>3?`, ועוד ${up.length-3}`:''}.`:'לא הזנת משיכות או הפקדות צפויות.')}
     return stSec('fact','מה שהגדרת',`<ul class="why-l">${L.map(x=>`<li>${tx(x)}</li>`).join('')}</ul><p class="note">הדף לא מניח דבר על המצב הכלכלי שלך.</p>
-      <div class="ana-navs"><button type="button" class="btn sm" data-prof="edit">לעדכן אופק ומטרה</button><button type="button" class="btn sm" data-tab="forecast">למשיכות ולהפקדות המתוכננות</button></div>`)},'מה שהגדרת');
+      <div class="ana-navs"><button type="button" class="btn sm" data-prof="edit">לעדכן אופק ומטרה</button><button type="button" class="btn sm" data-tab="goal">למשיכות ולהפקדות המתוכננות</button></div>`)},'מה שהגדרת');
   // 7. the calm checklist
   const chk=stTry(()=>{const E=exposures(m,P,Q,()=>''), C=E&&E.conc, cap=+R.maxPos||0, gcap=+R.maxGroup||0, gmax=E?E.group.filter(r=>r.k!=='cash')[0]:null;
     const asOf=Object.entries(P.asOf||{}).map(([a,d])=>`${acctName(a)} ${dmy(d)}`).join(', ');
@@ -10774,7 +10772,7 @@ function renderSoon(m){
     :'<p class="soon-none">אין דוחות, דיבידנדים או חגים בשבועיים הקרובים בניירות שלך.</p>');
   const el=$('soonDiv'); if(el){el.hidden=!dv; if(dv)el.innerHTML=`<span class="sd-ic" aria-hidden="true"></span>התיק מייצר כ-<b class="n">${ils(dv)}</b> בשנה מדיבידנדים, לפני מס (כ-<span class="n">${ils(dv/12)}</span> בחודש) <button type="button" class="hold-all" data-godiv="1">לפירוט ‹</button>`}
 }
-document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-godiv]'); if(!b)return; showTab('forecast',true); try{setNav(false)}catch(e){}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-godiv]'); if(!b)return; showTab('goal',true); try{setNav(false)}catch(e){}
   setTimeout(()=>{const s=document.querySelector('section[aria-labelledby="hDiv"]'); if(s){if(s.closest('[data-adv]')&&VIEW==='calm'){try{setView('full')}catch(e){}} try{s.scrollIntoView({block:'start'})}catch(e){}}},80)});
 // 5.11: the thin line of the portfolio's value, on the screens where the value is their base (the portfolio, the control,
 // the plan): the value and the day's change as the home's card says them, without the date (it is on the home, one tap away)
@@ -11415,7 +11413,7 @@ function foldBoot(){
       let head=s.querySelector(':scope > .row'); if(!head){const h2=s.querySelector(':scope > h2'); if(h2){head=document.createElement('div'); head.className='row'; s.insertBefore(head,h2); head.appendChild(h2)}}
       if(head&&!head.querySelector('.sec-ic')){const ic=secIconH(id); if(ic)head.insertAdjacentHTML('afterbegin',ic); head.classList.add('sec-h')}
       s.classList.add('seccard')}}
-  for(const q of ['[data-pane="history"]>section[aria-labelledby="hDD"]','[data-pane="history"]>section[aria-labelledby="hMon"]','[data-pane="history"]>section[aria-labelledby="hTl"]','[data-pane="history"]>section[aria-labelledby="hDec"]','[data-pane="journal"]>section[aria-labelledby="hDna"]'])try{foldSec(document.querySelector(q))}catch(e){}   // 22.12
+  for(const q of ['[data-pane="history"]>section[aria-labelledby="hDD"]','[data-pane="history"]>section[aria-labelledby="hMon"]','[data-pane="history"]>section[aria-labelledby="hTl"]','[data-pane="history"]>section[aria-labelledby="hDec"]','[data-pane="history"]>section[aria-labelledby="hDna"]'])try{foldSec(document.querySelector(q))}catch(e){}   // 22.12
   const pane=document.querySelector('[data-pane="risk"]'); if(!pane)return;
   for(const s of pane.querySelectorAll(':scope > section,:scope > details')){const h=s.querySelector('h2'); s.dataset.rg=rgOf(s.getAttribute('aria-labelledby')||(h&&h.id)||'')}
   const sub=$('riskSub'); if(sub&&!sub.children.length)sub.innerHTML=Object.keys(RG).map(k=>`<button type="button" data-rsub="${k}">${RGL[k]}</button>`).join('');
@@ -11789,7 +11787,7 @@ const DESK_REP=new Set();
 // facts it was given, and a sentence that fails the check (or reads as a buy/sell call) is replaced by the page's own
 // sentence. Nothing here writes data or acts on the portfolio; the buttons only open screens of the page.
 let SAMPLE=null, SAMPLE_OFF=false, ANA_READY=false, LAST_A=null, ANA_BUSY=false, ANA_CTL=null, ANA_SEQ=0, ANA_TURNS=[];
-const ANAV={news:'לידיעה',overview:'לסקירה',mine:'לתיק שלי',plan:'לתוכנית ההפקדה',forecast:'ליעד ולתרחישים',risk:'לבדיקת הסיכון',settings:'לכללים וליעדים',ratings:'לדירוג החברות',history:'להיסטוריה',watch:'למניות במעקב',fit:'למה שמתאים לתיק'};
+const ANAV={news:'לידיעה',overview:'לסקירה',mine:'לתיק שלי',plan:'לתוכנית ההפקדה',forecast:'למחשבונים',goal:'ליעד שלי',risk:'לבדיקת הסיכון',settings:'לכללים וליעדים',ratings:'לדירוג החברות',history:'להיסטוריה',watch:'למניות במעקב',fit:'למה שמתאים לתיק'};
 const ANAVD='risk = ריכוז, תנודתיות וניירות שנעים יחד; settings = כללים, יעדי הקצאה ומדיניות; plan = תוכנית ההפקדה החודשית; forecast = יעד כספי ותרחישים לפי הנחה של המשתמש; mine = האחזקות ומחירי הקנייה; ratings = ציון פיננסי ודוחות קרובים; history = פעולות ומכירות; watch = מניות במעקב; fit = מניות שמתאימות לכללים של המשתמש';
 // which screen answers each alert category of the page's own alert engine
 const ACAT={'התאמה':'history','שיא':'history','חדשות':'news','ריכוז':'risk','סטייה':'settings','ירידה':'mine','מחיר':'mine','הפקדה':'plan','הגדלה':'plan','יתרה':'plan','דוחות':'ratings','דירוג':'ratings','מדיניות':'history','חסר':'mine','נעים יחד':'risk','מטבע':'settings'};
@@ -11913,7 +11911,7 @@ function nextChecks(A,m){
   const co=coOf(m); if(co&&co.strong.length&&co.w>=20)add(ACTT['נעים יחד'],`${pct(co.w)} מהתיק בניירות שעלו וירדו יחד ברוב הימים.`,{t:'risk',l:ANAV.risk},'info');
   const ov=anaOverlap(m); if(ov)add(ACTT['חפיפה'],ov.lead,{t:'risk',l:ANAV.risk},'info');
   try{if(fillNeeded()&&canWrite)add('להשלים מחירי קנייה והפקדות',`${fillNeedCost().length?fillNeedCost().length+' ניירות בלי מחיר קנייה':''}${fillNeedCost().length&&fillNeedDep()?', ו':''}${fillNeedDep()?(fillDepPart()?'חסר חלק מההפקדות':'אין סכום הפקדות'):''}; בלי זה הרווח, "מעבר להפקדות" וההשוואה למדדים ריקים.`,{t:'mine',l:'להשלים'},'setup')}catch(e){}
-  if(!(+S.goal>0))add('לקבוע יעד כספי','יעד מאפשר לבדוק אם קצב ההפקדות מספיק כדי להגיע אליו.',{t:'forecast',l:'לקבוע יעד'},'setup');
+  if(!(+S.goal>0))add('לקבוע יעד כספי','יעד מאפשר לבדוק אם קצב ההפקדות מספיק כדי להגיע אליו.',{t:'goal',l:'לקבוע יעד'},'setup');
   add('לבדוק לאן תלך ההפקדה הבאה','התוכנית מראה מה הבא ומה אפשר לקנות ביתרה.',{t:'plan',l:ANAV.plan},'info');
   return out;
 }
@@ -12276,8 +12274,8 @@ function anaPlan(F){
   else rows.push({k:'unset',t:'יעדי הקצאה',x:'לא הוגדרו יעדים, ולכן אי אפשר לבדוק אם ההקצאה תואמת את התוכנית.',nav:{t:'settings',l:'לקבוע יעדים'}});
   const crit=F.A.filter(a=>a[0]==='crit');
   rows.push({k:crit.length?'crit':'ok',t:rulesOwn()?'הכללים שלך':'כללי ברירת המחדל',x:crit.length?`${crit.length===1?'חריגה אחת':crit.length+' חריגות'} מהכללים: ${[...new Set(crit.map(a=>a[1]==='ריכוז'?(/לנייר בודד/.test(a[2])?'נייר בודד מעל הסף':'קבוצה מעל הסף'):a[1]==='יתרה'?'יתרה שלילית בתוכנית':a[1]==='מטבע'?'חשיפה לדולר מעל התקרה':a[1]))].join(', ')}.`:ruleOpen(F.A).length?ruleTxt(ruleOpen(F.A))+'.':rulesOkT('התיק עומד בכל הכללים שקבעת.'),nav:{t:'settings',l:ANAV.settings}});
-  if(F.gl)rows.push({k:'info',t:'היעד הכספי',x:`${pct(F.gl.pct,0)} מהיעד של ${ils(F.gl.goal)} אחרי מס. ${F.gl.k===0?'הגעת ליעד.':F.gl.k==null?'בקצב הנוכחי היעד לא מושג בתוך 60 שנה.':'בקצב הנוכחי: '+anaStrip(whenH(F.gl.k))+'.'}`,nav:{t:'forecast',l:ANAV.forecast}});
-  else rows.push({k:'unset',t:'היעד הכספי',x:'לא הוגדר יעד כספי.',nav:{t:'forecast',l:'לקבוע יעד'}});
+  if(F.gl)rows.push({k:'info',t:'היעד הכספי',x:`${pct(F.gl.pct,0)} מהיעד של ${ils(F.gl.goal)} אחרי מס. ${F.gl.k===0?'הגעת ליעד.':F.gl.k==null?'בקצב הנוכחי היעד לא מושג בתוך 60 שנה.':'בקצב הנוכחי: '+anaStrip(whenH(F.gl.k))+'.'}`,nav:{t:'goal',l:ANAV.goal}});
+  else rows.push({k:'unset',t:'היעד הכספי',x:'לא הוגדר יעד כספי.',nav:{t:'goal',l:'לקבוע יעד'}});
   return rows;
 }
 function anaActions(F,issues){return nextChecks(F.A,F.m).slice(0,3)}
@@ -12360,7 +12358,7 @@ function anaFactsAI(F,issues,checks){
     news:nxFacts(m),
     news_load:(()=>{try{const NL=newsLoad(); return {level:NL.he,events_today:NL.n,important_today:NL.imp,daily_average_week_before:NL.avg}}catch(e){return null}})(),
     // what each screen of the page is for, so questions about the system itself get an answer
-    app_guide:{screens:{overview:'סקירה: שווי התיק, השינוי היומי, סימן "המחירים עדכניים" (או מה לא התעדכן), רשימת "מה לעשות" (חריגות, הפקדה, דוח חדש של חברה, הצעות), מדד בריאות התיק, פיזור לפי הקבוצות שהמשתמש קבע',mine:'התיק שלי: האחזקות, כמות, מחיר, עלות ורווח, לפי חשבון',search:'חיפוש: ניירות בארה״ב ובתל אביב, גרף ונתונים',plan:'תוכנית: ההפקדה החודשית ותור הקניות',forecast:'יעד ותרחישים',history:'מבט לאחור: פעולות, הפקדות ודיבידנדים, שווי מול הפקדות, "האם אני עושה טוב?" (התיק מול S&P 500 ות״א 125), עמלות, ומס אם מוכרים היום',reports:'דוחות: שבועי, חודשי, רבעוני, PDF ואקסל',ratings:'דירוג החברות וציון פיננסי',watch:'מניות במעקב',risk:'בקרה: ריכוז, חשיפות (ענף, מטבע, בורסה, סוג, הקבוצות שלי) ותרחישי ירידה',settings:'כללים ויעדים: הספים שמהם נבנים ההתראות ומדד הבריאות',pots:'חסכונות לפי מטרה (בתוכנית ויעד): חיסכון לילד, משכנתא וכו\', לא נספר פעמיים בשווי',calendar:'לוח מסחר: מתי תל אביב וניו יורק פתוחות, בשעון ישראל, וימי הדוחות והדיבידנדים של המניות בתיק; בתפריט "עוד"'},
+    app_guide:{screens:{overview:'סקירה: שווי התיק, השינוי היומי, סימן "המחירים עדכניים" (או מה לא התעדכן), רשימת "מה לעשות" (חריגות, הפקדה, דוח חדש של חברה, הצעות), מדד בריאות התיק, פיזור לפי הקבוצות שהמשתמש קבע',mine:'התיק שלי: האחזקות, כמות, מחיר, עלות ורווח, לפי חשבון',search:'חיפוש: ניירות בארה״ב ובתל אביב, גרף ונתונים',plan:'תוכנית: ההפקדה החודשית ותור הקניות',forecast:'מחשבונים: לאן התיק מגיע, שלושה תרחישים, מה אם, מבחן לחץ, סימולטור, מכונת זמן, מחשבון דיבידנדים ומחשבון מט״ח; שורה משלהם בתפריט',goal:'יעד ודיבידנדים (בתוכנית ויעד): היעד שלי, משיכות והפקדות מתוכננות, הדיבידנדים שהתקבלו והצפויים',history:'מבט לאחור: פעולות, הפקדות ודיבידנדים, שווי מול הפקדות, "האם אני עושה טוב?" (התיק מול S&P 500 ות״א 125), עמלות, ומס אם מוכרים היום',reports:'דוחות: שבועי, חודשי, רבעוני, PDF ואקסל',ratings:'דירוג החברות וציון פיננסי',watch:'מניות במעקב',risk:'בקרה: ריכוז, חשיפות (ענף, מטבע, בורסה, סוג, הקבוצות שלי) ותרחישי ירידה',settings:'כללים ויעדים: הספים שמהם נבנים ההתראות ומדד הבריאות',pots:'חסכונות לפי מטרה (בתוכנית ויעד): חיסכון לילד, משכנתא וכו\', לא נספר פעמיים בשווי',calendar:'לוח מסחר: מתי תל אביב וניו יורק פתוחות, בשעון ישראל, וימי הדוחות והדיבידנדים של המניות בתיק; בתפריט "עוד"'},
       find_a_screen:'בתפריט ("עוד" בטלפון) יש חיפוש "לאן להגיע?": כותבים מילה כמו "עמלות" ומגיעים למקום. שם גם "מה חדש באתר" ו"סיור באתר"',
       prices:'מניות: מחיר חי בשעות המסחר, כל 5 דקות; קרנות נאמנות: המחיר הרשמי ממאיה (מתפרסם בערב), ובקרן שעוקבת אחרי מדד אמריקאי הערכה לפי המדד והדולר עד המחיר הרשמי הבא',
       groups_vs_sectors:'"פיזור לפי הקבוצות שלך" (בסקירה) סופר לפי הקבוצה שהמשתמש נתן לכל נייר; "ענף" בבקרה סופר קרן כקרן (ההרכב שלה לא ידוע), וקרן שהמשתמש שם בקבוצה אחרת מופיעה שם בשורה משלה'},
@@ -12405,7 +12403,7 @@ function anaClean(raw,set,issues){
   for(const a of Array.isArray(raw.actions)?raw.actions.slice(0,6):[]){if(!a||typeof a.id!=='string'||!/^k[1-3]$/.test(a.id)||out.actWhy[a.id])continue; const w=take(a.why); if(w)out.actWhy[a.id]=w}
   return out;
 }
-const anaGuessNav=t=>/ריכוז|סיכון|נעים יחד|תנודת/.test(t)?'risk':/הפקד|תוכנית|בתור/.test(t)?'plan':/יעד כספי|תחזית/.test(t)?'forecast':/יעד|כלל|הקצא|מדיניות/.test(t)?'settings':/דוח|ציון|דירוג/.test(t)?'ratings':/מחיר|עלות|אחזק/.test(t)?'mine':null;
+const anaGuessNav=t=>/ריכוז|סיכון|נעים יחד|תנודת/.test(t)?'risk':/הפקד|תוכנית|בתור/.test(t)?'plan':/יעד כספי/.test(t)?'goal':/תחזית/.test(t)?'forecast':/יעד|כלל|הקצא|מדיניות/.test(t)?'settings':/דוח|ציון|דירוג/.test(t)?'ratings':/מחיר|עלות|אחזק/.test(t)?'mine':null;
 function anaCleanAnswer(raw,set){
   const out={text:'',nav:[],replaced:0}, t=raw&&typeof raw==='object'?raw.answer:typeof raw==='string'?raw:'';
   const keep=String(t||'').replace(/\s+/g,' ').split(/(?<=[.!?])\s+/).map(s=>s.trim()).filter(Boolean).slice(0,8).filter(s=>{const bad=anaReject(s,set); if(bad)out.replaced++; return !bad});
@@ -12561,8 +12559,8 @@ const EXQ={
   funds:x=>[`מה יש בתוך ${x.syms.map(lab).join(', ')}?`,'לדף אין את ההרכב של הקרנות, ולכן החשיפה דרכן לענפים ולחברות לא נספרה.',{t:'sec:'+x.syms[0],l:'לדף של '+lab(x.syms[0])}],
   cash:x=>[`${pct(x.w)} מהתיק במזומן. הוא מחכה להשקעה, או שמור למשהו?`,'מזומן בשקלים לא עולה ולא יורד עם השוק.',{t:'plan',l:ANAV.plan}],
   targets:()=>['איך היית רוצה שהתיק יתחלק בין הקבוצות?','לא הוגדרו יעדי הקצאה, ולכן אי אפשר לבדוק אם החלוקה של היום היא מה שתכננת.',{t:'settings',l:'לקבוע יעדים'}],
-  goal:()=>['כמה כסף תרצה שיהיה בתיק בסוף התקופה?','לא הוגדר יעד כספי, ולכן אין בדיקה אם קצב ההפקדות מספיק כדי להגיע אליו.',{t:'forecast',l:'לקבוע יעד'}],
-  flow:x=>[`תכננת למשוך ${ils(x.amount)} ${moIn(x.months)}, שהם ${x.share!=null?pct(x.share):'—'} מהתיק היום. אם ניירות הערך יהיו אז נמוכים, מאיפה יגיע הכסף?`,`במזומן בתיק היום: ${ils(x.cash)}. זה מידע להבנה, לא בדיקה אם התיק מתאים למשיכה.`,{t:'forecast',l:'למשיכות המתוכננות'}]};
+  goal:()=>['כמה כסף תרצה שיהיה בתיק בסוף התקופה?','לא הוגדר יעד כספי, ולכן אין בדיקה אם קצב ההפקדות מספיק כדי להגיע אליו.',{t:'goal',l:'לקבוע יעד'}],
+  flow:x=>[`תכננת למשוך ${ils(x.amount)} ${moIn(x.months)}, שהם ${x.share!=null?pct(x.share):'—'} מהתיק היום. אם ניירות הערך יהיו אז נמוכים, מאיפה יגיע הכסף?`,`במזומן בתיק היום: ${ils(x.cash)}. זה מידע להבנה, לא בדיקה אם התיק מתאים למשיכה.`,{t:'goal',l:'למשיכות המתוכננות'}]};
 // "בעוד 5 חודשים", "בעוד 2.5 שנים", "החודש"
 const moIn=k=>k<=0?'החודש':k===1?'בעוד חודש':k<24?`בעוד ${k} חודשים`:`בעוד ${k%12===0?k/12:(k/12).toFixed(1)} שנים`;
 // the level: a beginner gets each part in plain words, an experienced user how it is computed; nobody gets less data
@@ -12672,7 +12670,7 @@ function anaHello(){const box=$('anaOut'); if(!box)return; {const st=box.querySe
 function anaHelloAi(){const p=$('anaHelloAi'); if(!p)return; const on=!!SAMPLE&&!SAMPLE_OFF; p.textContent=!ANA_READY?'':on?'אפשר לבחור הצעה למטה, או לכתוב שאלה במילים שלך.':'כרגע זמין הניתוח שהדף מחשב. סיכום יומי ושאלות חופשיות זמינים כשצ׳יקו מחובר לדף.'}
 function anaSugg(){const el=$('anaSugg'); if(!el)return; const on=!!SAMPLE&&!SAMPLE_OFF, L=[];
   // 30.10: a question about something open: its own questions first
-  if(ANA_FOCUS){const f=ANA_FOCUS, Qs=f.kind==='impact'?IX_Q_GEN.map(q=>['g',q]):f.kind==='stock'?IX_Q_ST.map(q=>['g',q]):f.kind==='story'?STORY_Q.map(q=>['g',q]):f.kind==='thesis'?TH_Q.map(q=>['g',q]):f.kind==='sim'?SIM_Q.map(q=>['g',q]):f.kind==='tm'?TM_Q.map(q=>['g',q]):f.kind==='anom'?ANOM_Q.map(q=>['g',q]):f.kind==='journal'?JRN_Q.map(q=>['g',q]):f.kind==='compare'?CMP_Q.map(q=>['g',q]):f.kind==='dna'?DNA_Q.map(q=>['g',q]):FOCUS_Q.filter(([k])=>(k!=='why'||f.kind==='alert')&&(k!=='changed'||f.kind==='alert'||f.kind==='article'));
+  if(ANA_FOCUS){const f=ANA_FOCUS, Qs=f.kind==='impact'?IX_Q_GEN.map(q=>['g',q]):f.kind==='stock'?IX_Q_ST.map(q=>['g',q]):f.kind==='story'?STORY_Q.map(q=>['g',q]):f.kind==='thesis'?TH_Q.map(q=>['g',q]):f.kind==='sim'?SIM_Q.map(q=>['g',q]):f.kind==='tm'?TM_Q.map(q=>['g',q]):f.kind==='anom'?ANOM_Q.map(q=>['g',q]):f.kind==='compare'?CMP_Q.map(q=>['g',q]):f.kind==='dna'?DNA_Q.map(q=>['g',q]):FOCUS_Q.filter(([k])=>(k!=='why'||f.kind==='alert')&&(k!=='changed'||f.kind==='alert'||f.kind==='article'));
     setH(el,`<div class="ana-foc"><span>שואל על: <b>${esc(imCut(f.title,48))}</b></span><button type="button" class="lnk" data-anafoc="x" aria-label="לחזור לשאלות על התיק">×</button></div>`+Qs.map(([k,t])=>`<button type="button" class="sg" data-ana="q" data-q="${esc(t)}"${ANA_BUSY?' disabled':''}>${esc(t)}</button>`).join('')); el.classList.add('all'); return}
   if(on&&ANA_LASTX)L.push(ANA_LASTX);
   // 3.11: the screen he is opened on, its own questions first (each routed like a typed one)
@@ -13191,7 +13189,7 @@ window.__ana={facts:anaFacts,issues:anaIssues,factsAI:anaFactsAI,numSet:anaNumSe
 // comparison, the security named), he brings what he found without being asked (ranked, once, at most one nudge a day,
 // silenced on request), shows what he remembers and where it comes from, keeps the conversations in this browser only,
 // and changes nothing without an explicit "yes" (and never trades). No second chat, no second character.
-const CHICO_SCR={overview:'סקירה',mine:'התיק שלי',search:'חיפוש',sec:'דף הנייר',news:'החדשות שלי',impact:'השפעה על התיק',risk:'פיזור וסיכון',plan:'תוכנית ודיבידנדים',forecast:'יעד ותרחישים',history:'מבט לאחור',state:'מה קורה בתיק',journal:'היומן שלי',compare:'השוואת ניירות',watch:'מעקב',ratings:'דירוג החברות',pots:'חסכונות',settings:'כללים ויעדים',calendar:'לוח מסחר',reports:'דוחות'};
+const CHICO_SCR={overview:'סקירה',mine:'התיק שלי',search:'חיפוש',sec:'דף הנייר',news:'החדשות שלי',impact:'השפעה על התיק',risk:'פיזור וסיכון',plan:'תוכנית ודיבידנדים',forecast:'מחשבונים',goal:'יעד ודיבידנדים',history:'מבט לאחור',state:'מה קורה בתיק',compare:'השוואת ניירות',watch:'מעקב',ratings:'דירוג החברות',pots:'חסכונות',settings:'כללים ויעדים',calendar:'לוח מסחר',reports:'דוחות'};
 function chicoScreen(){const pg=(document.body&&document.body.dataset.page)||'overview';
   if(pg==='search'&&SEC)return {k:'sec',sym:SEC,he:`${CHICO_SCR.sec} ${lab(SEC)}`};
   if(pg==='news'&&RTT==='al')return {k:'impact',he:CHICO_SCR.impact};
@@ -13203,15 +13201,14 @@ function chicoScreenQs(scr){const s=scr.sym?lab(scr.sym):'', held=!!(scr.sym&&ha
     case 'news':return ['מה הכי חשוב לי בחדשות עכשיו?','איזה אירוע נוגע ליותר מהחזקה אחת?','מה עובדה ומה הערכה בחדשות שלי?'];
     case 'impact':return ['הסבר לי איך אירוע מגיע למניות שלי','איפה יש לי חשיפה ישירה ואיפה עקיפה?'];
     case 'risk':case 'state':return ['יש לי חשיפה כפולה?','מה גורם הסיכון המשותף הכי גדול בתיק?','יש משהו חריג בתיק?'];
-    case 'plan':case 'forecast':case 'pots':return ['אילו דיבידנדים צפויים לי?','מה ההבדל בין תשואת דיבידנד לתשלום הצפוי?','האם אני עומד בתוכנית שלי?'];
-    case 'journal':return ['אילו תזות שלי נחלשו או דורשות בדיקה?'];
+    case 'plan':case 'forecast':case 'goal':case 'pots':return ['אילו דיבידנדים צפויים לי?','מה ההבדל בין תשואת דיבידנד לתשלום הצפוי?','האם אני עומד בתוכנית שלי?'];
     case 'compare':return [CMP&&CMP.syms&&CMP.syms.length>=2?`השווה בין ${CMP.syms.slice(0,2).map(lab).join(' ל-')}`:'איך משווים בין שתי מניות?'];
     case 'calendar':return ['אילו אירועים כלכליים צפויים השבוע?'];
     default:return hasPf()?['מה השתנה בתיק היום?','מה החשיפה הכוללת שלי?','יש משהו חריג בתיק?']:[]}}
 // the engines: which a question needs, by its words and by the screen
 const CHICO_ENG=[
   {k:'xray',he:'רנטגן התיק',re:/חשיפ|כפול|חפיפ|ריכוז|ריכוזי|פיזור|גורם|משותף|ענף|סקטור|מטבע|דולר|סיכון/,scr:['risk','state']},
-  {k:'thesis',he:'זיכרון התזה',re:/תז[הת]|למה קניתי|הנחו?ת|נחלש|התחזק/,scr:['journal']},
+  {k:'thesis',he:'זיכרון התזה',re:/תז[הת]|למה קניתי|הנחו?ת|נחלש|התחזק/,scr:[]},
   {k:'anom',he:'מנוע החריגות',re:/חריג|מוזר|קפיצ|לא רגיל|תנודתי/,scr:['state']},
   {k:'divs',he:'מעקב הדיבידנדים',re:/דיבידנד/,scr:['plan']},
   {k:'eco',he:'לוח האירועים הכלכלי',re:/ריבית|אינפלצי|הפד|בנק ישראל|לוח האירועים|אירועים כלכליים|מדד המחירים|תעסוקה|השבוע/,scr:['calendar']},
@@ -13359,7 +13356,7 @@ function chicoMemH(){const p=(S&&S.profile)||{}, told=[], inf=[], li=(l,v,nav)=>
   told.push(li('אופק ויעד',`${+S.years>0?S.years+' שנים':'אופק לא נקבע'}${+S.goal>0?`, יעד ${ils(+S.goal)} אחרי מס`:''}`,{t:'forecast',l:'לשנות'}));
   told.push(li('סוג המשקיע',hasRisk()?esc(RISK[riskOf()]):'לא נבחר',{t:'prof',l:'לשנות'}));
   told.push(li('המדיניות שכתבת',S.policy?`"${esc(String(S.policy).slice(0,120))}${String(S.policy).length>120?'…':''}"`:'לא נכתבה',{t:'settings',l:'לשנות'}));
-  try{const T=jrn().thesis||{}, L=Object.keys(T).filter(k=>T[k]&&(T[k].why||T[k].minus||T[k].plus)); told.push(li('תזות השקעה',L.length?esc(L.map(lab).join(', ')):'לא נכתבו',{t:'journal',l:'ליומן'}))}catch(e){}
+  try{const T=jrn().thesis||{}, L=Object.keys(T).filter(k=>T[k]&&(T[k].why||T[k].minus||T[k].plus)); told.push(li('תזות השקעה',L.length?esc(L.map(lab).join(', ')):'לא נכתבו'))}catch(e){}
   try{const pr=plPrefs(); told.push(li('מעקב התראות',`${pr.syms.length?esc(pr.syms.join(', ')):'בלי ניירות נוספים'}${pr.themes.length?` · נושאים: ${pr.themes.length}`:''}`,{t:'news',l:'להגדרות'}))}catch(e){}
   try{const d=dnaBrief(); if(d){for(const [k,l] of [['holdings','מה יש בתיק'],['risk_in_practice','הסיכון בפועל'],['trading','איך אתה סוחר'],['hold_time','זמן החזקה']])if(d[k])inf.push(li(l,esc(d[k])))}}catch(e){}
   let H=[]; try{H=chicoHist()}catch(e){}
@@ -13537,7 +13534,7 @@ function renderGoal(mAll){
     const Yh=+S.years>0?+S.years:0, pu=purposeOf(), fitH=k!=null&&k>0&&Yh?(k<=Yh*12?` זה בתוך האופק שקבעת (${Yh} שנים).`:` זה אחרי האופק שקבעת (${Yh} שנים). מה שמקרב את היעד הוא ההפקדה החודשית והתשואה; אפשר לבדוק בתרחישים.`):'';
     if($('hGoalOv'))$('hGoalOv').textContent='היעד שלי'+(pu?': '+PURPOSE[pu]:'');
     const core=`<div class="gl-h">${pu?`<span class="gl-p">${esc(PURPOSE[pu])}</span>`:''}<span class="gl-v">${ils(goal)}</span><span class="sub">היום, אחרי מס: ${ils(netNow)} · ${pct(p,0)} מהיעד</span></div><div class="gbar" role="img" aria-label="${pct(p,0)} מהיעד"><i style="width:${p.toFixed(1)}%"></i></div>${k===0?artH('flag'):''}<p class="gl-eta">${k===0?'הגעת ליעד.':k==null?'בקצב הנוכחי היעד לא מושג בתוך 60 שנה.':`בקצב הנוכחי תגיע ליעד ${whenH(k)}.`}${esc(fitH)}</p>`;
-    gh=core+`<p class="note">${basis}</p>`; ov=core+`<button class="btn sm" type="button" data-tab="forecast">ליעד ולתרחישים</button>`}
+    gh=core+`<p class="note">${basis}</p>`; ov=core+`<button class="btn sm" type="button" data-tab="goal">ליעד שלי</button>`}
   else gh=`<p class="gl-eta">עוד לא קבעת יעד. <button type="button" class="lnk" data-goalset="1">לקבוע סכום יעד</button></p>`;
   setH($('goalBox'),gh);
   $('goalOvSec').hidden=!ov; if(ov)setH($('goalOv'),ov);
@@ -14054,16 +14051,12 @@ function reviewBlocks(ym,m){
     const goal=+S.goal||0; if(goal>0){const tr=Math.max(0,+S.taxPct||0)/100, netNow=m.total-Math.max(0,m.pnl||0)*tr; lines.push(`היעד הכספי: ${ils(netNow)} מתוך ${ils(goal)} אחרי מס משוער (${pct(Math.min(100,netNow/goal*100),0)}); ${whenH(goalMonths(m.total,plan,+S.ratePct||0,m.pnl,goal))}`)}
     const hsc=S.hsc||{}, prevYm=(()=>{const d=new Date(Date.UTC(+ym.slice(0,4),+ym.slice(5,7)-2,1)); return d.toISOString().slice(0,7)})(); if(hsc[ym]!=null||hsc[prevYm]!=null){let Hs=null; try{Hs=healthOf(m)}catch(e){} lines.push(`מדד איכות התיק: ${hsc[ym]!=null?hsc[ym]:(Hs?Hs.score:'—')}${hsc[prevYm]!=null?' (חודש קודם '+hsc[prevYm]+')':''} מתוך 100; לא הבטחה לתשואה`)}
     if(lines.length){H('עמידה ביעדים'); L(lines)}}catch(e){}
-  // 6. what the journal says
-  try{const J=jrnList(), inJ=J.filter(e=>inM(e.at)), outs=J.filter(e=>e.out&&e.out.v&&inM(e.out.at)), lessons=inJ.filter(e=>e.t==='lesson'&&(e.why||e.expect)); if(inJ.length||outs.length){const by={}; for(const e of inJ)by[e.t]=(by[e.t]||0)+1;
-      H('תובנות מהיומן',`${inJ.length} רשומות בחודש`); L([...(inJ.length?[Object.entries(by).map(([k,n])=>`${JRN_K[k]||k} ${n}`).join(' · ')]:[]),...outs.slice(0,4).map(e=>`${e.sym||''} ${JRN_K[e.t]||''} מ-${dmy(e.at)}: ${JRN_OUT[e.out.v]}${e.out.text?' — '+imCut(e.out.text,90):''}`),...lessons.slice(0,3).map(e=>`תובנה: "${imCut(e.why||e.expect,120)}"`)])}}catch(e){}
   // 7. the points to watch next month
   try{const lines=[], C=(RS&&RS.companies)||{}; for(const p of m.pos){const c=C[p.sym]; if(c&&c.next&&String(c.next).slice(0,7)===nxt)lines.push(`דוח כספי: ${p.sym} ב-${dmy(c.next)}${c.nextEst?' (משוער)':''}`)}
     try{const D=divAheadOf(m); for(const r of D.rows)for(const d of r.declared)if(String(d.pay||d.ex).slice(0,7)===nxt)lines.push(`דיבידנד שהוכרז: ${r.sym} ${r.ccy}${d.amt} למניה, תשלום ${dmy(d.pay||d.ex)} (${ils(d.inc||0)} ברוטו)`)}catch(e){}
-    for(const e of jrnList().filter(e=>e.t==='expect'&&!(e.out&&e.out.v)).slice(0,3))lines.push(`ציפייה פתוחה ביומן: ${e.sym||''} "${imCut(e.expect||e.why,90)}"`);
     try{const F=evFol(); for(const [ev,f] of Object.entries(F))if(f&&f.at&&!f.off){const T=evTimeline(ev); const he=T.length?T[T.length-1].it.x.he:ev; lines.push(`אירוע במעקב: ${imCut(he,80)}`); if(lines.length>12)break}}catch(e){}
     try{for(const k of Object.keys(jrn().thesis||{})){const R=thesisEval(k); if(R.status==='review'||R.status==='down')lines.push(`תזה לבדיקה: ${k} (${TH_ST[R.status][0]})`)}}catch(e){}
-    if(lines.length){H('נקודות למעקב בחודש הבא','מהלוחות, מהיומן ומהתזות; לא תחזית'); L(lines.slice(0,12))}}catch(e){}
+    if(lines.length){H('נקודות למעקב בחודש הבא','מהלוחות ומהתזות; לא תחזית'); L(lines.slice(0,12))}}catch(e){}
   return B;
 }
 function buildRange(kind,key){
@@ -14606,8 +14599,8 @@ function fwdAnsFill(e,tr,sc){const box=$('fwdAns'); if(!box||!e)return; box.hidd
   const ttl=k==='stock'?'לאן המניות מגיעות':k==='fund'?'לאן הקרנות מגיעות':k==='one'?'השווי של '+esc(sc.label):'לאן התיק מגיע'; box.setAttribute('aria-label',k==='one'?'השווי של '+sc.label:ttl);
   box.innerHTML=`<div class="ma-k"><span>${ttl} בעוד ${e.y} שנים</span></div><div class="ma-v n">≈ ${ils(fwdR(e.net))}</div><div class="ma-l">${k==='all'?`אחרי מס, אם ממשיכים להפקיד <span class="n" dir="ltr">${ils(MTOT())}</span> בחודש`:'אחרי מס, בלי שאר התיק ובלי הפקדות חדשות'}</div><div class="ma-l">לפני אינפלציה · זו הנחה, לא תחזית</div><div class="ma-l">רווח נטו <span class="${nt>=0?'up':'down'}"><span class="n" dir="ltr">≈ ${sgn(fwdR(nt))}</span></span>${pn!=null?` (<span class="n" dir="ltr">${spct(pn)}</span> על מה שהושקע)`:''}</div>`;
   const a=$('fwdAsm'); if(a){const t=a.querySelector('.fa-t'); if(t)t.textContent=`${e.y} שנים · תשואה ${+S.ratePct||0}% בשנה · מס ${Math.round((tr||0)*100)}%`}
-  try{foldSec(document.querySelector('[data-pane="forecast"] section[aria-labelledby="hFlows"]'))}catch(x){}}
-document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-goalset]'); if(!b)return; const a=document.querySelector('[data-fwdasm]'), p=a&&a.closest('.panel'); if(p&&!p.classList.contains('asm-open'))a.click(); const g=$('inGoal'); if(g){try{g.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){} setTimeout(()=>{try{g.focus()}catch(e){}},250)}});
+  try{foldSec(document.querySelector('[data-pane="goal"] section[aria-labelledby="hFlows"]'))}catch(x){}}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-goalset]'); if(!b)return; goPlace('inGoal')});   // 28.12: the goal's sum is one of the calculator's assumptions, on the calculators' screen
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-fwdasm]'); if(!b)return; const p=b.closest('.panel'); if(!p)return; const on=!p.classList.contains('asm-open'); p.classList.toggle('asm-open',on); b.setAttribute('aria-expanded',String(on)); b.textContent=on?'סגירה':'עריכה'});
 $('chart2').addEventListener('pointermove',ev=>{
   const svg=$('svg2'), geo=JSON.parse(svg.dataset.geo||'null'); if(!geo||!FP.length)return;
@@ -17108,7 +17101,7 @@ const TERMS={
   factors:['גורמי סיכון משותפים','דבר אחד בעולם, כמו שער הדולר או הריבית, שמשפיע על כמה ניירות בתיק בבת אחת. האחוז הוא החלק מהתיק שהגורם נוגע בו.'],
   neff:['כמו ניירות שווים','המספר אומר לכמה ניירות בגודל שווה הפיזור של התיק דומה. תיק של 12 ניירות ששניים מהם גדולים מאוד יכול להתנהג כמו תיק של 6. ככל שהמספר נמוך יותר, התיק פחות מפוזר.'],
   round:['סבב','פעם אחת שבה כל ניירות התוכנית נקנו לפי הסדר. כשהאחרון נקנה, מתחיל סבב חדש מהראשון.'],
-  dna:['DNA (טביעת האצבע שלי כמשקיע)','מה התיק והיומן שלך מראים על איך שאתה משקיע בפועל, במספרים מהנתונים שלך ולא בתוויות. זה תיאור, לא המלצה.']};
+  dna:['DNA (טביעת האצבע שלי כמשקיע)','מה התיק והדוחות שלך מראים על איך שאתה משקיע בפועל, במספרים מהנתונים שלך ולא בתוויות. זה תיאור, לא המלצה.']};
 const TERM_AT=[['#hCore','core'],['label[for=inRate]','rate'],['label[for=inTax]','tax'],['label[for=rDrift]','drift'],['label[for=rUsd]','usd'],['label[for=rStop]','stop'],['label[for=rHold]','hold'],['#hAlloc','alloc'],['#hWatch','fit'],['#hHealth','health'],['#hBench','bench'],['#hAlRules','breach'],['#hDna','dna']];   // 18.12 (the court, T-31): the health score and the comparison too
 function termBtn(k){const t=TERMS[k]; return `<button type="button" class="term" data-term="${k}" aria-label="מה זה ${esc(t[0])}?" aria-expanded="false">?</button>`}
 function termsBoot(){
@@ -18363,8 +18356,8 @@ async function loadCloses(k){if(CLOSES[k]&&!(CLOSES[k].none&&Date.now()-CLOSES[k
 let JRN=null, JRNK=false, JRN_T=null, JRN_D=false;
 const jrn=()=>JRN||{thesis:{},entries:[]};
 function jrnSave(){JRN_D=true; clearTimeout(JRN_T); JRN_T=setTimeout(async()=>{if(!JRN_D)return; if(!JRNK&&!LOCAL)return; JRN_D=false; const J=jrn();
-  try{await pset('journal',{thesis:J.thesis||{},entries:(J.entries||[]).slice(0,600),updatedAt:new Date().toISOString()}); if(JRN_F){JRN_F=0; rtSay('היומן נשמר.')}}
-  catch(e){JRN_D=true; JRN_F++; if(JRN_F===1)rtSay('השמירה ביומן לא הצליחה. מנסה שוב, אל תסגור את הדף.',true); clearTimeout(JRN_T); JRN_T=setTimeout(jrnSave,Math.min(30000,3000*JRN_F))}},800)}
+  try{await pset('journal',{thesis:J.thesis||{},entries:(J.entries||[]).slice(0,600),updatedAt:new Date().toISOString()}); if(JRN_F){JRN_F=0; rtSay('התזה נשמרה.')}}
+  catch(e){JRN_D=true; JRN_F++; if(JRN_F===1)rtSay('שמירת התזה לא הצליחה. מנסה שוב, אל תסגור את הדף.',true); clearTimeout(JRN_T); JRN_T=setTimeout(jrnSave,Math.min(30000,3000*JRN_F))}},800)}
 // 2.12 (the forms review): a failed save was silent and lost on the next load; it is said, tried again, and the page asks before leaving
 var JRN_F=0, SAVE_FAIL=false; window.addEventListener('beforeunload',e=>{if(JRN_D||SAVE_FAIL){e.preventDefault(); e.returnValue=''}});   // 22.12 (U-18, QA2-06): also a save that failed and waits to be tried again
 const TH_FIELDS=[['why','למה רכשתי (או למה אני שוקל)','מה בחברה או בעסק שכנע אותי'],['expect','מה אני מצפה שיקרה','למשל: צמיחה בהכנסות, מוצר חדש, שיפור בשוליים'],['assume','ההנחות המרכזיות','מה חייב להישאר נכון'],['plus','מה יחזק את התזה','אירועים או מספרים שיאשרו אותה'],['minus','מה יחליש או יבטל אותה','מה יגרום לי לבחון מחדש או למכור'],['risks','הסיכונים המרכזיים','']];
@@ -18416,108 +18409,9 @@ document.addEventListener('click',ev=>{const t=ev.target; if(!t.closest)return;
   const d=t.closest('[data-thdel]'); if(d){if(!canWrite)return; const sym=d.dataset.thdel, J=JRN=jrn(), old=(J.thesis||{})[sym]; if(!old)return; delete J.thesis[sym]; TH_EDIT.delete(sym); jrnSave(); offerUndo('התזה נמחקה',()=>{JRN=jrn(); JRN.thesis[sym]=old; jrnSave(); try{renderSec()}catch(x){}}); try{renderSec()}catch(x){} try{renderLater()}catch(x){} return}});
 function secThesis(it){if(!it||!it.sym||it.t==='I')return ''; const held=((P&&P.positions)||[]).some(p=>p.sym===it.sym), has=!!((jrn().thesis||{})[it.sym]||{}).why; if(!held&&!has&&!wmarks().includes(it.sym))return '';
   return thesisH(it.sym,{sec:true,edit:TH_EDIT.has(it.sym),title:held?'התזה שלי על הנייר':'התזה שלי (במעקב)'})}
-// ---- 1.11 (9): the journal: entries a person writes (a buy, a sale, a decision not to act, an expectation, a note, a
-// mistake or a lesson), each with the reason, what was expected, a news event attached, and later what came of it, in the
-// person's own words. The page sets beside a buy or a sale the price since (a fact), and says a price move is not a
-// verdict on the decision. Trades read from the statements that are not yet in the journal are offered, never written in.
-// Searched by security, kind, dates and words. The thesis of a security and the DNA read the same entries ----
 function artH(k){const A={"wallet":"<rect class=\"a\" x=\"44\" y=\"58\" width=\"96\" height=\"66\" rx=\"10\"/><path class=\"f\" d=\"M44 72V68a10 10 0 0 1 10-10h76a10 10 0 0 1 10 10v4Z\"/><rect class=\"b\" x=\"112\" y=\"84\" width=\"34\" height=\"22\" rx=\"6\"/><circle class=\"f\" cx=\"124\" cy=\"95\" r=\"4\"/><path class=\"e\" d=\"M92 58V36\"/><path class=\"c\" d=\"M92 44c-14 0-20-10-20-18 12 0 20 6 20 18Z\"/><path class=\"c\" d=\"M92 38c0-12 8-18 20-18 0 10-6 18-20 18Z\"/><path class=\"e\" d=\"M150 36h10M155 31v10\"/>","news":"<rect class=\"a\" x=\"48\" y=\"30\" width=\"100\" height=\"94\" rx=\"8\"/><rect class=\"f\" x=\"60\" y=\"42\" width=\"52\" height=\"9\" rx=\"4.5\"/><rect class=\"b\" x=\"60\" y=\"60\" width=\"34\" height=\"30\" rx=\"4\"/><path class=\"e\" style=\"stroke:var(--accent)\" d=\"M65 84l8-8 6 5 11-12\"/><rect class=\"b\" x=\"102\" y=\"60\" width=\"34\" height=\"6\" rx=\"3\"/><rect class=\"b\" x=\"102\" y=\"72\" width=\"26\" height=\"6\" rx=\"3\"/><rect class=\"b\" x=\"102\" y=\"84\" width=\"30\" height=\"6\" rx=\"3\"/><rect class=\"b\" x=\"60\" y=\"100\" width=\"76\" height=\"6\" rx=\"3\"/><rect class=\"b\" x=\"60\" y=\"111\" width=\"50\" height=\"6\" rx=\"3\"/><path class=\"e\" d=\"M32 44h10M37 39v10\"/>","moon":"<rect class=\"a\" x=\"40\" y=\"62\" width=\"104\" height=\"62\" rx=\"8\"/><path class=\"b\" d=\"M52 114l18-16 14 8 18-20 16 10 14-14v32H52Z\"/><path class=\"f\" d=\"M150 24a22 22 0 1 0 20 34a17 17 0 1 1 -20-34Z\"/><circle class=\"c\" cx=\"118\" cy=\"34\" r=\"3\"/><circle class=\"b\" cx=\"84\" cy=\"42\" r=\"4\"/><path class=\"e\" d=\"M44 34h10M49 29v10\"/>","coin":"<path class=\"a\" d=\"M72 98h56l-6 28H78Z\"/><rect class=\"f\" x=\"66\" y=\"90\" width=\"68\" height=\"10\" rx=\"4\"/><path class=\"e\" d=\"M100 90V70\"/><path class=\"c\" d=\"M100 78c-12 0-17-8-17-15 10 0 17 5 17 15Z\"/><path class=\"c\" d=\"M100 72c0-10 7-15 17-15 0 8-5 15-17 15Z\"/><circle class=\"c\" cx=\"140\" cy=\"40\" r=\"16\"/><text x=\"140\" y=\"46\" text-anchor=\"middle\">₪</text><path class=\"e\" d=\"M40 46h10M45 41v10\"/>","flag":"<path class=\"b\" d=\"M30 128L72 76l20 18l34-50l44 84Z\"/><path class=\"a\" style=\"fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round\" d=\"M30 128L72 76l20 18l34-50\"/><rect class=\"d\" x=\"124\" y=\"12\" width=\"3\" height=\"34\" rx=\"1.5\"/><path class=\"f\" d=\"M127 13h26l-7 8l7 8h-26Z\"/><path class=\"e\" d=\"M42 42h10M47 37v10\"/><path class=\"e\" d=\"M158 62h10M163 57v10\"/><circle class=\"c\" cx=\"96\" cy=\"36\" r=\"3\"/>","scale":"<rect class=\"d\" x=\"98\" y=\"40\" width=\"4\" height=\"78\" rx=\"2\"/><path class=\"a\" style=\"fill:none;stroke-width:3;stroke-linecap:round\" d=\"M56 50H144\"/><path class=\"a\" style=\"fill:none\" d=\"M60 50L42 84M60 50L78 84M140 50L122 84M140 50L158 84\"/><path class=\"b\" d=\"M38 84a22 10 0 0 0 44 0Z\"/><path class=\"b\" d=\"M118 84a22 10 0 0 0 44 0Z\"/><circle class=\"c\" cx=\"60\" cy=\"78\" r=\"6\"/><circle class=\"c\" cx=\"140\" cy=\"78\" r=\"6\"/><circle class=\"f\" cx=\"100\" cy=\"46\" r=\"7\"/><rect class=\"f\" x=\"76\" y=\"116\" width=\"48\" height=\"8\" rx=\"4\"/><path class=\"e\" d=\"M164 30h10M169 25v10\"/>","lock":"<path class=\"a\" style=\"fill:none;stroke-width:8;stroke-linecap:round\" d=\"M80 66V52a20 20 0 0 1 40 0v14\"/><rect class=\"f\" x=\"66\" y=\"64\" width=\"68\" height=\"56\" rx=\"10\"/><path class=\"g\" style=\"stroke-width:4\" d=\"M86 92l9 9l18-19\"/><path class=\"e\" d=\"M42 46h10M47 41v10\"/><path class=\"e\" d=\"M148 38h10M153 33v10\"/><circle class=\"c\" cx=\"154\" cy=\"84\" r=\"4\"/><circle class=\"b\" cx=\"46\" cy=\"88\" r=\"5\"/>","jrn":"<rect class=\"a\" x=\"50\" y=\"30\" width=\"100\" height=\"96\" rx=\"8\"/><path class=\"a\" d=\"M68 30V126\"/><circle class=\"a\" cx=\"59\" cy=\"48\" r=\"3\"/><circle class=\"a\" cx=\"59\" cy=\"70\" r=\"3\"/><circle class=\"a\" cx=\"59\" cy=\"92\" r=\"3\"/><circle class=\"a\" cx=\"59\" cy=\"114\" r=\"3\"/><rect class=\"b\" x=\"78\" y=\"48\" width=\"58\" height=\"7\" rx=\"3.5\"/><rect class=\"b\" x=\"78\" y=\"64\" width=\"42\" height=\"7\" rx=\"3.5\"/><rect class=\"b\" x=\"78\" y=\"80\" width=\"50\" height=\"7\" rx=\"3.5\"/><g transform=\"translate(146,98) rotate(38)\"><rect class=\"c\" x=\"-5\" y=\"-32\" width=\"10\" height=\"44\" rx=\"2\"/><path class=\"d\" d=\"M-5 12L0 23L5 12Z\"/></g><path class=\"e\" d=\"M34 42h10M39 37v10\"/>","cal":"<rect class=\"a\" x=\"38\" y=\"34\" width=\"76\" height=\"72\" rx=\"8\"/><path class=\"f\" d=\"M38 52V42a8 8 0 0 1 8-8h60a8 8 0 0 1 8 8V52Z\"/><rect class=\"b\" x=\"48\" y=\"62\" width=\"14\" height=\"14\" rx=\"4\"/><rect class=\"b\" x=\"69\" y=\"62\" width=\"14\" height=\"14\" rx=\"4\"/><rect class=\"b\" x=\"90\" y=\"62\" width=\"14\" height=\"14\" rx=\"4\"/><rect class=\"b\" x=\"48\" y=\"83\" width=\"14\" height=\"14\" rx=\"4\"/><rect class=\"c\" x=\"69\" y=\"83\" width=\"14\" height=\"14\" rx=\"4\"/><path class=\"g\" style=\"stroke-width:2\" d=\"M72 90l3 3l6-7\"/><rect class=\"b\" x=\"90\" y=\"83\" width=\"14\" height=\"14\" rx=\"4\"/><circle class=\"c\" cx=\"148\" cy=\"62\" r=\"18\"/><text x=\"148\" y=\"68\" text-anchor=\"middle\">₪</text>","bell":"<circle class=\"f\" cx=\"100\" cy=\"30\" r=\"4\"/><path class=\"a\" style=\"stroke-linejoin:round\" d=\"M100 34C82 34 74 48 74 66V86L64 100H136L126 86V66C126 48 118 34 100 34Z\"/><circle class=\"c\" cx=\"100\" cy=\"108\" r=\"6\"/><path class=\"e\" d=\"M146 44h10M151 39v10\"/><circle class=\"b\" cx=\"48\" cy=\"52\" r=\"5\"/>","find":"<circle class=\"a\" cx=\"92\" cy=\"68\" r=\"30\"/><path class=\"a\" style=\"stroke-width:8;stroke-linecap:round\" d=\"M116 92L138 114\"/><rect class=\"b\" x=\"76\" y=\"58\" width=\"32\" height=\"7\" rx=\"3.5\"/><rect class=\"b\" x=\"76\" y=\"72\" width=\"20\" height=\"7\" rx=\"3.5\"/><path class=\"e\" d=\"M150 40h10M155 35v10\"/>"}; return '<svg class="jrn-art" viewBox="0 0 200 150" aria-hidden="true" focusable="false"><ellipse class="b" cx="100" cy="134" rx="62" ry="6"/>'+(A[k]||'')+'</svg>'}
-const JRN_K={buy:'קנייה',sell:'מכירה',hold:'החלטה לא לפעול',expect:'ציפייה',note:'הערה',lesson:'טעות / תובנה'};
-const JRN_OUT={right:'התממש',wrong:'לא התממש',mixed:'חלקית'};
-let JF={sym:'',t:'',from:'',to:'',q:''}, JRN_EDIT=null, JRN_PRE=null, JRN_OUTE=null;
-const jrnList=()=>(jrn().entries||[]).slice().sort((a,b)=>String(b.at)<String(a.at)?-1:String(b.at)>String(a.at)?1:String(b.created||'')<String(a.created||'')?-1:1);
-const jrnBySym=sym=>jrnList().filter(e=>e.sym===sym);
-// the trades in the statements (the history document) that no entry carries yet: offered to be written up
-function jrnTradesOpen(days=240){
-  const have=new Set((jrn().entries||[]).map(e=>e.tk).filter(Boolean)), since=new Date(Date.now()-days*864e5).toISOString().slice(0,10), out=[];
-  for(const a of (HS&&HS.accounts)||[])for(const t of a.trades||[]){if(t.div||!t.sym||!t.date||t.date<since)continue; const q=+t.qty||0; if(!q)continue; const tk=`${a.acct}|${t.date}|${t.sym}|${q}`; if(have.has(tk))continue;
-    out.push({tk,acct:a.acct,at:t.date,sym:t.sym,qty:Math.abs(q),px:+t.px||null,ccy:t.ccy||(a.ccy==='USD'?'USD':'ILS'),t:q>0?'buy':'sell'})}
-  // 24.11 (the owner): a purchase or a sale written in the page's own box (A.manual) waits for its reason too
-  for(const a of (HS&&HS.accounts)||[])for(const t of a.manual||[]){if(!t||!t.sym||!t.date||!(+t.qty>0))continue; const day=String(t.date).slice(0,10); if(day<since)continue; const q=t.side==='sell'?-(+t.qty):+t.qty, tk=`${a.acct}|${day}|${t.sym}|${q}`; if(have.has(tk)||out.some(o=>o.tk===tk))continue;
-    out.push({tk,acct:a.acct,at:day,sym:t.sym,qty:Math.abs(q),px:+t.px||null,ccy:t.ccy||(a.ccy==='USD'?'USD':'ILS'),t:q>0?'buy':'sell',own:true})}
-  return out.sort((a,b)=>a.at<b.at?1:-1).slice(0,12)}
-// the price since an entry: a fact beside the decision, never its grade
-function jrnSince(e){if(!e.sym||!(e.px>0)||!['buy','sell','expect','hold'].includes(e.t))return null; let now=null, ccy=e.ccy||'USD'; try{const q=Q&&Q.prices&&Q.prices[e.sym]; if(q>0){now=q; ccy=ccyOfPos({sym:e.sym},Q)||ccy} else{const pr=priceOf(e.sym); if(pr&&pr.px>0&&pr.ccy!=='PTS'){now=pr.px; ccy=pr.ccy}}}catch(x){} if(!(now>0))return null; return {px:+e.px,now,ccy,pct:(now/+e.px-1)*100}}
-// what the journal says in numbers (the DNA reads this too)
-function jrnStats(L){L=L||jrnList(); const by={}, out={right:0,wrong:0,mixed:0,open:0}, syms={}, mo={}; let withWhy=0, withExp=0, withEv=0;
-  for(const e of L){by[e.t]=(by[e.t]||0)+1; if(e.sym)syms[e.sym]=(syms[e.sym]||0)+1; if(e.why)withWhy++; if(e.expect)withExp++; if(e.ev)withEv++; mo[String(e.at||'').slice(0,7)]=(mo[String(e.at||'').slice(0,7)]||0)+1;
-    if(['buy','sell','expect','hold'].includes(e.t)){if(e.out&&e.out.v)out[e.out.v]=(out[e.out.v]||0)+1; else out.open++}}
-  // the hold time: a sale that follows a buy of the same security in the journal
-  const holds=[]; for(const sE of L.filter(e=>e.t==='sell'&&e.sym)){const b=L.filter(e=>e.t==='buy'&&e.sym===sE.sym&&e.at<=sE.at).sort((x,y)=>x.at<y.at?1:-1)[0]; if(b)holds.push((new Date(sE.at)-new Date(b.at))/864e5)}
-  const months=Object.keys(mo).sort(), pace=months.length?L.length/Math.max(1,months.length):0;
-  return {n:L.length,by,out,withWhy,withExp,withEv,top:Object.entries(syms).sort((a,b)=>b[1]-a[1]).slice(0,5),holdDays:holds.length?holds.reduce((a,b)=>a+b,0)/holds.length:null,holdN:holds.length,pace,first:L.length?L[L.length-1].at:null,last:L.length?L[0].at:null}}
-// the events of the news a person can attach: the latest ones with a key, and the followed ones
-function jrnEvents(){const F=evFol(), by=new Map(); try{for(const it of newsAll()){const x=it.x; if(!x||!x.ev||/^id:/.test(x.ev))continue; const o=by.get(x.ev); const at=it.at||it.seen||''; if(!o||at>o.at)by.set(x.ev,{k:x.ev,he:x.he||it.title,at,fol:!!(F[x.ev]&&F[x.ev].at&&!F[x.ev].off)})}}catch(e){}
-  return [...by.values()].sort((a,b)=>(b.fol-a.fol)||(b.at<a.at?-1:1)).slice(0,40)}
-function jrnFormH(e){
-  e=e||{}; const held=((P&&P.positions)||[]).map(p=>p.sym).filter((k,i,A)=>A.indexOf(k)===i), W=wmarks().filter(k=>!held.includes(k)), EV=jrnEvents(), today=new Date().toISOString().slice(0,10);
-  const o=(v,l,cur)=>`<option value="${esc(v)}"${cur===v?' selected':''}>${esc(l)}</option>`;
-  return `<form class="th-f jrn-f" id="jrnForm" data-id="${esc(e.id||'')}"${e.tk?` data-tk="${esc(e.tk)}"`:''}${e.own||e.from==='own'?' data-own="1"':''}>
-    <div class="jrn-row"><label>תאריך<input type="date" data-j="at" value="${esc(e.at||today)}" max="${today}" required></label>
-      <label>סוג<select data-j="t">${Object.entries(JRN_K).map(([k,v])=>o(k,v,e.t||'buy')).join('')}</select></label>
-      <label>נייר<input list="jrnSyms" data-j="sym" value="${esc(e.sym||'')}" maxlength="14" placeholder="סימול (לא חובה)" autocomplete="off" style="text-transform:uppercase;font-family:var(--mono)"><datalist id="jrnSyms">${held.map(k=>o(k,lab(k))).join('')}${W.map(k=>o(k,lab(k))).join('')}</datalist></label></div>
-    <div class="jrn-row jrn-qty"><label>כמות<input type="number" data-j="qty" value="${e.qty||''}" min="0" step="0.0001" inputmode="decimal" placeholder="לא חובה"></label><label>מחיר ליחידה<input type="number" data-j="px" value="${e.px||''}" min="0" step="0.01" inputmode="decimal" placeholder="לא חובה"></label></div>
-    <label>למה? הסיבה להחלטה<textarea data-j="why" rows="2" maxlength="800" placeholder="מה הביא אותי לזה: מה ראיתי, מה חשבתי, מה שקלתי">${esc(e.why||'')}</textarea></label>
-    <label>מה אני מצפה שיקרה, ועד מתי<textarea data-j="expect" rows="2" maxlength="600" placeholder="ציפייה אישית, לא תחזית: מה אני מצפה שיקרה ומתי אבדוק">${esc(e.expect||'')}</textarea></label>
-    <label>אירוע מהחדשות (לא חובה)<select data-j="ev"><option value="">בלי אירוע</option>${EV.map(v=>`<option value="${esc(v.k)}" data-he="${esc(v.he)}"${e.ev&&e.ev.k===v.k?' selected':''}>${v.fol?'★ ':''}${esc(imCut(v.he,70))}</option>`).join('')}${e.ev&&!EV.some(v=>v.k===e.ev.k)?`<option value="${esc(e.ev.k)}" data-he="${esc(e.ev.he||'')}" selected>${esc(imCut(e.ev.he||e.ev.k,70))}</option>`:''}</select></label>
-    <div class="acts"><button type="submit" class="btn pri sm">${e.id?'לעדכן':'לשמור ביומן'}</button>${e.id||JRN_PRE?`<button type="button" class="btn sm" data-jrncancel="1">ביטול</button>`:''}</div></form>`}
-function jrnEntryH(e){
-  const since=jrnSince(e), th=!!((jrn().thesis||{})[e.sym]||{}).why, out=e.out&&e.out.v?e.out:null;
-  return `<li class="jrn-e t-${esc(e.t)}" data-jid="${esc(e.id)}"><div class="jrn-h"><span class="nm">${dmy(e.at)}</span><span class="nx-tag jrn-t">${JRN_K[e.t]||e.t}</span>${e.sym?(/^[\w.:^=\-]{1,24}$/.test(e.sym)&&(!SYMDB||itemOf(e.sym))?`<button type="button" class="lnk sym" data-gosec="${esc(e.sym)}">${esc(e.sym)}</button>`:`<span class="sym">${esc(e.sym)}</span>`):''}${e.qty?`<span class="nm">${e.qty} יח׳${e.px?' ב-'+e.px+(e.ccy==='ILS'?' ₪':' $'):''}</span>`:e.px?`<span class="nm">מחיר ${e.px}</span>`:''}${e.from==='trade'?'<span class="nx-tag">מהדוח</span>':e.from==='own'?'<span class="nx-tag">נרשם באתר</span>':''}</div>
-    ${e.why?`<p><b>למה:</b> ${esc(e.why)}</p>`:''}${e.expect?`<p><b>ציפייה:</b> ${esc(e.expect)}</p>`:''}
-    ${e.ev?`<p class="nm">אירוע: <button type="button" class="lnk" data-story="${esc(e.ev.k)}">${esc(e.ev.he||e.ev.k)}</button></p>`:''}
-    ${since?`<p class="nm">מאז: המחיר ${since.px} ← ${Math.round(since.now*100)/100} (<span class="${since.pct>=0?'up':'down'}">${since.pct>=0?'+':''}${since.pct.toFixed(1)}%</span>). תנועת מחיר היא עובדה, לא ציון להחלטה.</p>`:''}
-    ${th&&e.sym?`<p class="nm">יש תזה על ${esc(e.sym)}: <button type="button" class="lnk" data-gosec="${esc(e.sym)}">לפתוח</button></p>`:''}
-    ${out?`<p class="jrn-out o-${esc(out.v)}"><b>מה יצא מזה (${dmy(out.at)}): ${JRN_OUT[out.v]}.</b> ${esc(out.text||'')}</p>`:JRN_OUTE&&JRN_OUTE.id===e.id?`<form class="jrn-of" data-jrnof="${esc(JRN_OUTE.v)}"><b>${JRN_OUT[JRN_OUTE.v]}.</b> <input type="text" maxlength="600" placeholder="מה קרה בפועל, ומה למדתי? (לא חובה)" aria-label="מה יצא מזה"><button type="submit" class="btn sm pri">לשמור</button><button type="button" class="btn sm" data-jrnofc="1">ביטול</button></form>`:['buy','sell','expect','hold'].includes(e.t)&&canWrite?`<div class="jrn-outf"><span class="nm">מה יצא מזה?</span>${Object.entries(JRN_OUT).map(([k,v])=>`<button type="button" class="btn sm" data-jrnout="${k}">${v}</button>`).join('')}</div>`:''}
-    ${canWrite?`<div class="jrn-acts"><button type="button" class="lnk" data-jrnedit="1">לערוך</button>${out?`<button type="button" class="lnk" data-jrnoutclr="1">לבטל את התוצאה</button>`:''}<button type="button" class="lnk" data-jrndel="1">למחוק</button></div>`:''}</li>`}
-function jrnH(){
-  const all=jrnList(), st=jrnStats(all), open=jrnTradesOpen(), q=JF.q.trim().toLowerCase();
-  const L=all.filter(e=>(!JF.sym||e.sym===JF.sym)&&(!JF.t||e.t===JF.t)&&(!JF.from||e.at>=JF.from)&&(!JF.to||e.at<=JF.to)&&(!q||[e.why,e.expect,e.sym,e.ev&&e.ev.he,e.out&&e.out.text].some(x=>x&&String(x).toLowerCase().includes(q))));
-  const syms=[...new Set(all.map(e=>e.sym).filter(Boolean))].sort();
-  const form=JRN_EDIT?jrnFormH(all.find(e=>e.id===JRN_EDIT)||null):jrnFormH(JRN_PRE);
-  const stats=all.length?`<div class="jrn-st"><span><b>${st.n}</b> רשומות${st.first?` מ-${dmy(st.first)}`:''}</span>${Object.entries(st.by).map(([k,n])=>`<span>${JRN_K[k]||k}: <b>${n}</b></span>`).join('')}
-      <span>תוצאות: <b>${st.out.right}</b> התממשו · <b>${st.out.wrong}</b> לא · <b>${st.out.mixed}</b> חלקית · <b>${st.out.open}</b> פתוחות</span>${st.holdN?`<span>זמן החזקה ממוצע ביומן: <b>${Math.round(st.holdDays)}</b> ימים (${st.holdN})</span>`:''}${st.top.length?`<span>הכי הרבה: ${st.top.slice(0,3).map(([k,n])=>`${esc(k)} (${n})`).join(', ')}</span>`:''}</div>`:'';
-  const PH=true;   // 21.12: the phone's journal at every width
-  const openH=open.length&&canWrite?`<details class="nx-more jrn-openw"${PH?'':' open'}><summary>${open.some(t=>t.own)?'תנועות שעוד לא ביומן':'תנועות מהדוחות שעוד לא ביומן'} (${open.length})</summary><ul class="jrn-open">${open.map(t=>`<li><span class="nm">${dmy(t.at)}</span> ${JRN_K[t.t]} <b>${esc(t.sym)}</b> ${t.qty} יח׳${t.px?' ב-'+t.px:''} <button type="button" class="btn sm" data-jrnfrom="${esc(t.tk)}">לתעד: למה?</button></li>`).join('')}</ul><p class="nm">${open.some(t=>t.own)?'מהדוחות שקראת ומהעסקאות שרשמת באתר':'מהדוחות שקראת'}. היומן לא כותב אותן לבד: הסיבה היא שלך.</p></details>`:'';
-  // 17.11 (the owner's proposal 18, "יומן"): on the phone what waits to be written up comes first, with a full-size button
-  // that fills the form from the trade; the form itself opens only when wanted ("+ רשומה חדשה")
-  const ansH=PH&&canWrite&&open.length?(()=>{const t0=open[0], kinds=[...new Set(open.map(t=>t.t))], n=open.length;
-    const what=kinds.length===1&&kinds[0]==='sell'?(n===1?'מכירה אחת':n+' מכירות'):kinds.length===1&&kinds[0]==='buy'?(n===1?'קנייה אחת':n+' קניות'):(n===1?'תנועה אחת':n+' תנועות');
-    return `<div class="m-ans" id="jrnAns" role="group" aria-label="מחכה לתיעוד"><div class="ma-k"><span>מחכה לתיעוד</span><span class="ma-tag2">${n}</span></div><div class="ma-v sm">${what} בלי סיבה</div><div class="ma-l">${dmy(t0.at)} · ${JRN_K[t0.t]||''} <b>${esc(t0.sym)}</b> ${t0.qty} יח׳${t0.px?' ב-'+t0.px:''}${n>1?` · ועוד ${n-1}`:''}</div><div class="ma-ac"><button type="button" class="btn pri" data-jrnfrom="${esc(t0.tk)}">${t0.t==='sell'?'לתעד: למה מכרתי?':'לתעד: למה קניתי?'}</button></div></div>`})():'';
-  const months=[]; for(const e of L){const m=String(e.at||'').slice(0,7); let g=months[months.length-1]; if(!g||g.m!==m){g={m,L:[]}; months.push(g)} g.L.push(e)}
-  const mName=m=>{const [y,mm]=m.split('-'); return ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'][+mm-1]+' '+y};
-  const filt=`<div class="jrn-filt"><select data-jf="sym" aria-label="נייר"><option value="">כל הניירות</option>${syms.map(k=>`<option value="${esc(k)}"${JF.sym===k?' selected':''}>${esc(k)}</option>`).join('')}</select><select data-jf="t" aria-label="סוג"><option value="">כל הסוגים</option>${Object.entries(JRN_K).map(([k,v])=>`<option value="${k}"${JF.t===k?' selected':''}>${v}</option>`).join('')}</select>
-      <input type="date" data-jf="from" value="${esc(JF.from)}" aria-label="מתאריך"><input type="date" data-jf="to" value="${esc(JF.to)}" aria-label="עד תאריך"><input type="search" data-jf="q" value="${esc(JF.q)}" placeholder="חיפוש במילים" aria-label="חיפוש"></div>`;
-  return `${ansH}${canWrite?`<details class="nx-more jrn-new"${JRN_EDIT||JRN_PRE||(!all.length&&!PH)?' open':''}><summary>${JRN_EDIT?'עריכת רשומה':'רשומה חדשה'}</summary>${form}</details>`:''}${openH}${PH?'<h3 class="jrn-mine">הרשומות שלי</h3>':''}${stats}
-    ${all.length?filt:''}
-    ${L.length?months.map(g=>`<h3 class="jrn-m">${mName(g.m)} <span class="nm">(${g.L.length})</span></h3><ul class="jrn-l">${g.L.map(jrnEntryH).join('')}</ul>`).join(''):all.length?'<p class="note">אין רשומות שמתאימות לסינון.</p>':artH('jrn')+'<p class="note keep" style="margin:0;text-align:center">היומן ריק. הרשומה הראשונה: למה קנית את מה שקנית לאחרונה? בעוד חצי שנה תשמח שכתבת.</p>'}
-    ${all.length?`<div class="acts" style="justify-content:flex-start"><button type="button" class="btn sm" data-chiko="jrn${JF.sym?':'+esc(JF.sym):''}">שאל את צ׳יקו על היומן</button></div>`:''}`}
-function renderJrn(){try{renderDna()}catch(e){} const b=$('jrnBox'); if(!b||document.body.dataset.page!=='journal')return; const a=document.activeElement, keep=a&&b.contains(a)&&a.dataset&&(a.dataset.jf||a.dataset.j)?{k:a.dataset.jf||a.dataset.j,f:a.dataset.jf?'jf':'j',s:a.selectionStart}:null; setH(b,jrnH());
-  if(keep){const el=b.querySelector(`[data-${keep.f}="${keep.k}"]`); if(el){el.focus({preventScroll:true}); try{el.setSelectionRange(keep.s,keep.s)}catch(e){}}}}
-function jrnPut(e){const J=jrn(); JRN=J; const i=(J.entries||[]).findIndex(x=>x.id===e.id); if(i>=0)J.entries[i]=e; else J.entries=[e,...(J.entries||[])]; jrnSave()}
-document.addEventListener('submit',ev=>{const f=ev.target; if(!f||f.id!=='jrnForm')return; ev.preventDefault(); if(!canWrite)return;
-  const v=k=>{const el=f.querySelector(`[data-j="${k}"]`); return el?el.value.trim():''}; const at=v('at'), t=v('t'), sym=v('sym').toUpperCase(); if(!at||!t)return;
-  const why=v('why'), expect=v('expect'); if(!why&&!expect&&!sym){rtSay('כתוב לפחות למה, או ציפייה, או נייר'); return}
-  const old=(jrn().entries||[]).find(x=>x.id===f.dataset.id)||{}, evk=v('ev'), evEl=f.querySelector('[data-j="ev"] option:checked');
-  const e={...old,id:old.id||Math.random().toString(36).slice(2,10),at,t,sym:sym||null,qty:+v('qty')||null,px:+v('px')||null,ccy:old.ccy||(sym&&(isF(sym)||/^TLV:|^\d/.test(sym))?'ILS':'USD'),why,expect,ev:evk?{k:evk,he:evEl?evEl.dataset.he||'':''}:null,created:old.created||new Date().toISOString(),updatedAt:new Date().toISOString()};
-  if(f.dataset.tk){e.tk=f.dataset.tk; e.from=f.dataset.own?'own':'trade'} jrnPut(e); JRN_EDIT=null; JRN_PRE=null; try{useAdd('jrn')}catch(x){} rtSay(old.id?'הרשומה עודכנה':'נשמר ביומן'); renderJrn()});
-document.addEventListener('click',ev=>{const t=ev.target; if(!t.closest)return; const box=t.closest('#jrnBox'); 
-  const js=t.closest('[data-jrnsym]'); if(js){JF={...JF,sym:js.dataset.jrnsym}; JRN_EDIT=null; JRN_PRE=null; showTab('journal',true); return}
-  const nw=t.closest('[data-jrnnew]'); if(nw){JRN_PRE={sym:nw.dataset.jrnnew,t:'note'}; JRN_EDIT=null; showTab('journal',true); try{$('jrnBox').querySelector('[data-j="why"]')?.focus()}catch(e){} return}
-  if(!box)return;
-  const fr=t.closest('[data-jrnfrom]'); if(fr){const tr=jrnTradesOpen().find(x=>x.tk===fr.dataset.jrnfrom); if(tr){JRN_PRE={...tr}; JRN_EDIT=null; renderJrn(); try{box.querySelector('[data-j="why"]').focus()}catch(e){}} return}
-  if(t.closest('[data-jrncancel]')){JRN_EDIT=null; JRN_PRE=null; renderJrn(); return}
-  const li=t.closest('[data-jid]'), id=li&&li.dataset.jid, E=id&&(jrn().entries||[]).find(x=>x.id===id); if(!E)return;
-  if(t.closest('[data-jrnedit]')){JRN_EDIT=id; JRN_PRE=null; renderJrn(); try{box.querySelector('.jrn-new').scrollIntoView({block:'start',behavior:'smooth'})}catch(e){} return}
-  if(t.closest('[data-jrndel]')){if(!canWrite)return; const J=jrn(); const keep=J.entries.slice(); J.entries=J.entries.filter(x=>x.id!==id); JRN=J; jrnSave(); renderJrn(); offerUndo('הרשומה נמחקה',()=>{JRN.entries=keep; jrnSave(); renderJrn()}); return}
-  if(t.closest('[data-jrnoutclr]')){if(!canWrite)return; jrnPut({...E,out:null}); renderJrn(); return}
-  if(t.closest('[data-jrnofc]')){JRN_OUTE=null; renderJrn(); return}
-  const o=t.closest('[data-jrnout]'); if(o){if(!canWrite)return; JRN_OUTE={id,v:o.dataset.jrnout}; renderJrn(); try{li.querySelector('.jrn-of input').focus()}catch(e){} return}});
-document.addEventListener('submit',ev=>{const f=ev.target; if(!f||!f.classList||!f.classList.contains('jrn-of'))return; ev.preventDefault(); const li=f.closest('[data-jid]'), E=li&&(jrn().entries||[]).find(x=>x.id===li.dataset.jid); if(!E||!canWrite)return;
-  jrnPut({...E,out:{v:f.dataset.jrnof,text:f.querySelector('input').value.trim().slice(0,600),at:new Date().toISOString().slice(0,10)}}); JRN_OUTE=null; renderJrn()});
-document.addEventListener('input',ev=>{const el=ev.target; if(!el||!el.dataset||!el.dataset.jf||!el.closest('#jrnBox'))return; JF[el.dataset.jf]=el.value; clearTimeout(renderJrn.t); renderJrn.t=setTimeout(renderJrn,el.dataset.jf==='q'?350:0)});
 // ---- 1.11 (8): the investor's DNA: what the data show about how the person invests, in eight areas, each from the facts
-// the page already has (the holdings and their figures, the trades and the months in the statements, the journal, the
+// the page already has (the holdings and their figures, the trades and the months in the statements, the
 // theses, the targets and the deposit plan). A number with its basis, a "what this shows" sentence that only restates the
 // numbers, and "not enough data" where there is not. No psychological labels, no advice. צ׳יקו gets a compact copy with
 // every question (anaPerson) and the whole of it on request (focus 'dna') ----
@@ -18540,24 +18434,24 @@ function dnaOf(){
   // the horizon: the stated years, the theses' horizons, the hold time of what was sold (statements, FIFO) and in the journal
   const T=dnaTrades(), lots={}, holds=[]; for(const t of T){const L=lots[t.sym]=lots[t.sym]||[]; if(t.buy)L.push({at:t.at,q:t.qty}); else{let r=t.qty; while(r>1e-9&&L.length){const l=L[0], take=Math.min(r,l.q); holds.push({d:(new Date(t.at)-new Date(l.at))/864e5,q:take}); l.q-=take; r-=take; if(l.q<=1e-9)L.shift()}}}
   const held=pos.map(p=>{const L=(lots[p.sym]||[]); return L.length?(Date.now()-new Date(L[0].at))/864e5:null}).filter(x=>x!=null), thH={}; for(const [k,t] of Object.entries(jrn().thesis||{}))if(t&&t.why)thH[t.horizon||'']=(thH[t.horizon||'']||0)+1;
-  const js=jrnStats(), horizon={years:+S.years>0?+S.years:null,soldAfterDays:holds.length?holds.reduce((t,h)=>t+h.d*h.q,0)/holds.reduce((t,h)=>t+h.q,0):null,soldN:holds.length,heldDays:held.length?held.reduce((a,b)=>a+b,0)/held.length:null,heldN:held.length,thesis:thH,journalHoldDays:js.holdDays};
+  const horizon={years:+S.years>0?+S.years:null,soldAfterDays:holds.length?holds.reduce((t,h)=>t+h.d*h.q,0)/holds.reduce((t,h)=>t+h.q,0):null,soldN:holds.length,heldDays:held.length?held.reduce((a,b)=>a+b,0)/held.length:null,heldN:held.length,thesis:thH};
   // buying and selling: the pace, buys against sales, the size, adding to what is held against opening new
   const buys=T.filter(t=>t.buy), sells=T.filter(t=>!t.buy), span=T.length?Math.max(1,(new Date(T[T.length-1].at)-new Date(T[0].at))/864e5/30.4):0, seen=new Set(), adds=buys.filter(t=>{const a=seen.has(t.sym); seen.add(t.sym); return a}).length;
   const sizes=T.map(t=>t.ils).filter(x=>x>0).sort((a,b)=>a-b), med=sizes.length?sizes[Math.floor(sizes.length/2)]:null;
-  const trade={n:T.length,buys:buys.length,sells:sells.length,perMonth:span?T.length/span:null,span,adds,news:buys.length-adds,medIls:med,medPct:med&&m.total>0?med/m.total*100:null,first:T.length?T[0].at:null,last:T.length?T[T.length-1].at:null,withWhy:js.withWhy,journalN:js.n};
+  const trade={n:T.length,buys:buys.length,sells:sells.length,perMonth:span?T.length/span:null,span,adds,news:buys.length-adds,medIls:med,medPct:med&&m.total>0?med/m.total*100:null,first:T.length?T[0].at:null,last:T.length?T[T.length-1].at:null};
   // in the months the portfolio fell 3% or more: what was done then and the month after
   const inM=(ym,k)=>T.filter(t=>t.at.slice(0,7)===ym&&(k==='buy'?t.buy:!t.buy)).length, nextYm=ym=>{const [y,mm]=ym.split('-').map(Number); const d=new Date(Date.UTC(y,mm,1)); return d.toISOString().slice(0,7)};
-  const down=downM.map(r=>({ym:r.ym,chg:r.chg,buys:inM(r.ym,'buy')+inM(nextYm(r.ym),'buy'),sells:inM(r.ym,'sell')+inM(nextYm(r.ym),'sell'),notes:jrnList().filter(e=>e.at.slice(0,7)===r.ym&&['hold','lesson','note'].includes(e.t)).length}));
-  const react={downMonths:down,buysInDown:down.reduce((t,r)=>t+r.buys,0),sellsInDown:down.reduce((t,r)=>t+r.sells,0),notesInDown:down.reduce((t,r)=>t+r.notes,0),months:chg.length};
+  const down=downM.map(r=>({ym:r.ym,chg:r.chg,buys:inM(r.ym,'buy')+inM(nextYm(r.ym),'buy'),sells:inM(r.ym,'sell')+inM(nextYm(r.ym),'sell')}));
+  const react={downMonths:down,buysInDown:down.reduce((t,r)=>t+r.buys,0),sellsInDown:down.reduce((t,r)=>t+r.sells,0),months:chg.length};
   // decisions against the goals: the drift from the targets, the deposits against the plan, the theses on what is held
   const tg=S.targets||{}, tsum=Object.values(tg).reduce((t,v)=>t+(+v||0),0), drift=tsum>0?Object.keys(GROUPS).filter(k=>k!=='cash').map(k=>({label:GROUPS[k],d:(m.groups[k]||{w:0}).w-(+tg[k]||0)})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d))[0]:null;
   const plan=+S.monthly||0, deps=[]; for(const a of (HS&&HS.accounts)||[])for(const d of a.deposits||[])if(d&&d.date&&+d.amount>0)deps.push(d); const six=new Date(Date.now()-183*864e5).toISOString().slice(0,10), dep6=deps.filter(d=>d.date>=six).reduce((t,d)=>t+ +d.amount,0);
-  const thHeld=pos.filter(p=>((jrn().thesis||{})[p.sym]||{}).why).length, goals={drift,plan,dep6,depKnown:deps.length>0,dep6Months:6,thHeld,n:pos.length,purpose:purposeOf()?PURPOSE[purposeOf()]:null,journalOut:js.out};
+  const thHeld=pos.filter(p=>((jrn().thesis||{})[p.sym]||{}).why).length, goals={drift,plan,dep6,depKnown:deps.length>0,dep6Months:6,thHeld,n:pos.length,purpose:purposeOf()?PURPOSE[purposeOf()]:null};
   // over time: the first half of the trades against the second (size, new against adds, the groups bought)
   let change=null; if(T.length>=6){const h=Math.floor(T.length/2), A=T.slice(0,h), B=T.slice(h); const grpOf=t=>{const p=pos.find(x=>x.sym===t.sym); const g=p?p.group:SEC2G(secOf(t.sym)); return GROUPS[g]||g||'?'};
     const mix=L=>{const o={}; for(const t of L.filter(x=>x.buy))o[grpOf(t)]=(o[grpOf(t)]||0)+t.ils; const s=Object.values(o).reduce((a,b)=>a+b,0); return Object.entries(o).map(([k,v])=>[k,s?v/s*100:0]).sort((a,b)=>b[1]-a[1]).slice(0,3)};
     const avg=L=>L.length?L.reduce((t,x)=>t+x.ils,0)/L.length:0;
-    change={from:A[0].at,mid:B[0].at,to:B[B.length-1].at,sizeA:avg(A),sizeB:avg(B),sellsA:A.filter(t=>!t.buy).length,sellsB:B.filter(t=>!t.buy).length,mixA:mix(A),mixB:mix(B),jrnA:jrnList().filter(e=>e.at<B[0].at).length,jrnB:jrnList().filter(e=>e.at>=B[0].at).length}}
+    change={from:A[0].at,mid:B[0].at,to:B[B.length-1].at,sizeA:avg(A),sizeB:avg(B),sellsA:A.filter(t=>!t.buy).length,sellsB:B.filter(t=>!t.buy).length,mixA:mix(A),mixB:mix(B)}}
   return {types,sectors,groups,risk,horizon,trade,react,goals,change,total:m.total,at:new Date().toISOString()}}
 // the compact copy for every question to צ׳יקו
 function dnaBrief(){try{const d=dnaOf(); if(!d)return null; const o={};
@@ -18568,7 +18462,6 @@ function dnaBrief(){try{const d=dnaOf(); if(!d)return null; const o={};
   if(d.horizon.soldN)o.hold_time=`מה שנמכר הוחזק בממוצע ${Math.round(d.horizon.soldAfterDays)} ימים (${d.horizon.soldN})`; if(d.horizon.years)o.stated_horizon_years=d.horizon.years;
   if(d.react.months)o.in_falling_months=d.react.downMonths.length?`${d.react.downMonths.length} חודשים של ירידה של 3% ומעלה: ${d.react.buysInDown} קניות, ${d.react.sellsInDown} מכירות בהם ובחודש שאחריהם`:'לא היה חודש של ירידה של 3% ומעלה';
   if(d.goals.drift)o.vs_targets=`הסטייה הגדולה מהיעדים: ${d.goals.drift.label} ${spct(d.goals.drift.d)}`; if(d.goals.plan)o.deposits_vs_plan=d.goals.depKnown?`תוכנית ${ils(d.goals.plan)} בחודש; הופקדו ${ils(d.goals.dep6)} בחצי שנה`:`תוכנית ${ils(d.goals.plan)} בחודש; אין רישום הפקדות בדוחות (לא ידוע, לא אפס)`;
-  if(d.trade.journalN)o.journal=`${d.trade.journalN} רשומות, ${d.goals.journalOut.right} התממשו / ${d.goals.journalOut.wrong} לא / ${d.goals.journalOut.open} פתוחות`;
   o.rule='עובדות מהנתונים; אין לתת תוויות אישיות או פסיכולוגיות; להסביר דרך מה שהמשתמש עושה בפועל'; return o}catch(e){return null}}
 function dnaH(){
   const d=dnaOf(); if(!d)return '<p class="note" style="margin:0">כשיהיה תיק עם מחירים, הטביעה תחושב כאן.</p>';
@@ -18581,19 +18474,16 @@ function dnaH(){
     (()=>{const hi=(R.beta!=null&&R.beta>=1.3)||(R.top1&&R.top1.w>=20)||R.highPe>=30||R.loss>=10, lo=(R.beta!=null&&R.beta<=0.9)&&(!R.top1||R.top1.w<12)&&R.cash>=5; const act=hi?'גבוה':lo?'סולידי':'בינוני'; return `לפי המספרים התיק מתנהג כמו תיק ${act} (${hi?[R.beta>=1.3?'בטא '+R.beta.toFixed(1):'',R.top1&&R.top1.w>=20?'ריכוז של '+p0(R.top1.w)+' בנייר אחד':'',R.highPe>=30?p0(R.highPe)+' במכפילים גבוהים':'',R.loss>=10?p0(R.loss)+' בחברות מפסידות':''].filter(Boolean).join(', '):lo?'בטא נמוכה, בלי ריכוז, עם מזומן':'לא קיצוני לאף כיוון'}); הצהרת <b>${RISKL[R.stated]}</b>${act!==RISKL[R.stated]?' — פער בין ההצהרה להתנהלות, שווה לבדוק איזה מהם נכון':' — ההצהרה וההתנהלות מתאימות'}.`})());
   const c4=card('אופק ההשקעה',[...(H.years?[`הצהרת: <b>${H.years}</b> שנים ליעד`]:[]),...(H.soldN?[`מה שנמכר (לפי הדוחות) הוחזק בממוצע <b>${Math.round(H.soldAfterDays)}</b> ימים (${H.soldN} מכירות)`]:[]),...(H.heldN?[`מה שמוחזק היום נקנה לפני <b>${Math.round(H.heldDays)}</b> ימים בממוצע (${H.heldN} ניירות עם תאריך קנייה בדוחות)`]:[]),...(Object.keys(H.thesis).length?[`אופק בתזות: ${Object.entries(H.thesis).map(([k,n])=>`${TH_HOR[k]||k} ${n}`).join(' · ')}`]:[])],
     H.soldN&&H.years?`${H.soldAfterDays<180?'מכירות אחרי פחות מחצי שנה בממוצע, מול יעד של '+H.years+' שנים':H.soldAfterDays<365?'מכירות אחרי פחות משנה בממוצע, מול יעד של '+H.years+' שנים':'ההחזקה עד המכירה תואמת אופק ארוך'}.`:null,!H.soldN&&!H.heldN?'אין עדיין מכירות או תאריכי קנייה בדוחות שנקראו.':null);
-  const c5=card('דפוסי קנייה ומכירה',X.n?[`<b>${X.n}</b> עסקאות מ-${dmy(X.first)} עד ${dmy(X.last)}: <b>${X.buys}</b> קניות, <b>${X.sells}</b> מכירות${X.perMonth!=null?`, בערך <b>${X.perMonth.toFixed(1)}</b> בחודש`:''}`,`קניות: הוספה לנייר שכבר מוחזק <b>${X.adds}</b>, פתיחת נייר חדש <b>${X.news}</b>`,...(X.medPct!=null?[`עסקה טיפוסית (חציון) <b>${ils(X.medIls)}</b>, כ-<b>${pct(X.medPct,1)}</b> מהתיק של היום`]:[]),`ביומן: <b>${X.journalN}</b> רשומות, <b>${X.withWhy}</b> עם סיבה כתובה`]:[],
+  const c5=card('דפוסי קנייה ומכירה',X.n?[`<b>${X.n}</b> עסקאות מ-${dmy(X.first)} עד ${dmy(X.last)}: <b>${X.buys}</b> קניות, <b>${X.sells}</b> מכירות${X.perMonth!=null?`, בערך <b>${X.perMonth.toFixed(1)}</b> בחודש`:''}`,`קניות: הוספה לנייר שכבר מוחזק <b>${X.adds}</b>, פתיחת נייר חדש <b>${X.news}</b>`,...(X.medPct!=null?[`עסקה טיפוסית (חציון) <b>${ils(X.medIls)}</b>, כ-<b>${pct(X.medPct,1)}</b> מהתיק של היום`]:[])]:[],
     X.n>=3?`${X.sells===0?'רק קניות, בלי מכירות':X.buys>=X.sells*3?'הרבה יותר קניות ממכירות':X.sells>X.buys?'יותר מכירות מקניות':'קניות ומכירות במספר דומה'}${X.n>=4?(X.adds>X.news?'; רוב הקניות מגדילות ניירות קיימים':'; רוב הקניות פותחות ניירות חדשים'):''}${X.medPct!=null?(X.medPct>=10?'; עסקאות גדולות ביחס לתיק':X.medPct<=2?'; עסקאות קטנות ביחס לתיק':''):''}.`:null,X.n<3?'פחות משלוש עסקאות בדוחות שנקראו; הדפוס יתבהר עם הזמן.':null);
-  const c6=card('תגובה לירידות',C.months>=3?(C.downMonths.length?[`${C.downMonths.length} חודשים שבהם התיק ירד 3% ומעלה: ${C.downMonths.slice(0,4).map(r=>`${r.ym.slice(5)}/${r.ym.slice(2,4)} ${spct(r.chg)}`).join(', ')}`,`בחודשים האלה ובחודש שאחריהם: <b>${C.buysInDown}</b> קניות, <b>${C.sellsInDown}</b> מכירות, <b>${C.notesInDown}</b> רשומות ביומן`]:[`ב-${C.months} החודשים שבדוחות לא היה חודש של ירידה של 3% ומעלה`]):[],
-    C.downMonths.length?`${C.sellsInDown===0&&C.buysInDown>0?'בירידות קנית ולא מכרת':C.sellsInDown>C.buysInDown?'בירידות היו יותר מכירות מקניות':C.buysInDown===0&&C.sellsInDown===0?'בירידות לא נעשו עסקאות':'בירידות היו גם קניות וגם מכירות'}${C.notesInDown?'; כתבת ביומן בזמן הירידות':''}.`:null,C.months<3?'צריך לפחות שלושה חודשים בדוחות כדי לראות ירידות.':null);
-  const c7=card('התאמה בין ההחלטות למטרות',[...(G.purpose?[`המטרה בפרופיל: <b>${esc(G.purpose)}</b>`]:[]),...(G.drift?[`הסטייה הגדולה מהיעדים שקבעת: <b>${esc(G.drift.label)} ${spct(G.drift.d)}</b>`]:['לא קבעת יעדים לקבוצות (הגדרות ← הקצאה מול יעד)']),...(G.plan?[G.depKnown?`תוכנית ההפקדה: <b>${ils(G.plan)}</b> בחודש; הופקדו בחצי השנה האחרונה (לפי הדוחות) <b>${ils(G.dep6)}</b>, כ-<b>${pct(G.plan?G.dep6/(G.plan*6)*100:0,0)}</b> מהתוכנית`:`תוכנית ההפקדה: <b>${ils(G.plan)}</b> בחודש; אין רישום הפקדות בדוחות (לא ידוע, לא אפס)`]:[]),`תזה כתובה על <b>${G.thHeld}</b> מתוך ${G.n} הניירות`,...(G.journalOut.right+G.journalOut.wrong+G.journalOut.mixed?[`ביומן: ${G.journalOut.right} ציפיות התממשו, ${G.journalOut.wrong} לא, ${G.journalOut.mixed} חלקית`]:[])],
+  const c6=card('תגובה לירידות',C.months>=3?(C.downMonths.length?[`${C.downMonths.length} חודשים שבהם התיק ירד 3% ומעלה: ${C.downMonths.slice(0,4).map(r=>`${r.ym.slice(5)}/${r.ym.slice(2,4)} ${spct(r.chg)}`).join(', ')}`,`בחודשים האלה ובחודש שאחריהם: <b>${C.buysInDown}</b> קניות, <b>${C.sellsInDown}</b> מכירות`]:[`ב-${C.months} החודשים שבדוחות לא היה חודש של ירידה של 3% ומעלה`]):[],
+    C.downMonths.length?`${C.sellsInDown===0&&C.buysInDown>0?'בירידות קנית ולא מכרת':C.sellsInDown>C.buysInDown?'בירידות היו יותר מכירות מקניות':C.buysInDown===0&&C.sellsInDown===0?'בירידות לא נעשו עסקאות':'בירידות היו גם קניות וגם מכירות'}.`:null,C.months<3?'צריך לפחות שלושה חודשים בדוחות כדי לראות ירידות.':null);
+  const c7=card('התאמה בין ההחלטות למטרות',[...(G.purpose?[`המטרה בפרופיל: <b>${esc(G.purpose)}</b>`]:[]),...(G.drift?[`הסטייה הגדולה מהיעדים שקבעת: <b>${esc(G.drift.label)} ${spct(G.drift.d)}</b>`]:['לא קבעת יעדים לקבוצות (הגדרות ← הקצאה מול יעד)']),...(G.plan?[G.depKnown?`תוכנית ההפקדה: <b>${ils(G.plan)}</b> בחודש; הופקדו בחצי השנה האחרונה (לפי הדוחות) <b>${ils(G.dep6)}</b>, כ-<b>${pct(G.plan?G.dep6/(G.plan*6)*100:0,0)}</b> מהתוכנית`:`תוכנית ההפקדה: <b>${ils(G.plan)}</b> בחודש; אין רישום הפקדות בדוחות (לא ידוע, לא אפס)`]:[]),`תזה כתובה על <b>${G.thHeld}</b> מתוך ${G.n} הניירות`],
     (G.drift||G.plan)?`${G.drift?(Math.abs(G.drift.d)<=5?'התיק קרוב ליעדים':'התיק רחוק מהיעד ב'+esc(G.drift.label)):''}${G.plan&&G.depKnown?(G.drift?'; ':'')+(G.dep6>=G.plan*6*0.9?'ההפקדות עומדות בתוכנית':G.dep6>=G.plan*3?'ההפקדות מתחת לתוכנית':'ההפקדות רחוקות מהתוכנית'):''}${G.thHeld===0?'; אין תזה כתובה על אף נייר':G.thHeld<G.n/2?'; לרוב הניירות אין תזה כתובה':''}.`:null);
-  const c8=card('שינויים לאורך זמן',Z?[`המחצית הראשונה (${dmy(Z.from)}–${dmy(Z.mid)}) מול השנייה (עד ${dmy(Z.to)})`,`עסקה ממוצעת: <b>${ils(Z.sizeA)}</b> ← <b>${ils(Z.sizeB)}</b>`,`מכירות: <b>${Z.sellsA}</b> ← <b>${Z.sellsB}</b>`,`לאן הלכו הקניות: ${Z.mixA.map(([k,v])=>`${esc(k)} ${p0(v)}`).join(', ')||'—'} ← ${Z.mixB.map(([k,v])=>`${esc(k)} ${p0(v)}`).join(', ')||'—'}`,`רשומות ביומן: <b>${Z.jrnA}</b> ← <b>${Z.jrnB}</b>`]:[],
-    Z?`${Z.sizeB>Z.sizeA*1.3?'העסקאות גדלו':Z.sizeB<Z.sizeA*0.7?'העסקאות קטנו':'גודל העסקאות דומה'}${Z.mixA[0]&&Z.mixB[0]&&Z.mixA[0][0]!==Z.mixB[0][0]?'; הקניות עברו מ'+esc(Z.mixA[0][0])+' ל'+esc(Z.mixB[0][0]):''}${Z.jrnB>Z.jrnA?'; כותב ביומן יותר':''}.`:null,Z?null:'צריך לפחות שש עסקאות בדוחות כדי להשוות תקופות.');
-  return `<div class="dna-g">${c1}${c2}${c3}${c4}${c5}${c6}${c7}${c8}</div><div class="acts" style="justify-content:flex-start"><button type="button" class="btn sm" data-chiko="dna">שאל את צ׳יקו על הטביעה שלי</button></div><p class="note" style="margin:6px 0 0">מהתיק, הדוחות, היומן והתזות. מתעדכן לבד.</p>`}
-function renderDna(){const b=$('dnaBox'); if(!b||document.body.dataset.page!=='journal')return; try{setH(b,dnaH())}catch(e){console.error(e)}}
-// the security's screen: its last entries, and a way to a new one
-function secJournal(it){if(!it||!it.sym||it.t==='I')return ''; const L=jrnBySym(it.sym); if(!L.length&&!canWrite)return '';
-  return `<section class="sec-jrn${L.length?'':' sj-none'}"><h3>מהיומן שלי${L.length?` (${L.length})`:''}</h3>${L.length?`<ul class="jrn-l sm">${L.slice(0,3).map(e=>`<li><span class="nm">${dmy(e.at)}</span> <span class="nx-tag jrn-t">${JRN_K[e.t]||e.t}</span> ${esc(imCut(e.why||e.expect||'',120))}${e.out&&e.out.v?` <span class="nx-tag o-${esc(e.out.v)}">${JRN_OUT[e.out.v]}</span>`:''}</li>`).join('')}</ul>`:'<p class="nm">עוד אין רשומות על הנייר הזה.</p>'}<div class="acts" style="justify-content:flex-start">${canWrite?`<button type="button" class="btn sm" data-jrnnew="${esc(it.sym)}">לתעד ביומן</button>`:''}${L.length?`<button type="button" class="btn sm" data-jrnsym="${esc(it.sym)}">כל הרשומות</button>`:''}</div></section>`}
+  const c8=card('שינויים לאורך זמן',Z?[`המחצית הראשונה (${dmy(Z.from)}–${dmy(Z.mid)}) מול השנייה (עד ${dmy(Z.to)})`,`עסקה ממוצעת: <b>${ils(Z.sizeA)}</b> ← <b>${ils(Z.sizeB)}</b>`,`מכירות: <b>${Z.sellsA}</b> ← <b>${Z.sellsB}</b>`,`לאן הלכו הקניות: ${Z.mixA.map(([k,v])=>`${esc(k)} ${p0(v)}`).join(', ')||'—'} ← ${Z.mixB.map(([k,v])=>`${esc(k)} ${p0(v)}`).join(', ')||'—'}`]:[],
+    Z?`${Z.sizeB>Z.sizeA*1.3?'העסקאות גדלו':Z.sizeB<Z.sizeA*0.7?'העסקאות קטנו':'גודל העסקאות דומה'}${Z.mixA[0]&&Z.mixB[0]&&Z.mixA[0][0]!==Z.mixB[0][0]?'; הקניות עברו מ'+esc(Z.mixA[0][0])+' ל'+esc(Z.mixB[0][0]):''}.`:null,Z?null:'צריך לפחות שש עסקאות בדוחות כדי להשוות תקופות.');
+  return `<div class="dna-g">${c1}${c2}${c3}${c4}${c5}${c6}${c7}${c8}</div><div class="acts" style="justify-content:flex-start"><button type="button" class="btn sm" data-chiko="dna">שאל את צ׳יקו על הטביעה שלי</button></div><p class="note" style="margin:6px 0 0">מהתיק, הדוחות והתזות. מתעדכן לבד.</p>`}
+function renderDna(){const b=$('dnaBox'); if(!b||document.body.dataset.page!=='history')return; try{setH(b,dnaH())}catch(e){console.error(e)}}
 function secMine(it,on){
   let m=null; try{m=P&&Q?mAllNow():null}catch(e){}
   const p=m&&m.pos.find(x=>x.sym===it.sym), R=S.rules||{}, head='<div class="row" style="margin-top:4px"><h3>מה זה אומר על התיק שלי</h3></div>';
@@ -18655,10 +18545,10 @@ function cmpPerf(k,rng){const c=CLOSES[k]; if(!c||!c.d||!c.c||c.d.length<3)retur
   const need=Math.max(15,Math.round((now-Math.max(from,first))/864e5*252/365*0.6));
   return {chg:(pts[pts.length-1]/pts[0]-1)*100,dd:dd*100,vol:pts.length>=need?sd:null,volFew:pts.length<need,n:pts.length,short,since:short?c.d[0]:null}}
 // the figures of one security, every one with where it comes from
-function cmpFigs(k){const it=itemOf(k)||{sym:k,name:k}, figs=fitFigs()[k]||{}, rs=RSX[k]||(!k.startsWith('TLV:')&&RS&&RS.companies&&RS.companies[it.sym])||null, c={...figs,...(rs||{})}, pr=priceOf(k), perf=cmpPerf(k,CMP.rng), m=mAllNow(), pos=m?m.pos.find(p=>p.sym===it.sym):null, th=(jrn().thesis||{})[it.sym]||null, jn=jrnBySym(it.sym).length;
+function cmpFigs(k){const it=itemOf(k)||{sym:k,name:k}, figs=fitFigs()[k]||{}, rs=RSX[k]||(!k.startsWith('TLV:')&&RS&&RS.companies&&RS.companies[it.sym])||null, c={...figs,...(rs||{})}, pr=priceOf(k), perf=cmpPerf(k,CMP.rng), m=mAllNow(), pos=m?m.pos.find(p=>p.sym===it.sym):null, th=(jrn().thesis||{})[it.sym]||null;
   const up=c.target&&pr&&pr.px>0&&pr.ccy==='USD'?(c.target/pr.px-1)*100:null, rep=rs&&rs.rep&&rs.rep.q?rs.rep:null;
   return {k,it,name:it.name||k,sec:it.sec||'',cap:it.cap||null,capCcy:it.t==='T'?'₪':'$',px:pr?pr.px:null,ccy:pr?pr.ccy:null,perf,chg52:c.chg52??null,pe:c.pe??null,fpe:c.fpe??null,revg:c.revg??null,epsg:c.epsg??null,gm:c.gm??null,om:c.om??null,pm:c.pm??null,roe:c.roe??null,de:c.de??null,cr:c.cr??null,fcfm:c.fcfm??null,dy:c.dy??null,beta:c.beta??null,rating:c.rating||null,analysts:c.analysts||null,target:c.target||null,up,votes:rs&&rs.votes||null,next:c.next||null,rep,
-    w:pos?pos.w:0,th:!!(th&&th.why),thMinus:th&&th.minus||'',jn,src:rs&&rs.source||(RS&&RS.source)||'',at:rs&&rs.updatedAt||(FIT&&FIT.updatedAt)||null,isFund:it.t==='E'||it.t==='F'||it.t==='I'||isF(k)||ilIsNum(k),...cmpFund(k,it)}}
+    w:pos?pos.w:0,th:!!(th&&th.why),thMinus:th&&th.minus||'',src:rs&&rs.source||(RS&&RS.source)||'',at:rs&&rs.updatedAt||(FIT&&FIT.updatedAt)||null,isFund:it.t==='E'||it.t==='F'||it.t==='I'||isF(k)||ilIsNum(k),...cmpFund(k,it)}}
 // 21.12 (the audit, F07: "השוואת הקרנות הישראליות חסרה"): an Israeli fund had only its price here, and every company row
 // said "אין נתון". What the exchange's list of funds says about it (GET /api/ilx, as on the fund's own page): its kind,
 // its classification, its exposure to shares and to foreign currency, and the assets it tracks. Its fees are not in any
@@ -18737,7 +18627,7 @@ function cmpH(){
     if(f.perf&&f.perf.dd<=-20)risks.push(`נפלה ${pct(Math.abs(f.perf.dd),0)} מהשיא בתוך התקופה`); if(f.beta!=null&&f.beta>=1.5)risks.push(`זזה פי ${f.beta.toFixed(1)} מהשוק (בטא)`); if(f.de!=null&&f.de>=2)risks.push(`חוב של פי ${f.de.toFixed(1)} מההון`);
     if(f.pm!=null&&f.pm<0)risks.push('מפסידה (רווח נקי שלילי)'); if(f.next&&daysTo(f.next)>=0&&daysTo(f.next)<=14)risks.push(`דוח בעוד ${daysTo(f.next)} ימים`); if(f.w>=15)risks.push(`כבר ${pct(f.w,0)} מהתיק שלך`); if(f.thMinus)risks.push(`מה שכתבת שיחליש את התזה: ${imCut(f.thMinus,80)}`);
     const miss=rows.filter(r=>{const v=r[2](f); return v==null||(typeof v==='number'&&!isFinite(v))}).map(r=>r[1]);
-    return `<div class="cmp-sw"><h4>${logoHtml(f.k,'sm')}<bdi>${esc(f.name)}</bdi>${f.th?' <span class="nx-tag">יש תזה</span>':''}${f.jn?` <span class="nx-tag">${f.jn} ביומן</span>`:''}</h4>
+    return `<div class="cmp-sw"><h4>${logoHtml(f.k,'sm')}<bdi>${esc(f.name)}</bdi>${f.th?' <span class="nx-tag">יש תזה</span>':''}</h4>
       <p class="sw-g"><b>חזק ב:</b> ${st.length?esc(st.join(', ')):'לא ראשון באף שורה'}</p><p class="sw-b"><b>חלש ב:</b> ${wk.length?esc(wk.join(', ')):'לא אחרון באף שורה'}</p>${risks.length?`<p class="sw-w"><b>לשים לב:</b> ${esc(risks.join(' · '))}</p>`:''}${miss.length?`<p class="nm">אין נתון: ${esc(miss.slice(0,6).join(', '))}${miss.length>6?'…':''}</p>`:''}</div>`}).join('');
   const srcs=[...new Set(F.map(f=>f.src).filter(Boolean))], ats=F.map(f=>f.at).filter(Boolean).sort();
   return `${pick}<section class="panel cmp-c" aria-labelledby="hCmpS"><div class="cmp-hd"><h3 id="hCmpS">במה כל אחד בולט</h3><span>רק מול הניירות שכאן</span></div><div class="cmp-sws">${sw}</div></section>
@@ -18802,7 +18692,7 @@ function renderSec0(){SECHOV=-1;
     <div class="chips rng" role="group" aria-label="טווח הגרף">${RNG.map(r=>`<button type="button" class="chip" data-rng="${r[0]}" aria-pressed="${SECRNG===r[0]}" aria-label="${r[2]===r[1]?r[1]:r[2]+', '+r[1]}"><span class="rg-lng">${r[1]}</span><span class="rg-sht" aria-hidden="true">${r[2]}</span></button>`).join('')}</div><p class="note" id="secChartNote"></p>`;
   const hAsk=`<div class="secask"><button type="button" class="btn" data-ana="sec" data-sym="${esc(k)}"><span class="av chiko" aria-hidden="true"></span><span>צ׳יקו, הסבר לי את הנייר הזה</span></button><span class="sub">מה זה, מה המספרים אומרים ומה המקום שלו בתיק שלך. לא המלצה.</span></div>`, hNote=`<p class="note">נתון שוק = מהבורסה. נתון פיננסי = מהדוחות של החברה. דעת אנליסטים = מקור חיצוני. ניתוח = חישוב של הדף. הכלל שלך = מה שהגדרת בהגדרות. הדף לא נותן המלצות קנייה או מכירה.</p>`;
   const [pxA,pxB]=secPriceParts(it,pr,on,fx);
-  const hAb=tryH(()=>secAbout(it,k,rs)), hPos=it.t==='I'?'':tryH(()=>secPosStrip(it,k,rs)), hAn=tryH(()=>secAnalysts(it,k,rs,pr)), hRp=it.t!=='E'&&!ilm&&!wsFar(k)?repBlock(rs&&rs.twinOf||k,rs):'', hNw=nxSecBlock(k), hMine=it.t==='I'?'':secMine(it,on), hJrn=tryH(()=>secJournal(it));
+  const hAb=tryH(()=>secAbout(it,k,rs)), hPos=it.t==='I'?'':tryH(()=>secPosStrip(it,k,rs)), hAn=tryH(()=>secAnalysts(it,k,rs,pr)), hRp=it.t!=='E'&&!ilm&&!wsFar(k)?repBlock(rs&&rs.twinOf||k,rs):'', hNw=nxSecBlock(k), hMine=it.t==='I'?'':secMine(it,on);
   const rpFull=hRp.includes('rq-card'), tabs=['ov'].concat([['co',hAb],['rp',rpFull],['an',hAn],['nw',hNw]].filter(x=>x[1]).map(x=>x[0])), bar=tabs.length>1, cur=TM&&bar&&tabs.includes(SECTAB)?SECTAB:'ov';
   // what is new in a tab (a dot on it, until the tab is opened): a report of the last two weeks, a news item of today
   const rp0=rs&&rs.rep, nw0=hNw?tryH(()=>nxSecNewest(k)):null, pa=((S&&S.pxAlerts)||{})[k]||{}, paHas=+pa.above>0||+pa.below>0;
@@ -18820,8 +18710,8 @@ function renderSec0(){SECHOV=-1;
     const rows=(hold?'':row('co','מה החברה עושה',esc((rs&&rs.about&&rs.about.line)||'')))+row('rp','הדוח האחרון'+(rp0&&rp0.at&&!rp0.atEst&&dAgo(rp0.at)?' · '+dAgo(rp0.at):''),pick(hRp,'rq-hd'))+row('nw','מה קרה לאחרונה',pick(hNw,'nq-hd'))+row('an','מה האנליסטים חושבים',sAn);
     // 17.11 (the owner): the currency, the compare and the trade buttons above the price and the chart, where they were
     const pxAr=pxA.replace(/<\/div>$/,()=>pgArr(-1,'data-std="-1" hidden',' st-ar st-p')+pgArr(1,'data-std="1" hidden',' st-ar st-n')+'</div>');
-    body=W('ov',hTools+hTrade)+pxAr+hPx+W('ov',hChart+(more?'':pxB))+W('co',hAb)+W('ov',(hold||'')+(rows?`<div class="stsum" role="group" aria-label="בקצרה, ולכל לשונית">${rows}</div>`:''))+W('an',hAn)+W('rp',hRp)+W('nw',hNw)+W('ov',(rpFull?'':hRp)+(hold?'':hPos+hMine)+hJrn+hAsk+(more||moreH)+hNote)}
-  else body=W('ov',hTools+hTrade)+pxA+hPx+W('ov',hChart+pxB)+W('co',hAb)+W('ov',hPos)+W('an',hAn)+W(rpFull?'rp':'ov',hRp)+W('nw',hNw)+W('ov',hMine+hJrn+hAsk+moreH+hNote);
+    body=W('ov',hTools+hTrade)+pxAr+hPx+W('ov',hChart+(more?'':pxB))+W('co',hAb)+W('ov',(hold||'')+(rows?`<div class="stsum" role="group" aria-label="בקצרה, ולכל לשונית">${rows}</div>`:''))+W('an',hAn)+W('rp',hRp)+W('nw',hNw)+W('ov',(rpFull?'':hRp)+(hold?'':hPos+hMine)+hAsk+(more||moreH)+hNote)}
+  else body=W('ov',hTools+hTrade)+pxA+hPx+W('ov',hChart+pxB)+W('co',hAb)+W('ov',hPos)+W('an',hAn)+W(rpFull?'rp':'ov',hRp)+W('nw',hNw)+W('ov',hMine+hAsk+moreH+hNote);
   pg.classList.toggle('st-on',TM&&bar); pg.dataset.stcur=cur;
   pg.innerHTML=`${stBar}<div class="top">${logoHtml(k,'l')}<div class="t"><h2><bdi>${esc(it.name||it.sym)}</bdi></h2><p class="sub" dir="rtl">${[it.he?`<bdi>${esc(it.he)}</bdi>`:'',`<bdi style="font-family:var(--mono);color:var(--ink2)" dir="ltr">${esc(it.sym)}</bdi>`,it.t==='S'&&it.sec?`<bdi>${esc(SEC_HE[it.sec]||it.sec)}</bdi>`:'',it.tl?esc(it.tl):it.t==='S'&&it.sec?'מניה זרה':esc(TYPEL[it.t]||''),it.ex?`<bdi>${esc(EXL[it.ex]||it.ex)}</bdi>`:''].filter(Boolean).map(x=>`<span class="si">${x}</span>`).join(' ')}</p></div>
     <button type="button" class="secmark secbell${paHas?' on':''}" id="secBell" aria-expanded="${SECPX}" aria-controls="pxAl" aria-label="${paHas?'התראת מחיר: פעילה':'התראת מחיר'}" title="התראת מחיר"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button>
@@ -19415,18 +19305,18 @@ function srchDb(){
 }
 window.__srch={find:q=>findSyms(q),load:loadSymDb,open:openSec};
 
-const TABS=['overview','alerts','mix','search','fit','plan','forecast','pots','history','reports','ratings','watch','news','risk','state','settings','mine','calendar','journal','compare','community'];
+const TABS=['overview','alerts','mix','search','fit','plan','forecast','pots','history','reports','ratings','watch','news','risk','state','settings','mine','calendar','goal','compare','community'];
 // 2.12 (the owner: "5 יעדים, חדשות בסרגל"): five places, every screen in one of them
-const NAVG={overview:['overview','state'],alerts:['alerts'],mine:['mine','mix','risk','history'],reports:['reports'],journal:['journal'],plan:['plan','forecast','pots'],news:['news'],community:['community'],search:['search','watch','ratings','compare','calendar'],settings:['settings']};
+const NAVG={overview:['overview','state'],alerts:['alerts'],mine:['mine','mix','risk','history'],reports:['reports'],forecast:['forecast'],plan:['plan','goal','pots'],news:['news'],community:['community'],search:['search','watch','ratings','compare','calendar'],settings:['settings']};
 const NAVROW={mine:()=>['mine','risk','history']};   // 22.12 (the owner: "תאחד את המסכים לשלושה"): פיזור is a part of "פיזור וסיכון" (its pane stays; rgRowH), דוחות and יומן are lines of the menu
-const SUBL={overview:'סקירה',mine:'אחזקות',mix:'פיזור',calendar:'לוח מסחר',journal:'יומן ההשקעות',compare:'השוואה',news:'חדשות',plan:'מה לעשות בהפקדה הבאה',forecast:'יעד ותרחישים',pots:'חסכונות לפי מטרה',risk:'פיזור וסיכון',state:'מה קורה בתיק',search:'מחקר שוק',fit:'מניות במעקב',ratings:'דירוג',watch:'מניות במעקב',history:'מבט לאחור',reports:'דוחות'};
-const HEADL={alerts:'התראות',community:'קהילה',mix:'פיזור',news:'חדשות',search:'מחקר שוק',watch:'מניות במעקב',plan:'תוכנית ויעד',history:'מבט לאחור',settings:'הגדרות'};
+const SUBL={overview:'סקירה',mine:'אחזקות',mix:'פיזור',calendar:'לוח מסחר',goal:'יעד ודיבידנדים',compare:'השוואה',news:'חדשות',plan:'מה לעשות בהפקדה הבאה',forecast:'מחשבונים',pots:'חסכונות לפי מטרה',risk:'פיזור וסיכון',state:'מה קורה בתיק',search:'מחקר שוק',fit:'מניות במעקב',ratings:'דירוג',watch:'מניות במעקב',history:'מבט לאחור',reports:'דוחות'};
+const HEADL={alerts:'התראות',community:'קהילה',mix:'פיזור',news:'חדשות',search:'מחקר שוק',watch:'מניות במעקב',plan:'תוכנית ויעד',forecast:'מחשבונים',history:'מבט לאחור',settings:'הגדרות'};
 const navGroup=t=>{for(const g in NAVG)if(NAVG[g].includes(t))return g;return t};
 // 18.12 (the owner: "דוחות ולוח מסחר ... תכניס לתוך תוכן העניינים"): two parts with a line of their own in the menu
 const NAVSOLO=['reports','calendar'];
 function navBoot(){for(const g in NAVG){const hb=$('tab_'+g);if(hb&&HEADL[g]){const sp=hb.querySelector('span');if(sp)sp.textContent=HEADL[g]}
   for(const t of NAVG[g].slice(1)){const b=$('tab_'+t);if(b)b.hidden=!NAVSOLO.includes(t)}}
-  try{const box=$('tab_overview').parentElement;for(const g of ['tab_overview','tab_mine','tab_community','tab_search','navG1','tab_news','tab_alerts','tab_calendar','navG2','tab_plan','tab_reports','tab_journal','tab_div','navG3','tab_chiko','tab_settings','tab_help']){const hb=$(g);if(hb)box.appendChild(hb)}   /* 22.12 (Ori's menu command): three named groups; 23.12 (the owner: "לסדר את התפריט בהתאם לדברים שהכי נצרכים"): the groups and their rows by how often each is opened */}catch(e){}}
+  try{const box=$('tab_overview').parentElement;for(const g of ['tab_overview','tab_mine','tab_community','tab_search','navG1','tab_news','tab_alerts','tab_calendar','navG2','tab_plan','tab_reports','tab_forecast','tab_div','navG3','tab_chiko','tab_settings','tab_help']){const hb=$(g);if(hb)box.appendChild(hb)}   /* 22.12 (Ori's menu command): three named groups; 23.12 (the owner: "לסדר את התפריט בהתאם לדברים שהכי נצרכים"): the groups and their rows by how often each is opened */}catch(e){}}
 // the arrow to the next screen (d 1, on the left) or to the one before (-1), with the home's marks (#ovSwN, #ovSwP); at: its attributes, cls: more classes
 function pgArr(d,at,cls=''){return `<button type="button" class="ovsw-a ovsw-${d>0?'n':'p'}${cls}" ${at}><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${d>0?'M15 6l-6 6 6 6':'M9 6l6 6-6 6'}"/></svg></span></button>`}
 // 20.12: the drawings over research's five names (.pane.reshd, on the phone), and the tab that slides from the screen left to the one opened
@@ -19461,16 +19351,16 @@ function subTabs(t){const g=navGroup(t),list=(NAVROW[g]?NAVROW[g](t):NAVG[g])||[
 // it; its foot (.pgrows) holds the group's screens (a segmented row) and the screen's parts (tabs). Before, the value, the
 // screens and the parts were three boxes over the first card. The foot is an element of its own so it still stays at the
 // top while scrolling (9.11); the two read as one card. The holdings' card takes the value line into its own heading
-const PGH={search:['מחקר שוק','חיפוש, קטגוריות, מה זז היום, דירוג והשוואה','hSearch'],plan:['תוכנית ויעד','מה לעשות בהפקדה הבאה, לאן התיק מגיע, והחסכונות לפי מטרה','hPlan'],
+const PGH={search:['מחקר שוק','חיפוש, קטגוריות, מה זז היום, דירוג והשוואה','hSearch'],plan:['תוכנית ויעד','מה לעשות בהפקדה הבאה, היעד והדיבידנדים, והחסכונות לפי מטרה','hPlan'],forecast:['מחשבונים','לאן התיק מגיע, ומה אם: תרחישים, סימולציות, דיבידנדים ומט״ח','hDivCalc'],
   risk:['פיזור וסיכון','איך התיק מחולק, והאם הוא עומד בכללים שלך','hCtl'],history:['מבט לאחור','איך התיק התקדם לאורך זמן, וכמה עלו העמלות והמס','hHist'],state:['מה קורה בתיק','מה זז בתיק היום, השבוע והחודש, ולמה','hState'],
   settings:['הגדרות','הפרופיל, הפרטיות, החדשות, החשבונות והכללים','hSet'],mix:['פיזור','איך התיק מחולק: קבוצות, יעדים, חשיפות ורווח לפי נייר','hMix']};
-PGH.mix=PGH.risk; PGH.reports=PGH.journal=PGH.watch=PGH.calendar=null;   // as before: מניות במעקב and לוח מסחר have heads of their own
+PGH.mix=PGH.risk; PGH.reports=PGH.watch=PGH.calendar=null;   // as before: מניות במעקב and לוח מסחר have heads of their own
 const PGI={hPlan:'M9 6h11M9 12h11M9 18h11M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2',hCtl:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 8v5M12 16v.5',hHist:'M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 8v4l3 2',hMix:'M12 3a9 9 0 1 0 9 9h-9zM12 3v9h9'};
 // 16.12: a screen whose head pageHead builds gets a drawing when it has one here (the band: .tc-band); a tab without a name of its
 // own (דירוג under מחקר שוק, יעד ותרחישים under תוכנית ויעד) has its group's
 const BANDA={state:'<svg class="band-art" viewBox="0 0 360 100" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false"><path d="M336 62h8M340 58v8" stroke="var(--mint)" stroke-width="2.5" stroke-linecap="round"/><circle cx="250" cy="52" r="2" fill="var(--v2)"/><path d="M20 82h30l8-18 10 34 10-26 6 10h30l6-8 6 8h40" fill="none" stroke="var(--mint)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M198 56l12 14h-7v26h-10V70h-7Z" fill="var(--mint)"/><path d="M232 98l12-14h-7V60h-10v24h-7Z" fill="var(--loss)"/><path d="M270 56h46a8 8 0 0 1 8 8v20a8 8 0 0 1 -8 8h-28l-10 6v-6h-8a8 8 0 0 1 -8-8V64a8 8 0 0 1 8-8Z" fill="var(--v1)"/><path d="M288 69a5 5 0 1 1 6.5 4.8c-1.2.4-1.5 1.2-1.5 2.4v1M293 82v.4" fill="none" stroke="var(--on-accent)" stroke-width="2.6" stroke-linecap="round"/></svg>',mix:'<svg class="band-art" viewBox="0 0 360 100" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false"><path d="M172 44h8M176 40v8" stroke="var(--mint)" stroke-width="2.5" stroke-linecap="round"/><circle cx="206" cy="30" r="2" fill="var(--mint)"/><g stroke="var(--surface)" stroke-width="2.5"><rect x="20" y="52" width="42" height="46" rx="6" fill="var(--v1)"/><rect x="62" y="52" width="30" height="24" rx="6" fill="var(--mint)"/><rect x="62" y="76" width="15" height="22" rx="5" fill="var(--v2)"/><rect x="77" y="76" width="15" height="22" rx="5" fill="var(--warn-c)"/></g><circle cx="138" cy="76" r="17" fill="none" stroke="var(--v1)" stroke-width="10" stroke-dasharray="42.7 106.8" stroke-dashoffset="0.0" transform="rotate(-90 138 76)"/><circle cx="138" cy="76" r="17" fill="none" stroke="var(--mint)" stroke-width="10" stroke-dasharray="26.7 106.8" stroke-dashoffset="-42.7" transform="rotate(-90 138 76)"/><circle cx="138" cy="76" r="17" fill="none" stroke="var(--v2)" stroke-width="10" stroke-dasharray="21.4 106.8" stroke-dashoffset="-69.4" transform="rotate(-90 138 76)"/><circle cx="138" cy="76" r="17" fill="none" stroke="var(--warn-c)" stroke-width="10" stroke-dasharray="16.0 106.8" stroke-dashoffset="-90.8" transform="translate(-1.8 -3.6) rotate(-90 138 76)"/><rect x="186" y="56" width="114" height="8" rx="4" fill="var(--surface)"/><rect x="216" y="56" width="84" height="8" rx="4" fill="var(--v2)"/><path d="M234 53v14" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><rect x="186" y="72" width="114" height="8" rx="4" fill="var(--surface)"/><rect x="250" y="72" width="50" height="8" rx="4" fill="var(--mint)"/><path d="M238 69v14" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><rect x="186" y="88" width="114" height="8" rx="4" fill="var(--surface)"/><rect x="270" y="88" width="30" height="8" rx="4" fill="var(--warn-c)"/><path d="M260 85v14" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/></svg>',risk:'<svg class="band-art" viewBox="0 0 360 100" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false"><path d="M312 78h8M316 74v8" stroke="var(--mint)" stroke-width="2.5" stroke-linecap="round"/><circle cx="330" cy="56" r="2" fill="var(--v2)"/><path d="M26 92A30 30 0 0 1 41 66.02" fill="none" stroke="var(--mint)" stroke-width="9"/><path d="M41 66.02A30 30 0 0 1 71 66.02" fill="none" stroke="var(--warn-c)" stroke-width="9"/><path d="M71 66.02A30 30 0 0 1 86 92" fill="none" stroke="var(--loss)" stroke-width="9"/><path d="M56 92L47.8 69.5" stroke="var(--v1)" stroke-width="3.5" stroke-linecap="round"/><circle cx="56" cy="92" r="5" fill="var(--v1)"/><rect x="108" y="56" width="50" height="42" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><rect x="122" y="51" width="22" height="9" rx="3" fill="var(--v1)"/><path d="M144 69l3 3 5-6M144 80l3 3 5-6" fill="none" stroke="var(--mint)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="116" y="67" width="24" height="4" rx="2" fill="var(--line)"/><rect x="120" y="78" width="20" height="4" rx="2" fill="var(--line)"/><circle cx="148" cy="91" r="4.5" fill="var(--warn-c)"/><path d="M148 88.5v2.5M148 93v.3" stroke="var(--surface)" stroke-width="1.8" stroke-linecap="round"/><rect x="116" y="89" width="22" height="4" rx="2" fill="var(--v2)"/><rect x="186" y="80" width="14" height="18" rx="3" fill="var(--v2)"/><rect x="208" y="72" width="14" height="26" rx="3" fill="var(--v2)"/><rect x="230" y="58" width="14" height="40" rx="3" fill="var(--warn-c)"/><rect x="252" y="76" width="14" height="22" rx="3" fill="var(--v2)"/><rect x="274" y="84" width="14" height="14" rx="3" fill="var(--v2)"/><path d="M180 66H298" stroke="var(--v1)" stroke-width="2" stroke-dasharray="6 5"/></svg>',history:'<svg class="band-art" viewBox="0 0 360 100" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false"><path d="M116 40h8M120 36v8" stroke="var(--mint)" stroke-width="2.5" stroke-linecap="round"/><circle cx="90" cy="26" r="2" fill="var(--mint)"/><circle cx="48" cy="76" r="19" fill="var(--surface)" stroke="var(--v1)" stroke-width="4"/><path d="M48 64v12l8 5" fill="none" stroke="var(--v1)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M35 53.5A26 26 0 0 0 25.5 89M19.2 86L25.5 89L26.1 82" fill="none" stroke="var(--mint)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 92H262" stroke="var(--v2)" stroke-width="2.5" stroke-linecap="round"/><polyline points="100,84 136,78 172,80 208,66 244,58" fill="none" stroke="var(--mint)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="100" cy="92" r="3" fill="var(--v2)"/><circle cx="100" cy="84" r="4" fill="var(--v1)" stroke="var(--surface)" stroke-width="2"/><circle cx="136" cy="92" r="3" fill="var(--v2)"/><circle cx="136" cy="78" r="4" fill="var(--v1)" stroke="var(--surface)" stroke-width="2"/><circle cx="172" cy="92" r="3" fill="var(--v2)"/><circle cx="172" cy="80" r="4" fill="var(--v1)" stroke="var(--surface)" stroke-width="2"/><circle cx="208" cy="92" r="3" fill="var(--v2)"/><circle cx="208" cy="66" r="4" fill="var(--v1)" stroke="var(--surface)" stroke-width="2"/><circle cx="244" cy="92" r="3" fill="var(--v2)"/><circle cx="244" cy="58" r="4" fill="var(--v1)" stroke="var(--surface)" stroke-width="2"/><rect x="278" y="54" width="44" height="44" rx="5" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><circle cx="322" cy="63" r="3" fill="var(--v1)"/><circle cx="322" cy="76" r="3" fill="var(--v1)"/><circle cx="322" cy="89" r="3" fill="var(--v1)"/><rect x="286" y="64" width="26" height="4" rx="2" fill="var(--v2)"/><rect x="290" y="73" width="22" height="4" rx="2" fill="var(--line)"/><rect x="294" y="82" width="18" height="4" rx="2" fill="var(--line)"/><path d="M332 94L346 64" stroke="var(--v1)" stroke-width="5" stroke-linecap="round"/><path d="M332 94l-1.5 4" stroke="var(--warn-c)" stroke-width="3" stroke-linecap="round"/></svg>',plan:'<svg class="band-art" viewBox="0 0 360 100" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false"><path d="M326 62h8M330 58v8" stroke="var(--mint)" stroke-width="2.5" stroke-linecap="round"/><circle cx="150" cy="56" r="2" fill="var(--v2)"/><rect x="20" y="56" width="58" height="42" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><path d="M20 62a6 6 0 0 1 6-6h46a6 6 0 0 1 6 6v6H20Z" fill="var(--v1)"/><rect x="31" y="51" width="4" height="9" rx="2" fill="var(--v2)"/><rect x="63" y="51" width="4" height="9" rx="2" fill="var(--v2)"/><circle cx="69" cy="78" r="3.6" fill="var(--mint)"/><circle cx="69" cy="90" r="3.6" fill="var(--mint)"/><circle cx="56" cy="78" r="3.6" fill="var(--mint)"/><circle cx="56" cy="90" r="3.6" fill="var(--mint)"/><circle cx="43" cy="78" r="3.6" fill="var(--mint)"/><circle cx="43" cy="90" r="3.2" fill="none" stroke="var(--v1)" stroke-width="2"/><circle cx="30" cy="78" r="3.6" fill="var(--mint)"/><circle cx="30" cy="90" r="3.6" fill="var(--line)"/><path d="M100 66h36v24a8 8 0 0 1 -8 8h-20a8 8 0 0 1 -8-8Z" fill="var(--surface)" stroke="var(--v1)" stroke-width="2.5"/><path d="M97 66h42" stroke="var(--v1)" stroke-width="3" stroke-linecap="round"/><ellipse cx="118" cy="90" rx="12" ry="4.5" fill="var(--warn-c)"/><ellipse cx="118" cy="83" rx="12" ry="4.5" fill="var(--warn-c)" stroke="var(--surface)" stroke-width="1.2"/><circle cx="118" cy="55" r="7" fill="var(--warn-c)"/><circle cx="118" cy="55" r="3.3" fill="none" stroke="var(--surface)" stroke-width="1.5"/><path d="M140 86Q162 86 180 70M173.1 71.4L180 70L177.8 76.6" fill="none" stroke="var(--v2)" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round" stroke-linejoin="round"/><rect x="190" y="86" width="16" height="12" rx="3" fill="var(--v2)"/><rect x="212" y="80" width="16" height="18" rx="3" fill="var(--v2)"/><rect x="234" y="74" width="16" height="24" rx="3" fill="var(--v2)"/><rect x="256" y="68" width="16" height="30" rx="3" fill="var(--v2)"/><rect x="278" y="62" width="16" height="36" rx="3" fill="var(--v1)"/><path d="M286 62V46" stroke="var(--v1)" stroke-width="2.5" stroke-linecap="round"/><path d="M287 47h15l-4 5 4 5h-15Z" fill="var(--mint)"/></svg>',settings:'<svg class="band-art" viewBox="0 0 360 100" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false"><path d="M136 36h8M140 32v8" stroke="var(--mint)" stroke-width="2.5" stroke-linecap="round"/><circle cx="112" cy="22" r="2" fill="var(--mint)"/><circle cx="44" cy="74" r="17" fill="none" stroke="var(--v1)" stroke-width="7" stroke-dasharray="5.34 5.34"/><circle cx="44" cy="74" r="15" fill="var(--v1)"/><circle cx="44" cy="74" r="5.5" fill="var(--surface)"/><circle cx="73" cy="86" r="9.5" fill="none" stroke="var(--mint)" stroke-width="6" stroke-dasharray="3.73 3.73"/><circle cx="73" cy="86" r="8.5" fill="var(--mint)"/><circle cx="73" cy="86" r="3.2" fill="var(--surface)"/><rect x="96" y="50" width="100" height="48" rx="8" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><rect x="104" y="57.5" width="20" height="9" rx="4.5" fill="var(--mint)"/><circle cx="119.5" cy="62" r="3.2" fill="var(--surface)"/><rect x="142" y="60" width="46" height="4" rx="2" fill="var(--v2)"/><rect x="104" y="69.5" width="20" height="9" rx="4.5" fill="var(--line)"/><circle cx="108.5" cy="74" r="3.2" fill="var(--surface)"/><rect x="154" y="72" width="34" height="4" rx="2" fill="var(--v2)"/><rect x="104" y="81.5" width="20" height="9" rx="4.5" fill="var(--mint)"/><circle cx="119.5" cy="86" r="3.2" fill="var(--surface)"/><rect x="148" y="84" width="40" height="4" rx="2" fill="var(--v2)"/><rect x="214" y="60" width="78" height="4" rx="2" fill="var(--surface)"/><rect x="242" y="60" width="50" height="4" rx="2" fill="var(--v2)"/><circle cx="242" cy="62" r="6" fill="var(--v1)" stroke="var(--surface)" stroke-width="2"/><rect x="214" y="74" width="78" height="4" rx="2" fill="var(--surface)"/><rect x="268" y="74" width="24" height="4" rx="2" fill="var(--v2)"/><circle cx="268" cy="76" r="6" fill="var(--v1)" stroke="var(--surface)" stroke-width="2"/><rect x="214" y="88" width="78" height="4" rx="2" fill="var(--surface)"/><rect x="230" y="88" width="62" height="4" rx="2" fill="var(--v2)"/><circle cx="230" cy="90" r="6" fill="var(--v1)" stroke="var(--surface)" stroke-width="2"/><path d="M327 54l17 6v14c0 12-8 20-17 24-9-4-17-12-17-24V60Z" fill="var(--v1)"/><path d="M319 76l6 6 10-11" fill="none" stroke="var(--on-accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',search:'<svg class="band-art" viewBox="0 0 360 100" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false"><path d="M58 40h8M62 36v8" stroke="var(--mint)" stroke-width="2.5" stroke-linecap="round"/><circle cx="36" cy="24" r="2" fill="var(--v2)"/><path d="M22 83V98" stroke="var(--line)" stroke-width="1.5"/><rect x="17" y="87" width="10" height="8" rx="2.5" fill="var(--mint)"/><path d="M47 76.5V96.5" stroke="var(--line)" stroke-width="1.5"/><rect x="42" y="80.5" width="10" height="13" rx="2.5" fill="var(--v2)"/><path d="M72 79V95" stroke="var(--line)" stroke-width="1.5"/><rect x="67" y="83" width="10" height="9" rx="2.5" fill="var(--mint)"/><path d="M172 71V89" stroke="var(--line)" stroke-width="1.5"/><rect x="167" y="75" width="10" height="11" rx="2.5" fill="var(--mint)"/><path d="M197 64.5V87.5" stroke="var(--line)" stroke-width="1.5"/><rect x="192" y="68.5" width="10" height="16" rx="2.5" fill="var(--v2)"/><path d="M222 67V86" stroke="var(--line)" stroke-width="1.5"/><rect x="217" y="71" width="10" height="12" rx="2.5" fill="var(--mint)"/><path d="M247 69.5V84.5" stroke="var(--line)" stroke-width="1.5"/><rect x="242" y="73.5" width="10" height="8" rx="2.5" fill="var(--mint)"/><circle cx="120" cy="64" r="26" fill="var(--surface)" stroke="var(--v1)" stroke-width="5"/><path d="M108 48v34M120 42v38M132 54v24" stroke="var(--line)" stroke-width="2"/><rect x="103" y="54" width="10" height="20" rx="2.5" fill="var(--mint)"/><rect x="115" y="47" width="10" height="26" rx="2.5" fill="var(--mint)"/><rect x="127" y="58" width="10" height="14" rx="2.5" fill="var(--v2)"/><path d="M139 83l16 14" stroke="var(--v1)" stroke-width="8" stroke-linecap="round"/><rect x="276" y="58" width="46" height="40" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><rect x="290" y="54" width="18" height="8" rx="3" fill="var(--v1)"/><rect x="284" y="80" width="6" height="12" rx="1.5" fill="var(--v2)"/><rect x="294" y="70" width="6" height="22" rx="1.5" fill="var(--v1)"/><rect x="304" y="75" width="6" height="17" rx="1.5" fill="var(--mint)"/><rect x="314" y="84" width="4" height="8" rx="1.5" fill="var(--line)"/></svg>'};
-BANDA.mix=BANDA.risk;   // 22.12: one screen, one head
-const KLINE_P=['risk','state','plan','forecast','pots'];   // the screens whose base is the portfolio's value (the holdings: in their card)
+BANDA.mix=BANDA.risk; BANDA.forecast=BANDA.plan;   // 22.12: one screen, one head
+const KLINE_P=['risk','state','plan','forecast','goal','pots'];   // the screens whose base is the portfolio's value (the holdings: in their card)
 function pageHead(t){const pane=document.querySelector(`[data-pane="${t}"]`); if(!pane||t==='overview')return;
   // 7.12 (the owner: "כן, תעביר"): התיק שלי, מניות במעקב and לוח מסחר have heads of their own, in their first card, under the
   // tabs; the head moves over the tabs, where every other screen has its name (once foldBoot gave it its icon: .sec-h)
@@ -19502,8 +19392,8 @@ const PARTS={
   // 5.11: the profile (6 screens with the usage tables and the privacy text) and the news and alerts (5 screens, 107
   // controls) each in two
   settings:{me:['פרופיל',['hMe']],priv:['פרטיות',['hUse','hData']],news:['חדשות',['hNwSet']],notif:['התראות',['hNotifGo']],money:['חשבונות וכללים',['hAccts','hAlloc','hRules','hTaxSet']],sys:['המערכת',['hSys']]},
-  forecast:{goal:['היעד שלי',['hGoal','hFlows','hFwd']],scen:['תרחישים',['hScen','hWhatIf']],sim:['סימולציות',['hStress','hSim','hTm']],div:['דיבידנדים',['hDivGot','hDiv','hDivAhead']],calc:['מחשבונים',['hDivCalc','hFxCalc']]},
-  history:{perf:['ביצועים',['hQuick','hSince','hTrend','hBench','histMore','hDD','hMon','hTl','hDec']],cost:['עמלות ומס',['hYc','hFees','hTax']],acct:['לפי חשבון',['backWrap']]}};
+  forecast:{fwd:['לאן התיק מגיע',['hFwd']],scen:['תרחישים',['hScen','hWhatIf']],sim:['סימולציות',['hStress','hSim','hTm']],calc:['דיבידנדים ומט״ח',['hDivCalc','hFxCalc']]},goal:{goal:['היעד שלי',['hGoal','hFlows']],div:['דיבידנדים',['hDivGot','hDiv','hDivAhead']]},   // 28.12 (the owner: "תוציא מתוכנית ויעד את המחשבונים"): forecast is the calculators' screen, a line of the menu; the goal and the dividends are the pane goal, in תוכנית ויעד
+  history:{perf:['ביצועים',['hQuick','hSince','hTrend','hBench','histMore','hDD','hMon','hTl','hDec','hDna']],cost:['עמלות ומס',['hYc','hFees','hTax']],acct:['לפי חשבון',['backWrap']]}};
 const PTV={}; try{Object.assign(PTV,JSON.parse(localStorage.getItem('tr_ptv')||'{}'))}catch(e){}
 // 5.11: a block that is not a section (the accounts' look back, drawn by the page) joins a part by data-ptid; before, it
 // stood outside every part and showed under each of them
@@ -19592,19 +19482,19 @@ function showTab(t,user){const y0=window.scrollY;
   if(user)setTimeout(()=>{try{const pn=document.querySelector('[data-pane="'+t+'"]'), gh=t==='overview'&&$('ovBanH'), h=gh&&gh.getClientRects().length?gh:pn&&[...pn.querySelectorAll('h1,h2')].find(x=>x.getClientRects().length); if(h&&!(document.activeElement&&pn&&pn.contains(document.activeElement))){if(!h.hasAttribute('tabindex'))h.setAttribute('tabindex','-1'); h.focus({preventScroll:true})}}catch(e){}},0);
   try{bbSync(t)}catch(e){}
   for(const s of document.querySelectorAll('[data-pane]'))s.hidden=s.dataset.pane!==t;
-  try{if(t!=='plan'&&t!=='forecast'&&t!=='history')scrShow(t)}catch(e){}   // 5.12: the parts that waited for this screen (those three draw themselves a few lines down)
+  try{if(t!=='plan'&&t!=='forecast'&&t!=='goal'&&t!=='history')scrShow(t)}catch(e){}   // 5.12: the parts that waited for this screen (those three draw themselves a few lines down)
   if(t!=='mine')try{addPgLeave()}catch(e){}   // 29.11: the add page, once saved, closes when the screen is left
   try{subTabs(t)}catch(e){} try{if(PARTS[t])ptSet(t,PTV[t])}catch(e){}
   try{stickH()}catch(e){}
   try{localStorage.setItem('tab',t)}catch(e){}
-  if(t==='plan'||t==='forecast'||t==='history'){try{render()}catch(e){} try{if(PARTS[t])ptSet(t,PTV[t])}catch(e){}}   // 5.11: a part filled by the render (the accounts' look back) is offered once it has content
+  if(t==='plan'||t==='forecast'||t==='goal'||t==='history'){try{render()}catch(e){} try{if(PARTS[t])ptSet(t,PTV[t])}catch(e){}}   // 5.11: a part filled by the render (the accounts' look back) is offered once it has content
   if(t==='state'){try{renderState()}catch(e){}}
   if(t==='calendar'){try{renderCal()}catch(e){}}
   if(t==='news'){try{const st=nxState(); if(NXPREV===null)NXPREV=st.lastSeen||''; renderNews(); clearTimeout(showTab.nxT); showTab.nxT=setTimeout(()=>{const st2=NEWSST=nxState(); st2.lastSeen=new Date().toISOString(); nxSave()},4000)}catch(e){}}
   if(t==='settings'){try{renderUse()}catch(e){} try{sysFill()}catch(e){} try{nwSetFill()}catch(e){}}
   if(t==='pots'){try{renderPots()}catch(e){}}
   if(t==='community'){try{cmuShow()}catch(e){console.error(e)}}
-  if(t==='journal'){try{renderJrn()}catch(e){console.error(e)} try{renderDna()}catch(e){console.error(e)}}
+  if(t==='history'){try{renderDna()}catch(e){console.error(e)}}
   if(t==='compare'){try{loadSymDb().then(()=>renderCmp()); renderCmp()}catch(e){console.error(e)}}
   if(t==='mine'&&window.__tcLib)setTimeout(()=>{libNeed('pdf');libNeed('xlsx')},1500);   // ready before a statement is picked
   if(t==='watch'){try{Promise.all([loadSymDb(),loadFit().then(()=>{FITTRIED=true}),loadAllQ()]).then(()=>{try{renderCands(mAllNow())}catch(e){}})}catch(e){}}
@@ -22090,7 +21980,6 @@ let ANA_FOCUS=null;
 const STORY_Q=['מה הרקע לאירוע הזה, במילים פשוטות?','מה בטוח כאן ומה רק הערכה?','איך זה עשוי לגעת בתיק שלי?','מה כדאי לעקוב אחריו בהמשך?'];
 const DNA_Q=['מה המספרים מראים על איך אני משקיע בפועל?','איפה יש פער בין מה שהצהרתי למה שאני עושה?','מה השתנה אצלי לאורך זמן?','מה הייתי רוצה לבדוק על עצמי בחצי השנה הקרובה?'];
 const CMP_Q=['במה כל אחד מהם חזק יותר מהאחרים, לפי המספרים?','מה ההבדל בסיכון ביניהם?','איזה מספרים חסרים כדי להשוות באמת?','מה מהם כבר יש לי בתיק, ומה זה אומר על ההשוואה?'];
-const JRN_Q=['מה חוזר על עצמו בהחלטות שלי?','איזה סיבות הובילו להחלטות שהתממשו, ואיזה לא?','מה הציפיות הפתוחות שכדאי לי לבדוק עכשיו?','מה הייתי צריך לכתוב ולא כתבתי?'];
 const ANOM_Q=['מה יצא מהרגיל בתיק, ולמה?','לאיזו חריגה יש סיבה מאומתת ולאיזו אין?','מה כדאי לי לבדוק בעקבות זה?'];
 const TM_Q=['מה היה קורה לתיק של היום במשבר הזה, ומה המגבלות של החישוב?','איזה ניירות היו נופלים הכי הרבה, ולמה בכלל זה רלוונטי להיום?','כמה זמן לקח לחזור, ומה זה אומר על אופק ההשקעה שלי?'];
 const SIM_Q=['מה משתנה בתיק אחרי הפעולות האלה?','האם אחרי זה אני חורג מהכללים שלי?','מה קורה לפיזור ולריכוזיות?','מה אני צריך לבדוק לפני שאני עושה את זה?'];
@@ -22108,14 +21997,10 @@ function focusOf(spec){const [k,...r]=String(spec).split(':'), v=r.join(':'); le
     return {kind:'article',title:it.x.he,lead:it,data:{...artF(it,it.x),other_sources:e&&e.items.length>1?e.items.filter(q=>q.id!==it.id).slice(0,5).map(q=>({source:q.pub,title:q.title,published_at:q.at})):[],measured:moved(nwSymsOf(it),it.at||it.seen),
       portfolio:m&&m.pos&&m.pos.length?{has_portfolio:true,link_to_my_portfolio:(()=>{try{return newsRel(it,m).text||null}catch(e){return null}})()}:{has_portfolio:false}}}}
   if(k==='cmp'){const F=CMP.syms.map(cmpFigs); if(F.length<2)return null; const rows=CMP_ROWS.filter(r=>r[0]!=='w');
-    return {kind:'compare',title:'השוואה: '+F.map(f=>f.k).join(' / '),data:{period:(CMP_RNG.find(x=>x[0]===CMP.rng)||[])[1]||CMP.rng,securities:F.map(f=>{const o={symbol:f.k,name:f.name,sector:f.sec||null,in_my_portfolio:f.w?pct(f.w,1):null,my_thesis:f.th?'יש':null,journal_entries:f.jn||0}; for(const r of rows){const v=r[2](f); o[r[1]]=v==null?null:r[0]==='rep'?(v.eps!=null&&v.est!=null?`${v.eps} מול צפי ${v.est}`:null):typeof v==='number'?Math.round(v*100)/100:v} return o}),
+    return {kind:'compare',title:'השוואה: '+F.map(f=>f.k).join(' / '),data:{period:(CMP_RNG.find(x=>x[0]===CMP.rng)||[])[1]||CMP.rng,securities:F.map(f=>{const o={symbol:f.k,name:f.name,sector:f.sec||null,in_my_portfolio:f.w?pct(f.w,1):null,my_thesis:f.th?'יש':null}; for(const r of rows){const v=r[2](f); o[r[1]]=v==null?null:r[0]==='rep'?(v.eps!=null&&v.est!=null?`${v.eps} מול צפי ${v.est}`:null):typeof v==='number'?Math.round(v*100)/100:v} return o}),
       figures_read_as:Object.fromEntries(rows.map(r=>[r[1],r[6]+(r[4]==='hi'?' (גבוה = יותר)':r[4]==='lo'?' (נמוך = יותר)':'')])),missing_in_page:['מתחרים ונתח שוק','היסטוריה של מכפילים','הערכות שווי מעבר ליעד הממוצע'],rule:'להשוות את המספרים זה מול זה ולומר מה כל אחד מראה; "חזק/חלש" רק יחסית לניירות שכאן; לא לדרג ולא להמליץ; לומר מה חסר'}}}
   if(k==='dna'){const d=dnaOf(); if(!d)return null; const b=dnaBrief()||{};
-    return {kind:'dna',title:'טביעת האצבע שלי כמשקיע',data:{summary:b,types:d.types,sectors:d.sectors,groups:d.groups,risk:{...d.risk,top1:d.risk.top1?`${d.risk.top1.sym} ${pct(d.risk.top1.w,1)}`:null,stated:RISKL[d.risk.stated]},horizon:{...d.horizon,thesis:Object.fromEntries(Object.entries(d.horizon.thesis).map(([k,n])=>[TH_HOR[k]||k,n]))},trading:d.trade,in_falling_months:d.react,vs_goals:d.goals,over_time:d.change,rule:'עובדות ומספרים מהתיק, מהדוחות, מהיומן ומהתזות; לומר מה הם מראים על ההתנהלות בפועל; לא תוויות אישיות או פסיכולוגיות; לא לשפוט החלטה לפי תנועת מחיר; לא ייעוץ'}}}
-  if(k==='jrn'){const all=jrnList(), L=v?all.filter(e=>e.sym===v):all; if(!L.length)return null; const st=jrnStats(L);
-    const row=e=>{const s=jrnSince(e); return {date:e.at,kind:JRN_K[e.t]||e.t,symbol:e.sym||null,qty:e.qty||null,price:e.px||null,why:e.why||null,expected:e.expect||null,event:e.ev?e.ev.he:null,price_since:s?`${s.px} ← ${Math.round(s.now*100)/100} (${s.pct>=0?'+':''}${s.pct.toFixed(1)}%)`:null,outcome:e.out&&e.out.v?`${JRN_OUT[e.out.v]}${e.out.text?': '+e.out.text:''}`:null}};
-    return {kind:'journal',title:'היומן שלי'+(v?': '+v:''),data:{entries:L.slice(0,30).map(row),stats:{entries:st.n,by_kind:Object.fromEntries(Object.entries(st.by).map(([k,n])=>[JRN_K[k]||k,n])),outcomes:{right:st.out.right,wrong:st.out.wrong,mixed:st.out.mixed,open:st.out.open},with_reason:st.withWhy,with_expectation:st.withExp,with_event:st.withEv,avg_hold_days:st.holdDays!=null?Math.round(st.holdDays):null,most_written:st.top.map(([k,n])=>`${k} (${n})`),since:st.first},
-      thesis:v&&(jrn().thesis||{})[v]&&(jrn().thesis||{})[v].why?{why:(jrn().thesis||{})[v].why,expect:(jrn().thesis||{})[v].expect||null}:null,rule:'היומן הוא דברי המשתמש; לסכם דפוסים מהרשומות ומהתוצאות שסימן, בלי תוויות פסיכולוגיות, בלי לשפוט החלטה לפי תנועת מחיר, בלי ייעוץ'}}}
+    return {kind:'dna',title:'טביעת האצבע שלי כמשקיע',data:{summary:b,types:d.types,sectors:d.sectors,groups:d.groups,risk:{...d.risk,top1:d.risk.top1?`${d.risk.top1.sym} ${pct(d.risk.top1.w,1)}`:null,stated:RISKL[d.risk.stated]},horizon:{...d.horizon,thesis:Object.fromEntries(Object.entries(d.horizon.thesis).map(([k,n])=>[TH_HOR[k]||k,n]))},trading:d.trade,in_falling_months:d.react,vs_goals:d.goals,over_time:d.change,rule:'עובדות ומספרים מהתיק, מהדוחות ומהתזות; לומר מה הם מראים על ההתנהלות בפועל; לא תוויות אישיות או פסיכולוגיות; לא לשפוט החלטה לפי תנועת מחיר; לא ייעוץ'}}}
   if(k==='anom'){const m=mAllNow(); if(!m)return null; const L=anomaliesOf(m); const KH={px:'תנועת מחיר',volm:'מחזור מסחר',vol:'תנודתיות',fig:'נתוני אנליסטים / חברה',news:'אירוע חדשותי',expo:'חשיפה',corr:'קשר בין ניירות'};
     return {kind:'anom',title:'חריגות בתיק',data:{anomalies:L.slice(0,12).map(a=>({kind:KH[a.k],symbol:a.sym,what:a.what,against:a.vs,when:a.when,why_it_may_matter:a.why,verified_cause:a.cause?`${a.cause.text} (${a.cause.cert})`:'לא נמצאה בחדשות של הדף',confidence:a.conf==='high'?'גבוה':'בינוני',confidence_why:a.confWhy})),checked:'תנועת יום מול סטיית תקן של 60 יום; תנודתיות שבועיים מול 60 יום; שינויי אנליסטים ונתונים; אירועים קריטיים; שינוי חשיפה מול לפני חודש; קשר בין ניירות מול רב-שנתי',rule:'להסביר כל חריגה דרך "ביחס למה" שלה; לא להמציא סיבה לתנועה; תנודה רגילה אינה חריגה; לא ייעוץ'}}}
   if(k==='tm'){const ep=TM_EP.find(e=>e.id===TMS.ep), m=mAllNow(); if(!ep||!m)return null; const rows=m.pos.map(p=>{const r=TMD[p.sym]?tmRun(TMD[p.sym],ep):null; return {symbol:p.sym,weight_today:pct(p.w,1),...(r&&!r.missing?{fall_to_trough:spct(r.fall,1),months_to_trough:r.months,months_to_regain:r.recOpen?'לא חזר עד היום':r.rec,year_after_trough:r.after!=null?spct(r.after,1):null,volatility:r.vol!=null?pct(r.vol,0):null}:{note:r&&r.missing?'לא נסחרה אז':'אין נתונים'})}});
@@ -22176,11 +22061,9 @@ function focusAnswerH(q,f){const d=f.data||{}, li=L=>L.length?`<ul>${L.map(x=>`<
   if(/ענף/.test(t))return `<p>הענפים שהקריאה ציינה:</p>${li((d.sectors||d.sectors_exposure||[]).map(s=>`${esc(s.sector)}${s.through?' דרך '+esc(s.through):''}${s.why?': '+esc(s.why):''}${s.my_share_in_sector||s.share_of_portfolio?` (אצלך ${esc(s.my_share_in_sector||s.share_of_portfolio)})`:''}`))||'<p>לא צוין ענף.</p>'}`;
   if(/חשופ|החזק|אחזק/.test(t)){const L=(d.my_holdings_linked||(d.companies||[]).filter(c=>c.in_my_portfolio).map(c=>({sym:c.sym,weight:c.in_my_portfolio,link:c.link,why:c.why})));
     return L.length?li(L.map(h=>`${esc(h.sym)} (${esc(h.weight)}), ${esc(h.link)}${h.why?': '+esc(h.why):''}`))+'<p class="nm">חשיפה היא קשר שהקריאה ציינה, לא השפעה שנמדדה.</p>':'<p>אף אחת מההחזקות שלך לא מוזכרת בקשר הזה.</p>'}
-  if(f.kind==='dna'){const b=d.summary||{}; return `${li(Object.entries(b).filter(([k])=>k!=='rule').map(([k,v])=>`<b>${esc({holdings:'ניירות',sectors:'ענפים',risk_in_practice:'סיכון בפועל',trading:'עסקאות',hold_time:'זמן החזקה',stated_horizon_years:'אופק מוצהר (שנים)',in_falling_months:'בירידות',vs_targets:'מול היעדים',deposits_vs_plan:'הפקדות מול התוכנית',journal:'יומן'}[k]||k)}:</b> ${esc(String(v))}`))}<p class="nm">${esc(d.rule||'')}</p>`}
+  if(f.kind==='dna'){const b=d.summary||{}; return `${li(Object.entries(b).filter(([k])=>k!=='rule').map(([k,v])=>`<b>${esc({holdings:'ניירות',sectors:'ענפים',risk_in_practice:'סיכון בפועל',trading:'עסקאות',hold_time:'זמן החזקה',stated_horizon_years:'אופק מוצהר (שנים)',in_falling_months:'בירידות',vs_targets:'מול היעדים',deposits_vs_plan:'הפקדות מול התוכנית'}[k]||k)}:</b> ${esc(String(v))}`))}<p class="nm">${esc(d.rule||'')}</p>`}
   if(f.kind==='compare'){const S_=d.securities||[]; const keys=['מחיר בתקופה','מכפיל רווח','צמיחת הכנסות','רווח נקי','חוב להון','תשואת דיבידנד','בטא'];
     return `<p><b>${esc(d.period||'')}:</b></p>${li(S_.map(s=>`<b>${esc(s.symbol)}</b> ${keys.map(k=>s[k]!=null?`${k} ${typeof s[k]==='number'?(/מחיר|צמיחה|רווח נקי|תשואת/.test(k)?spct(s[k]):s[k]):esc(String(s[k]))}`:null).filter(Boolean).join(' · ')}`))}<p class="nm">${esc(d.rule||'')}</p>`}
-  if(f.kind==='journal'){const st=d.stats||{}, o=st.outcomes||{}, E=d.entries||[];
-    return `<p><b>${st.entries} רשומות</b>${st.since?' מ-'+dmy(st.since):''}: ${Object.entries(st.by_kind||{}).map(([k,n])=>`${esc(k)} ${n}`).join(', ')}.</p><p>תוצאות שסימנת: ${o.right||0} התממשו, ${o.wrong||0} לא, ${o.mixed||0} חלקית, ${o.open||0} פתוחות.${st.avg_hold_days!=null?` זמן החזקה ממוצע ביומן: ${st.avg_hold_days} ימים.`:''}</p>${li(E.slice(0,5).map(e=>`<span class="nm">${dmy(e.date)}</span> ${esc(e.kind)}${e.symbol?' <b>'+esc(e.symbol)+'</b>':''}${e.why?': '+esc(imCut(e.why,120)):''}${e.outcome?` <span class="nm">(${esc(imCut(e.outcome,60))})</span>`:''}`))}<p class="nm">${esc(d.rule||'')}</p>`}
   if(f.kind==='sim'){const b=d.before||{}, a=d.after||{}, L=[['שווי',b.value,a.value],['מזומן',b.cash,a.cash],['הנייר הגדול',b.biggest_holding,a.biggest_holding],['הקבוצה הגדולה',b.biggest_group,a.biggest_group],['פיזור (כמו N שווים)',b.as_many_equal_holdings_as,a.as_many_equal_holdings_as],['חלק בדולרים',b.usd_part,a.usd_part],['מדד בריאות',b.health_score,a.health_score]];
     return `<p><b>הפעולות:</b> ${esc((d.actions||[]).join('; ')||'שינוי יעדים בלבד')}.</p>${li(L.map(([l,x,y])=>`${l}: ${esc(String(x??'—'))} ← <b>${esc(String(y??'—'))}</b>`))}${(a.rule_findings||[]).length?`<p><b>הכללים שלך אחרי:</b></p>${li(a.rule_findings.map(esc))}`:'<p>אחרי הפעולות הכללים שלך לא מוצאים חריגה.</p>'}<p class="nm">${esc(d.rule||'')}</p>`}
   if(f.kind==='thesis'){const v=d.page_verdict||{}, R=d.reported_since||[];
@@ -22244,7 +22127,7 @@ document.addEventListener('submit',ev=>{const f=ev.target; if(!f||!f.matches||!f
   if(!/^[A-Z][A-Z.\-]{0,6}$/.test(v)){rtSay('סימול לא תקין');return} if(f.dataset.nwsadd==='news'){nwFollow('syms',v,true)} else{const pr=plPrefs(); if(!pr.syms.includes(v))plSetPr({syms:[...pr.syms,v].slice(0,40)}); rtSay(`במעקב להתראות: ${v}`)} i.value=''; nwSetFill()});
 // 30.10: a question about something open (an article, an event, an alert, a link on the map): answered from that item,
 // with the portfolio when there is one; without Claude, the page answers from the same facts
-const FOCUS_KIND_HE={article:'כתבה',event:'אירוע',alert:'התראה אישית',map:'קשר במפת ההשפעה',impact:'ההשפעה על התיק בתקופה',stock:'מניה מהתיק',story:'הסיפור מאחורי הכותרת',thesis:'בדיקת התזה שלי',sim:'תרחיש בסימולטור',tm:'מכונת זמן (משבר קודם)',anom:'חריגות בתיק',journal:'היומן שלי',compare:'השוואת ניירות',dna:'טביעת האצבע שלי כמשקיע'};
+const FOCUS_KIND_HE={article:'כתבה',event:'אירוע',alert:'התראה אישית',map:'קשר במפת ההשפעה',impact:'ההשפעה על התיק בתקופה',stock:'מניה מהתיק',story:'הסיפור מאחורי הכותרת',thesis:'בדיקת התזה שלי',sim:'תרחיש בסימולטור',tm:'מכונת זמן (משבר קודם)',anom:'חריגות בתיק',compare:'השוואת ניירות',dna:'טביעת האצבע שלי כמשקיע'};
 async function anaFocusRun(q,o){const f=ANA_FOCUS, qq=String(q||'').replace(/\s+/g,' ').trim().slice(0,300); if(!qq||!f)return;
   if(Q_ADVICE.test(qq))return anaRun('advice',null,{...o,said:qq,nofocus:true}); if(Q_FUTURE.test(qq))return anaRun('future',null,{...o,said:qq,nofocus:true});
   anaOpen(o.src); anaUser(qq,!o.fromInput); const id='c'+(++ANA_SEQ), ai=!!SAMPLE&&!SAMPLE_OFF, st={note:ai?'thinking':'noai'}; let ans=null;
@@ -23083,7 +22966,7 @@ const BG_ICONS={
   doc:'<path d="M54 26 h66 l34 34 v114 H54 z"/><path d="M120 26 v34 h34"/><path d="M76 98 h56 M76 122 h56 M76 146 h36"/>',
   gear:'<path d="M30 60 H170 M30 100 H170 M30 140 H170"/><circle cx="72" cy="60" r="12"/><circle cx="128" cy="100" r="12"/><circle cx="90" cy="140" r="12"/>'};
 const BG_PAGE={overview:'rise',state:'rise',history:'rise',forecast:'rise',mix:'pie',search:'find',watch:'find',fit:'find',compare:'find',ratings:'find',alerts:'bell',news:'globe',
-  plan:'target',pots:'coins',risk:'shield',calendar:'cal',mine:'case',reports:'doc',journal:'doc',settings:'gear'};
+  plan:'target',pots:'coins',risk:'shield',calendar:'cal',mine:'case',reports:'doc',goal:'target',settings:'gear'};
 const bgGet=()=>{const v=UXK('tr_bg'); return v==='page'||v==='none'?v:'soft'};
 function bgApply(){const r=document.documentElement, v=bgGet(); r.dataset.bg=v; let el=document.getElementById('pgBg');
   if(!el&&document.body){el=document.createElement('div'); el.id='pgBg'; el.setAttribute('aria-hidden','true'); document.body.prepend(el)}
@@ -24239,8 +24122,9 @@ const GO=[
   {id:'trade',l:'התיק שלי: ביצוע פעולות (לרשום קנייה או מכירה)',k:'ביצוע פעולות פעולה מכירה מכרתי קנייה קניתי רישום',tab:'mine',el:'sellBox'},
   {id:'plan',l:'תוכנית ההגדלה: ההפקדה הבאה',k:'תוכנית הפקדה חודשית קנייה הבא מעקב',tab:'plan'},
   {id:'once',l:'הפקדה חד פעמית',k:'חד פעמית בונוס הפקדה נוספת',tab:'plan',el:'hOnce'},
-  {id:'goal',l:'יעד ותרחישים',k:'יעד תחזית תרחיש עתיד כמה יהיה',tab:'forecast'},
-  {id:'div',l:'דיבידנדים',k:'דיבידנד דיבידנדים הכנסה',tab:'forecast',el:'hDivGot'},
+  {id:'goal',l:'היעד שלי',k:'יעד כמה יהיה',tab:'goal'},
+  {id:'calc',l:'מחשבונים: לאן התיק מגיע, ומה אם',k:'מחשבון מחשבונים תחזית תרחיש תרחישים עתיד מה אם סימולטור',tab:'forecast'},
+  {id:'div',l:'דיבידנדים',k:'דיבידנד דיבידנדים הכנסה',tab:'goal',el:'hDivGot'},
   {id:'divcalc',l:'מחשבון דיבידנדים',k:'מחשבון דיבידנד',tab:'forecast',el:'hDivCalc'},
   {id:'fx',l:'מחשבון מט״ח',k:'דולר שער מטח מט"ח מטבע',tab:'forecast',el:'hFxCalc'},
   {id:'pots',l:'חסכונות לפי מטרה: החסכונות שלי',k:'חיסכון חסכונות החסכונות שלי מטרה ילד משכנתא קרן מניה',tab:'pots'},
@@ -24252,7 +24136,6 @@ const GO=[
   {id:'bench',l:'האם אני עושה טוב? התיק מול המדדים',k:'מדד מדדים השוואה s&p תשואה שנתית ביצועים טוב',tab:'history',el:'hBench'},
   {id:'tax',l:'מס: אם הייתי מוכר היום',k:'מס רווחי הון קיזוז הפסדים מכירה',tab:'history',el:'hTax'},
   {id:'reps',l:'הדוחות שלי (שבועי, חודשי)',k:'דוח שבועי חודשי רבעוני pdf',tab:'reports'},
-  {id:'jrn',l:'יומן ההשקעות',k:'יומן תזה תזות החלטה החלטות למה קניתי תיעוד רשימות',tab:'journal'},
   {id:'cmu',l:'קהילה: פוסטים ותזות על ניירות',k:'קהילה רשת חברתית פוסט תזה דעות משקיעים עוקבים',tab:'community'},
   {id:'srch',l:'מחקר שוק: חיפוש וקטגוריות',k:'חיפוש מניה נייר סימול קרן קרנות מדד מדדים ישראלי תל אביב מחקר שוק סורק קטגוריות ענף עלו ירדו',tab:'search'},
   {id:'rate',l:'דירוג ודוחות של חברות',k:'דירוג ציון דוחות כספיים רבעון חברה',tab:'ratings'},
@@ -24334,6 +24217,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-28.7',at:'2026-12-28',k:'change',t:'מחשבונים במסך משלהם, ויומן ההשקעות ירד',d:'בתפריט, במקום ״יומן ההשקעות״, יש עכשיו ״מחשבונים״: לאן התיק מגיע, שלושה תרחישים, מה אם, מבחן לחץ, סימולטור, מכונת זמן, מחשבון דיבידנדים ומחשבון מט״ח. ב״תוכנית ויעד״ נשארו ההפקדה הבאה, היעד והדיבידנדים, והחסכונות; את סכום היעד קובעים בהנחות של ״לאן התיק מגיע״. יומן ההשקעות ירד מהאתר, ו״טביעת האצבע שלי כמשקיע״ עברה לסוף ״מבט לאחור״.',go:'calc'},
    {v:'2026-12-28.6',at:'2026-12-28',k:'fix',t:'סימולטור ומכונת הזמן: המזומן המלא, וחודשים אמיתיים',d:'בסימולטור ״מה אם״ המזומן ושווי התיק של היום זהים עכשיו למה שכתוב בדף הבית, כולל הפקדות שסומנו בתוכנית ההפקדה. במכונת הזמן, מניות ותיקות כמו מיקרוסופט כבר לא מסומנות ״לא נסחרה אז״, ו־S&P 500 חזר להופיע; הנתונים שלהן הגיעו נקודה לרבעון במקום נקודה לחודש.',go:'goal'},
   {v:'2026-12-28.5',at:'2026-12-28',k:'change',t:'הקהילה: האייקונים בראש המסך והתפריט של כרטיס התזה חזרו',d:'בקהילה בלבד חזר מה שהיה ב־27.12. שיח אישי הוא אייקון בראש המסך, וסגירת תזה ושקט נמצאים בתפריט שלידו. בכרטיס התזה, שיתוף, שמירה ומעקב נמצאים בתפריט שלו. מקום ריק בקהילה הוא שורה אחת שנפתחת בלחיצה. שאר המסכים לא השתנו.',go:'cmu'},
   {v:'2026-12-28.4',at:'2026-12-28',k:'change',t:'המסכים חזרו למבנה שהיה לפני 27.12',d:'השינוי ״פחות עומס במסכים״ מ־27.12 בוטל. דף הבית, התיק, היעד, החדשות, המחקר, התפריט וההגדרות חזרו למבנה שהיה לפניו. כל שאר העדכונים נשארו.'},
@@ -24493,7 +24377,7 @@ const NEWS=[
   {v:'2026-12-18.13',at:'2026-12-18',k:'change',t:'צ׳יקו והחדשות: משפט שנשמע כמו המלצה לא מגיע אליך',d:'השרת בודק כל תשובה של צ׳יקו וכל קריאה של ידיעה. משפט שאומר מה לעשות עם נייר (לקנות, למכור, להחזיק, להוסיף) או שחוזה את המחיר שלו מוסר לפני שהוא מוצג. האתר מסביר מספרים ולא ממליץ.',go:'chiko'},
   {v:'2026-12-18.12',at:'2026-12-18',k:'change',t:'לוח מסחר: לוח שנה במראה חדש',d:'הימים הם אריחים סגולים רכים, היום מלא בסגול, יום בלי מסחר צבוע בכתום ויום מקוצר מוקף בכתום. החצים של החודש עגולים, והימים הקרובים הם כרטיסים עם התאריך בתג לבן. ובמחשב חזר ללוח יום מסחר מקוצר (כמו 24.12) שלא הופיע בו.',go:'cal'},
   {v:'2026-12-18.11',at:'2026-12-18',k:'change',t:'רשימת ענף במחקר שוק: נקייה יותר',d:'כל מניה בשורה אחת: השם בעברית כשיש, ואם לא, השם הקצר (Alphabet במקום Alphabet Inc. Class C Capital Stock), והסימול מתחת. שם הענף לא חוזר בכל שורה. הסינון והמיון מקופלים בשורה אחת שאומרת מה נבחר, ונפתחים בלחיצה.',go:'srch'},
-  {v:'2026-12-18.10',at:'2026-12-18',k:'change',t:'התחזית אומרת מה היא מניחה',d:'בכרטיס "לאן התיק מגיע" כתוב עכשיו "לפני אינפלציה · זו הנחה, לא תחזית", והסכומים מעוגלים ומופיעים עם ≈. סכום של עוד 15 שנה לא ידוע עד השקל.',go:'goal'},
+  {v:'2026-12-18.10',at:'2026-12-18',k:'change',t:'התחזית אומרת מה היא מניחה',d:'בכרטיס "לאן התיק מגיע" כתוב עכשיו "לפני אינפלציה · זו הנחה, לא תחזית", והסכומים מעוגלים ומופיעים עם ≈. סכום של עוד 15 שנה לא ידוע עד השקל.',go:'calc'},
   {v:'2026-12-18.9',at:'2026-12-18',k:'change',t:'הענפים במחקר שוק: מלבנים כמו בראש המסכים',d:'כל ענף הוא מלבן סגול, אחד מתחת לשני, עם הציור שלו בצבעים שלו עד אמצע השם. "אין לך" מודגש. כשנכנסים לענף, אותו ציור מחכה בראש הרשימה שלו. בערב הם כחולים כהים.',go:'srch'},
   {v:'2026-12-18.8',at:'2026-12-18',k:'fix',t:'הגרף בטווח של חודש: קו ההפקדות נשאר, ו"חודש" הוא חודש',d:'בטווח של חודש ושל 3 חודשים קו ההפקדות נעלם, והשטח שמתחת לקו נצבע עד תחתית חתוכה של הציר, כך שעלייה קטנה נראתה גדולה. עכשיו ההפקדות מופיעות בכל טווח ואין צבע עד תחתית חתוכה, גם בגרף של נייר. "חודש" מתחיל באותו תאריך בחודש הקודם, וכשהנקודה הראשונה לא בתחילת הטווח, כתוב "מאז" והתאריך שלה.',go:'ov'},
   {v:'2026-12-18.7',at:'2026-12-18',k:'change',t:'שלושה שמות קבועים לרווח, ומה לא נכלל בו',d:'לרווח יש עכשיו שלושה שמות בלבד, וכל אחד אומר מול מה הוא נמדד: "רווח מול עלות", "מעבר להפקדות" ו"≈ נטו אחרי מס", עם התזכורת שהמס הוא הערכה. מתחת לרווח בדף הבית כתוב מה לא נכלל בו: ניירות בלי מחיר או בלי עלות. הסכומים לא השתנו.',go:'ov'},
@@ -24505,7 +24389,7 @@ const NEWS=[
   {v:'2026-12-18.1',at:'2026-12-18',k:'add',t:'ציור גם בלוח המסחר, במעקב ובמה קורה בתיק',d:'בראש "לוח מסחר" לוח חודשי, שעון של שעות המסחר ושבוע נרות עם יום בלי מסחר; בראש "מניות במעקב" משקפת, רשימה עם כוכבים ותג מחיר; בראש "מה קורה בתיק" קו דופק, חץ למעלה וחץ למטה ובועה של "למה".',go:'cal'},
   {v:'2026-12-16.31',at:'2026-12-16',k:'fix',t:'חשבון חדש: "החשבון שלי" גם בבחירת ניירות',d:'למי שעוד אין תיק, ברשימה "החשבון שבו הניירות" הופיעו לפעמים "אקסלנס" ו"בלינק". עכשיו מופיע "החשבון שלי".',go:'pick'},
   {v:'2026-12-16.30',at:'2026-12-16',k:'change',t:'מדד הבריאות: שאלה בלי דחיפה',d:'השאלה המוכנה לצ׳יקו ליד מדד הבריאות שואלת רק מה מוריד אותו, בלי "מה אפשר לעשות כדי להעלות אותו".',go:'health'},
-  {v:'2026-12-16.29',at:'2026-12-16',k:'fix',t:'החיבור פג באמצע: מה שכתבת לא נמחק',d:'אם החיבור פג בזמן שמירה, מופיע מסך הכניסה. אחרי שנכנסים שוב, הדף נשאר כמו שהיה והשמירה נשלחת. קודם הדף נטען מחדש, ומה שעוד לא נשמר נמחק. מסך הכניסה גם לא מתאפס באמצע ההקלדה.',go:'jrn'},
+  {v:'2026-12-16.29',at:'2026-12-16',k:'fix',t:'החיבור פג באמצע: מה שכתבת לא נמחק',d:'אם החיבור פג בזמן שמירה, מופיע מסך הכניסה. אחרי שנכנסים שוב, הדף נשאר כמו שהיה והשמירה נשלחת. קודם הדף נטען מחדש, ומה שעוד לא נשמר נמחק. מסך הכניסה גם לא מתאפס באמצע ההקלדה.'},
   {v:'2026-12-16.28',at:'2026-12-16',k:'change',t:'בסקירה: מספר רווח אחד',d:'במחשב ירד המספר "מאז" שליד "רווח מול עלות" (בטלפון הוא כבר לא הופיע). בגרף, נקודה שבוחרים מראה את השינוי מאז בלי ההפקדות, כמו השורה שמעל הגרף.',go:'ov'},
   {v:'2026-12-16.27',at:'2026-12-16',k:'add',t:'ציור גם בפיזור, בבקרה ובמבט לאחור',d:'עכשיו בכל הלשוניות של "התיק שלי": בראש "פיזור" עוגה ומלבנים של החלוקה, בראש "בקרה וסיכון" מד סיכון ורשימת כללים, ובראש "מבט לאחור" שעון, ציר זמן ויומן.',go:'mix'},
   {v:'2026-12-16.26',at:'2026-12-16',k:'change',t:'מסך הפתיחה: הכפתור למעלה',d:'למי שעוד אין תיק: "הוסף תיק עכשיו" נמצא עכשיו מעל ארבעת השלבים, כך שבטלפון רואים אותו בלי לגלול. לידו נוסף "להוסיף ידנית", שפותח את ההקלדה של הניירות.',go:'ov'},
@@ -24529,7 +24413,7 @@ const NEWS=[
   {v:'2026-12-16.8',at:'2026-12-16',k:'change',t:'ציור לכל ענף, וציור קטן במסכים ריקים',d:'במחקר שוק, לכל ענף יש עכשיו ציור משלו בצבעי האתר. ובמקום שעוד אין מה להציג, ציור קטן מחליף את התמונה של צ׳יקו.',go:'srch'},
   {v:'2026-12-16.7',at:'2026-12-16',k:'add',t:'ציורים במסכים ריקים',d:'כשאין עדיין תוכנית הגדלה, אין התראות או שהחיפוש לא מצא נייר, מופיע ציור קטן בצבעי האתר מעל ההסבר.',go:'srch'},
   {v:'2026-12-16.6',at:'2026-12-16',k:'change',t:'אחוז השינוי היומי מחושב מול כל התיק',d:'אחוז השינוי היומי של התיק מחושב עכשיו מול השווי של כל התיק אתמול, כולל המזומן בשקלים. קודם המזומן בשקלים לא נכלל, ולכן בתיק עם הרבה מזומן האחוז יצא גדול מהתזוזה האמיתית. הסכום בשקלים לא השתנה.',go:'ov'},
-  {v:'2026-12-16.5',at:'2026-12-16',k:'add',t:'ציור ביומן הריק',d:'כשעוד אין רשומות ביומן, מופיע מעל ההסבר ציור קטן של מחברת ועיפרון, בצבעי האתר, ביום ובלילה.',go:'jrn'},
+  {v:'2026-12-16.5',at:'2026-12-16',k:'add',t:'ציור ביומן הריק',d:'כשעוד אין רשומות ביומן, מופיע מעל ההסבר ציור קטן של מחברת ועיפרון, בצבעי האתר, ביום ובלילה.'},
   {v:'2026-12-16.4',at:'2026-12-16',k:'fix',t:'שני מכשירים פתוחים: בלי טעינה מחדש סתם',d:'מי שהאתר פתוח אצלו בטלפון ובמחשב קיבל מדי פעם הודעה שהנתונים השתנו במכשיר אחר, והדף נטען מחדש, גם כשרק עבר בין מסכים. עכשיו שינוי בהגדרות משני מכשירים מתמזג בשקט. בתיק, בתוכנית ובהיסטוריה ההגנה נשארת כמו שהייתה.',go:'ov'},
   {v:'2026-12-16.3',at:'2026-12-16',k:'fix',t:'היומן, טווח ארוך בדף נייר, ורענון בלי חיבור',d:'היומן נפתח גם כשהמחירים עוד לא נטענו. בדף נייר, טווח ארוך מהמחירים שיש (למשל 5 שנים לנייר עם שנה של מחירים) כתוב עכשיו "מאז" והתאריך הראשון. רענון בלי חיבור לאינטרנט אומר שאין חיבור, ולא מציג דף שגיאה. מי שמוחק חשבון: נמחקים גם רשימת הניירות שראה, השימוש בצ׳יקו והמכשירים שלו.',go:'mine'},
   {v:'2026-12-16.2',at:'2026-12-16',k:'fix',t:'קנייה גדולה מהמזומן, וקרן מנוטרלת מט״ח',d:'קנייה שנרשמת בדף ואין לה מספיק מזומן במטבע של הנייר לוקחת את היתר מהמטבע השני של החשבון, ולא מעלה את שווי התיק. אם חסר כסף גם שם, הדף אומר כמה לפני השמירה. קרן מנוטרלת מט״ח מוערכת לפי המדד בלבד, בלי שער הדולר.',go:'mine'},
@@ -24749,13 +24633,13 @@ const NEWS=[
   {v:'2026-11-24.2',at:'2026-11-24',k:'add',t:'מבט לאחור: הגרף יום אחרי יום, והעסקאות שלך ביומן ובציר הזמן',d:'בגרף "שווי התיק מול סך ההפקדות" אפשר לנוע יום אחרי יום: נגיעה או גרירה על הגרף, החצים במקלדת, או הכפתורים "אחורה" ו"קדימה" שמתחתיו. ביום שנבחר מופיעה נקודת ציון על כל קו, והמספרים שלו כתובים מתחת לגרף, יחד עם מה שעשית באותו יום: קנייה, מכירה, הפקדה או משיכה. יום שיש בו פעולה מסומן במעוין על הקו. כל הימים שהאתר שמר נמצאים עכשיו על הגרף. וגם: קנייה או מכירה שרשמת באתר מופיעה ב"ציר הזמן שלי" ומחכה ביומן לסיבה שלך.',go:'hist'},
   {v:'2026-11-24.1',at:'2026-11-24',k:'add',t:'התוכנית: מזומן נפרד לכל חשבון',d:'כל מסלול בתוכנית קונה מהמזומן של החשבון שלו: מסלול המניות מהחשבון שמחזיק את המניות, ומסלול המדדים מהחשבון שמחזיק את הקרנות. המזומן של החשבון השני כבר לא מזיז את התור. בראש התוכנית יש קופסה לכל חשבון ועוד אחת של כל המזומן יחד, ובהגדרות התוכנית קובעים מאיזה חשבון קונה כל מסלול. גם ב"התיק שלי" המזומן כתוב לכל חשבון בנפרד.',go:'plan'},
   {v:'2026-11-19.1',at:'2026-11-19',k:'change',t:'הגדרות: רשימה אחת, כמו בטלפון',d:'בטלפון: ההגדרות הן רשימה אחת מקובצת במקום חמש לשוניות ושבע שורות של כפתורים. הפרופיל בשורה אחת; ב"תצוגה ונגישות" כל שורה כותבת את הבחירה הנוכחית (למשל "גודל הטקסט: רגיל") ונפתחת כדי לשנות; ו"התיק", "התראות וחדשות" ו"פרטיות ונתונים" הם שורות שכל אחת פותחת את הנושא שלה בדף משלו, עם "כל ההגדרות" כדי לחזור.',go:'me'},
-  {v:'2026-11-17.36',at:'2026-11-17',k:'change',t:'יומן: קודם מה שמחכה לתיעוד',d:'בטלפון: היומן נפתח במה שעוד לא תועד, למשל קנייה מהדוח בלי סיבה, עם כפתור גדול "לתעד: למה קניתי?" שממלא את הטופס מהתנועה. הטופס עצמו (שמונה שדות) נפתח רק כשרוצים, מ"+ רשומה חדשה", ומעל הרשימה כתוב "הרשומות שלי".',go:'jrn'},
+  {v:'2026-11-17.36',at:'2026-11-17',k:'change',t:'יומן: קודם מה שמחכה לתיעוד',d:'בטלפון: היומן נפתח במה שעוד לא תועד, למשל קנייה מהדוח בלי סיבה, עם כפתור גדול "לתעד: למה קניתי?" שממלא את הטופס מהתנועה. הטופס עצמו (שמונה שדות) נפתח רק כשרוצים, מ"+ רשומה חדשה", ומעל הרשימה כתוב "הרשומות שלי".'},
   {v:'2026-11-17.35',at:'2026-11-17',k:'change',t:'דוחות: הדוח של עכשיו למעלה, ורשימה לפי סוג',d:'בטלפון: "דוחות" נפתח בדוח החודשי עד היום, עם "לצפייה" והורדה. מתחתיו בוחרים סוג (שבועי, חודשי, רבעוני, שנתי) ורואים רק אותו. לחיצה על שורה פותחת את הדוח, ולכל שורה אייקון הורדה אחד, בלי כפתור סגול בכל שורה. הדוחות השמורים מקופלים תחת "עוד בדף הזה".',go:'reps'},
   {v:'2026-11-17.34',at:'2026-11-17',k:'change',t:'מבט לאחור: האם הכסף שלי עובד?',d:'בטלפון: "מבט לאחור" נפתח בכרטיס שעונה על השאלה: כמה התיק שווה יותר (או פחות) ממה שהפקדת, ובכמה אחוזים. מתחת לגרף ארבעה אריחים, שניים בשורה (ההפקדות בכרטיס, הדולר בבית). קו ההפקדות בגרף מקווקו, כך שהוא נבדל גם בצורה ולא רק בצבע, וכשהמדדים עוד נטענים כתוב "נטען…" ליד כל מדד.',go:'hist'},
   {v:'2026-11-17.33',at:'2026-11-17',k:'change',t:'מה קורה בתיק: התשובה בשורה אחת, ומי הזיז בפסים',d:'בטלפון: "מה קורה בתיק" נפתח בכרטיס שאומר כמה התיק זז בתקופה ולמה, ולידו מה עשה השוק. מי הזיז את התיק מוצג בפסים לפי הגודל, עם הסכום והשינוי ליד כל פס, והקבוצות כאריחים. התוויות "נתון/חישוב/סימולציה" ירדו מהכותרות, והחלקים האחרים (חריגות, חשיפות, מה אם, מה שהגדרת, שאלות, במילים) הם שורות שנפתחות.',go:'state'},
   {v:'2026-11-17.32',at:'2026-11-17',k:'change',t:'בקרה וסיכון: הציון והחריגות קודם',d:'בטלפון: "בקרה וסיכון" נפתח בכרטיס עם מדד הבריאות כמספר (למשל 74 מתוך 100), מה מוריד אותו, וכפתור שמוביל ישר לחריגות. הברכה והשעה ירדו (הן בבית), אזהרת המחירים היא פס של שורה עם "למה?", ב"מה לעשות" רק מה שצריך לעשות (הטיפים ב"עוד"), כל חריגה כתובה "קריטי" במילה, ו-צ׳יקו מקופל תחת "עוד בדף הזה".',go:'risk'},
   {v:'2026-11-17.31',at:'2026-11-17',k:'change',t:'חסכונות לפי מטרה: מתחילים ממטרה',d:'כשעוד אין חיסכון, הדף נפתח בכרטיס שמסביר מה זה ובארבע מטרות מוכנות (ילד או ילדה, דירה, חופשה, לימודים). לחיצה פותחת את הטופס עם המטרה כבר מסומנת.',go:'pots'},
-  {v:'2026-11-17.30',at:'2026-11-17',k:'change',t:'יעד ותרחישים: התשובה קודם',d:'בטלפון: הדף נפתח בכרטיס שאומר לאן התיק מגיע אחרי מס, עם ההפקדה החודשית שלך, ומה הרווח הנקי. ההנחות (שנים, תשואה, מס) בשורה אחת עם "עריכה".',go:'goal'},
+  {v:'2026-11-17.30',at:'2026-11-17',k:'change',t:'יעד ותרחישים: התשובה קודם',d:'בטלפון: הדף נפתח בכרטיס שאומר לאן התיק מגיע אחרי מס, עם ההפקדה החודשית שלך, ומה הרווח הנקי. ההנחות (שנים, תשואה, מס) בשורה אחת עם "עריכה".',go:'calc'},
   {v:'2026-11-17.29',at:'2026-11-17',k:'change',t:'תוכנית: ההפקדה הבאה בכרטיס אחד',d:'בטלפון: התוכנית נפתחת בכרטיס של ההפקדה הבאה: הסכום, האם סימנת שהכסף הגיע, ומה קונים אחריה. הכפתור "הכסף הגיע" מסמן את החודש במעקב החודשי.',go:'plan'},
   {v:'2026-11-17.28',at:'2026-11-17',k:'change',t:'השוואה: נפתחת מוכנה',d:'ההשוואה נפתחת עם שתי האחזקות הגדולות, ואפשר להחליף או להוסיף עד ארבעה ניירות. בטלפון הבחירה מהתיק היא בכפתורים גדולים.',go:'srch'},
   {v:'2026-11-17.27',at:'2026-11-17',k:'change',t:'דירוג: במה התיק חזק, ושורה לכל נייר',d:'בטלפון: הדירוג נפתח בכרטיס שאומר במה התיק חזק ובמה הוא חלש. הטבלה היא שתי עמודות, הנייר והציון שלו, בלי גלילה הצידה.',go:'rate'},
@@ -24991,7 +24875,7 @@ try{refreshBack()}catch(e){}
   $('catFilter').addEventListener('change',e=>{CATF=e.target.value;try{localStorage.setItem('repFilter',CATF)}catch(x){};renderCatalog()});
   window.claude.use('downloads').then(d=>{$('btnReport').hidden=!d;$('btnExcel').hidden=!d;$('repWrap').hidden=!d;DLON=!!d;arcUi();fillPeriods();renderCatalog()});
   try{let first=true; pd('journal').onSnapshot(s=>{if(!first)return; first=false; const v=s&&s.exists?s.data():null; try{seenDoc('journal',s&&s.v,v)}catch(e){} const early=JRN_D?jrn():null; JRN=v&&typeof v==='object'?{thesis:v.thesis&&typeof v.thesis==='object'?v.thesis:{},entries:Array.isArray(v.entries)?v.entries:[]}:{thesis:{},entries:[]};
-    try{renderJrn()}catch(e){} if(early){JRN.thesis={...JRN.thesis,...(early.thesis||{})}; const ids=new Set(JRN.entries.map(e=>e.id)); JRN.entries=[...(early.entries||[]).filter(e=>!ids.has(e.id)),...JRN.entries]} JRNK=true; if(JRN_D)jrnSave(); try{renderLater()}catch(e){} try{if(SEC)renderSec()}catch(e){}},()=>{JRNK=true})}catch(e){}
+    try{renderDna()}catch(e){} if(early){JRN.thesis={...JRN.thesis,...(early.thesis||{})}; const ids=new Set(JRN.entries.map(e=>e.id)); JRN.entries=[...(early.entries||[]).filter(e=>!ids.has(e.id)),...JRN.entries]} JRNK=true; if(JRN_D)jrnSave(); try{renderLater()}catch(e){} try{if(SEC)renderSec()}catch(e){}},()=>{JRNK=true})}catch(e){}
   pd('ack').onSnapshot(s=>{const d=s.exists?s.data():null; ACK=d&&Array.isArray(d.list)?d.list:[]; renderLater()},()=>{});
   try{const u=await window.claude.use('user');const w=u?await u.can('data.write'):null;if(w===false&&OWNER){canWrite=false;fillInputs()}}catch(e){}
 })();
