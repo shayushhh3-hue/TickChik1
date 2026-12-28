@@ -833,11 +833,6 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===path.resolve(process.argv[1
   if(env.JOBS!=='0'&&env.RT!=='0')try{app.locals.rt=startRt(store,{log})}catch(e){log('rt: '+e.message)}
   // 28.12: one line on how the headless browser runs, 20 seconds after a start: its version, and that it is not the server's user
   if(env.JOBS!=='0'&&env.HL_UID){const t=setTimeout(()=>import('./headless.js').then(m=>m.hlWho()).then(w=>log('headless: '+w),e=>log('headless: the browser did not start: '+(e&&e.message||e))),20e3); t.unref()}
-  // TEMPORARY 28.12 (one reading of the log, then removed): the smoke test once through the browser that is not root (a version
-  // that changes the server alone gets none), and the data folder's owner and mode after it was closed
-  if(env.RAILWAY_ENVIRONMENT&&env.JOBS!=='0'){const t=setTimeout(async()=>{
-    try{await (await import('./control.js')).smokeTask(store,{port:PORT,version:app.locals.verOf?app.locals.verOf():'',log})}catch(e){log('smoke failed: '+(e&&e.message||e))}
-    try{const st=fs.statSync(DATA_DIR); log('data folder: '+st.uid+':'+st.gid+' '+(st.mode&0o7777).toString(8))}catch(e){log('data folder: '+e.message)}},60e3); t.unref()}
   // 8.11: the smoke test once per build, 45 seconds after the start (server/control.js)
   if(env.JOBS!=='0')try{smokeOnStart(store,{port:PORT,version:app.locals.verOf?app.locals.verOf():'',log})}catch(e){log('smoke: '+e.message)}
   // 23.12: the QA agent's acceptance round once per build, after the smoke test (server/agents.js)
