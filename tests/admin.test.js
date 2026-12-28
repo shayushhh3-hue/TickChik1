@@ -406,6 +406,26 @@ test('TikChik Intelligence: answers only from the facts, every number checked ag
   await assert.rejects(()=>intelAsk(s,U.a,'x',{ask}),/short/);
 });
 
+test('the management chat: a standing question is answered from the figures with no model, every row with its source and its time; what the system does not have is said to be missing',async()=>{
+  const s=mk(), U=users(s); bizSchema(s); intelSchema(s); const {agentAsk}=await import('../server/agents.js');
+  const Q=q=>intelAsk(s,U.a,q,{ask:async()=>{throw new Error('the model must not be asked')},env:{},q:{range:'30'}});
+  let a=await Q('מה מחכה לאישור?'); assert.equal(a.direct,true); assert.match(a.conclusion,/שום דבר לא מחכה לאישור/); assert.equal(a.certainty,'high'); assert.equal(a.check.ok,true);
+  agentAsk(s,'admin',{kind:'mail.owner',what:'מייל לבעל האתר על 2 טיקטים חמורים חדשים',why:'בדיקה',payload:{subject:'x',text:'y'},text:'y'});
+  a=await Q('מה מחכה לי לאישור?'); assert.match(a.conclusion,/דבר אחד מחכה לאישור: מייל לבעל האתר על 2 טיקטים/); assert.match(a.conclusion,/שום דבר מזה לא בוצע/);
+  assert.equal(a.data.length,1); assert.deepEqual(a.sources,['מחכים לאישור']); for(const r of a.data){assert.equal(r.go,'wait'); assert.ok(!isNaN(Date.parse(r.at)),'every row has its time')}
+  // two questions in one, as in the paper's example: both are answered, and "השבוע" is the last seven days
+  a=await Q('כמה משתמשים חדשים היו השבוע, ומה הבעיה הכי גדולה עכשיו?'); assert.match(a.conclusion,/4 משתמשים חדשים ב-7 הימים האחרונים/); assert.match(a.conclusion,/המספרים קטנים/); assert.match(a.conclusion,/אין תקלה פתוחה עכשיו/);
+  // a figure the system does not have is said to be missing, never guessed
+  a=await Q('איזה מסך המשתמשים נוטשים?'); assert.match(a.conclusion,/אין נתון על נטישת מסכים/); assert.equal(a.certainty,'low'); assert.deepEqual(a.links,{'מודיעין מוצר':'product'},'the source is named also when there is no row');
+  a=await Q('כמה עלתה המערכת החודש ומה העלות למשתמש?'); assert.match(a.conclusion,/עלות, חודש/); assert.equal(a.data.length,2); assert.ok(a.data.every(r=>r.go==='kpi'&&r.source==='עלות ומשתמשים'&&r.at));
+  for(const q of ['איזה סוכן תקוע או נכשל?','אילו תקלות חוזרות?','האם מיילי ההתראות נשלחים?','מה מצב מודל החדשות והציון שלו?']){a=await Q(q); assert.equal(a.direct,true,q); assert.ok(a.conclusion.length>10&&!/undefined|null|NaN/.test(a.conclusion),q+': '+a.conclusion)}
+  // kept and audited like any question, and never held by the hourly limit, which guards the model's cost alone
+  for(let i=0;i<21;i++)await Q('מה מחכה לאישור?'); assert.equal(auditList(s)[0].action,'intel.ask'); assert.ok(s.db.prepare('select count(*) n from intel_log').get().n>=30);
+  // the new sources are in the model's facts too, with no person in them; any other question still needs the model
+  const F=JSON.stringify(factsFor(s,U.a,{range:'30'})); for(const k of ['"ops"','"approvals"','"kpi"'])assert.ok(F.includes(k),k); assert.ok(!F.includes('@x.co'));
+  assert.match((await intelAsk(s,U.a,'מה השתנה בחודש האחרון?',{env:{}})).unavailable,/ANTHROPIC_API_KEY/);
+});
+
 test('the API of stage E: a partner refused; the radar scanned and handled by "system"; the voice and the assistant by "view"',async()=>{
   const {createApp,bootstrap}=await import('../server/index.js');
   const store=new Store(':memory:'); bootstrap(store);

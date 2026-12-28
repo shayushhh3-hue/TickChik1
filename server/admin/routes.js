@@ -236,8 +236,8 @@ export function adminRoutes(app,{store,pageFile,adminFile,setRole,mayTouch=(a)=>
   app.post('/api/admin/radar/:id',need('system'),(req,res)=>{try{res.json({ok:true,item:radarUpdate(store,req.user,req.params.id,req.body||{},req.ip)})}catch(e){fail(res,e,e.message==='not_found'?404:400)}});
   app.get('/api/admin/voice',need('view'),(req,res)=>{const R=rangeOf(req.query); res.json(voice(store,R))});
   app.get('/api/admin/intel',need('view'),(req,res)=>res.json({items:intelHistory(store,req.user.id),keyOff:!process.env.ANTHROPIC_API_KEY&&!app.locals.intelAsk}));
-  const IERR={short:'כתוב שאלה.',rate:'הגעת ל-20 שאלות בשעה. אפשר להמשיך בעוד מעט.',upstream:'צ׳יקו לא ענה כרגע. נסה שוב בעוד רגע.',no_answer:'התשובה לא הגיעה במבנה הנכון. נסה לנסח אחרת.'};
-  app.post('/api/admin/intel',need('view'),async(req,res)=>{const b=req.body||{}; try{res.json(await intelAsk(store,req.user,b.q,{ask:app.locals.intelAsk||null,q:{range:b.range||'30',from:b.from,to:b.to,pageFile},log}))}
+  const IERR={short:'כתוב שאלה.',rate:'הגעת ל-20 שאלות בשעה. אפשר להמשיך בעוד מעט.',upstream:'שאלה חופשית עוברת דרך מודל השפה, והוא לא ענה כרגע. השאלות הקבועות נענות בלי המודל.',no_answer:'התשובה לא הגיעה במבנה הנכון. נסה לנסח אחרת.'};
+  app.post('/api/admin/intel',need('view'),async(req,res)=>{const b=req.body||{}; try{res.json(await intelAsk(store,req.user,b.q,{ask:app.locals.intelAsk||null,q:{range:b.range||'30',from:b.from,to:b.to,pageFile,fx:fxOf(),labCost},log}))}
     catch(e){res.status(e.message==='rate'?429:e.message==='upstream'?502:400).json({error:{code:e.message,message:IERR[e.message]||e.message}})}});
 
   // 5.11: the keys in Railway, by name only, and a check of one against its own service (the outcome and its time are kept)

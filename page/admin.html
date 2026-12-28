@@ -1271,8 +1271,15 @@ SCREENS.voice=async()=>{head('קול המשתמשים','',{range:true}); view.in
 
 // ---- TikChik Intelligence ----
 const CERT={high:['p-ok','ודאות גבוהה'],medium:['p-warn','ודאות בינונית'],low:['p-bad','ודאות נמוכה']};
-const SRC_HE={executive:'תמונת מצב',product:'מודיעין מוצר',support:'שירות ותמיכה',voiceTop5:'קול המשתמשים',radarOpen:'Radar',incidents:'תקלות',health:'תקינות',ai:'מנועי AI',news:'מערכת החדשות',money:'Business Intelligence',roadmap:'ניהול מוצר',activePerDay:'פעילים ביום',aiCallsPerDay:'פניות AI ביום'};
-const answerH=(q,a)=>a.unavailable?`<article class="card" style="margin-bottom:12px"><b>${esc(q)}</b>${banner(esc(a.unavailable),'warn')}</article>`:`<article class="card" style="margin-bottom:12px">
+const SRC_HE={executive:'תמונת מצב',product:'מודיעין מוצר',support:'שירות ותמיכה',voiceTop5:'קול המשתמשים',radarOpen:'Radar',incidents:'תקלות',health:'תקינות',ai:'מנועי AI',news:'מערכת החדשות',money:'Business Intelligence',roadmap:'ניהול מוצר',activePerDay:'פעילים ביום',aiCallsPerDay:'פניות AI ביום',ops:'סוכנים ומצב היום',approvals:'מחכים לאישור',kpi:'עלות ומשתמשים',newsModel:'מערכת החדשות'};
+// 28.12 (the paper "צ׳אט ניהולי לתיק צ׳יק"): a standing question's answer, built from the figures with no model: the answer, then one
+// line with the screens it was read from and how old its oldest figure is; the rows themselves are folded under it
+const directH=(q,a)=>{const old=a.data.map(x=>x.at).filter(Boolean).sort()[0]||a.at, go=a.links||{};
+  return `<article class="card" style="margin-bottom:12px"><p style="margin:0;color:var(--muted);font-size:13px">${esc(q)}</p>
+    <p style="margin:6px 0 0;font-size:15px;line-height:1.7">${esc(a.conclusion)}</p>
+    <p class="hint" style="margin:8px 0 0">${a.sources.length?`מקור: ${a.sources.map(s=>go[s]?`<a href="#${esc(go[s])}">${esc(s)}</a>`:esc(s)).join(', ')} · `:''}עודכן ${esc(ago(old))}${a.data.some(x=>x.unverified)?' · <span class="pill p-warn">יש נתון שלא אומת</span>':''}</p>
+    ${a.data.length?`<details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px;min-height:44px;display:flex;align-items:center">הנתונים שמאחורי התשובה (${a.data.length})</summary><div class="tw"><table><thead><tr><th>מה</th><th>ערך</th><th>מקור</th><th>עודכן</th></tr></thead><tbody>${a.data.map(x=>`<tr><td class="wrap">${esc(x.fact)}</td><td class="wrap">${esc(x.value)}${x.unverified?' <span class="pill p-warn">לא אומת</span>':''}</td><td>${esc(x.source)}</td><td>${esc(dt(x.at||a.at))}</td></tr>`).join('')}</tbody></table></div></details>`:''}</article>`};
+const answerH=(q,a)=>a.direct?directH(q,a):a.unavailable?`<article class="card" style="margin-bottom:12px"><b>${esc(q)}</b>${banner(esc(a.unavailable),'warn')}</article>`:`<article class="card" style="margin-bottom:12px">
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="color:var(--muted);font-size:12.5px">שאלה</span><b>${esc(q)}</b><span class="pill ${CERT[a.certainty][0]}" style="margin-inline-start:auto">${CERT[a.certainty][1]}</span></div>
     <h3 style="margin:12px 0 4px;font-size:13px;color:var(--muted)">מסקנה</h3><p style="margin:0;font-size:15px;line-height:1.7">${esc(a.conclusion)}</p>
     ${a.data.length?`<h3 style="margin:14px 0 6px;font-size:13px;color:var(--muted)">הנתונים התומכים</h3><div class="tw"><table><thead><tr><th>מה</th><th>ערך</th><th>מקור</th><th>עודכן</th></tr></thead><tbody>${a.data.map(x=>`<tr><td class="wrap">${esc(x.fact)}</td><td class="num">${esc(x.value)}</td><td>${esc(SRC_HE[x.source]||x.source)}</td><td>${esc(dt(a.at))}</td></tr>`).join('')}</tbody></table></div>`:''}
@@ -1282,18 +1289,18 @@ const answerH=(q,a)=>a.unavailable?`<article class="card" style="margin-bottom:1
     <p style="margin:10px 0 0;font-size:12px" class="${a.check&&a.check.ok?'':'msg bad'}">${a.check?(a.check.ok?'✓ ':'⚠ ')+esc(a.check.note)+(a.check.unknown&&a.check.unknown.length?' ('+esc(a.check.unknown.join(', '))+')':''):''}</p>
     <p class="hint" style="margin:6px 0 0">${esc(dt(a.at))} · ${esc(a.model||'')}</p></article>`;
 SCREENS.intel=async()=>{head('צ׳אט הנהלה','',{range:true}); view.innerHTML=loading(2);
-  const d=await api('intel'); $('sub').textContent='עונה רק מנתוני תיק צ׳יק שבמרכז הניהול, בטווח שנבחר ולפי ההרשאות שלך. לכל מספר: המקור ושעת העדכון.';
-  const EX=['למה חלה ירידה בשימוש השבוע?','איזה פיצ׳ר מצליח במיוחד?','מהן שלוש הבעיות שחוזרות אצל המשתמשים?','איפה אנחנו מוציאים הכי הרבה כסף?','אילו שירותים דורשים טיפול?','מה כדאי לשפר קודם?','אילו תקלות עדיין פתוחות?','מה השתנה בחודש האחרון?','האם יש מגמה שמחייבת התערבות?'];
-  view.innerHTML=`${d.keyOff?banner('<b>צ׳יקו לא מחובר:</b> חסר ANTHROPIC_API_KEY ב-Railway, ולכן העוזר לא יכול לענות. כל הנתונים זמינים במסכים עצמם.','warn'):''}
-    ${banner('העוזר מקבל רק את המספרים של מרכז הניהול (בלי שמות, מיילים, כניסות או תוכן תיקים), ונדרש לומר כשאין מספיק מידע. כל מספר בתשובה נבדק מול הנתונים. הוא לא מבצע פעולות, לא שולח מיילים ולא משנה נתונים. כל שאלה נרשמת ביומן.')}
-    <section class="card"><form id="iF"><label class="vh" for="iQ">שאלה</label><textarea id="iQ" rows="3" maxlength="600" placeholder="למשל: למה חלה ירידה בשימוש השבוע?" style="width:100%;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:15px"></textarea>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${EX.map(q=>`<button type="button" class="btn sm" data-iex="${esc(q)}">${esc(q)}</button>`).join('')}</div>
-      <button class="btn pri" ${d.keyOff?'disabled':''}>לשאול</button><span class="msg" id="iM" role="status" style="margin-inline-start:10px"></span></form></section>
+  const d=await api('intel'); $('sub').textContent='שואלים בשפה רגילה, והתשובה באה מהנתונים של מרכז הניהול, עם מקור וזמן עדכון.';
+  const EX=['כמה משתמשים חדשים השבוע וכמה חזרו?','מה הבעיה הכי גדולה עכשיו?','מה מחכה לאישור?','איזה סוכן תקוע או נכשל?','כמה עלתה המערכת החודש ומה העלות למשתמש?','אילו תקלות חוזרות?','האם מיילי ההתראות נשלחים?','מה מצב מודל החדשות והציון שלו?','איזה מסך המשתמשים נוטשים?'];
+  view.innerHTML=`${banner('הצ׳אט רק עונה: לא מבצע פעולות, לא שולח מיילים ולא משנה נתונים. השאלות הקבועות נענות ישירות מהנתונים; שאלה אחרת עוברת דרך מודל שפה שמקבל מספרים בלבד, בלי שמות ובלי תיקים. כל שאלה נרשמת ביומן.')}
+    ${d.keyOff?banner('<b>מודל השפה לא מחובר</b> (חסר ANTHROPIC_API_KEY ב-Railway): השאלות הקבועות נענות כרגיל, שאלה חופשית לא.','warn'):''}
+    <section class="card"><form id="iF"><label class="vh" for="iQ">שאלה</label><textarea id="iQ" rows="3" maxlength="600" placeholder="למשל: מה מחכה לאישור?" style="width:100%;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:15px"></textarea>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${EX.map(q=>`<button type="button" class="btn sm" style="min-height:44px" data-iex="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+      <button class="btn pri">לשאול</button><span class="msg" id="iM" role="status" style="margin-inline-start:10px"></span></form></section>
     <div id="iAns" style="margin-top:14px"></div>
     <h2 style="margin:18px 0 10px;font-size:16px">שאלות קודמות שלך</h2><div id="iHist">${d.items.length?d.items.map(h=>h.a?answerH(h.q,h.a):'').join(''):'<div class="card"><div class="empty">עוד לא נשאלו שאלות.</div></div>'}</div>`;
-  for(const b of view.querySelectorAll('[data-iex]'))b.onclick=()=>{$('iQ').value=b.dataset.iex; $('iQ').focus()};
+  for(const b of view.querySelectorAll('[data-iex]'))b.onclick=()=>{$('iQ').value=b.dataset.iex; $('iF').requestSubmit()};   // a standing question is asked at the click
   $('iF').addEventListener('submit',async e=>{e.preventDefault(); const q=$('iQ').value.trim(); if(!q)return; const btn=e.target.querySelector('button.pri'); btn.disabled=true; $('iM').className='msg'; $('iM').textContent='קורא את הנתונים ועונה…';
-    try{const a=await api('intel',{method:'POST',body:JSON.stringify({q,...RANGE})}); $('iAns').innerHTML=answerH(q,a); $('iM').textContent=''; $('iQ').value=''}catch(err){$('iM').className='msg bad'; $('iM').textContent=err.message} btn.disabled=!!d.keyOff})};
+    try{const a=await api('intel',{method:'POST',body:JSON.stringify({q,...RANGE})}); $('iAns').insertAdjacentHTML('afterbegin',answerH(q,a)); $('iM').textContent=''; $('iQ').value=''}catch(err){$('iM').className='msg bad'; $('iM').textContent=err.message} btn.disabled=false})};
 
 // ================= the global news model =================
 let WDAYS=3;

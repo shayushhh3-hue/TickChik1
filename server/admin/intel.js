@@ -16,8 +16,12 @@ import {countersSince, aiMeter, bump} from './counter.js';
 import {executive, product, rangeOf, K_ANON, aiCost} from './metrics.js';
 import {incidents, newsOps, aiOps, FEAT_HE} from './ops.js';
 import {supportStats, ticketsList, TOPIC_HE, roadmapList, business} from './biz.js';
-import {healthCheck} from '../health.js';
-import {aiThinks} from '../newsx.js';
+import {healthCheck, pullOff} from '../health.js';
+import {aiThinks, SCORE_DOC} from '../newsx.js';
+import {todayView} from '../agents.js';
+import {approvalsView} from '../lab.js';
+import {kpiView} from './kpi.js';
+import {TARGET} from '../fwd.js';
 
 const DAY=864e5, now=()=>new Date().toISOString(), today=()=>ilParts(new Date()).iso;
 const addD=(d,n)=>ilParts(new Date(Date.parse(d+'T12:00:00Z')+n*DAY)).iso;
@@ -149,12 +153,26 @@ export function factsFor(store,user,q={}){
   const R=rangeOf(q), F={range:{from:R.from,to:R.to,days:R.len,prev:{from:R.prevFrom,to:R.prevTo}},generatedAt:now()};
   try{const E=executive(store,q); F.executive=E.metrics.map(m=>({k:m.k,label:m.label,value:m.value,of:m.of??undefined,prev:m.prev??undefined,unit:m.unit||undefined,note:m.note||undefined,source:m.src}));
     F.activePerDay=Object.fromEntries(E.series.days.map((d,i)=>[d,E.series.active[i]])); F.aiCallsPerDay=Object.fromEntries(E.series.days.map((d,i)=>[d,E.series.ai[i]]))}catch(e){F.executive=null}
-  try{const P=product(store,q,{viewer:user,pageFile:q.pageFile||null}); F.product=P.own?{hidden:`fewer than ${K_ANON} active users in the range: no summary of everybody`}:{top:P.rows.slice(0,25).map(r=>({name:r.name,kind:r.kind,uses:r.n,prevUses:r.prev,users:r.people,repeatUsers:r.repeat})),neverUsed:P.never.slice(0,40).map(r=>r.name),funnel:P.funnel,timeOnScreens:P.time.slice(0,10)}}catch(e){F.product=null}
+  try{const P=product(store,q,{viewer:user,pageFile:q.pageFile||null}); F.product=P.own?{hidden:`fewer than ${K_ANON} active users in the range: no summary of everybody`}:{top:P.rows.slice(0,25).map(r=>({name:r.name,kind:r.kind,uses:r.n,prevUses:r.prev,users:r.people,repeatUsers:r.repeat})),neverUsed:P.never.slice(0,40).map(r=>r.name),dropped:P.rows.filter(r=>r.kind==='screen'&&r.prev>=5&&r.n<r.prev).sort((a,b)=>a.n/a.prev-b.n/b.prev).slice(0,5).map(r=>({name:r.name,uses:r.n,prevUses:r.prev})),funnel:P.funnel,timeOnScreens:P.time.slice(0,10)}}catch(e){F.product=null}
   try{const S=supportStats(store,R); F.support={...S,topics:S.topics}}catch(e){}
   try{const V=voice(store,R); F.voiceTop5=V.top5.map(t=>({topic:t.name,tickets:t.n,users:t.people,prevPeriod:t.prev,bugs:t.bugs,recurring:t.recurring,severity:t.sev,examples:t.examples.map(x=>x.subject)}))}catch(e){}
   try{F.radarOpen=radarList(store).filter(r=>!['resolved','dismissed'].includes(r.status)).map(r=>({title:r.title,severity:r.sev,verified:!!r.verified,since:r.started_at,scope:r.scope,cause:r.cause,check:r.action,status:r.status}))}catch(e){}
-  try{F.incidents=incidents(store,{days:R.len}).map(i=>({name:i.name,severity:i.sev,status:i.status,opened:i.opened_at,closed:i.closed_at,note:i.note,resolution:i.resolution}))}catch(e){}
-  try{const H=healthCheck(store,{save:false}); F.health=(H.items||[]).map(i=>({source:i.name,state:i.state,lastOk:i.okAt,note:i.note}))}catch(e){}
+  try{F.incidents=incidents(store,{days:R.len}).map(i=>({name:i.name,severity:i.sev,status:i.status,opened:i.opened_at,closed:i.closed_at,note:i.note,resolution:i.resolution,...(i.verified===0?{verified:false}:{})}))}catch(e){}
+  try{const H=healthCheck(store,{save:false}); F.health=(H.items||[]).map(i=>({key:i.key,source:i.name,state:i.state,lastOk:i.okAt,lastRun:i.ran||null,note:i.note}))}catch(e){}
+  // 28.12 (the paper "צ׳אט ניהולי לתיק צ׳יק", the owner: "תבצע"): the layer of operation, as its own screens read it: the agents and
+  // the manager agent's daily round, what waits for approval, the month's cost and the cost per user, the news model's record
+  try{const T=todayView(store,user), row=x=>({what:x.t,source:x.src,at:x.at,...(x.verified===false?{verified:false}:{})});
+    F.ops={allOff:T.off,roundAt:T.day&&T.day.at||null,roundLate:T.late,deferredAgents:T.agents.filter(a=>!a.core).length,
+      agents:T.agents.filter(a=>a.core).map(a=>({id:a.id,name:a.name,on:a.on,level:T.levelHe[a.level]||a.level,lastRun:a.last&&a.last.at||null,lastOk:a.last?!!a.last.ok:null,lastNote:a.last&&a.last.note||null,openTickets:a.open})),
+      round:T.day?{broken:T.day.broken.map(row),stuck:T.day.blocked.map(row),dataGaps:T.day.data.map(row),needsPerson:T.day.human.map(row),
+        checks:(T.day.checks||[]).map(c=>({k:c.k,name:c.name,state:c.state,note:c.note,source:c.src,at:c.at,verified:c.verified!==false}))}:null,
+      tickets:T.tickets.map(t=>({name:t.name,severity:t.sev,opened:t.opened_at,note:t.note,source:t.src,verified:t.verified!==0}))}}catch(e){}
+  try{F.approvals={waiting:approvalsView(store,user).wait.map(w=>({what:w.what,from:w.agentName,since:w.at,kind:w.rule&&w.rule.he||w.kind,report:!!w.report}))}}catch(e){}
+  try{F.kpi=kpiView(store,{fx:q.fx||null,q,labCost:q.labCost||null}).metrics.filter(m=>['cost','perUser','revenue','profit'].includes(m.k)).map(m=>({k:m.k,label:m.label,value:m.value,unit:m.unit,note:m.note||undefined,source:m.src,at:m.at}))}catch(e){}
+  try{const SC=store.getDoc(SCORE_DOC).data||null, NX=meta(store,'newsxStatus'), past=h=>{const x=SC.h&&SC.h[h]||{}; return {calls:x.n||0,rightOf100:x.hitRel??x.hit??null}},
+      fw=f=>f?{calls:f.n||0,rightOf100:(f.n||0)>=(f.min||30)?f.hit:null,shownFrom:f.min||30,waiting:f.wait||0,targetOf100:TARGET,targetCheckedAt:f.need,targetReached:(f.n||0)>=f.need?!!f.ok:null,enoughNews:f.fit!==false||!!f.events||!!f.wait}:null;
+    F.newsModel=SC?{measuredAt:SC.at||null,readingOff:pullOff()||(!!NX&&NX.ai===false),calls:SC.calls||0,past:{day1:past(1),days5:past(5),days20:past(20)},
+      forward:SC.fwd&&SC.fwd.from?{since:SC.fwd.from,at:SC.fwd.at||null,days5:fw(SC.fwd),day1:fw(SC.fwd.d1)}:null}:null}catch(e){}
   try{const A=aiOps(store,R); F.ai={features:A.features.map(f=>({feature:f.name,calls:f.calls,avgMs:f.avg,failPct:f.errPct,inputTokens:f.input,outputTokens:f.output,costUsd:f.cost})),models:A.models,errors:A.errors}}catch(e){}
   try{const N=newsOps(store); F.news={articles:N.articles.total,duplicates:N.articles.dup,noSource:N.articles.noSrc,reading:N.reading,impact:N.impact,personalAlerts:N.personal}}catch(e){}
   try{const B=business(store,{months:6,fx:(store.getDoc('quotes/latest').data||{}).usdIls||null}); F.money={months:B.months.map(m=>({month:m.month,costUsd:m.cost,enteredUsd:m.entered,aiUsd:m.ai,revenueUsd:m.revenue,activeUsers:m.active,costPerUser:m.perUser})),forecast:B.forecast,aiByFeature:B.featCost,notes:B.notes}}catch(e){}
@@ -162,22 +180,86 @@ export function factsFor(store,user,q={}){
   F.permissions={sensitive:can(user,'sensitive'),note:'no names, e-mails, sign-ins, sessions or portfolio contents are in these facts'};
   return F;
 }
+// ================= the standing questions, answered from the facts with no model =================
+// 28.12 (the paper "צ׳אט ניהולי לתיק צ׳יק": "כל מספר בתשובה נלקח מהמערכת ומוצג עם מקור וזמן עדכון... לא נותנים לו מקום להמציא"): a
+// question the managers ask every day is recognised by its words and answered from the same facts, each sentence built from
+// the figures themselves. No model words it, so nothing can be made up, it costs nothing, and it answers when the model's key
+// is missing or refused. Every row carries its source, the screen it is read on and when it was updated; a figure the system
+// does not have is said to be missing, and one its source could not check is marked "לא אומת". Any other question goes to the
+// model, as before.
+// shortcut: a question is matched by words, not understood; one that uses none of these words goes to the model.
+// A topic names the screen its figures are read on (src, go); a row may name another. miss: the system does not have the figure
+// (the sentence says so itself), and the answer's certainty is then low.
+const row=(fact,value,at,unverified,src)=>({fact:String(fact).slice(0,200),value:String(value??'').slice(0,80),at:at||null,...(unverified?{unverified:true}:{}),...(src?{source:src[0],go:src[1]}:{})});
+const usd=v=>'$'+(+v).toFixed(2), dm=iso=>String(iso||'').slice(0,10).split('-').reverse().slice(0,2).map(Number).join('.'), nd=s=>String(s||'').replace(/[.\s]+$/,'');
+const ST_HE={ok:'תקין',warn:'אזהרה',bad:'תקלה',off:'כבוי',unknown:'לא ידוע'};
+const TOPICS=[
+  {k:'users',src:['משתמשים','users'],re:/משתמשים חדשים|נרשמו|הצטרפו|חזרו|חוזרים|שימור/,run:F=>{const E=F.executive; if(!E)return {say:'אין נתון על המשתמשים: לוח המצב לא נקרא.',miss:true};
+    const m=k=>E.find(x=>x.k===k)||{}, n=m('new'), r=m('returning'), k=m('retention'), at=F.generatedAt;
+    return {say:`${n.value} משתמשים חדשים ב-${F.range.days} הימים האחרונים${n.prev!=null?` (${n.prev} בתקופה הקודמת)`:''}. ${r.value} מתוך ${r.of} הפעילים חזרו ביותר מיום אחד.${r.of<10?' המספרים קטנים, ומגמה עלולה להיות מקרית.':''}`,
+      data:[row(n.label,n.value,at),row(r.label,`${r.value} מתוך ${r.of}`,at),...(k.value!=null?[row(k.label,`${k.value} מתוך ${k.of}`,at)]:[])]}}},
+  {k:'agents',src:['מצב סוכנים','agents'],re:/סוכן|סוכנים/,run:F=>{const O=F.ops; if(!O)return {say:'אין נתון על הסוכנים: רישום הסוכנים לא נקרא.',miss:true};
+    const st=a=>!a.on?'כבוי':a.lastOk===false?'נכשל בריצה האחרונה':!a.lastRun?'עוד לא רץ':'תקין', bad=O.agents.filter(a=>st(a)!=='תקין'), late=O.tickets.filter(t=>/לא רץ במועדו|תקועה/.test(t.name));
+    return {say:[O.allOff?'כל הסוכנים כבויים במתג הראשי.':bad.length?bad.map(a=>`"${a.name}": ${a.lastOk===false&&a.on&&a.lastNote?nd(a.lastNote):st(a)}.`).join(' '):`${O.agents.length} הסוכנים הפעילים רצו בהצלחה בריצה האחרונה שלהם.`,
+        late.length?late.map(t=>`${t.name}: ${nd(t.note)}.`).join(' '):bad.length||O.allOff?'':'אין סוכן תקוע.',O.roundLate?`הביקורת היומית של מנהל המערכת לא רצה במועדה${O.roundAt?` (האחרונה: ${dm(O.roundAt)})`:''}.`:''].filter(Boolean).join(' '),
+      data:[...O.agents.map(a=>row(a.name,st(a),a.lastRun)),...late.map(t=>row(t.name,nd(t.note),F.generatedAt,!t.verified))]}}},
+  {k:'cost',src:['עלות ומשתמשים','kpi'],re:/עלות|עלתה|עלה לנו|עולה לנו|הוצא|כסף/,run:F=>{const m=k=>(F.kpi||[]).find(x=>x.k===k), c=m('cost'), p=m('perUser'); if(!c||!p)return {say:'אין נתון על העלות: מסך העלות לא נקרא.',miss:true};
+    const v=x=>x.value==null?'חסר':usd(x.value), part=x=>`${x.label}: ${x.value==null?'אין נתון':usd(x.value)}${x.note?` (${nd(x.note)})`:''}.`;
+    return {say:part(c)+' '+part(p),miss:c.value==null||/לא הוזנה|חסר/.test(c.note||''),data:[row(c.label,v(c),c.at),row(p.label,v(p),p.at)]}}},
+  {k:'faults',src:['תקלות פתוחות','incidents'],re:/תקלות|תקלה/,run:F=>{const I=F.incidents; if(!I)return {say:'אין נתון על התקלות: יומן התקלות לא נקרא.',miss:true};
+    const by={}; for(const i of I)(by[i.name]=by[i.name]||[]).push(i); const rep=Object.entries(by).filter(([,L])=>L.length>=2).sort((a,b)=>b[1].length-a[1].length).slice(0,5), open=I.filter(i=>i.status!=='closed'), at=F.generatedAt;
+    return {say:`${rep.length?`תקלות שחזרו ב-${F.range.days} הימים האחרונים: ${rep.map(([n,L])=>`${n} (${L.length} פעמים)`).join(', ')}.`:`אף תקלה לא נפתחה יותר מפעם אחת ב-${F.range.days} הימים האחרונים.`} ${open.length?`פתוחות עכשיו: ${open.length}.`:'אין תקלה פתוחה עכשיו.'}`,
+      data:[...rep.map(([n,L])=>row(n,`${L.length} פעמים, האחרונה ב-${dm(L[0].opened)}`,at)),...open.slice(0,6).map(i=>row(i.name,`${i.severity==='bad'?'חמורה, ':''}פתוחה מאז ${dm(i.opened)}`,at,i.verified===false))]}}},
+  // the biggest: the serious one that has been open the longest
+  {k:'problem',src:['תקלות פתוחות','incidents'],re:/הבעיה הכי|הכי דחוף|מה דחוף|דורש טיפול|מה שבור|מה לא עובד/,run:F=>{if(!F.incidents)return {say:'אין נתון על התקלות: יומן התקלות לא נקרא.',miss:true};
+    const I=F.incidents.filter(i=>i.status!=='closed'), bad=I.filter(i=>i.severity==='bad').sort((a,b)=>a.opened<b.opened?-1:1), top=bad[0];
+    return {say:top?`הבעיה הכי גדולה עכשיו: ${top.name}${top.note?` (${nd(top.note).slice(0,160)})`:''}, פתוחה מאז ${dm(top.opened)}.${bad.length>1?` עוד ${bad.length-1} תקלות חמורות פתוחות.`:''}`:I.length?`אין תקלה חמורה פתוחה. תקלות קלות פתוחות: ${I.length}, הראשונה: ${I[0].name}.`:'אין תקלה פתוחה עכשיו.',
+      data:(bad.length?bad:I).slice(0,5).map(i=>row(i.name,`${i.severity==='bad'?'חמורה':'קלה'}, פתוחה מאז ${dm(i.opened)}`,F.generatedAt,i.verified===false))}}},
+  {k:'wait',src:['מחכים לאישור','wait'],re:/מחכה|מחכים|ממתין|לאישור/,run:F=>{const W=F.approvals&&F.approvals.waiting; if(!W)return {say:'אין נתון על "מחכים לאישור": התור לא נקרא.',miss:true};
+    return {say:W.length?`${W.length===1?'דבר אחד מחכה לאישור':`מחכים לאישור ${W.length} דברים`}: ${W.slice(0,4).map(w=>w.what).join('; ')}${W.length>4?` ועוד ${W.length-4}`:''}. שום דבר מזה לא בוצע: הכול מחכה לאישור של אורי או של שי.`:'שום דבר לא מחכה לאישור כרגע.',
+      data:W.slice(0,8).map(w=>row(w.what,`${w.from}, מאז ${dm(w.since)}`,F.generatedAt))}}},
+  {k:'mail',src:['תקינות המערכת','health'],re:/מייל/,run:F=>{const h=k=>(F.health||[]).find(x=>x.key===k), m=h('mail'), p=h('mailp'), c=F.ops&&F.ops.round&&F.ops.round.checks.find(x=>x.k==='mail'); if(!m)return {say:'אין נתון על שליחת המיילים: בדיקת התקינות לא נקראה.',miss:true};
+    const S={ok:'המיילים נשלחים',warn:'שליחה של מייל נכשלה',bad:'המיילים לא נשלחים',off:'שליחת המיילים כבויה'}, at=F.generatedAt;
+    return {say:`${S[m.state]||m.state}${m.note&&m.note!=='נשלח'?` (${nd(m.note)})`:''}.${p&&p.state!=='ok'&&p.state!=='off'?` ${p.source}: ${nd(p.note)}.`:''}${c?` בביקורת היומית: ${nd(c.note)}.`:''}`,
+      data:[row(m.source,ST_HE[m.state]||m.state,at),...(p?[row(p.source,ST_HE[p.state]||p.state,at)]:[]),...(c?[row('הביקורת היומית: '+c.name,ST_HE[c.state]||c.state,c.at,!c.verified,['מנצח','today'])]:[])]}}},
+  {k:'model',src:['מערכת החדשות','news'],re:/מודל|ציון|דיוק/,run:F=>{const M=F.newsModel; if(!M)return {say:'אין נתון על מודל החדשות: אין מסמך ציון.',miss:true};
+    const W=M.forward, p5=M.past.days5, val=f=>f.rightOf100==null?`עוד אין מספר (${f.calls} קריאות)`:`${f.rightOf100} מכל 100 (${f.calls} קריאות)`,
+      part=(f,name)=>!f?'':!f.enoughNews?`${name}: למודל עוד אין מספיק ידיעות כדי לומר כיוון.`:f.rightOf100==null?`${name}: עוד אין מספר (${f.calls} קריאות נבדקו, והמספר יוצג מ-${f.shownFrom}).`
+        :`${name}: צדק ב-${f.rightOf100} מכל 100, על ${f.calls} קריאות (היעד ${f.targetOf100}, ${f.targetReached==null?`ייבדק ב-${f.targetCheckedAt} קריאות`:f.targetReached?'הושג':'לא הושג'}).`;
+    return {say:[M.readingOff?'הקריאה האוטומטית של הכתבות כבויה, ולכן המדידה עומדת.':'המדידה רצה.',W?`כיוון שנרשם מראש, מאז ${dm(W.since)}. ${part(W.days5,'לפי 5 ימי מסחר')} ${part(W.day1,'לפי יום מסחר אחד')}`.trim():'הרישום מראש עוד לא התחיל.',
+        `הקריאות שנמדדו עד היום, 5 ימים: ${p5.rightOf100==null?'אין נתון':`${p5.rightOf100} מכל 100 על ${p5.calls} קריאות`}.`].join(' '),
+      data:[...(W?[['5 ימי מסחר, נרשם מראש',W.days5],['יום מסחר אחד, נרשם מראש',W.day1]].filter(x=>x[1]).map(([n,f])=>row(n,val(f),W.at||M.measuredAt)):[]),row('הקריאות שנמדדו עד היום, 5 ימים',val(p5),M.measuredAt)]}}},
+  // the site does not record where people leave from; the nearest measured thing is a screen used less than before
+  {k:'screens',src:['מודיעין מוצר','product'],re:/נוטשים|נטישה|עוזבים|איזה מסך|אילו מסכים/,run:F=>{const P=F.product; if(!P||P.hidden)return {say:`אין נתון על נטישת מסכים: סיכום של כל המשתמשים מוצג רק כשיש לפחות ${K_ANON} פעילים בטווח, וכרגע אין.`,miss:true};
+    const D=(P.dropped||[]).slice(0,3);
+    return {say:`${D.length?`המסכים שהשימוש בהם ירד הכי הרבה מול התקופה הקודמת: ${D.map(r=>`${r.name} (מ-${r.prevUses} ל-${r.uses})`).join(', ')}.`:'אף מסך לא ירד בשימוש מול התקופה הקודמת.'} האתר לא מודד מאיזה מסך עוזבים, ולכן זו ירידה בשימוש ולא נטישה שנמדדה.`,
+      miss:true,data:D.map(r=>row(r.name,`מ-${r.prevUses} ל-${r.uses} שימושים`,F.generatedAt,true))}}}];
+function direct(Q,F){const hit=TOPICS.filter(t=>t.re.test(Q)); if(!hit.length)return null;
+  const P=hit.map(t=>{let p; try{p=t.run(F)}catch(e){p={say:'חלק מהנתונים לא נקרא.',miss:true}} return {...p,data:(p.data||[]).map(r=>({source:t.src[0],go:t.src[1],...r}))}}), data=P.flatMap(p=>p.data).slice(0,16), miss=P.some(p=>p.miss), unv=data.some(d=>d.unverified);
+  const links=Object.fromEntries([...hit.map(t=>t.src),...data.map(d=>[d.source,d.go])]);
+  return {direct:true,conclusion:P.map(p=>p.say).join(' '),data,range:`${F.range.from} – ${F.range.to}`,sources:Object.keys(links),links,
+    certainty:miss?'low':unv?'medium':'high',certaintyWhy:miss?'חלק מהנתונים חסרים במערכת':unv?'חלק מהנתונים לא אומתו מול המקור':'כל המספרים נקראו ישירות מהמערכת',action:null,missing:'',
+    check:{ok:true,note:'התשובה הורכבה ישירות מהנתונים, בלי מודל שפה.'},model:'',at:now()}}
 const SYS=`אתה TikChik Intelligence, העוזר הפנימי של הנהלת TikChik (אתר לניהול תיקי השקעות). אתה עונה רק מתוך FACTS: נתוני מרכז הניהול של האתר, בטווח שבו. אין לך מידע אחר על האתר, ואסור לך להשלים מהדמיון.
 כללים:
 1. עברית ברורה ותמציתית, בלי Markdown ובלי אימוג׳י.
 2. מספרים: רק מספרים שמופיעים ב-FACTS, כפי שהם. מותר לחשב הפרש או אחוז פשוט משני מספרים שבהם, ואז לכתוב ממה חושב.
 3. אם אין ב-FACTS מספיק כדי לענות, אמור זאת במפורש ב-conclusion, הורד את certainty ל-low, וכתוב ב-missing מה חסר. אל תנחש.
-4. הבחן בין מה שנמדד לבין השערה. סיבה אפשרית מסומנת כ"אפשרי".
+4. הבחן בין מה שנמדד לבין השערה. סיבה אפשרית מסומנת כ"אפשרי". נתון שמסומן ב-FACTS כ-verified:false נכתב בתשובה כ"לא אומת".
 5. action: המלצה רק כשהנתונים מצדיקים אותה, כצעד לבדיקה או לטיפול שמנהל יבצע; אחרת null. אתה לא מבצע שום פעולה, לא משנה הרשאות ולא מוחק.
 6. עם מעט משתמשים (פחות מ-10), אמור שהמספרים קטנים ושמגמה עלולה להיות מקרית.
-7. sources: שמות החלקים ב-FACTS שעליהם נשענת התשובה (למשל executive, support, radarOpen, ai, money).
+7. sources: שמות החלקים ב-FACTS שעליהם נשענת התשובה (למשל executive, support, radarOpen, ai, money, ops, approvals, kpi, newsModel).
 החזר JSON בלבד: {"conclusion":"","data":[{"fact":"","value":"","source":""}],"range":"","sources":[""],"certainty":"high|medium|low","certaintyWhy":"","action":null,"missing":""}`;
 const nums=s=>(String(s||'').match(/\d[\d,.]*\d|\d/g)||[]).map(x=>x.replace(/[.,]$/,'').replace(/,/g,''));
 export async function intelAsk(store,user,question,{ask=null,q={},log=()=>{},env=process.env}={}){
   intelSchema(store); const Q=String(question||'').trim().slice(0,600); if(Q.length<3)throw new Error('short');
-  const n=store.db.prepare('select count(*) n from intel_log where uid=? and at>?').get(user.id,new Date(Date.now()-36e5).toISOString()).n; if(n>=20)throw new Error('rate');
-  const F=factsFor(store,user,q), facts=JSON.stringify(F);
-  if(!ask&&!env.ANTHROPIC_API_KEY)return {unavailable:'TikChik Intelligence צריך את צ׳יקו: חסר ANTHROPIC_API_KEY ב-Railway. הנתונים עצמם זמינים במסכים.',range:F.range};
+  const keep=out=>{store.db.prepare('insert into intel_log(uid,at,q,a) values(?,?,?,?)').run(user.id,out.at,Q,JSON.stringify(out));
+    audit(store,{user,action:'intel.ask',target:'intel',detail:{q:Q.slice(0,200),certainty:out.certainty,...(out.direct?{direct:true}:{})},ip:''}); return out};
+  // a standing question is answered from the facts themselves ("השבוע" is the last seven days, whatever range the screen is on)
+  const F=factsFor(store,user,TOPICS.some(t=>t.re.test(Q))&&/שבוע/.test(Q)?{...q,range:'7'}:q), D=direct(Q,F); if(D)return keep(D);
+  const n=store.db.prepare("select count(*) n from intel_log where uid=? and at>? and a not like '{\"direct\":true%'").get(user.id,new Date(Date.now()-36e5).toISOString()).n; if(n>=20)throw new Error('rate');
+  const facts=JSON.stringify(F);
+  if(!ask&&!env.ANTHROPIC_API_KEY)return {unavailable:'שאלה חופשית עוברת דרך מודל השפה, והוא לא מחובר: חסר ANTHROPIC_API_KEY ב-Railway. השאלות הקבועות נענות בלי המודל.',range:F.range};
   const L=String(env.ALLOWED_MODELS||'claude-haiku-5-5,claude-sonnet-5-5').split(',').map(s=>s.trim()).filter(Boolean), model=env.INTEL_MODEL||L.find(m=>/sonnet/.test(m))||L[0];
   const prompt=`FACTS:\n${facts}\n\nשאלת ההנהלה: ${Q}`;
   let text='', t0=Date.now();
@@ -197,9 +279,7 @@ export async function intelAsk(store,user,question,{ask=null,q={},log=()=>{},env
   const unknown=[...new Set(nums(said))].filter(x=>!have.has(x)&&!have.has(x.replace(/\.0+$/,''))&&!(+x<=31&&/^\d{1,2}$/.test(x)));
   out.check=unknown.length?{ok:false,unknown:unknown.slice(0,8),note:'מספרים שלא מופיעים כפי שהם בנתונים: ייתכן שחושבו מהם, וייתכן שלא. כדאי לבדוק במסך המתאים.'}:{ok:true,note:'כל המספרים בתשובה מופיעים בנתונים.'};
   out.model=model; out.at=now();
-  store.db.prepare('insert into intel_log(uid,at,q,a) values(?,?,?,?)').run(user.id,out.at,Q,JSON.stringify(out));
-  audit(store,{user,action:'intel.ask',target:'intel',detail:{q:Q.slice(0,200),certainty:out.certainty},ip:''});
-  return out;
+  return keep(out);
 }
 export function intelHistory(store,uid){intelSchema(store); return store.db.prepare('select id,at,q,a from intel_log where uid=? order by id desc limit 30').all(uid).map(r=>({id:r.id,at:r.at,q:r.q,a:r.a?JSON.parse(r.a):null}))}
 // every half hour (and a minute after the server starts)
