@@ -70,7 +70,7 @@ const H=s=>createHash('sha256').update(s).digest('hex');
 export function ipPrefix(ip){ip=String(ip||'').replace(/^::ffff:/,''); if(/^\d+\.\d+\.\d+\.\d+$/.test(ip))return ip.replace(/\.\d+$/,'.0'); if(ip.includes(':'))return ip.split(':').slice(0,3).join(':')+'::'; return ip?'?':''}
 export function audit(store,{user=null,action,target='',detail=null,ip=''}){
   const db=store.db, last=db.prepare('select hash from audit order by id desc limit 1').get(), prev=last?last.hash:'';
-  const row={at:new Date().toISOString(),uid:user?user.id:null,actor:user?user.email:'system',action:String(action).slice(0,60),target:String(target||'').slice(0,120),detail:detail==null?null:JSON.stringify(detail).slice(0,4000),ip:ipPrefix(ip)};
+  const row={at:new Date().toISOString(),uid:user?user.id:null,actor:user?user.email:'system',action:String(action).slice(0,60),target:String(target||'').slice(0,120),detail:detail==null?null:(s=>s.length>4000?JSON.stringify({cut:s.slice(0,3800)}):s)(JSON.stringify(detail)),   /* 28.12 (the security pass): a long detail was cut in the middle of its JSON, and one such row stopped the whole log's screen */ip:ipPrefix(ip)};
   const hash=H(prev+'|'+JSON.stringify(row));
   db.prepare('insert into audit(at,uid,actor,action,target,detail,ip,prev,hash) values(?,?,?,?,?,?,?,?,?)').run(row.at,row.uid,row.actor,row.action,row.target,row.detail,row.ip,prev,hash);
 }
@@ -78,7 +78,7 @@ export function auditList(store,{limit=200,before=null,target=null,action=null}=
   let q='select id,at,uid,actor,action,target,detail,ip from audit where 1=1', a=[];
   if(before){q+=' and id<?';a.push(+before)} if(target){q+=' and target=?';a.push(target)} if(action){q+=' and action like ?';a.push(action+'%')}
   q+=' order by id desc limit ?'; a.push(Math.min(1000,Math.max(1,+limit||200)));
-  return store.db.prepare(q).all(...a).map(r=>({...r,detail:r.detail?JSON.parse(r.detail):null}))}
+  return store.db.prepare(q).all(...a).map(r=>{let d=null; if(r.detail)try{d=JSON.parse(r.detail)}catch(e){d={cut:r.detail}} return {...r,detail:d}})}
 // the chain checked from the first row: where it breaks, if it does
 export function auditVerify(store){let prev='', n=0;
   for(const r of store.db.prepare('select * from audit order by id').iterate()){

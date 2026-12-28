@@ -63,7 +63,7 @@ export function adminRoutes(app,{store,pageFile,adminFile,setRole,mayTouch=(a)=>
   app.post('/api/admin/users/:id/role',need('users'),(req,res)=>{const t=store.userById(req.params.id); if(t&&t.id===req.user.id)return fail(res,new Error('self'));
     if(t&&(!mayTouch(req.user,t)||((req.body||{}).role==='admin'&&!coOwner(req.user))))return denied(res);   // an admin is made by an owner, as in /api/users
     try{const before=t&&t.role, u=setRole(req.params.id,(req.body||{}).role); audit(store,{user:req.user,action:'user.role',target:u.id,detail:{before,after:u.role},ip:req.ip}); res.json({ok:true,role:u.role})}catch(e){fail(res,e)}});
-  app.post('/api/admin/users/:id/perms',need('users'),(req,res)=>{try{const b=req.body||{}; let r;
+  app.post('/api/admin/users/:id/perms',need('users'),(req,res)=>{{const t=store.userById(req.params.id); if(t&&t.role!=='owner'&&t.id!==req.user.id&&!mayTouch(req.user,t))return denied(res)}   /* 28.12 (the security pass): as the status and the role beside it: an admin's permissions are changed by an owner, so a plain admin cannot lock the co-owner out */ try{const b=req.body||{}; let r;
       if(b.reset){const t=store.userById(req.params.id); if(!t)throw new Error('not_found'); if(t.role==='owner')throw new Error('owner'); if(t.id===req.user.id)throw new Error('self');
         if(req.user.role!=='owner')throw new Error('owner_only'); const before=[...permsOf(t)]; resetPerms(store,t.id); r={before,after:[...permsOf(store.userById(t.id))],reset:true}}
       else r=setPerms(store,req.user,req.params.id,b.perms);
@@ -215,7 +215,7 @@ export function adminRoutes(app,{store,pageFile,adminFile,setRole,mayTouch=(a)=>
 
   // ---- stage D, the users' side: a ticket from the site, their own tickets and answers, the content for them ----
   const signed=(req,res,next)=>req.user?next():res.status(401).json({error:{code:'not_granted',message:'not signed in'}});
-  const UERR={short:'כתוב נושא ותיאור קצר.',rate:'נשלחו כבר כמה פניות בשעה האחרונה. אפשר להוסיף לפנייה קיימת.',not_found:'הפנייה לא נמצאה.'};
+  const UERR={short:'כתוב נושא ותיאור קצר.',rate:'נשלחו כבר כמה פניות בשעה האחרונה. אפשר להוסיף לפנייה קיימת.',rate_reply:'נשלחו הרבה תגובות בשעה האחרונה. אפשר להמשיך בעוד שעה.',not_found:'הפנייה לא נמצאה.'};
   app.post('/api/support',signed,(req,res)=>{try{const t=ticketCreate(store,req.user,req.body||{},{ua:req.headers['user-agent']});
       bump('tickets',t.type,1); const kind={bug:'תקלה',idea:'הצעה',request:'בקשה',question:'שאלה'}[t.type]; tell(staffIds('edit').filter(id=>id!==req.user.id),{title:'פנייה חדשה: '+kind,body:t.subject.slice(0,120),url:'/admin#ticket/'+t.id,tag:'mc-ticket'});
       // 22.12 (round 2, U-22, GRO2-02): a mail to the owner too, as for a sign-up: without a registered phone a ticket waited for the next visit to the management
@@ -225,7 +225,7 @@ export function adminRoutes(app,{store,pageFile,adminFile,setRole,mayTouch=(a)=>
   app.get('/api/support/:id',signed,(req,res)=>{const t=ticketUserView(store,req.user,req.params.id); t?res.json(t):res.status(404).json({error:{code:'not_found',message:UERR.not_found}})});
   app.post('/api/support/:id',signed,(req,res)=>{try{ticketUserReply(store,req.user,req.params.id,(req.body||{}).body); const t=ticketGet(store,req.params.id);
       tell([t.assignee].filter(Boolean).length?[t.assignee]:staffIds('edit').filter(id=>id!==req.user.id),{title:'תגובה לפנייה',body:t.subject.slice(0,120),url:'/admin#ticket/'+t.id,tag:'mc-ticket'}); res.json({ok:true})}
-    catch(e){res.status(e.message==='not_found'?404:400).json({error:{code:e.message,message:UERR[e.message]||e.message}})}});
+    catch(e){res.status(e.message==='not_found'?404:e.message==='rate_reply'?429:400).json({error:{code:e.message,message:UERR[e.message]||e.message}})}});
   app.get('/api/content',signed,(req,res)=>{const u=req.user, pf=store.getDoc(u.role==='owner'?'portfolio/main':`data/users/${u.id}/portfolio`), hasPf=!!(pf.exists&&pf.data&&(pf.data.positions||[]).some(p=>p&&+p.qty>0));
     res.json({items:contentFor(store,u,{hasPf,newUser:Date.now()-Date.parse(u.created_at)<30*864e5}),unread:ticketsOfUser(store,u.id).filter(t=>t.unread).length})});
 

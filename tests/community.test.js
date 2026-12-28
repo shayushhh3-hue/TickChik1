@@ -395,3 +395,13 @@ test('22.12 the avatars: each member\'s picture comes from their own settings, a
   assert.deepEqual((await call('c','GET','me')).j.avs,{Anna_a:'avatar_f_07'});
   set(U.b,'avatar_m_15'); set(U.a,'<svg onload=alert(1)>'); assert.deepEqual((await call('a','GET','me')).j.avs,{Beni_b:'avatar_m_15'},'a change shows at the next read; markup is never an id');
 }));
+
+test('28.12 (the security pass): the clinic keeps the asker unnamed: a block does not change the answer a member gets, and the managers\' queue shows a reported question with no name', ()=>site(async({store,U,call,join})=>{
+  for(const [w,h] of [['a','Anna'],['b','Beni'],['c','Carl']])await join(w,h);
+  const id=(await call('c','POST','clinic',{text:'האם התיק שלי מפוזר מספיק? רוב הכסף בקרן מחקה אחת.'})).j.case.id;
+  const before=await call('b','POST','clinic/answer',{id,text:'כדאי לפזר על עוד קרן אחת לפחות.'}); assert.equal(before.j.error.code,'not_proven');
+  assert.equal((await call('b','POST','block',{h:'Carl'})).s,200);
+  const after=await call('b','POST','clinic/answer',{id,text:'כדאי לפזר על עוד קרן אחת לפחות.'}); assert.deepEqual([after.s,after.j.error.code],[before.s,'not_proven'],'the same answer with the asker blocked');
+  assert.equal((await call('b','POST','report',{target:id,reason:'spam'})).j.ok,true);
+  const M=(await call('owner','GET','mod')).j.items.find(x=>x.id===id); assert.ok(M,'in the queue'); assert.equal(M.by,'','no name'); assert.ok(!/Carl/.test(JSON.stringify(M)));
+}));

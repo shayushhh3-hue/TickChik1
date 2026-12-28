@@ -52,6 +52,8 @@ export function ticketUserView(store,user,id){const t=ticketGet(store,id,{withNo
   return {id:t.id,type:t.type,subject:t.subject,status:t.status,created_at:t.created_at,msgs:t.msgs.map(m=>({at:m.at,role:m.role,body:m.body}))}}
 export function ticketUserReply(store,user,id,body){const t=store.db.prepare('select * from tickets where id=?').get(+id); if(!t||t.uid!==user.id)throw new Error('not_found');
   const b=str(body,4000); if(b.length<2)throw new Error('short'); const iso=now();
+  // 28.12 (the security pass): a reply had no limit (each one is kept and wakes the managers' phones); 30 an hour a person
+  if(store.db.prepare("select count(*) n from ticket_msgs where uid=? and role='user' and at>?").get(user.id,new Date(Date.now()-36e5).toISOString()).n>=30)throw new Error('rate_reply');
   store.db.prepare('insert into ticket_msgs(ticket_id,at,uid,role,body) values(?,?,?,?,?)').run(t.id,iso,user.id,'user',b);
   store.db.prepare("update tickets set updated_at=?, user_seen_at=?, status=case when status in ('resolved','closed','waiting') then 'open' else status end where id=?").run(iso,iso,t.id)}
 export function ticketStaff(store,user,id,b,ip){const t=store.db.prepare('select * from tickets where id=?').get(+id); if(!t)throw new Error('not_found'); const iso=now(), ch={};

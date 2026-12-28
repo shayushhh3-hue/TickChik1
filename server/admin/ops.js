@@ -15,6 +15,7 @@ import {aiPrices} from './metrics.js';
 import {runLog} from './runs.js';
 import {CONSIST_DOC} from '../consist.js';
 import {silentJobs} from '../health.js';
+import {fullOutOk} from '../backup.js';
 import {newsAiMode, newsReadCap, newsGenCap} from '../newsx.js';
 import {worldTopCap, worldCritExtra, worldCap} from '../worldnews.js';
 
@@ -261,10 +262,12 @@ export function security(store,{env=process.env,persist,dataDir,backup}){
     {k:'owner2fa',l:'אימות דו-שלבי לבעל המערכת',ok:!!(owner&&owner.totp_on),fix:'להפעיל במסך "אימות דו-שלבי" באתר'},
     {k:'mgr2fa',l:'אימות דו-שלבי לכל מי שיש לו הרשאה במרכז הניהול',ok:mgrs.every(u=>u.totp_on),note:`${mgrs.filter(u=>u.totp_on).length} מתוך ${mgrs.length}`,fix:'לבקש מכל מנהל להפעיל אימות דו-שלבי'},
     {k:'2faOverride',l:'האימות הדו-שלבי לא כובה מהשרת',ok:env.TWOFA_OFF!=='1',fix:'להסיר את המשתנה TWOFA_OFF ב-Railway'},
-    {k:'invite',l:'ההרשמה סגורה, או פתוחה בקוד הזמנה',ok:true,note:inv&&inv.code?`פתוחה בקוד מ-${String(inv.setAt||'').slice(0,10)}`:'סגורה'},
+    /* 28.12 (the security pass): a code that stays open for months has passed through many hands; after 30 days it asks to be replaced or closed */ {k:'invite',l:'ההרשמה סגורה, או פתוחה בקוד הזמנה חדש',ok:!(inv&&inv.code)||Date.now()-Date.parse(inv.setAt||0)<30*864e5,note:inv&&inv.code?`פתוחה בקוד מ-${String(inv.setAt||'').slice(0,10)}`:'סגורה',fix:'הקוד פתוח יותר מ-30 יום: להחליף אותו או לסגור את ההרשמה במסך "משתמשים ושותפים"'},
     {k:'chain',l:'יומן הפעולות שלם',ok:chain.ok,note:`${chain.n} רשומות`,fix:'שורה ביומן שונתה מחוץ לאתר: לבדוק גישה לקובץ המסד'},
     {k:'backup',l:'גיבוי יומי מהיממה האחרונה',ok:bAge!=null&&bAge<=30,note:lastB?`${lastB.file||''}${B.files?` · ${B.files.length} עותקים בשרת`:''}`:'אין גיבוי',fix:'לבדוק את משימת הגיבוי במסך התקינות'},
-    {k:'backupOff',l:'עותק גיבוי מחוץ לשרת (מייל)',ok:!!(env.RESEND_API_KEY||env.MAIL_USER),fix:'להגדיר RESEND_API_KEY ו-MAIL_TO ב-Railway'},
+    /* 28.12 (the security pass): the check passed whenever a mail key was set, also with the mailed copy switched off; now it asks whether a full sealed copy really left the server (the bucket's or the mail's) */ {k:'backupOff',l:'עותק מלא ומוצפן מחוץ לשרת ב-48 השעות האחרונות',ok:fullOutOk(store),note:store.getMeta('lastFullOut')?`האחרון: ${String(store.getMeta('lastFullOut')).slice(0,10)}`:'עוד לא יצא עותק',fix:'לבדוק ב-Railway את BACKUP_KEY ואת פרטי ה-S3, ואת משימת הגיבוי במסך התקינות'},
+    {k:'totpKey',l:'סודות האימות הדו-שלבי נעולים במסד',ok:String(env.TOTP_KEY||'').length>=16,fix:'להגדיר ב-Railway את TOTP_KEY, 16 תווים לפחות'},
+    {k:'ownerPwEnv',l:'סיסמת הבעלים לא נשארה במשתני Railway',ok:!env.OWNER_PASSWORD&&!env.OWNER_NEW_PASSWORD,fix:'למחוק ב-Railway את OWNER_PASSWORD ואת OWNER_NEW_PASSWORD: הסיסמה כבר שמורה באתר, ומי שנכנס ל-Railway קורא אותה משם'},
     {k:'secrets',l:'מפתחות ה-API רק בשרת',ok:true,note:'הדף לא מקבל אף מפתח; כל הקריאות לספקים עוברות דרך השרת'},
     {k:'portfolio',l:'תוכן התיקים לא נגיש למרכז הניהול',ok:true,note:'לפי ההבטחה למשתמשים'},
     // 8.11: the headers and the content-security policy (report-only until CSP_ENFORCE=1), with what the browsers reported
@@ -273,6 +276,5 @@ export function security(store,{env=process.env,persist,dataDir,backup}){
     (()=>{const L=(meta(store,'cspReports')||[]).filter(cspOwn), st=cspState(store,{env}), enforce=st.mode==='enforce', last=L.slice(-3).map(x=>`${x.directive} ← ${x.blocked||'inline'}`).join('; ');
       return {k:'csp',l:'מדיניות תוכן (CSP)',ok:true,note:(enforce?`נאכפת${st.by==='env'?' (CSP_ENFORCE=1)':` מאז ${String(st.since||'').slice(0,10)}`}`:`במצב דיווח בלבד${st.by==='env'?' (CSP_ENFORCE=0)':`; תיאכף לבד בעוד ${st.left} ימים בלי דיווח מהדפים שלנו`}`)+(L.length?`; דיווחים: ${last}`:''),fix:''}})()];
   const keys=[['ANTHROPIC_API_KEY','צ׳יקו'],['FINNHUB_API_KEY','Finnhub'],['X_BEARER_TOKEN','X'],['RESEND_API_KEY','מייל (Resend)'],['BACKUP_KEY','הצפנת גיבוי'],['VAPID_PRIVATE_KEY','התראות לטלפון (או מפתח שנוצר במסד)']].map(([k,l])=>({k,l,set:!!env[k]||(k==='VAPID_PRIVATE_KEY'&&!!store.getMeta('vapid'))}));
-  const sess=store.db.prepare('select uid, count(*) n, max(created_at) last from sessions where expires_at>? group by uid').all(new Date().toISOString());
-  return {checks:C,keys,sessions:sess.map(s=>({...s,email:(users.find(u=>u.id===s.uid)||{}).email||'?'})),at:new Date().toISOString()};
+  return {checks:C,keys,at:new Date().toISOString()};   // 28.12 (the security pass): who is signed in went out here with no row in the log; the page takes it from /api/admin/sessions, which writes one
 }

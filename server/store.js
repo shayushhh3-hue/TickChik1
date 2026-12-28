@@ -139,6 +139,7 @@ export function access(user,p){
   // 15.12 (the audit): seen/<uid> says which securities a person holds and system/consist the owner's totals; ACCESS.md: an admin sees no one's holdings
   if(seg[0]==='seen')return '';
   if(p==='system/consist')return isOwner(user)?'rw':'';
+  if(p==='system/selfcheck')return isOwner(user)?'rw':'';   // 28.12 (the security pass): the page's self-check keeps shekel totals of the screens; an admin read it through /api/db/doc
   if(seg[0]==='research'&&seg[1]==='newsarc')return isOwner(user)?'rw':'';   // 2.12: the owner's alone, as its comment always said
   if(seg[0]==='research'&&seg[1]==='newsscore_own')return isOwner(user)?'rw':'';   // 29.11: the model's last calls name the securities: the owner's alone   // the archive of the readings about everybody's securities: the owner's alone
   if(seg[0]==='research'&&/^pressure/.test(seg[1]||''))return isOwner(user)?'rw':'';   // 8.11: the pressure gauge and its record: the owner's alone until it is calibrated

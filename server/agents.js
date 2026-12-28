@@ -344,7 +344,7 @@ export async function acceptWalk(pg){
         if(!s.shown||s.len<20)add('empty','bad',where,'מסך ריק או שלא נפתח');
         if(W<500&&s.over>4)add('wide','warn',where,'המסך רחב מהטלפון וגולש הצידה');
         if(s.lum!=null&&(mode==='dark'?s.lum>0.5:s.lum<0.5))add('theme','warn',where,'הרקע לא התחלף עם מצב היום או הלילה');
-        if(W>500&&mode==='light')for(const x of s.txt){const k=x.replace(/\d+(?:[.,]\d+)*/g,'#'), was=texts.get(k); if(was&&was!==he)add('dup','warn',`${was} + ${he}: "${x.slice(0,60)}…"`,'אותו טקסט בשני מסכים'); else texts.set(k,he)}}}}
+        if(W>500&&mode==='light')for(const x of s.txt){const k=x.replace(/\d+(?:[.,]\d+)*/g,'#'), was=texts.get(k); if(was&&was!==he)add('dup','warn',`${was} + ${he}: "${k.slice(0,60)}…"`,'אותו טקסט בשני מסכים')   /* 28.12 (the security pass): the text without its figures: the finding is seen by every manager, and the page it is read from is the owner's */; else texts.set(k,he)}}}}
   const dead=await pg.evaluate(async L=>{const out=[]; for(const d of L){window.__ux.qa.open(d.tab); await new Promise(r=>setTimeout(r,80));
     if(!document.querySelector(`[data-pane="${d.tab}"]`)||(d.el&&!document.getElementById(d.el)))out.push(d.l)} return out},Q.links);
   for(const l of dead)add('link','warn',l,'יעד בחיפוש המסכים שלא מוביל לשום מקום');

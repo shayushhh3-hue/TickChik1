@@ -106,7 +106,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   const CR=new Map();
   app.post('/api/csp-report',(req,res,next)=>{const k=ipKey(req.ip), t=Date.now(); if(CR.size>5000)CR.clear(); let c=CR.get(k); if(!c||t-c.t>60e3){c={t,n:0}; CR.set(k,c)} if(++c.n>20)return res.status(204).end(); next()},express.json({type:()=>true,limit:'20kb'}),(req,res)=>{try{const r=(req.body&&(req.body['csp-report']||req.body))||{}; const L=JSON.parse(store.getMeta('cspReports')||'[]');
     const item={at:new Date().toISOString(),directive:String(r['violated-directive']||r['effective-directive']||r.effectiveDirective||'').slice(0,80),blocked:String(r['blocked-uri']||r.blockedURL||'').slice(0,160),doc:String(r['document-uri']||r.documentURL||'').replace(/^https?:\/\/[^/]+/,'').slice(0,80),ua:String(req.headers['user-agent']||'').slice(0,60)};
-    item.who=createHash('sha256').update(String(req.ip||'?')).digest('hex').slice(0,12); void L; if(cspReport(store,item,{env,onRevert:it=>{CSPM.at=0; runLog(store,{kind:'incident',state:'failed',name:'csp',he:'מדיניות תוכן (CSP)',note:`הדפדפן חסם ${it.directive} ← ${it.blocked||'inline'} בדף ${it.doc||'/'}; המדיניות חזרה למצב דיווח בלבד ל-7 ימים`,link:'/admin#security'})}}))CSPM.at=0}catch(e){} res.status(204).end()});
+    item.who=createHash('sha256').update(String(ipKey(req.ip)||'?')).digest('hex').slice(0,12);   /* 28.12 (the security pass): two addresses of one IPv6 network counted as two senders */ void L; if(cspReport(store,item,{env,onRevert:it=>{CSPM.at=0; runLog(store,{kind:'incident',state:'failed',name:'csp',he:'מדיניות תוכן (CSP)',note:`הדפדפן חסם ${it.directive} ← ${it.blocked||'inline'} בדף ${it.doc||'/'}; המדיניות חזרה למצב דיווח בלבד ל-7 ימים`,link:'/admin#security'})}}))CSPM.at=0}catch(e){} res.status(204).end()});
   // 2.12 (the security review): 14MB was read on every route before any check; now only where files and backups come
   const jBig=express.json({limit:'14mb'}), jDoc=express.json({limit:'3mb'}), jSmall=express.json({limit:'300kb'});
   app.use((req,res,next)=>(/^\/api\/(ask|db\/import|backup\/restore|support)(\/|$)/.test(req.path)?jBig:/^\/api\/(db\/docs?|admin)(\/|$)/.test(req.path)?jDoc:jSmall)(req,res,next));
@@ -274,7 +274,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   app.post('/api/push/test',needUser,async(req,res)=>{const n=await pushTo(store,req.user.id,{title:'תיק צ׳יק',body:'בדיקה: ההתראות לטלפון עובדות. כך תיראה התראה על מחיר שנחצה, יום חריג או ידיעה קריטית.',url:'./',tag:'test'},{log}).catch(()=>0); res.json({sent:n})});
   app.get('/api/me',(req,res)=>res.json(req.user?{me:me(req.user),...(ownerLike(req.user)?{persist:PERSIST}:{})}:{me:null,signup:!!invite()}));
   app.post('/api/password',needUser,(req,res)=>{const {old,password}=req.body||{}; if(!store.checkPassword(req.user,old))return res.status(400).json({error:{code:'bad_login',message:'הסיסמה הנוכחית לא נכונה.'}});
-    try{store.setPassword(req.user.id,password)}catch(e){return res.status(400).json({error:{code:e.message,message:'סיסמה של 8 תווים לפחות.'}})} store.endSessionsBut(req.user.id,req.sid); res.json({ok:true})});
+    try{store.setPassword(req.user.id,password)}catch(e){return res.status(400).json({error:{code:e.message,message:'סיסמה של 8 תווים לפחות.'}})} store.endSessionsBut(req.user.id,req.sid); audit(store,{user:req.user,action:'password.change',target:req.user.id,ip:req.ip}); /* 28.12 (the security pass): a changed password, two-step on and off and a restore are on the record */ res.json({ok:true})});
 
   // ---- two-step sign-in, for each user on their own: set up (a new secret, not on yet), switch on with a first code
   // (the backup codes come back once), switch off with the password and a code ----
@@ -284,12 +284,12 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   app.post('/api/2fa/enable',needUser,(req,res)=>{const b=brake(req); if(b.over)return res.status(429).json(TOO_MANY); const t=store.totpOf(req.user.id);
     if(!t||!t.secret)return res.status(400).json({error:{code:'no_setup',message:'צריך להתחיל מההתחלה: "להפעיל".'}});
     const k=totpMatch(t.secret,(req.body||{}).code); if(k<0){b.miss();return res.status(400).json({error:{code:'bad_code',message:'הקוד לא נכון. בדוק שהשעה בטלפון נכונה, והקלד את הקוד שמופיע עכשיו.'}})}
-    const codes=newBackupCodes(); store.totpEnable(req.user.id,codes.map(codeHash),k); store.endSessionsBut(req.user.id,req.sid); b.clear(); log('two-step sign-in on:',req.user.id); res.json({ok:true,codes})});
+    const codes=newBackupCodes(); store.totpEnable(req.user.id,codes.map(codeHash),k); store.endSessionsBut(req.user.id,req.sid); b.clear(); log('two-step sign-in on:',req.user.id); audit(store,{user:req.user,action:'2fa.on',target:req.user.id,ip:req.ip}); res.json({ok:true,codes})});
   app.post('/api/2fa/disable',needUser,(req,res)=>{const b=brake(req); if(b.over)return res.status(429).json(TOO_MANY); const {password,code}=req.body||{}, t=store.totpOf(req.user.id);
     if(!t||!t.on){store.totpOff(req.user.id);return res.json({ok:true})}
     if(!store.checkPassword(req.user,password)){b.miss();return res.status(400).json({error:{code:'bad_login',message:'הסיסמה לא נכונה.'}})}
     const k=totpMatch(t.secret,code,{after:t.last}); if(k<0&&!store.totpBackupUse(req.user.id,codeHash(code))){b.miss();return res.status(400).json({error:{code:'bad_code',message:'הקוד לא נכון.'}})}
-    store.totpOff(req.user.id); b.clear(); log('two-step sign-in off:',req.user.id); res.json({ok:true})});
+    store.totpOff(req.user.id); b.clear(); log('two-step sign-in off:',req.user.id); audit(store,{user:req.user,action:'2fa.off',target:req.user.id,ip:req.ip}); res.json({ok:true})});
   app.post('/api/2fa/backup',needUser,(req,res)=>{const b=brake(req); if(b.over)return res.status(429).json(TOO_MANY); const t=store.totpOf(req.user.id); if(!t||!t.on)return res.status(400).json({error:{code:'off',message:'האימות הדו-שלבי לא פועל.'}});
     const k=totpMatch(t.secret,(req.body||{}).code,{after:t.last}); if(k<0){b.miss();return res.status(400).json({error:{code:'bad_code',message:'הקוד לא נכון.'}})}
     const codes=newBackupCodes(); store.totpEnable(req.user.id,codes.map(codeHash),k); res.json({ok:true,codes})});
@@ -571,7 +571,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     res.status(out.status).json(forUser(u,out.json));
   });
   // the owner sees who used Claude how much (calls and tokens, today and the last 30 days)
-  app.get('/api/ai/usage',needP('sensitive'),(req,res)=>{
+  app.get('/api/ai/usage',needP('sensitive'),(req,res)=>{ audit(store,{user:req.user,action:'sensitive.view',target:'ai',detail:{what:'AI use per person, 30 days'},ip:req.ip});
     const today=ilParts(new Date()).iso, from=ilParts(new Date(Date.now()-29*864e5)).iso;
     const users=store.users(), byId=Object.fromEntries(users.map(x=>[x.id,x])), month=store.aiSince(from), day=store.aiSince(today);
     const rows=users.map(x=>{const m=month.find(r=>r.uid===x.id)||{}, d=day.find(r=>r.uid===x.id)||{}; return {email:x.email,owner:x.role==='owner',today:d.calls||0,quickToday:d.quick||0,calls30:m.calls||0,quick30:m.quick||0,input30:m.input||0,output30:m.output||0}});
@@ -582,7 +582,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   // 1.11: what a daily copy holds of the asker's own documents, and a restore of them (the settings and the plans, or the
   // portfolio with its history) from that copy. The asker's own documents only: the owner's, or an admin's own area
   app.get('/api/backup/peek',needP('system'),(req,res)=>{try{res.json({file:String(req.query.file||''),docs:backupPeek(req.user,{dataDir,file:req.query.file})})}catch(e){res.status(400).json({error:{code:'invalid_argument',message:String(e&&e.message||e)}})}});
-  app.post('/api/backup/restore',needP('system'),(req,res)=>{try{const done=backupRestore(store,req.user,{dataDir,file:(req.body||{}).file,set:(req.body||{}).set}); log(`restore from ${(req.body||{}).file} (${(req.body||{}).set}) by ${req.user.id}: ${done.join(', ')||'nothing'}`); res.json({ok:true,restored:done})}catch(e){res.status(400).json({error:{code:'invalid_argument',message:String(e&&e.message||e)}})}});
+  app.post('/api/backup/restore',needP('system'),(req,res)=>{try{const done=backupRestore(store,req.user,{dataDir,file:(req.body||{}).file,set:(req.body||{}).set}); log(`restore from ${(req.body||{}).file} (${(req.body||{}).set}) by ${req.user.id}: ${done.join(', ')||'nothing'}`); audit(store,{user:req.user,action:'backup.restore',target:String((req.body||{}).file||'').slice(0,60),detail:{set:String((req.body||{}).set||''),n:done.length},ip:req.ip}); res.json({ok:true,restored:done})}catch(e){res.status(400).json({error:{code:'invalid_argument',message:String(e&&e.message||e)}})}});
   // 30.10: the health of the data: every source, the last time it worked (server/health.js)
   app.get('/api/health',needP('system'),(req,res)=>res.json({...healthCheck(store),jobs:!!app.locals.jobs}));
   // the analysts' data: when it last ran and how it went, and how old each document is
@@ -731,7 +731,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   });
 
   // the owner can run a scheduled job now (setup checks, or after a missed run)
-  app.post('/api/jobs/:name',needP('system'),(req,res)=>{const j=app.locals.jobs; if(!j)return res.status(503).json({error:{code:'upstream_error',message:'jobs are off'}}); if(!j.run(req.params.name))return res.status(404).json({error:{code:'not_found',message:'no such job'}}); res.json({ok:true,queued:req.params.name})});
+  app.post('/api/jobs/:name',needP('system'),(req,res)=>{const j=app.locals.jobs; if(!j)return res.status(503).json({error:{code:'upstream_error',message:'jobs are off'}}); if(!j.run(req.params.name))return res.status(404).json({error:{code:'not_found',message:'no such job'}}); audit(store,{user:req.user,action:'system.job',target:String(req.params.name).slice(0,40),ip:req.ip}); /* 28.12 (the security pass): this older way to run a job left no row in the log, unlike the management centre's (a job paused by PULL_OFF still does not start from here) */ res.json({ok:true,queued:req.params.name})});
 
   // 20.12: the community (server/community.js)
   communityRoutes(app,{store,needUser,log});

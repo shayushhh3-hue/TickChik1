@@ -146,6 +146,7 @@ test('the API: a partner gets 404 at /admin and 403 at the API; an admin sees, c
     assert.equal((await req('a','POST',`/api/admin/users/${a.id}/perms`,{perms:['view','sensitive']})).status,400,'not one\'s own');
     assert.equal((await req('a','POST',`/api/admin/users/${f.id}/perms`,{perms:['view','sensitive']})).status,400,'"sensitive" is the owner\'s to give');
     assert.equal((await req('a','POST',`/api/admin/users/${f.id}/role`,{role:'admin'})).status,403,'1.12: an admin is made by an owner, here as in /api/users');
+    {const a3=store.addUser({email:'adm3@x.co',password:'password1',role:'admin'}); assert.equal((await req('a','POST',`/api/admin/users/${a3.id}/perms`,{perms:['view']})).status,403,'28.12: an admin\'s permissions are changed by an owner, as the status and the role'); store.removeUser(a3.id)}
     assert.equal((await req('a','POST',`/api/admin/users/${f.id}/role`,{role:'friend'})).status,200);
     // suspended: signed out now, cannot sign in, the admin center closed too
     assert.equal((await req('a','POST',`/api/admin/users/${f.id}/status`,{status:'suspended',note:'בדיקה'})).status,200);
@@ -687,4 +688,16 @@ test('22.12 (round 2, U-16): the pilot by sign-up week: only the invited, week 2
   const P=pilot(s); assert.equal(P.length,2,'two sign-up weeks; the owner and the partner he added are not in it');
   assert.deepEqual([P[1].n,P[1].pf,P[1].w2,P[1].w2of,P[1].w4,P[1].w4of],[12,6,2,12,2,12]);
   assert.deepEqual([P[0].n,P[0].w2of,P[0].w4of],[1,0,0],'a week that has not passed is not counted yet');
+});
+
+test('28.12 (the security pass): the security screen flags an owner password left in the environment, an invite code open for months, two-step secrets kept unsealed and no sealed copy outside the server',async()=>{
+  const {security}=await import('../server/admin/ops.js'); const {opsSchema}=await import('../server/admin/ops.js');
+  const s=mk(); users(s); opsSchema(s); const by=env=>Object.fromEntries(security(s,{env,persist:true,backup:{}}).checks.map(c=>[c.k,c.ok]));
+  s.setMeta('invite',JSON.stringify({code:'ABCDEFGH',setAt:new Date(Date.now()-60*864e5).toISOString()}));
+  let C=by({OWNER_NEW_PASSWORD:'x'.repeat(10)}); assert.deepEqual([C.ownerPwEnv,C.invite,C.totpKey,C.backupOff],[false,false,false,false]);
+  s.setMeta('invite',JSON.stringify({code:'ABCDEFGH',setAt:new Date().toISOString()})); s.setMeta('lastFullOut',new Date().toISOString());
+  C=by({TOTP_KEY:'k'.repeat(16),RESEND_API_KEY:'re_x'}); assert.deepEqual([C.ownerPwEnv,C.invite,C.totpKey,C.backupOff],[true,true,true,true]);
+  s.setMeta('invite','null'); assert.equal(by({}).invite,true,'a closed sign-up is fine');
+  {const t=Date.now(); articleTextOf('<nav '.repeat(160000)); articleTextOf('<p>'+'<'.repeat(700000)+'</p>'); assert.ok(Date.now()-t<5000,'a page of tags left open does not hold the server (it took about a minute)')}
+  audit(s,{action:'x.long',detail:{a:'y'.repeat(9000)}}); assert.doesNotThrow(()=>auditList(s),'a long detail does not stop the log\'s screen'); assert.equal(auditVerify(s).ok,true);
 });
