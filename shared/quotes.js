@@ -258,8 +258,9 @@ export function stooqHistParse(csv,{days=260,now=new Date()}={}){
   const out={d:D.map(p=>p[0]),c:D.map(p=>r4(p[4]))}; if(D.some(p=>p[5]!=null&&p[5]!==''&&+p[5]>=0))out.v=D.map(p=>p[5]!=null&&p[5]!==''?+p[5]:null);
   const wk=d=>{const t=new Date(d+'T12:00:00Z'), day=(t.getUTCDay()+6)%7; t.setUTCDate(t.getUTCDate()-day); return t.toISOString().slice(0,10)};
   const from5=new Date(now.getTime()-5*366*864e5).toISOString().slice(0,10), W=new Map(), M=new Map();
-  for(const p of rows){if(p[0]>=from5)W.set(wk(p[0]),p); M.set(p[0].slice(0,7),p)}
-  out.w={d:[...W.values()].map(p=>p[0]),c:[...W.values()].map(p=>r4(p[4]))}; out.m={d:[...M.values()].map(p=>p[0]),c:[...M.values()].map(p=>r4(p[4]))};
+  const MH=new Map(), ML=new Map();   // 28.12: a month's highest and lowest price beside its last close (the time machine's fall from the peak)
+  for(const p of rows){if(p[0]>=from5)W.set(wk(p[0]),p); const k=p[0].slice(0,7), c=+p[4]; M.set(k,p); MH.set(k,Math.max(MH.get(k)||0,+p[2]||0,c)); ML.set(k,Math.min(ML.get(k)||Infinity,+p[3]>0?+p[3]:c,c))}
+  out.w={d:[...W.values()].map(p=>p[0]),c:[...W.values()].map(p=>r4(p[4]))}; out.m={d:[...M.values()].map(p=>p[0]),c:[...M.values()].map(p=>r4(p[4])),h:[...MH.values()].map(r4),l:[...ML.values()].map(r4)};
   return out}
 export async function stooqHist(ticker,{fetch:f=timedFetch,now=new Date()}={}){
   const r=await f(`https://stooq.com/q/d/l/?s=${encodeURIComponent(String(ticker).toLowerCase()+'.us')}&i=d`,{headers:{'user-agent':UA}});

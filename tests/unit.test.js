@@ -1261,12 +1261,12 @@ test('28.12 the long monthly closes: the whole span is asked by its dates (to ra
   const s=new Store(':memory:'), f0=globalThis.fetch, urls=[];
   // Yahoo stamps a month's bar at New York's midnight: 05:00 UTC in winter, 04:00 in summer; the offset it sends is today's (winter here)
   const ts=['2020-02-01T05:00:00Z','2020-03-01T05:00:00Z','2020-04-01T04:00:00Z','2020-05-01T04:00:00Z'].map(x=>Date.parse(x)/1000);
-  globalThis.fetch=async u=>{urls.push(String(u)); return {ok:true,status:200,json:async()=>({chart:{result:[{meta:{gmtoffset:-18000,currency:'USD'},timestamp:ts,indicators:{quote:[{close:[100,80,90,95]}]}}]}})}};
+  globalThis.fetch=async u=>{urls.push(String(u)); return {ok:true,status:200,json:async()=>({chart:{result:[{meta:{gmtoffset:-18000,currency:'USD'},timestamp:ts,indicators:{quote:[{close:[100,80,90,95],high:[110,101,92,96],low:[95,60,79,88]}]}}]}})}};
   try{
-    s.setDoc('quotes/c_IDX_SPX',{m:{d:['2019-12-01','2020-03-01','2020-05-31'],c:[1,2,3]},mAt:new Date().toISOString()});
+    s.setDoc('quotes/c_IDX_SPX',{m:{d:['2019-12-01','2020-03-01','2020-05-31'],c:[1,2,3]},mAt:new Date().toISOString(),mV:2});
     const m=await longClosesFor(s,'IDX:SPX');
     assert.equal(urls.length,1,'the series kept from before is asked again'); assert.match(urls[0],/period1=0&period2=\d+&interval=1mo/); assert.doesNotMatch(urls[0],/range=/);
-    assert.deepEqual(m,{d:['2020-02-01','2020-03-01','2020-04-01','2020-05-01'],c:[100,80,90,95]},'April and May in their own months');
+    assert.deepEqual(m,{d:['2020-02-01','2020-03-01','2020-04-01','2020-05-01'],c:[100,80,90,95],h:[110,101,92,96],l:[95,60,79,88]},'April and May in their own months; each month\'s highest and lowest price beside its close (the time machine\'s fall)');
     await longClosesFor(s,'IDX:SPX'); assert.equal(urls.length,1,'and from then it is served from the store');
   }finally{globalThis.fetch=f0}
 });
@@ -2320,6 +2320,7 @@ test('5.11 off Yahoo: a share\'s history from one Stooq request (a year by day w
   assert.equal(h.d.length,260); assert.equal(h.d.at(-1),days.at(-1)); assert.equal(h.v.length,260); assert.equal(h.v.at(-1),1000+days.length-1);
   assert.ok(h.w.d.length>=250&&h.w.d.length<=262,'about five years of weeks: '+h.w.d.length); assert.ok(h.w.d[0]>='2021-02','five years back');
   assert.equal(h.m.d[0].slice(0,7),'2019-01'); assert.equal(h.m.d.at(-1),days.at(-1),'each month by its last close');
+  assert.equal(h.m.h.length,h.m.d.length); assert.equal(h.m.h[0],h.m.c[0],'28.12: a month\'s highest price is never under its close'); assert.equal(h.m.l[0],1,'and its lowest price is the lowest of its days');
   assert.throws(()=>stooqHistParse('Date,Open\n'),/no rows/);
   // the news: Finnhub with nothing → Yahoo once, then not again for 12 hours
   const {newsFor}=await import('../server/research.js'); const was=process.env.FINNHUB_API_KEY; process.env.FINNHUB_API_KEY='k';

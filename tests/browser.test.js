@@ -2333,9 +2333,9 @@ test('1.11 the time machine: an episode on the monthly closes the page has, per 
   const C0=store.getDoc('quotes/c_NVDA').data, now=new Date().toISOString();
   // NVDA: monthly closes from 2019, +1% a month, with the covid fall (March 2020 −34%) and a three-month regain
   const d=[], c=[]; let v=100; for(let y=2019;y<=2026;y++)for(let m=1;m<=12;m++){const ym=`${y}-${String(m).padStart(2,'0')}`; if(ym>now.slice(0,7))break; if(ym==='2020-03')v=66; else if(ym==='2020-04')v=85; else if(ym==='2020-05')v=95; else if(ym==='2020-06')v=101; else if(ym>'2020-06')v=Math.round(v*1.01*100)/100; d.push(ym+'-01'); c.push(v)}
-  store.setDoc('quotes/c_NVDA',{...C0,m:{d,c},mAt:now,mV:2},{silent:true});
+  store.setDoc('quotes/c_NVDA',{...C0,m:{d,c},mAt:now,mV:3},{silent:true});
   // 28.12 (the owner: "מחשבונים: הפרדת מניות וקרנות"): a fund with its own months (flat, with a covid fall of 20%), so the stocks and the funds are said apart
-  const F0=store.getDoc('quotes/c_TA125'); store.setDoc('quotes/c_TA125',{m:{d,c:d.map(x=>x.slice(0,7)==='2020-03'?80:100)},mAt:now,mV:2},{silent:true});
+  const F0=store.getDoc('quotes/c_TA125'); store.setDoc('quotes/c_TA125',{m:{d,c:d.map(x=>x.slice(0,7)==='2020-03'?80:100)},mAt:now,mV:3},{silent:true});
   const {ctx,pg}=await open(390);
   try{
     await tab(pg,'forecast'); await pg.waitForTimeout(500); await pg.click('[data-pane="forecast"] .ptnav [data-pt="forecast:sim"]'); await pg.waitForTimeout(300);
@@ -2344,12 +2344,14 @@ test('1.11 the time machine: an episode on the monthly closes the page has, per 
     const r=await pg.evaluate(()=>({t:document.getElementById('tmBox').innerText.replace(/\s+/g,' '),note:[...document.querySelectorAll('#tmBox p.note')].map(p=>p.textContent).join(' '),on:document.querySelectorAll('#tmBox [data-tmep][aria-pressed="true"]').length}));
     assert.match(r.t,/הקורונה 2020/); assert.equal(r.on,0,'no episode chosen yet'); assert.match(r.note,/בחר משבר/);
     await pg.click('#tmBox [data-tmep="covid"]'); await pg.waitForFunction(()=>!/טוען/.test(document.getElementById('tmBox').innerText),null,{timeout:20000});
-    const T2=await pg.evaluate(()=>({txt:document.getElementById('tmBox').innerText.replace(/\s+/g,' '),note:[...document.querySelectorAll('#tmBox p.note')].map(p=>p.textContent).join(' '),rows:Object.fromEntries([...document.querySelectorAll('#tmBox .tm-t tbody tr')].map(tr=>[tr.querySelector('th').textContent.trim().split(' ')[0],[...tr.querySelectorAll('td')].map(x=>x.textContent.trim())])),ox:document.documentElement.scrollWidth>innerWidth+1,pressed:document.querySelector('#tmBox [data-tmep="covid"]').getAttribute('aria-pressed')}));
+    const T2=await pg.evaluate(()=>({txt:document.getElementById('tmBox').innerText.replace(/\s+/g,' '),note:[...document.querySelectorAll('#tmBox p.note')].map(p=>p.textContent).join(' '),rows:Object.fromEntries([...document.querySelectorAll('#tmBox .tm-t tbody tr')].map(tr=>[tr.querySelector('th').textContent.trim().split(' ')[0],[...tr.querySelectorAll('td')].map(x=>x.textContent.trim())])),ox:document.documentElement.scrollWidth>innerWidth+1,pressed:document.querySelector('#tmBox [data-tmep="covid"]').getAttribute('aria-pressed'),cell:getComputedStyle(document.querySelector('#tmBox .tm-t td.n')).display,head:[...document.querySelectorAll('#tmBox .tm-t thead th')].map(x=>x.textContent).join('|')}));
+    // 28.12 (the owner: "כן, לתקן"): a number's cell is a cell of the table (.n is inline-block site-wide, and the numbers left their columns); the fall is named from the peak
+    assert.equal(T2.cell,'table-cell'); assert.equal(T2.head,'נייר|מהשיא לשפל|חודשים|חזרה לשיא|השנה שאחרי השפל|תנודתיות');
     assert.equal(T2.ox,false); assert.equal(T2.pressed,'true'); assert.match(T2.txt,/הקורונה 2020 \(2020-02 עד 2020-03\)/);
     const nv=T2.rows['NVIDIA']||T2.rows['NVDA']; assert.ok(nv,JSON.stringify(Object.keys(T2.rows))); assert.match(nv[0],/−34%/,'the fall to the trough'); assert.equal(nv[1],'1'); assert.equal(nv[2],'3 חוד׳','regained in three months'); assert.match(nv[3],/\+\d+%/,'the year after');
     assert.match((T2.rows['Microsoft']||T2.rows['MSFT'])[0],/אין סגירות חודשיות במקור/,'no monthly closes reachable: said, not invented');
     assert.match(T2.txt,/התיק של היום, לפי המשקלים של היום, על \d+% ממנו שהיה קיים אז/); assert.match(T2.txt,/נפילה לשפל לפי סוג: מניות .?−34% · קרנות .?−20%/,'each kind\'s fall, before the portfolio\'s');
-    {const pf=+((T2.txt.replace(/[\u200e\u200f]/g,'').match(/נפילה מתחילת התקופה לשפל: −(\d+)%/)||[])[1]); assert.ok(pf>20&&pf<34,'the portfolio\'s fall is between the two kinds\': '+pf)}
+    {const pf=+((T2.txt.replace(/[\u200e\u200f]/g,'').match(/נפילה מהשיא לשפל: −(\d+)%/)||[])[1]); assert.ok(pf>20&&pf<34,'the portfolio\'s fall is between the two kinds\': '+pf)}
     assert.match(T2.note,/מגבלות:.*סימולציה היפותטית, לא תוצאה היסטורית/,'the limits, in the box\'s closing line (p.note: since 17.11 not shown on a phone, shown on a wider screen)');
     const f=await pg.evaluate(()=>window.__focus('tm')); assert.equal(f.kind,'tm'); assert.equal(f.data.episode.name,'הקורונה 2020'); const h=f.data.holdings.find(x=>x.symbol==='NVDA'); assert.equal(h.months_to_regain,3); assert.match(f.data.rule,/לא תוצאה היסטורית/);
     assert.deepEqual(pg.errs,[]);

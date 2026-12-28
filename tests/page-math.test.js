@@ -1423,3 +1423,17 @@ test('23.12 the scoreboard from the news\' own minute: no figure under 30 readin
   assert.match(t1,/חצי שעה אחרי הידיעה: המניה הלכה לצד שנאמר<\/span><span><b class="n">61<\/b> מכל 100<\/span><span class="ns-tn">120 ידיעות/); assert.match(t1,/עד סוף יום המסחר<\/span><span><b class="n">55<\/b>/); assert.match(t1,/המשיכה לאותו צד עד הסגירה<\/span><span><b class="n">49<\/b>/);
   assert.match(t1,/ב-75 מכל 100 יצא אותו צד כמו בקריאה הראשונה \(40 קריאות\)/); assert.match(t1,/נוקבת בצד ב-69 מכל 100/); assert.match(t1,/המדגם צר: 631 מניות.*22 מכל 100 קריאות הן על עשר מהן/); assert.match(t1,/לא אם אפשר היה לפעול לפיה/);
 });
+
+test('28.12 (the owner: "כן, לתקן"): the time machine\'s fall is from the highest price to the lowest: a month\'s low inside the episode against the eve\'s close or the high of a month before it; closes alone are read by closes',()=>{
+  const {tmRun}=load(['tmRun'],{});
+  // months shaped like the S&P 500\'s around the corona: the close, the highest and the lowest price of each
+  const m={d:['2019-12-01','2020-01-01','2020-02-01','2020-03-01','2020-04-01','2020-05-01','2020-06-01','2020-07-01','2020-08-01'],
+    c:[3230.78,3225.52,2954.22,2584.59,2912.43,3044.31,3100.29,3271.12,3500.31],h:[3247.93,3337.77,3393.52,3136.72,2954.86,3068.67,3233.13,3279.99,3514.77],l:[3070.33,3214.64,2855.84,2191.86,2447.49,2766.64,2965.66,3101.17,3284.53]};
+  const r=tmRun(m,{from:'2020-02',to:'2020-03'}); near(r.fall,(2191.86/3393.52-1)*100,'from February\'s high to March\'s low, about 35%'); assert.equal(r.months,1); assert.equal(r.start,'2020-02'); assert.equal(r.trough,'2020-03');
+  assert.equal(r.rec,5,'back at the high by a month\'s close in August'); assert.equal(r.after,null,'no month a year after in this series');
+  // the trough in the episode\'s first month: from the eve\'s close, never from that month\'s own high (it may come after the low)
+  const r1=tmRun(m,{from:'2020-03',to:'2020-03'}); near(r1.fall,(2191.86/2954.22-1)*100); assert.equal(r1.months,1);
+  // a series kept with closes alone: the highest close (here the eve\'s) to the lowest close
+  const r2=tmRun({d:m.d,c:m.c},{from:'2020-02',to:'2020-03'}); near(r2.fall,(2584.59/3225.52-1)*100); assert.equal(r2.months,2); assert.equal(r2.rec,4,'July closes above January');
+  assert.equal(tmRun(m,{from:'2019-06',to:'2019-08'}).missing,true,'a series that starts after the episode is said, not measured');
+});
