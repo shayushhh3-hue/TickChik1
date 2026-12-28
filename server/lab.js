@@ -246,9 +246,9 @@ function reportAsk(store,I){const last=lastReportAsk(store,I.id); if(last&&last.
 
 // 27.12: the lab's kinds on the conductor's map of rules (server/agents.js). A run spends money, so it is the one that alerts a phone
 Object.assign(RULES,{
-  'lab.run':{he:'ריצה של חקירה במעבדה',hard:true,risk:'קריאות למודל עולות כסף. מה ששולם לא חוזר',ok:'החקירה מתחילה לרוץ, והעלות בפועל נרשמת',no:'החקירה לא רצה'},
-  'lab.extend':{he:'עוד סבבים לחקירה',hard:false,risk:'כל סבב נוסף הוא עוד קריאות למודל בתשלום',ok:'מספר הסבבים של החקירה גדל',no:'מספר הסבבים נשאר כמו שהוא'},
-  'lab.report':{he:'דוח של מעבדת המחקר',hard:false,risk:'אין: אישור של דוח אינו פקודה ולא משנה דבר באתר',ok:'הדוח עובר ל"אושרו" באותו שם, עם שם המאשר והשעה',no:'הדוח לא עובר ל"אושרו", והדחייה נרשמת עם הסיבה'}});
+  'lab.run':{he:'ריצה של חקירה במעבדה',hard:true,to:'מעבדת המחקר: ששת החוקרים',risk:'קריאות למודל עולות כסף. מה ששולם לא חוזר',ok:'החקירה מתחילה לרוץ, והעלות בפועל נרשמת',no:'החקירה לא רצה'},
+  'lab.extend':{he:'עוד סבבים לחקירה',hard:false,to:'מעבדת המחקר',risk:'כל סבב נוסף הוא עוד קריאות למודל בתשלום',ok:'מספר הסבבים של החקירה גדל',no:'מספר הסבבים נשאר כמו שהוא'},
+  'lab.report':{he:'דוח של מעבדת המחקר',hard:false,to:'"אושרו"',risk:'אין: אישור של דוח אינו פקודה ולא משנה דבר באתר',ok:'הדוח עובר ל"אושרו" באותו שם, עם שם המאשר והשעה',no:'הדוח לא עובר ל"אושרו", והדחייה נרשמת עם הסיבה'}});
 RULES['lab.build']=RULES['lab.report'];
 
 // ---- the job: every inquiry that is in a round goes as far as it can ----
@@ -276,7 +276,6 @@ export function labOpen(store,user,b={}){ready(store); const C=cfg(store), q=S(b
 export function labGo(store,user,id){ready(store); const I=inq(store,id); if(!I)throw new Error('not_found'); if(I.status==='closed'||I.status==='wait')throw new Error('bad_status');
   const why=`${ROLES.length} חוקרים, עד ${I.max_rounds} סבבים, סינתזה ומזכר החלטה · קריאות למודל בתשלום: ${I.budget>0?'התקרה לחקירה '+usd(I.budget):'לא נקבעה תקרה לחקירה, העלות בפועל נרשמת'}, נרשמו עד עכשיו ${usd(spent(store,I.id))} · ביקש ${user.email}`;
   const q=agentAsk(store,'lab',{kind:'lab.run',what:`${I.status==='open'?'להתחיל את':'להמשיך את'} חקירה #${I.id}: ${S(I.q,160)}`,why,src:src(I.id),payload:{inq:I.id}});
-  if(!q.dup)tell(store,'lab.run',{title:`מעבדת המחקר מבקשת לרוץ: חקירה #${I.id}`,body:why,tag:'mc-lab-'+I.id,url:'/admin#lab/'+I.id});
   return {id:I.id,ask:q.id,dup:!!q.dup}}
 EXEC['lab.run']=(store,p,{runJob,by='אישור'}={})=>{const I=inq(store,p.inq); if(!I||I.status==='closed'||I.status==='wait')throw new Error('החקירה כבר לא מחכה לריצה');
   if(I.status==='open')move(store,I,'r1',null,'הריצה אושרה ב"מחכים לאישור" בידי '+by); else note(store,null,'again',{inq:I.id,result:`הרצה חוזרת ב"${stHe(I.status)}", אושרה ב"מחכים לאישור" בידי ${by}`});

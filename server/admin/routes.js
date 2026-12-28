@@ -141,7 +141,7 @@ export function adminRoutes(app,{store,pageFile,adminFile,setRole,mayTouch=(a)=>
     app.post('/api/admin/board/:id/stage',need('edit'),run(req=>boardStage(store,req.user,req.params.id,(req.body||{}).stage,(req.body||{}).note,req.ip)));
     app.post('/api/admin/board/:id/close',need('edit'),run(req=>boardClose(store,req.user,req.params.id,(req.body||{}).decision,req.ip)));
     app.post('/api/admin/board/:id/delete',need('edit'),run(req=>boardDelete(store,req.user,req.params.id,req.ip)));
-    app.get('/api/admin/summary',need('view'),(req,res)=>res.json({...summaryView(store,req.user,{kind:req.query.kind==='week'?'week':'day',day:String(req.query.day||'')}),weekly:weeklyBadge(store,req.user)}));
+    app.get('/api/admin/summary',need('view'),(req,res)=>res.json({...summaryView(store,req.user,{kind:req.query.kind==='week'?'week':'day',day:String(req.query.day||''),kpi:()=>kpiView(store,{fx:fxOf(),labCost})}),weekly:weeklyBadge(store,req.user)}));
     app.post('/api/admin/summary/seen',need('view'),run(req=>weeklySeen(store,req.user)))}
 
   // ---- the logs: management actions ("view"), sign-ins ("sensitive") ----

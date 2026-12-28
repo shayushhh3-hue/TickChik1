@@ -26,6 +26,7 @@ import {runsSetup, runLog, deployOnStart} from './admin/runs.js';
 import {cspState, cspReport} from './csp.js';
 import {smokeOnStart, recheckOnStart, restoreOnStart} from './control.js';
 import {qaOnStart} from './agents.js';
+import {boardOnDeploy} from './admin/board.js';
 import {startRt} from './rt.js';
 import {closesFor,longClosesFor} from './tasks.js';
 import {logoStore} from './logos.js';
@@ -821,6 +822,8 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===path.resolve(process.argv[1
   // 9.11 "יומן ביצועים": every run, every manual run and every new version, with alerts (server/admin/runs.js)
   runsSetup({push:pushTo,canSystem:u=>canMc(u,'system')});
   try{deployOnStart(store,{version:app.locals.verOf?app.locals.verOf():''})}catch(e){log('deploy log: '+e.message)}
+  // 28.12: a command of the board that this version's commit names ("mc#12") moves to "בוצעה" by itself (server/admin/board.js)
+  try{const m=boardOnDeploy(store); if(m.length)log('board: moved to done by this version: '+m.join(', '))}catch(e){log('board: '+e.message)}
   // 25.11: the exchange's calendar of trading days kept from the last run, for the server's clock of the Tel Aviv market
   try{ilSchedLoad(store)}catch(e){}
   if(env.JOBS!=='0')app.locals.jobs=startJobs(store,{log,dataDir:DATA_DIR,onRun:e=>runLog(store,e)});
