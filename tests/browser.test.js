@@ -1067,6 +1067,30 @@ test('before a report: the portfolio update says what the analysts expect, the p
   }finally{store.setDoc('research/latest',L); if(PU0.exists)store.setDoc('alerts/pulse',PU0.data,{silent:true}); else store.deleteDoc('alerts/pulse')}
 });
 
+test('29.12: the tour is spoken: the steps follow the recording by themselves, it can be silenced, and it stops with the tour',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const hear=pg=>pg.evaluate(()=>{const A=window.Audio; window.Audio=function(s){return window.__a=new A(s)}});
+  const st=pg=>pg.evaluate(()=>({t:__a.currentTime,on:!__a.paused,step:+document.querySelector('#tourCard .sub').textContent.split(' ')[0],b:document.querySelector('[data-tour="voice"]').textContent}));
+  const until=(pg,n)=>pg.waitForFunction(n=>+document.querySelector('#tourCard .sub').textContent.split(' ')[0]===n,n,{timeout:15000});
+  {const {ctx,pg}=await open(390); await hear(pg);
+    await pg.evaluate(()=>window.__ux.go('tour')); await pg.waitForFunction(()=>window.__a&&__a.currentTime>.3,null,{timeout:15000});
+    let s=await st(pg); assert.ok(s.on&&s.step===1&&s.b==='להשתיק',JSON.stringify(s));
+    await pg.evaluate(()=>{__a.currentTime=14}); await until(pg,2); s=await st(pg); assert.ok(s.on&&s.t>=14.5&&s.t<17,'the voice goes on, without a jump: '+JSON.stringify(s));
+    await pg.click('#tourCard [data-tour="next"]'); await pg.waitForTimeout(300); s=await st(pg); assert.ok(s.step===3&&s.t>=19&&s.t<21,'a tap takes the voice along: '+JSON.stringify(s));
+    await pg.evaluate(()=>{__a.currentTime=27}); await until(pg,4); await pg.waitForTimeout(300); s=await st(pg); assert.ok(s.t>=35&&s.t<37.4,'the part of a step that a phone does not show is not read: '+JSON.stringify(s));
+    await pg.click('#tourCard [data-tour="voice"]'); s=await st(pg); assert.ok(!s.on&&s.step===4&&s.b==='להשמיע',JSON.stringify(s)); assert.equal(await pg.evaluate(()=>document.activeElement.dataset.tour),'voice');
+    await pg.click('#tourCard [data-tour="next"]'); s=await st(pg); assert.ok(!s.on&&s.step===5,'silent, and the tour goes on by hand');
+    await pg.click('#tourCard [data-tour="voice"]'); await pg.waitForFunction(()=>!__a.paused&&__a.currentTime>37.4); await pg.click('#tourCard [data-tour="end"]'); assert.ok(await pg.evaluate(()=>__a.paused),'the voice stops with the tour');
+    if(process.env.SHOT){await pg.evaluate(()=>window.__ux.go('tour')); await pg.waitForTimeout(700); await pg.screenshot({path:process.env.SHOT+'-390.png'})}
+    assert.deepEqual(pg.errs,[]); await ctx.close()}
+  {const {ctx,pg}=await open(1280); await pg.evaluate(()=>window.__ux.go('tour')); await pg.waitForTimeout(500); const L=[];
+    for(let i=0;i<12;i++){L.push(await pg.evaluate(()=>document.querySelector('#tourCard b').textContent)); const n=await pg.$('#tourCard [data-tour="next"]'); if(!n)break; await n.click()}
+    if(process.env.SHOT)console.log(L.join(' | ')); assert.deepEqual(pg.errs,[]); await ctx.close()}
+  {const {ctx,pg}=await open(390,{who:'new'}); await hear(pg); // no portfolio yet: the welcome, then straight to the first step there is
+    await pg.evaluate(()=>document.querySelector('#welcome [data-uxgo="tour"]').click()); await pg.waitForFunction(()=>window.__a&&__a.currentTime>.3,null,{timeout:15000});
+    await pg.evaluate(()=>{__a.currentTime=7.4}); await pg.waitForFunction(()=>__a.currentTime>19,null,{timeout:5000}); assert.equal((await st(pg)).step,1); assert.deepEqual(pg.errs,[]); await ctx.close()}
+});
+
 test('finding the way: "לאן להגיע?" by the words people type, "מה חדש", and a short tour that points at one thing at a time',T,async t=>{
   if(skip())return t.skip('no browser');
   {const {ctx,pg}=await open(390);

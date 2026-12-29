@@ -2500,7 +2500,7 @@ html body[data-page="overview"] .hero .top:not(:has(#fresh.busy,#pxNow:not([hidd
 .tc-x{margin-inline-start:auto;font:inherit;font-size:20px;width:36px;height:36px;border:0;border-radius:10px;background:rgb(255 255 255 / .12);color:#fff;cursor:pointer}
 .tourcard p{margin:0;font-size:14.5px;line-height:1.6;color:#F3E9F1}
 .tc-a{display:flex;flex-wrap:wrap;gap:6px}
-.tourcard .btn{background:rgb(255 255 255 / .12);color:#fff;border-color:rgb(255 255 255 / .25)} .tourcard .btn.pri{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+.tourcard .btn{min-height:44px;background:rgb(255 255 255 / .12);color:#fff;border-color:rgb(255 255 255 / .25)} .tourcard .btn.pri{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
 .tourhl{outline:3px solid #fff!important;outline-offset:2px;box-shadow:0 0 0 7px var(--blue)!important;border-radius:12px;position:relative;z-index:2}
 #botbar .tourhl{z-index:3}
 @media (max-width:759px){.tourcard{bottom:calc(92px + env(safe-area-inset-bottom,0px))}}
@@ -24244,6 +24244,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-29.7',at:'2026-12-29',k:'add',t:'הסיור באתר מדבר',d:'צ׳יקו מקריא את הסיור המודרך, דקה בערך, והשלבים מתחלפים לבד יחד איתו. אפשר לעבור קדימה ואחורה, להשתיק או לדלג בכל רגע.',go:'tour'},
   {v:'2026-12-29.6',at:'2026-12-29',k:'fix',t:'הפקדות מקובץ תנועות לא הולכות לאיבוד',d:'הפקדה שנייה בסכום החודשי באותו חודש, ושתי הפקדות זהות באותו יום, נכנסות עכשיו שתיהן לתוכנית ההפקדה. וכשמעלים קובץ או צילום של תנועות שיש בו גם קניות וגם הפקדות, הפקדה חדשה מעלה גם את יתרת המזומן של החשבון.',go:'plan'},
   {v:'2026-12-29.5',at:'2026-12-29',k:'change',t:'הרשימה "התראות על התיק" עברה למסך החדשות',d:'כל ההתראות על התיק (ידיעה על חברה שבידיך, תזוזה חריגה של מניה, מחיר שקבעת, דוח קרוב) מופיעות מעכשיו במסך החדשות, בראש הלשונית "נוגע לתיק", עם אותו סינון: לא נקראו, קריטיות, חשובות ושמורות. במסך ההתראות נשארו הכללים, התראות המחיר, השבועיים הקרובים ומה לעשות. המספר של מה שלא נקרא מופיע על "תפריט" וליד "חדשות", ולא על הפעמון.',go:'news'},
   {v:'2026-12-29.3',at:'2026-12-29',k:'fix',t:'הידיעות נקראות כל שעה: הכי חשובות של אותה שעה',d:'עד היום הקריאה האוטומטית של הכתבות ניצלה את כל המכסה היומית בשעה הראשונה של הבוקר, ולכן במהלך היום הופיעו בעיקר ידיעות ישנות. עכשיו בכל שעה נקראים עד 8 הסיפורים הכי חשובים שהתפרסמו באותה שעה, עד 100 ביום. סיפור שלא נקרא בשעה שלו כבר לא נקרא. בקריאה הראשונה של הבוקר נכללות גם ידיעות הלילה.',go:'news'},
@@ -24796,29 +24797,41 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if($('newsDlg')&&
 // ---- the tour: a card at the bottom of the screen that points at one thing at a time. It never covers the page with a
 // layer, so the person can tap around; "סיימתי" or "דלג" ends it (and it is not offered again in this browser) ----
 const TOUR=[
-  {sel:['#hero .worth'],t:'כמה יש לך',d:'שווי התיק עכשיו, והשינוי מאז יום המסחר הקודם. "למה?" מסביר מה הזיז אותו.'},
-  {sel:['#kTrust'],t:'האם המחירים עדכניים',d:'✓ אומר שהמחירים מהמסחר האחרון. אם משהו לא התעדכן, כתוב כאן מה ולמה, ואין צורך לבדוק מול בית ההשקעות.'},
+  {sel:['#hero .worth'],v:[8.1,14.8],t:'כמה יש לך',d:'שווי התיק עכשיו, והשינוי מאז יום המסחר הקודם. "למה?" מסביר מה הזיז אותו.'},
+  {sel:['#kTrust'],v:[15,19.1],t:'האם המחירים עדכניים',d:'✓ אומר שהמחירים מהמסחר האחרון. אם משהו לא התעדכן, כתוב כאן מה ולמה, ואין צורך לבדוק מול בית ההשקעות.'},
   {sel:['#desk'],t:'מה לעשות עכשיו',d:'מה שצריך לעשות במקום אחד: הפקדה, דוח חדש, מחיר חסר. חריגות מהכללים שקבעת נמצאות בבקרה, והמספר על הכפתור שלה אומר כמה יש. "בדקתי" מוריד נושא מהרשימה.'},
-  {sel:['#botbar [data-bb="mine"]','#tab_mine'],t:'התיק שלי: מעלים דוח',d:'כאן מעדכנים את התיק. הכי פשוט: צילום מסך של רשימת האחזקות באפליקציה (בבלינק: "ההשקעות שלי"; באקסלנס: המסך עם רשימת הניירות), או קובץ PDF או אקסל מבית ההשקעות. צ׳יקו קורא, ואתה בודק ושומר.'},
-  {sel:['#quickActs','#tab_plan'],t:'ארבע פעולות',d:'הבנת התיק (הבקרה), ניתוח ביצועים (מבט לאחור), חדשות על המניות שלך והוספת נכסים. התוכנית, ההפקדה החודשית והחסכונות לפי מטרה נמצאים ב"עוד".'},
-  {sel:['#botbar [data-bb="search"]','#tab_search'],t:'מחקר',d:'חיפוש נייר, המניות במעקב והחדשות עליהן.'},
-  {sel:['#botbar [data-bb="community"]','#tab_community'],t:'קהילה',d:'מה משתמשים אחרים חושבים על הניירות שלך, ומי מהם צדק עד היום.'},
-  {sel:['#botbar [data-bb="more"]','#goQ'],t:'לא מוצא משהו?',d:'בתפריט יש את החדשות, החשבון, ההגדרות וחיפוש "לאן להגיע?": כותבים "עמלות" או "לוח מסחר" ומגיעים ישר למקום.'},
-  {sel:['#tab_chiko','#botbar [data-bb="more"]'],t:'המשרד של צ׳יקו',d:'בתפריט. שואלים במילים שלך, למשל "למה התיק ירד היום?". צ׳יקו מסביר את המספרים שבדף ולא נותן המלצות.'}];
+  {sel:['#botbar [data-bb="mine"]','#tab_mine'],v:[19.3,27.7],t:'התיק שלי: מעלים דוח',d:'כאן מעדכנים את התיק. הכי פשוט: צילום מסך של רשימת האחזקות באפליקציה (בבלינק: "ההשקעות שלי"; באקסלנס: המסך עם רשימת הניירות), או קובץ PDF או אקסל מבית ההשקעות. צ׳יקו קורא, ואתה בודק ושומר.'},
+  {sel:['#quickActs','#tab_plan'],v:[28,34.9],t:'ארבע פעולות',d:'הבנת התיק (הבקרה), ניתוח ביצועים (מבט לאחור), חדשות על המניות שלך והוספת נכסים. התוכנית, ההפקדה החודשית והחסכונות לפי מטרה נמצאים ב"עוד".'},
+  {sel:['#botbar [data-bb="search"]','#tab_search'],v:[35.2,37.4],t:'מחקר',d:'חיפוש נייר, המניות במעקב והחדשות עליהן.'},
+  {sel:['#botbar [data-bb="community"]','#tab_community'],v:[37.5,41.4],t:'קהילה',d:'מה משתמשים אחרים חושבים על הניירות שלך, ומי מהם צדק עד היום.'},
+  {sel:['#botbar [data-bb="more"]','#goQ'],v:[41.7,45.5],t:'לא מוצא משהו?',d:'בתפריט יש את החדשות, החשבון, ההגדרות וחיפוש "לאן להגיע?": כותבים "עמלות" או "לוח מסחר" ומגיעים ישר למקום.'},
+  {sel:['#tab_chiko','#botbar [data-bb="more"]'],v:[45.7,99],t:'המשרד של צ׳יקו',d:'בתפריט. שואלים במילים שלך, למשל "למה התיק ירד היום?". צ׳יקו מסביר את המספרים שבדף ולא נותן המלצות.'}];
 let TOUR_I=null, TOUR_L=[];
+// 29.12: the tour is spoken (site/tour.mp3, one recording). A step's v is its part in it, in seconds; when the part ends the
+// next step opens by itself. A step with no v waits for a tap. Only on the site itself, and only in Hebrew.
+const TOUR_HI=[0,7.8]; let TOUR_A=null, TOUR_S=false, TOUR_Q=[];
+function tourVoice(){TOUR_A=null; TOUR_S=false; if(!window.__tc||I18N.on)return; const a=TOUR_A=new Audio('tour.mp3'); TOUR_S=UXK('tr_tourq')!=='off'; TOUR_Q=[TOUR_HI];
+  a.addEventListener('timeupdate',()=>{if(a!==TOUR_A||a.paused||a.seeking||!TOUR_Q.length||a.currentTime<TOUR_Q[0][1])return; TOUR_Q.shift();
+    if(TOUR_Q.length)tourSay(TOUR_Q); else if(TOUR_I<TOUR_L.length-1){TOUR_I++; tourShow(true)} else a.pause()});
+  if(TOUR_S)tourSay(TOUR_Q)}   // asked for inside the tap itself: a phone's browser plays sound only then
+function tourSay(q){const a=TOUR_A; if(!a||!TOUR_S)return; TOUR_Q=q; if(!q.length){a.pause();return}
+  const t=q[0][0]; if(a.paused||a.currentTime<t-1||a.currentTime>t+.5)a.currentTime=t;   // the next part follows by itself: no jump in the sound
+  if(a.paused)a.play().catch(e=>{if(a!==TOUR_A||e.name==='AbortError')return; TOUR_S=false; if(TOUR_I!=null)tourShow(true)})}
 const tourEl=s=>{for(const x of s.sel){const e=document.querySelector(x); if(e&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&!e.closest('[hidden]'))return e} return null};   // offsetParent is null for a fixed element (צ׳יקו's button)
-function tourStart(){try{useAdd('tour')}catch(e){} try{setNav(false)}catch(e){} newsClose(); showTab('overview'); window.scrollTo(0,0); setTimeout(()=>{TOUR_L=TOUR.filter(s=>tourEl(s)); if(!TOUR_L.length)return; TOUR_I=0; tourShow()},120)}
-function tourShow(){
+function tourStart(){if(TOUR_A)TOUR_A.pause(); tourVoice(); try{useAdd('tour')}catch(e){} try{setNav(false)}catch(e){} newsClose(); showTab('overview'); window.scrollTo(0,0); setTimeout(()=>{TOUR_L=TOUR.filter(s=>tourEl(s)); if(!TOUR_L.length){if(TOUR_A)TOUR_A.pause();return} TOUR_I=0; if(TOUR_L[0].v)TOUR_Q.push(TOUR_L[0].v); tourShow(false,true)},120)}
+function tourShow(auto,first){
   for(const e of document.querySelectorAll('.tourhl'))e.classList.remove('tourhl');
   const s=TOUR_L[TOUR_I], c=$('tourCard'); if(!s||!c){tourEnd();return} const el=tourEl(s);
   if(el){el.classList.add('tourhl'); const r=el.getBoundingClientRect(); if(getComputedStyle(el).position!=='fixed'&&!el.closest('#botbar,.tabsbar')&&(r.top<70||r.bottom>innerHeight-260))try{el.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}
-  const last=TOUR_I===TOUR_L.length-1;
-  setH(c,`<div class="tc-h"><b>${esc(s.t)}</b><span class="sub">${TOUR_I+1} מתוך ${TOUR_L.length}</span><button type="button" class="tc-x" data-tour="end" aria-label="לסיים את הסיור">×</button></div><p>${esc(s.d)}</p><div class="tc-a">${TOUR_I>0?'<button type="button" class="btn sm" data-tour="back">הקודם</button>':''}<button type="button" class="btn sm pri" data-tour="${last?'end':'next'}">${last?'סיימתי':'הבא'}</button>${last?'':'<button type="button" class="btn sm" data-tour="end">דלג</button>'}</div>`);
+  const last=TOUR_I===TOUR_L.length-1, foc=!auto||c.contains(document.activeElement); if(!first)tourSay(s.v?[s.v]:[]);
+  setH(c,`<div class="tc-h"><b>${esc(s.t)}</b><span class="sub">${TOUR_I+1} מתוך ${TOUR_L.length}</span><button type="button" class="tc-x" data-tour="end" aria-label="לסיים את הסיור">×</button></div><p>${esc(s.d)}</p><div class="tc-a">${TOUR_I>0?'<button type="button" class="btn sm" data-tour="back">הקודם</button>':''}<button type="button" class="btn sm pri" data-tour="${last?'end':'next'}">${last?'סיימתי':'הבא'}</button>${last?'':'<button type="button" class="btn sm" data-tour="end">דלג</button>'}${TOUR_A?`<button type="button" class="btn sm" data-tour="voice">${TOUR_S?'להשתיק':'להשמיע'}</button>`:''}</div>`);
   c.hidden=false; c.classList.toggle('top',!!(el&&el.getBoundingClientRect().top>innerHeight*0.55&&!el.closest('#botbar')));
-  try{c.querySelector('[data-tour="next"],[data-tour="end"]').focus({preventScroll:true})}catch(e){}}
-function tourEnd(){TOUR_I=null; for(const e of document.querySelectorAll('.tourhl'))e.classList.remove('tourhl'); const c=$('tourCard'); if(c)c.hidden=true; UXS('tr_tour',new Date().toISOString()); try{render()}catch(e){}}
+  if(foc)try{c.querySelector('.tc-a .pri').focus({preventScroll:true})}catch(e){}}
+function tourEnd(){TOUR_I=null; if(TOUR_A)TOUR_A.pause(); TOUR_A=null; for(const e of document.querySelectorAll('.tourhl'))e.classList.remove('tourhl'); const c=$('tourCard'); if(c)c.hidden=true; UXS('tr_tour',new Date().toISOString()); try{render()}catch(e){}}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-tour]'); if(!b)return; const a=b.dataset.tour;
-  if(a==='end'){tourEnd();return} if(a==='next')TOUR_I=Math.min(TOUR_L.length-1,TOUR_I+1); if(a==='back')TOUR_I=Math.max(0,TOUR_I-1); tourShow()});
+  if(a==='end'){tourEnd();return}
+  if(a==='voice'){TOUR_S=!TOUR_S; UXS('tr_tourq',TOUR_S?null:'off'); if(!TOUR_S)TOUR_A.pause(); tourShow(true); try{$('tourCard').querySelector('[data-tour="voice"]').focus({preventScroll:true})}catch(e){} return}
+  if(a==='next')TOUR_I=Math.min(TOUR_L.length-1,TOUR_I+1); if(a==='back')TOUR_I=Math.max(0,TOUR_I-1); tourShow()});
 // the hero on a phone: the worth and the day first; the other figures one tap away
 function sideMore(){const s=document.querySelector('.hero .side'), b=$('sideMore'); if(!s||!b)return; const open=UXK('tr_side')==='open';
   s.classList.toggle('lessm',!open); b.setAttribute('aria-expanded',String(open)); b.textContent=open?'פחות נתונים':'עוד נתונים'}
