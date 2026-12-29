@@ -360,10 +360,13 @@ export async function newsxTask(store,{log=()=>{},fetch:f=globalThis.fetch,now=n
   // list (one story of several tellings, no price moves, no columns), a cap of its own (NEWS_GEN_DAY_CAP, 8), spread over
   // the day so the summary of the evening is not written from the morning's news
   const gCap=genCap!=null?genCap:newsGenCap(), gUsed=eco?+(store.getMeta('newsxGen:'+day)||0):0, genIds=new Set(); let readCo=0, readGen=0;
-  if(eco){const P=coPick(news.filter(a=>a.src==='co'),{held:HELD,by,now,n:Math.max(0,Math.min(maxBatches*perBatch,ecoCap-ecoUsed)),kindOf,ruleRead});
+  // 29.12 (the owner: "למה אתה בדילאי בידיעות? הידיעות ישנות יחסית"): the day's cap was spent in the hour after midnight UTC on what had piled up, and nothing was read until the
+  // next midnight. It is spread over the day as the general news' is (a few ahead, so a restart or a quiet hour catches up)
+  if(eco){const frac=(now.getUTCHours()*60+now.getUTCMinutes()+20)/1440;
+    const P=coPick(news.filter(a=>a.src==='co'),{held:HELD,by,now,n:Math.max(0,Math.min(maxBatches*perBatch,ecoCap-ecoUsed,Math.ceil(ecoCap*frac)+4-ecoUsed)),kindOf,ruleRead});
     for(const j of P.joins)sibOf(j.a,(by[j.to]||{}).ev,j.to);
     for(const p of P.picks)sibsOf.set(p.a.id,p.sibs); ecoLeft=P.left; st.eco={cap:ecoCap,used:ecoUsed,...P.stats};
-    const frac=(now.getUTCHours()*60+now.getUTCMinutes()+20)/1440, gRoom=Math.max(0,Math.min(gCap-gUsed,Math.ceil(gCap*frac)+2-gUsed,perBatch*2));
+    const gRoom=Math.max(0,Math.min(gCap-gUsed,Math.ceil(gCap*frac)+2-gUsed,perBatch*2));
     const done=new Set(Object.entries(by).filter(([,x])=>x&&(!x.rules||x.sib)).map(([k])=>k).concat(P.picks.map(p=>p.a.id)));
     const G=worldTop([...gen.values()].map(a=>({...a,tier:PRIMARY_PUB.test(a.pub||'')?'p':LEAD_PUB.test(a.pub||'')?'h':'m',lang:'en'})),{read:done,now,n:gRoom,floor:GEN_FLOOR,kindOf});
     for(const j of G.joins)for(const sb of j.items)sibOf(gen.get(sb.link)||sb,(by[j.to]||{}).ev,j.to);

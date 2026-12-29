@@ -135,11 +135,14 @@ export function worldTop(items,{read=new Set(),now=new Date(),n=11,maxAgeH=24,fl
 // its headline. One article a story: the others join the story when it is read (they are its further sources). A story
 // already read through another article is not read again.
 export const CO_FLOOR=3;
-export function coPick(arts,{held=new Set(),by={},now=new Date(),n=40,kindOf=null,ruleRead=null,floor=CO_FLOOR,spanH=36}={}){
+export function coPick(arts,{held=new Set(),by={},now=new Date(),n=40,kindOf=null,ruleRead=null,floor=CO_FLOOR,spanH=36,freshH=24}={}){
   const st={arts:0,held:0,dropped:{kind:0,unnamed:0,weak:0},stories:0,merged:0,joined:0,passed:0}, C=[], READ=[];
   for(const a of (arts||[])){if(!a||!a.id||!a.title)continue; st.arts++;
     const hs=(a.syms||[]).filter(s=>held.has(s)); if(!hs.length)continue; st.held++;
     const cur=by[a.id]; if(cur&&!cur.rules){READ.push({...sig(a),x:cur,hs}); continue} if(cur&&cur.sib)continue;
+    // 29.12 (the owner: "למה אתה בדילאי בידיעות? הידיעות ישנות יחסית"): the most points won whatever the age, so a story of three days ago was read before today's. A story
+    // that was not read within a day is not read any more
+    if(now-sig(a).t>freshH*H){st.dropped.old=(st.dropped.old||0)+1; continue}
     const kind=kindOf?kindOf(a):'news'; if(kind==='move'||kind==='opinion'||kind==='analysis'){st.dropped.kind++; continue}
     const x=ruleRead?ruleRead(a):null; if(!x){st.dropped.weak++; continue}
     // a Tel Aviv share's article was gathered by the company's Hebrew name in the headline: it names it by nature, and the

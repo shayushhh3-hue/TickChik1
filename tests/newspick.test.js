@@ -117,6 +117,13 @@ test('30.11 the securities\' own events, the economical way: of the articles abo
   const P=coPick([BUY,BUY2,MV,TIP,OTHER,LISTED].map(a=>({...a,id:id(a),src:'co'})),{held:new Set(['NVDA']),by:{},now,kindOf,ruleRead});
   assert.deepEqual(P.picks.map(p=>p.a.title),[BUY.title],'one article of the story'); assert.deepEqual(P.picks[0].sibs.map(a=>a.title),[BUY2.title]);
   assert.deepEqual([P.stats.held,P.stats.dropped.kind,P.stats.dropped.unnamed,P.stats.stories,P.stats.merged],[5,2,1,1,1],'not held: not weighed; a move and a tip: no events; listed under the share and not about it');
+  // 29.12: a story older than a day is not read any more, whatever its points
+  const OLD=[{...A('Nvidia to acquire chip startup for $2 billion','Reuters',['NVDA'],30),src:'co'}].map(a=>({...a,id:id(a)})), pick=o=>coPick(OLD,{held:new Set(['NVDA']),by:{},now,kindOf,ruleRead,...o});
+  assert.equal(pick({}).picks.length,0); assert.equal(pick({}).stats.dropped.old,1); assert.equal(pick({freshH:48}).picks.length,1);
+  // 29.12: the day's cap is spread over the day: ten minutes after midnight UTC a cap of 100 gives 7, at noon 56
+  {const sp=async(t,used)=>{const z=mk(); z.setDoc('portfolio/main',{positions:[{sym:'NVDA',qty:10}],cash:[]}); z.setDoc('research/news',{items:[A('Nvidia to acquire chip startup for $2 billion','Reuters',['NVDA'],16)]}); z.setMeta('newsxRead:2026-11-30',String(used));
+    return (await newsxTask(z,{now:new Date(t),general:null,fed:null,fetch:noNet,ask:asker,mode:'eco',genCap:0,dayCap:100})).read};
+    assert.equal(await sp('2026-11-30T00:10:00Z',7),0,'the early hours\' share is used'); assert.equal(await sp('2026-11-30T00:10:00Z',6),1); assert.equal(await sp('2026-11-30T12:00:00Z',55),1); assert.equal(await sp('2026-11-30T12:00:00Z',56),0)}
   // the run
   asked.length=0; const st=await newsxTask(s,{now,general:null,fed:null,fetch:noNet,ask:asker,mode:'eco',genCap:0});
   assert.equal(st.read,1); assert.deepEqual(asked,[BUY.title],'one call\'s worth: the event, once'); assert.equal(st.eco.cap,40); assert.equal(st.eco.usedNow,1); assert.equal(s.getMeta('newsxRead:2026-11-30'),'1'); assert.equal(st.waiting,0,'nothing waits: the rest was not chosen');
