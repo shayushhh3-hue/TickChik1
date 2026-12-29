@@ -91,7 +91,7 @@ html[data-theme="dark"] #tcAcctMenu a,html[data-theme="dark"] #tcAcctMenu button
     var dis=[]; try{dis=JSON.parse(localStorage.getItem('tr_cnt_dis')||'[]')}catch(e){}
     var L=(d.items||[]).filter(function(c){return (c.kind==='banner'||c.kind==='maintenance'||c.kind==='announcement')&&dis.indexOf(c.id)<0});
     if(L.length){var box=document.getElementById('tcNotes'); if(!box){box=document.createElement('div'); box.id='tcNotes'; box.setAttribute('role','region'); box.setAttribute('aria-label','הודעות מהאתר'); document.body.insertBefore(box,document.body.firstChild)}
-      box.innerHTML=''; L.forEach(function(c){var n=document.createElement('div'); n.className='nt '+(c.level==='critical'?'critical':(c.level==='warn'||c.kind==='maintenance')?'warn':''); n.setAttribute('data-cnt',c.id);
+      L.forEach(function(c){var n=document.createElement('div'); n.className='nt '+(c.level==='critical'?'critical':(c.level==='warn'||c.kind==='maintenance')?'warn':''); n.setAttribute('data-cnt',c.id);
         var t=document.createElement('div'), b=document.createElement('b'); b.textContent=c.title; t.appendChild(b); if(c.body){t.appendChild(document.createTextNode(c.body.length>220?c.body.slice(0,220)+'…':c.body))}
         var x=document.createElement('button'); x.type='button'; x.setAttribute('aria-label','לסגור את ההודעה'); x.textContent='×'; x.onclick=function(){dis.push(c.id); try{localStorage.setItem('tr_cnt_dis',JSON.stringify(dis.slice(-200)))}catch(e){} n.remove()};
         n.appendChild(t); n.appendChild(x); box.appendChild(n)})}

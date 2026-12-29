@@ -288,7 +288,16 @@ const held=async f=>{try{return await f()}catch(e){if(!(e&&e.status===401))throw
 addEventListener('beforeunload',e=>{if(HELD>0){e.preventDefault(); e.returnValue=''}});
 const addL=(map,k,f)=>{const s=map.get(k)||new Set(); s.add(f); map.set(k,s); return()=>{s.delete(f)}};
 
+// 29.12: a line at the top of the page, in the strip of the management's messages (tools/build.js)
+function strip(text,link,seen){const go=()=>{const n=document.createElement('div'), t=document.createElement('div'); n.className='nt'; t.textContent=text+' ';
+    if(link){const a=document.createElement('a'); a.href=link[0]; a.textContent=link[1]; a.style.cssText='color:inherit;font-weight:700;display:inline-block;padding:4px 0'; t.appendChild(a)} n.appendChild(t);
+    if(seen){const x=document.createElement('button'); x.type='button'; x.setAttribute('aria-label','לסגור את ההודעה'); x.textContent='×'; x.onclick=()=>{try{localStorage.setItem(seen,'1')}catch(e){} n.remove()}; n.appendChild(x)}
+    let b=document.getElementById('tcNotes'); if(!b){b=document.createElement('div'); b.id='tcNotes'; b.setAttribute('role','region'); b.setAttribute('aria-label','הודעות מהאתר'); document.body.prepend(b)} b.prepend(n)};
+  if(document.readyState==='loading')addEventListener('DOMContentLoaded',go); else go()}
+
 export async function boot(){
+  // 29.12 (the owner: "מצב אורח"): a made-up portfolio, with no account (demo.js)
+  if(new URLSearchParams(location.search).get('demo')==='1'){const {demo}=await import('./demo.js'); window.__tcDemo=true; hideGate(); strip('זה תיק לדוגמה. כל הנתונים בדויים, ושום דבר לא נשמר.',['/','להתחיל עם התיק שלי']); return demo()}
   // 28.12 (the owner's command): on the light page the landing stands before the sign-in. Its buttons open the same sign-in over
   // it, and the browser's back closes it again; a link with an invitation, a reset or ?next=admin goes straight to the sign-in
   const land=!INVITE&&!RESET&&!NEXT_ADMIN&&document.getElementById('tcLand');
@@ -309,6 +318,7 @@ export async function boot(){
   // 31.10: owner is the one person whose documents are the site's shared paths; an admin manages the site (manage) and
   // invests in their own area, like a partner
   window.__tc={id:me.id,email:me.email,owner:me.owner,admin:!!me.admin,manage:!!(me.owner||me.manage),mc:!!me.mc,signOut:async()=>{try{await call('POST','/logout',{})}catch(e){} location.reload()}};
+  if(me.trial){let off=false; try{off=localStorage.getItem('tr_trial_x')==='1'}catch(e){} if(!off)strip((me.trial===1?'שבוע הניסיון שלך: נשאר יום אחד.':'שבוע הניסיון שלך: נשארו '+me.trial+' ימים.')+' בינתיים הכול נשאר פתוח גם אחריו.',null,'tr_trial_x')}
   stream();
 
   // ---- db ----

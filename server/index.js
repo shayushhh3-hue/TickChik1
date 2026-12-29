@@ -187,7 +187,9 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     const {email,password,code,name,agree}=req.body||{};
     // 15.12 (the audit, P0-11): no account without agreeing to the terms; which text was agreed to is kept with the sign-up's record
     if(agree!==true)return res.status(400).json({error:{code:'no_consent',message:'כדי להירשם צריך לאשר את תנאי השימוש והפרטיות.'}});
-    if(!sameCode(code,inv.code)){b.miss();return res.status(403).json({error:{code:'bad_code',message:'קוד ההזמנה לא נכון.'}})}
+    // 29.12: a person's own invitation code opens the sign-up too, while the owner keeps it open (the pilot's limit below holds)
+    const by=sameCode(code,inv.code)?null:store.refOwner(norm(code));
+    if(!sameCode(code,inv.code)&&(!by||by.status==='suspended')){b.miss();return res.status(403).json({error:{code:'bad_code',message:'קוד ההזמנה לא נכון.'}})}
     // 18.12 (the court, T-02; the owner: up to 20 at first): a closed pilot. The owner's own account is not counted, and the
     // partners he adds himself are his choice; PILOT_MAX in Railway changes the number
     if(store.users().filter(x=>x.role!=='owner').length>=(env.PILOT_MAX!=null&&String(env.PILOT_MAX).trim()!==''?+env.PILOT_MAX:20))return res.status(403).json({error:{code:'full',message:'הפיילוט מלא כרגע. אין מקום פנוי להרשמה.'}});
@@ -196,9 +198,9 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     // 16.12 (the court, T-14): an account opened with the invite code starts with its own empty seen list. Without it, the
     // symbols it listed before its first look were counted from 1970 and opened what had been written about them before:
     // that somebody else holds them. (The partners the owner adds himself keep the first-look rule of 2.12.)
-    store.setDoc('seen/'+u.id,{at:{}},{silent:true});
+    store.setDoc('seen/'+u.id,{at:{}},{silent:true}); if(by)store.refSet(u.id,by.id);
     b.clear(); const sid=store.newSession(u.id,req.headers['user-agent']); setCookie(res,sid,30*86400);
-    log('new sign-up:',u.id); audit(store,{user:u,action:'user.register',target:u.id,detail:{via:'invite',terms:TERMS_V},ip:req.ip});
+    log('new sign-up:',u.id); audit(store,{user:u,action:'user.register',target:u.id,detail:{via:by?'friend':'invite',terms:TERMS_V},ip:req.ip});
     // 21.12 (audit F03): the owner's note of a sign-up was thrown away when it failed; now its result is on the page's
     // mail record (system/mail, kind "signup") and in the log
     sendMailR({subject:'תיק צ׳יק – נרשם משתמש חדש',text:`${u.email} נרשם לאתר עם קוד ההזמנה.\nאפשר לראות ולהסיר משתמשים בעמוד "משתמשים ושותפים".`,html:`<p dir="rtl"><b>${mesc(u.email)}</b> נרשם לאתר עם קוד ההזמנה.</p><p dir="rtl">אפשר לראות ולהסיר משתמשים בעמוד "משתמשים ושותפים".</p>`}).then(r=>{mailNote(store,'signup',r.ok?'sent':r.reason)},e=>{log('sign-up mail failed:',e.message); mailNote(store,'signup','failed')});
@@ -207,6 +209,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   // the owner sets, replaces or closes the invite code
   const CODE_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const newCode=()=>[...randomBytes(8)].map(x=>CODE_ABC[x%CODE_ABC.length]).join('');
+  app.get('/api/ref',needUser,(req,res)=>{const n=store.refCount(req.user.id); res.json({code:store.refCode(req.user.id,newCode),n,reward:n>=2?'month':n?'half':null,open:!!invite()})});
   app.get('/api/invite',needP('users'),(req,res)=>{const v=invite(); res.json({code:v?v.code:null,setAt:v?v.setAt:null})});
   app.post('/api/invite',needP('users'),(req,res)=>{let c=norm((req.body||{}).code); if(c&&!/^[A-Z0-9]{6,24}$/.test(c))return res.status(400).json({error:{code:'invalid_argument',message:'קוד של 6 עד 24 אותיות באנגלית וספרות.'}});
     if(!c)c=newCode(); const v={code:c,setAt:new Date().toISOString()}; store.setMeta('invite',JSON.stringify(v)); audit(store,{user:req.user,action:'invite.set',target:'invite',ip:req.ip}); res.json(v)});
@@ -260,7 +263,8 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     catch(e){log('self delete failed:',e&&e.message||e); res.status(500).json({error:{code:'failed',message:'המחיקה לא הושלמה'}})}});
   // 31.10: owner is the one person whose documents are portfolio/main and the rest; an admin manages the site (manage)
   // but invests apart, in their own area, like a partner
-  const me=u=>({id:u.id,email:u.email,name:u.name||'',owner:isOwner(u),admin:u.role==='admin',manage:ownerLike(u),mc:canMc(u,'view'),mustChange:!!u.must_change});
+  const me=u=>({id:u.id,email:u.email,name:u.name||'',owner:isOwner(u),admin:u.role==='admin',manage:ownerLike(u),mc:canMc(u,'view'),mustChange:!!u.must_change,
+    ...(()=>{const d=u.role==='friend'?Math.ceil((Date.parse(u.created_at)+7*864e5-Date.now())/864e5):0; return d>0?{trial:d}:{}})()});   // 29.12 (the owner): a week's trial, counted from the sign-up. Nothing closes after it until there are plans
   // 30.10: the page's version (the built page's hash), so a page left open (a phone's tab, the icon on the home screen)
   // learns that a new one is out and reloads instead of running the old one for days
   let VER={m:0,v:''}; const verOf=()=>{try{const f=path.join(siteDir,'index.html'), st=fs.statSync(f); if(st.mtimeMs!==VER.m)VER={m:st.mtimeMs,v:createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0,12)}}catch(e){} return VER.v};

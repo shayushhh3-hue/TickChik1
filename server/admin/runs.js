@@ -6,7 +6,7 @@
 // "system" permission: a new version, a failure, and (when switched on) the end of each of the big jobs.
 import {ilParts} from '../../shared/market.js';
 
-export const JOB_HE={prices:'מחירים',nightly:'ריצת הלילה',morning:'מייל הבוקר',consist:'בדיקת עקביות',pressure:'מד לחץ',monthly:'דוח חודשי',weekly:'סיכום שבועי',backup:'גיבוי',
+export const JOB_HE={quiet:'שקט חשוד',prices:'מחירים',nightly:'ריצת הלילה',morning:'מייל הבוקר',consist:'בדיקת עקביות',pressure:'מד לחץ',monthly:'דוח חודשי',weekly:'סיכום שבועי',backup:'גיבוי',
   restore:'בדיקת שחזור',smoke:'בדיקת עשן',research:'נתוני חברות',ecocal:'לוח כלכלי',insiders:'בעלי עניין',etf:'הרכב קרנות סל',earnings:'דוחות ביום הדוחות',bench:'מדדים להשוואה',
   ilsyms:'ניירות ישראליים',ipos:'הנפקות וניירות חדשים',live:'התראות חיות',pxwatch:'בדיקת זרימת מחירים',news:'איסוף חדשות וקריאה',newsx:'קריאת כתבות',x:'פוסטים מ-X',quarterly:'דוח רבעוני',lab:'מעבדת המחקר','agent-admin':'סוכן: מנהל המערכת','agent-news':'סוכן: חדשות ומודל','agent-qa':'סוכן: QA ונתוני תיק','research-new':'נתונים לניירות חדשים'};
 // the big ones: their end is worth a notification when the owner asks for it

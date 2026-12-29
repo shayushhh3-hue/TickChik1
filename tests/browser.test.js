@@ -1764,13 +1764,12 @@ test('1.11 the settings survive a visit: when the plan arrives before them (a fi
 test('1.11 the thesis: written on the security page, kept in the account, set against what was reported (a fact of substance), never against the price; the server alerts with the thesis beside the event',T,async t=>{
   if(skip())return t.skip('no browser');
   const N0=store.getDoc('research/news'), X0=store.getDoc('research/newsx'), ST0=store.getDoc('news/state'), PU0=store.getDoc('alerts/pulse'), J0=store.getDoc('journal/main');
-  // 17.11 (the owner: the thesis block "brings nothing"): it is no longer drawn on the security's page; a thesis already in
-  // the account is still set against what was reported (the alert, צ׳יקו)
+  // 29.12 (the owner's list): the thesis is back on the security's page (it was removed 17.11); it is still set against what was reported (the alert, צ׳יקו)
   const D=await rtData(); await rtSet(D); {const at=new Date().toISOString(); store.setDoc('journal/main',{thesis:{NVDA:{why:'מובילה בשבבי AI עם ביקוש גדל',expect:'',minus:'הורדת תחזית או ירידה בהכנסות ממרכזי נתונים',plus:'',horizon:'long',at,updatedAt:at}},entries:[]},{silent:true})}
   const {ctx,pg}=await open(390);
   try{
     await pg.evaluate(()=>{const b=document.createElement('button'); b.dataset.gosec='NVDA'; document.body.appendChild(b); b.click(); b.remove()}); await pg.waitForFunction(()=>!document.getElementById('secPage').hidden&&!!document.querySelector('#secPage .top h2'),null,{timeout:10000}); await pg.waitForTimeout(800);
-    assert.equal(await pg.evaluate(()=>!!document.querySelector('#secPage [data-thbox]')||/התזה שלי/.test(document.getElementById('secPage').textContent)),false,'no thesis block on the security\'s page');
+    assert.equal(await pg.evaluate(()=>!!document.querySelector('#secPage [data-thbox]')),true,'the thesis on the security\'s page');
     // 17.11 (the owner: "turn them off"): the server makes no thesis alert, and one kept from before is dropped
     {const {pulseUpdate}=await import('../server/pulse.js'); const P1=store.getDoc('alerts/pulse'); store.setDoc('alerts/pulse',{...(P1.exists?P1.data:{}),items:[...((P1.exists&&P1.data.items)||[]),{k:'th:NVDA:old',kind:'thesis',lv:'imp',title:'בדיקת תזה: NVDA',at:new Date().toISOString()}]},{silent:true});
       const r=pulseUpdate(store,null,{}); assert.ok(!r.doc.items.some(x=>x.kind==='thesis'||String(x.k).startsWith('th:')),'no thesis alerts: '+r.doc.items.map(x=>x.k).join(','))}
@@ -1780,6 +1779,30 @@ test('1.11 the thesis: written on the security page, kept in the account, set ag
     const f=await pg.evaluate(()=>window.__focus('th:NVDA')); assert.equal(f.kind,'thesis'); assert.equal(f.data.my_thesis.why,'מובילה בשבבי AI עם ביקוש גדל'); assert.equal(f.data.page_verdict.status,'מתחזקת'); assert.ok(f.data.reported_since.length>=1);
     assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close(); rtRestore(N0,X0,ST0,PU0); if(J0.exists)store.setDoc('journal/main',J0.data,{silent:true}); else store.deleteDoc('journal/main')}
+});
+
+test('29.12 the six: a thesis by voice with a date, expired and restored; a quiet company and a new one among the alerts; the invitation; the guest mode',T,async t=>{
+  if(skip())return t.skip('no browser'); const J0=store.getDoc('journal/main'), K0=store.getDoc('alerts/ack'), Q0=store.getDoc('research/quiet'), S0=store.getDoc('research/s_NVDA'), back=(p,d)=>d.exists?store.setDoc(p,d.data,{silent:true}):store.deleteDoc(p), ago=d=>new Date(Date.now()-d*864e5).toISOString();
+  store.setDoc('journal/main',{thesis:{},entries:[]},{silent:true}); store.setDoc('alerts/ack',{list:[],co:{}},{silent:true}); store.setDoc('research/s_NVDA',{...(S0.data||{}),about:{...((S0.data||{}).about||{}),line:'מתכננת שבבים.'}},{silent:true});
+  store.setDoc('research/quiet',{by:{NVDA:{last:ago(41),at:ago(0)}}},{silent:true});
+  const {ctx,pg}=await open(390);
+  try{
+    await pg.addInitScript(()=>{window.SpeechRecognition=class{start(){setTimeout(()=>{const r=[{transcript:'ביקוש לשבבים'}]; r.isFinal=true; this.onresult({resultIndex:0,results:[r]})},50)} stop(){this.onend()}}}); await pg.reload(); await pg.waitForTimeout(3500);
+    const J=()=>store.getDoc('journal/main').data, sec=async()=>{await pg.evaluate(()=>window.__chico.go('sec:NVDA')); await pg.waitForTimeout(900)};
+    assert.ok(store.getDoc('alerts/ack').data.co.NVDA,'a company told for the first time is written down');
+    await pg.evaluate(()=>window.__ana&&window.__chico.go('alerts')); await pg.waitForTimeout(800); assert.match(await pg.innerText('#alRules'),/לא נמצאה ידיעה על החברה כבר 41 ימים/); assert.match(await pg.innerText('#alRules'),/המצב עכשיו: .*מהתיק/); assert.match(await pg.innerText('#alCo'),/מתכננת שבבים/); await pg.click('#alCo li',{timeout:5000}); await pg.waitForTimeout(900); assert.match(await pg.innerText('#secPage'),/מה החברה עושה/,'opens on the company tab');
+    await sec(); await pg.click('#secPage .th-new>summary'); await pg.click('[data-mic="th_why"]'); await pg.waitForTimeout(300); assert.equal(await pg.inputValue('#th_why'),'ביקוש לשבבים'); assert.equal(await pg.getAttribute('[data-mic="th_why"]','aria-pressed'),'true'); await pg.click('[data-mic="th_why"]');
+    await pg.evaluate(()=>document.querySelector('#secPage form.th-f').requestSubmit()); await pg.waitForTimeout(900);
+    const d90=new Date(Date.now()+90*864e5).toISOString().slice(0,10), exp=J().thesis.NVDA.exp; assert.ok(Math.abs(Date.parse(exp)-Date.parse(d90))<=864e5,'90 days: '+exp);
+    store.setDoc('journal/main',{...J(),thesis:{NVDA:{...J().thesis.NVDA,exp:'2026-01-02'}},gone:{OLD:{why:'x',exp:'2025-01-01',gone:'2025-01-02'}}}); await pg.reload(); await pg.waitForTimeout(3000);
+    assert.deepEqual([Object.keys(J().thesis),Object.keys(J().gone)],[[],['NVDA']],'off the page, and one past its 30 days is gone'); await sec(); await pg.click('[data-threst="NVDA"]'); await pg.waitForTimeout(900);
+    assert.equal(J().thesis.NVDA.why,'ביקוש לשבבים'); assert.deepEqual(J().gone,{});
+    await pg.goto(U0()+'index.html#settings'); await pg.waitForTimeout(1500); await pg.waitForFunction(()=>/\?invite=/.test((document.getElementById('refUrl')||{}).value||''),null,{timeout:10000});
+    // the guest mode, also in a signed-in browser: made-up figures, nothing sent to the server
+    await pg.goto('about:blank'); await pg.waitForTimeout(500); const asked=[]; pg.on('request',r=>{if(/\/api\//.test(r.url()))asked.push(r.url())}); await pg.goto(U0()+'index.html?demo=1'); await pg.waitForSelector('#tcNotes .nt',{timeout:15000}); await pg.waitForTimeout(3000);
+    assert.match(await pg.evaluate(()=>document.getElementById('tcNotes').textContent),/תיק לדוגמה/); assert.deepEqual(asked,[]); assert.match(await pg.evaluate(()=>document.body.innerText),/₪/);
+    assert.deepEqual(pg.errs,[]);
+  }finally{await ctx.close(); back('journal/main',J0); back('alerts/ack',K0); back('research/quiet',Q0); back('research/s_NVDA',S0)}
 });
 
 test('the plan chart: the real deposits up to today, the same total as the headline, then the plan from there',T,async t=>{
@@ -3324,9 +3347,9 @@ test('5.11 did it help: a row under each answer and each finding, counted for th
     await pg.click('#anaOut .ana-a .fbk [data-fb="up"]'); await pg.waitForTimeout(1500);
     const me=(store.users().find(u=>u.role==='owner')||{}).id, U=store.getDoc('usage/main').data||store.getDoc(`data/users/${me}/usage`).data||{}, all={}; for(const D of Object.values(U.days||{}))for(const [kk,n] of Object.entries(D))all[kk]=(all[kk]||0)+n;
     assert.ok(all['v:fb:up:ans']>=1&&all['v:fb:new:ins']>=1&&all['v:ins:shown']>=1,'counted: '+JSON.stringify(Object.keys(all).filter(x=>x.startsWith('v:'))));
-    // 17.11: the thesis card left the security's page (the owner); the answer stays with the thesis in the account (above)
+    // 29.12: the thesis is back on the security's page; the answer stays with the thesis in the account (above)
     await pg.evaluate(()=>window.__ana.close()); await pg.evaluate(()=>window.__chico.go('sec:NVDA')); await pg.waitForTimeout(800);
-    assert.equal(await pg.evaluate(()=>!!document.querySelector('#secPage [data-thbox]')),false,'no thesis card on the security\'s page');
+    assert.equal(await pg.evaluate(()=>!!document.querySelector('#secPage [data-thbox]')),true,'the thesis card on the security\'s page');
     // the management: the value card
     await pg.goto(U0()+'admin#product'); await pg.waitForSelector('#view .kpi',{timeout:15000}); assert.match(await pg.evaluate(()=>document.getElementById('view').textContent),/הערך של צ׳יקו.*"לא ידעתי"/s);
     assert.deepEqual(pg.errs,[]); await ctx.close();

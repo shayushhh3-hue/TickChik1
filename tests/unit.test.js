@@ -3257,6 +3257,30 @@ test('18.12 (the court, T-02): a closed pilot: once N people are in, a sign-up i
   }finally{srv.close(); if(n0==null)delete process.env.PILOT_MAX; else process.env.PILOT_MAX=n0}
 });
 
+test('29.12 a personal invitation: it signs a friend up while the sign-up is open, is counted, and the week of trial is told',async()=>{
+  const {store,srv,req}=await startApp(), n0=process.env.PILOT_MAX;
+  try{process.env.PILOT_MAX='20'; await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'}); await req('o','POST','/api/invite',{});
+    const ref=async()=>(await req('o','GET','/api/ref')).j, R0=await ref(), code=R0.code; assert.deepEqual([R0.n,R0.reward,R0.open],[0,null,true]);
+    const reg=(who,c=code)=>req(who,'POST','/api/register',{agree:true,email:who+'@example.com',password:'pilot-pass-123',code:c});
+    assert.notEqual((await reg('r0','AAAA-BBBB')).status,200,'a code nobody has');
+    assert.equal((await reg('r1')).status,200); assert.deepEqual([(await ref()).n,(await ref()).reward],[1,'half']);
+    assert.equal((await req('r1','GET','/api/me')).j.trial??(await req('r1','GET','/api/me')).j.me?.trial,7,'seven days on the first day');
+    assert.equal((await reg('r2')).status,200); assert.equal((await ref()).reward,'month'); assert.equal((await ref()).code,code,'the code stays');
+    store.removeUser(store.userByEmail('r2@example.com').id); assert.equal((await ref()).reward,'half','an account that was deleted does not count');
+    store.setMeta('invite',''); assert.equal((await ref()).open,false); assert.notEqual((await reg('r3')).status,200,'a closed sign-up is closed for a friend too');
+  }finally{srv.close(); if(n0==null)delete process.env.PILOT_MAX; else process.env.PILOT_MAX=n0}
+});
+
+test('29.12 a quiet company: the newest article that names it, a failed check keeps the old line, and a partner sees their own only',async()=>{
+  const {quietTask,QUIET_DOC}=await import('../server/quiet.js'), store=new Store(':memory:'), now=new Date('2026-12-29T06:30:00Z'), ago=d=>new Date(now-d*864e5).toISOString();
+  store.setDoc('portfolio/main',{positions:[{sym:'NVDA'},{sym:'AAPL'},{sym:'KO'},{sym:'1159250'}]}); store.setDoc(QUIET_DOC,{by:{KO:{last:ago(3),at:ago(1)},GONE:{last:null,at:ago(1)}}});
+  const news=async(s,days)=>{if(s==='KO')throw new Error('429'); if(s==='NVDA')return [{title:'NVIDIA opens a plant',at:ago(2)}]; return days<100?[{title:'Markets today',at:ago(1)}]:[{title:'AAPL supplier news',at:ago(44)}]};
+  assert.deepEqual(await quietTask(store,{now,news,known:new Set(['NVDA','AAPL','KO'])}),{ok:2,fail:1});
+  const by=store.getDoc(QUIET_DOC).data.by; assert.deepEqual(by,{NVDA:{last:ago(2),at:now.toISOString()},AAPL:{last:ago(44),at:now.toISOString()},KO:{last:ago(3),at:ago(1)}});
+  const u=store.addUser({email:'q@example.com',password:'friend-pass-1',role:'friend'}); store.setDoc('data/users/'+u.id+'/portfolio',{positions:[{sym:'AAPL'}]});
+  assert.deepEqual(Object.keys(partnerView(store,u,QUIET_DOC,store.getDoc(QUIET_DOC).data).by),['AAPL']);
+});
+
 test('18.12 (the court, T-09): the price run never cuts a held security; the cap cuts the watch lists only',async()=>{
   const {refreshQuotes}=await import('../shared/pxjob.js');
   const held=Array.from({length:500},(_,i)=>'H'+i), watch=Array.from({length:30},(_,i)=>'W'+i);

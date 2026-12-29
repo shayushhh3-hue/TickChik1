@@ -32,7 +32,7 @@ export class Store{
     if(!this.db.prepare("select 1 from pragma_table_info('ai_usage') where name='quick'").get())this.db.exec('alter table ai_usage add column quick integer not null default 0');
     // two-step sign-in (21.10.2026): the authenticator's secret, whether it is on, the last code's counter (a code is good
     // once), and the hashes of the backup codes
-    for(const [c,t] of [['totp_secret','text'],['totp_on','integer not null default 0'],['totp_last','integer not null default -1'],['totp_backup','text']])
+    for(const [c,t] of [['totp_secret','text'],['totp_on','integer not null default 0'],['totp_last','integer not null default -1'],['totp_backup','text'],['ref_code','text'],['ref_by','text']])   // 29.12: a person's own invitation code, and who invited them
       if(!this.db.prepare("select 1 from pragma_table_info('users') where name=?").get(c))this.db.exec(`alter table users add column ${c} ${t}`);
     // 18.12 (the court, T-18, SEC-04): a session is kept by the sha256 of its id (hex, 64), so a leaked database or backup opens
     // no session; the cookie keeps the id itself. Sessions from before (43 characters) are hashed in place: nobody is signed out
@@ -98,6 +98,12 @@ export class Store{
   totpOff(id){this.db.prepare('update users set totp_secret=null, totp_on=0, totp_last=-1, totp_backup=null where id=?').run(id)}
   totpUsed(id,counter){this.db.prepare('update users set totp_last=? where id=?').run(counter,id)}
   totpBackupUse(id,hash){const t=this.totpOf(id); if(!t||!t.backup.includes(hash))return false; this.db.prepare('update users set totp_backup=? where id=?').run(JSON.stringify(t.backup.filter(h=>h!==hash)),id); return true}
+  // 29.12 (the owner: a friend brought = 50% off a month, two = a month free): the personal invitation. Only accounts that exist
+  // count, so opening and deleting one earns nothing. There is no payment yet: what was earned is only told
+  refCode(id,make){const u=this.userById(id); if(u.ref_code)return u.ref_code; const c=make(); this.db.prepare('update users set ref_code=? where id=?').run(c,id); return c}
+  refOwner(code){return code?this.db.prepare('select * from users where ref_code=?').get(code)||null:null}
+  refSet(id,by){this.db.prepare('update users set ref_by=? where id=?').run(by,id)}
+  refCount(id){return this.db.prepare('select count(*) n from users where ref_by=?').get(id).n}
   endSessionsBut(uid,sid){this.db.prepare('delete from sessions where uid=? and sid<>?').run(uid,sid?sidH(sid):'')}
   // 16.12 (the audit): what is kept about a person goes with the account: their documents, what they saw, their AI use, their
   // days and their devices (they stayed). The sign-in log and the audit log stay: they are the site's security record
@@ -163,7 +169,7 @@ export const canWrite=(u,p)=>access(u,p)==='rw';
 // ---- the shared documents as a partner sees them: only the securities of their own portfolio, history, settings and
 // watch list. The prices, the monthly closes and the research all cover everybody's securities (the owner's and the
 // other partners'), and a list of what someone holds is private even without the quantities.
-const SHARED_BY_SYM=new Set(['quotes/latest','history/prices','research/latest','research/comove','research/longterm','research/news','research/newsx','research/x','research/stories','research/ecocal','research/insiders','research/etf']);
+const SHARED_BY_SYM=new Set(['quotes/latest','history/prices','research/latest','research/comove','research/longterm','research/news','research/newsx','research/x','research/stories','research/ecocal','research/insiders','research/etf','research/quiet']);
 export function symsOfUser(store,uid){
   const out=new Set(), walk=v=>{if(Array.isArray(v)){for(const x of v)walk(x)}else if(isMap(v)){for(const [k,x] of Object.entries(v)){if(k==='sym'&&typeof x==='string')out.add(x); else walk(x)}}};
   for(const d of ['portfolio','history','settings']){const r=store.getDoc(`data/users/${uid}/${d}`); if(r.exists)walk(r.data)}
@@ -213,6 +219,7 @@ export function partnerView(store,user,p,data){
   if(p==='research/newsx'){const ok2=artsOk(data);
     return {...data,by:isMap(data.by)?Object.fromEntries(Object.entries(data.by).filter(([k])=>ok2.has(k))):data.by}}
   if(p==='research/insiders')return {...data,by:isMap(data.by)?Object.fromEntries(Object.entries(data.by).filter(([k])=>has(k))):data.by,checked:undefined};
+  if(p==='research/quiet')return {...data,by:pick(data.by)};
   if(p==='research/etf')return {...data,none:undefined,status:undefined,by:isMap(data.by)?Object.fromEntries(Object.entries(data.by).filter(([k])=>has(k))):data.by};
   if(p==='research/ecocal')return {...data,items:Array.isArray(data.items)?data.items.filter(it=>it&&(!it.sym||has(it.sym))):data.items};
   // 31.10: the stories: of the events that have an article the partner may read

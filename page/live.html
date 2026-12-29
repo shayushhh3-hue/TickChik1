@@ -3001,6 +3001,7 @@ html[data-theme="dark"] .nw-k.k-opinion{color:#FDBA74} html[data-theme="dark"] .
 .sim-al{margin:0;padding:8px 10px;border-radius:10px;background:var(--warn-bg,rgb(245 158 11 / .12));font-size:13.5px;line-height:1.5} .sim-al.ok{background:rgb(16 185 129 / .12)}
 @media (max-width:560px){.sim-g{font-size:12.5px} .sim-r{grid-template-columns:1fr 76px 76px;gap:3px 5px} .sim-g.lab .sim-r{grid-template-columns:1fr 52px 52px 54px} .sim-tg{width:50px;padding:4px 3px} .sim-f input[type=number]{width:96px}}
 /* 1.11: the thesis: its form, its view, and what was reported beside it */
+.th-fl{display:flex;flex-direction:column;gap:4px} .mic{align-self:flex-start;min-height:44px} .mic[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent)} html body #refBox{display:flex;flex-direction:column;gap:12px;padding:16px} #refUrl{min-height:44px;width:100%;padding:8px 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--field-line);border-radius:12px} .th-new>summary{min-height:44px;display:flex;align-items:center;gap:4px}
 .th-f{display:flex;flex-direction:column;gap:8px} .th-f label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--ink2)} .th-f textarea{font-family:inherit;font-size:14px;direction:rtl;text-align:start;min-height:44px} .th-f select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
 .th-v{display:flex;flex-direction:column;gap:6px} .th-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px} .th-p{margin:0;font-size:14px;line-height:1.55} .th-p b{color:var(--ink)}
 .th-ev{margin:0;padding-inline-start:16px;display:flex;flex-direction:column;gap:5px;font-size:13.5px;line-height:1.5} .th-ev li.d-neg{border-inline-start:3px solid var(--loss);padding-inline-start:8px;list-style:none;margin-inline-start:-16px} .th-ev li.d-pos{border-inline-start:3px solid var(--gain);padding-inline-start:8px;list-style:none;margin-inline-start:-16px}
@@ -6762,6 +6763,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
       <section class="al-sec" id="alDaySec" aria-labelledby="hAlDay"><h3 id="hAlDay">היום</h3><div class="ktoday al-today" id="alToday"></div><p class="al-empty" id="alTodayE" hidden>אין עדכון מיוחד היום.</p></section>
       <!-- 11.11 (the owner): everything about alerts in one place: the rules' findings (from בקרה), the price alerts (from the
            settings), the coming two weeks (from the home and the calendar), and the alerts' settings at the foot -->
+      <section class="al-sec" aria-labelledby="hAlCo" id="alCoSec" hidden><div class="al-in-h"><h2 id="hAlCo">חדש בתיק</h2></div><div id="alCo"></div></section>
       <section class="al-sec" aria-labelledby="hAlRules" id="alRulesSec"><div class="al-in-h"><h2 id="hAlRules">מול הכללים שלך</h2><button type="button" class="lnk" data-tab="risk">לבקרה המלאה ‹</button></div><div id="alRules"></div></section>
       <section class="al-sec" aria-labelledby="hAlPx" id="alPxSec"><div class="al-in-h"><h2 id="hAlPx">התראות המחיר שלי</h2></div><div id="pxAlList"></div></section>
       <section class="al-sec" aria-labelledby="hAlSoon" id="alSoonSec"><div class="al-in-h"><h2 id="hAlSoon">בשבועיים הקרובים</h2><button type="button" class="lnk" data-tab="calendar">ללוח המלא ‹</button></div><div class="soon-s" id="alSoon"></div></section>
@@ -7202,6 +7204,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
         <h3 class="set-gh">התראות וחדשות</h3><ul class="set-l">
           <li><button type="button" data-setgo="hNotifGo"><span>התראות, צלילים ומיילים</span></button></li>
           <li><button type="button" data-setgo="hNwSet"><span>חדשות</span></button></li></ul>
+        <div id="sgRef" hidden><h3 class="set-gh">חברים</h3><ul class="set-l"><li><button type="button" data-setgo="hRef"><span>הזמנת חברים</span></button></li></ul></div>
         <h3 class="set-gh">פרטיות ונתונים</h3><ul class="set-l">
           <li><button type="button" data-setgo="hData" data-setpn="privPanel"><span>הפרטיות שלי</span></button></li>
           <li><button type="button" data-setgo="hData" data-setpn="srcPanel"><span>מאיפה הנתונים ואיך הם מחושבים</span></button></li>
@@ -7210,6 +7213,12 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
           <li><button type="button" data-setgo="hData" data-setpn="wipePanel"><span>מחיקת נתונים</span></button></li>
           <li id="sgSysLi" hidden><button type="button" data-setgo="hSys"><span>בריאות המערכת</span></button></li></ul>
       </nav>
+    </section>
+
+    <!-- 29.12 (the owner): a friend brought = 50% off a month, two = a month free; no payment yet, so what was earned is told -->
+    <section aria-labelledby="hRef" id="refSec">
+      <div class="row"><h2 id="hRef">הזמנת חברים</h2></div>
+      <div class="panel" id="refBox"><p class="note keep">זמין אחרי הרשמה.</p></div>
     </section>
 
     <section aria-labelledby="hNwSet" id="nwSetSec">
@@ -8815,6 +8824,20 @@ function renderTaxBanner(){
 }
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#taxGoBtn')){showTab('settings',true); try{setGo('hTaxSet')}catch(x){} setTimeout(()=>{const el=$('inTaxMonth'); if(el){el.scrollIntoView({block:'center'}); el.focus()}},150)}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#taxDoneBtn'); if(!b||!canWrite)return; try{const tx=taxDue(); if(tx){S.taxDone=tx.year; changed()}}catch(x){}});
+// 29.12 (the owner: "שקט חשוד"): a held company with no article for 30 days or more (server/quiet.js). A check older than four
+// days says nothing
+let QUIET=null;
+function quietOf(m){const B=(QUIET&&QUIET.by)||{}, now=Date.now();
+  return m.pos.filter(p=>B[p.sym]&&now-Date.parse(B[p.sym].at)<4*864e5).map(p=>({p,last:B[p.sym].last,days:B[p.sym].last?Math.floor((now-Date.parse(B[p.sym].last))/864e5):null})).filter(x=>x.days==null||x.days>=30)}
+// 29.12 (the owner: the explanation of a company "הקפצה בהתראות ונעלם אחרי 24 שעות"): a company that joined the portfolio gets
+// one alert when its "מה החברה עושה" is written, for a day. When each was told is kept in the ack document (co); what was
+// held before this began is marked as known
+let ACK_CO=null, ACKK=false; const CO_ASK=new Set();
+function coCheck(){if(!ACKK||!PFK||!canWrite||LOCAL||!P)return; const H=[...new Set((P.positions||[]).map(p=>p.sym))].filter(k=>/^[A-Z][A-Z.\-]{0,5}$/.test(k));
+  if(!ACK_CO){ACK_CO=Object.fromEntries(H.map(k=>[k,''])); ackSave(ACK); return}
+  for(const k of H){const at=ACK_CO[k]; if(CO_ASK.has(k)||at===''||at&&Date.now()-Date.parse(at)>=864e5)continue; CO_ASK.add(k);
+    db.doc('research/s_'+k).get().then(s=>{const r=s.exists&&s.data(); if(!r||!r.about||!r.about.line)return; RSX[k]=r; if(ACK_CO[k]!=null){renderLater(); return} ACK_CO[k]=new Date().toISOString(); ackSave(ACK)}).catch(()=>{})}}
+const coNew=m=>m.pos.map(p=>p.sym).filter(k=>ACK_CO&&ACK_CO[k]&&Date.now()-Date.parse(ACK_CO[k])<864e5);
 function alertsOf(m){
   const R=S.rules, stale=Q.updatedAt?Math.floor((Date.now()-new Date(Q.updatedAt))/864e5):null;
   const own=rulesOwn();
@@ -8867,6 +8890,9 @@ function alertsOf(m){
   for(const x of pxAlertHits()){const t=`${pxLab(x.k)} ${x.dir==='up'?'עלה מעל ':'ירד מתחת ל-'}${fmtPx(x.lvl,x.ccy)} שקבעת: עכשיו ${fmtPx(x.px,x.ccy)}.`; A.push(['warn','יעד',t,[pxLab(x.k)]]); const a=A[A.length-1];
     a.why={src:'rule',rows:[['ההתראה שלך',`${x.dir==='up'?'מעל ':'מתחת ל-'}${nn(fmtPx(x.lvl,x.ccy))}`],['המחיר עכשיו',`${nn(fmtPx(x.px,x.ccy))}${x.label?' · '+esc(x.label):''}`],['מה הלאה','ההתראה נשארת עד שתשנה או תסיר אותה, בדף הנייר או בהגדרות.']],tab:'settings',tl:'להתראות המחיר שלי'}; a.each=[{key:'px:'+x.k+':'+x.dir,text:t}]}
   depAlert(A);
+  try{for(const {p,last,days} of quietOf(m)){const c=(RS&&RS.companies&&RS.companies[p.sym])||{}, px=(Q.prices||{})[p.sym], b=(Q.prev||{})[p.sym], n=lab(p.sym), t=`${n}: לא נמצאה ידיעה על החברה ${days==null?'בחצי השנה האחרונה':`כבר ${days} ימים`}. כדאי לברר אם משהו השתנה.`;
+    A.push(['warn','שקט',t,[p.sym]]); const a=A[A.length-1]; a.st=`המצב עכשיו: ${px>0?nn(fmtPx(px,p.ccy))+(b>0?' ('+nn(spct((px/b-1)*100,1))+')':'')+', ':''}${nn(pct(p.w,1))} מהתיק, ${c.next?'הדוח הבא '+nn(dmy(c.next)):'אין מועד ידוע לדוח הבא'}.`; a.each=[{key:'quiet:'+p.sym+':'+(last||''),text:t}];
+    a.why={src:'analysis',rows:[['הידיעה האחרונה',last?dmy(last):'לא נמצאה'],...(px>0?[['המחיר עכשיו',nn(fmtPx(px,p.ccy))+(b>0?' · '+nn(spct((px/b-1)*100,1))+' מהסגירה הקודמת':'')]]:[]),['החלק בתיק',nn(pct(p.w,1))],['הדוח הבא',c.next?dmy(c.next):'אין מועד ידוע'],['מה נבדק','כתבות על חברות אמריקאיות, פעם ביום. שקט בחדשות לבדו לא אומר שמשהו לא בסדר.']],tab:'search',tl:'לדף המניה'}}}catch(e){}
   if(RS&&RS.companies){const soon=m.pos.map(p=>({s:p.sym,c:RS.companies[p.sym]})).filter(x=>x.c&&x.c.next&&daysTo(x.c.next)>=0&&daysTo(x.c.next)<=7).sort((a,b)=>a.c.next<b.c.next?-1:1);
     if(soon.length)A.push(rich('info','דוחות','דוחות כספיים בשבוע הקרוב:',soon.map(x=>x.s+' ('+dmy(x.c.next)+')'),soon.map(x=>x.s)));
     try{for(const e of newReports(10).filter(e=>m.pos.some(p=>p.sym===e.sym))){const t=`${e.name||e.sym} פרסמה${e.atEst?'':' ב-'+dmy(e.date)} דוח${e.label?' לרבעון '+e.label:''}: ${e.first}`; A.push(['info','דוחות',t,[e.sym]]); const a=A[A.length-1];
@@ -11753,12 +11779,14 @@ function renderDesk(m,A){
 // count on its button is the unread alerts that need attention (alBadge)
 function renderAlerts(L,nAck,nDay,A,m){
   // 7.12: a redraw keeps the focus on the same button, drawn anew (the save after "בדקתי" redraws the lists a second time)
-  const fa=document.activeElement, fb=fa&&fa.closest&&fa.closest('#alTodo,#alRules'), fq=fb?(fa.dataset.ack?`[data-ack="${CSS.escape(fa.dataset.ack)}"]`:fa.dataset.anav?`[data-anav="${CSS.escape(fa.dataset.anav)}"]`:fa.id?'#'+CSS.escape(fa.id):''):'';
+  const fa=document.activeElement, fb=fa&&fa.closest&&fa.closest('#alTodo,#alRules,#alCo'), fq=fb?(fa.dataset.ack?`[data-ack="${CSS.escape(fa.dataset.ack)}"]`:fa.dataset.anav?`[data-anav="${CSS.escape(fa.dataset.anav)}"]`:fa.id?'#'+CSS.escape(fa.id):''):'';
   // what to do, without the news items (they are in the inbox above)
   {const el=$('alTodo'); if(el)setH(el,todoH((L||[]).filter(x=>x.cat!=='חדשות'),nAck||0).replace('id="dkTodo"','id="alTodoL"'))}
   // 11.11 (the owner): what is about alerts, from all over the site, is here too: the rules' findings (in בקרה with a count
   // on its button; here each with its words, its way there and "בדקתי"), the price alerts (renderPxAlerts) and the coming
   // two weeks (the home's and the calendar's)
+  // 29.12: a company that joined the portfolio: what it does, for a day (coCheck)
+  try{const N=m?coNew(m):[], el=$('alCoSec'); if(el){el.hidden=!N.length; setH($('alCo'),N.length?`<div class="dk-top"><ol>${N.map(k=>`<li class="info">${catIconH('מידע','info')}<span><span class="dk-cat">${esc(lab(k))}</span> ${tx(((RSX[k]||{}).about||{}).line||'')}<span class="dk-btns"><button type="button" class="dk-go" data-anav="co:${esc(k)}">מה החברה עושה ‹</button></span></span></li>`).join('')}</ol></div>`:'')}}catch(e){console.error(e)}
   try{alRules(A)}catch(e){console.error(e)} try{renderPxAlerts()}catch(e){} try{alSoon()}catch(e){console.error(e)}
   try{alAnsFill(A,L)}catch(e){console.error(e)}
   if(fq&&!fa.isConnected){const n=$(fb.id)&&$(fb.id).querySelector(fq); if(n)try{n.focus({preventScroll:true})}catch(e){}}
@@ -11785,7 +11813,7 @@ function rulesOkT(t){if(pxBlind())return t.replace(/עומד ב(כל ה)?כלל�
 function alRules(A){const el=$('alRules'); if(!el)return;
   const R=ruleOpen(A); for(const i of ['hAlRules','hCtl']){const h=$(i); if(h&&h.firstChild)h.firstChild.nodeValue=rulesOwn()?'מול הכללים שלך':'מול כללי ברירת המחדל'}
   if(!R.length){setH(el,noPf()?'<p class="al-empty">מה שהכללים מוצאים יופיע כאן אחרי שתוסיף את התיק.</p>':`<div class="dk-top ok"><b>${niH(pxBlind()?'warn':'ok')}${rulesOkT('התיק עומד בכל הכללים שקבעת.')}</b></div>`); return}
-  const li=a=>{const n=alertNav(a); return `<li class="${a[0]}">${catIconH(a[1],a[0])}<span><span class="dk-cat">${esc(catL(a[1]))}</span> ${fShortH(a)}<span class="dk-btns">${n?`<button type="button" class="dk-go" data-anav="${esc(n.t)}">${esc(n.l)} ‹</button>`:''}${canWrite?`<button type="button" class="dk-ack" data-ack="${esc(ackSig(a))}" aria-label="סמן שבדקתי: ${esc(a[1])}" title="הנושא יורד מהרשימה עד שמשהו בו ישתנה, או לשבוע">בדקתי</button>`:''}</span></span></li>`};
+  const li=a=>{const n=alertNav(a); return `<li class="${a[0]}">${catIconH(a[1],a[0])}<span><span class="dk-cat">${esc(catL(a[1]))}</span> ${fShortH(a)}${a.st?' '+a.st:''}<span class="dk-btns">${n?`<button type="button" class="dk-go" data-anav="${esc(n.t)}">${esc(n.l)} ‹</button>`:''}${canWrite?`<button type="button" class="dk-ack" data-ack="${esc(ackSig(a))}" aria-label="סמן שבדקתי: ${esc(a[1])}" title="הנושא יורד מהרשימה עד שמשהו בו ישתנה, או לשבוע">בדקתי</button>`:''}</span></span></li>`};
   setH(el,`<div class="dk-top"><b>${ruleTxt(R)}</b><ol>${R.map(li).join('')}</ol></div>`)}
 function alSoon(){const el=$('alSoon'); if(!el)return; let L=[]; try{L=soonEvents(new Date())}catch(e){}
   if(!L.length){setH(el,'<p class="al-empty">אין דוחות, דיבידנדים, ימי הפקדה או חגים בשבועיים הקרובים בניירות שלך.</p>'); return}
@@ -11802,7 +11830,7 @@ const ANAV={news:'לידיעה',overview:'לסקירה',mine:'לתיק שלי',p
 const ANAVD='risk = ריכוז, תנודתיות וניירות שנעים יחד; settings = כללים, יעדי הקצאה ומדיניות; plan = תוכנית ההפקדה החודשית; forecast = יעד כספי ותרחישים לפי הנחה של המשתמש; mine = האחזקות ומחירי הקנייה; ratings = ציון פיננסי ודוחות קרובים; history = פעולות ומכירות; watch = מניות במעקב; fit = מניות שמתאימות לכללים של המשתמש';
 // which screen answers each alert category of the page's own alert engine
 const ACAT={'התאמה':'history','שיא':'history','חדשות':'news','ריכוז':'risk','סטייה':'settings','ירידה':'mine','מחיר':'mine','הפקדה':'plan','הגדלה':'plan','יתרה':'plan','דוחות':'ratings','דירוג':'ratings','מדיניות':'history','חסר':'mine','נעים יחד':'risk','מטבע':'settings'};
-const ACTT={'שיא':'לבדוק מה הוריד את התיק מהשיא','ריכוז':'לבדוק את הריכוז בתיק','סטייה':'להשוות את ההקצאה ליעדים','ירידה':'לבדוק מה השתנה בנייר שירד','מחיר':'להשלים מחירים חסרים','נתונים':'לוודא שהמחירים עדכניים','הפקדה':'לסמן את הפקדת החודש','יתרה':'לבדוק את היתרה בתוכנית','דוחות':'לעבור על הדוחות הקרובים','דירוג':'לבדוק ציון פיננסי נמוך','מדיניות':'לבדוק מכירות מוקדמות','חסר':'להשלים מחירי קנייה','נעים יחד':'לבדוק ניירות שנעים יחד','הגדלה':'לבדוק את הבא בתוכנית','מטבע':'לבדוק את החשיפה לדולר','חפיפה':'לבדוק חפיפה בין קרנות למניות'};
+const ACTT={'שקט':'לברר למה אין חדשות על חברה בתיק','שיא':'לבדוק מה הוריד את התיק מהשיא','ריכוז':'לבדוק את הריכוז בתיק','סטייה':'להשוות את ההקצאה ליעדים','ירידה':'לבדוק מה השתנה בנייר שירד','מחיר':'להשלים מחירים חסרים','נתונים':'לוודא שהמחירים עדכניים','הפקדה':'לסמן את הפקדת החודש','יתרה':'לבדוק את היתרה בתוכנית','דוחות':'לעבור על הדוחות הקרובים','דירוג':'לבדוק ציון פיננסי נמוך','מדיניות':'לבדוק מכירות מוקדמות','חסר':'להשלים מחירי קנייה','נעים יחד':'לבדוק ניירות שנעים יחד','הגדלה':'לבדוק את הבא בתוכנית','מטבע':'לבדוק את החשיפה לדולר','חפיפה':'לבדוק חפיפה בין קרנות למניות'};
 const ANA_DEF={
   'שיא':{why:'קבעת לעצמך כמה ירידה של כל התיק מהשיא מצדיקה עצירה ובדיקה.',check:'מה הוריד את התיק: כמה ניירות, ענף אחד או הדולר. ירידה של כל השוק היא לא סיבה להחלטה לבדה.'},
   'ריכוז':{why:'כשנייר אחד או קבוצה אחת גדולים מדי, תנועה חדה שלהם לבדה מזיזה את כל התיק.',check:'אם המשקל הזה מכוון. אפשר להפנות את ההפקדות הבאות לקבוצות אחרות, או לעדכן את הכלל אם הוא כבר לא מתאים לך.'},
@@ -11877,6 +11905,7 @@ const anaPromise=x0=>{let x=anaNoRef(x0); if(ANA_ATTR.test(x))x=x.replace(ANA_FW
 const anaReject=(x,set)=>anaBad(x,set).length>0||anaAdvice(x)||anaInvented(x,set)||anaWrongWay(x,set)||anaPromise(x);
 // ---- ana:end ----
 function alertNav(a){const cat=a[1], it=(a[3]||[]).filter(Boolean);
+  if(cat==='שקט')return {t:'sec:'+it[0],l:'לדף של '+it[0]};
   if(a.symchg)return {t:'symchg:'+a.symchg.old+':'+a.symchg.new,l:'לעדכן ל-'+a.symchg.new};
   if(cat==='פעולה תאגידית'&&it.length===1&&SECKEY.test(it[0]))return {t:'sec:'+it[0],l:'לדף של '+it[0]};
   if(cat==='חדשות'&&a.pl)return {t:'pl:'+a.pl,l:'להתראה'};
@@ -11884,7 +11913,7 @@ function alertNav(a){const cat=a[1], it=(a[3]||[]).filter(Boolean);
   if((cat==='ירידה'||cat==='דוחות'||cat==='דירוג')&&it.length===1&&SECKEY.test(it[0]))return {t:'sec:'+it[0],l:'לדף של '+it[0]};
   const t=ACAT[cat]; return t?{t,l:ANAV[t]}:null}
 const anaNavBtn=(n,cls)=>n?`<button type="button" class="btn sm${cls?' '+cls:''}" data-anav="${esc(n.t)}">${esc(n.l)} ‹</button>`:'';
-function anaGo(t){t=String(t||''); if(t.startsWith('sec:')){goSec(t.slice(4));return} if(t==='prof'){try{profOpen()}catch(e){} return}
+function anaGo(t){t=String(t||''); if(t.startsWith('co:')){goSec(t.slice(3),{tab:'co'});return} if(t.startsWith('sec:')){goSec(t.slice(4));return} if(t==='prof'){try{profOpen()}catch(e){} return}
   if(t.startsWith('news:')){const id=t.slice(5); showTab('news',true); RTT='news'; NWF={...NWF0}; NWV='latest'; NWLIM=Math.max(NWLIM,200); try{renderNewsX()}catch(e){} setTimeout(()=>{const el=document.querySelector(`#newsFeed [data-nid="${CSS.escape(id)}"]`); if(el){el.scrollIntoView({block:'center'}); el.querySelector('details.nw-more')?.setAttribute('open','')}},120); return}
   if(t.startsWith('pl:')){try{plOpen(t.slice(3))}catch(e){} return}
   if(t.startsWith('symchg:')){const [,o,n]=t.split(':'); symChgApply(o,n); return}
@@ -11905,7 +11934,7 @@ const ACK_DAYS=7;
 const ackSig=a=>a[1]+'|'+((a[3]&&a[3].length)?[...new Set(a[3].map(String))].sort().join(','):anaStrip(a[2]).replace(/[0-9][0-9.,]*/g,'#'));
 const ackLive=()=>{const lim=Date.now()-ACK_DAYS*864e5;return (Array.isArray(ACK)?ACK:[]).filter(x=>x&&typeof x.sig==='string'&&new Date(x.at).getTime()>lim)};
 const ackd=a=>!!a&&a[0]!=='ok'&&ackLive().some(x=>x.sig===ackSig(a));
-async function ackSave(L){ACK=L.slice(-60); try{render()}catch(e){} if(!canWrite)return; try{await pset('ack',{list:ACK,updatedAt:new Date().toISOString()})}catch(e){}}
+async function ackSave(L){ACK=L.slice(-60); try{render()}catch(e){} if(!canWrite)return; try{await pset('ack',{list:ACK,...(ACK_CO?{co:ACK_CO}:{}),updatedAt:new Date().toISOString()})}catch(e){}}
 function ackToggle(sig,on){const L=ackLive().filter(x=>x.sig!==sig);
   if(on){const a=(LAST_A||[]).find(x=>ackSig(x)===sig); L.push({sig,at:new Date().toISOString(),cat:a?a[1]:''})} return ackSave(L)}
 // ---- the checks to do next, most urgent first: one list for the desk's "הפעולה הבאה" and the analysis's three checks ----
@@ -16713,7 +16742,14 @@ document.addEventListener('click',ev=>{const t=ev.target; if(!t||!t.closest)retu
   const v=t.closest('.vw-t'); if(v){const w=v.closest('.viewwrap'), on=!w.classList.contains('open'); w.classList.toggle('open',on); v.setAttribute('aria-expanded',String(on)); return}
   const g=t.closest('[data-setgo]'); if(g){setGo(g.dataset.setgo,g.dataset.setpn||''); return}
   if(t.closest('[data-setback]')){for(const x of document.querySelectorAll('[data-pane="settings"] .so-off'))x.classList.remove('so-off'); ptSet('settings','me'); try{window.scrollTo(0,0)}catch(e){} try{const b=$('meOne'); if(b&&!b.hidden)b.focus({preventScroll:true})}catch(e){}}});
+let REF=null; const refUrl=()=>location.origin+'/?invite='+REF.code;
+function refLoad(){if(REF||refLoad.b||!window.__tc||!window.__tc.id)return; refLoad.b=true; fetch('/api/ref',{credentials:'same-origin'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{REF=j; const b=$('refBox'), g=$('sgRef'); if(g)g.hidden=false; if(!b)return;
+    b.innerHTML=`<p style="margin:0"><b>${j.n===0?'עוד לא נרשם אף חבר דרך הקישור שלך':j.n===1?'חבר אחד נרשם דרכך':nn(j.n)+' חברים נרשמו דרכך'}${j.reward==='month'?': מגיע לך חודש חינם':j.reward==='half'?': מגיעה לך 50% הנחה לחודש אחד':''}</b></p><p class="note keep" style="margin:0;max-width:none">חבר אחד: 50% הנחה לחודש אחד. שני חברים: חודש חינם. האתר חינמי כרגע, וההטבה תישמר לך עד שיהיה תשלום.${j.open?'':' ההרשמה סגורה כרגע, והקישור יעבוד כשתיפתח.'}</p><input type="text" id="refUrl" readonly dir="ltr" aria-label="הקישור האישי שלי" value="${esc(refUrl())}"><div class="acts" style="justify-content:flex-start"><button type="button" class="btn pri" data-refgo="copy">להעתיק את הקישור</button>${navigator.share?'<button type="button" class="btn" data-refgo="share">לשתף</button>':''}</div>`}).catch(()=>{refLoad.b=false})}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-refgo]'); if(!b||!REF)return;
+  if(b.dataset.refgo==='share'){navigator.share({title:'תיק צ׳יק',url:refUrl()}).catch(()=>{}); return}
+  navigator.clipboard.writeText(refUrl()).then(()=>rtSay('הקישור הועתק'),()=>{const i=$('refUrl'); i.focus(); i.select(); rtSay('הקישור מסומן. אפשר להעתיק אותו.')})});
 function renderMe(){
+  try{refLoad()}catch(e){}
   const el=$('meList'); if(!el)return; const p=S.profile;
   $('meEdit').hidden=!canWrite; $('meEdit').textContent=p?'לעריכה':'למלא עכשיו';
   $('meNote').innerHTML=p?'הפרטים נשמרים רק בחשבון שלך ואף משתמש אחר לא רואה אותם.'+(FIT_HOLD?'':' סוג המשקיע משנה את דירוג ההתאמה (לא המלצה). <button class="btn sm" type="button" data-anav="fit">למה שמתאים לתיק ‹</button>')
@@ -18380,12 +18416,20 @@ async function loadCloses(k){if(CLOSES[k]&&!(CLOSES[k].none&&Date.now()-CLOSES[k
 let JRN=null, JRNK=false, JRN_T=null, JRN_D=false;
 const jrn=()=>JRN||{thesis:{},entries:[]};
 function jrnSave(){JRN_D=true; clearTimeout(JRN_T); JRN_T=setTimeout(async()=>{if(!JRN_D)return; if(!JRNK&&!LOCAL)return; JRN_D=false; const J=jrn();
-  try{await pset('journal',{thesis:J.thesis||{},entries:(J.entries||[]).slice(0,600),updatedAt:new Date().toISOString()}); if(JRN_F){JRN_F=0; rtSay('התזה נשמרה.')}}
+  try{await pset('journal',{thesis:J.thesis||{},entries:(J.entries||[]).slice(0,600),gone:J.gone||{},updatedAt:new Date().toISOString()}); if(JRN_F){JRN_F=0; rtSay('התזה נשמרה.')}}
   catch(e){JRN_D=true; JRN_F++; if(JRN_F===1)rtSay('שמירת התזה לא הצליחה. מנסה שוב, אל תסגור את הדף.',true); clearTimeout(JRN_T); JRN_T=setTimeout(jrnSave,Math.min(30000,3000*JRN_F))}},800)}
 // 2.12 (the forms review): a failed save was silent and lost on the next load; it is said, tried again, and the page asks before leaving
 var JRN_F=0, SAVE_FAIL=false; window.addEventListener('beforeunload',e=>{if(JRN_D||SAVE_FAIL){e.preventDefault(); e.returnValue=''}});   // 22.12 (U-18, QA2-06): also a save that failed and waits to be tried again
 const TH_FIELDS=[['why','למה רכשתי (או למה אני שוקל)','מה בחברה או בעסק שכנע אותי'],['expect','מה אני מצפה שיקרה','למשל: צמיחה בהכנסות, מוצר חדש, שיפור בשוליים'],['assume','ההנחות המרכזיות','מה חייב להישאר נכון'],['plus','מה יחזק את התזה','אירועים או מספרים שיאשרו אותה'],['minus','מה יחליש או יבטל אותה','מה יגרום לי לבחון מחדש או למכור'],['risks','הסיכונים המרכזיים','']];
 const TH_HOR={'':'לא צוין',short:'עד שנה',mid:'שנה עד שלוש',long:'שלוש עד חמש',vlong:'יותר מחמש שנים'};
+// 29.12 (the owner: "תזה עם תאריך תפוגה"): the page sets until when a thesis holds, by its horizon, and saving it again starts
+// it anew. On its day it leaves the page (journal.gone), can be brought back for 30 days, and is then deleted. A thesis from
+// before has no date until it is saved again
+const TH_LIFE={'':90,short:180}, TH_KEEP=30, thExp=h=>isoAdd(ilDay(),TH_LIFE[h||'']||365);
+function thSweep(){if(!JRN||!JRNK)return; const T=JRN.thesis, G=JRN.gone=JRN.gone||{}, day=ilDay(); let ch=false;
+  for(const k of Object.keys(T))if(T[k]&&T[k].exp&&T[k].exp<day){G[k]={...T[k],gone:day}; delete T[k]; ch=true}
+  for(const k of Object.keys(G))if(!G[k]||isoAdd(G[k].gone,TH_KEEP)<day){delete G[k]; ch=true}
+  if(ch&&canWrite)jrnSave()}
 const TH_ST={up:['מתחזקת','ok'],down:['נחלשת','crit'],same:['ללא שינוי מהותי','ok'],review:['דורשת בחינה מחודשת','warn'],none:['עוד אין תזה','']};
 const TH_TYPES=new Set(['earnings','guidance','regulation','legal','management','ma','product','contract','rating']);
 // what was reported about the company since the thesis (the readings), the last report, and the price (shown, not judged)
@@ -18410,28 +18454,43 @@ function thesisEval(sym){
 function thesisH(sym,o={}){
   const t=(jrn().thesis||{})[sym]||{}, has=!!(t.why||t.minus||t.plus), R=thesisEval(sym), [stL,stK]=TH_ST[R.status], open=o.edit||!has;
   const evH=R.ev.length?`<ul class="th-ev">${R.ev.slice(0,6).map(z=>`<li class="d-${z.dir||'unclear'}"><span class="nm">${dmy(z.at)}</span> <b>${esc(z.t)}</b>${z.what&&z.k==='news'?` <span class="nm">${esc(imCut(z.what,90))}</span>`:''} <span class="nx-tag c-${z.cert||'interp'}">${NX_CERT[z.cert]||'עובדה'}</span>${z.kind==='opinion'?'<span class="nx-tag">דעה</span>':''}${z.hitM?'<span class="nx-tag lv-crit">נוגע למה שכתבת שיחליש</span>':z.hitP?'<span class="nx-tag lv-imp">נוגע למה שכתבת שיחזק</span>':''}${z.n>1?` <span class="nm">${z.n} מקורות</span>`:z.src?` <span class="nm">${esc(z.src)}</span>`:''}${z.id?` <button type="button" class="lnk" data-anav="news:${esc(z.id)}">לידיעה ‹</button>`:''}</li>`).join('')}</ul>`:'';
-  const form=`<form class="th-f" data-thsym="${esc(sym)}">${TH_FIELDS.map(([k,l,ph])=>`<label>${l}<textarea data-th="${k}" rows="2" maxlength="600" placeholder="${esc(ph)}">${esc(t[k]||'')}</textarea></label>`).join('')}
+  const form=`<form class="th-f" data-thsym="${esc(sym)}">${TH_FIELDS.map(([k,l,ph])=>`<div class="th-fl"><label>${l}<textarea id="th_${k}" data-th="${k}" rows="2" maxlength="600" placeholder="${esc(ph)}">${esc(t[k]||'')}</textarea></label>${micH('th_'+k,l)}</div>`).join('')}
       <label>אופק ההשקעה<select data-th="horizon">${Object.entries(TH_HOR).map(([k,v])=>`<option value="${k}"${(t.horizon||'')===k?' selected':''}>${v}</option>`).join('')}</select></label>
       <div class="acts"><button type="submit" class="btn pri sm">${has?'לעדכן את התזה':'לשמור את התזה'}</button>${has?`<button type="button" class="btn sm" data-thcancel="${esc(sym)}">ביטול</button><button type="button" class="btn sm" data-thdel="${esc(sym)}">למחוק</button>`:''}</div>
-      <p class="note keep" style="margin:0">התזה נשמרת בחשבון שלך בלבד. היא לא נשלחת לצ׳יקו אלא כשאתה שואל אותו עליה.</p></form>`;
-  const view=`<div class="th-v"><div class="th-h"><span class="rs ${stK}">${stL}</span>${R.conf?`<span class="nm">ביטחון ${PL_CONF[R.conf]||R.conf}: ${esc(R.confWhy)}</span>`:''}${R.since?`<span class="nm">· התזה מ-${dmy(R.since)}</span>`:''}</div>
+      <p class="note keep" style="margin:0">התזה נשמרת בחשבון שלך בלבד. תאריך התפוגה נקבע לפי האופק: 90 יום, חצי שנה או שנה.${SREC?' '+MIC_NOTE:''}</p></form>`;
+  const view=`<div class="th-v"><div class="th-h"><span class="rs ${stK}">${stL}</span>${R.conf?`<span class="nm">ביטחון ${PL_CONF[R.conf]||R.conf}: ${esc(R.confWhy)}</span>`:''}${R.since?`<span class="nm">· התזה מ-${dmy(R.since)}${t.exp?`, בתוקף עד ${dmy(t.exp)}`:''}</span>`:''}</div>
       ${TH_FIELDS.filter(([k])=>t[k]).map(([k,l])=>`<p class="th-p"><b>${l}:</b> ${esc(t[k])}</p>`).join('')}${t.horizon?`<p class="th-p"><b>אופק:</b> ${TH_HOR[t.horizon]}</p>`:''}
       ${evH?`<p class="th-p"><b>מה דווח מאז:</b></p>${evH}`:'<p class="nm">לא דווח דבר מהותי על החברה מאז שכתבת את התזה.</p>'}
       ${Array.isArray(t.checks)&&t.checks.length?`<p class="th-p"><b>הבדיקות שלך אחרי דוחות:</b> ${t.checks.slice(-4).map(c=>`${dmy(c.at)}${c.rep?' ('+esc(c.rep)+')':''}: ${c.v==='hold'?'עדיין מחזיקה':'נחלשה'}`).join(' · ')}</p>`:''}
       ${R.mv?`<p class="nm">המחיר מאז הקנייה: ${spct(R.mv.pct,1)}. תנועת מחיר לבדה לא מאשרת ולא מפריכה תזה, ולכן היא לא נספרת.</p>`:''}
       <p class="nm">"${stL}" מחושב רק מעובדות מדווחות על החברה עצמה (דוחות, צפי, רגולציה, הנהלה, עסקאות); פרשנויות ודעות מוצגות ונספרות מעט. זו הצבה של המדווח מול מה שכתבת, לא המלצה.</p>
-      <div class="acts"><button type="button" class="btn sm" data-thedit="${esc(sym)}">לערוך</button><button type="button" class="btn sm" data-chiko="th:${esc(sym)}">שאל את צ׳יקו: האם התזה עדיין תקפה?</button>${o.sec?'':`<button type="button" class="btn sm" data-gosec="${esc(sym)}">לדף הנייר</button>`}</div></div>`;
+      <div class="acts"><button type="button" class="btn sm" data-thedit="${esc(sym)}">לערוך</button>${o.sec?'':`<button type="button" class="btn sm" data-gosec="${esc(sym)}">לדף הנייר</button>`}</div></div>`;
   return `<section class="repbox th" aria-label="התזה שלי" data-thbox="${esc(sym)}"><div class="row"><h3>${o.title||'התזה שלי'}${o.sec?'':' · '+esc(lab(sym))}</h3>${!has&&!open?'':''}</div>${!canWrite&&!has?'<p class="nm">אין הרשאת עריכה.</p>':open?form:view}</section>`;
 }
 document.addEventListener('submit',ev=>{const f=ev.target.closest&&ev.target.closest('form.th-f'); if(!f)return; ev.preventDefault(); if(!canWrite)return; const sym=f.dataset.thsym, J=JRN=jrn(); J.thesis=J.thesis||{}; const old=J.thesis[sym]||{}, now=new Date().toISOString(), t={...old,at:old.at||now,updatedAt:now,hist:(old.hist||[]).slice(-20)};
   for(const el of f.querySelectorAll('[data-th]'))t[el.dataset.th]=String(el.value||'').trim().slice(0,600); if(!(t.why||t.minus||t.plus)){rtSay('כדי לשמור תזה צריך לכתוב לפחות למה, מה יחזק או מה יחליש.');return}
-  J.thesis[sym]=t; TH_EDIT.delete(sym); jrnSave(); try{useAdd('thesis')}catch(e){} rtSay('התזה נשמרה. כשידווח משהו מהותי על החברה, תקבל התראה עם התזה לידו.'); try{renderSec()}catch(e){} try{renderLater()}catch(e){}});
+  t.exp=thExp(t.horizon); if(J.gone)delete J.gone[sym]; J.thesis[sym]=t; TH_EDIT.delete(sym); jrnSave(); try{useAdd('thesis')}catch(e){} rtSay(`התזה נשמרה, ובתוקף עד ${dmy(t.exp)}.`); try{renderSec()}catch(e){} try{renderLater()}catch(e){}});
 const TH_EDIT=new Set();
+// 29.12 (the owner: "תזה קולית"): speaking instead of typing, by the browser's own speech recognition: free, and no voice
+// reaches the site. A browser without it shows no button
+const SREC=window.SpeechRecognition||window.webkitSpeechRecognition, MIC_NOTE='את הדיבור הופך לטקסט שירות של הדפדפן. תיק צ׳יק לא שומר את הקול.'; let MIC=null;
+const micH=(id,l)=>SREC?`<button type="button" class="btn sm mic" data-mic="${id}" aria-pressed="${!!MIC&&MIC.id===id}" aria-label="לדבר במקום להקליד: ${esc(l)}">${MIC&&MIC.id===id?'■ לעצור':'● להקליט'}</button>`:'';
+function micDraw(){for(const b of document.querySelectorAll('[data-mic]')){const on=!!MIC&&MIC.id===b.dataset.mic; b.setAttribute('aria-pressed',String(on)); b.textContent=on?'■ לעצור':'● להקליט'}}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-mic]'); if(!b)return; const id=b.dataset.mic, was=MIC; if(was){MIC=null; was.r.stop(); if(was.id===id){micDraw();return}}
+  const r=new SREC(), me=MIC={id,r}; r.lang='he-IL'; r.continuous=true;
+  r.onresult=e=>{const a=$(id); if(!a)return; let s=''; for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)s+=e.results[i][0].transcript; if(!(s=s.trim()))return; a.value=(a.value.trim()?a.value.trim()+' ':'')+s; if(a.maxLength>0)a.value=a.value.slice(0,a.maxLength); a.dispatchEvent(new Event('input',{bubbles:true}))};
+  r.onerror=e=>{if(e.error!=='aborted'&&e.error!=='no-speech')rtSay(e.error==='not-allowed'||e.error==='service-not-allowed'?'הדפדפן לא אישר להשתמש במיקרופון.':'ההקלטה לא הצליחה. אפשר לנסות שוב או להקליד.')};
+  r.onend=()=>{if(MIC===me){MIC=null; micDraw()}};
+  try{r.start()}catch(e){MIC=null} micDraw()});
 document.addEventListener('click',ev=>{const t=ev.target; if(!t.closest)return;
   const e=t.closest('[data-thedit]'); if(e){TH_EDIT.add(e.dataset.thedit); try{renderSec()}catch(x){} try{renderLater()}catch(x){} return}
   const c=t.closest('[data-thcancel]'); if(c){TH_EDIT.delete(c.dataset.thcancel); try{renderSec()}catch(x){} try{renderLater()}catch(x){} return}
-  const d=t.closest('[data-thdel]'); if(d){if(!canWrite)return; const sym=d.dataset.thdel, J=JRN=jrn(), old=(J.thesis||{})[sym]; if(!old)return; delete J.thesis[sym]; TH_EDIT.delete(sym); jrnSave(); offerUndo('התזה נמחקה',()=>{JRN=jrn(); JRN.thesis[sym]=old; jrnSave(); try{renderSec()}catch(x){}}); try{renderSec()}catch(x){} try{renderLater()}catch(x){} return}});
-function secThesis(it){if(!it||!it.sym||it.t==='I')return ''; const held=((P&&P.positions)||[]).some(p=>p.sym===it.sym), has=!!((jrn().thesis||{})[it.sym]||{}).why; if(!held&&!has&&!wmarks().includes(it.sym))return '';
+  const g=t.closest('[data-threst]'); if(g){const sym=g.dataset.threst, o=((JRN&&JRN.gone)||{})[sym]; if(!canWrite||!o)return; const {gone,...th}=o; JRN.thesis[sym]={...th,exp:thExp(th.horizon)}; delete JRN.gone[sym]; jrnSave(); rtSay(`התזה חזרה, ובתוקף עד ${dmy(JRN.thesis[sym].exp)}.`); renderSec(); return}
+  const d=t.closest('[data-thdel]'); if(d){if(!canWrite)return; {const f=d.closest('form.th-f'); if(f)f.remove()} const sym=d.dataset.thdel, J=JRN=jrn(), old=(J.thesis||{})[sym]; if(!old)return; delete J.thesis[sym]; TH_EDIT.delete(sym); jrnSave(); offerUndo('התזה נמחקה',()=>{JRN=jrn(); JRN.thesis[sym]=old; jrnSave(); try{renderSec()}catch(x){}}); try{renderSec()}catch(x){} try{renderLater()}catch(x){} return}});
+function secThesis(it){if(!it||!it.sym||it.t==='I')return ''; const held=((P&&P.positions)||[]).some(p=>p.sym===it.sym), T=(jrn().thesis||{})[it.sym]||{}, has=!!(T.why||T.minus||T.plus), g=(jrn().gone||{})[it.sym], ed=TH_EDIT.has(it.sym); if(!held&&!has&&!g&&!wmarks().includes(it.sym))return '';
+  if(!has&&!canWrite)return '';
+  if(!has&&g&&!ed)return `<section class="repbox th" aria-label="התזה שלי" data-thbox="${esc(it.sym)}"><h3>התזה שלי</h3><p class="th-p">התזה פגה ב-${dmy(g.exp)} וירדה מהדף. אפשר לשחזר אותה עד ${dmy(isoAdd(g.gone,TH_KEEP))}, ואז היא תימחק.</p><div class="acts"><button type="button" class="btn sm pri" data-threst="${esc(it.sym)}">לשחזר</button><button type="button" class="btn sm" data-thedit="${esc(it.sym)}">לכתוב חדשה</button></div></section>`;
+  if(!has)return `<details class="more th-new"${ed?' open':''}><summary>לכתוב תזה על הנייר</summary>${thesisH(it.sym,{sec:true,edit:true})}</details>`;
   return thesisH(it.sym,{sec:true,edit:TH_EDIT.has(it.sym),title:held?'התזה שלי על הנייר':'התזה שלי (במעקב)'})}
 function artH(k){const A={"wallet":"<rect class=\"a\" x=\"44\" y=\"58\" width=\"96\" height=\"66\" rx=\"10\"/><path class=\"f\" d=\"M44 72V68a10 10 0 0 1 10-10h76a10 10 0 0 1 10 10v4Z\"/><rect class=\"b\" x=\"112\" y=\"84\" width=\"34\" height=\"22\" rx=\"6\"/><circle class=\"f\" cx=\"124\" cy=\"95\" r=\"4\"/><path class=\"e\" d=\"M92 58V36\"/><path class=\"c\" d=\"M92 44c-14 0-20-10-20-18 12 0 20 6 20 18Z\"/><path class=\"c\" d=\"M92 38c0-12 8-18 20-18 0 10-6 18-20 18Z\"/><path class=\"e\" d=\"M150 36h10M155 31v10\"/>","news":"<rect class=\"a\" x=\"48\" y=\"30\" width=\"100\" height=\"94\" rx=\"8\"/><rect class=\"f\" x=\"60\" y=\"42\" width=\"52\" height=\"9\" rx=\"4.5\"/><rect class=\"b\" x=\"60\" y=\"60\" width=\"34\" height=\"30\" rx=\"4\"/><path class=\"e\" style=\"stroke:var(--accent)\" d=\"M65 84l8-8 6 5 11-12\"/><rect class=\"b\" x=\"102\" y=\"60\" width=\"34\" height=\"6\" rx=\"3\"/><rect class=\"b\" x=\"102\" y=\"72\" width=\"26\" height=\"6\" rx=\"3\"/><rect class=\"b\" x=\"102\" y=\"84\" width=\"30\" height=\"6\" rx=\"3\"/><rect class=\"b\" x=\"60\" y=\"100\" width=\"76\" height=\"6\" rx=\"3\"/><rect class=\"b\" x=\"60\" y=\"111\" width=\"50\" height=\"6\" rx=\"3\"/><path class=\"e\" d=\"M32 44h10M37 39v10\"/>","moon":"<rect class=\"a\" x=\"40\" y=\"62\" width=\"104\" height=\"62\" rx=\"8\"/><path class=\"b\" d=\"M52 114l18-16 14 8 18-20 16 10 14-14v32H52Z\"/><path class=\"f\" d=\"M150 24a22 22 0 1 0 20 34a17 17 0 1 1 -20-34Z\"/><circle class=\"c\" cx=\"118\" cy=\"34\" r=\"3\"/><circle class=\"b\" cx=\"84\" cy=\"42\" r=\"4\"/><path class=\"e\" d=\"M44 34h10M49 29v10\"/>","coin":"<path class=\"a\" d=\"M72 98h56l-6 28H78Z\"/><rect class=\"f\" x=\"66\" y=\"90\" width=\"68\" height=\"10\" rx=\"4\"/><path class=\"e\" d=\"M100 90V70\"/><path class=\"c\" d=\"M100 78c-12 0-17-8-17-15 10 0 17 5 17 15Z\"/><path class=\"c\" d=\"M100 72c0-10 7-15 17-15 0 8-5 15-17 15Z\"/><circle class=\"c\" cx=\"140\" cy=\"40\" r=\"16\"/><text x=\"140\" y=\"46\" text-anchor=\"middle\">₪</text><path class=\"e\" d=\"M40 46h10M45 41v10\"/>","flag":"<path class=\"b\" d=\"M30 128L72 76l20 18l34-50l44 84Z\"/><path class=\"a\" style=\"fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round\" d=\"M30 128L72 76l20 18l34-50\"/><rect class=\"d\" x=\"124\" y=\"12\" width=\"3\" height=\"34\" rx=\"1.5\"/><path class=\"f\" d=\"M127 13h26l-7 8l7 8h-26Z\"/><path class=\"e\" d=\"M42 42h10M47 37v10\"/><path class=\"e\" d=\"M158 62h10M163 57v10\"/><circle class=\"c\" cx=\"96\" cy=\"36\" r=\"3\"/>","scale":"<rect class=\"d\" x=\"98\" y=\"40\" width=\"4\" height=\"78\" rx=\"2\"/><path class=\"a\" style=\"fill:none;stroke-width:3;stroke-linecap:round\" d=\"M56 50H144\"/><path class=\"a\" style=\"fill:none\" d=\"M60 50L42 84M60 50L78 84M140 50L122 84M140 50L158 84\"/><path class=\"b\" d=\"M38 84a22 10 0 0 0 44 0Z\"/><path class=\"b\" d=\"M118 84a22 10 0 0 0 44 0Z\"/><circle class=\"c\" cx=\"60\" cy=\"78\" r=\"6\"/><circle class=\"c\" cx=\"140\" cy=\"78\" r=\"6\"/><circle class=\"f\" cx=\"100\" cy=\"46\" r=\"7\"/><rect class=\"f\" x=\"76\" y=\"116\" width=\"48\" height=\"8\" rx=\"4\"/><path class=\"e\" d=\"M164 30h10M169 25v10\"/>","lock":"<path class=\"a\" style=\"fill:none;stroke-width:8;stroke-linecap:round\" d=\"M80 66V52a20 20 0 0 1 40 0v14\"/><rect class=\"f\" x=\"66\" y=\"64\" width=\"68\" height=\"56\" rx=\"10\"/><path class=\"g\" style=\"stroke-width:4\" d=\"M86 92l9 9l18-19\"/><path class=\"e\" d=\"M42 46h10M47 41v10\"/><path class=\"e\" d=\"M148 38h10M153 33v10\"/><circle class=\"c\" cx=\"154\" cy=\"84\" r=\"4\"/><circle class=\"b\" cx=\"46\" cy=\"88\" r=\"5\"/>","jrn":"<rect class=\"a\" x=\"50\" y=\"30\" width=\"100\" height=\"96\" rx=\"8\"/><path class=\"a\" d=\"M68 30V126\"/><circle class=\"a\" cx=\"59\" cy=\"48\" r=\"3\"/><circle class=\"a\" cx=\"59\" cy=\"70\" r=\"3\"/><circle class=\"a\" cx=\"59\" cy=\"92\" r=\"3\"/><circle class=\"a\" cx=\"59\" cy=\"114\" r=\"3\"/><rect class=\"b\" x=\"78\" y=\"48\" width=\"58\" height=\"7\" rx=\"3.5\"/><rect class=\"b\" x=\"78\" y=\"64\" width=\"42\" height=\"7\" rx=\"3.5\"/><rect class=\"b\" x=\"78\" y=\"80\" width=\"50\" height=\"7\" rx=\"3.5\"/><g transform=\"translate(146,98) rotate(38)\"><rect class=\"c\" x=\"-5\" y=\"-32\" width=\"10\" height=\"44\" rx=\"2\"/><path class=\"d\" d=\"M-5 12L0 23L5 12Z\"/></g><path class=\"e\" d=\"M34 42h10M39 37v10\"/>","cal":"<rect class=\"a\" x=\"38\" y=\"34\" width=\"76\" height=\"72\" rx=\"8\"/><path class=\"f\" d=\"M38 52V42a8 8 0 0 1 8-8h60a8 8 0 0 1 8 8V52Z\"/><rect class=\"b\" x=\"48\" y=\"62\" width=\"14\" height=\"14\" rx=\"4\"/><rect class=\"b\" x=\"69\" y=\"62\" width=\"14\" height=\"14\" rx=\"4\"/><rect class=\"b\" x=\"90\" y=\"62\" width=\"14\" height=\"14\" rx=\"4\"/><rect class=\"b\" x=\"48\" y=\"83\" width=\"14\" height=\"14\" rx=\"4\"/><rect class=\"c\" x=\"69\" y=\"83\" width=\"14\" height=\"14\" rx=\"4\"/><path class=\"g\" style=\"stroke-width:2\" d=\"M72 90l3 3l6-7\"/><rect class=\"b\" x=\"90\" y=\"83\" width=\"14\" height=\"14\" rx=\"4\"/><circle class=\"c\" cx=\"148\" cy=\"62\" r=\"18\"/><text x=\"148\" y=\"68\" text-anchor=\"middle\">₪</text>","bell":"<circle class=\"f\" cx=\"100\" cy=\"30\" r=\"4\"/><path class=\"a\" style=\"stroke-linejoin:round\" d=\"M100 34C82 34 74 48 74 66V86L64 100H136L126 86V66C126 48 118 34 100 34Z\"/><circle class=\"c\" cx=\"100\" cy=\"108\" r=\"6\"/><path class=\"e\" d=\"M146 44h10M151 39v10\"/><circle class=\"b\" cx=\"48\" cy=\"52\" r=\"5\"/>","find":"<circle class=\"a\" cx=\"92\" cy=\"68\" r=\"30\"/><path class=\"a\" style=\"stroke-width:8;stroke-linecap:round\" d=\"M116 92L138 114\"/><rect class=\"b\" x=\"76\" y=\"58\" width=\"32\" height=\"7\" rx=\"3.5\"/><rect class=\"b\" x=\"76\" y=\"72\" width=\"20\" height=\"7\" rx=\"3.5\"/><path class=\"e\" d=\"M150 40h10M155 35v10\"/>"}; return '<svg class="jrn-art" viewBox="0 0 200 150" aria-hidden="true" focusable="false"><ellipse class="b" cx="100" cy="134" rx="62" ry="6"/>'+(A[k]||'')+'</svg>'}
 // ---- 1.11 (8): the investor's DNA: what the data show about how the person invests, in eight areas, each from the facts
@@ -18678,7 +18737,9 @@ document.addEventListener('click',ev=>{const t=ev.target; if(!t.closest)return;
   const r=t.closest('[data-cmprm]'); if(r){CMP.syms=CMP.syms.filter(k=>k!==r.dataset.cmprm); cmpKeep(); renderCmp(); return}
   const g=t.closest('[data-cmprng]'); if(g){CMP.rng=g.dataset.cmprng; cmpKeep(); renderCmp(); return}
   if(t.closest('[data-cmpclr]')){CMP.syms=[]; cmpKeep(); renderCmp(); return}});
-function renderSec(){return keepFocus(renderSec0)}
+// 29.12: a thesis being written stays through the page's own redraws (a price, a document that came)
+function renderSec(){const q=()=>document.querySelector('#secPage form.th-f'), f=q(), o=f&&{s:f.dataset.thsym,d:!!(f.closest('details')||{}).open,v:[...f.querySelectorAll('[data-th]')].map(x=>x.value)}, r=keepFocus(renderSec0), g=o&&q();
+  if(g&&g.dataset.thsym===o.s){[...g.querySelectorAll('[data-th]')].forEach((x,i)=>{x.value=o.v[i]}); const d=g.closest('details'); if(d&&o.d)d.open=true} return r}
 function renderSec0(){SECHOV=-1;
   const pg=$('secPage'),k=SEC,it=itemOf(k);
   // 24.11: a security the list does not have (a link, another device, the list still loading its new listings): looked up
@@ -18716,7 +18777,7 @@ function renderSec0(){SECHOV=-1;
     <div class="chips rng" role="group" aria-label="טווח הגרף">${RNG.map(r=>`<button type="button" class="chip" data-rng="${r[0]}" aria-pressed="${SECRNG===r[0]}" aria-label="${r[2]===r[1]?r[1]:r[2]+', '+r[1]}"><span class="rg-lng">${r[1]}</span><span class="rg-sht" aria-hidden="true">${r[2]}</span></button>`).join('')}</div><p class="note" id="secChartNote"></p>`;
   const hAsk=`<div class="secask"><button type="button" class="btn" data-ana="sec" data-sym="${esc(k)}"><span class="av chiko" aria-hidden="true"></span><span>צ׳יקו, הסבר לי את הנייר הזה</span></button><span class="sub">מה זה, מה המספרים אומרים ומה המקום שלו בתיק שלך. לא המלצה.</span></div>`, hNote=`<p class="note">נתון שוק = מהבורסה. נתון פיננסי = מהדוחות של החברה. דעת אנליסטים = מקור חיצוני. ניתוח = חישוב של הדף. הכלל שלך = מה שהגדרת בהגדרות. הדף לא נותן המלצות קנייה או מכירה.</p>`;
   const [pxA,pxB]=secPriceParts(it,pr,on,fx);
-  const hAb=tryH(()=>secAbout(it,k,rs)), hPos=it.t==='I'?'':tryH(()=>secPosStrip(it,k,rs)), hAn=tryH(()=>secAnalysts(it,k,rs,pr)), hRp=it.t!=='E'&&!ilm&&!wsFar(k)?repBlock(rs&&rs.twinOf||k,rs):'', hNw=nxSecBlock(k), hMine=it.t==='I'?'':secMine(it,on);
+  const hAb=tryH(()=>secAbout(it,k,rs)), hPos=it.t==='I'?'':tryH(()=>secPosStrip(it,k,rs)), hAn=tryH(()=>secAnalysts(it,k,rs,pr)), hRp=it.t!=='E'&&!ilm&&!wsFar(k)?repBlock(rs&&rs.twinOf||k,rs):'', hNw=nxSecBlock(k), hMine=it.t==='I'?'':secMine(it,on), hTh=tryH(()=>secThesis(it));
   const rpFull=hRp.includes('rq-card'), tabs=['ov'].concat([['co',hAb],['rp',rpFull],['an',hAn],['nw',hNw]].filter(x=>x[1]).map(x=>x[0])), bar=tabs.length>1, cur=TM&&bar&&tabs.includes(SECTAB)?SECTAB:'ov';
   // what is new in a tab (a dot on it, until the tab is opened): a report of the last two weeks, a news item of today
   const rp0=rs&&rs.rep, nw0=hNw?tryH(()=>nxSecNewest(k)):null, pa=((S&&S.pxAlerts)||{})[k]||{}, paHas=+pa.above>0||+pa.below>0;
@@ -18734,8 +18795,8 @@ function renderSec0(){SECHOV=-1;
     const rows=(hold?'':row('co','מה החברה עושה',esc((rs&&rs.about&&rs.about.line)||'')))+row('rp','הדוח האחרון'+(rp0&&rp0.at&&!rp0.atEst&&dAgo(rp0.at)?' · '+dAgo(rp0.at):''),pick(hRp,'rq-hd'))+row('nw','מה קרה לאחרונה',pick(hNw,'nq-hd'))+row('an','מה האנליסטים חושבים',sAn);
     // 17.11 (the owner): the currency, the compare and the trade buttons above the price and the chart, where they were
     const pxAr=pxA.replace(/<\/div>$/,()=>pgArr(-1,'data-std="-1" hidden',' st-ar st-p')+pgArr(1,'data-std="1" hidden',' st-ar st-n')+'</div>');
-    body=W('ov',hTools+hTrade)+pxAr+hPx+W('ov',hChart+(more?'':pxB))+W('co',hAb)+W('ov',(hold||'')+(rows?`<div class="stsum" role="group" aria-label="בקצרה, ולכל לשונית">${rows}</div>`:''))+W('an',hAn)+W('rp',hRp)+W('nw',hNw)+W('ov',(rpFull?'':hRp)+(hold?'':hPos+hMine)+hAsk+(more||moreH)+hNote)}
-  else body=W('ov',hTools+hTrade)+pxA+hPx+W('ov',hChart+pxB)+W('co',hAb)+W('ov',hPos)+W('an',hAn)+W(rpFull?'rp':'ov',hRp)+W('nw',hNw)+W('ov',hMine+hAsk+moreH+hNote);
+    body=W('ov',hTools+hTrade)+pxAr+hPx+W('ov',hChart+(more?'':pxB))+W('co',hAb)+W('ov',(hold||'')+(rows?`<div class="stsum" role="group" aria-label="בקצרה, ולכל לשונית">${rows}</div>`:''))+W('an',hAn)+W('rp',hRp)+W('nw',hNw)+W('ov',(rpFull?'':hRp)+(hold?'':hPos+hMine)+hTh+hAsk+(more||moreH)+hNote)}
+  else body=W('ov',hTools+hTrade)+pxA+hPx+W('ov',hChart+pxB)+W('co',hAb)+W('ov',hPos)+W('an',hAn)+W(rpFull?'rp':'ov',hRp)+W('nw',hNw)+W('ov',hMine+hTh+hAsk+moreH+hNote);
   pg.classList.toggle('st-on',TM&&bar); pg.dataset.stcur=cur;
   pg.innerHTML=`${stBar}<div class="top">${logoHtml(k,'l')}<div class="t"><h2><bdi>${esc(it.name||it.sym)}</bdi></h2><p class="sub" dir="rtl">${[it.he?`<bdi>${esc(it.he)}</bdi>`:'',`<bdi style="font-family:var(--mono);color:var(--ink2)" dir="ltr">${esc(it.sym)}</bdi>`,it.t==='S'&&it.sec?`<bdi>${esc(SEC_HE[it.sec]||it.sec)}</bdi>`:'',it.tl?esc(it.tl):it.t==='S'&&it.sec?'מניה זרה':esc(TYPEL[it.t]||''),it.ex?`<bdi>${esc(EXL[it.ex]||it.ex)}</bdi>`:''].filter(Boolean).map(x=>`<span class="si">${x}</span>`).join(' ')}</p></div>
     <button type="button" class="secmark secbell${paHas?' on':''}" id="secBell" aria-expanded="${SECPX}" aria-controls="pxAl" aria-label="${paHas?'התראת מחיר: פעילה':'התראת מחיר'}" title="התראת מחיר"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button>
@@ -19415,7 +19476,7 @@ function chipIntoView(row){try{if(!row)return; const sc=getComputedStyle(row).di
 const PARTS={
   // 5.11: the profile (6 screens with the usage tables and the privacy text) and the news and alerts (5 screens, 107
   // controls) each in two
-  settings:{me:['פרופיל',['hMe']],priv:['פרטיות',['hUse','hData']],news:['חדשות',['hNwSet']],notif:['התראות',['hNotifGo']],money:['חשבונות וכללים',['hAccts','hAlloc','hRules','hTaxSet']],sys:['המערכת',['hSys']]},
+  settings:{me:['פרופיל',['hMe']],priv:['פרטיות',['hUse','hData']],news:['חדשות',['hNwSet']],notif:['התראות',['hNotifGo']],ref:['הזמנת חברים',['hRef']],money:['חשבונות וכללים',['hAccts','hAlloc','hRules','hTaxSet']],sys:['המערכת',['hSys']]},
   forecast:{fwd:['לאן התיק מגיע',['hFwd']],scen:['תרחישים',['hScen','hWhatIf']],sim:['סימולציות',['hStress','hSim','hTm']],calc:['דיבידנדים ומט״ח',['hDivCalc','hFxCalc']]},goal:{goal:['היעד שלי',['hGoal','hFlows']],div:['דיבידנדים',['hDivGot','hDiv','hDivAhead']]},   // 28.12 (the owner: "תוציא מתוכנית ויעד את המחשבונים"): forecast is the calculators' screen, a line of the menu; the goal and the dividends are the pane goal, in תוכנית ויעד
   history:{perf:['ביצועים',['hQuick','hSince','hTrend','hBench','histMore','hDD','hMon','hTl','hDec','hDna']],cost:['עמלות ומס',['hYc','hFees','hTax']],acct:['לפי חשבון',['backWrap']]}};
 const PTV={}; try{Object.assign(PTV,JSON.parse(localStorage.getItem('tr_ptv')||'{}'))}catch(e){}
@@ -23245,7 +23306,7 @@ function todoOf(m,A,T){
 }
 // 28.10: the icon of each kind of information (the category the page already names), as a stroke icon on a round tinted
 // tile: a wallet for a deposit, sliders for the rules, a tag for a price, a plus for buying more, a document for a report...
-const CATI={'הפקדה':'M3 8h15a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 8V6a2 2 0 0 1 2-2h11v4M16 14h.5',
+const CATI={'שקט':'M6 16v-5a6 6 0 0 1 9.500-4.900M18 11v5l1.500 2H6M4 4l16 16','הפקדה':'M3 8h15a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 8V6a2 2 0 0 1 2-2h11v4M16 14h.5',
   'כללים':'M4 7h9M17 7h3M4 17h3M11 17h9M15 7a2 2 0 1 0 0 .01M9 17a2 2 0 1 0 0 .01','מחיר':'M20 12l-8 8-9-9V4h7zM7.5 7.5h.01',
   'הגדלה':'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v8M8 12h8','יתרה':'M3 7h18v10H3zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6 12h.01M18 12h.01',
   'דוח חדש':'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6','דוחות':'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',
@@ -23891,7 +23952,7 @@ function cmuForm(foc){const f=$('cmuNf'), d=CMU.d, th=d.kind==='thesis', self=['
   if(th){const [H,W]=cmuHeldOpts(), nm=k=>esc(cmuIx(k)?cmuHe(k)||cmuKey(k):`${cmuKey(k)}${cmuHe(k)?' · '+cmuHe(k):''}`), o=(k,x='')=>`<option value="${esc(k)}"${d.sym===k?' selected':''}>${nm(k)}${x}</option>`, known=d.sym&&(H.includes(d.sym)||W.includes(d.sym));
     f.innerHTML=`<div><label for="cmuNa">נכס</label><select id="cmuNa"><option value=""${d.sym||d.pick?'':' selected'} disabled>לבחור נכס</option>${H.map(k=>o(k,' — מהאחזקות שלך')).join('')}${W.map(k=>o(k)).join('')}${d.sym&&!known?o(d.sym):''}<option value="+"${d.pick&&!d.sym?' selected':''}>נכס אחר…</option></select>${d.pick&&!d.sym?find:''}</div>
       ${pick('כיוון','sent',[['bull',cmuL('▲ Bullish'),'ok'],['bear',cmuL('▼ Bearish'),'no']],'c2')}${pick('אופק זמן','hz',Object.entries(CMU_H),'c4')}${cmuRange('cmuNc','רמת ביטחון',d.conf||(d.conf='75'))}
-      <div><label for="cmuNb">התזה שלך</label><textarea id="cmuNb" rows="3" maxlength="2000" placeholder="למה אתה חושב ככה? מה ישנה את דעתך?">${esc(d.body)}</textarea></div>
+      <div><label for="cmuNb">התזה שלך</label><textarea id="cmuNb" rows="3" maxlength="2000" placeholder="למה אתה חושב ככה? מה ישנה את דעתך?">${esc(d.body)}</textarea>${micH('cmuNb','התזה שלך')}</div>
       <label class="cmu-hold"><input type="checkbox" id="cmuNh"${d.holds==='1'?' checked':''}><span>אני מחזיק בנכס נכון להיום (גילוי נאות — יוצג על התזה).</span></label>
       <p class="cmu-lkr" role="status">${cmuI('lock')}<span id="cmuLk">${d.sym?'בודק מחיר…':'המחיר הנוכחי יינעל ברגע הפרסום. אפשר להוסיף עדכונים אחר כך — אי אפשר לערוך כיוון או מחיר כניסה.'}</span></p>
       <p class="cmu-dis">${CMU_DIS}</p><p class="cmu-err" role="alert"></p><button type="submit" class="cmu-pub">פרסם תזה</button>${d.room?'':kinds}`}
@@ -24187,6 +24248,7 @@ const GO=[
   {id:'pxal',l:'התראות המחיר שלי',k:'התראת מחיר התראות מחיר יעד מחיר',tab:'alerts',el:'alPxSec'},
   {id:'alrules',l:'התראות: חריגות מהכללים ומה מחכה לי',k:'חריגות חריגה כללים בשבועיים הקרובים דוח דיבידנד אקס',tab:'alerts',el:'alRulesSec'},
   {id:'accts',l:'חשבונות המסחר שלי',k:'חשבון אקסלנס בלינק ברוקר',tab:'settings',el:'hAccts'},
+  {id:'ref',l:'הזמנת חברים',k:'חבר חברים הזמנה קישור הטבה הנחה',tab:'settings',el:'hRef'},
   {id:'me',l:'הפרופיל שלי',k:'פרופיל שם שפה',tab:'settings',el:'hMe'},
   {id:'sys',l:'בריאות המערכת (לבעל האתר)',k:'בריאות מערכת מקורות נתונים תקלה עובד',tab:'settings',el:'hSys',own:true},
   {id:'data',l:'פרטיות, נתונים וגיבוי',k:'פרטיות גיבוי ייצוא נתונים',tab:'settings',el:'hData'},
@@ -24245,6 +24307,11 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-29.13',at:'2026-12-29',k:'add',t:'שקט חשוד: חברה שלא כתבו עליה חודש',d:'כשלא נמצאה ידיעה על חברה אמריקאית מהתיק במשך 30 ימים או יותר, מופיעה התראה עם המצב הנוכחי: הידיעה האחרונה, המחיר, החלק בתיק ומועד הדוח הבא. הבדיקה רצה פעם ביום. ניירות מתל אביב וקרנות לא נבדקים.',go:'alrules'},
+  {v:'2026-12-29.12',at:'2026-12-29',k:'add',t:'חברה חדשה בתיק: הסבר קצר בהתראות',d:'כשמוסיפים לתיק מניה אמריקאית, מופיעה התראה שמסבירה במשפט מה החברה עושה ומובילה ללשונית "החברה". ההתראה נעלמת אחרי 24 שעות, וההסבר נשאר בדף הנייר.',go:'alrules'},
+  {v:'2026-12-29.11',at:'2026-12-29',k:'add',t:'תזה על נייר, גם בדיבור, עם תאריך תפוגה',d:'בדף של נייר מהתיק או מהמעקב אפשר לכתוב תזה או להקליט אותה בדיבור, בדפדפן שתומך בזה. לכל תזה נקבע תאריך תפוגה לפי האופק שבחרת. בתאריך הזה היא יורדת מהדף, ואפשר לשחזר אותה במשך 30 יום. אפשר להקליט גם תזה חדשה בקהילה.',go:'hold'},
+  {v:'2026-12-29.10',at:'2026-12-29',k:'add',t:'הזמנת חברים',d:'לכל משתמש יש קישור הזמנה אישי, בהגדרות. חבר אחד שנרשם דרכו: 50% הנחה לחודש אחד. שני חברים: חודש חינם. האתר חינמי כרגע, וההטבה נשמרת עד שיהיה תשלום.',go:'ref'},
+  {v:'2026-12-29.9',at:'2026-12-29',k:'add',t:'תיק לדוגמה, ושבוע ניסיון למי שנרשם',d:'מי שעוד לא נרשם יכול להיכנס מדף הפתיחה לתיק לדוגמה עם נתונים בדויים. מי שנרשם רואה כמה ימים נשארו בשבוע הניסיון שלו. בינתיים שום דבר לא נסגר אחריו.',go:'ov'},
   {v:'2026-12-29.8',at:'2026-12-29',k:'add',t:'רקע מצויר בשיח האישי',d:'בשיחה אישית בקהילה יש עכשיו ציור עדין של מטבעות, שטרות וקווי גרף בשולי המסך, ביום ובלילה. ההודעות עצמן לא השתנו.',go:'cmu'},
   {v:'2026-12-29.7',at:'2026-12-29',k:'add',t:'הסיור באתר מדבר',d:'צ׳יקו מקריא את הסיור המודרך, דקה בערך, והשלבים מתחלפים לבד יחד איתו. אפשר לעבור קדימה ואחורה, להשתיק או לדלג בכל רגע.',go:'tour'},
   {v:'2026-12-29.6',at:'2026-12-29',k:'fix',t:'הפקדות מקובץ תנועות לא הולכות לאיבוד',d:'הפקדה שנייה בסכום החודשי באותו חודש, ושתי הפקדות זהות באותו יום, נכנסות עכשיו שתיהן לתוכנית ההפקדה. וכשמעלים קובץ או צילום של תנועות שיש בו גם קניות וגם הפקדות, הפקדה חדשה מעלה גם את יתרת המזומן של החשבון.',go:'plan'},
@@ -24812,7 +24879,7 @@ let TOUR_I=null, TOUR_L=[];
 // 29.12: the tour is spoken (site/tour.mp3, one recording). A step's v is its part in it, in seconds; when the part ends the
 // next step opens by itself. A step with no v waits for a tap. Only on the site itself, and only in Hebrew.
 const TOUR_HI=[0,7.8]; let TOUR_A=null, TOUR_S=false, TOUR_Q=[];
-function tourVoice(){TOUR_A=null; TOUR_S=false; if(!window.__tc||I18N.on)return; const a=TOUR_A=new Audio('tour.mp3'); TOUR_S=UXK('tr_tourq')!=='off'; TOUR_Q=[TOUR_HI];
+function tourVoice(){TOUR_A=null; TOUR_S=false; if(!(window.__tc||window.__tcDemo)||I18N.on)return; const a=TOUR_A=new Audio('tour.mp3'); TOUR_S=UXK('tr_tourq')!=='off'; TOUR_Q=[TOUR_HI];
   a.addEventListener('timeupdate',()=>{if(a!==TOUR_A||a.paused||a.seeking||!TOUR_Q.length||a.currentTime<TOUR_Q[0][1])return; TOUR_Q.shift();
     if(TOUR_Q.length)tourSay(TOUR_Q); else if(TOUR_I<TOUR_L.length-1){TOUR_I++; tourShow(true)} else a.pause()});
   if(TOUR_S)tourSay(TOUR_Q)}   // asked for inside the tap itself: a phone's browser plays sound only then
@@ -24893,8 +24960,9 @@ try{refreshBack()}catch(e){}
   // document another one's render may write over
   pd('settings').onSnapshot(s=>{const first=!SETK;SETK=true;if(s.exists&&!dirty&&!saving&&!s.metadata.hasPendingWrites){S=mergeSettings(s.data());seenDoc('settings',s.v,S);renderLater()} if(first)try{uiApply()}catch(e){}i18nSync();if(first){setTimeout(profMaybe,900);setTimeout(avMaybe,1500)}},fail);
   pd('plan').onSnapshot(s=>{PLK=true;if(s.exists&&!pDirty&&!pSaving&&!s.metadata.hasPendingWrites){PLD=normPlan(s.data());seenDoc('plan',s.v,PLD);setTrack()}renderLater()},fail);
-  pd('portfolio').onSnapshot(s=>{if(!PFK)setTimeout(()=>{try{botTip()}catch(e){}},2600);PFK=true;setTimeout(()=>{try{profMaybe()}catch(e){}},3000);if(s.exists){P=JSON.parse(JSON.stringify(s.data()));try{grpAuto(P)}catch(e){}seenDoc('portfolio',s.v,P);mergeQ();renderLater()}else{$('fresh').textContent='עדיין אין נתוני תיק.';renderLater()}},fail);
+  pd('portfolio').onSnapshot(s=>{setTimeout(()=>{try{coCheck()}catch(e){}},50); if(!PFK)setTimeout(()=>{try{botTip()}catch(e){}},2600);PFK=true;setTimeout(()=>{try{profMaybe()}catch(e){}},3000);if(s.exists){P=JSON.parse(JSON.stringify(s.data()));try{grpAuto(P)}catch(e){}seenDoc('portfolio',s.v,P);mergeQ();renderLater()}else{$('fresh').textContent='עדיין אין נתוני תיק.';renderLater()}},fail);
   db.doc('quotes/latest').onSnapshot(s=>{if(s.exists){RAWQ=s.data();mergeQ();renderLater();try{ecoMxDraw()}catch(e){}try{if(document.body.dataset.page==='news')rtMarkets()}catch(e){}try{pxOnQuotes()}catch(e){} try{anaPendX()}catch(e){}}},fail);
+  try{db.doc('research/quiet').onSnapshot(s=>{QUIET=s.exists?s.data():null; renderLater()},()=>{})}catch(e){}
   db.doc('history/prices').onSnapshot(s=>{if(s.exists){PX=s.data();renderLater()}},fail);
   pd('daily').onSnapshot(s=>{DY={exists:s.exists,points:s.exists?(s.data().points||{}):{}}; try{seenDoc('daily',s.v,s.exists?s.data():null)}catch(e){} renderLater()},fail);   // 22.12 (round 2, U-18, ARC2-08): its whole writes are checked against this version
   // 22.12 (round 2, U-17, ARC2-02): a missing history is an empty one (as a first save makes it): the night's daily point and the
@@ -24928,9 +24996,9 @@ try{refreshBack()}catch(e){}
   $('repPer').addEventListener('change',e=>{RP=e.target.value});
   $('catFilter').addEventListener('change',e=>{CATF=e.target.value;try{localStorage.setItem('repFilter',CATF)}catch(x){};renderCatalog()});
   window.claude.use('downloads').then(d=>{$('btnReport').hidden=!d;$('btnExcel').hidden=!d;$('repWrap').hidden=!d;DLON=!!d;arcUi();fillPeriods();renderCatalog()});
-  try{let first=true; pd('journal').onSnapshot(s=>{if(!first)return; first=false; const v=s&&s.exists?s.data():null; try{seenDoc('journal',s&&s.v,v)}catch(e){} const early=JRN_D?jrn():null; JRN=v&&typeof v==='object'?{thesis:v.thesis&&typeof v.thesis==='object'?v.thesis:{},entries:Array.isArray(v.entries)?v.entries:[]}:{thesis:{},entries:[]};
-    try{renderDna()}catch(e){} if(early){JRN.thesis={...JRN.thesis,...(early.thesis||{})}; const ids=new Set(JRN.entries.map(e=>e.id)); JRN.entries=[...(early.entries||[]).filter(e=>!ids.has(e.id)),...JRN.entries]} JRNK=true; if(JRN_D)jrnSave(); try{renderLater()}catch(e){} try{if(SEC)renderSec()}catch(e){}},()=>{JRNK=true})}catch(e){}
-  pd('ack').onSnapshot(s=>{const d=s.exists?s.data():null; ACK=d&&Array.isArray(d.list)?d.list:[]; renderLater()},()=>{});
+  try{let first=true; pd('journal').onSnapshot(s=>{if(!first)return; first=false; const v=s&&s.exists?s.data():null; try{seenDoc('journal',s&&s.v,v)}catch(e){} const early=JRN_D?jrn():null; JRN=v&&typeof v==='object'?{thesis:v.thesis&&typeof v.thesis==='object'?v.thesis:{},entries:Array.isArray(v.entries)?v.entries:[],gone:v.gone&&typeof v.gone==='object'?v.gone:{}}:{thesis:{},entries:[]};
+    try{renderDna()}catch(e){} if(early){JRN.thesis={...JRN.thesis,...(early.thesis||{})}; const ids=new Set(JRN.entries.map(e=>e.id)); JRN.entries=[...(early.entries||[]).filter(e=>!ids.has(e.id)),...JRN.entries]} JRNK=true; try{thSweep()}catch(e){} if(JRN_D)jrnSave(); try{renderLater()}catch(e){} try{if(SEC)renderSec()}catch(e){}},()=>{JRNK=true})}catch(e){}
+  pd('ack').onSnapshot(s=>{const d=s.exists?s.data():null; ACK=d&&Array.isArray(d.list)?d.list:[]; ACK_CO=d&&d.co||ACK_CO; ACKK=true; try{coCheck()}catch(e){} renderLater()},()=>{});
   try{const u=await window.claude.use('user');const w=u?await u.can('data.write'):null;if(w===false&&OWNER){canWrite=false;fillInputs()}}catch(e){}
 })();
 })();
