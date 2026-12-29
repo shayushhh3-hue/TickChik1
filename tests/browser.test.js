@@ -112,6 +112,10 @@ before(async()=>{
 after(async()=>{try{await browser?.close()}catch(e){} srv?.close(); claude?.close()});
 
 // a signed-in page; prices are not fetched (the page's "update now" answers at once), the profile and tip prompts wait
+// 28.12: on a signed-out load the landing page stands before the sign-in, and its button opens the form. A sign-in that
+// is already on its way (the gate is up) is waited for, not pressed under
+const toLogin=async(pg,o={})=>{await pg.waitForFunction(()=>document.getElementById('tcLogin')||(!document.getElementById('tcGate')&&document.querySelector('#tcLand [data-tc-open="login"]')),null,o);
+  if(!await pg.$('#tcLogin'))await pg.click('#tcLand [data-tc-open="login"]'); await pg.waitForSelector('#tcLogin',o)};
 async function open(W=390,{who='owner',route=null,prompts=false,keepUi=false,parts=false,home='bento',map=null}={}){
   // the choices of how the page looks follow the account (S.ui); each test starts without the ones an earlier test made,
   // unless it is checking that they come along (another device: keepUi)
@@ -130,7 +134,7 @@ async function open(W=390,{who='owner',route=null,prompts=false,keepUi=false,par
   await ctx.route('**/*',r=>{const u=r.request().url(); if(route&&route(r,u))return; if(u.includes('/api/prices')){r.fulfill({status:200,contentType:'application/json',body:'{"ok":true,"cached":true}'});return} if(u.startsWith(U)||u.startsWith('data:')||u.startsWith('blob:'))r.continue(); else r.abort()});
   const pg=await ctx.newPage(); pg.errs=[]; pg.on('pageerror',e=>pg.errs.push(e.message));
   const [email,pw]=who==='new'?['new@example.com','friend-pass-1']:who==='n2'?['n2@example.com','friend-pass-3']:who==='r3'?['r3@example.com','friend-pass-4']:who==='r4'?['r4@example.com','friend-pass-5']:who==='r5'?['r5@example.com','friend-pass-6']:who==='nw'?['nw@example.com','friend-pass-7']:who==='p2'?['p2@example.com','friend-pass-2']:who==='adm'?['adm@example.com','admin-pass-1']:['owner@example.com','owner-pass-123'];
-  await pg.goto(U); {const b=await pg.waitForSelector('#tcLogin,#tcLand [data-tc-open="login"]'); if(await b.getAttribute('data-tc-open'))await b.click()} await pg.waitForSelector('#tcLogin');   // 28.12: the landing page stands before the sign-in, its button opens the form
+  await pg.goto(U); await toLogin(pg);
   // a sign-in that answers "wrong e-mail or password" was typed into a form drawn again under the typing (seen on the CI
   // runner): typed again, at most twice
   const login=async()=>{await pg.fill('#tcEmail',email); await pg.fill('#tcPass',pw); await pg.click('#tcLogin button')};
@@ -593,7 +597,7 @@ test('two-step sign-in: switched on in its own page, the login asks for the code
     const c2=await browser.newContext({viewport:{width:390,height:844},locale:'he-IL'}); const p2=await c2.newPage();
     await c2.route('**/*',r=>{const x=r.request().url(); if(x.includes('/api/prices')){r.fulfill({status:200,contentType:'application/json',body:'{"ok":true,"cached":true}'});return}   // as in open(): a real refresh would rewrite the shared prices of the tests after this one
       if(x.startsWith(U)||x.startsWith('data:'))r.continue(); else r.fulfill({status:404,body:''})});
-    await p2.goto(U); await p2.waitForSelector('#tcLogin');
+    await p2.goto(U); await toLogin(p2);
     // as in open(): a password typed into a form drawn again under the typing (the CI runner) is typed again, at most twice
     for(let i=0;i<3;i++){await p2.fill('#tcEmail','r3@example.com'); await p2.fill('#tcPass','friend-pass-4'); await p2.click('#tcLogin button');
       const r=await p2.waitForFunction(()=>{const b=document.getElementById('tcCodeBox'); if(b&&!b.hidden)return 'code'; const e=document.getElementById('tcErr'), f=document.getElementById('tcLogin'); return e&&/\S/.test(e.textContent)&&f&&!f.querySelector('button').disabled?'err':false},null,{timeout:20000}).then(h=>h.jsonValue()).catch(()=>'wait');
@@ -1999,7 +2003,7 @@ test('hard cases: a large portfolio, prices from yesterday, a broken server answ
     await ctx.addInitScript(()=>{try{localStorage.setItem('tr_prof_later',new Date().toISOString());localStorage.setItem('tr_bot_tip','x')}catch(e){}});
     await ctx.route('**/*',r=>{const u=r.request().url(); if(u.includes('/api/db/doc?path=portfolio%2Fmain')&&broken>0){broken--; r.fulfill({status:200,contentType:'text/html',body:'<html>proxy error</html>'});return}
       if(u.includes('/api/prices')){r.fulfill({status:200,contentType:'application/json',body:'{"ok":true}'});return} if(u.startsWith(U)||u.startsWith('data:'))r.continue(); else r.abort()});
-    const pg=await ctx.newPage(); await pg.goto(U); await pg.waitForSelector('#tcLogin'); await pg.fill('#tcEmail','owner@example.com'); await pg.fill('#tcPass','owner-pass-123'); await pg.click('#tcLogin button');
+    const pg=await ctx.newPage(); await pg.goto(U); await toLogin(pg); await pg.fill('#tcEmail','owner@example.com'); await pg.fill('#tcPass','owner-pass-123'); await pg.click('#tcLogin button');
     await pg.waitForFunction(()=>{const e=document.getElementById('loadErr'); return !!e&&!e.hidden},null,{timeout:10000});   // right after the sign-in the page is still being drawn: no such element yet on a busy machine
     const during=await pg.evaluate(()=>({err:document.getElementById('loadErr').textContent,nopf:!!document.querySelector('.wrap.nopf')}));
     assert.match(during.err,/לא תקינה/); assert.equal(during.nopf,false,'a failed load is not shown as an empty portfolio');
@@ -2725,7 +2729,7 @@ test('1.12 accessibility (the owner: "כן תבצע את הנגישות"): the s
   if(skip())return t.skip('no browser');
   { // signed out: the site behind the sign-in takes no focus, and gets it back after signing in
     const ctx=await browser.newContext({viewport:{width:390,height:844},locale:'he-IL'}); const pg=await ctx.newPage(); pg.errs=[]; pg.on('pageerror',e=>pg.errs.push(e.message));
-    try{await pg.goto(U); await pg.waitForSelector('#tcLogin');
+    try{await pg.goto(U); await toLogin(pg);
       const r=await pg.evaluate(()=>({kids:[...document.body.children].filter(c=>c.id!=='tcGate'&&c instanceof HTMLElement&&!/^(SCRIPT|STYLE)$/.test(c.tagName)).map(c=>c.inert),bd:getComputedStyle([...document.querySelectorAll('#tcGate input')].find(x=>x!==document.activeElement)).borderTopColor}));
       assert.ok(r.kids.length&&r.kids.every(Boolean),'everything behind the sign-in is inert: '+JSON.stringify(r.kids)); assert.ok(/^rgb\((141, 138, 174|110, 108, 168)\)$/.test(r.bd),'the frame of a field at 3:1: '+r.bd);
       for(let k=0;k<12;k++)await pg.keyboard.press('Tab');
@@ -5368,7 +5372,7 @@ test('25.11 signing out is in the menu in its own words (asked once, by keyboard
       if(process.env.SHOT)await pg.screenshot({path:`${process.env.SHOT}/signout-${W}.png`});
       await pg.keyboard.press('Enter'); await pg.waitForFunction(()=>document.getElementById('sbOutQ').hidden&&document.activeElement&&document.activeElement.id==='sbOut',null,{timeout:5000});
       assert.ok(!await pg.evaluate(()=>!!document.getElementById('tcLogin')),'"להישאר מחובר" stays');
-      await pg.click('#sbOut'); await pg.click('#sbOutYes'); await pg.waitForSelector('#tcLogin',{timeout:20000});
+      await pg.click('#sbOut'); await pg.click('#sbOutYes'); await toLogin(pg,{timeout:20000});
       // signed out: the sign-in screen, in the site\'s colours, a market drawn behind the card (a drawing only)
       const G=()=>pg.evaluate(()=>{const G=document.getElementById('tcGate'), art=G.querySelector('.bgx'), card=G.querySelector('.card').getBoundingClientRect(); return {bg:getComputedStyle(G).backgroundColor,btn:getComputedStyle(G.querySelector('.btn')).backgroundColor,ink:getComputedStyle(G.querySelector('h1')).color,
         art:!!art,hid:art&&art.getAttribute('aria-hidden'),cd:art?art.querySelectorAll('.cd').length:0,ln:!!(art&&art.querySelector('.ln')),ring:art?art.querySelectorAll('.ring').length:0,txt:art?art.textContent.trim():'x',
@@ -5379,7 +5383,7 @@ test('25.11 signing out is in the menu in its own words (asked once, by keyboard
       assert.ok(g.h.every(h=>h>=44),'every field and button a finger: '+g.h); assert.ok(!g.over&&g.in&&g.mark,'the card inside the screen');
       if(process.env.SHOT){await pg.waitForTimeout(3200); await pg.screenshot({path:`${process.env.SHOT}/gate-dark-${W}.png`})}
       // by day
-      await pg.evaluate(()=>localStorage.setItem('tr_theme','light')); await pg.reload(); await pg.waitForSelector('#tcLogin',{timeout:20000}); g=await G();
+      await pg.evaluate(()=>localStorage.setItem('tr_theme','light')); await pg.reload(); await toLogin(pg,{timeout:20000}); g=await G();
       assert.equal(g.bg,'rgb(246, 245, 252)','the site\'s day'); assert.equal(g.btn,'rgb(124, 58, 237)'); assert.equal(g.ink,'rgb(20, 18, 46)');
       if(process.env.SHOT){await pg.waitForTimeout(3200); await pg.screenshot({path:`${process.env.SHOT}/gate-light-${W}.png`})}
       // someone who asked for less motion gets the finished drawing, still
@@ -5404,7 +5408,7 @@ test('25.11 signing out is in the menu in its own words (asked once, by keyboard
         .catch(async e=>{const d=await pg.evaluate(()=>{const b=document.querySelector('#tcRs button[type=submit]'), v=id=>{const x=document.getElementById(id); return x?x.value.length:null}; return {gate:!!document.getElementById('tcGate'),form:['tcRs','tcLogin','tcFg'].filter(id=>document.getElementById(id)),err:(document.getElementById('tcErr')||{}).textContent||'',waiting:b?b.disabled:null,typed:[v('tcNew'),v('tcNew2')],at:location.search.slice(0,20)}}).catch(x=>String(x)); throw new Error(e.message+' · the page then: '+JSON.stringify(d)+' · errors: '+JSON.stringify((pg.errs||[]).slice(0,3)))});
       await pg.click('#tcErr .lnk'); await pg.waitForSelector('#tcFg',{timeout:5000}); await pg.click('#tcToLog'); await pg.waitForSelector('#tcLogin',{timeout:5000});
       // and the way back in still works (the day's look was this test's own: not kept with the account)
-      await pg.evaluate(()=>localStorage.removeItem('tr_theme')); await pg.reload(); await pg.waitForSelector('#tcLogin',{timeout:20000});
+      await pg.evaluate(()=>localStorage.removeItem('tr_theme')); await pg.reload(); await toLogin(pg,{timeout:20000});
       await pg.fill('#tcEmail','owner@example.com'); await pg.fill('#tcPass','owner-pass-123'); await pg.click('#tcLogin button'); await pg.waitForFunction(()=>!document.getElementById('tcGate')&&/[₪$]\d/.test((document.getElementById('kTotal')||{}).textContent||''),null,{timeout:60000})
         // 29.11: this wait ran out on GitHub in runs 418 and 465 and passed between them; the cause is not known (not the sign-in brake: two
         // misses a width here, cleared by the sign-in). A failure now says what the page showed: still the gate and its words, or the page without a value
@@ -6247,7 +6251,7 @@ test('21.12 stage 1: no debug block for the owner, the Israeli funds compared wi
       if(u.includes('/api/db/docs?')){const res=await r.fetch(), j=await res.json(); for(const k of Object.keys((j&&j.docs)||{}))if(isPlan(k))delete j.docs[k]; r.fulfill({response:res,body:JSON.stringify(j)}); return}
       const m=/\/api\/db\/doc\?path=([^&]+)/.exec(u); if(m&&isPlan(decodeURIComponent(m[1]))&&r.request().method()==='GET'){await new Promise(z=>setTimeout(z,1500)); r.continue(); return}
       r.continue()});
-    const pg2=await ctx2.newPage(); await pg2.goto(U); await pg2.waitForSelector('#tcLogin');
+    const pg2=await ctx2.newPage(); await pg2.goto(U); await toLogin(pg2);
     await pg2.fill('#tcEmail','owner@example.com'); await pg2.fill('#tcPass','owner-pass-123'); await pg2.click('#tcLogin button');
     await pg2.waitForFunction(()=>/[₪$][\d•]/.test(document.getElementById('kTotal')?.textContent||''),null,{timeout:60000}); await pg2.waitForTimeout(3000);
     const tot=await pg2.evaluate(()=>window.__tot.filter(v=>/[₪$][\d•]/.test(v)));
