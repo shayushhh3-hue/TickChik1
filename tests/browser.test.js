@@ -130,7 +130,7 @@ async function open(W=390,{who='owner',route=null,prompts=false,keepUi=false,par
   await ctx.route('**/*',r=>{const u=r.request().url(); if(route&&route(r,u))return; if(u.includes('/api/prices')){r.fulfill({status:200,contentType:'application/json',body:'{"ok":true,"cached":true}'});return} if(u.startsWith(U)||u.startsWith('data:')||u.startsWith('blob:'))r.continue(); else r.abort()});
   const pg=await ctx.newPage(); pg.errs=[]; pg.on('pageerror',e=>pg.errs.push(e.message));
   const [email,pw]=who==='new'?['new@example.com','friend-pass-1']:who==='n2'?['n2@example.com','friend-pass-3']:who==='r3'?['r3@example.com','friend-pass-4']:who==='r4'?['r4@example.com','friend-pass-5']:who==='r5'?['r5@example.com','friend-pass-6']:who==='nw'?['nw@example.com','friend-pass-7']:who==='p2'?['p2@example.com','friend-pass-2']:who==='adm'?['adm@example.com','admin-pass-1']:['owner@example.com','owner-pass-123'];
-  await pg.goto(U); await pg.waitForSelector('#tcLogin');
+  await pg.goto(U); {const b=await pg.waitForSelector('#tcLogin,#tcLand [data-tc-open="login"]'); if(await b.getAttribute('data-tc-open'))await b.click()} await pg.waitForSelector('#tcLogin');   // 28.12: the landing page stands before the sign-in, its button opens the form
   // a sign-in that answers "wrong e-mail or password" was typed into a form drawn again under the typing (seen on the CI
   // runner): typed again, at most twice
   const login=async()=>{await pg.fill('#tcEmail',email); await pg.fill('#tcPass',pw); await pg.click('#tcLogin button')};
@@ -5525,7 +5525,10 @@ test('26.11 the month\'s deposit in shekels or in dollars: $ chosen, an amount t
     await pg.click('#pmCard [data-pmdq="USD"]'); await pg.waitForFunction(()=>document.querySelector('#pmCard [data-pmdq="USD"]').getAttribute('aria-pressed')==='true');
     await pg.fill('#pmDqAmt','150'); await pg.click('#pmCard .pm-dq [data-pa="pmDep"]');
     await pg.waitForFunction(()=>/הופקד/.test(document.getElementById('pmCard').innerText),null,{timeout:8000});
-    assert.match(await pg.evaluate(()=>document.getElementById('pmCard').innerText),/\+\$150\.00/);
+    // 29.12 (the owner: "אם אני רוצה לראות בתוכנית ההפקדה את התוכנית בשקלים אין לי אופציה"): the dollar deposit follows the card's ₪ / $
+    assert.match(await pg.evaluate(()=>document.getElementById('pmCard').innerText),/\+₪[\d,]+\.\d\d\s*\(\$150\.00\)/,'on ₪: shekels first');
+    await pg.click('#pmCard [data-pmccy="USD"]'); await pg.waitForFunction(()=>/\+\$150\.00\s*\(₪[\d,]+\)/.test(document.getElementById('pmCard').innerText),null,{timeout:8000});
+    await pg.click('#pmCard [data-pmccy="ILS"]'); await pg.waitForFunction(()=>/\+₪[\d,]+\.\d\d\s*\(\$150\.00\)/.test(document.getElementById('pmCard').innerText),null,{timeout:8000});
     await pg.waitForFunction(()=>/נשמר/.test(document.getElementById('planSaved').textContent),null,{timeout:8000});
     const D=store.getDoc('plan/main').data, all=[...(D.deposits||[]),...((D.idx&&D.idx.deposits)||[])], dep=all.find(x=>x.usd===150);
     assert.ok(dep,'saved in dollars'); assert.equal(dep.ccy,'USD'); assert.ok(dep.fx>0&&Math.abs(dep.amount-150*dep.fx)<0.01,'its shekels at the rate: '+JSON.stringify(dep));
