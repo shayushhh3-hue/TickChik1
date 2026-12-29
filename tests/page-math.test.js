@@ -1432,3 +1432,24 @@ test('28.12 (the owner: "כן, לתקן"): the time machine\'s fall is from the 
   const r2=tmRun({d:m.d,c:m.c},{from:'2020-02',to:'2020-03'}); near(r2.fall,(2584.59/3225.52-1)*100); assert.equal(r2.months,2); assert.equal(r2.rec,4,'July closes above January');
   assert.equal(tmRun(m,{from:'2019-06',to:'2019-08'}).missing,true,'a series that starts after the episode is said, not measured');
 });
+
+// 29.12 (the owner: "איך אתה לא מזהה הפקדות בתיק צ'יק אצל אורי?"): a deposit of an uploaded file is never lost without a word
+{const D=(date,amount)=>({date,amount,ccy:'ILS'}), g={P:{positions:[]},Q:{usdIls:3.2},HS:null,PLD:null,S:{monthly:1000},DRAFT:null,ymNow:()=>'2026-12',ilDay:d=>String(d||'2026-12-29').slice(0,10),tracksApart:()=>false,trackAcct:()=>'all',depAcct:q=>q.acct||'exc',markDay:x=>String(x.at||'').slice(0,10),knownDay:()=>'2026-12-15'};
+const N=load(['txBag','txUse','realBuys','monthDep','monthLocked','depKeys','planSyncDo','flowCash'],g);
+const sync=(file,marks=[])=>{g.PLD={start:'2026-10',items:[{sym:'A',status:'todo'}],deposits:marks,purchases:[],idx:{items:[],deposits:[],purchases:[]}}; g.HS={accounts:[{acct:'exc',ccy:'ILS',trades:[],deposits:file}]}; N.planSyncDo(); const n=g.PLD.deposits.length; assert.equal(N.planSyncDo(),0,'a second run adds nothing'); assert.equal(g.PLD.deposits.length,n); return g.PLD.deposits.map(d=>`${d.month} ${d.amount} ${d.once?'once':'month'}`)};
+const hand=m=>({id:'x',month:m,amount:1000,at:m+'-05T09:00:00.000Z',open:true});
+test('the plan: every deposit of a file is in it, also a second of the monthly sum and two equal ones of a day',()=>{
+  assert.deepEqual(sync([D('2026-12-10',1000)]),['2026-12 1000 month']);
+  assert.deepEqual(sync([D('2026-12-10',1000),D('2026-12-20',1000)]),['2026-12 1000 month','2026-12 1000 once']);
+  assert.deepEqual(sync([D('2026-12-10',700),D('2026-12-10',700)]),['2026-12 700 once','2026-12 700 once']);
+  assert.deepEqual(sync([D('2026-12-05',1000)],[hand('2026-12')]),['2026-12 1000 month'],'ticked by hand and read from the file: one deposit');
+  assert.deepEqual(sync([D('2026-11-05',1000),D('2026-11-20',1000)],[hand('2026-11')]),['2026-11 1000 month','2026-11 1000 once']);
+});
+test('a list of transactions: a deposit after the known day raises the cash once, two equal ones twice, an older one not',()=>{
+  const t=(date,amount,side='deposit')=>({date,amount,side,ccy:'ILS'}), L=[t('2026-12-10',500),t('2026-12-20',700),t('2026-12-20',700),t('2026-12-22',100,'withdraw')];
+  g.HS={accounts:[{acct:'exc',ccy:'ILS',deposits:[]}]}; g.DRAFT={cash:{exc:{ILS:50,USD:0}},asOf:{}};
+  assert.equal(N.flowCash('exc',L).before,1); assert.equal(g.DRAFT.cash.exc.ILS,1350);
+  assert.equal(N.flowCash('exc',L).dup,3,'the same list again adds nothing'); assert.equal(g.DRAFT.cash.exc.ILS,1350);
+  g.HS.accounts[0].deposits=[D('2026-12-20',700)]; g.DRAFT={cash:{exc:{ILS:0,USD:0}},asOf:{}};
+  N.flowCash('exc',L); assert.equal(g.DRAFT.cash.exc.ILS,600,'one of the two was saved before');
+});}

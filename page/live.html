@@ -7901,6 +7901,8 @@ function realBuys(ym,hs=HS){const out=[], T=[];
     if(T.some(r=>r.sym===t.sym&&Math.abs(r.qty-(+t.qty))<1e-6&&Math.abs(new Date(r.day)-new Date(day))<=3*864e5))continue;
     out.push({k:'m|'+(t.id||day+'|'+t.sym+'|'+(+t.qty)),acct:A.acct,sym:t.sym,day,qty:+t.qty,px:+t.px||0,ccy:t.ccy==='ILS'?'ILS':'USD',amt:+t.amt>0?+t.amt:(+t.qty)*(+t.px||0)})}
   return out}
+// 29.12: the key of each deposit of an account: two equal ones of one day are two (the second's key ends in ~2)
+function depKeys(A){const n=new Map(); return ((A&&A.deposits)||[]).map(d=>{if(!d)return ''; const k=`d|${A.acct}|${d.date}|${+d.amount}`, c=(n.get(k)||0)+1; n.set(k,c); return c>1?k+'~'+c:k})}
 function planSyncDo(){if(!P||!HS||!Q||!PLD)return 0; const ym=ymNow(), R=realBuys(ym), fx=+Q.usdIls||0, apart=tracksApart(), now=new Date().toISOString(), moOf=x=>x.month||(x.at?ilDay(x.at).slice(0,7):''); let n=0;
   const TR=[['stocks',PLD,+S.monthly||0],['idx',PLD.idx,+S.monthlyIdx||0]], depTaken=k=>TR.some(([t,X])=>X&&(X.deposits||[]).some(d=>d.tid===k));
   for(const [t,X,M] of TR){if(!X||!(X.items||[]).length||(X.start&&X.start>ym))continue; const a=apart?trackAcct(t):'all', seen=new Set(X.seen||[]), n0=n, fixed=t==='idx'&&X.mode==='fixed';
@@ -7910,7 +7912,7 @@ function planSyncDo(){if(!P||!HS||!Q||!PLD)return 0; const ym=ymNow(), R=realBuy
       const id='a'+Date.now().toString(36)+n; X.purchases.push({id,sym:it.sym,paidIls:paid,qty:r.qty,px:r.px||null,ccy:r.ccy,fx:fx||null,month:ym,at:now,tid:r.k}); if(!fixed){it.status='done'; it.doneAt=now; it.note=''; it.pid=id} seen.add(r.k); n++}
     // the monthly deposit: a deposit of this month in a statement, of this track's amount (or of the two tracks' together)
     if(M>0&&!(X.deposits||[]).some(d=>!d.once&&d.month===ym)){const both=TR.every(([,Y,m])=>m>0&&Y&&(Y.items||[]).length), tot=TR.reduce((s,[,,m])=>s+m,0); let hit=null;
-      for(const A of HS.accounts||[]){if(a!=='all'&&A.acct!==a)continue; for(const d of A.deposits||[]){if(!d||!(+d.amount>0)||String(d.date||'').slice(0,7)!==ym)continue; const v=(+d.amount)*((d.ccy||A.ccy)==='USD'?fx:1), k0=`d|${A.acct}|${d.date}|${+d.amount}`, near=(x,y)=>Math.abs(x-y)<=Math.max(1,y*0.02);
+      for(const A of HS.accounts||[]){if(a!=='all'&&A.acct!==a)continue; const DK=depKeys(A); for(const [i,d] of (A.deposits||[]).entries()){if(!d||!(+d.amount>0)||String(d.date||'').slice(0,7)!==ym)continue; const v=(+d.amount)*((d.ccy||A.ccy)==='USD'?fx:1), k0=DK[i], near=(x,y)=>Math.abs(x-y)<=Math.max(1,y*0.02);
           const k=near(v,M)&&!depTaken(k0)?k0:both&&near(v,tot)?k0+'#'+t:''; if(!k||seen.has(k)||depTaken(k))continue; hit={k,day:String(d.date).slice(0,10)}; break} if(hit)break}
       if(hit){X.deposits.push({id:'a'+Date.now().toString(36)+n,month:ym,amount:M,at:hit.day+'T09:00:00.000Z',tid:hit.k}); seen.add(hit.k); n++}}
     // 25.11 (the owner: "כל מה שמעלים בקבצים צריך שיעלה… אם אני מעלה הפקדות… צריך שהם יעלו גם לתוכנית ההפקדה"): every deposit of
@@ -7919,13 +7921,15 @@ function planSyncDo(){if(!P||!HS||!Q||!PLD)return 0; const ym=ymNow(), R=realBuy
     // (same amount, within ten days: it is the file's now, never counted twice), else a row of its own ("מהקובץ"). All carry
     // the file's key (tid): the money is in the account's cash already. Only where the balance comes from the accounts'
     // cash (the stocks track, and a track with an account of its own); a row removed by hand stays removed (seen)
-    if(t==='stocks'||apart){const near=(x,y)=>Math.abs(x-y)<=Math.max(1,y*0.02), tot=TR.reduce((q,[,,m])=>q+m,0), from=/^\d{4}-\d\d$/.test(X.start||'')?X.start:ym;
-      for(const A of HS.accounts||[]){if(a!=='all'&&A.acct!==a)continue; for(const d of A.deposits||[]){const mo=String((d&&d.date)||'').slice(0,7); if(!d||!(+d.amount>0)||mo<from||mo>ym)continue;
-          const v=Math.round((+d.amount)*((d.ccy||A.ccy)==='USD'?fx:1)*100)/100, k0=`d|${A.acct}|${d.date}|${+d.amount}`, day=String(d.date).slice(0,10); if([k0,k0+'#stocks',k0+'#idx'].some(k=>seen.has(k)||depTaken(k)))continue;
+    if(t==='stocks'||apart){const near=(x,y)=>Math.abs(x-y)<=Math.max(1,y*0.02), tot=TR.reduce((q,[,,m])=>q+m,0), byHand=new Set(), from=/^\d{4}-\d\d$/.test(X.start||'')?X.start:ym;
+      for(const A of HS.accounts||[]){if(a!=='all'&&A.acct!==a)continue; const DK=depKeys(A); for(const [i,d] of (A.deposits||[]).entries()){const mo=String((d&&d.date)||'').slice(0,7); if(!d||!(+d.amount>0)||mo<from||mo>ym)continue;
+          const v=Math.round((+d.amount)*((d.ccy||A.ccy)==='USD'?fx:1)*100)/100, k0=DK[i], day=String(d.date).slice(0,10); if([k0,k0+'#stocks',k0+'#idx'].some(k=>seen.has(k)||depTaken(k)))continue;
           if(TR.some(([,Y])=>Y&&(Y.seen||[]).includes(k0)))continue;
           if(monthLocked(X,mo))continue;   // 26.11: a locked month does not change, whatever a file brings
           if(M>0&&mo<ym&&near(v,M)&&!(X.deposits||[]).some(q=>!q.once&&q.month===mo)){X.deposits.push({id:'a'+Date.now().toString(36)+n,month:mo,amount:M,at:day+'T09:00:00.000Z',tid:k0}); seen.add(k0); n++; continue}
-          if(M>0&&(near(v,M)||near(v,tot)))continue;
+          // 29.12 (the owner: "איך אתה לא מזהה הפקדות בתיק צ'יק אצל אורי?"): a month ticked by hand stands for one deposit of the
+          // monthly amount; a second one of that month is money of its own (it was left out of the plan without a word)
+          if(M>0&&(near(v,M)||near(v,tot))&&!byHand.has(mo)&&TR.some(([,Y])=>((Y&&Y.deposits)||[]).some(q=>!q.once&&!q.tid&&q.month===mo))){byHand.add(mo); continue}
           const mine=TR.flatMap(([,Y])=>((Y&&Y.deposits)||[]).filter(q=>q.once&&!q.tid&&(typeof depAcct!=='function'||depAcct(q)===A.acct))).find(q=>near(+q.amount||0,v)&&Math.abs(new Date(q.day||markDay(q)||day)-new Date(day))<=10*864e5);
           if(mine){mine.tid=k0; delete mine.add; delete mine.held; seen.add(k0); n++; continue}
           if(a==='all'&&t!=='stocks')continue;
@@ -15893,16 +15897,16 @@ async function readStatement0(J){
     // a screen shows a day and a month, and the year is guessed: a date after today is a year too late (checked in
     // tests/page-math.test.js, dateBack)
     const today=ilDay(); let yearFixed=0;
-    const txSeen=new Map(); for(const o of outs)for(const t of (Array.isArray(o&&o.transactions)?o.transactions:[])){
+    const txSeen=new Map(); for(const o of outs){const nth=new Map(); for(const t of (Array.isArray(o&&o.transactions)?o.transactions:[])){
       if(!t||!/^\d{4}-\d\d-\d\d$/.test(String(t.date||''))||!['buy','sell','div','deposit','withdraw','fee','fx'].includes(t.side))continue;
       if(t.date>today){const d=dateBack(t.date,today); if(!d)continue; t.date=d; yearFixed++}
       // a currency conversion: the amount converted, from one currency to the other (what came out of it, when shown)
       const fxr=t.side==='fx', sym=fxr?'':canonSym(t.sym,t.name), q=fxr?null:numOr(t.qty,null), px=numOr(t.px,null), amt=numOr(t.amount,null); if(['buy','sell','div'].includes(t.side)&&!sym)continue;
       const ccy=t.ccy==='ILS'?'ILS':'USD', to=t.toCcy==='ILS'||t.toCcy==='USD'?t.toCcy:(ccy==='ILS'?'USD':'ILS'), toAmt=numOr(t.toAmount,null);
       if(fxr&&(!(amt>0)||to===ccy))continue;
-      const k=[t.date,t.side,sym,q!=null?+q.toFixed(4):'',amt!=null?Math.round(amt):'',fxr?ccy+'>'+to:''].join('|'); if(txSeen.has(k))continue;
+      const k=[t.date,t.side,sym,q!=null?+q.toFixed(4):'',amt!=null?Math.round(amt):'',fxr?ccy+'>'+to:''].join('|')+(()=>{if(t.side!=='deposit'&&t.side!=='withdraw')return ''; const b=t.date+t.side+ccy+amt, c=(nth.get(b)||0)+1; nth.set(b,c); return '|'+ccy+(c>1?'~'+c:'')})(); if(txSeen.has(k))continue;   // 29.12: two equal deposits of one day in one read are two
       txSeen.set(k,{date:t.date,side:t.side,sym,name:fxr?'':String(t.name||'').replace(/[<>]/g,'').slice(0,40),qty:q!=null?Math.abs(q):null,px:px!=null?Math.abs(px):null,amount:amt!=null?Math.abs(amt):null,ccy,fee:numOr(t.fee,null),...(t.side==='div'&&numOr(t.tax,null)!=null?{tax:Math.abs(numOr(t.tax,0))}:{}),
-        ...(fxr?{toCcy:to,toAmount:toAmt!=null&&toAmt>0?Math.round(toAmt*100)/100:null}:{})})}
+        ...(fxr?{toCcy:to,toAmount:toAmt!=null&&toAmt>0?Math.round(toAmt*100)/100:null}:{})})}}
     const txs=[...txSeen.values()].sort((a,b)=>a.date<b.date?-1:1);
     // a table of the account's results month by month (value, return, money in and out)
     const mon=monRows(outs.flatMap(o=>Array.isArray(o&&o.monthly)?o.monthly:[]));
@@ -15916,6 +15920,23 @@ async function readStatement0(J){
   // what one read found goes into the table: a statement replaces its account, screenshots are merged by symbol. dual: the
   // strongest model is still reading, so the texts say so, and deposits wait for it, since they change the cash. Returns
   // what it did, for the check that follows.
+  // money that came in, went out or was converted after the account's holdings were last known goes to its cash, once: a row
+  // already saved or already added in this draft is matched one for one, so two equal deposits of a day are both added
+  function flowCash(ac,flowsIn){
+    DRAFT.flowKeys=DRAFT.flowKeys||[];
+    const fk=t=>ac+'|'+t.date+'|'+Math.round(+t.amount)+'|'+t.side+(t.side==='fx'?'|'+t.ccy+'>'+t.toCcy:''), HA=((HS&&HS.accounts)||[]).find(x=>x.acct===ac), id=k=>k;
+    const saved=txBag([...((HA&&HA.deposits)||[]).map(d=>ac+'|'+d.date+'|'+Math.round(Math.abs(+d.amount))+'|'+(+d.amount<0?'withdraw':'deposit')),...((HA&&HA.fx)||[]).map(x=>ac+'|'+x.date+'|'+Math.round(+x.amount)+'|fx|'+x.ccy+'>'+x.toCcy)],id);
+    const have=txBag(DRAFT.flowKeys,id); for(const [k,n] of saved)if(n>(have.get(k)||0))have.set(k,n);
+    // the account's holdings are known up to its statement's date, or the day they were last read from a screenshot
+    const known=knownDay(ac,DRAFT), byStmt=!!known&&known===((DRAFT.asOf||{})[ac]||null); let addI=0,addU=0,before=0,dup=0,moved=0,noTo=0;
+    DRAFT.cash[ac]=DRAFT.cash[ac]||{ILS:0,USD:0}; const put=(c,v)=>{DRAFT.cash[ac][c]=Math.round((+DRAFT.cash[ac][c]+v)*100)/100};
+    for(const t of flowsIn){const k=fk(t); if(txUse(have,k)){if(t.side!=='fx')dup++;continue}
+      if(!known||t.date<=known){if(t.side!=='fx')before++;continue}
+      if(t.side==='fx'){if(!(t.toAmount>0)){noTo++;continue} put(t.ccy,-t.amount); put(t.toCcy,t.toAmount); moved++}
+      else{const v=(t.side==='withdraw'?-1:1)*t.amount; put(t.ccy,v); if(t.ccy==='USD')addU+=v; else addI+=v}
+      DRAFT.flowKeys.push(k)}
+    return {known,byStmt,addI,addU,before,dup,moved,noTo};
+  }
   function apply(M,{dual=false,lead=''}={}){
     const {left,by,partNote,out,known,ac,txs,accTot,accCcy,rows,mon=[]}=M, readBy=by?(dual?'קריאה מהירה עם ':'נקרא עם ')+by:'';
     const cutNote=M.cut?(dual?' התשובה של הקריאה המהירה נקטעה כי הדוח ארוך, ולכן ייתכן שחסרות בה הפעולות האחרונות. הבדיקה תשלים אותן.':' התשובה נקטעה כי הדוח ארוך, ולכן ייתכן שחסרות הפעולות האחרונות שבו. השווה לדוח לפני השמירה.'):'';
@@ -15927,11 +15948,15 @@ async function readStatement0(J){
       // does a file with no holdings list (only transactions, the holdings worked out from them) for an account that has some.
       const why=older?`הדוח הזה מ-${dFull(d)}, ישן יותר מהדוח שכבר בטבלה לחשבון ${ACCTS[ac]} (מ-${dFull(have0)})`:`בקובץ הזה אין רשימת אחזקות, רק פעולות`;
       if(dual){st.textContent=`${why}. המנוע המעמיק בודק אותו, ורק הפעולות שבו ייכנסו…`; return {kind:'older'}}
-      if(!DRAFT)DRAFT=draftFromP(); const added=mergeTx(ac,txs); if(mon.length)monPut(ac,mon);
-      if(added.length||mon.length)pfDirty(); renderTx(); STAGED=STAGED.filter(f=>!files.includes(f)||left.has(f)); showStaged(); $('upFile').value='';$('upImg').value=''; if(!JOBS.some(j=>j!==J&&j.needPass)){$('passWrap').hidden=true; pwShow('upPass',false)} upStep(3);
+      if(!DRAFT)DRAFT=draftFromP();
+      // 29.12: a list of purchases and deposits together (no holdings) kept the deposit in the history alone, and the
+      // account's cash never got it; a list of deposits alone did add it. Now both do
+      const FC=older?null:flowCash(ac,txs.filter(t=>(t.side==='deposit'||t.side==='withdraw'||t.side==='fx')&&t.amount>0)), inC=!!FC&&!!(FC.addI||FC.addU||FC.moved);
+      const added=mergeTx(ac,txs); if(mon.length)monPut(ac,mon);
+      if(added.length||mon.length||inC)pfDirty(); if(inC)renderMine(true); renderTx(); STAGED=STAGED.filter(f=>!files.includes(f)||left.has(f)); showStaged(); $('upFile').value='';$('upImg').value=''; if(!JOBS.some(j=>j!==J&&j.needPass)){$('passWrap').hidden=true; pwShow('upPass',false)} upStep(3);
       pDone.push(older?`הדוח מ-${dFull(d)}, ישן יותר מזה שבטבלה (${dFull(have0)})`:'בקובץ אין רשימת אחזקות, רק פעולות'); if(added.length)pDone.push(added.length===1?'נוספה פעולה אחת':`נוספו ${added.length} פעולות`);
       upProg(pDone,added.length?'נשאר לך: לבדוק את הפעולות ולשמור':'');
-      st.textContent=lead+`${why}, ולכן האחזקות והמזומן לא הוחלפו.`+(added.length?` ${added.length===1?'נוספה ממנו פעולה אחת':`נוספו ממנו ${added.length} פעולות`} לרשימת הפעולות, והן יישמרו בהיסטוריה כשתלחץ על "שמור את התיק".`:txs.length?' כל הפעולות שבו כבר היו ברשימה.':' לא נמצאו בו פעולות.')+cutNote+partNote;
+      st.textContent=lead+`${why}, ולכן האחזקות${inC?'':' והמזומן'} לא הוחלפו.${inC?` ההפקדות, המשיכות וההמרות שאחרי ${dFull(FC.known)} נכנסו ליתרת המזומן.`:''}`+(added.length?` ${added.length===1?'נוספה ממנו פעולה אחת':`נוספו ממנו ${added.length} פעולות`} לרשימת הפעולות, והן יישמרו בהיסטוריה כשתלחץ על "שמור את התיק".`:txs.length?' כל הפעולות שבו כבר היו ברשימה.':' לא נמצאו בו פעולות.')+cutNote+partNote;
       return {kind:'older',done:true};
     }
     if(rows.length&&pick==='auto'&&!known){st.textContent=lead+(out.broker==='both'?'הקבצים נראים כשייכים לכמה חשבונות שונים. העלה כל חשבון בנפרד.':'לא הצלחתי לזהות לאיזה חשבון הקבצים שייכים. בחר חשבון מעל אזור ההעלאה ולחץ "קרא שוב".')+(dual?' המנוע המעמיק עדיין קורא, ואולי יזהה.':''); if(!dual)try{$('upAcct').focus()}catch(e){} return {kind:'acct'}}
@@ -15945,17 +15970,7 @@ async function readStatement0(J){
       // cash, so the account's value counts it; a conversion moves cash between the currencies only when both amounts show.
       if(pick==='auto'&&!known){st.textContent=lead+`זיהיתי ${what}, אבל לא לאיזה חשבון הם שייכים. בחר חשבון מעל אזור ההעלאה ולחץ "קרא שוב".`;try{$('upAcct').focus()}catch(e){}}
       else{
-        if(!DRAFT)DRAFT=draftFromP(); DRAFT.flowKeys=DRAFT.flowKeys||[];
-        const fk=t=>ac+'|'+t.date+'|'+Math.round(+t.amount)+'|'+t.side+(t.side==='fx'?'|'+t.ccy+'>'+t.toCcy:''), HA=((HS&&HS.accounts)||[]).find(x=>x.acct===ac);
-        const saved=new Set([...((HA&&HA.deposits)||[]).map(d=>ac+'|'+d.date+'|'+Math.round(Math.abs(+d.amount))+'|'+(+d.amount<0?'withdraw':'deposit')),...((HA&&HA.fx)||[]).map(x=>ac+'|'+x.date+'|'+Math.round(+x.amount)+'|fx|'+x.ccy+'>'+x.toCcy)]);
-        // the account's holdings are known up to its statement's date, or the day they were last read from a screenshot
-        const known=knownDay(ac,DRAFT), byStmt=!!known&&known===((DRAFT.asOf||{})[ac]||null); let addI=0,addU=0,before=0,dup=0,moved=0,noTo=0;
-        DRAFT.cash[ac]=DRAFT.cash[ac]||{ILS:0,USD:0}; const put=(c,v)=>{DRAFT.cash[ac][c]=Math.round((+DRAFT.cash[ac][c]+v)*100)/100};
-        for(const t of flowsIn){const k=fk(t); if(saved.has(k)||DRAFT.flowKeys.includes(k)){if(t.side!=='fx')dup++;continue}
-          if(!known||t.date<=known){if(t.side!=='fx')before++;continue}
-          if(t.side==='fx'){if(!(t.toAmount>0)){noTo++;continue} put(t.ccy,-t.amount); put(t.toCcy,t.toAmount); moved++}
-          else{const v=(t.side==='withdraw'?-1:1)*t.amount; put(t.ccy,v); if(t.ccy==='USD')addU+=v; else addI+=v}
-          DRAFT.flowKeys.push(k)}
+        if(!DRAFT)DRAFT=draftFromP(); const {known,byStmt,addI,addU,before,dup,moved,noTo}=flowCash(ac,flowsIn);
         const others=txs.filter(t=>!['deposit','withdraw','fx'].includes(t.side)), addO=mergeTx(ac,others).length; mergeTx(ac,flowsIn); if(mon.length)monPut(ac,mon);
         pfDirty(); renderMine(true); renderTx(); upStep(3); STAGED=STAGED.filter(f=>!files.includes(f)||left.has(f)); showStaged(); $('upFile').value='';$('upImg').value='';
         const sum=flows.reduce((x,t)=>x+(t.side==='withdraw'?-1:1)*t.amount*(t.ccy==='USD'?((Q&&Q.usdIls)||3.3):1),0);
@@ -24229,6 +24244,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-29.6',at:'2026-12-29',k:'fix',t:'הפקדות מקובץ תנועות לא הולכות לאיבוד',d:'הפקדה שנייה בסכום החודשי באותו חודש, ושתי הפקדות זהות באותו יום, נכנסות עכשיו שתיהן לתוכנית ההפקדה. וכשמעלים קובץ או צילום של תנועות שיש בו גם קניות וגם הפקדות, הפקדה חדשה מעלה גם את יתרת המזומן של החשבון.',go:'plan'},
   {v:'2026-12-29.5',at:'2026-12-29',k:'change',t:'הרשימה "התראות על התיק" עברה למסך החדשות',d:'כל ההתראות על התיק (ידיעה על חברה שבידיך, תזוזה חריגה של מניה, מחיר שקבעת, דוח קרוב) מופיעות מעכשיו במסך החדשות, בראש הלשונית "נוגע לתיק", עם אותו סינון: לא נקראו, קריטיות, חשובות ושמורות. במסך ההתראות נשארו הכללים, התראות המחיר, השבועיים הקרובים ומה לעשות. המספר של מה שלא נקרא מופיע על "תפריט" וליד "חדשות", ולא על הפעמון.',go:'news'},
   {v:'2026-12-29.3',at:'2026-12-29',k:'fix',t:'הידיעות נקראות כל שעה: הכי חשובות של אותה שעה',d:'עד היום הקריאה האוטומטית של הכתבות ניצלה את כל המכסה היומית בשעה הראשונה של הבוקר, ולכן במהלך היום הופיעו בעיקר ידיעות ישנות. עכשיו בכל שעה נקראים עד 8 הסיפורים הכי חשובים שהתפרסמו באותה שעה, עד 100 ביום. סיפור שלא נקרא בשעה שלו כבר לא נקרא. בקריאה הראשונה של הבוקר נכללות גם ידיעות הלילה.',go:'news'},
   {v:'2026-12-29.2',at:'2026-12-29',k:'change',t:'ליד כל ידיעה שנקראה מוצג הכיוון שהקריאה שיערה',d:'עד היום היה כתוב "כיוון לא ברור" ליד כמעט כל ידיעה, כי הכיוון הוסתר עד שיוכח. עכשיו מוצג הכיוון של הקריאה, חיובי או שלילי, כהשערה, ולצידו כמה המודל צדק עד היום בידיעות מהסוג הזה. "כיוון לא ברור" נשאר רק כשלקריאה עצמה אין בסיס לכיוון. זו השערה ולא המלצה, והמדידה קדימה ממשיכה כמו שהיא.',go:'news'},
