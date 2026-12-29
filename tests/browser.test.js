@@ -812,16 +812,22 @@ test('חיבור למציאות, the personal alerts: three levels by rules, one
     const A=Object.fromEntries(R.owner.doc.items.map(a=>[a.k,a]));
     assert.equal(A['ev:nvda-q3-report'].lv,'crit'); assert.equal(A['ev:nvda-q3-report'].n,2,'two articles, one alert'); assert.ok(A['ev:msft-eu-probe']&&['imp','crit'].includes(A['ev:msft-eu-probe'].lv));
     assert.ok(!A['ev:aapl-op']||A['ev:aapl-op'].lv==='upd','an opinion (AAPL is held): a portfolio update at most'); assert.ok(!A['ev:acme-widget'],'a deal of companies not held: nothing');
-    const {ctx,pg}=await open(390,{map:'net'}); await tab(pg,'alerts'); await pg.waitForTimeout(300); await pg.waitForFunction(()=>!!document.querySelector('#alInbox .al-row'),null,{timeout:15000});
-    // 11.11 (the owner): every alert in התראות, an inbox by urgency; no icons over צ׳יקו, no stories viewer. The count on
-    // התראות is the unread alerts that need attention
-    const bub=await pg.evaluate(()=>({icons:!document.getElementById('stBub').hidden,bars:!!document.getElementById('stBars'),first:(document.querySelector('#alInbox .al-gh')||{}).textContent||'',
-      rows:[...document.querySelectorAll('#alInbox .al-row')].map(r=>({k:r.dataset.alopen,lv:r.querySelector('.al-lv').textContent,un:r.classList.contains('un'),t:r.querySelector('.al-t').textContent,h:r.getBoundingClientRect().height})),
-      badge:(document.querySelector('#botbar [data-bb="more"] .bbadge')||{}).textContent||'',bell:(document.querySelector('#ovBell .bbadge')||{}).textContent||''}));   // the count is on תפריט and on the home band's bell
-    assert.equal(bub.icons,false,'no icons over צ׳יקו'); assert.equal(bub.bars,false,'no stories bars'); assert.match(bub.first,/^חדש שלא קראת/);
+    const {ctx,pg}=await open(390,{map:'net'}); await tab(pg,'alerts'); await pg.waitForSelector('#alInbox [data-anav="newsal"]',{state:'attached',timeout:15000});
+    // 29.12 (the owner: "ההתראות על התיק שקשורות למודל החדשותי, יהיו במודל החדשותי ולא בהתראות"): an alert made from a news
+    // reading is not in התראות; a button there says how many wait in חדשות and opens it, and the bell counts התראות's own list
+    {const o=await pg.evaluate(()=>({ev:document.querySelectorAll('#alInbox [data-alopen^="ev:"]').length,go:document.querySelector('#alInbox [data-anav="newsal"]').textContent,n:[...document.querySelectorAll('#alInbox .al-row.un')].filter(r=>r.querySelector('.al-lv').textContent!=='לידיעה').length,
+      bell:(document.querySelector('#ovBell .bbadge')||{}).textContent||'',more:(document.querySelector('#botbar [data-bb="more"] .bbadge')||{}).textContent||''}));
+      assert.equal(o.ev,0,'no news alert in התראות'); assert.match(o.go,/שלא קראת, בחדשות/,'how many wait in חדשות: '+o.go); assert.equal(o.bell,o.n?String(o.n):'','the bell counts its own list: '+JSON.stringify(o)); assert.equal(o.more,o.bell,'תפריט counts the same')}
+    await pg.click('#alInbox [data-anav="newsal"]'); await pg.waitForTimeout(300); assert.equal(await pg.evaluate(()=>document.body.dataset.page),'news','the button opens חדשות');
+    await pg.click('[data-ixall]'); await pg.waitForFunction(()=>!!document.querySelector('#plList .al-row'),null,{timeout:15000});
+    // 11.11 (the owner): no icons over צ׳יקו, no stories viewer; the alerts are rows by urgency. The count on חדשות is the unread alerts that need attention
+    const bub=await pg.evaluate(()=>({icons:!document.getElementById('stBub').hidden,bars:!!document.getElementById('stBars'),first:(document.querySelector('#plList .nx-grp')||{}).textContent||'',
+      rows:[...document.querySelectorAll('#plList .al-row')].map(r=>({k:r.dataset.alopen,lv:r.querySelector('.al-lv').textContent,un:r.classList.contains('un'),t:r.querySelector('.al-t').textContent,h:r.getBoundingClientRect().height})),
+      badge:(document.querySelector('#tab_news .bbadge')||{}).textContent||''}));   // the count is on חדשות in the menu
+    assert.equal(bub.icons,false,'no icons over צ׳יקו'); assert.equal(bub.bars,false,'no stories bars'); assert.match(bub.first,/^חדשות ועדכונים/);
     assert.equal(bub.rows[0].lv,'קריטית'); assert.ok(bub.rows[0].un); assert.match(bub.rows[0].t,/אנבידיה/); assert.ok(bub.rows.every(r=>r.h>=44),'rows of 44px at least');
-    assert.equal(bub.badge,String(bub.rows.filter(r=>r.un&&r.lv!=='לידיעה').length),'the count: '+JSON.stringify(bub)); assert.equal(bub.bell,bub.badge,'the bell counts the same');
-    await pg.click('#alInbox .al-row'); await pg.waitForTimeout(300);
+    assert.equal(bub.badge,String(bub.rows.filter(r=>r.un&&r.lv!=='לידיעה').length),'the count: '+JSON.stringify(bub));
+    await pg.click('#plList .al-row'); await pg.waitForTimeout(300);
     let v=await pg.evaluate(()=>{const b=document.getElementById('plShB'); return {open:!document.getElementById('plSheet').hidden,h:b.querySelector('h3').textContent,lv:b.querySelector('.pl-lv').textContent,chain:b.querySelector('.pl-chain')?.textContent.replace(/\s+/g,' '),
       ms:[...b.querySelectorAll('.pl-m')].map(m=>m.textContent.replace(/\s+/g,' ').trim()),why:b.querySelector('.pl-why').textContent.replace(/\s+/g,' '),dir:b.textContent.replace(/\s+/g,' '),acts:[...b.querySelectorAll('.pl-acts > .btn, .pl-acts > a')].map(x=>x.textContent.trim())}});
     assert.ok(v.open); assert.equal(v.h,'אנבידיה היכתה את התחזיות והעלתה את התחזית'); assert.equal(v.lv,'התראה קריטית'); assert.match(v.chain,/האירוע ← NVDA ← ההחזקה שלך/);
@@ -831,9 +837,10 @@ test('חיבור למציאות, the personal alerts: three levels by rules, one
     // 6.11: "נקראה" in the window is done with it: the next alert, or the window closes (it was a toggle: a tap made it unread)
     {const h0=v.h; await pg.click('#plShB [data-pldone]'); await pg.waitForTimeout(300);
       const w=await pg.evaluate(()=>({open:!document.getElementById('plSheet').hidden,h:(document.querySelector('#plShB h3')||{}).textContent||''})); assert.ok(!w.open||w.h!==h0,'closed, or the next alert: '+JSON.stringify(w))}
-    // closing the sheet: the alert stays in the inbox, read (under "נקראו")
+    // closing the sheet: the alert stays in the list, read
     if(await pg.evaluate(()=>!document.getElementById('plSheet').hidden)){await pg.click('#plShX'); await pg.waitForTimeout(300)}
-    {const r=await pg.evaluate(()=>{const row=document.querySelector('#alInbox [data-alopen="ev:nvda-q3-report"]'); return row?{un:row.classList.contains('un'),read:!!row.closest('.al-rd')}:null}); assert.ok(r&&!r.un&&r.read,'read, under "נקראו": '+JSON.stringify(r))}
+    {const r=await pg.evaluate(()=>{const row=document.querySelector('#plList [data-alopen="ev:nvda-q3-report"]'); return row?{un:row.classList.contains('un')}:null}); assert.ok(r&&!r.un,'read, still in the list: '+JSON.stringify(r))}
+    await pg.click('#ixFull [data-ixback]'); await pg.waitForTimeout(200);
     await tab(pg,'news'); await pg.click('[data-rt="al"]'); await pg.waitForTimeout(300);
     // TikChik Impact: the four figures, the alerts short, the round map with the portfolio in the middle, the line of time, צ׳יקו
     const ix=await pg.evaluate(()=>({k:[...document.querySelectorAll('#ixKpis .ix-k')].map(x=>x.innerText.replace(/\s+/g,' ').trim()),a:[...document.querySelectorAll('#ixAlList .ix-a h3')].map(h=>h.textContent),aff:(document.querySelector('#ixAlList .ix-a .ix-af')||{}).textContent||'',
@@ -3139,10 +3146,10 @@ test('3.11 צ׳יקו across the site: what he found (seven parts, once, silence
     assert.ok(ins.n>=1&&ins.n<=3,JSON.stringify(ins));
     // 22.12 (the owner: "גם בצ'אט וגם בלשונית של החדשות, יענו פעמיים"): an unread news alert is not among his findings; חדשות in the menu carries the bell's count
     assert.ok(!ins.k.some(k=>k.startsWith('pl:')),'no news alert in the chat: '+ins.k);
-    {const c=await pg.evaluate(()=>({news:(document.querySelector('#tab_news .bbadge')||{}).textContent||'',bell:(document.querySelector('#tab_alerts .bbadge')||{}).textContent||''})); assert.match(c.news,/^\d+$/,'a count on חדשות'); assert.equal(c.news,c.bell,'the same number as on התראות')}
+    {const c=await pg.evaluate(()=>({news:(document.querySelector('#tab_news .bbadge')||{}).textContent||'',bell:(document.querySelector('#tab_alerts .bbadge')||{}).textContent||''})); assert.match(c.news,/^\d+$/,'a count on חדשות'); assert.ok(+c.news>=(+c.bell||0),'29.12: התראות counts its own list, without the news alerts: '+JSON.stringify(c))}
     // 22.12 (Ori's menu command): the menu says the count in words under the row, in place of the circle; a row without a figure of the person's has an empty line
     {const L=await pg.evaluate(()=>{const g=id=>document.getElementById(id), t=id=>g(id).textContent, shown=e=>!!e&&e.getClientRects().length>0; return {news:t('tst_news'),nd:g('tab_news').getAttribute('aria-description'),al:t('tst_alerts'),ad:g('tab_alerts').getAttribute('aria-description'),circle:shown(document.querySelector('#tab_news .bbadge'))||shown(document.querySelector('#tab_alerts .bbadge')),order:[...document.querySelectorAll('#tabsbar .tabs>h2,#tabsbar .tabs>[id^=tab_]:not([hidden])')].map(e=>e.id).join(' '),help:g('tab_help').getBoundingClientRect().height}});
-      assert.match(L.news,/שלא נקרא/); assert.equal(L.news,L.nd); assert.match(L.al,/שלא נקרא/); assert.equal(L.al,L.ad); assert.equal(L.circle,false,'the line replaces the circle in the menu');
+      assert.match(L.news,/שלא נקרא/); assert.equal(L.news,L.nd); assert.equal(L.al,L.ad||''); assert.equal(L.circle,false,'the line replaces the circle in the menu');
       assert.match(L.order,/navG1 tab_news tab_alerts tab_calendar navG2 tab_plan tab_reports tab_forecast tab_div navG3 tab_chiko tab_settings tab_help$/,L.order); assert.ok(L.help>=44,'לכתוב לנו is a row of the menu')}
     // 6.11: three parts (the reason to turn to you and the guessed effect are gone); the source and how sure in one line
     for(const x of ['למה זה נוגע לך','מה כדאי לבדוק'])assert.ok(ins.dt.includes(x),x+' in '+JSON.stringify(ins.dt)); for(const x of ['למה אני פונה עכשיו','ההשפעה האפשרית'])assert.ok(!ins.dt.includes(x),x);
@@ -3630,11 +3637,12 @@ test('9.11 the logos beside the holdings, no halo, no alert list on the home; th
     const v=await pg.evaluate(()=>{const rows=[...document.querySelectorAll('#rows tr')].filter(r=>r.querySelector('td .sym'));
       return {rows:rows.length,withLogo:rows.filter(r=>r.querySelector('td .lg')).length,halo:document.querySelectorAll('#rows .lg.nx-crit,#rows .lg.nx-imp').length,list:!!document.getElementById('kAlerts')}});
     assert.ok(v.rows>=5); assert.equal(v.withLogo,v.rows); assert.equal(v.halo,0,'no halo'); assert.equal(v.list,false,'no alert list on the home');
-    // 11.11 (the owner): no logos over צ׳יקו on any screen; the alert is a row in התראות, with its company's mark, and opens it
+    // 11.11 (the owner): no logos over צ׳יקו on any screen; the alert is a row with its company's mark, and opens it (29.12: a news alert's row is in חדשות)
     await tab(pg,'mine'); await pg.waitForTimeout(300); assert.equal(await pg.evaluate(()=>document.getElementById('stBub').hidden),true,'no icons over צ׳יקו');
-    await tab(pg,'alerts'); await pg.waitForTimeout(300);
-    assert.ok(await pg.evaluate(()=>!!document.querySelector('#alInbox [data-alopen="ev:test-halo"] .al-lg .lg')),'the row has the company\'s mark');
-    await pg.click('#alInbox [data-alopen="ev:test-halo"]'); await pg.waitForTimeout(400); assert.ok(await pg.evaluate(()=>/בדיקת התראה/.test(document.getElementById('plShB').textContent)),'the row opened its alert');
+    await tab(pg,'alerts'); await pg.waitForTimeout(300); assert.equal(await pg.evaluate(()=>!!document.querySelector('#alInbox [data-alopen="ev:test-halo"]')),false,'not in התראות');
+    await tab(pg,'news'); await pg.click('[data-rt="al"]'); await pg.waitForTimeout(300); await pg.click('[data-ixall]'); await pg.waitForTimeout(300);
+    assert.ok(await pg.evaluate(()=>!!document.querySelector('#plList [data-alopen="ev:test-halo"] .al-lg .lg')),'the row has the company\'s mark');
+    await pg.click('#plList [data-alopen="ev:test-halo"]'); await pg.waitForTimeout(400); assert.ok(await pg.evaluate(()=>/בדיקת התראה/.test(document.getElementById('plShB').textContent)),'the row opened its alert');
     await pg.keyboard.press('Escape'); await pg.waitForTimeout(200);
     await pg.goto(U+'admin#news'); await pg.waitForSelector('#view tbody tr',{timeout:15000});
     assert.match(await pg.textContent('#view'),/ההתראות של המודל החדשותי.*בדיקת התראה/s,'the owner\'s alerts in the news screen');

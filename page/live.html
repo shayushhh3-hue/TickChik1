@@ -6758,7 +6758,8 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
       <div class="al-head tc-band"><svg class="band-art" viewBox="0 0 360 100" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false"><path d="M146 40h8M150 36v8" stroke="var(--mint)" stroke-width="2.5" stroke-linecap="round"/><circle cx="120" cy="30" r="2" fill="var(--mint)"/><path d="M25 62q-5 6-5 14M71 62q5 6 5 14M17 57q-8 9-8 21M79 57q8 9 8 21" fill="none" stroke="var(--mint)" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="53" r="3.5" fill="var(--v1)"/><path d="M32 88c3-3 4-8 4-16 0-10 5-16 12-16s12 6 12 16c0 8 1 13 4 16Z" fill="var(--v1)"/><rect x="28" y="86" width="40" height="5" rx="2.5" fill="var(--v1)"/><circle cx="48" cy="95" r="4" fill="var(--warn-c)"/><path d="M102 72H238" stroke="var(--v2)" stroke-width="2" stroke-dasharray="6 5"/><polyline points="102,92 124,86 146,90 168,80 190,68 212,62 236,54" fill="none" stroke="var(--mint)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="182.7" cy="72" r="9" fill="none" stroke="var(--warn-c)" stroke-width="1.5"/><circle cx="182.7" cy="72" r="5" fill="var(--warn-c)" stroke="var(--surface)" stroke-width="2"/><rect x="250" y="58" width="92" height="38" rx="9" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/><circle cx="326" cy="77" r="9" fill="var(--v1)"/><path d="M326 72v6M326 81.5v.5" stroke="var(--on-accent)" stroke-width="2.5" stroke-linecap="round"/><rect x="262" y="69" width="52" height="5" rx="2.5" fill="var(--v2)"/><rect x="280" y="79" width="34" height="5" rx="2.5" fill="var(--line)"/></svg><h1 id="hAlT"><span class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>התראות</h1><span class="sub">מה קרה בתיק ומה מחכה לך, במקום אחד</span><button type="button" class="ib-set" id="alSetB" aria-label="הגדרות ההתראות" aria-controls="alSetD"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>
       <nav class="pill-nav al-pills" aria-label="סינון הדף"><button type="button" data-alv="all" aria-pressed="true">הכל</button><button type="button" data-alv="need" aria-pressed="false" id="alPillNeed">דורש טיפול</button><button type="button" data-alv="px" aria-pressed="false">מחירים</button><button type="button" data-alv="soon" aria-pressed="false">בקרוב</button></nav>
       <div class="m-ans" id="alAns" role="group" aria-label="דורש טיפול" hidden></div>
-      <!-- 11.11 (the owner): every alert here, as an inbox by urgency (no icons over צ׳יקו, no stories): a row opens the alert -->
+      <!-- 11.11 (the owner): every alert here, as an inbox by urgency (no icons over צ׳יקו, no stories): a row opens the alert.
+           29.12 (the owner): without the alerts made from news readings; those are in חדשות ("נוגע לתיק") -->
       <section class="al-sec al-in" id="alInSec" aria-labelledby="hAlIn"><div class="al-in-h"><h2 id="hAlIn">התראות על התיק</h2><button type="button" class="lnk" id="alReadAll" hidden>סמן הכול כנקרא</button></div>
         <div class="chips al-in-f" role="group" aria-label="סינון ההתראות"><button type="button" class="chip" data-alf="all" aria-pressed="true">הכל</button><button type="button" class="chip" data-alf="unread" aria-pressed="false">לא נקראו<span class="agn" id="alUnN" hidden></span></button><button type="button" class="chip" data-alf="crit" aria-pressed="false">קריטיות</button><button type="button" class="chip" data-alf="imp" aria-pressed="false">חשובות</button><button type="button" class="chip" data-alf="saved" aria-pressed="false">שמורות</button></div>
         <div id="alInbox"></div></section>
@@ -11887,6 +11888,7 @@ function anaGo(t){t=String(t||''); if(t.startsWith('sec:')){goSec(t.slice(4));re
   if(t.startsWith('fold:')){const [,id,stk]=t.split(':'), pn=secPane(document.querySelector(`section[aria-labelledby="${id}"]`)); if(stk){ST.kind=stk; stSave(); try{renderStress(EXPM||mAllNow())}catch(e){}} showTab(pn,true); try{setNav(false)}catch(e){} if(pn==='risk')try{foldSet(id,true)}catch(e){}
     setTimeout(()=>{const s=document.querySelector(`[data-pane="${pn}"] section[aria-labelledby="${id}"]`); if(s)s.scrollIntoView({block:'start'})},60); return}
   if(t==='fit'){showTab('search',true);try{setSV('fit')}catch(e){}return}
+  if(t==='newsal'){showTab('news',true);try{setNav(false)}catch(e){} try{rtGo('al')}catch(e){} return}   // 29.12: חדשות, "נוגע לתיק"
   if(TABS.includes(t)){showTab(t,true);try{setNav(false)}catch(e){}}}
 const anaStrip=h=>String(h==null?'':h).replace(/<[^>]*>/g,'').replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
 const firstSent=t=>{t=anaStrip(t);const i=t.search(/[.!?](\s|$)/);const s=i>0?t.slice(0,i+1):t;if(s.length<=150)return s;const j=s.lastIndexOf(' ',147);return s.slice(0,j>60?j:147)+'…'};
@@ -17548,6 +17550,10 @@ const plSt=()=>{const st=NEWSST=nxState(); st.pl=st.pl||{}; return st.pl};
 // 17.11 (the owner): the pressure gauge's signals without the insiders' one (a reading kept from before still has it)
 const prSig=x=>((x&&x.signals)||[]).filter(s=>s&&s.id!=='insiders'&&s.k!=='insiders'&&!/בעלי עניין|בעל עניין/.test(String(s.t||'')));
 function plItems(){const pr=plPrefs(); if(!PULSE||!pr.on)return []; return (PULSE.items||[]).filter(a=>a&&pr.lv[a.lv]&&a.kind!=='thesis'&&a.kind!=='insider'&&!(a.mk&&a.mk.t==='ins'))}   // 17.11: no thesis alerts
+// 29.12 (the owner: "ההתראות על התיק שקשורות למודל החדשותי, יהיו במודל החדשותי ולא בהתראות"): an alert made from a news
+// reading is shown in חדשות alone; התראות keeps the portfolio's own facts (a day's move, a price set, the dollar, a report,
+// the exchange's lists, a saved reminder)
+const plNews=a=>a.kind!=='mkt'&&a.kind!=='cal', plOwn=()=>plDedup(plItems()).filter(a=>!plNews(a));
 const plUnread=a=>{const s=plSt()[a.k]; return !s||!(s.r>=a.ver)};
 // 5.11: only what is fresh floats over צ׳יקו (the last two days); an important item from last week that was never opened
 // waits in "מה נוגע לתיק" instead of growing a "+57" over the page
@@ -17685,27 +17691,29 @@ function alRow(a){const un=plUnread(a), h=(a.holds||[]).find(z=>z.link==='direct
   const mark=sym?`<span class="al-lg">${logoHtml(sym,'s')}</span>`:`<span class="al-lg al-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${a.mk&&a.mk.t==='ipo'?'M12 8v8M8 12h8M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0z':a.kind==='cal'?'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4':'M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4'}"/></svg></span>`;
   return `<button type="button" class="al-row lv-${a.lv}${un?' un':''}" data-alopen="${esc(a.k)}" aria-label="${esc(PL_LVS[a.lv])}${un?', לא נקראה':''}: ${esc(a.title)}${who?'. '+who.replace(/<[^>]+>/g,''):''}">${mark}<span class="al-tx"><b class="al-t">${esc(a.title)}</b><span class="al-m"><span class="al-lv">${a.mk&&a.mk.t==='ipo'?'עדכון שוק':PL_LV[a.lv]}</span>${who?` · ${who}`:''}</span></span><span class="al-tm">${agoH(a.up||a.at)}</span>${un?'<i class="al-dot" aria-hidden="true"></i>':''}</button>`}
 // the count on התראות (the bottom bar's תפריט and the menu, and the bell in the home's band): the unread alerts that need attention, the same as the inbox's first group
-function alBadge(){const L=plDedup(plItems()).filter(a=>plUnread(a)&&(a.lv==='crit'||a.lv==='imp')), n=L.length, crit=L.some(a=>a.lv==='crit');
+function alBadge(){const L=plOwn().filter(a=>plUnread(a)&&(a.lv==='crit'||a.lv==='imp')), n=L.length, crit=L.some(a=>a.lv==='crit');
   for(const b of document.querySelectorAll('#botbar [data-bb="alerts"],#botbar [data-bb="more"],#tab_alerts,#ovBell')){let g=b.querySelector('.bbadge'); if(!n){if(g)g.remove(); b.removeAttribute('aria-description'); continue}
     if(!g){g=document.createElement('span'); g.className='bbadge'; g.setAttribute('aria-hidden','true'); b.appendChild(g)}
     g.textContent=n>99?'99+':String(n); g.classList.toggle('crit',crit); b.setAttribute('aria-description',n===1?'התראה אחת שלא נקראה':n+' התראות שלא נקראו')} navStat()}
 function renderAlertInbox(){
-  const box=$('alInbox'); alBadge(); if(!box)return; const pr=plPrefs(), L0=plDedup(plItems()).sort(plSort), un0=L0.filter(plUnread), ra=$('alReadAll');
+  const box=$('alInbox'); alBadge(); if(!box)return; const pr=plPrefs(), L0=plOwn().sort(plSort), un0=L0.filter(plUnread), ra=$('alReadAll');
   for(const b of document.querySelectorAll('[data-alf]'))b.setAttribute('aria-pressed',String(b.dataset.alf===ALF));
   {const n=$('alUnN'), na=un0.filter(a=>a.lv!=='upd').length; if(n){n.hidden=!na; n.textContent=String(na)}} if(ra)ra.hidden=!un0.length;
   let msg=''; try{box.closest('section').classList.toggle('al-none',!L0.length)}catch(e){}
   if(!pr.on)msg='ההתראות האישיות כבויות. <button type="button" class="btn sm" data-anav="set:nwSetSec">להפעלה בהגדרות</button>';
-  else if(!hasPf()&&!L0.length)msg='התראות נבנות מהתיק שלך: כשתוסיף אחזקות, כל אירוע בחדשות יחובר למניות שבידיך, ותקבל התראה רק כשיש קשר מבוסס. <button type="button" class="btn sm pri" data-tab="mine">להוספת תיק</button>';
-  else if(!PULSE)msg=LOCAL?'התראות אישיות נבנות בשרת האתר; בעותק הזה אין שרת.':'עוד אין ידיעות על המניות שלך.';
-  else if(!L0.length)msg='אין כרגע התראות. התראה מופיעה רק כשיש קשר מבוסס בין אירוע לבין התיק שלך.';
+  else if(!hasPf()&&!L0.length)msg='התראות נבנות מהתיק שלך: תזוזה חריגה של מניה, מחיר שקבעת, שער הדולר ודוח קרוב. <button type="button" class="btn sm pri" data-tab="mine">להוספת תיק</button>';
+  else if(!PULSE)msg=LOCAL?'התראות אישיות נבנות בשרת האתר; בעותק הזה אין שרת.':'עוד אין התראות על התיק.';
+  else if(!L0.length)msg='אין כרגע התראות על התיק.';
+  // the way to the news alerts, with how many important ones wait there
+  const nN=pr.on&&PULSE?plDedup(plItems()).filter(a=>plNews(a)&&plUnread(a)&&(a.lv==='crit'||a.lv==='imp')).length:0, nwGo=pr.on&&PULSE?`<button type="button" class="btn sm al-more" data-anav="newsal">${nN?(nN===1?'ידיעה חשובה אחת שלא קראת':nN+' ידיעות חשובות שלא קראת')+', בחדשות':'ידיעות שנוגעות לתיק: בחדשות'} ‹</button>`:'';
   let L=L0; if(ALF==='crit'||ALF==='imp')L=L.filter(a=>a.lv===ALF); else if(ALF==='unread')L=L.filter(plUnread); else if(ALF==='saved')L=L.filter(a=>(plSt()[a.k]||{}).s);
   const att=L.filter(a=>plUnread(a)&&a.lv!=='upd'), upd=L.filter(a=>plUnread(a)&&a.lv==='upd'), rd=L.filter(a=>!plUnread(a));
   const grp=(t,A)=>A.length?`<div class="al-g"><h3 class="al-gh">${t} <span class="agn">${A.length}</span></h3><div class="al-list">${A.map(alRow).join('')}</div></div>`:'';
   // 30.11: five that ask for attention, the rest of them on request; the updates folded
   const AMAX=5, attH=att.length?`<div class="al-g"><h3 class="al-gh">חדש שלא קראת <span class="agn">${att.length}</span></h3><div class="al-list">${(ALMORE?att:att.slice(0,AMAX)).map(alRow).join('')}</div>${att.length>AMAX?`<button type="button" class="btn sm al-more" data-almore="1" aria-expanded="${ALMORE}">${ALMORE?'להציג פחות':`עוד ${att.length-AMAX} שלא קראת`}</button>`:''}</div>`:'';
   const updH=upd.length?`<details class="al-g al-rd al-up"${ALUP||(ALF==='unread'&&!att.length)||(()=>{try{return localStorage.getItem('tr_pt_all')==='1'}catch(e){return false}})()?' open':''}><summary class="al-gh">עדכונים על אירועים שכבר ראית <span class="agn">${upd.length}</span></summary><div class="al-list">${upd.map(alRow).join('')}</div></details>`:'';
-  const h=msg?`<p class="al-empty">${msg}</p>`:(L.length?'':'<p class="al-empty">אין התראות בסינון הזה.</p>')+attH+updH
-    +(rd.length?`<details class="al-g al-rd"${ALRD||ALF==='saved'||(!att.length&&!upd.length)?' open':''}><summary class="al-gh">נקראו <span class="agn">${rd.length}</span></summary><div class="al-list">${rd.map(alRow).join('')}</div></details>`:'');
+  const h=(msg?`<p class="al-empty">${msg}</p>`:(L.length?'':'<p class="al-empty">אין התראות בסינון הזה.</p>')+attH+updH
+    +(rd.length?`<details class="al-g al-rd"${ALRD||ALF==='saved'||(!att.length&&!upd.length)?' open':''}><summary class="al-gh">נקראו <span class="agn">${rd.length}</span></summary><div class="al-list">${rd.map(alRow).join('')}</div></details>`:''))+nwGo;
   if(box._h!==h){box._h=h; setH(box,h)}   // drawn again only when something changed (a focused row keeps its focus)
 }
 document.addEventListener('toggle',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('al-rd'))ALRD=e.target.open},true);
@@ -17716,7 +17724,7 @@ document.addEventListener('click',ev=>{const t=ev.target; if(!t||!t.closest)retu
 document.addEventListener('click',ev=>{const t=ev.target; if(!t.closest)return;
   const f=t.closest('[data-alf]'); if(f){ALF=f.dataset.alf; renderAlertInbox(); return}
   const r=t.closest('[data-alopen]'); if(r){plOpen(r.dataset.alopen,[...(r.closest('#plList')||$('alInbox')||document).querySelectorAll('[data-alopen]')].map(x=>x.dataset.alopen)); return}
-  if(t.closest('#alReadAll')){for(const a of plItems())if(plUnread(a))plSet(a.k,'r',a.ver||1); try{plRender(mAllNow())}catch(e){} return}});
+  if(t.closest('#alReadAll')){for(const a of plItems())if(!plNews(a)&&plUnread(a))plSet(a.k,'r',a.ver||1); try{plRender(mAllNow())}catch(e){} return}});
 function stPlace(){}   // 11.11: no icons over צ׳יקו to place
 // a critical alert: a banner at the top, once per version, not in the quiet hours (unless allowed)
 function plBanner(){const el=$('plBan'); if(!el)return; const pr=plPrefs(), a=plItems().filter(x=>x.lv==='crit'&&x.rules&&plFloat(x)&&!(plSt()[x.k]||{}).b).sort(plSort)[0];
@@ -17739,7 +17747,7 @@ document.addEventListener('click',ev=>{const t=ev.target; if(!t.closest)return;
   const ic=t.closest('#stBub [data-plk]'); if(ic){const L=plItems().filter(plFloat).sort(plSort).map(a=>a.k); plOpen(ic.dataset.plk,L); return}
   if(t.closest('#stBub [data-plall]')){showTab('news',true); PLF='unread'; IXFULL=true; rtGo('al'); return}
   if(t.closest('#plShX')){plClose();return} if(t.closest('#plShNext')){PLV.i=Math.min(PLV.L.length-1,PLV.i+1); plShow(); return}
-  if(t.closest('#plShAll')){plClose(); showTab('alerts',true); return}   // 11.11: all the alerts are in התראות
+  if(t.closest('#plShAll')){const a=plByK(PLV.L[PLV.i]); plClose(); if(a&&plNews(a)){showTab('news',true); PLF='all'; IXFULL=true; rtGo('al')} else showTab('alerts',true); return}   // 29.12: a news alert's list is in חדשות
   if(t.id==='plSheet'){plClose();return}
   if(t.closest('#plSheet [data-gosec], #plSheet [data-imopen], #plSheet [data-chiko]')){const sh=$('plSheet'); sh.hidden=true; document.body.classList.remove('st-open')}
   if(t.closest('#plBanGo')){const k=$('plBan').dataset.plk; plSet(k,'b',1); plOpen(k); return} if(t.closest('#plBanX')){const k=$('plBan').dataset.plk, a=plByK(k); plSet(k,'b',1); if(a)plSet(k,'d',a.ver||1); plBanner(); try{plRender()}catch(e){} return}
@@ -24226,6 +24234,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-29.4',at:'2026-12-29',k:'change',t:'התראות על ידיעות עברו למסך החדשות',d:'התראה שנבנתה מידיעה (למשל כתבה על חברה שבתיק) מופיעה מעכשיו רק במסך החדשות, בלשונית "נוגע לתיק". במסך ההתראות נשאר מה שקרה בתיק עצמו: תזוזה חריגה של מניה, מחיר שקבעת, שער הדולר ודוח קרוב. המספר על הפעמון סופר רק את אלה, ובתחתית הרשימה יש כפתור לידיעות שמחכות בחדשות.',go:'news'},
   {v:'2026-12-29.3',at:'2026-12-29',k:'fix',t:'הידיעות נקראות כל שעה: הכי חשובות של אותה שעה',d:'עד היום הקריאה האוטומטית של הכתבות ניצלה את כל המכסה היומית בשעה הראשונה של הבוקר, ולכן במהלך היום הופיעו בעיקר ידיעות ישנות. עכשיו בכל שעה נקראים עד 8 הסיפורים הכי חשובים שהתפרסמו באותה שעה, עד 100 ביום. סיפור שלא נקרא בשעה שלו כבר לא נקרא. בקריאה הראשונה של הבוקר נכללות גם ידיעות הלילה.',go:'news'},
   {v:'2026-12-29.2',at:'2026-12-29',k:'change',t:'ליד כל ידיעה שנקראה מוצג הכיוון שהקריאה שיערה',d:'עד היום היה כתוב "כיוון לא ברור" ליד כמעט כל ידיעה, כי הכיוון הוסתר עד שיוכח. עכשיו מוצג הכיוון של הקריאה, חיובי או שלילי, כהשערה, ולצידו כמה המודל צדק עד היום בידיעות מהסוג הזה. "כיוון לא ברור" נשאר רק כשלקריאה עצמה אין בסיס לכיוון. זו השערה ולא המלצה, והמדידה קדימה ממשיכה כמו שהיא.',go:'news'},
   {v:'2026-12-29.1',at:'2026-12-29',k:'fix',t:'תוכנית ההפקדה: הפקדה בדולרים מוצגת בשקלים כשבוחרים ₪',d:'הפקדה חודשית שסומנה בדולרים נשארה בכרטיס החודש בדולרים גם כשהמתג ₪ / $ שבראש הכרטיס עמד על שקלים. עכשיו היא הולכת לפי המתג: על ₪ הסכום בשקלים (לפי שער יום ההפקדה) והדולרים בקטן לידו, ועל $ להפך. מה שנרשם לא השתנה.',go:'plan'},
