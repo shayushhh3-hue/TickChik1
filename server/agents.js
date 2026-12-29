@@ -307,8 +307,8 @@ function dayChecks(store,{now}){const out=[], at=now.toISOString(), age=t=>t?(no
 
 // ================= agent 2: the news and the model =================
 // The gathering, the removal of doubles and the readings are the site's own jobs (news, newsx, world); this agent checks what
-// they left and follows the model's record. It never changes what the site shows: a direction is shown only at a high,
-// calibrated confidence, otherwise "כיוון לא ברור" (the page's own rule).
+// they left and follows the model's record. It never changes what the site shows: since 29.12 the page names the
+// side of every reading as a hypothesis with its record beside it (the owner's decision).
 const SET_HE={hist:'דיווחי חברות',news:'ידיעות',rep:'דוחות כספיים'};
 async function newsRun(store,{now}){
   const S=st(store), th=thOf(S), found=[], age=iso=>iso?(now-new Date(iso))/H:Infinity;

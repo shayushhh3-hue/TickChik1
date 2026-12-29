@@ -1270,26 +1270,21 @@ test('20.12 (the court, T-36): a shekel fund that follows a US index moves with 
   assert.equal(C.GROUPS.unk,'לא מסווג'); assert.equal(C.GROUPS.energy,'אנרגיה');
 });
 
-test('20.12 no news direction while the record of the shown ones is under 55 of 100 on 200 calls; the raw side is kept, a measured move is not touched',()=>{
+test('29.12 the owner: a direction on every reading. Nothing is muted whatever the record is, with the forward log or without',()=>{
   const mk=()=>[{kind:'report',dir:'pos',aff:[{dir:'neg'},{dir:'mixed'}],secx:[{dir:'pos'}]},{kind:'mkt',dir:'neg',holds:[{dir:'neg'}]},{dir:'neg',holds:[{dir:'neg'}]}];
-  const run=spoke=>{const W=load(['NS_MIN','NS_LIVE','nsShut','nsMute'],{NSC:spoke?{spoke}:null}), L=mk(); W.nsMute(L); return {v:W.nsShut(),L}};
-  const a=run({n:1167,hit:52,nRel:1167,hitRel:48}); assert.equal(a.v,48,'the fair figure, against the market');
-  assert.deepEqual([a.L[0].dir,a.L[0].dir0,a.L[0].aff[0].dir,a.L[0].aff[1].dir,a.L[0].secx[0].dir],['unclear','pos','unclear','mixed','unclear']);
-  assert.equal(a.L[1].holds[0].dir,'neg','a measured price move'); assert.equal(a.L[2].holds[0].dir,'unclear');
-  for(const s of [null,{n:199,hit:40},{n:400,hit:55}])assert.deepEqual(run(s).L,mk(),'unknown, too few, or good enough: as before');
+  const run=NSC=>{const W=load(['NS_MIN','NS_LIVE','nsShut','nsMute'],{NSC}), L=mk(); W.nsMute(L); return {v:W.nsShut(),L}};
+  for(const NSC of [null,{spoke:{n:1167,hit:52,nRel:1167,hitRel:48}},{fwd:{from:'2026-12-23',n:0},spoke:{n:400,hit:52}}]){const a=run(NSC); assert.equal(a.v,null,'the gate is open'); assert.deepEqual(a.L,mk(),'every side as the reading gave it')}
+  // a weak kind no longer hides the side: the tag names it as a hypothesis, with the kind's record or all the readings'
+  const W=load(['NS_THIN','NS_MIN','NX_TYPE','NX_DIR','nsRec','nsWeakOf','nsSizeT','nsTagH','nsDir'],{NSC:{by:{type:{earnings:{n:40,hit:48}}},h:{5:{n:400,hit:54}}},esc:x=>String(x)});
+  const t=W.nsTagH('earnings','neg',{}); assert.match(t,/d-neg/); assert.match(t,/השערה\. בידיעות מסוג ".+" המודל צודק רק 48 מכל 100/); assert.doesNotMatch(t,/כיוון לא ברור/);
+  assert.match(W.nsTagH('ma','pos',{}),/השערה\. בכל הידיעות המודל צודק 54 מכל 100/); assert.doesNotMatch(W.nsTagH('ma','mixed',{}),/השערה/); assert.equal(W.nsDir('earnings','pos',{cert:'est'}),'pos');
 });
 
-test('23.12 phase 3: once the server keeps the forward log, no direction is shown whatever the readings\' record is, and no screen names a figure for the target',()=>{
-  const W=NSC=>load(['NS_MIN','NS_LIVE','nsShut','nsWhy'],{NSC}), fwd={from:'2026-12-23',n:0};
-  const a=W({fwd,spoke:{n:400,hit:60,nRel:400,hitRel:58}}); assert.equal(a.nsShut(),58,'55 of 100 opens nothing any more'); assert.match(a.nsWhy(),/ב-58 מכל 100 ידיעות\. כיוון יוצג רק אחרי שהמדד הראשי ייבדק/);
-  assert.match(W({fwd,spoke:{n:400,hit:52}}).nsWhy(),/ב-52 מכל 100 ידיעות, לא יותר מניחוש/);
-  const b=W({fwd}); assert.equal(b.nsShut(),'','shut with no figure'); assert.equal(b.nsWhy(),'');
-  assert.equal(W({fwd:{...fwd,ok:true,n:200},spoke:{n:400,hit:90}}).nsShut(),90,'the gate does not open from the page');
+test('23.12 phase 3: the forward log\'s board; while five days has no figure, one day is named the measure',()=>{
   // the owner, 23.12: "לקבל יום אחד בינתיים". While five days has no figure, one day is named the measure and carries the target's line
   const B=load(['nsFwd'],{esc:x=>String(x),dmy:x=>x}).nsFwd, one={from:'2026-12-23',h:1,need:200,min:30,n:40,hit:60,lo:48,hi:71,cover:35,events:114,wait:2,fit:true}, five={from:'2026-12-23',h:5,need:200,min:30,n:0,events:0,wait:0};
   const t1=B({fwd:{...five,fit:false,d1:one}}); assert.match(t1,/יום מסחר אחד \(המדד בינתיים\): צדק בכיוון שאמר/); assert.match(t1,/היעד ייבדק ב-200 קריאות/); assert.match(t1,/5 ימי מסחר \(המדד הראשי\):<\/b> למודל עוד אין מספיק ידיעות/);
   const t2=B({fwd:{...five,fit:true,n:30,hit:57,lo:40,hi:72,cover:30,events:100,d1:one}}); assert.equal(t2.includes('בינתיים'),false,'five days has its own figure: it is the measure again'); assert.equal(t2.split('היעד ייבדק').length,2,'and the target is looked at on it alone');
-  assert.equal(W({spoke:{n:400,hit:60}}).nsShut(),null,'a server that keeps no log: as before');
 });
 
 test('22.12 with no direction the tag says "כיוון לא ברור", and beside it how far such events moved a share; a thin or unknown pattern says no size',()=>{

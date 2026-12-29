@@ -19684,7 +19684,7 @@ function renderNs(){for(const e of document.querySelectorAll('.nsd'))e.hidden=ns
   const h5=D.h[5]||{}, n5=h5.n||0, min=20, dd=s=>s?dmy(s):'', T=k=>NX_TYPE[k]||k, fair=s=>s?(s.nRel?s.hitRel:s.hit):null, N=v=>Number(v).toLocaleString('en-US');
   if(n5<min){setH(el,`<div class="ns-hero"><p class="ns-say">עוד אין מספיק בדיקות כדי לדעת כמה המודל צודק.</p><p class="ns-s">נבדקו ${n5} ידיעות. התשובה תופיע כאן אחרי ${min}.</p></div>${co}${nsAllO()}${nsKnow(D)}${nsPats(D)}</details>`); return}
   // 16.12: the main figure is where the page SHOWS a direction, scored walking forward (newsScore spoke); all calls until 20 such
-  const sp=D.spoke&&D.spoke.n>=min?D.spoke:null, v=fair(sp||h5), say=nsSay(v);
+  const sp=null, v=fair(h5), say=nsSay(v);
   const vs=h5.nRel?'בהשוואה לשוק כולו באותם ימים':'';
   const own=OWNER&&NSO&&Array.isArray(NSO.recent)&&NSO.recent.length?`<h3 class="ns-h">בדיקות אחרונות</h3><ul class="ns-rec">${NSO.recent.slice(0,6).map(c=>`<li class="${c.hit?'ok':'no'}"><span class="ns-i" aria-hidden="true">${c.hit?'✓':'✗'}</span><span class="ns-r"><b><bdi>${esc(lab(c.sym))}</bdi></b> · המודל אמר ${c.dir==='pos'?'חיובי':'שלילי'} · ${esc(dd(c.day))}<small>${esc(c.he||'')}</small></span><span class="ns-o">${c.hit?'צדק':'טעה'}<span class="n ${c.r5>=0?'up':'down'}" dir="ltr">${c.r5>=0?'+':''}${(+c.r5).toFixed(1)}%</span></span></li>`).join('')}</ul>`:'';
   const t=(hh,l)=>{const s=D.h[hh]||{}; return s.n?`<li><span>${l}</span><span><b class="n">${fair(s)}</b> מכל 100</span><span class="ns-tn">${N(s.n)} ידיעות</span></li>`:''};
@@ -19696,7 +19696,7 @@ function renderNs(){for(const e of document.querySelectorAll('.nsd'))e.hidden=ns
     </div>
     ${co}
     ${nsAllO()}
-    ${nsShut()!=null?`<p class="ns-so"><b>מה זה עושה באתר:</b> כרגע ליד כל ידיעה כתוב "כיוון לא ברור", ולצידו כמה מניות זזו באירועים דומים בעבר. ${NXD&&NXD.ai===false?`המדידה עצרה${D.last?' ב-'+dd(D.last):''}, כי הקריאה האוטומטית של הכתבות כבויה.`:`המדידה ממשיכה ברקע, ${D.fwd?'וכיוון ייכתב רק אחרי שהיעד של המדד הראשי ייבדק ויושג.':`וכיוון ייכתב רק כשהמודל יצדק בו ב-${NS_EDGE} מכל 100 לפחות.`}`}</p>`:`<p class="ns-so"><b>מה זה עושה באתר:</b> ליד כל ידיעה כתוב כמה המודל צודק בסוג הזה. בסוג שבו הוא צודק פחות מ-55 מכל 100, ובידיעות מסוג שבו הוא חלש (למשל פרשנות במקום עובדה), כתוב "כיוון לא ברור", ולצידו כמה מניות זזו באירועים דומים בעבר. והמודל עצמו מקבל את הציונים שלו לפני שהוא קורא, כדי לדייק.</p>`}
+    ${nsShut()!=null?`<p class="ns-so"><b>מה זה עושה באתר:</b> כרגע ליד כל ידיעה כתוב "כיוון לא ברור", ולצידו כמה מניות זזו באירועים דומים בעבר. ${NXD&&NXD.ai===false?`המדידה עצרה${D.last?' ב-'+dd(D.last):''}, כי הקריאה האוטומטית של הכתבות כבויה.`:`המדידה ממשיכה ברקע, ${D.fwd?'וכיוון ייכתב רק אחרי שהיעד של המדד הראשי ייבדק ויושג.':`וכיוון ייכתב רק כשהמודל יצדק בו ב-${NS_EDGE} מכל 100 לפחות.`}`}</p>`:`<p class="ns-so"><b>מה זה עושה באתר:</b> ליד כל ידיעה שנקראה כתוב הכיוון שהקריאה שיערה, ולצידו כמה המודל צודק בידיעות מהסוג הזה. זו השערה, לא מדידה ולא המלצה. המדידה קדימה ממשיכה ברקע.</p>`}
     <p class="ns-so"><b>ניחוש</b> הוא 50 מכל 100: כמו לבחור עלייה או ירידה באקראי. מודל שימושי צריך להיות מעל הקו.</p>
     ${nsKnow(D)}
     ${own}
@@ -19714,7 +19714,8 @@ function nsRec(type){const s=NSC&&NSC.by&&NSC.by.type&&NSC.by.type[type]; if(!s|
 // 29.11: the weak groups of the other measures (how sure, how important): a direction there is hidden too
 const NS_W_HE={cert:{interp:'פרשנות',est:'הערכה',fact:'עובדה'},level:{info:'מידע כללי',watch:'למעקב',imp:'חשוב',crit:'קריטי'}};
 function nsWeakOf(x){const W=NSC&&NSC.weak; if(!W||!x)return null; for(const k of ['cert','level']){const v=W[k]&&x[k]!=null?W[k][x[k]]:null; if(v!=null)return {k,g:x[k],v}} return null}
-function nsDir(type,dir,x){if(dir!=='pos'&&dir!=='neg')return dir; const r=nsRec(type); return (r&&r.weak)||nsWeakOf(x)?'unclear':dir}
+// 29.12 (the owner: "להציג כיוון על כל השערה"): the reading's side is shown on every reading, as a hypothesis with its record beside it; a weak kind no longer hides it
+function nsDir(type,dir,x){return dir}
 // 20.12 (stage 1 of the owner's plan, "speak only where it knows"): where a direction was shown it was right in 48 of 100
 // calls (1,167, scored walking forward). Under NS_EDGE on NS_LIVE calls no news direction is shown anywhere: the readings,
 // the alerts and the world map's current events are muted as they arrive, so every screen and what Chiko is given agree. The server keeps scoring the raw
@@ -19724,7 +19725,8 @@ const NS_LIVE=200;
 // direction is shown whatever the readings' own record is: 55 of 100 opens nothing any more.
 // shortcut: the gate does not open here even when the target is reached. The side to show then is the forward log's own
 // call, not the reading's; wire it with the news card (phase 5)
-function nsShut(){const s=NSC&&NSC.spoke, v=s?(s.nRel?s.hitRel:s.hit):null; if(NSC&&NSC.fwd)return v!=null?v:''; if(!s||!(s.n>=NS_LIVE))return null; return v!=null&&v<NS_EDGE?v:null}
+// 29.12 (the owner: "להציג כיוון על כל השערה"): the gate is open, nothing is muted any more. The forward log keeps measuring as it did (server/fwd.js, untouched)
+function nsShut(){return null}
 const nsWhy=()=>{const v=nsShut(); return v==null||v===''?'':v>=NS_EDGE?`המודל צדק בכיוון עד היום ב-${v} מכל 100 ידיעות. כיוון יוצג רק אחרי שהמדד הראשי ייבדק.`:`המודל צדק בכיוון עד היום ב-${v} מכל 100 ידיעות, לא יותר מניחוש.`};
 // 20.12 (round 2, U-11): a factor's arrow is a direction too; and the direction the rules' headlines ended with ("…, נראה חיובי")
 // goes from the kept readings always: no measurement ever stood behind it
@@ -19737,9 +19739,11 @@ const nsMuteAll=()=>nsMute(NXD&&NXD.by)+nsMute(PULSE&&PULSE.items)+nsMute(WIMP.m
 // them what IS known: how far such events moved the company's share on their first day, either way (the pattern's own past cases)
 function nsSizeT(x){const s=x&&x.pat&&NSC&&NSC.pats&&NSC.pats[x.pat]; return s&&s.n>=NS_THIN&&s.z0?`באירועים כאלה ${s.wide?'המדד זז':'המניה של החברה שבחדשות זזה'} ביום הראשון פי ${s.z0} מיום רגיל, למעלה או למטה (${Number(s.n).toLocaleString('en-US')} מקרים בעבר)`:''}
 function nsTagH(type,dir,x){const U='<span class="nx-tag">כיוון לא ברור</span>', z=nsSizeT(x), Z=z?`<span class="nx-rec">${z}</span>`:''; if(x&&x.dir0&&dir==='unclear')return U+Z; const r=(dir==='pos'||dir==='neg')?nsRec(type):null, T=esc(NX_TYPE[type]||type), w=(dir==='pos'||dir==='neg')&&!(r&&r.weak)?nsWeakOf(x):null;
-  if(w)return `${U}<span class="nx-rec">בידיעות מסוג "${esc((NS_W_HE[w.k]||{})[w.g]||w.g)}" המודל צודק רק ${w.v} מכל 100</span>${Z}`;
-  if(r&&r.weak)return `${U}<span class="nx-rec">בידיעות מסוג "${T}" המודל צודק רק ${r.v} מכל 100</span>${Z}`;
-  return `<span class="nx-tag d-${dir}">${NX_DIR[dir]}</span>${r?`<span class="nx-rec">בסוג הזה המודל צודק ${r.v} מכל 100</span>`:''}`}
+  // 29.12 (the owner: "להציג כיוון על כל השערה"): the side is always named; beside it the record of its kind, or of all the readings when the kind has too few
+  const D=`<span class="nx-tag d-${dir}">${NX_DIR[dir]}</span>`; if(dir!=='pos'&&dir!=='neg')return D; const h=NSC&&NSC.h&&NSC.h[5], all=h&&h.n>=NS_MIN?(h.nRel?h.hitRel:h.hit):null;
+  if(w)return `${D}<span class="nx-rec">השערה. בידיעות מסוג "${esc((NS_W_HE[w.k]||{})[w.g]||w.g)}" המודל צודק רק ${w.v} מכל 100</span>${Z}`;
+  if(r)return `${D}<span class="nx-rec">השערה. בידיעות מסוג "${T}" המודל צודק ${r.weak?'רק ':''}${r.v} מכל 100</span>${Z}`;
+  return `${D}<span class="nx-rec">השערה${all!=null?`. בכל הידיעות המודל צודק ${all} מכל 100`:', עוד לא נמדדה'}</span>${Z}`}
 let NXD=null, XD=null, NEWSST=null, NXV='all', NXLV=new Set(['crit','imp']), NXT='', NXUN=false, NXPREV=null, NXT_SAVE=null, NXDIRTY=false;
 const NX_LV={crit:'קריטי',imp:'חשוב',watch:'למעקב',info:'מידע'};
 // 29.10: the screen shows the critical and the important by default; the rest is kept (and read) but behind the filter, which this browser remembers
@@ -24222,6 +24226,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-29.2',at:'2026-12-29',k:'change',t:'ליד כל ידיעה שנקראה מוצג הכיוון שהקריאה שיערה',d:'עד היום היה כתוב "כיוון לא ברור" ליד כמעט כל ידיעה, כי הכיוון הוסתר עד שיוכח. עכשיו מוצג הכיוון של הקריאה, חיובי או שלילי, כהשערה, ולצידו כמה המודל צדק עד היום בידיעות מהסוג הזה. "כיוון לא ברור" נשאר רק כשלקריאה עצמה אין בסיס לכיוון. זו השערה ולא המלצה, והמדידה קדימה ממשיכה כמו שהיא.',go:'news'},
   {v:'2026-12-29.1',at:'2026-12-29',k:'fix',t:'תוכנית ההפקדה: הפקדה בדולרים מוצגת בשקלים כשבוחרים ₪',d:'הפקדה חודשית שסומנה בדולרים נשארה בכרטיס החודש בדולרים גם כשהמתג ₪ / $ שבראש הכרטיס עמד על שקלים. עכשיו היא הולכת לפי המתג: על ₪ הסכום בשקלים (לפי שער יום ההפקדה) והדולרים בקטן לידו, ועל $ להפך. מה שנרשם לא השתנה.',go:'plan'},
   {v:'2026-12-28.14',at:'2026-12-28',k:'change',t:'מרכז האבטחה: הכניסות, החיבורים והשימוש בצ׳יקו של בעל המערכת מוצגים לו בלבד',d:'ביומן הכניסות, בחיבורים הפתוחים, ברשימת המשתמשים ובדף המשתמש, מנהל אחר כבר לא רואה את השורות של בעל המערכת. בכל מקום כזה המסך אומר שהן לא מוצגות.',adm:'security'},
   {v:'2026-12-28.13',at:'2026-12-28',k:'add',t:'דף נחיתה חדש לפני הכניסה לאתר',d:'מי שמגיע לאתר בלי להיות מחובר רואה עכשיו דף שמסביר מה יש בתיק צ׳יק: ניהול תיק תיעודי, קהילה ומודל חדשותי, ״מבחן דקה״ בשלושה צעדים, ותשובות קצרות על פרטיות, המלצות ותשואה. הכפתורים בו פותחים את מסך ההתחברות וההרשמה הקיים, וכפתור ״חזרה״ של הדפדפן מחזיר לדף. מי שכבר מחובר לא רואה אותו, ושום מסך אחר לא השתנה.'},
