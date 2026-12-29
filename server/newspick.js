@@ -141,7 +141,7 @@ export function coPick(arts,{held=new Set(),by={},now=new Date(),n=40,kindOf=nul
     const hs=(a.syms||[]).filter(s=>held.has(s)); if(!hs.length)continue; st.held++;
     const cur=by[a.id]; if(cur&&!cur.rules){READ.push({...sig(a),x:cur,hs}); continue} if(cur&&cur.sib)continue;
     // 29.12 (the owner: "למה אתה בדילאי בידיעות? הידיעות ישנות יחסית"): the most points won whatever the age, so a story of three days ago was read before today's. A story
-    // that was not read within a day is not read any more
+    // older than freshH is not read any more (the run passes an hour; see newsx.js)
     if(now-sig(a).t>freshH*H){st.dropped.old=(st.dropped.old||0)+1; continue}
     const kind=kindOf?kindOf(a):'news'; if(kind==='move'||kind==='opinion'||kind==='analysis'){st.dropped.kind++; continue}
     const x=ruleRead?ruleRead(a):null; if(!x){st.dropped.weak++; continue}

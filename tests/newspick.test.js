@@ -120,12 +120,14 @@ test('30.11 the securities\' own events, the economical way: of the articles abo
   // 29.12: a story older than a day is not read any more, whatever its points
   const OLD=[{...A('Nvidia to acquire chip startup for $2 billion','Reuters',['NVDA'],30),src:'co'}].map(a=>({...a,id:id(a)})), pick=o=>coPick(OLD,{held:new Set(['NVDA']),by:{},now,kindOf,ruleRead,...o});
   assert.equal(pick({}).picks.length,0); assert.equal(pick({}).stats.dropped.old,1); assert.equal(pick({freshH:48}).picks.length,1);
-  // 29.12: the day's cap is spread over the day: ten minutes after midnight UTC a cap of 100 gives 7, at noon 56
-  {const sp=async(t,used)=>{const z=mk(); z.setDoc('portfolio/main',{positions:[{sym:'NVDA',qty:10}],cash:[]}); z.setDoc('research/news',{items:[A('Nvidia to acquire chip startup for $2 billion','Reuters',['NVDA'],16)]}); z.setMeta('newsxRead:2026-11-30',String(used));
-    return (await newsxTask(z,{now:new Date(t),general:null,fed:null,fetch:noNet,ask:asker,mode:'eco',genCap:0,dayCap:100})).read};
-    assert.equal(await sp('2026-11-30T00:10:00Z',7),0,'the early hours\' share is used'); assert.equal(await sp('2026-11-30T00:10:00Z',6),1); assert.equal(await sp('2026-11-30T12:00:00Z',55),1); assert.equal(await sp('2026-11-30T12:00:00Z',56),0)}
-  // the run
-  asked.length=0; const st=await newsxTask(s,{now,general:null,fed:null,fetch:noNet,ask:asker,mode:'eco',genCap:0});
+  // 29.12 (the owner: "תמשוך כל שעה 8 ידיעות הכי חשובות לאותה שעה"): eight an hour, a few every run; a story of two hours ago is dead, unless no run could have read it (the night)
+  {const sp=async(t,{used=0,ago=0,last=null,o={}}={})=>{const z=mk(), T=new Date(t); z.setDoc('portfolio/main',{positions:[{sym:'NVDA',qty:10}],cash:[]}); z.setDoc('research/news',{items:[A('Nvidia to acquire chip startup for $2 billion','Reuters',['NVDA'],ago)]});
+      z.setMeta('newsxHour',t.slice(0,13)+'|'+used); if(last!=null)z.setMeta('newsxAt',String(T-last*3600e3)); const st=await newsxTask(z,{now:T,general:null,fed:null,fetch:noNet,ask:asker,mode:'eco',genCap:0,dayCap:100,...o}); return [st.read,z.getMeta('newsxHour')]};
+    assert.deepEqual(await sp('2026-11-30T15:05:00Z',{used:2}),[1,'2026-11-30T15|3'],'three by five past'); assert.equal((await sp('2026-11-30T15:05:00Z',{used:3}))[0],0); assert.equal((await sp('2026-11-30T15:45:00Z',{used:7}))[0],1); assert.equal((await sp('2026-11-30T15:45:00Z',{used:8}))[0],0,'the hour is full');
+    assert.equal((await sp('2026-11-30T16:05:00Z',{used:0}))[0],0,'told 65 minutes ago: dead'); assert.equal((await sp('2026-11-30T16:05:00Z',{ago:5,last:0.2}))[0],0); assert.equal((await sp('2026-11-30T16:05:00Z',{ago:5,last:7}))[0],1,'the night\'s news at the morning\'s first run');
+    assert.equal((await sp('2026-11-30T15:05:00Z',{used:3,o:{hourCap:20}}))[0],1,'the hour\'s cap is a variable')}
+  // the run (the last one was three hours ago, so the two-hour-old telling is still within its window)
+  asked.length=0; s.setMeta('newsxAt',String(now-3*3600e3)); const st=await newsxTask(s,{now,general:null,fed:null,fetch:noNet,ask:asker,mode:'eco',genCap:0});
   assert.equal(st.read,1); assert.deepEqual(asked,[BUY.title],'one call\'s worth: the event, once'); assert.equal(st.eco.cap,40); assert.equal(st.eco.usedNow,1); assert.equal(s.getMeta('newsxRead:2026-11-30'),'1'); assert.equal(st.waiting,0,'nothing waits: the rest was not chosen');
   const by=s.getDoc('research/newsx').data.by; assert.equal(by[id(BUY)].rules,undefined); assert.equal(by[id(BUY)].ev,'nvda-buys-startup');
   assert.deepEqual([by[id(BUY2)].rules,by[id(BUY2)].ev,by[id(BUY2)].sib],[true,'nvda-buys-startup',id(BUY)],'the second telling joins the event, unread');
@@ -138,7 +140,7 @@ test('30.11 the securities\' own events, the economical way: of the articles abo
   const st2=await newsxTask(s,{now,general:null,fed:null,fetch:noNet,ask:asker,mode:'eco',genCap:0}); assert.equal(st2.read,0); assert.deepEqual(asked,[]); assert.equal(s.getDoc('research/newsx').data.by[id(BUY3)].ev,'nvda-buys-startup');
   // the day's cap is the securities' own: reached, nothing more is read (the world's list has nothing to do with it)
   const s2=mk(); s2.setDoc('portfolio/main',{positions:[{sym:'NVDA',qty:10}],cash:[]}); s2.setDoc('research/news',{items:[BUY]}); s2.setMeta('worldRead:2026-11-30','11'); asked.length=0;
-  assert.equal((await newsxTask(s2,{now,general:null,fed:null,fetch:noNet,ask:asker,mode:'eco',genCap:0,dayCap:0})).read,0); assert.equal(s2.getDoc('research/newsx').data.full,now.toISOString().slice(0,10),'18.12 (T-33): the page is told the day\'s reading is used up'); assert.equal((await newsxTask(s2,{now,general:null,fed:null,fetch:noNet,ask:asker,mode:'eco',genCap:0})).read,1,'the world\'s full list does not stop it'); assert.equal(s2.getDoc('research/newsx').data.full,undefined,'room left: not full');
+  assert.equal((await newsxTask(s2,{now,general:null,fed:null,fetch:noNet,ask:asker,mode:'eco',genCap:0,dayCap:0})).read,0); assert.equal(s2.getDoc('research/newsx').data.full,now.toISOString().slice(0,10),'18.12 (T-33): the page is told the day\'s reading is used up'); s2.setMeta('newsxAt',String(now-3*3600e3)); assert.equal((await newsxTask(s2,{now,general:null,fed:null,fetch:noNet,ask:asker,mode:'eco',genCap:0})).read,1,'the world\'s full list does not stop it'); assert.equal(s2.getDoc('research/newsx').data.full,undefined,'room left: not full');
   // the reading as it was (NEWS_AI=all, and a test\'s own reader by default): every article is read
   const s3=mk(); s3.setDoc('portfolio/main',{positions:[{sym:'NVDA',qty:10}],cash:[]}); s3.setDoc('research/news',{items:[BUY,BUY2,MV,TIP,OTHER,LISTED]});
   assert.equal((await newsxTask(s3,{now,general:null,fed:null,fetch:noNet,ask:asker})).read,6);
@@ -189,7 +191,7 @@ test('23.12 the second reading of an important event: asked once, within its own
   let n=0; const twice=async prompt=>{const A=JSON.parse(prompt.slice(prompt.lastIndexOf('ARTICLES:')+9)), d=++n===1?'pos':'neg';
     return JSON.stringify(A.map(a=>({i:a.i,he:'אנבידיה רוכשת חברת שבבים',what:'אנבידיה תרכוש חברת שבבים.',type:'ma',level:'imp',dir:d,cert:'fact',ev:'nvda-buys-startup',aff:[{sym:'NVDA',how:'direct',dir:d,why:'החברה שהכתבה עליה'}],sectors:['Semiconductors'],regions:['us']})))};
   const run=chkCap=>newsxTask(s,{now,general:null,fed:null,fetch:noNet,ask:twice,mode:'eco',genCap:0,chkCap}), arc=()=>s.getDoc('research/newsarc/2026-11').data.items.find(x=>x.id===id);
-  const st=await run(0); assert.equal(st.read,1); assert.equal(n,1,'the cap at 0: no second reading'); assert.equal(arc().aff[0].d2,undefined);
+  s.setMeta('newsxAt',String(now-3*3600e3)); const st=await run(0); assert.equal(st.read,1); assert.equal(n,1,'the cap at 0: no second reading'); assert.equal(arc().aff[0].d2,undefined);
   const st2=await run(10); assert.equal(st2.read,0); assert.equal(n,2); assert.deepEqual([st2.chk.n,st2.chk.diff,st2.chk.used],[1,1,1]); assert.equal(s.getMeta('newsxChk:2026-11-30'),'1');
   const y=s.getDoc('research/newsx').data.by[id]; assert.deepEqual([y.dir,y.aff[0].dir,y.aff[0].d2,y.chk],['pos','pos','neg',1],'the first reading stays the site\'s; the second is kept beside it');
   assert.deepEqual([arc().aff[0].dir,arc().aff[0].d2,arc().chk],['pos','neg',1],'and reaches the archive though the item was already there');
