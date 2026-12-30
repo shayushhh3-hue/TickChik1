@@ -20,6 +20,9 @@
 //   the ceiling    its gate is cancelled: a ceiling that nobody set stops no inquiry and is never shown as "$0.00". Only a
 //                  sum set in so many words still stops a call that could pass it. What was really paid is kept as before
 //   who approves   a manager (the owner, or an admin with the system permission): Ori approves as a manager
+// 30.12 (Ori's command 3, "מעבדת מחקר", the owner: "פקודה לביצוע"): one question is one inquiry (labOpen refuses a second one, and
+// merge() folds the old doubles), a stop left by the cancelled ceiling is lifted (release), and the screen says what really
+// happens: running, or stuck and why (stateOf), with what each inquiry and each researcher really cost (tally)
 import {audit, auditList, coOwner} from './admin/core.js';
 import {EXTRA, EXEC, RULES, ruleOf, tell, LEVEL_HE, ready as agentsReady, agentAsk, agentLog, agentOf, agentOn, agentSwitch, askBody, gate, manager, tickets} from './agents.js';
 import {aiMeter} from './admin/counter.js';
@@ -76,13 +79,20 @@ function ready(store){if(READY.has(store))return; agentsReady(store);
     create table if not exists lab_dropped(id integer primary key autoincrement, inq integer, by text, idea text not null, why text, back text, at text not null);
     create table if not exists lab_memory(id integer primary key autoincrement, researcher text not null, inq integer, kind text not null, text text not null, at text not null);
     create index if not exists lab_memory_r on lab_memory(researcher, id);`);
+  if(!store.db.prepare('pragma table_info(lab_inq)').all().some(c=>c.name==='merged'))store.db.exec('alter table lab_inq add column merged integer');   // the inquiry this one was folded into
   // history is not overwritten: a change of mind is a new memo beside the old one
   for(const t of ['lab_memos','lab_reviews','lab_runs'])for(const op of ['update','delete'])
     store.db.exec(`create trigger if not exists ${t}_no_${op} before ${op} on ${t} begin select raise(abort,'${t} is append-only'); end`);
   READY.add(store)}
 const inq=(store,id)=>store.db.prepare('select * from lab_inq where id=?').get(+id)||null;
 const body=m=>({...m,...JSON.parse(m.body),body:undefined});
-const spent=(store,id)=>store.db.prepare('select coalesce(sum(cost),0) c from lab_runs where inq=?').get(id).c;
+// an inquiry's cost holds what the doubles folded into it cost too
+const OWN='inq in (select id from lab_inq where id=? or merged=?)';
+const spent=(store,id)=>store.db.prepare(`select coalesce(sum(cost),0) c from lab_runs where ${OWN}`).get(id,id).c;
+// what was paid, by researcher. An answer of "HTTP 4xx/5xx" is a refusal and is not billed; a call that ended with no token
+// count and no such answer (a timeout) may have been billed, so it is counted as unknown and never as nil
+const TALLY="count(*) calls, coalesce(sum(ok=0),0) failed, coalesce(sum(cost),0) cost, coalesce(sum(coalesce(input,0)=0 and coalesce(output,0)=0 and coalesce(note,'') not like '%HTTP%'),0) unknown";
+const tally=(store,id)=>store.db.prepare(`select ${TALLY} from lab_runs where ${OWN}`).get(id,id);
 // 24.12: what the lab really paid in one month ("2026-12"), for the KPI screen: its calls are kept here and nowhere else
 export function labMonthCost(store,month){ready(store); return Math.round(store.db.prepare('select coalesce(sum(cost),0) c from lab_runs where at>=? and at<?').get(month+'-01',month+'-32').c*1e4)/1e4}
 const monthSpent=(store,now=new Date())=>store.db.prepare('select coalesce(sum(cost),0) c from lab_runs where at>=?').get(new Date(now).toISOString().slice(0,7)+'-01').c;
@@ -252,20 +262,26 @@ Object.assign(RULES,{
 RULES['lab.build']=RULES['lab.report'];
 
 // ---- the job: every inquiry that is in a round goes as far as it can ----
-let BUSY=false;
+let BUSY=false, RUN=0;   // RUN: the inquiry that is worked on at this moment
 export async function labWork(store,o={}){ready(store); if(BUSY)return {state:'כבר רץ'}; BUSY=true; let moved=0;
-  try{const C=cfg(store), pass=new Set(C.go||[]); if(pass.size){delete C.go; store.setMeta('lab',JSON.stringify(C))}
-    for(const row of store.db.prepare("select id from lab_inq where status like 'r%' or status='synth' order by id").all())if(pass.has(row.id))
-      for(let i=0;i<12;i++){const I=inq(store,row.id); if(!/^(r\d+|synth)$/.test(I.status)||!(await step(store,I,o)))break; moved++}}
-  finally{BUSY=false; budgetTickets(store,o.now)}
+  // an inquiry approved while another one was running is taken in the next turn of the loop, not left behind
+  try{do{const C=cfg(store), pass=new Set(C.go||[]); if(pass.size){delete C.go; store.setMeta('lab',JSON.stringify(C))}
+    for(const row of store.db.prepare("select id from lab_inq where status like 'r%' or status='synth' order by id").all())if(pass.has(row.id)){RUN=row.id;
+      for(let i=0;i<12;i++){const I=inq(store,row.id); if(!/^(r\d+|synth)$/.test(I.status)||!(await step(store,I,o)))break; moved++}}}while((cfg(store).go||[]).length)}
+  finally{BUSY=false; RUN=0; budgetTickets(store,o.now)}
   if(o.log)o.log(`lab: ${moved} step(s)`); return {state:`${moved} שלבים הושלמו`}}
 
 // ---- what a manager does ----
+// the same question in other spacing, punctuation or vowel points is the same question
+const qKey=q=>String(q||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}%]+/gu,' ').trim();
 export function labOpen(store,user,b={}){ready(store); const C=cfg(store), q=S(b.q,600), bg=S(b.background,6000);
   if(q.length<10)throw new Error('short');
   const L=String(b.sources||'').split('\n').map(s=>s.trim()).filter(Boolean).slice(0,40).map((s,i)=>{const p=s.split('|').map(x=>x.trim()); return p.length>1?{id:S(p[0].replace(/[\[\]\s]/g,''),12)||'מ'+(i+1),text:S(p[1],400),ref:S(p[2],200)}:{id:'מ'+(i+1),text:S(s,400),ref:''}});
   // a person's address, advice or a promised return do not enter the lab through its question either
   const g=gate(store,[q,bg,...L.map(s=>s.text)].join('.\n'),{names:false}); if(!g.ok)throw new Error('gate:'+g.why.join(', '));
+  // 30.12: a question that is being inquired into, or whose report was approved, is not opened a second time. One that was
+  // rejected or dropped may be asked again
+  const same=store.db.prepare("select id,q from lab_inq where status!='closed' or outcome='approved' order by id").all().find(x=>qKey(x.q)===qKey(q)); if(same)return {id:same.id,dup:true};
   // 24.12: a ceiling for this inquiry only when one was typed here or set by the owner; the owner's is the most an inquiry may get
   const rounds=Math.min(ROUNDS,Math.max(1,Math.round(+b.rounds)||ROUNDS)), want=+b.budget>0?Math.min(1000,Math.round(+b.budget*100)/100):0, budget=C.inqCap>0?Math.min(C.inqCap,want||C.inqCap):want;
   const r=store.db.prepare('insert into lab_inq(at,by,q,background,sources,test,max_rounds,budget) values(?,?,?,?,?,?,?,?)').run(new Date().toISOString(),user.email,q,bg,JSON.stringify(L),b.test?1:0,rounds,budget), id=Number(r.lastInsertRowid);
@@ -274,7 +290,7 @@ export function labOpen(store,user,b={}){ready(store); const C=cfg(store), q=S(b
 // will run and the most it can cost; the managers are told once. Approved: the inquiry gets one pass and the job works it until
 // it ends or stops; going on after a stop is a new request. Refused or not answered: not run (also not by "run a job now").
 export function labGo(store,user,id){ready(store); const I=inq(store,id); if(!I)throw new Error('not_found'); if(I.status==='closed'||I.status==='wait')throw new Error('bad_status');
-  const why=`${ROLES.length} חוקרים, עד ${I.max_rounds} סבבים, סינתזה ומזכר החלטה · קריאות למודל בתשלום: ${I.budget>0?'התקרה לחקירה '+usd(I.budget):'לא נקבעה תקרה לחקירה, העלות בפועל נרשמת'}, נרשמו עד עכשיו ${usd(spent(store,I.id))} · ביקש ${user.email}`;
+  const why=`${ROLES.length} חוקרים, עד ${I.max_rounds} סבבים, סינתזה ומזכר החלטה · קריאות למודל בתשלום: ${I.budget>0?'התקרה לחקירה '+usd(I.budget):'לא נקבעה תקרה לחקירה, העלות בפועל נרשמת'}, ${spent(store,I.id)>0?'נרשמו עד עכשיו '+usd(spent(store,I.id)):'עוד לא נרשמה עלות'} · ביקש ${user.email}`;
   const q=agentAsk(store,'lab',{kind:'lab.run',what:`${I.status==='open'?'להתחיל את':'להמשיך את'} חקירה #${I.id}: ${S(I.q,160)}`,why,src:src(I.id),payload:{inq:I.id}});
   return {id:I.id,ask:q.id,dup:!!q.dup}}
 EXEC['lab.run']=(store,p,{runJob,by='אישור'}={})=>{const I=inq(store,p.inq); if(!I||I.status==='closed'||I.status==='wait')throw new Error('החקירה כבר לא מחכה לריצה');
@@ -308,9 +324,37 @@ export function labClose(store,user,id,{outcome,why='',back=''}={}){ready(store)
   budgetTickets(store); return {id:I.id}}
 // an inquiry that ended has its report in the queue (also one that ended before 24.12); a report a manager rejected there
 // closes its inquiry as rejected, and does not go to "אושרו"
-function settle(store){for(const I of store.db.prepare("select * from lab_inq where status='wait'").all()){
+// 27.12 (the owners' updated list of the agents: "רישום עלות בפועל, בלי שער תקציב חוסם"): an inquiry that the cancelled gate stopped
+// when no ceiling was set is no longer held, and its ticket closes with that reason and the time
+const FREED='שער התקציב בוטל: בלי תקרה שנקבעה במפורש שום חקירה לא נעצרת';
+function release(store){const F=store.db.prepare(`select id from lab_inq where (budget<=0 and hold like '%תקרת התקציב של החקירה%')${cfg(store).monthCap>0?'':" or hold like '%בתקרה החודשית של המעבדה%'"}`).all(); if(!F.length)return;
+  for(const {id} of F){store.db.prepare('update lab_inq set hold=null where id=?').run(id);
+    store.db.prepare("update incidents set resolution=? where key=? and status in ('open','ack')").run(FREED,'agent:lab:over:'+id);
+    note(store,null,'state',{inq:id,result:'העצירה בתקרת התקציב הוסרה. '+FREED})}
+  budgetTickets(store)}
+// 30.12: the doubles that were opened before labOpen refused them. Only an inquiry with no memo is folded, so nothing that a
+// researcher wrote is closed; it stays with its own page and log, and its calls count in the one that goes on
+function merge(store){const db=store.db, go=new Set(cfg(store).go||[]), by=new Map();
+  for(const I of db.prepare("select i.*, (select count(*) from lab_memos m where m.inq=i.id) memos from lab_inq i where status!='closed' or outcome='approved'").all()){const k=qKey(I.q); by.set(k,[...(by.get(k)||[]),I])}
+  for(const L of by.values()){if(L.length<2)continue; const n=I=>JSON.parse(I.sources||'[]').length; L.sort((a,b)=>b.memos-a.memos||a.test-b.test||n(b)-n(a)||a.id-b.id); const K=L[0];
+    for(const I of L.slice(1)){if(I.memos||I.status==='wait'||I.status==='closed'||I.id===RUN||go.has(I.id))continue; const iso=new Date().toISOString(), why=`אותה שאלה כמו חקירה #${K.id}: מוזגה אליה`;
+      db.prepare("update lab_inq set outcome='merged', merged=?, closed_at=?, decision=? where id=?").run(K.id,iso,JSON.stringify({outcome:'merged',at:iso,name:'המעבדה',why}),I.id);
+      db.prepare('update lab_inq set merged=? where merged=?').run(K.id,I.id); move(store,I,'closed',null,why);
+      db.prepare("update agent_asks set status='lapsed', decided_at=?, result=? where agent='lab' and src=? and status='pending'").run(iso,why,src(I.id));
+      note(store,null,'merged',{inq:K.id,result:`חקירה #${I.id} על אותה שאלה מוזגה לכאן`})}}}
+// ---- 30.12: what really happens with an inquiry now: running, waiting for a word, or stuck and why ----
+const failHe=n=>/HTTP 40[13]/.test(n)?`המודל דחה את מפתח ה-AI של האתר (${/HTTP \d+/.exec(n)[0]})`:n;
+function stateOf(store,I){const s=(k,he,why='')=>({k,he,why}); if(I.status==='closed'||I.status==='wait')return s(I.status,stHe(I.status));
+  if(RUN===I.id)return s('run','רצה עכשיו: '+stHe(I.status)); if((cfg(store).go||[]).includes(I.id))return s('queue','אושרה, מחכה לתורה');
+  const ask=store.db.prepare("select 1 from agent_asks where agent='lab' and kind='lab.run' and src=? and status='pending'").get(src(I.id));
+  if(I.status==='open')return ask?s('ask','מחכה לאישור ריצה'):s('open','נפתחה, עוד לא רצה');
+  // the last failure of each researcher who has not answered yet in this round
+  const rd=+I.status.slice(1)||0, F=store.db.prepare(`select note, max(at) at from lab_runs a where inq=? and round=? and ok=0 and not exists(select 1 from lab_runs b where b.inq=a.inq and b.round=a.round and b.researcher=a.researcher and b.ok=1) group by researcher`).all(I.id,rd);
+  const why=[I.hold||'לא רצה עכשיו. כדי להמשיך מבקשים אישור לריצה',F.length?`סיבת הכישלון: ${[...new Set(F.map(f=>failHe(f.note||'לא נרשמה')))].slice(0,3).join('; ')}`:''].filter(Boolean).join('. ');
+  return ask?s('ask','תקועה, מחכה לאישור להמשיך',why):s('stuck','תקועה ב'+stHe(I.status),why)}
+function settle(store){release(store); merge(store); for(const I of store.db.prepare("select * from lab_inq where status='wait'").all()){
   const a=lastReportAsk(store,I.id); if(!a||a.status==='failed'||a.status==='lapsed'){reportAsk(store,I); continue} if(a.status!=='rejected')continue;
-  store.db.prepare('update lab_inq set outcome=?, closed_at=?, decision=? where id=?').run('rejected',a.decided_at,JSON.stringify({outcome:'rejected',at:a.decided_at,by:a.by,via:'מחכים לאישור'}),I.id); move(store,I,'closed',null,'הדוח נדחה ב"מחכים לאישור"')}}
+  store.db.prepare('update lab_inq set outcome=?, closed_at=?, decision=? where id=?').run('rejected',a.decided_at,JSON.stringify({outcome:'rejected',at:a.decided_at,by:a.by,name:(store.users().find(u=>u.email===a.by)||{}).name||a.by,via:'מחכים לאישור',why:String(a.result||'').replace(/^נדחה: /,'')}),I.id); move(store,I,'closed',null,'הדוח נדחה ב"מחכים לאישור"')}}
 export function labSwitch(store,user,id,on,ip=''){ready(store); if(id==='lab')return agentSwitch(store,user,'lab',on,ip);
   if(!ROLES.some(r=>r.id===id))throw new Error('not_found'); const C=cfg(store); (C.r[id]=C.r[id]||{}).on=!!on; store.setMeta('lab',JSON.stringify(C));
   note(store,user,'switch',{result:`${nameOf(id)}: ${on?'הודלק':'כובה'}`,who:id}); return {id,on:!!on}}
@@ -335,38 +379,41 @@ function sample(store){const D=store.getDoc('research/newsscore').data||{}, L=[]
   for(const [k,x] of Object.entries(D.know&&D.know.size||{}))if(x&&x.n)add(`טווח התנועה ביום דוח, ${k==='il_earn'?'תל אביב':'ארה״ב'}: ${x.cover} מכל 100 על ${x.n} דוחות`,'research/newsscore › know.size.'+k);
   return {q:SAMPLE_Q,background:'חקירת דוגמה של המעבדה. המקורות הם המדידות של האתר עצמו על מודל החדשות, כפי שהן רשומות עכשיו. אין כאן נתוני משתמשים.',sources:L.join('\n')}}
 export function labView(store,user,{env=process.env,now=new Date()}={}){ready(store); settle(store); const C=cfg(store), db=store.db, model=pickModel(env), p=priceOf(store,model), mo=monthSpent(store,now);
-  const cost=Object.fromEntries(db.prepare('select researcher, sum(cost) c, count(*) n from lab_runs group by researcher').all().map(r=>[r.researcher,r])), memN=Object.fromEntries(db.prepare('select researcher, count(*) n from lab_memory group by researcher').all().map(r=>[r.researcher,r.n]));
+  const cost=Object.fromEntries(db.prepare(`select researcher, ${TALLY} from lab_runs group by researcher`).all().map(r=>[r.researcher,r])), memN=Object.fromEntries(db.prepare('select researcher, count(*) n from lab_memory group by researcher').all().map(r=>[r.researcher,r.n]));
   return {on:agentOn(store,'lab'),keyOff:!env.ANTHROPIC_API_KEY,model,price:p?{in:p.in,out:p.out,def:!!p.def}:null,owner:coOwner(user),can:manager(user),tabs:tabsOf(store),
     // the dearest a call can be, and so a whole default inquiry (six memos, six reviews, six rewrites, the synthesis and the decision memo)
     worst:p?{call:worst(p,model,9000),inquiry:(ROLES.length*ROUNDS+2)*worst(p,model,9000)}:null,
     caps:{month:C.monthCap,inq:C.inqCap},month:{spent:mo,near:C.monthCap>0&&mo>=NEAR*C.monthCap,over:C.monthCap>0&&mo>=C.monthCap},charter:CHARTER,sample:sample(store),stHe:ST_HE,outHe:OUT_HE,hypHe:HYP_HE,kindHe:KIND_HE,
-    researchers:ROLES.map(r=>({...r,on:(C.r[r.id]||{}).on!==false,cost:(cost[r.id]||{}).c||0,runs:(cost[r.id]||{}).n||0,memory:memN[r.id]||0})),
-    inquiries:db.prepare('select i.id,i.at,i.by,i.q,i.status,i.outcome,i.test,i.max_rounds,i.budget,i.hold,(select coalesce(sum(cost),0) from lab_runs r where r.inq=i.id) cost from lab_inq i order by i.id desc limit 100').all().map(i=>({...i,statusHe:stHe(i.status)})),
+    researchers:ROLES.map(r=>({...r,on:(C.r[r.id]||{}).on!==false,...{calls:0,failed:0,cost:0,unknown:0,...cost[r.id]},runs:(cost[r.id]||{}).calls||0,memory:memN[r.id]||0})),
+    inquiries:db.prepare('select i.id,i.at,i.by,i.q,i.status,i.outcome,i.test,i.max_rounds,i.budget,i.hold,(select count(*) from lab_memos m where m.inq=i.id) memos,(select group_concat(id) from lab_inq x where x.merged=i.id) merged from lab_inq i where i.merged is null order by i.id desc limit 100').all().map(i=>({...i,...tally(store,i.id),statusHe:stHe(i.status),state:stateOf(store,i)})),
     asks:asksOf(store),hyps:db.prepare('select * from lab_hyp order by id desc limit 100').all(),dropped:db.prepare('select * from lab_dropped order by id desc limit 100').all(),
-    total:db.prepare('select coalesce(sum(cost),0) c, count(*) n from lab_runs').get()}}
+    total:db.prepare(`select coalesce(sum(cost),0) c, count(*) n, ${TALLY} from lab_runs`).get()}}
 // ---- 24.12: the two tabs under the lab. "מחכים לאישור": everything that waits for a manager's yes or no, the reports first,
 // each report with its one-page memo; "אושרו": the reports that were approved, under the very same name, with who approved
 // each and when. Nothing here is shown to a user of the site ----
 const tabsOf=store=>({wait:store.db.prepare("select count(*) n from agent_asks where status='pending'").get().n,approved:store.db.prepare("select count(*) n from lab_inq where status='closed' and outcome='approved'").get().n
-  +store.db.prepare("select count(distinct case when kind='run' then agent||'|'||status else id end) n from agent_asks where status in ('done','failed') and kind not in ('lab.report','lab.build')").get().n});
+  +new Set(store.db.prepare("select id,agent,kind,src,status from agent_asks where status in ('done','failed') and kind not in ('lab.report','lab.build')").all().map(q=>runKey(store,q)||q.id)).size});
+// what makes two approved runs the same line: the agent, or (30.12, Ori's command 3) the lab's inquiry, with the doubles that were folded into it
+const runKey=(store,q)=>{if(q.kind==='run')return q.agent+'|'+q.status; if(q.kind!=='lab.run')return null; const id=+(/#(\d+)/.exec(q.src||'')||[])[1]||0; return 'lab#'+((inq(store,id)||{}).merged||id)+'|'+q.status};
 // 30.12: every approved run of an agent is a request of its own, so "אושרו" filled with the same line. One row per agent and outcome: the newest, with the count and every run's approver and hour
-const mergeRuns=L=>{const M=new Map(); return L.filter(q=>{if(q.kind!=='run'||q.status==='rejected')return true; const k=q.agent+'|'+q.status, r={approver:q.approver,at:q.decided_at,result:q.result}, m=M.get(k); if(m){m.runs.push(r); return false} q.runs=[r]; M.set(k,q); return true})};
+const mergeRuns=(store,L)=>{const M=new Map(); return L.filter(q=>{const k=q.status==='rejected'?null:runKey(store,q); if(!k)return true; const r={approver:q.approver,at:q.decided_at,result:q.result}, m=M.get(k); if(m){m.runs.push(r); return false} q.runs=[r]; M.set(k,q); return true})};
 export function approvalsView(store,user){ready(store); settle(store); const db=store.db, P=v=>{try{return v?JSON.parse(v):null}catch(e){return null}};
   const rep=I=>({inq:I.id,name:reportName(I),q:I.q,test:!!I.test,opener:I.by,opened:I.at,memo:P(I.memo),cost:spent(store,I.id)});
   const wait=db.prepare("select * from agent_asks where status='pending' order by id").all().map(({payload,...q})=>{const p=P(payload)||{}, I=q.agent==='lab'&&REPORT.includes(q.kind)?inq(store,p.inq):null, a=agentOf(q.agent);
     return {...q,agentName:a?a.name:q.agent,body:askBody({payload}),rule:ruleOf(q.kind),report:I?rep(I):null,what:I?reportName(I):q.what,inq:q.agent==='lab'?p.inq||null:null}});
   // 27.12: what was decided and is not a report: an approval keeps the name it waited with, who approved and when; a rejection keeps its reason
   const names=Object.fromEntries(store.users().map(u=>[u.email,u.name||u.email]));
-  const decided=mergeRuns(db.prepare("select id,at,agent,kind,what,why,status,by,decided_at,result from agent_asks where status in ('done','failed','rejected') and not (kind in ('lab.report','lab.build') and status!='rejected') order by decided_at desc, id desc limit 1000").all().map(q=>({...q,agentName:(agentOf(q.agent)||{}).name||q.agent,approver:names[q.by]||q.by||'לא נרשם',rule:ruleOf(q.kind)})));
+  const decided=mergeRuns(store,db.prepare("select id,at,agent,kind,what,why,src,status,by,decided_at,result from agent_asks where status in ('done','failed','rejected') and not (kind in ('lab.report','lab.build') and status!='rejected') order by decided_at desc, id desc limit 1000").all().map(q=>({...q,agentName:(agentOf(q.agent)||{}).name||q.agent,approver:names[q.by]||q.by||'לא נרשם',rule:ruleOf(q.kind)})));
   const approved=db.prepare("select * from lab_inq where status='closed' and outcome='approved' order by closed_at desc, id desc limit 200").all().map(I=>{const d=P(I.decision)||{}, a=d.by?null:lastReportAsk(store,I.id);
     return {...rep(I),at:d.at||I.closed_at,approver:d.name||d.by||(a&&a.by)||'לא נרשם',email:d.by||(a&&a.by)||null}});
   return {can:manager(user),wait:[...wait.filter(q=>q.report),...wait.filter(q=>!q.report)],approved,done:decided.filter(q=>q.status!=='rejected'),rejected:decided.filter(q=>q.status==='rejected'),
     rules:RULES,map:(()=>{try{return JSON.parse(store.getMeta('agentMap')||'{}')}catch(e){return {}}})(),tabs:tabsOf(store),levelHe:LEVEL_HE}}
 export function labInquiry(store,id){ready(store); settle(store); const I=inq(store,id); if(!I)throw new Error('not_found'); const db=store.db, P=v=>{try{return v?JSON.parse(v):null}catch(e){return null}};
-  return {inq:{...I,statusHe:stHe(I.status),report:I.memo?reportName(I):null,sources:P(I.sources)||[],synth:P(I.synth),memo:P(I.memo),decision:P(I.decision),cost:spent(store,I.id)},
+  return {inq:{...I,statusHe:stHe(I.status),report:I.memo?reportName(I):null,sources:P(I.sources)||[],synth:P(I.synth),memo:P(I.memo),decision:P(I.decision),...tally(store,I.id),state:stateOf(store,I),doubles:db.prepare('select id from lab_inq where merged=?').all(I.id).map(x=>x.id)},
     roles:ROLES.map(r=>({id:r.id,name:r.name})),names:{...Object.fromEntries(ROLES.map(r=>[r.id,r.name])),...WHO},
     memos:db.prepare('select * from lab_memos where inq=? order by round, id').all(I.id).map(body),
     reviews:db.prepare('select x.*, m.researcher as of from lab_reviews x join lab_memos m on m.id=x.target where x.inq=? order by x.id').all(I.id),
-    runs:db.prepare('select * from lab_runs where inq=? order by id').all(I.id),
-    costBy:db.prepare('select researcher, round, count(*) calls, sum(input) input, sum(output) output, sum(cost) cost, sum(ok=0) failed from lab_runs where inq=? group by researcher, round order by round=0, round, researcher').all(I.id),
+    runs:db.prepare(`select * from lab_runs where ${OWN} order by id`).all(I.id,I.id),
+    who:db.prepare(`select researcher, ${TALLY} from lab_runs where ${OWN} group by researcher order by min(id)`).all(I.id,I.id),
+    costBy:db.prepare('select researcher, round, count(*) calls, sum(input) input, sum(output) output, sum(cost) cost, sum(ok=0) failed from lab_runs where '+OWN+' group by researcher, round order by round=0, round, researcher').all(I.id,I.id),
     asks:asksOf(store,'and src=?',src(I.id)),log:auditList(store,{action:'agent.lab.',limit:1000}).filter(r=>r.detail&&r.detail.inq===I.id)}}
