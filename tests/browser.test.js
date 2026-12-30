@@ -6122,7 +6122,7 @@ test('30.12 (task 9): on "מבט לאחור" the same profit is said once: the t
   const all=await st(); assert.match(all.ans,/מעבר להפקדות/); assert.ok(all.tile,'two different figures: both stay');
   let once=0; for(const a of await pg.evaluate(()=>[...new Set([...document.querySelectorAll('.chip[data-a]')].map(b=>b.dataset.a))].filter(a=>a!=='all'))){
     await pg.evaluate(a=>document.querySelector('.chip[data-a="'+a+'"]').click(),a); await pg.waitForTimeout(300); const x=await st();
-    if(!/מול מה ששילמת/.test(x.ans))continue; assert.equal(x.tile,x.big!==x.pnl,a+' '+JSON.stringify(x)); if(!x.tile){once++; const net=x.d.match(/≈ נטו אחרי מס .*\(המס הוא הערכה\)/); if(net)assert.ok(x.ans.includes(net[0]),'the net is in the card')}}
+    if(!/מול מה ששילמת/.test(x.ans))continue; assert.equal(x.tile,x.big!==x.pnl,a+' '+JSON.stringify(x)); if(!x.tile){once++; const net=x.d.match(/≈ נטו אחרי מס .*\(המס הוא הערכה\)/); if(net){assert.ok(x.ans.includes(net[0]),'the net is in the card'); assert.ok(await pg.evaluate(()=>[...document.querySelectorAll('#histAns .n')].every(e=>!/[א-ת]/.test(e.textContent))&&[...document.querySelectorAll('#histAns .ma-l')].some(l=>/נטו/.test(l.textContent)&&/\d/.test((l.querySelector('.n')||{}).textContent||''))),'Hebrew stays out of the left-to-right number, and the sum can be hidden')}}}
   assert.ok(once>0,'the merge was met');
   await pg.evaluate(()=>document.querySelector('.chip[data-a="all"]').click()); await pg.waitForTimeout(300); assert.ok((await st()).tile,'and it comes back');
   assert.deepEqual(pg.errs,[]); await ctx.close();
