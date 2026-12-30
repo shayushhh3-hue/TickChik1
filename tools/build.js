@@ -119,7 +119,9 @@ html[data-theme="dark"] #tcAcctMenu a,html[data-theme="dark"] #tcAcctMenu button
 `;
   // 5.12: the link's preview (WhatsApp and the like read the head). An image's address must be whole: the site's address,
   // SITE_URL when the build has it. shortcut: the Railway address is written here, when the site moves, set SITE_URL
-  const OG_D='מה כל אירוע אומר לתיק שלך, כמה הוא יכול לזוז, ומה חושבים משקיעים כמוך, עם רישום גלוי של מי צדק.', OG_BASE=String(process.env.SITE_URL||'https://tickchik1-production.up.railway.app').replace(/\/+$/,'');
+  // 30.12: the card says only what the site does today (no trading, no active community, no accuracy). A new og.jpg needs a new
+  // ?v=: the messaging apps keep an image by its address
+  const OG_T='תיק צ׳יק – כל התיק במסך אחד', OG_D='כמה התיק שווה, ממה הוא מורכב וכמה ממנו בדולר. תיעוד ומעקב, לא ייעוץ ולא ביצוע עסקאות.', OG_BASE=String(process.env.SITE_URL||'https://tickchik1-production.up.railway.app').replace(/\/+$/,'');
   const head=`<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -128,8 +130,8 @@ html[data-theme="dark"] #tcAcctMenu a,html[data-theme="dark"] #tcAcctMenu button
 <title>${title}</title>
 <meta name="description" content="${OG_D}">
 <meta property="og:type" content="website"><meta property="og:locale" content="he_IL"><meta property="og:site_name" content="תיק צ׳יק">
-<meta property="og:title" content="${title}"><meta property="og:description" content="${OG_D}">
-<meta property="og:image" content="${OG_BASE}/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="תיק צ׳יק, חדר המסחר שלי">
+<meta property="og:title" content="${OG_T}"><meta property="og:description" content="${OG_D}">
+<meta property="og:image" content="${OG_BASE}/og.jpg?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="תיק צ׳יק: כל חשבונות ההשקעה במסך אחד">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="תיק צ׳יק">`;
