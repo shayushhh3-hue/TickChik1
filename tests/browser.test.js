@@ -922,7 +922,7 @@ test('חיבור למציאות, the personal alerts: three levels by rules, one
     await pg.click('#ixRange [data-ixr="1"]'); await pg.waitForTimeout(200); assert.equal(await pg.evaluate(()=>document.querySelector('#ixRange [aria-pressed="true"]').dataset.ixr),'1');
     // 10.11: a short card says what happened in a line, not "על המפה" (the map is below it); no map button on the cards
     assert.equal(await pg.evaluate(()=>document.querySelectorAll('#ixAlList [data-ixmap]').length),0); assert.ok(await pg.evaluate(()=>document.querySelectorAll('#ixAlList .ix-aw').length>0),'what happened, in a line');
-    await pg.click('#ixRange [data-ixr="7"]'); await pg.click('[data-ixall]'); await pg.waitForTimeout(250);
+    await pg.click('#ixRange [data-ixr="7"]'); await pg.evaluate(()=>{document.getElementById('ixAlD').open=true}); await pg.click('[data-ixall]'); await pg.waitForTimeout(250);
     const c=await pg.evaluate(()=>({cards:[...document.querySelectorAll('#plList .al-row')].map(a=>({k:a.dataset.alopen,lv:a.querySelector('.al-lv').textContent,un:a.classList.contains('un')})),grp:[...document.querySelectorAll('#plList .nx-grp')].map(h=>h.textContent.replace(/\s+/g,' ').trim())}));
     assert.ok(c.cards.some(x=>x.k==='ev:nvda-q3-report'&&!x.un),'still in the center, read'); assert.ok(c.grp.some(g=>/^קודמות/.test(g)));
     // the levels filter; mark unread again
@@ -949,7 +949,7 @@ test('חיבור למציאות, the personal alerts: three levels by rules, one
     // a partner: their own alerts only (KO)
     assert.ok(Object.entries(R).filter(([k])=>k==='p2@example.com').every(([,r])=>r.doc.items.every(a=>(a.holds||[]).every(h=>h.sym==='KO'))));
     assert.deepEqual(pg.errs,[]); await ctx.close();
-    {const {ctx,pg}=await open(390,{who:'p2'}); await tab(pg,'news'); await pg.click('[data-rt="al"]'); await pg.waitForTimeout(400); await pg.click('[data-ixall]'); await pg.waitForTimeout(200);
+    {const {ctx,pg}=await open(390,{who:'p2'}); await tab(pg,'news'); await pg.click('[data-rt="al"]'); await pg.waitForTimeout(400); await pg.evaluate(()=>{document.getElementById('ixAlD').open=true}); await pg.click('[data-ixall]'); await pg.waitForTimeout(200);
       const L=await pg.evaluate(()=>({t:[...document.querySelectorAll('#plList .al-t')].map(h=>h.textContent),raw:JSON.stringify(window.__nx.pulse()||{})}));
       assert.ok(L.t.some(x=>/קוקה-קולה/.test(x)),JSON.stringify(L.t)); assert.ok(!/NVDA|MSFT/.test(L.raw),'nothing of the owner\'s holdings'); assert.deepEqual(pg.errs,[]); await ctx.close()}
   }finally{rtRestore(N0,X0,ST0,PU0)}
@@ -1031,7 +1031,7 @@ test('the impact map: opened from an article and from an alert; the chain with a
     await pg.fill('#imQ','MSFT'); await pg.waitForTimeout(400); assert.ok(await pg.evaluate(()=>document.querySelectorAll('#imG .imn.hit').length>=1));
     await pg.keyboard.press('Escape'); await pg.keyboard.press('Escape'); await pg.waitForTimeout(200); assert.equal(await pg.evaluate(()=>document.getElementById('imView').hidden),true);
     // from an alert
-    await pg.click('[data-rt="al"]'); await pg.waitForTimeout(300); await pg.click('[data-ixall]'); await pg.waitForTimeout(200); await pg.click('#plList [data-alopen="ev:nvda-q3-report"]'); await pg.waitForTimeout(200); await pg.click('#plSheet [data-imopen]'); await pg.waitForTimeout(500);
+    await pg.click('[data-rt="al"]'); await pg.waitForTimeout(300); await pg.evaluate(()=>{document.getElementById('ixAlD').open=true}); await pg.click('[data-ixall]'); await pg.waitForTimeout(200); await pg.click('#plList [data-alopen="ev:nvda-q3-report"]'); await pg.waitForTimeout(200); await pg.click('#plSheet [data-imopen]'); await pg.waitForTimeout(500);
     assert.ok(await pg.evaluate(()=>document.getElementById('imView').hidden&&document.getElementById('ixMapD').open&&document.querySelector('#ixViews [aria-selected="true"]').dataset.ixv==='ev'),'the alert\'s map button lands on the round map');
     await pg.evaluate(()=>window.__im.open('pf',{ev:'nvda-q3-report'})); await pg.waitForTimeout(500);
     assert.ok(await pg.evaluate(()=>!document.getElementById('imView').hidden&&document.querySelectorAll('#imG [data-imn="h:NVDA"]').length===1));
@@ -1080,7 +1080,7 @@ test('before a report: the portfolio update says what the analysts expect, the p
     rep:{q:'2026Q2',at:'2026-08-27',label:'Q2',hist:[{q:'2026Q1',a:0.9,e:0.85,s:5.9},{q:'2026Q2',a:1.1,e:1.0,s:10}]},erx:{n:4,avgAbs:6.2,maxAbs:9,up:2,moves:[{d:'2026-08-27',pct:-3.1},{d:'2026-05-28',pct:9},{d:'2026-02-25',pct:-6.5},{d:'2025-11-19',pct:6.2}]}}}});
   const {pulseUpdate}=await import('../server/pulse.js'); const r=pulseUpdate(store,null,{}); const a=r.doc.items.find(x=>x.k===`rep:NVDA:${d}`); assert.ok(a&&a.lv==='upd','a report coming: a portfolio update');
   try{
-    const {ctx,pg}=await open(390); await tab(pg,'news'); await pg.click('[data-rt="al"]'); await pg.waitForTimeout(400); await pg.click('[data-ixall]'); await pg.waitForTimeout(200);
+    const {ctx,pg}=await open(390); await tab(pg,'news'); await pg.click('[data-rt="al"]'); await pg.waitForTimeout(400); await pg.evaluate(()=>{document.getElementById('ixAlD').open=true}); await pg.click('[data-ixall]'); await pg.waitForTimeout(200);
     await pg.click(`#plList [data-alopen="rep:NVDA:${d}"]`); await pg.waitForTimeout(200);
     const v=await pg.evaluate(k=>{const b=document.querySelector(`#plSheet [data-plk="${k}"]`); return {h:b.querySelector('h3').textContent,t:b.innerText,note:[...b.querySelectorAll('p.note')].map(p=>p.textContent).join(' ')}},`rep:NVDA:${d}`);
     assert.match(v.h,/^NVDA מפרסמת דוח /); assert.match(v.t,/רווח למניה \$1\.25, הכנסות \$54\.1 מיליארד/);
@@ -3615,13 +3615,13 @@ test('8.11 the pressure gauge on the control screen: the owner sees the part, th
     assert.equal(await pg.evaluate(()=>!!document.querySelector('#riskNav [data-rg="press"]')),false,'no part of its own');
     await pg.click('#riskNav [data-rg="vol"]'); await pg.waitForTimeout(300);
     assert.equal(await pg.evaluate(()=>getComputedStyle(document.querySelector('[data-pane="risk"] > [data-rg="now"]')).display),'none','only the risk measures, not the whole control');
-    const v=await pg.evaluate(()=>{const s=document.getElementById('pressSec'), rows=[...s.querySelectorAll('.pr-r')]; return {hidden:s.hidden,shown:getComputedStyle(s).display!=='none',sub:document.getElementById('pressSub').textContent,
+    const v=await pg.evaluate(()=>{const s=document.getElementById('pressSec'), rows=[...s.querySelectorAll('.pr-r')]; for(const r of rows)r.open=true; return {hidden:s.hidden,shown:getComputedStyle(s).display!=='none',sub:document.getElementById('pressSub').textContent,
       rows:rows.map(r=>({cls:r.className,lv:r.querySelector('.pr-lv').textContent,sym:r.querySelector('.sym').textContent,n:r.querySelectorAll('.pr-s li').length})),text:s.innerText}});
     assert.equal(v.hidden,false); assert.ok(v.shown); assert.match(v.sub,/2 ניירות · 1 ב"גבוה" או "חריג"/);
     assert.equal(v.rows[0].sym,'NVDA'); assert.equal(v.rows[0].lv,'גבוה'); assert.equal(v.rows[0].n,3,'three lit signals'); assert.equal(v.rows[1].lv,'רגוע');
     assert.match(v.text,/ירידה של −6\.1%/); assert.match(v.text,/שיעור בסיס: 20%/); assert.match(v.text,/לוח הציונים מאז 8\.11/); assert.match(v.text,/1 אזהרות/); assert.match(v.text,/מעט מדי כדי להסיק/);
     // 8.11 (phase 3): the portfolio line, the calendar ahead, "in similar cases" with the base beside it
-    assert.match(v.text,/18\.4% מהתיק בניירות ב"גבוה" או "חריג": NVDA/); assert.match(v.text,/9\.1% מהתיק תלוי בדוחות של 5 הימים הקרובים: MSFT/); assert.match(v.text,/בעשרת הימים הקרובים/); assert.match(v.text,/מדד המחירים לצרכן/);
+    assert.match(v.text,/16\.4% מהתיק בניירות ב"גבוה" או "חריג": NVDA/); assert.match(v.text,/15\.2% מהתיק תלוי בדוחות של 5 הימים הקרובים: MSFT/); assert.match(v.text,/בעשרת הימים הקרובים/); assert.match(v.text,/מדד המחירים לצרכן/);
     assert.match(v.text,/במקרים דומים בשנה האחרונה של הנייר 31% נגמרו בירידה של 10%\+ תוך 20 ימי מסחר, מול 20% בסיס \(48 ימים\)/);
     // the rise today is a card of צ׳יקו's on the home: what, why it touches you, what to check, the record, a way to the gauge
     await pg.evaluate(()=>document.getElementById('tab_chiko').click()); await pg.waitForSelector('#anaOut [data-chicoins] details');

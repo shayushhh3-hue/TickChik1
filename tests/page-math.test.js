@@ -1508,10 +1508,12 @@ test('30.12 (command 5): the exact time, the measured figure beside a direction,
   const T=load(['atH'],{dmy:()=>'30.12',hm:()=>'14:32'}).atH;
   assert.equal(T('2026-12-30T12:32:00.000Z'),'30.12 14:32'); assert.equal(T('2026-12-30'),'30.12','a day only: no invented hour'); assert.equal(T('2026-12-30T00:00:00.000Z'),'30.12'); assert.equal(T(null),'');
   const P=load(['plAtH'],{atH:x=>x}).plAtH; assert.equal(P({up:'b',at:'a',arts:[{at:'pub'}]}),'pub','the article\'s hour, not the alert\'s'); assert.equal(P({up:'b',at:'a'}),'b');
-  const D=['NS_MIN','nsRec','nsWeakOf','nsShut','nsDir','nsPct','nsDirW'], W=load(D,{NSC:{by:{type:{earnings:{n:40,hit:48},product:{n:30,hit:58}}},weak:{cert:{est:44}},h:{5:{n:400,hit:54}}}}).nsDirW;
+  const D=['NS_MIN','nsRec','nsWeakOf','nsShut','nsDir','nsPct','alDir','nsDirW'], W=load(D,{NSC:{by:{type:{earnings:{n:40,hit:48},product:{n:30,hit:58}}},weak:{cert:{est:44}},h:{5:{n:400,hit:54}}}}).nsDirW;
   assert.equal(W({type:'earnings',dir:'pos'}),'כיוון אפשרי: חיובי (המודל צודק 48 מכל 100)'); assert.match(W({type:'ma',dir:'neg'}),/שלילי \(המודל צודק 54 מכל 100\)/);
   assert.match(W({type:'product',dir:'pos',cert:'est'}),/44 מכל 100/,'the weak group\'s figure, as on the full card'); assert.equal(W({type:'ma',dir:'unclear'}),'כיוון לא ברור'); assert.equal(W({type:'ma',dir:'mixed'}),'יש לכאן ולכאן (סיבות לטובה וגם לרעה)');
   assert.match(load(D,{NSC:null}).nsDirW({type:'ma',dir:'pos'}),/עוד לא נמדד/);
+  // task 9: the word follows the arrows of the reader's holdings, not the company in the story
+  assert.match(W({type:'ma',dir:'pos',holds:[{sym:'UNH',dir:'neg'}]}),/שלילי/); assert.match(W({type:'ma',dir:'pos',holds:[{sym:'UNH',dir:'neg'},{sym:'SPY',dir:'pos'}]}),/לחלק מהניירות/); assert.match(W({type:'ma',dir:'pos',holds:[{sym:'SPY',dir:'unclear'}]}),/חיובי/); assert.match(W({type:'ma',dir:'pos',holds:[{sym:'UNH',dir:'neg',link:'direct'},{sym:'SPY',dir:'pos',link:'indirect'}]}),/שלילי/);
   const B=load(['nsTopH'],{dmy:x=>x,atH:x=>x}).nsTopH, b=B({said:{n:1659,of:2400},last:'2026-12-28',at:'2026-12-30T10:05:00Z'});
   assert.match(b,/כיוון ב-69 מכל 100 ידיעות על מניה \(2,400 ידיעות\)/); assert.match(b,/ידיעה מ-2026-12-28, הלוח חושב/); assert.equal(B({}).split('אין נתון').length,3,'missing is said to be missing');
   const L=load(['labN'],{NAMEOF:{5113188:'קרן לדוגמה'},NUMSYM:/^\d{5,9}$/,itemOf:k=>k==='5122222'?{he:'קרן במעקב'}:null}).labN;
