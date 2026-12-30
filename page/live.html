@@ -13397,8 +13397,11 @@ function ckWeek(pts,today,name=x=>x){
   if(!ka||!kb)return {ok:false,end:day(fri),lines:[`לשבוע שהסתיים ב-${he(day(fri))} חסר שווי שמור של התיק מסוף השבוע${ka?'':' הקודם'}, ולכן אין לו סיכום.`]};
   const a=pts[ka], b=pts[kb], g=(b.v-b.dep)-(a.v-a.dep)-acctOpens({val:a.v,dep:a.dep,by:a.by},{val:b.v,dep:b.dep,by:b.by}).extra, p=g/a.v*100, n1=x=>Math.abs(x).toFixed(1).replace('.0','');
   const A=a.px||{}, B=b.px||{}, M=Object.keys(B).filter(s=>+A[s]>0&&+B[s]>0).map(s=>({s,p:(B[s]/A[s]-1)*100})).sort((x,y)=>y.p-x.p), up=M.filter(x=>x.p>=0.05), dn=M.filter(x=>x.p<=-0.05), miss=Object.keys(B).length-M.length;
+  // the portfolio cannot move more than its securities and the dollar did: beyond that, money or holdings came in with no deposit
+  // recorded, and the percent would be false. With no price to hold it against, it is not said either
+  const fx=a.fx>0&&b.fx>0?Math.abs(b.fx/a.fx-1)*100:a.fx===b.fx?0:3, sure=M.length&&p<=Math.max(0,M[0].p)+fx+0.5&&p>=Math.min(0,M[M.length-1].p)-fx-0.5;
   const cnt=(n,one,many)=>!n?'אף נייר לא '+one:n===1?'נייר אחד '+one:`${n} ניירות ${many}`;
-  return {ok:true,end:kb,lines:[`הסיכום מ-${he(ka)} עד ${he(kb)}.`,Math.abs(p)<0.05?'התיק כמעט לא זז, בלי לספור הפקדות.':`התיק ${p>0?'עלה':'ירד'} ב-${n1(p)} אחוז, בלי לספור הפקדות.`,
+  return {ok:true,end:kb,lines:[`הסיכום מ-${he(ka)} עד ${he(kb)}.`,!sure?(M.length?'אין אחוז לתיק כולו: השווי השתנה יותר ממה שהמחירים מסבירים, אולי מהפקדה או מניירות שנוספו בלי רישום.':'אין אחוז לתיק כולו, כי חסרים מחירים שמורים מהשבוע.'):Math.abs(p)<0.05?'התיק כמעט לא זז, בלי לספור הפקדות.':`התיק ${p>0?'עלה':'ירד'} ב-${n1(p)} אחוז, בלי לספור הפקדות.`,
     M.length?`${cnt(up.length,'עלה','עלו')}, ${cnt(dn.length,'ירד','ירדו')}.`:'אין מחירים שמורים להשוואה בין הניירות.',up.length?`העלייה הגדולה: ${name(up[0].s)}, ${n1(up[0].p)} אחוז.`:'',dn.length?`הירידה הגדולה: ${name(dn[dn.length-1].s)}, ${n1(dn[dn.length-1].p)} אחוז.`:'',
     M.length&&miss?`${miss===1?'לנייר אחד':'ל-'+miss+' ניירות'} אין מחיר מתחילת השבוע, ולכן אין להם השוואה.`:'',end].filter(Boolean)}}
 let CKW_U=[];   // the sentences being read (kept, or a browser drops them and their end is never heard)

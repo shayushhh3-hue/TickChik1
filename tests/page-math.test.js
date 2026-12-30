@@ -1461,5 +1461,7 @@ test('30.12 the weekly summary read aloud: one Friday to the next, no deposits, 
   const T=W(D,'2026-12-30',s=>'n'+s).lines.join(' ');
   for(const s of ['מ-18 בדצמבר עד 25 בדצמבר','התיק עלה ב-2 אחוז','נייר אחד עלה, נייר אחד ירד','nA, 10 אחוז','nB, 10 אחוז','לנייר אחד אין מחיר','לא המלצה'])assert.ok(T.includes(s),s+' / '+T);
   assert.ok(!/[₪$]/.test(T),'percent only');
+  // holdings that came in with no deposit recorded: +49% while no security moved more than 10% is not a result
+  const J=W({...D,'2026-12-25':pt(1690,1000,{A:110,B:45,C:10})},'2026-12-30').lines.join(' '); assert.ok(/אין אחוז לתיק כולו/.test(J)&&!/התיק עלה/.test(J),J); assert.ok(/אין אחוז/.test(W({...D,'2026-12-25':pt(1220,1000,{})},'2026-12-30').lines[1]),'no prices to hold it against');
   const {'2026-12-17':a,'2026-12-18':b,...rest}=D, M=W(rest,'2026-12-30'); assert.equal(M.ok,false); assert.ok(/חסר/.test(M.lines[0])); assert.equal(W({},'2026-12-30').ok,false);
 });
