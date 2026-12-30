@@ -1065,14 +1065,32 @@ test('the dividend calculator grows the dividend once, by the dividend growth', 
 });
 
 test('a month-end close of Tel Aviv kept in agorot is read in shekels (a fund\'s month was a hundred times too big)', ()=>{
-  const A=load(['ymNow','ymAdd','pxAt'],{Q:{prices:{'5129283':3.58,MSFT:487.2}},PX:{months:['2026-10'],px:{'5129283':[367.16],MSFT:[521.91]}}});
+  const A=load(['ymNow','ymAdd','PXIDX','pxUnits','pxAt'],{Q:{prices:{'5129283':3.58,MSFT:487.2}},PX:{months:['2026-10'],px:{'5129283':[367.16],MSFT:[521.91]}}});
   near(A.pxAt('5129283','2026-10'),3.6716); near(A.pxAt('MSFT','2026-10'),521.91); assert.equal(A.pxAt('5129283','2026-09'),null);
 });
 
 test('23.12 (the partner\'s command): the risk figures read a Tel Aviv fund\'s month-end closes in shekels, so today\'s price is no fall of 99%', ()=>{
-  const A=load(['pxSer'],{PX:{months:['2026-09','2026-10','2026-11'],px:{'5129283':[360.1,null,367.16],MSFT:[500,510,521.91]}}});
+  const A=load(['PXIDX','pxUnits','pxSer'],{Q:{},PX:{months:['2026-09','2026-10','2026-11'],px:{'5129283':[360.1,null,367.16],MSFT:[500,510,521.91]}}});
   assert.deepEqual(A.pxSer('5129283',3.58).map(v=>+v.toFixed(4)),[3.601,3.6716]); assert.deepEqual(A.pxSer('MSFT',0),[500,510,521.91]); assert.deepEqual(A.pxSer('NONE',5),[]);
   const ser=A.pxSer('5129283',3.58).concat([3.58]); let peak=ser[0], dd=0; for(const x of ser){if(x>peak)peak=x; dd=Math.max(dd,1-x/peak)} assert.ok(dd<0.05,'a fall of a few percent, not 99');
+});
+
+test('30.12: a fund priced by its index is scaled by the index (2,033% and a fall of 99% were read as risk), and a broken series gives no figure', ()=>{
+  const ix=[1790,1835,1822,1901,2050,2990,4100], P={PX:{months:[],px:{TA125:ix,GREW:[12,20,45,90]}}};
+  const A=load(['PXIDX','pxUnits','pxSer','serBad'],{...P,Q:{bench:{TA125:{px:4100}}}}), s=A.pxSer('TA125',61);
+  near(s[6],61); near(s[1]/s[0],1835/1790); assert.equal(A.serBad(s),false);
+  assert.deepEqual([...A.pxSer('GREW',400)],[12,20,45,90],'a security that grew thirtyfold is not agorot');
+  assert.equal(load(['PXIDX','pxUnits','pxSer'],{...P,Q:{}}).pxSer('TA125',61).length,0,'no index level: no figure');
+  assert.equal(A.serBad([10,11,60]),true);
+});
+
+test('30.12: a sharp fall in the chart is a withdrawal, a loss, or said to have no data', ()=>{
+  const D=(P0,ch)=>load(['dropOf'],{ymAdd:x=>x,ymNow:()=>'2026-12',holdChanges:()=>Object.assign(ch,{fx:0})}).dropOf(P0);
+  const a={ym:'2026-08',v:100,dep:80};
+  let r=D([a,{ym:'2026-09',v:70,dep:50}],[]); near(r.out,30); near(r.rest,0);
+  r=D([a,{ym:'2026-09',v:70,dep:80}],[{ils:-28}]); near(r.out,0); near(r.px,28);
+  r=D([a,{ym:'2026-09',v:70,dep:null}],[]); assert.equal(r.out,null); assert.equal(r.px,null);
+  assert.equal(D([a,{ym:'2026-09',v:95,dep:80}],[]),null);
 });
 
 test('23.12 (the partner\'s command): the comparison crowns nobody in a row where a figure is missing or a period is shorter', ()=>{
