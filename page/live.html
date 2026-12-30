@@ -203,6 +203,7 @@ html body .chip[aria-pressed="true"]:focus-visible,html body [role="tab"][aria-s
 /* 7.12 (the design review): the chips, the small buttons, the link buttons, "בדקתי" and the header's icons keep their look
    and take a 44px finger, by an invisible margin around them (the pattern of .whybtn); buttons only: a span.chip holds
    its own × button, which the margin would cover */
+:where(button.lnk){font:inherit;color:var(--vio-ink,var(--accent-ink));background:none;border:0;padding:0;cursor:pointer}   /* 30.12 (task 7): a link button with no rule of its own showed the browser's grey box */
 :where(button:is(.chip,.btn.sm,.lnk,.dk-ack,.dk-go,.dhd-b)){position:relative}
 :where(button:is(.chip,.btn.sm))::after{content:"";position:absolute;inset:-7px 0}
 :where(button:is(.lnk,.dk-ack,.dk-go))::after{content:"";position:absolute;inset:-10px -2px}
@@ -250,7 +251,7 @@ body:not([data-page="overview"]) .hero .wch{display:none}
 .dayline{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin-top:6px}
 .dayline .v{font-weight:600;font-size:17px;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 .dayline .d{font-size:14px;color:var(--ink2)}
-.acctsel{display:none;margin-inline-start:auto;font:inherit;font-size:13px;font-weight:600;color:var(--vio-ink);background:var(--sunk);border:1px solid var(--line);border-radius:999px;padding:4px 26px 4px 12px;min-height:32px;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237C3AED' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 8px center;background-size:13px} .dayline .dm{font-size:12.5px;color:var(--muted)} .dayline .dl-br{flex-basis:100%;height:0;margin:-3px 0} .dayline .dm[hidden]{display:none}
+.acctsel{display:none;margin-inline-start:auto;font:inherit;font-size:13px;font-weight:600;color:var(--vio-ink);background:var(--sunk);border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 26px;min-height:32px;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237C3AED' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 8px center;background-size:13px} .dayline .dm{font-size:12.5px;color:var(--muted)} .dayline .dl-br{flex-basis:100%;height:0;margin:-3px 0} .dayline .dm[hidden]{display:none}
 .worth>.d{font-size:12px;color:var(--muted);margin-top:6px}
 .status{font:inherit;font-size:12px;font-weight:600;padding:2px 8px;border-radius:4px;border:0;cursor:pointer;background:var(--ok-bg);color:var(--ok-ink);align-self:flex-start;margin-top:10px}
 .status.warn{background:var(--warn-bg);color:var(--warn)} .status.crit{background:var(--crit-bg);color:var(--crit-ink)}
@@ -3780,7 +3781,7 @@ body.hidenum .kline .kl-v{filter:blur(7px);user-select:none}
   body.homeA[data-page="overview"] #soonSec{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:12px;margin-top:14px}
   body.homeA[data-page="overview"] #soonSec .soon-dv{margin:10px 0 0;border-radius:12px}
   body[data-page="overview"] .hero .brand-sub{font-size:13px}
-  body[data-page="overview"] .worth .acctsel{font-size:12.5px;min-height:28px;padding:2px 24px 2px 10px}
+  body[data-page="overview"] .worth .acctsel{font-size:12.5px;min-height:28px;padding:2px 10px 2px 24px}
   body[data-page="overview"] .hero #acctChips{grid-row:4;grid-column:1/-1;justify-self:start;margin-top:4px} body[data-page="overview"] .hero #pxNow{grid-row:4;grid-column:1/-1;justify-self:end;align-self:center;margin:4px 0 0}
 }
 /* 10.11 (a walk through the site): text that is read is 12px at the least (it went down to 10.5px and 11px: labels,
@@ -4000,7 +4001,7 @@ body.home-clean[data-page="overview"] #hero #hdrProf svg{width:24px;height:24px}
 body.home-clean[data-page="overview"] .hero .worth{padding:16px 16px 14px!important;border-radius:24px!important}
 body.home-clean[data-page="overview"] .worth>#mktTick{display:none!important}
 body.home-clean[data-page="overview"] .worth .wtop{justify-content:space-between!important;align-items:center;gap:8px;margin:0 0 2px}
-body.home-clean[data-page="overview"] .worth .wtop .acctsel:not([hidden]){display:inline-block;width:auto;min-height:36px;margin:0;padding:0 28px 0 12px;border:0;border-radius:999px;background-color:var(--sunk);color:var(--vio-ink);font-size:13px;font-weight:600;text-align:start;text-align-last:auto}
+body.home-clean[data-page="overview"] .worth .wtop .acctsel:not([hidden]){display:inline-block;width:auto;min-height:36px;margin:0;padding:0 12px 0 28px;border:0;border-radius:999px;background-color:var(--sunk);color:var(--vio-ink);font-size:13px;font-weight:600;text-align:start;text-align-last:auto}
 body.home-clean[data-page="overview"] .worth .wgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important;align-items:end;gap:4px 12px!important;margin-top:2px}
 body.home-clean[data-page="overview"] .worth .wgrid>.wv{grid-column:1;grid-row:1}
 body.home-clean[data-page="overview"] .worth .wgrid>#wChart{grid-column:2;grid-row:1;margin:0;align-self:end}
@@ -10649,7 +10650,7 @@ function renderState(){
     const top5=items.slice(0,5), mx=Math.max(...top5.map(i=>Math.abs(i.ils)))||1, G=Object.values(gs).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)), gr=G.slice(3);
     const GT=[...G.slice(0,3).map(g=>[g.n,g.v]),...(gr.length?[[gr.length===1?gr[0].n:'שאר הקבוצות',gr.reduce((t,g)=>t+g.v,0)]]:[])], mA=v=>`<span class="n ${v>=0?'up':'down'}">${ar0(v)}${sgn(v)}</span>`;
     return stSec('calc','מי הזיז את התיק',`<ul class="st-mv">${top5.map(i=>`<li>${logoHtml(i.sym)}<b class="sym">${esc(lab(i.sym))}</b><span class="n mv-p ${i.pct>=0?'up':'down'}">${esc(spct(i.pct,2))}</span><span class="mv-b" aria-hidden="true"><i class="${i.ils>=0?'up':'down'}" style="width:${Math.max(4,Math.abs(i.ils)/mx*100).toFixed(1)}%"></i></span>${mA(i.ils)}</li>`).join('')}</ul>
-      <h4 class="st-gh">לפי קבוצות</h4><div class="st-gt">${GT.map(([n,v])=>`<div class="st-g"><span>${esc(n)}</span>${mA(v)}</div>`).join('')}</div><p class="st-tot">סך מהמחירים: ${money(tot)}${SPER==='day'&&fxW?` · שער הדולר: ${money(fxD)} · יחד: ${money(tot+fxD)}`:''}.</p>
+      <h4 class="st-gh">לפי קבוצות</h4><div class="st-gt">${GT.map(([n,v])=>`<div class="st-g"><span>${esc(n)}</span>${mA(v)}</div>`).join('')}</div><p class="st-tot">${SPER==='day'&&m.dayFxOk&&m.dayFx?'סך הניירות, כולל שער הדולר':'סך מהמחירים'}: ${money(tot)}${SPER==='day'&&fxW?` · שער הדולר: ${money(fxD)} · יחד: ${money(tot+fxD)}`:''}.</p>
       ${miss.length?`<p class="note">לא נכללו (אין מחיר לתחילת התקופה): ${esc(miss.map(lab).join(', '))}.</p>`:''}${SPER!=='day'?'<p class="note">כל נייר נמדד בכמות של היום; דולרים לפי השער של היום.</p>':''}`)},'מי הזיז את התיק');
   // 3. exposures
   const expo=stTry(()=>{const E=exposures(m,P,Q,k=>{try{const it=itemOf(k);return (it&&it.sec)||''}catch(e){return ''}}); if(!E)return '';
@@ -24548,6 +24549,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-30.31',at:'2026-12-30',k:'fix',t:'תיקונים קטנים מבדיקת כל הדפים',d:'כפתורי קישור כמו "להשלמה" ו"ביטול" כבר לא מופיעים כתיבה אפורה, החץ ליד שם החשבון בבית לא עולה על השם, וב"מה קורה בתיק" כתוב שהסכום של היום כולל גם את שער הדולר.',go:'state'},
   {v:'2026-12-30.30',at:'2026-12-30',k:'fix',t:'גרף ההפקדות מפריד בין הפקדה, משיכה ורווח',d:'במבט לאחור: משיכה מסומנת במשולש, כל עלייה או ירידה חדה מוסברת עם תאריך וסכום, מה שאין עליו רישום לא נספר כרווח בחשבון, וכתוב מאיפה הנתונים ומתי עודכנו. מתחת לגרף אפשר לפתוח חשבון קצר מהפתיחה ועד היום. בתצוגה של חשבון אחד, סוף הגרף בסקירה שווה עכשיו לשווי שלמעלה.',go:'hist'},
   {v:'2026-12-30.29',at:'2026-12-30',k:'fix',t:'חבילות ותשלום: הכול כתוב לפני שמשלמים',d:'ליד כל מחיר כתוב שהוא כולל מע״מ. כשהתשלום ייפתח, לפני הזנת כרטיס יוצגו הסכום להיום, מועד החיוב הבא ותנאי הביטול. בינתיים התשלום סגור ואף אחד לא מחויב.',go:'pay'},
   {v:'2026-12-30.28',at:'2026-12-30',k:'add',t:'כניסה בטביעת אצבע או בזיהוי פנים',d:'במכשיר שתומך בזה אפשר להיכנס לאתר בלי להקליד סיסמה. מפעילים בהגדרות, ב"כניסה ואבטחה". הזיהוי נשאר במכשיר, והסיסמה ממשיכה לעבוד תמיד.',go:'2fa'},
