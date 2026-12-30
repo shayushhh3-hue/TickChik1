@@ -423,7 +423,7 @@ export function qaOnStart(store,{run,version='',delay=150e3}={}){
 // ---- the management's view ----
 // what an ask carries beside its title: the text that would be sent, or the value that would change
 export const askBody=r=>{try{const p=JSON.parse(r.payload||'{}'); return p.text||(p.key?`${TH_HE[p.key]||p.key}: ${p.value}`:'')}catch(e){return ''}};
-const ACT_HE={board:'כרטיס שעבר שלב בלוח',run:'סבב בדיקה',failed:'ריצה שנכשלה',ticket:'פתיחת טיקט','ticket-closed':'סגירת טיקט',ask:'בקשה לאישור',blocked:'נעצר בשער הציות',lapsed:'בקשה שיצאה מהתור',state:'שינוי מצב של חקירה',stopped:'עצירה',exposed:'פתיחת המזכרים',again:'הרצה חוזרת','read-blocked':'קריאה שנחסמה',report:'דוח שמחכה לאישור'};
+const ACT_HE={merged:'איחוד חקירות על אותה שאלה',board:'כרטיס שעבר שלב בלוח',run:'סבב בדיקה',failed:'ריצה שנכשלה',ticket:'פתיחת טיקט','ticket-closed':'סגירת טיקט',ask:'בקשה לאישור',blocked:'נעצר בשער הציות',lapsed:'בקשה שיצאה מהתור',state:'שינוי מצב של חקירה',stopped:'עצירה',exposed:'פתיחת המזכרים',again:'הרצה חוזרת','read-blocked':'קריאה שנחסמה',report:'דוח שמחכה לאישור'};
 // one unit's row: the name, the role, on or off, the level, the last thing it did by itself and what that cost, its open tickets
 function rowOf(store,S,a,own){const s=S.a[a.id]||{}, t='agent:'+a.id, db=store.db, cost=d=>{try{return +JSON.parse(d||'{}').cost||0}catch(e){return 0}};
   const la=db.prepare('select at, action, detail from audit where target=? and uid is null order by id desc limit 1').get(t), lr=db.prepare("select at, detail from audit where target=? and uid is null and action in (?,?) order by id desc limit 1").get(t,`agent.${a.id}.run`,`agent.${a.id}.failed`);
