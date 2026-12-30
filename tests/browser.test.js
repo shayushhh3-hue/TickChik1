@@ -6525,3 +6525,17 @@ test('30.12 a server that does not answer for a few seconds: the page says so ov
     assert.ok(rt>=3&&me>=3,'asked again: '+rt+', '+me);
   }finally{await ctx.close()}
 });
+
+// 30.12 (task 6 of the 19): the approved motions: short, nothing fades, a second press cancels the first, none with "reduce motion"
+test('the short motions: a screen, a card, the value, the alert ring; none with reduced motion',async()=>{const {ctx,pg}=await open(390);
+  const to=t=>pg.evaluate(t=>{showTabT(t); return document.getAnimations().filter(a=>a.id==='tcMove'&&a.effect.target.getClientRects().length).map(a=>({ms:a.effect.getTiming().duration,x:a.effect.getKeyframes()[0].translate,op:a.effect.getKeyframes().some(f=>'opacity' in f)}))},t);
+  await pg.evaluate(()=>{window.showTabT=t=>document.querySelector('#tabsbar [data-tab="'+t+'"]').click()});
+  const a=await to('news'); assert.ok(a.length&&a.every(x=>x.ms===160&&x.x==='-12px'&&!x.op),'the next screen comes from the left, unfaded: '+JSON.stringify(a));
+  const b=await to('mine'); assert.ok(b.length&&b.every(x=>x.x==='12px'),'the one before, from the right: '+JSON.stringify(b)); assert.equal(await pg.evaluate(()=>document.body.dataset.page),'mine');
+  await pg.waitForFunction(()=>!document.getAnimations().some(a=>a.id==='tcMove')); assert.ok(await pg.evaluate(()=>document.body.classList.contains('halo-on'))); await pg.waitForFunction(()=>!document.body.classList.contains('halo-on'),null,{timeout:5000});
+  // a <details> opens from its line and closes at once
+  const d=await pg.evaluate(async()=>{const d=document.createElement('details'); d.innerHTML='<summary>x</summary><p>y</p>'; document.body.appendChild(d); const f=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(d.lastChild.getAnimations().length)))); d.firstChild.click(); const o=await f(); d.lastChild.getAnimations().forEach(a=>a.cancel()); d.firstChild.click(); const c=await f(); d.remove(); return [o,c]}); assert.deepEqual(d,[1,0]);
+  await pg.evaluate(()=>document.documentElement.classList.add('a11y-rm')); assert.deepEqual(await to('news'),[],"the site's own setting: no motion"); await pg.evaluate(()=>document.documentElement.classList.remove('a11y-rm'));
+  await pg.emulateMedia({reducedMotion:'reduce'}); assert.deepEqual(await to('mine'),[],"the phone's setting: no motion");
+  assert.deepEqual(await pg.evaluate(()=>{const e=document.createElement('span'); e.className='live busy'; document.body.appendChild(e); const n=getComputedStyle(e,'::before').animationName; e.remove(); return n}),'none','the refresh sign rests too');
+  assert.deepEqual(pg.errs,[]); await ctx.close()});

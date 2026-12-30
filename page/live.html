@@ -1319,7 +1319,7 @@ body.home-clean .wrap.skel #kKpis[hidden],body.home-clean .wrap.skel #kPnlK[hidd
 .sk-c{flex:none;width:38px;height:38px;border-radius:50%}
 .sk-a{width:55%;height:12px} .sk-b{width:32%;height:10px} .sk-n{flex:none;width:64px;height:14px}
 @keyframes skSh{from{background-position:100% 0}to{background-position:-100% 0}}
-@media (prefers-reduced-motion:no-preference){.sk,.wrap.skel #kTotal,.wrap.skel #kDay{animation:skSh 1.4s linear infinite}}
+@media (prefers-reduced-motion:no-preference){.sk,.wrap.skel #kTotal,.wrap.skel #kDay{animation:skSh 1.4s linear 4}}   /* 30.12 (task 6): four passes, then it rests */
 /* timeline of what was actually done */
 .tl{display:flex;flex-direction:column;gap:16px}
 .tlm h3{margin:0 0 6px;font-size:15px}
@@ -1677,7 +1677,7 @@ input[aria-invalid=true]{border-color:var(--crit-c)}
 .i18np .btn{min-height:30px;white-space:nowrap}
 .i18np.err{border-color:var(--warn-c);background:var(--warn-bg);border-radius:12px}
 @keyframes i18nspin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.i18np .sp{animation:none}}
+@media (prefers-reduced-motion:reduce){.i18np .sp,.live.busy::before,.hbtn.spin svg,#btnRefresh.spin svg{animation:none!important}}
 @media (max-width:560px){.i18np{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
 /* a left-to-right language: the figures that sit at the start of a Hebrew line move to the start of an English one */
 .wrap[dir=ltr] :is(.big,.stat .v,.cf .v,.cell .v,.rkp .v,.mtile .v){text-align:left}
@@ -2136,8 +2136,6 @@ table.pf .ps-v .ps-g{font-weight:500}
 .upprog.jobs li.bad::before{content:"✕";background-image:none;color:var(--crit-ink);height:auto;align-self:baseline}
 .uphint{font-size:12.5px;color:var(--muted);margin:6px 0 0} @media (pointer:fine){.uphint{display:none}}
 .wi-r{width:100%;accent-color:var(--blue);margin-top:6px}
-@media (prefers-reduced-motion:no-preference){.pane:not([hidden]){animation:panein .18s ease-out}}
-@keyframes panein{from{opacity:.4}to{opacity:1}}
 /* navigation by screen size: a phone gets a bottom bar (the four places used most, and "עוד" opens the drawer with the
    rest); a wide screen keeps the menu open at the side; in between the drawer opens from the edge tab as before */
 .botbar{display:none}
@@ -2857,9 +2855,9 @@ html[data-theme="dark"] .nx-tag.lv-crit{color:#FCA5A5} html[data-theme="dark"] .
 .nxdot{appearance:none;-webkit-appearance:none;padding:0;border:0;display:inline-block;width:8px;height:8px;border-radius:50%;background:#B91C1C;margin-inline-start:6px;vertical-align:middle;box-shadow:0 0 0 2px rgb(185 28 28 / .2)} .nxdot.imp{background:#B45309;box-shadow:0 0 0 2px rgb(180 83 9 / .2)}
 /* 9.11: an alert not yet read about a holding: a halo around its logo, in the alert's colour, and the logo opens it */
 /* the halo is the tile's own edge: the grey border becomes the alert's colour, with a glow that breathes outward */
-.lg.nx-crit,.lg.nx-imp{cursor:pointer;--hc:185 28 28;box-shadow:inset 0 0 0 1px rgb(var(--hc) / .9),0 0 0 2px rgb(var(--hc)),0 0 0 4px rgb(var(--hc) / .22),0 0 12px 2px rgb(var(--hc) / .35)!important;animation:nxhalo 2.4s ease-in-out infinite} .lg.nx-imp{--hc:180 83 9}
+.lg.nx-crit,.lg.nx-imp{cursor:pointer;--hc:185 28 28;box-shadow:inset 0 0 0 1px rgb(var(--hc) / .9),0 0 0 2px rgb(var(--hc)),0 0 0 4px rgb(var(--hc) / .22),0 0 12px 2px rgb(var(--hc) / .35)!important} body.halo-on :is(.lg.nx-crit,.lg.nx-imp){animation:nxhalo 1.2s ease-in-out 2} .lg.nx-imp{--hc:180 83 9}
 @keyframes nxhalo{0%,100%{box-shadow:inset 0 0 0 1px rgb(var(--hc) / .9),0 0 0 2px rgb(var(--hc)),0 0 0 4px rgb(var(--hc) / .22),0 0 12px 2px rgb(var(--hc) / .35)}50%{box-shadow:inset 0 0 0 1px rgb(var(--hc) / .9),0 0 0 2px rgb(var(--hc)),0 0 0 3px rgb(var(--hc) / .08),0 0 4px 0 rgb(var(--hc) / .15)}}
-@media (prefers-reduced-motion:reduce){.lg.nx-crit,.lg.nx-imp{animation:none}}
+@media (prefers-reduced-motion:reduce){body.halo-on :is(.lg.nx-crit,.lg.nx-imp){animation:none}}
 .nx-secl{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 @media (max-width:640px){.nx{padding:12px 13px} .nx :is(h3,h4.nw-t){font-size:15px}}
 .hwb{display:none}
@@ -9231,7 +9229,7 @@ async function cashBackOffer(){if(CASHBACK_BUSY||!canWrite||!P||!HS||!Q||typeof 
 function skelSync(){const w=document.querySelector('.wrap'), on=!(P&&Q)&&!(PFK&&!P);
   // 5.12: a phone's clean card is drawn in its own order already while it waits (it was rearranged when the portfolio came)
   if(on&&PHONE.matches&&homeStyle()==='clean'&&!document.body.classList.contains('home-clean')){document.body.classList.add('home-clean'); try{homeLayout()}catch(e){}}
-  if(!w||w.classList.contains('skel')===on)return; w.classList.toggle('skel',on);
+  if(!w||w.classList.contains('skel')===on)return; w.classList.toggle('skel',on); if(!on)haloBeat();
   const m=$('mainc'); if(m)m.setAttribute('aria-busy',on?'true':'false')}
 // 5.12: among pills that are one choice, the filled pill slides from the old choice to the new one, once and short (not
 // with reduced motion, not for a choice marked without a fill, and only along one line of the same group). The page marks
@@ -9292,6 +9290,8 @@ function render0(){
   const totTxt=early||!(mH.total>0)&&pw?'מחשב את השווי…':HC==='usd'?dlr(mH.total/fxV):ils(mH.total), kT=$('kTotal'), was=kT.dataset.v;
   HOMEV={v:mH.total,lab:mH.fund?'הקרנות':mH.stock?'המניות':acctName(acct)};
   PFALL=m.total; try{PFTOT=m.acct==='all'?m.total:model(P,Q,'all',planAdj()).total}catch(e){PFTOT=0} kT.textContent=totTxt; kT.dataset.v=early?'':totTxt;
+  {const k=[acct,HC,mH.fund?'f':mH.stock?'s':''].join(), same=kT.dataset.of===k; kT.dataset.of=k; if(same&&!early&&was!==totTxt&&/\d/.test(was||'')&&/\d/.test(totTxt))tcMove([kT],[{backgroundColor:'rgb(124 58 237 / .28)',borderRadius:'8px'},{backgroundColor:'rgb(124 58 237 / 0)',borderRadius:'8px'}],600)}   // 30.12 (task 6): the figure changes at once, only the ground behind it fades; not for another account or currency
+ 
   {const tt=$('kTotT'); if(tt){tt.dataset.x=early?'':' '+(pw?` · בלי ${pw===1?'נייר אחד':pw+' ניירות'} שהמחיר שלו${pw===1?'':'הם'} בדרך`:''); kStamp(!!was&&was!==totTxt)}}   /* 22.12: the stamp (kStamp) */ $('kTotK').textContent=mH.fund?'שווי הקרנות':mH.stock?'שווי המניות':'שווי התיק';
   $('kTotalD').textContent=(HC==='usd'?ils(mH.total)+' · ':HC==='both'?dlr(mH.total/fxV)+' · ':'')+(mH.fund?`${mH.pos.length===1?'קרן אחת':mH.pos.length+' קרנות'} · ${pct(m.total?mH.total/m.total*100:0)} מהתיק · כל התיק ${ils(m.total)}`:mH.stock?`${mH.pos.length===1?'מניה אחת':mH.pos.length+' מניות'} · ${pct(m.total?mH.total/m.total*100:0)} מהתיק · כל התיק ${ils(m.total)}`:`מזומן ${ils(m.cash)} · ${m.pos.length} ניירות`);
   try{renderMixHome(m)}catch(e){jsErr(e)}
@@ -10319,7 +10319,7 @@ let HOLDALL=true;   // 10.11 (the owner): every holding shows; no "הצג הכל
 const HOPEN=new Set();
 document.addEventListener('click',ev=>{const tr=ev.target.closest&&ev.target.closest('#rows tr.hrow'); if(!tr||ev.target.closest('button,a,input,select,label'))return; if(window.getSelection&&String(window.getSelection()))return; holdToggle(tr)});
 document.addEventListener('keydown',ev=>{if(ev.key!=='Enter'&&ev.key!==' ')return; const tr=ev.target.closest&&ev.target.closest('#rows tr.hrow'); if(!tr||ev.target!==tr)return; ev.preventDefault(); holdToggle(tr)});
-function holdToggle(tr){const d=$(tr.getAttribute('aria-controls')); if(!d)return; const o=d.hidden; d.hidden=!o; tr.setAttribute('aria-expanded',String(o)); tr.classList.toggle('open',o);
+function holdToggle(tr){const d=$(tr.getAttribute('aria-controls')); if(!d)return; const o=d.hidden; d.hidden=!o; tr.setAttribute('aria-expanded',String(o)); tr.classList.toggle('open',o); if(o)tcOpen([...d.children].flatMap(c=>[...c.children]));
   const k=tr.getAttribute('aria-controls'); if(o)HOPEN.add(k); else HOPEN.delete(k)}
 // 27.12: the one switch between the whole view, the stocks and the funds: the home's tiles and the future calculator's buttons
 function kvSet(v){KV=v==='stock'||v==='fund'?v:'all'; if(KV!=='all')acct='all'; try{localStorage.setItem('tr_kv',KV); localStorage.setItem('acct',acct)}catch(e){} render()}
@@ -12770,7 +12770,7 @@ function anaLimitHtml(kind){
 // ---- the conversation: messages in order, newest at the bottom ----
 let ANA_RET=null, ANA_LASTX=null;
 const anaPhone=()=>true, anaDock=()=>false;   // 22.12: the office is a full screen at every width (the owner), so it behaves everywhere as it did on a phone
-const anaLive=t=>{const el=$('anaLive'); if(el)el.textContent=t};
+const anaLive=t=>{const el=$('anaLive'); if(el)el.textContent=t; if(/מוכ(ן|נה)/.test(t))tcMove([document.querySelector('#anaBox .chat-h .av.chiko')],[{translate:'0 0',rotate:'0deg'},{translate:'0 5px',rotate:'-6deg'},{translate:'0 0',rotate:'0deg'}],400)};   // 30.12 (task 6): one nod, the answer is here
 function anaTrim(){const box=$('anaOut'); const ms=[...box.children].filter(x=>x.classList.contains('msg')&&!x.classList.contains('hello')); ms.slice(0,Math.max(0,ms.length-16)).forEach(x=>x.remove())}
 function anaCard(id,html){const box=$('anaOut'); if(!box)return null; let a=box.querySelector('[data-card="'+id+'"]');
   if(!a){a=document.createElement('article'); a.className='msg bot'; a.dataset.card=id; a.tabIndex=-1; a.setAttribute('aria-label','תשובה של צ׳יקו');
@@ -19706,7 +19706,19 @@ function nxIntro(){
   const end=ev=>{if(done)return; done=true; el.classList.add('out'); EV.forEach(t=>removeEventListener(t,end,true)); if(ev)show(); setTimeout(()=>{el.remove(); show()},350)};
   root.classList.remove('nx-on'); void root.offsetWidth; root.classList.add('nx-on');
   document.body.appendChild(el); EV.forEach(t=>addEventListener(t,end,true)); setTimeout(end,1150)}
-function showTab(t,user){const y0=window.scrollY;
+// 30.12 (task 6 of the 19, approved by the owner): the page's short motions. What moves is already in its final state, nothing fades,
+// a new motion cancels the one before it, and with "reduce motion" (the phone's or the site's) nothing moves
+function tcMove(els,frames,ms){try{if(document.documentElement.classList.contains('a11y-rm')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  for(const e of els){if(!e||!e.animate)continue; for(const a of e.getAnimations())if(a.id==='tcMove')a.cancel(); e.animate(frames,{id:'tcMove',duration:ms,easing:'cubic-bezier(.2,.7,.2,1)'})}}catch(e){}}
+const tcOpen=els=>tcMove(els,[{translate:'0 -6px'},{translate:'0 0'}],160);
+// a new screen comes in from its side of the menu's order (the next one from the left). What is fixed or sticky stays; between research's screens the tab slides instead (rsSlide)
+function tcScreen(from,t){if(!from||from===t||navGroup(from)==='search'&&navGroup(t)==='search')return; const O=Object.values(NAVG).flat(), dx=O.indexOf(t)>O.indexOf(from)?-12:12, NOT='.pghead,.tc-band,.pgrows,.subtabs,.rs-ar,.ovsw-a,.cmu,.cmu-top,.cmu-nav,.cmu-fab';
+  tcMove([...document.querySelectorAll('.pane[data-pane="'+t+'"]>*,.pane[data-pane="'+t+'"]>.cmu>*')].filter(e=>!e.matches(NOT)),[{translate:dx+'px'},{translate:'0px'}],160)}
+// the ring of an unread alert beats twice when a screen opens, then stays still (a price that redraws the row does not start it again)
+function haloBeat(){document.body.classList.add('halo-on'); clearTimeout(haloBeat.t); haloBeat.t=setTimeout(()=>document.body.classList.remove('halo-on'),2500)}
+// a <details> opened by a press: its content comes down from its line (looked at in the next frame, before it is painted)
+document.addEventListener('click',ev=>{const s=ev.target.closest&&ev.target.closest('summary'), d=s&&s.parentElement; if(!d||d.tagName!=='DETAILS'||d.open)return; requestAnimationFrame(()=>{if(d.open)tcOpen([...d.children].filter(x=>x!==s))})});
+function showTab(t,user){const y0=window.scrollY, from=document.body.dataset.page;
   if(t==='news'&&document.body.dataset.page!=='news'&&!document.getElementById('introSplash'))try{nxIntro()}catch(e){}   // not over the entry's own
   if(t==='community'&&user){const v=CMU.v; CMU.v=v&&document.body.dataset.page===t?v:''; if(CMU.v){cmuGo(''); return}}   // the tab's own tap, from inside, is the way back to the feed
   if(t==='search'&&user&&SEC&&document.body.dataset.page==='search'){closeSec(); return}
@@ -19729,6 +19741,7 @@ function showTab(t,user){const y0=window.scrollY;
   if(t!=='mine')try{addPgLeave()}catch(e){}   // 29.11: the add page, once saved, closes when the screen is left
   try{subTabs(t)}catch(e){} try{if(PARTS[t])ptSet(t,PTV[t])}catch(e){}
   try{stickH()}catch(e){}
+  if(from!==t)try{tcScreen(from,t); haloBeat()}catch(e){}
   try{localStorage.setItem('tab',t)}catch(e){}
   if(t==='plan'||t==='forecast'||t==='goal'||t==='history'){try{render()}catch(e){} try{if(PARTS[t])ptSet(t,PTV[t])}catch(e){}}   // 5.11: a part filled by the render (the accounts' look back) is offered once it has content
   if(t==='state'){try{renderState()}catch(e){}}
@@ -24473,6 +24486,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-30.26',at:'2026-12-30',k:'change',t:'תנועות קצרות ושקטות באתר',d:'מסך חדש נכנס מהצד בלי להסתיר מספרים, פירוט שנפתח יורד מהשורה שלו, וכששווי התיק מתעדכן הרקע שלו מסומן לרגע. ההילה סביב נייר עם התראה פועמת פעמיים ונחה. מי שביקש פחות תנועה, במכשיר או באתר, מקבל מסך שקט.',go:'ov'},
   {v:'2026-12-30.25',at:'2026-12-30',k:'change',t:'במקום "השפעה מעורבת": "יש לכאן ולכאן"',d:'כשבידיעה יש סיבות לטובה וגם לרעה, זה כתוב במילים פשוטות, עם הסבר שאי אפשר לומר מה חזק יותר ושזה לא נמדד. תוקן גם: ליד ידיעה כזאת הופיע אחוז הצלחה שלא שייך לה, ובאירוע עם נכס אחד נכתב "טוב לנכס אחד ורע לאחר".',go:'news'},
   {v:'2026-12-30.24',at:'2026-12-30',k:'fix',t:'הדוח השבועי לא מציג רווח שלא היה',d:'כשהשווי קפץ בלי הפקדה רשומה, הדוח השבועי ספר את הקפיצה כרווח. עכשיו כתוב "אין נתון" ולמה, והיום הזה לא מופיע בגרף הימים.',go:'reps'},
   {v:'2026-12-30.23',at:'2026-12-30',k:'add',t:'דף הנחיתה אומר שההרשמה בקוד הזמנה',d:'מי שנכנס לאתר בלי להתחבר רואה מתחת לכפתור ההרשמה שצריך קוד הזמנה, עוד לפני שהוא פותח את הטופס.',go:'ov'},
