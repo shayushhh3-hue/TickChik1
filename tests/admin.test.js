@@ -645,6 +645,16 @@ test('9.11 יומן ביצועים: every run step from the scheduler, the manua
   const P=dayPlan(s,[{name:'pxwatch',when:()=>true,run:async()=>{}}]); assert.ok(P[0].missing>=5&&P[0].missing<=7,'missing: '+P[0].missing); assert.equal(P[0].he,'בדיקת זרימת מחירים');
 });
 
+test('30.12 the plan of the day on a busy day: the log keeps the whole day beyond 500 entries, and a log that lost the morning does not call its runs missing',()=>{
+  const s=mk(), now=new Date('2026-12-30T19:00:00Z'), m=n=>new Date(now-n*60e3), sched=[{name:'live',when:()=>true}], entry=n=>({kind:'job',name:'live',state:'done',at:m(n).toISOString()});
+  s.setMeta('runLogSince',JSON.stringify('2026-12-01T00:00:00Z'));
+  for(let n=700;n>=0;n--)runLog(s,{kind:'job',name:'live',state:'done'},{now:m(n)});
+  assert.equal(JSON.parse(s.getMeta('runLog')).length,701,'the day is kept whole');
+  runLog(s,{kind:'job',name:'live',state:'done'},{now:new Date(now.getTime()+27*36e5)}); assert.equal(JSON.parse(s.getMeta('runLog')).length,500,'an older day goes back to 500');
+  s.setMeta('runLog',JSON.stringify(Array.from({length:500},(_,n)=>entry(n)))); assert.equal(dayPlan(s,sched,{now})[0].missing,0,'the lost morning is not missing');
+  s.setMeta('runLog',JSON.stringify(Array.from({length:500},(_,n)=>entry(n)).filter((x,n)=>n<100||n>=130).concat(Array.from({length:30},(_,n)=>entry(500+n))))); const g=dayPlan(s,sched,{now})[0].missing; assert.ok(g>=25&&g<=30,'a real gap still shows: '+g);
+});
+
 test('9.11 the technical alerts: an incident opened and the same incident solved reach יומן ביצועים, and a serious one solved tells the phones it is over',()=>{
   const s=mk(); users(s); const pushed=[]; const push=async(st,uid,m)=>{pushed.push(m.title)};
   const t0=new Date('2026-11-09T08:00:00Z');

@@ -1,7 +1,7 @@
 // 9.11 "יומן ביצועים" (the owner: to follow in real time what the system did and what it did not): every run of a
 // scheduled job (queued, started, done, failed, still running past its limit), every manual run from the management
-// center (who asked), and every new version that went up (its commit message: what changed). Kept as the last 500
-// entries. The plan of the day: for each job, how many runs were due since midnight (Israel time, from the schedule
+// center (who asked), and every new version that went up (its commit message: what changed). Kept for the last
+// day, and at least the last 500 entries. The plan of the day: for each job, how many runs were due since midnight (Israel time, from the schedule
 // itself) against how many ran, so a run that never happened shows as missing. Alerts by push to the people with the
 // "system" permission: a new version, a failure, and (when switched on) the end of each of the big jobs.
 import {ilParts} from '../../shared/market.js';
@@ -11,7 +11,7 @@ export const JOB_HE={billing:'חידוש מנויים',quiet:'שקט חשוד',p
   ilsyms:'ניירות ישראליים',ipos:'הנפקות וניירות חדשים',live:'התראות חיות',pxwatch:'בדיקת זרימת מחירים',news:'איסוף חדשות וקריאה',newsx:'קריאת כתבות',x:'פוסטים מ-X',quarterly:'דוח רבעוני',lab:'מעבדת המחקר','agent-admin':'סוכן: מנהל המערכת','agent-news':'סוכן: חדשות ומודל','agent-qa':'סוכן: QA ונתוני תיק','research-new':'נתונים לניירות חדשים'};
 // the big ones: their end is worth a notification when the owner asks for it
 export const BIG=new Set(['nightly','morning','research','backup','consist','pressure','restore','smoke','weekly','monthly','quarterly']);
-const MAX=500;
+const MAX=500, KEEP=26*36e5, CAP=5000;   // the last 500 entries and every entry of the day (up to 25 hours when the clock moves); 5000 at the most
 const meta=(store,k,d)=>{try{const v=JSON.parse(store.getMeta(k)||'null'); return v==null?d:v}catch(e){return d}};
 export const runAlerts=store=>({deploy:true,fail:true,done:false,...meta(store,'runAlerts',{})});
 
@@ -26,7 +26,7 @@ export function runLog(store,e,{now=new Date()}={}){
     if(x.kind==='job'&&!x.he)x.he=JOB_HE[x.name]||x.name;
     // a job's end replaces its own "started" line, so the feed says once what happened to each run
     if(x.run&&x.state!=='started'&&x.state!=='queued'){const i=L.findIndex(y=>y.run===x.run&&(y.state==='started'||y.state==='queued')); if(i>=0)L.splice(i,1)}
-    L.unshift(x); store.setMeta('runLog',JSON.stringify(L.slice(0,MAX)));
+    L.unshift(x); store.setMeta('runLog',JSON.stringify(L.filter((y,i)=>i<MAX||(i<CAP&&now-Date.parse(y.at)<KEEP))));
     const A=runAlerts(store);
     if(x.kind==='job'&&x.state==='failed'&&A.fail)alert(store,{title:`נכשל: ${x.he}`,body:x.note||'',tag:'mc-run-'+x.name});
     if(x.kind==='job'&&x.state==='late'&&A.fail)alert(store,{title:`עדיין רץ: ${x.he}`,body:x.note||'',tag:'mc-run-'+x.name});
@@ -45,7 +45,7 @@ export function deployOnStart(store,{env=process.env,version='',now=new Date()}=
 // the plan of the day: the runs due since midnight (Israel time), the ones that ran, failed or are missing
 export function dayPlan(store,schedule,{now=new Date(),running=[]}={}){
   const P0=ilParts(now), L=meta(store,'runLog',[]), today=L.filter(x=>x.kind==='job'&&ilParts(new Date(x.at)).iso===P0.iso);
-  const mid=now.getTime()-((P0.h*60+P0.min)*60e3)-now.getUTCSeconds()*1e3, since=Date.parse(meta(store,'runLogSince',''))||0;
+  const mid=now.getTime()-((P0.h*60+P0.min)*60e3)-now.getUTCSeconds()*1e3, since=Math.max(Date.parse(meta(store,'runLogSince',''))||0,L.length>=MAX?Date.parse(L[L.length-1].at)||0:0);   // a full log may have lost the day's start: what ran before its oldest entry is not known, so it is not "missing"
   // before the log began nothing is counted as due; a slot of the last 3 minutes may still be in the queue
   const start=new Date(since?Math.max(mid,since+60e3):now.getTime()+60e3), pend=now.getTime()-3*60e3, out=[], clock=new Map(), at=t=>{let c=clock.get(t); if(!c){const d=new Date(t); clock.set(t,c=[ilParts(d),d])} return c};
   for(const j of schedule){if(j.when.toString().includes('=>false'))continue;
