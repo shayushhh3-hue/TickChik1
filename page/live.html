@@ -11133,7 +11133,7 @@ function renderMonths(){
   const body=$('monRows'), note=$('monNote'); if(!body)return;
   const one=acct!=='all'&&ACCTS[acct], R=(one?monthSeriesOf(acct):monthSeries()).slice().reverse(), ids=acctIds();
   {const h=$('hMon'); if(h)h.textContent=one?`תשואה חודשית · ${acctName(acct)}`:'תשואה חודשית'}
-  {const r=R[0], e=$('monFs'); if(e)setH(e,r&&r.ret!=null?`${MSHORT[+r.ym.slice(5)-1]}${r.now?' עד היום':''} <span class="n">${spct(r.ret,1)}</span>`:'')}
+  {const r=R[0], e=$('monFs'); if(e)setH(e,r&&r.ret!=null&&P&&Q&&depBaseOk(mAllNow(),depTotal())?`${MSHORT[+r.ym.slice(5)-1]}${r.now?' עד היום':''} <span class="n">${spct(r.ret,1)}</span>`:'')}
   if(!R.length){const h='<tr><td colspan="4" class="empty">'+artH('cal')+'עוד אין נתונים חודשיים. אפשר להעלות בלשונית "התיק שלי" צילום של מסך התשואות מהאפליקציה של בית ההשקעות (חודש, שווי, תשואה והפקדות), או דוחות חודשיים.</td></tr>'; if(body.innerHTML!==h)body.innerHTML=h; note.textContent=''; return}
   // a mark only where the month is not as the others: so far, partial, reconstructed, or from one day of it
   const lagAll=(()=>{try{return P&&Q?pxLagInfo(one?model(P,Q,acct):mAllNow()):[]}catch(e){return []}})(), lagTag=lagAll.length?' · מחירי '+lagAll.map(g=>(g.k==='il'?'ת״א':'ארה״ב')+' מ-'+dmy(g.have)).join(', '):'';
