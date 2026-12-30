@@ -1115,6 +1115,8 @@ test('finding the way: "לאן להגיע?" by the words people type, "מה חד
     assert.ok(n.on&&n.items>=6&&n.fresh>=6,JSON.stringify(n));
     // 29.11 (the owner: "על כל עדכון מה העדכון ומה הוספת/תיקנת"): each recent update says its kind beside its title
     {const k=await pg.evaluate(()=>[...document.querySelectorAll('#newsList li')].slice(0,6).map(li=>(li.querySelector('.nwk')||{}).textContent||'')); assert.ok(k.every(x=>['נוסף','תוקן','שונה'].includes(x)),'the kind of each recent update: '+k)}
+    // 30.12 (command 8): a digest: eight closed titles, the rest folded, and nothing dropped
+    {const d=await pg.evaluate(()=>({top:document.querySelectorAll('#newsList>li:not(.nwfix)').length,open:document.querySelectorAll('#newsList details[open]').length,all:document.querySelectorAll('#newsList li:not(.nwfix)').length})); assert.ok(d.top===8&&d.open===0&&d.all>200,JSON.stringify(d))}
     await pg.evaluate(()=>document.querySelector('#newsList [data-newsgo="cal"]').click()); await pg.waitForTimeout(600);
     assert.equal(await pg.evaluate(()=>document.body.dataset.page),'calendar'); assert.ok(await pg.evaluate(()=>document.getElementById('newsDlg').hidden));
     assert.ok(await pg.evaluate(()=>document.getElementById('sbNewsDot').hidden&&!window.__ux.todo().some(x=>x.cat==='מה חדש')),'seen');

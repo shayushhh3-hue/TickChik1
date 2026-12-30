@@ -1333,6 +1333,7 @@ body.home-clean .wrap.skel #kKpis[hidden],body.home-clean .wrap.skel #kPnlK[hidd
 .upprog li.now::before{content:"…";color:var(--muted)} .upprog li.now{color:var(--ink)}
 @media (max-width:640px){.priv>div{grid-template-columns:minmax(0,1fr);gap:0}}
 /* first visit, no portfolio yet: one clear next step instead of empty figures */
+#catSeg:empty,#candHero:empty,#candList:empty{display:none!important} :is(.empty,.aempty,.rhero)>.btn,.rhero>div>.btn{flex:none;white-space:nowrap}   /* 30.12: an empty bar on a new user's screens */
 .welcome{flex-direction:column;gap:16px;padding:30px 26px;align-items:flex-start}
 .welcome h2{font-size:23px;line-height:1.25} .welcome p{margin:0;font-size:15px;line-height:1.65;max-width:60ch;color:var(--ink2)}
 .wsteps{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;width:100%;counter-reset:w}
@@ -2492,10 +2493,10 @@ html body[data-page="overview"] .hero .top:not(:has(#fresh.busy,#pxNow:not([hidd
 .newsl{list-style:none;margin:0;gap:10px!important;padding-bottom:16px!important}
 .newsl li{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid var(--line);border-radius:12px}
 .newsl li.nw{border-color:var(--gold);background:#FFFAF5}
-.newsl li>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.newsl li:not(.nwfix)>details>summary{display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer} .newsl li:not(.nwfix)>details>summary>b{flex:1;min-width:0} .newsl li:not(.nwfix)>details>summary::after{content:"‹";color:var(--muted);font-size:20px} .newsl li:not(.nwfix)>details[open]>summary::after{content:"⌃"}
 .newsl li b{font-size:15px} .newsl li .sub{margin-inline-start:auto;font-size:12px}
-.newsl li p{margin:0;font-size:14px;color:var(--ink2);line-height:1.55}
-.newsl li .btn{align-self:flex-start;margin-top:4px}
+.newsl li p{margin:4px 0 0;font-size:14px;color:var(--ink2);line-height:1.55}
+.newsl li .btn{margin-top:8px} .newsl .nwfix ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .nwp{background:var(--gold);color:var(--gold-ink);font-size:12px;font-weight:600;padding:0 8px;border-radius:999px}
 /* the tour */
 .tourcard{position:fixed;z-index:59;inset-inline:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:460px;margin-inline:auto;background:var(--blue);color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 18px 40px rgb(11 18 32 / .35);display:flex;flex-direction:column;gap:8px}
@@ -4580,7 +4581,8 @@ body.hidenum .ovsl .os-ils,body.hidenum .ovsl .hp-m{filter:blur(7px);user-select
   html body section.fold1>.row::after{content:"‹";position:absolute;inset-inline-end:2px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:20px}
   html body section.fold1.open>.row::after{content:"⌃"}
   html body section.fold1:not(.open)>:not(.row){display:none!important}
-  html body section.fold1>.row .sub{display:none!important}
+  html body section.fold1>.row .sub:not(.fs){display:none!important}
+  html body section.fold1>.row .sub.fs{flex:none;margin:0;font-size:12.5px;color:var(--ink2)}   /* 30.12 (command 8): a folded part's own figure and date */
   html body #expSub{display:none!important}
   html body #expBox>.chips{border:0!important;background:none!important;padding:0!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
   html body [data-pane]>section.fold1.fold1.fold1{border:1px solid var(--line)!important;border-radius:8px!important;padding:0 16px!important;margin:0 0 8px!important;background:var(--surface)!important;box-shadow:none!important;min-height:0!important}
@@ -6671,7 +6673,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
       <div class="panel taxnow" id="ddBox"><div class="empty">יופיע כאן אחרי שיצטברו כמה ימים של שווי שמור.</div></div>
     </section>
     <section aria-labelledby="hMon" id="monSec">
-      <div class="row"><h2 id="hMon">תשואה חודשית</h2><span class="sub">כמה הופקד בכל חודש, וכמה התיק עלה או ירד</span></div>
+      <div class="row"><h2 id="hMon">תשואה חודשית</h2><span class="sub fs" id="monFs"></span><span class="sub">כמה הופקד בכל חודש, וכמה התיק עלה או ירד</span></div>
       <div class="panel scroll"><table class="mon">
         <thead><tr><th>חודש</th><th class="num">שווי בסוף החודש</th><th class="num">הופקד / נמשך</th><th class="num">תשואה</th></tr></thead>
         <tbody id="monRows"><tr><td colspan="4" class="empty">טוען…</td></tr></tbody>
@@ -6679,11 +6681,11 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
       <p class="note" id="monNote"></p>
     </section>
     <section aria-labelledby="hTl" data-adv id="tlSec" hidden>
-      <div class="row"><h2 id="hTl">ציר הזמן שלי</h2><span class="sub">מה נעשה בפועל: הפקדות, המרות מט״ח, קניות, מכירות ודיבידנדים שנרשמו</span></div>
+      <div class="row"><h2 id="hTl">ציר הזמן שלי</h2><span class="sub fs" id="tlFs"></span><span class="sub">מה נעשה בפועל: הפקדות, המרות מט״ח, קניות, מכירות ודיבידנדים שנרשמו</span></div>
       <div class="panel tl" id="tl"></div>
     </section>
     <section aria-labelledby="hDec" data-adv>
-      <div class="row"><h2 id="hDec">מאיפה באה התוצאה</h2><span class="sub">שני החשבונות יחד, בשקלים</span></div>
+      <div class="row"><h2 id="hDec">מאיפה באה התוצאה</h2><span class="sub fs" id="decFs"></span><span class="sub">שני החשבונות יחד, בשקלים</span></div>
       <div class="panel movers" id="decRows" style="padding-inline:0"><div class="empty">הפירוק יופיע כאן אחרי טעינת ההיסטוריה.</div></div>
       <p class="note" id="decNote"></p>
     </section>
@@ -7071,11 +7073,11 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
       <div class="panel exp" id="expBox"><div class="empty">החשיפות יופיעו כאן אחרי שהתיק והמחירים ייטענו.</div></div>
     </section>
     <section aria-labelledby="hPnl">
-        <div class="row"><h2 id="hPnl">מי מרוויח ומי מפסיד בתיק?</h2><span class="sub" id="pnlSub"></span></div>
+        <div class="row"><h2 id="hPnl">מי מרוויח ומי מפסיד בתיק?</h2><span class="sub fs" id="pnlSub"></span></div>
         <div class="panel movers" id="pnl" style="padding-inline:0"><div class="empty">הרווח או ההפסד מול מחיר הקנייה יופיע כאן.</div></div>
       </section>
     <section aria-labelledby="hCore" id="coreSec" data-adv hidden>
-      <div class="row"><h2 id="hCore">ליבה ולוויינים</h2><span class="sub" id="coreSub"></span></div>
+      <div class="row"><h2 id="hCore">ליבה ולוויינים</h2><span class="sub fs" id="coreSub"></span></div>
       <div class="panel core" id="core"></div>
     </section>
     <section aria-labelledby="hCo" data-adv>
@@ -8564,8 +8566,9 @@ const pxCan=()=>!!MCP&&(OWNER||!!window.__tc)&&!LOCAL&&!PXF&&!PXOFF&&!!Q&&!!Q.up
 // what the header line says while a refresh is in flight, and the button for a refresh the page may not start by itself yet
 // without a portfolio the line under the name says so, instead of the price times of securities the user does not hold
 // 20.12 (round 2, U-07): one sentence and a button on each screen that has nothing to show without a portfolio
-const NOPF={history:'יופיע כאן איך הוא השתנה מאז',forecast:'אפשר יהיה לחשב לאן הוא מגיע',goal:'אפשר יהיה לקבוע יעד',plan:'אפשר יהיה לבנות כאן תוכנית הפקדה',risk:'תופיע כאן הבדיקה מול הכללים',mix:'תופיע כאן החלוקה לקבוצות',alerts:'יופיעו כאן ההתראות על הניירות שבו'};
-function nopfSync(){if(!noPf())return; for(const [k,t] of Object.entries(NOPF)){const p=document.querySelector(`.pane[data-pane="${k}"]`); if(!p||p.querySelector('.nopf-only'))continue;
+const NOPF={history:'יופיע כאן איך הוא השתנה מאז',forecast:'אפשר יהיה לחשב לאן הוא מגיע',goal:'אפשר יהיה לקבוע יעד',plan:'אפשר יהיה לבנות כאן תוכנית הפקדה',risk:'תופיע כאן הבדיקה מול הכללים',mix:'תופיע כאן החלוקה לקבוצות',alerts:'יופיעו כאן ההתראות על הניירות שבו',ratings:'יופיע כאן הדירוג הפיננסי של החברות שבו'};
+function nopfSync(){if(!noPf())return; {const a=document.querySelector('#catList>.aempty'); if(a&&!a.querySelector('button'))a.innerHTML='הדוחות נבנים מהתיק שלך. אחרי שתוסיף אותו, הם יופיעו כאן. <button type="button" class="btn sm pri" data-tab="mine">להוספת תיק</button>'}   // the list itself, not the screen: saved reports stay under it
+  for(const [k,t] of Object.entries(NOPF)){const p=document.querySelector(`.pane[data-pane="${k}"]`); if(!p||p.querySelector('.nopf-only'))continue;
   const s=document.createElement('section'); s.className='nopf-only'; s.innerHTML=`<div class="panel"><div class="empty">עוד אין כאן תיק. אחרי שתוסיף אותו, ${t}. <button type="button" class="btn sm pri" data-tab="mine">להוספת תיק</button></div></div>`;
   const at=k==='alerts'?$('alDaySec'):null; at?at.before(s):p.appendChild(s)}}
 const noPf=()=>!!document.querySelector('.wrap.nopf');
@@ -8674,6 +8677,7 @@ function planAdjFor(a){try{const ids=acctIds(); if(!PLD||!ids.includes(a))return
     return {dep,buys,spent,...resetAdj([a])}}
   const O=planOpen(); return {dep:sum(O.deps.filter(d=>depAcct(d)===a),d=>d.amount),buys:O.buys.filter(x=>buyAcct(x)===a).map(x=>B(x,O)),...resetAdj([a])}}catch(e){return null}}
 const mAllNow=()=>model(P,Q,'all',planAdj());
+const mWatch=()=>P&&Q?mAllNow():{pos:[],groups:{},total:0};   // 30.12: "במעקב" needs no portfolio (without one the securities a new user marked were never drawn)
 // adj: deposits and purchases ticked in the expansion plan, applied on top of the statement data.
 // the currency a position is priced in: the quote's own currency when the price came from the market, otherwise the one
 // in the table. Its rate to the shekel: 1, the dollar rate, or the stored rate of that currency (null = unknown)
@@ -10182,6 +10186,7 @@ function renderDecomp(){
   const okD=depBaseOk(mAllNow(),depTotal());
   const rows=[['מחירי המניות שבתיק היום',price,'כמה הניירות שאתה מחזיק עלו או ירדו במטבע שלהם מאז הקנייה, לפי השער היום'],['שער הדולר',fxEff,'ההבדל בין שער הדולר ביום הקנייה לשער היום, על העלות בדולרים'],['מכירות שבוצעו',real,'רווח או הפסד שכבר מומש בניירות שנמכרו'],['דיבידנדים, נטו',div,'אחרי ניכוי מס במקור'],['עמלות קנייה ומכירה',fees,(()=>{const n=HS.accounts.filter(a=>feesOf(a,fx).ils>0).map(a=>ACCTS[a.acct]||a.acct); return n.length?'לפי הדוחות של '+n.join(' ו'):'לא נמצאו עמלות בדוחות'})()],...(okD?[['הפרשי המרה ואחר',other,'מרווחי המרת מטבע, מזומן בדולרים, ניירות בלי עלות ועיגולים']]:[])];
   const mx=Math.max(1,...rows.map(r=>Math.abs(r[1])),okD?Math.abs(total):0);
+  {const e=$('decFs'); if(e)setH(e,okD?`<span class="n">${sgn(total)}</span> · ${esc(dmy(Q.updatedAt))}`:'')}
   $('decRows').innerHTML=rows.map(r=>`<div class="drow" title="${esc(r[2])}"><div>${r[0]}<div class="nm">${esc(r[2])}</div></div>${bar(r[1],mx)}<span class="n ${r[1]>=0?'up':'down'}">${sgn(r[1])}</span></div>`).join('')+`${okD?`<div class="drow tot"><div>התוצאה מעבר להפקדות</div>${bar(total,mx)}<span class="n ${total>=0?'up':'down'}">${sgn(total)}</span></div>`:''}`;
   const few=a=>a.length<=4?a.map(lab).join(', '):a.slice(0,3).map(lab).join(', ')+' ועוד '+(a.length-3), n=a=>a.length===1?'לנייר אחד':`ל-${a.length} ניירות`;
   const bigOther=okD&&Math.abs(other)>500&&Math.abs(other)>0.2*Math.max(Math.abs(total),1);
@@ -11128,6 +11133,7 @@ function renderMonths(){
   const body=$('monRows'), note=$('monNote'); if(!body)return;
   const one=acct!=='all'&&ACCTS[acct], R=(one?monthSeriesOf(acct):monthSeries()).slice().reverse(), ids=acctIds();
   {const h=$('hMon'); if(h)h.textContent=one?`תשואה חודשית · ${acctName(acct)}`:'תשואה חודשית'}
+  {const r=R[0], e=$('monFs'); if(e)setH(e,r&&r.ret!=null?`${MSHORT[+r.ym.slice(5)-1]}${r.now?' עד היום':''} <span class="n">${spct(r.ret,1)}</span>`:'')}
   if(!R.length){const h='<tr><td colspan="4" class="empty">'+artH('cal')+'עוד אין נתונים חודשיים. אפשר להעלות בלשונית "התיק שלי" צילום של מסך התשואות מהאפליקציה של בית ההשקעות (חודש, שווי, תשואה והפקדות), או דוחות חודשיים.</td></tr>'; if(body.innerHTML!==h)body.innerHTML=h; note.textContent=''; return}
   // a mark only where the month is not as the others: so far, partial, reconstructed, or from one day of it
   const lagAll=(()=>{try{return P&&Q?pxLagInfo(one?model(P,Q,acct):mAllNow()):[]}catch(e){return []}})(), lagTag=lagAll.length?' · מחירי '+lagAll.map(g=>(g.k==='il'?'ת״א':'ארה״ב')+' מ-'+dmy(g.have)).join(', '):'';
@@ -11337,7 +11343,7 @@ function renderCands(m){
   const box=$('candList'); if(!box)return; try{renderWPrefs()}catch(e){}
   const mine=myWatchHtml(m);
   for(const v of document.querySelectorAll('#wView,[data-fitui]'))v.hidden=FIT_HOLD;
-  if(FIT_HOLD){$('candHero').innerHTML=mine?`<div class="bn">${wmarks().length}</div><div><b>הניירות שסימנת למעקב.</b></div>`:`<div><b>עוד אין כאן ניירות במעקב.</b><p>בחיפוש, "למעקב" בדף של נייר מוסיף אותו לכאן.</p></div>`; $('candChips').innerHTML=''; $('candFresh').textContent=''; $('candNote').textContent=''; box.innerHTML=mine; return}
+  if(FIT_HOLD){$('candHero').innerHTML=mine?`<div class="bn">${wmarks().length}</div><div><b>הניירות שסימנת למעקב.</b></div>`:`<div><b>עוד אין כאן ניירות במעקב. מחפשים נייר, ולוחצים "למעקב" בדף שלו.</b><button type="button" class="btn sm pri" data-tab="search">לחיפוש נייר</button></div>`; $('candChips').innerHTML=''; $('candFresh').textContent=''; $('candNote').textContent=''; box.innerHTML=mine; return}
   {const pool=candPool(m); if(pool&&pool.pick.length){renderCandsP(m,pool,mine);return}}
   if(!CD||!Array.isArray(CD.items)||!CD.items.length){
     // no ranking data yet: the person's own list, and why there is nothing under it
@@ -11609,7 +11615,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   TRACK=trk==='idx'?'idx':'stocks'; try{localStorage.setItem('track',TRACK)}catch(x){} setTrack(); PMSEL=ym; showTab('plan',true); try{render()}catch(x){}});
 function renderTimeline(){
   const sec=$('tlSec'); if(!sec)return; const ok=tlEvents().sort((a,b)=>a.d<b.d?1:-1);
-  if(!ok.length){sec.hidden=true;return} sec.hidden=false;
+  if(!ok.length){sec.hidden=true;return} sec.hidden=false; {const e=$('tlFs'); if(e)setH(e,`${ok.length===1?'פעולה אחת':ok.length+' פעולות'} · אחרונה ${esc(dmy(ok[0].d))}`)}
   const by={}; for(const e of ok)(by[e.d.slice(0,7)]=by[e.d.slice(0,7)]||[]).push(e);
   TL_REFS=[];   // 2.12 (the owner: "שיהיה אפשר להוריד פעולות ולבטל, כי לפעמים יכול להיות טעויות"): what a statement added can be taken off here
   const del=e=>{if(!canWrite)return '';
@@ -17295,7 +17301,7 @@ function renderCandsP(m,pool,mine=''){
   box.innerHTML=markH+(rows.map(r=>wcCardH(r,m,pv,mg)).join('')||'<div class="empty">אין ניירות בסינון הזה.</div>');
   $('candNote').textContent=''+(FIT&&FIT.updatedAt?`נתוני החברות ${rsStale(FIT.updatedAt)?'נכונים ל-'+dmy(FIT.updatedAt)+' ולא מתעדכנים כרגע':'עודכנו '+dmy(FIT.updatedAt)}; `:'')+'נייר במעקב מתעדכן כל כמה דקות.';
 }
-document.addEventListener('click',ev=>{const b=ev.target.closest('[data-wmark]'); if(!b)return; toggleMark(b.dataset.wmark).then(()=>{try{renderCands(mAllNow())}catch(e){}})});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-wmark]'); if(!b)return; toggleMark(b.dataset.wmark).then(()=>{try{renderCands(mWatch())}catch(e){}})});
 // 11.11 (the owner): a security's card in "מעקב ומה מתאים" opens its page from anywhere on it; its buttons, its "למה?"
 // box and a text being selected keep their own job, and the name is the link for the keyboard (.secl, Enter)
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('article.wc[data-card]'); if(!c||e.target.closest('button,a,input,select,textarea,label,summary,details,.secl[data-sec]'))return;
@@ -17573,7 +17579,7 @@ async function watchSave(patch){
 async function toggleMark(k){const m=wmarks();const on=m.includes(k);const next=on?m.filter(x=>x!==k):m.concat([k]).slice(-40);
   const at={...wmarkAt()}; if(on)delete at[k]; else{const p=priceOf(k); at[k]={d:ilDay(),px:p&&p.px>0?p.px:null}}
   const ok=await watchSave({marks:next,markAt:at}); if(!ok){rtSay('לא הצלחתי לשמור את המעקב. נסה שוב.');return}   // 2.12: a toast, seen and announced also on a security's page
-  srchRender(); try{if(document.body.dataset.page==='watch')renderCands(mAllNow())}catch(e){}}
+  srchRender(); try{if(document.body.dataset.page==='watch')renderCands(mWatch())}catch(e){}}
 // the person's own list, as cards: price and day, what happened since the mark, whether it is held, the next report, and the
 // match to the portfolio when the company's figures are there. Shown first on "מניות במעקב", whatever else the page has
 function myWatchHtml(m){
@@ -19230,7 +19236,7 @@ let FIT=null, FITLOAD=null, SV='search', FITG='', FITHELD=false, FITN=10, FITK='
 const FIT_HOLD=true;   // 18.12 (the court, T-04; the owner: "אל תחזיר מניות שמתאימות לתיק שלך (תקפיא את זה בנתיים)"): on hold again
 let WV='mine'; try{if(!FIT_HOLD&&localStorage.getItem('tr_wv')==='all')WV='all'}catch(e){}
 function wvSet(v){WV=v==='all'&&!FIT_HOLD?'all':'mine'; try{localStorage.setItem('tr_wv',WV)}catch(e){} const a=$('wAll'), b=$('wMine'); if(a)a.hidden=WV!=='all'; if(b)b.hidden=WV==='all'; for(const x of document.querySelectorAll('#wView [data-wv]'))x.setAttribute('aria-pressed',String(x.dataset.wv===WV));
-  if(WV==='all'){try{renderFit(); Promise.all([loadSymDb(),loadFit(),loadAllQ()]).then(()=>{try{renderFit()}catch(e){}})}catch(e){}} else{try{renderCands(mAllNow())}catch(e){}}}
+  if(WV==='all'){try{renderFit(); Promise.all([loadSymDb(),loadFit(),loadAllQ()]).then(()=>{try{renderFit()}catch(e){}})}catch(e){}} else{try{renderCands(mWatch())}catch(e){}}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#wView [data-wv]'); if(b)wvSet(b.dataset.wv)});
 try{const v=localStorage.getItem('tr_fitk'); if(['stock','fund','all'].includes(v))FITK=v}catch(e){}
 const SEC2G=s=>{s=(s||'').toLowerCase();if(/tech|telecom|software|semicond/.test(s))return 'tech';if(/financ|bank|insur/.test(s))return 'fin';if(/energy|oil|gas/.test(s))return 'energy';if(/industr|material|defen|aero/.test(s))return 'ind';if(/health|pharma|biotech/.test(s))return 'health';if(/consumer|real estate|utilit|retail|food/.test(s))return 'cons';return 'unk'};
@@ -19624,7 +19630,7 @@ function showTab(t,user){const y0=window.scrollY;
   if(t==='history'){try{renderDna()}catch(e){console.error(e)}}
   if(t==='compare'){try{loadSymDb().then(()=>renderCmp()); renderCmp()}catch(e){console.error(e)}}
   if(t==='mine'&&window.__tcLib)setTimeout(()=>{libNeed('pdf');libNeed('xlsx')},1500);   // ready before a statement is picked
-  if(t==='watch'){try{Promise.all([loadSymDb(),loadFit().then(()=>{FITTRIED=true}),loadAllQ()]).then(()=>{try{renderCands(mAllNow())}catch(e){}})}catch(e){}}
+  if(t==='watch'){try{Promise.all([loadSymDb(),loadFit().then(()=>{FITTRIED=true}),loadAllQ()]).then(()=>{try{renderCands(mWatch())}catch(e){}})}catch(e){}}
   if(t==='watch'){try{wvSet(WV)}catch(e){}}
   if(t==='search'){try{loadSymDb().then(()=>srchRender());loadAllQ().then(()=>srchQ())}catch(e){}}
   try{if(user){const pn=document.querySelector('[data-pane="'+t+'"]'),bh=0,top=pn.getBoundingClientRect().top+window.scrollY-bh-10;if(window.scrollY>top)window.scrollTo(0,Math.max(0,top))}}catch(e){}
@@ -20630,14 +20636,14 @@ function renderNewsX0(){
   if(NWV==='follow')L=L.filter(z=>nwMatch(z.it,F).length);
   const filtered=nwActive()||NWF.q;
   if(!L.length){const nAll=all.length, nRead=all.filter(z=>z.it.x).length, own=MGR()&&window.__tc&&!LOCAL;
-    let t;
-    if(!nAll)t=!(m&&m.pos&&m.pos.length)&&!((WATCH&&WATCH.marks)||[]).length?'כאן מופיעות חדשות על הניירות שבתיק ובמעקב שלך. כשתוסיף תיק או ניירות למעקב, החדשות שלהם יופיעו כאן.':'אין חדשות מהשבוע האחרון על הניירות שלך או על הענפים שלהם.';
+    let t; const none=!(m&&m.pos&&m.pos.length)&&!((WATCH&&WATCH.marks)||[]).length;
+    if(!nAll)t=none?'כאן מופיעות חדשות על הניירות שבתיק ובמעקב שלך. כשתוסיף תיק או ניירות למעקב, החדשות שלהם יופיעו כאן.':'אין חדשות מהשבוע האחרון על הניירות שלך או על הענפים שלהם.';
     else if(NWV==='follow'&&!Object.values(F).some(v=>Array.isArray(v)&&v.length))t='עוד לא בחרת נושאים לעקוב אחריהם. אפשר לבחור ב"עוד" שעל כל כתבה, או בהגדרות ← חדשות והתראות.';
     else if(filtered)t='אין כתבות שמתאימות לחיפוש ולסינון האלה.';
     else if(nAll&&!nRead)t=`נאספו ${nAll} כתבות, ועוד לא נקראו${NXD&&NXD.ai===false?': הקריאה כבויה כרגע':'. הקריאה רצה כל חצי שעה, מיד אחרי האיסוף'}.`;
     else t='אין כתבות בתצוגה הזאת כרגע.';
     if(NWF.range==='month'||(NWF.range==='custom'&&NWF.from&&Date.now()-Date.parse(NWF.from)>8*864e5))t+=' האתר שומר כרגע את הכתבות של 7 הימים האחרונים בלבד.';
-    box.innerHTML=`<div class="empty">${t}${filtered?' <button type="button" class="btn sm" data-nwclr="all">לנקות את הסינון</button>':''}${own&&!nAll?' <button type="button" class="btn sm" data-rsrun="news">לאסוף ולקרוא עכשיו</button>':''}</div>`; return}
+    box.innerHTML=`<div class="empty">${t}${none&&!nAll&&!filtered?' <button type="button" class="btn sm pri" data-tab="mine">להוספת תיק</button>':''}${filtered?' <button type="button" class="btn sm" data-nwclr="all">לנקות את הסינון</button>':''}${own&&!nAll?' <button type="button" class="btn sm" data-rsrun="news">לאסוף ולקרוא עכשיו</button>':''}</div>`; return}
   // "ראשי", with nothing searched or filtered: what is followed, the main headlines, the alerts' line, the categories
   if(NWV==='top'&&!filtered){
     const fresh=oneEv(L.filter(z=>z.it.x&&Date.now()-Date.parse(z.it.at||z.it.seen||0)<=36*36e5)).sort(byImp), head=fresh.slice(0,5);
@@ -24350,6 +24356,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-30.7',at:'2026-12-30',k:'change',t:'מה חדש: תקציר קצר',d:'שמונת העדכונים האחרונים מופיעים ככותרות, ולחיצה על כותרת פותחת את הפרטים. העדכונים הקודמים מקופלים לפי חודש, ושום דבר לא נמחק. גם בתחתית "מבט לאחור" ו"פיזור", ליד חלק מהשורות המקופלות כתוב עכשיו המספר שלהן.',go:'hist'},
+  {v:'2026-12-30.6',at:'2026-12-30',k:'fix',t:'מניות במעקב גם בלי תיק',d:'מי שסימן מניה למעקב לפני שהוסיף תיק לא ראה אותה במסך "במעקב". עכשיו היא מופיעה. במסכים מעקב, דירוג, דוחות וחדשות, כשהם ריקים, כתוב למה ויש כפתור לצעד הבא.',go:'watch'},
   {v:'2026-12-30.5',at:'2026-12-30',k:'fix',t:'מעבדת המחקר: בלי עצירה על תקציב ובלי חקירות כפולות',d:'חקירה לא נעצרת יותר בתקרה של $0. חקירות על אותה שאלה מוזגו לאחת, ואי אפשר לפתוח שאלה פעמיים. ליד כל חקירה וכל חוקר מופיעים המצב האמיתי, המזכרים שהתקבלו והעלות עד כה. בדוח שאושר אפשר לבקש ביצוע של סעיף.',adm:'lab'},
   {v:'2026-12-30.4',at:'2026-12-30',k:'add',t:'סיכום שבועי בקול, במשרד של צ׳יקו',d:'פעם בשבוע צ׳יקו מסכם איך התיק זז, באחוזים בלבד. לוחצים כדי לשמוע, והמשפטים מופיעים כתובים. אם אין במכשיר קול בעברית, הסיכום מוצג בכתב.',go:'chiko'},
   {v:'2026-12-30.3',at:'2026-12-30',k:'fix',t:'חדר בקהילה מסומן פעיל רק כשיש בו משתתפים',d:'"פעיל עכשיו" ו-LIVE מופיעים רק כשמישהו נמצא במפגש החי ברגע זה. קודם חדר סומן גם לפי שעת המפגש הקבועה, כשהוא ריק.',go:'cmu'},
@@ -24897,9 +24905,11 @@ function newsDot(){const n=!!newsUnseen().length, d=$('sbNewsDot'); if(d)d.hidde
 function newsOpen(){
   try{useAdd('news')}catch(e){}
   const dl=$('newsDlg'); if(!dl)return; NEWS_FROM=document.activeElement&&document.activeElement!==document.body?document.activeElement:null; try{setNav(false)}catch(e){} const fresh=new Set(newsUnseen().map(n=>n.t));
-  const li=n=>`<li${fresh.has(n.t)?' class="nw"':''}><div>${n.k?`<span class="pill nwk nwk-${n.k}">${{add:'נוסף',fix:'תוקן',change:'שונה'}[n.k]||''}</span>`:''}<b>${esc(n.t)}</b><span class="sub">${esc(dmy(n.at))}</span></div><p>${esc(n.d)}</p>${n.go?`<button type="button" class="btn sm" data-newsgo="${n.go}">קח אותי לשם ‹</button>`:''}${n.adm!=null?`<button type="button" class="btn sm" data-newsadm="${esc(n.adm)}">למרכז הניהול ‹</button>`:''}</li>`, NL=newsFor(), fx=NL.filter(n=>n.k==='fix');
+  const li=n=>`<li${fresh.has(n.t)?' class="nw"':''}><details><summary>${n.k?`<span class="pill nwk nwk-${n.k}">${{add:'נוסף',fix:'תוקן',change:'שונה'}[n.k]||''}</span>`:''}<b>${esc(n.t)}</b><span class="sub">${esc(dmy(n.at))}</span></summary><p>${esc(n.d)}</p>${n.go?`<button type="button" class="btn sm" data-newsgo="${n.go}">קח אותי לשם ‹</button>`:''}${n.adm!=null?`<button type="button" class="btn sm" data-newsadm="${esc(n.adm)}">למרכז הניהול ‹</button>`:''}</details></li>`, NL=newsFor(), fx=NL.filter(n=>n.k==='fix');
   // 20.12 (the court, T-60): what was added or changed in the list; the fixes folded at its end
-  setH($('newsList'),NL.filter(n=>n.k!=='fix').map(li).join('')+(fx.length?`<li class="nwfix"><details><summary>תיקונים (${fx.length})</summary><ul>${fx.map(li).join('')}</ul></details></li>`:''));
+  // 30.12 (command 8: "קיצור מה חדש לתקציר קצר עם קישור לפרטים, בלי למחוק היסטוריה"): the eight newest as titles that open; the rest folded by month
+  const mv=NL.filter(n=>n.k!=='fix'), by={}, fold=(t,L)=>`<li class="nwfix"><details><summary>${t} (${L.length})</summary><ul>${L.map(li).join('')}</ul></details></li>`; for(const n of mv.slice(8))(by[n.at.slice(0,7)]=by[n.at.slice(0,7)]||[]).push(n);
+  setH($('newsList'),mv.slice(0,8).map(li).join('')+Object.keys(by).sort().reverse().map(k=>fold(ymFull(k),by[k])).join('')+(fx.length?fold('תיקונים',fx):''));
   dl.hidden=false; $('newsScrim').hidden=false; document.body.classList.add('prof-open'); newsSeen(); try{render()}catch(e){}
   try{dl.querySelector('[data-newsx]').focus({preventScroll:true})}catch(e){}}
 function newsClose(){const dl=$('newsDlg'); if(!dl||dl.hidden)return; dl.hidden=true; $('newsScrim').hidden=true; document.body.classList.remove('prof-open');
