@@ -31,8 +31,8 @@ export function kpiView(store,{fx=null,q={},labCost=null}={}){
     note:cur.cost==null?'לא הוזנה עלות לחודש הזה ואין עלות AI רשומה':[cur.ai!=null?`AI של המשתמשים, מחושב: $${cur.ai.toFixed(2)}`:cur.aiMissing?'עלות ה-AI חסרה: אין מחיר למודל':'',cur.labIn?`מעבדת המחקר, בפועל: $${cur.lab.toFixed(2)}`:'',cur.entered?`הוזן ידנית: $${cur.entered.toFixed(2)}`:'עלות שרתים וספקים לא הוזנה',cur.fxMissing?'חסר שער דולר לסכומים בשקלים':''].filter(Boolean).join(' · ')});
   M.push({k:'perUser',label:`עלות למשתמש פעיל, ${mo}`,value:cur.perUser,unit:'usd',...bizSrc,how:'עלות החודש חלקי מספר המשתמשים שהיו פעילים בחודש (active_days)',
     note:cur.perUser==null?(cur.cost==null?'אין עלות רשומה לחודש':'לא היו משתמשים פעילים בחודש'):`${cur.active} פעילים בחודש`});
-  M.push({k:'revenue',label:`הכנסות, ${mo}`,value:cur.revenue,unit:'usd',...bizSrc,how:'רק מה שהוזן ידנית ביומן ההכנסות. אין חיבור למערכת תשלומים',
-    note:cur.revenue==null?(B.hasRevenue?'לא הוזנה הכנסה לחודש הזה':'לא הוזנה אף הכנסה. לאתר אין מנויים בתשלום'):null});
+  M.push({k:'revenue',label:`הכנסות, ${mo}`,value:cur.revenue,unit:'usd',...bizSrc,how:'תשלומי מנויים שנגבו בפועל, ומה שהוזן ידנית ביומן ההכנסות',
+    note:cur.revenue==null?(B.hasRevenue?'אין הכנסה רשומה לחודש הזה':'עוד לא נגבה תשלום ולא הוזנה הכנסה'):null});
   // the profit or the loss only when both sides are real figures; one side missing leaves it missing
   {const ok=cur.cost!=null&&cur.revenue!=null&&!cur.fxMissing, v=ok?Math.round((cur.revenue-cur.cost)*100)/100:null;
     M.push({k:'profit',label:`${v==null?'רווח או הפסד':v<0?'הפסד':'רווח'}, ${mo}`,value:v==null?null:Math.abs(v),unit:'usd',...bizSrc,how:'הכנסות החודש פחות עלות החודש, רק כשלשניהם יש מקור',state:v==null?null:v<0?'warn':'ok',

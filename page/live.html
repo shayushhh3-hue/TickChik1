@@ -3013,7 +3013,7 @@ html[data-theme="dark"] .nw-k.k-opinion{color:#FDBA74} html[data-theme="dark"] .
 .sim-al{margin:0;padding:8px 10px;border-radius:10px;background:var(--warn-bg,rgb(245 158 11 / .12));font-size:13.5px;line-height:1.5} .sim-al.ok{background:rgb(16 185 129 / .12)}
 @media (max-width:560px){.sim-g{font-size:12.5px} .sim-r{grid-template-columns:1fr 76px 76px;gap:3px 5px} .sim-g.lab .sim-r{grid-template-columns:1fr 52px 52px 54px} .sim-tg{width:50px;padding:4px 3px} .sim-f input[type=number]{width:96px}}
 /* 1.11: the thesis: its form, its view, and what was reported beside it */
-.th-fl{display:flex;flex-direction:column;gap:4px} .mic{align-self:flex-start;min-height:44px} .mic[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent)} html body #refBox{display:flex;flex-direction:column;gap:12px;padding:16px} #refUrl{min-height:44px;width:100%;padding:8px 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--field-line);border-radius:12px} .th-new>summary{min-height:44px;display:flex;align-items:center;gap:4px}
+.th-fl{display:flex;flex-direction:column;gap:4px} .mic{align-self:flex-start;min-height:44px} .mic[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent)} html body #payBox{display:flex;flex-direction:column;gap:12px;padding:16px} #payBox p,#payBox ul,#payBox h3{margin:0} #payBox .btn{min-height:44px} .pl-msg:empty{display:none} .pl-msg{font-weight:600} .pl-me{display:flex;flex-direction:column;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line)} .pl-g{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px} .pl-g>li{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:16px;border:1px solid var(--line);border-radius:16px} .pl-g h3{font-size:17px} .pl-g .pl-p b{font-size:26px} .pl-n{padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;color:var(--ink-2,var(--ink));font-size:14px} .pl-h{list-style:none;padding:0} .pl-h li{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:center;min-height:44px;border-top:1px solid var(--line)} .pl-h a{display:inline-flex;align-items:center;min-height:44px} html body #refBox{display:flex;flex-direction:column;gap:12px;padding:16px} #refUrl{min-height:44px;width:100%;padding:8px 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--field-line);border-radius:12px} .th-new>summary{min-height:44px;display:flex;align-items:center;gap:4px}
 .th-f{display:flex;flex-direction:column;gap:8px} .th-f label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--ink2)} .th-f textarea{font-family:inherit;font-size:14px;direction:rtl;text-align:start;min-height:44px} .th-f select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
 .th-v{display:flex;flex-direction:column;gap:6px} .th-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px} .th-p{margin:0;font-size:14px;line-height:1.55} .th-p b{color:var(--ink)}
 .th-ev{margin:0;padding-inline-start:16px;display:flex;flex-direction:column;gap:5px;font-size:13.5px;line-height:1.5} .th-ev li.d-neg{border-inline-start:3px solid var(--loss);padding-inline-start:8px;list-style:none;margin-inline-start:-16px} .th-ev li.d-pos{border-inline-start:3px solid var(--gain);padding-inline-start:8px;list-style:none;margin-inline-start:-16px}
@@ -7218,6 +7218,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
         <h3 class="set-gh">התראות וחדשות</h3><ul class="set-l">
           <li><button type="button" data-setgo="hNotifGo"><span>התראות, צלילים ומיילים</span></button></li>
           <li><button type="button" data-setgo="hNwSet"><span>חדשות</span></button></li></ul>
+        <div id="sgPayG" hidden><h3 class="set-gh">מנוי</h3><ul class="set-l"><li><button type="button" data-setgo="hPay"><span>חבילות ותשלום</span> <span class="v" id="sgPay"></span></button></li></ul></div>
         <div id="sgRef" hidden><h3 class="set-gh">חברים</h3><ul class="set-l"><li><button type="button" data-setgo="hRef"><span>הזמנת חברים</span></button></li></ul></div>
         <h3 class="set-gh">פרטיות ונתונים</h3><ul class="set-l">
           <li><button type="button" data-setgo="hData" data-setpn="privPanel"><span>הפרטיות שלי</span></button></li>
@@ -7227,6 +7228,12 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
           <li><button type="button" data-setgo="hData" data-setpn="wipePanel"><span>מחיקת נתונים</span></button></li>
           <li id="sgSysLi" hidden><button type="button" data-setgo="hSys"><span>בריאות המערכת</span></button></li></ul>
       </nav>
+    </section>
+
+    <!-- 30.12 (the command "תשלומים ומנויים"): the plans and my subscription -->
+    <section aria-labelledby="hPay" id="paySec">
+      <div class="row"><h2 id="hPay">חבילות ותשלום</h2></div>
+      <div class="panel" id="payBox"><p class="note keep">זמין אחרי הרשמה.</p></div>
     </section>
 
     <!-- 29.12 (the owner): a friend brought = 50% off a month, two = a month free; no payment yet, so what was earned is told -->
@@ -16842,14 +16849,35 @@ document.addEventListener('click',ev=>{const t=ev.target; if(!t||!t.closest)retu
   const v=t.closest('.vw-t'); if(v){const w=v.closest('.viewwrap'), on=!w.classList.contains('open'); w.classList.toggle('open',on); v.setAttribute('aria-expanded',String(on)); return}
   const g=t.closest('[data-setgo]'); if(g){setGo(g.dataset.setgo,g.dataset.setpn||''); return}
   if(t.closest('[data-setback]')){for(const x of document.querySelectorAll('[data-pane="settings"] .so-off'))x.classList.remove('so-off'); ptSet('settings','me'); try{window.scrollTo(0,0)}catch(e){} try{const b=$('meOne'); if(b&&!b.hidden)b.focus({preventScroll:true})}catch(e){}}});
+// ---- 30.12 (the command "תשלומים ומנויים"): the plans, my subscription and my payments. Everything comes from /api/pay ----
+let PAY=null; const PAYST={active:'פעיל',past_due:'החיוב לא עבר',canceled:'בוטל',ended:'הסתיים'}, payIls=a=>LRM+'₪'+(a%100?(a/100).toFixed(2):a/100);
+function payDraw(msg){const j=PAY, b=$('payBox'), v=$('sgPay'); if(!b||!j)return; const s=j.sub, on=!!s&&(s.status==='active'||s.status==='past_due'), nm=k=>(j.plans.find(p=>p.k===k)||{}).name, bt=(a,t,x='')=>`<button type="button" class="btn${x}" data-pay="${a}">${t}</button>`;
+  if(v)v.textContent=s?nm(s.plan)+(s.status==='active'?'':', '+PAYST[s.status]):'';
+  const st=!s?'':`<div class="pl-me"><p><b>המנוי שלי: <bdi>${nm(s.plan)}</bdi></b> · ${PAYST[s.status]}</p><p>${on?(s.status==='past_due'?'החיוב האחרון לא עבר. אפשר להחליף כרטיס, או שננסה שוב מחר.':`החיוב הבא: ${dmy(s.until)}, ${s.amount?payIls(s.amount):'חודש חינם'}.`):s.status==='canceled'?(s.until>new Date().toISOString()?'בתוקף עד '+dmy(s.until)+'. לא יהיה חיוב נוסף.':'לא יהיה חיוב נוסף.'):'אין חיוב. אפשר להצטרף שוב.'}${on&&s.next?' מהחידוש הבא: <bdi>'+nm(s.next)+'</bdi>.':''}${on&&s.last4?' כרטיס שמסתיים ב-<bdi>'+esc(s.last4)+'</bdi>.':''}</p>${on?`<div class="acts" style="justify-content:flex-start">${j.can?bt('go:'+s.plan,'להחליף כרטיס'):''}${bt('ask','לבטל את המנוי')}</div>`:''}</div>`;
+  const act=p=>!on?(j.can?bt('go:'+p.k,'להצטרף ל-'+p.name,' pri'):''):p.k===(s.next||s.plan)?'<span class="note keep">'+(s.next?'מהחידוש הבא':'החבילה שלי')+'</span>':bt('plan:'+p.k,p.k===s.plan?'להישאר ב-'+p.name:'לעבור ל-'+p.name);
+  b.innerHTML=`<p class="pl-msg" id="payMsg" role="status">${msg?esc(msg):''}</p>${st}
+    <ul class="pl-g">${j.plans.map(p=>`<li><h3><bdi>${p.name}</bdi></h3><p class="pl-p"><b>${payIls(p.price)}</b> לחודש</p><p class="note keep">מחיר מייסדים</p>${act(p)}</li>`).join('')}</ul>
+    ${j.open?'':`<p><b>${j.can?'מצב ניסיון: רק מנהלים יכולים לשלם. החיוב אמיתי.':'התשלום עוד לא נפתח, ואף אחד לא מחויב.'}</b></p>`}
+    ${j.can&&!on&&j.trialEnd?`<p>שבוע הניסיון שלך נמשך עד ${dmy(j.trialEnd)}. מי שמצטרף עכשיו מחויב רק כשהוא נגמר.</p>`:''}${j.can&&j.credit?`<p>${j.credit===100?'מגיע לך חודש חינם':'מגיעה לך 50% הנחה לחודש אחד'} על הזמנת חברים. ההטבה תרד מהחיוב הבא.</p>`:''}
+    <ul class="pl-n"><li>כרגע כל האתר פתוח לכולם. מה ייכלל בכל חבילה עוד לא נקבע.</li><li>העלות של כל משתמש עוד לא ידועה, והמחיר לא נבדק כרווחי. הוא עשוי להשתנות.</li><li>מתחדש כל חודש עד שמבטלים. מבטלים כאן, והמנוי נשאר עד סוף החודש ששולם. מעבר בין חבילות חל מהחידוש הבא.</li><li>משלמים על כלי למעקב אחרי התיק. זה לא ייעוץ השקעות, ואין הבטחה לתשואה.</li></ul>
+    ${j.pays.length?`<h3>התשלומים שלי</h3><ul class="pl-h">${j.pays.map(p=>`<li><span>${dmy(p.paid_at)} · <bdi>${nm(p.plan)}</bdi></span><span>${p.amount?payIls(p.amount):'חינם'}</span><span>${!p.amount?'':p.doc_url?`<a href="${esc(p.doc_url)}" target="_blank" rel="noopener">חשבונית ${esc(p.doc||'')}</a>`:p.doc?'חשבונית '+esc(p.doc):'החשבונית חסרה'}</span></li>`).join('')}</ul>`:''}`}
+async function payAsk(p,body,msg){try{const r=await fetch('/api/pay'+p,p?{method:'POST',credentials:'same-origin',headers:{'x-tc':'1','content-type':'application/json'},body:JSON.stringify(body||{})}:{credentials:'same-origin'}), j=await r.json(); if(!r.ok)throw new Error(j.error&&j.error.message||'לא הצלחנו. אפשר לנסות שוב.');
+    if(j.url){location.href=j.url; return} PAY=j; const g=$('sgPayG'); if(g)g.hidden=false; payDraw(msg)}
+  catch(e){if(p){payDraw(e.message); const m=$('payMsg'); if(m)m.scrollIntoView({block:'center'})}}}
+function payLoad(){if(payLoad.b||!window.__tc||!window.__tc.id)return; payLoad.b=true; const back=new URLSearchParams(location.search).get('pay'); if(!back){payAsk(''); return}
+  history.replaceState(null,'',location.pathname+location.hash); const n0='ok'===back;
+  payAsk('/check',{}).then(()=>{if(!PAY)return; showTab('settings',true); setGo('hPay'); payDraw(n0?(PAY.sub&&PAY.sub.status==='active'?'הכרטיס נקלט והמנוי פעיל.':'עוד לא הגיע אישור מחברת הסליקה. אפשר לרענן את הדף בעוד דקה.'):'התשלום לא הושלם.')})}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-pay]'); if(!b||!PAY)return; const [a,k]=b.dataset.pay.split(':');
+  if(a==='ask'){b.dataset.pay='cancel'; b.textContent='כן, לבטל את המנוי'; return}
+  b.disabled=true; if(a==='go')payAsk('/start',{plan:k}); else if(a==='plan')payAsk('/plan',{plan:k},'החבילה עודכנה.'); else payAsk('/cancel',{},'המנוי בוטל.')});
 let REF=null; const refUrl=()=>location.origin+'/?invite='+REF.code;
 function refLoad(){if(REF||refLoad.b||!window.__tc||!window.__tc.id)return; refLoad.b=true; fetch('/api/ref',{credentials:'same-origin'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{REF=j; const b=$('refBox'), g=$('sgRef'); if(g)g.hidden=false; if(!b)return;
-    b.innerHTML=`<p style="margin:0"><b>${j.n===0?'עוד לא נרשם אף חבר דרך הקישור שלך':j.n===1?'חבר אחד נרשם דרכך':nn(j.n)+' חברים נרשמו דרכך'}${j.reward==='month'?': מגיע לך חודש חינם':j.reward==='half'?': מגיעה לך 50% הנחה לחודש אחד':''}</b></p><p class="note keep" style="margin:0;max-width:none">חבר אחד: 50% הנחה לחודש אחד. שני חברים: חודש חינם. האתר חינמי כרגע, וההטבה תישמר לך עד שיהיה תשלום.${j.open?'':' ההרשמה סגורה כרגע, והקישור יעבוד כשתיפתח.'}</p><input type="text" id="refUrl" readonly dir="ltr" aria-label="הקישור האישי שלי" value="${esc(refUrl())}"><div class="acts" style="justify-content:flex-start"><button type="button" class="btn pri" data-refgo="copy">להעתיק את הקישור</button>${navigator.share?'<button type="button" class="btn" data-refgo="share">לשתף</button>':''}</div>`}).catch(()=>{refLoad.b=false})}
+    b.innerHTML=`<p style="margin:0"><b>${j.n===0?'עוד לא נרשם אף חבר דרך הקישור שלך':j.n===1?'חבר אחד נרשם דרכך':nn(j.n)+' חברים נרשמו דרכך'}${j.reward==='month'?': מגיע לך חודש חינם':j.reward==='half'?': מגיעה לך 50% הנחה לחודש אחד':''}</b></p><p class="note keep" style="margin:0;max-width:none">חבר אחד: 50% הנחה לחודש אחד. שני חברים: חודש חינם. ${j.left==null?'האתר חינמי כרגע, וההטבה תישמר לך עד שיהיה תשלום.':j.left?'ההטבה תרד מהחיוב הבא של המנוי.':j.n?'ההטבה כבר נוצלה.':'ההטבה תרד מהחיוב הבא של המנוי.'}${j.open?'':' ההרשמה סגורה כרגע, והקישור יעבוד כשתיפתח.'}</p><input type="text" id="refUrl" readonly dir="ltr" aria-label="הקישור האישי שלי" value="${esc(refUrl())}"><div class="acts" style="justify-content:flex-start"><button type="button" class="btn pri" data-refgo="copy">להעתיק את הקישור</button>${navigator.share?'<button type="button" class="btn" data-refgo="share">לשתף</button>':''}</div>`}).catch(()=>{refLoad.b=false})}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-refgo]'); if(!b||!REF)return;
   if(b.dataset.refgo==='share'){navigator.share({title:'תיק צ׳יק',url:refUrl()}).catch(()=>{}); return}
   navigator.clipboard.writeText(refUrl()).then(()=>rtSay('הקישור הועתק'),()=>{const i=$('refUrl'); i.focus(); i.select(); rtSay('הקישור מסומן. אפשר להעתיק אותו.')})});
 function renderMe(){
-  try{refLoad()}catch(e){}
+  try{refLoad()}catch(e){} try{payLoad()}catch(e){}
   const el=$('meList'); if(!el)return; const p=S.profile;
   $('meEdit').hidden=!canWrite; $('meEdit').textContent=p?'לעריכה':'למלא עכשיו';
   $('meNote').innerHTML=p?'הפרטים נשמרים רק בחשבון שלך ואף משתמש אחר לא רואה אותם.'+(FIT_HOLD?'':' סוג המשקיע משנה את דירוג ההתאמה (לא המלצה). <button class="btn sm" type="button" data-anav="fit">למה שמתאים לתיק ‹</button>')
@@ -19580,7 +19608,7 @@ function chipIntoView(row){try{if(!row)return; const sc=getComputedStyle(row).di
 const PARTS={
   // 5.11: the profile (6 screens with the usage tables and the privacy text) and the news and alerts (5 screens, 107
   // controls) each in two
-  settings:{me:['פרופיל',['hMe']],priv:['פרטיות',['hUse','hData']],news:['חדשות',['hNwSet']],notif:['התראות',['hNotifGo']],ref:['הזמנת חברים',['hRef']],money:['חשבונות וכללים',['hAccts','hAlloc','hRules','hTaxSet']],sys:['המערכת',['hSys']]},
+  settings:{me:['פרופיל',['hMe']],priv:['פרטיות',['hUse','hData']],news:['חדשות',['hNwSet']],notif:['התראות',['hNotifGo']],ref:['הזמנת חברים',['hRef']],pay:['חבילות ותשלום',['hPay']],money:['חשבונות וכללים',['hAccts','hAlloc','hRules','hTaxSet']],sys:['המערכת',['hSys']]},
   forecast:{fwd:['לאן התיק מגיע',['hFwd']],scen:['תרחישים',['hScen','hWhatIf']],sim:['סימולציות',['hStress','hSim','hTm']],calc:['דיבידנדים ומט״ח',['hDivCalc','hFxCalc']]},goal:{goal:['היעד שלי',['hGoal','hFlows']],div:['דיבידנדים',['hDivGot','hDiv','hDivAhead']]},   // 28.12 (the owner: "תוציא מתוכנית ויעד את המחשבונים"): forecast is the calculators' screen, a line of the menu; the goal and the dividends are the pane goal, in תוכנית ויעד
   history:{perf:['ביצועים',['hQuick','hSince','hTrend','hBench','histMore','hDD','hMon','hTl','hDec','hDna']],cost:['עמלות ומס',['hYc','hFees','hTax']],acct:['לפי חשבון',['backWrap']]}};
 const PTV={}; try{Object.assign(PTV,JSON.parse(localStorage.getItem('tr_ptv')||'{}'))}catch(e){}
@@ -24361,6 +24389,7 @@ const GO=[
   {id:'pxal',l:'התראות המחיר שלי',k:'התראת מחיר התראות מחיר יעד מחיר',tab:'alerts',el:'alPxSec'},
   {id:'alrules',l:'התראות: חריגות מהכללים ומה מחכה לי',k:'חריגות חריגה כללים בשבועיים הקרובים דוח דיבידנד אקס',tab:'alerts',el:'alRulesSec'},
   {id:'accts',l:'חשבונות המסחר שלי',k:'חשבון אקסלנס בלינק ברוקר',tab:'settings',el:'hAccts'},
+  {id:'pay',l:'חבילות ותשלום',k:'מנוי מחיר תשלום חבילה ביטול חשבונית pro gold premium',tab:'settings',el:'hPay'},
   {id:'ref',l:'הזמנת חברים',k:'חבר חברים הזמנה קישור הטבה הנחה',tab:'settings',el:'hRef'},
   {id:'me',l:'הפרופיל שלי',k:'פרופיל שם שפה',tab:'settings',el:'hMe'},
   {id:'sys',l:'בריאות המערכת (לבעל האתר)',k:'בריאות מערכת מקורות נתונים תקלה עובד',tab:'settings',el:'hSys',own:true},
@@ -24420,6 +24449,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-30.15',at:'2026-12-30',k:'add',t:'חבילות ותשלום',d:'בהגדרות יש מסך עם שלוש החבילות ומחיר המייסדים של כל אחת. התשלום עוד לא נפתח, אף אחד לא מחויב, וכל האתר נשאר פתוח לכולם.',go:'pay'},
   {v:'2026-12-30.14',at:'2026-12-30',k:'fix',t:'שמות קרנות מלאים וטבלה שלא נחתכת',d:'ברשימת האחזקות מוצג השם המלא של כל קרן, ומתחתיו מספר הנייר. הטבלה ב"מבט לאחור" נכנסת כולה למסך הטלפון, ומאחורי רשימת האחזקות כבר אין ציור של גרף.',go:'mine'},
   {v:'2026-12-30.13',at:'2026-12-30',k:'add',t:'ירידה חדה בגרף מקבלת הסבר',d:'מתחת לגרף כתוב אם כסף נמשך מהתיק, אם המחירים ירדו, או שאין נתון.',go:'ov'},
   {v:'2026-12-30.12',at:'2026-12-30',k:'add',t:'מקור ושעה ליד שווי התיק',d:'ליד השווי כתוב מתי עודכן, מאיפה המחירים, ואם זה מחיר חי שממשיך להתעדכן. במחשבון כתוב אם הסכום זהה לבית, ואם לא, למה.',go:'calc'},

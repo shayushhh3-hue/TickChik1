@@ -24,6 +24,7 @@ import {SCHEDULE} from '../jobs.js';
 import {waitCount,agentsView,agentSwitch,agentDecide,agentLevel,thresholdAsk,todayView} from '../agents.js';
 import {labView,labInquiry,labOpen,labGo,labExpose,labExtend,labBuild,labClose,labSwitch,labConfig,labHyp,labWork,approvalsView,labMonthCost} from '../lab.js';
 import {kpiView} from './kpi.js';
+import {billingAdmin} from '../billing.js';
 import {boardView,boardSave,boardStage,boardClose,boardDelete,boardLimit,summaryView,weeklyBadge,weeklySeen} from './board.js';
 import {bizSchema,ticketCreate,ticketsOfUser,ticketUserView,ticketUserReply,ticketStaff,ticketGet,ticketsList,supportStats,TOPIC_HE,roadmapSave,roadmapList,roadmapDelete,launchImpact,
   contentSave,contentStatus,contentList,contentFor,ledgerAdd,ledgerDelete,business,CAT_HE} from './biz.js';
@@ -214,6 +215,7 @@ export function adminRoutes(app,{store,pageFile,adminFile,setRole,mayTouch=(a)=>
   // ---- the money ----
   const fxNow=()=>{const q=store.getDoc('quotes/latest').data; return q&&+q.usdIls>0?+q.usdIls:null};
   app.get('/api/admin/biz',need('view'),(req,res)=>res.json({...business(store,{months:Math.min(24,Math.max(3,+req.query.months||12)),fx:fxNow()}),cats:CAT_HE,featHe:FEAT_HE}));
+  app.get('/api/admin/billing',need('view'),(req,res)=>res.json(billingAdmin(store,{people:can(req.user,'users')})));
   app.post('/api/admin/ledger',need('edit'),(req,res)=>{try{res.json({ok:true,item:ledgerAdd(store,req.user,req.body||{},req.ip)})}catch(e){fail(res,e)}});
   app.delete('/api/admin/ledger/:id',need('edit'),(req,res)=>{try{ledgerDelete(store,req.user,req.params.id,req.ip); res.json({ok:true})}catch(e){fail(res,e,404)}});
 

@@ -36,6 +36,7 @@ import {spineTask} from './spine.js';
 import {labWork} from './lab.js';
 import {fwdTask} from './fwd.js';
 import {quietTask} from './quiet.js';
+import {billingTask} from './billing.js';
 
 // 19.11 TikChik WORLD IMPACT: the event graph after every reading (server/impact.js); a failure there never stops the alerts
 const impactSafe=(s,o)=>{try{impactTask(s,o)}catch(e){(o&&o.log||console.log)('impact failed:',e&&e.message||e)}};
@@ -55,6 +56,8 @@ export const SCHEDULE=[
   {name:'nightly', when:p=>p.wd>=1&&p.wd<=5&&p.h===23&&p.min===50, run:(s,o)=>nightlyTask(s,{...o,pull:!pullOff()})},
   // 29.12: the held companies nobody wrote about for a month (server/quiet.js)
   {name:'quiet',   when:p=>p.h===6&&p.min===30, run:(s,o)=>quietTask(s,o)},
+  // 30.12: the plans' monthly renewals, and payment pages whose answer did not arrive (server/billing.js)
+  {name:'billing', when:p=>p.h===9&&p.min===10, run:(s,o)=>billingTask(s,o)},
   {name:'morning', when:p=>p.h===7&&p.min===50, run:(s,o)=>morningTask(s,o)},
   // 8.11: the same figures by every path, compared, after the night's daily point and series (server/consist.js)
   {name:'consist', when:p=>p.h===0&&p.min===30, run:(s,o)=>consistTask(s,o)},

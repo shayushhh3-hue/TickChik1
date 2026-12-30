@@ -40,6 +40,7 @@ import {healthCheck} from './health.js';
 import {vapid, devices, addDevice, dropDevice, pushTo, putDevices} from './push.js';
 import {totpMatch, newSecret, otpUri, newBackupCodes, codeHash} from './totp.js';
 import {communityRoutes} from './community.js';
+import {billSchema, billingHook, billingRoutes, billOpen, credit} from './billing.js';
 import {adminSchema, audit, authEvent, touch, backfillActive, can as canMc, coOwner} from './admin/core.js';
 import {adminRoutes} from './admin/routes.js';
 import {reqMeter, startOps} from './admin/ops.js';
@@ -90,7 +91,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   if(aiOff())delete env.ANTHROPIC_API_KEY;
   const app=express();
   // 1.11: the management center's tables (audit, sign-ins, activity, counters) and the counters' store
-  adminSchema(store); setCounterStore(store); meterYahoo(store); if(!store.getMeta('countersSince'))store.setMeta('countersSince',JSON.stringify(new Date().toISOString()));
+  adminSchema(store); billSchema(store); setCounterStore(store); meterYahoo(store); if(!store.getMeta('countersSince'))store.setMeta('countersSince',JSON.stringify(new Date().toISOString()));
   app.disable('x-powered-by');
   app.set('trust proxy',1);
   // 8.11: the security headers on every answer (the plan's security review): HSTS in production, no sniffing, no framing,
@@ -128,6 +129,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   const needP=p=>(req,res,next)=>canMc(req.user,p)?next():res.status(403).json({error:{code:'permission_denied',message:'אין הרשאה לפעולה הזו.'}});
   const mayTouch=(actor,t)=>!!actor&&!!t&&(t.role==='owner'?actor.role==='owner'&&actor.id===t.id:t.role==='admin'?coOwner(actor):canMc(actor,'users'));
   const noTouch=res=>res.status(403).json({error:{code:'permission_denied',message:'רק הבעלים יכולים לשנות את החשבון הזה.'}});
+  billingHook(app,store,{log});   // 30.12: Cardcom's server has no header of ours
   // state-changing calls must come from the page itself (a custom header no cross-site form can send)
   app.use('/api',(req,res,next)=>{if(req.method!=='GET'&&req.headers['x-tc']!=='1')return res.status(403).json({error:{code:'invalid_argument',message:'missing header'}});next()});
   app.use('/api',(req,res,next)=>{res.setHeader('cache-control','no-store');next()});
@@ -209,7 +211,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   // the owner sets, replaces or closes the invite code
   const CODE_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const newCode=()=>[...randomBytes(8)].map(x=>CODE_ABC[x%CODE_ABC.length]).join('');
-  app.get('/api/ref',needUser,(req,res)=>{const n=store.refCount(req.user.id); res.json({code:store.refCode(req.user.id,newCode),n,reward:n>=2?'month':n?'half':null,open:!!invite()})});
+  app.get('/api/ref',needUser,(req,res)=>{const n=store.refCount(req.user.id); res.json({code:store.refCode(req.user.id,newCode),n,reward:n>=2?'month':n?'half':null,open:!!invite(),...(billOpen()?{left:Math.min(100,credit(store,req.user.id))}:{})})});
   app.get('/api/invite',needP('users'),(req,res)=>{const v=invite(); res.json({code:v?v.code:null,setAt:v?v.setAt:null})});
   app.post('/api/invite',needP('users'),(req,res)=>{let c=norm((req.body||{}).code); if(c&&!/^[A-Z0-9]{6,24}$/.test(c))return res.status(400).json({error:{code:'invalid_argument',message:'קוד של 6 עד 24 אותיות באנגלית וספרות.'}});
     if(!c)c=newCode(); const v={code:c,setAt:new Date().toISOString()}; store.setMeta('invite',JSON.stringify(v)); audit(store,{user:req.user,action:'invite.set',target:'invite',ip:req.ip}); res.json(v)});
@@ -740,6 +742,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
 
   // 20.12: the community (server/community.js)
   communityRoutes(app,{store,needUser,log});
+  billingRoutes(app,store,{needUser,siteBase,log});
 
   // 1.11: TikChik Management Center (/admin and /api/admin/*), its permissions checked on the server
   adminRoutes(app,{store,pageFile:path.join(ROOT,'page','live.html'),adminFile:path.join(ROOT,'page','admin.html'),setRole:(id,role)=>store.setRole(id,role),mayTouch,coOwner,dataDir,dbFile:env.DB_FILE||path.join(dataDir,'tikchik.sqlite'),persist:PERSIST,push:pushTo,log});

@@ -109,7 +109,7 @@ export class Store{
   // days and their devices (they stayed). The sign-in log and the audit log stay: they are the site's security record
   removeUser(id){this.db.prepare('delete from sessions where uid=?').run(id); this.db.prepare('delete from users where id=?').run(id);
     for(const p of ['seen/'+id,'watch/'+id,...this.pathsUnder('data/users/'+id)])this.deleteDoc(p);
-    for(const q of ['delete from ai_usage where uid=?','delete from active_days where uid=?','delete from meta where k=?'])try{this.db.prepare(q).run(q.includes('meta')?'push:'+id:id)}catch(e){}
+    for(const q of ['delete from ai_usage where uid=?','delete from active_days where uid=?','delete from subs where uid=?','delete from meta where k=?'])try{this.db.prepare(q).run(q.includes('meta')?'push:'+id:id)}catch(e){}
     for(const k of ['mail:'+id,'reset:'+id,'live:'+id,'pf1:'+id])try{this.db.prepare('delete from meta where k=?').run(k)}catch(e){}
     // 20.12: what they wrote in the community, what others wrote under it, and every trace of them there
     for(const q of ['delete from cm_comments where uid=:id or post in (select id from cm_posts where uid=:id)','delete from cm_marks where uid=:id or target=:id or target in (select id from cm_posts where uid=:id)','delete from cm_notes where uid=:id or frm=:id or post in (select id from cm_posts where uid=:id)','delete from cm_posts where uid=:id','delete from cm_profiles where uid=:id',

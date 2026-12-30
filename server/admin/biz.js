@@ -6,6 +6,7 @@
 import {audit} from './core.js';
 import {aiCost, aiPrices, AI_PRICE_DEFAULTS} from './metrics.js';
 import {ilParts} from '../../shared/market.js';
+import {paidByMonth} from '../billing.js';
 
 const now=()=>new Date().toISOString();
 const str=(v,n)=>String(v==null?'':v).trim().slice(0,n);
@@ -153,7 +154,8 @@ export function ledgerDelete(store,user,id,ip){const r=store.db.prepare('select 
 export function business(store,{months=12,fx=null,now=new Date()}={}){
   const toUsd=(a,c)=>c==='USD'?a:fx>0?a/fx:null, L=store.db.prepare('select * from ledger order by month desc, id desc').all();
   const today=ilParts(now).iso, cur=today.slice(0,7), M=[]; for(let i=months-1;i>=0;i--){const d=new Date(now); d.setUTCDate(15); d.setUTCMonth(d.getUTCMonth()-i); M.push(d.toISOString().slice(0,7))}
-  const rows=M.map(m=>{const E=L.filter(r=>r.month===m), cost=E.filter(r=>r.kind==='cost'), rev=E.filter(r=>r.kind==='revenue');
+  const PM=paidByMonth(store);   // 30.12: what the plans really brought in, beside what was typed in
+  const rows=M.map(m=>{const E=L.filter(r=>r.month===m), cost=E.filter(r=>r.kind==='cost'), rev=[...E.filter(r=>r.kind==='revenue'),...(PM[m]?[{amount:PM[m],ccy:'ILS'}]:[])];
     const sum=A=>{let s=0, miss=false; for(const r of A){const v=toUsd(r.amount,r.ccy); if(v==null)miss=true; else s+=v} return {s:Math.round(s*100)/100,miss}};
     const c=sum(cost), r=sum(rev), aiBill=cost.some(x=>x.category==='ai');
     const last=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).getUTCDate(), ai=aiBill?null:aiCost(store,m+'-01',m+'-'+String(last).padStart(2,'0'));
@@ -170,7 +172,7 @@ export function business(store,{months=12,fx=null,now=new Date()}={}){
   const featCost=(()=>{const P=aiPrices(store), by={}; const from=M[M.length-3]+'-01';
     for(const k of ['ai_in','ai_out'])for(const r of store.db.prepare('select key, sum(n) n from counters where kind=? and day>=? group by key').all(k,from)){const [f,m]=r.key.split('|'), p=P[m]; const o=by[f]||(by[f]={feature:f,cost:0,missing:false}); if(!p){o.missing=true;continue} o.cost+=r.n*(k==='ai_in'?p.in:p.out)/1e6}
     return Object.values(by).map(o=>({...o,cost:o.missing?null:Math.round(o.cost*100)/100}))})();
-  return {months:rows,ledger:L.slice(0,200),forecast,forecastOf:withCost.map(r=>r.month),featCost,hasRevenue:L.some(r=>r.kind==='revenue'),fx,cur,
+  return {months:rows,ledger:L.slice(0,200),forecast,forecastOf:withCost.map(r=>r.month),featCost,hasRevenue:L.some(r=>r.kind==='revenue')||Object.keys(PM).length>0,fx,cur,
     priceDefaults:Object.values(aiPrices(store)).some(p=>p.def)?AI_PRICE_DEFAULTS.src:null,
-    notes:['עלות ה-AI מחושבת מהטוקנים ומהמחירים: מה שהוזן במסך "מנועי AI", ובלי הזנה לפי '+AI_PRICE_DEFAULTS.src+'; אלא אם הוזן לחודש חשבון AI ידני (אז רק הוא נספר).','עלות שרתים וספקים: רק מה שהוזן ידנית. אין חיבור לחיוב של Railway או של הספקים.','עלות לפיצ׳ר: רק ל-AI (שאר העלויות לא מתחלקות לפי פיצ׳ר).','רווחיות לפי סוג חשבון: לא זמינה. אין מנויים ואין הכנסות לפי סוג חשבון.']}
+    notes:['עלות ה-AI מחושבת מהטוקנים ומהמחירים: מה שהוזן במסך "מנועי AI", ובלי הזנה לפי '+AI_PRICE_DEFAULTS.src+'; אלא אם הוזן לחודש חשבון AI ידני (אז רק הוא נספר).','עלות שרתים וספקים: רק מה שהוזן ידנית. אין חיבור לחיוב של Railway או של הספקים.','עלות לפיצ׳ר: רק ל-AI (שאר העלויות לא מתחלקות לפי פיצ׳ר).','תשלומי מנויים נכנסים להכנסות לבד, לפי מה שנגבה בפועל. לא להזין אותם שוב ביד. החזר כספי שנעשה בקארדקום לא מופחת כאן.','רווחיות לפי חבילה: לא זמינה. אין פילוח של עלות לפי חבילה.']}
 }

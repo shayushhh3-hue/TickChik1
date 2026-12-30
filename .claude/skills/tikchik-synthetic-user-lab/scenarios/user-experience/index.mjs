@@ -29,7 +29,7 @@ export default {
       const outside=[]; await bc.route('**/*',r=>{const x=r.request().url(); if(x.startsWith(ctx.lab.base)||x.startsWith('data:')||x.startsWith('blob:'))r.continue(); else{outside.push(x.split('/')[2]); r.abort()}});
       const pg=await bc.newPage(), errs=[], e5=[]; pg.on('pageerror',e=>errs.push(String(e.message).slice(0,160))); pg.on('response',r=>{if(r.status()>=500)e5.push(r.status()+' '+r.url().replace(ctx.lab.base,'').slice(0,80))});
       try{
-        const t0=Date.now(); await pg.goto(ctx.lab.base+'/'); await pg.waitForSelector('#tcLogin',{timeout:30000});
+        const t0=Date.now(); await pg.goto(ctx.lab.base+'/index.html'); await pg.waitForSelector('#tcLogin',{timeout:30000});
         const gate=await pg.evaluate(()=>({dir:document.documentElement.dir,lang:document.documentElement.lang,over:document.documentElement.scrollWidth-window.innerWidth}));
         c('sign-in-screen-hebrew-rtl',gate.dir==='rtl'&&/^he/.test(gate.lang)&&gate.over<=1,{title:'מסך הכניסה: עברית, מימין לשמאל, בלי גלישה לרוחב',expected:'rtl, he, בלי גלישה',actual:JSON.stringify(gate)});
         await pg.fill('#tcEmail',p.email); await pg.fill('#tcPass',u.password); const t1=Date.now(); await pg.click('#tcLogin button');
