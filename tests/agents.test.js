@@ -218,3 +218,9 @@ test('24.12 the KPI screen: users, activation, retention, cost per user, revenue
   assert.equal(n('activation').value,1); assert.equal(n('cost').value,42.5,'what was written down and what the lab really paid'); assert.equal(n('revenue').value,30);
   assert.equal(n('perUser').value,21.25); assert.equal(n('profit').value,12.5); assert.match(n('profit').label,/^הפסד/); assert.equal(K2.months.at(-1).profit,-12.5);
 });
+
+test('30.12 one count of the agents: the rows of the list, the head and the conductor say the same, also when all are off',()=>{
+  const {s,o}=mk(); for(const off of [false,true]){if(off)agentSwitch(s,o,'all',false);
+    const V=agentsView(s,o), L=[...V.above,...V.agents], T=todayView(s,o);
+    assert.equal(V.n.on,L.filter(a=>a.on).length); assert.equal(V.n.off,L.length-V.n.on); assert.deepEqual(T.n,V.n); assert.ok(V.n.text.includes(V.n.on+' פעילים')); if(off)assert.equal(V.n.on,0)}
+});

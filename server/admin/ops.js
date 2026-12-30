@@ -55,13 +55,14 @@ export function startOps(store,{log=()=>{},send=null,push=null,users=null,everyM
 }
 
 // ---- incidents: opened when a source turns bad or a measure crosses its line, closed by itself when it is fine again ----
+const NO_CALLS='אין היום מספיק קריאות כדי למדוד. אם הכשל יחזור, הוא יירשם באותה רשומה';   // 30.12: a new day with no calls proves nothing, so it is not called "fine again"
 const RULES=[
   // errors of the server's own requests today: 20 or more is an incident
   {key:'errors',kind:'errors',name:'שגיאות שרת (5xx)',check:s=>{const n=sum(countersSince(s,'rt_5xx',today(),today())); return n>=20?{sev:n>=100?'bad':'warn',note:`${n} בקשות נכשלו בשרת היום`}:null}},
   // Claude failing: at least 5 calls today in a feature and a third or more failed
   {key:'ai',kind:'ai',name:'מנועי ה-AI נכשלים',check:s=>{const R=countersSince(s,'ai_res',today(),today()), by={};
     for(const r of R){const [f,o]=r.key.split('|'); const x=by[f]||(by[f]={ok:0,err:0}); if(o==='ok')x.ok+=r.n; else if(o!=='err:cancelled')x.err+=r.n}
-    const bad=Object.entries(by).filter(([,x])=>x.ok+x.err>=5&&x.err/(x.ok+x.err)>=1/3); return bad.length?{sev:bad.some(([,x])=>x.err/(x.ok+x.err)>=.6)?'bad':'warn',note:bad.map(([f,x])=>`${FEAT_HE[f]||f}: ${x.err} מתוך ${x.ok+x.err} נכשלו`).join(' · ')}:null}},
+    const bad=Object.entries(by).filter(([,x])=>x.ok+x.err>=5&&x.err/(x.ok+x.err)>=1/3); if(!Object.values(by).some(x=>x.ok+x.err>=5))return {none:NO_CALLS}; return bad.length?{sev:bad.some(([,x])=>x.err/(x.ok+x.err)>=.6)?'bad':'warn',note:bad.map(([f,x])=>`${FEAT_HE[f]||f}: ${x.err} מתוך ${x.ok+x.err} נכשלו`).join(' · ')}:null}},
   // the notifications: half or more of the pushes today failed, at least 5
   {key:'push',kind:'alerts',name:'התראות לטלפון נכשלות',check:s=>{const R=countersSince(s,'push',today(),today()), ok=sum(R.filter(r=>r.key==='sent')), f=sum(R.filter(r=>r.key==='fail'));
     return ok+f>=5&&f/(ok+f)>=.5?{sev:'warn',note:`${f} מתוך ${ok+f} התראות לא הגיעו`}:null}},
@@ -77,25 +78,43 @@ const RULES=[
   // 8.11: the weekly restore test of the backup copy failed
   {key:'restore',kind:'uptime',name:'שחזור הגיבוי לבדיקה נכשל',check:s=>{let R=null; try{R=JSON.parse(s.getMeta('restoreTest')||'null')}catch(e){} if(!R||R.ok)return null; return {sev:'bad',note:`${R.file||''}: ${R.note||'נכשל'}`}}}];
 export const FEAT_HE={chat:'צ׳יקו (שיחה)',files:'קריאת דוחות',files_quick:'קריאה מהירה של דוחות',newsx:'קריאת כתבות',brief:'תמונת המצב היומית',story:'הסיפור מאחורי הכותרת',explain:'הסבר דוחות של חברות',intel:'צ׳אט הנהלה',lab:'מעבדת המחקר',about:'הסבר על חברה',earnread:'קריאת דוחות רבעוניים למודל',impactrel:'קשרים בין חברות במפת ההשפעה',newsrel:'התאמת ידיעות לניירות',topics:'חיפוש חדשות לפי תחום החברה',world:'התקציר העולמי',chico_q:'צ׳יקו: שאלה חופשית',chico_explain:'צ׳יקו: הסבר התיק',chico_analyze:'צ׳יקו: ניתוח התיק',chico_day:'צ׳יקו: סיכום יומי',chico_focus:'צ׳יקו: שאלה על פריט פתוח'};
+// 30.12 (the command "סוכנים ותקלות"): every open fault has a person. By itself it is the site's owner, until a manager passes it on
+// in the screen; written to the audit log. A person who "took" it is told by the status (ack), not by the name
+export function assignOwners(store){const o=store.users().find(u=>u.role==='owner'); if(!o)return 0;
+  const L=store.db.prepare("select id,name from incidents where status in ('open','ack') and owner is null").all(); if(!L.length)return 0;
+  store.db.prepare("update incidents set owner=? where status in ('open','ack') and owner is null").run(o.id);
+  audit(store,{action:'incident.assign',target:'incidents',detail:{src:'שיוך אוטומטי לבעל המערכת',items:L.map(i=>i.id+': '+i.name).slice(0,40)}}); return L.length}
+// one failure that two checks see is one record: the rule's own (the silence, the smoke test, the restore test)
+const RULE_OF=k=>k.startsWith('silent:')?'silent':k==='smoke'||k==='restore'?k:null;
+const BACK='הבדיקה חזרה להיות תקינה. מי שלקח את התקלה יכול לסגור אותה';
 export function checkIncidents(store,{send=null,push=null,users=null,log=()=>{},now=new Date()}={}){
   opsSchema(store); const iso=now.toISOString(), opened=[];
   const openOf=key=>store.db.prepare("select * from incidents where key=? and status in ('open','ack') order by id desc limit 1").get(key);
   const open=(key,kind,name,sev,note)=>{const o=openOf(key);
-    if(o){if(o.sev!==sev||o.note!==note)store.db.prepare('update incidents set sev=?, note=?, updated_at=? where id=?').run(o.sev==='bad'?'bad':sev,note,iso,o.id); return}
+    if(o){if(o.vnote)store.db.prepare("update incidents set vnote='' where id=?").run(o.id); if(o.sev!==sev||o.note!==note)store.db.prepare('update incidents set sev=?, note=?, updated_at=? where id=?').run(o.sev==='bad'?'bad':sev,note,iso,o.id); return}
     const r=store.db.prepare('insert into incidents(key,kind,name,sev,opened_at,status,note,auto,updated_at) values(?,?,?,?,?,?,?,1,?)').run(key,kind,name,sev,iso,'open',note,iso); opened.push({id:r.lastInsertRowid,key,name,sev,note})};
   const closed=[];
-  const close=(key,res)=>{const o=openOf(key); if(o&&o.auto){store.db.prepare("update incidents set status='closed', closed_at=?, resolution=coalesce(resolution,?), updated_at=? where id=?").run(iso,res,iso,o.id); closed.push({...o,resolution:o.resolution||res,closed_at:iso})}};
+  // quiet: no "it is over" to the phones (joined to another record, switched off, or left open from before)
+  const close=(key,res,{quiet=false,force=false}={})=>{const o=openOf(key); if(o&&!o.auto&&!force){if(o.vnote!==BACK)store.db.prepare('update incidents set vnote=? where id=?').run(BACK,o.id); return} if(o){store.db.prepare("update incidents set status='closed', closed_at=?, resolution=coalesce(resolution,?), updated_at=? where id=?").run(iso,res,iso,o.id); closed.push({...o,resolution:o.resolution||res,closed_at:iso,quiet})}};
   // the data sources: the same check that mails the owner (server/health.js): bad = an incident, ok again = closed
   const H=healthCheck(store,{now});
-  for(const i of H.items){if(i.state==='bad')open('src:'+i.key,'source',i.name,'bad',i.note||''); else if(i.state==='ok')close('src:'+i.key,'חזר לעבוד')}
-  for(const R of RULES){const r=R.check(store); if(r)open(R.key,R.kind,R.name,r.sev,r.note); else close(R.key,'חזר לטווח התקין')}
+  const RR=RULES.map(R=>[R,R.check(store)]), on=new Map(RR.filter(([,r])=>r&&r.sev).map(([R])=>[R.key,R.name])), joined=k=>`אוחדה עם "${on.get(k)}": אותה תקלה, רשומה אחת`;
+  for(const i of H.items){const k='src:'+i.key, m=RULE_OF(i.key); if(m&&on.has(m))close(k,joined(m),{quiet:true,force:true});
+    else if(i.state==='bad')open(k,'source',i.name,'bad',i.note||''); else if(i.state==='ok')close(k,'חזר לעבוד'); else if(i.state==='off')close(k,'המקור כבוי, ולכן לא נבדק יותר',{quiet:true})}
+  // 30.12: a job that failed or was silent is in the list only while it is so; once it ran again it leaves the list, and its fault stayed open for weeks
+  {const seen=new Set(H.items.map(i=>'src:'+i.key)); for(const o of store.db.prepare("select key from incidents where kind='source' and status in ('open','ack')").all())if(!seen.has(o.key)){const m=RULE_OF(o.key.slice(4)); if(m&&on.has(m))close(o.key,joined(m),{quiet:true,force:true}); else close(o.key,'הבדיקה כבר לא מוצאת אותה',{quiet:true})}}
+  for(const [R,r] of RR){if(r&&r.sev)open(R.key,R.kind,R.name,r.sev,r.note); else close(R.key,(r&&r.none)||'חזר לטווח התקין',{quiet:!!(r&&r.none)})}
+  // an agent's ticket about a fault that has its own record
+  for(const o of store.db.prepare("select key from incidents where kind='agent' and status in ('open','ack') and substr(key,1,20)='agent:admin:unowned:'").all())close(o.key,'אוחדה עם התקלה עצמה, שמוצגת עם אחראי וגיל',{quiet:true,force:true});
+  if(on.has('push'))close('agent:admin:check:push',joined('push'),{quiet:true,force:true});
+  assignOwners(store);
   if(opened.length)notify(store,opened,{send,push,users,log});
   // 9.11 (the owner: the technical alerts, faults and their solutions): every incident opened and every one solved goes to
   // "יומן ביצועים"; a solved one that was alerted (a serious one) tells the same phones that it is over, and how long it took
   for(const o of opened)try{runLog(store,{kind:'incident',state:o.sev==='bad'?'failed':'late',name:o.key,he:o.name,note:o.note||'',inc:o.id,link:incLink(o.key)},{now})}catch(e){}
   for(const o of closed){const min=Math.max(1,Math.round((now-new Date(o.opened_at))/6e4)), took=min<60?`${min} דקות`:min<1440?`${Math.round(min/60)} שעות`:`${Math.round(min/1440)} ימים`;
     try{runLog(store,{kind:'incident',state:'done',name:o.key,he:o.name,note:`נפתרה: ${o.resolution||'חזר לעבוד'} · אחרי ${took}`,inc:o.id,link:incLink(o.key)},{now})}catch(e){}
-    if(o.sev==='bad')resolvedNotify(store,o,took,{push,users,log})}
+    if(o.sev==='bad'&&!o.quiet)resolvedNotify(store,o,took,{push,users,log})}
   return opened;
 }
 // the alert to the management: a notification to the phones of everyone with "system" (and an e-mail to the owner when
@@ -123,11 +142,14 @@ function resolvedNotify(store,o,took,{push,users,log}){const cfg=meta(store,'mcA
 export function incLink(key,kind){key=String(key||''); if(key==='consist')return '#health/consist'; if(key==='smoke'||key==='restore'||key==='silent'||key.startsWith('src:'))return '#health';
   if(kind==='ai')return '#ai'; if(kind==='errors')return '#system'; if(kind==='alerts')return '#health'; return '#incidents'}
 export function incidents(store,{days=30}={}){opsSchema(store); const from=new Date(Date.now()-days*864e5).toISOString();
-  return store.db.prepare("select * from incidents where status!='closed' or opened_at>=? order by (status='closed'), opened_at desc limit 300").all(from).map(i=>({...i,link:i.link||incLink(i.key,i.kind)}))}
+  return store.db.prepare("select * from incidents where status!='closed' or opened_at>=? or closed_at>=? order by (status='closed'), opened_at desc limit 300").all(from,from).map(i=>({...i,link:i.link||incLink(i.key,i.kind)}))}
+// 30.12: a failure that came back is one record: the open one, or the last, with every earlier time under it (`past`). No row is deleted
+export function incidentCards(store,o){const M=new Map(); for(const i of incidents(store,o)){const c=M.get(i.key); if(c)c.past.push({opened_at:i.opened_at,closed_at:i.closed_at,note:i.note,resolution:i.resolution}); else M.set(i.key,{...i,past:[]})} return [...M.values()]}
 export function incidentUpdate(store,user,id,{status,owner,note,resolution},ip){opsSchema(store);
   const o=store.db.prepare('select * from incidents where id=?').get(+id); if(!o)throw new Error('not_found');
-  const next={status:['open','ack','closed'].includes(status)?status:o.status,owner:owner===undefined?o.owner:(owner||null),note:note===undefined?o.note:String(note).slice(0,500),resolution:resolution===undefined?o.resolution:String(resolution).slice(0,500)};
+  const next={status:['open','ack','closed'].includes(status)?status:o.status,owner:owner||o.owner,note:note===undefined?o.note:String(note).slice(0,500),resolution:resolution===undefined?o.resolution:String(resolution).slice(0,500)};
   if(next.owner&&!store.userById(next.owner))throw new Error('not_found');
+  if(next.status==='closed'&&!String(next.resolution||'').trim())throw new Error('need_reason');
   const iso=new Date().toISOString();
   // a person's hand on it: it no longer closes by itself
   store.db.prepare('update incidents set status=?, owner=?, note=?, resolution=?, closed_at=?, auto=0, updated_at=? where id=?').run(next.status,next.owner,next.note,next.resolution,next.status==='closed'?(o.closed_at||iso):null,iso,o.id);

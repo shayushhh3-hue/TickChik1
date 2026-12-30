@@ -709,3 +709,28 @@ test('28.12 (the security pass): the security screen flags an owner password lef
   {const t=Date.now(); articleTextOf('<nav '.repeat(160000)); articleTextOf('<p>'+'<'.repeat(700000)+'</p>'); assert.ok(Date.now()-t<5000,'a page of tags left open does not hold the server (it took about a minute)')}
   audit(s,{action:'x.long',detail:{a:'y'.repeat(9000)}}); assert.doesNotThrow(()=>auditList(s),'a long detail does not stop the log\'s screen'); assert.equal(auditVerify(s).ok,true);
 });
+
+test('30.12 the faults: each has a person, one record for a failure seen twice or that came back, closed with a reason once its job runs again',async()=>{
+  const {incidentCards}=await import('../server/admin/ops.js');
+  const s=mk(), U=users(s); setCounterStore(s); opsSchema(s); const by=k=>s.db.prepare('select * from incidents where key=? order by id desc').get(k);
+  // a job that failed: opened, and the owner's by itself, with a row in the log
+  s.setMeta('jobs',JSON.stringify({etf:{at:new Date().toISOString(),ok:false,err:'x'}})); checkIncidents(s,{});
+  assert.equal(by('src:job:etf').status,'open'); assert.equal(by('src:job:etf').owner,U.o.id); assert.ok(auditList(s).some(r=>r.action==='incident.assign'));
+  assert.equal(s.db.prepare("select count(*) n from incidents where status!='closed' and owner is null").get().n,0,'none without a person');
+  // it ran again and left the health list: closed, with why and when, and the row is kept
+  s.setMeta('jobs',JSON.stringify({etf:{at:new Date().toISOString(),ok:true}})); checkIncidents(s,{});
+  assert.equal(by('src:job:etf').status,'closed'); assert.ok(by('src:job:etf').resolution&&by('src:job:etf').closed_at);
+  // it failed again: one card with the earlier time under it, two rows in the table
+  s.setMeta('jobs',JSON.stringify({etf:{at:new Date().toISOString(),ok:false,err:'y'}})); checkIncidents(s,{});
+  const C=incidentCards(s).filter(i=>i.key==='src:job:etf'); assert.equal(C.length,1); assert.equal(C[0].status,'open'); assert.equal(C[0].past.length,1);
+  // the smoke test is seen by two checks: one open record; an old ticket about a fault is joined to it, also when it was taken
+  const at=new Date().toISOString(), ins=(key,kind,auto)=>s.db.prepare("insert into incidents(key,kind,name,sev,opened_at,status,note,auto,updated_at) values(?,?,'n','bad',?,'open','',?,?)").run(key,kind,at,auto,at);
+  ins('src:smoke','source',1); ins('agent:admin:unowned:7','agent',0);
+  s.setMeta('smoke',JSON.stringify({at,ok:false,version:'v1',checks:[{k:'site',name:'site',ok:false,note:'down'}]})); checkIncidents(s,{});
+  assert.equal(by('smoke').status,'open'); assert.equal(by('src:smoke').status,'closed'); assert.match(by('src:smoke').resolution,/אוחדה/); assert.match(by('agent:admin:unowned:7').resolution,/אוחדה/);
+  // a person closes only with a reason; one that was taken is not closed by itself, and says that the check is fine again
+  assert.throws(()=>incidentUpdate(s,U.a,by('smoke').id,{status:'closed',resolution:' '}),/need_reason/);
+  incidentUpdate(s,U.a,by('smoke').id,{status:'ack',owner:U.a.id}); s.setMeta('smoke',JSON.stringify({at,ok:true,version:'v1',checks:[]})); checkIncidents(s,{});
+  assert.equal(by('smoke').status,'ack'); assert.equal(by('smoke').owner,U.a.id); assert.match(by('smoke').vnote,/תקינה/);
+  setCounterStore(null);
+});

@@ -9,7 +9,7 @@ import {bump} from './counter.js';
 import {sendMailR, esc as mesc} from '../mail.js';
 import {healthCheck} from '../health.js';
 import {createHash} from 'node:crypto';
-import {newsOps,aiOps,aiQuality,systemOps,incidents,incidentUpdate,security,checkIncidents,opsSchema,FEAT_HE} from './ops.js';
+import {newsOps,aiOps,aiQuality,systemOps,incidentCards,incidentUpdate,security,checkIncidents,opsSchema,FEAT_HE} from './ops.js';
 import {consistView} from '../consist.js';
 import {spineView} from '../spine.js';
 import {backupStatus} from '../backup.js';
@@ -31,7 +31,7 @@ import {bizSchema,ticketCreate,ticketsOfUser,ticketUserView,ticketUserReply,tick
 
 const ERR={not_found:'המשתמש לא נמצא.',owner:'אי אפשר לשנות את בעל המערכת.',self:'אי אפשר לשנות את עצמך.',owner_only:'רק בעל המערכת יכול לתת או לקחת את ההרשאה הזאת.',
   permission_denied:'אין הרשאה.',no_code:'לסוכן הזה אין קוד פעיל. הוא יופעל רק בפקודה נפרדת, ורמת האוטונומיה שלו לא משתנה כאן.',decided:'הבקשה כבר הוכרעה.',off:'הסוכן כבוי. מדליקים אותו לפני שמאשרים או מבקשים פעולה שלו.',bad_value:'ערך לא תקין.',short:'השאלה קצרה מדי.',why:'צריך נימוק של כמה מילים.',few:'אי אפשר לסגור את הסבב העצמאי לפני שהוגשו שני מזכרים.',needs_approval:'דוח מאושר רק בלשונית "מחכים לאישור".',not_allowed:'הסוכן לא רשאי לבקש את הפעולה הזאת.',bad_status:'מצב לא מוכר.',bad_role:'תפקיד לא מוכר.',
-  title:'צריך כותרת של כמה מילים.',bad_day:'תאריך לא תקין.',verify:'את "נבדקה במערכת החיה" מסמנים רק אחרי "בוצעה", ועם כמה מילים על מה שנבדק באתר החי.',not_draft:'מוחקים רק טיוטה. פקודה שהתקדמה סוגרים עם החלטה.',closed:'הפריט כבר נסגר.',no_item:'הפריט לא נמצא.'};
+  title:'צריך כותרת של כמה מילים.',bad_day:'תאריך לא תקין.',verify:'את "נבדקה במערכת החיה" מסמנים רק אחרי "בוצעה", ועם כמה מילים על מה שנבדק באתר החי.',not_draft:'מוחקים רק טיוטה. פקודה שהתקדמה סוגרים עם החלטה.',closed:'הפריט כבר נסגר.',no_item:'הפריט לא נמצא.',need_reason:'כדי לסגור תקלה צריך לכתוב מה נעשה או למה היא נסגרת.'};
 const fail=(res,e,st=400)=>res.status(e.message==='permission_denied'?403:st).json({error:{code:e.message,message:ERR[e.message]||e.message}});
 
 // 1.12 (the security review): mayTouch/coOwner are the owner-only rules of /api/users (server/index.js); without them only an owner may act
@@ -171,7 +171,7 @@ export function adminRoutes(app,{store,pageFile,adminFile,setRole,mayTouch=(a)=>
     out.partnerAlerts={n,crit,people}; res.json(out)});
   app.get('/api/admin/aiops',need('view'),(req,res)=>{const R=rangeOf(req.query); res.json({range:R,...aiOps(store,R),quality:aiQuality(store),featHe:FEAT_HE})});
   app.get('/api/admin/system',need('view'),(req,res)=>{const R=rangeOf(req.query); res.json({...systemOps(store,{from:R.from,to:R.to,dataDir,dbFile}),range:R})});
-  app.get('/api/admin/incidents',need('view'),(req,res)=>{const L=incidents(store,{days:+req.query.days||30}), U=Object.fromEntries(store.users().map(u=>[u.id,u.email]));
+  app.get('/api/admin/incidents',need('view'),(req,res)=>{const L=incidentCards(store,{days:+req.query.days||30}), U=Object.fromEntries(store.users().map(u=>[u.id,u.email]));
     res.json({items:L.map(i=>({...i,ownerEmail:i.owner?U[i.owner]||null:null})),managers:store.users().map(u=>store.userById(u.id)).filter(u=>can(u,'view')).map(u=>({id:u.id,email:u.email,name:u.name||''})),
       cfg:(()=>{try{return JSON.parse(store.getMeta('mcAlerts')||'null')||{push:true,mail:false}}catch(e){return {push:true,mail:false}}})()})});
   app.post('/api/admin/incidents/check',need('system'),(req,res)=>{const n=checkIncidents(store,{}); audit(store,{user:req.user,action:'incident.check',target:'incidents',detail:{opened:n.length},ip:req.ip}); res.json({ok:true,opened:n.length})});

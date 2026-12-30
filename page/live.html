@@ -17740,7 +17740,7 @@ const plSort=(a,b)=>(plUnread(b)-plUnread(a))||(PL_LVR[b.lv]-PL_LVR[a.lv])||(Str
 const plByK=k=>(PULSE&&PULSE.items||[]).find(a=>a.k===k)||null;
 // the counts: on the tab, on the menu, in "חיבור למציאות"
 // 1.11: the badge counts the important unread alerts (critical and important); the updates are inside, not on the tab
-function plCount(){const un=plDedup(plItems()).filter(plUnread), im=un.filter(a=>a.lv==='crit'||a.lv==='imp'), n=$('rtAlN'); if(n){n.hidden=!im.length; n.innerHTML=(im.length>99?'99+':String(im.length))+'<span class="vh"> חשובות שלא נקראו</span>'; n.title=un.length>im.length?`ועוד ${un.length-im.length} עדכונים`:''; n.classList.toggle('crit',im.some(a=>a.lv==='crit'))}
+function plCount(){const un=plDedup(plItems()).filter(plUnread), im=un.filter(a=>a.lv==='crit'||a.lv==='imp'), n=$('rtAlN'); if(n){n.hidden=!im.length; n.innerHTML=String(im.length)+'<span class="vh"> חשובות שלא נקראו</span>'; n.title=un.length>im.length?`ועוד ${un.length-im.length} עדכונים`:''; n.classList.toggle('crit',im.some(a=>a.lv==='crit'))}
   clearTimeout(plCount.t); plCount.t=setTimeout(()=>{try{chicoNudge()}catch(e){}},1500);
   return im.length}
 // the measured move of a holding since the alert's first article (a fact from the saved prices, never said to be caused)
@@ -17868,10 +17868,11 @@ function alRow(a){const un=plUnread(a), h=(a.holds||[]).find(z=>z.link==='direct
   return `<button type="button" class="al-row lv-${a.lv}${un?' un':''}" data-alopen="${esc(a.k)}" aria-label="${esc(PL_LVS[a.lv])}${un?', לא נקראה':''}: ${esc(a.title)}${who?'. '+who.replace(/<[^>]+>/g,''):''}">${mark}<span class="al-tx"><b class="al-t">${esc(a.title)}</b><span class="al-m"><span class="al-lv">${a.mk&&a.mk.t==='ipo'?'עדכון שוק':PL_LV[a.lv]}</span>${who?` · ${who}`:''}</span></span><span class="al-tm">${plAtH(a)}</span>${un?'<i class="al-dot" aria-hidden="true"></i>':''}</button>`}
 // the count on the bottom bar's תפריט: the unread alerts that need attention, the same as the inbox's first group and as the
 // count on חדשות in the menu (nxNavDot). 29.12: not on התראות or on the home's bell any more, the inbox is in חדשות
+// 30.12: one function writes the number and its words on both, so that neither is left behind when an alert is read, and with no "99+" beside an exact count
 function alBadge(){const L=plDedup(plItems()).filter(a=>plUnread(a)&&(a.lv==='crit'||a.lv==='imp')), n=L.length, crit=L.some(a=>a.lv==='crit');
-  for(const b of document.querySelectorAll('#botbar [data-bb="more"]')){let g=b.querySelector('.bbadge'); if(!n){if(g)g.remove(); b.removeAttribute('aria-description'); continue}
+  for(const b of document.querySelectorAll('#botbar [data-bb="more"],#tab_news')){let g=b.querySelector('.bbadge'); if(!n){if(g)g.remove(); b.removeAttribute('aria-description'); continue}
     if(!g){g=document.createElement('span'); g.className='bbadge'; g.setAttribute('aria-hidden','true'); b.appendChild(g)}
-    g.textContent=n>99?'99+':String(n); g.classList.toggle('crit',crit); b.setAttribute('aria-description',n===1?'התראה אחת שלא נקראה':n+' התראות שלא נקראו')} navStat()}
+    g.textContent=String(n); g.classList.toggle('crit',crit); b.setAttribute('aria-description',n===1?'התראה חשובה אחת שלא נקראה':n+' התראות חשובות שלא נקראו')} navStat()}
 function renderAlertInbox(){
   const box=$('alInbox'); alBadge(); if(!box)return; const pr=plPrefs(), L0=plDedup(plItems()).sort(plSort), un0=L0.filter(plUnread), ra=$('alReadAll');
   for(const b of document.querySelectorAll('[data-alf]'))b.setAttribute('aria-pressed',String(b.dataset.alf===ALF));
@@ -20794,11 +20795,7 @@ function nxForHoldings(m,{days=2,levels=['crit','imp']}={}){
   try{for(const it of newsAll()){if(!it.x||!levels.includes(it.x.level)||(it.at||it.seen)<from)continue; const rel=newsRel(it,m); const direct=rel.hits.filter(h=>h.held&&(h.how==='direct')); if(!direct.length&&!(it.x.macro&&it.x.level==='crit'))continue; out.push({it,rel,direct,read:!!(st.read||{})[it.id]})}}catch(e){}
   return out.sort((a,b)=>b.rel.score-a.rel.score);
 }
-function nxNavDot(){try{nxNavDot0()}finally{navStat()}}
-function nxNavDot0(){try{const n=plDedup(plItems()).filter(a=>(a.lv==='crit'||a.lv==='imp')&&plUnread(a)).length, b=$('tab_news'); if(!b)return; let g=b.querySelector('.bbadge');
-  if(!n){if(g)g.remove(); b.removeAttribute('aria-description'); return}
-  if(!g){g=document.createElement('span'); g.className='bbadge'; g.setAttribute('aria-hidden','true'); b.appendChild(g)}
-  g.textContent=n>99?'99+':String(n); b.setAttribute('aria-description',n===1?'ידיעה חשובה אחת שלא נקראה':n+' ידיעות חשובות שלא נקראו')}catch(e){}}
+function nxNavDot(){try{alBadge()}catch(e){navStat()}}
 // 30.10: the mark next to a holding: an unread critical or important personal alert that names it
 function nxDotH(sym){try{const L=plItems().filter(a=>(a.lv==='crit'||a.lv==='imp')&&plUnread(a)&&(a.holds||[]).some(h=>h.sym===sym&&h.link==='direct')).sort(plSort); if(!L.length)return ''; const lv=L[0].lv;
   return `<button type="button" class="nxdot${lv==='imp'?' imp':''}" data-plopen="${esc(L[0].k)}" aria-label="${lv==='crit'?'התראה קריטית':'התראה חשובה'}: ${esc(L[0].title)}" title="${esc(L[0].title)}"></button>`}catch(e){return ''}}
@@ -23788,7 +23785,7 @@ function cmuHd(el){const row=el.querySelector('.cmu-nav'), b=row?[...row.querySe
   const t=performance.now()-CMU.sl.t; for(const x of rsSlide(pane,row,t<280?CMU.sl.a:-1,b)||[])x.currentTime=t}
 const cmuTop=(sec='')=>{const i=CMU_NAV.findIndex(x=>x[0]===sec), ar=d=>{const x=i<0?null:CMU_NAV[i+d]; return x?pgArr(d,`data-cmgo="${x[0]}" aria-label="${d>0?'למסך הבא':'למסך הקודם'}: ${x[1]}"`):''},
   tab=([k,l])=>`<button type="button" data-cmgo="${k}"${k===sec?' aria-current="page"':''}${k==='dms'&&CMU.dms?' class="new"':''}>${CMU_ART[k]}<span>${l}</span>${k==='dms'&&CMU.dms?`<span class="vh">, ${CMU.dms} חדשות</span>`:''}</button>`;
-  return `<header class="cmu-top"><div><h2 id="hCmu" tabindex="-1">קהילה</h2><p>${CMU_SUBT[sec]||CMU_SUBT['']}</p></div><button type="button" class="cmu-ib${CMU.unread?' new':''}" data-cmgo="notes" aria-label="פעמון ההתראות${CMU.unread?`, ${CMU.unread} חדשות`:''}">${cmuI('bell')}${CMU.unread?`<i class="n">${CMU.unread>9?'9+':CMU.unread}</i>`:''}</button><button type="button" class="cmu-ib cmu-dmi${CMU.dms?' new':''}${sec==='dms'?' on':''}" data-cmgo="dms" aria-label="שיח אישי${CMU.dms?`, ${CMU.dms} חדשות`:''}"${sec==='dms'?' aria-current="page"':''}>${cmuI('talk')}${CMU.dms?`<i class="n">${CMU.dms>9?'9+':CMU.dms}</i>`:''}</button><details class="cmu-m cmu-tm"><summary aria-label="עוד בקהילה: סגירת תזה ושקט">${cmuI('dots')}</summary><div><button type="button" data-cmgo="close">סגירת תזה</button><button type="button" data-cmgo="quiet">שקט: מתי ועל מה מקבלים התראות</button></div></details><button type="button" class="cmu-me" data-cmgo="me" aria-label="${CMU.me?'הפרופיל שלי':'הצטרפות לקהילה'}">${CMU.me?cmuAv(CMU.me.handle):`<span class="cmu-av" aria-hidden="true">${cmuI('add')}</span>`}</button></header>
+  return `<header class="cmu-top"><div><h2 id="hCmu" tabindex="-1">קהילה</h2><p>${CMU_SUBT[sec]||CMU_SUBT['']}</p></div><button type="button" class="cmu-ib${CMU.unread?' new':''}" data-cmgo="notes" aria-label="פעמון ההתראות${CMU.unread?`, ${CMU.unread} חדשות`:''}">${cmuI('bell')}${CMU.unread?`<i class="n">${CMU.unread}</i>`:''}</button><button type="button" class="cmu-ib cmu-dmi${CMU.dms?' new':''}${sec==='dms'?' on':''}" data-cmgo="dms" aria-label="שיח אישי${CMU.dms?`, ${CMU.dms} חדשות`:''}"${sec==='dms'?' aria-current="page"':''}>${cmuI('talk')}${CMU.dms?`<i class="n">${CMU.dms}</i>`:''}</button><details class="cmu-m cmu-tm"><summary aria-label="עוד בקהילה: סגירת תזה ושקט">${cmuI('dots')}</summary><div><button type="button" data-cmgo="close">סגירת תזה</button><button type="button" data-cmgo="quiet">שקט: מתי ועל מה מקבלים התראות</button></div></details><button type="button" class="cmu-me" data-cmgo="me" aria-label="${CMU.me?'הפרופיל שלי':'הצטרפות לקהילה'}">${CMU.me?cmuAv(CMU.me.handle):`<span class="cmu-av" aria-hidden="true">${cmuI('add')}</span>`}</button></header>
   <nav class="cmu-nav" aria-label="מסכי הקהילה">${i<0?'':RSTAB}${CMU_NAV.map(tab).join('')}</nav><div class="rs-ar">${ar(-1)}${ar(1)}</div>${sec?'':`<button type="button" class="cmu-fab" data-cmgo="new" aria-label="תזה חדשה">${cmuI('plus')}<span>תזה חדשה</span></button>`}`};
 // the owner of 21.12: "האחזקות שלי" is by holdings only, so with none the way is to the portfolio (no longer a picker of the watchlist)
 const cmuNoHeld=()=>cmuEmpty('עוד אין ניירות בתיק','הלשונית הזאת מציגה תזות על הניירות שמוחזקים בתיק שלך. כשיהיו ניירות בתיק, התזות עליהם יופיעו כאן.','<div class="cmu-br c"><button type="button" class="btn pri" data-cmtabgo="state">לתיק</button><button type="button" class="btn" data-cmtab="hot">לתזות החמות</button></div>');
@@ -24449,6 +24446,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-30.17',at:'2026-12-30',k:'fix',t:'סוכנים ותקלות: ספירה אחת, ולכל תקלה אחראי',d:'מספר הסוכנים הפעילים והכבויים זהה בכותרת, בטבלה ובמנצח. לכל תקלה פתוחה יש אחראי, גיל ומצב טיפול. כשל שחוזר מופיע ברשומה אחת, עם מספר הפעמים והזמן האחרון. תקלה נסגרת רק עם סיבה, ותקלה של משימה שחזרה לעבוד נסגרת לבד.',adm:'incidents'},
+  {v:'2026-12-30.16',at:'2026-12-30',k:'fix',t:'מספר ההתראות בתפריט תואם לתיאור שלו',d:'המספר על כפתור התפריט והשורה שליד "חדשות" מראים עכשיו אותה ספירה: ההתראות החשובות שלא קראתם. גם אחרי 99 מוצג המספר המדויק.',go:'news'},
   {v:'2026-12-30.15',at:'2026-12-30',k:'add',t:'חבילות ותשלום',d:'בהגדרות יש מסך עם שלוש החבילות ומחיר המייסדים של כל אחת. התשלום עוד לא נפתח, אף אחד לא מחויב, וכל האתר נשאר פתוח לכולם.',go:'pay'},
   {v:'2026-12-30.14',at:'2026-12-30',k:'fix',t:'שמות קרנות מלאים וטבלה שלא נחתכת',d:'ברשימת האחזקות מוצג השם המלא של כל קרן, ומתחתיו מספר הנייר. הטבלה ב"מבט לאחור" נכנסת כולה למסך הטלפון, ומאחורי רשימת האחזקות כבר אין ציור של גרף.',go:'mine'},
   {v:'2026-12-30.13',at:'2026-12-30',k:'add',t:'ירידה חדה בגרף מקבלת הסבר',d:'מתחת לגרף כתוב אם כסף נמשך מהתיק, אם המחירים ירדו, או שאין נתון.',go:'ov'},

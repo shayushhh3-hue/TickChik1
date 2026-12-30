@@ -25,7 +25,7 @@
 import {audit, auditList, can} from './admin/core.js';
 import {countersSince} from './admin/counter.js';
 import {PRESS_DOC, scoreOf as pressScore, levelOf as pressLevel} from './pressure.js';
-import {opsSchema} from './admin/ops.js';
+import {opsSchema, assignOwners} from './admin/ops.js';
 import {runLog, alert as mcAlert} from './admin/runs.js';
 import {healthCheck, pullOff} from './health.js';
 import {dropAdvice} from './advice.js';
@@ -193,6 +193,7 @@ export function tickets(store,id,found,{now=new Date(),keep=()=>false}={}){
     db.prepare("update incidents set status='closed', closed_at=?, resolution=coalesce(resolution,'נבדק שוב ולא נמצא'), updated_at=?, checked_at=?, verified=1, vnote='' where id=?").run(iso,iso,iso,o.id); closed.push(o);
     try{runLog(store,{kind:'incident',state:'done',name:o.key,he:o.name,note:'נפתרה: נבדק שוב ולא נמצא',inc:o.id,link:'#agents'},{now})}catch(e){}
     agentLog(store,id,'ticket-closed',{src:o.src||'',result:'נסגר טיקט: '+o.name})}
+  if(opened.length)assignOwners(store);
   return {opened,closed}}
 
 // 23.12 (the owner: "לפני כל ביצוע של סוכן, תשלח הודעה מה הוא רוצה לעשות ואנחנו נבחן את הבקשה ונאשר או נעצור בהתאם"): a run is
@@ -244,13 +245,14 @@ async function adminRun(store,{now}){
   // a job that ran past its limit and never ended
   for(const x of L)if(x.kind==='job'&&x.state==='late'&&age(x.at)>1&&age(x.at)<48&&!L.some(y=>y!==x&&y.run===x.run&&(y.state==='done'||y.state==='failed'))&&!found.some(f=>f.key==='stuck:'+x.name))
     found.push({key:'stuck:'+x.name,name:`משימה תקועה: ${x.he||x.name}`,sev:'warn',note:`התחילה לפני ${Math.round(age(x.at))} שעות ולא הסתיימה`,src:'יומן ביצועים',link:'#runs'});
-  // a serious incident open for more than a day that nobody took
-  for(const i of store.db.prepare("select id,name from incidents where status='open' and sev='bad' and kind!='agent' and owner is null and opened_at<?").all(new Date(now-24*H).toISOString()))
-    found.push({key:'unowned:'+i.id,name:`תקלה פתוחה יותר מיממה בלי אחראי: ${i.name}`,sev:'warn',note:'אף אחד לא לקח אותה במסך התקלות',src:'תקלות ואירועים',link:'#incidents'});
+  // a serious incident open for more than a day that nobody took: named in "דורש טיפול של אדם" below. 30.12: not a ticket of
+  // its own any more, it was a second record of the same fault
+  const waitsMan=store.db.prepare("select name, note, opened_at, link from incidents where status='open' and sev='bad' and kind!='agent' and opened_at<? order by opened_at limit 10").all(new Date(now-24*H).toISOString());
+  const pushOpen=!!store.db.prepare("select 1 from incidents where key='push' and status in ('open','ack')").get();   // the same failure already has its record
   // 24.12: the day's checks against the sources themselves. One that found the data wrong, or that nothing leaves, needs a
   // person: a ticket, which closes by itself once the check passes. (Mail and prices have the health monitor's own incident)
   const checks=dayChecks(store,{now});
-  for(const c of checks)if(c.state==='bad'&&(c.k==='risk'||c.k==='push'||c.k==='news'))found.push({key:'check:'+c.k,name:`הבדיקה היומית מצאה תקלה: ${c.name}`,sev:'bad',note:c.note,src:c.src,link:c.link});
+  for(const c of checks)if(c.state==='bad'&&(c.k==='risk'||(c.k==='push'&&!pushOpen)||c.k==='news'))found.push({key:'check:'+c.k,name:`הבדיקה היומית מצאה תקלה: ${c.name}`,sev:'bad',note:c.note,src:c.src,link:c.link});
   tickets(store,'admin',found,{now});
   // the serious tickets of all the agents since the last round: a mail to the owner, which waits for approval like any sending
   const since=(S.a.admin&&S.a.admin.last&&S.a.admin.last.at)||new Date(now-26*H).toISOString();
@@ -258,7 +260,7 @@ async function adminRun(store,{now}){
   if(fresh.length&&mailReady()){const text=`הביקורת היומית של מנהל המערכת, ${dmy(now.toISOString())}.\n`+fresh.map(f=>`• ${f.name}: ${f.note||''}`).join('\n')+'\nלפרטים: מרכז הניהול, מסך הסוכנים.';
     agentAsk(store,'admin',{kind:'mail.owner',what:`מייל לבעל האתר על ${fresh.length} טיקטים חמורים חדשים`,why:'נפתחו טיקטים שדורשים החלטה של אדם',src:'הביקורת היומית',payload:{subject:`תיק צ׳יק – ביקורת יומית: ${fresh.length} ממצאים חמורים`,text},text})}
   const mail=HC.items.find(i=>i.key==='mail'), fails=L.filter(x=>x.kind==='job'&&x.state==='failed'&&age(x.at)<24).length, MS={ok:'תקינים',warn:'באזהרה',bad:'בתקלה',off:'כבויים'};
-  const inc=store.db.prepare("select count(*) n from incidents where status in ('open','ack') and kind!='agent'").get().n, asks=store.db.prepare("select count(*) n from agent_asks where status='pending'").get().n;
+  const inc=store.db.prepare("select count(*) n from incidents where status in ('open','ack')").get().n, asks=store.db.prepare("select count(*) n from agent_asks where status='pending'").get().n;
   // 24.12: the day as the round found it: what is broken, what is stuck, which data is missing or wrong, what needs a person
   const T=iso=>iso||now.toISOString(), gone=c=>c.state==='bad'&&(c.k==='mail'||c.k==='push'), day={at:now.toISOString(),checks,
     broken:[...checks.filter(gone).map(c=>({t:`${c.name}: ${c.note}`,src:c.src,link:c.link,at:c.at,verified:c.verified})),
@@ -269,9 +271,9 @@ async function adminRun(store,{now}){
       ...[...AGENTS.filter(a=>a.run),...EXTRA].filter(a=>!agentOn(store,a.id,S)).map(a=>({t:`"${a.name}" כבוי במתג`,src:'רישום הסוכנים',link:'#agents',at:now.toISOString()}))],
     data:[...checks.filter(c=>!gone(c)&&(c.state==='bad'||c.state==='warn'||c.state==='unknown')).map(c=>({t:`${c.name}: ${c.note}`,src:c.src,link:c.link,at:c.at,verified:c.verified})),
       ...HC.items.filter(i=>i.state==='warn').map(i=>({t:`${i.name}${i.note?': '+i.note:''}`,src:'תקינות המערכת',link:'#health',at:T(i.ran||i.okAt)}))],
-    human:store.db.prepare("select name, note, src, link, opened_at from incidents where kind='agent' and status in ('open','ack') order by sev='bad' desc, opened_at desc limit 20").all().map(i=>({t:`${i.name}${i.note?': '+i.note:''}`,src:i.src||'טיקט של סוכן',link:i.link||'#agents',at:i.opened_at}))};
+    human:[...waitsMan.map(i=>({t:`פתוחה יותר מיממה ועוד לא בטיפול: ${i.name}${i.note?': '+i.note:''}`,src:'תקלות פתוחות',link:'#incidents',at:i.opened_at})),...store.db.prepare("select name, note, src, link, opened_at from incidents where kind='agent' and status in ('open','ack') order by sev='bad' desc, opened_at desc limit 20").all().map(i=>({t:`${i.name}${i.note?': '+i.note:''}`,src:i.src||'טיקט של סוכן',link:i.link||'#agents',at:i.opened_at}))]};
   return {src:'תקינות המערכת, תקלות ואירועים, יומן ביצועים, רישום הסוכנים',keep:{day},kpi:{sources:HC.items.length,bad:HC.bad,warn:HC.warn,jobFails:fails,mail:mail?mail.state:null,incidents:inc,asks,tickets:found.length},
-    note:`נבדקו ${HC.items.length} מקורות (${HC.bad} בתקלה, ${HC.warn} באזהרה), ${fails} משימות נכשלו ביממה, מיילים ${mail?MS[mail.state]||mail.state:'לא ידוע'}, ${inc} תקלות פתוחות במנגנון הקיים, ${found.length} טיקטים של המנהל`}}
+    note:`נבדקו ${HC.items.length} מקורות (${HC.bad} בתקלה, ${HC.warn} באזהרה), ${fails} משימות נכשלו ביממה, מיילים ${mail?MS[mail.state]||mail.state:'לא ידוע'}, ${inc} תקלות פתוחות, ${found.length} טיקטים של המנהל`}}
 
 // ---- 24.12: the day's checks. Each is read from the source itself at the time of the round and carries that source, the
 // time and a link to the place. state: ok / warn / bad, "off" (switched off on purpose) or "unknown": the source had nothing to
@@ -429,10 +431,13 @@ function rowOf(store,S,a,own){const s=S.a[a.id]||{}, t='agent:'+a.id, db=store.d
     lastAct:la?{at:la.at,what:ACT_HE[la.action.split('.').pop()]||la.action.split('.').pop(),note:(()=>{try{return String(JSON.parse(la.detail||'{}').result||'').slice(0,160)}catch(e){return ''}})()}:null,lastCost:lr?{at:lr.at,cost:cost(lr.detail)}:null,
     open:db.prepare("select count(*) n from incidents where kind='agent' and status in ('open','ack') and substr(key,1,?)=?").get(t.length+1,t+':').n,
     kpi:s.kpi||null,job:a.job||null,every:a.every||null,...(a.id==='qa'&&own?{detail:s.detail||[]}:{})}}
-export function agentsView(store,viewer){ready(store); const S=st(store), own=!!viewer&&viewer.role==='owner';
-  return {off:!!S.off,since:S.since||null,th:thOf(S),thHe:TH_HE,kinds:KIND_HE,can:manager(viewer),levelHe:LEVEL_HE,actions:ACTIONS,
-    agents:AGENTS.map(a=>rowOf(store,S,a,own)),above:EXTRA.map(a=>rowOf(store,S,a,own)),
-    tickets:store.db.prepare("select id,key,name,sev,status,opened_at,closed_at,note,src,link,resolution,checked_at,verified,vnote from incidents where kind='agent' and (status!='closed' or closed_at>?) order by (status='closed'), sev='bad' desc, opened_at desc limit 60").all(new Date(Date.now()-14*864e5).toISOString()),
+// 30.12: the one count of who is on and who is off. It counts the rows of the list (the lab and the ten agents), and the heads,
+// the tiles and the conductor all read it from here
+const unitsN=L=>{const on=L.filter(a=>a.on).length; return {all:L.length,on,off:L.length-on,text:`${L.length} ברשימה, מעבדת המחקר ו-${AGENTS.length} סוכנים: ${on} פעילים ו-${L.length-on} כבויים`}};
+export function agentsView(store,viewer){ready(store); const S=st(store), own=!!viewer&&viewer.role==='owner', agents=AGENTS.map(a=>rowOf(store,S,a,own)), above=EXTRA.map(a=>rowOf(store,S,a,own));
+  return {n:unitsN([...above,...agents]),off:!!S.off,since:S.since||null,th:thOf(S),thHe:TH_HE,kinds:KIND_HE,can:manager(viewer),levelHe:LEVEL_HE,actions:ACTIONS,
+    agents,above,
+    tickets:store.db.prepare("select id,key,name,sev,status,opened_at,closed_at,note,src,link,resolution,checked_at,verified,vnote,(select coalesce(nullif(name,''),email) from users where id=incidents.owner) ownerName from incidents where kind='agent' and (status!='closed' or closed_at>?) order by (status='closed'), sev='bad' desc, opened_at desc limit 60").all(new Date(Date.now()-14*864e5).toISOString()),
     asks:store.db.prepare("select * from agent_asks order by (status='pending') desc, id desc limit 40").all().map(({payload,...r})=>({...r,body:askBody({payload}),rule:ruleOf(r.kind)})),
     rules:RULES,map:meta(store,'agentMap',{}),
     log:auditList(store,{action:'agent.',limit:120})}}
@@ -440,6 +445,6 @@ export function agentsView(store,viewer){ready(store); const S=st(store), own=!!
 // or wrong, what needs a person, and the day's checks with their source and time), beside what is read now: the open tickets,
 // the switch, the units. The KPI, the costs and the approvals are put beside it by the route (server/admin/routes.js)
 export function todayView(store,viewer,{now=new Date()}={}){const V=agentsView(store,viewer), S=st(store), a=agentOf('admin'), day=(S.a.admin||{}).day||null, since=new Date(now-24*H).toISOString();
-  return {at:now.toISOString(),off:V.off,can:V.can,day,every:a.every,late:!day||(now-new Date(day.at))/H>a.every*1.5,adminOn:agentOn(store,'admin',S),levelHe:LEVEL_HE,actions:ACTIONS,routes:ROUTES,agents:V.agents,above:V.above,
+  return {at:now.toISOString(),n:V.n,off:V.off,can:V.can,day,every:a.every,late:!day||(now-new Date(day.at))/H>a.every*1.5,adminOn:agentOn(store,'admin',S),levelHe:LEVEL_HE,actions:ACTIONS,routes:ROUTES,agents:V.agents,above:V.above,
     tickets:V.tickets.filter(t=>t.status!=='closed'),closed:V.tickets.filter(t=>t.status==='closed'&&t.closed_at>=since),
     cost:{agents:[...V.agents,...V.above].reduce((t,x)=>t+x.cost,0)}}}

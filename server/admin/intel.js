@@ -200,7 +200,7 @@ const TOPICS=[
       data:[row(n.label,n.value,at),row(r.label,`${r.value} מתוך ${r.of}`,at),...(k.value!=null?[row(k.label,`${k.value} מתוך ${k.of}`,at)]:[])]}}},
   {k:'agents',src:['מצב סוכנים','agents'],re:/סוכן|סוכנים/,run:F=>{const O=F.ops; if(!O)return {say:'אין נתון על הסוכנים: רישום הסוכנים לא נקרא.',miss:true};
     const st=a=>!a.on?'כבוי':a.lastOk===false?'נכשל בריצה האחרונה':!a.lastRun?'עוד לא רץ':'תקין', bad=O.agents.filter(a=>st(a)!=='תקין'), late=O.tickets.filter(t=>/לא רץ במועדו|תקועה/.test(t.name));
-    return {say:[O.allOff?'כל הסוכנים כבויים במתג הראשי.':bad.length?bad.map(a=>`"${a.name}": ${a.lastOk===false&&a.on&&a.lastNote?nd(a.lastNote):st(a)}.`).join(' '):`${O.agents.length} הסוכנים הפעילים רצו בהצלחה בריצה האחרונה שלהם.`,
+    return {say:[O.allOff?'כל הסוכנים כבויים במתג הראשי.':bad.length?bad.map(a=>`"${a.name}": ${a.lastOk===false&&a.on&&a.lastNote?nd(a.lastNote):st(a)}.`).join(' '):`${O.agents.length} סוכני הליבה רצו בהצלחה בריצה האחרונה שלהם.`,
         late.length?late.map(t=>`${t.name}: ${nd(t.note)}.`).join(' '):bad.length||O.allOff?'':'אין סוכן תקוע.',O.roundLate?`הביקורת היומית של מנהל המערכת לא רצה במועדה${O.roundAt?` (האחרונה: ${dm(O.roundAt)})`:''}.`:''].filter(Boolean).join(' '),
       data:[...O.agents.map(a=>row(a.name,st(a),a.lastRun)),...late.map(t=>row(t.name,nd(t.note),F.generatedAt,!t.verified))]}}},
   {k:'cost',src:['עלות ומשתמשים','kpi'],re:/עלות|עלתה|עלה לנו|עולה לנו|הוצא|כסף/,run:F=>{const m=k=>(F.kpi||[]).find(x=>x.k===k), c=m('cost'), p=m('perUser'); if(!c||!p)return {say:'אין נתון על העלות: מסך העלות לא נקרא.',miss:true};

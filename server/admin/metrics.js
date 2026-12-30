@@ -91,8 +91,10 @@ export function executive(store,q={}){
     M.push({k:'news',label:'כתבות שנאספו בריצה האחרונה',value:n?n.items:null,src:'איסוף החדשות',how:'הסטטוס שהריצה האחרונה של איסוף הכתבות כתבה',at:n&&n.at||null,note:N?(()=>{const X=(store.getDoc('research/newsx').data||{}).by||{}, tot=Object.values(X).filter(x=>x&&!x.rules).length, full=Object.values(X).filter(x=>x&&x.rd==='full').length; return `צ׳יקו קרא ${tot} כתבות${full?` (${full} במלואן)`:''} · ${N.read||0} בריצה האחרונה · ${N.waiting||0} ממתינות`})():null,go:'news'})}
   {const h=healthCheck(store), items=h.items||[], bad=items.filter(i=>i.state==='bad'), warn=items.filter(i=>i.state==='warn');
     M.push({k:'health',label:'מקורות נתונים תקינים',value:items.filter(i=>i.state==='ok').length,of:items.filter(i=>i.state!=='off').length,src:'בדיקת התקינות',how:'אותה בדיקה ששולחת התראה במייל: כל מקור מול הזמן שמותר לו לא לעבוד',at:h.at,go:'health',state:bad.length?'bad':warn.length?'warn':'ok'});
-    M.push({k:'issues',label:'תקלות פתוחות',value:bad.length+warn.length,src:'בדיקת התקינות',how:'תקלה: מקור שלא עבד יותר מהזמן המותר לו. אזהרה: ריצה אחת נכשלה',at:h.at,go:'incidents',
-      note:[...bad,...warn].slice(0,3).map(i=>i.name).join(' · ')||null,state:bad.length?'bad':warn.length?'warn':'ok'})}
+    // 30.12: the same list as the screen it opens, and not a second count from the health check
+    let I=null; try{I=store.db.prepare("select name,sev from incidents where status in ('open','ack') order by sev='bad' desc, opened_at desc").all()}catch(e){}   // no log of faults yet: missing, not zero
+    M.push({k:'issues',label:'תקלות פתוחות',value:I?I.length:null,src:'מסך התקלות הפתוחות',how:'כל תקלה שפתוחה עכשיו, עם אחראי וגיל, כולל טיקטים של הסוכנים',at:h.at,go:'incidents',
+      note:(I||[]).slice(0,3).map(i=>i.name).join(' · ')||null,state:!I?null:I.some(i=>i.sev==='bad')?'bad':I.length?'warn':'ok'})}
   {const c=aiCost(store,R.from,R.to);
     M.push({k:'aicost',label:'עלות AI בטווח',value:c.total,unit:'usd',src:'טוקנים × מחירים',how:'הטוקנים של כל מודל (ai_models) כפול המחירים שהוזנו במסך מנועי AI',at:now,note:c.note,go:'ai'});
     M.push({k:'infra',label:'עלות שרתים ותשתית',value:null,src:'החיוב של Railway (לא מחובר)',at:null,note:'לא מחובר: אין חיבור לחיוב של Railway. אפשר להזין ידנית בשלב העסקי'})}

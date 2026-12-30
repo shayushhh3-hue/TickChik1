@@ -150,7 +150,7 @@ export function summaryView(store,user,{kind='day',day='',now=new Date(),kpi=nul
       {h:'החלטות שנסגרו',lines:closed},
       {h:st('משתמשים ועלות למשתמש'),now:1,lines:K?['new','mau','wau','dau','cost','perUser'].map(k=>K.find(m=>m.k===k)).filter(Boolean).map(m=>`${m.label}: ${kv(m)}`):['חסר: המדדים לא נקראו']},pend]}
   else parts=[{h:'מה בוצע',lines:did},pend,
-    {h:st('תקלות פתוחות וגילן'),now:1,lines:db.prepare("select name,opened_at,owner from incidents where status in ('open','ack') order by opened_at").all().map(i=>`${i.name} · פתוחה ${age(i.opened_at)} · ${i.owner?'אחראי: '+i.owner:'בלי אחראי'}`)},
+    {h:st('תקלות פתוחות וגילן'),now:1,lines:db.prepare("select name,opened_at,(select coalesce(nullif(name,''),email) from users where id=incidents.owner) owner from incidents where status in ('open','ack') order by opened_at").all().map(i=>`${i.name} · פתוחה ${age(i.opened_at)} · ${i.owner?'אחראי: '+i.owner:'בלי אחראי'}`)},
     {h:st('מצב סוכנים'),now:1,lines:[...(V.off?['כל הסוכנים מושבתים במתג']:[]),...units.map(u=>`${u.name}: ${u.on?'פעיל':'כבוי'}${u.last?` · רץ לאחרונה ${hm(u.last.at)}${u.last.ok?'':', והריצה נכשלה'}`:''}${u.open?` · ${u.open} טיקטים פתוחים`:''}`),`${V.agents.filter(x=>!x.core).length} סוכנים רשומים וכבויים עד הטריגר שלהם`]},
     {h:'תנועה בלוח',lines:moves},{h:'החלטות שנסגרו ודחיות',lines:closed},
     {h:'תקלות שנפתחו ונסגרו',lines:inc.map(i=>`${i.name}: ${In(i.opened_at)?'נפתחה '+hm(i.opened_at):''}${In(i.opened_at)&&In(i.closed_at)?', ':''}${In(i.closed_at)?'נסגרה '+hm(i.closed_at):''}`)}];
