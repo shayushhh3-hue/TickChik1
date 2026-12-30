@@ -728,7 +728,7 @@ test('חיבור למציאות, the news: the portfolio\'s news with search, fi
     await pg.click(nv+' .nwi>summary'); await pg.waitForTimeout(100);
     const imp=await pg.evaluate(s=>{const b=document.querySelector(s+' .nwi'); return b?{hd:b.querySelector('.nwi-hd').textContent.replace(/\s+/g,' '),rows:[...b.querySelectorAll('.nwi-r>summary')].map(x=>x.innerText.replace(/\s+/g,' ').trim())}:null},nv);
     assert.ok(imp,'the block is there'); assert.match(imp.hd,/על מי זה משפיע, ולמה.*נוגע ב-NVDA/); assert.match(imp.rows[0],/NVDA בתיק \d+% בחדשות ▲ השערה: לטובה/,JSON.stringify(imp.rows));
-    assert.ok(imp.rows.some(r=>/MSFT .*לקוחה .*השפעה מעורבת/.test(r)),JSON.stringify(imp.rows));
+    assert.ok(imp.rows.some(r=>/MSFT .*לקוחה .*יש לכאן ולכאן/.test(r)),JSON.stringify(imp.rows));
     await pg.click(nv+' .nwi-r>summary'); await pg.waitForTimeout(150);
     assert.deepEqual(await pg.evaluate(s=>[...document.querySelectorAll(s+' .nwi-r[open] .chn-k')].map(x=>x.textContent),nv),['מה קרה','החברה','ההחזקה שלך']);
     assert.match(await pg.evaluate(s=>document.querySelector(s+' .nwi-r[open] .chn-bl').innerText.replace(/\s+/g,' '),nv),/בשורה התחתונה: NVDA ▲ השערה: לטובה.*הידיעה עצמה דווחה כעובדה/);
@@ -4178,7 +4178,7 @@ test('17.11 "מה קרה לאחרונה" on a security\'s page (the owner\'s moc
     assert.ok(r.rows.length>=1&&r.rows.length<=3,'three rows at most: '+r.rows.length); assert.ok(r.rows.every(x=>!x.open),'closed until tapped');
     const nv=r.rows.find(x=>/אנבידיה/.test(x.t)); assert.ok(nv,'the report\'s event is a row: '+r.rows.map(x=>x.t).join(' | '));
     assert.match(nv.cls,/\bgood\b/); assert.equal(nv.tag,'עשוי להיות טוב'); assert.match(nv.sub,/^(ידיעה אחת|\d+ ידיעות) · /); assert.ok(nv.n>=1,'its articles'); assert.ok(nv.mean.length>10,'what it means, in his words: '+nv.mean);
-    assert.ok(r.rows.every(x=>['עשוי להיות טוב','עשוי להיות רע','מעורב','לא ברור עדיין'].includes(x.tag)));
+    assert.ok(r.rows.every(x=>['עשוי להיות טוב','עשוי להיות רע','יש לכאן ולכאן','לא ברור עדיין'].includes(x.tag)));
     assert.match(r.foot,/השערה של צ׳יקו מהידיעות, לא תחזית ולא המלצה/); assert.match(r.foot,/לכל הידיעות/); assert.equal(r.old,false,'the old cards are gone'); assert.equal(r.map,false); assert.ok(r.ox,'nothing sideways');
     if(process.env.SHOT_DIR){await pg.evaluate(()=>{const d=document.querySelector('#secPage details.nq'); d.open=true}); for(const [w,th] of [[390,'light'],[390,'dark'],[1280,'light']]){await pg.setViewportSize({width:w,height:900}); await pg.evaluate(t=>{document.documentElement.dataset.theme=t},th); await pg.waitForTimeout(300); await (await pg.$('#secPage .nqc')).screenshot({path:process.env.SHOT_DIR+'/nq-'+w+'-'+th+'.png'})} await pg.setViewportSize({width:390,height:844}); await pg.evaluate(()=>{document.documentElement.dataset.theme='light'; document.querySelector('#secPage details.nq').open=false})}
     // a row opens in place; an article in it leads to the article in the news page

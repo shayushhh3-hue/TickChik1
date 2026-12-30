@@ -1298,7 +1298,7 @@ test('29.12 the owner: a direction on every reading. Nothing is muted whatever t
   const run=NSC=>{const W=load(['NS_MIN','NS_LIVE','nsShut','nsMute'],{NSC}), L=mk(); W.nsMute(L); return {v:W.nsShut(),L}};
   for(const NSC of [null,{spoke:{n:1167,hit:52,nRel:1167,hitRel:48}},{fwd:{from:'2026-12-23',n:0},spoke:{n:400,hit:52}}]){const a=run(NSC); assert.equal(a.v,null,'the gate is open'); assert.deepEqual(a.L,mk(),'every side as the reading gave it')}
   // a weak kind no longer hides the side: the tag names it as a hypothesis, with the kind's record or all the readings'
-  const W=load(['NS_THIN','NS_MIN','NX_TYPE','NX_DIR','nsRec','nsWeakOf','nsSizeT','nsTagH','nsDir'],{NSC:{by:{type:{earnings:{n:40,hit:48}}},h:{5:{n:400,hit:54}}},esc:x=>String(x)});
+  const W=load(['NS_THIN','NS_MIN','NX_TYPE','NX_DIR','nsRec','nsWeakOf','nsSizeT','nsTagH','NX_MIX','nsDir'],{NSC:{by:{type:{earnings:{n:40,hit:48}}},h:{5:{n:400,hit:54}}},esc:x=>String(x)});
   const t=W.nsTagH('earnings','neg',{}); assert.match(t,/d-neg/); assert.match(t,/השערה\. בידיעות מסוג ".+" המודל צודק רק 48 מכל 100/); assert.doesNotMatch(t,/כיוון לא ברור/);
   assert.match(W.nsTagH('ma','pos',{}),/השערה\. בכל הידיעות המודל צודק 54 מכל 100/); assert.doesNotMatch(W.nsTagH('ma','mixed',{}),/השערה/); assert.equal(W.nsDir('earnings','pos',{cert:'est'}),'pos');
 });
@@ -1502,10 +1502,17 @@ test('30.12 (command 5): the exact time, the measured figure beside a direction,
   const P=load(['plAtH'],{atH:x=>x}).plAtH; assert.equal(P({up:'b',at:'a',arts:[{at:'pub'}]}),'pub','the article\'s hour, not the alert\'s'); assert.equal(P({up:'b',at:'a'}),'b');
   const D=['NS_MIN','nsRec','nsWeakOf','nsShut','nsDir','nsPct','nsDirW'], W=load(D,{NSC:{by:{type:{earnings:{n:40,hit:48},product:{n:30,hit:58}}},weak:{cert:{est:44}},h:{5:{n:400,hit:54}}}}).nsDirW;
   assert.equal(W({type:'earnings',dir:'pos'}),'כיוון אפשרי: חיובי (המודל צודק 48 מכל 100)'); assert.match(W({type:'ma',dir:'neg'}),/שלילי \(המודל צודק 54 מכל 100\)/);
-  assert.match(W({type:'product',dir:'pos',cert:'est'}),/44 מכל 100/,'the weak group\'s figure, as on the full card'); assert.equal(W({type:'ma',dir:'unclear'}),'כיוון לא ברור'); assert.equal(W({type:'ma',dir:'mixed'}),'השפעה מעורבת');
+  assert.match(W({type:'product',dir:'pos',cert:'est'}),/44 מכל 100/,'the weak group\'s figure, as on the full card'); assert.equal(W({type:'ma',dir:'unclear'}),'כיוון לא ברור'); assert.equal(W({type:'ma',dir:'mixed'}),'יש לכאן ולכאן (סיבות לטובה וגם לרעה)');
   assert.match(load(D,{NSC:null}).nsDirW({type:'ma',dir:'pos'}),/עוד לא נמדד/);
   const B=load(['nsTopH'],{dmy:x=>x,atH:x=>x}).nsTopH, b=B({said:{n:1659,of:2400},last:'2026-12-28',at:'2026-12-30T10:05:00Z'});
   assert.match(b,/כיוון ב-69 מכל 100 ידיעות על מניה \(2,400 ידיעות\)/); assert.match(b,/ידיעה מ-2026-12-28, הלוח חושב/); assert.equal(B({}).split('אין נתון').length,3,'missing is said to be missing');
   const L=load(['labN'],{NAMEOF:{5113188:'קרן לדוגמה'},NUMSYM:/^\d{5,9}$/,itemOf:k=>k==='5122222'?{he:'קרן במעקב'}:null}).labN;
   assert.equal(L('5113188'),'קרן לדוגמה (5113188)'); assert.equal(L('5122222'),'קרן במעקב (5122222)'); assert.equal(L('5999999'),'5999999'); assert.equal(L('NVDA'),'NVDA');
+});
+
+test('30.12 (task 5): the event\'s card says "good for one, bad for another" only when two assets really pull apart',()=>{
+  const src=fs.readFileSync(new URL('../page/live.html',import.meta.url),'utf8'), i=src.indexOf('function wiEvScore(e){'), code=src.slice(i,src.indexOf('\n// ',i)>0?Math.min(src.indexOf('\n// ',i),src.indexOf('\nfunction ',i+5)):src.indexOf('\nfunction ',i+5));
+  const score=new Function('plByK','wiAssets',code+'\nreturn wiEvScore')(()=>null,()=>[]), say=(...d)=>score({k:'e',impacts:d.map((dir,n)=>({sym:'S'+n,dir}))}).dirTxt;
+  assert.match(say('pos','neg'),/טוב לנכס אחד ורע לאחר/); assert.match(say('pos','neg','mixed'),/טוב לנכס אחד ורע לאחר/);
+  for(const d of [['mixed'],['mixed','unclear']])assert.match(say(...d),/יש לכאן ולכאן/); assert.match(say('pos','mixed'),/רק לחלק מהנכסים/);
 });

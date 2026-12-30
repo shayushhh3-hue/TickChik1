@@ -49,7 +49,7 @@ const str=(v,n)=>typeof v==='string'?v.replace(/\s+/g,' ').trim().slice(0,n):'';
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const uniq=A=>[...new Set(A.filter(Boolean))];
 const minC=(a,b)=>CONF_R[a]<=CONF_R[b]?a:b;
-export const DIR_HE={pos:'השפעה חיובית אפשרית',neg:'השפעה שלילית אפשרית',mixed:'השפעה מעורבת',unclear:'כיוון לא ברור'};
+export const DIR_HE={pos:'השפעה חיובית אפשרית',neg:'השפעה שלילית אפשרית',mixed:'יש לכאן ולכאן',unclear:'כיוון לא ברור'};
 export const CONF_HE={high:'ביטחון גבוה',mid:'ביטחון בינוני',low:'ביטחון נמוך'};
 export const S_HE={3:'חזקה',2:'בינונית',1:'חלשה'};
 export const HZ_HE={short:'טווח קצר (ימים עד שבועות)',mid:'טווח בינוני (שבועות עד חודשים)',long:'טווח ארוך (חודשים ומעלה)'};

@@ -1339,7 +1339,7 @@ SCREENS.intel=async()=>{head('צ׳אט הנהלה','',{range:true}); view.innerH
 
 // ================= the global news model =================
 let WDAYS=3;
-const LVH={crit:['p-bad','קריטי'],imp:['p-warn','חשוב'],watch:['p-acc','למעקב'],info:['p-off','מידע']}, DIRH={pos:['p-ok','חיובי'],neg:['p-bad','שלילי'],mixed:['p-warn','מעורב'],unclear:['p-off','לא ברור']}, CERTH={fact:'עובדה מדווחת',interp:'פרשנות',est:'הערכה'};
+const LVH={crit:['p-bad','קריטי'],imp:['p-warn','חשוב'],watch:['p-acc','למעקב'],info:['p-off','מידע']}, DIRH={pos:['p-ok','חיובי'],neg:['p-bad','שלילי'],mixed:['p-warn','לכאן ולכאן'],unclear:['p-off','לא ברור']}, CERTH={fact:'עובדה מדווחת',interp:'פרשנות',est:'הערכה'};
 SCREENS.world=async()=>{head('חדר החדשות העולמי','',{range:false}); view.innerHTML=loading(6);
   const d=await api('world?days='+WDAYS), Q=d.quality; $('sub').textContent=`${WDAYS===1?'היממה האחרונה':WDAYS+' הימים האחרונים'} · ${nf(Q.events)} אירועים מ-${nf(Q.articles)} כתבות · עודכן ${d.updatedAt?ago(d.updatedAt):'—'}`;
   const ev=(e,i)=>`<details class="card" style="margin-bottom:8px;padding:12px 14px"${i<3?' open':''}><summary style="cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="pill ${LVH[e.level][0]}">${LVH[e.level][1]}</span><b style="font-size:14.5px">${esc(e.he)}</b>
