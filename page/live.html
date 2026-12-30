@@ -10795,15 +10795,21 @@ let WSIG='';
 // 30.12 (the command: "להסביר בגרף ירידה חדה אם היא משיכה או הפסד"): the largest fall between two points of a chart, when it is a tenth of
 // the value or more, and what the portfolio's own records say of it: money taken out (the deposits' total went down), prices that
 // fell (holdChanges, on the holdings of today), and what neither explains, said as missing. Never a guess
-function dropOf(P0){let b=null; for(let i=1;i<P0.length;i++){const f=P0[i-1].v-P0[i].v; if(f>=P0[i-1].v*0.1&&(!b||f>b.f))b={f,a:P0[i-1],z:P0[i]}} if(!b)return null;
-  const known=b.a.dep!=null&&b.z.dep!=null, out=known?Math.max(0,b.a.dep-b.z.dep):null, rest=known?b.f-(b.a.dep-b.z.dep):b.f;
-  let px=null; if(rest>b.f*0.1&&b.a.ym&&(b.z.ym||b.z.now))try{const c=holdChanges(ymAdd(b.a.ym,1),b.z.ym||ymNow()); if(c.length)px=Math.max(0,-(c.reduce((t,x)=>t+x.ils,0)+(c.fx||0)))}catch(e){}
-  return {...b,known,out,rest,px}}
-function dropH(P0,one){const D=dropOf(P0); if(!D)return ''; const w=p=>p.now?'היום':p.label||dmy(isoDay(p.t)), m=v=>nn(ils(v)), small=D.f*0.1, px=D.px==null?0:Math.min(D.px,D.rest), miss=D.rest-px;
-  const L=[]; if(D.known&&D.out>=small)L.push(`נמשכו ${m(D.out)}, וזו לא ירידת מחיר`);
-  if(D.rest>small){if(px>=small)L.push(`ירידת מחירים והפסד על האחזקות: כ-${m(px)}`);
-    if(miss>small)L.push(!D.known?(one?'משיכות והפקדות נשמרות לכל החשבונות יחד, ולכן כאן אין נתון אם זו משיכה':'אין נתון על משיכות והפקדות בתקופה הזאת, ולכן לא ידוע אם זו משיכה או הפסד'):`${L.length?'על':'לא נרשמה משיכה, ואין נתון שמסביר'} ${m(miss)}${L.length?' אין נתון':''}`)}
-  return `<b>ירידה חדה של ${m(D.f)}</b> (${esc(w(D.a))} עד ${esc(w(D.z))}): ${L.join('. ')}.`}
+// 30.12 (the owner: "כן, תוסיף"): a sharp rise too: money put in, prices that rose, or no record of it, so an addition is not read as a profit
+function dropOf(P0,up,one){const s=up?1:-1; let b=null; for(let i=1;i<P0.length;i++){const f=s*(P0[i].v-P0[i-1].v); if(f>=P0[i-1].v*0.1&&(!b||f>b.f))b={f,a:P0[i-1],z:P0[i]}} if(!b)return null;
+  const known=b.a.dep!=null&&b.z.dep!=null, flow=known?s*(b.z.dep-b.a.dep):null, rest=known?b.f-flow:b.f;
+  let px=null; if(!one&&rest>b.f*0.1)try{px=dayPx(b.a,b.z); if(px==null&&b.a.ym&&(b.z.ym||b.z.now)){const c=holdChanges(ymAdd(b.a.ym,1),b.z.ym||ymNow()); if(c.length)px=c.reduce((t,x)=>t+x.ils,0)+(c.fx||0)} if(px!=null)px=Math.max(0,s*px)}catch(e){px=null}
+  return {...b,known,out:known?Math.max(0,flow):null,rest,px}}
+// between two days the page saved, what the prices and the dollar alone did to the units held today; null when a price is missing
+function dayPx(a,z){const at=p=>p.now?{px:Q.prices,fx:Q.usdIls}:((DY&&DY.points)||{})[isoDay(p.t)], A=at(a), Z=at(z); if(!A||!Z||!A.px||!Z.px)return null; let t=0;
+  for(const p of mAllNow().pos){const u=p.ccy==='USD', x=A.px[p.sym]*(u?A.fx:1), y=Z.px[p.sym]*(u?Z.fx:1); if(!isFinite(x)||!isFinite(y))return null; t+=p.qty*(y-x)} return t}
+const MOVET={dn:['ירידה חדה','נמשכו','וזו לא ירידת מחיר','ירידת מחירים והפסד על האחזקות','לא נרשמה משיכה, ואין נתון שמסביר','משיכה','הפסד'],up:['עלייה חדה','הופקדו','וזה לא רווח','עליית מחירים על האחזקות','לא נרשמה הפקדה, ולכן זה לא בהכרח רווח:','הפקדה','רווח']};
+function dropH(P0,one){return [false,true].map(up=>moveH(P0,one,up)).filter(Boolean).join('<br>')}
+function moveH(P0,one,up){const D=dropOf(P0,up,one), T=MOVET[up?'up':'dn']; if(!D)return ''; const w=p=>p.now?'היום':p.label||dmy(isoDay(p.t)), m=v=>nn(ils(v)), small=D.f*0.1, px=D.px==null?0:Math.min(D.px,D.rest), miss=D.rest-px;
+  const L=[]; if(D.known&&D.out>=small)L.push(`${T[1]} ${m(D.out)}, ${T[2]}`);
+  if(D.rest>small){if(px>=small)L.push(`${T[3]}: כ-${m(px)}`);
+    if(miss>small)L.push(!D.known?(one?`משיכות והפקדות נשמרות לכל החשבונות יחד, ולכן כאן אין נתון אם זו ${T[5]}`:`אין נתון על משיכות והפקדות בתקופה הזאת, ולכן לא ידוע אם זו ${T[5]} או ${T[6]}`):L.length?`על ${m(miss)} אין נתון`:`${T[4]} ${m(miss)}`)}
+  return `<b>${T[0]} של ${m(D.f)}</b> (${esc(w(D.a))} עד ${esc(w(D.z))}): ${L.join('. ')}.`}
 // 28.10: the tiles under the value card (the mock-up's row): stocks, funds, cash, and the dollar part when there is one;
 // each with its value, its share of the view and a bar. "מניות" and "קרנות" open that view (the chips they replaced)
 function renderKinds(m,both){
@@ -24446,6 +24452,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-30.20',at:'2026-12-30',k:'add',t:'גם עלייה חדה בגרף מקבלת הסבר',d:'מתחת לגרף כתוב אם הופקד כסף, אם המחירים עלו, או שלא נרשמה הפקדה ולכן זה לא בהכרח רווח.',go:'ov'},
   {v:'2026-12-30.19',at:'2026-12-30',k:'fix',t:'מרכז הניהול: "לא בוצעו" ביומן הביצועים',d:'ביום עמוס היומן מחק את הרשומות של תחילת היום, ולכן ריצות מהלילה ומהבוקר נספרו כאילו לא קרו. עכשיו נשמרת יממה שלמה, וריצה שהרשומה שלה נמחקה כבר לא נספרת כ"לא בוצעה".',adm:'runs'},
   {v:'2026-12-30.18',at:'2026-12-30',k:'fix',t:'מרכז הניהול: יומן הביצועים נפתח מהר',d:'המסך "יומן ביצועים" נשאר כמה שניות בטעינה, ובזמן הזה האט גם את שאר האתר. החישוב שמאחוריו קוצר, והנתונים בו לא השתנו.',adm:'runs'},
   {v:'2026-12-30.17',at:'2026-12-30',k:'fix',t:'סוכנים ותקלות: ספירה אחת, ולכל תקלה אחראי',d:'מספר הסוכנים הפעילים והכבויים זהה בכותרת, בטבלה ובמנצח. לכל תקלה פתוחה יש אחראי, גיל ומצב טיפול. כשל שחוזר מופיע ברשומה אחת, עם מספר הפעמים והזמן האחרון. תקלה נסגרת רק עם סיבה, ותקלה של משימה שחזרה לעבוד נסגרת לבד.',adm:'incidents'},

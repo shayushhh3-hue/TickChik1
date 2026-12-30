@@ -1085,12 +1085,17 @@ test('30.12: a fund priced by its index is scaled by the index (2,033% and a fal
 });
 
 test('30.12: a sharp fall in the chart is a withdrawal, a loss, or said to have no data', ()=>{
-  const D=(P0,ch)=>load(['dropOf'],{ymAdd:x=>x,ymNow:()=>'2026-12',holdChanges:()=>Object.assign(ch,{fx:0})}).dropOf(P0);
+  const D=(P0,ch)=>load(['dropOf'],{dayPx:()=>null,ymAdd:x=>x,ymNow:()=>'2026-12',holdChanges:()=>Object.assign(ch,{fx:0})}).dropOf(P0);
   const a={ym:'2026-08',v:100,dep:80};
   let r=D([a,{ym:'2026-09',v:70,dep:50}],[]); near(r.out,30); near(r.rest,0);
   r=D([a,{ym:'2026-09',v:70,dep:80}],[{ils:-28}]); near(r.out,0); near(r.px,28);
   r=D([a,{ym:'2026-09',v:70,dep:null}],[]); assert.equal(r.out,null); assert.equal(r.px,null);
   assert.equal(D([a,{ym:'2026-09',v:95,dep:80}],[]),null);
+  // a rise between two saved days (the owner's 21.12): the same securities and prices, more units, no deposit written: not a profit
+  const t0=+new Date('2026-12-20T12:00:00'), t1=t0+864e5, U=load(['dropOf','dayPx'],{Q:{},isoDay:t=>new Date(t).toISOString().slice(0,10),DY:{points:{'2026-12-20':{px:{MSFT:450},fx:3},'2026-12-21':{px:{MSFT:460},fx:3}}},mAllNow:()=>({pos:[{sym:'MSFT',ccy:'USD',qty:11}]})});
+  r=U.dropOf([{t:t0,v:100000,dep:1000},{t:t1,v:120000,dep:1000}],true); near(r.f,20000); near(r.out,0); near(r.px,330); near(r.rest,20000);
+  r=U.dropOf([{t:t0,v:100000,dep:1000},{t:t1,v:120000,dep:21000}],true); near(r.out,20000); near(r.rest,0);
+  assert.equal(U.dropOf([{t:t0,v:100000,dep:null},{t:t1,v:120000,dep:null}],true,true).px,null,'one account: the whole portfolio\'s prices are not its own');
 });
 
 test('23.12 (the partner\'s command): the comparison crowns nobody in a row where a figure is missing or a period is shorter', ()=>{
