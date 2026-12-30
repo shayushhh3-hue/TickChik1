@@ -507,7 +507,7 @@ function head(t,s,{range=false}={}){$('h1').textContent=t; $('sub').textContent=
 // the time it was checked, whether the check could be made and the way to the place; the list of the agents (name and role,
 // on or off, level of autonomy, last action, last cost, open tickets) with the lab above them; the switches
 const mgr=()=>!!ME&&(ME.role==='owner'||ME.role==='admin')&&can('system');
-const AG_ACT={run:'סבב בדיקה',failed:'ריצה שנכשלה',ticket:'טיקט נפתח','ticket-closed':'טיקט נסגר',ask:'בקשה לאישור',blocked:'נחסם בשער הציות',approved:'אישור של אדם',rejected:'דחייה של אדם',switch:'מתג',level:'רמת אוטונומיה',lapsed:'בקשה יצאה מהתור',report:'דוח יצא לאישור',
+const AG_ACT={merged:'איחוד חקירות על אותה שאלה',run:'סבב בדיקה',failed:'ריצה שנכשלה',ticket:'טיקט נפתח','ticket-closed':'טיקט נסגר',ask:'בקשה לאישור',blocked:'נחסם בשער הציות',approved:'אישור של אדם',rejected:'דחייה של אדם',switch:'מתג',level:'רמת אוטונומיה',lapsed:'בקשה יצאה מהתור',report:'דוח יצא לאישור',
   state:'שינוי מצב של חקירה',opened:'חקירה נפתחה',exposed:'המזכרים נפתחו',stopped:'עצירה',again:'הרצה חוזרת',config:'הגדרת תקרה',hypothesis:'עדכון השערה','read-blocked':'קריאה נחסמה','build-blocked':'אישור נחסם'};
 const AG_QS={done:['p-ok','אושר ובוצע'],rejected:['p-off','נדחה, לא בוצע'],failed:['p-bad','אושר ונכשל'],running:['p-warn','מתבצע'],lapsed:['p-off','לא נדרש עוד'],pending:['p-warn','מחכה לאישור']};
 const agName=(d,id)=>([...d.agents,...(d.above||[])].find(a=>a.id===id)||{}).name||(id==='all'?'כל הסוכנים':id==='lab'?'מעבדת המחקר':id);
