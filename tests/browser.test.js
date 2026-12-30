@@ -837,6 +837,9 @@ test('חיבור למציאות, the personal alerts: three levels by rules, one
     // closing the sheet: the alert stays in the inbox, read (under "נקראו")
     if(await pg.evaluate(()=>!document.getElementById('plSheet').hidden)){await pg.click('#plShX'); await pg.waitForTimeout(300)}
     {const r=await pg.evaluate(()=>{const row=document.querySelector('#alInbox [data-alopen="ev:nvda-q3-report"]'); return row?{un:row.classList.contains('un'),read:!!row.closest('.al-rd')}:null}); assert.ok(r&&!r.un&&r.read,'read, under "נקראו": '+JSON.stringify(r))}
+    // 30.12: reading takes the alert off the count, on תפריט and on חדשות alike, in the number and in its words
+    {const c=await pg.evaluate(()=>{const g=q=>{const b=document.querySelector(q); return [(b.querySelector('.bbadge')||{}).textContent||'0',b.getAttribute('aria-description')||'']}; return {more:g('#botbar [data-bb="more"]'),news:g('#tab_news'),un:[...document.querySelectorAll('#alInbox .al-row.un')].filter(r=>r.querySelector('.al-lv').textContent!=='לידיעה').length}});
+      assert.deepEqual(c.news,c.more,JSON.stringify(c)); assert.equal(c.more[0],String(c.un),JSON.stringify(c)); assert.ok(+c.more[0]<+bub.badge,'fewer than before: '+bub.badge+' '+JSON.stringify(c)); if(c.un>1)assert.ok(c.more[1].startsWith(c.un+' '),c.more[1])}
     await tab(pg,'news'); await pg.click('[data-rt="al"]'); await pg.waitForTimeout(300);
     // TikChik Impact: the four figures, the alerts short, the round map with the portfolio in the middle, the line of time, צ׳יקו
     const ix=await pg.evaluate(()=>({k:[...document.querySelectorAll('#ixKpis .ix-k')].map(x=>x.innerText.replace(/\s+/g,' ').trim()),a:[...document.querySelectorAll('#ixAlList .ix-a h3')].map(h=>h.textContent),aff:(document.querySelector('#ixAlList .ix-a .ix-af')||{}).textContent||'',
