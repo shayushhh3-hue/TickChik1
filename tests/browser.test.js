@@ -6115,6 +6115,19 @@ test('18.12 (the court, T-22): three fixed profit terms; the net after tax is sa
   }finally{store.setDoc('quotes/latest',q0,{silent:true}); store.setDoc('portfolio/main',P0,{silent:true})}
 });
 
+test('30.12 (task 9): on "מבט לאחור" the same profit is said once: the tile leaves only when the card above holds its figure, and the net after tax moves up with it',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const {ctx,pg}=await open(390); await tab(pg,'history'); await pg.waitForTimeout(300);
+  const st=()=>pg.evaluate(()=>{const q=i=>document.getElementById(i), n=x=>x.replace(/[▲▼\s\u200e\u200f]/g,''); return {tile:!!q('kPnlBox').offsetParent,pnl:n(q('kPnl').textContent),big:n(q('histAns').querySelector('.ma-v').textContent),ans:q('histAns').textContent,d:q('kPnlD').textContent}});
+  const all=await st(); assert.match(all.ans,/מעבר להפקדות/); assert.ok(all.tile,'two different figures: both stay');
+  let once=0; for(const a of await pg.evaluate(()=>[...new Set([...document.querySelectorAll('.chip[data-a]')].map(b=>b.dataset.a))].filter(a=>a!=='all'))){
+    await pg.evaluate(a=>document.querySelector('.chip[data-a="'+a+'"]').click(),a); await pg.waitForTimeout(300); const x=await st();
+    if(!/מול מה ששילמת/.test(x.ans))continue; assert.equal(x.tile,x.big!==x.pnl,a+' '+JSON.stringify(x)); if(!x.tile){once++; const net=x.d.match(/≈ נטו אחרי מס .*\(המס הוא הערכה\)/); if(net)assert.ok(x.ans.includes(net[0]),'the net is in the card')}}
+  assert.ok(once>0,'the merge was met');
+  await pg.evaluate(()=>document.querySelector('.chip[data-a="all"]').click()); await pg.waitForTimeout(300); assert.ok((await st()).tile,'and it comes back');
+  assert.deepEqual(pg.errs,[]); await ctx.close();
+});
+
 test('18.12 (the court, T-21): a short range keeps the deposits line, fills nothing down to a cut scale, and says its real start',T,async t=>{
   if(skip())return t.skip('no browser');
   const {ctx,pg}=await open(390);

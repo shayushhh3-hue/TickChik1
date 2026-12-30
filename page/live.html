@@ -2689,7 +2689,7 @@ button.kt{cursor:pointer} button.kt:hover{border-color:#C4B5FD}
 @media (max-width:359px){.ktiles,.ktiles.n4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kt-bar{display:block;height:5px;border-radius:999px;background:var(--sunk);margin-top:5px;overflow:hidden} .kt-bar::after{content:"";display:block;height:100%;width:var(--w,0%);border-radius:999px;background:var(--bc,var(--v1))}
 /* the stats under the tiles */
-.side{padding:0;gap:8px}
+#kPnlBox[hidden]{display:none!important} .side{padding:0;gap:8px}
 @media (min-width:761px){.side{padding:0;grid-template-columns:repeat(4,minmax(0,1fr))}}
 .sidemore{border:1px dashed var(--line);background:var(--surface);color:var(--ink2);border-radius:14px}
 .sidemore:hover{background:var(--sunk)}
@@ -4789,7 +4789,7 @@ body.hidenum .ovsl .os-ils,body.hidenum .ovsl .hp-m{filter:blur(7px);user-select
   /* 17.11 proposal 16, "היסטוריה": the answer first; four tiles 2 by 2; the three kinds of result behind "מה ההבדל?" */
   html body section[aria-labelledby="hTrend"]>.row h2{display:none!important}
   html body #quickSec .side>:is(#kDepBox,#kFxBox){display:none!important}
-  html body #quickSec .side>#kYtdBox{order:1} html body #quickSec .side>#kBestBox{order:2} html body #quickSec .side>#kWorstBox{order:3}
+  @media (max-width:760px){html body #quickSec .side.nopnl>#kYtdBox{grid-column:1/-1}} @media (min-width:761px){html body #quickSec .side.nopnl{grid-template-columns:repeat(3,minmax(0,1fr))}} html body #quickSec .side>#kYtdBox{order:1} html body #quickSec .side>#kBestBox{order:2} html body #quickSec .side>#kWorstBox{order:3}
   html body #quickSec .quick-3{display:none!important}
   html body #quickSec>.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
   /* 17.11 proposal 17, "דוחות": the report of now first, a picker of the kind, rows that open, one download icon */
@@ -6674,7 +6674,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
     <section aria-labelledby="hQuick" id="quickSec">
       <div class="row"><h2 id="hQuick">המספרים של היום</h2><button type="button" class="term lw qk-why" data-term="pnlk" aria-label="מה ההבדל בין רווח מול עלות, מעבר להפקדות ולאורך התקופה?" aria-expanded="false">מה ההבדל?</button></div>
       <div class="side">
-        <div class="stat"><div class="k">רווח מול עלות</div><span class="v" id="kPnl">—</span><div class="d" id="kPnlD"></div><div class="d" id="kPnlX" hidden></div></div>
+        <div class="stat" id="kPnlBox"><div class="k">רווח מול עלות</div><span class="v" id="kPnl">—</span><div class="d" id="kPnlD"></div><div class="d" id="kPnlX" hidden></div></div>
         <div class="stat" id="kDepBox"><div class="k">מעבר להפקדות</div><span class="v" id="kDep">—</span><div class="d" id="kDepD"></div></div>
         <div class="stat" id="kBestBox"><div class="k">עלתה הכי הרבה היום</div><span class="v" id="kBest">—</span><div class="d" id="kBestD"></div></div>
         <div class="stat" id="kWorstBox"><div class="k">ירדה הכי הרבה היום</div><span class="v" id="kWorst">—</span><div class="d" id="kWorstD"></div></div>
@@ -23063,10 +23063,12 @@ function benchLineH(){
   return `<p class="dk-dep dk-bench">מול המדד: אותן הפקדות ב-S&P 500 היו שוות היום ${nn(ils(s.val))}, ${nn(ils(Math.abs(d)))} ${d>=0?'פחות':'יותר'} מהתיק שלך (המדד בלי הדיבידנדים שלו). <button type="button" class="dk-go" data-goto="bench">להשוואה ‹</button></p>`}
 // 17.11 (the owner's proposal 16, "היסטוריה"): the phone's answer card: is my money working? The value against the money
 // put in (the tile "מול ההפקדות", which leaves the phone's tiles), or, with no deposits kept, the holdings against their cost
-function histAnsFill(m,mH,dp){const box=$('histAns'); if(!box)return; if(noPf()){box.hidden=true; return}
+// 30.12 (task 9, decision 4): when the card's figure is the tile's own (no deposits to measure against, shekels, no sales), the
+// tile leaves and what only it said (the net after tax, a holding with no price) moves up here; two different figures both stay
+function histAnsFill(m,mH,dp){const box=$('histAns'); if(!box)return; const tile=$('kPnlBox'), one=!noPf()&&!dp&&!!(mH&&mH.cost)&&$('kPnl').textContent===sgn(mH.pnl); if(tile){tile.hidden=one; tile.parentElement.classList.toggle('nopnl',one)} if(noPf()){box.hidden=true; return}
   const ar=v=>v>0?'▲ ':v<0?'▼ ':''; let v, l1, l2;
   if(dp){v=`<span class="n ${dp.diff>=0?'up':'down'}">${ar(dp.diff)}${sgn(dp.diff)}</span>`; l1=`<span class="n">${esc(spct(dp.pct,1))}</span> מעבר להפקדות (הופקדו <span class="n">${esc(ils(dp.dep))}</span>)`; l2=`התיק שווה היום <span class="n">${esc(ils(m.total))}</span>`}
-  else if(mH&&mH.cost){v=`<span class="n ${mH.pnl>=0?'up':'down'}">${ar(mH.pnl)}${sgn(mH.pnl)}</span>`; l1=`<span class="n">${esc(spct(mH.pnlPct))}</span> מול מה ששילמת על הניירות${mH.missingCost?`, בלי ${mH.missingCost===1?'נייר אחד':mH.missingCost+' ניירות'} שאין להם מחיר קנייה`:''}`; l2=(()=>{try{return HS&&depTotal()>0}catch(e){return false}})()?`${esc(depWhy(m,depTotal()))}, ולכן ההשוואה היא לעלות.`:'אין רישום הפקדות, ולכן ההשוואה היא לעלות.'}
+  else if(mH&&mH.cost){v=`<span class="n ${mH.pnl>=0?'up':'down'}">${ar(mH.pnl)}${sgn(mH.pnl)}</span>`; l1=`<span class="n">${esc(spct(mH.pnlPct))}</span> מול מה ששילמת על הניירות${mH.missingCost?`, בלי ${mH.missingCost===1?'נייר אחד':mH.missingCost+' ניירות'} שאין להם מחיר קנייה`:''}`; if(one){const net=$('kPnlD').textContent.split(' · ').slice(1).join(' · '), px=($('kPnlX').textContent.match(/^לא כולל: (.*בלי מחיר)/)||[])[1]; if(net)l1+=`</div><div class="ma-l"><span class="n">${esc(net)}</span>`; if(px)l1+=`</div><div class="ma-l">לא כולל: ${esc(px)}`} l2=(()=>{try{return HS&&depTotal()>0}catch(e){return false}})()?`${esc(depWhy(m,depTotal()))}, ולכן ההשוואה היא לעלות.`:'אין רישום הפקדות, ולכן ההשוואה היא לעלות.'}
   else{box.hidden=true; return}
   box.hidden=false; box.innerHTML=`<div class="ma-k"><span>האם הכסף שלי עובד?</span></div><div class="ma-v">${v}</div><div class="ma-l">${l1}</div><div class="ma-l">${l2}</div><div class="ma-l">${esc(srcStamp())}</div>`}
 function renderBench(){
@@ -24574,6 +24576,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-30.37',at:'2026-12-30',k:'change',t:'מבט לאחור: הרווח פעם אחת',d:'כשאין הפקדות להשוות אליהן, הרווח מול העלות הופיע באותו מסך פעמיים. עכשיו הוא רק בכרטיס העליון, יחד עם הנטו אחרי מס.',go:'hist'},
   {v:'2026-12-30.36',at:'2026-12-30',k:'change',t:'הקישור לאתר נראה אחרת כששולחים אותו',d:'בכרטיס שמופיע בוואטסאפ ובהודעות כתוב עכשיו מה האתר עושה: כמה התיק שווה, ממה הוא מורכב וכמה ממנו בדולר. כתוב בו גם שזה תיעוד ומעקב, לא ייעוץ ולא ביצוע עסקאות.'},
   {v:'2026-12-30.35',at:'2026-12-30',k:'add',t:'מרכז הניהול: משתמש בדיקה פיקטיבי',d:'במסך "משתמשים" אפשר לפתוח משתמש בדיקה אחד עם תיק דוגמה בדוי, לעבור איתו על כל האתר, ולאפס או למחוק אותו בלחיצה. הוא מסומן כפיקטיבי, לא נספר במדדים, לא כותב בקהילה ולא שולח הודעות.',adm:'users'},
   {v:'2026-12-30.34',at:'2026-12-30',k:'fix',t:'אין יותר ירידה מדומה כשהמחירים בדרך',d:'למי שרק הוסיף תיק: עד שמגיעים המחירים הראשונים, הגרף ו"מבט לאחור" אומרים שהמחירים בדרך, במקום להראות את המזומן לבדו כאילו התיק ירד. גם הכפתור "הבא" בסיור ברור עכשיו, והמילים כבר לא נוגעות במסגרת בהוספת ניירות, במחשבון ובמבט לאחור.',go:'ov'},
