@@ -6498,3 +6498,20 @@ test('24.12 the lab\'s report: it waits in "מחכים לאישור" as "דוח"
     assert.deepEqual(pg.errs,[]);
   }finally{await ctx.close()}
 });
+
+// 30.12: a page opened in the seconds a new version replaces the old one got 502 for runtime.js once, and stood there saying
+// "no portfolio" (seen on the live site)
+test('30.12 a server that does not answer for a few seconds: the page says so over the empty screen, asks again by itself for its main file and for who the user is, and opens with the portfolio',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const {ctx,pg}=await open(390);
+  try{
+    let rt=0, me=0; const R=r=>++rt<=2?r.fulfill({status:502,body:'x'}):r.fallback(), M=r=>++me<=2?r.fulfill({status:502,body:'x'}):r.fallback();
+    await ctx.route(/\/runtime\.js/,R); await ctx.route(/\/api\/me$/,M);
+    await pg.reload(); await pg.waitForSelector('#tcWait',{timeout:15000});
+    assert.match(await pg.textContent('#tcWait'),/אין כרגע תשובה מהשרת/);
+    assert.equal(await pg.evaluate(()=>{const e=document.elementFromPoint(195,420); return !!e.closest('#tcWait')}),true,'it covers the empty page');
+    if(process.env.WAIT_SHOT)await pg.screenshot({path:process.env.WAIT_SHOT});
+    await pg.waitForFunction(()=>!document.getElementById('tcWait')&&!document.getElementById('tcGate')&&/[₪$][\d•]/.test(document.getElementById('kTotal')?.textContent||''),null,{timeout:40000});
+    assert.ok(rt>=3&&me>=3,'asked again: '+rt+', '+me);
+  }finally{await ctx.close()}
+});

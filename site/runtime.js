@@ -304,7 +304,8 @@ export async function boot(){
   if(land){let from=null; land.addEventListener('click',e=>{const b=e.target.closest('[data-tc-open]'); if(!b)return; from=b; history.pushState({tcGate:1},''); showGate(b.dataset.tcOpen==='join'&&SIGNUP?'register':'login')});
     addEventListener('popstate',()=>{hideGate(); if(from)from.focus()})}
   else showGate('loading');
-  let who=null; try{who=await call('GET','/me')}catch(e){showGate('error',{err:'השרת לא זמין כרגע. נסה שוב בעוד רגע.'});return {use:async()=>null}}
+  // 30.12: a server that is being replaced by a new version does not answer for a few seconds: asked again, for about 15 seconds
+  let who=null; for(let n=1;;n++)try{who=await call('GET','/me');break}catch(e){if(n<6&&['server_unavailable','upstream_error','invalid_response'].includes(e.code)){await new Promise(r=>setTimeout(r,1000*n));continue} showGate('error',{err:'השרת לא זמין כרגע. נסה שוב בעוד רגע.'});return {use:async()=>null}}
   if((!who||!who.me)&&RESET){SIGNUP=!!who&&!!who.signup; showGate('reset',{token:RESET}); return {use:()=>new Promise(()=>{})}}
   if(!who||!who.me){SIGNUP=!!who&&!!who.signup; if(!land)showGate(SIGNUP&&INVITE?'register':'login',INVITE&&!SIGNUP?{err:'ההרשמה סגורה כרגע. בקש מבעל הדף קוד הזמנה חדש.'}:{}); return {use:()=>new Promise(()=>{})}}
   const me=who.me;

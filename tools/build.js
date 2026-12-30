@@ -47,11 +47,20 @@ export function buildSite(root){
   {const dir=path.join(root,'site','logos'), V={}; try{for(const f of fs.readdirSync(dir))if(f.endsWith('.webp'))V[f.slice(0,-5)]=createHash('sha1').update(fs.readFileSync(path.join(dir,f))).digest('hex').slice(0,10)}catch(e){}
     if(Object.keys(V).length)libs.loader+=`<script>window.__tcLogoV=${JSON.stringify(V)};</script>\n`}
   if(t)body=body.slice(0,t.index)+body.slice(t.index+t[0].length);
+  // 30.12: a page opened in the seconds a new version replaces the old one got 502 for runtime.js, asked once, and stood there
+  // saying "no portfolio". It asks again until it is answered (under a new address: a browser may remember a failed module),
+  // and meanwhile says what is happening over the empty page. The sign-in page's landing stays readable, so it is not covered
+  const load=`function tcLoad(n){return import('./runtime.js'+(n?'?r='+n:'')).then(function(m){var w=document.getElementById('tcWait'); if(w)w.remove(); return m},function(){
+    if(!document.getElementById('tcWait')&&!document.documentElement.hasAttribute('data-gate')){var d=document.createElement('div'); d.id='tcWait'; d.dir='rtl'; d.setAttribute('role','status');
+      d.style.cssText='position:fixed;inset:0;z-index:1001;display:grid;place-items:center;padding:24px;text-align:center;font:500 18px/1.6 Heebo,Arial,sans-serif;background:var(--bg,#fff);color:var(--ink,#14122E)';
+      document.documentElement.appendChild(d); d.textContent='אין כרגע תשובה מהשרת. הדף מנסה שוב לבד, והנתונים שלך שמורים.'}
+    return new Promise(function(r){setTimeout(r,Math.min(1000*(n+1),10000))}).then(function(){return tcLoad(n+1)})})}`;
   const boot=libs.loader+`<script>
 // The page asks for window.claude.use(name); on this site it is served by runtime.js from the site's own server.
 (function(){
   if(window.claude&&window.claude.use)return; // a headless run or a test put its own runtime in place
-  var p=null; function rt(){return p||(p=import('./runtime.js').then(function(m){return m.boot()}))}
+  ${load}
+  var p=null; function rt(){return p||(p=tcLoad(0).then(function(m){return m.boot()}))}
   window.claude={use:function(n){return rt().then(function(r){return r.use(n)})}};
   // 8.11: started at once: who the user is and the first documents are asked for while the page's own script is still being
   // read (on a phone that took a second and more before the first request went out)
@@ -148,7 +157,8 @@ ${acct}</body>
 ${head}
 <style>${reset.split('\n')[0]}
 html[data-theme="dark"]{color-scheme:dark}</style>
-<script>import('./runtime.js').then(function(m){return m.boot()})</script>
+<script>${load}
+tcLoad(0).then(function(m){return m.boot()})</script>
 </head>
 <body>
 ${font}
