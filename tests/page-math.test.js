@@ -14,7 +14,7 @@ const G={P:null,Q:null,HS:null,DY:null,DRAFT:null,PLD:null,S:null,NAMEOF:{},FUND
   acctIds:()=>['exc','blink'], acctCcy:a=>a==='blink'?'USD':'ILS'};
 const F=load(['GROUPS','NAMEOF','isFundLike','effGroup','allDep','ilDay','usdRate','depNet','stmtDay','markDay','coveredBy','planOpen','planDepExtra','depTotal','feesOf','yearCost',
   'planAdj','resetAdj','mAllNow','realBuys','model','planDeposit','project','ymAdd','entered','resultOf','realizedOf','CR_DAY','crisisInfo','txBag','txUse','historyWithTx',
-  'numOr','ymNow','upMonths','fxOfMonth','savedBefore','upCovers','planCovered','planExtraList','depUp','monthSeries','acctOpens','pots','potOutQ','potOutSnap','potFlowRec','potFlowList','potFlowTotal','monRows','seriesMap','depBumps','dailyBumped','dateBack','knownDay','US_IDX','EUR_IDX','USD_IDX','expCcy','US_TRACK','ccyOfPos','rateOf','CCYHE','CCYSYM','fmtPx','pxLag','pxLagInfo','dayOfIso','HDAY',
+  'numOr','ymNow','upMonths','fxOfMonth','savedBefore','upCovers','planCovered','planExtraList','depUp','monthSeries','acctOpens','isoDay','pxOver','weekGain','jumpIn','pots','potOutQ','potOutSnap','potFlowRec','potFlowList','potFlowTotal','monRows','seriesMap','depBumps','dailyBumped','dateBack','knownDay','US_IDX','EUR_IDX','USD_IDX','expCcy','US_TRACK','ccyOfPos','rateOf','CCYHE','CCYSYM','fmtPx','pxLag','pxLagInfo','dayOfIso','HDAY',
   'fxAvg','costBasis','fxDay','realizedIls','divIls','divNetIls','decompOf','dollarCost','monthFlow','planActual','DIV_WH','divHistory'],G,['allBuy']);
 const plan=(deposits=[],purchases=[])=>{G.PLD={deposits,purchases,idx:{deposits:[],purchases:[]}}};
 plan();
@@ -1478,14 +1478,22 @@ test('a list of transactions: a deposit after the known day raises the cash once
 });}
 
 test('30.12 the weekly report: a jump the prices do not explain is no gain, on its day and in the week', ()=>{
-  const px=(d,A,fx=3)=>[d,{px:{A},fx}], G={Q:{prices:{A:104},usdIls:3},DY:{points:Object.fromEntries([px('2026-12-20',100),px('2026-12-21',101),px('2026-12-22',102)])}}, W=load(['isoDay','acctOpens','pxFits','weekGain'],G).weekGain;
+  const px=(d,A,fx=3)=>[d,{px:{A},fx}], G={Q:{prices:{A:104},usdIls:3},DY:{points:Object.fromEntries([px('2026-12-20',100),px('2026-12-21',101),px('2026-12-22',102)])}}, W=load(['isoDay','acctOpens','pxOver','weekGain'],G).weekGain;
   const P=(d,val,dep=1000)=>({t:+new Date(d+'T12:00:00'),val,dep,by:{exc:val}}), now=(val,dep=1000)=>({t:Date.now(),now:true,val,dep,by:{exc:val}});
   let w=W([P('2026-12-20',25025),P('2026-12-21',36609),P('2026-12-22',36900),now(37500)]); assert.deepEqual(w.days.map(d=>d.ok),[false,true,true]); assert.equal(w.ok,false,'+46% with no deposit recorded');
   w=W([P('2026-12-20',25000),P('2026-12-21',36750,12500),P('2026-12-22',37100,12500),now(37800,12500)]); assert.equal(w.ok,true,'the same jump with its deposit'); near(w.gain,1300); near(w.days[0].gain,250);
   w=W([P('2026-12-13',20000),P('2026-12-20',25025)]); assert.equal(w.ok,true,'no saved prices: nothing contradicts it'); near(w.gain,5025);
 });
+test('30.12 the month, quarter and year: a month with an unexplained jump has no result, and neither has a period that holds it', ()=>{
+  const px=(v,dep,A)=>({v,dep,by:{exc:v},px:{A},fx:3}), K={P:null,Q:null,ilDay:()=>'2026-12-30',DY:{points:{'2026-10-30':px(20000,1000,100),'2026-11-10':px(20200,1000,101),'2026-11-29':px(20400,1000,102),'2026-12-20':px(25025,5500,103),'2026-12-21':px(36609,5500,104),'2026-12-22':px(36700,5500,104)}}};
+  const J=load(['isoDay','acctOpens','pxOver','weekGain','jumpIn'],K).jumpIn; assert.equal(J('2026-11'),false); assert.equal(J('2026-12'),true); assert.equal(J('2026-08'),false,'no points: nothing contradicts it');
+  K.DY.points['2026-12-22']=px(36700,16500,104); assert.equal(J('2026-12'),false,'the deposit written a day late'); 
+  const S={'2026-09':{val:19000,dep:1000},'2026-10':{val:20000,dep:1000},'2026-11':{val:20400,dep:1000},'2026-12':{val:36700,dep:5500,jump:true,now:true}};
+  const n=F.resultOf(S,['2026-11']); near(n.gain,400); assert.deepEqual(n.jump,[]); const q=F.resultOf(S,['2026-10','2026-11','2026-12']); assert.equal(q.ok,true); assert.equal(q.gain,null); assert.equal(q.pct,null); assert.deepEqual(q.jump,['2026-12']);
+  const L=load(['statLine'],{}).statLine, st=L([{gain:5,pct:1},{gain:null,pct:null}]); assert.deepEqual([st.n,st.pos,st.best.gain],[1,1,5]); assert.equal(L([{gain:null}]).best,undefined);
+});
 test('30.12 the weekly summary read aloud: one Friday to the next, no deposits, and a missing point is said', ()=>{
-  const W=load(['MONTHS','isoDay','acctOpens','pxFits','ckWeek'],{}).ckWeek, pt=(v,dep,px)=>({v,dep,by:{exc:v},px});
+  const W=load(['MONTHS','isoDay','acctOpens','pxOver','ckWeek'],{}).ckWeek, pt=(v,dep,px)=>({v,dep,by:{exc:v},px});
   const D={'2026-12-17':pt(900,800,{A:1}),'2026-12-18':pt(1000,800,{A:100,B:50,C:10}),'2026-12-22':pt(5000,800,{A:1}),'2026-12-25':pt(1220,1000,{A:110,B:45,C:10,N:7}),'2026-12-28':pt(9,1000,{A:1})};
   for(const today of ['2026-12-26','2026-12-30','2027-01-01']){const w=W(D,today); assert.equal(w.end,'2026-12-25',today+': the same week until the next Friday is over'); assert.ok(w.ok)}
   const T=W(D,'2026-12-30',s=>'n'+s).lines.join(' ');
