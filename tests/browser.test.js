@@ -3623,6 +3623,9 @@ test('8.11 the pressure gauge on the control screen: the owner sees the part, th
     // 8.11 (phase 3): the portfolio line, the calendar ahead, "in similar cases" with the base beside it
     assert.match(v.text,/16\.4% מהתיק בניירות ב"גבוה" או "חריג": NVDA/); assert.match(v.text,/15\.2% מהתיק תלוי בדוחות של 5 הימים הקרובים: MSFT/); assert.match(v.text,/בעשרת הימים הקרובים/); assert.match(v.text,/מדד המחירים לצרכן/);
     assert.match(v.text,/במקרים דומים בשנה האחרונה של הנייר 31% נגמרו בירידה של 10%\+ תוך 20 ימי מסחר, מול 20% בסיס \(48 ימים\)/);
+    // drawn again with the page: the gauge's document may arrive before the portfolio, and its own weights must not stay
+    await pg.evaluate(()=>{document.querySelector('#pressBody .pr-pf').innerHTML='18.4%'}); await pg.evaluate(()=>document.querySelector('.hccy .chip').click()); await pg.waitForTimeout(500);
+    assert.match(await pg.evaluate(()=>document.querySelector('#pressBody .pr-pf').textContent),/16\.4% מהתיק/);
     // the rise today is a card of צ׳יקו's on the home: what, why it touches you, what to check, the record, a way to the gauge
     await pg.evaluate(()=>document.getElementById('tab_chiko').click()); await pg.waitForSelector('#anaOut [data-chicoins] details');
     const card=await pg.evaluate(()=>{const d=[...document.querySelectorAll('#anaOut details.chico-i')].find(x=>/מד הלחץ עלה/.test(x.textContent)); if(!d)return null; d.open=true; return {k:d.dataset.chicok,t:d.innerText.replace(/\s+/g,' '),nav:d.querySelector('[data-anav]')&&d.querySelector('[data-anav]').dataset.anav}});

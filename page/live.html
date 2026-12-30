@@ -9306,7 +9306,7 @@ function render0(){
   $('kTotalD').textContent=(HC==='usd'?ils(mH.total)+' · ':HC==='both'?dlr(mH.total/fxV)+' · ':'')+(mH.fund?`${mH.pos.length===1?'קרן אחת':mH.pos.length+' קרנות'} · ${pct(m.total?mH.total/m.total*100:0)} מהתיק · כל התיק ${ils(m.total)}`:mH.stock?`${mH.pos.length===1?'מניה אחת':mH.pos.length+' מניות'} · ${pct(m.total?mH.total/m.total*100:0)} מהתיק · כל התיק ${ils(m.total)}`:`מזומן ${ils(m.cash)} · ${m.pos.length} ניירות`);
   try{renderMixHome(m)}catch(e){jsErr(e)}
   try{renderAnaNow(m)}catch(e){jsErr(e)}
-  try{renderHealth(m)}catch(e){jsErr(e)}
+  try{renderHealth(m)}catch(e){jsErr(e)} try{renderPress()}catch(e){jsErr(e)}   // the gauge's weights are of now: with every draw, not only when its own document arrives
   try{renderIdx()}catch(e){jsErr(e)}
   {const w=$('kWhy'); if(w)w.hidden=!(!mH.fund&&!mH.stock&&m.hasDay&&m.dayPct!=null&&Math.abs(m.dayPct)>=WHY_FLAT)}
   const de=$('kDay'); de.innerHTML=mH.hasDay?ar0(mH.dayIls>=0?1:-1)+(HC==='usd'?dlr(Math.abs(mH.dayIls-(mH.dayFx||0))/fxV):ils(Math.abs(mH.dayIls))):'—'; de.className='v '+(mH.hasDay?(mH.dayIls>=0?'up':'down'):''); $('kDayD').textContent=mH.hasDay?`${spct(mH.dayPct,2)} ${dayShortW()}`+(HC==='usd'?' · '+sgn(mH.dayIls):HC==='both'?' · '+sgnDlr(mH.dayIls/fxV):''):''; $('hero').dataset.d=mH.hasDay?(mH.dayIls>=0?'up':'down'):''; try{dayMkt(mH)}catch(e){jsErr(e)}
@@ -11579,7 +11579,6 @@ function foldBoot(){
   {const mp=document.querySelector('[data-pane="mix"]'); if(mp&&!mp.querySelector('.ptnav')){const n=document.createElement('div'); n.className='ptnav'; n.setAttribute('role','group'); n.setAttribute('aria-label','החלקים של פיזור וסיכון');
     const b=k=>`<button type="button" class="chip" data-tab="risk" data-rgo="${k}" aria-pressed="false">${RGL[k]}</button>`; n.innerHTML=b('now')+'<button type="button" class="chip" data-tab="mix" aria-pressed="true">פיזור</button>'+Object.keys(RG).filter(k=>k!=='now').map(b).join(''); mp.prepend(n)}}
   try{foldSec($('anaSec'))}catch(e){}   // 17.11 (proposal 14): on the phone צ׳יקו is one row under "עוד בדף הזה"
-  try{renderPress()}catch(e){}
   try{foldSec($('healthHome'))}catch(e){}   // 7.12: the index's bars repeat the rules' list above them: one row, opened on a tap
   rgSet(RGV);
 }
@@ -11607,7 +11606,7 @@ function renderPress(){
   const row=x=>{const [lv,cls]=PR_LV[x.level]||PR_LV[0], S=prSig(x).slice().sort((a,b)=>(b.w||0)-(a.w||0));
     // "in similar cases": the backtest of the price signals alone, the security's own days or everybody's pooled
     const sim=x.similar?`<span class="pr-sim">לפי סימני המחיר בלבד (${PR_LV[x.seriesLevel||0][0]}): במקרים דומים ${x.similar.scope==='own'?'בשנה האחרונה של הנייר':'בשנה האחרונה של כל הניירות שלך'} <b>${x.similar.rate}%</b> נגמרו בירידה של 10%+ תוך 20 ימי מסחר, מול ${x.similar.base}% בסיס (${x.similar.n} ימים)</span>`:'';
-    return `<details class="pr-r ${cls}" data-prs="${esc(x.sym)}"${PROP.has(x.sym)?' open':''}><summary class="pr-h"><b class="sym">${esc(lab(x.sym))}</b>${x.held?'':'<span class="nm"> · במעקב</span>'}<span class="pr-lv">${lv}</span><span class="nm n">ציון ${x.score}</span></summary>${x.base&&x.base.n?`<span class="pr-sim">שיעור בסיס: ${x.base.rate}% מהימים בשנה נגמרו בירידה של 10%+ תוך 20 ימי מסחר</span>`:''}${sim}
+    return `<details class="pr-r ${cls}" data-prs="${esc(x.sym)}"${PROP.has(x.sym)?' open=""':''}><summary class="pr-h"><b class="sym">${esc(lab(x.sym))}</b>${x.held?'':'<span class="nm"> · במעקב</span>'}<span class="pr-lv">${lv}</span><span class="nm n">ציון ${x.score}</span></summary>${x.base&&x.base.n?`<span class="pr-sim">שיעור בסיס: ${x.base.rate}% מהימים בשנה נגמרו בירידה של 10%+ תוך 20 ימי מסחר</span>`:''}${sim}
       ${S.length?`<ul class="pr-s">${S.map(s=>`<li><span class="pr-w" title="משקל">${s.w}</span>${esc(s.t)} <span class="nm">· ${esc(s.src||'')}${s.at?' · '+esc(hm(s.at)):''}</span></li>`).join('')}</ul>`:'<p class="nm" style="margin:4px 0 0">אף סימן לא דולק.</p>'}</details>`};
   const T=PTRACK&&PTRACK.stats, rec=T?`<p class="pr-rec"><b>לוח הציונים מאז ${dmy(PTRACK.since)}:</b> ${T.warned} אזהרות · <b>${T.hits}</b> פגיעות (ירידה של 10%+ תוך 20 ימי מסחר) · ${T.partial} חלקיות (5%–10%) · ${T.false} שווא · <b>${T.misses}</b> ירידות של 10%+ בלי אזהרה · ${T.pending} ממתינות ל-20 ימי מסחר.${T.warned+T.misses<10?' מעט מדי כדי להסיק; המספרים יצטברו.':''}</p>`:'';
   // the portfolio as a whole, and the calendar ahead
