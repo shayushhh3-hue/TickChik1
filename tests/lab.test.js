@@ -244,3 +244,10 @@ test('30.12 two inquiries approved one after the other: the second is not left b
   const {ask}=stand({decision1:async()=>{if(!n++){await go(s,q.id); assert.equal(labView(s,o).inquiries[0].state.k,'queue'); assert.equal((await labWork(s,{ask})).state,'כבר רץ')} return null}});
   await labWork(s,{ask}); assert.equal(labInquiry(s,p.id).inq.status,'wait'); assert.equal(labInquiry(s,q.id).inq.status,'wait');
 });
+// seen on the live lab, 30.12: the double that ran and was refused was folded into the older one, which then said "never ran"
+test('30.12 an inquiry whose folded double ran and failed is stuck with the reason, not "never ran"',async()=>{
+  const {s,o}=mk({caps:false}), no=stand(Object.fromEntries(ROLES.map(r=>[r.id,async()=>{throw new Error('המודל ענה HTTP 401')}])));
+  labView(s,o); const raw=()=>Number(s.db.prepare("insert into lab_inq(at,by,q,background,sources,test,max_rounds,budget) values(?,'o@x.co','אותה שאלה','','[]',0,3,0)").run(new Date().toISOString()).lastInsertRowid);
+  const x=raw(), y=raw(); await go(s,y); await labWork(s,{ask:no.ask}); const K=labView(s,o).inquiries.find(i=>i.id===x);
+  assert.equal(K.merged,String(y)); assert.equal(K.state.k,'stuck'); assert.match(K.state.why,/HTTP 401/);
+});

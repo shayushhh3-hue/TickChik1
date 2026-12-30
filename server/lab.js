@@ -347,7 +347,9 @@ const failHe=n=>/HTTP 40[13]/.test(n)?`המודל דחה את מפתח ה-AI ש�
 function stateOf(store,I){const s=(k,he,why='')=>({k,he,why}); if(I.status==='closed'||I.status==='wait')return s(I.status,stHe(I.status));
   if(RUN===I.id)return s('run','רצה עכשיו: '+stHe(I.status)); if((cfg(store).go||[]).includes(I.id))return s('queue','אושרה, מחכה לתורה');
   const ask=store.db.prepare("select 1 from agent_asks where agent='lab' and kind='lab.run' and src=? and status='pending'").get(src(I.id));
-  if(I.status==='open')return ask?s('ask','מחכה לאישור ריצה'):s('open','נפתחה, עוד לא רצה');
+  // a double folded into an inquiry that never ran may have run and failed itself
+  if(I.status==='open'){const f=store.db.prepare(`select note from lab_runs where ok=0 and ${OWN} order by at desc limit 1`).get(I.id,I.id), y=f?`ניסתה לרוץ ונכשלה. סיבת הכישלון: ${failHe(f.note||'לא נרשמה')}`:'';
+    return ask?s('ask','מחכה לאישור ריצה',y):f?s('stuck','תקועה, הריצה נכשלה',y):s('open','נפתחה, עוד לא רצה')}
   // the last failure of each researcher who has not answered yet in this round
   const rd=+I.status.slice(1)||0, F=store.db.prepare(`select note, max(at) at from lab_runs a where inq=? and round=? and ok=0 and not exists(select 1 from lab_runs b where b.inq=a.inq and b.round=a.round and b.researcher=a.researcher and b.ok=1) group by researcher`).all(I.id,rd);
   const why=[I.hold||'לא רצה עכשיו. כדי להמשיך מבקשים אישור לריצה',F.length?`סיבת הכישלון: ${[...new Set(F.map(f=>failHe(f.note||'לא נרשמה')))].slice(0,3).join('; ')}`:''].filter(Boolean).join('. ');
