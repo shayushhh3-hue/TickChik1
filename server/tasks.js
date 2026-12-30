@@ -33,7 +33,7 @@ export async function nightlyTask(store,{log,maxSeries=160,pull=true}={}){
   }else log('no portfolio or quotes yet; the daily point waits');
   // 18.12 (the court, T-15): every other account gets its day's point too, by the same page on its own documents, so a
   // month has its days without the person signing in. Only its own daily is written; the store merges by the day's key
-  {let n=0, users=0; for(const u of store.users()){if(u.role==='owner')continue;
+  {let n=0, users=0; for(const u of store.users({test:true})){if(u.role==='owner')continue;
     try{const d=partnerDocs(store,u), dp=`data/users/${u.id}/daily`; if(!d[`data/users/${u.id}/portfolio`]||!d['quotes/latest'])continue;
       const {writes}=await withPage(d,{uid:u.id,email:u.email,owner:false,u},async pg=>{await pg.evaluate(()=>document.getElementById('tab_history').click());await pg.waitForTimeout(2500);return true});
       const w=await applyWrites(store,writes,p=>p===dp); n+=w; if(w)users++}

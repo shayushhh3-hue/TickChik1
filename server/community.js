@@ -463,7 +463,7 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
     return {id:x.id,sym:x.sym,name:x.name,thr:x.thr,ccy:x.ccy,made:x.made,closes:x.closes,state:x.state,res:x.res,resDay:x.res_day,open:x.state==='open'&&ilDay(new Date())<x.closes,
       n,yes:n>=MIN_OPINIONS?Math.round(V.filter(v=>v.side==='yes').length/n*100):null,mine:my?{side:my.side,conf:my.conf,pts:my.pts}:null}};
   app.get(R+'/questions',needUser,(req,res)=>{const me=req.user.id, today=ilDay(new Date()), mine=mySyms(store,req.user,true).filter(s=>symOk(s)&&liquid(s)), want=[...new Set([...IDXQ,...mine])].slice(0,20), miss=[];
-    for(const sym of want){if(one("select 1 from cm_q where sym=? and state='open' and closes>?",sym,today))continue; const r=one('select d, c from cm_px where sym=?',sym), d=r?JSON.parse(r.d):[], c=r?JSON.parse(r.c):[];
+    for(const sym of req.user.test?[]:want){if(one("select 1 from cm_q where sym=? and state='open' and closes>?",sym,today))continue; const r=one('select d, c from cm_px where sym=?',sym), d=r?JSON.parse(r.d):[], c=r?JSON.parse(r.c):[];
       if(!c.length||Date.now()-Date.parse(d[d.length-1])>7*DAY){miss.push(sym); continue}
       run('insert or ignore into cm_q(id,sym,skey,name,thr,ccy,made,closes,at) values(?,?,?,?,?,?,?,?,?)','q'+randomBytes(9).toString('hex'),sym,symKey(sym),sym.startsWith('IDX:')?BENCH[sym.slice(4)].name:null,c[c.length-1],unitOf(sym),d[d.length-1],qClose(today),new Date().toISOString())}
     if(miss.length&&!pullOff())communityTask(store,{only:miss,bars:app.locals.cmBars||yahooBars,pause:0}).catch(e=>log('community questions series:',e&&e.message||e));   // the line comes with the series, on the next visit

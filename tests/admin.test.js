@@ -744,3 +744,34 @@ test('30.12 the faults: each has a person, one record for a failure seen twice o
   assert.equal(by('smoke').status,'ack'); assert.equal(by('smoke').owner,U.a.id); assert.match(by('smoke').vnote,/תקינה/);
   setCounterStore(null);
 });
+
+test('30.12 the fictional test user: marked, in no count, writes to nobody; a reset and a delete touch no other account',async()=>{
+  const {createApp,bootstrap}=await import('../server/index.js'), {pulseTask}=await import('../server/pulse.js');
+  const store=new Store(':memory:'); bootstrap(store); const app=createApp({store,siteDir:new URL('../site',import.meta.url).pathname,jobs:false});
+  const srv=await new Promise(r=>{const x=app.listen(0,'127.0.0.1',()=>r(x))}), base='http://127.0.0.1:'+srv.address().port, jar={};
+  const req=async(who,method,url,body)=>{const r=await fetch(base+url,{method,headers:{...(jar[who]?{cookie:jar[who]}:{}),'x-tc':'1','content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
+    const sc=r.headers.get('set-cookie'); if(sc)jar[who]=sc.split(';')[0]; let j=null; try{j=await r.json()}catch(e){} return {status:r.status,j}};
+  try{
+    const f=store.addUser({email:'p@x.co',password:'password1',role:'friend'}); store.setDoc('data/users/'+f.id+'/portfolio',{positions:[{sym:'KO',qty:1}]});
+    await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'}); await req('p','POST','/api/login',{email:'p@x.co',password:'password1'});
+    assert.equal((await req('p','POST','/api/admin/test-user')).status,403,'a partner cannot open one');
+    const others=()=>JSON.stringify([store.db.prepare('select * from users where test=0 order by id').all().map(({last_seen,...u})=>u),store.allDocs().filter(([p])=>!p.includes(id)&&!p.startsWith('seen/')&&!/pulse$/.test(p)).sort()]);   // the alerts' job below writes everybody's own list
+    const nums=async()=>{const E=(await req('o','GET','/api/admin/exec')).j; return JSON.stringify([E.metrics.filter(m=>['users','dau','wau','mau','new','portfolios','analyses','signup','leave'].includes(m.k)).map(m=>[m.k,m.value,m.of]),E.series.active,E.series.ai,E.series.users])};
+    let id='-'; const n0=await nums(), o0=others();
+    const a=(await req('o','POST','/api/admin/test-user')).j; id=store.testUser().id;
+    let r=await req('t','POST','/api/login',{email:a.email,password:a.password}); assert.equal(r.status,200); assert.equal(r.j.me.test,true); assert.match(r.j.me.name,/פיקטיבי/);
+    assert.ok(store.getDoc('data/users/'+id+'/portfolio').data.positions.length>5,'a sample portfolio');
+    // it walks the site; nothing of it goes out, and the figures of the people stay as they were
+    assert.equal((await req('t','GET','/api/community/feed')).status,200); await req('t','GET','/api/community/questions'); assert.equal(store.db.prepare('select count(*) n from cm_q').get().n,0,'its made-up holdings raise no question for others');
+    for(const [m,u,b] of [['PUT','/api/community/me',{handle:'בדיקה1',agree:true}],['POST','/api/community/post',{}],['POST','/api/community/dm',{}],['POST','/api/support',{subject:'אאאאא',body:'בבבבבבבב'}],['POST','/api/push/sub',{}],['POST','/api/pay/start',{}]]){r=await req('t',m,u,b); assert.equal(r.j.error.code,'test_user',u)}
+    store.aiAdd(id,new Date().toISOString().slice(0,10),{calls:3}); assert.equal(await nums(),n0,'in no figure'); assert.equal(others(),o0);
+    pulseTask(store,{}); assert.ok(store.getDoc('data/users/'+id+'/pulse').exists,'its own alerts are made, for the walk');
+    r=(await req('o','GET','/api/admin/users')).j.users.filter(u=>u.test); assert.deepEqual(r.map(u=>u.email),[a.email],'marked in the management centre');
+    assert.throws(()=>store.setRole(id,'admin'),/test_user/); assert.throws(()=>setPerms(store,store.userByEmail('owner@example.com'),id,['view']),/test_user/);
+    // a reset: a new one in its place, the old password and sign-in are gone; then none
+    const old=id, b=(await req('o','POST','/api/admin/test-user')).j; id=store.testUser().id; assert.notEqual(id,old); assert.equal(store.pathsUnder('data/users/'+old).length,0);
+    assert.equal((await req('t','GET','/api/me')).j.me,null); assert.equal((await req('t','POST','/api/login',{email:a.email,password:a.password})).status,401); assert.notEqual(a.password,b.password);
+    assert.equal((await req('o','DELETE','/api/admin/test-user')).status,200); assert.equal(store.testUser(),null); assert.equal(store.pathsUnder('data/users/'+id).length,0);
+    id='-'; assert.equal(others(),o0); assert.equal(await nums(),n0);
+  }finally{srv.close(); setCounterStore(null)}
+});

@@ -340,6 +340,7 @@ export async function boot(){
   // 31.10: owner is the one person whose documents are the site's shared paths; an admin manages the site (manage) and
   // invests in their own area, like a partner
   window.__tc={id:me.id,email:me.email,owner:me.owner,admin:!!me.admin,manage:!!(me.owner||me.manage),mc:!!me.mc,signOut:async()=>{try{await call('POST','/logout',{})}catch(e){} location.reload()}};
+  if(me.test)strip('משתמש בדיקה (פיקטיבי). זה תיק דוגמה: ההחזקות, הסכומים וההפקדות בדויים.');
   if(me.trial){let off=false; try{off=localStorage.getItem('tr_trial_x')==='1'}catch(e){} if(!off)strip((me.trial===1?'שבוע הניסיון שלך: נשאר יום אחד.':'שבוע הניסיון שלך: נשארו '+me.trial+' ימים.')+' בינתיים הכול נשאר פתוח גם אחריו.',null,'tr_trial_x')}
   stream();
 

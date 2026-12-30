@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import {ilParts} from '../../shared/market.js';
 import {countersSince} from './counter.js';
 import {healthCheck} from '../health.js';
+import {NOT_TEST} from '../store.js';
 
 const DAY=864e5;
 export const LEAVE={noneed:'לא מצאתי את מה שחיפשתי',hard:'קשה מדי לשימוש',trust:'לא סומך על המספרים',other_tool:'עובר לכלי אחר',tried:'רק ניסיתי',other:'אחר',none:'לא נבחרה סיבה'};   // 18.12 (T-29)
@@ -54,8 +55,8 @@ export function executive(store,q={}){
   const since=activeFirst(store), bf=meta(store,'activeBackfill');
   const actSrc={src:'ימי פעילות',how:`טבלת active_days: יום פעילות לכל משתמש, נרשם בשרת בכל בקשה (פעם בדקה לכל היותר).${bf?` הימים שלפני ${String(bf.at).slice(0,10).split('-').reverse().join('.')} שוחזרו מתיעוד השימוש, מצ׳יקו ומהכניסות לאתר.`:''}`,at:now};
   const M=[];
-  M.push({k:'users',label:'משתמשים רשומים',value:users.length,src:'טבלת המשתמשים',how:'כל החשבונות באתר, כולל מושעים',at:now,go:'users',
-    note:users.filter(u=>u.status==='suspended').length?`${users.filter(u=>u.status==='suspended').length} מושעים`:null});
+  M.push({k:'users',label:'משתמשים רשומים',value:users.length,src:'טבלת המשתמשים',how:'כל החשבונות באתר, כולל מושעים, בלי משתמש הבדיקה הפיקטיבי',at:now,go:'users',
+    note:(n=>n?`${n} מושעים`:null)(store.db.prepare("select count(*) n from users where status='suspended'").get().n)});
   M.push({k:'dau',label:'פעילים היום',value:act(t,t).length,...actSrc,go:'users'});
   M.push({k:'wau',label:'פעילים ב-7 ימים',value:act(addDays(t,-6),t).length,...actSrc,go:'users'});
   M.push({k:'mau',label:'פעילים ב-30 ימים',value:act(addDays(t,-29),t).length,...actSrc,go:'users'});
@@ -70,7 +71,7 @@ export function executive(store,q={}){
     note:!prevIds.size?'לא היו פעילים בתקופה הקודמת להשוות אליהם':prevIds.size<10?`מעט משתמשים (${prevIds.size}): כדאי לקרוא כמספרים, לא כאחוז`:null,churn:prevIds.size?prevIds.size-kept:null});
   {const S=users.map(u=>portfolioState(store,u)), at=S.map(s=>s.updatedAt).filter(Boolean).sort().pop()||null;
     M.push({k:'portfolios',label:'תיקים שהוזנו',value:S.filter(s=>s.has).length,of:users.length,src:'מסמכי התיק',how:'נבדק רק אם קיים תיק עם ניירות ומתי עודכן. התוכן לא נקרא לכאן',at,go:'users'})}
-  {const r=store.db.prepare('select coalesce(sum(calls),0) c, coalesce(sum(quick),0) q from ai_usage where day>=? and day<=?').get(R.from,R.to), p=store.db.prepare('select coalesce(sum(calls),0) c from ai_usage where day>=? and day<=?').get(R.prevFrom,R.prevTo);
+  {const r=store.db.prepare(`select coalesce(sum(calls),0) c, coalesce(sum(quick),0) q from ai_usage where day>=? and day<=? and ${NOT_TEST}`).get(R.from,R.to), p=store.db.prepare(`select coalesce(sum(calls),0) c from ai_usage where day>=? and day<=? and ${NOT_TEST}`).get(R.prevFrom,R.prevTo);
     M.push({k:'analyses',label:'פניות לצ׳יקו וקריאות דוחות',value:r.c,prev:p.c,src:'מונה הפניות של צ׳יקו',how:'טבלת ai_usage: כל פנייה לצ׳יקו וכל קריאת דוח נספרות בשרת',at:now,note:r.q?`ועוד ${r.q} קריאות מהירות של דוחות`:null,go:'ai'})}
   {const C=[...countersSince(store,'push',R.from,R.to),...countersSince(store,'mail',R.from,R.to)], first=meta(store,'countersSince');
     M.push({k:'alerts',label:'התראות והודעות שנשלחו',value:C.reduce((a,r)=>a+r.n,0),src:'מונה השליחות',how:'כל התראה לטלפון וכל מייל שיצאו בפועל נספרים בשרת',at:now,note:first?`נספר מ-${String(first).slice(0,10).split('-').reverse().join('.')}; לפני כן לא נשמר מונה`:null,
@@ -101,7 +102,7 @@ export function executive(store,q={}){
   // the trends: the people active and the AI use per day, the users over time
   const D=daysOf(R.len>120?addDays(R.to,-119):R.from,R.to);
   const actDay=Object.fromEntries(store.db.prepare('select day, count(*) n from active_days where day>=? and day<=? group by day').all(D[0],R.to).map(r=>[r.day,r.n]));
-  const aiDay=Object.fromEntries(store.db.prepare('select day, sum(calls) n from ai_usage where day>=? and day<=? group by day').all(D[0],R.to).map(r=>[r.day,r.n]));
+  const aiDay=Object.fromEntries(store.db.prepare(`select day, sum(calls) n from ai_usage where day>=? and day<=? and ${NOT_TEST} group by day`).all(D[0],R.to).map(r=>[r.day,r.n]));
   const cum=D.map(d=>users.filter(u=>created(u)<=d).length);
   return {range:R,metrics:M,pilot:pilot(store),series:{days:D,active:D.map(d=>actDay[d]||0),ai:D.map(d=>aiDay[d]||0),users:cum},activeSince:since,at:now};
 }
@@ -129,12 +130,12 @@ export function aiCost(store,from,to){
 
 // ---- the users ----
 export function usersList(store){
-  const users=store.db.prepare('select id,email,name,role,created_at,must_change,status,status_note,last_seen,perms,totp_on from users order by created_at').all();
+  const users=store.db.prepare('select id,email,name,role,created_at,must_change,status,status_note,last_seen,perms,totp_on,test from users order by created_at').all();
   const t=today(), from=addDays(t,-29), act=Object.fromEntries(activeIn(store,from,t).map(r=>[r.uid,r.days]));
   const ai=Object.fromEntries(store.db.prepare('select uid, sum(calls) c from ai_usage where day>=? group by uid').all(from).map(r=>[r.uid,r.c]));
   const login=Object.fromEntries(store.db.prepare('select uid, max(at) at from auth_events where ok=1 group by uid').all().map(r=>[r.uid,r.at]));
   const sess=Object.fromEntries(store.db.prepare('select uid, max(created_at) at from sessions group by uid').all().map(r=>[r.uid,r.at]));
-  return users.map(u=>{const pf=portfolioState(store,u); return {id:u.id,email:u.email,name:u.name||'',role:u.role,status:u.status||'active',statusNote:u.status_note||'',created:u.created_at,lastSeen:u.last_seen||null,
+  return users.map(u=>{const pf=portfolioState(store,u); return {id:u.id,email:u.email,name:u.name||'',role:u.role,test:!!u.test,status:u.status||'active',statusNote:u.status_note||'',created:u.created_at,lastSeen:u.last_seen||null,
     lastLogin:[login[u.id],sess[u.id]].filter(Boolean).sort().pop()||null,twofa:!!u.totp_on,mustChange:!!u.must_change,portfolio:pf,active30:act[u.id]||0,ai30:ai[u.id]||0,perms:u.perms?JSON.parse(u.perms):null}})}
 
 // ---- product intelligence ----

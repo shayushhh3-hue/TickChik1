@@ -16,6 +16,7 @@ import path from 'node:path';
 const isMap=v=>v&&typeof v==='object'&&!Array.isArray(v);
 export function deepMerge(a,b){const o={...(isMap(a)?a:{})};for(const [k,v] of Object.entries(b||{})){if(v===undefined)continue;o[k]=isMap(v)&&isMap(o[k])?deepMerge(o[k],v):v}return o}
 
+export const NOT_TEST='uid not in (select id from users where test=1)';   // for a count over people's rows
 export class Store{
   constructor(file){
     if(file!==':memory:')fs.mkdirSync(path.dirname(file),{recursive:true});
@@ -33,7 +34,7 @@ export class Store{
     if(!this.db.prepare("select 1 from pragma_table_info('ai_usage') where name='quick'").get())this.db.exec('alter table ai_usage add column quick integer not null default 0');
     // two-step sign-in (21.10.2026): the authenticator's secret, whether it is on, the last code's counter (a code is good
     // once), and the hashes of the backup codes
-    for(const [c,t] of [['totp_secret','text'],['totp_on','integer not null default 0'],['totp_last','integer not null default -1'],['totp_backup','text'],['ref_code','text'],['ref_by','text']])   // 29.12: a person's own invitation code, and who invited them
+    for(const [c,t] of [['test','integer not null default 0'],['totp_secret','text'],['totp_on','integer not null default 0'],['totp_last','integer not null default -1'],['totp_backup','text'],['ref_code','text'],['ref_by','text']])   // 29.12: a person's own invitation code, and who invited them
       if(!this.db.prepare("select 1 from pragma_table_info('users') where name=?").get(c))this.db.exec(`alter table users add column ${c} ${t}`);
     // 18.12 (the court, T-18, SEC-04): a session is kept by the sha256 of its id (hex, 64), so a leaked database or backup opens
     // no session; the cookie keeps the id itself. Sessions from before (43 characters) are hashed in place: nobody is signed out
@@ -75,19 +76,21 @@ export class Store{
   // per model and day, for the cost: the models differ a lot in price
   aiModelAdd(day,model,{calls=0,input=0,output=0}={}){this.db.prepare('insert into ai_models(day,model,calls,input,output) values(?,?,?,?,?) on conflict(day,model) do update set calls=calls+excluded.calls, input=input+excluded.input, output=output+excluded.output').run(day,String(model||'?').slice(0,60),calls,input,output)}
   aiModelsSince(day){return this.db.prepare('select model, sum(calls) calls, sum(input) input, sum(output) output from ai_models where day>=? group by model order by model').all(day)}
-  aiSince(day){return this.db.prepare('select uid, sum(calls) calls, sum(input) input, sum(output) output, sum(quick) quick from ai_usage where day>=? group by uid').all(day)}
+  aiSince(day){return this.db.prepare(`select uid, sum(calls) calls, sum(input) input, sum(output) output, sum(quick) quick from ai_usage where day>=? and ${NOT_TEST} group by uid`).all(day)}
   // ---- users ----
   static hash(pw,salt){return scryptSync(String(pw),salt,64).toString('hex')}
   userByEmail(email){return this.db.prepare('select * from users where email=?').get(String(email||'').trim().toLowerCase())||null}
   userById(id){return this.db.prepare('select * from users where id=?').get(id)||null}
-  users(){return this.db.prepare('select id, email, name, role, created_at, must_change from users order by created_at').all()}
-  setRole(id,role){if(!['admin','friend'].includes(role))throw new Error('bad_role'); const u=this.userById(id); if(!u)throw new Error('not_found'); if(u.role==='owner')throw new Error('owner'); this.db.prepare('update users set role=? where id=?').run(role,id); try{this.db.prepare('update users set perms=null where id=?').run(id)}catch(e){} return this.userById(id)}
-  addUser({email,name='',password,role='friend',mustChange=false}){
+  // 30.12: the people of the site. The fictional test user (server/admin/testuser.js) is not one of them: only a caller that asks gets it too
+  users({test=false}={}){return this.db.prepare(`select id, email, name, role, created_at, must_change, test from users${test?'':' where test=0'} order by created_at`).all()}
+  testUser(){return this.db.prepare('select * from users where test=1').get()||null}
+  setRole(id,role){if(!['admin','friend'].includes(role))throw new Error('bad_role'); const u=this.userById(id); if(!u)throw new Error('not_found'); if(u.role==='owner')throw new Error('owner'); if(u.test)throw new Error('test_user'); this.db.prepare('update users set role=? where id=?').run(role,id); try{this.db.prepare('update users set perms=null where id=?').run(id)}catch(e){} return this.userById(id)}
+  addUser({email,name='',password,role='friend',mustChange=false,test=false}){
     email=String(email||'').trim().toLowerCase(); if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error('bad_email');
     if(String(password||'').length<8)throw new Error('short_password');
     if(this.userByEmail(email))throw new Error('exists');
     const salt=randomBytes(16).toString('hex'), id='u_'+randomUUID().replace(/-/g,'').slice(0,20);
-    this.db.prepare('insert into users(id,email,name,hash,salt,role,created_at,must_change) values(?,?,?,?,?,?,?,?)').run(id,email,String(name||''),Store.hash(password,salt),salt,role,new Date().toISOString(),mustChange?1:0);
+    this.db.prepare('insert into users(id,email,name,hash,salt,role,created_at,must_change,test) values(?,?,?,?,?,?,?,?,?)').run(id,email,String(name||''),Store.hash(password,salt),salt,role,new Date().toISOString(),mustChange?1:0,test?1:0);
     return this.userById(id);
   }
   setPassword(id,password,{mustChange=false}={}){if(String(password||'').length<8)throw new Error('short_password'); const salt=randomBytes(16).toString('hex'); this.db.prepare('update users set hash=?, salt=?, must_change=? where id=?').run(Store.hash(password,salt),salt,mustChange?1:0,id)}

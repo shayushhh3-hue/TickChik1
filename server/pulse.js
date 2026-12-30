@@ -446,7 +446,7 @@ export function pulseUpdate(store,u,{now=new Date(),save=true}={}){
 }
 // every person: the owner, then each partner and admin, each from their own documents
 export function pulseTask(store,{now=new Date(),log=()=>{}}={}){
-  const us=(()=>{try{return store.users()}catch(e){return []}})(), owner=us.find(u=>u.role==='owner')||{id:'owner',role:'owner'};
+  const us=(()=>{try{return store.users({test:true})}catch(e){return []}})(), owner=us.find(u=>u.role==='owner')||{id:'owner',role:'owner'};   // the test user's list too: it is kept on the site, nothing is sent from here
   const who=[owner,...us.filter(u=>u.role!=='owner')]; let n=0, f=0;
   for(const u of who){try{const r=pulseUpdate(store,u,{now}); n+=r.doc.items.length; f+=r.fresh.length}catch(e){log('pulse: '+(e&&e.message||e))}}
   log(`pulse: ${who.length} people, ${f} new or developed, ${n} kept`);

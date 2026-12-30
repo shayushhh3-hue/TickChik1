@@ -56,7 +56,7 @@ export const need=p=>(req,res,next)=>can(req.user,p)?next():res.status(403).json
 // who may set whose permissions: needs "users", never the owner's, never one's own, and the owner-only ones by the owner
 export function setPerms(store,actor,targetId,list){
   const t=store.userById(targetId); if(!t)throw new Error('not_found');
-  if(t.role==='owner')throw new Error('owner'); if(t.id===actor.id)throw new Error('self');
+  if(t.role==='owner')throw new Error('owner'); if(t.id===actor.id)throw new Error('self'); if(t.test)throw new Error('test_user');
   if(!can(actor,'users'))throw new Error('permission_denied');
   const next=[...new Set((list||[]).filter(p=>PERMS.includes(p)))], cur=permsOf(t);
   if(actor.role!=='owner')for(const p of PERMS)if(OWNER_ONLY.has(p)&&cur.has(p)!==next.includes(p))throw new Error('owner_only');
@@ -97,7 +97,7 @@ const SEEN=new Map();
 export function touch(store,u,{now=Date.now()}={}){
   if(!u)return; const last=SEEN.get(u.id)||0; if(now-last<60e3)return; SEEN.set(u.id,now);
   const iso=new Date(now).toISOString(), day=ilParts(new Date(now)).iso;
-  try{store.db.prepare('update users set last_seen=? where id=?').run(iso,u.id);
+  try{store.db.prepare('update users set last_seen=? where id=?').run(iso,u.id); if(u.test)return;   // 30.12: the fictional test user is nobody's active day
     store.db.prepare("insert into active_days(uid,day,hits,src) values(?,?,1,'req') on conflict(uid,day) do update set hits=hits+1").run(u.id,day)}catch(e){}
 }
 // before this collection began, the days each person used the site are in their own usage document (the screens seen per

@@ -121,6 +121,10 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   // 1.11: a suspended account is signed out everywhere (its sessions end when it is suspended, and an old one is refused
   // here too); each signed-in request marks the person's day of activity (once a minute at most)
   app.use((req,res,next)=>{req.sid=parseCookies(req)[COOKIE]||null; req.user=req.sid?store.session(req.sid):null; if(req.user&&req.user.status==='suspended'&&req.user.role!=='owner')req.user=null; if(req.user)touch(store,req.user); next()});
+  // 30.12 (command 14 of 19): the fictional test user sees every screen, and nothing of it reaches a person: no writing in the
+  // community, no inquiry, no device for messages, no payment. Its screens' counts are not kept either
+  app.use('/api',(req,res,next)=>{if(!req.user||!req.user.test||req.method==='GET')return next(); if(req.path==='/ev')return res.json({ok:true,n:0});
+    if(/^\/(community|support|push|pay)(\/|$)/i.test(req.path)&&req.path!=='/community/prefs')return res.status(403).json({error:{code:'test_user',message:'זה משתמש בדיקה פיקטיבי: הוא רואה הכול, אבל לא מפרסם, לא שולח הודעות ולא משלם.'}}); next()});
   const needUser=(req,res,next)=>req.user?next():res.status(401).json({error:{code:'not_granted',message:'not signed in'}});
   const needOwner=(req,res,next)=>ownerLike(req.user)?next():res.status(403).json({error:{code:'not_granted',message:'owner only'}});
   // 11.11 (the owners, Shay and Ori): the old routes check the management center's permissions (before, any admin had
@@ -260,7 +264,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     const b=brake(req); if(b.over)return res.status(429).json(TOO_MANY); b.miss();
     const base=siteBase(req); if(!canMail()||!base)return res.status(503).json({error:{code:'no_mail',message:'האתר לא מוגדר לשליחת מיילים, ולכן אי אפשר לשלוח קישור. פנה לבעל האתר כדי לקבל סיסמה חדשה.'}});
     const email=String((req.body||{}).email||'').trim().toLowerCase(), u=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?store.userByEmail(email):null, OK={ok:true,minutes:RESET_MIN}, ev={email,ip:req.ip,ua:req.headers['user-agent']};
-    if(!u||(u.status==='suspended'&&u.role!=='owner')){authEvent(store,{...ev,user:u,ok:false,reason:u?'reset_suspended':'reset_unknown'}); return res.json(OK)}
+    if(!u||u.test||(u.status==='suspended'&&u.role!=='owner')){authEvent(store,{...ev,user:u,ok:false,reason:u?'reset_suspended':'reset_unknown'}); return res.json(OK)}
     let cur=null; try{cur=JSON.parse(store.getMeta('reset:'+u.id)||'null')}catch(e){}
     if(cur&&cur.at&&Date.now()-Date.parse(cur.at)<2*60*1000)return res.json(OK);
     const tok=randomBytes(32).toString('hex'), link=`${base}/?reset=${u.id}.${tok}`;
@@ -291,14 +295,14 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     const u=store.userById(req.user.id); if(!u)return res.status(401).json({error:{code:'not_granted',message:'not signed in'}});
     if(u.role==='owner')return res.status(403).json({error:{code:'owner',message:'בעל האתר לא יכול למחוק את החשבון שלו מכאן'}});
     if(!store.checkPassword(u,String((req.body||{}).password||''))){b.miss(); return res.status(401).json({error:{code:'bad_password',message:'הסיסמה לא נכונה'}})}
-    {const w=String((req.body||{}).why||''); bump('leave',LEAVE[w]&&w!=='none'?w:'none')}   // 18.12 (the court, T-29): one reason, from a fixed list, no person
+    if(!u.test){const w=String((req.body||{}).why||''); bump('leave',LEAVE[w]&&w!=='none'?w:'none')}   // 18.12 (the court, T-29): one reason, from a fixed list, no person
     try{for(const p of store.pathsUnder('data/users/'+u.id))store.deleteDoc(p); store.deleteDoc('watch/'+u.id); try{putDevices(store,u.id,[])}catch(e){}
       audit(store,{user:{id:u.id,email:u.email},action:'user.selfdelete',target:u.email,detail:{note:'המשתמש מחק את החשבון שלו'},ip:req.ip}); store.removeUser(u.id); setCookie(res,'',0); res.json({ok:true})}
     catch(e){log('self delete failed:',e&&e.message||e); res.status(500).json({error:{code:'failed',message:'המחיקה לא הושלמה'}})}});
   // 31.10: owner is the one person whose documents are portfolio/main and the rest; an admin manages the site (manage)
   // but invests apart, in their own area, like a partner
   const me=u=>({id:u.id,email:u.email,name:u.name||'',owner:isOwner(u),admin:u.role==='admin',manage:ownerLike(u),mc:canMc(u,'view'),mustChange:!!u.must_change,
-    ...(()=>{const d=u.role==='friend'?Math.ceil((Date.parse(u.created_at)+7*864e5-Date.now())/864e5):0; return d>0?{trial:d}:{}})()});   // 29.12 (the owner): a week's trial, counted from the sign-up. Nothing closes after it until there are plans
+    ...(u.test?{test:true}:{}),...(()=>{const d=u.role==='friend'&&!u.test?Math.ceil((Date.parse(u.created_at)+7*864e5-Date.now())/864e5):0; return d>0?{trial:d}:{}})()});   // 29.12 (the owner): a week's trial, counted from the sign-up. Nothing closes after it until there are plans
   // 30.10: the page's version (the built page's hash), so a page left open (a phone's tab, the icon on the home screen)
   // learns that a new one is out and reloads instead of running the old one for days
   let VER={m:0,v:''}; const verOf=()=>{try{const f=path.join(siteDir,'index.html'), st=fs.statSync(f); if(st.mtimeMs!==VER.m)VER={m:st.mtimeMs,v:createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0,12)}}catch(e){} return VER.v};

@@ -24,12 +24,14 @@ import {SCHEDULE} from '../jobs.js';
 import {waitCount,agentsView,agentSwitch,agentDecide,agentLevel,thresholdAsk,todayView} from '../agents.js';
 import {labView,labInquiry,labOpen,labGo,labExpose,labExtend,labBuild,labClose,labSwitch,labConfig,labHyp,labWork,approvalsView,labMonthCost} from '../lab.js';
 import {kpiView} from './kpi.js';
+import {testMake,testDrop} from './testuser.js';
+import {NOT_TEST} from '../store.js';
 import {billingAdmin} from '../billing.js';
 import {boardView,boardSave,boardStage,boardClose,boardDelete,boardLimit,summaryView,weeklyBadge,weeklySeen} from './board.js';
 import {bizSchema,ticketCreate,ticketsOfUser,ticketUserView,ticketUserReply,ticketStaff,ticketGet,ticketsList,supportStats,TOPIC_HE,roadmapSave,roadmapList,roadmapDelete,launchImpact,
   contentSave,contentStatus,contentList,contentFor,ledgerAdd,ledgerDelete,business,CAT_HE} from './biz.js';
 
-const ERR={not_found:'המשתמש לא נמצא.',owner:'אי אפשר לשנות את בעל המערכת.',self:'אי אפשר לשנות את עצמך.',owner_only:'רק בעל המערכת יכול לתת או לקחת את ההרשאה הזאת.',
+const ERR={not_found:'המשתמש לא נמצא.',test_user:'זה משתמש הבדיקה הפיקטיבי: אין לו תפקיד או הרשאות.',owner:'אי אפשר לשנות את בעל המערכת.',self:'אי אפשר לשנות את עצמך.',owner_only:'רק בעל המערכת יכול לתת או לקחת את ההרשאה הזאת.',
   permission_denied:'אין הרשאה.',no_code:'לסוכן הזה אין קוד פעיל. הוא יופעל רק בפקודה נפרדת, ורמת האוטונומיה שלו לא משתנה כאן.',decided:'הבקשה כבר הוכרעה.',off:'הסוכן כבוי. מדליקים אותו לפני שמאשרים או מבקשים פעולה שלו.',bad_value:'ערך לא תקין.',short:'השאלה קצרה מדי.',why:'צריך נימוק של כמה מילים.',few:'אי אפשר לסגור את הסבב העצמאי לפני שהוגשו שני מזכרים.',needs_approval:'דוח מאושר רק בלשונית "מחכים לאישור".',not_allowed:'הסוכן לא רשאי לבקש את הפעולה הזאת.',bad_status:'מצב לא מוכר.',bad_role:'תפקיד לא מוכר.',
   title:'צריך כותרת של כמה מילים.',bad_day:'תאריך לא תקין.',verify:'את "נבדקה במערכת החיה" מסמנים רק אחרי "בוצעה", ועם כמה מילים על מה שנבדק באתר החי.',not_draft:'מוחקים רק טיוטה. פקודה שהתקדמה סוגרים עם החלטה.',closed:'הפריט כבר נסגר.',no_item:'הפריט לא נמצא.',need_reason:'כדי לסגור תקלה צריך לכתוב מה נעשה או למה היא נסגרת.'};
 const fail=(res,e,st=400)=>res.status(e.message==='permission_denied'?403:st).json({error:{code:e.message,message:ERR[e.message]||e.message}});
@@ -62,6 +64,9 @@ export function adminRoutes(app,{store,pageFile,adminFile,setRole,mayTouch=(a)=>
     res.json({user:{...row,effective:[...permsOf(u)]},history,days,ai,logins,sensitive:sens,veiled:vo,
       usage:'לא מוצג: פירוט המסכים של אדם מסוים נשמר באזור הפרטי שלו. במסך "מודיעין מוצר" מוצג רק סיכום של כולם, בלי שמות.',
       portfolioNote:PORTFOLIO_ACCESS?null:'תוכן התיק לא מוצג: האתר מבטיח למשתמשים שאיש, גם לא בעל האתר, לא רואה את התיק שלהם. מוצג רק אם קיים ומתי עודכן.'})});
+  // 30.12: the fictional test user: opened, reset (a new one in its place) and deleted; no other account is touched. The password is in this answer alone
+  app.post('/api/admin/test-user',need('users'),(req,res)=>{try{const had=!!store.testUser(), {user,password}=testMake(store); audit(store,{user:req.user,action:had?'user.test_reset':'user.test_add',target:user.id,ip:req.ip}); res.json({ok:true,email:user.email,password})}catch(e){fail(res,e)}});
+  app.delete('/api/admin/test-user',need('users'),(req,res)=>{const u=testDrop(store); if(u)audit(store,{user:req.user,action:'user.test_remove',target:u.id,ip:req.ip}); res.json({ok:true})});
   // suspend / restore, the role, the permissions: "users", never the owner, never oneself; audited
   app.post('/api/admin/users/:id/status',need('users'),(req,res)=>{{const t=store.userById(req.params.id); if(t&&t.role!=='owner'&&t.id!==req.user.id&&!mayTouch(req.user,t))return denied(res)} try{const {status,note}=req.body||{}; const r=setStatus(store,req.user,req.params.id,status,note);
     audit(store,{user:req.user,action:status==='suspended'?'user.suspend':'user.restore',target:req.params.id,detail:{...r,note:String(note||'').slice(0,200)},ip:req.ip}); res.json({ok:true,...r})}catch(e){fail(res,e)}});
@@ -78,7 +83,7 @@ export function adminRoutes(app,{store,pageFile,adminFile,setRole,mayTouch=(a)=>
 
   // ---- AI: use and cost; the prices are set here ("edit") ----
   app.get('/api/admin/ai',need('view'),(req,res)=>{const R=rangeOf(req.query); res.json({range:R,cost:aiCost(store,R.from,R.to),prices:aiPrices(store),
-    byDay:store.db.prepare('select day, sum(calls) calls, sum(quick) quick, sum(input) input, sum(output) output from ai_usage where day>=? and day<=? group by day order by day').all(R.from,R.to)})});
+    byDay:store.db.prepare(`select day, sum(calls) calls, sum(quick) quick, sum(input) input, sum(output) output from ai_usage where day>=? and day<=? and ${NOT_TEST} group by day order by day`).all(R.from,R.to)})});
   app.post('/api/admin/ai/prices',need('edit'),(req,res)=>{const P={}, b=(req.body||{}).prices||{};
     for(const [m,v] of Object.entries(b)){if(!/^[a-z0-9.\-]{2,60}$/.test(m)||!v)continue; const i=+v.in, o=+v.out; if(!(i>=0&&o>=0&&i<1e4&&o<1e4))continue; P[m]={in:i,out:o}}
     const before=aiPricesOwn(store); store.setMeta('aiPrices',JSON.stringify(P)); audit(store,{user:req.user,action:'settings.aiPrices',target:'ai',detail:{before,after:P},ip:req.ip}); res.json({ok:true,prices:P})});
@@ -167,7 +172,7 @@ export function adminRoutes(app,{store,pageFile,adminFile,setRole,mayTouch=(a)=>
     const items=d=>((d&&d.items)||[]).filter(a=>lvl(a)&&String(a.up||a.at||'')>=since);
     if(req.user.role==='owner'){const P=store.getDoc('alerts/pulse').data;
       out.myAlerts=items(P).sort((a,b)=>String(b.up||b.at)<String(a.up||a.at)?-1:1).slice(0,40).map(a=>({k:a.k,lv:a.lv,title:String(a.title||'').slice(0,200),sym:((a.holds||[]).find(h=>h.link==='direct')||(a.holds||[])[0]||{}).sym||null,at:a.up||a.at||null,kind:a.kind||null}))}
-    let n=0, crit=0, people=0; for(const p of store.pathsUnder('data/users'))if(/\/pulse$/.test(p)){const L=items(store.getDoc(p).data); if(L.length)people++; n+=L.length; crit+=L.filter(a=>a.lv==='crit').length}
+    let n=0, crit=0, people=0; const tu=store.testUser(); for(const p of store.pathsUnder('data/users'))if(/\/pulse$/.test(p)&&!(tu&&p.startsWith(`data/users/${tu.id}/`))){const L=items(store.getDoc(p).data); if(L.length)people++; n+=L.length; crit+=L.filter(a=>a.lv==='crit').length}
     out.partnerAlerts={n,crit,people}; res.json(out)});
   app.get('/api/admin/aiops',need('view'),(req,res)=>{const R=rangeOf(req.query); res.json({range:R,...aiOps(store,R),quality:aiQuality(store),featHe:FEAT_HE})});
   app.get('/api/admin/system',need('view'),(req,res)=>{const R=rangeOf(req.query); res.json({...systemOps(store,{from:R.from,to:R.to,dataDir,dbFile}),range:R})});

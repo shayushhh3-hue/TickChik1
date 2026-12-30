@@ -6566,3 +6566,13 @@ test('the short motions: a screen, a card, the value, the alert ring; none with 
   await pg.emulateMedia({reducedMotion:'reduce'}); assert.deepEqual(await to('mine'),[],"the phone's setting: no motion");
   assert.deepEqual(await pg.evaluate(()=>{const e=document.createElement('span'); e.className='live busy'; document.body.appendChild(e); const n=getComputedStyle(e,'::before').animationName; e.remove(); return n}),'none','the refresh sign rests too');
   assert.deepEqual(pg.errs,[]); await ctx.close()});
+
+// 30.12 (command 14 of the 19, the walk of the fictional user): before the first prices came, the cash alone was drawn as today's value
+test('no price yet: no fall is drawn or said of the cash alone, and it is not saved as the day\'s value',async()=>{const {ctx,pg}=await open(390);
+  const q=store.getDoc('quotes/latest').data, d=store.getDoc('history/daily').data, day=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jerusalem'}), pts={...d.points}; delete pts[day];
+  store.setDoc('quotes/latest',{...q,prices:{},prev:{},updatedAt:new Date().toISOString()},{silent:true}); store.setDoc('history/daily',{...d,points:pts},{silent:true});
+  try{await pg.reload(); await pg.waitForFunction(()=>window.__ux&&document.body.dataset.page); await pg.evaluate(()=>window.__ux.qa.open('history')); await pg.waitForFunction(()=>document.querySelector('[data-pane="history"]').hasAttribute('data-wait'));
+    const r=await pg.evaluate(()=>({svg:document.getElementById('svg3').textContent,drop:document.getElementById('trendDrop').hidden,ans:document.getElementById('histAns').getClientRects().length,nan:[...document.querySelectorAll('svg *')].some(e=>[...e.attributes].some(a=>/NaN/.test(a.value)))}));
+    assert.match(r.svg,/המחירים בדרך/); assert.ok(r.drop&&!r.ans&&!r.nan,JSON.stringify(r)); await pg.waitForTimeout(600); assert.equal((store.getDoc('history/daily').data.points||{})[day],undefined,'the partial sum is not saved');
+    assert.deepEqual(pg.errs,[]); await ctx.close();
+  }finally{store.setDoc('quotes/latest',q,{silent:true}); store.setDoc('history/daily',d,{silent:true})}});
