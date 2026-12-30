@@ -131,7 +131,9 @@ export async function spineTask(store,{now=new Date(),log=()=>{}}={}){
   // ---- the night's summary ----
   const S=[...SEC.values()], by={}; for(const r of all('select kind, state, count(*) n from sp_cmp group by kind, state'))(by[r.kind]=by[r.kind]||{same:0,diff:0,wait:0})[r.state]=r.n;
   const tot=k=>Object.values(by).reduce((t,x)=>t+(x[k]||0),0), run={day:today,same:tot('same'),diff:tot('diff'),wait:tot('wait')};
-  const runs=[...(old.runs||[]).filter(r=>r.day!==today),run].slice(-30); let clean=0; for(let i=runs.length-1;i>=0&&runs[i].diff===0&&runs[i].same>0;i--)clean++;
+  const runs=[...(old.runs||[]).filter(r=>r.day!==today),run].slice(-30); let clean=0;
+  // the totals keep an old night's differences for good, so a clean night is one that added none (30.12)
+  for(let i=runs.length-1;i>=0&&runs[i].same>0&&runs[i].diff<=(i?runs[i-1].diff:0);i--)clean++;
   const D={at:iso,day:today,full:true,secs:{n:S.length,held:S.filter(s=>s.held).length,twoForms:S.filter(s=>s.forms.size>1).length,
       noNum:S.filter(s=>s.kind==='tlv'&&s.num==null).map(s=>s.id).sort(),noSeries:S.filter(s=>s.held&&s.kind!=='proxy'&&!closes(s.id)).map(s=>s.id).sort()},
     ev:{n:db.prepare('select count(*) n from sp_ev').get().n,added,by:Object.fromEntries(all('select kind, count(*) n from sp_ev group by kind').map(r=>[r.kind,r.n]))},

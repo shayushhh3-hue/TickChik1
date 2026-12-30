@@ -74,7 +74,7 @@ test('the night: identities, the ledger written once, outcomes compared with wha
   assert.throws(()=>s.db.prepare("update sp_ev set kind='x'").run(),/append-only/);
   // an admin gets the counts, not the names; a person who left takes their lines with them
   const V=spineView(s,s.userById(a.id)); assert.equal(V.secs.noSeries,1); assert.equal(V.diffs,1); assert.deepEqual(spineView(s,s.userById(o.id)).secs.noSeries,['TLV:1159094']);
-  s.removeUser(f.id); const D3=await spineTask(s,{now:new Date('2026-12-24T01:40:00Z')}); assert.equal(s.db.prepare('select count(*) n from sp_ev where uid=?').get(f.id).n,0); assert.equal(D3.runs.length,2);
+  s.removeUser(f.id); const D3=await spineTask(s,{now:new Date('2026-12-24T01:40:00Z')}); assert.equal(s.db.prepare('select count(*) n from sp_ev where uid=?').get(f.id).n,0); assert.equal(D3.runs.length,2); assert.equal(D3.clean,1,'an old difference does not spoil a night that added none');
   assert.deepEqual(spineView(new Store(':memory:'),null),{at:null})});
 
 test('the job is on the clock, watched, and never paused; a numbered Tel Aviv security gets closes when the map names it',()=>{
