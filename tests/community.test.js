@@ -323,9 +323,10 @@ test('22.12 the live voice room: opened by the room\'s manager, for its members 
   assert.equal((await call('b','POST','live/start',{id})).s,403,'only the room\'s manager opens a meeting'); assert.equal((await call('a','POST','live/join',{id})).j.error.code,'ended','no meeting yet');
   await call('a','POST','live/start',{id,topic:'דוח רבעוני',sym:'NVDA',name:'NVIDIA'}); assert.equal((await call('a','POST','live/start',{id})).s,409);
   const v=(await call('b','GET','room?id='+id)).j.room.voice; assert.deepEqual([v.kind,v.topic,v.host,v.n],['chart','דוח רבעוני','Anna',0],'the room\'s own kind, the topic and the manager, seen from the room');
+  const live=async()=>(await call('b','GET','room?id='+id)).j.room.live; assert.equal(await live(),false,'30.12: a meeting that is open with nobody in it is not "active now"');
   assert.equal((await call('owner','POST','live/join',{id})).s,404,'not a member of the room: not in its meeting');
   const A=(await call('a','POST','live/join',{id})).j.live, B=(await call('b','POST','live/join',{id})).j.live, C=(await call('c','POST','live/join',{id})).j.live;
-  assert.deepEqual([A.me.host,B.me.host,B.sym,B.people.length,C.people.every(x=>x.muted)],[true,false,'NVDA',2,true],'everyone comes in muted');
+  assert.deepEqual([A.me.host,B.me.host,B.sym,B.people.length,C.people.every(x=>x.muted)],[true,false,'NVDA',2,true],'everyone comes in muted'); assert.equal(await live(),true,'someone is in it');
   const wait=poll('b',B,C.v); await call('a','POST','live/signal',{id,sid:A.me.sid,to:'Beni',data:[{sdp:{type:'offer',sdp:'x'}}]});
   assert.deepEqual((await wait).j.sig,[{from:'Anna',d:{sdp:{type:'offer',sdp:'x'}}}],'the waiting request is answered when a message comes');
   await call('b','POST','live/set',{id,sid:B.me.sid,muted:false,hand:true}); assert.deepEqual((await poll('a',A,0)).j.live.people.find(x=>x.h==='Beni'),{h:'Beni',k:'',muted:false,hand:true,host:false});
@@ -346,6 +347,9 @@ test('22.12 the live voice room: opened by the room\'s manager, for its members 
   assert.equal((await call('b','GET','room?id='+id)).j.room.voice,null); assert.equal(store.db.prepare('select count(*) n from cm_live').get().n,0,'nothing of the meeting is kept');
   await call('a','POST','live/start',{id,kind:'talk',topic:'x'}); const A3=(await call('a','POST','live/join',{id})).j.live; await call('a','POST','live/leave',{id,sid:A3.me.sid});
   assert.equal((await call('b','GET','room?id='+id)).j.room.voice,null,'the last one out closes the meeting: no LIVE room with nobody in it');
+  // 30.12 (command 6): the weekly hour itself does not make a room active
+  const P=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  await call('a','POST','room/slot',{id,day:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(P.weekday),time:P.hour+':'+P.minute}); assert.equal(await live(),false);
 }));
 
 test('22.12 a thesis whose result came a week ago with nothing learned written gets one reminder, once',()=>site(async({store,call,join})=>{

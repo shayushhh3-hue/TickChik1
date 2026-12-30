@@ -507,9 +507,9 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
   const roomOf=id=>one("select * from cm_rooms where id=? and status='live'",String(id||''));
   const roleIn=(room,uid)=>(one('select role from cm_members where room=? and uid=?',room,uid)||{}).role||null;
   const sizeOf=(room,all)=>one(`select count(*) n from cm_members where room=?${all?'':" and role<>'invited'"}`,room).n;
-  // the weekly meeting's next date (Israel's clock; on its day until an hour after it starts), and "active now": the meeting is on,
-  // or something was written in the room in the last hour
-  const nextMeet=(d,t,now=new Date())=>{const P=ilParts(now), [h,m]=t.split(':').map(Number); let a=(d-P.wd+7)%7; if(a===0&&P.h*60+P.min>=h*60+m+60)a=7; return {day:ilDay(new Date(+now+a*DAY)),on:a===0&&P.h*60+P.min>=h*60+m}};
+  // the weekly meeting's next date (Israel's clock; on its day until an hour after it starts). 30.12 (command 6): "active now" is only
+  // people who are in the room's live meeting at this moment; the meeting's hour, or a post, marked a room with no one in it
+  const nextMeet=(d,t,now=new Date())=>{const P=ilParts(now), [h,m]=t.split(':').map(Number); let a=(d-P.wd+7)%7; if(a===0&&P.h*60+P.min>=h*60+m+60)a=7; return {day:ilDay(new Date(+now+a*DAY))}};
   // ---- 22.12 (the owner's command, slides 8-12): the live voice room. The voice goes from browser to browser (WebRTC); the server
   // keeps, in memory, who is in the room and passes the short connection messages between them. Nothing said is kept anywhere: no
   // recording and no transcript. The meeting's own line (its manager, kind, topic and chart) is saved, so a deploy does not end it ----
@@ -520,8 +520,8 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
   const lvOf=id=>{const L=lvRow(id); if(!L)return null; const was=LV.has(id), m=lvMem(id), t=Date.now(); if(!was)m.idle=Math.max(LV_BOOT,Date.parse(L.at)||0); let ch=false; for(const [u,p] of [...m.P])if(t-p.seen>LIVE_GONE){m.P.delete(u); ch=true}
     if(m.P.size)m.idle=t; else if(t-m.idle>LIVE_IDLE){lvEnd(id); return null} if(ch)lvBump(m); return {L,m}};
   const voiceOf=id=>{const x=lvOf(id); return x?{kind:x.L.kind,topic:x.L.topic,host:hOf(x.L.host),n:x.m.P.size,max:LIVE_MAX,at:x.L.at}:null};
-  const rView=(r,me)=>{const [d,t]=r.slot.split('|'), nx=nextMeet(+d,t); return {id:r.id,name:r.name,about:r.about,style:r.style,priv:!!r.priv,day:+d,time:t,next:nx.day,sys:r.owner==='sys',
-    live:nx.on||!!one("select 1 from cm_posts where room=? and status='live' and at>?",r.id,ago(Date.now(),36e5/1)),role:roleIn(r.id,me),size:sizeOf(r.id),max:r.priv?ROOM_MAX:ROOM_OPEN_MAX,owner:(prof(r.owner)||{}).handle||'',kind:LIVE_KINDS.includes(r.kind)?r.kind:'talk',voice:voiceOf(r.id),going:(one("select note from cm_marks where uid=? and kind='rsvp' and target=?",me,r.id)||{}).note===nx.day}};
+  const rView=(r,me)=>{const [d,t]=r.slot.split('|'), nx=nextMeet(+d,t), voice=voiceOf(r.id); return {id:r.id,name:r.name,about:r.about,style:r.style,priv:!!r.priv,day:+d,time:t,next:nx.day,sys:r.owner==='sys',
+    live:!!voice&&voice.n>0,role:roleIn(r.id,me),size:sizeOf(r.id),max:r.priv?ROOM_MAX:ROOM_OPEN_MAX,owner:(prof(r.owner)||{}).handle||'',kind:LIVE_KINDS.includes(r.kind)?r.kind:'talk',voice,going:(one("select note from cm_marks where uid=? and kind='rsvp' and target=?",me,r.id)||{}).note===nx.day}};
   app.get(R+'/rooms',needUser,(req,res)=>{const me=req.user.id, sel=role=>q(`select r.* from cm_rooms r join cm_members m on m.room=r.id where m.uid=? and m.role${role} and r.status='live' order by r.at`,me).map(r=>rView(r,me));
     res.json({fixed:SYS_ROOMS.map(x=>roomOf(x[0])).filter(Boolean).map(r=>rView(r,me)),mine:sel("<>'invited' and r.owner<>'sys'"),invites:sel("='invited'"),open:q("select * from cm_rooms where priv=0 and status='live' and owner<>'sys' and id not in (select room from cm_members where uid=?) order by at desc limit 50",me).map(r=>rView(r,me))})});
   app.get(R+'/room',needUser,(req,res)=>{const me=req.user.id, r=roomOf(req.query.id); if(!r||r.priv&&!roleIn(r.id,me))return bad(res,'החדר לא נמצא.',404,'not_found'); const v=rView(r,me), inn=!!v.role&&v.role!=='invited';

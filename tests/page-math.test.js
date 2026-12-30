@@ -1453,3 +1453,13 @@ test('a list of transactions: a deposit after the known day raises the cash once
   g.HS.accounts[0].deposits=[D('2026-12-20',700)]; g.DRAFT={cash:{exc:{ILS:0,USD:0}},asOf:{}};
   N.flowCash('exc',L); assert.equal(g.DRAFT.cash.exc.ILS,600,'one of the two was saved before');
 });}
+
+test('30.12 the weekly summary read aloud: one Friday to the next, no deposits, and a missing point is said', ()=>{
+  const W=load(['MONTHS','isoDay','acctOpens','ckWeek'],{}).ckWeek, pt=(v,dep,px)=>({v,dep,by:{exc:v},px});
+  const D={'2026-12-17':pt(900,800,{A:1}),'2026-12-18':pt(1000,800,{A:100,B:50,C:10}),'2026-12-22':pt(5000,800,{A:1}),'2026-12-25':pt(1220,1000,{A:110,B:45,C:10,N:7}),'2026-12-28':pt(9,1000,{A:1})};
+  for(const today of ['2026-12-26','2026-12-30','2027-01-01']){const w=W(D,today); assert.equal(w.end,'2026-12-25',today+': the same week until the next Friday is over'); assert.ok(w.ok)}
+  const T=W(D,'2026-12-30',s=>'n'+s).lines.join(' ');
+  for(const s of ['מ-18 בדצמבר עד 25 בדצמבר','התיק עלה ב-2 אחוז','נייר אחד עלה, נייר אחד ירד','nA, 10 אחוז','nB, 10 אחוז','לנייר אחד אין מחיר','לא המלצה'])assert.ok(T.includes(s),s+' / '+T);
+  assert.ok(!/[₪$]/.test(T),'percent only');
+  const {'2026-12-17':a,'2026-12-18':b,...rest}=D, M=W(rest,'2026-12-30'); assert.equal(M.ok,false); assert.ok(/חסר/.test(M.lines[0])); assert.equal(W({},'2026-12-30').ok,false);
+});
