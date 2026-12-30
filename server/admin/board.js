@@ -13,6 +13,7 @@
 // "אצל קלוד" has no sign the centre can read, so no card is moved to it by itself. A person's mark stays, as a correction.
 import {audit} from './core.js';
 import {ilParts} from '../../shared/market.js';
+import {PAST} from './past.js';
 import {ready as agentsReady, EXEC, RULES, REJECT, agentLog, agentsView} from '../agents.js';
 
 export const STAGES=['טיוטה','מחכה לאישור אורי','אושרה','אצל קלוד','בוצעה','נבדקה במערכת החיה'];
@@ -52,6 +53,15 @@ export function boardOnDeploy(store,{env=process.env}={}){ready(store); const no
     if(!o||o.closed_at||o.dest==='discuss'||o.stage>=DONE||JSON.parse(o.log||'[]').some(l=>l.auto&&l.note===note))continue;
     lapse(store,o.id,'הפקודה כבר עלתה לאתר'); auto(store,o,DONE,note); moved.push(id)}
   return moved}
+// 30.12 (the command "מרכז ניהול, היסטוריית בוצעה וכפילויות"): the commands that reached Claude outside the board were never written on
+// it, so it stood empty while they were done. Each one in past.js enters once, at "בוצעה" and on its own day; a line without a
+// time is the command that the version going up now carries
+export function boardPast(store,{env=process.env,now=new Date(),list=PAST}={}){ready(store); const seen=new Set(JSON.parse(store.getMeta('mcPast')||'[]')), add=list.filter(p=>!seen.has(p.k)); if(!add.length)return 0;
+  const by='יומן הגרסאות';
+  for(const p of add){const at=new Date(p.at||now).toISOString(), ver=p.ver||String(env.RAILWAY_GIT_COMMIT_SHA||'').slice(0,7);
+    const log=[{stage:DONE,by,at,note:`${ver?'עלתה בגרסה '+ver+'. ':''}נרשמה כאן מיומן הגרסאות, לא סומנה בלוח`,auto:1,past:1,...(p.ok?{ok:p.ok}:{})}];
+    store.db.prepare("insert into mc_items(at,by,title,body,dest,day,stage,log) values(?,?,?,'','claude',?,?,?)").run(at,by,p.title,ilParts(new Date(at)).iso,DONE,JSON.stringify(log)); seen.add(p.k)}
+  store.setMeta('mcPast',JSON.stringify([...seen])); agentLog(store,'admin','board',{src:by,result:`${add.length} פקודות שבוצעו מחוץ ללוח נרשמו בהיסטוריה`}); return add.length}
 // "נבדקה במערכת החיה" by itself: a command for Claude that stands at "בוצעה", once the QA agent's acceptance round ran after that mark and
 // found nothing. shortcut: asked when the board or a summary is read, and stamped with the round's own hour; a round that
 // checks the command itself, not the screens in general, would need a test per command
@@ -62,7 +72,7 @@ function settle(store){for(const o of store.db.prepare("select * from mc_items w
 
 export function boardView(store,{now=new Date()}={}){ready(store); settle(store); const limit=loadLimit(store), load={};
   const items=store.db.prepare('select * from mc_items order by day desc, hour is null, hour, id limit 600').all().map(out);
-  for(const i of items)if(i.dest!=='discuss'&&!i.closed_at)load[i.day]=(load[i.day]||0)+1;
+  for(const i of items)if(i.dest!=='discuss'&&!i.closed_at&&!i.log.some(l=>l.past))load[i.day]=(load[i.day]||0)+1;
   return {items,limit,load,over:Object.keys(load).filter(d=>load[d]>limit).sort(),stages:STAGES,destHe:DEST_HE,today:ilParts(now).iso,at:now.toISOString()}}
 
 export function boardSave(store,user,b={},ip=''){ready(store);

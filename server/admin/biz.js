@@ -150,9 +150,9 @@ export function ledgerDelete(store,user,id,ip){const r=store.db.prepare('select 
 // the months: what was entered, the AI computed from its tokens (when its prices are set and no AI bill was entered for
 // that month, so it is never counted twice), the active users of the month, the cost per user; a forecast only from at
 // least three months with costs, and said as a straight line, not a promise
-export function business(store,{months=12,fx=null}={}){
+export function business(store,{months=12,fx=null,now=new Date()}={}){
   const toUsd=(a,c)=>c==='USD'?a:fx>0?a/fx:null, L=store.db.prepare('select * from ledger order by month desc, id desc').all();
-  const cur=ilParts(new Date()).iso.slice(0,7), M=[]; for(let i=months-1;i>=0;i--){const d=new Date(); d.setUTCDate(15); d.setUTCMonth(d.getUTCMonth()-i); M.push(d.toISOString().slice(0,7))}
+  const today=ilParts(now).iso, cur=today.slice(0,7), M=[]; for(let i=months-1;i>=0;i--){const d=new Date(now); d.setUTCDate(15); d.setUTCMonth(d.getUTCMonth()-i); M.push(d.toISOString().slice(0,7))}
   const rows=M.map(m=>{const E=L.filter(r=>r.month===m), cost=E.filter(r=>r.kind==='cost'), rev=E.filter(r=>r.kind==='revenue');
     const sum=A=>{let s=0, miss=false; for(const r of A){const v=toUsd(r.amount,r.ccy); if(v==null)miss=true; else s+=v} return {s:Math.round(s*100)/100,miss}};
     const c=sum(cost), r=sum(rev), aiBill=cost.some(x=>x.category==='ai');
@@ -162,13 +162,15 @@ export function business(store,{months=12,fx=null}={}){
     const total=c.s+(aiUsd||0), known=cost.length>0||aiUsd!=null;
     return {month:m,entered:c.s,ai:aiUsd,aiMissing:!aiBill&&aiUsed&&aiUsd==null,cost:known?Math.round(total*100)/100:null,revenue:rev.length?r.s:null,fxMissing:c.miss||r.miss,
       active,perUser:known&&active?Math.round(100*total/active)/100:null,byCat:Object.fromEntries(L_CATS.cost.map(k=>[k,Math.round(cost.filter(x=>x.category===k).reduce((a,x)=>a+(toUsd(x.amount,x.ccy)||0),0)*100)/100]))}});
-  const withCost=rows.filter(r=>r.cost!=null&&r.month<cur).slice(-6);
+  // 30.12: with two full months only, the current one joins them once three quarters of it have passed, and the screen says it is partial
+  const full=rows.filter(r=>r.cost!=null&&r.month<cur).slice(-6), part=rows.find(r=>r.month===cur&&r.cost!=null), late=+today.slice(8)>=.75*new Date(Date.UTC(+cur.slice(0,4),+cur.slice(5),0)).getUTCDate();
+  const withCost=full.length<3&&part&&late?[...full,part]:full;
   let forecast=null; if(withCost.length>=3){const n=withCost.length, xs=withCost.map((_,i)=>i), ys=withCost.map(r=>r.cost), mx=xs.reduce((a,b)=>a+b)/n, my=ys.reduce((a,b)=>a+b)/n;
-    const b=xs.reduce((a,x,i)=>a+(x-mx)*(ys[i]-my),0)/Math.max(1e-9,xs.reduce((a,x)=>a+(x-mx)**2,0)), a=my-b*mx; forecast={next:Math.max(0,Math.round((a+b*n)*100)/100),slope:Math.round(b*100)/100,from:n}}
+    const b=xs.reduce((a,x,i)=>a+(x-mx)*(ys[i]-my),0)/Math.max(1e-9,xs.reduce((a,x)=>a+(x-mx)**2,0)), a=my-b*mx; forecast={next:Math.max(0,Math.round((a+b*n)*100)/100),slope:Math.round(b*100)/100,from:n,partial:withCost!==full}}
   const featCost=(()=>{const P=aiPrices(store), by={}; const from=M[M.length-3]+'-01';
     for(const k of ['ai_in','ai_out'])for(const r of store.db.prepare('select key, sum(n) n from counters where kind=? and day>=? group by key').all(k,from)){const [f,m]=r.key.split('|'), p=P[m]; const o=by[f]||(by[f]={feature:f,cost:0,missing:false}); if(!p){o.missing=true;continue} o.cost+=r.n*(k==='ai_in'?p.in:p.out)/1e6}
     return Object.values(by).map(o=>({...o,cost:o.missing?null:Math.round(o.cost*100)/100}))})();
-  return {months:rows,ledger:L.slice(0,200),forecast,featCost,hasRevenue:L.some(r=>r.kind==='revenue'),fx,cur,
+  return {months:rows,ledger:L.slice(0,200),forecast,forecastOf:withCost.map(r=>r.month),featCost,hasRevenue:L.some(r=>r.kind==='revenue'),fx,cur,
     priceDefaults:Object.values(aiPrices(store)).some(p=>p.def)?AI_PRICE_DEFAULTS.src:null,
     notes:['עלות ה-AI מחושבת מהטוקנים ומהמחירים: מה שהוזן במסך "מנועי AI", ובלי הזנה לפי '+AI_PRICE_DEFAULTS.src+'; אלא אם הוזן לחודש חשבון AI ידני (אז רק הוא נספר).','עלות שרתים וספקים: רק מה שהוזן ידנית. אין חיבור לחיוב של Railway או של הספקים.','עלות לפיצ׳ר: רק ל-AI (שאר העלויות לא מתחלקות לפי פיצ׳ר).','רווחיות לפי סוג חשבון: לא זמינה. אין מנויים ואין הכנסות לפי סוג חשבון.']}
 }

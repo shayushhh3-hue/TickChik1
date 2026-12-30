@@ -9,7 +9,7 @@ import {bump} from './counter.js';
 import {sendMailR, esc as mesc} from '../mail.js';
 import {healthCheck} from '../health.js';
 import {createHash} from 'node:crypto';
-import {newsOps,aiOps,aiQuality,systemOps,incidents,incidentUpdate,security,checkIncidents,opsSchema} from './ops.js';
+import {newsOps,aiOps,aiQuality,systemOps,incidents,incidentUpdate,security,checkIncidents,opsSchema,FEAT_HE} from './ops.js';
 import {consistView} from '../consist.js';
 import {spineView} from '../spine.js';
 import {backupStatus} from '../backup.js';
@@ -168,7 +168,7 @@ export function adminRoutes(app,{store,pageFile,adminFile,setRole,mayTouch=(a)=>
       out.myAlerts=items(P).sort((a,b)=>String(b.up||b.at)<String(a.up||a.at)?-1:1).slice(0,40).map(a=>({k:a.k,lv:a.lv,title:String(a.title||'').slice(0,200),sym:((a.holds||[]).find(h=>h.link==='direct')||(a.holds||[])[0]||{}).sym||null,at:a.up||a.at||null,kind:a.kind||null}))}
     let n=0, crit=0, people=0; for(const p of store.pathsUnder('data/users'))if(/\/pulse$/.test(p)){const L=items(store.getDoc(p).data); if(L.length)people++; n+=L.length; crit+=L.filter(a=>a.lv==='crit').length}
     out.partnerAlerts={n,crit,people}; res.json(out)});
-  app.get('/api/admin/aiops',need('view'),(req,res)=>{const R=rangeOf(req.query); res.json({range:R,...aiOps(store,R),quality:aiQuality(store)})});
+  app.get('/api/admin/aiops',need('view'),(req,res)=>{const R=rangeOf(req.query); res.json({range:R,...aiOps(store,R),quality:aiQuality(store),featHe:FEAT_HE})});
   app.get('/api/admin/system',need('view'),(req,res)=>{const R=rangeOf(req.query); res.json({...systemOps(store,{from:R.from,to:R.to,dataDir,dbFile}),range:R})});
   app.get('/api/admin/incidents',need('view'),(req,res)=>{const L=incidents(store,{days:+req.query.days||30}), U=Object.fromEntries(store.users().map(u=>[u.id,u.email]));
     res.json({items:L.map(i=>({...i,ownerEmail:i.owner?U[i.owner]||null:null})),managers:store.users().map(u=>store.userById(u.id)).filter(u=>can(u,'view')).map(u=>({id:u.id,email:u.email,name:u.name||''})),
@@ -213,7 +213,7 @@ export function adminRoutes(app,{store,pageFile,adminFile,setRole,mayTouch=(a)=>
   app.post('/api/admin/content/:id/status',need('edit'),(req,res)=>{try{res.json({ok:true,item:contentStatus(store,req.user,req.params.id,(req.body||{}).status,req.ip)})}catch(e){fail(res,e,e.message==='not_found'?404:400)}});
   // ---- the money ----
   const fxNow=()=>{const q=store.getDoc('quotes/latest').data; return q&&+q.usdIls>0?+q.usdIls:null};
-  app.get('/api/admin/biz',need('view'),(req,res)=>res.json({...business(store,{months:Math.min(24,Math.max(3,+req.query.months||12)),fx:fxNow()}),cats:CAT_HE}));
+  app.get('/api/admin/biz',need('view'),(req,res)=>res.json({...business(store,{months:Math.min(24,Math.max(3,+req.query.months||12)),fx:fxNow()}),cats:CAT_HE,featHe:FEAT_HE}));
   app.post('/api/admin/ledger',need('edit'),(req,res)=>{try{res.json({ok:true,item:ledgerAdd(store,req.user,req.body||{},req.ip)})}catch(e){fail(res,e)}});
   app.delete('/api/admin/ledger/:id',need('edit'),(req,res)=>{try{ledgerDelete(store,req.user,req.params.id,req.ip); res.json({ok:true})}catch(e){fail(res,e,404)}});
 

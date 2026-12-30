@@ -348,14 +348,16 @@ export function labView(store,user,{env=process.env,now=new Date()}={}){ready(st
 // each report with its one-page memo; "אושרו": the reports that were approved, under the very same name, with who approved
 // each and when. Nothing here is shown to a user of the site ----
 const tabsOf=store=>({wait:store.db.prepare("select count(*) n from agent_asks where status='pending'").get().n,approved:store.db.prepare("select count(*) n from lab_inq where status='closed' and outcome='approved'").get().n
-  +store.db.prepare("select count(*) n from agent_asks where status in ('done','failed') and kind not in ('lab.report','lab.build')").get().n});
+  +store.db.prepare("select count(distinct case when kind='run' then agent||'|'||status else id end) n from agent_asks where status in ('done','failed') and kind not in ('lab.report','lab.build')").get().n});
+// 30.12: every approved run of an agent is a request of its own, so "אושרו" filled with the same line. One row per agent and outcome: the newest, with the count and every run's approver and hour
+const mergeRuns=L=>{const M=new Map(); return L.filter(q=>{if(q.kind!=='run'||q.status==='rejected')return true; const k=q.agent+'|'+q.status, r={approver:q.approver,at:q.decided_at,result:q.result}, m=M.get(k); if(m){m.runs.push(r); return false} q.runs=[r]; M.set(k,q); return true})};
 export function approvalsView(store,user){ready(store); settle(store); const db=store.db, P=v=>{try{return v?JSON.parse(v):null}catch(e){return null}};
   const rep=I=>({inq:I.id,name:reportName(I),q:I.q,test:!!I.test,opener:I.by,opened:I.at,memo:P(I.memo),cost:spent(store,I.id)});
   const wait=db.prepare("select * from agent_asks where status='pending' order by id").all().map(({payload,...q})=>{const p=P(payload)||{}, I=q.agent==='lab'&&REPORT.includes(q.kind)?inq(store,p.inq):null, a=agentOf(q.agent);
     return {...q,agentName:a?a.name:q.agent,body:askBody({payload}),rule:ruleOf(q.kind),report:I?rep(I):null,what:I?reportName(I):q.what,inq:q.agent==='lab'?p.inq||null:null}});
   // 27.12: what was decided and is not a report: an approval keeps the name it waited with, who approved and when; a rejection keeps its reason
   const names=Object.fromEntries(store.users().map(u=>[u.email,u.name||u.email]));
-  const decided=db.prepare("select id,at,agent,kind,what,why,status,by,decided_at,result from agent_asks where status in ('done','failed','rejected') and not (kind in ('lab.report','lab.build') and status!='rejected') order by decided_at desc, id desc limit 150").all().map(q=>({...q,agentName:(agentOf(q.agent)||{}).name||q.agent,approver:names[q.by]||q.by||'לא נרשם',rule:ruleOf(q.kind)}));
+  const decided=mergeRuns(db.prepare("select id,at,agent,kind,what,why,status,by,decided_at,result from agent_asks where status in ('done','failed','rejected') and not (kind in ('lab.report','lab.build') and status!='rejected') order by decided_at desc, id desc limit 1000").all().map(q=>({...q,agentName:(agentOf(q.agent)||{}).name||q.agent,approver:names[q.by]||q.by||'לא נרשם',rule:ruleOf(q.kind)})));
   const approved=db.prepare("select * from lab_inq where status='closed' and outcome='approved' order by closed_at desc, id desc limit 200").all().map(I=>{const d=P(I.decision)||{}, a=d.by?null:lastReportAsk(store,I.id);
     return {...rep(I),at:d.at||I.closed_at,approver:d.name||d.by||(a&&a.by)||'לא נרשם',email:d.by||(a&&a.by)||null}});
   return {can:manager(user),wait:[...wait.filter(q=>q.report),...wait.filter(q=>!q.report)],approved,done:decided.filter(q=>q.status!=='rejected'),rejected:decided.filter(q=>q.status==='rejected'),

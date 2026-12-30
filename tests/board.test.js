@@ -4,9 +4,11 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Store} from '../server/store.js';
 import {adminSchema, auditList} from '../server/admin/core.js';
-import {STAGES, boardView, boardSave, boardStage, boardClose, boardDelete, boardLimit, boardOnDeploy, lastCut, summaryView, weeklyBadge, weeklySeen} from '../server/admin/board.js';
+import {STAGES, boardView, boardSave, boardStage, boardClose, boardDelete, boardLimit, boardOnDeploy, boardPast, lastCut, summaryView, weeklyBadge, weeklySeen} from '../server/admin/board.js';
 import {AGENTS, EXEC, RULES, agentAsk, agentDecide} from '../server/agents.js';
 import {approvalsView} from '../server/lab.js';
+import {PAST} from '../server/admin/past.js';
+import {business, bizSchema, ledgerAdd} from '../server/admin/biz.js';
 import {SCHEDULE} from '../server/jobs.js';
 import {ilParts} from '../shared/market.js';
 
@@ -97,4 +99,26 @@ test('the line that cannot be undone waits whoever asks; the summaries carry the
   assert.deepEqual(W.parts.map(p=>p.h.split(',')[0]),['מה נעשה','מה תקוע ובאיזה שלב','פקודות לפי שלב','החלטות שנסגרו','משתמשים ועלות למשתמש','מה מחכה לאישור (הכרטיסים בלשונית מנצח)']);
   assert.match(W.text,/- פקודה תקועה \(לקלוד\): בשלב "אושרה" מאז \d+\.\d+\. נקבעה ליום 20\.12/); assert.match(W.text,/- אושרה: 1 \(פקודה תקועה\)/); assert.match(W.text,/- משתמשים חדשים: 2\n- עלות למשתמש פעיל: חסר/);
   assert.match(summaryView(s,o,{kind:'week'}).text,/חסר: המדדים לא נקראו/);
+});
+
+// 30.12 (the command "מרכז ניהול, היסטוריית בוצעה וכפילויות")
+test('what was done outside the board enters its history once, on its own day, and adds nothing to the day\'s load',()=>{
+  const {s,o}=mk(), now=new Date('2026-12-30T18:00:00Z'), env={RAILWAY_GIT_COMMIT_SHA:'feedbee1234'}; assert.equal(boardPast(s,{env,now}),PAST.length); assert.equal(boardPast(s,{env,now}),0,'a restart adds nothing');
+  assert.equal(new Set(PAST.map(p=>p.k)).size,PAST.length); const V=boardView(s,{now}), by=t=>V.items.find(i=>i.title===t); assert.equal(V.items.length,PAST.length); assert.deepEqual(V.load,{}); assert.deepEqual(V.over,[]);
+  const a=by('מרכז ניהול חדש לתיק צ׳יק'); assert.equal(a.stage,4); assert.equal(a.day,'2026-12-28'); assert.equal(a.log[0].ok,'שי'); assert.match(a.log[0].note,/769c633/);
+  const n=by('מרכז ניהול, היסטוריית בוצעה וכפילויות'); assert.equal(n.day,'2026-12-30'); assert.match(n.log[0].note,/feedbee/); assert.equal(by('הקהילה: הפקודה המתוקנת').log[0].ok,undefined,'no approval on record is not made up');
+  boardSave(s,o,{title:'פקודה רגילה',dest:'claude',day:'2026-12-30'}); assert.equal(boardView(s).load['2026-12-30'],1);
+});
+
+test('"אושרו": the runs of one agent are one row with a count; a failed one, another agent and any other request stay apart',()=>{
+  const {s,o}=mk(); approvalsView(s,o); const add=(agent,kind,what,status,at)=>s.db.prepare("insert into agent_asks(at,agent,kind,what,status,by,decided_at,result) values(?,?,?,?,?,'o@x.co',?,'')").run(at,agent,kind,what,status,at);
+  add('qa','run','להריץ QA','done','2026-12-24T01:00:00Z'); add('qa','run','להריץ QA','done','2026-12-26T01:00:00Z'); add('qa','run','להריץ QA','done','2026-12-25T01:00:00Z'); add('qa','run','להריץ QA','failed','2026-12-25T02:00:00Z');
+  add('news','run','להריץ חדשות','done','2026-12-25T03:00:00Z'); add('admin','mail.owner','מייל','done','2026-12-25T04:00:00Z'); add('admin','mail.owner','מייל','done','2026-12-25T05:00:00Z');
+  const A=approvalsView(s,o), q=A.done.find(x=>x.agent==='qa'&&x.status==='done'); assert.equal(A.done.length,5); assert.equal(A.tabs.approved,5,'the tab counts rows'); assert.equal(q.decided_at,'2026-12-26T01:00:00Z'); assert.deepEqual(q.runs.map(r=>r.at.slice(8,10)),['26','25','24']); assert.ok(q.runs[0].approver);
+});
+
+test('the forecast: two full months wait for a third; late in the month the current one joins and is said to be partial',()=>{
+  const {s,o}=mk(); bizSchema(s); for(const [month,amount] of [['2026-10',10],['2026-11',20],['2026-12',30]])ledgerAdd(s,o,{kind:'cost',month,category:'servers',amount},'');
+  const F=iso=>business(s,{now:new Date(iso)}); assert.equal(F('2026-12-10T10:00:00Z').forecast,null); assert.deepEqual(F('2026-12-10T10:00:00Z').forecastOf,['2026-10','2026-11']);
+  assert.deepEqual(F('2026-12-30T10:00:00Z').forecast,{next:40,slope:10,from:3,partial:true}); assert.deepEqual(F('2027-01-05T10:00:00Z').forecast,{next:40,slope:10,from:3,partial:false});
 });
