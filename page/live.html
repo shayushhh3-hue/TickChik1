@@ -13461,10 +13461,10 @@ function ckWeekDraw(){const box=$('anaOut'); if(!box||CKW_U.length)return; const
   const h=`<article class="msg bot ck-wk" id="ckWk" aria-labelledby="hCkWk"><div class="msg-by"><span class="av chiko" aria-hidden="true"></span><b>צ׳יקו</b></div><div class="ana-card"><h3 class="hl" id="hCkWk">הסיכום השבועי, עד ${esc(dmy(W.end))}</h3>${W.ok?`<button type="button" class="btn pri" id="ckwB" aria-controls="ckwL">להשמיע את הסיכום</button><p class="note" id="ckwN" role="status"></p><ol id="ckwL" hidden>${W.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ol>`:`<p>${esc(W.lines[0])}</p>`}</div></article>`;
   const hi=box.querySelector('.hello'); if(hi)hi.insertAdjacentHTML('afterend',h); else box.insertAdjacentHTML('afterbegin',h)}
 document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#ckwB'))return; if(CKW_U.length){ckwStop();return}
-  const L=[...document.querySelectorAll('#ckwL li')], v=ckwVoice(), no=t=>{ckwStop(); $('ckwN').textContent=t}; $('ckwL').hidden=false; $('ckwN').textContent='';
+  const L=[...document.querySelectorAll('#ckwL li')], v=ckwVoice(), no=t=>{ckwStop(); $('ckwN').textContent=t}; $('ckwL').hidden=false; $('ckwN').textContent=''; let heard=false; // some browsers report an end with no start: nothing was heard
   if(!v){no(I18N.on?'ההשמעה היא בעברית בלבד. הסיכום כתוב כאן.':'אין במכשיר הזה קול בעברית. הסיכום כתוב כאן.');return}
-  const U=CKW_U=L.map((li,i)=>{const u=new SpeechSynthesisUtterance(li.textContent); u.voice=v; u.lang=v.lang; u.onstart=()=>{if(CKW_U===U)L.forEach((x,j)=>j===i?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current'))};
-    u.onend=()=>{if(CKW_U===U&&i===L.length-1)ckwStop()}; u.onerror=()=>{if(CKW_U===U)no('ההשמעה לא הצליחה. הסיכום כתוב כאן.')}; return u});
+  const U=CKW_U=L.map((li,i)=>{const u=new SpeechSynthesisUtterance(li.textContent); u.voice=v; u.lang=v.lang; u.onstart=()=>{heard=true; if(CKW_U===U)L.forEach((x,j)=>j===i?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current'))};
+    u.onend=()=>{if(CKW_U===U&&i===L.length-1){if(heard)ckwStop(); else no('ההשמעה לא הצליחה. הסיכום כתוב כאן.')}}; u.onerror=()=>{if(CKW_U===U)no('ההשמעה לא הצליחה. הסיכום כתוב כאן.')}; return u});
   $('ckwB').textContent='לעצור'; speechSynthesis.cancel(); for(const u of U)speechSynthesis.speak(u)});
 addEventListener('pagehide',()=>{if(CKW_U.length)ckwStop()});
 function chicoInsDraw(){const box=$('anaOut'); if(!box)return; try{ckWeekDraw()}catch(e){jsErr(e)} const old=box.querySelector('[data-chicoins]'); const L=chicoInsights(), h=chicoInsH(L,chicoSt());
