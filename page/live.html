@@ -7633,6 +7633,8 @@ function niDraw(ctx,k,x,y,size,big){
 }catch(e){}})();
 // funds are shown by name, not by their security number, and kept apart from single stocks
 const NAMEOF={}, FUNDOF={}, NUMSYM=/^\d{5,9}$/;
+// 30.12 (command 5): a fund's name beside its number; a number whose name the page does not know stays a number
+const labN=sym=>{if(!NUMSYM.test(sym))return sym; let n=NAMEOF[sym]; if(!n||n===sym)try{const i=itemOf(sym); n=i&&(i.he||i.name)}catch(e){} return n&&n!==sym?`${n} (${sym})`:sym};
 const lab=sym=>{const n=NAMEOF[sym]; return NUMSYM.test(sym)&&n&&n!==sym?(n.length>18?n.slice(0,17)+'…':n):sym};
 // 20.12 (round 2, U-05): a fund only when it is known to be one: every Israeli number was, so Leumi at 41% passed the rule for one security. 5xxxxxx: a mutual fund's number
 const isFundLike=(sym,name)=>/^5\d{6}$/.test(sym)||/^(TA\d+|SPY|VOO|IVV|VTI|VT|QQQ|CSPX|VUSA|VWRA|SXR8|IWDA|SWRD|ACWI|ITOT|SCHB|VXUS|VEA|VWO|SPLG|SPYG|IWM)$/.test(sym)||/קרן|סל |ETF|MTF|מחקה|מדד|כספית|תכלית|קסם|UCITS|iShares|S&P ?500|NASDAQ|נאסד|MSCI|STOXX|ת["״׳']?א[- ]?\d{2,3}/i.test(name||'');
@@ -17714,7 +17716,7 @@ function plMktH(a){const k=a.mk||{}, m=(()=>{try{return mAllNow()}catch(e){retur
 // direction against what was measured; the actions; the sources and the timeline
 function plCard(a,o={}){
   const un=plUnread(a), sv=!!(plSt()[a.k]||{}).s, isNew=un&&(a.ver||1)===1, isUpd=un&&(a.ver||1)>1, M=plMeasured(a), lead=(a.arts||[])[0];
-  const holds=(a.holds||[]).map(h=>`<${SECKEY.test(h.sym)?'button type="button"':'span'} class="nw-e held"${SECKEY.test(h.sym)?` data-gosec="${esc(h.sym)}"`:''}>${logoHtml(h.sym,'xs')}<b>${esc(h.sym)}</b>${h.w!=null?` <span class="n">${pct(h.w,1)}</span>`:''}<span class="how">${h.link==='direct'?'ישיר':'עקיף · '+(NX_HOW[h.how]||'')}</span></${SECKEY.test(h.sym)?'button':'span'}>`).join('');
+  const holds=(a.holds||[]).map(h=>`<${SECKEY.test(h.sym)?'button type="button"':'span'} class="nw-e held"${SECKEY.test(h.sym)?` data-gosec="${esc(h.sym)}"`:''}>${logoHtml(h.sym,'xs')}<b>${esc(labN(h.sym))}</b>${h.w!=null?` <span class="n">${pct(h.w,1)}</span>`:''}<span class="how">${h.link==='direct'?'ישיר':'עקיף · '+(NX_HOW[h.how]||'')}</span></${SECKEY.test(h.sym)?'button':'span'}>`).join('');
   const nsR=a.kind==='mkt'?null:nsRec(a.type), dirTxt=a.kind==='mkt'?'':a.dir0&&nsShut()!=null?`<p class="pl-p"><b>כיוון לא ברור.</b> ${nsWhy()}${nsSizeT(a)?` <b>טווח תזוזה וסיכון:</b> ${nsSizeT(a)}.`:''}</p>`:nsDir(a.type,a.dir)==='unclear'&&nsR&&nsR.weak?`<p class="pl-p"><b>כיוון לא ברור.</b> בידיעות מסוג זה המודל צדק רק ב-${nsR.v}% מ-${nsR.n} קריאות (לוח הציונים בראש החדשות).${nsSizeT(a)?` <b>טווח תזוזה וסיכון:</b> ${nsSizeT(a)}.`:''}</p>`:a.dir&&a.dir!=='unclear'?`<p class="pl-p"><b>כיוון אפשרי:</b> ${esc(NX_DIR[a.dir]||'')} <span class="nm">(השערה מהקריאה, לא השפעה שנמדדה${nsR?`; בסוג הזה המודל צדק ב-${nsR.v}% מ-${nsR.n} קריאות`:''})</span></p>`:`<p class="pl-p"><b>כיוון לא ברור.</b> מהמידע שיש עוד אי אפשר לומר.${nsSizeT(a)?` <b>טווח תזוזה וסיכון:</b> ${nsSizeT(a)}.`:''}</p>`;
   const msH=M.length?`<p class="pl-p"><b>נמדד מאז הפרסום:</b> ${M.map(z=>`${esc(z.h.sym)} <span class="n ${z.m.pct>=0?'up':'down'}">${spct(z.m.pct,1)}</span>${z.h.w!=null?` <span class="nm">(≈${spct(z.m.pct*z.h.w/100,2)} מהתיק)</span>`:''}`).join(' · ')} <span class="nm">נתון מהמחירים השמורים; הוא לא מוכיח שהאירוע הוא הסיבה.</span></p>`:a.kind!=='mkt'?`<p class="pl-p nm">השפעה בפועל על המחיר עוד לא נמדדה.</p>`:'';
   const meas=`<div class="pl-ms"><span class="pl-m" title="עד כמה האירוע משמעותי בפני עצמו"><i>חשיבות האירוע</i><b>${PL_IMP[a.imp]||'—'}</b></span><span class="pl-m" title="${esc(a.relWhy||'')}"><i>רלוונטיות לתיק</i><b>${PL_REL[a.rel]||'—'}</b></span><span class="pl-m c-${a.conf}" title="${esc(a.confWhy||'')}"><i>ביטחון בהסבר</i><b>${PL_CONF[a.conf]||'—'}</b></span></div>`;
@@ -17726,7 +17728,7 @@ function plCard(a,o={}){
     ${a.kind!=='mkt'?`<details class="pl-fol"><summary class="btn sm">לעקוב אחרי הנושא</summary><div class="nw-fol">${[...new Set([...(a.fac||[]).map(f=>f.k),...(a.themes||[])])].slice(0,3).map(t=>['themes',t]).concat((a.sectors||[]).slice(0,2).map(g=>['secs',g])).concat((a.holds||[]).filter(h=>SECKEY.test(h.sym)).slice(0,2).map(h=>['syms',h.sym]))
       .map(([k,v])=>{const on=nwPrefs()[k].includes(v); return `<button type="button" class="chip sm" data-nwfol="${k}:${esc(v)}" aria-pressed="${on}">${on?'✓ ':'+ '}${esc(NW_FK[k].he(v))}</button>`}).join('')||'<span class="nm">אין נושא לעקוב אחריו</span>'}</div></details>`:''}</div>`;
   return `<article class="pl lv-${a.lv}${un?' un':''}" data-plk="${esc(a.k)}" aria-label="${esc(PL_LVS[a.lv])}: ${esc(a.title)}">
-    <div class="pl-top"><span class="pl-lv lv-${a.lv}">${a.mk&&a.mk.t==='ipo'?'עדכון שוק':PL_LVS[a.lv]}</span>${isNew?'<span class="pl-nw">חדשה</span>':isUpd?'<span class="pl-nw up">עדכון</span>':''}${a.followed?'<span class="pl-nw f">במעקב, לא בתיק</span>':''}<span class="pl-when">${agoH(a.up||a.at)}${a.kind!=='mkt'?' · '+esc(NX_KIND[a.kind]||'ידיעה'):''}</span></div>
+    <div class="pl-top"><span class="pl-lv lv-${a.lv}">${a.mk&&a.mk.t==='ipo'?'עדכון שוק':PL_LVS[a.lv]}</span>${isNew?'<span class="pl-nw">חדשה</span>':isUpd?'<span class="pl-nw up">עדכון</span>':''}${a.followed?'<span class="pl-nw f">במעקב, לא בתיק</span>':''}<span class="pl-when">${plAtH(a)}${a.kind!=='mkt'?' · '+esc(NX_KIND[a.kind]||'ידיעה'):''}</span></div>
     <h3>${esc(a.title)}</h3>${a.what?`<p class="pl-what">${esc(a.what)}</p>`:''}
     <div class="pl-why"><b>${a.mk&&a.mk.t==='ipo'?'מה זה:':'למה זה נוגע לתיק שלך:'}</b> <span>${esc(a.relWhy||'')}${a.kind!=='mkt'&&(a.secs||[]).length&&(a.holds||[]).length?`; וגם ${a.secs.map(s=>`${pct(s.w,0)} מהתיק ב${esc(NX_SEC_HE[s.g]||s.g)}`).join(', ')}`:''}.</span>${holds?`<div class="nw-ents">${holds}</div>`:''}</div>
     ${a.th?`<div class="pl-th"><b>התזה שלך על ${esc(a.th.sym)}${a.th.at?' (מ-'+dmy(a.th.at)+')':''}:</b> ${esc(imCut(a.th.why||'',220))}${a.th.minus?`<br><b>מה שכתבת שיחליש אותה:</b> ${esc(imCut(a.th.minus,200))}`:''}${a.th.plus?`<br><b>מה שכתבת שיחזק:</b> ${esc(imCut(a.th.plus,200))}`:''}<br><span class="nm">האירוע ${esc(a.th.bearing||'')} את התזה לפי הקריאה; ההכרעה שלך. <button type="button" class="lnk" data-chiko="th:${esc(a.th.sym)}">לבחון עם צ׳יקו ‹</button> <button type="button" class="lnk" data-gosec="${esc(a.th.sym)}">לתזה בדף הנייר ‹</button></span></div>`:''}
@@ -17785,7 +17787,7 @@ function alWho(a){const H=a.holds||[], d=H.filter(h=>h.link==='direct'), L=d.len
   return ''}
 function alRow(a){const un=plUnread(a), h=(a.holds||[]).find(z=>z.link==='direct')||(a.holds||[])[0], sym=h&&h.sym, who=alWho(a);
   const mark=sym?`<span class="al-lg">${logoHtml(sym,'s')}</span>`:`<span class="al-lg al-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${a.mk&&a.mk.t==='ipo'?'M12 8v8M8 12h8M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0z':a.kind==='cal'?'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4':'M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4'}"/></svg></span>`;
-  return `<button type="button" class="al-row lv-${a.lv}${un?' un':''}" data-alopen="${esc(a.k)}" aria-label="${esc(PL_LVS[a.lv])}${un?', לא נקראה':''}: ${esc(a.title)}${who?'. '+who.replace(/<[^>]+>/g,''):''}">${mark}<span class="al-tx"><b class="al-t">${esc(a.title)}</b><span class="al-m"><span class="al-lv">${a.mk&&a.mk.t==='ipo'?'עדכון שוק':PL_LV[a.lv]}</span>${who?` · ${who}`:''}</span></span><span class="al-tm">${agoH(a.up||a.at)}</span>${un?'<i class="al-dot" aria-hidden="true"></i>':''}</button>`}
+  return `<button type="button" class="al-row lv-${a.lv}${un?' un':''}" data-alopen="${esc(a.k)}" aria-label="${esc(PL_LVS[a.lv])}${un?', לא נקראה':''}: ${esc(a.title)}${who?'. '+who.replace(/<[^>]+>/g,''):''}">${mark}<span class="al-tx"><b class="al-t">${esc(a.title)}</b><span class="al-m"><span class="al-lv">${a.mk&&a.mk.t==='ipo'?'עדכון שוק':PL_LV[a.lv]}</span>${who?` · ${who}`:''}</span></span><span class="al-tm">${plAtH(a)}</span>${un?'<i class="al-dot" aria-hidden="true"></i>':''}</button>`}
 // the count on the bottom bar's תפריט: the unread alerts that need attention, the same as the inbox's first group and as the
 // count on חדשות in the menu (nxNavDot). 29.12: not on התראות or on the home's bell any more, the inbox is in חדשות
 function alBadge(){const L=plDedup(plItems()).filter(a=>plUnread(a)&&(a.lv==='crit'||a.lv==='imp')), n=L.length, crit=L.some(a=>a.lv==='crit');
@@ -18035,6 +18037,10 @@ const SYSH_RUN={prices:'prices',fx:'prices',research:'research',finnhub:'researc
 const SYSH_ST={ok:'תקין',warn:'ממתין',bad:'לא עובד',off:'כבוי'};
 let SYSH=null;
 function agoH(iso){return iso?ago(iso):'אף פעם'}
+// 30.12 (command 5): the exact time of a news item; a source that gave a day only (no hour, or midnight UTC) shows the day only
+function atH(iso){const t=String(iso||''); return !t?'':dmy(t)+(t.length>10&&!/T00:00(:00(\.0+)?)?Z$/.test(t)?' '+hm(t):'')}
+// an alert's time is when its article was published at the source it names, not when the site made the alert; a fact of the market has the alert's own
+function plAtH(a){const p=(a.arts||[])[0]; return atH(p&&p.at||a.up||a.at)}
 async function sysFill(force){
   const sec=$('sysSec'); if(!sec)return; const own=MGR()&&window.__tc&&!LOCAL; sec.hidden=!own; if(!own)return;
   if(force||!SYSH||Date.now()-SYSH.t>60e3){SYSH={t:Date.now(),d:null}; try{const r=await fetch('/api/health',{credentials:'same-origin'}); if(r.ok)SYSH.d=await r.json()}catch(e){}}
@@ -19747,9 +19753,8 @@ function nsMin(D){const M=D&&D.min; if(!M)return ''; const N=v=>Number(v||0).toL
   for(const [k,l] of [['m30','חצי שעה אחרי הידיעה: המניה הלכה לצד שנאמר'],['m120','שעתיים אחרי הידיעה'],['eod','עד סוף יום המסחר']])if(M[k]&&M[k].n>=MIN)R.push(row(l,M[k]));
   if(M.cont&&M.cont.n>=MIN)R.push(row('אחרי חצי השעה הראשונה המניה המשיכה לאותו צד עד הסגירה',M.cont));
   if(!R.length)T.push(`עוד אין מספר: נמדדו ${N((M.eod&&M.eod.n)||0)} ידיעות, והמספר יוצג מ-${MIN}.`);
-  const C=D.chk, S=D.said, W=D.wide;
+  const C=D.chk, W=D.wide;
   if(C&&C.n)T.push(C.n>=MIN?`קריאה שנייה לאירועים חשובים: ב-${Math.round(C.same/C.n*100)} מכל 100 יצא אותו צד כמו בקריאה הראשונה (${N(C.n)} קריאות).`:`קריאה שנייה לאירועים חשובים: נבדקו ${N(C.n)}, והמספר יוצג מ-${MIN}.`);
-  if(S&&S.of>=MIN)T.push(`הקריאה נוקבת בצד ב-${Math.round(S.n/S.of*100)} מכל 100 ידיעות על מניה.`);
   if(W&&W.syms>10)T.push(`המדגם צר: ${N(W.syms)} מניות, בעיקר כאלה שמחזיקים או עוקבים אחריהן באתר, ו-${W.top10} מכל 100 קריאות הן על עשר מהן.`);
   return `<h3 class="ns-h">מדידה מהדקה של הידיעה</h3><p class="ns-so">כאן המניה נמדדת מהמחיר האחרון לפני הפרסום ולא מסגירה לסגירה, מול המדד. זה אומר אם הקריאה הבינה את הידיעה, לא אם אפשר היה לפעול לפיה: חלק מהתזוזה קורה לפני שמספיקים לקרוא.</p>`+(R.length?`<ul class="ns-by ns-kn">${R.join('')}</ul>`:'')+`<p class="ns-so">${T.join(' ')}</p>`}
 // 23.12 (the three systems' plan, phase 3): the primary measure, from the forward log (server/fwd.js): calls written before
@@ -19763,7 +19768,7 @@ function nsFwd(D){const F=D&&D.fwd; if(!F||!F.from)return ''; const N=v=>Number(
     if(n<min)return `<p class="ns-so"><b>${name}: עוד אין מספר.</b> נרשמו ${N((F.events||0)+(F.wait||0))} אירועים, ב-${N(n+(F.waitShown||0))} מהם המודל היה אומר כיוון, ו-${N(n)} כבר נבדקו. המספר יוצג מ-${min} קריאות שנבדקו.</p>`;
     const cal=(F.cal||[]).map(c=>`אמר ${c.said}, צדק ב-${c.was}`).join(' · '), top=F.top&&F.top.n>=min?` · בביטחון ${F.top.c} ומעלה: ${F.top.hit} מכל 100 (${N(F.top.n)} מתוך ${N(F.events)} אירועים)`:'';
     return `<ul class="ns-by ns-kn"><li><span>${name}: צדק בכיוון שאמר</span><span><b class="n">${F.hit}</b> מכל 100</span><span class="ns-tn">${N(n)} קריאות</span><small>טווח ${F.lo} עד ${F.hi} · כיוון נאמר ב-${F.cover} מכל 100 אירועים${F.bar!=null?` · ניחוש לצד אחד: ${F.bar} מכל 100`:''}${top}${goal?' · '+(n<F.need?`היעד ייבדק ב-${N(F.need)} קריאות`:F.ok?'היעד הושג':'היעד לא הושג'):''}</small></li></ul>`+(cal?`<p class="ns-so">כיול, מכל 100: ${cal}.</p>`:'')};
-  return `<h3 class="ns-h">המדד הראשי: כיוון שנרשם מראש</h3><p class="ns-so">מאז ${esc(dmy(F.from))} כל כיוון שהמודל המאומן אומר על מניה בארה״ב אחרי ידיעה נרשם לפני פתיחת המסחר, ואי אפשר לשנות אותו. אחר כך הוא נבדק מול השוק. באתר עצמו הכיוון עדיין לא מוצג.</p>`+part(F,'5 ימי מסחר (המדד הראשי)',true)+(F.d1?part(F.d1,mean?'יום מסחר אחד (המדד בינתיים)':'יום מסחר אחד',mean):'')}
+  return `<h3 class="ns-h">המדד הראשי: כיוון שנרשם מראש</h3><p class="ns-so">מאז ${esc(dmy(F.from))} כל כיוון שהמודל המאומן אומר על מניה בארה״ב אחרי ידיעה נרשם לפני פתיחת המסחר, ואי אפשר לשנות אותו. אחר כך הוא נבדק מול השוק. הכיוון שכתוב ליד הידיעות באתר הוא של הקריאה, לא של המודל הזה.</p>`+part(F,'5 ימי מסחר (המדד הראשי)',true)+(F.d1?part(F.d1,mean?'יום מסחר אחד (המדד בינתיים)':'יום מסחר אחד',mean):'')}
 // 22.12 (the partner's command "אימון מודל החדשות לניבוי כיוון"): the trained direction model (server/evmodel.js dirTrain),
 // as its test on the later period it never saw says: how right where it is sure enough to name a side, the 95% range,
 // in how many of 100 events it named one, and on how many. Where it is not sure: "כיוון לא ברור"
@@ -19806,11 +19811,14 @@ function nsCo(){const D=CMB; if(!D||!D.days||!(D.pairs||[]).length)return ''; co
     <h3 class="ns-h">זזות הפוך</h3>${op.length?`<ul class="ns-by ns-kn">${op.map(o=>row(o,1)).join('')}</ul>`:'<p class="ns-so">בשנה האחרונה אין בין המניות הגדולות צמד שזז הפוך.</p>'}
     <p class="ns-so">מדידה של העבר לפי מחירי הסגירה היומיים, לכל היותר שני צמדים למניה. קשר בין מניות משתנה עם הזמן. לא המלצה.</p></details>`}
 function nsAllO(){return `<details class="ns-all"${NS_OPEN?' open':''}><summary>הלוח המלא: איפה המודל צודק, איפה לא, ואיך זה נבדק</summary>`}
+// 30.12 (command 5): coverage, cases and the last measurement at the board's top, as the server measured them; what it did not send is said to be missing
+function nsTopH(D){const S=D.said, N=v=>Number(v||0).toLocaleString('en-US');
+  return `<p class="ns-s"><b>כיסוי:</b> ${S&&S.of?`הקריאה אמרה כיוון ב-${Math.round(S.n/S.of*100)} מכל 100 ידיעות על מניה (${N(S.of)} ידיעות)`:'אין נתון'} · <b>מדידה אחרונה:</b> ${D.last?`ידיעה מ-${dmy(D.last)}`:'אין נתון'}${D.at?`, הלוח חושב ב-${atH(D.at)}`:''}</p>`}
 function renderNs(){for(const e of document.querySelectorAll('.nsd'))e.hidden=nsShut()!=null; const sec=$('nsSec'), el=$('nsBody'); if(!sec||!el)return; const D=NSC; if(!D||(!D.h&&!D.pats)){sec.hidden=true; return} sec.hidden=false;
   const co=nsCo();
   if(!D.h){setH(el,co+nsKnow(D)+nsPats(D)); return}
   const h5=D.h[5]||{}, n5=h5.n||0, min=20, dd=s=>s?dmy(s):'', T=k=>NX_TYPE[k]||k, fair=s=>s?(s.nRel?s.hitRel:s.hit):null, N=v=>Number(v).toLocaleString('en-US');
-  if(n5<min){setH(el,`<div class="ns-hero"><p class="ns-say">עוד אין מספיק בדיקות כדי לדעת כמה המודל צודק.</p><p class="ns-s">נבדקו ${n5} ידיעות. התשובה תופיע כאן אחרי ${min}.</p></div>${co}${nsAllO()}${nsKnow(D)}${nsPats(D)}</details>`); return}
+  if(n5<min){setH(el,`<div class="ns-hero"><p class="ns-say">עוד אין מספיק בדיקות כדי לדעת כמה המודל צודק.</p><p class="ns-s">נבדקו ${n5} ידיעות. התשובה תופיע כאן אחרי ${min}.</p>${nsTopH(D)}</div>${co}${nsAllO()}${nsKnow(D)}${nsPats(D)}</details>`); return}
   // 16.12: the main figure is where the page SHOWS a direction, scored walking forward (newsScore spoke); all calls until 20 such
   const sp=null, v=fair(h5), say=nsSay(v);
   const vs=h5.nRel?'בהשוואה לשוק כולו באותם ימים':'';
@@ -19821,6 +19829,7 @@ function renderNs(){for(const e of document.querySelectorAll('.nsd'))e.hidden=ns
       <p class="ns-v"><b class="n">${v}</b> מכל 100 ${sp?'ידיעות שבהן אמר כיוון':'ידיעות'}</p>
       <div class="ns-bar" role="img" aria-label="${v} מכל 100. ניחוש היה מגיע ל-50."><i style="width:${Math.max(0,Math.min(100,v))}%"></i><span class="ns-mid" aria-hidden="true">ניחוש: 50</span></div>
       <p class="ns-s">כשהמודל אמר שידיעה טובה או רעה למניה, בדקנו מה קרה למניה 5 ימי מסחר אחרי${vs?', '+vs:''}. ${N(sp?sp.n:n5)} ידיעות מאז ${dd(D.since)}.${sp&&nsShut()==null?` כיוון הוצג ב-${sp.share} מכל 100 ידיעות; בשאר כתוב "כיוון לא ברור".`:''}</p>
+      ${nsTopH(D)}
     </div>
     ${co}
     ${nsAllO()}
@@ -19866,6 +19875,8 @@ const nsMuteAll=()=>nsMute(NXD&&NXD.by)+nsMute(PULSE&&PULSE.items)+nsMute(WIMP.m
 // 22.12 (Ori's correction command, the owner: "תתקן גם את הפקודה הזאת"): with no proven direction the words are "כיוון לא ברור", and beside
 // them what IS known: how far such events moved the company's share on their first day, either way (the pattern's own past cases)
 function nsSizeT(x){const s=x&&x.pat&&NSC&&NSC.pats&&NSC.pats[x.pat]; return s&&s.n>=NS_THIN&&s.z0?`באירועים כאלה ${s.wide?'המדד זז':'המניה של החברה שבחדשות זזה'} ביום הראשון פי ${s.z0} מיום רגיל, למעלה או למטה (${Number(s.n).toLocaleString('en-US')} מקרים בעבר)`:''}
+// 30.12 (command 5; the owner kept the direction on every reading): the measured figure beside it, everywhere the same one nsTagH says
+function nsPct(type,x){const r=nsRec(type); if(r&&r.weak)return r.v; const w=nsWeakOf(x); if(w)return w.v; if(r)return r.v; const h=NSC&&NSC.h&&NSC.h[5]; return h&&h.n>=NS_MIN?(h.nRel?h.hitRel:h.hit):null}
 function nsTagH(type,dir,x){const U='<span class="nx-tag">כיוון לא ברור</span>', z=nsSizeT(x), Z=z?`<span class="nx-rec">${z}</span>`:''; if(x&&x.dir0&&dir==='unclear')return U+Z; const r=(dir==='pos'||dir==='neg')?nsRec(type):null, T=esc(NX_TYPE[type]||type), w=(dir==='pos'||dir==='neg')&&!(r&&r.weak)?nsWeakOf(x):null;
   // 29.12 (the owner: "להציג כיוון על כל השערה"): the side is always named; beside it the record of its kind, or of all the readings when the kind has too few
   const D=`<span class="nx-tag d-${dir}">${NX_DIR[dir]}</span>`; if(dir!=='pos'&&dir!=='neg')return D; const h=NSC&&NSC.h&&NSC.h[5], all=h&&h.n>=NS_MIN?(h.nRel?h.hitRel:h.hit):null;
@@ -19954,9 +19965,9 @@ function nxTrackH(it,rel){const x=it.x;
   return trH}
 function nxImp(it,rel){const x=it.x;
   return (()=>{if(!x)return rel.text?esc(rel.text):''; const held=rel.hits.filter(h=>h.held), direct=held.filter(h=>h.how==='direct'), rest=held.filter(h=>h.how!=='direct');
-    const V={pos:'עשוי לתמוך ב',neg:'עשוי להכביד על',mixed:'השפעה מעורבת על',unclear:'השפעה לא ברורה על'}, who=h=>`${lab(h.sym)} (${pct(h.w,0)} מהתיק)`;
+    const V={pos:'עשוי לתמוך ב',neg:'עשוי להכביד על',mixed:'השפעה מעורבת על',unclear:'השפעה לא ברורה על'}, who=h=>`${labN(h.sym)} (${pct(h.w,0)} מהתיק)`;
     const P=[]; if(direct.length){const d=direct[0].dir||x.dir; P.push(`${V[d]||V.unclear}${d==='pos'?'-':' '}${direct.map(who).join(' ו-')}${direct[0].why?': '+direct[0].why.replace(/[.]?$/,''):''}`)}
-    for(const h of rest.slice(0,2))P.push(`${h.sym} (${pct(h.w,0)}) ${NX_HOW[h.how]||''}${h.why?': '+h.why.replace(/[.]?$/,''):''}`);
+    for(const h of rest.slice(0,2))P.push(`${labN(h.sym)} (${pct(h.w,0)}) ${NX_HOW[h.how]||''}${h.why?': '+h.why.replace(/[.]?$/,''):''}`);
     if(!P.length&&rel.secs.length)P.push(`נוגע ל${rel.secs.map(z=>NX_SEC_HE[z.g]||z.g).join(', ')}, ${pct(rel.secs.reduce((t,z)=>t+z.w,0),0)} מהתיק`);
     if(!P.length&&rel.usd)P.push(`נוגע לשער הדולר, ${pct(m2().usdPct,0)} מהתיק בדולרים`);
     if(!P.length&&x.macro)P.push('אירוע רחב שעשוי לגעת בכמה אחזקות במקביל');
@@ -20086,10 +20097,10 @@ const chBadge=(dir,fem,mv)=>{if(nsShut()!=null&&!['pos','neg','mixed','up','down
 function chainH(S,bottom=''){return `<ol class="chn">${S.map((s,i)=>`<li class="chn-s t-${s.t}"><span class="chn-i" aria-hidden="true">${i+1}</span><div class="chn-b"><span class="chn-k">${esc(s.k)}</span><span class="chn-m"><b><bdi>${esc(s.main)}</bdi></b>${s.dir?' '+chBadge(s.dir,s.fem,s.t==='fac'):''}</span>${s.why?`<span class="chn-w">${s.t==='ev'||s.t==='hold'?'':'למה: '}${esc(s.why)}</span>`:''}${s.extra||''}</div></li>`).join('')}</ol>${bottom}`}
 // the holding at the end of the chain: its weight, what 1% of it is, and the price measured since (never the cause)
 function chHold(sym,p,at){const mv=at?nxMove(sym,at):null;
-  return {t:'hold',k:'ההחזקה שלך',main:`${sym}: ${pct(p.w,1)} מהתיק (${ils(p.val)})`,why:`כל 1% במחיר המניה הוא בערך ${ils(p.val/100)} בשווי שלך.`,
+  return {t:'hold',k:'ההחזקה שלך',main:`${labN(sym)}: ${pct(p.w,1)} מהתיק (${ils(p.val)})`,why:`כל 1% במחיר המניה הוא בערך ${ils(p.val/100)} בשווי שלך.`,
     extra:mv?`<span class="chn-w">מאז הפרסום המניה <span class="n ${mv.pct>=0?'up':'down'}">${spct(mv.pct,1)}</span> <span class="nm">(מדידה של המחיר, לא הוכחה שהידיעה היא הסיבה)</span></span>`:''}}
 function chBottom(sym,dir,note,x){const z=dir==='unclear'?nsSizeT(x):'';
-  return `<div class="chn-bl"><span><b>בשורה התחתונה:</b> ${sym?`<bdi>${esc(sym)}</bdi> `:''}${chBadge(dir,true)||(dir==='unclear'?'כיוון לא ברור':'')}</span>${z?`<span><b>טווח תזוזה וסיכון:</b> ${z}.</span>`:''}${note?`<span>${esc(note)}</span>`:''}<span class="nm">${dir==='unclear'?(nsShut()!=null?'המודל עוד לא צודק בכיוון יותר מניחוש, ולכן לא נכתב כיוון.':'הקריאה לא קבעה כיוון.'):'זו השערה מהקריאה של הכתבה, לא מדידה ולא תחזית.'}</span></div>`}
+  return `<div class="chn-bl"><span><b>בשורה התחתונה:</b> ${sym?`<bdi>${esc(labN(sym))}</bdi> `:''}${chBadge(dir,true)||(dir==='unclear'?'כיוון לא ברור':'')}</span>${z?`<span><b>טווח תזוזה וסיכון:</b> ${z}.</span>`:''}${note?`<span>${esc(note)}</span>`:''}<span class="nm">${dir==='unclear'?(nsShut()!=null?'המודל עוד לא צודק בכיוון יותר מניחוש, ולכן לא נכתב כיוון.':'הקריאה לא קבעה כיוון.'):'זו השערה מהקריאה של הכתבה, לא מדידה ולא תחזית.'}</span></div>`}
 const CH_SURE={fact:'הידיעה עצמה דווחה כעובדה; ההשפעה על המניה היא השערה.',interp:'הידיעה היא פרשנות של המקור, וההשפעה על המניה היא השערה.',est:'גם הידיעה וגם ההשפעה על המניה הן הערכה.'};
 // from a reading: the steps to one company (named in it, or a holding reached through its sector only)
 function chFromX(x,o){const S=[{t:'ev',k:'מה קרה',main:x.he||'',why:x.what||null}], g=o.how==='direct'?null:(o.via||o.g||null), sx=g?(x.secx||[]).find(s=>s.g===g)||null:null, f=sx&&sx.via?(x.fac||[]).find(z=>z.k===sx.via)||null:null;
@@ -20134,8 +20145,8 @@ const CH_HOWT={direct:'בחדשות',supplier:'ספקית',customer:'לקוחה'
 // one company: a line (held or followed, how it is linked, the direction in words, why) that opens its whole way
 function chRowH(x,r,o={}){const S=chFromX(x,{...r,at:o.at}), tag=r.p?`<span class="nwi-t h">בתיק ${pct(r.p.w,0)}</span>`:r.w?'<span class="nwi-t">במעקב</span>':'', ht=r.expo?'דרך הענף':CH_HOWT[r.how]||'';
   const line=r.expo?`לא מוזכרת בשמה; נמצאת בענף ${NX_SEC_HE[r.g]||r.g}, שהאירוע נוגע בו`:r.why||(r.how==='direct'?'החברה עצמה בחדשות':CH_HOW[r.how]||'');
-  return `<details class="nwi-r${r.p?' held':''}"${o.open?' open':''}><summary><span class="nwi-s">${logoHtml(r.sym,'xs')}<b><bdi>${esc(r.sym)}</bdi></b>${tag}${ht?`<span class="nwi-t">${esc(ht)}</span>`:''}${chBadge(r.dir,true)}</span><span class="nwi-h">${esc(imCut(line,110))}</span></summary>
-    <div class="nwi-b">${chainH(S,chBottom(r.sym,r.dir,o.sure||CH_SURE.est,r.how==='direct'&&!r.expo?x:null))}${r.p&&SECKEY.test(r.sym)?`<button type="button" class="btn sm" data-ixst="${esc(r.sym)}">מה קורה ל-${esc(r.sym)}? ‹</button>`:''}</div></details>`}
+  return `<details class="nwi-r${r.p?' held':''}"${o.open?' open':''}><summary><span class="nwi-s">${logoHtml(r.sym,'xs')}<b><bdi>${esc(labN(r.sym))}</bdi></b>${tag}${ht?`<span class="nwi-t">${esc(ht)}</span>`:''}${chBadge(r.dir,true)}</span><span class="nwi-h">${esc(imCut(line,110))}</span></summary>
+    <div class="nwi-b">${chainH(S,chBottom(r.sym,r.dir,o.sure||CH_SURE.est,r.how==='direct'&&!r.expo?x:null))}${r.p&&SECKEY.test(r.sym)?`<button type="button" class="btn sm" data-ixst="${esc(r.sym)}">מה קורה ל-${esc(labN(r.sym))}? ‹</button>`:''}</div></details>`}
 // an alert: how it may touch each holding it names, and the holdings reached through their sector only
 function plHowH(a,o={}){if(!a||a.kind==='mkt')return ''; let m=null; try{m=mAllNow()}catch(e){} const P=new Map(((m&&m.pos)||[]).map(p=>[p.sym,p]));
   if(a.rules){const p=nxPendH((a.arts||[]).map(z=>z.id)); return p?`<div class="pl-how"><b class="pl-howh">איך זה עשוי להשפיע</b>${p}</div>`:''}
@@ -20144,7 +20155,7 @@ function plHowH(a,o={}){if(!a||a.kind==='mkt')return ''; let m=null; try{m=mAllN
   const ex=[]; for(const s2 of (a.secs||[]))for(const k of (s2.syms||[]).slice(0,3))if(!R.some(r=>r.sym===k)&&!ex.some(r=>r.sym===k)){const sx=(a.secx||[]).find(z=>z.g===s2.g); ex.push({sym:k,how:'sector',g:s2.g,dir:sx&&IX_DW[sx.dir]?sx.dir:'unclear',p:P.get(k)||null,expo:true})}
   if(!R.length&&!ex.length)return a.usd!=null?`<div class="pl-how"><b class="pl-howh">איך זה עשוי להשפיע?</b><p class="nwi-h">דרך שער הדולר: ${pct(a.usd,0)} מהתיק בדולרים.</p></div>`:'';
   const L=R.concat(ex);
-  return `<div class="pl-how"><b class="pl-howh">איך זה עשוי להשפיע על ${L.length===1?`<bdi>${esc(L[0].sym)}</bdi>`:'המניות שלך'}</b>${L.slice(0,5).map((r,i)=>chRowH(x,r,{at:a.first||a.at,sure:CH_SURE[a.cert]||CH_SURE.est,open:o.open&&i===0})).join('')}<p class="nwi-n nm">${L.length>1||!o.open?'לגעת בשורה: המסלול צעד אחר צעד. ':''}הכיוון הוא השערה מהקריאה, לא מדידה.</p></div>`}
+  return `<div class="pl-how"><b class="pl-howh">איך זה עשוי להשפיע על ${L.length===1?`<bdi>${esc(labN(L[0].sym))}</bdi>`:'המניות שלך'}</b>${L.slice(0,5).map((r,i)=>chRowH(x,r,{at:a.first||a.at,sure:CH_SURE[a.cert]||CH_SURE.est,open:o.open&&i===0})).join('')}<p class="nwi-n nm">${L.length>1||!o.open?'לגעת בשורה: המסלול צעד אחר צעד. ':''}הכיוון הוא השערה מהקריאה, לא מדידה.</p></div>`}
 function nwImpactH(it,rel){const x=it.x; if(!x||x.rules&&!(it.syms||[]).some(k=>SECKEY.test(k)))return '';
   let m=null; try{m=mAllNow()}catch(e){} const P=new Map(((m&&m.pos)||[]).map(p=>[p.sym,p])), W=new Set([...(WATCH&&WATCH.marks||[]),...(WATCH&&WATCH.held||[])]), at=it.at||it.seen, R=[], seen=new Set();
   const add=(sym,how,dir,why,via)=>{if(!sym||seen.has(sym))return; seen.add(sym); R.push({sym,how:how||'direct',dir:dir||x.dir||'unclear',why:why||'',via:via||null,p:P.get(sym)||null,w:W.has(sym)})};
@@ -20154,22 +20165,22 @@ function nwImpactH(it,rel){const x=it.x; if(!x||x.rules&&!(it.syms||[]).some(k=>
   // a holding in a sector the event touches, not named
   const ex=[]; if(m&&m.pos)for(const s of (x.secx&&x.secx.length?x.secx:(x.sectors||[]).map(g=>({g,dir:'unclear'})))){for(const p of m.pos)if(!seen.has(p.sym)&&nxSecOf(p.sym)===s.g&&ex.length<3){seen.add(p.sym); ex.push({sym:p.sym,how:'sector',dir:s.dir||'unclear',g:s.g,p,expo:true})}}
   // 30.10: not read by צ׳יקו yet: no way is invented; the reader is asked to explain it now
-  if(x.rules)return `<section class="nwi" aria-label="על מי זה משפיע, ולמה"><div class="nwi-hd"><b>על מי זה משפיע, ולמה</b>${R.some(r=>r.p)?`<span>נוגע ב${R.filter(r=>r.p).slice(0,3).map(r=>{const v=nxMvH(r.sym,at,r.p); return `-<bdi>${esc(r.sym)}</bdi> (${pct(r.p.w,1)} מהתיק${v?', '+v:''})`}).join(' וב')}.</span>`:''}</div>${nxPendH([it.id])}</section>`;
+  if(x.rules)return `<section class="nwi" aria-label="על מי זה משפיע, ולמה"><div class="nwi-hd"><b>על מי זה משפיע, ולמה</b>${R.some(r=>r.p)?`<span>נוגע ב${R.filter(r=>r.p).slice(0,3).map(r=>{const v=nxMvH(r.sym,at,r.p); return `-<bdi>${esc(labN(r.sym))}</bdi> (${pct(r.p.w,1)} מהתיק${v?', '+v:''})`}).join(' וב')}.</span>`:''}</div>${nxPendH([it.id])}</section>`;
   const row=r=>chRowH(x,r,{at,sure:CH_SURE[x.cert]||CH_SURE.est});
   let rows=R.slice(0,4).map(row).join('')+ex.map(row).join('');
-  const more=R.length>4?`<p class="nwi-n nm">ועוד ${R.length-4===1?'חברה אחת':(R.length-4)+' חברות'} בקריאה: ${R.slice(4,10).map(r=>esc(r.sym)).join(', ')}.</p>`:'';
+  const more=R.length>4?`<p class="nwi-n nm">ועוד ${R.length-4===1?'חברה אחת':(R.length-4)+' חברות'} בקריאה: ${R.slice(4,10).map(r=>esc(labN(r.sym))).join(', ')}.</p>`:'';
   // no company: the sectors, and what moves them
   if(!rows){const SX=(x.secx||[]).slice(0,3); if(!SX.length&&!(x.fac||[]).length)return '';
     rows=SX.map(s=>{const S=chFromX(x,{how:'sector',g:s.g}), mine=((m&&m.pos)||[]).filter(p=>nxSecOf(p.sym)===s.g), w=mine.reduce((t,p)=>t+p.w,0);
       return `<details class="nwi-r"><summary><span class="nwi-s"><b>ענף ${esc(NX_SEC_HE[s.g]||s.g)}</b>${w>0?`<span class="nwi-t h">אצלך ${pct(w,0)}</span>`:''}${chBadge(s.dir||'unclear')}</span><span class="nwi-h">${esc(s.why||'')}</span></summary><div class="nwi-b">${chainH(S,'<p class="chn-bl nm">השערה מהקריאה של הכתבה, לא מדידה ולא תחזית.</p>')}</div></details>`}).join('')
       ||(x.fac||[]).slice(0,2).map(f=>`<div class="nwi-r f"><span class="nwi-s"><b>${esc(NX_THEME[f.k]||f.k)}</b>${chBadge(f.move==='up'?'up':f.move==='down'?'down':'unclear',false,true)}</span><span class="nwi-h">${esc(f.why||'')}</span></div>`).join('')}
-  const held=R.filter(r=>r.p), top=held.length?`נוגע ב${held.slice(0,3).map(r=>`-<bdi>${esc(r.sym)}</bdi>`).join(' וב')} שבתיק שלך.`:ex.length?`לא מזכיר מניה שבתיק שלך בשמה; ${ex.length===1?'אחת':ex.length} מהן בענף שהוא נוגע בו.`:m&&m.pos&&m.pos.length?'לא נוגע במניות שבתיק שלך.':'';
+  const held=R.filter(r=>r.p), top=held.length?`נוגע ב${held.slice(0,3).map(r=>`-<bdi>${esc(labN(r.sym))}</bdi>`).join(' וב')} שבתיק שלך.`:ex.length?`לא מזכיר מניה שבתיק שלך בשמה; ${ex.length===1?'אחת':ex.length} מהן בענף שהוא נוגע בו.`:m&&m.pos&&m.pos.length?'לא נוגע במניות שבתיק שלך.':'';
   return `<details class="nwi"><summary class="nwi-hd"><b>על מי זה משפיע, ולמה</b>${top?`<span>${top}</span>`:''}</summary>${rows}${more}<p class="nwi-n nm">לגעת בשורה: המסלול צעד אחר צעד. הכיוון הוא השערה מהקריאה, לא מדידה.</p></details>`}
 function nwCard(z,E,o={}){
   if(z.it&&(!z.it.x||z.it.x.rules)&&z.it.src!=='x')nxWant(z.it.id);
   const it=z.it, x=it.x, st=nxState(), read=!!(st.read||{})[it.id], saved=!!(st.saved||{})[it.id], lv=nxLvOf(it), kind=nxKindOf(it), F=o.F||nwPrefs();
   const evk=x&&x.ev?x.ev:'id:'+it.id, ev=E?E.get(evk):null, others=ev&&ev.items.length>1?ev.items.filter(q=>q.id!==it.id).slice(0,5):[];
-  const cats=nxCatsOf(it), held=new Map(((z.rel&&z.rel.hits)||[]).filter(h=>h.held).map(h=>[h.sym,h])), when=it.at?`${dmy(it.at)} ${hm(it.at)}`:'';
+  const cats=nxCatsOf(it), held=new Map(((z.rel&&z.rel.hits)||[]).filter(h=>h.held).map(h=>[h.sym,h])), when=atH(it.at);
   const syms=nwSymsOf(it).slice(0,6), lg=syms.filter(k=>SECKEY.test(k)).slice(0,3);
   const fol=nwMatch(it,F);
   const trust=NW_OFF.has(it.pub)?'<span class="nw-tr off" title="דיווח רשמי, מהגוף עצמו">מקור רשמי</span>':NW_TOP.has(it.pub)?'<span class="nw-tr" title="מו״ל חדשות מוביל">מו״ל מוביל</span>':'';
@@ -20178,7 +20189,7 @@ function nwCard(z,E,o={}){
   const kindH=`<span class="nw-k k-${kind}">${esc(it.pub==='Federal Reserve'?'הודעה רשמית של הפד':NX_KIND[kind])}</span>${trust}${cats[0]?`<button type="button" class="nw-cat" data-nwset="cat:${cats[0]}">${esc(NX_CAT_L[cats[0]])}</button>`:''}${it.topic?`<span class="nw-k" title="הכתבה לא מזכירה בהכרח את הנייר שלך. היא נאספה כי היא עוסקת בתחום שהחברה פועלת בו; אם יש קשר לנייר, המנוע מסביר אותו במפת ההשפעה.">נאספה לפי תחום העיסוק · <bdi dir="ltr">${esc(it.topic)}</bdi></span>`:''}`;
   const meta=`${x?`<span class="nx-tag lv-${lv}">${NX_LV[lv]}</span>${nxReadTag(x)}`:'<span class="nx-tag">עוד לא נקרא</span>'}<span class="nw-src"><bdi>${esc(it.pub||'מקור')}</bdi>${when?' · '+when:''}${it.upd?` · עודכן ${dmy(it.upd)} ${hm(it.upd)}`:''}</span>`;
   const impH=it.src!=='x'?nwImpactH(it,z.rel):'';
-  const entsS=`${(impH?[]:syms).map(k=>{const h=held.get(k), ok=SECKEY.test(k); return `<${ok?'button type="button"':'span'} class="nw-e${h?' held':''}"${ok?` data-gosec="${esc(k)}"`:''}>${logoHtml(k,'xs')}<b>${esc(k)}</b>${h?` <span class="n">בתיק ${pct(h.w,0)}</span>`:''}</${ok?'button':'span'}>`}).join('')}`, ents=entsS, entsT=`${((x&&x.sectors)||[]).slice(0,3).map(g=>`<button type="button" class="nw-e t" data-nwset="sec:${esc(g)}">${esc(NX_SEC_HE[g]||g)}</button>`).join('')}${((x&&x.regions)||[]).slice(0,2).map(r=>`<span class="nw-e t r">${esc(NX_REG[r]||r)}</span>`).join('')}`;
+  const entsS=`${(impH?[]:syms).map(k=>{const h=held.get(k), ok=SECKEY.test(k); return `<${ok?'button type="button"':'span'} class="nw-e${h?' held':''}"${ok?` data-gosec="${esc(k)}"`:''}>${logoHtml(k,'xs')}<b>${esc(labN(k))}</b>${h?` <span class="n">בתיק ${pct(h.w,0)}</span>`:''}</${ok?'button':'span'}>`}).join('')}`, ents=entsS, entsT=`${((x&&x.sectors)||[]).slice(0,3).map(g=>`<button type="button" class="nw-e t" data-nwset="sec:${esc(g)}">${esc(NX_SEC_HE[g]||g)}</button>`).join('')}${((x&&x.regions)||[]).slice(0,2).map(r=>`<span class="nw-e t r">${esc(NX_REG[r]||r)}</span>`).join('')}`;
   const imp=z.rel&&z.rel.hits&&z.rel.hits.some(h=>h.held)?nxImp(it,z.rel):'';
   const folH=x?`<div class="nw-fol" role="group" aria-label="לעקוב">${[...cats.slice(0,2).map(c=>['cats',c]),...syms.filter(k=>SECKEY.test(k)).slice(0,2).map(k=>['syms',k]),...((x.sectors||[]).slice(0,1).map(g=>['secs',g])),...((x.regions||[]).filter(r=>r!=='us'&&r!=='global').slice(0,1).map(r=>['regions',r])),...[...new Set([...(x.fac||[]).map(f=>f.k),...(x.themes||[])])].slice(0,2).map(t=>['themes',t])]
       .map(([k,v])=>{const on=F[k].includes(v); return `<button type="button" class="chip sm" data-nwfol="${k}:${esc(v)}" aria-pressed="${on}">${on?'✓ ':'+ '}${esc(NW_FK[k].he(v))}</button>`}).join('')}</div>`:'';
@@ -20186,7 +20197,7 @@ function nwCard(z,E,o={}){
   const actsB=x&&it.src!=='x'?`<button type="button" class="nw-b" data-imopen="ev:${esc(evk)}">מפת השפעה</button>${!x.rules&&!/^id:/.test(evk)?`<button type="button" class="nw-b nw-st" data-story="${esc(evk)}" aria-expanded="${STORY_OPEN.has(evk)}">${STORY_OPEN.has(evk)?'לסגור את הסיפור':'הסיפור מאחורי הכותרת'}</button>${evFolBtn(evk,it)}`:''}`:'';
   const more=`<details class="nx-more nw-more"><summary>עוד: מה ידוע, מקורות ומעקב</summary>
       ${actsB?`<div class="nw-acts2">${actsB}</div>`:''}<div class="nx-h">${kindH}</div>${entsT.trim()?`<div class="nw-ents">${entsT}</div>`:''}
-      ${x?`<div class="nx-h">${nsTagH(x.type,x.dir,x)}<span class="nx-tag c-${x.cert}">${NX_CERT[x.cert]}</span><span class="nx-tag">${esc(NX_TYPE[x.type]||x.type)}</span>${x.occ?`<span class="nx-tag">קרה ב-${dmy(x.occ)}</span>`:''}</div>`:''}
+      ${x?`<div class="nx-h"><span class="nx-tag c-${x.cert}">${NX_CERT[x.cert]}</span><span class="nx-tag">${esc(NX_TYPE[x.type]||x.type)}</span>${x.occ?`<span class="nx-tag">קרה ב-${dmy(x.occ)}</span>`:''}</div>`:''}
       ${NX_KIND_NOTE[kind]?`<p class="nx-row"><b>סוג התוכן:</b> ${esc(NX_KIND_NOTE[kind])}.</p>`:''}
       ${imp?`<p class="nx-row"><b>לתיק שלך:</b> ${imp}</p>`:''}${z.rel?nxTrackH(it,z.rel)+nxWhatIfH(it,z.rel):''}
       ${x&&(x.fac||[]).length?`<p class="nx-row"><b>גורמים כלכליים:</b> ${x.fac.map(f=>`${esc(NX_THEME[f.k]||f.k)} ${f.move==='up'?'↑':f.move==='down'?'↓':''}${f.why?' ('+esc(f.why)+')':''}`).join('; ')}</p>`:''}
@@ -20202,10 +20213,11 @@ function nwCard(z,E,o={}){
   const body=`<div class="nw-meta">${meta}</div>
     <h4 class="nw-t" id="nxt-${esc(it.id)}">${nxTitleH(it)}</h4>
     ${x&&!x.rules?`<p class="nw-sum">${glWrap(esc(x.what))}</p>`:''}
+    ${x?`<div class="nx-h">${nsTagH(x.type,x.dir,x)}</div>`:''}
     ${fol.length?`<p class="nw-why">במעקב שלך: ${[...new Set(fol.map(([k,v])=>NW_FK[k].he(v)))].slice(0,3).map(esc).join(', ')}</p>`:''}
     ${impH||(x&&!x.rules?'':it.src!=='x'?nxPendH([it.id]):'')}${ents.trim()?`<div class="nw-ents">${ents}</div>`:''}${acts}${more}`;
   const vis=lg.length?`<div class="nw-vis" aria-hidden="true">${lg.map(k=>logoHtml(k)).join('')}</div>`:'';
-  if(o.compact)return `<article class="nwc nw-c lv-${lv}${read?' read':''}" data-nid="${esc(it.id)}" data-ev="${esc(evk)}"><details class="nw-cd"><summary><span class="nw-cs"><b>${nxTitleH(it)}</b><span class="nw-cm">${x?`<span class="vh">${NX_LV[lv]||''}. </span>`:''}${lg.length?`<bdi>${lg.map(esc).join(', ')}</bdi> · `:`<span class="nw-k k-${kind}">${esc(NX_KIND[kind])}</span> `}<bdi>${esc(it.pub||'')}</bdi>${it.at?' · '+agoH(it.at):''}</span></span></summary><div class="nw-cb">${body}</div></details></article>`;
+  if(o.compact)return `<article class="nwc nw-c lv-${lv}${read?' read':''}" data-nid="${esc(it.id)}" data-ev="${esc(evk)}"><details class="nw-cd"><summary><span class="nw-cs"><b>${nxTitleH(it)}</b><span class="nw-cm">${x?`<span class="vh">${NX_LV[lv]||''}. </span>`:''}${lg.length?`<bdi>${lg.map(k=>esc(labN(k))).join(', ')}</bdi> · `:`<span class="nw-k k-${kind}">${esc(NX_KIND[kind])}</span> `}<bdi>${esc(it.pub||'')}</bdi>${it.at?' · '+atH(it.at):''}${x?' · '+nsDirW(x):''}</span></span></summary><div class="nw-cb">${body}</div></details></article>`;
   return `<article class="nx nwc lv-${lv}${read?' read':''}${o.hero?' hero':''}" data-nid="${esc(it.id)}" data-ev="${esc(evk)}">${vis}${body}</article>`;
 }
 // ---- 31.10: "מילון המשקיע": the financial terms that appear in the readings, the stories and the daily picture, each a
@@ -20740,8 +20752,8 @@ function nxSecBlock(k){try{
     :`${n===2?'שני':n===3?'שלושה':n} דברים קרו ${when}: `+[pos?`${nqCnt(pos)} ${pos===1?'עשוי להיות טוב':'עשויים להיות טובים'} ${word}`:'',neg?(pos?`${nqCnt(neg)} ${neg===1?'רע':'רעים'}`:`${nqCnt(neg)} ${neg===1?'עשוי להיות רע':'עשויים להיות רעים'} ${word}`):'',oth?`${nqCnt(oth)} ${oth===1?'עוד לא ברור':'עוד לא ברורים'}`:''].filter(Boolean).join(', ');
   const ic=d=>`<svg class="nq-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NQ_IC[NQ_DIR[d][2]]}</svg>`;
   const rows=E.map(e=>{const D=NQ_DIR[e.dir], what=e.x&&!e.x.rules?String(e.x.what||''):'', mean=[what,e.why&&e.why!==what?e.why:''].filter(Boolean).join(' ');
-    return `<details class="nq ${D[0]}" data-ev="${esc(e.k)}"><summary>${ic(e.dir)}<span class="nq-t"><b>${esc(e.title)}</b><span>${e.items.length===1?'ידיעה אחת':e.items.length+' ידיעות'}${e.at?' · '+agoH(e.at):''}</span></span><span class="nq-tag">${D[1]}</span><svg class="nq-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
-      <div class="nq-b">${mean?`<span class="nq-k">מה זה אומר</span><p>${esc(mean)}</p>`:`<p class="nm">צ׳יקו עוד לא קרא את הידיעה הזאת. ההסבר יופיע כאן אחרי שיקרא.</p>`}<span class="nq-k">הידיעות</span><ul>${e.items.slice(0,5).map(i=>`<li><button type="button" class="lnk" data-anav="news:${esc(i.id)}">${esc(i.x&&!i.x.rules?i.x.he:String(i.title||'').slice(0,110))}</button><span><bdi>${esc(i.pub||'')}</bdi>${i.at?' · '+agoH(i.at):''}</span></li>`).join('')}</ul></div></details>`}).join('');
+    return `<details class="nq ${D[0]}" data-ev="${esc(e.k)}"><summary>${ic(e.dir)}<span class="nq-t"><b>${esc(e.title)}</b><span>${e.items.length===1?'ידיעה אחת':e.items.length+' ידיעות'}${e.at?' · '+atH(e.at):''}</span></span><span class="nq-tag">${D[1]}</span><svg class="nq-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="nq-b">${mean?`<span class="nq-k">מה זה אומר</span><p>${esc(mean)}</p>`:`<p class="nm">צ׳יקו עוד לא קרא את הידיעה הזאת. ההסבר יופיע כאן אחרי שיקרא.</p>`}<span class="nq-k">הידיעות</span><ul>${e.items.slice(0,5).map(i=>`<li><button type="button" class="lnk" data-anav="news:${esc(i.id)}">${esc(i.x&&!i.x.rules?i.x.he:String(i.title||'').slice(0,110))}</button><span><bdi>${esc(i.pub||'')}</bdi>${i.at?' · '+atH(i.at):''}</span></li>`).join('')}</ul></div></details>`}).join('');
   return `<section class="nqc" aria-label="ידיעות על הנייר"><h3>מה קרה לאחרונה</h3><p class="nq-hd">${esc(head)}</p>${rows}
     <div class="nq-ft"><p class="note">"טוב" ו"רע" הם השערה של צ׳יקו מהידיעות, לא תחזית ולא המלצה.</p><button type="button" class="lnk" data-nxsym="${esc(k)}">לכל הידיעות ‹</button></div></section>`}catch(e){return ''}}
 // for צ׳יקו: the readings that touch this portfolio, as data (what a source reported, how sure, what is not known)
@@ -20803,19 +20815,19 @@ function ixKpis(F){const sp=F.bars, mx=Math.max(1,...sp), path=sp.map((v,i)=>`${
     <div class="ix-k k-al"><span class="ix-ki" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><div><b class="ix-kv">${F.un.filter(a=>a.lv==='crit'||a.lv==='imp').length}</b><span class="ix-kl">התראות חשובות חדשות</span><span class="ix-ks">${F.un.filter(a=>a.lv==='crit').length?`${F.un.filter(a=>a.lv==='crit').length} קריטיות · `:''}${F.un.filter(a=>a.lv!=='crit'&&a.lv!=='imp').length?`ועוד ${F.un.filter(a=>a.lv!=='crit'&&a.lv!=='imp').length} עדכונים`:''}</span></div></div>
     <div class="ix-k k-ev"><span class="ix-ki" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><div><b class="ix-kv">${F.ev.length}</b><span class="ix-kl">אירועים רלוונטיים</span><svg class="ix-sp" viewBox="0 0 100 30" preserveAspectRatio="none" role="img" aria-label="אירועים לאורך התקופה: ${sp.join(', ')}"><path d="${path}"/></svg></div></div>`}
 // an alert, short: its level, when, the headline, whom it touches, how relevant, and the two ways on
-function ixAffH(a){const h=(a.holds||[]).slice(0,3).map(x=>{const d=a.kind==='mkt'||a.rules||!IX_DW[x.dir]||x.dir==='unclear'?null:x.dir, w=d?CH_DIRF[d]:null; return `<button type="button" class="ix-chip${d?' d-'+d:''}" data-ixst="${esc(x.sym)}" aria-label="מה קורה ל-${esc(x.sym)}${w?', '+w[2]:''}"><bdi>${esc(x.sym)}</bdi>${w?` <span aria-hidden="true">${w[1]}</span>`:''}</button>`}), s=(a.secs||[]).slice(0,2).map(x=>`<span>ענף ${esc(NX_SEC_HE[x.g]||x.g)}</span>`), u=a.usd!=null&&!(a.holds||[]).length?['<span>החלק הדולרי</span>']:[], L=[...h,...s,...u];
+function ixAffH(a){const h=(a.holds||[]).slice(0,3).map(x=>{const d=a.kind==='mkt'||a.rules||!IX_DW[x.dir]||x.dir==='unclear'?null:x.dir, w=d?CH_DIRF[d]:null; return `<button type="button" class="ix-chip${d?' d-'+d:''}" data-ixst="${esc(x.sym)}" aria-label="מה קורה ל-${esc(labN(x.sym))}${w?', '+w[2]:''}"><bdi>${esc(labN(x.sym))}</bdi>${w?` <span aria-hidden="true">${w[1]}</span>`:''}</button>`}), s=(a.secs||[]).slice(0,2).map(x=>`<span>ענף ${esc(NX_SEC_HE[x.g]||x.g)}</span>`), u=a.usd!=null&&!(a.holds||[]).length?['<span>החלק הדולרי</span>']:[], L=[...h,...s,...u];
   return L.length?`<p class="ix-af">משפיע על: ${L.join(' ')}</p>`:''}
 function ixAff(a){const h=(a.holds||[]).map(x=>x.sym), s=(a.secs||[]).map(x=>NX_SEC_HE[x.g]||x.g); return [...h.slice(0,3),...s.slice(0,2).map(x=>'ענף '+x)].concat(a.usd!=null&&!h.length?['החלק הדולרי']:[]).join(', ')}
 // 23.12 (the partner's command, "החדשותי מדבר או שותק בכבוד"): the short card says, in one line, where the news came from, how
 // much of the portfolio it touches, how far such events moved a share (the pattern's past cases, as nsSizeT), and the
 // direction or "כיוון לא ברור". The direction's rule is the full card's (the gate nsShut, then the kind's own record)
-function nsDirW(a){if(!a||a.kind==='mkt')return ''; const d=a.dir0&&nsShut()!=null?'unclear':nsDir(a.type,a.dir); return d==='pos'||d==='neg'?'כיוון אפשרי: '+(d==='pos'?'חיובי':'שלילי'):'כיוון לא ברור'}
+function nsDirW(a){if(!a||a.kind==='mkt')return ''; const d=a.dir0&&nsShut()!=null?'unclear':nsDir(a.type,a.dir); const v=d==='pos'||d==='neg'?nsPct(a.type,a):null; return d==='pos'||d==='neg'?'כיוון אפשרי: '+(d==='pos'?'חיובי':'שלילי')+(v!=null?` (המודל צודק ${v} מכל 100)`:' (עוד לא נמדד)'):d==='mixed'?'השפעה מעורבת':'כיוון לא ברור'}
 function ixWhyH(a){if(!a||a.kind==='mkt')return ''; const A=a.arts||[], pub=A[0]&&A[0].pub, H=a.holds||[], sum=L=>L.reduce((t,h)=>t+(+h.w||0),0), wd=sum(H.filter(h=>h.link==='direct')), wi=sum(H.filter(h=>h.link!=='direct'));
   const s=a.pat&&NSC&&NSC.pats&&NSC.pats[a.pat], z=s&&s.n>=NS_THIN&&s.z0?`טווח: פי ${s.z0} מיום רגיל, למעלה או למטה`:'';
   const L=[pub?`מקור: <bdi>${esc(pub)}</bdi>${A.length>1?` ועוד ${A.length-1}`:''}`:'',wd>0?`${+wd.toFixed(1)}% מהתיק`:wi>0?'נוגע לתיק בעקיפין':'',nsDirW(a),z].filter(Boolean);
   return L.length?`<p class="ix-why">${L.join(' · ')}</p>`:''}
 function ixCard(a){const un=plUnread(a);
-  return `<article class="ix-a lv-${a.lv}${un?' un':''}" data-ixopen="${esc(a.k)}"><div class="ix-at"><span class="pl-lv lv-${a.lv}">${PL_LV[a.lv]}</span><span class="ix-t">${agoH(a.up||a.at)}</span>${un?`<button type="button" class="ix-x" data-ixdis="${esc(a.k)}" aria-label="לסמן כנקראה (נשארת בהיסטוריה)">×</button>`:''}</div>
+  return `<article class="ix-a lv-${a.lv}${un?' un':''}" data-ixopen="${esc(a.k)}"><div class="ix-at"><span class="pl-lv lv-${a.lv}">${PL_LV[a.lv]}</span><span class="ix-t">${plAtH(a)}</span>${un?`<button type="button" class="ix-x" data-ixdis="${esc(a.k)}" aria-label="לסמן כנקראה (נשארת בהיסטוריה)">×</button>`:''}</div>
     <h3><button type="button" class="ix-ttl" data-ixopen="${esc(a.k)}">${esc(a.title)}</button></h3>${a.rules?nxPendH((a.arts||[]).map(z=>z.id)):a.what&&a.kind!=='mkt'?`<p class="ix-aw">${esc(a.what)}</p>`:''}${ixAffH(a)}${ixWhyH(a)}</article>`}   // 10.11: what happened in a line, not "על המפה" on every card (the map is below)
 // the line of time: the period's events, the oldest on the right, each a point with its day
 function ixTimeline(L){const E=L.filter(a=>a.kind!=='mkt').sort((a,b)=>String(a.first||a.at)<String(b.first||b.at)?-1:1).slice(-7);
@@ -20970,7 +20982,7 @@ function ixStRow(o){const p=o.p, ev=o.L.filter(z=>z.a.kind!=='mkt').length, nm=p
   const what=ev?(ev===1?'ידיעה אחת':`${ev} ידיעות`):o.quiet?'לא נמצאה ידיעה':'עובדות מהשוק';
   return `<li><button type="button" class="ix-s lv-${o.top?o.top.lv:'q'}${o.quiet?' q':''}" data-ixst="${esc(o.sym)}">
     <span class="ix-s1">${logoHtml(o.sym,'xs')}<b><bdi>${esc(o.sym)}</bdi></b><span class="ix-sn">${esc(nm)}</span>${p?`<span class="ix-sw">${pct(p.w,1)} מהתיק</span>`:'<span class="ix-sw nm">לא בתיק · במעקב</span>'}</span>
-    <span class="ix-s2">${ixDayH(p)}<span class="ix-se">${what}${nw?` · האחרונה ${esc(agoH(nw.at||nw.seen))}`:''}</span></span>
+    <span class="ix-s2">${ixDayH(p)}<span class="ix-se">${what}${nw?` · האחרונה ${esc(atH(nw.at||nw.seen))}`:''}</span></span>
     ${nw?`<span class="ix-hl">${nxTitleH(nw)}</span>`:''}<span class="ix-s4"><span class="ix-go" aria-hidden="true"><span class="vh">לפרטים </span>‹</span></span></button></li>`}
 
 // a word before a headline that reaches the share not directly: through whom
@@ -21041,10 +21053,10 @@ function ixStKnow(o){const sym=o.sym, ev=o.L.filter(z=>z.a.kind!=='mkt'), mk=o.L
   return `<div class="ixs-kn">${box('k1','ידוע','✓',K,'אין עובדה מדווחת או מדידה על המניה בתקופה.')}${box('k2','אפשרי (השערה מהקריאה)','?',P,'אין השערה על כיוון: אין אירוע שנוגע במניה.')}${box('k3','עוד לא ידוע','…',U.map(esc),'אם ובכמה האירועים ישפיעו על המחיר: את זה אף אחד לא יודע מראש.')}</div>`}
 // one event, as it touches this share
 function ixStEv(z,i,sym){const a=z.a, k=z.k, dw=IX_DW[k.dir]||IX_DW.unclear;
-  if(a.kind==='mkt')return `<li class="ixs-e mk lv-${a.lv}"><div class="ixs-et"><span class="pl-lv lv-${a.lv}">${PL_LV[a.lv]}</span><span>${agoH(a.up||a.at)}</span><span class="ixs-k">עובדה מהשוק</span></div><h5>${esc(a.title)}</h5>${a.what?`<p>${esc(a.what)}</p>`:''}${plMktH(a)}</li>`;
+  if(a.kind==='mkt')return `<li class="ixs-e mk lv-${a.lv}"><div class="ixs-et"><span class="pl-lv lv-${a.lv}">${PL_LV[a.lv]}</span><span>${plAtH(a)}</span><span class="ixs-k">עובדה מהשוק</span></div><h5>${esc(a.title)}</h5>${a.what?`<p>${esc(a.what)}</p>`:''}${plMktH(a)}</li>`;
   const mv=nxMove(sym,a.first||a.at), srcs=(a.arts||[]).slice(0,6).map(s=>`<li><span class="srcref"><bdi>${esc(s.pub||'מקור')}</bdi></span> · ${s.at?`${dmy(s.at)} ${hm(s.at)}`:''}${s.he&&s.he!==a.title?`<div><bdi>${esc(s.he)}</bdi></div>`:''}<div class="nm nx-orig"><bdi>${esc(s.title)}</bdi></div></li>`).join('');
   return `<li class="ixs-e lv-${a.lv}">
-    <div class="ixs-et"><span class="ixs-num ${dw[0]}" aria-hidden="true">${i}</span><span class="pl-lv lv-${a.lv}">${PL_LV[a.lv]}</span><span>${agoH(a.first||a.at)}</span><span class="ixs-k">${esc(NX_KIND[a.kind]||'ידיעה')}</span>${(a.ver||1)>1?'<span class="ixs-k">עודכן</span>':''}</div>
+    <div class="ixs-et"><span class="ixs-num ${dw[0]}" aria-hidden="true">${i}</span><span class="pl-lv lv-${a.lv}">${PL_LV[a.lv]}</span><span>${plAtH(a)}</span><span class="ixs-k">${esc(NX_KIND[a.kind]||'ידיעה')}</span>${(a.ver||1)>1?'<span class="ixs-k">עודכן</span>':''}</div>
     <h5><span class="vh">אירוע ${i}: </span>${ixViaH(z)}${esc(a.title)}</h5>
     ${a.what?`<p><b>מה קרה:</b> ${esc(a.what)}</p>`:''}
     <p><b>איך זה נוגע ב-<bdi>${esc(sym)}</bdi>:</b> ${esc(ixHow(z,sym))}</p>${ixStPath(z,sym)}
@@ -21151,6 +21163,8 @@ async function wiLoad(force){
   try{const j=await wiJson((world?'/api/admin/impact':'/api/impact')+'?days='+encodeURIComponent(WIMP.f.t)+(all?'&scope=world':'')); if(world){WIMP.world=j; WIMP.wat=Date.now()} else if(all){WIMP.all=j; WIMP.aat=Date.now()} else {WIMP.me=j; WIMP.at=Date.now()} nsMuteAll(); WIMP.err=''}
   catch(e){WIMP.err=e.status===429?'':e.status===403?'אין הרשאה לתצוגה הזאת.':'המפה לא נטענה: '+e.message; if(e.status===429&&!(world?WIMP.world:all?WIMP.all:WIMP.me))setTimeout(()=>wiLoad(true),1700)}   // 24.11: a reload right after another load is asked again, not left empty
   finally{WIMP.busy=false}
+  // 30.12: the scope was changed while this one was on its way: its own answer is asked for now (the press was lost)
+  if((WIMP.mode==='world'&&wiAdminOk())!==world||(!world&&(WIMP.scope==='all')!==all))return wiLoad(false);
   wiRender()}
 // the past, in the same shape as today's data (so the globe, the map and the network draw it as they draw today): the events
 // of the range with what was said then; never mixed with today's
@@ -21294,7 +21308,7 @@ function wiGlobeData(){
   E.forEach((e,i)=>{if(!e.loc)return; const p=place.get('ev:'+e.k), ek=e.k, inClu=Object.values(WIMP.clu).some(Ks=>Ks.includes(ek));
     const far=all&&!e.mine;   // an event of the world that reaches no asset of the viewer: smaller, and lit only when critical
     if(!inClu)pts.push({id:'e:'+ek,kind:'event',lat:p.lat,lon:p.lon,color:C(wiVol(e)),size:(far?0.8+0.25*(+e.s||1):1+0.35*(+e.s||1))+(wiVol(e)==='mega'?0.5:0),group:ek,halo:far?(e.level==='crit'||i<nLab?'ev':'none'):e.level==='crit'||e.level==='imp'||i<nLab?'ev':'none',
-      label:i<nLab||ek===selK||(WIMP.time==='now'&&wiNewOf(e)&&!far)?{cls:'ev'+(WIMP.time==='now'&&wiNewOf(e)?' fresh':''),priority:ek===selK?100:WIMP.time==='now'&&wiNewOf(e)?65:(all&&e.mine?55:40)-i,html:`<b>${wiMg(e)}${esc(e.he)}</b><small>${esc(WI_CAT[e.cat]||'')}${e.past?' · '+esc(wiDay(e.day)):e.last?' · '+esc(wiAgo(e.last)):''}${all&&e.mine?' · נוגע לתיק':''}</small>`}:{cls:'ev',priority:2,quiet:true,html:`<b>${esc(e.he)}</b>`}});
+      label:i<nLab||ek===selK||(WIMP.time==='now'&&wiNewOf(e)&&!far)?{cls:'ev'+(WIMP.time==='now'&&wiNewOf(e)?' fresh':''),priority:ek===selK?100:WIMP.time==='now'&&wiNewOf(e)?65:(all&&e.mine?55:40)-i,html:`<b>${wiMg(e)}${esc(e.he)}</b><small>${esc(WI_CAT[e.cat]||'')}${e.past?' · '+esc(wiDay(e.day)):e.last?' · '+esc(atH(e.last)):''}${all&&e.mine?' · נוגע לתיק':''}</small>`}:{cls:'ev',priority:2,quiet:true,html:`<b>${esc(e.he)}</b>`}});
     const seenArc=new Set(), arc=(a,b,dir,dashed,id,tag,direct)=>{if(!a||!b||close(a,b))return; if(lm==='direct'&&!direct)return; const o=seenArc.has(id)?arcs.find(x=>x.id===ek+'|'+id):null; if(o){if(tag&&o.tags&&!o.tags.includes(tag))o.tags.push(tag); return} seenArc.add(id);
       arcs.push({id:ek+'|'+id,from:a,to:b,color:C(dir)||C('unclear'),dashed,group:ek,tags:tag?[tag]:null,quiet:lm==='focus',dr:!!direct,lift:(arcs.length%3)*0.03,alpha:0.95})};
     if(me){for(const pa of (e.paths||[])){if(K==='stock'||K==='fund'){const a=wiAssets().find(x=>x.sym===pa.to); if(a&&a.kind!==K)continue}
@@ -21357,7 +21371,7 @@ function wiPfRender(d){const B=$('wiPfB'), S=$('wiPfS'), PD=$('wiPfD'); if(!B)re
   if(WIMP.mode==='world'){const s=(d&&d.stats)||{}; if(S)S.textContent='כל העולם'; B.innerHTML=`<p class="wi-note">תצוגת ניהול: כל האירועים והקשרים של המנוע, לא תיק של אדם. ${s.events!=null?`${s.events} אירועים, ${s.links} קשרים בין חוליות, ${s.rels||0} קשרים לנכסים (${s.none||0} נבדקו ונדחו, ${s.wait||0} ממתינים), ${s.aliases} איחודים.`:''}</p>`; return}
   const A=(WIMP.me&&WIMP.me.assets)||wiAssets(), E=(()=>{const s=WIMP.sel; WIMP.sel=null; const x=wiEvents(); WIMP.sel=s; return x})(), cnt=new Map(wiAssets().map(a=>[a.sym,E.filter(e=>(e.touches||[]).includes(a.sym)).length])), vc=(sym,v)=>E.filter(e=>wiVol(e)===v&&(e.touches||[]).includes(sym)).length;
   if(!A.length){B.innerHTML='<p class="wi-note">אין ניירות בתיק עדיין.</p>'; if(S)S.textContent=''; return}
-  const row=a=>{const n=cnt.get(a.sym)||0, mg=vc(a.sym,'mega'), md=vc(a.sym,'mid'); return `<li><button type="button" class="wi-row" data-wias="${esc(a.sym)}"${WIMP.sel&&WIMP.sel.t==='as'&&WIMP.sel.sym===a.sym?' aria-current="true"':''}>${logoHtml(a.sym)}<span class="nm"><b dir="ltr">${esc(lab(a.sym))}</b><small>${n?`${mg?`<em class="wi-mg">${mg>1?mg+' ':''}מגה</em> `:''}${n} ${n===1?'אירוע נוגע':'אירועים נוגעים'}${md?` · ${md} ${md===1?'בינוני':'בינוניים'}`:''}`:'אין אירוע נוגע'}</small></span><span class="v">${a.chg==null?'—':wiPctH(a.chg)}</span></button></li>`};
+  const row=a=>{const n=cnt.get(a.sym)||0, mg=vc(a.sym,'mega'), md=vc(a.sym,'mid'); return `<li><button type="button" class="wi-row" data-wias="${esc(a.sym)}"${WIMP.sel&&WIMP.sel.t==='as'&&WIMP.sel.sym===a.sym?' aria-current="true"':''}>${logoHtml(a.sym)}<span class="nm"><b dir="${NUMSYM.test(a.sym)?'auto':'ltr'}">${esc(labN(a.sym))}</b><small>${n?`${mg?`<em class="wi-mg">${mg>1?mg+' ':''}מגה</em> `:''}${n} ${n===1?'אירוע נוגע':'אירועים נוגעים'}${md?` · ${md} ${md===1?'בינוני':'בינוניים'}`:''}`:'אין אירוע נוגע'}</small></span><span class="v">${a.chg==null?'—':wiPctH(a.chg)}</span></button></li>`};
   const R=A.slice().sort((a,b)=>(vc(b.sym,'mega')-vc(a.sym,'mega'))||((cnt.get(b.sym)||0)-(cnt.get(a.sym)||0))||((b.w||0)-(a.w||0))), on=R.filter(a=>cnt.get(a.sym)), off=R.filter(a=>!cnt.get(a.sym));
   if(S)S.textContent=A.length+' ניירות';
   wiPut(B,(on.length?`<ul class="wi-list">${on.map(row).join('')}</ul>`:'<p class="wi-note">אין אירוע שנוגע לנכסים שלך בטווח הזה.</p>')+(off.length?`<details class="wi-pfm"${WIMP.pfm?' open':''}><summary>עוד ${off.length===1?'נייר אחד':off.length+' ניירות'} בלי אירוע</summary><ul class="wi-list">${off.map(row).join('')}</ul></details>`:''))}
@@ -21374,7 +21388,7 @@ function wiEvRender(d){const L=$('wiEvL'), S=$('wiEvS'), H=$('wiEvH'); if(!L)ret
   wiPut(L,head+E.slice(0,n).map(e=>{const I=(e.impacts||[]).filter(i=>!as||i.sym===as), one=as&&I[0], D=I.filter(i=>i.rel==='direct'), X=I.filter(i=>i.rel!=='direct');
     const who=WIMP.mode==='world'?((e.cos||[]).length?nm(e.cos):''):as?'':D.length?nm(D)+(X.length?` · ${X.length} בעקיפין`:''):X.length?'בעקיפין: '+nm(X):'';
     const dir=(one&&one.dir)||e.dir||'unclear'; return `<li><button type="button" class="wi-row wi-evr" data-wiev="${esc(e.k)}"${sel&&sel.t==='ev'&&sel.k===e.k?' aria-current="true"':''}><i class="dd ${esc(dir)}" aria-hidden="true"></i><span class="vh">${esc(WI_DIR[dir]||'')}, ${({mega:'מגה אירוע',mid:'אירוע בינוני'})[wiVol(e)]||'אירוע שגרתי'}: </span><span class="nm"><b>${wiMg(e)}${esc(e.he)}</b>
-      <small>${WIMP.time==='now'&&wiNewOf(e)?'<span class="wi-tag fresh">✨ חדש מאז הביקור</span> ':''}${esc(WI_CAT[e.cat]||'')} · ${e.past?esc(wiDay(e.day)):esc(wiAgo(e.last||e.first))}${e.nPubs>1?` · ${e.nPubs} מקורות`:''}${WIMP.mode!=='world'&&wiEvScore(e)?` · <b>Impact ${wiEvScore(e).n}</b>`:''}</small>${who?`<small>${who}</small>`:''}${one&&one.mech?`<small class="wi-why">${esc(one.mech)}</small>`:''}</span></button></li>`}).join('')
+      <small>${WIMP.time==='now'&&wiNewOf(e)?'<span class="wi-tag fresh">✨ חדש מאז הביקור</span> ':''}${esc(WI_CAT[e.cat]||'')} · ${e.past?esc(wiDay(e.day)):esc(atH(e.last||e.first))}${e.nPubs>1?` · ${e.nPubs} מקורות`:''}${WIMP.mode!=='world'&&wiEvScore(e)?` · <b>Impact ${wiEvScore(e).n}</b>`:''}</small>${who?`<small>${who}</small>`:''}${one&&one.mech?`<small class="wi-why">${esc(one.mech)}</small>`:''}</span></button></li>`}).join('')
     +(cap>n?`<li class="wi-more"><button type="button" class="wi-k" data-wimore="${n}">עוד ${Math.min(10,cap-n)} אירועים <small>(נשארו ${cap-n})</small></button></li>`:''))}
 function wiSpark(c,{w=120,h=34}={}){if(!Array.isArray(c)||c.length<3)return ''; const lo=Math.min(...c), hi=Math.max(...c), r=hi-lo||1, up=c[c.length-1]>=c[0];
   const pts=c.map((v,i)=>`${(i/(c.length-1)*w).toFixed(1)},${(h-2-(v-lo)/r*(h-4)).toFixed(1)}`).join(' ');
@@ -21384,9 +21398,9 @@ function wiIxSay(i){return `${i.name}: ${i.chg==null?'אין שינוי ידוע
 async function wiIdxSpark(ks){if(!db||WIMP.ixc._busy)return; WIMP.ixc._busy=true; try{for(const k of ks){if(WIMP.ixc[k]!==undefined)continue; WIMP.ixc[k]=null;
       try{const s=await db.doc('quotes/c_IDX_'+k).get(); const x=s.exists?s.data():null; if(x&&Array.isArray(x.c))WIMP.ixc[k]=x.c.slice(-30).map(Number).filter(v=>v>0)}catch(e){}}}
   finally{WIMP.ixc._busy=false} for(const el of document.querySelectorAll('#wiSheet [data-wisp]'))el.innerHTML=wiSpark(WIMP.ixc[el.dataset.wisp])}
-function wiIdxRender(d){const B=$('wiIxs'); if(!B)return; const I=((WIMP.mode==='world'?d:WIMP.me)||{}).indices||[], sk=WIMP.sel&&WIMP.sel.t==='ix'?WIMP.sel.k:'', none=I.filter(x=>x.state==='none');
+function wiIdxRender(d){const B=$('wiIxs'); if(!B)return; const I=(d||{}).indices||[], sk=WIMP.sel&&WIMP.sel.t==='ix'?WIMP.sel.k:'', none=I.filter(x=>x.state==='none');
   {const n=$('wiIxN'); if(n){n.hidden=!none.length; n.textContent=none.length?`${none.length===1?'מדד אחד':none.length+' מדדים'} בלי נתון כרגע: ${none.map(x=>x.name).join(', ')}.`:''}}   // 7.12: under the row, not as its last item
-  if(!I.length){wiPut(B,'<p class="wi-note">אין נתוני מדדים.</p>'); return}
+  if(!I.length){wiPut(B,`<p class="wi-note">${d||WIMP.err?'אין נתוני מדדים.':'נתוני המדדים נטענים…'}</p>`); return}   // 30.12 (command 5): in "כל העולם" the row read the portfolio's own answer, which is not asked for there, and said there were none
   wiPut(B,I.filter(x=>x.state!=='none').map(x=>`<button type="button" class="wi-ixc" data-wiix="${esc(x.k)}" aria-pressed="${x.k===sk}" aria-label="${esc(wiIxSay(x))}. מראה אותו על המפה"><b>${esc(x.name)}</b><span class="v">${x.chg==null?'—':wiPctH(x.chg,2)}</span><small>${esc(x.he||'')}</small></button>`).join(''))}
 
 // ---- choosing a thing: the globe turns to it, its lines are drawn, and its card opens ----
@@ -21515,14 +21529,14 @@ function wiSheet(){const sh=$('wiSheet'); if(!sh)return; const s=WIMP.sel, d=wiD
       ${a.biz?`<p class="wi-note"><b>מה היא עושה:</b> ${esc(a.biz)}${a.industry?` · ${esc(a.industry)}`:''}</p>`:a.facts===false?'<p class="wi-note">לאתר אין עדיין עובדות על העסק של הנכס הזה (תיאור, הכנסות, אחזקות). בלי עובדות כאלה מוצג רק אירוע שהנכס הוא נושא הכתבה שלו.</p>':''}
       ${a.fresh?`<div class="wi-ms"><div class="wi-m">היום<b>${a.chg==null?'—':wiPctH(a.chg,2)}</b></div><div class="wi-m">המחיר<b dir="ltr">${a.px==null?'—':esc(String(a.px))}</b><span>${esc(a.fresh.he||'')}${a.fresh.at?' · '+esc(wiAt(a.fresh.at)):''}${a.open===false?' · המסחר סגור':''}</span></div><div class="wi-m">משקל בתיק<b>${a.w==null?'לא ידוע':a.w+'%'}</b></div><div class="wi-m">מקום<b>${esc(a.loc?(a.loc.name||''):'')}</b><span>${esc(a.loc?(WI_LOC[a.loc.how]||'')+(WI_LSRC[a.loc.src]?' · '+WI_LSRC[a.loc.src]:''):'')}</span></div></div>
       <p class="wi-note">ההילה סביב הנכס היא התנועה שלו בשוק בזמן המסחר, לא השערה: ירוקה בעלייה, אדומה בירידה. ${a.haloWhy?`עכשיו היא אפורה: ${esc(a.haloWhy)}.`:'כשהמסחר סגור או שאין מחיר עדכני היא אפורה.'}</p>`:''}
-      <div class="wi-sec"><h5>${wiPastOn()?'אירועי התקופה שנגעו לנכס':'אירועים שנוגעים לנכס'} (${E.length})</h5>${E.length?`<ul class="wi-list">${E.slice(0,12).map(e=>{const i=(e.impacts||[]).find(x=>x.sym===a.sym)||{}; return `<li><button type="button" class="wi-row wi-evr" data-wiev="${esc(e.k)}"><i class="dd ${esc(i.dir||e.dir)}"></i><span class="nm"><b>${esc(e.he)}</b><small>${esc(WI_CAT[e.cat]||'')} · ${e.past?esc(wiDay(e.day)):esc(wiAgo(e.last))} · ${i.rel==='direct'?'ישיר':'עקיף'} · ביטחון ${esc(WI_C[i.conf]||'')}</small>${i.mech?`<small class="wi-why">${esc(i.mech)}</small>`:''}</span></button></li>`}).join('')}</ul>`:'<p class="wi-note">לא נמצא אירוע עם קשר עסקי מוסבר לנכס הזה בטווח. אירוע כללי לא מוצג רק כי הנכס בתיק.</p>'}</div>
+      <div class="wi-sec"><h5>${wiPastOn()?'אירועי התקופה שנגעו לנכס':'אירועים שנוגעים לנכס'} (${E.length})</h5>${E.length?`<ul class="wi-list">${E.slice(0,12).map(e=>{const i=(e.impacts||[]).find(x=>x.sym===a.sym)||{}; return `<li><button type="button" class="wi-row wi-evr" data-wiev="${esc(e.k)}"><i class="dd ${esc(i.dir||e.dir)}"></i><span class="nm"><b>${esc(e.he)}</b><small>${esc(WI_CAT[e.cat]||'')} · ${e.past?esc(wiDay(e.day)):esc(atH(e.last))} · ${i.rel==='direct'?'ישיר':'עקיף'} · ביטחון ${esc(WI_C[i.conf]||'')}</small>${i.mech?`<small class="wi-why">${esc(i.mech)}</small>`:''}</span></button></li>`}).join('')}</ul>`:'<p class="wi-note">לא נמצא אירוע עם קשר עסקי מוסבר לנכס הזה בטווח. אירוע כללי לא מוצג רק כי הנכס בתיק.</p>'}</div>
       <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" data-wihistof="${esc(a.sym)}">ההיסטוריה של הנכס</button>${/^[A-Z]/.test(a.sym)||/^TLV:/.test(a.sym)?`<button type="button" class="btn sm" data-wisec="${esc(a.sym)}">לדף הנייר</button>`:''}</div>`}
   else if(s.t==='co'){const n=(d.nodes||{})[s.id]||{}, sym=s.id.slice(s.id.indexOf(':')+1), on=(d.events||[]).filter(e=>(e.paths||[]).some(p=>p.nodes.includes(s.id)));
     // 24.11 the whole world: the events that name the company (public news)
     const named=d.scope==='world'?(d.events||[]).filter(e=>!on.includes(e)&&[...(e.said||[]),...(e.found||[])].some(z=>z.sym===sym)):[];
     sh.innerHTML=X+`<h4 id="wiSheetH" dir="ltr" style="text-align:start">${esc(n.label||sym)}${n.name?` <small class="wi-note">${esc(n.name)}</small>`:''}</h4><p class="wi-note">${world?'חברה שהאירועים מזכירים.':d.scope==='world'?'חברה שאירועי העולם מזכירים. היא לא בתיק שלך.':'החברה לא בתיק שלך. היא מופיעה רק כחוליה במסלול שמגיע לנכס שלך, ולא כנכס בפני עצמו.'} ${n.loc?`מקום: ${esc(n.loc.name||'')} · ${esc(WI_LOC[n.loc.how]||'')}${WI_LSRC[n.loc.src]?' ('+esc(WI_LSRC[n.loc.src])+')':''}.`:''}</p>
       ${on.length?`<div class="wi-sec"><h5>במסלולים של</h5><ul class="wi-list">${on.slice(0,6).map(e=>`<li><button type="button" class="wi-row wi-evr" data-wiev="${esc(e.k)}"><i class="dd ${esc(e.dir)}"></i><span class="nm"><b>${esc(e.he)}</b><small>אל ${esc((e.paths||[]).filter(p=>p.nodes.includes(s.id)).map(p=>lab(p.to)).join(', '))}</small></span></button></li>`).join('')}</ul></div>`:''}
-      ${named.length?`<div class="wi-sec"><h5>האירועים שמזכירים אותה</h5><ul class="wi-list">${named.slice(0,8).map(e=>`<li><button type="button" class="wi-row wi-evr" data-wiev="${esc(e.k)}"><i class="dd ${esc(e.dir)}"></i><span class="nm"><b>${esc(e.he)}</b><small>${esc(WI_CAT[e.cat]||'')} · ${esc(wiAgo(e.last||e.first))}</small></span></button></li>`).join('')}</ul></div>`:''}
+      ${named.length?`<div class="wi-sec"><h5>האירועים שמזכירים אותה</h5><ul class="wi-list">${named.slice(0,8).map(e=>`<li><button type="button" class="wi-row wi-evr" data-wiev="${esc(e.k)}"><i class="dd ${esc(e.dir)}"></i><span class="nm"><b>${esc(e.he)}</b><small>${esc(WI_CAT[e.cat]||'')} · ${esc(atH(e.last||e.first))}</small></span></button></li>`).join('')}</ul></div>`:''}
       ${world&&wiAdminOk()?`<div class="wi-sec"><h5>תיקון מיקום המטה</h5><div class="wi-hctl"><label>קו רוחב<input type="number" step="0.01" id="wiHqLat" value="${n.loc?n.loc.lat:''}"></label><label>קו אורך<input type="number" step="0.01" id="wiHqLon" value="${n.loc?n.loc.lon:''}"></label><label>שם<input type="text" id="wiHqName" value="${esc(n.loc?n.loc.name||'':'')}"></label><button type="button" class="btn sm" data-wihq="${esc(sym)}">שמירה</button></div></div>`:''}`}
   else if(s.t==='ix'){const x=(d.indices||[]).find(i=>i.k===s.k)||{}, L=(d.indices||[]).filter(i=>i.state!=='none'&&(i.k===x.k||!!x.loc&&wiIxReg(i)===wiIxReg(x)));
     sh.innerHTML=X+`<h4 id="wiSheetH">${esc(L.length>1?'מדדי '+(WI_IXREGN[wiIxReg(x)]||(x.loc&&x.loc.name)||''):x.name||'')}</h4><div class="wi-ixg">${L.map(i=>`<div class="wi-ix"><b>${esc(i.name)}</b><span class="v">${i.chg==null?'—':wiPctH(i.chg,2)}</span><span class="wi-sp" data-wisp="${esc(i.k)}">${wiSpark(WIMP.ixc[i.k])}</span><small class="wi-note">${esc(i.he||'')}${i.state==='delayed'&&i.at?' · '+esc(wiAt(i.at)):''}${i.open===false?' · המסחר סגור':''}</small></div>`).join('')}</div><p class="wi-note">השינוי הוא מהסגירה הקודמת; הקו הוא הסגירות של החודש האחרון. מידע, לא המלצה.</p>`;
@@ -24356,6 +24370,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-30.10',at:'2026-12-30',k:'fix',t:'חדשות: שמות הקרנות, והמדדים במפת ההשפעה',d:'קרן ישראלית מופיעה בשמה ולידו המספר. במפת ההשפעה, בתצוגה של כל העולם, שורת המדדים הראתה "אין נתוני מדדים" גם כשהיו נתונים. תוקן.',go:'nx'},
+  {v:'2026-12-30.9',at:'2026-12-30',k:'change',t:'חדשות: שעה מדויקת, ודיוק ליד כל כיוון',d:'ליד כל ידיעה כתובה השעה המדויקת במקום "לפני כמה זמן". כשכתוב כיוון, כתוב לידו בכמה מכל 100 ידיעות המודל צדק עד היום. בראש לוח הציונים נוספו הכיסוי ותאריך המדידה האחרון.',go:'nx'},
   {v:'2026-12-30.8',at:'2026-12-30',k:'fix',t:'מרכז הניהול: שני תיקונים קטנים',d:'בטבלת עלויות ה-AI הפעולה topics מופיעה בשם "חיפוש חדשות לפי תחום החברה". ליד הלשוניות "מחכים לאישור" ו"אושרו" אין יותר פס גלילה מיותר.',adm:'biz'},
   {v:'2026-12-30.7',at:'2026-12-30',k:'change',t:'מה חדש: תקציר קצר',d:'שמונת העדכונים האחרונים מופיעים ככותרות, ולחיצה על כותרת פותחת את הפרטים. העדכונים הקודמים מקופלים לפי חודש, ושום דבר לא נמחק. גם בתחתית "מבט לאחור" ו"פיזור", ליד חלק מהשורות המקופלות כתוב עכשיו המספר שלהן.',go:'hist'},
   {v:'2026-12-30.6',at:'2026-12-30',k:'fix',t:'מניות במעקב גם בלי תיק',d:'מי שסימן מניה למעקב לפני שהוסיף תיק לא ראה אותה במסך "במעקב". עכשיו היא מופיעה. במסכים מעקב, דירוג, דוחות וחדשות, כשהם ריקים, כתוב למה ויש כפתור לצעד הבא.',go:'watch'},

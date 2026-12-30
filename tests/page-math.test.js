@@ -1416,7 +1416,7 @@ test('23.12 the scoreboard from the news\' own minute: no figure under 30 readin
   assert.match(t0,/עוד אין מספר: נמדדו 4 ידיעות, והמספר יוצג מ-30/); assert.doesNotMatch(t0,/75/); assert.doesNotMatch(t0,/קריאה שנייה|המדגם צר|נוקבת/);
   const t1=M({min:{m30:{n:120,hit:61},m120:{n:118,hit:58},eod:{n:110,hit:55},cont:{n:90,hit:49}},chk:{n:40,same:30},said:{n:1659,of:2400},wide:{syms:631,top10:22}});
   assert.match(t1,/חצי שעה אחרי הידיעה: המניה הלכה לצד שנאמר<\/span><span><b class="n">61<\/b> מכל 100<\/span><span class="ns-tn">120 ידיעות/); assert.match(t1,/עד סוף יום המסחר<\/span><span><b class="n">55<\/b>/); assert.match(t1,/המשיכה לאותו צד עד הסגירה<\/span><span><b class="n">49<\/b>/);
-  assert.match(t1,/ב-75 מכל 100 יצא אותו צד כמו בקריאה הראשונה \(40 קריאות\)/); assert.match(t1,/נוקבת בצד ב-69 מכל 100/); assert.match(t1,/המדגם צר: 631 מניות.*22 מכל 100 קריאות הן על עשר מהן/); assert.match(t1,/לא אם אפשר היה לפעול לפיה/);
+  assert.match(t1,/ב-75 מכל 100 יצא אותו צד כמו בקריאה הראשונה \(40 קריאות\)/); assert.match(t1,/המדגם צר: 631 מניות.*22 מכל 100 קריאות הן על עשר מהן/); assert.match(t1,/לא אם אפשר היה לפעול לפיה/);
 });
 
 test('28.12 (the owner: "כן, לתקן"): the time machine\'s fall is from the highest price to the lowest: a month\'s low inside the episode against the eve\'s close or the high of a month before it; closes alone are read by closes',()=>{
@@ -1464,4 +1464,18 @@ test('30.12 the weekly summary read aloud: one Friday to the next, no deposits, 
   // holdings that came in with no deposit recorded: +49% while no security moved more than 10% is not a result
   const J=W({...D,'2026-12-25':pt(1690,1000,{A:110,B:45,C:10})},'2026-12-30').lines.join(' '); assert.ok(/אין אחוז לתיק כולו/.test(J)&&!/התיק עלה/.test(J),J); assert.ok(/אין אחוז/.test(W({...D,'2026-12-25':pt(1220,1000,{})},'2026-12-30').lines[1]),'no prices to hold it against');
   const {'2026-12-17':a,'2026-12-18':b,...rest}=D, M=W(rest,'2026-12-30'); assert.equal(M.ok,false); assert.ok(/חסר/.test(M.lines[0])); assert.equal(W({},'2026-12-30').ok,false);
+});
+
+test('30.12 (command 5): the exact time, the measured figure beside a direction, the board\'s coverage and last measurement, and a fund\'s name beside its number',()=>{
+  const T=load(['atH'],{dmy:()=>'30.12',hm:()=>'14:32'}).atH;
+  assert.equal(T('2026-12-30T12:32:00.000Z'),'30.12 14:32'); assert.equal(T('2026-12-30'),'30.12','a day only: no invented hour'); assert.equal(T('2026-12-30T00:00:00.000Z'),'30.12'); assert.equal(T(null),'');
+  const P=load(['plAtH'],{atH:x=>x}).plAtH; assert.equal(P({up:'b',at:'a',arts:[{at:'pub'}]}),'pub','the article\'s hour, not the alert\'s'); assert.equal(P({up:'b',at:'a'}),'b');
+  const D=['NS_MIN','nsRec','nsWeakOf','nsShut','nsDir','nsPct','nsDirW'], W=load(D,{NSC:{by:{type:{earnings:{n:40,hit:48},product:{n:30,hit:58}}},weak:{cert:{est:44}},h:{5:{n:400,hit:54}}}}).nsDirW;
+  assert.equal(W({type:'earnings',dir:'pos'}),'כיוון אפשרי: חיובי (המודל צודק 48 מכל 100)'); assert.match(W({type:'ma',dir:'neg'}),/שלילי \(המודל צודק 54 מכל 100\)/);
+  assert.match(W({type:'product',dir:'pos',cert:'est'}),/44 מכל 100/,'the weak group\'s figure, as on the full card'); assert.equal(W({type:'ma',dir:'unclear'}),'כיוון לא ברור'); assert.equal(W({type:'ma',dir:'mixed'}),'השפעה מעורבת');
+  assert.match(load(D,{NSC:null}).nsDirW({type:'ma',dir:'pos'}),/עוד לא נמדד/);
+  const B=load(['nsTopH'],{dmy:x=>x,atH:x=>x}).nsTopH, b=B({said:{n:1659,of:2400},last:'2026-12-28',at:'2026-12-30T10:05:00Z'});
+  assert.match(b,/כיוון ב-69 מכל 100 ידיעות על מניה \(2,400 ידיעות\)/); assert.match(b,/ידיעה מ-2026-12-28, הלוח חושב/); assert.equal(B({}).split('אין נתון').length,3,'missing is said to be missing');
+  const L=load(['labN'],{NAMEOF:{5113188:'קרן לדוגמה'},NUMSYM:/^\d{5,9}$/,itemOf:k=>k==='5122222'?{he:'קרן במעקב'}:null}).labN;
+  assert.equal(L('5113188'),'קרן לדוגמה (5113188)'); assert.equal(L('5122222'),'קרן במעקב (5122222)'); assert.equal(L('5999999'),'5999999'); assert.equal(L('NVDA'),'NVDA');
 });
