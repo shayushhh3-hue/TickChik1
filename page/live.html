@@ -8601,7 +8601,7 @@ function updStamp(at,busy){if(busy)return 'מעדכן…'; if(!at)return ''; con
 // 30.12 (the command: "מקור ושעת עדכון ליד כל מספר מרכזי", "סימון קצר שזה מחיר חי ומתעדכן"): the same stamp beside every main figure. "חי"
 // only while the market of a security held is open by the clock (a mutual fund has one price a day) and the prices are fresh (pxLbl); the sources are those of the securities held
 const pxIsLive=()=>((P&&P.positions)||[]).some(p=>+p.qty&&!NUMSYM.test(p.sym)&&(ilPos(p)?ilOpen():usOpen()))&&(/מסחר חי/.test(pxLbl())||!!(Q&&Q.rt&&Q.rt.at&&Date.now()-Date.parse(Q.rt.at)<3*60e3));
-const pxSrcTxt=()=>[...new Set(((P&&P.positions)||[]).map(p=>PXSRC[((Q.meta||{})[p.sym]||{}).src]).filter(Boolean))].join(', ')||Q.source||'';
+const pxSrcTxt=()=>[...new Set(((P&&P.positions)||[]).map(p=>PXSRC[((Q&&Q.meta||{})[p.sym]||{}).src]).filter(Boolean))].join(', ')||(Q&&Q.source)||'';
 const srcStamp=busy=>[updStamp(Q&&Q.updatedAt,busy),pxIsLive()?'מחיר חי, מתעדכן':'',pxSrcTxt()?'מקור: '+pxSrcTxt():''].filter(Boolean).join(' · ');
 function kStamp(chg){const tt=$('kTotT'); if(!tt||!Q||!Q.updatedAt)return; const x=tt.dataset.x||'', k=(PXF?'b':'')+Q.updatedAt+x, t=!x?'':srcStamp(!!PXF).replace(/^עודכן [^·]+?(?= ·|$)/,u=>chg&&!PXF?'עודכן עכשיו':u)+x.slice(1);
   if(t===tt.textContent)return; tt.setAttribute('aria-live',chg||k!==tt.dataset.k?'polite':'off'); tt.dataset.k=k; tt.textContent=t}
