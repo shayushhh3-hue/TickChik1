@@ -61,6 +61,9 @@ function ctryPts(){if(CTRY)return CTRY; CTRY=[]; var best={};
   Object.keys(best).forEach(function(n){var b=best[n]; if(b.A<0.8)return; CTRY.push({name:CTRY_HE[n]||n,lon:b.lon,lat:b.lat,A:b.A})});
   CTRY.sort(function(a,b){return b.A-a.A}); return CTRY}
 function ctryLay(lay){return ctryPts().map(function(c){var el=document.createElement('span'); el.className='tg-c'; el.textContent=c.name; el.setAttribute('aria-hidden','true'); el.hidden=true; lay.appendChild(el); return {el:el,c:c,w:0,h:0,shown:false}})}
+// 30.12 (task 7, the owner: "כן, לתקן את החמש"): a label never stands under the zoom buttons: it moves aside, to their inner side
+function clearZoom(bx,S,host,opts){if(S.zb===undefined){var e=opts.avoid&&opts.avoid(), a=e&&e.getBoundingClientRect(), h=host.getBoundingClientRect(); if(e&&!a.width)return; S.zb=e?{x:a.left-h.left,y:a.top-h.top,w:a.width,h:a.height}:null}
+  var z=S.zb; if(!z||bx.x>=z.x+z.w+4||bx.x+bx.w+4<=z.x||bx.y>=z.y+z.h+4||bx.y+bx.h+4<=z.y)return; bx.x=z.x+z.w/2<S.w/2?z.x+z.w+6:z.x-bx.w-6}
 function ctryPlace(CL,on,proj,boxes,W,H){CL.forEach(function(l){
   if(!on){if(l.shown){l.el.hidden=true; l.shown=false} return}
   var s=proj(l.c), ok=!!s&&s.x>8&&s.x<W-8&&s.y>8&&s.y<H-8;
@@ -134,7 +137,7 @@ function create(host,opts){
         el.tabIndex=-1; el.style.transform='translate(-9999px,-9999px)'; lay.appendChild(el); LBL.push({el:el,it:it,pr:p.label.priority||0,w:0,h:0,shown:true,quiet:!!p.label.quiet,off:false})}});
     applyHl()}
   // ---- the camera and the hands ----
-  function resize(){var r=host.getBoundingClientRect(), w=Math.max(1,Math.round(r.width)), h=Math.max(1,Math.round(r.height)); if(w===S.w&&h===S.h)return; S.w=w; S.h=h; R.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); S.fit=fitDist(); if(!S.user)S.dist=S.fit; else S.dist=clampD(S.dist); LBL.forEach(function(l){l.w=0}); S.dirty=true}
+  function resize(){var r=host.getBoundingClientRect(), w=Math.max(1,Math.round(r.width)), h=Math.max(1,Math.round(r.height)); if(w===S.w&&h===S.h)return; S.w=w; S.h=h; S.zb=undefined; R.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); S.fit=fitDist(); if(!S.user)S.dist=S.fit; else S.dist=clampD(S.dist); LBL.forEach(function(l){l.w=0}); S.dirty=true}
   var ro=typeof ResizeObserver==='function'?new ResizeObserver(resize):null; if(ro)ro.observe(host); else window.addEventListener('resize',resize);
   var io=typeof IntersectionObserver==='function'?new IntersectionObserver(function(es){S.visible=es.some(function(e){return e.isIntersecting})}):null; if(io)io.observe(host);
   var P=new Map(), pinch=0, down=null;
@@ -172,7 +175,7 @@ function create(host,opts){
     LBL.forEach(function(l){if(!l.w){l.w=l.el.offsetWidth||60; l.h=l.el.offsetHeight||22}});
     var order=LBL.slice().sort(function(a,b){return b.pr-a.pr});
     order.forEach(function(l){var s=screenOf(l.it), ok=!l.off&&s.front>0.18&&s.x>-20&&s.x<S.w+20&&s.y>-20&&s.y<S.h+20;
-      var bx={x:s.x-l.w/2,y:s.y-l.h-10,w:l.w,h:l.h};
+      var bx={x:s.x-l.w/2,y:s.y-l.h-10,w:l.w,h:l.h}; if(ok)clearZoom(bx,S,host,opts);
       if(ok&&l.pr<100)for(var i=0;i<boxes.length;i++){var b=boxes[i]; if(bx.x<b.x+b.w+4&&bx.x+bx.w+4>b.x&&bx.y<b.y+b.h+3&&bx.y+bx.h+3>b.y){ok=false; break}}
       if(ok){boxes.push(bx); l.el.style.transform='translate('+Math.round(bx.x)+'px,'+Math.round(bx.y)+'px)'; l.el.style.opacity=String(Math.min(1,(s.front-0.18)*4)); if(!l.shown){l.el.hidden=false; l.shown=true}}
       else if(l.shown){l.el.hidden=true; l.shown=false}}); return boxes}
@@ -224,7 +227,7 @@ function createFlat(host,opts){
   function clampT(){var mw=B.W*S.s, mh=B.sh*S.s; S.tx=mw<=S.w?(S.w-mw)/2:Math.min(0,Math.max(S.w-mw,S.tx)); S.ty=mh<=S.h?(S.h-mh)/2:Math.min(0,Math.max(S.h-mh,S.ty))}
   function keep(){if(S.w<2||S.h<2||!(S.s>0))return; S.cLon=(S.w/2-S.tx)/(B.W*S.s)*360-180; S.cLat=LAT_T-(S.h/2-S.ty)/(B.sh*S.s)*(LAT_T-LAT_B); S.z=S.fit?S.s/S.fit:1}
   function apply(){S.fit=fitS(); S.s=S.fit*Math.max(1,S.z); S.tx=S.w/2-(S.cLon+180)/360*B.W*S.s; S.ty=S.h/2-(LAT_T-S.cLat)/(LAT_T-LAT_B)*B.sh*S.s; clampT()}
-  function resize(){var r=host.getBoundingClientRect(), w=Math.round(r.width), h=Math.round(r.height); if(w===S.w&&h===S.h)return;
+  function resize(){var r=host.getBoundingClientRect(), w=Math.round(r.width), h=Math.round(r.height); if(w===S.w&&h===S.h)return; S.zb=undefined;
     S.anim=null; keep(); S.w=w; S.h=h; if(w<2||h<2)return;   // hidden: the view waits for the box to show again
     S.small=w<760; cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); cv.style.width=w+'px'; cv.style.height=h+'px'; apply(); LBL.forEach(function(l){l.w=0}); S.dirty=true}
   var ro=typeof ResizeObserver==='function'?new ResizeObserver(resize):null; if(ro)ro.observe(host); else window.addEventListener('resize',resize);
@@ -262,7 +265,7 @@ function createFlat(host,opts){
     if(ts<=S.fit*1.02&&dist!=='fit'&&S.s<=S.fit*1.02)return;
     var tx=S.w/2-(lon+180)/360*B.W*ts, ty=S.h/2-(LAT_T-lat)/(LAT_T-LAT_B)*B.sh*ts; S.anim={t0:performance.now(),ms:reduce?1:650,s0:S.s,tx0:S.tx,ty0:S.ty,s1:ts,tx1:tx,ty1:ty}; S.dirty=true}
   function placeLabels(){var boxes=[]; LBL.forEach(function(l){if(!l.w){l.w=l.el.offsetWidth||60; l.h=l.el.offsetHeight||22}});
-    LBL.slice().sort(function(a,b){return b.pr-a.pr}).forEach(function(l){var x=X(l.it.lon), y=Y(l.it.lat), ok=!l.off&&x>-10&&x<S.w+10&&y>-10&&y<S.h+10, bx={x:x-l.w/2,y:y-l.h-8,w:l.w,h:l.h};
+    LBL.slice().sort(function(a,b){return b.pr-a.pr}).forEach(function(l){var x=X(l.it.lon), y=Y(l.it.lat), ok=!l.off&&x>-10&&x<S.w+10&&y>-10&&y<S.h+10, bx={x:x-l.w/2,y:y-l.h-8,w:l.w,h:l.h}; if(ok)clearZoom(bx,S,host,opts);
       if(ok&&l.pr<100)for(var i=0;i<boxes.length;i++){var b=boxes[i]; if(bx.x<b.x+b.w+3&&bx.x+bx.w+3>b.x&&bx.y<b.y+b.h+2&&bx.y+bx.h+2>b.y){ok=false; break}}
       if(ok){boxes.push(bx); l.el.style.transform='translate('+Math.round(bx.x)+'px,'+Math.round(bx.y)+'px)'; if(!l.shown){l.el.hidden=false; l.shown=true}} else if(l.shown){l.el.hidden=true; l.shown=false}}); return boxes}
   var CMAP={up:'#22c55e',down:'#ef4444',flat:'#94a3b8'}, CMAPD={up:'#16a34a',down:'#dc2626',flat:'#64748b'}, CL=ctryLay(lay);

@@ -1353,7 +1353,7 @@ body.home-clean .wrap.skel #kKpis[hidden],body.home-clean .wrap.skel #kPnlK[hidd
 .obnext{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;border-inline-start:4px solid var(--accent);background:var(--accent-soft)} .obnext>div:first-child{flex:1;min-width:220px;font-size:13.5px;line-height:1.55}
 .nopf [data-pane="overview"]>:not(#welcome),.nopf .hero .main,.nopf .hero .tapewrap,.nopf #acctChips{display:none}
 /* 20.12 (round 2, U-07): with no portfolio these screens are one sentence and a button, not empty cards */
-.nopf [data-pane]:has(>.nopf-only)>:not(.pghead,.pgrows,.nopf-only),html body .nopf [data-pane]:has(>.nopf-only) .pgrows>:is(.ptnav,#riskNav):not(#_#_#_#_#_#_),.nopf .al-scr>:is(.al-pills,#alAns,#alInSec,#alDaySec,#alRulesSec,#alSoonSec,#alTodoSec){display:none!important}
+.nopf [data-pane]:has(>.nopf-only)>:not(.pghead,.pgrows,.nopf-only),html body .nopf [data-pane]:has(>.nopf-only) .pgrows>:is(.ptnav,#riskNav):not(#_#_#_#_#_#_),html body .nopf .pane:has(>.nopf-only)>.pgrows:not(:has(>.subtabs:not([hidden]) .chip)):not(#_#_#_#_#_#_),.nopf .al-scr>:is(.al-pills,#alAns,#alInSec,#alDaySec,#alRulesSec,#alSoonSec,#alTodoSec){display:none!important}
 .wrap:not(.nopf) .nopf-only{display:none}
 /* 20.12 (round 2, U-07): a holding whose price has not come yet stands in the home's list */
 .hw{display:flex;align-items:center;gap:8px;min-height:44px} .hw-t{margin-inline-start:auto;font-size:13.5px;color:var(--muted)}
@@ -3576,6 +3576,7 @@ html[data-theme="dark"] .pane>.pghead{box-shadow:0 0 0 1px rgb(139 92 246 / .14)
   .toast,.bottip,.i18np{bottom:calc(146px + env(safe-area-inset-bottom,0px))}
 }
 html[data-theme="dark"] .botbar{background:var(--surface);border-color:rgb(139 92 246 / .35)}
+.botbar [data-bb="more"] .bbadge{inset-inline:calc(50% + 10px) auto}   /* 30.12 (task 7, the owner: "כן, לתקן את החמש"): the count beside the menu's lines, it stood on them */
 .botbar [data-bb="more"].dot:not(:has(.bbadge))::after{content:"";position:absolute;top:9px;inset-inline-end:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:var(--v1);box-shadow:0 0 0 2px var(--surface)}
 @media (max-width:1199px){.navtab{display:none} .hero .top{padding-inline-start:6px}}
 /* the drawer and the desktop side bar in the page's own surface */
@@ -5389,6 +5390,7 @@ body.home-clean[data-page="overview"] #holdSec .sec-v{display:none}
   html body.home-clean[data-page="overview"] #wchH#wchH{background:none!important;border:0!important;margin:0!important;padding:8px 16px 16px!important;gap:10px!important}
   html body.home-clean[data-page="overview"] .worth #wchH #wChR{display:block!important;flex:none!important;height:auto!important;order:0!important;font-size:13px!important;font-weight:400!important;color:var(--ink2)!important;line-height:1.5}
   html body.home-clean[data-page="overview"] .worth #wchH #wChR b{font-weight:600}
+  html body.home-clean[data-page="overview"] .worth #wchH #wChDrop{flex:none}   /* 30.12 (task 7): its 200px, a width in a row, became an empty height in this column */
   html body.home-clean[data-page="overview"] .worth #wChR .wr-dp{display:block;font-size:12px;color:var(--muted)}
   html body.home-clean[data-page="overview"] .worth #wChR .wr-sep{display:none}
   html body.home-clean[data-page="overview"] .worth #wLegD#wLegD{display:none!important}
@@ -21432,14 +21434,14 @@ function wiRegGo(k){const R=wiR(); WIMP.reg=k||''; if(!R)return; {const st=$('wi
 async function wiFlat(){
   if(WIMP.F||WIMP.fTried)return WIMP.F; WIMP.fTried=true; const host=wiSub('flat'); if(!host)return null;
   try{if(window.__tcLib)await window.__tcLib('globe'); if(!window.TCGlobe||!window.TCGlobe.createFlat)throw new Error('הספרייה לא נטענה');
-    WIMP.F=window.TCGlobe.createFlat(host,{label:'מפת העולם: האירועים והקשרים שלהם לתיק',onPick:wiPick,onLevel:wiLevel,onZoom:wiZoomShow})}
+    WIMP.F=window.TCGlobe.createFlat(host,{avoid:()=>document.querySelector('#wiStage .wi-zoom'),label:'מפת העולם: האירועים והקשרים שלהם לתיק',onPick:wiPick,onLevel:wiLevel,onZoom:wiZoomShow})}
   catch(e){WIMP.gFail='המפה לא זמינה כאן ('+(e.message||e)+'). מוצגת רשת הקשרים במקומה.'; WIMP.view='net'}
   wiRender(); return WIMP.F}
 async function wiGlobe(){
   if(WIMP.G||WIMP.gTried)return WIMP.G; WIMP.gTried=true; const host=wiSub('globe'); if(!host)return null;
   try{if(window.__tcLib){await window.__tcLib('three'); await window.__tcLib('globe')} if(!window.TCGlobe||!window.THREE)throw new Error('הספרייה לא נטענה');
     if(!window.TCGlobe.supported())throw new Error('הדפדפן לא תומך בגרפיקה תלת־ממדית (WebGL)');
-    WIMP.G=window.TCGlobe.create(host,{label:'גלובוס: האירועים והקשרים שלהם לתיק',onPick:wiPick,onLevel:wiLevel,onZoom:wiZoomShow,onDeep:wiDeep,onLost:()=>{WIMP.gFail='הגרפיקה של הגלובוס נעצרה בדפדפן. רענון הדף יחזיר אותה; בינתיים מוצגת המפה השטוחה.'; WIMP.view='flat'; wiFlat()}})}
+    WIMP.G=window.TCGlobe.create(host,{avoid:()=>document.querySelector('#wiStage .wi-zoom'),label:'גלובוס: האירועים והקשרים שלהם לתיק',onPick:wiPick,onLevel:wiLevel,onZoom:wiZoomShow,onDeep:wiDeep,onLost:()=>{WIMP.gFail='הגרפיקה של הגלובוס נעצרה בדפדפן. רענון הדף יחזיר אותה; בינתיים מוצגת המפה השטוחה.'; WIMP.view='flat'; wiFlat()}})}
   catch(e){WIMP.gFail='הגלובוס לא זמין כאן ('+(e.message||e)+'). מוצגת המפה השטוחה במקומו.'; WIMP.view='flat'; wiFlat()}
   wiRender(); return WIMP.G}
 function wiOpen(){
@@ -24576,6 +24578,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-30.38',at:'2026-12-30',k:'fix',t:'הבית, התפריט והמפה מסודרים יותר',d:'השטח הריק מתחת לגרף בבית נסגר. מספר ההתראות עומד ליד סמל התפריט ולא עליו. במפת ההשפעה שמות הניירות כבר לא מתחת לכפתורי הזום, ובמחשבונים נעלם פס ריק שהופיע למי שעוד אין לו תיק.',go:'ov'},
   {v:'2026-12-30.37',at:'2026-12-30',k:'change',t:'מבט לאחור: הרווח פעם אחת',d:'כשאין הפקדות להשוות אליהן, הרווח מול העלות הופיע באותו מסך פעמיים. עכשיו הוא רק בכרטיס העליון, יחד עם הנטו אחרי מס.',go:'hist'},
   {v:'2026-12-30.36',at:'2026-12-30',k:'change',t:'הקישור לאתר נראה אחרת כששולחים אותו',d:'בכרטיס שמופיע בוואטסאפ ובהודעות כתוב עכשיו מה האתר עושה: כמה התיק שווה, ממה הוא מורכב וכמה ממנו בדולר. כתוב בו גם שזה תיעוד ומעקב, לא ייעוץ ולא ביצוע עסקאות.'},
   {v:'2026-12-30.35',at:'2026-12-30',k:'add',t:'מרכז הניהול: משתמש בדיקה פיקטיבי',d:'במסך "משתמשים" אפשר לפתוח משתמש בדיקה אחד עם תיק דוגמה בדוי, לעבור איתו על כל האתר, ולאפס או למחוק אותו בלחיצה. הוא מסומן כפיקטיבי, לא נספר במדדים, לא כותב בקהילה ולא שולח הודעות.',adm:'users'},
