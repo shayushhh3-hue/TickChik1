@@ -5590,6 +5590,30 @@ test('26.11 the month\'s deposit in shekels or in dollars: $ chosen, an amount t
   }finally{await ctx.close(); for(const [p,d] of Object.entries(keep)){if(d.exists)store.setDoc(p,d.data,{silent:true}); else store.deleteDoc(p)}}
 });
 
+// 30.12 (the owner: "שיהיה כפתור של זוהה הפקדה מהקובץ, ולא בהכרח הפקדה חודשית שהוא מסמן")
+test('30.12 a deposit found in a file, of another sum than the monthly one, becomes the month\'s deposit in a press and goes back; a statement can be uploaded from the card',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const keep={}; for(const p of ['plan/main','portfolio/main','history/main','settings/main'])keep[p]=store.getDoc(p);
+  const pf=keep['portfolio/main'].data, A0=[...new Set([...(pf.positions||[]).map(x=>x.acct),...(pf.cash||[]).map(x=>x.acct)])].filter(Boolean)[0];
+  const S0=JSON.parse(JSON.stringify((keep['settings/main'].exists&&keep['settings/main'].data)||{})); S0.planAcct={...(S0.planAcct||{}),stocks:A0}; store.setDoc('settings/main',S0,{silent:true});
+  const H=JSON.parse(JSON.stringify((keep['history/main'].exists&&keep['history/main'].data)||{accounts:[],depIlsNow:0,monthly:[]})), ym=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem'}).format(new Date()).slice(0,7);
+  H.accounts=(H.accounts||[]).filter(x=>x.acct!==A0).concat([{acct:A0,ccy:'ILS',deposits:[{date:ym+'-01',amount:137.5}],trades:[]}]); store.setDoc('history/main',H,{silent:true});
+  const {ctx,pg}=await open(390);
+  try{
+    await tab(pg,'plan'); const F='#pmCard [data-pa="depFile"]'; await pg.waitForSelector(F,{timeout:12000});
+    const cash=()=>pg.evaluate(()=>document.querySelector('#pCashRow').innerText), c0=await cash();
+    assert.match(await pg.textContent(F),/זוהתה הפקדה מהקובץ: ₪137\.50/); assert.ok(await pg.evaluate(f=>[f,'#pmCard [data-pmup]'].every(q=>document.querySelector(q).getBoundingClientRect().height>=44)&&document.documentElement.scrollWidth<=innerWidth+1,F),'a finger, and it fits');
+    if(process.env.SHOT)await (await pg.$('#pmCard')).screenshot({path:process.env.SHOT+'-1.png'});
+    const D=()=>(store.getDoc('plan/main').data.deposits||[]).filter(d=>+d.amount===137.5), wait=async f=>{for(let k=0;k<60;k++){if(f())return true; await pg.waitForTimeout(250)} return false};
+    await pg.click(F); assert.ok(await wait(()=>D().length===1&&!D()[0].once&&D()[0].tid),'the month\'s deposit: '+JSON.stringify(D()));
+    assert.match(await pg.evaluate(()=>document.getElementById('pmCard').innerText.replace(/\s+/g,' ')),/מהקובץ ✓ הופקד \+₪137\.50/); assert.equal(await cash(),c0,'the cash does not move');
+    if(process.env.SHOT)await (await pg.$('#pmCard')).screenshot({path:process.env.SHOT+'-2.png'});
+    await pg.click('#pmCard .pm-row [data-pa="pmDep"]'); assert.ok(await wait(()=>D().length===1&&D()[0].once),'a one-time deposit again: '+JSON.stringify(D())); await pg.waitForSelector(F); assert.equal(await cash(),c0);
+    await pg.click('#pmCard [data-pmup]'); await pg.waitForFunction(()=>{const p=document.getElementById('upPanel'); return p&&p.offsetParent!==null},null,{timeout:8000});
+    assert.deepEqual(pg.errs,[]);
+  }finally{await ctx.close(); for(const [p,d] of Object.entries(keep)){if(d.exists)store.setDoc(p,d.data,{silent:true}); else store.deleteDoc(p)}}
+});
+
 // 26.11 (the owner: "לשנות את מחיר הקנייה של המניה לפי שער הקנייה באותו יום"): a purchase's price corrected in the month's card
 test('26.11 a purchase\'s price corrected in the month\'s card: quantity, a unit\'s price, and a dollar one at its day\'s rate',T,async t=>{
   if(skip())return t.skip('no browser');

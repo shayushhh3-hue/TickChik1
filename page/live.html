@@ -2272,6 +2272,7 @@ html body #pmCard .pm-plus,html body #pmCard .pm-plus[aria-expanded]{min-height:
 #pmCard .pm-pick{margin:6px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)} #pmCard .pm-pick>.nm{margin:0 0 8px;line-height:1.45}
 #pmCard .pm-chips{display:flex;flex-wrap:wrap;gap:8px} html body #pmCard .pm-chips .btn{min-height:44px!important;display:inline-flex;align-items:center;gap:6px;white-space:normal;text-align:start}
 html body #pmCard .pm-once{min-height:44px!important;display:inline-flex;align-items:center;margin:2px 0 6px;font-size:14px}
+.pm-dq .pm-dqf{flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
 .pm-dq .pm-dqr{flex-basis:100%;text-align:end;font-size:12.5px;color:var(--ink2)}
 /* 26.11 (the owner: "כמה מלל"): each thing once; what is not needed every month, folded */
 #pmTrk,#pmSub,#depState,.pl-add .pl-cnt{display:none!important}
@@ -9727,6 +9728,7 @@ function pmDq(B){if(!PMDQ){const last=(PL.deposits||[]).filter(d=>!d.once).slice
   const f=fxOnDay(ilDay()), fx=f?+f.fx:((Q&&+Q.usdIls)||0), def=PMDQ.ccy==='USD'?(fx>0?Math.round(B/fx*100)/100:0):B; return {ccy:PMDQ.ccy,amt:PMDQ.amt!=null?PMDQ.amt:def,fx}}
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='pmDqAmt'){const v=e.target.value; if(!PMDQ)PMDQ={ccy:'ILS',amt:null}; PMDQ.amt=v===''?null:+v}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pmdq]'); if(!b)return; const c=b.dataset.pmdq==='USD'?'USD':'ILS'; if(!PMDQ||PMDQ.ccy!==c){PMDQ={ccy:c,amt:null}; try{render()}catch(x){} setTimeout(()=>{const s=document.querySelector(`[data-pmdq="${c}"]`); if(s)try{s.focus()}catch(x){}},0)}});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-pmup]'))goUpload()});
 const pmMoOf=x=>x&&(x.month||(x.at?ilDay(x.at).slice(0,7):''));
 // the account a purchase came out of: its own, the statement's line it was read from, the track's account, the only one
 function pmAcct(x){const ids=acctIds(); if(x.acct&&ids.includes(x.acct))return x.acct;
@@ -9785,8 +9787,11 @@ function pmRender(st,MON,X){
     :`<div class="pm-open"><span class="k">יתרת פתיחה · ${st.apart?'החשבון של המסלול':'כל המזומן'}</span><div class="r"><span><bdi>${esc(acctsTxt)}</bdi></span><span class="n">${M.open<0?'−':''}${ils(Math.abs(M.open),2)}</span></div></div>`;
   // the deposit
   {const a=st.apart?st.acct:trackAcct(TRACK), to=a&&a!=='all'?`ל${acctName(a)}`:'לחשבונות';
-    const q=pmDq(B), right=M.d?`<span class="pm-ok">✓ הופקד</span><span class="pm-amt in">${M.d.usd!=null?(PMCCY==='USD'&&ccyH?`+$${(+M.d.usd).toFixed(2)} <small class="nm">(${ilsAll(+M.d.amount||0)})</small>`:`+${ilsAll(M.dep,2)} <small class="nm">($${(+M.d.usd).toFixed(2)})</small>`):'+'+ils(M.dep,2)}</span>`:M.fut?`<span class="pm-amt">${ils(B,2)}</span>`:wr?`<span class="pm-dq" role="group" aria-label="כמה הפקדת, ובאיזה מטבע"><input type="number" id="pmDqAmt" class="pm-dqa" inputmode="decimal" min="0" step="any" value="${q.amt>0?q.amt:''}" aria-label="סכום ההפקדה ב${q.ccy==='USD'?'דולרים':'שקלים'}"><span class="pm-dqc" role="group" aria-label="מטבע"><button type="button" data-pmdq="ILS" aria-pressed="${q.ccy!=='USD'}" aria-label="בשקלים">₪</button><button type="button" data-pmdq="USD" aria-pressed="${q.ccy==='USD'}" aria-label="בדולרים">$</button></span><button type="button" class="btn sm pri" data-pa="pmDep" data-ym="${M.ym}">סימנתי שהפקדתי</button>${q.ccy==='USD'&&q.fx>0?`<small class="pm-dqr">שער היום ${q.fx.toFixed(3)}</small>`:''}</span>`:`<span class="nm">לא סומנה</span>`;
-    h+=`<div class="pm-row"><div class="t"><span>הפקדה חודשית${M.fut?' · מתוכננת':''}</span><small>${esc(to)}</small></div><div class="e" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${right}${M.d&&wr&&!M.d.tid?`<button type="button" class="lnk" data-pa="pmDep" data-ym="${M.ym}" aria-label="ביטול הסימון של ההפקדה">ביטול</button>`:''}</div></div>`}
+    // 30.12 (the owner: "שיהיה כפתור של זוהה הפקדה מהקובץ, ולא בהכרח הפקדה חודשית שהוא מסמן"): a deposit a file brought, of
+    // another sum than the monthly one, becomes the month's deposit in a press; and a statement can be uploaded from here
+    const fromF=M.d?[]:M.on.filter(x=>x.tid&&x.month===M.ym), fileH=`<span class="pm-dqf">${fromF.map(x=>`<button type="button" class="btn sm pri" data-pa="depFile" data-id="${esc(x.id)}" data-ym="${M.ym}">זוהתה הפקדה מהקובץ: <bdi class="n">${ils(+x.amount||0,2)}</bdi><span class="vh">, לסמן כהפקדה החודשית</span></button>`).join('')}<button type="button" class="btn sm" data-pmup>העלאת דו״ח</button></span>`;
+    const q=pmDq(B), right=M.d?`<span class="pm-ok">✓ הופקד</span><span class="pm-amt in">${M.d.usd!=null?(PMCCY==='USD'&&ccyH?`+$${(+M.d.usd).toFixed(2)} <small class="nm">(${ilsAll(+M.d.amount||0)})</small>`:`+${ilsAll(M.dep,2)} <small class="nm">($${(+M.d.usd).toFixed(2)})</small>`):'+'+ils(M.dep,2)}</span>`:M.fut?`<span class="pm-amt">${ils(B,2)}</span>`:wr?`<span class="pm-dq" role="group" aria-label="כמה הפקדת, ובאיזה מטבע"><input type="number" id="pmDqAmt" class="pm-dqa" inputmode="decimal" min="0" step="any" value="${q.amt>0?q.amt:''}" aria-label="סכום ההפקדה ב${q.ccy==='USD'?'דולרים':'שקלים'}"><span class="pm-dqc" role="group" aria-label="מטבע"><button type="button" data-pmdq="ILS" aria-pressed="${q.ccy!=='USD'}" aria-label="בשקלים">₪</button><button type="button" data-pmdq="USD" aria-pressed="${q.ccy==='USD'}" aria-label="בדולרים">$</button></span><button type="button" class="btn sm${fromF.length?'':' pri'}" data-pa="pmDep" data-ym="${M.ym}">סימנתי שהפקדתי</button>${q.ccy==='USD'&&q.fx>0?`<small class="pm-dqr">שער היום ${q.fx.toFixed(3)}</small>`:''}${fileH}</span>`:`<span class="nm">לא סומנה</span>`;
+    h+=`<div class="pm-row"><div class="t"><span>הפקדה חודשית${M.fut?' · מתוכננת':''}</span><small>${esc(to)}${M.d&&M.d.tid?' · מהקובץ':''}</small></div><div class="e" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${right}${M.d&&wr&&(!M.d.tid||M.d.was)?`<button type="button" class="lnk" data-pa="pmDep" data-ym="${M.ym}" aria-label="ביטול הסימון של ההפקדה">ביטול</button>`:''}</div></div>`}
   for(const x of M.on)h+=`<div class="pm-row"><div class="t"><span>הפקדה חד-פעמית</span><small>${esc(x.note||'')}</small></div><span class="pm-amt in">+${ils(+x.amount||0,2)}</span></div>`;
   // the purchases: the logo square beside the name, the account, the day, the amount
   const live=x=>st.fixed||PL.items.some(it=>it.sym===x.sym&&it.status==='done'&&(!it.pid||it.pid===x.id));
@@ -9870,6 +9875,11 @@ function planAct(a,d){
   if(a==='monthOpen'||a==='monthLock'){const cur=monthDep(PL,d.ym); LKASK=''; PL.locks=PL.locks&&typeof PL.locks==='object'?PL.locks:{};
     if(a==='monthOpen'){delete PL.locks[d.ym]; if(cur)cur.open=true}
     else{if(!cur)return; PL.locks[d.ym]={at:now,bal:d.bal!=null&&isFinite(+d.bal)?Math.round(+d.bal*100)/100:null}; delete cur.open}}
+  else if(a==='depFile'){if(monthLocked(PL,d.ym)){lockNo();return} const dp=PL.deposits.find(q=>q.id===d.id&&q.once&&q.tid&&q.month===d.ym); if(!dp||monthDep(PL,d.ym))return;
+    dp.once=false; dp.was='once'; const trk=TRACK;
+    LAD_UNDO={msg:`ההפקדה מהקובץ סומנה כהפקדה של ${ymShort(d.ym)}`,fn:()=>{const X=trk==='idx'?PLD.idx:PLD, q=X&&(X.deposits||[]).find(z=>z.id===dp.id); if(!q)return; q.once=true; delete q.was; planChanged()}}}
+  // a file's deposit taken off the month is a one-time deposit again, never lost
+  else if(a==='depToggle'&&!monthLocked(PL,d.ym)&&(monthDep(PL,d.ym)||{}).was){const c=monthDep(PL,d.ym); c.once=true; delete c.was}
   else if(a==='depToggle'){const cur=monthDep(PL,d.ym); if(monthLocked(PL,d.ym)){lockNo();return}
     PL.deposits=PL.deposits.filter(x=>x.once||x.month!==d.ym);
     // 5.12: taken off by mistake? the same deposit comes back with one press
@@ -24307,6 +24317,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-30.1',at:'2026-12-30',k:'add',t:'הפקדה מהקובץ במקום סימון ידני',d:'בכרטיס החודש, כשבדו״ח שהעליתם יש הפקדה בסכום אחר מהסכום החודשי, מופיע הכפתור "זוהתה הפקדה מהקובץ". לחיצה מסמנת אותה כהפקדה החודשית, בסכום שבקובץ. לידו יש כפתור להעלאת דו״ח.',go:'plan'},
   {v:'2026-12-29.13',at:'2026-12-29',k:'add',t:'שקט חשוד: חברה שלא כתבו עליה חודש',d:'כשלא נמצאה ידיעה על חברה אמריקאית מהתיק במשך 30 ימים או יותר, מופיעה התראה עם המצב הנוכחי: הידיעה האחרונה, המחיר, החלק בתיק ומועד הדוח הבא. הבדיקה רצה פעם ביום. ניירות מתל אביב וקרנות לא נבדקים.',go:'alrules'},
   {v:'2026-12-29.12',at:'2026-12-29',k:'add',t:'חברה חדשה בתיק: הסבר קצר בהתראות',d:'כשמוסיפים לתיק מניה אמריקאית, מופיעה התראה שמסבירה במשפט מה החברה עושה ומובילה ללשונית "החברה". ההתראה נעלמת אחרי 24 שעות, וההסבר נשאר בדף הנייר.',go:'alrules'},
   {v:'2026-12-29.11',at:'2026-12-29',k:'add',t:'תזה על נייר, גם בדיבור, עם תאריך תפוגה',d:'בדף של נייר מהתיק או מהמעקב אפשר לכתוב תזה או להקליט אותה בדיבור, בדפדפן שתומך בזה. לכל תזה נקבע תאריך תפוגה לפי האופק שבחרת. בתאריך הזה היא יורדת מהדף, ואפשר לשחזר אותה במשך 30 יום. אפשר להקליט גם תזה חדשה בקהילה.',go:'hold'},
