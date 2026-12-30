@@ -1002,6 +1002,47 @@ test('reading files: the strongest model, the next one when it cannot read, a lo
   }finally{if(k0==null)delete process.env.AI_KEEPALIVE_MS; else process.env.AI_KEEPALIVE_MS=k0; delete process.env.AI_FILE_BUDGET_MS; srv.close()}
 });
 
+// ---- 30.12: sign-in with a fingerprint (server/passkey.js), with a device made here: a real key, real signatures ----
+test('fingerprint sign-in: on after the password, a challenge good once, refused from another site or without recognition, the two-step code still asked, off, and gone with a new password',async()=>{
+  const {generateKeyPairSync,createHash,sign}=await import('node:crypto'); const sha=b=>createHash('sha256').update(b).digest(), b6=b=>Buffer.from(b).toString('base64url');
+  const {store,srv,base,req,jar}=await startApp(); const O=base.replace('127.0.0.1','localhost'), H={'x-forwarded-for':'10.7.0.1'}, L={email:'owner@example.com',password:'owner-pass-123'};
+  // node's fetch names the host itself, so the site's address is given as in production
+  const s0=process.env.SITE_URL; process.env.SITE_URL=O;
+  const device=(rsa)=>{const {publicKey,privateKey}=rsa?generateKeyPairSync('rsa',{modulusLength:2048}):generateKeyPairSync('ec',{namedCurve:'P-256'}), id=Buffer.from(createHash('sha1').update(publicKey.export({format:'der',type:'spki'})).digest());
+    const cd=(type,challenge,origin,x)=>Buffer.from(JSON.stringify({type,challenge,origin,crossOrigin:false,...x})), head=(host,fl,n)=>{const c=Buffer.alloc(5); c[0]=fl; c.writeUInt32BE(n,1); return Buffer.concat([sha(host),c])};
+    return {id:b6(id),make:(ch,{origin=O,fl=0x45}={})=>{const l=Buffer.alloc(2); l.writeUInt16BE(id.length); return {id:b6(id),clientData:b6(cd('webauthn.create',ch,origin)),authData:b6(Buffer.concat([head('localhost',fl,0),Buffer.alloc(16),l,id])),pub:b6(publicKey.export({format:'der',type:'spki'}))}},
+      use:(ch,{origin=O,fl=5,n=0,host='localhost',x}={})=>{const c=cd('webauthn.get',ch,origin,x), a=head(host,fl,n); return {id:b6(id),clientData:b6(c),authData:b6(a),sig:b6(sign('sha256',Buffer.concat([a,sha(c)]),privateKey))}}}};
+  const ask=async()=>(await req('q','POST','/api/passkey/ask',{},H)).j.challenge, go=(who,body)=>req(who,'POST','/api/passkey/login',body,H);
+  try{
+    assert.equal((await req('x','POST','/api/passkeys/ask',{password:L.password})).status,401,'signed out');
+    await req('o','POST','/api/login',L); assert.equal((await req('o','POST','/api/passkeys/ask',{password:'nope'})).status,400,'the password is asked again');
+    const d=device(), add=async(dv,o)=>req('o','POST','/api/passkeys',dv.make((await req('o','POST','/api/passkeys/ask',{password:L.password})).j.challenge,o));
+    assert.equal((await add(d,{origin:'https://evil.example'})).status,400); assert.equal((await add(d,{fl:0x41})).status,400,'not recognised'); assert.equal((await req('o','POST','/api/passkeys',d.make(await ask()))).status,400,'a sign-in challenge adds nothing');
+    let r=await add(d); assert.equal(r.status,200); assert.equal(r.j.items.length,1); assert.equal((await add(d)).status,400,'the same key twice');
+    assert.deepEqual(Object.keys(store.passkey(d.id)).sort(),['count','created_at','id','last_used','name','pub','uid'],'a public key and nothing of the finger');
+    // in: once for a challenge
+    const ch=await ask(); r=await go('a',d.use(ch)); assert.equal(r.status,200); assert.equal(r.j.me.owner,true); assert.equal((await req('a','GET','/api/db/doc?path=portfolio/main')).status,200); assert.equal((await go('b',d.use(ch))).j.error.code,'expired');
+    // refused, and never at the password's expense
+    const bad=[{origin:'https://evil.example'},{fl:1},{host:'evil.example'},{x:{crossOrigin:true}}]; for(let i=0;i<16;i++){r=await go('b',d.use(await ask(),bad[i%4])); assert.equal(r.j.error.code,'bad_passkey')}
+    const t=d.use(await ask()), sg=Buffer.from(t.sig,'base64url'); sg[sg.length-1]^=1; assert.equal((await go('b',{...t,sig:b6(sg)})).j.error.code,'bad_passkey'); assert.equal((await go('b',device().use(await ask()))).j.error.code,'unknown_key'); assert.ok(!jar.b);
+    assert.equal((await req('c','POST','/api/login',L,H)).status,200,'the password still opens, from the same address');
+    // a counter that went back is a copied key; an RSA key (Windows) works too
+    const w=device(true); assert.equal((await add(w)).status,200); assert.equal((await go('w',w.use(await ask(),{n:5}))).status,200); assert.equal((await go('w2',w.use(await ask(),{n:5}))).j.error.code,'bad_passkey'); assert.equal((await go('w3',w.use(await ask(),{n:6}))).status,200);
+    // two-step on: the fingerprint stands for the password alone
+    const {codeHash}=await import('../server/totp.js'), uid=store.userByEmail(L.email).id; store.totpPending(uid,'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'); store.totpEnable(uid,[codeHash('aaaaa-bbbbb')],-1);
+    r=await go('e',d.use(await ask())); assert.equal(r.j.error.code,'need_code'); assert.ok(!jar.e); const ticket=r.j.error.ticket; assert.equal((await go('e',{ticket,code:'12'})).j.error.code,'bad_code'); assert.equal((await go('e',{ticket,code:'aaaaa-bbbbb'})).status,200); assert.equal((await go('f',{ticket,code:'aaaaa-bbbbb'})).j.error.code,'expired','a ticket opens once');
+    store.totpOff(uid);
+    // one person cannot remove another's; off is off; a new password starts clean; a removed account leaves nothing
+    const p=store.addUser({email:'p@x.co',password:'friend-pass-1'}); await req('p','POST','/api/login',{email:'p@x.co',password:'friend-pass-1'}); await req('p','DELETE','/api/passkeys/'+d.id); assert.equal(store.passkeys(uid).length,2);
+    assert.equal((await req('o','DELETE','/api/passkeys/'+d.id)).j.items.length,1); assert.equal((await go('g',d.use(await ask()))).j.error.code,'unknown_key');
+    assert.equal((await req('o','POST','/api/password',{old:L.password,password:'owner-pass-456'})).status,200); assert.equal(store.passkeys(uid).length,0);
+    store.passkeyAdd(p.id,{id:'zz',pub:'x',count:0,name:''}); store.removeUser(p.id); assert.equal(store.passkey('zz'),null);
+    // a suspended account stays out
+    await req('o','POST','/api/login',{...L,password:'owner-pass-456'}); const f=store.addUser({email:'s@x.co',password:'friend-pass-2'}), sd=device(); store.passkeyAdd(f.id,{id:sd.id,pub:sd.make('x').pub,count:0,name:''}); store.db.prepare("update users set status='suspended' where id=?").run(f.id);
+    assert.equal((await go('s',sd.use(await ask()))).j.error.code,'suspended');
+  }finally{if(s0==null)delete process.env.SITE_URL; else process.env.SITE_URL=s0; srv.close()}
+});
+
 // ---- 21.10 (2): two-step sign-in, the indices, the price watch, Finnhub ----
 test('two-step sign-in: the standard codes, set up, on with a first code, a code is good once, backup codes, off with password and code, the owner\'s way back',async()=>{
   const {b32encode,b32decode,hotp,totpMatch,step}=await import('../server/totp.js');

@@ -281,7 +281,7 @@ export function security(store,{env=process.env,persist,dataDir,backup}){
   const B=backup||{}, lastB=B.last||null, bAge=lastB&&lastB.at?(Date.now()-Date.parse(lastB.at))/36e5:null;
   const C=[
     {k:'volume',l:'הנתונים נשמרים בדיסק קבוע (Volume)',ok:!!persist,fix:'לחבר Volume לשירות ב-Railway; בלעדיו כל עדכון גרסה מוחק את הנתונים'},
-    {k:'owner2fa',l:'אימות דו-שלבי לבעל המערכת',ok:!!(owner&&owner.totp_on),fix:'להפעיל במסך "אימות דו-שלבי" באתר'},
+    {k:'owner2fa',l:'אימות דו-שלבי לבעל המערכת',ok:!!(owner&&owner.totp_on),fix:'להפעיל במסך "כניסה ואבטחה" באתר'},
     {k:'mgr2fa',l:'אימות דו-שלבי לכל מי שיש לו הרשאה במרכז הניהול',ok:mgrs.every(u=>u.totp_on),note:`${mgrs.filter(u=>u.totp_on).length} מתוך ${mgrs.length}`,fix:'לבקש מכל מנהל להפעיל אימות דו-שלבי'},
     {k:'2faOverride',l:'האימות הדו-שלבי לא כובה מהשרת',ok:env.TWOFA_OFF!=='1',fix:'להסיר את המשתנה TWOFA_OFF ב-Railway'},
     /* 28.12 (the security pass): a code that stays open for months has passed through many hands; after 30 days it asks to be replaced or closed */ {k:'invite',l:'ההרשמה סגורה, או פתוחה בקוד הזמנה חדש',ok:!(inv&&inv.code)||Date.now()-Date.parse(inv.setAt||0)<30*864e5,note:inv&&inv.code?`פתוחה בקוד מ-${String(inv.setAt||'').slice(0,10)}`:'סגורה',fix:'הקוד פתוח יותר מ-30 יום: להחליף אותו או לסגור את ההרשמה במסך "משתמשים ושותפים"'},

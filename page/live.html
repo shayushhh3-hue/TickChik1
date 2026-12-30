@@ -7226,6 +7226,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
         <div id="sgPayG" hidden><h3 class="set-gh">מנוי</h3><ul class="set-l"><li><button type="button" data-setgo="hPay"><span>חבילות ותשלום</span> <span class="v" id="sgPay"></span></button></li></ul></div>
         <div id="sgRef" hidden><h3 class="set-gh">חברים</h3><ul class="set-l"><li><button type="button" data-setgo="hRef"><span>הזמנת חברים</span></button></li></ul></div>
         <h3 class="set-gh">פרטיות ונתונים</h3><ul class="set-l">
+          <li><button type="button" data-setgo="2fa"><span>כניסה ואבטחה: טביעת אצבע ואימות דו-שלבי</span></button></li>
           <li><button type="button" data-setgo="hData" data-setpn="privPanel"><span>הפרטיות שלי</span></button></li>
           <li><button type="button" data-setgo="hData" data-setpn="srcPanel"><span>מאיפה הנתונים ואיך הם מחושבים</span></button></li>
           <li><button type="button" data-setgo="hData" data-setpn="princPanel"><span>העקרונות של תיק צ׳יק</span></button></li>
@@ -16886,7 +16887,7 @@ function setGo(id,pn){const pane=document.querySelector('[data-pane="settings"]'
   try{window.scrollTo(0,0)}catch(e){} try{const h=pn?$(pn)&&$(pn).querySelector('h3'):sec.querySelector('h2'); if(h){h.tabIndex=-1; h.focus({preventScroll:true})}}catch(e){}}
 document.addEventListener('click',ev=>{const t=ev.target; if(!t||!t.closest)return;
   const v=t.closest('.vw-t'); if(v){const w=v.closest('.viewwrap'), on=!w.classList.contains('open'); w.classList.toggle('open',on); v.setAttribute('aria-expanded',String(on)); return}
-  const g=t.closest('[data-setgo]'); if(g){setGo(g.dataset.setgo,g.dataset.setpn||''); return}
+  const g=t.closest('[data-setgo]'); if(g&&g.dataset.setgo==='2fa'){GO.find(d=>d.id==='2fa').fn(); return} if(g){setGo(g.dataset.setgo,g.dataset.setpn||''); return}
   if(t.closest('[data-setback]')){for(const x of document.querySelectorAll('[data-pane="settings"] .so-off'))x.classList.remove('so-off'); ptSet('settings','me'); try{window.scrollTo(0,0)}catch(e){} try{const b=$('meOne'); if(b&&!b.hidden)b.focus({preventScroll:true})}catch(e){}}});
 // ---- 30.12 (the command "תשלומים ומנויים"): the plans, my subscription and my payments. Everything comes from /api/pay ----
 let PAY=null; const PAYST={active:'פעיל',past_due:'החיוב לא עבר',canceled:'בוטל',ended:'הסתיים'}, payIls=a=>LRM+'₪'+(a%100?(a/100).toFixed(2):a/100);
@@ -24447,7 +24448,7 @@ const GO=[
   {id:'data',l:'פרטיות, נתונים וגיבוי',k:'פרטיות גיבוי ייצוא נתונים',tab:'settings',el:'hData'},
   {id:'use',l:'במה אני משתמש באתר',k:'שימוש מונה סטטיסטיקה פתחתי',tab:'settings',el:'hUse'},
   {id:'src',l:'מקורות המחירים',k:'מקור מקורות מאיה yahoo נתונים מאיפה',tab:'settings',el:'srcPanel'},
-  {id:'2fa',l:'אימות דו-שלבי',k:'אבטחה קוד כניסה סיסמה טלפון אימות',fn:()=>{if(window.__tc)location.href='security.html'; else offerUndo('אימות דו-שלבי זמין באתר, בכפתור החשבון.',null,5000,'סגור')}},
+  {id:'2fa',l:'כניסה ואבטחה: טביעת אצבע ואימות דו-שלבי',k:'אבטחה קוד כניסה סיסמה טלפון אימות דו-שלבי טביעת אצבע זיהוי פנים',fn:()=>{if(window.__tc)location.href='security.html'; else offerUndo('אימות דו-שלבי זמין באתר, בכפתור החשבון.',null,5000,'סגור')}},
   {id:'a11y',l:'נגישות: גודל טקסט, ניגודיות ותנועה',k:'נגישות גודל טקסט גופן גדול ניגודיות אנימציה',tab:'settings',el:'hMe'},
   {id:'theme',l:'מצב יום או לילה',k:'מצב לילה יום חושך כהה בהיר שחור רקע ערכת צבעים',tab:'settings',el:'hMe'},
   {id:'kmore',l:'עוד נתונים: מה עלה ומה ירד הכי הרבה היום',k:'עלתה ירדה הכי הרבה היום מניה מובילה עליות ירידות נתונים מתחילת השנה דולר שער',fn:()=>{showTab('overview',true); UXS('tr_side','open'); sideMore();
@@ -24500,6 +24501,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-30.28',at:'2026-12-30',k:'add',t:'כניסה בטביעת אצבע או בזיהוי פנים',d:'במכשיר שתומך בזה אפשר להיכנס לאתר בלי להקליד סיסמה. מפעילים בהגדרות, ב"כניסה ואבטחה". הזיהוי נשאר במכשיר, והסיסמה ממשיכה לעבוד תמיד.',go:'2fa'},
   {v:'2026-12-30.27',at:'2026-12-30',k:'fix',t:'גם הדוחות לחודש, לרבעון ולשנה בלי רווח שלא היה',d:'חודש שהשווי קפץ בו בלי הפקדה רשומה מקבל "אין נתון" עם הסבר, גם בדוחות, גם בטבלת החודשים ב"מבט לאחור" וגם ב"מתחילת השנה" בדף הבית. שאר החודשים נשארו כמו שהיו.',go:'reps'},
   {v:'2026-12-30.26',at:'2026-12-30',k:'change',t:'תנועות קצרות ושקטות באתר',d:'מסך חדש נכנס מהצד בלי להסתיר מספרים, פירוט שנפתח יורד מהשורה שלו, וכששווי התיק מתעדכן הרקע שלו מסומן לרגע. ההילה סביב נייר עם התראה פועמת פעמיים ונחה. מי שביקש פחות תנועה, במכשיר או באתר, מקבל מסך שקט.',go:'ov'},
   {v:'2026-12-30.25',at:'2026-12-30',k:'change',t:'במקום "השפעה מעורבת": "יש לכאן ולכאן"',d:'כשבידיעה יש סיבות לטובה וגם לרעה, זה כתוב במילים פשוטות, עם הסבר שאי אפשר לומר מה חזק יותר ושזה לא נמדד. תוקן גם: ליד ידיעה כזאת הופיע אחוז הצלחה שלא שייך לה, ובאירוע עם נכס אחד נכתב "טוב לנכס אחד ורע לאחר".',go:'news'},

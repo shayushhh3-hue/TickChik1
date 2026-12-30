@@ -25,6 +25,7 @@ export class Store{
       create index if not exists docs_coll on docs(coll);
       create table if not exists users(id text primary key, email text unique not null, name text, hash text not null, salt text not null, role text not null, created_at text not null, must_change integer default 0);
       create table if not exists sessions(sid text primary key, uid text not null, created_at text not null, expires_at text not null, ua text);
+      create table if not exists passkeys(id text primary key, uid text not null, pub text not null, count integer not null default 0, name text, created_at text not null, last_used text);
       create table if not exists meta(k text primary key, v text not null);
       create table if not exists ai_usage(uid text not null, day text not null, calls integer not null default 0, input integer not null default 0, output integer not null default 0, primary key(uid,day));
       create table if not exists ai_models(day text not null, model text not null, calls integer not null default 0, input integer not null default 0, output integer not null default 0, primary key(day,model));`);
@@ -98,6 +99,12 @@ export class Store{
   totpOff(id){this.db.prepare('update users set totp_secret=null, totp_on=0, totp_last=-1, totp_backup=null where id=?').run(id)}
   totpUsed(id,counter){this.db.prepare('update users set totp_last=? where id=?').run(counter,id)}
   totpBackupUse(id,hash){const t=this.totpOf(id); if(!t||!t.backup.includes(hash))return false; this.db.prepare('update users set totp_backup=? where id=?').run(JSON.stringify(t.backup.filter(h=>h!==hash)),id); return true}
+  // ---- fingerprint sign-in (30.12): a device's public key, never a fingerprint ----
+  passkeys(uid){return this.db.prepare('select id, name, created_at, last_used from passkeys where uid=? order by created_at').all(uid)}
+  passkey(id){return this.db.prepare('select * from passkeys where id=?').get(String(id||''))||null}
+  passkeyAdd(uid,{id,pub,count,name}){this.db.prepare('insert into passkeys(id,uid,pub,count,name,created_at) values(?,?,?,?,?,?)').run(id,uid,pub,count,name,new Date().toISOString())}
+  passkeyUsed(id,count){this.db.prepare('update passkeys set count=?, last_used=? where id=?').run(count,new Date().toISOString(),id)}
+  passkeyDrop(uid,id){return id==null?this.db.prepare('delete from passkeys where uid=?').run(uid).changes:this.db.prepare('delete from passkeys where uid=? and id=?').run(uid,String(id)).changes}
   // 29.12 (the owner: a friend brought = 50% off a month, two = a month free): the personal invitation. Only accounts that exist
   // count, so opening and deleting one earns nothing. There is no payment yet: what was earned is only told
   refCode(id,make){const u=this.userById(id); if(u.ref_code)return u.ref_code; const c=make(); this.db.prepare('update users set ref_code=? where id=?').run(c,id); return c}
@@ -107,7 +114,7 @@ export class Store{
   endSessionsBut(uid,sid){this.db.prepare('delete from sessions where uid=? and sid<>?').run(uid,sid?sidH(sid):'')}
   // 16.12 (the audit): what is kept about a person goes with the account: their documents, what they saw, their AI use, their
   // days and their devices (they stayed). The sign-in log and the audit log stay: they are the site's security record
-  removeUser(id){this.db.prepare('delete from sessions where uid=?').run(id); this.db.prepare('delete from users where id=?').run(id);
+  removeUser(id){this.db.prepare('delete from sessions where uid=?').run(id); this.passkeyDrop(id); this.db.prepare('delete from users where id=?').run(id);
     for(const p of ['seen/'+id,'watch/'+id,...this.pathsUnder('data/users/'+id)])this.deleteDoc(p);
     for(const q of ['delete from ai_usage where uid=?','delete from active_days where uid=?','delete from subs where uid=?','delete from meta where k=?'])try{this.db.prepare(q).run(q.includes('meta')?'push:'+id:id)}catch(e){}
     for(const k of ['mail:'+id,'reset:'+id,'live:'+id,'pf1:'+id])try{this.db.prepare('delete from meta where k=?').run(k)}catch(e){}

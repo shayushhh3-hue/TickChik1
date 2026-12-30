@@ -611,6 +611,30 @@ test('two-step sign-in: switched on in its own page, the login asks for the code
   }finally{store.totpOff(u.id)}
 });
 
+// 30.12: the browser's own virtual device (CDP): switched on in the security page, in with it, a failure that leaves the
+// password, removed. FP_SHOTS=<folder> keeps the screens, on a phone and a computer, day and night
+test('fingerprint sign-in: on in its page, in without a password, a failure leaves the password, removed',{timeout:240000},async t=>{
+  if(skip())return t.skip('no browser');
+  const L=U.replace('127.0.0.1','localhost'), D=process.env.FP_SHOTS, {codeHash}=await import('../server/totp.js');
+  const run=async(W,theme,mail,pw)=>{const uid=store.userByEmail(mail).id; try{const ctx=await browser.newContext({viewport:{width:W,height:W<600?844:800},locale:'he-IL'}); await ctx.addInitScript(x=>localStorage.setItem('tr_theme',x),theme);
+    await ctx.route('**/*',r=>{const x=r.request().url(); if(x.includes('/api/prices'))return r.fulfill({status:200,contentType:'application/json',body:'{"ok":true,"cached":true}'}); if(x.startsWith(L)||x.startsWith('data:'))r.continue(); else r.fulfill({status:404,body:''})});
+    const pg=await ctx.newPage(), cdp=await ctx.newCDPSession(pg), shot=async n=>{assert.ok(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),n+': no sideways scroll'); if(D)await pg.screenshot({path:D+'/'+n+'-'+(W<600?'phone':'computer')+'-'+(theme==='dark'?'night':'day')+'.png'})};
+    await cdp.send('WebAuthn.enable'); const {authenticatorId}=await cdp.send('WebAuthn.addVirtualAuthenticator',{options:{protocol:'ctap2',transport:'internal',hasResidentKey:true,hasUserVerification:true,isUserVerified:true,automaticPresenceSimulation:true}});
+    const finger=ok=>cdp.send('WebAuthn.setUserVerified',{authenticatorId,isUserVerified:ok}), inn=()=>pg.waitForFunction(()=>!document.getElementById('tcGate')&&!document.querySelector('#tcLand [data-tc-open="login"]'),null,{timeout:60000});
+    await pg.goto(L); await toLogin(pg); await pg.waitForSelector('#tcPk:not([hidden])'); await pg.evaluate(x=>fetch('/api/login',{method:'POST',headers:{'x-tc':'1','content-type':'application/json'},body:JSON.stringify(x)}),{email:mail,password:pw});
+    await pg.goto(L+'security.html'); await pg.waitForSelector('#pkPw'); await shot('1-off'); await pg.fill('#pkPw',pw); await finger(false); await pg.click('#pkOn'); await pg.waitForFunction(()=>/לא הושלם/.test(document.getElementById('pkEr').textContent),null,{timeout:70000}); assert.equal(store.passkeys(uid).length,0);
+    await finger(true); await pg.click('#pkOn'); await pg.waitForSelector('.dev'); assert.match(await pg.textContent('#pkOk'),/הופעל/); assert.equal(store.passkeys(uid).length,1); await shot('2-on');
+    await ctx.clearCookies(); await pg.goto(L); await toLogin(pg); await pg.waitForSelector('#tcPk:not([hidden])'); await shot('3-sign-in');
+    await finger(false); await pg.click('#tcPk'); await pg.waitForFunction(()=>/לא הושלם/.test(document.getElementById('tcErr').textContent),null,{timeout:70000}); await shot('4-failed'); assert.ok(await pg.isEnabled('#tcPass'),'the password is there');
+    await pg.fill('#tcEmail',mail); await pg.fill('#tcPass',pw); await pg.click('#tcLogin button[type=submit]'); await inn(); await shot('5-password-in');
+    await ctx.clearCookies(); await pg.goto(L); await toLogin(pg); await pg.waitForSelector('#tcPk:not([hidden])'); await finger(true); await pg.click('#tcPk'); await inn(); assert.equal(await pg.evaluate(()=>fetch('/api/me').then(r=>r.json()).then(j=>j.me.email)),mail); await pg.waitForTimeout(1500); await shot('6-fingerprint-in');
+    // two-step on: the fingerprint, then the code
+    store.totpPending(uid,'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'); store.totpEnable(uid,[codeHash('aaaaa-bbbbb')],-1); await ctx.clearCookies(); await pg.goto(L); await toLogin(pg); await pg.waitForSelector('#tcPk:not([hidden])'); await pg.click('#tcPk'); await pg.waitForSelector('#tcCodeBox:not([hidden])'); await shot('8-code'); await pg.fill('#tcOtp','aaaaa-bbbbb'); await pg.click('#tcLogin button[type=submit]'); await inn(); store.totpOff(uid);
+    // the key is removed at the site and still in the device
+    store.passkeyDrop(uid); await ctx.clearCookies(); await pg.goto(L); await toLogin(pg); await pg.waitForSelector('#tcPk:not([hidden])'); await pg.click('#tcPk'); await pg.waitForFunction(()=>/כבר לא מחוברת/.test(document.getElementById('tcErr').textContent),null,{timeout:20000}); await shot('7-removed'); await ctx.close()}finally{store.totpOff(uid); store.passkeyDrop(uid)}};
+  await Promise.all([[390,'light','r3@example.com','friend-pass-4'],[1280,'dark','r4@example.com','friend-pass-5'],...(D?[[390,'dark','n2@example.com','friend-pass-3'],[1280,'light','r5@example.com','friend-pass-6']]:[])].map(a=>run(...a)))
+});
+
 // 30.10: "חיבור למציאות". The news is a product of its own (it works without a portfolio); the personal alerts are made on
 // the server from each person's own holdings, three levels, one per event; the impact map explains the chain; צ׳יקו gets
 // the item's context. The data: the securities' articles, the general news, readings with the new fields

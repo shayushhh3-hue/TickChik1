@@ -4,37 +4,45 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>תיק צ׳יק – אימות דו-שלבי</title>
+<title>תיק צ׳יק – כניסה ואבטחה</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<script>try{var t=localStorage.getItem('tr_theme');if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <style>
-:focus-visible{outline:3px solid #6D28D9;outline-offset:2px}
-:root{color-scheme:light}
-body{margin:0;background:#f3f5f8;color:#1e293b;font-family:Heebo,"Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.6}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+:root{--bg:#f3f5f8;--card:#fff;--line:#e2e8f0;--ink:#1e293b;--ink2:#45566b;--muted:#5b6b80;--acc:#6D28D9;--acc-soft:#EDE7FE;--ok:#15803d;--ok-bg:#e3f6ea;--warn:#b45309;--warn-bg:#fdf0dc;--bad:#b42318;--bad-bg:#fde4ea;color-scheme:light}
+html[data-theme="dark"]{--bg:#0E0A14;--card:#1A1320;--line:#33263A;--ink:#F4ECF2;--ink2:#CDBFCB;--muted:#A895A7;--acc:#A78BFA;--acc-soft:#2A2040;--ok:#4ade80;--ok-bg:#0f2a1c;--warn:#fbbf24;--warn-bg:#2b2210;--bad:#fb7185;--bad-bg:#2e1220;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Heebo,"Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.6}
 main{max-width:600px;margin:0 auto;padding:24px 16px 48px}
-h1{font-size:24px;color:#1e344e;margin:0}
+h1{font-size:24px;margin:0} a{color:var(--acc)}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
-.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px;margin:16px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
 h2{font-size:16px;margin:0 0 10px}
-label{display:block;font-size:13px;color:#45566b;margin:10px 0 3px}
-input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:9px 11px;border:1px solid #cbd5e1;border-radius:9px;min-height:42px}
+label{display:block;font-size:13px;color:var(--ink2);margin:10px 0 3px}
+input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:9px 11px;border:1px solid var(--muted);border-radius:9px;min-height:44px;background:var(--bg);color:var(--ink)}
 input.code{direction:ltr;text-align:left;letter-spacing:.12em;max-width:220px}
-.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #cbd5e1;background:#fff;border-radius:9px;padding:8px 14px;min-height:40px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:#1e293b;text-decoration:none}
-.btn.pri{background:#1e344e;color:#fff;border-color:#1e344e}
-.btn.danger{color:#b42318;border-color:#f3c3be}
-.muted{color:#5b6b80;font-size:13.5px}
-.err{color:#b91c1c;font-size:13.5px;min-height:1em;margin:8px 0 0}
-.ok{color:#15803d;font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--muted);background:var(--card);border-radius:9px;padding:8px 14px;min-height:44px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink);text-decoration:none}
+.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)} html[data-theme="dark"] .btn.pri{color:#140f22} .btn[disabled]{opacity:.55;cursor:default}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.dev{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)} .devs{list-style:none;margin:10px 0 0;padding:0}
+.muted{color:var(--muted);font-size:13.5px}
+.err{color:var(--bad);font-size:13.5px;min-height:1em;margin:8px 0 0}
+.ok{color:var(--ok);font-weight:600}
 ol{padding-inline-start:20px;margin:6px 0} ol li{margin:6px 0}
-.key{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,monospace;font-size:17px;font-weight:700;letter-spacing:.08em;background:#f1f5f9;border:1px dashed #cbd5e1;border-radius:9px;padding:6px 12px;display:inline-block;word-break:break-all}
+.key{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,monospace;font-size:17px;font-weight:700;letter-spacing:.08em;background:var(--bg);border:1px dashed var(--muted);border-radius:9px;padding:6px 12px;display:inline-block;word-break:break-all}
 .codes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0;padding:0;list-style:none}
-.codes li{direction:ltr;font-family:ui-monospace,Menlo,monospace;font-size:15px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:6px 10px;text-align:center}
+.codes li{direction:ltr;font-family:ui-monospace,Menlo,monospace;font-size:15px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;text-align:center}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 </style>
 </head>
 <body>
 <main>
-<div class="top"><h1>אימות דו-שלבי</h1><a class="btn" href="./">חזרה לתיק</a></div>
-<p class="muted">בכל כניסה, אחרי הסיסמה, מקלידים גם קוד של 6 ספרות מאפליקציה בטלפון. כך גם מי שיודע את הסיסמה שלך לא יכול להיכנס בלי הטלפון.</p>
+<div class="top"><h1>כניסה ואבטחה</h1><a class="btn" href="./">חזרה לתיק</a></div>
+<div class="card"><h2>כניסה בטביעת אצבע או בזיהוי פנים</h2>
+<p style="margin:0">נכנסים לאתר כמו שפותחים את המכשיר, בלי להקליד סיסמה. זו אפשרות בלבד: הסיסמה ממשיכה לעבוד תמיד.</p>
+<p class="muted"><b>מה נשמר באתר:</b> מפתח ציבורי, סוג המכשיר ומתי השתמשת בו. <b>מה לא:</b> טביעת האצבע ותמונת הפנים. הן נשארות במכשיר, והאתר לא רואה אותן. מי שפותח את המכשיר הזה יוכל להיכנס לחשבון, לכן מפעילים רק במכשיר שלך.</p>
+<div id="pkBox"><p class="muted">טוען…</p></div><p class="ok" id="pkOk" role="status"></p><p class="err" id="pkEr" role="alert"></p></div>
+<h2 style="margin:24px 0 0">אימות דו-שלבי</h2>
+<p class="muted">בכל כניסה, אחרי הסיסמה או טביעת האצבע, מקלידים גם קוד של 6 ספרות מאפליקציה בטלפון. כך גם מי שיודע את הסיסמה שלך לא יכול להיכנס בלי הטלפון.</p>
 <div class="card" id="box"><p class="muted">טוען…</p></div>
   <p class="muted" style="text-align:center;margin-top:24px"><a href="accessibility.html">הצהרת נגישות</a></p>
 </main>
@@ -68,6 +76,28 @@ async function load(){
       catch(e){$('er').textContent=e.message}}};
 }
 load();
+
+// 30.12: the fingerprint sign-in: this person's devices, adding this one (after the password), removing any
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''), unb64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const day=s=>new Date(s).toLocaleDateString('he-IL',{timeZone:'Asia/Jerusalem'});
+async function pkLoad(items,said){
+  if(!items)try{items=(await call('GET','/passkeys')).items}catch(e){$('pkBox').innerHTML=''; $('pkEr').textContent=e.message; return}
+  let can=false; try{can=!!window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}catch(e){}
+  $('pkBox').innerHTML=(items.length?`<ul class="devs">${items.map(x=>`<li class="dev"><span><b>${esc(x.name)}</b><br><span class="muted">הופעל ב-${day(x.created_at)}${x.last_used?' · כניסה אחרונה '+day(x.last_used):''}</span></span><button class="btn danger" type="button" data-off="${esc(x.id)}" aria-label="להסיר: ${esc(x.name)}, הופעל ב-${day(x.created_at)}">להסיר</button></li>`).join('')}</ul>`:'')
+    +(can?`<form id="pkF"><label for="pkPw">הסיסמה שלך, לאישור</label><input id="pkPw" type="password" autocomplete="current-password" required><div class="row"><button class="btn pri" id="pkOn">להפעיל במכשיר הזה</button></div></form><p class="muted">החלפת סיסמה מנתקת את כל המכשירים שכאן, ואז מפעילים מחדש.</p>`
+      :'<p><b>הדפדפן או המכשיר הזה לא תומך.</b> אפשר שלא הוגדרו בו טביעת אצבע, זיהוי פנים או קוד נעילה, או שהאתר נפתח מתוך אפליקציה אחרת. נסה לפתוח אותו ב-Chrome, ב-Safari או ב-Edge.</p>');
+  $('pkOk').textContent=said||'';
+  for(const b of $('pkBox').querySelectorAll('[data-off]'))b.onclick=async()=>{$('pkEr').textContent=''; b.disabled=true; try{const r=await call('DELETE','/passkeys/'+encodeURIComponent(b.dataset.off)); try{await PublicKeyCredential.signalUnknownCredential({rpId:location.hostname,credentialId:b.dataset.off})}catch(e){}
+    await pkLoad(r.items,'הוסר. הכניסה מהמכשיר הזה היא עכשיו עם סיסמה.'); const n=$('pkBox').querySelector('button'); if(n)n.focus()}catch(e){b.disabled=false; $('pkEr').textContent=e.message}};
+  if(can)$('pkF').onsubmit=async ev=>{ev.preventDefault(); $('pkEr').textContent=''; $('pkOk').textContent=''; const b=$('pkOn'); b.disabled=true;
+    try{const o=await call('POST','/passkeys/ask',{password:$('pkPw').value});
+      const c=await navigator.credentials.create({publicKey:{challenge:unb64u(o.challenge),rp:{id:o.rpId,name:'תיק צ׳יק'},user:{id:new TextEncoder().encode(o.user.id),name:o.user.email,displayName:o.user.email},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+        excludeCredentials:o.have.map(id=>({type:'public-key',id:unb64u(id)})),authenticatorSelection:{authenticatorAttachment:'platform',residentKey:'required',requireResidentKey:true,userVerification:'required'},attestation:'none',timeout:60000}});
+      const R=c.response, r=await call('POST','/passkeys',{id:c.id,clientData:b64u(R.clientDataJSON),authData:b64u(R.getAuthenticatorData()),pub:b64u(R.getPublicKey())});
+      await pkLoad(r.items,'✓ הופעל. בכניסה הבאה בוחרים "כניסה בטביעת אצבע או בזיהוי פנים".')}
+    catch(e){b.disabled=false; $('pkEr').textContent=e instanceof DOMException?(e.name==='InvalidStateError'?'המכשיר הזה כבר מחובר.':'הזיהוי לא הושלם, ולכן לא הופעל. אפשר לנסות שוב. הכניסה עם סיסמה ממשיכה לעבוד.'):e instanceof TypeError?'הדפדפן הזה ישן מדי בשביל זה. הכניסה עם סיסמה ממשיכה לעבוד.':e.message}};
+}
+pkLoad();
 </script>
 </body>
 </html>

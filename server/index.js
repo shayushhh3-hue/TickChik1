@@ -38,6 +38,7 @@ import {benchFresh} from './bench.js';
 import {selfCheckNote} from './pxwatch.js';
 import {healthCheck} from './health.js';
 import {vapid, devices, addDevice, dropDevice, pushTo, putDevices} from './push.js';
+import {waiting, challengeOf, checkNew, checkUse, deviceName} from './passkey.js';
 import {totpMatch, newSecret, otpUri, newBackupCodes, codeHash} from './totp.js';
 import {communityRoutes} from './community.js';
 import {billSchema, billingHook, billingRoutes, billOpen, credit} from './billing.js';
@@ -159,12 +160,16 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     const b={miss:()=>{b0.miss();ab.miss()},clear:()=>ab.clear()};
     const ev={email,ip:req.ip,ua:req.headers['user-agent']};
     if(!u||!store.checkPassword(u,password)){b.miss(); authEvent(store,{...ev,user:u,ok:false,reason:u?'bad_password':'unknown_email'}); return res.status(401).json({error:{code:'bad_login',message:'המייל או הסיסמה לא נכונים.'}})}
+    enter(req,res,u,b,ev,'password');
+  });
+  // 30.12: what follows a right password or a right fingerprint is one: a suspended account, the two-step code, the session
+  function enter(req,res,u,b,ev,how,ticket){
     if(u.status==='suspended'&&u.role!=='owner'){authEvent(store,{...ev,user:u,ok:false,reason:'suspended'}); return res.status(403).json({error:{code:'suspended',message:'החשבון מושעה. אפשר לפנות למנהל האתר.'}})}
     const tf=store.totpOf(u.id);
     // 20.12 (round 2, U-10): "on" alone decides. A secret that does not open (TOTP_KEY missing or changed) used to let the
     // password in by itself; now only a backup code opens such an account
     if(tf&&tf.on&&env.TWOFA_OFF!=='1'){const code=String((req.body||{}).code||'').trim();
-      if(!code){authEvent(store,{...ev,user:u,ok:false,reason:'need_code'}); return res.status(401).json({error:{code:'need_code',message:'הקלד את הקוד מאפליקציית האימות.'}})}
+      if(!code){authEvent(store,{...ev,user:u,ok:false,reason:'need_code'}); return res.status(401).json({error:{code:'need_code',message:'הקלד את הקוד מאפליקציית האימות.',...(ticket?{ticket:ticket()}:{})}})}
       // 18.12 (the court, T-18, SEC-05): 10 wrong codes an hour per account, from any address (the password is already known
       // to whoever is here, so the limit cannot lock out someone who does not have it)
       // 22.12 (round 2, U-23, SEC2-08): a backup code has a limit of its own, so 10 wrong app codes do not lock out a person who
@@ -174,9 +179,35 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
       if(!tf.secret)log('two-step: the secret of '+u.id+' does not open (is TOTP_KEY missing or changed?); only a backup code is accepted');
       if(k>=0)store.totpUsed(u.id,k); else if(!store.totpBackupUse(u.id,codeHash(code))){b.miss(); tw.L.push(tw.now); acctTries.set(twk,tw.L); authEvent(store,{...ev,user:u,ok:false,reason:'bad_code'});
         if(six&&tw.L.length===10)sendMailR({to:u.email,subject:'תיק צ׳יק – ניסיונות כניסה לחשבון שלך',text:'בשעה האחרונה הוקלדו 10 קודים שגויים של האימות הדו-שלבי בכניסה לחשבון שלך, אחרי סיסמה נכונה. אם זה לא היית אתה, כדאי להחליף סיסמה עכשיו. קוד גיבוי עדיין מכניס.',html:'<p dir="rtl">בשעה האחרונה הוקלדו 10 קודים שגויים של האימות הדו-שלבי בכניסה לחשבון שלך, אחרי סיסמה נכונה.</p><p dir="rtl">אם זה לא היית אתה, כדאי להחליף סיסמה עכשיו. קוד גיבוי עדיין מכניס.</p>'}).then(r=>log('two-step: 10 wrong codes, mail '+(r.ok?'sent':r.reason)),()=>{}); return res.status(401).json({error:{code:'bad_code',message:'הקוד לא נכון, או שכבר השתמשו בו. נסה את הקוד הבא באפליקציה.'}})}}
-    b.clear(); const sid=store.newSession(u.id,req.headers['user-agent']); setCookie(res,sid,30*86400); authEvent(store,{...ev,user:u,ok:true,reason:tf&&tf.on?'2fa':'password'});
-    res.json({ok:true,me:me(u)});
-  });
+    b.clear(); const sid=store.newSession(u.id,req.headers['user-agent']); setCookie(res,sid,30*86400); authEvent(store,{...ev,user:u,ok:true,reason:tf&&tf.on?'2fa':how});
+    res.json({ok:true,me:me(u)}); return true;
+  }
+  // 30.12 (the command "טביעת אצבע בכניסה"): sign-in with a fingerprint, a face or the device's PIN. It stands in for the
+  // password alone: the two-step code is still asked. A failure here is not counted against the password's tries (a
+  // signature cannot be guessed), so a finger that does not work never locks the person out
+  const PK=waiting(), PKT=waiting(), pkSite=req=>{try{return new URL(siteBase(req)).origin}catch(e){return ''}}, NO_SITE={error:{code:'no_site',message:'הכניסה בטביעת אצבע לא זמינה בכתובת הזו.'}};
+  const PK_OLD={error:{code:'expired',message:'עבר הזמן. נסה שוב, או היכנס עם מייל וסיסמה.'}};
+  app.post('/api/passkey/ask',(req,res)=>{const o=pkSite(req); if(!o)return res.status(503).json(NO_SITE); res.json({challenge:PK.add({}),rpId:new URL(o).hostname})});
+  app.post('/api/passkey/login',(req,res)=>{const B=req.body||{}, ev={ip:req.ip,ua:req.headers['user-agent']};
+    if(B.ticket){const b0=brake(req); if(b0.over)return res.status(429).json(TOO_MANY); const t=PKT.get(B.ticket), u=t&&store.userById(t.uid); if(!u||!store.passkey(t.id))return res.status(401).json(PK_OLD);
+      if(enter(req,res,u,b0,{...ev,email:u.email},'passkey',()=>B.ticket)===true)PKT.take(B.ticket); return}
+    const w=PK.take(challengeOf(B.clientData)); if(!w||w.uid)return res.status(401).json(PK_OLD);
+    const k=store.passkey(B.id), u=k&&store.userById(k.uid);
+    if(!u)return res.status(401).json({error:{code:'unknown_key',message:'טביעת האצבע הזו כבר לא מחוברת לחשבון. היכנס עם מייל וסיסמה, ואפשר להפעיל אותה מחדש.'}});
+    try{const r=checkUse(B,k,pkSite(req)); store.passkeyUsed(k.id,r.count)}
+    catch(e){log('passkey refused:',u.id,e.message); authEvent(store,{...ev,email:u.email,user:u,ok:false,reason:'bad_passkey'}); return res.status(401).json({error:{code:'bad_passkey',message:'הזיהוי לא התקבל. היכנס עם מייל וסיסמה.'}})}
+    enter(req,res,u,{miss(){},clear(){}},{...ev,email:u.email},'passkey',()=>PKT.add({uid:u.id,id:k.id}))});
+  // on and off, by the person alone: adding a device needs the password, removing one does not
+  app.get('/api/passkeys',needUser,(req,res)=>res.json({items:store.passkeys(req.user.id)}));
+  app.post('/api/passkeys/ask',needUser,(req,res)=>{const b=brake(req); if(b.over)return res.status(429).json(TOO_MANY); const o=pkSite(req); if(!o)return res.status(503).json(NO_SITE);
+    if(!store.checkPassword(req.user,String((req.body||{}).password||''))){b.miss(); return res.status(400).json({error:{code:'bad_login',message:'הסיסמה לא נכונה.'}})}
+    const L=store.passkeys(req.user.id); if(L.length>=10)return res.status(400).json({error:{code:'full',message:'כבר מחוברים 10 מכשירים. הסר אחד כדי להוסיף.'}});
+    res.json({challenge:PK.add({uid:req.user.id}),rpId:new URL(o).hostname,user:{id:req.user.id,email:req.user.email},have:L.map(x=>x.id)})});
+  app.post('/api/passkeys',needUser,(req,res)=>{const B=req.body||{}, w=PK.take(challengeOf(B.clientData)); if(!w||w.uid!==req.user.id)return res.status(400).json(PK_OLD);
+    try{const r=checkNew(B,pkSite(req)); store.passkeyAdd(req.user.id,{id:String(B.id),pub:String(B.pub),count:r.count,name:deviceName(req.headers['user-agent'])})}
+    catch(e){log('passkey not added:',req.user.id,e.message); return res.status(400).json({error:{code:'bad_passkey',message:'ההפעלה לא הצליחה במכשיר הזה. הכניסה עם סיסמה ממשיכה לעבוד.'}})}
+    audit(store,{user:req.user,action:'passkey.on',target:req.user.id,ip:req.ip}); res.json({ok:true,items:store.passkeys(req.user.id)})});
+  app.delete('/api/passkeys/:id',needUser,(req,res)=>{if(store.passkeyDrop(req.user.id,req.params.id))audit(store,{user:req.user,action:'passkey.off',target:req.user.id,ip:req.ip}); res.json({ok:true,items:store.passkeys(req.user.id)})});
   // ---- sign-up with the owner's invite code (no code set = sign-up closed) ----
   const invite=()=>{try{const v=JSON.parse(store.getMeta('invite')||'null');return v&&v.code?v:null}catch(e){return null}};
   const norm=c=>String(c||'').trim().toUpperCase().replace(/[\s-]/g,'');
@@ -249,7 +280,8 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     const hb=Buffer.from(String((cur&&cur.h)||''),'hex'), good=!!cur&&cur.exp>Date.now()&&hb.length===32&&timingSafeEqual(createHash('sha256').update(m[2]).digest(),hb), u=good?store.userById(m[1]):null;
     if(!u||(u.status==='suspended'&&u.role!=='owner')){b.miss(); return res.status(400).json(BAD)}
     try{store.setPassword(u.id,password)}catch(e){return res.status(400).json({error:{code:e.message,message:'סיסמה של 8 תווים לפחות.'}})}
-    store.setMeta('reset:'+u.id,'null'); store.endSessions(u.id); b.clear();
+    store.setMeta('reset:'+u.id,'null'); store.endSessions(u.id); store.passkeyDrop(u.id);   // 30.12: a new password starts clean: a device somebody else added does not stay
+    b.clear();
     audit(store,{user:u,action:'password.reset',target:u.id,ip:req.ip}); authEvent(store,{user:u,email:u.email,ok:true,reason:'reset',ip:req.ip,ua:req.headers['user-agent']});
     res.json({ok:true,email:u.email})});
   app.post('/api/logout',(req,res)=>{if(req.sid)store.endSession(req.sid);setCookie(res,'',0);res.json({ok:true})});
@@ -281,7 +313,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   app.post('/api/push/test',needUser,async(req,res)=>{const n=await pushTo(store,req.user.id,{title:'תיק צ׳יק',body:'בדיקה: ההתראות לטלפון עובדות. כך תיראה התראה על מחיר שנחצה, יום חריג או ידיעה קריטית.',url:'./',tag:'test'},{log}).catch(()=>0); res.json({sent:n})});
   app.get('/api/me',(req,res)=>res.json(req.user?{me:me(req.user),...(ownerLike(req.user)?{persist:PERSIST}:{})}:{me:null,signup:!!invite()}));
   app.post('/api/password',needUser,(req,res)=>{const {old,password}=req.body||{}; if(!store.checkPassword(req.user,old))return res.status(400).json({error:{code:'bad_login',message:'הסיסמה הנוכחית לא נכונה.'}});
-    try{store.setPassword(req.user.id,password)}catch(e){return res.status(400).json({error:{code:e.message,message:'סיסמה של 8 תווים לפחות.'}})} store.endSessionsBut(req.user.id,req.sid); audit(store,{user:req.user,action:'password.change',target:req.user.id,ip:req.ip}); /* 28.12 (the security pass): a changed password, two-step on and off and a restore are on the record */ res.json({ok:true})});
+    try{store.setPassword(req.user.id,password)}catch(e){return res.status(400).json({error:{code:e.message,message:'סיסמה של 8 תווים לפחות.'}})} store.endSessionsBut(req.user.id,req.sid); store.passkeyDrop(req.user.id); audit(store,{user:req.user,action:'password.change',target:req.user.id,ip:req.ip}); /* 28.12 (the security pass): a changed password, two-step on and off and a restore are on the record */ res.json({ok:true})});
 
   // ---- two-step sign-in, for each user on their own: set up (a new secret, not on yet), switch on with a first code
   // (the backup codes come back once), switch off with the password and a code ----

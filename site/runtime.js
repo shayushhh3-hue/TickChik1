@@ -23,7 +23,7 @@ async function call(method,url,body,signal){
   if(r.ok&&j.error&&j.error.code&&!j.content)throw {code:j.error.code,message:j.error.message||'',status:r.status};
   if(r.ok)return j;
   const code=(j&&j.error&&j.error.code)||(r.status===401||r.status===403?'not_granted':r.status===429?'rate_limited':r.status===413?'too_large':r.status>=500?'upstream_error':'invalid_argument');
-  const err={code,message:(j&&j.error&&j.error.message)||('HTTP '+r.status),status:r.status};
+  const err={code,message:(j&&j.error&&j.error.message)||('HTTP '+r.status),status:r.status,...(j&&j.error&&j.error.ticket?{ticket:j.error.ticket}:{})};
   // 16.12 (the court, T-05): the sign-in ran out in the middle of a visit. The sign-in is drawn once (a retry no longer draws it
   // again over what is being typed), and signing in again as the same person returns to the page as it was (see held)
   if(r.status===401&&url!=='/login'&&url!=='/me'){const back=document.activeElement; setTimeout(()=>{if(!document.getElementById('tcLogin'))showGate('login',{err:'החיבור פג. היכנס שוב.',again:back||true})},0)}
@@ -78,6 +78,7 @@ html[data-theme="dark"] #tcGate .bgx .vol{opacity:.34} html[data-theme="dark"] #
 #tcGate .btn{display:block;width:100%;min-height:44px;margin-top:14px;border:0;background:var(--g-accent);color:#fff;border-radius:10px;padding:9px 16px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 #tcGate .btn:focus-visible,#tcGate .lnk:focus-visible{outline:2px solid var(--g-accent-ink);outline-offset:3px}
 #tcGate .btn:disabled{opacity:.6;cursor:default}
+#tcGate .btn[hidden]{display:none} #tcGate .btn.alt2{margin-top:10px;background:none;border:1.5px solid var(--g-accent-ink);color:var(--g-accent-ink)}
 #tcGate .note{font-size:12px;color:var(--g-muted);margin:4px 0 0;line-height:1.45;text-align:center}
 #tcGate .err{color:var(--g-err);font-size:13px;margin:8px 0 0} #tcGate .err:empty{display:none}
 #tcGate .alt{margin:10px 0 0;padding-top:6px;border-top:1px solid var(--g-line);text-align:center;font-size:14px;color:var(--g-ink2)}
@@ -133,6 +134,15 @@ function gateEl(){
   gateInert(el); if(!GATE_MO&&document.body){GATE_MO=new MutationObserver(()=>{const g=document.getElementById('tcGate'); if(g)gateInert(g)}); GATE_MO.observe(document.body,{childList:true})}
   return el;
 }
+// 30.12: can this device recognise its owner (a fingerprint, a face, the device's PIN)? Browsers inside other apps often cannot
+const canPasskey=async()=>{try{return !!window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}catch(e){return false}};
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function passkeyIn(){
+  const o=await call('POST','/passkey/ask',{}), c=await navigator.credentials.get({publicKey:{challenge:unb64u(o.challenge),rpId:o.rpId,userVerification:'required',timeout:60000}}), R=c.response;
+  try{return await call('POST','/passkey/login',{id:c.id,clientData:b64u(R.clientDataJSON),authData:b64u(R.authenticatorData),sig:b64u(R.signature)})}
+  catch(e){if(e.code==='unknown_key')try{await PublicKeyCredential.signalUnknownCredential({rpId:o.rpId,credentialId:c.id})}catch(x){} throw e}   // where the browser knows how, the device forgets a key that was removed here
+}
 let GATE_DONE=null, SIGNUP=false;
 const INVITE=(()=>{try{return new URLSearchParams(location.search).get('invite')||''}catch(e){return ''}})();
 // 1.11: /admin sends a signed-out visitor here with ?next=admin; after signing in, someone allowed goes back there
@@ -145,7 +155,7 @@ function showGate(kind,x={}){
     el.innerHTML=`${art}<div class="card">${hd('מה כל אירוע אומר לתיק שלך, כמה הוא יכול לזוז, ומה חושבים משקיעים כמוך. עם רישום גלוי של מי צדק.')}<form id="tcLogin" novalidate><label for="tcEmail">מייל</label><input id="tcEmail" type="email" autocomplete="username" required value="${esc(x.email||'')}">
       <label for="tcPass">סיסמה</label><input id="tcPass" type="password" autocomplete="current-password" required>
       <div id="tcCodeBox" hidden><label for="tcOtp">הקוד מאפליקציית האימות</label><input id="tcOtp" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="11" placeholder="6 ספרות"><p class="hint">אין את הטלפון? אפשר להקליד אחד מקודי הגיבוי.</p></div>
-      <button class="btn" type="submit">כניסה</button><p class="err" id="tcErr" role="alert">${esc(x.err||'')}</p>${x.ok?`<p class="okm" role="status">${esc(x.ok)}</p>`:''}</form>
+      <button class="btn" type="submit">כניסה</button><button class="btn alt2" type="button" id="tcPk" hidden>כניסה בטביעת אצבע או בזיהוי פנים</button><p class="err" id="tcErr" role="alert">${esc(x.err||'')}</p>${x.ok?`<p class="okm" role="status">${esc(x.ok)}</p>`:''}</form>
       <p class="fg"><button type="button" class="lnk" id="tcForgot">שכחתי את הסיסמה</button></p>
       ${SIGNUP?'<p class="alt">משתמש חדש? <button type="button" class="lnk" id="tcToReg">הרשמה עם קוד הזמנה</button></p>':''}
       <p class="note">הנתונים שלך נשמרים בחשבון שלך ואינם גלויים למשתמשים אחרים.${SIGNUP?'':' את החשבון פותח בעל הדף.'} <a href="accessibility.html">הצהרת נגישות</a></p></div>`;
@@ -155,15 +165,26 @@ function showGate(kind,x={}){
     // 2.12 (the accessibility review): a failed sign-in kept no focus (the button was disabled under it) and its error was
     // tied to no field; a malformed address is said as such, before asking the server
     const bad=(id,m)=>{for(const x of ['tcEmail','tcPass'])document.getElementById(x).removeAttribute('aria-invalid'); const i=document.getElementById(id); i.setAttribute('aria-invalid','true'); i.setAttribute('aria-describedby','tcErr'); document.getElementById('tcErr').textContent=m; setTimeout(()=>{try{i.focus(); i.select&&i.select()}catch(e){}},20)};
+    const entered=r=>{if(NEXT_ADMIN&&r&&r.me&&r.me.mc){location.href='/admin';return}
+      if(x.again&&r&&r.me&&window.__tc&&r.me.id===window.__tc.id&&!r.me.mustChange){hideGate(); relogged(); try{x.again.focus&&x.again.focus()}catch(e){} return}   // the same person: no reload, the waiting saves go now
+      location.reload()};
+    const askCode=m=>{const cb=document.getElementById('tcCodeBox'), otp=document.getElementById('tcOtp'); cb.hidden=false; otp.value=''; document.getElementById('tcErr').textContent=m||'הכניסה לא הצליחה.'; setTimeout(()=>{try{otp.focus()}catch(e){}},20)};
+    // 30.12: the device's fingerprint or face in place of the password. Shown only where the device can; a failure leaves
+    // the form as it was. With two-step on, the code is still asked: "ticket" says the fingerprint was right
+    let ticket=''; const pk=document.getElementById('tcPk'), noTicket=()=>{if(ticket){ticket=''; document.getElementById('tcCodeBox').hidden=true}};
+    canPasskey().then(ok=>{pk.hidden=!ok}); for(const i of ['tcEmail','tcPass'])document.getElementById(i).addEventListener('input',noTicket);
+    pk.addEventListener('click',async()=>{const er=document.getElementById('tcErr'); er.textContent=''; noTicket(); pk.disabled=true;
+      try{entered(await passkeyIn())}
+      catch(e){if(e.code==='need_code'&&e.ticket){ticket=e.ticket; askCode(e.message)} else {er.textContent=typeof e.code==='string'?e.message:'הזיהוי לא הושלם. אפשר לנסות שוב, או להיכנס עם מייל וסיסמה. עוד לא הפעלת? אחרי הכניסה: הגדרות, "כניסה ואבטחה".'; setTimeout(()=>{try{pk.focus()}catch(x){}},20)}}
+      finally{pk.disabled=false}});
     f.addEventListener('submit',async ev=>{ev.preventDefault(); const b=f.querySelector('button'); document.getElementById('tcErr').textContent='';
+      if(ticket){b.disabled=true; try{entered(await call('POST','/passkey/login',{ticket,code:document.getElementById('tcOtp').value}))}catch(e){b.disabled=false; if(e.code==='expired')noTicket(); if(e.code==='need_code'||e.code==='bad_code')askCode(e.message); else document.getElementById('tcErr').textContent=e.message||'הכניסה לא הצליחה.'} return}
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(document.getElementById('tcEmail').value.trim()))return bad('tcEmail','כתובת המייל לא תקינה. בדוק שהקלדת אותה עד הסוף.');
       b.disabled=true;
       const cb=document.getElementById('tcCodeBox'), otp=document.getElementById('tcOtp');
-      try{const r=await call('POST','/login',{email:document.getElementById('tcEmail').value,password:document.getElementById('tcPass').value,...(cb.hidden?{}:{code:otp.value})}); if(NEXT_ADMIN&&r&&r.me&&r.me.mc){location.href='/admin';return}
-        if(x.again&&r&&r.me&&window.__tc&&r.me.id===window.__tc.id&&!r.me.mustChange){hideGate(); relogged(); try{x.again.focus&&x.again.focus()}catch(e){} return}   // the same person: no reload, the waiting saves go now
-        location.reload()}
-      catch(e){b.disabled=false; if(e.code==='need_code'||e.code==='bad_code'){cb.hidden=false; otp.value=''; setTimeout(()=>{try{otp.focus()}catch(x){}},20)}
-        if(e.code==='need_code'||e.code==='bad_code')document.getElementById('tcErr').textContent=e.message||'הכניסה לא הצליחה.'; else bad(e.code==='bad_login'?'tcPass':'tcEmail',e.message||'הכניסה לא הצליחה.')}});
+      try{const r=await call('POST','/login',{email:document.getElementById('tcEmail').value,password:document.getElementById('tcPass').value,...(cb.hidden?{}:{code:otp.value})}); entered(r)}
+      catch(e){b.disabled=false;
+        if(e.code==='need_code'||e.code==='bad_code')askCode(e.message); else bad(e.code==='bad_login'?'tcPass':'tcEmail',e.message||'הכניסה לא הצליחה.')}});
     return;
   }
   // "שכחתי את הסיסמה": the address, and a letter with a link; the answer is the same for an address the site does not know
