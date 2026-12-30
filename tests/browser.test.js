@@ -2155,11 +2155,18 @@ test('the dollar cost of a holding: typed in "התיק שלי" on a phone, off f
 });
 
 // 22.12 (the owner, the same evening: "תוריד את צ׳יקו לגמרי מכל המסכים ותשאיר אותו בלשונית"): he is on no screen, and the menu's row opens his office
-test('צ׳יקו is on no screen: no head in a band, no card on the home, nothing beside a figure; the menu opens his office',T,async t=>{
+// 30.12 (command 6, and the owner's "כן, להחזיר ולהעלות"): his head is back beside the bell, one button on every main screen; the rest of the rule of 22.12 stands
+test('צ׳יקו: one head in every main screen\'s band, on nothing else there; no card, nothing floats, nothing beside a figure; the head and the menu open his office',T,async t=>{
   if(skip())return t.skip('no browser');
   for(const W of [390,1280]){const {ctx,pg}=await open(W);
-    for(const p of ['overview','mix','mine','community','alerts','risk','state','news','plan','goal','forecast','watch']){await pg.evaluate(p=>{location.hash='#'+p},p); await pg.waitForTimeout(500);
-      assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#chatFab,#botTip,#stBub,[class^="ck-"],[class*=" ck-"],.chiko,[data-chiko],.secask,#fitAsk,#anaSec')].filter(e=>e.offsetParent&&!e.closest('#anaBox,#tabsbar')).map(e=>e.id||e.className)),[],'nothing of his on '+p+' at '+W)}
+    const bad=[]; for(const p of ['overview','mix','mine','community','alerts','risk','state','news','plan','goal','forecast','watch','calendar','reports','div','settings']){await pg.evaluate(p=>{location.hash='#'+p},p); await pg.waitForTimeout(500);
+      assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#chatFab,#botTip,#stBub,[class^="ck-"],[class*=" ck-"],.chiko,[data-chiko],.secask,#fitAsk,#anaSec')].filter(e=>e.offsetParent&&!e.closest('#anaBox,#tabsbar,.ck-hd')).map(e=>e.id||e.className)),[],'nothing else of his on '+p+' at '+W);
+      const hd=await pg.evaluate(()=>{scrollTo(0,0); const L=[...document.querySelectorAll('.ck-hd')].filter(e=>e.offsetParent), a=L[0]&&L[0].getBoundingClientRect(); if(!a)return {n:0};
+        const hit=[...L[0].parentElement.querySelectorAll('button,summary,h1,h2,p')].filter(e=>e!==L[0]&&e.offsetParent).filter(e=>{const g=document.createRange(); g.selectNodeContents(e); const b=/^(BUTTON|SUMMARY)$/.test(e.tagName)?e.getBoundingClientRect():g.getBoundingClientRect(); return b.width&&a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1}).map(e=>e.id||e.className||e.tagName);
+        return {n:L.length,big:a.width>=44&&a.height>=44,inside:a.left>=0&&a.right<=innerWidth&&a.top>=0&&a.top<innerHeight,hit,ox:document.documentElement.scrollWidth>innerWidth}});
+      if(!(hd.n===1&&hd.big&&hd.inside&&!hd.hit.length&&!hd.ox))bad.push([W,p,hd])}
+    assert.deepEqual(bad,[],JSON.stringify(bad));
+    await pg.evaluate(()=>{location.hash='#overview'}); await pg.waitForTimeout(500); await pg.click('#ovBan .ck-hd'); await pg.waitForSelector('#anaBox:not([hidden]) .ck-fig'); await pg.click('#anaBox [data-ana="hide"]');
     await pg.evaluate(()=>document.getElementById('tab_chiko').click()); await pg.waitForSelector('#anaBox:not([hidden]) .ck-fig'); await pg.click('#anaBox [data-ana="hide"]');
     assert.equal(await pg.evaluate(()=>document.getElementById('anaBox').hidden),true); assert.deepEqual(pg.errs,[]); await ctx.close()}
 });
