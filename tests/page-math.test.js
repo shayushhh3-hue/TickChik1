@@ -1477,8 +1477,15 @@ test('a list of transactions: a deposit after the known day raises the cash once
   N.flowCash('exc',L); assert.equal(g.DRAFT.cash.exc.ILS,600,'one of the two was saved before');
 });}
 
+test('30.12 the weekly report: a jump the prices do not explain is no gain, on its day and in the week', ()=>{
+  const px=(d,A,fx=3)=>[d,{px:{A},fx}], G={Q:{prices:{A:104},usdIls:3},DY:{points:Object.fromEntries([px('2026-12-20',100),px('2026-12-21',101),px('2026-12-22',102)])}}, W=load(['isoDay','acctOpens','pxFits','weekGain'],G).weekGain;
+  const P=(d,val,dep=1000)=>({t:+new Date(d+'T12:00:00'),val,dep,by:{exc:val}}), now=(val,dep=1000)=>({t:Date.now(),now:true,val,dep,by:{exc:val}});
+  let w=W([P('2026-12-20',25025),P('2026-12-21',36609),P('2026-12-22',36900),now(37500)]); assert.deepEqual(w.days.map(d=>d.ok),[false,true,true]); assert.equal(w.ok,false,'+46% with no deposit recorded');
+  w=W([P('2026-12-20',25000),P('2026-12-21',36750,12500),P('2026-12-22',37100,12500),now(37800,12500)]); assert.equal(w.ok,true,'the same jump with its deposit'); near(w.gain,1300); near(w.days[0].gain,250);
+  w=W([P('2026-12-13',20000),P('2026-12-20',25025)]); assert.equal(w.ok,true,'no saved prices: nothing contradicts it'); near(w.gain,5025);
+});
 test('30.12 the weekly summary read aloud: one Friday to the next, no deposits, and a missing point is said', ()=>{
-  const W=load(['MONTHS','isoDay','acctOpens','ckWeek'],{}).ckWeek, pt=(v,dep,px)=>({v,dep,by:{exc:v},px});
+  const W=load(['MONTHS','isoDay','acctOpens','pxFits','ckWeek'],{}).ckWeek, pt=(v,dep,px)=>({v,dep,by:{exc:v},px});
   const D={'2026-12-17':pt(900,800,{A:1}),'2026-12-18':pt(1000,800,{A:100,B:50,C:10}),'2026-12-22':pt(5000,800,{A:1}),'2026-12-25':pt(1220,1000,{A:110,B:45,C:10,N:7}),'2026-12-28':pt(9,1000,{A:1})};
   for(const today of ['2026-12-26','2026-12-30','2027-01-01']){const w=W(D,today); assert.equal(w.end,'2026-12-25',today+': the same week until the next Friday is over'); assert.ok(w.ok)}
   const T=W(D,'2026-12-30',s=>'n'+s).lines.join(' ');

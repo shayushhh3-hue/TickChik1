@@ -13453,15 +13453,17 @@ function chicoInsH(L,st){if(!L.length)return '';
     <p class="note">${st.pro?'אני פונה רק כשיש משהו חדש וחשוב, פעם ביום לכל היותר.':'הפניות היזומות מושתקות: אני מראה את זה רק כשאתה פותח אותי.'} <button type="button" class="lnk" data-chicopro="${st.pro?'0':'1'}">${st.pro?'להשתיק פניות יזומות':'להחזיר פניות יזומות'}</button></p></div></article>`}
 // ---- 30.12 (command 6): the weekly summary, spoken. One a week: from the day's point of one Friday to the next, so it does not move
 // during the week. Percent only (it is read aloud), only from saved points; a missing point is said, never estimated ----
+// the portfolio cannot move more (p, in percent) than its securities and the dollar did between two saved days: beyond that, money or
+// holdings came in with no deposit recorded, and the percent would be false. null: no saved prices to tell by
+function pxFits(p,a,b){const A=(a&&a.px)||{}, B=(b&&b.px)||{}, M=Object.keys(B).filter(s=>+A[s]>0&&+B[s]>0).map(s=>(B[s]/A[s]-1)*100); if(!M.length)return null;
+  const fx=a.fx>0&&b.fx>0?Math.abs(b.fx/a.fx-1)*100:a.fx===b.fx?0:3; return p<=Math.max(0,...M)+fx+0.5&&p>=Math.min(0,...M)-fx-0.5}
 function ckWeek(pts,today,name=x=>x){
   const d0=new Date(today+'T12:00:00'), day=n=>isoDay(+new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()-n,12)), fri=(d0.getDay()+1)%7+1, K=Object.keys(pts||{}).sort();
   const at=n=>K.filter(k=>k<=day(n)&&k>day(n+3)&&pts[k]&&+pts[k].v>0&&pts[k].dep!=null).pop(), kb=at(fri), ka=at(fri+7), he=k=>`${+k.slice(8)} ב${MONTHS[+k.slice(5,7)-1]}`, end='זה לא ייעוץ השקעות ולא המלצה.';
   if(!ka||!kb)return {ok:false,end:day(fri),lines:[`לשבוע שהסתיים ב-${he(day(fri))} חסר שווי שמור של התיק מסוף השבוע${ka?'':' הקודם'}, ולכן אין לו סיכום.`]};
   const a=pts[ka], b=pts[kb], g=(b.v-b.dep)-(a.v-a.dep)-acctOpens({val:a.v,dep:a.dep,by:a.by},{val:b.v,dep:b.dep,by:b.by}).extra, p=g/a.v*100, n1=x=>Math.abs(x).toFixed(1).replace('.0','');
   const A=a.px||{}, B=b.px||{}, M=Object.keys(B).filter(s=>+A[s]>0&&+B[s]>0).map(s=>({s,p:(B[s]/A[s]-1)*100})).sort((x,y)=>y.p-x.p), up=M.filter(x=>x.p>=0.05), dn=M.filter(x=>x.p<=-0.05), miss=Object.keys(B).length-M.length;
-  // the portfolio cannot move more than its securities and the dollar did: beyond that, money or holdings came in with no deposit
-  // recorded, and the percent would be false. With no price to hold it against, it is not said either
-  const fx=a.fx>0&&b.fx>0?Math.abs(b.fx/a.fx-1)*100:a.fx===b.fx?0:3, sure=M.length&&p<=Math.max(0,M[0].p)+fx+0.5&&p>=Math.min(0,M[M.length-1].p)-fx-0.5;
+  const sure=pxFits(g/(a.v+Math.max(0,b.dep-a.dep))*100,a,b);   // with no price to hold it against (null), it is not said either
   const cnt=(n,one,many)=>!n?'אף נייר לא '+one:n===1?'נייר אחד '+one:`${n} ניירות ${many}`;
   return {ok:true,end:kb,lines:[`הסיכום מ-${he(ka)} עד ${he(kb)}.`,!sure?(M.length?'אין אחוז לתיק כולו: השווי השתנה יותר ממה שהמחירים מסבירים, אולי מהפקדה או מניירות שנוספו בלי רישום.':'אין אחוז לתיק כולו, כי חסרים מחירים שמורים מהשבוע.'):Math.abs(p)<0.05?'התיק כמעט לא זז, בלי לספור הפקדות.':`התיק ${p>0?'עלה':'ירד'} ב-${n1(p)} אחוז, בלי לספור הפקדות.`,
     M.length?`${cnt(up.length,'עלה','עלו')}, ${cnt(dn.length,'ירד','ירדו')}.`:'אין מחירים שמורים להשוואה בין הניירות.',up.length?`העלייה הגדולה: ${name(up[0].s)}, ${n1(up[0].p)} אחוז.`:'',dn.length?`הירידה הגדולה: ${name(dn[dn.length-1].s)}, ${n1(dn[dn.length-1].p)} אחוז.`:'',
@@ -14035,7 +14037,7 @@ function repHead(title,live,fx){return {v:2,title,strip:stripOf(fx),disc:discOf(
 // with the period's start and deposits beneath; for a closed period: its result, start, end and deposits.
 function sumSec(o){
   const r=o.r, gc=r.gain>=0?'up':'down', st0=r.fromZero?'אין נתון':ils(r.start), dep=ils(Math.max(0,r.dep||0));
-  const res={k:o.lbl,v:sgn(r.gain),sub:r.pct==null?'אין בסיס לאחוז':spct(r.pct)+' תשואה',cls:gc,subCls:r.pct==null?'':gc,res:1,gain:r.gain,pct:r.pct};
+  const res=r.gain==null?{k:o.lbl,v:'אין נתון',sub:'השינוי בשווי לא מוסבר במחירים'}:{k:o.lbl,v:sgn(r.gain),sub:r.pct==null?'אין בסיס לאחוז':spct(r.pct)+' תשואה',cls:gc,subCls:r.pct==null?'':gc,res:1,gain:r.gain,pct:r.pct};
   const B=[{t:'h',title:'תמצית שווי התיק והתשואות'}], vals=[[o.startLbl,st0],[o.endLbl,ils(r.end)],[o.depLbl,dep],o.stat].filter(Boolean);
   if(o.live&&o.m){const m=o.m, fx=Q.usdIls||0, pc=m.pnl>=0?'up':'down';
     B.push({t:'cards',vals,items:[{k:'שווי התיק היום',v:ils(m.total),sub:fx?usdK(m.total/fx):''},
@@ -14128,15 +14130,21 @@ function acctOpens(a,b){
   const tot=list.reduce((t,x)=>t+x.ils,0), dd=a&&b&&a.dep!=null&&b.dep!=null?Math.max(0,b.dep-a.dep):0;
   return {list,extra:Math.max(0,tot-dd)};
 }
+// the week's result and each day's, without deposits and accounts that came in (acctOpens). ok:false where the saved prices do not
+// explain the move (pxFits): then it is no result, and one such day leaves the whole week without one
+function weekGain(pts){const at=p=>p.now?{px:Q.prices,fx:Q.usdIls}:((DY&&DY.points)||{})[isoDay(p.t)], fits=(g,a,b,x)=>!(a.val>0)||pxFits(g/(a.val+Math.max(0,b.dep-a.dep+x))*100,at(a),at(b))!==false;   // the money that came in earned too
+  const days=pts.slice(1).map((p,i)=>{const a=pts[i], o=acctOpens(a,p), gain=(p.val-p.dep)-(a.val-a.dep)-o.extra; return {...o,gain,ok:fits(gain,a,p,o.extra)}});
+  const base=pts[0], end=pts[pts.length-1], moved=days.reduce((t,o)=>t+o.extra,0), gain=(end.val-end.dep)-(base.val-base.dep)-moved;
+  return {days,moved,gain,ok:days.every(d=>d.ok)&&fits(gain,base,end,moved)}}
 function buildWeek(endT){
   const B=[], to=endT||Date.now(), from=to-7*864e5, live=!endT, hd=repHead('דוח שבועי',live,Q.usdIls);
   if(TP.filter(p=>p.t<=to+1).length<2)return {...hd,period:'7 הימים האחרונים',blocks:[{t:'empty',text:'אין עדיין מספיק היסטוריה כדי לסכם שבוע.'}].concat(alertBlocks())};
   const tp=TP.filter(p=>p.t<=to+1); let bi=0; tp.forEach((p,i)=>{if(p.t<=from)bi=i}); const pts=tp.slice(bi), base=pts[0], end=pts[pts.length-1];
   // an account that came into the portfolio this week (its holdings appear without a deposit for them) is money moved
   // in: not a gain on its day nor in the week's result, and it is said under the day-by-day chart
-  const opens=pts.slice(1).map((p,i)=>({...acctOpens(pts[i],p),label:p.now?'היום':dmy(isoDay(p.t))})), moved=opens.reduce((t,o)=>t+o.extra,0);
-  const gain=(end.val-end.dep)-(base.val-base.dep)-moved, dep=end.dep-base.dep+moved, pc=base.val>0?gain/base.val*100:null;
-  const days=pts.slice(1).map((p,i)=>({label:(p.now?'היום':dmy(isoDay(p.t)))+(opens[i].extra>=0.5?' *':''),gain:(p.val-p.dep)-(pts[i].val-pts[i].dep)-opens[i].extra}));
+  const WG=weekGain(pts), {moved,gain}=WG, opens=WG.days.map((d,i)=>({...d,label:pts[i+1].now?'היום':dmy(isoDay(pts[i+1].t))})), bad=opens.filter(o=>!o.ok);
+  const dep=end.dep-base.dep+moved, pc=base.val>0?gain/base.val*100:null;
+  const days=opens.filter(o=>o.ok).map(o=>({label:o.label+(o.extra>=0.5?' *':''),gain:o.gain}));
   const openNote=opens.filter(o=>o.extra>=0.5).map(o=>`* ${o.label}: נכנסו לתיק ההחזקות של ${o.list.map(x=>acctName(x.acct)).join(' ו-')} (${ils(o.extra)}), עם פתיחת החשבון בדף. זה כסף שהועבר לתיק ולא רווח, ולכן הוא לא נספר בעמודה של אותו יום ולא ברווח של השבוע.`).join(' ');
   // per-holding move: prices saved with the daily points when there are any inside the week, else last month-end
   let ch=[], since='';
@@ -14145,13 +14153,14 @@ function buildWeek(endT){
   for(const p of m.pos){const a=ref?ref[p.sym]:(base.label.startsWith('סוף')?pxAt(p.sym,isoDay(base.t).slice(0,7)):(Q.prev||{})[p.sym]); if(!(a>0))continue; ch.push({sym:p.sym,name:p.name,pct:(p.px/a-1)*100,ils:p.qty*(p.px-a)*(p.ccy==='USD'?fx:1)})}
   since=ref?`מאז ${dmy(dk)}`:base.label.startsWith('סוף')?`מאז ${base.label}`:'מאז הסגירה הקודמת בלבד, כי עדיין לא נשמרו מחירים יומיים לשבוע מלא';
   ch.sort((a,b)=>b.pct-a.pct); const up=ch.filter(c=>c.pct>0), dn=ch.filter(c=>c.pct<0);
-  const verdict=`${gain>=0?'התיק עלה':'התיק ירד'} ב-${ils(Math.abs(gain))} מאז ${base.label}.`+(up.length?` הובילה ${up[0].sym} (${spct(up[0].pct)}).`:'')+(dn.length?` נגררה ${dn[dn.length-1].sym} (${spct(dn[dn.length-1].pct)}).`:'')+` ${up.length} ניירות עלו ו-${dn.length} ירדו.`;
-  B.push(...sumSec({lbl:'רווח / הפסד ב-7 הימים',r:{gain,pct:pc,start:base.val,end:end.val,dep},live,m,startLbl:'שווי לפני שבוע',startSub:base.label.startsWith('סוף')?base.label:'נכון ל-'+base.label,endLbl:live?'שווי היום':'שווי בסוף השבוע',depLbl:moved>=0.5?'הופקד או הועבר לתיק השבוע':'הופקד השבוע',fx,stat:['ניירות שעלו / ירדו',`${up.length} / ${dn.length}`],verdict}));
+  const verdict=(WG.ok?`${gain>=0?'התיק עלה':'התיק ירד'} ב-${ils(Math.abs(gain))} מאז ${base.label}.`:`אין רווח או הפסד לשבוע: השווי${bad.length?' ב-'+bad.map(o=>o.label).join(', '):''} השתנה יותר ממה שהמחירים מסבירים, אולי מהפקדה או מניירות שנוספו בלי רישום.`)+(up.length?` הובילה ${up[0].sym} (${spct(up[0].pct)}).`:'')+(dn.length?` נגררה ${dn[dn.length-1].sym} (${spct(dn[dn.length-1].pct)}).`:'')+` ${up.length} ניירות עלו ו-${dn.length} ירדו.`;
+  B.push(...sumSec({lbl:'רווח / הפסד ב-7 הימים',r:{gain:WG.ok?gain:null,pct:pc,start:base.val,end:end.val,dep},live,m,startLbl:'שווי לפני שבוע',startSub:base.label.startsWith('סוף')?base.label:'נכון ל-'+base.label,endLbl:live?'שווי היום':'שווי בסוף השבוע',depLbl:moved>=0.5?'הופקד או הועבר לתיק השבוע':'הופקד השבוע',fx,stat:['ניירות שעלו / ירדו',`${up.length} / ${dn.length}`],verdict}));
   B.push(...allocSec(m,live?'':ASOF_ALL));
   B.push({t:'h',title:'יום אחר יום',sub:'רווח או הפסד בכל יום, בשקלים'});
   if(days.length>=2)B.push({t:'bars',items:days,xl:{name:'יום אחר יום',heads:['יום','רווח/הפסד ₪']}}); else B.push({t:'empty',text:'הדף שומר נקודה אחת ביום. עדיין אין מספיק ימים שמורים כדי להציג את השבוע יום אחר יום.'});
   if(openNote&&days.length>=2)B.push({t:'note',text:openNote});
-  if(pts.length>1&&(pts[1].t-base.t)>1.6*864e5&&days.length>=2)B.push({t:'note',text:`העמודה הראשונה מכסה את כל התקופה מאז ${base.label}, כי לא נשמרו נקודות יומיות בימים שביניהם.`});
+  if(bad.length&&days.length>=2)B.push({t:'note',text:`${bad.map(o=>o.label).join(', ')}: לא מוצג בגרף, כי השינוי בשווי גדול ממה שהמחירים מסבירים ולא נרשמה הפקדה.`});
+  if(pts.length>1&&opens[0].ok&&(pts[1].t-base.t)>1.6*864e5&&days.length>=2)B.push({t:'note',text:`העמודה הראשונה מכסה את כל התקופה מאז ${base.label}, כי לא נשמרו נקודות יומיות בימים שביניהם.`});
   B.push({t:'h',title:'מי הוביל ומי נגרר',sub:since});
   const pick=ch.slice(0,5).concat(ch.slice(-5).filter(c=>!ch.slice(0,5).includes(c)));
   if(pick.length)B.push({t:'hbars',items:pick.map(c=>({label:c.sym,sub:c.name,v:c.pct,txt:`${spct(c.pct)}  ${sgn(c.ils)}`})),xl:{name:'מובילים ונגררים',heads:['נייר','שינוי %','שינוי ₪'],rows:ch.map(c=>[c.sym,Math.round(c.pct*100)/100,Math.round(c.ils*100)/100])}}); else B.push({t:'empty',text:'אין נתוני מחירים להשוואה.'});
@@ -24462,6 +24471,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-30.24',at:'2026-12-30',k:'fix',t:'הדוח השבועי לא מציג רווח שלא היה',d:'כשהשווי קפץ בלי הפקדה רשומה, הדוח השבועי ספר את הקפיצה כרווח. עכשיו כתוב "אין נתון" ולמה, והיום הזה לא מופיע בגרף הימים.',go:'reps'},
   {v:'2026-12-30.23',at:'2026-12-30',k:'add',t:'דף הנחיתה אומר שההרשמה בקוד הזמנה',d:'מי שנכנס לאתר בלי להתחבר רואה מתחת לכפתור ההרשמה שצריך קוד הזמנה, עוד לפני שהוא פותח את הטופס.',go:'ov'},
   {v:'2026-12-30.22',at:'2026-12-30',k:'add',t:'צ׳יקו בראש המסך, ליד הפעמון',d:'בכל מסך ראשי יש עכשיו כפתור עם הראש של צ׳יקו. לחיצה עליו פותחת את המשרד שלו. שום דבר לא צף על המסך.',go:'ov'},
   {v:'2026-12-30.21',at:'2026-12-30',k:'fix',t:'האתר נטען גם כשעולה גרסה חדשה',d:'מי שפתח את האתר בשניות שבהן עלתה גרסה חדשה ראה "אין תיק", אף שהנתונים שמורים. עכשיו הדף אומר שאין תשובה מהשרת, מנסה שוב לבד ונפתח.',go:'ov'},
