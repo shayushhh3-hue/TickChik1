@@ -1524,3 +1524,14 @@ test('30.12 (task 5): the event\'s card says "good for one, bad for another" onl
   assert.match(say('pos','neg'),/טוב לנכס אחד ורע לאחר/); assert.match(say('pos','neg','mixed'),/טוב לנכס אחד ורע לאחר/);
   for(const d of [['mixed'],['mixed','unclear']])assert.match(say(...d),/יש לכאן ולכאן/); assert.match(say('pos','mixed'),/רק לחלק מהנכסים/);
 });
+
+test('30.12 command 3: the deposits chart closes: opening + deposits - withdrawals + result = end; what has no date is said apart, and a month with both says both', ()=>{
+  const isoDay=t=>new Date(t).toISOString().slice(0,10), at=d=>+new Date(d+'T12:00:00Z'), {depSums}=load(['depSums'],{isoDay});
+  const pts=[{t:at('2026-06-30'),val:18700.4,dep:20000},{t:at('2026-12-30'),val:24645.3,dep:24000}], F=[{day:'2026-06-05',ils:20000},{day:'2026-07-10',ils:3000},{day:'2026-09-20',ils:-3000},{day:'2026-12-15',ils:4000}];
+  let r=depSums(pts,F); assert.deepEqual([r.open,r.inn,r.out,r.gap,r.gain,r.end],[18700,7000,3000,0,1945,24645]); assert.equal(r.open+r.inn-r.out+r.gap+r.gain,r.end); assert.equal(r.before+r.gain,r.end-24000,'with what came before: the result against all the deposits');
+  r=depSums(pts,F.slice(0,3)); assert.equal(r.gap,4000,'money with no dated row is not a profit'); assert.equal(r.gain,1945); assert.equal(r.open+r.inn-r.out+r.gap+r.gain,r.end);
+  r=depSums(pts,F,1500); assert.deepEqual([r.unx,r.gain],[1500,445],'a jump with no record is not a profit'); assert.equal(r.open+r.inn-r.out+r.gap+r.unx+r.gain,r.end);
+  assert.equal(depSums(pts.slice(1),F),null,'one point: no opening is made up');
+  const G={isoDay,ils:v=>'₪'+Math.round(v),nn:x=>x,dmy:d=>d.slice(8)+'.'+d.slice(5,7),DFL:[{day:'2026-09-10',ils:600},{day:'2026-09-20',ils:-3000}]}, {flowsH}=load(['flowsIn','flowsH'],G), D={a:{t:at('2026-08-31')},z:{t:at('2026-09-30')},out:2400};
+  assert.equal(flowsH(D,false),'נמשכו ₪3000 (20.09) והופקדו ₪600 (10.09)'); assert.equal(flowsH({...D,out:9000},false),'','days that do not add up to the change are not told as its reason');
+});

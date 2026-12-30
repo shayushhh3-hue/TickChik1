@@ -4162,6 +4162,7 @@ html[data-theme="dark"]{--grad:var(--accent);--grad-mint:var(--accent);--shadow:
 .trend-sel b{color:var(--ink)}
 table.mon .mon-sold{display:block;white-space:normal;color:var(--ink2)}
 .trend-sel .ts-ev{display:block;margin-top:2px}
+.legend i.lg-out{width:11px;height:9px;background:var(--ink);clip-path:polygon(0 0,100% 0,50% 100%)}
 .legend i.lg-ev{width:9px;height:9px;border:1.6px solid var(--ink);background:var(--surface);transform:rotate(45deg);border-radius:1px}
 body.hidenum .trend-sel .n{filter:blur(7px);user-select:none}
 /* 24.11 (the owner): the plan's cash, a box an account and one for all of it */
@@ -6645,14 +6646,16 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
     <!-- 11.11 (the owner): the value against the deposits first on מבט לאחור -->
     <div class="m-ans" id="histAns" data-ptid="hQuick" role="group" aria-label="האם הכסף שלי עובד?" hidden></div>
     <section aria-labelledby="hTrend">
-      <div class="row"><h2 id="hTrend">האם הכסף שלי עובד? שווי מול הפקדות</h2><div class="legend"><span><i class="lg-l1"></i>שווי התיק</span><span><i class="lg-l2"></i>סך ההפקדות</span><span><i class="lg-ev"></i>יום עם פעולה</span></div></div>
+      <div class="row"><h2 id="hTrend">האם הכסף שלי עובד? שווי מול הפקדות</h2><div class="legend"><span><i class="lg-l1"></i>שווי התיק</span><span id="lgDep"><i class="lg-l2"></i><bdi>סך ההפקדות</bdi></span><span id="lgGap">ההפרש ביניהם: רווח או הפסד</span><span id="lgOut" style="display:none"><i class="lg-out"></i>משיכה</span><span><i class="lg-ev"></i>יום עם פעולה</span></div></div>
       <div class="panel">
         <div class="chart" id="chart3" tabindex="0" role="group" aria-label="גרף שווי התיק מול סך ההפקדות. החצים שמאלה וימינה עוברים יום יום, Home ו-End לקצוות" aria-describedby="trendSel"><svg id="svg3" viewBox="0 0 640 260" role="img" aria-label="שווי התיק מול סך ההפקדות, חודש אחר חודש"></svg><div class="tip" id="tip3" hidden></div></div>
         <div class="trend-nav" dir="ltr"><button type="button" class="btn sm" id="trendBack" aria-label="אחורה בגרף, ליום הקודם" dir="rtl">אחורה <span aria-hidden="true">←</span></button><p class="trend-sel" id="trendSel" dir="rtl"></p><button type="button" class="btn sm" id="trendFwd" aria-label="קדימה בגרף, ליום הבא" dir="rtl" disabled><span aria-hidden="true">→</span> קדימה</button></div><span class="vh" id="trendSay" role="status" aria-live="polite"></span>
-        <p class="note keep" id="trendDrop" hidden></p>
+        <p class="note keep" id="trendSrc" hidden></p>
+        <div class="note keep" id="trendDrop" hidden></div>
         <div class="note" id="trendNote"></div>
         <div class="dup tx" id="calcFix" hidden></div>
       </div>
+      <details class="panel" id="ledgerD"><summary>פתיחה, הפקדות, משיכות ורווח</summary><div id="ledgerB"></div></details>
       <details class="panel"><summary>הנתונים בטבלה</summary>
         <div class="scroll"><table>
           <thead><tr id="trendHead"><th>מועד</th><th class="num">אקסלנס ₪</th><th class="num">בלינק ₪</th><th class="num">סך הכול ₪</th><th class="num">הפקדות ₪</th><th class="num">הפרש</th></tr></thead>
@@ -8615,6 +8618,7 @@ function kStamp(chg){const tt=$('kTotT'); if(!tt||!Q||!Q.updatedAt)return; const
   if(t===tt.textContent)return; tt.setAttribute('aria-live',chg||k!==tt.dataset.k?'polite':'off'); tt.dataset.k=k; tt.textContent=t}
 function pxLine(){
   try{kStamp()}catch(e){}
+  try{trendSrc()}catch(e){}
   const el=$('fresh'), b=$('pxNow'); if(!el)return;
   if(noPf()){const t='עוד אין כאן תיק. אחרי שתוסיף אותו, יופיעו כאן השווי שלו והשינוי היומי.'; if(el.textContent!==t)el.textContent=t; el.classList.remove('busy'); if(b)b.hidden=true; return}
   {const r=$('btnRefresh'); if(r)r.classList.toggle('spin',!!PXF)}
@@ -10792,7 +10796,10 @@ let WSPAN=0; const WRE=()=>WR&&WSPAN>WR?WR:0;
 // 18.12 (the court, T-21): "חודש" is from the same date last month (it was 30.44 days and a point before that, up to 46 days)
 const wFrom=()=>{const n=new Date(), m=n.getMonth()-WR; if(WR<1)return new Date(n.getFullYear(),n.getMonth(),n.getDate()-7).getTime(); return new Date(n.getFullYear(),m,Math.min(n.getDate(),new Date(n.getFullYear(),m+1,0).getDate())).getTime()};
 function wPts(){
-  const one=acct!=='all', mk=L=>L.map(p=>({t:p.t,label:p.label,ym:p.ym||'',v:one?(p.by&&p.by[acct]!=null?+p.by[acct]:null):+p.val,dep:one?null:(p.dep!=null?+p.dep:null),depAll:p.dep!=null?+p.dep:null,now:!!p.now})).filter(p=>p.v!=null&&isFinite(p.v)&&p.v>0);
+  // 30.12 (command 3): one account's last point is the figure at the screen's top, with what was marked in the plan since (planAdjFor). The saved points
+  // keep the account without it; when one account alone has such marks, what a point's accounts lack of its total is that account's
+  const one=acct!=='all', ofBy=p=>{const v=+p.by[acct], g=!p.now&&TADJ.length===1&&TADJ[0]===acct?+p.val-Object.values(p.by).reduce((t,x)=>t+(+x||0),0):0; return v+(isFinite(g)?g:0)};
+  const mk=L=>L.map(p=>({t:p.t,label:p.label,ym:p.ym||'',v:one?(p.by&&p.by[acct]!=null?ofBy(p):null):+p.val,dep:one?null:(p.dep!=null?+p.dep:null),depAll:p.dep!=null?+p.dep:null,now:!!p.now})).filter(p=>p.v!=null&&isFinite(p.v)&&p.v>0);
   // month by month; when the page knows fewer than two month-ends (a new portfolio), the days it saved stand in
   let all=mk(TPW&&TPW.length?TPW:(TP||[]).filter(p=>p.now||/^סוף /.test(p.label||'')));
   if(all.length<2)all=mk(TP||[]);
@@ -10814,11 +10821,36 @@ function dropOf(P0,up,one){const s=up?1:-1; let b=null; for(let i=1;i<P0.length;
 function dayPx(a,z){const at=p=>p.now?{px:Q.prices,fx:Q.usdIls}:((DY&&DY.points)||{})[isoDay(p.t)], A=at(a), Z=at(z); if(!A||!Z||!A.px||!Z.px)return null; let t=0;
   for(const p of mAllNow().pos){const u=p.ccy==='USD', x=A.px[p.sym]*(u?A.fx:1), y=Z.px[p.sym]*(u?Z.fx:1); if(!isFinite(x)||!isFinite(y))return null; t+=p.qty*(y-x)} return t}
 const MOVET={dn:['ירידה חדה','נמשכו','וזו לא ירידת מחיר','ירידת מחירים והפסד על האחזקות',m=>`לא נרשמה משיכה, ואין נתון שמסביר ${m}`,'משיכה','הפסד'],up:['עלייה חדה','הופקדו','וזה לא רווח','עליית מחירים על האחזקות',m=>`על ${m} לא נרשמה הפקדה, ולכן זה לא בהכרח רווח`,'הפקדה','רווח']};
+// 30.12 (command 3, "דיוק גרף ההפקדות"): the money in and out with its days (renderTrend fills it), so a month with both says both, not their difference
+let DFL=[];
+const flowsIn=(a,z)=>DFL.filter(f=>f.day>isoDay(a.t)&&f.day<=isoDay(z.t));
+const depName=()=>DFL.some(f=>f.ils<0)?'הפקדות פחות משיכות':'סך ההפקדות';
+function flowsH(D,up){const L=D.a.t&&D.z.t?flowsIn(D.a,D.z):[], sum=k=>L.filter(f=>f.ils*k>0).reduce((t,f)=>t+f.ils*k,0), i=sum(1), o=sum(-1), net=up?i-o:o-i; if(!L.length||Math.abs(net-D.out)>Math.max(1,D.out*0.02))return '';   // the days kept do not add up to the change: the total alone is said
+  const part=(k,v,w)=>{const d=[...new Set(L.filter(f=>f.ils*k>0&&!f.table).map(f=>f.day))]; return `${w} ${nn(ils(v))}${d.length&&d.length<=3?` (${d.map(dmy).join(', ')})`:''}`}, A=[]; if(i>=1)A.push(part(1,i,'הופקדו')); if(o>=1)A.push(part(-1,o,'נמשכו')); if(!up)A.reverse(); return A.join(' ו')}
+// every step of a tenth or more between two points of the look-back's chart, newest first; and a change of a tenth over a month whose days each moved less
+function movesH(PD,PM){const L=[], add=(P0,skip)=>{for(let i=1;i<P0.length;i++){const a=P0[i-1], z=P0[i], up=z.v>a.v; if(skip&&L.some(m=>m.a.t>=a.t&&m.z.t<=z.t))continue; const h=moveH([a,z],false,up); if(h)L.push({a,z,h})}}; add(PD); add(PM,true);
+  L.sort((p,q)=>q.z.t-p.z.t); const H=L.map(m=>m.h); return H.slice(0,3).join('<br>')+(H.length>3?`<details class="more"><summary>עוד ${H.length-3} תנועות חדות</summary>${H.slice(3).join('<br>')}</details>`:'')}
+// the sums of the chart from its first point to today, in whole shekels so what is written adds up: opening + in - out + gap + result = end.
+// gap: money the total counts and no dated row explains (a deposit with no day, a dollar deposit at another day's rate); it is said, never put into the result
+// what the notes above say has no data (unx) stands apart too
+function depSums(pts,F,unx=0){if(pts.length<2)return null; const r=Math.round, a=pts[0], z=pts[pts.length-1], L=F.filter(f=>f.day>isoDay(a.t)), I=L.filter(f=>f.ils>0), O=L.filter(f=>f.ils<0);
+  const inn=r(I.reduce((t,f)=>t+f.ils,0)), out=r(-O.reduce((t,f)=>t+f.ils,0)), open=r(a.val), end=r(z.val), net=r(z.dep)-r(a.dep), un=r(unx); return {a,z,unx:un,open,inn,nIn:I.length,out,nOut:O.length,gap:net-inn+out,gain:end-open-net-un,end,before:open-r(a.dep)}}
+function depSumsH(pts,ok,why){const D=depSums(pts,DFL,TPD.slice(1).reduce((t,p,i)=>{const a={...TPD[i],v:+TPD[i].val}, z={...p,v:+p.val}, up=z.v>a.v, d=dropOf([a,z],up); return t+(d?(up?1:-1)*moveMiss(d):0)},0)); if(!D)return '<p class="nm">אין יתרת פתיחה: הדף מכיר את התיק רק מהיום, ולכן הגרף לא יכול להראות מה היה קודם. הנקודה הבאה תישמר מחר.</p>';
+  if(!ok)return `<p class="nm">${esc(why)}. לכן הגרף לא יכול להראות כמה מהשינוי הוא כסף שנכנס וכמה הוא רווח. השווי ב${esc(D.a.label)}: ${nn(ils(D.open))}, היום: ${nn(ils(D.end))}.</p>`;
+  const row=(k,v,c)=>`<tr><td>${k}</td><td class="num"><span class="n${c?' '+c:''}">${v}</span></td></tr>`;
+  return `<table><tbody>${row(`פתיחה, ${esc(D.a.label)}${D.a.est?' <span class="nm">משוחזר, לא מדוח</span>':''}`,ils(D.open))}${row('הפקדות',D.inn?sgn(D.inn):ils(0))}${row('משיכות',D.out?sgn(-D.out):ils(0))}${D.gap?row('בלי תאריך רשום, או הפרש שער',sgn(D.gap)):''}${D.unx?row('שינוי שאין עליו נתון',sgn(D.unx)):''}${row(D.gain<0?'הפסד מהשקעה':'רווח מהשקעה',sgn(D.gain),D.gain<0?'down':'up')}${row('<b>סיום, היום</b>',ils(D.end))}</tbody></table>`
+    +`<p class="nm">מה שקרה לפני ${esc(D.a.label)} לא מופיע בגרף${D.before?`, גם ${D.before<0?'הפסד':'רווח'} של ${nn(ils(Math.abs(D.before)))} מול מה שהופקד עד אז`:''}.${D.unx?` ${nn(ils(Math.abs(D.unx)))}: השווי ${D.unx>0?'עלה':'ירד'}, ולא נרשמה פעולה או מחיר שמסבירים את זה. לכן זה לא נספר כאן כ${D.unx>0?'רווח':'הפסד'}.`:''}</p>`}
+// what the chart is drawn from, and when it was last updated
+function trendSrc(){const e=$('trendSrc'); if(!e||!TP.length||!Q)return; const M=TP.filter(p=>p.ym), n=M.filter(p=>p.est).length, D=TPD.filter(p=>!p.ym&&!p.now), last=D[D.length-1], up=M.filter(p=>p.up).length;
+  const old=[M.length?`${M.length===1?'סוף חודש אחד':M.length+' סופי חודש'}${n||up?` (${[up?up+' לפי בית ההשקעות':'',n?(n===1?'אחד משוחזר':n+' משוחזרים'):''].filter(Boolean).join(', ')})`:''}`:'',D.length?`${D.length===1?'יום אחד שנשמר':D.length+' ימים שנשמרו'} באתר, האחרון ${last.label}`:''].filter(Boolean).join(' ו-');
+  const t='היום: '+srcStamp()+(old?'. העבר: '+old:'')+'.'; if(e.textContent!==t)e.textContent=t; e.hidden=false}
 function dropH(P0,one){return [false,true].map(up=>moveH(P0,one,up)).filter(Boolean).join('<br>')}
-function moveH(P0,one,up){const D=dropOf(P0,up,one), T=MOVET[up?'up':'dn']; if(!D)return ''; const w=p=>p.now?'היום':p.label||dmy(isoDay(p.t)), m=v=>nn(ils(v)), small=D.f*0.1, px=D.px==null?0:Math.min(D.px,D.rest), miss=D.rest-px;
-  const L=[]; if(D.known&&D.out>=small)L.push(`${T[1]} ${m(D.out)}, ${T[2]}`);
+// the part of a sharp move that neither the money in and out nor the prices explain (0 when it is under a tenth of the move)
+const moveMiss=D=>{const m=D.rest-(D.px==null?0:Math.min(D.px,D.rest)); return D.rest>D.f*0.1&&m>D.f*0.1?m:0};
+function moveH(P0,one,up){const D=dropOf(P0,up,one), T=MOVET[up?'up':'dn']; if(!D)return ''; const w=p=>p.now?'היום':p.label||dmy(isoDay(p.t)), m=v=>nn(ils(v)), small=D.f*0.1, px=D.px==null?0:Math.min(D.px,D.rest), miss=moveMiss(D);
+  const L=[]; if(D.known&&D.out>=small)L.push(`${flowsH(D,up)||`${T[1]} ${m(D.out)}`}, ${T[2]}`);
   if(D.rest>small){if(px>=small)L.push(`${T[3]}: כ-${m(px)}`);
-    if(miss>small)L.push(!D.known?(one?`משיכות והפקדות נשמרות לכל החשבונות יחד, ולכן כאן אין נתון אם זו ${T[5]}`:`אין נתון על משיכות והפקדות בתקופה הזאת, ולכן לא ידוע אם זו ${T[5]} או ${T[6]}`):L.length?`על ${m(miss)} אין נתון`:T[4](m(miss)))}
+    if(miss)L.push(!D.known?(one?`משיכות והפקדות נשמרות לכל החשבונות יחד, ולכן כאן אין נתון אם זו ${T[5]}`:`אין נתון על משיכות והפקדות בתקופה הזאת, ולכן לא ידוע אם זו ${T[5]} או ${T[6]}`):L.length?`על ${m(miss)} אין נתון`:T[4](m(miss)))}
   return `<b>${T[0]} של ${m(D.f)}</b> (${esc(w(D.a))} עד ${esc(w(D.z))}): ${L.join('. ')}.`}
 // 28.10: the tiles under the value card (the mock-up's row): stocks, funds, cash, and the dollar part when there is one;
 // each with its value, its share of the view and a bar. "מניות" and "קרנות" open that view (the chips they replaced)
@@ -11112,7 +11144,7 @@ function renderWChart(){
   try{benchLoad()}catch(e){}
   let IX=null; if(acct==='all'&&KV==='all'&&!slim){try{const FL=benchFlows(); if(FL&&FL.F){const v=P0.map(p=>benchValAt(FL.F,'spx',p.now?ilDay():isoDay(p.t))); if(v.every(x=>x!=null&&x>0))IX=v}}catch(e){}}
   const sig=W+'|'+WRE()+'|'+acct+'|'+(IX?'ix':'')+'|'+P0.map(p=>p.t+':'+p.v).join(','); if(sig===WSIG&&svg.firstChild)return; WSIG=sig;   // the same picture is not drawn twice
-  {const lg=$('wLeg'); if(lg){lg.hidden=!IX; if(IX)lg.innerHTML=`<span><i class="me"></i>התיק</span><span><i class="ix"></i>אותן הפקדות ב-S&P 500, בלי דיבידנדים</span><span><i class="dp"></i>ההפקדות</span>`}}
+  {const lg=$('wLeg'); if(lg){lg.hidden=!IX; if(IX)lg.innerHTML=`<span><i class="me"></i>התיק</span><span><i class="ix"></i>אותן הפקדות ב-S&P 500, בלי דיבידנדים</span><span><i class="dp"></i>${DFL.some(f=>f.ils<0)?'הפקדות פחות משיכות':'ההפקדות'}</span>`}}
   const vs=P0.map(p=>p.v).concat(IX||[],P0.map(p=>p.dep).filter(v=>v!=null&&v>0)), lo0=Math.min(...vs), hi0=Math.max(...vs), pad=Math.max((hi0-lo0)*0.12,hi0*0.01,1), lo=lo0-pad, hi=hi0+pad;
   const t0=P0[0].t, t1=P0[P0.length-1].t, x=t=>L+(W-L-R)*(t1>t0?(t-t0)/(t1-t0):0.5), y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
   const kf=kAmt;
@@ -11158,12 +11190,12 @@ function wRead(i){
     const dep=a.dep!=null&&z.dep!=null?z.dep-a.dep:null;
     // 30.11: with deposits known, the change shown is without them, and said so (a deposit is money put in, not growth)
     const g=dep!=null?ch-dep:ch;   // 16.12 (the audit; the owner: one main profit figure): a line about the chart, in the text's colour and without a percent, so the card's one coloured profit is "רווח מול עלות"
-    el.innerHTML=`${rg}: <b>${arw(g>=0)}<span class="n">${ils(Math.abs(g))}</span></b>`+(dep!=null&&Math.abs(dep)>=1?` מעבר להפקדות<span class="wr-dp"><span class="wr-sep"> · </span>${dep>0?'הפקדת':'משכת'} <span class="n">${ils(Math.abs(dep))}</span> בתקופה</span>`:'');return}
+    el.innerHTML=`${rg}: <b>${arw(g>=0)}<span class="n">${ils(Math.abs(g))}</span></b>`+(dep==null?' כולל הפקדות ומשיכות':'')+(dep!=null&&Math.abs(dep)>=1?` מעבר להפקדות<span class="wr-dp"><span class="wr-sep"> · </span>${dep>0?'הפקדת':'משכת'} <span class="n">${ils(Math.abs(dep))}</span> בתקופה</span>`:'');return}
   const p=P0[i], px=WCP.x(p.t), py=WCP.y(p.v); $('wChCl').setAttribute('x1',px); $('wChCl').setAttribute('x2',px); $('wChCd').setAttribute('cx',px); $('wChCd').setAttribute('cy',py);
   {const t=$('wChTt'), b=$('wChTb'); if(t&&b){t.textContent=`${wLab(p)}  ·  ${ils(p.v)}`; const w=(t.getComputedTextLength?t.getComputedTextLength():t.textContent.length*6.5)+18, bx=Math.max(WCP.L,Math.min(WCP.W-WCP.R-w,px-w/2)), by=py-34>WCP.T?py-34:py+14;
     b.setAttribute('x',bx); b.setAttribute('y',by); b.setAttribute('width',w); t.setAttribute('x',bx+w/2); t.setAttribute('y',by+11)}}
   const dp=p.dep!=null&&z.dep!=null?z.dep-p.dep:null, ch=z.v-p.v-(dp||0);   // 16.12 (the court, T-11): a deposit is not growth; in the text's colour, as the line about the whole range
-  el.innerHTML=`${esc(wLab(p))}: <b class="n">${ils(p.v)}</b>`+(i<P0.length-1?` · מאז <b>${arw(ch>=0)}<span class="n">${ils(Math.abs(ch))}</span></b>${dp!=null&&Math.abs(dp)>=1?' מעבר להפקדות':''}`:'');
+  el.innerHTML=`${esc(wLab(p))}: <b class="n">${ils(p.v)}</b>`+(i<P0.length-1?` · מאז <b>${arw(ch>=0)}<span class="n">${ils(Math.abs(ch))}</span></b>${dp==null?' כולל הפקדות ומשיכות':Math.abs(dp)>=1?' מעבר להפקדות':''}`:'');
 }
 function wAt(ev){if(!WCP)return; const svg=$('wChS'), r=svg.getBoundingClientRect(), cx=((ev.touches?ev.touches[0].clientX:ev.clientX)-r.left)*(WCP.W/r.width);
   let bi=0,bd=Infinity; WCP.P.forEach((p,i)=>{const dd=Math.abs(WCP.x(p.t)-cx); if(dd<bd){bd=dd;bi=i}}); WCI=bi; wRead(bi)}
@@ -11224,7 +11256,9 @@ function renderTrend(){
   const lastT=pts.length?pts[pts.length-1].t:0;
   for(const k of Object.keys((DY&&DY.points)||{}).sort()){ if(k===today)continue; const x=DY.points[k], t=+new Date(k+'T12:00:00'); if(t>lastT&&x.dep!=null)pts.push({t,label:dmyy(k),exc:x.exc,blink:x.blink,by:x.by||{exc:x.exc,blink:x.blink},val:x.v,dep:x.dep}) }
   const byNow=Object.fromEntries(acctIds().map(a=>[a,model(P,Q,a).total])), ex=byNow.exc||0, bl=byNow.blink||0;
-  pts.push({t:Date.now(),label:'היום',exc:ex,blink:bl,by:byNow,val:mAll.total,dep:depNow,now:true});
+  const bySee=Object.fromEntries(acctIds().map(a=>[a,model(P,Q,a,planAdjFor(a)).total])); TADJ=acctIds().filter(a=>Math.abs(bySee[a]-byNow[a])>=1);   // each account as its own view shows it; the day's saved point keeps byNow (the monthly table counts the plan's deposits apart)
+  try{const net=depTotal()-potFlowTotal(), pick=[depFlows(false),depFlows(true)].map(F=>[Math.abs(net-F.reduce((t,f)=>t+f.ils,0)),F]).sort((a,b)=>a[0]-b[0])[0][1]; DFL=pick.concat(potFlowList().map(x=>({day:x.day,ils:+x.amt}))).sort((a,b)=>a.day<b.day?-1:1)}catch(e){DFL=[]}
+  pts.push({t:Date.now(),label:'היום',exc:ex,blink:bl,by:bySee,val:mAll.total,dep:depNow,now:true});
   TP=pts;
   // 24.11 (the owner): every day the page saved is on this chart (TPD), also the days before the last month-end; TP keeps what it
   // held (the week's change and the reports read it). A day's deposits stay between the two month-ends around it
@@ -11241,7 +11275,9 @@ function renderTrend(){
   TPW=monthSeries().filter(r=>!r.now&&!r.miss&&!r.asOf&&r.val>0).map(r=>{const d=new Date(+r.ym.slice(0,4),+r.ym.slice(5),0);
     return {t:+d,ym:r.ym,label:`סוף ${MSHORT[d.getMonth()]} ${d.getFullYear()}`,by:r.by,val:r.val,dep:r.dep}}).concat([pts[pts.length-1]]);
   setTimeout(()=>{try{renderWChart()}catch(e){}},0);
-  {const e=$('trendDrop'), h=dropH(TPW.map(p=>({...p,v:+p.val})),false); if(e){e.hidden=!h; setH(e,h)}}
+  {const e=$('trendDrop'), V=L=>L.map(p=>({...p,v:+p.val})), h=movesH(V(TPD),V(TPW)); if(e){e.hidden=!h; setH(e,h)}}
+  {const outs=DFL.some(f=>f.ils<0), see=(id,on)=>{const e=$(id); if(e)e.style.display=on?'':'none'}; see('lgDep',ok); see('lgGap',ok); see('lgOut',ok&&outs); const b=document.querySelector('#lgDep bdi'); if(b)b.textContent=depName();
+   const l=$('ledgerB'); if(l)setH(l,depSumsH(pts,ok,depWhy(mAll,depNow))); $('trendNote').classList.toggle('keep',!ok); trendSrc()}
   const W=cw('chart3'),sm=W<480,H=sm?230:260,L=sm?46:58,Rm=sm?64:74,T=14,Bm=30, t0=pts[0].t, t1=pts[pts.length-1].t;
   const tk3=niceTicks(Math.min(...TPD.map(p=>ok?Math.min(p.val,p.dep):p.val))*0.96,Math.max(...TPD.map(p=>ok?Math.max(p.val,p.dep):p.val))*1.03,3), minV=tk3[0], maxV=tk3[tk3.length-1];
   const x=t=>L+(W-L-Rm)*(t1>t0?(t-t0)/(t1-t0):0.5), y=v=>H-Bm-(H-T-Bm)*(v-minV)/(maxV-minV), kf=kAmt;
@@ -11262,13 +11298,15 @@ function renderTrend(){
   g+=`<line id="cross3" x1="0" x2="0" y1="${T}" y2="${H-Bm}" stroke="var(--muted)" stroke-width="1" visibility="hidden"/>`;
   // 24.11: a day with an action (a purchase, a sale, a deposit, a withdrawal) is a diamond on the value's line; a whole month's point is not marked, its actions are said when it is chosen
   for(const p of TPD)if(p.ev&&p.ev.length&&!p.ym){const X=x(p.t), Y=y(p.val); g+=`<path class="mk-ev" d="M${X.toFixed(1)} ${(Y-6).toFixed(1)}L${(X+5).toFixed(1)} ${Y.toFixed(1)}L${X.toFixed(1)} ${(Y+6).toFixed(1)}L${(X-5).toFixed(1)} ${Y.toFixed(1)}Z" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.6"/>`}
+  // 30.12 (command 3): money taken out is a triangle on the deposits' line, at the point where the line steps down
+  if(ok){const seen=new Set(); for(const f of DFL){if(f.ils>=0)continue; const p=TPD.find((q,i)=>i&&isoDay(q.t)>=f.day&&isoDay(TPD[i-1].t)<f.day); if(!p||seen.has(p))continue; seen.add(p); const X=x(p.t), Y=y(p.dep); g+=`<path class="mk-out" d="M${(X-6).toFixed(1)} ${(Y-5).toFixed(1)}h12l-6 10Z" fill="var(--ink)" stroke="var(--surface)" stroke-width="1.5"/>`}}
   // 24.11: the chosen day's marks, one on each line, in the legend's shapes
   g+=`<rect id="mk3d" width="10" height="10" rx="1.5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2" visibility="hidden"/><circle id="mk3v" r="6" fill="var(--s1)" stroke="var(--surface)" stroke-width="2.5" visibility="hidden"/>`;
   $('svg3').setAttribute('viewBox','0 0 '+W+' '+H); $('svg3').innerHTML=g; $('svg3').dataset.geo=JSON.stringify({L,Rm,W,t0,t1,H,T,Bm,minV,maxV}); try{trendSel(TSEL)}catch(x){}
   try{$('svg3').setAttribute('aria-label',ok?`שווי התיק מול סך ההפקדות, חודש אחר חודש. היום: שווי ${ils(e.val)}, הפקדות ${ils(e.dep)}`:`שווי התיק, חודש אחר חודש. היום: ${ils(e.val)}. ${depWhy(mAll,depNow)}`)}catch(x){}   // 17.11 (proposal 16): the chart in words
   const worst=pts.reduce((a,b)=>(b.val-b.dep)<(a.val-a.dep)?b:a), diff=e.val-e.dep;
   $('trendNote').innerHTML=!ok?`התיק שווה היום ${ils(e.val)}. ${esc(depWhy(mAll,depNow))}, ולכן אין כאן השוואה למה שהופקד.${canWrite?' <button type="button" class="lnk" data-tab="mine" data-goid="fillWiz">להשלים ‹</button>':''}`:`<b class="n ${diff>=0?'up':'down'}">${sgn(diff)} (${spct(e.dep?diff/e.dep*100:0)})</b> מול מה שהופקד: התיק שווה היום ${ils(e.val)} ומה שהופקד הוא ${ils(e.dep)}.${pts.some(p=>p.est)?' עיגול ריק על הקו: שווי משוחזר, לא מדוח.':''}<details class="more"><summary>פרטים על הגרף</summary>הנקודה הנמוכה ביותר הייתה ${esc(worst.label)}, ${sgn(worst.val-worst.dep)}. שווי אקסלנס לפי דוח הברוקר, ובחודשים בלי דוח הוא משוחזר. ${esc(HS.monthlyNote||'')} מהיום נשמרת נקודה אחת לכל יום שבו הדף נפתח.</details>`;
-  {const ids=acctIds(), th=$('trendHead'); if(th)setH(th,'<th>מועד</th>'+ids.map(a=>`<th class="num">${esc(acctName(a))} ₪</th>`).join('')+'<th class="num">סך הכול ₪</th><th class="num">הפקדות ₪</th><th class="num">הפרש</th>');
+  {const ids=acctIds(), th=$('trendHead'); if(th)setH(th,'<th>מועד</th>'+ids.map(a=>`<th class="num">${esc(acctName(a))} ₪</th>`).join('')+'<th class="num">סך הכול ₪</th><th class="num">'+(DFL.some(f=>f.ils<0)?'הפקדות פחות משיכות ₪':'הפקדות ₪')+'</th><th class="num">הפרש</th>');
   $('trendRows').innerHTML=pts.slice().reverse().map(p=>{const d=p.val-p.dep;return `<tr role="row"><td role="rowheader">${esc(p.label)}${p.est?' <span class="nm">משוחזר</span>':''}${p.up&&!p.est?' <span class="nm">לפי בית ההשקעות</span>':''}</td>${ids.map(a=>`<td class="num" role="cell" data-l="${esc(acctName(a))}"><span class="n">${p.by&&p.by[a]!=null?ils(p.by[a]):'—'}</span></td>`).join('')}<td class="num" role="cell" data-l="סך הכול"><span class="n">${ils(p.val)}</span></td><td class="num" role="cell" data-l="הפקדות"><span class="n">${ils(p.dep)}</span></td><td class="num" role="cell" data-l="הפרש">${ok?`<span class="n ${d>=0?'up':'down'}">${sgn(d)}${p.dep>0?` (${spct(d/p.dep*100)})`:''}</span>`:'<span class="nm">חסר</span>'}</td></tr>`}).join('')}
   HSUM.push(ok?`סך הכול: התיק שווה ${ils(e.val)} מול ${ils(e.dep)} שהופקדו, ${sgn(diff)} (${spct(e.dep?diff/e.dep*100:0)}).`:`סך הכול: התיק שווה ${ils(e.val)}. ${depWhy(mAll,depNow)}, ולכן אין השוואה למה שהופקד.`);
   try{calcFixNote()}catch(e){}
@@ -11284,14 +11322,15 @@ function renderTrend(){
 // gets a mark on each line (a circle on the value, a square on the deposits, as in the legend) and its figures are written
 // under the chart, and said to a screen reader. The days the page saved are all on the chart now (TPD), not only those
 // after the last month-end, so going back is a day at a time as far back as the days go, and a month at a time before
-let TPD=[], TSEL=null, DEP_OK=true;   // DEP_OK: the deposits kept cover what the holdings cost (depBaseOk), so the chart may compare with them
+let TPD=[], TADJ=[], TSEL=null, DEP_OK=true;   // DEP_OK: the deposits kept cover what the holdings cost (depBaseOk), so the chart may compare with them
+const outTo=p=>{const o=-DFL.filter(f=>f.ils<0&&f.day<=isoDay(p.t)).reduce((t,f)=>t+f.ils,0); return o>=1?` (אחרי משיכות של ${nn(ils(o))})`:''};   // the deposits' figure is after what was taken out: said when something was
 function trendSel(t,say){const svg=$('svg3'), geo=JSON.parse((svg&&svg.dataset.geo)||'null'), out=$('trendSel'), L=TPD.length?TPD:TP; if(!svg||!geo||!L.length)return;
   const c=svg.querySelector('#cross3'), mv=svg.querySelector('#mk3v'), md=svg.querySelector('#mk3d'), vis=(el,on)=>el&&el.setAttribute('visibility',on?'visible':'hidden');
   const p=t==null?L[L.length-1]:L.reduce((a,b)=>Math.abs(b.t-t)<Math.abs(a.t-t)?b:a), d=p.val-p.dep; TSEL=t==null?null:p.t;
   const x=geo.L+(geo.W-geo.L-geo.Rm)*(geo.t1>geo.t0?(p.t-geo.t0)/(geo.t1-geo.t0):0.5), y=v=>geo.H-geo.Bm-(geo.H-geo.T-geo.Bm)*(v-geo.minV)/(geo.maxV-geo.minV);
   if(c){c.setAttribute('x1',x); c.setAttribute('x2',x)} if(mv){mv.setAttribute('cx',x); mv.setAttribute('cy',y(p.val))} if(md){md.setAttribute('x',x-5); md.setAttribute('y',y(p.dep)-5)}
   vis(c,t!=null); vis(mv,t!=null); vis(md,t!=null&&DEP_OK);
-  if(out)setH(out,`<b>${esc(p.label)}</b>${p.est?' · משוחזר':''} · שווי <span class="n">${ils(p.val)}</span>${DEP_OK?` · הפקדות <span class="n">${ils(p.dep)}</span> · הפרש <span class="n ${d>=0?'up':'down'}">${sgn(d)}</span>`:''}${p.ev&&p.ev.length?`<span class="ts-ev">${p.ym?'בחודש הזה':p.now?'היום':'באותו יום'}: ${p.ev.slice(0,4).map(e=>`<b>${e.k}</b> ${e.t}`).join(' · ')}${p.ev.length>4?` · ועוד ${p.ev.length-4}`:''}</span>`:''}`);
+  if(out)setH(out,`<b>${esc(p.label)}</b>${p.est?' · משוחזר':''} · שווי <span class="n">${ils(p.val)}</span>${DEP_OK?` · הפקדות <span class="n">${ils(p.dep)}</span>${outTo(p)} · הפרש <span class="n ${d>=0?'up':'down'}">${sgn(d)}</span>`:''}${p.ev&&p.ev.length?`<span class="ts-ev">${p.ym?'בחודש הזה':p.now?'היום':'באותו יום'}: ${p.ev.slice(0,4).map(e=>`<b>${e.k}</b> ${e.t}`).join(' · ')}${p.ev.length>4?` · ועוד ${p.ev.length-4}`:''}</span>`:''}`);
   const i=L.indexOf(p), b=$('trendBack'), f=$('trendFwd'); if(b)b.disabled=i<=0; if(f)f.disabled=t==null||i>=L.length-1;
   if(say){const s=$('trendSay'), pl=x=>{const e=document.createElement('div'); e.innerHTML=x; return e.textContent}; if(s)s.textContent=`${p.label}: שווי ${ils(p.val)}${DEP_OK?`, הפקדות ${ils(p.dep)}, הפרש ${sgn(d)}`:''}`+(p.ev&&p.ev.length?'. '+p.ev.slice(0,4).map(e=>e.k+' '+pl(e.t)).join(', '):'')}
   return p}
@@ -24509,6 +24548,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-30.30',at:'2026-12-30',k:'fix',t:'גרף ההפקדות מפריד בין הפקדה, משיכה ורווח',d:'במבט לאחור: משיכה מסומנת במשולש, כל עלייה או ירידה חדה מוסברת עם תאריך וסכום, מה שאין עליו רישום לא נספר כרווח בחשבון, וכתוב מאיפה הנתונים ומתי עודכנו. מתחת לגרף אפשר לפתוח חשבון קצר מהפתיחה ועד היום. בתצוגה של חשבון אחד, סוף הגרף בסקירה שווה עכשיו לשווי שלמעלה.',go:'hist'},
   {v:'2026-12-30.29',at:'2026-12-30',k:'fix',t:'חבילות ותשלום: הכול כתוב לפני שמשלמים',d:'ליד כל מחיר כתוב שהוא כולל מע״מ. כשהתשלום ייפתח, לפני הזנת כרטיס יוצגו הסכום להיום, מועד החיוב הבא ותנאי הביטול. בינתיים התשלום סגור ואף אחד לא מחויב.',go:'pay'},
   {v:'2026-12-30.28',at:'2026-12-30',k:'add',t:'כניסה בטביעת אצבע או בזיהוי פנים',d:'במכשיר שתומך בזה אפשר להיכנס לאתר בלי להקליד סיסמה. מפעילים בהגדרות, ב"כניסה ואבטחה". הזיהוי נשאר במכשיר, והסיסמה ממשיכה לעבוד תמיד.',go:'2fa'},
   {v:'2026-12-30.27',at:'2026-12-30',k:'fix',t:'גם הדוחות לחודש, לרבעון ולשנה בלי רווח שלא היה',d:'חודש שהשווי קפץ בו בלי הפקדה רשומה מקבל "אין נתון" עם הסבר, גם בדוחות, גם בטבלת החודשים ב"מבט לאחור" וגם ב"מתחילת השנה" בדף הבית. שאר החודשים נשארו כמו שהיו.',go:'reps'},
