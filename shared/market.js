@@ -2,7 +2,9 @@
 // 2026; New York 9:30–16:00 Monday–Friday. New York holidays and 13:00 early closes come from the NYSE's published
 // calendar (announced Dec 2025, covers 2026–2027). Tel Aviv holidays are not listed here: a Tel Aviv holiday shows up
 // in the data (no trade today), and the price document says so.
-const parts=(d,tz)=>{const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,hour12:false,weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(d);
+// one formatter per zone: building it is what costs, and the day's plan asks for the clock tens of thousands of times
+const FMT={};
+const parts=(d,tz)=>{const p=(FMT[tz]||(FMT[tz]=new Intl.DateTimeFormat('en-US',{timeZone:tz,hour12:false,weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}))).formatToParts(d);
   const g=k=>(p.find(x=>x.type===k)||{}).value; const wd={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[g('weekday')];
   return {wd,y:+g('year'),m:+g('month'),d:+g('day'),h:+g('hour')%24,min:+g('minute'),iso:`${g('year')}-${g('month')}-${g('day')}`}};
 export const ilParts=d=>parts(d||new Date(),'Asia/Jerusalem');
