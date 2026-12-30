@@ -41,15 +41,18 @@ async function call(path,body,{fetch:f=globalThis.fetch}={}){
 // "Auto": the kind of the document (an exempt or a licensed dealer) is what is set in the Cardcom account, not here
 const docOf=(u,plan,amount)=>({Name:String(u.name||u.email).slice(0,50),...(u.email.length<=50?{Email:u.email}:{}),IsSendByEmail:u.email.length<=50,DocumentTypeToCreate:'Auto',Products:[{Description:`תיק צ׳יק ${PLANS[plan].name}, מנוי לחודש`,Quantity:1,UnitCost:amount/100}]});
 
+// what a card given now pays today and at the next charge. startPay charges by it, and the page shows it before the person agrees
+export function terms(store,user,plan){const s=sub(store,user.id), now=Date.now(), trial=user.role==='friend'&&!s?Date.parse(user.created_at)+7*DAY:0;
+  // days already given (the trial week) or already paid for: the card is only kept today, and charged when they end
+  const free=Math.max(trial,s&&s.status!=='ended'?Date.parse(s.until):0), disc=Math.min(100,credit(store,user.id)), wait=free>now, hold=wait||disc===100;
+  if(live(s))plan=s.next_plan||s.plan;   // only the card is replaced
+  return {plan,hold,disc,amount:hold?0:price(plan,disc),next:wait?iso(free):addMonth(iso(now),live(s)&&hold?s.day:new Date(now).getUTCDate()),nextAmount:price(plan,wait?disc:0)}}
 export async function startPay(store,user,plan,{base,fetch}={}){
   if(!PLANS[plan])throw err('invalid_argument','חבילה לא מוכרת.');
   if(!billReady()||!(billOpen()||ownerLike(user)))throw err('closed','התשלום עוד לא נפתח.',403);
   if(!/^https:/.test(base||''))throw err('no_base','חסרה כתובת האתר (SITE_URL).',503);
-  const s=sub(store,user.id), now=Date.now(), trial=user.role==='friend'&&!s?Date.parse(user.created_at)+7*DAY:0;
-  // days already given (the trial week) or already paid for: the card is only kept today, and charged when they end
-  const free=Math.max(trial,s&&s.status!=='ended'?Date.parse(s.until):0), disc=Math.min(100,credit(store,user.id)), hold=free>now||disc===100;
-  if(live(s)&&free>now)plan=s.next_plan||s.plan;   // only the card is replaced
-  const amount=hold?0:price(plan,disc), old=store.db.prepare("select url from pays where uid=? and status='open' and kind=? and plan=? and amount=? and at>?").get(user.id,hold?'card':'first',plan,amount,iso(now-20*6e4));
+  const now=Date.now(), {hold,disc,amount,...t}=terms(store,user,plan); plan=t.plan;
+  const old=store.db.prepare("select url from pays where uid=? and status='open' and kind=? and plan=? and amount=? and at>?").get(user.id,hold?'card':'first',plan,amount,iso(now-20*6e4));
   if(old)return old.url;   // a second press gets the same page, not a second payment
   const id=randomUUID(), back=x=>`${base}/index.html?pay=${x}`;
   const r=await call('LowProfile/Create',{Operation:hold?'CreateTokenOnly':'ChargeAndCreateToken',ReturnValue:id,Amount:(amount||PLANS[plan].price)/100,ISOCoinId:1,Language:'he',ProductName:`תיק צ׳יק ${PLANS[plan].name}`,
@@ -120,7 +123,8 @@ export function cancelSub(store,user,note=null){const s=sub(store,user.id); if(!
   addPay(store,{uid:user.id,kind:'cancel',plan:s.plan,amount:0,status:'done',note}); audit(store,{user,action:'pay.cancel',target:user.id,detail:{plan:s.plan}})}
 
 export function myBilling(store,user){const s=sub(store,user.id), c=Math.min(100,credit(store,user.id)), next=s&&(s.next_plan||s.plan), t=user.role==='friend'&&!s?Date.parse(user.created_at)+7*DAY:0;
-  return {ready:billReady(),open:billOpen(),can:billReady()&&(billOpen()||ownerLike(user)),credit:c,trialEnd:t>Date.now()?iso(t):null,plans:Object.entries(PLANS).map(([k,p])=>({k,...p})),
+  const can=billReady()&&(billOpen()||ownerLike(user)), q=k=>{if(!can)return null; const {amount,next,nextAmount}=terms(store,user,k); return {amount,next,nextAmount}};
+  return {ready:billReady(),open:billOpen(),can,credit:c,trialEnd:t>Date.now()?iso(t):null,plans:Object.entries(PLANS).map(([k,p])=>({k,...p,q:q(k)})),
     sub:s?{plan:s.plan,next:s.next_plan,status:s.status,until:s.until,last4:s.last4,amount:live(s)?price(next,c):null}:null,
     pays:store.db.prepare("select plan,kind,amount,disc,status,doc,doc_url,paid_at from pays where uid=? and kind in ('first','renew') and status='paid' order by paid_at desc limit 60").all(user.id)}}
 

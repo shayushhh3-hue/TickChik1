@@ -77,6 +77,17 @@ test('invitations: one friend is half a month, two are a free month, each once; 
 test('after a long stop of the site the missed months are not billed, and the new month is a whole one',async()=>{
   on(); const {g,add,sub,late,buy,run}=setup(), u=add('a'); await buy(u,'pro'); late(u,75); await run(); await run(); assert.equal(Object.keys(g.tx).length,1); assert.ok(Date.parse(sub(u).until)>Date.now()+24*DAY);
 });
+test('a new card after a refused charge pays for the plan that was asked for, not the old one',async()=>{
+  on(); const {s,g,add,sub,late,buy,run,pays}=setup(), u=add('a'); await buy(u,'premium'); changePlan(s,u,'pro'); late(u); g.decline=true; await run(); assert.equal(sub(u).status,'past_due');
+  await buy(u,'premium'); assert.equal(pays(u,'first').at(-1).amount,1900); assert.deepEqual([sub(u).plan,sub(u).next_plan,sub(u).status],['pro',null,'active']);
+});
+test('what the page says before the payment is what is charged: today, the next date and its sum',async()=>{
+  on(); const {s,g,add,sub,buy,pays}=setup(), next=u=>[sub(u).until.slice(0,10),myBilling(s,u).sub.amount];
+  for(const [age,refs] of [[30,0],[30,1],[30,2],[2,0],[2,1],[2,2]]){const u=add('u'+age+refs,age); for(let i=0;i<refs;i++)s.refSet(add('r'+age+refs+i).id,u.id);
+    const q=myBilling(s,u).plans[1].q; await buy(u,'gold');
+    assert.deepEqual([pays(u,'first').reduce((a,p)=>a+p.amount,0),...next(u)],[q.amount,q.next.slice(0,10),q.nextAmount],age+' days, '+refs+' friends')}
+  delete process.env.CARDCOM_TERMINAL; assert.equal(myBilling(s,add('z')).plans[0].q,null);
+});
 test('the end of a short month',()=>{assert.equal(addMonth('2027-01-31T08:00:00.000Z',31),'2027-02-28T08:00:00.000Z'); assert.equal(addMonth('2027-02-28T08:00:00.000Z',31),'2027-03-31T08:00:00.000Z'); assert.equal(addMonth('2026-12-15T08:00:00.000Z',15),'2027-01-15T08:00:00.000Z')});
 test('over the site: the webhook believes Cardcom and not its own body, and a person sees their own payments alone',async()=>{
   on(); process.env.SITE_URL=base; const {createApp}=await import('../server/index.js'), s=new Store(':memory:'), g=gate(), real=globalThis.fetch, app=createApp({store:s,siteDir:new URL('../site',import.meta.url).pathname,jobs:false}), srv=await new Promise(r=>{const x=app.listen(0,'127.0.0.1',()=>r(x))}), at='http://127.0.0.1:'+srv.address().port;
