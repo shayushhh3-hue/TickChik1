@@ -10782,7 +10782,7 @@ let WSPAN=0; const WRE=()=>WR&&WSPAN>WR?WR:0;
 // 18.12 (the court, T-21): "חודש" is from the same date last month (it was 30.44 days and a point before that, up to 46 days)
 const wFrom=()=>{const n=new Date(), m=n.getMonth()-WR; if(WR<1)return new Date(n.getFullYear(),n.getMonth(),n.getDate()-7).getTime(); return new Date(n.getFullYear(),m,Math.min(n.getDate(),new Date(n.getFullYear(),m+1,0).getDate())).getTime()};
 function wPts(){
-  const one=acct!=='all', mk=L=>L.map(p=>({t:p.t,label:p.label,ym:p.ym||'',v:one?(p.by&&p.by[acct]!=null?+p.by[acct]:null):+p.val,dep:one?null:(p.dep!=null?+p.dep:null),now:!!p.now})).filter(p=>p.v!=null&&isFinite(p.v)&&p.v>0);
+  const one=acct!=='all', mk=L=>L.map(p=>({t:p.t,label:p.label,ym:p.ym||'',v:one?(p.by&&p.by[acct]!=null?+p.by[acct]:null):+p.val,dep:one?null:(p.dep!=null?+p.dep:null),depAll:p.dep!=null?+p.dep:null,now:!!p.now})).filter(p=>p.v!=null&&isFinite(p.v)&&p.v>0);
   // month by month; when the page knows fewer than two month-ends (a new portfolio), the days it saved stand in
   let all=mk(TPW&&TPW.length?TPW:(TP||[]).filter(p=>p.now||/^סוף /.test(p.label||'')));
   if(all.length<2)all=mk(TP||[]);
@@ -10803,12 +10803,12 @@ function dropOf(P0,up,one){const s=up?1:-1; let b=null; for(let i=1;i<P0.length;
 // between two days the page saved, what the prices and the dollar alone did to the units held today; null when a price is missing
 function dayPx(a,z){const at=p=>p.now?{px:Q.prices,fx:Q.usdIls}:((DY&&DY.points)||{})[isoDay(p.t)], A=at(a), Z=at(z); if(!A||!Z||!A.px||!Z.px)return null; let t=0;
   for(const p of mAllNow().pos){const u=p.ccy==='USD', x=A.px[p.sym]*(u?A.fx:1), y=Z.px[p.sym]*(u?Z.fx:1); if(!isFinite(x)||!isFinite(y))return null; t+=p.qty*(y-x)} return t}
-const MOVET={dn:['ירידה חדה','נמשכו','וזו לא ירידת מחיר','ירידת מחירים והפסד על האחזקות','לא נרשמה משיכה, ואין נתון שמסביר','משיכה','הפסד'],up:['עלייה חדה','הופקדו','וזה לא רווח','עליית מחירים על האחזקות','לא נרשמה הפקדה, ולכן זה לא בהכרח רווח:','הפקדה','רווח']};
+const MOVET={dn:['ירידה חדה','נמשכו','וזו לא ירידת מחיר','ירידת מחירים והפסד על האחזקות',m=>`לא נרשמה משיכה, ואין נתון שמסביר ${m}`,'משיכה','הפסד'],up:['עלייה חדה','הופקדו','וזה לא רווח','עליית מחירים על האחזקות',m=>`על ${m} לא נרשמה הפקדה, ולכן זה לא בהכרח רווח`,'הפקדה','רווח']};
 function dropH(P0,one){return [false,true].map(up=>moveH(P0,one,up)).filter(Boolean).join('<br>')}
 function moveH(P0,one,up){const D=dropOf(P0,up,one), T=MOVET[up?'up':'dn']; if(!D)return ''; const w=p=>p.now?'היום':p.label||dmy(isoDay(p.t)), m=v=>nn(ils(v)), small=D.f*0.1, px=D.px==null?0:Math.min(D.px,D.rest), miss=D.rest-px;
   const L=[]; if(D.known&&D.out>=small)L.push(`${T[1]} ${m(D.out)}, ${T[2]}`);
   if(D.rest>small){if(px>=small)L.push(`${T[3]}: כ-${m(px)}`);
-    if(miss>small)L.push(!D.known?(one?`משיכות והפקדות נשמרות לכל החשבונות יחד, ולכן כאן אין נתון אם זו ${T[5]}`:`אין נתון על משיכות והפקדות בתקופה הזאת, ולכן לא ידוע אם זו ${T[5]} או ${T[6]}`):L.length?`על ${m(miss)} אין נתון`:`${T[4]} ${m(miss)}`)}
+    if(miss>small)L.push(!D.known?(one?`משיכות והפקדות נשמרות לכל החשבונות יחד, ולכן כאן אין נתון אם זו ${T[5]}`:`אין נתון על משיכות והפקדות בתקופה הזאת, ולכן לא ידוע אם זו ${T[5]} או ${T[6]}`):L.length?`על ${m(miss)} אין נתון`:T[4](m(miss)))}
   return `<b>${T[0]} של ${m(D.f)}</b> (${esc(w(D.a))} עד ${esc(w(D.z))}): ${L.join('. ')}.`}
 // 28.10: the tiles under the value card (the mock-up's row): stocks, funds, cash, and the dollar part when there is one;
 // each with its value, its share of the view and a bar. "מניות" and "קרנות" open that view (the chips they replaced)
@@ -11096,7 +11096,7 @@ function renderWChart(){
   // 28.10: the mock-up's chart: a mint-to-violet area under a violet line, the labels in the page's muted ink; narrow
   // (beside the figure on a phone) it is a clean sparkline without the price scale
   const [W,slim,cp,H]=wchSize(svg,box), L=slim?6:cp?50:8, R=slim||cp?10:48,   /* 12.11 (the owner): in the clean card the scale on the left */ T=10, B=slim?18:24;   // 9.11: lower, the scale on the right   // 9.11: taller: the chart is the main thing on the home
-  {const e=$('wChDrop'), h=dropH(P0,acct!=='all'); if(e){e.hidden=!h; setH(e,h)}}
+  {const e=$('wChDrop'), sole=acctIds().length<2, h=dropH(sole?P0.map(p=>({...p,dep:p.depAll})):P0,acct!=='all'&&!sole);   /* a portfolio of one account: its deposits are all the deposits */ if(e){e.hidden=!h; setH(e,h)}}
   // 28.10: beside the portfolio, the same deposits put into the S&P 500 on the same days (the whole portfolio only, when
   // the deposits have days and the index has a price for every point): the gap between the lines is how the choices did
   try{benchLoad()}catch(e){}
