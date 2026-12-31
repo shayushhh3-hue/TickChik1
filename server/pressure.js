@@ -173,7 +173,7 @@ export async function pressureTask(store,{log=()=>{},now=new Date(),push=pushTo}
   const o=store.users().find(u=>u.role==='owner'); let pushed=0;
   if(o)for(const [sym,x] of Object.entries(press.syms)){if(x.level<2||(x.prevLevel!=null&&x.prevLevel>=2)||press.pushed[sym]===today)continue;
     const top=x.signals.slice().sort((a,b)=>b.w-a.w).slice(0,2).map(s=>s.t).join(' · ');
-    try{const n=await push(store,o.id,{title:`מד לחץ: ${sym} עלה ל"${LEVEL_HE[x.level]}"`,body:`${top}${x.similar?` · במקרים דומים: ${x.similar.rate}% (בסיס ${x.similar.base}%)`:''}\nסימנים, לא תחזית. הפרטים בבקרה.`,url:'./#risk',tag:'press:'+sym},{log}); if(n){press.pushed[sym]=today; pushed++}}catch(e){log('push: '+(e&&e.message||e))}}
+    try{const n=await push(store,o.id,{title:`מד לחץ: ${sym} עלה ל"${LEVEL_HE[x.level]}"`,body:`${top}${x.similar?` · במקרים דומים: ${x.similar.rate}% (בסיס ${x.similar.base}%)`:''}\nסימנים, לא תחזית. הפרטים ב"תוכן שמתלבטים לגביו".`,url:'./#maybe',tag:'press:'+sym},{log}); if(n){press.pushed[sym]=today; pushed++}}catch(e){log('push: '+(e&&e.message||e))}}
   for(const k of Object.keys(press.pushed))if(press.pushed[k]<today)delete press.pushed[k];
   store.setDoc(PRESS_DOC,press);
   let T=null; try{T=trackUpdate(store,press,{now})}catch(e){log('track: '+(e&&e.message||e))}

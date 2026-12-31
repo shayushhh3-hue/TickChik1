@@ -7158,11 +7158,6 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
         </div>
       </details>
     </section>
-    <section aria-labelledby="hPress" id="pressSec" hidden>
-      <div class="row"><h2 id="hPress">מד לחץ</h2><span class="sub" id="pressSub"></span></div>
-      <p class="note" style="margin:0 0 8px">סימנים מדודים שבעבר הופיעו לפני ירידות — לא תחזית ולא המלצה. כל סימן עם המספר, המקור והשעה. המד נמדד בעצמו: כל עלייה ל"גבוה" או "חריג" נרשמת, ואחרי 5 ו-20 ימי מסחר נרשם מה קרה בפועל. בינתיים לבעל האתר בלבד, עד שהרישום יראה כמה אפשר לסמוך עליו.</p>
-      <div id="pressBody"><div class="empty">המד ייבנה בריצה הבאה של השרת (00:50 ו-18:05).</div></div>
-    </section>
     <h3 class="more-h" id="riskMoreH" data-rg="now">עוד בדף הזה</h3>
     <section aria-labelledby="hAnaE" id="anaSec" hidden>
       <div class="row ana-fold"><h3>צ׳יקו: לשאול על התיק</h3></div>
@@ -7238,6 +7233,14 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
         <span class="sub" id="pnlSub"></span>
         <div class="movers" id="pnl"><div class="empty">הרווח או ההפסד מול מחיר הקנייה יופיע כאן.</div></div>
       </div>
+      <section class="panel recon" aria-labelledby="hPress" id="pressSec" hidden>
+        <h3 id="hPress" style="font-size:16px">מד לחץ</h3>
+        <details class="hbset"><summary style="cursor:pointer">מאיפה זה הגיע?</summary>
+          <p class="note keep" style="margin:0">מהמסך "פיזור וסיכון", לשונית "מדדי סיכון". הועבר לכאן ב-31.12.2026. <button type="button" class="lnk" data-tab="risk" data-rgo="vol">למדדי סיכון ‹</button></p></details>
+        <span class="sub" id="pressSub"></span>
+        <p class="note" style="margin:0 0 8px">סימנים מדודים שבעבר הופיעו לפני ירידות — לא תחזית ולא המלצה. כל סימן עם המספר, המקור והשעה. המד נמדד בעצמו: כל עלייה ל"גבוה" או "חריג" נרשמת, ואחרי 5 ו-20 ימי מסחר נרשם מה קרה בפועל. בינתיים לבעל האתר בלבד, עד שהרישום יראה כמה אפשר לסמוך עליו.</p>
+        <div id="pressBody"><div class="empty">המד ייבנה בריצה הבאה של השרת (00:50 ו-18:05).</div></div>
+      </section>
     </section>
   </div>
   <div class="pane" data-pane="calendar" hidden>
@@ -11633,7 +11636,7 @@ function foldIs(){return true}
 // 5.11: five parts instead of three. "פיזור" was five screens of eight analyses and "סיכון ותרחישים" five more: what moves
 // together (the co-movement and both kinds of pairs, one question) and the risk measures (the snapshot and the securities
 // that shake the portfolio) are parts of their own
-const RG={now:['hDesk','hHealth','hCtl','hConc','hRulesOv','hAnaE','hBrief'],vol:['hKpi','hRk','hPress']};   // 10.11 (the owner): the pressure gauge is one of the risk measures (as a part of its own, its chip hid nothing and opened the whole control)
+const RG={now:['hDesk','hHealth','hCtl','hConc','hRulesOv','hAnaE','hBrief'],vol:['hKpi','hRk']};   // 31.12 (the owner): the pressure gauge moved to "תוכן שמתלבטים לגביו"
 const RGL={now:'מצב',vol:'מדדי סיכון'};   // 31.12: what moves together is a tab of חדשות (#rtCo). 22.12: the "what if" tools are a part of יעד ותרחישים (PARTS.forecast.sim)
 const rgOf=id=>{for(const k in RG)if(RG[k].includes(id))return k;return 'now'};
 let RGV='now'; try{const v=localStorage.getItem('tr_rgv'); if(RG[v])RGV=v}catch(e){}
@@ -11645,7 +11648,7 @@ function foldSet(id){rgSet(rgOf(id))}
 // 28.10: no folds. The owner does not want parts that open and close: every section of every screen is one card of the
 // same make (the icon of its kind, its title, its line, its content), and the jump row at the top of the control screen
 // scrolls to it
-const SECI={hPress:'M12 14l4-6M4 16a8 8 0 1 1 16 0M12 14a1 1 0 1 0 0 .01',hDesk:'M9 11l3 3 8-8M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9',hHealth:'M3 12h4l2-5 4 10 2-5h6',hMixH:'M12 3a9 9 0 1 0 9 9h-9zM12 3v9h9',hCtl:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',
+const SECI={hDesk:'M9 11l3 3 8-8M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9',hHealth:'M3 12h4l2-5 4 10 2-5h6',hMixH:'M12 3a9 9 0 1 0 9 9h-9zM12 3v9h9',hCtl:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',
   hKpi:'M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z',hHeat:'M3 12h4l3-7 4 14 3-7h4',hRulesOv:'M4 7h9M17 7h3M4 17h3M11 17h9M15 7a2 2 0 1 0 0 .01M9 17a2 2 0 1 0 0 .01',
   hMix:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 11.5a.5.5 0 1 0 0 1 .5.5 0 0 0 0-1z',hConc:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 11.5a.5.5 0 1 0 0 1 .5.5 0 0 0 0-1z',hExp:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',hStress:'M13 2L4 14h7l-1 8 9-12h-7z',
   hCo:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
@@ -11691,8 +11694,7 @@ document.addEventListener('toggle',e=>{const d=e.target, k=d&&d.dataset&&d.datas
 const PR_LV=[['רגוע','pl0'],['מוגבר','pl1'],['גבוה','pl2'],['חריג','pl3']];
 function renderPress(){
   const sec=$('pressSec'); if(!sec)return; const own=typeof OWNER==='undefined'?false:!!OWNER, on=!!(own&&PRESS&&PRESS.syms&&Object.keys(PRESS.syms).length);
-  sec.hidden=!on; for(const b of document.querySelectorAll('#riskNav [data-rg="press"],#riskSub [data-rsub="press"]'))b.hidden=!on;
-  if(!on){if(typeof RGV!=='undefined'&&RGV==='press')try{rgSet('now')}catch(e){} return}
+  sec.hidden=!on; if(!on)return;
   const L=Object.entries(PRESS.syms).map(([sym,x])=>({sym,...x})).sort((a,b)=>(b.level-a.level)||(b.score-a.score)||String(a.sym).localeCompare(String(b.sym)));
   const hi=L.filter(x=>x.level>=2).length, at=PRESS.at?hm(PRESS.at):'';
   $('pressSub').textContent=`${L.length} ניירות · ${hi?`${hi} ב"גבוה" או "חריג"`:'אף אחד לא ב"גבוה"'} · נבדק ${at}`;
@@ -24582,6 +24584,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-31.34',at:'2026-12-31',k:'change',t:'"מד לחץ" עבר לדף "תוכן שמתלבטים לגביו"',d:'המד ירד מ"מדדי סיכון" שבמסך "פיזור וסיכון", ומופיע עכשיו בדף "תוכן שמתלבטים לגביו" שבתפריט. הוא עצמו לא השתנה, ועדיין מוצג לבעל האתר בלבד. גם ההתראה על עלייה במד פותחת את הדף החדש.',go:'maybe'},
   {v:'2026-12-31.33',at:'2026-12-31',k:'change',t:'חשיפה כוללת וגורמי סיכון ליד ענף, מטבע ובורסה',d:'במסך "פיזור וסיכון", "חשיפה כוללת" ו"גורמי סיכון משותפים" מופיעים עכשיו באותה רשימה, מיד אחרי ענף, מטבע ובורסה, עם אותה כותרת.',go:'exp'},
   {v:'2026-12-31.32',at:'2026-12-31',k:'change',t:'חשיפה: ענף, מטבע ובורסה, עם אייקונים',d:'במסך "פיזור וסיכון" נשארו שלוש חלוקות: ענף, מטבע ובורסה. "הקבוצות שלי" ו"סוג" ירדו. ליד כל שורה יש אייקון: $ ו-₪ למטבעות, ציור לכל ענף ודגל לכל בורסה.',go:'exp'},
   {v:'2026-12-31.30',at:'2026-12-31',k:'change',t:'"מה זז יחד" עבר לחדשות',d:'הלשונית שמראה אילו מהניירות שלך עולים ויורדים יחד, ואילו מאזנים זה את זה, עברה מ"פיזור וסיכון" למסך "חדשות". היא מחושבת על כל החשבונות יחד.',go:'co'},

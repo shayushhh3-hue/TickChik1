@@ -3594,10 +3594,10 @@ test('8.11 the pressure gauge on the control screen: the owner sees the part, th
   store.setDoc('research/pressure_track',{since:'2026-11-08',at:now,items:[{id:'NVDA:'+now.slice(0,10),sym:'NVDA',date:now.slice(0,10),level:2,score:5,px0:182,signals:['move','news','volume']}],misses:[],stats:{warned:1,pending:1,hits:0,partial:0,false:0,misses:0}});
   try{
     const {ctx,pg}=await open(1280); await tab(pg,'risk'); await pg.waitForTimeout(400);
-    // 10.11 (the owner): the gauge is in "מדדי סיכון", not a part of its own (that chip hid nothing and showed the whole control)
-    assert.equal(await pg.evaluate(()=>!!document.querySelector('#riskNav [data-rg="press"]')),false,'no part of its own');
     await pg.click('#riskNav [data-rg="vol"]'); await pg.waitForTimeout(300);
     assert.equal(await pg.evaluate(()=>getComputedStyle(document.querySelector('[data-pane="risk"] > [data-rg="now"]')).display),'none','only the risk measures, not the whole control');
+    // 31.12 (the owner): the gauge moved from "מדדי סיכון" to "תוכן שמתלבטים לגביו"
+    assert.equal(await pg.evaluate(()=>!!document.querySelector('[data-pane="risk"] #pressSec')),false,'the gauge left the risk screen'); await tab(pg,'maybe'); await pg.waitForTimeout(300);
     const v=await pg.evaluate(()=>{const s=document.getElementById('pressSec'), rows=[...s.querySelectorAll('.pr-r')]; for(const r of rows)r.open=true; return {hidden:s.hidden,shown:getComputedStyle(s).display!=='none',sub:document.getElementById('pressSub').textContent,
       rows:rows.map(r=>({cls:r.className,lv:r.querySelector('.pr-lv').textContent,sym:r.querySelector('.sym').textContent,n:r.querySelectorAll('.pr-s li').length})),text:s.innerText}});
     assert.equal(v.hidden,false); assert.ok(v.shown); assert.match(v.sub,/2 ניירות · 1 ב"גבוה" או "חריג"/);
