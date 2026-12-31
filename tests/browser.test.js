@@ -4814,7 +4814,7 @@ test('24.11 the plan ticks by itself a purchase that is already in the portfolio
     const mine=sym=>[...document.querySelectorAll('#pmCard li.pm-buy')].find(li=>li.querySelector('bdi')&&li.querySelector('bdi').textContent.trim()===sym&&/לפי קנייה שרשומה בתיק/.test(li.innerText));
     await tab(pg,'plan'); await pg.waitForFunction(`(${mine})(${JSON.stringify(it.sym)})`,null,{timeout:12000});
     const s=await pg.evaluate(sym=>{const b=document.getElementById('planAns'), li=[...document.querySelectorAll('#pmCard li.pm-buy')].find(l=>l.querySelector('bdi')&&l.querySelector('bdi').textContent.trim()===sym); return {li:li.innerText.replace(/\s+/g,' '),ring:!!b.querySelector('svg.pc-dn'),lg:(b.querySelector('.pc-st')||{}).innerText||'',say:(b.querySelector('.pc-sync')||{}).innerText||'',over:document.documentElement.scrollWidth>innerWidth+1}},it.sym);
-    assert.match(s.li,/לפי קנייה שרשומה בתיק/); assert.match(s.li,/123.45/,'what was really paid: '+s.li); assert.match(s.li,/נקנה/); assert.match(s.say,/סימנתי בתוכנית/);
+    assert.match(s.li,/לפי קנייה שרשומה בתיק/); assert.match(s.li,/123.45/,'what was really paid: '+s.li); assert.match(s.li,/נקנה/); assert.match(s.say,/סימנתי בתוכנית .*קני.*"ביטול" בחודש שלמטה/,'31.12: the note says what was marked: '+s.say);
     assert.ok(!s.ring,'7.12: no ring, one line'); assert.match(s.lg,/נקנו \d+ מתוך \d+ ניירות בסבב/); assert.ok(!s.over);
     if(process.env.SHOT){await pg.evaluate(()=>document.getElementById('planAns').scrollIntoView({block:'start'})); await pg.screenshot({path:process.env.SHOT+'/plan-sync.png'})}
     await pg.waitForFunction(()=>{try{return /נשמר/.test(document.getElementById('planSaved').textContent)}catch(e){return false}},null,{timeout:8000});

@@ -1537,3 +1537,11 @@ test('30.12 command 3: the deposits chart closes: opening + deposits - withdrawa
   const G={isoDay,ils:v=>'₪'+Math.round(v),nn:x=>x,dmy:d=>d.slice(8)+'.'+d.slice(5,7),DFL:[{day:'2026-09-10',ils:600},{day:'2026-09-20',ils:-3000}]}, {flowsH}=load(['flowsIn','flowsH'],G), D={a:{t:at('2026-08-31')},z:{t:at('2026-09-30')},out:2400};
   assert.equal(flowsH(D,false),'נמשכו ₪3000 (20.09) והופקדו ₪600 (10.09)'); assert.equal(flowsH({...D,out:9000},false),'','days that do not add up to the change are not told as its reason');
 });
+
+test('31.12 the plan says what it marked by itself, and where each kind is cancelled: a one-time deposit is not "an action" beside "0 deposits"', ()=>{
+  const {syncSay}=load(['syncSay'],{});
+  assert.equal(syncSay([0,0,1],1),'סימנתי בתוכנית הפקדה חד-פעמית אחת שכבר רשומה בתיק שלך. לא שייך לתוכנית? לוחצים "הסר" ב"הפקדות חד-פעמיות".');
+  assert.equal(syncSay([1,0,0],1),'סימנתי בתוכנית קנייה אחת שכבר רשומה בתיק שלך. לא שייך לתוכנית? לוחצים "ביטול" בחודש שלמטה.');
+  assert.equal(syncSay([2,1,3],6),'סימנתי בתוכנית 2 קניות והפקדה חודשית אחת ו-3 הפקדות חד-פעמיות שכבר רשומות בתיק שלך. לא שייך לתוכנית? לוחצים "ביטול" בחודש שלמטה או "הסר" ב"הפקדות חד-פעמיות".');
+  assert.match(syncSay([0,0,0],1),/^סימנתי בתוכנית פעולה אחת שכבר רשומה/,'a deposit written by hand that met its row in the file: nothing was added');
+});
