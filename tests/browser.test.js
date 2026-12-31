@@ -2242,16 +2242,19 @@ test('exposures and a stress test: the shares, the unknown overlap, a scenario w
   // 28.10: no folds any more: every section is open
   // 5.11: the screen in parts, one at a time: what moves together and the risk measures have their own
   // 10.11 (the owner): the exposures are "פיזור", a screen of its own, so the control has four parts
-  assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#riskNav .chip')].filter(b=>!b.hidden).map(b=>b.textContent)),['מצב','פיזור','מה זז יחד','מדדי סיכון'],'the gauge\'s part shows only when the gauge has run (8.11)');
-  assert.ok(await pg.evaluate(()=>{const n=document.getElementById('riskNav'); return n.scrollWidth<=n.clientWidth+1}),'the four fit on a phone');
-  for(const [k,id] of [['co','hCo'],['vol','hRk']]){await pg.click(`#riskNav [data-rg="${k}"]`); await pg.waitForTimeout(150);
+  assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#riskNav .chip')].filter(b=>!b.hidden).map(b=>b.textContent)),['מצב','פיזור','מדדי סיכון'],'the gauge\'s part shows only when the gauge has run (8.11)');
+  assert.ok(await pg.evaluate(()=>{const n=document.getElementById('riskNav'); return n.scrollWidth<=n.clientWidth+1}),'the three fit on a phone');
+  for(const [k,id] of [['vol','hRk']]){await pg.click(`#riskNav [data-rg="${k}"]`); await pg.waitForTimeout(150);
     assert.ok(await pg.evaluate(([k,id])=>!!document.getElementById(id).offsetParent&&!document.getElementById('hExp').offsetParent&&(k==='risk'||!document.getElementById('hStress').offsetParent)&&!document.querySelector('.fold-t'),[k,id]),'one part at a time: '+k)}
+  // 31.12 (the owner): what moves together is a tab of חדשות
+  await tab(pg,'news'); await pg.click('#rtTabCo'); await pg.waitForTimeout(300);
+  assert.deepEqual(await pg.evaluate(()=>[!!document.getElementById('hCo').offsetParent,document.getElementById('rtNews').hidden&&document.getElementById('rtAl').hidden,document.getElementById('rtTabCo').getAttribute('aria-selected'),document.documentElement.scrollWidth>innerWidth+1]),[true,true,'true',false]);
   // the exposures, on their own screen
   await tab(pg,'mix'); await pg.waitForTimeout(400);
   const e=await pg.evaluate(()=>({page:document.body.dataset.page,shown:!!document.getElementById('hExp').offsetParent&&!document.getElementById('hStress').offsetParent&&!document.querySelector('.fold-t'),txt:document.getElementById('expBox').textContent,ox:document.documentElement.scrollWidth>innerWidth+1}));
   assert.equal(e.page,'mix'); assert.ok(e.shown,'the exposures, and not the stress test');
   // 22.12: one screen, "פיזור וסיכון": the same row of parts on the spread's pane, and a part pressed there opens the control on it
-  assert.deepEqual(await pg.evaluate(()=>[[...document.querySelectorAll('[data-pane="mix"] .subtabs .chip')].map(c=>(c.getAttribute('aria-pressed')==='true'?'*':'')+c.textContent).join('|'),[...document.querySelectorAll('[data-pane="mix"] .ptnav .chip')].map(c=>(c.getAttribute('aria-pressed')==='true'?'*':'')+c.textContent).join('|'),document.getElementById('hStress').closest('[data-pane]').dataset.pane]),['אחזקות|*פיזור וסיכון|מבט לאחור','מצב|*פיזור|מה זז יחד|מדדי סיכון','forecast']);
+  assert.deepEqual(await pg.evaluate(()=>[[...document.querySelectorAll('[data-pane="mix"] .subtabs .chip')].map(c=>(c.getAttribute('aria-pressed')==='true'?'*':'')+c.textContent).join('|'),[...document.querySelectorAll('[data-pane="mix"] .ptnav .chip')].map(c=>(c.getAttribute('aria-pressed')==='true'?'*':'')+c.textContent).join('|'),document.getElementById('hStress').closest('[data-pane]').dataset.pane]),['אחזקות|*פיזור וסיכון|מבט לאחור','מצב|*פיזור|מדדי סיכון','forecast']);
   await pg.click('[data-pane="mix"] .ptnav [data-rgo="vol"]'); await pg.waitForTimeout(300);
   assert.deepEqual(await pg.evaluate(()=>[document.body.dataset.page,document.querySelector('#riskNav [aria-pressed="true"]').textContent,!!document.getElementById('hRk').offsetParent]),['risk','מדדי סיכון',true]); await tab(pg,'mix'); await pg.waitForTimeout(300);
   assert.match(await pg.evaluate(()=>document.getElementById('concBox').textContent),/הנייר הגדול.*3 הגדולים.*5 הגדולים/); assert.doesNotMatch(e.txt,/הנייר הגדול/,'31.12: the concentration is on "מצב"'); assert.match(e.txt,/חפיפה בין קרנות למניות: לא ידועה/,'fund holdings are unknown, said so'); assert.equal(e.ox,false,'no sideways scroll');
