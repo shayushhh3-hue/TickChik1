@@ -435,6 +435,20 @@ test('22.12 the trained direction model: finds a planted surprise on the later, 
   assert.deepEqual([sessOf('2026-12-21T13:00:00Z'),sessOf('2026-12-21T15:00:00Z'),sessOf('2026-12-21T21:30:00Z')], ['pre','in','post']);
 });
 
+// 31.12 (the owner: "התקנתי, תעלה"): the training rows as a file: what dirTrain learns from, with no security named
+test('31.12 the training rows for a comparison off the server: the history and the readings, no security named, nothing written', async()=>{
+  const {trainRows, dirTrain, TRAIN_V}=await import('../server/evmodel.js'), {HIST}=await import('../server/evhist.js'); const s=new Store(':memory:'), now=new Date('2026-12-22T10:00:00Z'), cases=[];
+  for(let i=0;i<40;i++)cases.push({p:i%2?'earn_up':'earn_down',d:new Date(Date.UTC(2025,0,6)+i*7*864e5).toISOString().slice(0,10),sd:1.234567,ru:2,ar:[i%2?3:-3,0.1,0.1,0.1,0.1]});
+  s.setDoc(HIST+'/QQQZ',{sym:'QQQZ',sic:3674,cases});
+  const days=Array.from({length:120},(_,i)=>new Date(Date.UTC(2026,7,3)+i*864e5)).filter(d=>d.getUTCDay()%6).map(d=>d.toISOString().slice(0,10)), ser=k=>({d:days,c:days.map((_,i)=>100+Math.sin(i*k)*3)});
+  s.setDoc('quotes/c_JNJ',ser(1.3)); s.setDoc('quotes/c_IDX_SPX',ser(0.7));
+  s.setDoc(ARC+'/2026-10',{items:[{id:'a',at:days[60]+'T12:00:00Z',type:'earnings',level:'crit',cert:'fact',ev:'a',he:'a',aff:[{sym:'JNJ',how:'direct',dir:'neg'}]}]});
+  const before=[...s.allDocs()].length, R=trainRows(s,{now}), t=JSON.stringify(R);
+  assert.equal(R.v,TRAIN_V); assert.equal(R.hist.length,40); assert.equal(R.news.length,1); assert.equal(R.news[0].x.d,-1); assert.equal(R.news[0].x.d_crit,-1);
+  assert.deepEqual(Object.keys(R.hist[0]).sort(),['d','g','x','y']); assert.equal(R.hist[0].x.sic3,1); assert.ok(R.hist[0].y[1]===3||R.hist[0].y[1]===-3); assert.equal(R.hist[0].x.vol,0.21072);
+  assert.ok(!/QQQZ|JNJ/.test(t),'no security is named'); assert.equal([...s.allDocs()].length,before,'nothing is written'); assert.equal(dirTrain(R.hist).rows,40,'the same function reads them');
+});
+
 // 22.12 (the owner: "כן, להתחיל"): closes for every share a reading named with a side, so the trained model can measure it
 test('22.12 the closes of the shares the readings named: the most named first, once a week, an unknown symbol marked and left', async()=>{
   const {newsClosesTask}=await import('../server/tasks.js'); const store=new Store(':memory:'), now=new Date('2026-12-22T21:25:00Z'), it=(sym,how='direct',dir='pos')=>({id:sym+how+Math.random(),at:'2026-12-01T12:00:00Z',aff:[{sym,how,dir}]});

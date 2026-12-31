@@ -162,7 +162,7 @@ export const knowOf=bt=>!bt?{}:{size:Object.fromEntries(['earn','il_earn'].filte
   dir:Object.fromEntries(['w','m'].filter(h=>bt.tot&&bt.tot[h]).map(h=>[h,{hit:bt.tot[h].hit,n:bt.tot[h].n}])),
   // 22.12: the trained direction model's test, without the fit itself
   train:Object.fromEntries(Object.entries(bt.train||{}).map(([k,t])=>k==='at'||k==='v'?[k,t]:[k,{rows:t.rows,...(t.gone!=null?{gone:t.gone}:{}),...(t.min!=null?{min:t.min}:{}),h:Object.fromEntries(Object.entries(t.h||{}).map(([h,{m,...o}])=>[h,o]))}]))};
-export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='research/impacthist',minN=5,minAtt=3,post=20,train=false}={}){
+export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='research/impacthist',minN=5,minAtt=3,post=20,train=false,rowsOnly=false}={}){
   const CL=new Map(), cl=k=>{if(!CL.has(k)){let d=null; try{d=store.getDoc('quotes/c_'+String(k).replace(':','_')).data}catch(e){} CL.set(k,d&&Array.isArray(d.d)&&Array.isArray(d.c)&&d.d.length>=12?d:null)} return CL.get(k)};
   const bench=sym=>cl(isIL(sym)?'IDX:TA125':'IDX:SPX')||(isIL(sym)?null:cl('SPY'));
   const G={}, A={}, seen=new Set(), NK=new Set(); let cases=0, first='';
@@ -209,6 +209,7 @@ export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='res
         if(x&&Math.abs(x.e)>=0.01){const q=(x.a-x.e)/Math.abs(x.e); X.has_q=1; X.q=clip(q,1); ES.push({d:c.d,ar:c.ar,q}); if(q>=0.05)fill('earn_beat',sym,c); else if(q<0)fill('earn_miss',sym,c)}
         if(g&&g.g==='raised'){X.g=1; fill('guide_up',sym,c)} else if(g&&g.g==='lowered'){X.g=-1; fill('guide_down',sym,c)}}}
     for(const c of ((r.data||{}).lk||[]))if(c&&c.pr)LK.set(c.pr+'|'+c.m+'|'+c.d,c)}   // a pair of two of the 400 is measured from both sides: once
+  if(rowsOnly)return {hist:[...HD.values()],news:newsRows()};   // 31.12: trainRows, below
   const EN=past?patEndTest(PC.concat(FL)):null, endOf=k=>{const e=EN&&EN.pats[k]; return e?{end:{d:e.d,n:e.n,...(e.lng?{lng:true}:{}),...(e.rev?{rev:true}:{})}}:{}};   // 16.12: how long it lasts
   const pats={}; for(const [k,L] of Object.entries(G)){if(L.length<minN)continue;
     const z=[]; for(let i=0;i<=post;i++){const W=L.filter(P=>P.ar[i]!=null); if(W.length<minN)break; z.push(r2(W.reduce((t,P)=>t+Math.abs(P.ar[i])/P.sd,0)/W.length))}
@@ -221,6 +222,12 @@ export function modelBook(store,{now=new Date(),arc='research/newsarc',hist='res
   const book={at:now.toISOString(),since:first||null,cases:cases+past,past,minN,pats,att,...(size?{size}:{}),...(past?{bt:{...patBacktest(PC),size:patSizeTest(PC),...(ES.length?{est:estTest(ES)}:{}),sur:patBacktest(PC.filter(c=>c.s),{key:c=>'earn|'+c.s+'|'+(c.ar[0]>=0?'up':'dn')}).pats,
     pre:patBacktest(PC.filter(c=>c.ru!=null),{key:c=>c.p+'|'+runOf(c),d0:true}),end:EN,train:(()=>{let old=null; try{old=((store.getDoc(BOOK_DOC).data||{}).bt||{}).train||null}catch(e){} return train&&!(old&&old.v===TRAIN_V&&now-Date.parse(old.at)<20*36e5)?{at:now.toISOString(),v:TRAIN_V,hist:{...dirTrain([...HD.values()]),gone},rep:dirTrain([...HD.values()].filter(r=>r.g.endsWith('e')&&r.x.has_srw)),news:(R=>({...dirTrain(R,{blocks:4}),min:R.filter(r=>r.g.endsWith('m')).length}))(newsRows())}:old||{}})(),...(LK.size?{link:linkTest([...LK.values()])}:{})}}:{})}; book.know=knowOf(book.bt); return book;   // 14.12: the patterns tested on the past (below)
 }
+
+// 31.12 (the owner: "התקנתי, תעלה"): the same rows dirTrain learns from, for a comparison made off the server (LightGBM on
+// the owner's computer). A row is a day, a group, the features and the moves after it: no security is named in it. Nothing
+// here trains, saves or changes the fit and its forward count
+export function trainRows(store,{now=new Date()}={}){const B=modelBook(store,{now,rowsOnly:true}), r5=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,Math.round(v*1e5)/1e5])), cut=L=>L.map(r=>({d:r.d,g:r.g||'',x:r5(r.x),y:r5(r.y)}));
+  return {at:now.toISOString(),v:TRAIN_V,hist:cut(B.hist),news:cut(B.news)}}
 
 // ---- 14.12 (the owner: "צריך לבחון את המודל על העתיד ולהבין אם הוא מדייק"): the patterns tested on the past, walking
 // forward. For every year, the direction of each pattern is learned ONLY from the cases that ended before it (a gap of a

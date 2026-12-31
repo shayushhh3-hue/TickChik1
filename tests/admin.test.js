@@ -270,6 +270,9 @@ test('the API of stage C: a partner refused everywhere; the sessions named by a 
     let r=await req('a','GET','/api/admin/security'); assert.equal(r.j.sessions,undefined,'the sessions need "sensitive"'); assert.ok(r.j.checks.length>=8);
     const raw=JSON.stringify(r.j); assert.ok(!/sk-|owner-pass|password1/.test(raw),'no secret in the posture');
     assert.equal((await req('a','GET','/api/admin/sessions')).status,403);
+    // 31.12: the news model's training rows are the owner's alone
+    for(const w of ['a','x'])assert.equal((await req(w,'GET','/api/admin/trainrows')).status,403,w);
+    r=await req('o','GET','/api/admin/trainrows'); assert.equal(r.status,200); assert.ok(Array.isArray(r.j.hist)&&Array.isArray(r.j.news));
     r=await req('o','GET','/api/admin/sessions'); assert.equal(r.status,200);
     const mine=r.j.items.filter(x=>x.email==='p3@x.co'); assert.equal(mine.length,2); assert.ok(mine.every(x=>/^[0-9a-f]{16}$/.test(x.h)),'a hash, never the id');
     assert.ok(!JSON.stringify(r.j).includes(jar.p.split('=')[1]),'the session id itself never leaves');

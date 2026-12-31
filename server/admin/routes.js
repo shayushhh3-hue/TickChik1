@@ -17,6 +17,7 @@ import {intelSchema,radarScan,radarList,radarUpdate,voice,intelAsk,intelHistory}
 import {catalog} from './metrics.js';
 import {worldModel,worldBrief} from './world.js';
 import {impactWorld,impactFix,impactTask,impactRelRun,impactQuality,impactAudit} from '../impact.js';
+import {trainRows} from '../evmodel.js';
 import {yahooStatus,marketData, splitsAdmin} from './yahoo.js';
 import {keysList,keyTest} from './keys.js';
 import {runsView} from './runs.js';
@@ -265,6 +266,11 @@ export function adminRoutes(app,{store,pageFile,adminFile,setRole,mayTouch=(a)=>
   // 20.12 (round 2, U-09; ACCESS.md): the world's news and the impact map name the securities people hold: the owner's alone
   app.use(['/api/admin/world','/api/admin/impact'],(req,res,next)=>coOwner(req.user)?next():res.status(403).json({error:{code:'permission_denied',message:'המסך הזה פתוח לבעלים בלבד.'}}));   // 23.12: a co-owner too (ACCESS.md)
   app.get('/api/admin/world',need('view'),(req,res)=>{const M=worldModel(store,{days:+req.query.days||3}); let brief=null; try{brief=JSON.parse(store.getMeta('worldBrief:'+M.days)||'null')}catch(e){} res.json({...M,brief,keyOff:!process.env.ANTHROPIC_API_KEY&&!app.locals.worldAsk})});
+  // 31.12: the news model's training rows as a file, for the owner alone (not a co-owner: he asked for "רק לך")
+  app.get('/api/admin/trainrows',need('view'),(req,res)=>{if(req.user.role!=='owner')return denied(res);
+    try{const R=trainRows(store); audit(store,{user:req.user,action:'sensitive.view',target:'trainrows',detail:{what:'the news model\'s training rows',hist:R.hist.length,news:R.news.length},ip:req.ip});
+      res.setHeader('content-disposition',`attachment; filename="tikchik-trainrows-${R.at.slice(0,10)}.json"`); res.setHeader('cache-control','no-store'); res.json(R)}
+    catch(e){log('train rows failed: '+(e&&e.stack||e)); res.status(500).json({error:{code:'internal',message:'שורות האימון לא זמינות כרגע.'}})}});
   const WB=new Map();
   // 19.11 TikChik WORLD IMPACT, the admin's view: every event and every link, with the sources, the duplicates, the weak
   // links, the feeds' failures and the assets without a fresh price; the corrections need "edit" and are audited one by one
