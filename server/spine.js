@@ -50,6 +50,9 @@ const near=(a,b,tol)=>Math.abs(a-b)<=tol;
 const jget=(store,k)=>{try{return JSON.parse(store.getMeta(k)||'null')}catch(e){return null}};
 const data=(store,p)=>{const d=store.getDoc(p); return d.exists&&d.data?d.data:null};
 
+// 31.12 (task 18): "מחק את כל הנתונים שלי": the lines made from a person's own documents. The community's lines stay, as what they wrote there does
+export function spineForget(store,uid){spineSchema(store); store.db.prepare("delete from sp_ev where uid=? and substr(src,1,3)<>'cm_'").run(uid)}
+
 export async function spineTask(store,{now=new Date(),log=()=>{}}={}){
   spineSchema(store); const db=store.db, all=(s,...a)=>db.prepare(s).all(...a), iso=now.toISOString(), today=iso.slice(0,10);
   const old=jget(store,'spine')||{}, ilId=ilIdOf(data(store,'research/ilsyms')), map=(data(store,'settings/main')||{}).symMap||{};

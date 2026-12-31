@@ -7361,11 +7361,12 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
       </div>
       <div class="panel" id="wipePanel" style="display:flex;flex-direction:column;gap:10px">
         <h3>מחיקת נתונים</h3>
-        <p class="note" style="margin:0">קבצים שהעלית לא נשמרים, רק הטבלה. כאן מוחקים הכול בבת אחת.</p>
+        <p class="note" style="margin:0">קבצים שהעלית לא נשמרים, רק הטבלה. כאן מוחקים בבת אחת את התיק וכל מה שנבנה ממנו.</p>
         <div class="acts" style="justify-content:flex-start"><button class="btn" id="btnWipe" type="button">מחק את כל הנתונים שלי</button><span class="saved" id="wipeState" role="status" style="font-size:13px"></span></div>
         <div class="wipeask" id="wipeAsk" hidden role="alertdialog" aria-labelledby="wipeQ">
           <p id="wipeQ"><b>למחוק הכול לצמיתות?</b> יימחקו: <span id="wipeList"></span>. אי אפשר לשחזר.</p>
-          <label for="wipeSet"><input type="checkbox" id="wipeSet"> למחוק גם את ההגדרות, הכללים והפרופיל שלי (אחוזי יעד, כללי סיכון, המדיניות שכתבתי, השם, המייל, הטלפון, השפה ויום ההפקדה)</label>
+          <p><b>נשארים:</b> <span id="wipeKeep"></span>.</p>
+          <label for="wipeSet"><input type="checkbox" id="wipeSet"> למחוק גם את ההגדרות, הכללים והפרופיל שלי (החסכונות לפי מטרה, התראות המחיר, אחוזי יעד, כללי סיכון, המדיניות שכתבתי, השם, המייל, הטלפון, השפה ויום ההפקדה)</label>
           <label for="wipeAcct" id="wipeAcctL" hidden><input type="checkbox" id="wipeAcct"> למחוק גם את החשבון עצמו: הכניסה שלי לאתר תימחק, ולא אוכל להיכנס שוב</label>
           <div id="wipeAcctPw" hidden><label for="wipePw" style="font-size:13px">הסיסמה שלך, לאישור</label> <input type="text" class="pwdecoy" id="wipeUser" autocomplete="username" tabindex="-1" aria-hidden="true"><input type="text" id="wipePw" autocomplete="off" data-pw="current-password" style="max-width:220px"><label for="wipeWhy" style="font-size:13px;display:block;margin-top:8px">למה? (לא חובה)</label><select id="wipeWhy" style="min-height:44px"><option value="none">לא חובה לבחור</option><option value="noneed">לא מצאתי את מה שחיפשתי</option><option value="hard">קשה מדי לשימוש</option><option value="trust">לא סומך על המספרים</option><option value="other_tool">עובר לכלי אחר</option><option value="tried">רק ניסיתי</option><option value="other">אחר</option></select></div>
           <div class="acts" style="justify-content:flex-start"><button class="btn" id="btnWipeNo" type="button">ביטול</button><button class="btn danger" id="btnWipeYes" type="button">כן, מחק הכול</button></div>
@@ -11759,14 +11760,14 @@ function renderPrivacy(){
     if(!MGR())R.push(['מה בעל האתר רואה','במרכז הניהול: את השם והמייל שלך, באילו ימים נכנסת, כמה פניות לצ׳יקו שלחת (בלי התוכן), אם יש לך תיק ומתי עודכן (בלי מה שבו), ופניות תמיכה שפתחת, במלואן. מנהל עם הרשאה מיוחדת רואה גם את 50 הכניסות האחרונות לחשבון, עם חלק מכתובת ה-IP וסוג הדפדפן, וכל צפייה כזו נרשמת. את התיק ואת רשימת הניירות שלך הוא לא רואה. כמי שמנהל את השרת, יש לו גישה טכנית לבסיס הנתונים ולגיבויים.']);
     R.push(['מה נשלח לשירות הבינה המלאכותית','צ׳יקו נעזר בשירות בינה מלאכותית חיצוני. הבקשות עוברות דרך השרת של האתר, עם מפתח ה-API של '+(MGR()?'האתר (שלך)':'בעל האתר')+'. כשאתה מעלה קובץ או מדביק טקסט של דוח: הדף מוחק קודם מהטקסט ת״ז, מספרי חשבון, לקוח ותיק, כתובות, מיילים, טלפונים ואת השם שלך (ליד "שם הלקוח" או "לכבוד", או כמו שכתבת בפרופיל), ורק אז שולח. המחיקה אוטומטית, ופרט שכתוב בצורה לא רגילה עלול לעבור. צילומי מסך ועמודים סרוקים נשלחים כתמונה, כמו שהם, ומהם אי אפשר למחוק: כדאי לחתוך מהם את השם ומספר החשבון לפני ההעלאה. '+'כשאתה מבקש מצ׳יקו (עוזר התיק) ניסוח, סיכום או תשובה: סיכום מחושב של התיק (סכומים, משקלים, קבוצות, הכללים, היעדים, התוכנית והמדיניות שכתבת) נשלח לשירות הבינה המלאכותית, בלי השם שלך ובלי פרטי חשבון; סוג המשקיע, ההיכרות עם השוק, המטרה והאופק שבחרת כלולים בסיכום, וגם הגיל, המצב המשפחתי, מספר הילדים, התעסוקה והמדינה אם מילאת אותם (בלי תאריך הלידה ובלי העיר). משיכות והפקדות צפויות נכללות רק אם סימנת זאת, ורק התאריך והסכום, בלי מה שכתבת עליהן. כשאתה מבקש מצ׳יקו להסביר נייר: פרטי הנייר, נתוני האנליסטים והדוחות שלו והמקום שלו בתיק. כשהדף מוצג בשפה אחרת מעברית: הטקסטים שעל המסך נשלחים לתרגום, בלי מספרים, בלי סכומים, בלי סימולים ובלי השם שלך. המייל והטלפון לא נשלחים לעולם. הקלדה ידנית והניתוח המחושב לא שולחים דבר.'+(MGR()?' המשימות המתוזמנות בשרת (הודעת הבוקר, הדוחות וההתראות) מחשבות מהנתונים שלך בשרת עצמו, בלי שירות חיצוני.':'')]);
     R.push(['הודעות',MGR()?'מיילים אוטומטיים נשלחים רק אם שליחת מייל (Resend) מוגדרת באתר, ורק מה שהפעלת ב"מיילים" (בהגדרות, תחת "ההתראות והצלילים שלי"): הודעת הבוקר, הדוחות וגיבוי לילי של הנתונים שלך. הודעה כשמישהו נרשם נשלחת כשהמייל מוגדר. בלי מייל לא נשלח דבר, והלוג של השרת לא שומר את התוכן. תזכורת ההפקדה מופיעה גם בדף ביום שבחרת.':'מיילים נשלחים אליך רק אם שליחת מייל מוגדרת באתר, ורק מה שהפעלת בהגדרות (למשל הודעת בוקר או התראות מחיר). לא נשלח SMS. תזכורת ההפקדה מופיעה בדף ביום שבחרת.']);
-    R.push(['לכמה זמן','עד שתמחק. הכפתור "מחק את כל הנתונים שלי" למטה מוחק מיד את התיק, התוכנית, ההיסטוריה, ההגדרות והדוחות. נשארים: יומן הכניסות לחשבון, פניות תמיכה שפתחת וספירות שימוש בלי תוכן. העותקים הליליים בשרת נמחקים לבד אחרי 14 יום; אם מוגדר גיבוי חיצוני, הוא שומר עותקים יומיים עד 30 יום ועותק חודשי עד שנה'+(MGR()?'. עותק שנשלח אליך במייל נשאר בתיבת הדואר שלך.':'.')]);
+    R.push(['לכמה זמן','עד שתמחק. הכפתור "מחק את כל הנתונים שלי" למטה מוחק מיד את התיק והעותקים הקודמים שלו, התוכנית, ההיסטוריה, הדוחות, ההתראות האישיות, סימוני החדשות ורשימות הניירות שלך. נשארים: '+wipeStays()+'. העותקים הליליים בשרת נמחקים לבד אחרי 14 יום; אם מוגדר גיבוי חיצוני, הוא שומר עותקים יומיים עד 30 יום ועותק חודשי עד שנה'+(MGR()?'. עותק שנשלח אליך במייל נשאר בתיבת הדואר שלך.':'.')]);
   }else{
     R.push(['איפה',LOCAL?'רק בדפדפן הזה, במכשיר הזה. הנתונים לא יופיעו במכשיר אחר.':OWNER?'בבסיס הנתונים של הדף, תחת החשבון שלך.':'באזור פרטי שלך בבסיס הנתונים של הדף, תחת החשבון שלך.']);
     R.push(['מי רואה',LOCAL?'רק מי שמשתמש בדפדפן הזה.':OWNER?'רק אתה. מי שמוזמן לדף רואה רק את התיק של עצמו.':'רק אתה. גם בעל הדף לא רואה את התיק שלך.']);
     if(!OWNER&&!LOCAL)R.push(['מה נשלח לבעל הדף','רק רשימת הסימולים שלך: ניירות שאתה מחזיק, שסימנת או שפתחת בחיפוש. בלי כמויות ובלי סכומים. היא משמשת לעדכון המחירים שלהם.']);
     R.push(['מה נשלח לשירות הבינה המלאכותית','כשאתה מעלה קובץ או צילום, או מדביק טקסט של דוח: התוכן שלו נשלח לשירות הבינה המלאכותית דרך החשבון שלך כדי לקרוא ממנו את האחזקות. כשאתה מבקש מצ׳יקו (עוזר התיק) ניסוח, סיכום או תשובה: סיכום מחושב של התיק (סכומים, משקלים, קבוצות, הכללים, היעדים, התוכנית והמדיניות שכתבת) נשלח לשירות הבינה המלאכותית דרך החשבון שלך, בלי השם שלך ובלי פרטי חשבון; סוג המשקיע, ההיכרות עם השוק, המטרה והאופק שבחרת כלולים בסיכום, וגם הגיל, המצב המשפחתי, מספר הילדים, התעסוקה והמדינה אם מילאת אותם (בלי תאריך הלידה ובלי העיר). משיכות והפקדות צפויות נכללות רק אם סימנת זאת, ורק התאריך והסכום, בלי מה שכתבת עליהן. כשאתה מבקש מצ׳יקו להסביר נייר: פרטי הנייר, נתוני האנליסטים והדוחות שלו והמקום שלו בתיק. כשהדף מוצג בשפה אחרת מעברית: הטקסטים שעל המסך נשלחים לתרגום, בלי מספרים, בלי סכומים, בלי סימולים ובלי השם שלך. המייל והטלפון לא נשלחים לעולם. הקלדה ידנית והניתוח המחושב לא שולחים דבר.'+(OWNER?' בנוסף, המשימות המתוזמנות שהגדרת קוראות את הנתונים שלך כדי להפיק דוחות והתראות.':'')]);
     R.push(['הודעות','הדף לא שולח מיילים ולא SMS. תזכורת ההפקדה מופיעה בדף ביום שבחרת'+(OWNER&&!LOCAL?', וגם בהודעת הבוקר של המשימה המתוזמנת שלך':'')+'.']);
-    R.push(['לכמה זמן','עד שתמחק. הכפתור "מחק את כל הנתונים שלי" למטה מוחק הכול מיד.']);
+    R.push(['לכמה זמן','עד שתמחק. הכפתור "מחק את כל הנתונים שלי" למטה מוחק הכול מיד. נשארים: '+wipeStays()+'.']);
   }
   el.innerHTML=R.map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
 }
@@ -15061,7 +15062,9 @@ const SEEN={}, copyOf=x=>x==null?null:JSON.parse(JSON.stringify(x)), seenDoc=(n,
 // the total of the deposits is a running sum: both devices' changes count, less what a deposit both have would count twice
 const depRecs=H=>((H&&H.accounts)||[]).reduce((t,A)=>t+((A&&A.deposits)||[]).reduce((s,d)=>s+(+d.amount||0)*((d.ccy||A.ccy)==='USD'?fxDay(d.date,usdRate()||0):1),0),0);
 function depMerged(from,mine,cur,r){const n=H=>+(H&&H.depIlsNow)||0; return Math.round((n(cur)+n(mine)-n(from)-(depRecs(mine)-depRecs(from)-depRecs(r)+depRecs(cur)))*100)/100}
+let WIPED=false;   // 31.12 (task 18): the wipe is running: what this page still holds (the news marks, the usage, a copy for the undo) is not written back before the reload
 async function psetAll(L,done){
+  if(WIPED)return L.map(x=>x.data);
   if(LOCAL){for(const x of L)lsSet(x.name,x.data); return L.map(x=>x.data)}
   let joined=false; const docs=a=>Object.fromEntries(L.map((y,i)=>[y.name,a[i]])), seen=docs(L.map(x=>SEEN[x.name]?JSON.parse(SEEN[x.name].d):null));
   const W=L.map(x=>{const k=SEEN[x.name], now=k?JSON.parse(k.d):null, mine=copyOf(x.data), from=x.from!==undefined?copyOf(x.from):now;
@@ -15106,7 +15109,10 @@ function mergeQ(){
 function pxHonest(){if(!Q||!/מסחר חי/.test(Q.priceLabel||''))return false; const age=Q.updatedAt?Date.now()-new Date(Q.updatedAt).getTime():Infinity;
   if(age<=60*6e4)return false; Q.priceLabel='המחירים האחרונים שהתקבלו'; Q.live=false; return true}
 function wipeNote(){const el=$('wipeList');if(!el)return;
-  el.textContent='התיק והמזומן, התוכנית (כולל קניות והפקדות), המשיכות וההפקדות הצפויות שהזנת, ההיסטוריה והגרפים של התיק, הדוחות השמורים, סימוני "בדקתי", התרגומים השמורים של הדף'+(OWNER?', ההתראות השמורות':LOCAL?'':window.__tc?', רשימת הסימולים לעדכון המחירים':', רשימת הסימולים שנשלחה לבעל הדף')+' והעותק השמור בדפדפן הזה'}
+  el.textContent='התיק והמזומן, העותקים הקודמים של התיק, התוכנית (כולל קניות והפקדות), המשיכות וההפקדות הצפויות שהזנת, ההיסטוריה והגרפים של התיק, הדוחות השמורים, ההתראות האישיות, מה שקראת ושמרת בחדשות, סימוני "בדקתי", התרגומים השמורים של הדף'+(LOCAL?'':window.__tc?', רשימת המעקב והניירות שפתחת בחיפוש':OWNER?'':', רשימת הסימולים שנשלחה לבעל הדף')+' והעותק השמור בדפדפן הזה';
+  $('wipeKeep').textContent=wipeStays()}
+// 31.12 (task 18): what the wipe leaves, in the dialog and in "פרטיות ונתונים"
+function wipeStays(){return 'ההגדרות והפרופיל, וגם החסכונות לפי מטרה והתראות המחיר, אלא אם מסמנים למחוק גם אותם'+(window.__tc&&!LOCAL?`; מה שכתבת בקהילה והמכשירים שרשומים להתראות${OWNER?'':', עד שמוחקים את החשבון'}; יומן הכניסות לחשבון, פניות תמיכה שפתחת וספירות שימוש בלי תוכן; ועותקי גיבוי, עד שהם מתחלפים`:'')}
 function whoNote(){wipeNote(); try{renderPrivacy()}catch(e){}
   $('pfWho').textContent=OWNER?'זה התיק שלך. מי שמוזמן לדף רואה רק את התיק של עצמו, לא את שלך.'
     :LOCAL?'אין לך הרשאת שמירה בדף הזה, לכן התיק שלך נשמר רק בדפדפן הזה ולא יופיע במכשיר אחר. אף אחד אחר לא רואה אותו.'
@@ -16677,14 +16683,17 @@ async function wipeAll(){
   const pdel=async n=>{if(LOCAL){try{localStorage.removeItem('tr_'+n)}catch(e){}return} await db.doc(PATHS[n]).delete()};
   clearTimeout(pTimer); clearTimeout(timer); stopJobs(); JOBS.length=0; for(const k in HOLD)delete HOLD[k];
   if(db||LOCAL){
-    for(const n of ['portfolio','plan','history','daily','usage','journal'])await run(()=>pdel(n));
+    if(!withSet){const S2=mergeSettings(S);delete S2.coreOv;delete S2.flows;delete S2.flowsAI;S2.targets={};await run(()=>pset('settings',JSON.parse(JSON.stringify(S2))));S=S2}
+    WIPED=true; SAVE_FAIL=false;   // and no "leave the page?" question holds the reload
+    // the alerts last: a round of the server between two of these makes them again from what is still there
+    for(const n of ['portfolio','plan','history','daily','usage','journal','undo','newsst','pulse'])await run(()=>pdel(n));
     await run(async()=>{if(LOCAL){try{localStorage.removeItem('tr_ack')}catch(e){}return} const r=db.doc(PATHS.ack), sn=await r.get(); if(sn&&sn.exists)await r.delete()});
     try{if(db&&!LOCAL){const coll=OWNER?'settings':(ME?'data/users/'+ME:null); if(coll){const sn=await db.collection(coll).get(); for(const d of sn.docs)if(/^i18n_/.test(d.id))await db.doc(coll+'/'+d.id).delete()}}}catch(e){}
     if(withSet)await run(()=>pdel('settings'));
-    else{const S2=mergeSettings(S);delete S2.coreOv;delete S2.flows;delete S2.flowsAI;S2.targets={};await run(()=>pset('settings',JSON.parse(JSON.stringify(S2))));S=S2}
     if(db&&!LOCAL){if(OWNER)await run(()=>db.doc('alerts/state').delete());if(MYID)await run(()=>db.doc('watch/'+MYID).delete());WATCH=null;
       await run(async()=>{const sn=await db.collection(PATHS.arc).get();for(const d of sn.docs)await db.doc(PATHS.arc+'/'+d.id).delete()});
-      if(OWNER)await run(async()=>{const sn=await db.collection('reports').get();for(const d of sn.docs)await db.doc('reports/'+d.id).delete()})}
+      if(OWNER)await run(async()=>{const sn=await db.collection('reports').get();for(const d of sn.docs)await db.doc('reports/'+d.id).delete()});
+      if(window.__tc)await run(async()=>{const r=await fetch('/api/me/wipe',{method:'POST',headers:{'x-tc':'1'}}); if(!r.ok)throw new Error('wipe '+r.status)})}   // what only the server may delete, after the documents it is made from
   }
   // whatever this browser still holds from an earlier local-mode session
   try{for(const k of Object.keys(localStorage))if(/^tr_/.test(k)&&(k!=='tr_settings'||withSet||!LOCAL))localStorage.removeItem(k); if(withSet)localStorage.removeItem('wholeMode')}catch(e){}
@@ -24588,6 +24597,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-31.5',at:'2026-12-31',k:'fix',t:'מחיקת הנתונים מוחקת גם את העותקים',d:'הכפתור "מחק את כל הנתונים שלי" השאיר עותקים קודמים של התיק, התראות אישיות, סימוני חדשות ורשימת ניירות. עכשיו גם הם נמחקים, ולפני המחיקה כתוב בדיוק מה נמחק ומה נשאר.',go:'data'},
   {v:'2026-12-31.4',at:'2026-12-31',k:'fix',t:'שווי התיק ממתין לכל המחירים',d:'אחרי שמוסיפים נייר, הבית הציג לזמן מה סכום בלי הנייר החדש, כאילו זה כל התיק. עכשיו כתוב שם שהמחירים בדרך, והסכום מופיע כשהם מגיעים. אם לנייר אין מחיר בכלל, הסכום מוצג בלעדיו וזה כתוב לידו.',go:'ov'},
   {v:'2026-12-31.3',at:'2026-12-31',k:'change',t:'התראות ומבט לאחור: כל דבר פעם אחת',d:'בהתראות, מספר הנושאים לבדיקה והרשימה שלהם הם כרטיס אחד, והשבועיים הקרובים הם שורה שפותחת את לוח המסחר. במבט לאחור, כשחסר מחיר קנייה זה כתוב פעם אחת, ליד הרווח, עם כפתור להשלמה.',go:'alrules'},
   {v:'2026-12-31.2',at:'2026-12-31',k:'change',t:'אותו נוסח גם בהרשמה ובמסך הפתיחה',d:'גם במסכי ההרשמה והסיסמה, במסך הפתיחה של מי שעוד אין לו תיק ובשם האפליקציה המותקנת כתוב עכשיו: כל התיק במסך אחד.'},

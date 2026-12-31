@@ -28,6 +28,7 @@ import {smokeOnStart, recheckOnStart, restoreOnStart} from './control.js';
 import {qaOnStart} from './agents.js';
 import {boardOnDeploy, boardPast} from './admin/board.js';
 import {startRt} from './rt.js';
+import {spineForget} from './spine.js';
 import {closesFor,longClosesFor} from './tasks.js';
 import {logoStore} from './logos.js';
 import {researchTask, newsFor, tick as rsTick, usable as rsUsable, queueResearch, defaultUniverse} from './research.js';
@@ -299,6 +300,11 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     try{for(const p of store.pathsUnder('data/users/'+u.id))store.deleteDoc(p); store.deleteDoc('watch/'+u.id); try{putDevices(store,u.id,[])}catch(e){}
       audit(store,{user:{id:u.id,email:u.email},action:'user.selfdelete',target:u.email,detail:{note:'המשתמש מחק את החשבון שלו'},ip:req.ip}); store.removeUser(u.id); setCookie(res,'',0); res.json({ok:true})}
     catch(e){log('self delete failed:',e&&e.message||e); res.status(500).json({error:{code:'failed',message:'המחיקה לא הושלמה'}})}});
+  // 31.12 (task 18): the end of "מחק את כל הנתונים שלי": what the page may not delete itself, asked for after its own documents
+  // are gone. seen/<id> is emptied as at a sign-up, not deleted: with no list at all, the next security added opens what was written before it
+  app.post('/api/me/wipe',needUser,(req,res)=>{const id=req.user.id;
+    store.setDoc('seen/'+id,{at:{}},{silent:true}); spineForget(store,id); if(isOwner(req.user))store.deleteDoc('alerts/live'); else store.db.prepare('delete from meta where k=?').run('live:'+id);
+    res.json({ok:true})});
   // 31.10: owner is the one person whose documents are portfolio/main and the rest; an admin manages the site (manage)
   // but invests apart, in their own area, like a partner
   const me=u=>({id:u.id,email:u.email,name:u.name||'',owner:isOwner(u),admin:u.role==='admin',manage:ownerLike(u),mc:canMc(u,'view'),mustChange:!!u.must_change,
