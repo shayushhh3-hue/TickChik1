@@ -7278,7 +7278,8 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
           <li><button type="button" data-setgo="hAccts"><span>חשבונות המסחר</span> <span class="v" id="sgAccts"></span></button></li>
           <li><button type="button" data-setgo="hRules"><span>הכללים שלי</span> <span class="v" id="sgRules"></span></button></li>
           <li><button type="button" data-setgo="hAlloc"><span>יעדי הקצאה</span></button></li>
-          <li><button type="button" data-setgo="hTaxSet"><span>תזכורת לדוח השנתי</span> <span class="v" id="sgTax"></span></button></li></ul>
+          <li><button type="button" data-setgo="hTaxSet"><span>תזכורת לדוח השנתי</span> <span class="v" id="sgTax"></span></button></li>
+          <li id="sgObLi" hidden><button type="button" data-setgo="steps"><span>להציג שוב את הצעדים</span> <span class="v" id="sgOb"></span></button></li></ul>
         <h3 class="set-gh">התראות וחדשות</h3><ul class="set-l">
           <li><button type="button" data-setgo="hNotifGo"><span>התראות, צלילים ומיילים</span></button></li>
           <li><button type="button" data-setgo="hNwSet"><span>חדשות</span></button></li></ul>
@@ -9053,7 +9054,9 @@ function renderOb(){
     {done:rulesDone,t:'הכללים שלך',x:`כרגע: עד ${pct(+R.maxPos||0,0)} לנייר אחד, עד ${pct(+R.maxGroup||0,0)} לקבוצה, ובדיקה כשנייר יורד ${pct(+R.stopLoss||0,0)} מהעלות.`,b:'<button class="btn sm" type="button" data-oba="rulesOk">הכללים מתאימים לי</button><button class="btn sm" type="button" data-tab="settings">לשנות</button>'},
     {done:goalDone,t:'יעד כספי ואופק',x:'כמה אתה רוצה שיהיה ומתי. ממנו מצפן המטרות מחשב כמה מהדרך עברת ומה סוגר את הפער.',b:'<button class="btn sm" type="button" data-tab="forecast" data-goid="inGoal">לקבוע יעד</button>'},
     {done:alertsDone,t:'איך להודיע לך',x:'התראה כשמניה עוברת מחיר שקבעת, כשהדולר זז, או כשיש ידיעה חשובה: לדפדפן, לטלפון או למייל.',b:'<button class="btn sm" type="button" data-tab="settings" data-goid="pushBox">לבחור התראות</button>'}];
-  const left=steps.filter(x=>!x.done).length; ob.hidden=!(has&&left&&!skip&&canWrite); if(ob.hidden)return;
+  const left=steps.filter(x=>!x.done).length;
+  {const li=$('sgObLi'), v=$('sgOb'); if(li)li.hidden=!(has&&canWrite); if(v)v.textContent=left?`${steps.length-left} מתוך ${steps.length} בוצעו`:'הכול בוצע'}
+  ob.hidden=!(has&&left&&!skip&&canWrite); if(ob.hidden)return;
   {const n=steps.length, nx=steps.findIndex(x=>!x.done), pt=steps.map((x,i)=>[Math.round(20+i*242/Math.max(1,n-1)),i%2?30:44]);
    $('obArt').innerHTML=`<path d="M${pt.map(p=>p.join(' ')).join('L')}L284 34" fill="none" stroke="var(--line)" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>`
     +pt.map(([x,y],i)=>steps[i].done?`<circle cx="${x}" cy="${y}" r="11" fill="var(--v1)"/><path d="M${x-5} ${y}l3.5 3.5 6.5-7" fill="none" stroke="var(--on-accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`
@@ -17040,6 +17043,10 @@ function setNavFill(){try{const a=$('sgAccts'); if(a)a.textContent=Object.keys(A
   const sy=$('sgSysLi'), ss=$('sysSec'); if(sy)sy.hidden=!ss||ss.hidden}catch(e){}}
 function vwSync(){for(const w of document.querySelectorAll('#meSec .viewwrap')){const v=w.querySelector('.vw-v'), on=w.querySelector('.chips [aria-pressed="true"]'); if(v)v.textContent=on?on.textContent.replace(/[^\p{L}\p{N}\s]/gu,'').trim():''}}
 try{const ms=document.getElementById('meSec'); if(ms&&'MutationObserver' in window)new MutationObserver(vwSync).observe(ms,{subtree:true,attributes:true,attributeFilter:['aria-pressed']}); vwSync()}catch(e){}
+// 31.12 (the owner: "כן, להוסיף ולהעלות"): "לא עכשיו" on the home's setup steps had no way back; '0' and not a removal, as uiPush only merges
+function obShow(){UXS('tr_ob_skip','0'); try{uiPush()}catch(e){} renderOb(); const o=$('obNext');
+  if(!o||o.hidden){offerUndo(P&&(P.positions||[]).length?'כל הצעדים בוצעו. אין מה להשלים.':'הצעדים יופיעו אחרי שיהיו ניירות בתיק.',null,5000,'סגור'); return}
+  showTab('overview',true); setTimeout(()=>{const h=o.querySelector('.obh'); if(!o.classList.contains('open'))h.click(); o.scrollIntoView({block:'center'}); try{h.focus({preventScroll:true})}catch(e){}},250)}
 function setGo(id,pn){const pane=document.querySelector('[data-pane="settings"]'), sec=pane&&pane.querySelector(`:scope>section[aria-labelledby="${id}"]`); if(!sec)return;
   const k=ptOf('settings',sec); if(k)ptSet('settings',k);
   for(const s of pane.querySelectorAll(':scope>section,:scope>details'))s.classList.toggle('so-off',s!==sec&&s.dataset.ptid!==id);   // the deposit's split goes with the targets
@@ -17047,7 +17054,7 @@ function setGo(id,pn){const pane=document.querySelector('[data-pane="settings"]'
   try{window.scrollTo(0,0)}catch(e){} try{const h=pn?$(pn)&&$(pn).querySelector('h3'):sec.querySelector('h2'); if(h){h.tabIndex=-1; h.focus({preventScroll:true})}}catch(e){}}
 document.addEventListener('click',ev=>{const t=ev.target; if(!t||!t.closest)return;
   const v=t.closest('.vw-t'); if(v){const w=v.closest('.viewwrap'), on=!w.classList.contains('open'); w.classList.toggle('open',on); v.setAttribute('aria-expanded',String(on)); return}
-  const g=t.closest('[data-setgo]'); if(g&&g.dataset.setgo==='2fa'){GO.find(d=>d.id===(g.dataset.setpn==='out'?'outall':'2fa')).fn(); return} if(g){setGo(g.dataset.setgo,g.dataset.setpn||''); return}
+  const g=t.closest('[data-setgo]'); if(g&&g.dataset.setgo==='steps'){obShow(); return} if(g&&g.dataset.setgo==='2fa'){GO.find(d=>d.id===(g.dataset.setpn==='out'?'outall':'2fa')).fn(); return} if(g){setGo(g.dataset.setgo,g.dataset.setpn||''); return}
   if(t.closest('[data-setback]')){for(const x of document.querySelectorAll('[data-pane="settings"] .so-off'))x.classList.remove('so-off'); ptSet('settings','me'); try{window.scrollTo(0,0)}catch(e){} try{const b=$('meOne'); if(b&&!b.hidden)b.focus({preventScroll:true})}catch(e){}}});
 // ---- 30.12 (the command "תשלומים ומנויים"): the plans, my subscription and my payments. Everything comes from /api/pay ----
 let PAY=null, payFor=null; const PAYST={active:'פעיל',past_due:'החיוב לא עבר',canceled:'בוטל',ended:'הסתיים'}, payIls=a=>LRM+'₪'+(a%100?(a/100).toFixed(2):a/100);
@@ -24638,6 +24645,7 @@ const GO=[
   {id:'help',l:'עזרה: מדריכים ושאלות נפוצות',k:'עזרה מדריך מדריכים שאלות נפוצות איך מתחילים הסבר',fn:()=>{if(window.__tc)location.href='help.html'; else offerUndo('מרכז העזרה זמין באתר, בתפריט החשבון.',null,5000,'סגור')}},
   {id:'sup',l:'לכתוב לנו: תקלה, שאלה או הצעה',k:'תמיכה תקלה משוב עזרה באג בעיה לא עובד פנייה פניות צור קשר',fn:()=>{if(window.__tc)location.href='help.html'}},
   {id:'news',l:'מה חדש באתר',k:'חדש עדכון גרסה',fn:()=>newsOpen()},
+  {id:'steps',l:'הצעדים להגדרת התיק',k:'צעדים שלבים דגל השלמה מה חסר להתחיל',fn:()=>obShow()},
   {id:'tour',l:'סיור באתר',k:'סיור הדרכה עזרה מתחילים',fn:()=>tourStart()}];
 const goNorm=s=>String(s||'').toLowerCase().replace(/[׳'"״`]/g,'').replace(/ך/g,'כ').replace(/ם/g,'מ').replace(/ן/g,'נ').replace(/ף/g,'פ').replace(/ץ/g,'צ').replace(/\s+/g,' ').trim();
 function goFind(q){const w=goNorm(q).split(' ').filter(Boolean); if(!w.length)return [];
@@ -24682,6 +24690,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-31.17',at:'2026-12-31',k:'add',t:'אפשר להחזיר את הצעדים לדף הבית',d:'מי שלחץ "לא עכשיו" על כרטיס הצעדים עם הדגל יכול להחזיר אותו: הגדרות, "להציג שוב את הצעדים". ליד הכפתור כתוב כמה צעדים כבר בוצעו.',go:'me'},
   {v:'2026-12-31.16',at:'2026-12-31',k:'change',t:'קל יותר לקרוא כותרות והערות על הציור',d:'לכותרות ולהערות שיושבות ישירות על ציור הרקע יש עכשיו רקע חצי אטום. הציור עצמו לא השתנה.',go:'ov'},
   {v:'2026-12-31.15',at:'2026-12-31',k:'change',t:'קהילה בלי סכומים גדולים',d:'פוסט, תגובה או לקח מתזה עם סכום של 10,000 ומעלה בשקלים או בדולרים לא מתפרסמים, כדי שלא ייחשף גודל התיק. מחיר של נייר ואחוזים אפשר לכתוב כרגיל.',go:'cmu'},
   {v:'2026-12-31.14',at:'2026-12-31',k:'fix',t:'הפרטיות והתנאים מפורטים יותר',d:'ב"פרטיות ונתונים" ובתנאים כתוב עכשיו מי רואה את רשימת הניירות הכללית, מה קורה לפוסט שנמחק, מה לא נכלל בקובץ הגיבוי, ומה קורה בחדרים הקוליים. הגופנים נטענים מהאתר עצמו ולא מ-Google.',go:'data'},
