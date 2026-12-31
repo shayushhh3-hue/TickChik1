@@ -38,7 +38,7 @@ says the level and what was left out.
 `.github/workflows/lab.yml` starts the lab by hand (Actions → synthetic user lab → Run workflow, with the level). It
 does not start on a push or on a schedule: Railway's "Wait for CI" waits for every run on a pushed commit, and a
 nightly run uses minutes nobody asked for. To run it every night, add under `on:` a `schedule` with a cron line, as
-`browser.yml` has; that is the owner's decision.
+the comment in `browser.yml` shows; that is the owner's decision (he switched the browser tests' nightly run off on 31.12.2026).
 
 The run's report is uploaded as an artifact of the workflow run.
 
