@@ -2681,7 +2681,7 @@ button.kt{cursor:pointer} button.kt:hover{border-color:#C4B5FD}
 @media (max-width:359px){.ktiles,.ktiles.n4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kt-bar{display:block;height:5px;border-radius:999px;background:var(--sunk);margin-top:5px;overflow:hidden} .kt-bar::after{content:"";display:block;height:100%;width:var(--w,0%);border-radius:999px;background:var(--bc,var(--v1))}
 /* the stats under the tiles */
-#kPnlBox[hidden]{display:none!important} .side{padding:0;gap:8px}
+.side{padding:0;gap:8px}
 @media (min-width:761px){.side{padding:0;grid-template-columns:repeat(4,minmax(0,1fr))}}
 .sidemore{border:1px dashed var(--line);background:var(--surface);color:var(--ink2);border-radius:14px}
 .sidemore:hover{background:var(--sunk)}
@@ -3420,7 +3420,7 @@ html[data-theme="dark"] .pl-nw.up{color:#7DD3FC}
 section[data-mvv="hold"] [data-mvp]:not([data-mvp="hold"]):not([data-mvp="type"]),section[data-mvv="hold"]:not([data-add="1"]) [data-mvp="type"],section[data-mvv="up"] [data-mvp]:not([data-mvp="up"]),section[data-mvv="type"] [data-mvp]:not([data-mvp="type"]){display:none!important}
 /* 31.12 (the owner: "להוריד את כל 7 האחזקות שם כי זה כפילות בדף הבית. תשאיר שם רק את מפת החום"): the holdings are the heat
    map alone; the value's card, the table and the cash open with #pfEdB (data-ed, see pfEdSync). The offer after a first save stays */
-html body [data-pane="mine"] section[data-mvv="hold"]:not([data-ed]) :is([data-mvp="hold"]:not(#heatSec,#pfEdB,.firstx),#pfUndoRow){display:none!important}
+html body [data-pane="mine"] section[data-mvv="hold"]:not([data-ed]) :is([data-mvp="hold"]:not(#heatSec,#quickSec,#pfEdB,.firstx),#pfUndoRow){display:none!important}
 /* 29.11 the add page ("חיפוש או בחירת נייר"): a view of its own: only its head, its step and nothing of the holdings */
 html body [data-pane="mine"] section:not([data-mvv="add"]) [data-mvp="add"]{display:none!important}
 html body [data-pane="mine"] section[data-mvv="add"] [data-mvp]:not([data-mvp="add"]):not([data-mvp="type"]),html body [data-pane="mine"] section[data-mvv="add"]>.row,html body [data-pane="mine"]:has(>section[data-mvv="add"])>.row,html body [data-pane="mine"] section[data-mvv="add"]>#pfWho,html body [data-pane="mine"] section[data-mvv="add"]>#mvMsg,html body [data-pane="mine"] section[data-mvv="add"]>.acts{display:none!important}
@@ -4420,7 +4420,8 @@ body.hidenum .ovsl .os-ils,body.hidenum .ovsl .hp-m{filter:blur(7px);user-select
   /* 30.12: these boxes stand on the page with a frame of their own now, so their words may not touch it */
   html body .pane :is(#pickBox,#typeBox,#fwdBase,#fillWiz,#ledgerD,#ledgerD+details,.panel:has(>:is(#fwdAsm,#chart3))){padding:14px!important}
   /* מבט לאחור while the first prices are on their way: no profit, return or comparison made of the cash alone */
-  html body [data-pane="history"][data-wait] :is(#histAns,#quickSec,#benchSec,#ddSec,#monSec,#ledgerD,#ledgerD+details,section:has(>.row>#hDec),.trend-nav,.legend){display:none!important}
+  html body [data-pane="mine"][data-wait] #quickSec{display:none!important}
+  html body [data-pane="history"][data-wait] :is(#histAns,#benchSec,#ddSec,#monSec,#ledgerD,#ledgerD+details,section:has(>.row>#hDec),.trend-nav,.legend){display:none!important}
   @media (max-width:640px){html body .tc-band>#newsFresh{order:9;flex:1 0 100%;margin:0}}   /* the news' head: the update line under the title, not a tall band of three rows */
   html body .pane .addman-t{border-style:dashed!important;background:var(--surface)!important}
   /* the soft boxes (notes, tips, the hero lines of a screen): lavender stat cards */
@@ -4773,7 +4774,7 @@ body.hidenum .ovsl .os-ils,body.hidenum .ovsl .hp-m{filter:blur(7px);user-select
   /* 17.11 proposal 16, "היסטוריה": the answer first; four tiles 2 by 2; the three kinds of result behind "מה ההבדל?" */
   html body section[aria-labelledby="hTrend"]>.row h2{display:none!important}
   html body #quickSec .side>:is(#kDepBox,#kFxBox){display:none!important}
-  @media (max-width:760px){html body #quickSec .side.nopnl>#kYtdBox{grid-column:1/-1}} @media (min-width:761px){html body #quickSec .side.nopnl{grid-template-columns:repeat(3,minmax(0,1fr))}} html body #quickSec .side>#kYtdBox{order:1} html body #quickSec .side>#kBestBox{order:2} html body #quickSec .side>#kWorstBox{order:3}
+  html body #quickSec .side>#kYtdBox{order:1} html body #quickSec .side>#kBestBox{order:2} html body #quickSec .side>#kWorstBox{order:3}
   html body #quickSec .quick-3{display:none!important}
   html body #quickSec>.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
   /* 17.11 proposal 17, "דוחות": the report of now first, a picker of the kind, rows that open, one download icon */
@@ -6697,18 +6698,6 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
         </table></div>
       </details>
     </section>
-    <section aria-labelledby="hQuick" id="quickSec">
-      <div class="row"><h2 id="hQuick">המספרים של היום</h2><button type="button" class="term lw qk-why" data-term="pnlk" aria-label="מה ההבדל בין רווח מול עלות, מעבר להפקדות ולאורך התקופה?" aria-expanded="false">מה ההבדל?</button></div>
-      <div class="side">
-        <div class="stat" id="kPnlBox"><div class="k">רווח מול עלות</div><span class="v" id="kPnl">—</span><div class="d" id="kPnlD"></div><div class="d" id="kPnlX" hidden></div></div>
-        <div class="stat" id="kDepBox"><div class="k">מעבר להפקדות</div><span class="v" id="kDep">—</span><div class="d" id="kDepD"></div></div>
-        <div class="stat" id="kBestBox"><div class="k">עלתה הכי הרבה היום</div><span class="v" id="kBest">—</span><div class="d" id="kBestD"></div></div>
-        <div class="stat" id="kWorstBox"><div class="k">ירדה הכי הרבה היום</div><span class="v" id="kWorst">—</span><div class="d" id="kWorstD"></div></div>
-        <div class="stat" id="kYtdBox"><div class="k" id="kYtdK">מתחילת השנה</div><span class="v" id="kYtd">—</span><div class="d" id="kYtdD"></div></div>
-        <div class="stat" id="kFxBox"><div class="k">דולר / שקל</div><span class="v" id="kFx">—</span><div class="d" id="kFxD"></div></div>
-      </div>
-      <p class="nm quick-3"><b>מול העלות</b>: הניירות מול מה ששילמת, יחד עם מה שכבר מומש במכירות. <b>מעבר להפקדות</b>: כל התיק מול מה שהכנסת. <b>לאורך התקופה</b>: התשואה בלי ההפקדות.</p>
-    </section>
     <section aria-labelledby="hSince" id="sinceSec" hidden>
       <div class="row"><h2 id="hSince">מאז הביקור הקודם שלך</h2><span class="sub" id="sinceSub"></span></div>
       <div class="panel since" id="since"></div>
@@ -7439,6 +7428,19 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
           <div class="heat-k" role="group" aria-label="מה להציג במפה"><button type="button" class="chip" data-heatk="all" aria-pressed="true">הכל</button><button type="button" class="chip" data-heatk="stock" aria-pressed="false">מניות</button><button type="button" class="chip" data-heatk="fund" aria-pressed="false">קרנות</button></div></div>
         <div class="heat-m" id="heatMap" role="group" aria-label="האחזקות לפי גודל ושינוי"></div>
         <div class="heat-l" aria-hidden="true"><span class="n">−25%</span><i class="heat-g"></i><span class="n">+25%</span><span id="heatNote">ממחיר העלות</span></div>
+      </section>
+      <!-- 31.12 (the owner): "המספרים של היום" moved here from מבט לאחור, ביצועים; under the map, which stays first -->
+      <section aria-labelledby="hQuick" id="quickSec" data-mvp="hold" hidden>
+        <div class="row"><h2 id="hQuick">המספרים של היום</h2><button type="button" class="term lw qk-why" data-term="pnlk" aria-label="מה ההבדל בין רווח מול עלות, מעבר להפקדות ולאורך התקופה?" aria-expanded="false">מה ההבדל?</button></div>
+        <div class="side">
+          <div class="stat" id="kPnlBox"><div class="k">רווח מול עלות</div><span class="v" id="kPnl">—</span><div class="d" id="kPnlD"></div><div class="d" id="kPnlX" hidden></div></div>
+          <div class="stat" id="kDepBox"><div class="k">מעבר להפקדות</div><span class="v" id="kDep">—</span><div class="d" id="kDepD"></div></div>
+          <div class="stat" id="kBestBox"><div class="k">עלתה הכי הרבה היום</div><span class="v" id="kBest">—</span><div class="d" id="kBestD"></div></div>
+          <div class="stat" id="kWorstBox"><div class="k">ירדה הכי הרבה היום</div><span class="v" id="kWorst">—</span><div class="d" id="kWorstD"></div></div>
+          <div class="stat" id="kYtdBox"><div class="k" id="kYtdK">מתחילת השנה</div><span class="v" id="kYtd">—</span><div class="d" id="kYtdD"></div></div>
+          <div class="stat" id="kFxBox"><div class="k">דולר / שקל</div><span class="v" id="kFx">—</span><div class="d" id="kFxD"></div></div>
+        </div>
+        <p class="nm quick-3"><b>מול העלות</b>: הניירות מול מה ששילמת, יחד עם מה שכבר מומש במכירות. <b>מעבר להפקדות</b>: כל התיק מול מה שהכנסת. <b>לאורך התקופה</b>: התשואה בלי ההפקדות.</p>
       </section>
       <button type="button" class="lnk pf-all-b" id="pfEdB" data-mvp="hold" aria-expanded="false" aria-controls="pfRows cashP" hidden>עריכת האחזקות והמזומן</button>
       <!-- 11.11 (the owner): adding by hand is part of the holdings, no longer a tab of its own: one bar that opens the
@@ -9406,8 +9408,8 @@ function render0(){
     else try{if(HS){const r=resultOf(seriesMap(),monthsOf('year',ilDay().slice(0,4))); if(r.ok&&r.pct!=null&&r.have.length)y=r; else yj=!!(r.ok&&r.jump.length)}}catch(e){jsErr(e)}
     let dpPart=false; if(!one&&!kvf&&!early)try{const dt=HS?depTotal():0; if(dt>0&&depBaseOk(m,dt))dp={dep:dt,diff:m.total-dt,pct:(m.total-dt)/dt*100}; else if(dt>0)dpPart=true}catch(e){jsErr(e)}
     if(y){yk.textContent=y.cut||y.fromZero?'מתחילת '+ymFull(y.first):'מתחילת השנה'; ye.textContent=spct(y.pct,1); ye.className='v '+(y.pct>=0?'up':'down'); yd.textContent=sgn(y.gain)+' · בלי השפעת ההפקדות';
-      // 22.12 (round 2, U-19, PM2-04): the same sum as "מעבר להפקדות" gets one percent on the screen: there it is; here the sum alone
-      if(dp&&Math.abs(y.gain-dp.diff)<1){ye.textContent=sgn(y.gain); yd.textContent='אותו רווח כמו "מעבר להפקדות". למה האחוז שונה: "מה ההבדל?"'}}
+      // 22.12 (round 2, U-19, PM2-04): the same sum as "מעבר להפקדות" gets one percent, there (מבט לאחור); here the sum alone
+      if(dp&&Math.abs(y.gain-dp.diff)<1){ye.textContent=sgn(y.gain); yd.textContent='אותו רווח כמו "מעבר להפקדות" שב"מבט לאחור"'}}
     else{yk.textContent='מתחילת השנה'; ye.textContent='—'; ye.className='v'; yd.textContent=early?'המחירים בדרך':kvf?'של כל התיק, בתצוגת "הכל"':yj?'אין נתון: השווי קפץ בלי הפקדה רשומה':HS?'אין מספיק חודשים שמורים':'אין היסטוריה שמורה'}
     if(dp){de.textContent=sgn(dp.diff); de.className='v '+(dp.diff>=0?'up':'down'); dd.textContent=spct(dp.pct,1)+' · מול '+ils(dp.dep)+' שהופקדו מאז ההתחלה'}
     else{de.textContent='—'; de.className='v'; if(kvf||one||early)dd.textContent=early?'המחירים בדרך':kvf?'ההפקדות נספרות לכל התיק; בתצוגת "הכל"':'ההפקדות נשמרות לכל החשבונות יחד; בתצוגת "הכל"'; else dd.innerHTML=(dpPart?depWhy(m,depTotal()):'אין רישום הפקדות')+fillB}
@@ -11366,7 +11368,7 @@ function renderTrend(){
   // 30.12 (command 14, the walk): a holding whose first price is still on its way leaves today's sum partial (the cash alone). Drawn beside
   // the saved months it was "ירידה חדה של ₪18,973", with nobody having lost anything, and it was saved as the day's value too
   TWAIT=!!pxWait(mAll).length&&(pts.length?mAll.total<pts[pts.length-1].val*0.9:pxDue(mAll));
-  {const p=document.querySelector('[data-pane="history"]'); if(p)p.toggleAttribute('data-wait',TWAIT)}
+  for(const p of document.querySelectorAll('[data-pane="history"],[data-pane="mine"]'))p.toggleAttribute('data-wait',TWAIT);
   if(TWAIT){TP=TPD=TPW=[]; const W=cw('chart3'), n=$('trendNote'), e=$('trendDrop'); $('svg3').setAttribute('viewBox','0 0 '+W+' 120'); $('svg3').setAttribute('aria-label',TWAITT); delete $('svg3').dataset.geo; $('svg3').innerHTML=`<text x="${W/2}" y="64" font-size="13" style="fill:var(--muted)" text-anchor="middle" font-family="var(--sans)">${TWAITT}</text>`; if(e)e.hidden=true; if(n)n.textContent=''; $('trendSel').textContent=''; setTimeout(()=>{try{renderWChart()}catch(x){}},0); return}
   const byNow=Object.fromEntries(acctIds().map(a=>[a,model(P,Q,a).total])), ex=byNow.exc||0, bl=byNow.blink||0;
   const bySee=Object.fromEntries(acctIds().map(a=>[a,model(P,Q,a,planAdjFor(a)).total])); TADJ=acctIds().filter(a=>Math.abs(bySee[a]-byNow[a])>=1);   // each account as its own view shows it; the day's saved point keeps byNow (the monthly table counts the plan's deposits apart)
@@ -12633,7 +12635,7 @@ function anaFactsAI(F,issues,checks){
     news:nxFacts(m),
     news_load:(()=>{try{const NL=newsLoad(); return {level:NL.he,events_today:NL.n,important_today:NL.imp,daily_average_week_before:NL.avg}}catch(e){return null}})(),
     // what each screen of the page is for, so questions about the system itself get an answer
-    app_guide:{screens:{overview:'סקירה: שווי התיק, השינוי היומי, סימן "המחירים עדכניים" (או מה לא התעדכן), רשימת "מה לעשות" (חריגות, הפקדה, דוח חדש של חברה, הצעות), מדד בריאות התיק, פיזור לפי הקבוצות שהמשתמש קבע',mine:'התיק שלי: מפת החום של האחזקות; הכמויות, העלויות, המזומן והייצוא לאקסל נפתחים בכפתור "עריכת האחזקות והמזומן" שמתחתיה',maybe:'תוכן שמתלבטים לגביו (שורה בתפריט): ההתאמה מול בית ההשקעות, הדוח או הצילום האחרון מול התיק עכשיו, ומי מרוויח ומי מפסיד: הרווח של כל נייר מול מחיר הקנייה',search:'חיפוש: ניירות בארה״ב ובתל אביב, גרף ונתונים',plan:'תוכנית: ההפקדה החודשית ותור הקניות',forecast:'מחשבונים: לאן התיק מגיע, שלושה תרחישים, מה אם, מבחן לחץ, סימולטור, מכונת זמן, מחשבון דיבידנדים ומחשבון מט״ח; שורה משלהם בתפריט',goal:'יעד ודיבידנדים (בתוכנית ויעד): היעד שלי, משיכות והפקדות מתוכננות, הדיבידנדים שהתקבלו והצפויים',history:'מבט לאחור: פעולות, הפקדות ודיבידנדים, שווי מול הפקדות, "האם אני עושה טוב?" (התיק מול S&P 500 ות״א 125), עמלות, ומס אם מוכרים היום',reports:'דוחות: שבועי, חודשי, רבעוני, PDF ואקסל',ratings:'דירוג החברות וציון פיננסי',watch:'מניות במעקב',risk:'בקרה: ריכוז, חשיפות (ענף, מטבע, בורסה) ותרחישי ירידה',settings:'כללים ויעדים: הספים שמהם נבנים ההתראות ומדד הבריאות',pots:'חסכונות לפי מטרה (בתוכנית ויעד): חיסכון לילד, משכנתא וכו\', לא נספר פעמיים בשווי',calendar:'לוח מסחר: מתי תל אביב וניו יורק פתוחות, בשעון ישראל, וימי הדוחות והדיבידנדים של המניות בתיק; בתפריט "עוד"'},
+    app_guide:{screens:{overview:'סקירה: שווי התיק, השינוי היומי, סימן "המחירים עדכניים" (או מה לא התעדכן), רשימת "מה לעשות" (חריגות, הפקדה, דוח חדש של חברה, הצעות), מדד בריאות התיק, פיזור לפי הקבוצות שהמשתמש קבע',mine:'התיק שלי: מפת החום של האחזקות, ומתחתיה "המספרים של היום": רווח מול עלות, מתחילת השנה, ומה עלה וירד הכי הרבה; הכמויות, העלויות, המזומן והייצוא לאקסל נפתחים בכפתור "עריכת האחזקות והמזומן" שמתחתם',maybe:'תוכן שמתלבטים לגביו (שורה בתפריט): ההתאמה מול בית ההשקעות, הדוח או הצילום האחרון מול התיק עכשיו, ומי מרוויח ומי מפסיד: הרווח של כל נייר מול מחיר הקנייה',search:'חיפוש: ניירות בארה״ב ובתל אביב, גרף ונתונים',plan:'תוכנית: ההפקדה החודשית ותור הקניות',forecast:'מחשבונים: לאן התיק מגיע, שלושה תרחישים, מה אם, מבחן לחץ, סימולטור, מכונת זמן, מחשבון דיבידנדים ומחשבון מט״ח; שורה משלהם בתפריט',goal:'יעד ודיבידנדים (בתוכנית ויעד): היעד שלי, משיכות והפקדות מתוכננות, הדיבידנדים שהתקבלו והצפויים',history:'מבט לאחור: פעולות, הפקדות ודיבידנדים, שווי מול הפקדות, "האם אני עושה טוב?" (התיק מול S&P 500 ות״א 125), עמלות, ומס אם מוכרים היום',reports:'דוחות: שבועי, חודשי, רבעוני, PDF ואקסל',ratings:'דירוג החברות וציון פיננסי',watch:'מניות במעקב',risk:'בקרה: ריכוז, חשיפות (ענף, מטבע, בורסה) ותרחישי ירידה',settings:'כללים ויעדים: הספים שמהם נבנים ההתראות ומדד הבריאות',pots:'חסכונות לפי מטרה (בתוכנית ויעד): חיסכון לילד, משכנתא וכו\', לא נספר פעמיים בשווי',calendar:'לוח מסחר: מתי תל אביב וניו יורק פתוחות, בשעון ישראל, וימי הדוחות והדיבידנדים של המניות בתיק; בתפריט "עוד"'},
       find_a_screen:'בתפריט ("עוד" בטלפון) יש חיפוש "לאן להגיע?": כותבים מילה כמו "עמלות" ומגיעים למקום. שם גם "מה חדש באתר" ו"סיור באתר"',
       prices:'מניות: מחיר חי בשעות המסחר, כל 5 דקות; קרנות נאמנות: המחיר הרשמי ממאיה (מתפרסם בערב), ובקרן שעוקבת אחרי מדד אמריקאי הערכה לפי המדד והדולר עד המחיר הרשמי הבא',
       groups_vs_sectors:'"פיזור לפי הקבוצות שלך" (בסקירה) סופר לפי הקבוצה שהמשתמש נתן לכל נייר; "ענף" בבקרה סופר קרן כקרן (ההרכב שלה לא ידוע), וקרן שהמשתמש שם בקבוצה אחרת מופיעה שם בשורה משלה'},
@@ -15458,7 +15460,7 @@ let MINE_AF='all', MINE_ALL=false;
 // something is not saved yet (a statement that was read, a row that was added) and when there is no map to show
 let PFED=false;
 function pfEdSync(){const sec=document.querySelector('[data-pane="mine"] section'), b=$('pfEdB'), h=$('heatSec'); if(!sec||!b||!h)return; const must=dDirty||h.hidden, on=must||PFED;
-  if(on)sec.dataset.ed='1'; else delete sec.dataset.ed; b.hidden=must; b.setAttribute('aria-expanded',String(on)); b.textContent=on?'סגירת העריכה':'עריכת האחזקות והמזומן'}
+  if(on)sec.dataset.ed='1'; else delete sec.dataset.ed; b.hidden=must; $('quickSec').hidden=h.hidden; b.setAttribute('aria-expanded',String(on)); b.textContent=on?'סגירת העריכה':'עריכת האחזקות והמזומן'}
 function pfEdSet(on){PFED=on; pfEdSync()}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('#pfEdB'); if(!b)return; pfEdSet(!PFED); try{b.scrollIntoView({block:'center'})}catch(e){}});
 // 29.11 the heat map of the holdings: a squarified layout (each square as near to a square as the row allows), the largest
@@ -23075,10 +23077,10 @@ function benchLineH(){
   return `<p class="dk-dep dk-bench">מול המדד: אותן הפקדות ב-S&P 500 היו שוות היום ${nn(ils(s.val))}, ${nn(ils(Math.abs(d)))} ${d>=0?'פחות':'יותר'} מהתיק שלך (המדד בלי הדיבידנדים שלו). <button type="button" class="dk-go" data-goto="bench">להשוואה ‹</button></p>`}
 // 17.11 (the owner's proposal 16, "היסטוריה"): the phone's answer card: is my money working? The value against the money
 // put in (the tile "מול ההפקדות", which leaves the phone's tiles), or, with no deposits kept, the holdings against their cost
-// 30.12 (task 9, decision 4): when the card's figure is the tile's own (no deposits to measure against, shekels, no sales), the
-// tile leaves and what only it said (the net after tax, a holding with no price) moves up here; two different figures both stay
+// 30.12 (task 9, decision 4): when the card's figure is the tile's own (no deposits to measure against, shekels, no sales),
+// what the tile says beside it (the net after tax, a holding with no price) is said here too. 31.12: the tile itself is on התיק שלי and always stays
 // 30.12 (task 9, decision 5): a missing cost is said in full here, once, with the way to complete it; under the chart and at the indices it is not said again (.missup)
-function histAnsFill(m,mH,dp){const box=$('histAns'); if(!box)return; const nM=(m&&m.missingCost)||0, up=!noPf()&&!dp&&!!(mH&&mH.cost)&&nM>0&&(()=>{try{return !!HS&&depTotal()>0}catch(e){return false}})(), same=up&&mH.missingCost===nM, foc=box.contains(document.activeElement); box.closest('.pane').classList.toggle('missup',up); const tile=$('kPnlBox'), one=!noPf()&&!dp&&!!(mH&&mH.cost)&&$('kPnl').textContent===sgn(mH.pnl); if(tile){tile.hidden=one; tile.parentElement.classList.toggle('nopnl',one)} if(noPf()){box.hidden=true; return}
+function histAnsFill(m,mH,dp){const box=$('histAns'); if(!box)return; const nM=(m&&m.missingCost)||0, up=!noPf()&&!dp&&!!(mH&&mH.cost)&&nM>0&&(()=>{try{return !!HS&&depTotal()>0}catch(e){return false}})(), same=up&&mH.missingCost===nM, foc=box.contains(document.activeElement); box.closest('.pane').classList.toggle('missup',up); const one=!noPf()&&!dp&&!!(mH&&mH.cost)&&$('kPnl').textContent===sgn(mH.pnl); if(noPf()){box.hidden=true; return}
   const ar=v=>v>0?'▲ ':v<0?'▼ ':''; let v, l1, l2;
   if(dp){v=`<span class="n ${dp.diff>=0?'up':'down'}">${ar(dp.diff)}${sgn(dp.diff)}</span>`; l1=`<span class="n">${esc(spct(dp.pct,1))}</span> מעבר להפקדות (הופקדו <span class="n">${esc(ils(dp.dep))}</span>)`; l2=`התיק שווה היום <span class="n">${esc(ils(m.total))}</span>`}
   else if(mH&&mH.cost){v=`<span class="n ${mH.pnl>=0?'up':'down'}">${ar(mH.pnl)}${sgn(mH.pnl)}</span>`; l1=`<span class="n">${esc(spct(mH.pnlPct))}</span> מול מה ששילמת על הניירות${mH.missingCost&&!same?`, בלי ${mH.missingCost===1?'נייר אחד':mH.missingCost+' ניירות'} שאין להם מחיר קנייה`:''}`; if(one){const net=$('kPnlD').textContent.split(' · ').slice(1).join(' · '), px=($('kPnlX').textContent.match(/^לא כולל: (.*בלי מחיר)/)||[])[1]; if(net)l1+=`</div><div class="ma-l">${esc(net).replace(/\u200e?[+−-]?[₪$][\d,.]+/g,x=>`<span class="n">${x}</span>`)}`; if(px)l1+=`</div><div class="ma-l">לא כולל: ${esc(px)}`} l2=same?`בלי ${nM===1?'נייר אחד שאין לו':nM+' ניירות שאין להם'} מחיר קנייה, ולכן אין כאן השוואה להפקדות.`:(()=>{try{return HS&&depTotal()>0}catch(e){return false}})()?`${esc(depWhy(m,depTotal()))}, ולכן ההשוואה היא לעלות.`:'אין רישום הפקדות, ולכן ההשוואה היא לעלות.'; if(up&&canWrite)l2+=' <button type="button" class="lnk" data-tab="mine" data-goid="fillWiz">להשלמה ‹</button>'}
@@ -24487,6 +24489,7 @@ const GO=[
   {id:'chiko',l:'צ׳יקו: לשאול שאלה',k:'צ׳יקו ציקו עוזר שאלה צ\'אט שיחה',fn:()=>{const b=$('chatFab'); if(b)b.click()}},
   {id:'mine',l:'התיק שלי: העלאת דוחות',k:'העלאה העלאת דוחות דוח קובץ צילום מסך אקסל pdf עדכון תיק כמות',tab:'mine',el:'upPanel'},
   {id:'heat',l:'התיק שלי: מפת החום',k:'מפת חום אחזקות ניירות רווח הפסד',tab:'mine',el:'heatSec'},
+  {id:'today',l:'התיק שלי: המספרים של היום',k:'מספרים היום רווח מול עלות מתחילת השנה עלתה ירדה הכי הרבה',tab:'mine',el:'quickSec'},
   {id:'pfedit',l:'התיק שלי: עריכת האחזקות',k:'אחזקות טבלה כמות עלות מזומן תיקון קנייה מכירה רישום',tab:'mine',el:'pfRows'},
   {id:'maybe',l:'תוכן שמתלבטים לגביו: התאמה מול בית ההשקעות',k:'התאמה פער הפרש ברוקר דוח השוואה מתלבטים',tab:'maybe'},
   {id:'pick',l:'להוסיף מניה ידנית',k:'הוספה ידנית לוגו בחירה מניה',tab:'mine',el:'pickBox'},
@@ -24563,7 +24566,7 @@ function goFind(q){const w=goNorm(q).split(' ').filter(Boolean); if(!w.length)re
 function revealUp(el){for(let p=el;p&&p!==document.body;p=p.parentElement){const c=p.classList; if(!c)continue;
   if(c.contains('fold1')&&!c.contains('open')){c.add('open'); const r=p.querySelector(':scope>.row'); if(r&&r.hasAttribute('aria-expanded'))r.setAttribute('aria-expanded','true'); const fb=r&&r.querySelector('.fold-b'); if(fb)fb.setAttribute('aria-expanded','true')}
   if(c.contains('panel')&&p.querySelector(':scope>#fwdAsm')){c.add('asm-open'); const b=p.querySelector('[data-fwdasm]'); if(b){b.setAttribute('aria-expanded','true'); b.textContent='סגירה'}}
-  if(p.dataset.mvp==='hold'&&p.id!=='heatSec')pfEdSet(true); if(p.id==='cashP')c.add('open'); if(p.id==='candPrefs')c.add('open')}}
+  if(p.dataset.mvp==='hold'&&p.id!=='heatSec'&&p.id!=='quickSec')pfEdSet(true); if(p.id==='cashP')c.add('open'); if(p.id==='candPrefs')c.add('open')}}
 function goPlace(id,tab){const el=$(id), pn=el&&el.closest('[data-pane]'), t=pn?pn.dataset.pane:tab; if(t)showTab(t,true); try{setNav(false)}catch(e){}
   setTimeout(()=>{const e2=$(id); if(!e2||e2.hidden)return; for(let p=e2.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true; if(e2.tagName==='DETAILS')e2.open=true; try{revealUp(e2)}catch(x){}
     try{ptReveal(e2)}catch(x){} try{e2.scrollIntoView({block:'start'})}catch(x){} if(/INPUT|SELECT/.test(e2.tagName))try{e2.focus({preventScroll:true})}catch(x){}},90)}
@@ -24593,6 +24596,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-31.36',at:'2026-12-31',k:'change',t:'"המספרים של היום" עברו ל"התיק שלי"',d:'רווח מול עלות, מתחילת השנה, ומה עלה וירד הכי הרבה היום ירדו מ"מבט לאחור", לשונית "ביצועים", ומופיעים עכשיו ב"התיק שלי", מתחת למפת החום. המספרים עצמם לא השתנו.',go:'today'},
   {v:'2026-12-31.35',at:'2026-12-31',k:'fix',t:'מדדי סיכון בפלאפון: כל המספרים בלי להזיז הצידה',d:'במסך "פיזור וסיכון", לשונית "מדדי סיכון", הטבלה "כל המדדים בטבלה אחת" נחתכה בפלאפון. עכשיו כל נייר מופיע עם המספרים שלו מתחתיו, כל מספר עם השם שלו, עד "מרחק מהשיא היום". במחשב הטבלה נשארה כמו שהייתה.',go:'rk'},
   {v:'2026-12-31.34',at:'2026-12-31',k:'change',t:'"מד לחץ" עבר לדף "תוכן שמתלבטים לגביו"',d:'המד ירד מ"מדדי סיכון" שבמסך "פיזור וסיכון", ומופיע עכשיו בדף "תוכן שמתלבטים לגביו" שבתפריט. הוא עצמו לא השתנה, ועדיין מוצג לבעל האתר בלבד. גם ההתראה על עלייה במד פותחת את הדף החדש.',go:'maybe'},
   {v:'2026-12-31.33',at:'2026-12-31',k:'change',t:'חשיפה כוללת וגורמי סיכון ליד ענף, מטבע ובורסה',d:'במסך "פיזור וסיכון", "חשיפה כוללת" ו"גורמי סיכון משותפים" מופיעים עכשיו באותה רשימה, מיד אחרי ענף, מטבע ובורסה, עם אותה כותרת.',go:'exp'},

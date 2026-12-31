@@ -408,12 +408,13 @@ test('the simple home: one to-do list, the prices\' trust mark, the same total i
       await pg.evaluate(()=>document.querySelector('[data-pane="settings"] [data-view="calm"]').click()); await pg.waitForTimeout(300);
       assert.ok(await pg.evaluate(()=>getComputedStyle(document.getElementById('tapeRow')).display==='none'),'simple: no ticker');
       await pg.evaluate(()=>document.querySelector('[data-pane="settings"] [data-view="full"]').click()); await pg.waitForTimeout(300);
-      // 28.10: the lean home: the six figures of the day are on "מבט לאחור", the day's movers after the two results
-      await tab(pg,'history'); await pg.waitForTimeout(300);
+      // 28.10: the lean home has none of the day's figures; 31.12 (the owner): they are on "התיק שלי", under the heat map
+      await tab(pg,'mine'); await pg.waitForTimeout(300);
       const K=await pg.evaluate(()=>[...document.querySelectorAll('#quickSec .side>.stat')].filter(x=>x.offsetParent).map(x=>x.querySelector('.k').textContent));
       // 17.11 (the owner's proposal 16): four on the phone; the deposits are in the answer card above them, the dollar on the home
       assert.equal(K.length,4); assert.equal(K[0],'רווח מול עלות'); assert.match(K[1],/^עלתה הכי הרבה (היום|ב-[\d.]+)$/); assert.match(K[2],/^ירדה הכי הרבה (היום|ב-[\d.]+)$/);   // 6.11: the day the figures are of
-      assert.match(await pg.evaluate(()=>document.getElementById('histAns').textContent),/האם הכסף שלי עובד\?.*מעבר להפקדות/);
+      assert.ok(await pg.evaluate(()=>{const R=i=>document.getElementById(i).getBoundingClientRect(); return R('quickSec').top>=R('heatSec').bottom&&R('pfEdB').top>=R('quickSec').bottom&&!document.querySelector('[data-pane="history"] #quickSec')}),'under the map, above the editing');
+      await tab(pg,'history'); await pg.waitForTimeout(300); assert.match(await pg.evaluate(()=>document.getElementById('histAns').textContent),/האם הכסף שלי עובד\?.*מעבר להפקדות/);
       await tab(pg,'overview'); await pg.waitForTimeout(300);
       // the funds' date, in plain words behind "למה?"
       // 10.11 (the owner): no small "למה?" lines in the holdings' table
@@ -1587,12 +1588,12 @@ test('the top of the page: three buttons; "קרנות" next to the accounts show
       const k=['kBest','kWorst'].map(id=>{const s=document.querySelector('#'+id+' .sym'); return s?s.textContent:'—'});
       return {best:d[0]&&d[0].v>0?d[0].s:'—',worst:d.length&&d[d.length-1].v<0?d[d.length-1].s:'—',k}});
     let M=await movers(); assert.deepEqual(M.k,[M.best,M.worst],JSON.stringify(M)); assert.notEqual(M.best,'—');
-    // 28.10: the six figures of the day live on "מבט לאחור" (the lean home has none of them), two by two on a phone
+    // 28.10: the lean home has none of the day's figures; 31.12: they live on "התיק שלי", two by two on a phone
     assert.ok(await pg.evaluate(()=>!document.getElementById('kPnl').offsetParent),'not on the home');
-    await tab(pg,'history'); await pg.waitForTimeout(300);
+    await tab(pg,'mine'); await pg.waitForTimeout(300);
     // 17.11 (the owner's proposal 16): on a phone four, two by two: the profit and the year, then the day's rise and fall
     assert.ok(await pg.evaluate(()=>{const R=id=>document.getElementById(id).getBoundingClientRect(), p=document.getElementById('kPnl').closest('.stat').getBoundingClientRect(), b=R('kBestBox'), w=R('kWorstBox'), y=R('kYtdBox'), f=R('kFxBox');
-      return p.height>0&&Math.abs(p.top-y.top)<2&&b.top>p.bottom-1&&Math.abs(b.top-w.top)<2&&f.height===0}),'the four cards two by two on "מבט לאחור"');
+      return p.height>0&&Math.abs(p.top-y.top)<2&&b.top>p.bottom-1&&Math.abs(b.top-w.top)<2&&f.height===0}),'the four cards two by two on "התיק שלי"');
     await tab(pg,'overview'); await pg.waitForTimeout(300);
     // a mover opens its page
     const lk=await pg.evaluate(()=>{const r=document.querySelector('.hero .side .stat.secl'); return r&&r.dataset.sec});
@@ -6102,16 +6103,15 @@ test('18.12 (the court, T-22): three fixed profit terms; the net after tax is sa
   }finally{store.setDoc('quotes/latest',q0,{silent:true}); store.setDoc('portfolio/main',P0,{silent:true})}
 });
 
-test('30.12 (task 9): on "מבט לאחור" the same profit is said once: the tile leaves only when the card above holds its figure, and the net after tax moves up with it',T,async t=>{
+test('30.12 (task 9): on "מבט לאחור" when the figure of the card is that of the profit tile, the net after tax is said in the card too',T,async t=>{
   if(skip())return t.skip('no browser');
   const {ctx,pg}=await open(390); await tab(pg,'history'); await pg.waitForTimeout(300);
-  const st=()=>pg.evaluate(()=>{const q=i=>document.getElementById(i), n=x=>x.replace(/[▲▼\s\u200e\u200f]/g,''); return {tile:!!q('kPnlBox').offsetParent,pnl:n(q('kPnl').textContent),big:n(q('histAns').querySelector('.ma-v').textContent),ans:q('histAns').textContent,d:q('kPnlD').textContent}});
-  const all=await st(); assert.match(all.ans,/מעבר להפקדות/); assert.ok(all.tile,'two different figures: both stay');
+  const st=()=>pg.evaluate(()=>{const q=i=>document.getElementById(i), n=x=>x.replace(/[▲▼\s\u200e\u200f]/g,''); return {pnl:n(q('kPnl').textContent),big:n(q('histAns').querySelector('.ma-v').textContent),ans:q('histAns').textContent,d:q('kPnlD').textContent}});
+  const all=await st(); assert.match(all.ans,/מעבר להפקדות/);
   let once=0; for(const a of await pg.evaluate(()=>[...new Set([...document.querySelectorAll('.chip[data-a]')].map(b=>b.dataset.a))].filter(a=>a!=='all'))){
     await pg.evaluate(a=>document.querySelector('.chip[data-a="'+a+'"]').click(),a); await pg.waitForTimeout(300); const x=await st();
-    if(!/מול מה ששילמת/.test(x.ans))continue; assert.equal(x.tile,x.big!==x.pnl,a+' '+JSON.stringify(x)); if(!x.tile){once++; const net=x.d.match(/≈ נטו אחרי מס .*\(המס הוא הערכה\)/); if(net){assert.ok(x.ans.includes(net[0]),'the net is in the card'); assert.ok(await pg.evaluate(()=>[...document.querySelectorAll('#histAns .n')].every(e=>!/[א-ת]/.test(e.textContent))&&[...document.querySelectorAll('#histAns .ma-l')].some(l=>/נטו/.test(l.textContent)&&/\d/.test((l.querySelector('.n')||{}).textContent||''))),'Hebrew stays out of the left-to-right number, and the sum can be hidden')}}}
+    if(!/מול מה ששילמת/.test(x.ans))continue; if(x.big===x.pnl){once++; const net=x.d.match(/≈ נטו אחרי מס .*\(המס הוא הערכה\)/); if(net){assert.ok(x.ans.includes(net[0]),'the net is in the card'); assert.ok(await pg.evaluate(()=>[...document.querySelectorAll('#histAns .n')].every(e=>!/[א-ת]/.test(e.textContent))&&[...document.querySelectorAll('#histAns .ma-l')].some(l=>/נטו/.test(l.textContent)&&/\d/.test((l.querySelector('.n')||{}).textContent||''))),'Hebrew stays out of the left-to-right number, and the sum can be hidden')}}}
   assert.ok(once>0,'the merge was met');
-  await pg.evaluate(()=>document.querySelector('.chip[data-a="all"]').click()); await pg.waitForTimeout(300); assert.ok((await st()).tile,'and it comes back');
   assert.deepEqual(pg.errs,[]); await ctx.close();
 });
 
@@ -6124,7 +6124,7 @@ test('31.12 (task 9, decisions 5-7): a missing cost is said once on "מבט לא
     try{
       const shot=async(n,sel)=>{if(process.env.SHOT){await pg.evaluate(s=>document.querySelector(s).scrollIntoView({block:'start'}),sel); await pg.evaluate(()=>scrollBy(0,-90)); await pg.waitForTimeout(400); await pg.screenshot({path:process.env.SHOT+n+'-'+W+'.png'})}};
       await tab(pg,'history'); await pg.waitForTimeout(500);
-      const h=await pg.evaluate(()=>{const p=document.querySelector('[data-pane="history"]'); return {ans:document.getElementById('histAns').innerText,n:['histAns','trendNote','quickSec','benchBox'].map(i=>document.getElementById(i).innerText).join(' ').match(/מחיר קנייה ל|אין להם מחיר קנייה/g).length,note:document.getElementById('trendNote').innerText,btn:!!document.querySelector('#histAns [data-goid="fillWiz"]'),ox:document.documentElement.scrollWidth>innerWidth+1}});
+      const h=await pg.evaluate(()=>{const p=document.querySelector('[data-pane="history"]'); return {ans:document.getElementById('histAns').innerText,n:['histAns','trendNote','benchBox'].map(i=>document.getElementById(i).innerText).join(' ').match(/מחיר קנייה ל|אין להם מחיר קנייה/g).length,note:document.getElementById('trendNote').innerText,btn:!!document.querySelector('#histAns [data-goid="fillWiz"]'),ox:document.documentElement.scrollWidth>innerWidth+1}});
       assert.match(h.ans,/בלי 2 ניירות שאין להם מחיר קנייה, ולכן אין כאן השוואה להפקדות/); assert.equal(h.n,1,JSON.stringify(h)); assert.match(h.note,/התיק שווה היום/); assert.ok(h.btn); assert.equal(h.ox,false); await shot('hist','#histAns');
       await pg.click('#histAns [data-goid="fillWiz"]'); await pg.waitForTimeout(600); assert.equal(await pg.evaluate(()=>document.body.dataset.page+document.getElementById('wizD').open),'minetrue','the button opens what completes it');
       await tab(pg,'alerts'); await pg.waitForTimeout(600);
