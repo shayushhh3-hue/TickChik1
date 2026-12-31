@@ -633,6 +633,14 @@ label.check{flex-direction:row;align-items:center;gap:8px}
   #trendRows tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px;padding:10px 12px;border-bottom:1px solid var(--line)}
   #trendRows td{display:block;padding:0!important;border:0!important;text-align:start!important;white-space:normal;min-width:0} #trendRows td:first-child{grid-column:1/-1;font-weight:600}
   #trendRows td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted);line-height:1.4}}
+/* 31.12 (the owner: on a phone "מרחק מהשיא היום" was reached only by pushing the table sideways): each security over its own labelled
+   figures, as above; of the headings only the two with a question mark stay, for their explanation */
+@media (max-width:759px){#riskT,#riskT>thead,#riskRows{display:block} #riskT>thead>tr{display:flex;flex-wrap:wrap;gap:4px 16px} #riskT th{padding:0 0 8px;border:0;font-size:13px}
+  #riskT th:not(:has(.term)){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #riskRows tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+  #riskRows td{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:2px;padding:0;border:0;white-space:normal;text-align:start;min-width:0;font-size:15px}
+  #riskRows td[data-l]::before{content:attr(data-l);font-size:13px;color:var(--muted);line-height:1.35} #riskRows td[colspan]{grid-column:span 2}
+  #riskRows td:first-child{grid-column:1/-1;position:static;box-shadow:none} #riskRows .sym{font-size:15px} #riskRows .nm{font-size:13px}}
 #monRows td .nm{display:block;margin-top:2px;white-space:normal}
 .hold.hold.hold tbody td:nth-child(1) .nm{display:block;-webkit-line-clamp:unset;white-space:normal} #monRows td .nm .n{white-space:nowrap} #monRows tr.part td{color:var(--muted)} #monRows td:first-child b{white-space:nowrap}
 #monSec th{white-space:normal;vertical-align:bottom} #monRows .ms{display:none}
@@ -7151,9 +7159,9 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
       <details class="panel">
         <summary>כל המדדים בטבלה אחת</summary>
         <div class="scroll">
-          <table>
-            <thead><tr><th>נייר</th><th class="num">משקל</th><th class="num">שינוי מאז תחילת הנתונים</th><th class="num">תנודתיות חודשית</th><th class="num">ירידה מקסימלית מהשיא</th><th class="num">מרחק מהשיא היום</th></tr></thead>
-            <tbody id="riskRows"><tr><td colspan="6" class="empty">מדדי הסיכון יופיעו כאן אחרי טעינת מחירי העבר.</td></tr></tbody>
+          <table id="riskT" role="table">
+            <thead role="rowgroup"><tr role="row"><th role="columnheader">נייר</th><th class="num" role="columnheader">משקל</th><th class="num" role="columnheader">שינוי מאז תחילת הנתונים</th><th class="num" role="columnheader">תנודתיות חודשית</th><th class="num" role="columnheader">ירידה מקסימלית מהשיא</th><th class="num" role="columnheader">מרחק מהשיא היום</th></tr></thead>
+            <tbody id="riskRows" role="rowgroup"><tr><td colspan="6" class="empty">מדדי הסיכון יופיעו כאן אחרי טעינת מחירי העבר.</td></tr></tbody>
           </table>
         </div>
       </details>
@@ -10378,8 +10386,8 @@ function renderRisk(m){
   // short list: one bar for the typical monthly move and one number for the deepest drop; the full table sits below, closed
   $('riskList').innerHTML=`<div class="rkh"><span>נייר</span><span>תנודתיות חודשית</span><span>ירידה מהשיא</span></div>`+S2.map(x=>`<div class="rkr"><div class="who"><div class="l1"><span class="sym">${esc(labF(x.p.sym))}</span> <span class="nm">${esc(labSub(x.p))}</span></div><div class="nm"><span class="n">${pct(x.p.w)}</span> מהתיק${byIx(x.p)}${x.full?'':' · נתונים חלקיים'}</div></div><div class="vb"><b class="n">${pct(x.vol,0)}</b><div class="mtb"><i style="width:${(x.vol/mv*100).toFixed(1)}%"></i></div></div><div class="dd n">${spct(-x.dd,0)}</div></div>`).join('')
     +none.map(p=>`<div class="rkr" data-rknone="1"><div class="who"><div class="l1"><span class="sym">${esc(labF(p.sym))}</span> <span class="nm">${esc(labSub(p))}</span></div><div class="nm"><span class="n">${pct(p.w)}</span> מהתיק · אין מספיק מחירי עבר אמינים</div></div><div class="vb">אין נתון</div><div class="dd">—</div></div>`).join('');
-  $('riskRows').innerHTML=S2.map(x=>`<tr><td><span class="sym">${esc(lab(x.p.sym))}</span><div class="nm">${esc(x.p.name)}${LISTED[x.p.sym]?' · נסחרת מ-'+LISTED[x.p.sym]:''}${x.full?'':' · נתונים חלקיים'}</div></td><td class="num"><span class="n">${pct(x.p.w)}</span></td><td class="num"><span class="n ${x.chg>=0?'up':'down'}">${spct(x.chg)}</span></td><td class="num"><span class="n">${pct(x.vol)}</span></td><td class="num"><span class="n down">−${pct(x.dd)}</span></td><td class="num"><span class="n ${x.off>0.5?'down':''}">${x.off>0.5?'−'+pct(x.off):'בשיא'}</span></td></tr>`).join('')
-    +none.map(p=>`<tr><td><span class="sym">${esc(lab(p.sym))}</span><div class="nm">${esc(p.name)}</div></td><td class="num"><span class="n">${pct(p.w)}</span></td><td class="num" colspan="4">אין נתון</td></tr>`).join('');
+  $('riskRows').innerHTML=S2.map(x=>`<tr role="row"><td role="rowheader"><span class="sym">${esc(lab(x.p.sym))}</span><div class="nm">${esc(x.p.name)}${LISTED[x.p.sym]?' · נסחרת מ-'+LISTED[x.p.sym]:''}${x.full?'':' · נתונים חלקיים'}</div></td><td class="num" role="cell" data-l="משקל"><span class="n">${pct(x.p.w)}</span></td><td class="num" role="cell" data-l="שינוי מאז תחילת הנתונים"><span class="n ${x.chg>=0?'up':'down'}">${spct(x.chg)}</span></td><td class="num" role="cell" data-l="תנודתיות חודשית"><span class="n">${pct(x.vol)}</span></td><td class="num" role="cell" data-l="ירידה מקסימלית מהשיא"><span class="n down">−${pct(x.dd)}</span></td><td class="num" role="cell" data-l="מרחק מהשיא היום"><span class="n ${x.off>0.5?'down':''}">${x.off>0.5?'−'+pct(x.off):'בשיא'}</span></td></tr>`).join('')
+    +none.map(p=>`<tr role="row"><td role="rowheader"><span class="sym">${esc(lab(p.sym))}</span><div class="nm">${esc(p.name)}</div></td><td class="num" role="cell" data-l="משקל"><span class="n">${pct(p.w)}</span></td><td class="num" role="cell" colspan="4">אין נתון</td></tr>`).join('');
   $('riskNote').textContent='תנודתיות חודשית היא הגודל הטיפוסי של השינוי במחיר מחודש לחודש. ירידה מהשיא נמדדת מהמחיר הגבוה ביותר בתקופה.';
 }
 let CM=null, LT=null;
@@ -24508,6 +24516,7 @@ const GO=[
   {id:'imap',l:'מפת ההשפעה: מה בחדשות נוגע לתיק שלי',k:'מפה השפעה קשרים שרשרת גרף',fn:()=>imOpenFrom('pf:')},
   {id:'nwset',l:'הגדרות: חדשות והתראות',k:'הגדרות חדשות התראות שעות שקטות חופשה רגישות מעקב נושאים',tab:'settings',el:'hNwSet'},
   {id:'risk',l:'בקרה: הכללים מול התיק',k:'בקרה סיכון התראות כללים',tab:'risk',el:'hCtl'},
+  {id:'rk',l:'מדדי סיכון: אילו ניירות מטלטלים את התיק',k:'תנודתיות ירידה מהשיא מדדים סיכון',tab:'risk',el:'hRk'},
   {id:'exp',l:'חשיפה: ענף, מטבע ובורסה',k:'חשיפה ענף מטבע בורסה דולר סקטור חפיפה בין קרנות',tab:'risk',el:'hExp'},
   {id:'conc',l:'מדדי ריכוז: הנייר הגדול, 3 ו-5 הגדולים',k:'ריכוז ריכוזיות הנייר הגדול שלושת חמשת הגדולים',tab:'risk',el:'hConc'},
   {id:'stress',l:'מבחן לחץ: מה אם המחירים יורדים',k:'לחץ ירידה תרחיש',tab:'forecast',el:'hStress'},
@@ -24584,6 +24593,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-31.35',at:'2026-12-31',k:'fix',t:'מדדי סיכון בפלאפון: כל המספרים בלי להזיז הצידה',d:'במסך "פיזור וסיכון", לשונית "מדדי סיכון", הטבלה "כל המדדים בטבלה אחת" נחתכה בפלאפון. עכשיו כל נייר מופיע עם המספרים שלו מתחתיו, כל מספר עם השם שלו, עד "מרחק מהשיא היום". במחשב הטבלה נשארה כמו שהייתה.',go:'rk'},
   {v:'2026-12-31.34',at:'2026-12-31',k:'change',t:'"מד לחץ" עבר לדף "תוכן שמתלבטים לגביו"',d:'המד ירד מ"מדדי סיכון" שבמסך "פיזור וסיכון", ומופיע עכשיו בדף "תוכן שמתלבטים לגביו" שבתפריט. הוא עצמו לא השתנה, ועדיין מוצג לבעל האתר בלבד. גם ההתראה על עלייה במד פותחת את הדף החדש.',go:'maybe'},
   {v:'2026-12-31.33',at:'2026-12-31',k:'change',t:'חשיפה כוללת וגורמי סיכון ליד ענף, מטבע ובורסה',d:'במסך "פיזור וסיכון", "חשיפה כוללת" ו"גורמי סיכון משותפים" מופיעים עכשיו באותה רשימה, מיד אחרי ענף, מטבע ובורסה, עם אותה כותרת.',go:'exp'},
   {v:'2026-12-31.32',at:'2026-12-31',k:'change',t:'חשיפה: ענף, מטבע ובורסה, עם אייקונים',d:'במסך "פיזור וסיכון" נשארו שלוש חלוקות: ענף, מטבע ובורסה. "הקבוצות שלי" ו"סוג" ירדו. ליד כל שורה יש אייקון: $ ו-₪ למטבעות, ציור לכל ענף ודגל לכל בורסה.',go:'exp'},
