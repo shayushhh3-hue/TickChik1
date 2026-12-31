@@ -3428,6 +3428,9 @@ html[data-theme="dark"] .pl-nw.up{color:#7DD3FC}
    11.11 (the owner): adding by hand is inside the holdings ("הוספה ידנית" opens it there, data-add)
    31.12 (the owner): no tabs: the holdings only; the upload is a view reached from "הוספה" and the menu, with a way back */
 section[data-mvv="hold"] [data-mvp]:not([data-mvp="hold"]):not([data-mvp="type"]),section[data-mvv="hold"]:not([data-add="1"]) [data-mvp="type"],section[data-mvv="up"] [data-mvp]:not([data-mvp="up"]),section[data-mvv="type"] [data-mvp]:not([data-mvp="type"]){display:none!important}
+/* 31.12 (the owner: "להוריד את כל 7 האחזקות שם כי זה כפילות בדף הבית. תשאיר שם רק את מפת החום"): the holdings are the heat
+   map alone; the value's card, the table and the cash open with #pfEdB (data-ed, see pfEdSync). The offer after a first save stays */
+html body [data-pane="mine"] section[data-mvv="hold"]:not([data-ed]) :is([data-mvp="hold"]:not(#heatSec,#pfEdB,.firstx),#pfUndoRow){display:none!important}
 /* 29.11 the add page ("חיפוש או בחירת נייר"): a view of its own: only its head, its step and nothing of the holdings */
 html body [data-pane="mine"] section:not([data-mvv="add"]) [data-mvp="add"]{display:none!important}
 html body [data-pane="mine"] section[data-mvv="add"] [data-mvp]:not([data-mvp="add"]):not([data-mvp="type"]),html body [data-pane="mine"] section[data-mvv="add"]>.row,html body [data-pane="mine"]:has(>section[data-mvv="add"])>.row,html body [data-pane="mine"] section[data-mvv="add"]>#pfWho,html body [data-pane="mine"] section[data-mvv="add"]>#mvMsg,html body [data-pane="mine"] section[data-mvv="add"]>.acts{display:none!important}
@@ -7420,7 +7423,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
   </div>
 
   <div class="pane" data-pane="mine" hidden>
-    <section aria-labelledby="hMine" data-mvv="hold">
+    <section aria-labelledby="hMine" data-mvv="hold" data-ed="1">
       <div class="row tc-band"><svg class="band-art" viewBox="0 0 360 100" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false"><path d="M138 22h8M142 18v8" stroke="var(--mint)" stroke-width="2.5" stroke-linecap="round"/><circle cx="170" cy="14" r="2" fill="var(--v2)"/><path d="M38 63v-6a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v6" fill="none" stroke="var(--c4)" stroke-width="4"/><rect x="20" y="61" width="60" height="35" rx="7" fill="var(--v1)"/><rect x="20" y="74" width="60" height="4" fill="var(--c4)"/><rect x="45" y="70" width="10" height="11" rx="2.5" fill="var(--warn-c)"/><rect x="92" y="90" width="16" height="6" rx="3" fill="var(--warn-c)" stroke="var(--surface)" stroke-width="1.2"/><rect x="92" y="84" width="16" height="6" rx="3" fill="var(--warn-c)" stroke="var(--surface)" stroke-width="1.2"/><rect x="112" y="90" width="16" height="6" rx="3" fill="var(--warn-c)" stroke="var(--surface)" stroke-width="1.2"/><rect x="112" y="84" width="16" height="6" rx="3" fill="var(--warn-c)" stroke="var(--surface)" stroke-width="1.2"/><rect x="112" y="78" width="16" height="6" rx="3" fill="var(--warn-c)" stroke="var(--surface)" stroke-width="1.2"/><rect x="132" y="90" width="16" height="6" rx="3" fill="var(--warn-c)" stroke="var(--surface)" stroke-width="1.2"/><rect x="132" y="84" width="16" height="6" rx="3" fill="var(--warn-c)" stroke="var(--surface)" stroke-width="1.2"/><rect x="132" y="78" width="16" height="6" rx="3" fill="var(--warn-c)" stroke="var(--surface)" stroke-width="1.2"/><rect x="132" y="72" width="16" height="6" rx="3" fill="var(--warn-c)" stroke="var(--surface)" stroke-width="1.2"/><rect x="152" y="90" width="16" height="6" rx="3" fill="var(--warn-c)" stroke="var(--surface)" stroke-width="1.2"/><rect x="152" y="84" width="16" height="6" rx="3" fill="var(--warn-c)" stroke="var(--surface)" stroke-width="1.2"/><rect x="152" y="78" width="16" height="6" rx="3" fill="var(--warn-c)" stroke="var(--surface)" stroke-width="1.2"/><rect x="152" y="72" width="16" height="6" rx="3" fill="var(--warn-c)" stroke="var(--surface)" stroke-width="1.2"/><rect x="152" y="66" width="16" height="6" rx="3" fill="var(--warn-c)" stroke="var(--surface)" stroke-width="1.2"/></svg><h1 id="hMine">התיק שלי</h1><span class="saved" id="pfSaved" role="status"></span><button type="button" class="btn sm pri mine-add" id="mineAdd" aria-expanded="false" aria-controls="mineAddM" aria-haspopup="menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>הוספה</button><div class="mine-addm" id="mineAddM" role="menu" aria-label="הוספה לתיק" hidden><button type="button" role="menuitem" data-mineadd="pick">חיפוש או בחירת נייר</button><button type="button" role="menuitem" data-mineadd="up">העלאת דוח או צילום מסך</button></div></div>
       <p class="note" id="pfWho"></p>
       <p class="mvmsg" id="mvMsg" role="status" hidden></p>
@@ -7435,6 +7438,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
         <div class="heat-m" id="heatMap" role="group" aria-label="האחזקות לפי גודל ושינוי"></div>
         <div class="heat-l" aria-hidden="true"><span class="n">−25%</span><i class="heat-g"></i><span class="n">+25%</span><span id="heatNote">ממחיר העלות</span></div>
       </section>
+      <button type="button" class="lnk pf-all-b" id="pfEdB" data-mvp="hold" aria-expanded="false" aria-controls="pfRows cashP" hidden>עריכת האחזקות והמזומן</button>
       <!-- 11.11 (the owner): adding by hand is part of the holdings, no longer a tab of its own: one bar that opens the
            three ways (a pick from a list, quick typing, a search of the world's exchanges) right above the table -->
       <button type="button" class="addman-t" id="addManT" data-mvp="hold" aria-expanded="false" aria-controls="pickBox typeBox"><span class="am-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="am-x"><b>הוספה ידנית</b><span>בחירה מרשימה, הקלדה מהירה או חיפוש נייר בכל העולם</span></span><span class="am-c" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
@@ -12626,7 +12630,7 @@ function anaFactsAI(F,issues,checks){
     news:nxFacts(m),
     news_load:(()=>{try{const NL=newsLoad(); return {level:NL.he,events_today:NL.n,important_today:NL.imp,daily_average_week_before:NL.avg}}catch(e){return null}})(),
     // what each screen of the page is for, so questions about the system itself get an answer
-    app_guide:{screens:{overview:'סקירה: שווי התיק, השינוי היומי, סימן "המחירים עדכניים" (או מה לא התעדכן), רשימת "מה לעשות" (חריגות, הפקדה, דוח חדש של חברה, הצעות), מדד בריאות התיק, פיזור לפי הקבוצות שהמשתמש קבע',mine:'התיק שלי: האחזקות, כמות, מחיר, עלות ורווח, לפי חשבון',maybe:'תוכן שמתלבטים לגביו (שורה בתפריט): ההתאמה מול בית ההשקעות, הדוח או הצילום האחרון מול התיק עכשיו',search:'חיפוש: ניירות בארה״ב ובתל אביב, גרף ונתונים',plan:'תוכנית: ההפקדה החודשית ותור הקניות',forecast:'מחשבונים: לאן התיק מגיע, שלושה תרחישים, מה אם, מבחן לחץ, סימולטור, מכונת זמן, מחשבון דיבידנדים ומחשבון מט״ח; שורה משלהם בתפריט',goal:'יעד ודיבידנדים (בתוכנית ויעד): היעד שלי, משיכות והפקדות מתוכננות, הדיבידנדים שהתקבלו והצפויים',history:'מבט לאחור: פעולות, הפקדות ודיבידנדים, שווי מול הפקדות, "האם אני עושה טוב?" (התיק מול S&P 500 ות״א 125), עמלות, ומס אם מוכרים היום',reports:'דוחות: שבועי, חודשי, רבעוני, PDF ואקסל',ratings:'דירוג החברות וציון פיננסי',watch:'מניות במעקב',risk:'בקרה: ריכוז, חשיפות (ענף, מטבע, בורסה, סוג, הקבוצות שלי) ותרחישי ירידה',settings:'כללים ויעדים: הספים שמהם נבנים ההתראות ומדד הבריאות',pots:'חסכונות לפי מטרה (בתוכנית ויעד): חיסכון לילד, משכנתא וכו\', לא נספר פעמיים בשווי',calendar:'לוח מסחר: מתי תל אביב וניו יורק פתוחות, בשעון ישראל, וימי הדוחות והדיבידנדים של המניות בתיק; בתפריט "עוד"'},
+    app_guide:{screens:{overview:'סקירה: שווי התיק, השינוי היומי, סימן "המחירים עדכניים" (או מה לא התעדכן), רשימת "מה לעשות" (חריגות, הפקדה, דוח חדש של חברה, הצעות), מדד בריאות התיק, פיזור לפי הקבוצות שהמשתמש קבע',mine:'התיק שלי: מפת החום של האחזקות; הכמויות, העלויות, המזומן והייצוא לאקסל נפתחים בכפתור "עריכת האחזקות והמזומן" שמתחתיה',maybe:'תוכן שמתלבטים לגביו (שורה בתפריט): ההתאמה מול בית ההשקעות, הדוח או הצילום האחרון מול התיק עכשיו',search:'חיפוש: ניירות בארה״ב ובתל אביב, גרף ונתונים',plan:'תוכנית: ההפקדה החודשית ותור הקניות',forecast:'מחשבונים: לאן התיק מגיע, שלושה תרחישים, מה אם, מבחן לחץ, סימולטור, מכונת זמן, מחשבון דיבידנדים ומחשבון מט״ח; שורה משלהם בתפריט',goal:'יעד ודיבידנדים (בתוכנית ויעד): היעד שלי, משיכות והפקדות מתוכננות, הדיבידנדים שהתקבלו והצפויים',history:'מבט לאחור: פעולות, הפקדות ודיבידנדים, שווי מול הפקדות, "האם אני עושה טוב?" (התיק מול S&P 500 ות״א 125), עמלות, ומס אם מוכרים היום',reports:'דוחות: שבועי, חודשי, רבעוני, PDF ואקסל',ratings:'דירוג החברות וציון פיננסי',watch:'מניות במעקב',risk:'בקרה: ריכוז, חשיפות (ענף, מטבע, בורסה, סוג, הקבוצות שלי) ותרחישי ירידה',settings:'כללים ויעדים: הספים שמהם נבנים ההתראות ומדד הבריאות',pots:'חסכונות לפי מטרה (בתוכנית ויעד): חיסכון לילד, משכנתא וכו\', לא נספר פעמיים בשווי',calendar:'לוח מסחר: מתי תל אביב וניו יורק פתוחות, בשעון ישראל, וימי הדוחות והדיבידנדים של המניות בתיק; בתפריט "עוד"'},
       find_a_screen:'בתפריט ("עוד" בטלפון) יש חיפוש "לאן להגיע?": כותבים מילה כמו "עמלות" ומגיעים למקום. שם גם "מה חדש באתר" ו"סיור באתר"',
       prices:'מניות: מחיר חי בשעות המסחר, כל 5 דקות; קרנות נאמנות: המחיר הרשמי ממאיה (מתפרסם בערב), ובקרן שעוקבת אחרי מדד אמריקאי הערכה לפי המדד והדולר עד המחיר הרשמי הבא',
       groups_vs_sectors:'"פיזור לפי הקבוצות שלך" (בסקירה) סופר לפי הקבוצה שהמשתמש נתן לכל נייר; "ענף" בבקרה סופר קרן כקרן (ההרכב שלה לא ידוע), וקרן שהמשתמש שם בקבוצה אחרת מופיעה שם בשורה משלה'},
@@ -15002,7 +15006,7 @@ document.addEventListener('click',ev=>{
   const i18b=ev.target.closest('[data-i18n]'); if(i18b){if(i18b.dataset.i18n==='go'){I18N.stop='';i18nPump();i18nPill()} else {if(S.profile&&S.profile.lang&&S.profile.lang!=='he'&&canWrite){S.profile={...S.profile,lang:'he'};changed()} i18nSet('he')} return}
   const vw=ev.target.closest('[data-view]'); if(vw){try{useAdd('view:'+vw.dataset.view)}catch(e){} setView(vw.dataset.view);return}
   const tb=ev.target.closest('[data-tab]'); if(tb){if(tb.dataset.pot){POT=tb.dataset.pot; try{localStorage.setItem('tr_pot',POT)}catch(x){}} if(tb.dataset.goid&&tb.dataset.goid!=='fillWiz'&&$(tb.dataset.goid)){goPlace(tb.dataset.goid,tb.dataset.tab); return} showTab(tb.dataset.tab,true);setNav(false);
-    if(tb.dataset.goid)setTimeout(()=>{const el=document.getElementById(tb.dataset.goid); if(el&&!el.hidden){try{el.scrollIntoView({block:'start',behavior:'smooth'})}catch(e){} if(/INPUT|SELECT/.test(el.tagName))try{el.focus({preventScroll:true})}catch(e){}}},250); return}
+    if(tb.dataset.goid)setTimeout(()=>{const el=document.getElementById(tb.dataset.goid); if(el&&!el.hidden){try{revealUp(el)}catch(e){} try{el.scrollIntoView({block:'start',behavior:'smooth'})}catch(e){} if(/INPUT|SELECT/.test(el.tagName))try{el.focus({preventScroll:true})}catch(e){}}},250); return}
   if(ev.target.closest&&ev.target.closest('#kStatus')){showTab('overview');$('desk').scrollIntoView({behavior:'smooth',block:'center'});return}
   if(ev.target.id==='calmMore'){setMore(!MORE);return}
   const ak=ev.target.closest('[data-ack]'); if(ak){const sig=ak.dataset.ack; const box=ak.closest('#alRules,#alTodoL,#dkTodo'), bid=box&&box.id, vis=e=>!!e&&e.getClientRects().length>0, i=box?[...box.querySelectorAll('[data-ack]')].filter(vis).indexOf(ak):0;
@@ -15468,6 +15472,13 @@ function renderMine(force){
 // change as the home's card has them, and the value of each account), the filter by account (only with two or more),
 // the first eight holdings of the filter and "show all", and the cash in one line. A computer keeps the full table
 let MINE_AF='all', MINE_ALL=false;
+// 31.12 (the owner): the table and the cash wait behind one button under the heat map. They stand open by themselves while
+// something is not saved yet (a statement that was read, a row that was added) and when there is no map to show
+let PFED=false;
+function pfEdSync(){const sec=document.querySelector('[data-pane="mine"] section'), b=$('pfEdB'), h=$('heatSec'); if(!sec||!b||!h)return; const must=dDirty||h.hidden, on=must||PFED;
+  if(on)sec.dataset.ed='1'; else delete sec.dataset.ed; b.hidden=must; b.setAttribute('aria-expanded',String(on)); b.textContent=on?'סגירת העריכה':'עריכת האחזקות והמזומן'}
+function pfEdSet(on){PFED=on; pfEdSync()}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('#pfEdB'); if(!b)return; pfEdSet(!PFED); try{b.scrollIntoView({block:'center'})}catch(e){}});
 // 29.11 the heat map of the holdings: a squarified layout (each square as near to a square as the row allows), the largest
 // on the left and the smallest on the right (29.11, the owner: "מצד שמאל שיהיו המניות הגדולות ומצד ימין הקטנות"); the colour is the holding's profit or loss against its cost (see heatPl)
 let HEATK='all', HEATW=0;
@@ -15572,6 +15583,7 @@ var PFTOT=0;   // 22.12 (round 2, U-19, QA2-05): the whole portfolio, whichever 
 var PFALL=0;   // 1.12 (the owner: "כן, לתקן"): the whole portfolio's value, also while the home is filtered to stocks or funds
 function mineDeck(){
   try{heatRender()}catch(e){console.error(e)}
+  try{pfEdSync()}catch(e){console.error(e)}
   try{addPgFill()}catch(e){console.error(e)}
   const ans=$('mineAns'); if(!ans||!DRAFT)return; const P=(DRAFT.positions||[]).filter(p=>p.sym), n=P.length;
   // 24.11 (the owner: "שום מספר של החזקות לא מסונכרן עם השני"): a holding is a security in an account; the same security in two
@@ -19827,6 +19839,7 @@ function showTab(t,user){const y0=window.scrollY, from=document.body.dataset.pag
   if(t==='fit'){t='watch'; if(!FIT_HOLD)try{WV='all'; localStorage.setItem('tr_wv','all')}catch(e){}}   // 4.11: one screen for the watch list and the fit
   if(!TABS.includes(t))t='overview';
   try{if(document.body.dataset.page!==t){USE_SEEN.clear(); useAdd('tab:'+t); evNav(document.body.dataset.page,t)}}catch(e){}
+  if(document.body.dataset.page!==t)try{pfEdSet(false)}catch(e){}
   if(document.body.dataset.page!==t)navWant({tab:t},y0);   // 11.11: an entry in the browser's history (navFlush)
   document.body.dataset.page=t;   // not data-tab: a click anywhere would then count as a click on a tab button
   // aria-selected belongs to tabs only; the buttons in the text that lead to a tab are plain buttons
@@ -24493,6 +24506,7 @@ const GO=[
   {id:'health',l:'מדד בריאות התיק',k:'בריאות ציון מדד',tab:'overview',el:'healthHome'},
   {id:'chiko',l:'צ׳יקו: לשאול שאלה',k:'צ׳יקו ציקו עוזר שאלה צ\'אט שיחה',fn:()=>{const b=$('chatFab'); if(b)b.click()}},
   {id:'mine',l:'התיק שלי: העלאת דוחות',k:'העלאה העלאת דוחות דוח קובץ צילום מסך אקסל pdf עדכון תיק כמות',tab:'mine',el:'upPanel'},
+  {id:'heat',l:'התיק שלי: מפת החום',k:'מפת חום אחזקות ניירות רווח הפסד',tab:'mine',el:'heatSec'},
   {id:'pfedit',l:'התיק שלי: עריכת האחזקות',k:'אחזקות טבלה כמות עלות מזומן תיקון קנייה מכירה רישום',tab:'mine',el:'pfRows'},
   {id:'maybe',l:'תוכן שמתלבטים לגביו: התאמה מול בית ההשקעות',k:'התאמה פער הפרש ברוקר דוח השוואה מתלבטים',tab:'maybe'},
   {id:'pick',l:'להוסיף מניה ידנית',k:'הוספה ידנית לוגו בחירה מניה',tab:'mine',el:'pickBox'},
@@ -24567,7 +24581,7 @@ function goFind(q){const w=goNorm(q).split(' ').filter(Boolean); if(!w.length)re
 function revealUp(el){for(let p=el;p&&p!==document.body;p=p.parentElement){const c=p.classList; if(!c)continue;
   if(c.contains('fold1')&&!c.contains('open')){c.add('open'); const r=p.querySelector(':scope>.row'); if(r&&r.hasAttribute('aria-expanded'))r.setAttribute('aria-expanded','true'); const fb=r&&r.querySelector('.fold-b'); if(fb)fb.setAttribute('aria-expanded','true')}
   if(c.contains('panel')&&p.querySelector(':scope>#fwdAsm')){c.add('asm-open'); const b=p.querySelector('[data-fwdasm]'); if(b){b.setAttribute('aria-expanded','true'); b.textContent='סגירה'}}
-  if(p.id==='cashP')c.add('open'); if(p.id==='candPrefs')c.add('open')}}
+  if(p.dataset.mvp==='hold'&&p.id!=='heatSec')pfEdSet(true); if(p.id==='cashP')c.add('open'); if(p.id==='candPrefs')c.add('open')}}
 function goPlace(id,tab){const el=$(id), pn=el&&el.closest('[data-pane]'), t=pn?pn.dataset.pane:tab; if(t)showTab(t,true); try{setNav(false)}catch(e){}
   setTimeout(()=>{const e2=$(id); if(!e2||e2.hidden)return; for(let p=e2.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true; if(e2.tagName==='DETAILS')e2.open=true; try{revealUp(e2)}catch(x){}
     try{ptReveal(e2)}catch(x){} try{e2.scrollIntoView({block:'start'})}catch(x){} if(/INPUT|SELECT/.test(e2.tagName))try{e2.focus({preventScroll:true})}catch(x){}},90)}
@@ -24597,6 +24611,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-31.25',at:'2026-12-31',k:'change',t:'"התיק שלי": רק מפת החום',d:'רשימת האחזקות, השווי והמזומן ירדו מהמסך, כי הם כבר בדף הבית. לחיצה על ריבוע במפה פותחת את דף הנייר, ושם רושמים קנייה או מכירה. לתיקון כמות, עלות או מזומן ולייצוא לאקסל: "עריכת האחזקות והמזומן", מתחת למפה.',go:'heat'},
   {v:'2026-12-31.24',at:'2026-12-31',k:'change',t:'"התיק שלי" מציג רק את האחזקות',d:'הלשוניות שמעל האחזקות ירדו, וגם הטופס "ביצוע פעולות". קנייה ומכירה רושמים בשורה של הנייר או בדף שלו, ודוח מעלים מהכפתור "הוספה" או מהתפריט. "התאמה מול בית ההשקעות" עברה לדף חדש בתפריט: "תוכן שמתלבטים לגביו", ושם כתוב מאיפה היא הגיעה.',go:'maybe'},
   {v:'2026-12-31.23',at:'2026-12-31',k:'change',t:'ראשי המסכים רגועים יותר',d:'מתחת לכותרת אין יותר ציורים, והציורים שבצד נשארו. זה בחדשות, בהתראות, בתוכנית ויעד, בהגדרות, בתיק שלי, בפיזור וסיכון, במבט לאחור, במה קורה בתיק ובמחשבונים.',go:'news'},
   {v:'2026-12-31.20',at:'2026-12-31',k:'change',t:'ממה מורכב השווי: ריבועים במקום פס',d:'בדף הבית בפלאפון, המלבן "ממה מורכב השווי" מחולק לריבועים: מניות, קרנות ומזומן. בכל ריבוע הסכום והחלק שלו בתיק. הפס הצבעוני ירד.',go:'ov'},

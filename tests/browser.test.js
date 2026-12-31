@@ -151,6 +151,7 @@ async function open(W=390,{who='owner',route=null,prompts=false,keepUi=false,par
   return {ctx,pg};
 }
 const tab=(pg,t)=>pg.evaluate(id=>{(document.getElementById('tab_'+id)||document.querySelector('[data-tab="'+id+'"]')).click()},t);
+const pfEd=pg=>pg.evaluate(()=>{const b=document.getElementById('pfEdB'); if(b&&!b.hidden&&b.getAttribute('aria-expanded')==='false')b.click()});   // 31.12: the holdings' table and the cash open from the button under the heat map
 const T={timeout:120000};
 const navOpen=pg=>pg.evaluate(()=>document.getElementById('navtab').click());   // 2.12: the menu opens from the account button (no "עוד" in the bar)
 const skip=()=>!browser;
@@ -1640,7 +1641,7 @@ test('a click on text inside a tab does not move the page',T,async t=>{
 
 test('my portfolio: a holding is a card, on a phone and (29.11, the owner) on a wide screen too; privacy and deletion live in the settings',T,async t=>{
   if(skip())return t.skip('no browser');
-  for(const W of [390,1280]){const {ctx,pg}=await open(W); await tab(pg,'mine'); await pg.waitForTimeout(400);
+  for(const W of [390,1280]){const {ctx,pg}=await open(W); await tab(pg,'mine'); await pg.waitForTimeout(400); await pfEd(pg);
     // 13.11–17.11 (the owner): on a phone a holding is a card of one line; its actions are behind "⋯" and its fields behind "עוד"
     // 29.11 (the owner: the computer's "התיק שלי" in the phone's design): the same card on a wide screen
     await pg.click('#pfRows tr [data-pfdots]'); await pg.click('#pfRows tr [data-pfmore]'); await pg.waitForTimeout(150);
@@ -2167,7 +2168,7 @@ test('the holdings in shekels, in dollars, or both: the chips, the rows, the her
 
 test('the dollar cost of a holding: typed in "התיק שלי" on a phone, off for a shekel holding, saved, and the breakdown uses it',T,async t=>{
   if(skip())return t.skip('no browser');
-  const {ctx,pg}=await open(390); await tab(pg,'mine'); await pg.waitForTimeout(400);
+  const {ctx,pg}=await open(390); await tab(pg,'mine'); await pg.waitForTimeout(400); await pfEd(pg);
   // 9.11: on a phone the card is short; "עוד" opens the costs
   const shut=await pg.evaluate(()=>{const tr=[...document.querySelectorAll('#pfRows tr')].find(tr=>tr.querySelector('[data-pf="sym"]').value==='NVDA'); return !tr.querySelector('[data-pf="costUsd"]').offsetParent});
   assert.ok(shut,'the costs wait behind "עוד"'); await pg.evaluate(()=>{const tr=[...document.querySelectorAll('#pfRows tr')].find(tr=>tr.querySelector('[data-pf="sym"]').value==='NVDA'); tr.querySelector('[data-pfmore]').click()});
@@ -2566,7 +2567,7 @@ test('1.11 the data-completion panel: a hand-typed portfolio (no costs, no depos
     await tab(pg,'risk'); await pg.waitForTimeout(500); await pg.click('#riskNav [data-rg="now"]'); await pg.waitForTimeout(300);
     const todo=await pg.evaluate(async()=>{const d=document.getElementById('desk'), txt=()=>d.innerText.replace(/\s+/g,' '); for(let i=0;i<6&&!/אין מחיר קנייה/.test(txt());i++){const b=d.querySelector('[data-dkall]'); if(b)b.click(); await new Promise(r=>setTimeout(r,300))} return txt()});
     assert.match(todo,/ל-3 ניירות אין מחיר קנייה/,'the control\'s to-do list says it: '+todo.slice(0,300));
-    await tab(pg,'mine'); await pg.waitForTimeout(600);
+    await tab(pg,'mine'); await pg.waitForTimeout(600); await pfEd(pg);
     // 10.11: one line until opened, saying what is missing
     const sum=await pg.evaluate(()=>{const d=document.getElementById('wizD'), s=d.querySelector('summary').textContent.replace(/\s+/g,' '), was=d.open; d.open=true; return s+(was?' (open)':'')}); assert.match(sum,/חסרים מחירי קנייה ל-3 ניירות וההפקדות/); assert.doesNotMatch(sum,/\(open\)/,'closed at first');
     const w=await pg.evaluate(()=>({hidden:document.getElementById('fillWiz').hidden,txt:document.getElementById('fillWiz').innerText.replace(/\s+/g,' '),rows:[...document.querySelectorAll('#fillWiz .wz-r')].map(r=>r.dataset.sym),ox:document.documentElement.scrollWidth>innerWidth+1}));
@@ -3503,12 +3504,15 @@ test('17.11 the portfolio\'s value at the top only where it is the base of the s
   const {ctx,pg}=await open(390);
   const at=()=>pg.evaluate(()=>{const b=document.getElementById('kLine'), m=document.querySelector('.hero .main'), a=document.getElementById('mineAns'); return {line:!!(b&&b.offsetParent),main:!!(m&&m.offsetParent),ans:!!(a&&a.offsetParent),v:a&&a.querySelector('.ma-v')?a.querySelector('.ma-v').textContent:'',l:a?a.textContent:''}});
   let r=await at(); assert.equal(r.main,true,'the home: the full card'); assert.equal(r.line,false,'and no line');
-  await tab(pg,'mine'); await pg.waitForTimeout(250); r=await at();
-  assert.deepEqual([r.main,r.line,r.ans],[false,false,true],'the portfolio: its own card'); assert.match(r.v,/^₪[\d,]+$/); assert.match(r.l,/היום/);
+  // 31.12 (the owner: "תשאיר שם רק את מפת החום"): the map alone; the card, the table and the cash behind the button
+  await tab(pg,'mine'); await pg.waitForSelector('#heatSec:not([hidden]) .ht'); r=await at();
+  assert.deepEqual([r.main,r.line,r.ans],[false,false,false],'the portfolio: the heat map alone');
+  assert.deepEqual(await pg.evaluate(()=>['pfRows','cashP','pfEdB'].map(i=>!!document.getElementById(i).offsetParent)),[false,false,true],'no list and no cash until asked for');
+  await pfEd(pg); r=await at(); assert.equal(r.ans,true,'its own card, once opened'); assert.match(r.v,/^₪[\d,]+$/); assert.match(r.l,/היום/);
   for(const p of ['risk','state','plan','forecast','pots','search','news','reports','goal','ratings','watch','compare','calendar','settings','history']){await tab(pg,p); await pg.waitForTimeout(200); r=await at();
     assert.deepEqual([r.main,r.line],[false,false],p+': nothing at the top')}
   // the amounts hidden: the card's too
-  await tab(pg,'mine'); await pg.waitForTimeout(200); await pg.evaluate(()=>document.body.classList.add('hidenum'));
+  await tab(pg,'mine'); await pg.waitForTimeout(200); assert.equal(await pg.evaluate(()=>!!document.getElementById('pfRows').offsetParent),false,'folded again after another screen'); await pfEd(pg); await pg.evaluate(()=>document.body.classList.add('hidenum'));
   assert.match(await pg.evaluate(()=>getComputedStyle(document.querySelector('#mineAns .ma-v')).filter),/blur/); await pg.evaluate(()=>document.body.classList.remove('hidenum'));
   // the deck: the filter by account, "show all", the export behind ⋯, the cash behind "עריכה"
   const deck=()=>pg.evaluate(()=>({f:[...document.querySelectorAll('#mineAcctF [data-mineaf]')].map(b=>b.textContent),shown:[...document.querySelectorAll('#pfRows>tr[data-acct]')].filter(r=>r.offsetParent).length,all:document.querySelectorAll('#pfRows>tr[data-acct]').length,b:document.getElementById('pfAllB').hidden?'':document.getElementById('pfAllB').textContent,xs:!!document.getElementById('pfXs').offsetParent,cash:!!document.getElementById('cashForm').offsetParent}));
@@ -3917,7 +3921,7 @@ test('9.11 the home\'s header on a phone: the four buttons at the top-left on th
 test('9.11 a holding\'s row in התיק שלי (13.11: a coloured card, "מכירה" and "קנייה" apart): the button opens the small box right under the row (a sale of a held one, a switch to buying), and saves',T,async t=>{
   if(skip())return t.skip('no browser');
   const P0=store.getDoc('portfolio/main').data, H0=store.getDoc('history/main');
-  try{const {ctx,pg}=await open(390); await tab(pg,'mine'); await pg.waitForTimeout(800);
+  try{const {ctx,pg}=await open(390); await tab(pg,'mine'); await pg.waitForTimeout(800); await pfEd(pg);
     const i=await pg.evaluate(()=>{const b=[...document.querySelectorAll('#pfRows [data-rowtrade][data-rside="sell"]')].find(b=>/MSFT/.test(b.getAttribute('aria-label'))); return b?b.dataset.rowtrade:null}); assert.ok(i!=null,'a button in the row');
     // 13.11: closed, the row is a coloured card ("MSFT · qty · account", its name). 17.11 (the owner): its actions
     // (קנייה | מכירה | עוד | הסר) are behind the card's "⋯" (the card itself opens the security's page); the fields under "עוד"
@@ -5679,7 +5683,7 @@ test('29.11 the heat map in "התיק שלי": a square for every security held,
   if(skip())return t.skip('no browser');
   for(const W of [1280,390]){const {ctx,pg}=await open(W);
     try{await tab(pg,'mine'); await pg.waitForSelector('#heatSec:not([hidden]) .ht',{timeout:12000});
-      assert.ok(await pg.evaluate(()=>document.getElementById('heatSec').getBoundingClientRect().top<document.getElementById('pfRows').getBoundingClientRect().top&&/[+−]?\d+\.\d% מהקנייה/.test(document.querySelector('#pfRows .ps-v').textContent)),'22.12: the map above the list again (the owner); a row says the gain against the purchase');
+      await pfEd(pg); assert.ok(await pg.evaluate(()=>document.getElementById('heatSec').getBoundingClientRect().top<document.getElementById('pfRows').getBoundingClientRect().top&&/[+−]?\d+\.\d% מהקנייה/.test(document.querySelector('#pfRows .ps-v').textContent)),'22.12: the map above the list again (the owner); a row says the gain against the purchase');
       const r=await pg.evaluate(()=>{const T=[...document.querySelectorAll('#heatMap .ht')].map(t=>{const b=t.getBoundingClientRect(); return {sym:t.dataset.sec||'',a:b.width*b.height,txt:t.innerText,bg:getComputedStyle(t).backgroundColor}}), box=document.getElementById('heatMap').getBoundingClientRect();
         return {T,area:box.width*box.height,ox:document.documentElement.scrollWidth>innerWidth+1}});
       const held=await pg.evaluate(()=>new Set(mAllNow().pos.filter(p=>p.val>0.5).map(p=>p.sym)).size).catch(()=>null);
@@ -6063,7 +6067,7 @@ test('18.12 (the court, T-25): the small controls are touched over 44px; "⋯" c
   if(skip())return t.skip('no browser');
   const {ctx,pg}=await open(390);
   try{
-    await tab(pg,'mine'); await pg.waitForTimeout(600);
+    await tab(pg,'mine'); await pg.waitForTimeout(600); await pfEd(pg);
     const hit=await pg.evaluate(()=>[...document.querySelectorAll('.pf-dots,.chip,.btn.sm')].filter(x=>x.getClientRects().length).slice(0,30).map(x=>{const a=getComputedStyle(x,'::after'); return [x.className,Math.min(parseFloat(a.width),parseFloat(a.height))]}).filter(([,w])=>!(w>=44)));
     assert.deepEqual(hit,[],'every small control has a touch area of 44px');
     const dk=await pg.locator('.pf-dots:visible').first().getAttribute('data-pfdots'), d=pg.locator('.pf-dots[data-pfdots="'+dk+'"]:visible'); await d.focus(); await pg.keyboard.press('Enter'); await pg.waitForTimeout(200);
