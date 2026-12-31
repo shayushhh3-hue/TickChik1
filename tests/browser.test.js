@@ -6128,6 +6128,27 @@ test('30.12 (task 9): on "מבט לאחור" the same profit is said once: the t
   assert.deepEqual(pg.errs,[]); await ctx.close();
 });
 
+test('31.12 (task 9, decisions 5-7): a missing cost is said once on "מבט לאחור"; in התראות the findings and their count are one card and the two weeks are one row to the calendar',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const P0=store.getDoc('portfolio/main').data;
+  for(const [W,scheme] of [[390,'light'],[1280,'dark']]){
+    store.setDoc('portfolio/main',{...P0,positions:P0.positions.map((p,i)=>{if(i>1)return p; const q={...p}; delete q.costIls; delete q.costUsd; return q})},{silent:true});
+    const {ctx,pg}=await open(W); await pg.evaluate(s=>{document.documentElement.dataset.theme=s},scheme);
+    try{
+      const shot=async(n,sel)=>{if(process.env.SHOT){await pg.evaluate(s=>document.querySelector(s).scrollIntoView({block:'start'}),sel); await pg.evaluate(()=>scrollBy(0,-90)); await pg.waitForTimeout(400); await pg.screenshot({path:process.env.SHOT+n+'-'+W+'.png'})}};
+      await tab(pg,'history'); await pg.waitForTimeout(500);
+      const h=await pg.evaluate(()=>{const p=document.querySelector('[data-pane="history"]'); return {ans:document.getElementById('histAns').innerText,n:['histAns','trendNote','quickSec','benchBox'].map(i=>document.getElementById(i).innerText).join(' ').match(/מחיר קנייה ל|אין להם מחיר קנייה/g).length,note:document.getElementById('trendNote').innerText,btn:!!document.querySelector('#histAns [data-goid="fillWiz"]'),ox:document.documentElement.scrollWidth>innerWidth+1}});
+      assert.match(h.ans,/בלי 2 ניירות שאין להם מחיר קנייה, ולכן אין כאן השוואה להפקדות/); assert.equal(h.n,1,JSON.stringify(h)); assert.match(h.note,/התיק שווה היום/); assert.ok(h.btn); assert.equal(h.ox,false); await shot('hist','#histAns');
+      await pg.click('#histAns [data-goid="fillWiz"]'); await pg.waitForTimeout(600); assert.equal(await pg.evaluate(()=>document.body.dataset.page+document.getElementById('wizD').open),'minetrue','the button opens what completes it');
+      await tab(pg,'alerts'); await pg.waitForTimeout(600);
+      const a=await pg.evaluate(()=>{const v=e=>!!e&&e.getClientRects().length>0, q=s=>document.querySelector(s), b=q('.al-soon').getBoundingClientRect(); return {ans:v(q('#alAns')),n:(q('[data-pane="alerts"]').innerText.match(/לבדיקה/g)||[]).length,title:q('#alRules .dk-top>b').innerText,vis:v(q('#alRules .dk-top>b')),li:[...document.querySelectorAll('#alRules li')].filter(v).length,soon:q('.al-soon').innerText.replace(/\s+/g,' '),h:b.height,ox:document.documentElement.scrollWidth>innerWidth+1}});
+      assert.equal(a.ans,false,'no second card with the count'); assert.ok(a.vis&&/לבדיקה|חריג/.test(a.title)); assert.ok(a.li>0); assert.match(a.soon,/בשבועיים הקרובים .+/); assert.ok(a.h>=44); assert.equal(a.ox,false); t.diagnostic(JSON.stringify(a)); await shot('al','.al-pills'); await shot('soon','#alSoonSec');
+      await pg.click('.al-soon'); await pg.waitForTimeout(400); assert.equal(await pg.evaluate(()=>document.body.dataset.page),'calendar');
+      assert.deepEqual(pg.errs,[]);
+    }finally{await ctx.close(); store.setDoc('portfolio/main',P0,{silent:true})}
+  }
+});
+
 test('18.12 (the court, T-21): a short range keeps the deposits line, fills nothing down to a cut scale, and says its real start',T,async t=>{
   if(skip())return t.skip('no browser');
   const {ctx,pg}=await open(390);
