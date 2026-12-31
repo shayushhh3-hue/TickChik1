@@ -577,7 +577,7 @@ test('Claude: no forecast said as known, no promise, no alarm, no "the rise prov
 });
 
 // stress scenarios: arithmetic on today's values, checked by hand (made-up portfolios)
-const FUNDS={}, SR=load(['GROUPS','SEC_HE','isF','CCYHE','US_IDX','EUR_IDX','USD_IDX','expCcy','US_TRACK','exposures','stressRun'],{FUNDOF:FUNDS});
+const FUNDS={}, SR=load(['GROUPS','SEC_HE','EXPI','isF','CCYHE','US_IDX','EUR_IDX','USD_IDX','expCcy','US_TRACK','exposures','stressRun'],{FUNDOF:FUNDS});
 const pos=(sym,val,o={})=>({sym,name:sym,group:'tech',ccy:'ILS',qty:1,px:val,val,w:0,dayPct:null,dayIls:0,...o});
 const mOf=(ps,cash=0,acct='all')=>{const total=ps.reduce((t,p)=>t+p.val,0)+cash; for(const p of ps)p.w=p.val/total*100; return {acct,pos:ps,cash,total,groups:{}}};
 test('stress: the plan\'s case — 100,000 ₪, a uniform 25% drop: 75,000, −25,000, −25%', ()=>{
@@ -609,6 +609,7 @@ test('exposures: shares add up to the whole, nothing counted twice, unknowns say
   const E=SR.exposures(m,{cash:[{ccy:'ILS',amount:500}]},{usdIls:3.7},k=>({MSFT:'Technology',KO:'Consumer Staples'}[k]||''));
   for(const k of ['group','sector','ccy','market','kind']){const t=E[k].reduce((s,r)=>s+r.val,0); near(t,11500,1e-6,k+' adds up to the whole'); near(E[k].reduce((s,r)=>s+r.w,0),100,1e-9,k)}
   assert.equal(E.sector.find(r=>r.k==='fund').val,2000,'a fund is a fund, its sectors are not known');
+  for(const s of Object.values(SR.SEC_HE))assert.ok(SR.EXPI[s],'31.12: a drawing for the sector '+s);
   // a fund outside the Israel group: its own row naming the group, and the Israel row equals the Israel group to the shekel
   {FUNDS.QQQ=true; const m2=mOf([pos('MSFT',5000,{ccy:'USD'}),pos('QQQ',1856,{ccy:'USD',group:'tech'}),pos('TA125',2000,{group:'il'}),pos('5129283',3000,{group:'il'})],0);
     const E2=SR.exposures(m2,{cash:[]},{usdIls:3.7},k=>({MSFT:'Technology'}[k]||''));
