@@ -5326,6 +5326,7 @@ details.wi-fold>:not(summary){margin-top:10px}
 @media (max-width:759px){
   html body .wi-stage.net,html body .wi-stage.hist{height:auto;min-height:240px}
   html body .wi-zoom button{width:44px;height:44px;font-size:20px;padding:0} html body .wi-zoom button span{display:none}
+  html body .wi-msg{padding-inline:64px}   /* 31.12: the zoom buttons take the first 55px, the message ran under them */
   html body .wi-regs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none} html body .wi-regs .wi-k{flex:none} html body .wi-regs-h{display:none}
   html body .wi-lm{inset-block-start:auto;inset-block-end:46px;font-size:11.5px} html body .wi-lm button{min-height:34px;padding:0 9px}
   html body .wi-legend{inset-block-end:6px} html body .wi-legend span:nth-child(n+4){display:none}
@@ -24597,6 +24598,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-31.6',at:'2026-12-31',k:'fix',t:'מפת ההשפעה: ההודעה לא נכנסת מתחת לכפתורים',d:'בטלפון, כשאין אירוע להציג, המשפט שכתוב על המפה עומד עכשיו לצד כפתורי הקירוב וההרחקה וקוראים את כולו.',go:'news'},
   {v:'2026-12-31.5',at:'2026-12-31',k:'fix',t:'מחיקת הנתונים מוחקת גם את העותקים',d:'הכפתור "מחק את כל הנתונים שלי" השאיר עותקים קודמים של התיק, התראות אישיות, סימוני חדשות ורשימת ניירות. עכשיו גם הם נמחקים, ולפני המחיקה כתוב בדיוק מה נמחק ומה נשאר.',go:'data'},
   {v:'2026-12-31.4',at:'2026-12-31',k:'fix',t:'שווי התיק ממתין לכל המחירים',d:'אחרי שמוסיפים נייר, הבית הציג לזמן מה סכום בלי הנייר החדש, כאילו זה כל התיק. עכשיו כתוב שם שהמחירים בדרך, והסכום מופיע כשהם מגיעים. אם לנייר אין מחיר בכלל, הסכום מוצג בלעדיו וזה כתוב לידו.',go:'ov'},
   {v:'2026-12-31.3',at:'2026-12-31',k:'change',t:'התראות ומבט לאחור: כל דבר פעם אחת',d:'בהתראות, מספר הנושאים לבדיקה והרשימה שלהם הם כרטיס אחד, והשבועיים הקרובים הם שורה שפותחת את לוח המסחר. במבט לאחור, כשחסר מחיר קנייה זה כתוב פעם אחת, ליד הרווח, עם כפתור להשלמה.',go:'alrules'},
