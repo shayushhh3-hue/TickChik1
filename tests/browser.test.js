@@ -1936,7 +1936,7 @@ test('the spread of the portfolio: one card answers what is most concentrated (1
   let {ctx,pg}=await open(1280); await tab(pg,'mix'); await pg.waitForTimeout(600);
   {const w=await pg.evaluate(()=>{const b=document.getElementById('mixAns'); return {shown:!!(b&&b.offsetParent),v:b?b.querySelector('.ma-v').textContent:'',pie:document.querySelectorAll('#hpieSvg .hp-s').length,home:!!document.getElementById('mixHome').offsetParent,
       on:[...document.querySelectorAll('#expBox .more-h')].map(h=>h.textContent).join('|'),ox:document.documentElement.scrollWidth>innerWidth+1}});
-    assert.deepEqual([w.shown,w.home,w.on,w.ox],[true,false,'לפי ענף|לפי מטבע|לפי בורסה',false],JSON.stringify(w)); assert.ok(await pg.evaluate(()=>[...document.querySelectorAll('#expBox .ana-ar')].every(r=>r.querySelector('.exp-ic,.flg'))),'31.12: an icon on every row'); assert.match(w.v,/^טכנולוגיה \d/); assert.ok(w.pie>=5,'the pie of the securities held: '+w.pie)}
+    assert.deepEqual([w.shown,w.home,w.on,w.ox],[true,false,'לפי ענף|לפי מטבע|לפי בורסה|חשיפה כוללת, כולל מה שבתוך הקרנות|גורמי סיכון משותפים',false],JSON.stringify(w)); assert.ok(await pg.evaluate(()=>[...document.querySelectorAll('#expBox .ana-ar')].every(r=>r.querySelector('.exp-ic,.flg'))),'31.12: an icon on every row'); assert.match(w.v,/^טכנולוגיה \d/); assert.ok(w.pie>=5,'the pie of the securities held: '+w.pie)}
   assert.deepEqual(pg.errs,[]); await ctx.close();
   // the phone: the answer card, the groups' card off, the list on your groups first, the last two folded
   ({ctx,pg}=await open(390)); await tab(pg,'mix'); await pg.waitForTimeout(600);
@@ -1952,7 +1952,7 @@ test('the spread of the portfolio: one card answers what is most concentrated (1
     const other=await pg.evaluate(()=>{const x=[...document.querySelectorAll('#hpieSvg .hp-s:not(.on)')][0]; x.dispatchEvent(new MouseEvent('click',{bubbles:true})); return x.dataset.hpie}); await pg.waitForTimeout(100);
     assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#hpieSvg .hp-s.on')].map(x=>x.dataset.hpie)),[other],'a press on a slice chooses it');
     await pg.evaluate(()=>document.querySelector('#hpieSvg .hp-s.on').dispatchEvent(new MouseEvent('click',{bubbles:true}))); await pg.waitForTimeout(100); assert.equal(await pg.evaluate(()=>document.querySelectorAll('#hpieSvg .hp-s.on').length),0,'a second press lets it go')} assert.equal(a.home,false,'the groups\' card is the computer\'s');
-  assert.equal(a.on,3,'31.12: every split, one after the other'); assert.equal(a.moved,4,'the concentration tiles'); assert.equal(a.ox,false);
+  assert.equal(a.on,5,'31.12: every split, the total exposure and the common factors, one after the other'); assert.equal(a.moved,4,'the concentration tiles'); assert.equal(a.ox,false);
   // 31.12 (the owner): who earns and who loses is in "תוכן שמתלבטים לגביו"
   assert.equal(await pg.evaluate(()=>!!document.getElementById('pnl').offsetParent),false); await tab(pg,'maybe'); await pg.waitForTimeout(300);
   assert.ok(await pg.evaluate(()=>!!document.getElementById('pnl').offsetParent&&document.querySelectorAll('#pnl .mrow').length>0),'drawn on its new screen');
