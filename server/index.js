@@ -8,7 +8,8 @@ import zlib from 'node:zlib';
 import {fileURLToPath} from 'node:url';
 import {randomBytes, createHash, timingSafeEqual} from 'node:crypto';
 import {sendMail, sendMailR, mailNote, esc as mesc, mailReady, mailFromOwnDomain, kindsOf} from './mail.js';
-import {Store, canRead, canWrite, partnerView, ownerLike, isOwner, symsOfUser, symSince, symDocOk, seenOfUser} from './store.js';
+import {weakPw, WEAK} from './weakpw.js';
+import {Store, canRead, canWrite, isShared, partnerView, ownerLike, isOwner, symsOfUser, symSince, symDocOk, seenOfUser} from './store.js';
 import {newsxReadNow} from './newsx.js';
 import {storyOf} from './story.js';
 import {ecocalTask, MACRO_KEYS} from './ecocal.js';
@@ -89,6 +90,7 @@ export const aiOff=(e=process.env)=>/^(1|on|true|yes)$/i.test(String(e.AI_OFF||'
 // every guess used to pass them); an IPv4 address, also written inside IPv6, is itself
 export const ipKey=ip=>{ip=String(ip||'?'); if(!ip.includes(':')||/^::ffff:\d+\.\d+\.\d+\.\d+$/i.test(ip))return ip; const [a,b='']=ip.split('::'), h=a?a.split(':'):[], t=b?b.split(':'):[];
   return [...h,...Array(Math.max(0,8-h.length-t.length)).fill('0'),...t].slice(0,4).join(':').toLowerCase()+'::/64'};
+const USER_ROOM=10*1024*1024;   // 31.12 (task 20): see noRoom
 export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMail}={}){
   if(aiOff())delete env.ANTHROPIC_API_KEY;
   const app=express();
@@ -135,6 +137,9 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   const needP=p=>(req,res,next)=>canMc(req.user,p)?next():res.status(403).json({error:{code:'permission_denied',message:'אין הרשאה לפעולה הזו.'}});
   const mayTouch=(actor,t)=>!!actor&&!!t&&(t.role==='owner'?actor.role==='owner'&&actor.id===t.id:t.role==='admin'?coOwner(actor):canMc(actor,'users'));
   const noTouch=res=>res.status(403).json({error:{code:'permission_denied',message:'רק הבעלים יכולים לשנות את החשבון הזה.'}});
+  // 31.12 (task 20): a password a manager gave has to be changed first. Only the page asked for it; the server answered everything
+  const FIRST=new Set(['/me','/password','/logout','/version']);
+  app.use('/api',(req,res,next)=>{if(!req.user||!req.user.must_change||FIRST.has(req.path))return next(); res.status(403).json({error:{code:'must_change',message:'צריך לבחור סיסמה משלך לפני שממשיכים. רענן את הדף.'}})});
   billingHook(app,store,{log});   // 30.12: Cardcom's server has no header of ours
   // state-changing calls must come from the page itself (a custom header no cross-site form can send)
   app.use('/api',(req,res,next)=>{if(req.method!=='GET'&&req.headers['x-tc']!=='1')return res.status(403).json({error:{code:'invalid_argument',message:'missing header'}});next()});
@@ -217,7 +222,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   const invite=()=>{try{const v=JSON.parse(store.getMeta('invite')||'null');return v&&v.code?v:null}catch(e){return null}};
   const norm=c=>String(c||'').trim().toUpperCase().replace(/[\s-]/g,'');
   const sameCode=(a,b)=>{const x=createHash('sha256').update(norm(a)).digest(), y=createHash('sha256').update(norm(b)).digest(); return timingSafeEqual(x,y)};
-  const TERMS_V='pilot-2026-12-20';   // the text of site/terms.html and the pilot's limits in the sign-up form (site/runtime.js, 20.12) that a sign-up agrees to; change it when that text changes
+  const TERMS_V='pilot-2026-12-31';   // the text of site/terms.html and the pilot's limits in the sign-up form (site/runtime.js, 20.12) that a sign-up agrees to; change it when that text changes
   app.post('/api/register',(req,res)=>{
     {const j=res.json.bind(res); res.json=o=>{bump('signup',(o&&o.error&&o.error.code)||'ok'); return j(o)}}   // 18.12 (the court, T-29): each try and its outcome, no person
     const b=brake(req); if(b.over)return res.status(429).json(TOO_MANY);
@@ -231,6 +236,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     // 18.12 (the court, T-02; the owner: up to 20 at first): a closed pilot. The owner's own account is not counted, and the
     // partners he adds himself are his choice; PILOT_MAX in Railway changes the number
     if(store.users().filter(x=>x.role!=='owner').length>=(env.PILOT_MAX!=null&&String(env.PILOT_MAX).trim()!==''?+env.PILOT_MAX:20))return res.status(403).json({error:{code:'full',message:'הפיילוט מלא כרגע. אין מקום פנוי להרשמה.'}});
+    if(weakPw(password,email))return res.status(400).json(WEAK);
     let u; try{u=store.addUser({email,name:String(name||'').slice(0,60),password,role:'friend',mustChange:false})}
     catch(e){if(e.message!=='exists')b.miss(); return res.status(400).json({error:{code:e.message,message:{bad_email:'כתובת מייל לא תקינה.',short_password:'סיסמה של 8 תווים לפחות.',exists:'הכתובת כבר רשומה. אפשר להיכנס איתה.'}[e.message]||e.message}})}
     // 16.12 (the court, T-14): an account opened with the invite code starts with its own empty seen list. Without it, the
@@ -284,12 +290,16 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     let cur=null; try{cur=JSON.parse(store.getMeta('reset:'+m[1])||'null')}catch(e){}
     const hb=Buffer.from(String((cur&&cur.h)||''),'hex'), good=!!cur&&cur.exp>Date.now()&&hb.length===32&&timingSafeEqual(createHash('sha256').update(m[2]).digest(),hb), u=good?store.userById(m[1]):null;
     if(!u||(u.status==='suspended'&&u.role!=='owner')){b.miss(); return res.status(400).json(BAD)}
+    if(weakPw(password,u.email))return res.status(400).json(WEAK);
     try{store.setPassword(u.id,password)}catch(e){return res.status(400).json({error:{code:e.message,message:'סיסמה של 8 תווים לפחות.'}})}
     store.setMeta('reset:'+u.id,'null'); store.endSessions(u.id); store.passkeyDrop(u.id);   // 30.12: a new password starts clean: a device somebody else added does not stay
     b.clear();
     audit(store,{user:u,action:'password.reset',target:u.id,ip:req.ip}); authEvent(store,{user:u,email:u.email,ok:true,reason:'reset',ip:req.ip,ua:req.headers['user-agent']});
     res.json({ok:true,email:u.email})});
   app.post('/api/logout',(req,res)=>{if(req.sid)store.endSession(req.sid);setCookie(res,'',0);res.json({ok:true})});
+  // 31.12 (task 20): a lost phone, a computer left signed in: every session of this person ends, this one too, and no
+  // device gets their alerts until it is switched on again. The password and the fingerprint devices stay
+  app.post('/api/logout/all',needUser,(req,res)=>{store.endSessions(req.user.id); putDevices(store,req.user.id,[]); audit(store,{user:req.user,action:'session.end_all',target:req.user.id,ip:req.ip}); setCookie(res,'',0); res.json({ok:true})});
   // 8.11: a partner or an admin deletes their own account: their documents, their watch list, their devices, their
   // sessions and the user row, after their password; the owner cannot (the site is theirs). Audited by e-mail only.
   app.post('/api/me/delete',needUser,(req,res)=>{const b=brake(req); if(b.over)return res.status(429).json(TOO_MANY);
@@ -323,6 +333,8 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   app.post('/api/push/test',needUser,async(req,res)=>{const n=await pushTo(store,req.user.id,{title:'תיק צ׳יק',body:'בדיקה: ההתראות לטלפון עובדות. כך תיראה התראה על מחיר שנחצה, יום חריג או ידיעה קריטית.',url:'./',tag:'test'},{log}).catch(()=>0); res.json({sent:n})});
   app.get('/api/me',(req,res)=>res.json(req.user?{me:me(req.user),...(ownerLike(req.user)?{persist:PERSIST}:{})}:{me:null,signup:!!invite()}));
   app.post('/api/password',needUser,(req,res)=>{const {old,password}=req.body||{}; if(!store.checkPassword(req.user,old))return res.status(400).json({error:{code:'bad_login',message:'הסיסמה הנוכחית לא נכונה.'}});
+    if(req.user.must_change&&store.checkPassword(req.user,password))return res.status(400).json({error:{code:'same_password',message:'זו הסיסמה שקיבלת. בחר סיסמה אחרת.'}});
+    if(weakPw(password,req.user.email))return res.status(400).json(WEAK);
     try{store.setPassword(req.user.id,password)}catch(e){return res.status(400).json({error:{code:e.message,message:'סיסמה של 8 תווים לפחות.'}})} store.endSessionsBut(req.user.id,req.sid); store.passkeyDrop(req.user.id); audit(store,{user:req.user,action:'password.change',target:req.user.id,ip:req.ip}); /* 28.12 (the security pass): a changed password, two-step on and off and a restore are on the record */ res.json({ok:true})});
 
   // ---- two-step sign-in, for each user on their own: set up (a new secret, not on yet), switch on with a first code
@@ -344,8 +356,9 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     const codes=newBackupCodes(); store.totpEnable(req.user.id,codes.map(codeHash),k); res.json({ok:true,codes})});
 
   // ---- users (the owner opens the door) ----
-  app.get('/api/users',needP('users'),(req,res)=>res.json({users:store.users()}));
-  app.post('/api/users',needP('users'),(req,res)=>{try{const u=store.addUser({...req.body,role:'friend',mustChange:true}); store.setDoc('seen/'+u.id,{at:{}},{silent:true}); /* 20.12 (round 2, U-09): as a sign-up with the code */ audit(store,{user:req.user,action:'user.add',target:u.id,detail:{email:u.email},ip:req.ip}); res.json({user:me(u)})}catch(e){res.status(400).json({error:{code:e.message,message:{bad_email:'כתובת מייל לא תקינה.',short_password:'סיסמה של 8 תווים לפחות.',exists:'הכתובת כבר רשומה.'}[e.message]||e.message}})}});
+  app.get('/api/users',needP('users'),(req,res)=>res.json({users:store.users({test:true})}));   // 31.12 (task 20): the test user is shown here too, marked
+  app.post('/api/users',needP('users'),(req,res)=>{try{const {email,name,password}=req.body||{}; /* 31.12 (task 20): these only: "test" in the request hid the account from the list */ if(weakPw(password,email))return res.status(400).json(WEAK);
+    const u=store.addUser({email,name,password,role:'friend',mustChange:true}); store.setDoc('seen/'+u.id,{at:{}},{silent:true}); /* 20.12 (round 2, U-09): as a sign-up with the code */ audit(store,{user:req.user,action:'user.add',target:u.id,detail:{email:u.email},ip:req.ip}); res.json({user:me(u)})}catch(e){res.status(400).json({error:{code:e.message,message:{bad_email:'כתובת מייל לא תקינה.',short_password:'סיסמה של 8 תווים לפחות.',exists:'הכתובת כבר רשומה.'}[e.message]||e.message}})}});
   // 16.12 (the audit): no one sets another person's password, the owner neither: that was a way to sign in as a partner
   // and read his portfolio, against the terms ("התיק שלך גלוי רק לך"). A forgotten password is reset by its owner, by e-mail
   // (/api/forgot); one's own is changed with the old one (/api/password)
@@ -410,18 +423,26 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   // 20.12 (round 2, U-09): a security's time on a person's lists is the moment it was saved, not the next time somebody read:
   // the prices brought for it right after the save are then theirs to see, and what was written before stays hidden
   const noteSeen=u=>{if(!isOwner(u))try{seenOfUser(store,u.id,symsOfUser(store,u.id))}catch(e){log('seen after a save failed: '+(e&&e.message||e))}};
+  // 31.12 (task 20): a shared document changed by hand is on the record (the server's own jobs do not pass here)
+  const noteShared=(req,op,paths)=>{const L=paths.filter(isShared); if(L.length)audit(store,{user:req.user,action:'docs.'+op,target:L.length===1?L[0]:L.length+' מסמכים',detail:{paths:L.slice(0,60)},ip:req.ip})};
+  // 31.12 (task 20): the room of one account, so that one person cannot fill the disk of all: 20 accounts of the pilot and
+  // the 14 nightly copies fit in the 5 GB. A save that makes an account smaller always passes; the owner has no ceiling
+  const FULL={error:{code:'too_large',message:'אין יותר מקום בחשבון, ולכן השינוי לא נשמר. אפשר למחוק דוחות ישנים מהארכיון, או לפנות לתמיכה.'}};
+  const noRoom=(user,ws)=>{if(isOwner(user))return false; let add=0; for(const {path:p,data} of ws)if(!isShared(p))add+=Buffer.byteLength(JSON.stringify(data)||'')-store.docBytes(p); return add>0&&store.userBytes(user.id)+add>USER_ROOM};
   app.put('/api/db/doc',needUser,(req,res)=>{const p=String(req.query.path||''); if(badPath(p)||p.split('/').length%2)return res.status(400).json({error:{code:'invalid_argument',message:'bad path'}});
     if(!canWrite(req.user,p))return res.status(403).json({error:{code:'permission_denied',message:'no access'}}); const s=JSON.stringify(req.body); if(s.length>2e6)return res.status(413).json({error:{code:'too_large',message:'document too large'}});
     // 15.12 (the audit): a save that names the version it was made from is refused when the document has changed since (another device), not written over it
     const base=String(req.query.base||''); if(base){const cur=store.getDoc(p); if(cur.exists&&cur.updatedAt!==base)return res.status(409).json({error:{code:'conflict',message:'הנתונים השתנו במכשיר אחר'}})}
-    const updatedAt=store.setDoc(p,req.body); noteSeen(req.user); res.json({ok:true,updatedAt}); if(/(^|\/)portfolio(\/main)?$/.test(p))researchSoon(p)});
+    if(noRoom(req.user,[{path:p,data:req.body}]))return res.status(413).json(FULL);
+    const updatedAt=store.setDoc(p,req.body); noteShared(req,'save',[p]); noteSeen(req.user); res.json({ok:true,updatedAt}); if(/(^|\/)portfolio(\/main)?$/.test(p))researchSoon(p)});
   // 20.12 (round 2, U-03): several documents in one save, all of them or none (a sale is the portfolio and the history
   // together): {docs:[{path,data,base}]}, each checked as a save of it alone
   app.put('/api/db/docs',needUser,(req,res)=>{const L=Array.isArray(req.body&&req.body.docs)?req.body.docs:[], bad=(s,code,message)=>res.status(s).json({error:{code,message}});
     if(!L.length||L.length>6||L.some(x=>!x||typeof x.path!=='string'||badPath(x.path)||x.path.split('/').length%2||!x.data||typeof x.data!=='object'))return bad(400,'invalid_argument','1 to 6 documents');
     for(const x of L){if(!canWrite(req.user,x.path))return bad(403,'permission_denied','no access'); if(JSON.stringify(x.data).length>2e6)return bad(413,'too_large','document too large');
       if(x.base){const cur=store.getDoc(x.path); if(cur.exists&&cur.updatedAt!==x.base)return bad(409,'conflict','הנתונים השתנו במכשיר אחר')}}
-    const updatedAt=store.batch(L.map(x=>({path:x.path,data:x.data}))); noteSeen(req.user); res.json({ok:true,updatedAt}); for(const x of L)if(/(^|\/)portfolio(\/main)?$/.test(x.path))researchSoon(x.path)});
+    if(noRoom(req.user,L))return res.status(413).json(FULL);
+    const updatedAt=store.batch(L.map(x=>({path:x.path,data:x.data}))); noteShared(req,'save',L.map(x=>x.path)); noteSeen(req.user); res.json({ok:true,updatedAt}); for(const x of L)if(/(^|\/)portfolio(\/main)?$/.test(x.path))researchSoon(x.path)});
   // a portfolio saved: the figures for its securities (reports, analysts, the dates of reports and dividends) come within
   // minutes, not tomorrow night; the first portfolio on the server also starts the ranking's universe
   let rsTimer=null;
@@ -435,9 +456,11 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     else if(missing.length){queueResearch(missing); log(`portfolio saved; research queued for ${missing.length} new securit${missing.length===1?'y':'ies'}`); J.run('research-new')}
   }catch(e){log('research after save failed:',e&&e.message||e)}},20000)}
   app.patch('/api/db/doc',needUser,(req,res)=>{const p=String(req.query.path||''); if(badPath(p)||p.split('/').length%2)return res.status(400).json({error:{code:'invalid_argument',message:'bad path'}});
-    if(!canWrite(req.user,p))return res.status(403).json({error:{code:'permission_denied',message:'no access'}}); res.json({ok:true,updatedAt:store.updateDoc(p,req.body)})});
+    if(!canWrite(req.user,p))return res.status(403).json({error:{code:'permission_denied',message:'no access'}});
+    if(!isOwner(req.user)&&!isShared(p)&&store.userBytes(req.user.id)+Buffer.byteLength(JSON.stringify(req.body)||'')>USER_ROOM)return res.status(413).json(FULL);
+    const updatedAt=store.updateDoc(p,req.body); noteShared(req,'save',[p]); res.json({ok:true,updatedAt})});
   app.delete('/api/db/doc',needUser,(req,res)=>{const p=String(req.query.path||''); if(badPath(p)||p.split('/').length%2)return res.status(400).json({error:{code:'invalid_argument',message:'bad path'}});
-    if(!canWrite(req.user,p))return res.status(403).json({error:{code:'permission_denied',message:'no access'}}); store.deleteDoc(p); res.json({ok:true})});
+    if(!canWrite(req.user,p))return res.status(403).json({error:{code:'permission_denied',message:'no access'}}); store.deleteDoc(p); noteShared(req,'delete',[p]); res.json({ok:true})});
   app.get('/api/db/list',needUser,(req,res)=>{const p=String(req.query.path||''); if(badPath(p)||p.split('/').length%2===0)return res.status(400).json({error:{code:'invalid_argument',message:'bad collection'}});
     if(!canRead(req.user,p+'/x')||(!isOwner(req.user)&&!(p+'/').startsWith('data/users/'+req.user.id+'/')))return res.status(403).json({error:{code:'permission_denied',message:'no access'}});
     let where=null; if(req.query.wf){where={f:String(req.query.wf),op:String(req.query.wo||'=='),v:req.query.wv===undefined?null:JSON.parse(String(req.query.wv))}}
@@ -445,7 +468,8 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   // one import or export at a time: what the viewer may write. The owner: the owner's documents and the site's; an admin:
   // their own and the site's; a partner: their own. Never another user's
   app.post('/api/db/import',needUser,(req,res)=>{const docs=(req.body&&req.body.docs)||{}; const ws=[]; for(const [p,d] of Object.entries(docs)){if(badPath(p)||p.split('/').length%2||!d||typeof d!=='object')continue; if(!canWrite(req.user,p))continue; ws.push({path:p,data:d})}
-    store.batch(ws); noteSeen(req.user); res.json({ok:true,n:ws.length})});
+    if(noRoom(req.user,ws))return res.status(413).json(FULL);
+    store.batch(ws); noteShared(req,'import',ws.map(w=>w.path)); noteSeen(req.user); res.json({ok:true,n:ws.length})});
   // 2.12: anyone but the owner exports their own documents only (the site's shared ones name everybody's securities)
   app.get('/api/db/export',needUser,(req,res)=>{const out={}; for(const [p,d] of store.allDocs()){if(!canWrite(req.user,p))continue; if(!isOwner(req.user)&&!p.startsWith('data/users/'+req.user.id+'/')&&p!=='watch/'+req.user.id)continue; out[p]=d} res.setHeader('content-disposition',`attachment; filename="tikchik-backup-${new Date().toISOString().slice(0,10)}.json"`); res.json({exportedAt:new Date().toISOString(),source:'tik-chik site',docs:out})});
   // live changes: an event per written path the viewer may read
@@ -460,7 +484,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     let mine=null, mineAt=0; const isMine=k=>{if(!mine||Date.now()-mineAt>60e3){mine=new Set([...symsOfUser(store,user.id)].flatMap(s=>[keyOf(s),keyOf('TLV:'+s)])); mineAt=Date.now()} return mine.has(k)};
     // 22.12 (round 2, U-23, SEC2-09): a suspended or removed account hears nothing more on a stream it opened before
     const off=store.onChange(ev=>{if(!canRead(user,ev.path))return;
-      {const cur=store.userById(user.id); if(!cur||(cur.status==='suspended'&&cur.role!=='owner')){try{res.end()}catch(e){} return}}
+      {const cur=store.session(req.sid); /* 31.12 (task 20): nor a session that ended (signed out everywhere) */ if(!cur||(cur.status==='suspended'&&cur.role!=='owner')){try{res.end()}catch(e){} return}}
       const k=mgr?null:symOf(ev.path); if(k&&!isMine(k))return; res.write(`data: ${JSON.stringify(ev)}\n\n`)});
     const ping=setInterval(()=>{try{res.write(':ping\n\n')}catch(e){}},25000); app.locals.streams.add(res);
     req.on('close',()=>{off();clearInterval(ping);app.locals.streams.delete(res)});
@@ -844,6 +868,7 @@ export function bootstrap(store){
     if(np&&own&&np.length>=8&&!(was&&same())){const s=randomBytes(16).toString('hex'); store.setPassword(own.id,np); store.endSessions(own.id); store.setMeta('owner_pw_applied',s+':'+Store.hash(np,s)); store.setMeta('reset:'+own.id,'null');
       audit(store,{user:own,action:'owner.password_from_env',target:own.id,detail:{},ip:''}); log('owner password set from OWNER_NEW_PASSWORD (once); it can be removed from the environment')}
     else if(np&&np.length<8)log('OWNER_NEW_PASSWORD shorter than 8 characters: not used')}
+  try{const L=store.users().filter(u=>u.role!=='owner').map(u=>store.userBytes(u.id)); if(L.length)log(`storage: the fullest account holds ${(Math.max(...L)/1048576).toFixed(2)} MB of ${USER_ROOM/1048576}`)}catch(e){log('storage check failed:',e.message)}   // no name: only whether the ceiling is far
   if(!store.getMeta('instance'))store.setMeta('instance',randomBytes(8).toString('hex'));
   store.setMeta('serverStart',JSON.stringify(new Date().toISOString()));   // 8.11: the silence of a scheduled job is judged from here (server/health.js)
   adminSchema(store); try{const n=backfillActive(store); if(n)log(`management: ${n} past days of activity taken from the usage, AI and sign-in records`)}catch(e){log('management backfill failed:',e.message)}

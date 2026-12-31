@@ -132,6 +132,49 @@ async function startApp(){
   return {store,srv,base,req,jar};
 }
 
+// 31.12 (task 20, the owner: "כן, לבצע ולהעלות"): the six fixes of the security report
+test('task 20: shared documents by permission and on the record, a temporary password, easy passwords, an account\'s room, signing out everywhere, inquiries go with the account',async()=>{
+  const {store,srv,base,req,jar}=await startApp(), {weakPw}=await import('../server/weakpw.js'), {access}=await import('../server/store.js');
+  try{
+    // easy passwords
+    for(const p of ['12345678','87654321','password','Password1','password2026!','aaaaaaaa','11223344','qwertyui','1q2w3e4r','israel2026','someone@x.co','someone1'])assert.equal(weakPw(p,'someone@x.co'),true,p);
+    for(const p of ['first-pass-1','owner-pass-123','kelev adom shulchan','73920461','Tz4kq9!mWe','short'])assert.equal(weakPw(p,'someone@x.co'),false,p);
+    await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'});
+    let r=await req('o','POST','/api/users',{email:'p@example.com',password:'12345678'}); assert.equal(r.status,400); assert.equal(r.j.error.code,'weak_password');
+    // "test" in the request does not hide the account
+    r=await req('o','POST','/api/users',{email:'p@example.com',password:'first-pass-1',test:true,role:'admin'}); assert.equal(r.status,200); const id=r.j.user.id;
+    assert.equal(store.userById(id).test,0); assert.equal(store.userById(id).role,'friend'); assert.ok((await req('o','GET','/api/users')).j.users.some(u=>u.id===id));
+    // a temporary password opens nothing but its own change
+    await req('p','POST','/api/login',{email:'p@example.com',password:'first-pass-1'}); const own='/api/db/doc?path=data/users/'+id+'/settings';
+    assert.equal((await req('p','GET','/api/me')).j.me.mustChange,true);
+    r=await req('p','PUT',own,{a:1}); assert.equal(r.status,403); assert.equal(r.j.error.code,'must_change'); assert.equal((await req('p','GET','/API/db/doc?path=quotes/latest')).status,403); assert.equal((await req('p','GET','/api/db/stream')).status,403);
+    assert.equal((await req('p','POST','/api/password',{old:'first-pass-1',password:'first-pass-1'})).j.error.code,'same_password');
+    assert.equal((await req('p','POST','/api/password',{old:'first-pass-1',password:'password123'})).j.error.code,'weak_password');
+    assert.equal((await req('p','POST','/api/password',{old:'first-pass-1',password:'my-own-pass'})).status,200); assert.equal((await req('p','PUT',own,{a:1})).status,200);
+    // an account's room: a save over it is refused, a smaller one always passes
+    const big={t:'א'.repeat(900000)}; let n=0; for(;n<9;n++){r=await req('p','PUT','/api/db/doc?path=data/users/'+id+'/x'+n,big); if(r.status!==200)break} assert.equal(n,5,'1.8 MB each, 10 MB in all'); assert.equal(r.status,413); assert.match(r.j.error.message,/אין יותר מקום/);
+    assert.equal((await req('p','PUT','/api/db/docs',{docs:[{path:'data/users/'+id+'/y',data:big}]})).status,413); assert.equal((await req('p','POST','/api/db/import',{docs:{['data/users/'+id+'/z']:big}})).status,413); assert.equal((await req('p','PATCH','/api/db/doc?path=data/users/'+id+'/x0',{u:'א'.repeat(900000)})).status,413);
+    assert.equal((await req('p','PUT','/api/db/doc?path=data/users/'+id+'/x0',{t:1})).status,200); assert.equal((await req('p','PUT',own,{a:2})).status,200);
+    // the shared documents: an admin with "system" writes, on the record; one without does not
+    store.setRole(id,'admin'); const log=()=>store.db.prepare("select action,target from audit where action like 'docs.%' order by id").all().map(x=>x.action+' '+x.target);
+    assert.equal((await req('p','PUT','/api/db/doc?path=quotes/latest',{prices:{KO:1}})).status,200); assert.equal((await req('p','PUT',own,{a:3})).status,200); assert.deepEqual(log(),['docs.save quotes/latest'],'one\'s own documents are not listed');
+    store.db.prepare('update users set perms=? where id=?').run('["view"]',id);
+    for(const p of ['quotes/latest','research/latest','system/pxwatch','content/x','history/prices'])for(const m of ['PUT','PATCH','DELETE'])assert.equal((await req('p',m,'/api/db/doc?path='+p,m==='DELETE'?undefined:{a:1})).status,403,m+' '+p);
+    assert.equal((await req('p','POST','/api/db/import',{docs:{'quotes/latest':{a:1}}})).j.n,0); assert.equal(access(store.userById(id),'system/pxwatch'),'r');
+    store.db.prepare('update users set perms=? where id=?').run('[]',id); assert.equal(access(store.userById(id),'system/pxwatch'),''); assert.equal(access(store.userById(id),'quotes/latest'),'r'); assert.equal(store.getDoc('quotes/latest').data.prices.KO,1);
+    // signing out everywhere: every device, an open stream and the alerts
+    await req('p2','POST','/api/login',{email:'p@example.com',password:'my-own-pass'}); store.setMeta('push:'+id,JSON.stringify([{endpoint:'https://push.example/1'}]));
+    const sr=await fetch(base+'/api/db/stream',{headers:{cookie:jar.p2}}), rd=sr.body.getReader(); await rd.read();
+    assert.equal((await req('p','POST','/api/logout/all',{})).status,200); assert.equal((await req('p2','GET','/api/me')).j.me,null); assert.equal(JSON.parse(store.getMeta('push:'+id)).length,0);
+    store.setDoc('quotes/latest',{prices:{KO:2}}); assert.equal((await rd.read()).done,true,'the stream closed, with nothing on it');
+    assert.equal((await req('o','GET','/api/me')).j.me.owner,true,'the others stay');
+    // the inquiries go with the account
+    store.setRole(id,'friend'); await req('p','POST','/api/login',{email:'p@example.com',password:'my-own-pass'}); assert.equal((await req('p','POST','/api/support',{type:'question',subject:'שאלה על התיק',body:'איך מוסיפים נייר?'})).status,200);
+    assert.equal(store.db.prepare('select count(*) n from ticket_msgs').get().n,1); assert.equal((await req('p','POST','/api/me/delete',{password:'my-own-pass'})).status,200);
+    assert.equal(store.db.prepare('select (select count(*) from tickets)+(select count(*) from ticket_msgs) n').get().n,0);
+  }finally{srv.closeAllConnections&&srv.closeAllConnections(); srv.close()}
+});
+
 test('sign-in, documents, permissions, partners, live changes, export',async()=>{
   const {store,srv,base,req,jar}=await startApp();
   try{
@@ -265,7 +308,7 @@ const yahoo=(sym,{px,closes,ccy='USD',off=-14400,lastDay='2026-10-09'})=>{const 
 const res=(status,body)=>new Response(typeof body==='string'?body:JSON.stringify(body),{status,headers:{'content-type':'application/json'}});
 
 test('Claude limits: request shape, no Opus, a daily quota per partner, usage, stop cancels the call',async()=>{
-  const {srv,req,base,jar}=await startApp();
+  const {store,srv,req,base,jar}=await startApp();
   try{
     await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'});
     // Opus is not on the list unless ALLOWED_MODELS says so
@@ -277,7 +320,7 @@ test('Claude limits: request shape, no Opus, a daily quota per partner, usage, s
     assert.equal((await req('o','POST','/api/ask',{model:'claude-haiku-5-5',messages:[{role:'user',content:[{type:'document',source:{}}]}]})).status,400,'unknown blocks are refused');
     assert.equal((await req('o','POST','/api/ask',{model:'claude-haiku-5-5',messages:[{role:'system',content:'x'}]})).status,400);
     // a partner: 3 calls a day (AI_DAILY_LIMIT=3 in this test run), then a clear refusal; the owner is not limited
-    r=await req('o','POST','/api/users',{email:'lim@example.com',password:'lim-pass-123'}); assert.equal(r.status,200);
+    r=await req('o','POST','/api/users',{email:'lim@example.com',password:'lim-pass-123'}); assert.equal(r.status,200); store.db.prepare('update users set must_change=0').run();   // 31.12: as after choosing a password of one's own (here and below)
     await req('p','POST','/api/login',{email:'lim@example.com',password:'lim-pass-123'});
     for(let i=0;i<3;i++)assert.equal((await req('p','POST','/api/ask',{model:'claude-haiku-5-5',max_tokens:10,messages:[{role:'user',content:'hi'}]})).status,200);
     r=await req('p','POST','/api/ask',{model:'claude-haiku-5-5',max_tokens:10,messages:[{role:'user',content:'hi'}]}); assert.equal(r.status,429); assert.equal(r.j.error.code,'quota_exceeded'); assert.match(r.j.error.message,/מכסה/);
@@ -295,10 +338,10 @@ test('Claude limits: request shape, no Opus, a daily quota per partner, usage, s
 });
 
 test('a partner reads statements like the owner: one call for a statement, several at once, and the next model at a rate limit',async()=>{
-  const {srv,req}=await startApp();
+  const {store,srv,req}=await startApp();
   try{
     await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'});
-    assert.equal((await req('o','POST','/api/users',{email:'rd@example.com',password:'rd-pass-1234'})).status,200);
+    assert.equal((await req('o','POST','/api/users',{email:'rd@example.com',password:'rd-pass-1234'})).status,200); store.db.prepare('update users set must_change=0').run();
     await req('p','POST','/api/login',{email:'rd@example.com',password:'rd-pass-1234'});
     const read=(who,model,text)=>req(who,'POST','/api/ask',{purpose:'files',model,max_tokens:1000,system:'Reply with a single JSON value and nothing else: no prose, no code fences.',messages:[{role:'user',content:text}]});
     // three statements at once (AI_DAILY_LIMIT=3 in this run), each a quick read and the strongest model's check: six calls at once
@@ -319,10 +362,10 @@ test('a partner reads statements like the owner: one call for a statement, sever
 });
 
 test('a partner: a call Anthropic refused at once does not count, and a problem in the site\'s set-up is the site\'s, in plain words',async()=>{
-  const {srv,req}=await startApp();
+  const {store,srv,req}=await startApp();
   try{
     await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'});
-    assert.equal((await req('o','POST','/api/users',{email:'rf@example.com',password:'rf-pass-1234'})).status,200);
+    assert.equal((await req('o','POST','/api/users',{email:'rf@example.com',password:'rf-pass-1234'})).status,200); store.db.prepare('update users set must_change=0').run();
     await req('p','POST','/api/login',{email:'rf@example.com',password:'rf-pass-1234'});
     const chat=(who,text)=>req(who,'POST','/api/ask',{model:'claude-haiku-5-5',max_tokens:10,messages:[{role:'user',content:text}]});
     const read=(who,model,text)=>req(who,'POST','/api/ask',{purpose:'files',model,max_tokens:1000,system:'Reply with a single JSON value and nothing else: no prose, no code fences.',messages:[{role:'user',content:text}]});
@@ -639,7 +682,7 @@ test('2.12 privacy (the security review): a symbol a partner has just put on a l
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   try{
     await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'});
-    await req('o','POST','/api/users',{email:'a@example.com',password:'first-pass-1'}); let r=await req('a','POST','/api/login',{email:'a@example.com',password:'first-pass-1'}); const a=r.j.me.id;
+    await req('o','POST','/api/users',{email:'a@example.com',password:'first-pass-1'}); store.db.prepare('update users set must_change=0').run(); let r=await req('a','POST','/api/login',{email:'a@example.com',password:'first-pass-1'}); const a=r.j.me.id;
     assert.equal((await req('a','PUT','/api/db/doc?path=watch/'+a,{held:['KO'],syms:[],marks:[],seen:[]})).status,200);
     store.setDoc('quotes/latest',{prices:{MSFT:500,KO:70}});
     r=await req('a','GET','/api/db/doc?path=quotes/latest'); assert.deepEqual(Object.keys(r.j.data.prices),['KO'],'his list as it was: shown at once');
@@ -3376,7 +3419,7 @@ test('U-10: a two-step secret that does not open (TOTP_KEY missing, changed or s
 test('U-09: a group\'s name holds only the securities its reader holds; what was written before a security was added stays hidden, by every way; an admin sees no list',async()=>{
   const {store,srv,req}=await startApp();
   try{await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'});
-    const mk=async w=>{await req('o','POST','/api/users',{email:w+'@example.com',password:'first-pass-1'}); return (await req(w,'POST','/api/login',{email:w+'@example.com',password:'first-pass-1'})).j.me.id}, a=await mk('a'), adm=await mk('m'); store.setRole(adm,'admin');
+    const mk=async w=>{await req('o','POST','/api/users',{email:w+'@example.com',password:'first-pass-1'}); store.db.prepare('update users set must_change=0').run(); return (await req(w,'POST','/api/login',{email:w+'@example.com',password:'first-pass-1'})).j.me.id}, a=await mk('a'), adm=await mk('m'); store.setRole(adm,'admin');
     assert.ok(store.getDoc('seen/'+a).exists,'a partner the owner adds has an empty list from the start');
     const G={groups:[{name:'DRAM, SPY, VOO',syms:['DRAM','SPY','VOO'],same:1,r:1}]}; store.setDoc('research/comove',G);
     await new Promise(r=>setTimeout(r,20)); await req('a','PUT','/api/db/doc?path=watch/'+a,{held:['SPY','VOO'],syms:[],marks:[],seen:[]});
@@ -3392,7 +3435,7 @@ test('U-09: a group\'s name holds only the securities its reader holds; what was
 test('U-07: prices asked for right after a portfolio was saved are fetched although the last run was a moment ago',async()=>{
   const {store,srv,req}=await startApp(), real=globalThis.fetch; let n=0;
   globalThis.fetch=async(url,o)=>{url=String(url); if(url.startsWith('http://127.0.0.1'))return real(url,o); if(url.includes('/chart/KO')){n++; return res(200,yahoo('KO',{px:86.2,closes:[85,86]}))} if(url.includes('/chart/USDILS'))return res(200,yahoo('USDILS=X',{px:3.081,closes:[3.07,3.08],ccy:'ILS'})); return res(404,{})};
-  try{await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'}); await req('o','POST','/api/users',{email:'a@example.com',password:'first-pass-1'}); const a=(await req('a','POST','/api/login',{email:'a@example.com',password:'first-pass-1'})).j.me.id;
+  try{await req('o','POST','/api/login',{email:'owner@example.com',password:'owner-pass-123'}); await req('o','POST','/api/users',{email:'a@example.com',password:'first-pass-1'}); store.db.prepare('update users set must_change=0').run(); const a=(await req('a','POST','/api/login',{email:'a@example.com',password:'first-pass-1'})).j.me.id;
     await req('o','POST','/api/prices',{}); assert.equal(n,0); await new Promise(r=>setTimeout(r,20));
     assert.equal((await req('a','PUT','/api/db/doc?path=data/users/'+a+'/portfolio',{positions:[{sym:'KO',acct:'exc',ccy:'USD',qty:1}],cash:[]})).status,200);
     await req('a','PUT','/api/db/doc?path=watch/'+a,{held:['KO'],syms:['KO'],marks:[],seen:[]});   // the page saves the list before it asks

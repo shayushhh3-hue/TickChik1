@@ -7245,6 +7245,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
         <div id="sgRef" hidden><h3 class="set-gh">חברים</h3><ul class="set-l"><li><button type="button" data-setgo="hRef"><span>הזמנת חברים</span></button></li></ul></div>
         <h3 class="set-gh">פרטיות ונתונים</h3><ul class="set-l">
           <li><button type="button" data-setgo="2fa"><span>כניסה ואבטחה: טביעת אצבע ואימות דו-שלבי</span></button></li>
+          <li><button type="button" data-setgo="2fa" data-setpn="out"><span>התנתקות מכל המכשירים</span></button></li>
           <li><button type="button" data-setgo="hData" data-setpn="privPanel"><span>הפרטיות שלי</span></button></li>
           <li><button type="button" data-setgo="hData" data-setpn="srcPanel"><span>מאיפה הנתונים ואיך הם מחושבים</span></button></li>
           <li><button type="button" data-setgo="hData" data-setpn="princPanel"><span>העקרונות של תיק צ׳יק</span></button></li>
@@ -15113,7 +15114,7 @@ function wipeNote(){const el=$('wipeList');if(!el)return;
   el.textContent='התיק והמזומן, העותקים הקודמים של התיק, התוכנית (כולל קניות והפקדות), המשיכות וההפקדות הצפויות שהזנת, ההיסטוריה והגרפים של התיק, הדוחות השמורים, ההתראות האישיות, מה שקראת ושמרת בחדשות, סימוני "בדקתי", התרגומים השמורים של הדף'+(LOCAL?'':window.__tc?', רשימת המעקב והניירות שפתחת בחיפוש':OWNER?'':', רשימת הסימולים שנשלחה לבעל הדף')+' והעותק השמור בדפדפן הזה';
   $('wipeKeep').textContent=wipeStays()}
 // 31.12 (task 18): what the wipe leaves, in the dialog and in "פרטיות ונתונים"
-function wipeStays(){return 'ההגדרות והפרופיל, וגם החסכונות לפי מטרה והתראות המחיר, אלא אם מסמנים למחוק גם אותם'+(window.__tc&&!LOCAL?`; מה שכתבת בקהילה והמכשירים שרשומים להתראות${OWNER?'':', עד שמוחקים את החשבון'}; יומן הכניסות לחשבון, פניות תמיכה שפתחת וספירות שימוש בלי תוכן; ועותקי גיבוי, עד שהם מתחלפים`:'')}
+function wipeStays(){return 'ההגדרות והפרופיל, וגם החסכונות לפי מטרה והתראות המחיר, אלא אם מסמנים למחוק גם אותם'+(window.__tc&&!LOCAL?`; מה שכתבת בקהילה, פניות תמיכה שפתחת והמכשירים שרשומים להתראות${OWNER?'':', עד שמוחקים את החשבון'}; יומן הכניסות לחשבון וספירות שימוש בלי תוכן; ועותקי גיבוי, עד שהם מתחלפים`:'')}
 function whoNote(){wipeNote(); try{renderPrivacy()}catch(e){}
   $('pfWho').textContent=OWNER?'זה התיק שלך. מי שמוזמן לדף רואה רק את התיק של עצמו, לא את שלך.'
     :LOCAL?'אין לך הרשאת שמירה בדף הזה, לכן התיק שלך נשמר רק בדפדפן הזה ולא יופיע במכשיר אחר. אף אחד אחר לא רואה אותו.'
@@ -16964,7 +16965,7 @@ function setGo(id,pn){const pane=document.querySelector('[data-pane="settings"]'
   try{window.scrollTo(0,0)}catch(e){} try{const h=pn?$(pn)&&$(pn).querySelector('h3'):sec.querySelector('h2'); if(h){h.tabIndex=-1; h.focus({preventScroll:true})}}catch(e){}}
 document.addEventListener('click',ev=>{const t=ev.target; if(!t||!t.closest)return;
   const v=t.closest('.vw-t'); if(v){const w=v.closest('.viewwrap'), on=!w.classList.contains('open'); w.classList.toggle('open',on); v.setAttribute('aria-expanded',String(on)); return}
-  const g=t.closest('[data-setgo]'); if(g&&g.dataset.setgo==='2fa'){GO.find(d=>d.id==='2fa').fn(); return} if(g){setGo(g.dataset.setgo,g.dataset.setpn||''); return}
+  const g=t.closest('[data-setgo]'); if(g&&g.dataset.setgo==='2fa'){GO.find(d=>d.id===(g.dataset.setpn==='out'?'outall':'2fa')).fn(); return} if(g){setGo(g.dataset.setgo,g.dataset.setpn||''); return}
   if(t.closest('[data-setback]')){for(const x of document.querySelectorAll('[data-pane="settings"] .so-off'))x.classList.remove('so-off'); ptSet('settings','me'); try{window.scrollTo(0,0)}catch(e){} try{const b=$('meOne'); if(b&&!b.hidden)b.focus({preventScroll:true})}catch(e){}}});
 // ---- 30.12 (the command "תשלומים ומנויים"): the plans, my subscription and my payments. Everything comes from /api/pay ----
 let PAY=null, payFor=null; const PAYST={active:'פעיל',past_due:'החיוב לא עבר',canceled:'בוטל',ended:'הסתיים'}, payIls=a=>LRM+'₪'+(a%100?(a/100).toFixed(2):a/100);
@@ -17819,7 +17820,7 @@ async function pushUI(msg){
   if(Notification.permission==='denied'){st.textContent='ההתראות חסומות בהגדרות הדפדפן; אשר אותן שם.';return}
   const reg=await pushReg(), sub=reg&&reg.pushManager?await reg.pushManager.getSubscription().catch(()=>null):null;
   let n=null; try{const r=await fetch('/api/push',{credentials:'same-origin'}); if(r.ok)n=(await r.json()).n}catch(e){}
-  if(sub){st.textContent=msg||`מופעל במכשיר הזה${n>1?` (ועוד ${n-1} מכשירים)`:''}. ההתראות מגיעות גם כשהאתר סגור, לפי ההגדרות של "התראות בזמן אמת".`; off.hidden=false; tst.hidden=false}
+  if(sub&&n!==0){st.textContent=msg||`מופעל במכשיר הזה${n>1?` (ועוד ${n-1} מכשירים)`:''}. ההתראות מגיעות גם כשהאתר סגור, לפי ההגדרות של "התראות בזמן אמת".`; off.hidden=false; tst.hidden=false}
   else{st.textContent=msg||`כבוי במכשיר הזה${n?` (מופעל ב-${n===1?'מכשיר אחר':n+' מכשירים אחרים'})`:''}. אחרי ההפעלה תגיע התראה כשמחיר שקבעת נחצה, כשמניה בתיק זזה חזק, כשהדולר חוצה שער שקבעת, או על ידיעה קריטית.`; on.hidden=!canWrite}}
 async function pushOnNow(){const st=$('pushState');
   try{const reg=await navigator.serviceWorker.register('sw.js',{scope:'./'}); await navigator.serviceWorker.ready;
@@ -24546,6 +24547,7 @@ const GO=[
   {id:'use',l:'במה אני משתמש באתר',k:'שימוש מונה סטטיסטיקה פתחתי',tab:'settings',el:'hUse'},
   {id:'src',l:'מקורות המחירים',k:'מקור מקורות מאיה yahoo נתונים מאיפה',tab:'settings',el:'srcPanel'},
   {id:'2fa',l:'כניסה ואבטחה: טביעת אצבע ואימות דו-שלבי',k:'אבטחה קוד כניסה סיסמה טלפון אימות דו-שלבי טביעת אצבע זיהוי פנים',fn:()=>{if(window.__tc)location.href='security.html'; else offerUndo('אימות דו-שלבי זמין באתר, בכפתור החשבון.',null,5000,'סגור')}},
+  {id:'outall',l:'התנתקות מכל המכשירים',k:'להתנתק יציאה ניתוק מכשירים אבד טלפון גנוב אבטחה',fn:()=>{if(window.__tc)location.href='security.html#out'; else offerUndo('זמין אחרי כניסה לחשבון.',null,5000,'סגור')}},
   {id:'a11y',l:'נגישות: גודל טקסט, ניגודיות ותנועה',k:'נגישות גודל טקסט גופן גדול ניגודיות אנימציה',tab:'settings',el:'hMe'},
   {id:'theme',l:'מצב יום או לילה',k:'מצב לילה יום חושך כהה בהיר שחור רקע ערכת צבעים',tab:'settings',el:'hMe'},
   {id:'kmore',l:'עוד נתונים: מה עלה ומה ירד הכי הרבה היום',k:'עלתה ירדה הכי הרבה היום מניה מובילה עליות ירידות נתונים מתחילת השנה דולר שער',fn:()=>{showTab('overview',true); UXS('tr_side','open'); sideMore();
@@ -24598,6 +24600,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-31.9',at:'2026-12-31',k:'change',t:'החשבון מוגן יותר',d:'סיסמה חדשה שקל לנחש, כמו 12345678, לא מתקבלת. מחיקת חשבון מוחקת גם את הפניות לתמיכה. לכל חשבון יש מקום ל-10 MB של נתונים.',go:'2fa'},
+  {v:'2026-12-31.8',at:'2026-12-31',k:'add',t:'התנתקות מכל המכשירים',d:'איבדת טלפון, או נשארת מחובר במחשב אחר? כפתור אחד בהגדרות מנתק את החשבון בכל המכשירים ומפסיק את ההתראות לטלפון.',go:'outall'},
   {v:'2026-12-31.7',at:'2026-12-31',k:'fix',t:'אין יותר ₪0 כשמוסיפים נייר ראשון',d:'כשהוספת נייר ראשון ועוד לא שמרת, מעל הטבלה היה כתוב "שווי התיק ₪0". עכשיו השווי מופיע שם רק אחרי ששומרים את התיק.',go:'mine'},
   {v:'2026-12-31.6',at:'2026-12-31',k:'fix',t:'מפת ההשפעה: ההודעה לא נכנסת מתחת לכפתורים',d:'בטלפון, כשאין אירוע להציג, המשפט שכתוב על המפה עומד עכשיו לצד כפתורי הקירוב וההרחקה וקוראים את כולו.',go:'news'},
   {v:'2026-12-31.5',at:'2026-12-31',k:'fix',t:'מחיקת הנתונים מוחקת גם את העותקים',d:'הכפתור "מחק את כל הנתונים שלי" השאיר עותקים קודמים של התיק, התראות אישיות, סימוני חדשות ורשימת ניירות. עכשיו גם הם נמחקים, ולפני המחיקה כתוב בדיוק מה נמחק ומה נשאר.',go:'data'},

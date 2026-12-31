@@ -44,6 +44,10 @@ ol{padding-inline-start:20px;margin:6px 0} ol li{margin:6px 0}
 <h2 style="margin:24px 0 0">אימות דו-שלבי</h2>
 <p class="muted">בכל כניסה, אחרי הסיסמה או טביעת האצבע, מקלידים גם קוד של 6 ספרות מאפליקציה בטלפון. כך גם מי שיודע את הסיסמה שלך לא יכול להיכנס בלי הטלפון.</p>
 <div class="card" id="box"><p class="muted">טוען…</p></div>
+<div class="card" id="out"><h2>התנתקות מכל המכשירים</h2>
+<p style="margin:0">איבדת טלפון, או נשארת מחובר במחשב של מישהו אחר? הכפתור מנתק את החשבון בכל המכשירים, גם כאן, ומפסיק את ההתראות לטלפון. אחר כך נכנסים שוב כרגיל.</p>
+<p class="muted">הסיסמה לא משתנה. אם מישהו אחר יודע אותה, צריך גם להחליף אותה.</p>
+<div class="row"><button class="btn danger" type="button" id="outGo">להתנתק מכל המכשירים</button></div><p class="err" id="outEr" role="alert"></p></div>
   <p class="muted" style="text-align:center;margin-top:24px"><a href="accessibility.html">הצהרת נגישות</a></p>
 </main>
 <script>
@@ -98,6 +102,10 @@ async function pkLoad(items,said){
     catch(e){b.disabled=false; $('pkEr').textContent=e instanceof DOMException?(e.name==='InvalidStateError'?'המכשיר הזה כבר מחובר.':'הזיהוי לא הושלם, ולכן לא הופעל. אפשר לנסות שוב. הכניסה עם סיסמה ממשיכה לעבוד.'):e instanceof TypeError?'הדפדפן הזה ישן מדי בשביל זה. הכניסה עם סיסמה ממשיכה לעבוד.':e.message}};
 }
 pkLoad();
+
+// 31.12: every session of this person ends, this one too
+$('outGo').onclick=async()=>{if(!confirm('להתנתק מכל המכשירים, גם מהמכשיר הזה?'))return; const b=$('outGo'); b.disabled=true; $('outEr').textContent='';
+  try{await call('POST','/logout/all',{}); location.href='./'}catch(e){b.disabled=false; $('outEr').textContent='ההתנתקות לא הושלמה: '+e.message}};
 </script>
 </body>
 </html>

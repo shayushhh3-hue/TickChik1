@@ -233,7 +233,7 @@ function showGate(kind,x={}){
         <li>בעל האתר עלול לראות אילו ניירות מוחזקים בו, בלי סכומים. בקבוצה קטנה אפשר אולי לנחש של מי.</li>
         <li>אין כרגע התראות על תוכן של חדשות.</li>
         <li>יש גיבוי פעם ביום, ולכן אפשר לאבד עד יום של שינויים.</li>
-        <li>אחרי מחיקת חשבון נשארים רישומי כניסה, פניות לתמיכה ועותקי גיבוי.</li></ol></div>
+        <li>אחרי מחיקת חשבון נשארים רישומי כניסה ועותקי גיבוי.</li></ol></div>
       <label for="tcAgree" class="agree"><input id="tcAgree" type="checkbox" required><span>קראתי, ואני מסכים להשתתף ול<a href="terms.html" target="_blank" rel="noopener">תנאי השימוש והפרטיות</a>.</span></label>
       <button class="btn" type="submit">הרשמה</button><p class="err" id="tcErr" role="alert">${esc(x.err||'')}</p></form>
       <p class="alt">כבר יש לך חשבון? <button type="button" class="lnk" id="tcToLog">כניסה</button></p>
@@ -251,7 +251,7 @@ function showGate(kind,x={}){
       if(!document.getElementById('tcAgree').checked)return bad('tcAgree','כדי להירשם צריך לאשר את תנאי השימוש והפרטיות.');
       b.disabled=true;
       try{await call('POST','/register',{email:v('tcEmail'),password:pw,code:v('tcCode'),agree:true}); try{sessionStorage.setItem('tc_av_new','1')}catch(e){} location.replace(location.pathname)}   // 22.12: the page's first load after a sign-up opens the choice of a picture
-      catch(e){b.disabled=false; const at={bad_email:'tcEmail',exists:'tcEmail',short_password:'tcPass',bad_code:'tcCode',closed:'tcCode',full:'tcCode',no_consent:'tcAgree'}[e.code]; if(at)bad(at,e.message||'ההרשמה לא הצליחה.'); else er.textContent=e.message||'ההרשמה לא הצליחה.'}});
+      catch(e){b.disabled=false; const at={bad_email:'tcEmail',exists:'tcEmail',short_password:'tcPass',weak_password:'tcPass',bad_code:'tcCode',closed:'tcCode',full:'tcCode',no_consent:'tcAgree'}[e.code]; if(at)bad(at,e.message||'ההרשמה לא הצליחה.'); else er.textContent=e.message||'ההרשמה לא הצליחה.'}});
     return;
   }
   if(kind==='change'){

@@ -12,6 +12,7 @@ const totpK=()=>{const k=String(process.env.TOTP_KEY||''); return k.length>=16?c
 export const sealTotp=v=>{const k=totpK(); if(!v||!k||String(v).startsWith('enc1:'))return v; const iv=randomBytes(12), c=createCipheriv('aes-256-gcm',k,iv), x=Buffer.concat([c.update(String(v),'utf8'),c.final()]); return 'enc1:'+Buffer.concat([iv,c.getAuthTag(),x]).toString('base64')};
 export const openTotp=v=>{if(!v||!String(v).startsWith('enc1:'))return v||null; const k=totpK(); if(!k)return null; try{const b=Buffer.from(String(v).slice(5),'base64'), d=createDecipheriv('aes-256-gcm',k,b.subarray(0,12)); d.setAuthTag(b.subarray(12,28)); return Buffer.concat([d.update(b.subarray(28)),d.final()]).toString('utf8')}catch(e){return null}};
 import path from 'node:path';
+import {can} from './admin/core.js';
 
 const isMap=v=>v&&typeof v==='object'&&!Array.isArray(v);
 export function deepMerge(a,b){const o={...(isMap(a)?a:{})};for(const [k,v] of Object.entries(b||{})){if(v===undefined)continue;o[k]=isMap(v)&&isMap(o[k])?deepMerge(o[k],v):v}return o}
@@ -60,6 +61,9 @@ export class Store{
   }
   // every document under a prefix (for wiping and exporting)
   pathsUnder(prefix){return this.db.prepare("select path from docs where path like ? escape '\\'").all(prefix.replace(/[%_\\]/g,'\\$&')+'/%').map(r=>r.path)}
+  // 31.12 (task 20): what one person's documents take on the disk
+  docBytes(p){return (this.db.prepare('select length(cast(data as blob)) n from docs where path=?').get(p)||{n:0}).n}
+  userBytes(uid){return this.db.prepare('select coalesce(sum(length(cast(data as blob))+length(path)+100),0) n from docs where (path>=? and path<?) or path=?').get('data/users/'+uid+'/','data/users/'+uid+'0','watch/'+uid).n}
   allDocs(){return this.db.prepare('select path, data from docs').all().map(r=>[r.path,JSON.parse(r.data)])}
   batch(writes){const at=[]; this.db.exec('begin'); try{for(const w of writes){if(w.delete){this.deleteDoc(w.path); at.push(null)} else at.push(this.setDoc(w.path,w.data))} this.db.exec('commit')}catch(e){this.db.exec('rollback');throw e} return at}
   // ---- change notifications (one process, so an in-memory list is enough) ----
@@ -122,7 +126,8 @@ export class Store{
     for(const q of ['delete from ai_usage where uid=?','delete from active_days where uid=?','delete from subs where uid=?','delete from meta where k=?'])try{this.db.prepare(q).run(q.includes('meta')?'push:'+id:id)}catch(e){}
     for(const k of ['mail:'+id,'reset:'+id,'live:'+id,'pf1:'+id])try{this.db.prepare('delete from meta where k=?').run(k)}catch(e){}
     // 20.12: what they wrote in the community, what others wrote under it, and every trace of them there
-    for(const q of ['delete from cm_comments where uid=:id or post in (select id from cm_posts where uid=:id)','delete from cm_marks where uid=:id or target=:id or target in (select id from cm_posts where uid=:id)','delete from cm_notes where uid=:id or frm=:id or post in (select id from cm_posts where uid=:id)','delete from cm_posts where uid=:id','delete from cm_profiles where uid=:id',
+    // 31.12 (task 20): and their inquiries to the support, with the answers
+    for(const q of ['delete from ticket_msgs where ticket_id in (select id from tickets where uid=:id)','delete from tickets where uid=:id','delete from cm_comments where uid=:id or post in (select id from cm_posts where uid=:id)','delete from cm_marks where uid=:id or target=:id or target in (select id from cm_posts where uid=:id)','delete from cm_notes where uid=:id or frm=:id or post in (select id from cm_posts where uid=:id)','delete from cm_posts where uid=:id','delete from cm_profiles where uid=:id',
       // 21.12: their quiet settings, votes, messages both ways, rooms (a room they opened closes) and memberships
       'delete from cm_prefs where uid=:id','delete from cm_votes where uid=:id','delete from cm_guess where uid=:id','delete from cm_dm where frm=:id or too=:id','delete from cm_clinic where uid=:id or cid in (select id from cm_clinic where uid=:id)',"update cm_rooms set status='gone' where owner=:id",'delete from cm_live where host=:id or room in (select id from cm_rooms where owner=:id)','delete from cm_members where uid=:id or room in (select id from cm_rooms where owner=:id)'])try{this.db.prepare(q).run({id})}catch(e){}}   // 18.12 (the court, T-57, SEC-08): the mail and password-reset leftovers too   // active_days is the management centre's table: absent in a bare store
   // ---- sessions ----
@@ -148,7 +153,9 @@ export const OWN_DOCS=new Set(['portfolio','plan','settings','history','reports'
 const newsIdOf=link=>createHash('sha1').update(String(link||'')).digest('hex').slice(0,12);
 export function access(user,p){
   if(!user)return '';
-  const seg=p.split('/'), owner=ownerLike(user);
+  // 31.12 (task 20): the shared documents are written by the owner, or by an admin who has "system". An admin whose
+  // permissions were taken away kept writing them all; without "view" the management's own are not read either
+  const seg=p.split('/'), owner=isOwner(user)||(user.role==='admin'&&can(user,'system'));
   if(seg[0]==='data'&&seg[1]==='users')return seg[2]===user.id?'rw':'';
   // each person's list of symbols is theirs alone; the price job reads them on the server, not through this matrix
   if(seg[0]==='watch')return seg[1]===user.id?'rw':'';
@@ -171,8 +178,10 @@ export function access(user,p){
   if(seg[0]==='quotes'||seg[0]==='research')return owner?'rw':'r';
   if(seg[0]==='history'&&seg[1]==='prices')return owner?'rw':'r';
   if(OWN_DOCS.has(seg[0]))return isOwner(user)?'rw':'';
-  return owner?'rw':'';
+  return owner?'rw':user.role==='admin'&&can(user,'view')?'r':'';
 }
+// a document that is everybody's, not one person's own
+export const isShared=p=>{const s=String(p).split('/'); return s[0]!=='watch'&&!(s[0]==='data'&&s[1]==='users')&&(!OWN_DOCS.has(s[0])||(s[0]==='history'&&s[1]==='prices'))};
 export const canRead=(u,p)=>access(u,p)!=='';
 export const canWrite=(u,p)=>access(u,p)==='rw';
 
