@@ -1666,10 +1666,13 @@ test('a new user: the portfolio first; the profile comes after it, and the first
   let s=await pg.evaluate(()=>({dlg:!document.getElementById('profDlg').hidden,fresh:document.getElementById('fresh').textContent,sugg:[...document.querySelectorAll('#anaSugg .sg')].map(x=>x.textContent)}));
   assert.equal(s.dlg,false,'no questions before there is a portfolio'); assert.match(s.fresh,/עוד אין כאן תיק/);
   await pg.evaluate(()=>{const t=document.getElementById('botTip'); if(t)t.hidden=true}); await pg.click('#botbar [data-bb="mine"]');
-  await pg.fill('#listText','MSFT 1 1500'); await pg.click('#btnList'); await pg.click('#btnPfSave');
+  await pg.fill('#listText','MSFT 1 1500'); await pg.click('#btnList');
+  const top=()=>pg.evaluate(()=>{const a=document.getElementById('mineAns'); return {rows:document.querySelectorAll('#pfRows>tr[data-acct]').length,v:a.hidden?'':a.querySelector('.ma-v').textContent}});
+  assert.deepEqual(await top(),{rows:1,v:''},'31.12: no "₪0" over the first holding before it is saved'); await pg.click('#btnPfSave');
   // the first result is real: the price of the new holding is read again after the save, so the explanation has a value
   await pg.waitForFunction(()=>/מה יש בתיק/.test([...document.querySelectorAll('#anaOut .ana-card')].pop()?.textContent||''),null,{timeout:15000}); await pg.waitForTimeout(300);
   assert.match(await pg.evaluate(()=>[...document.querySelectorAll('#anaOut .ana-card')].pop().textContent),/הכללים עדיין ברירת המחדל של הדף/,'rules nobody chose are named as the default');
+  assert.match((await top()).v,/[1-9]/,'31.12: the value is there once the portfolio is saved');
   s=await pg.evaluate(()=>({ana:!document.getElementById('anaBox').hidden,dlg:!document.getElementById('profDlg').hidden,card:[...document.querySelectorAll('#anaOut .ana-ch h3')].map(h=>h.textContent).pop(),sys:document.querySelector('#anaOut .msg.sys')?.textContent||''}));
   assert.ok(s.ana&&!s.dlg,'צ׳יקו explains the new portfolio first'); assert.equal(s.card,'הסבר התיק שלך'); assert.match(s.sys,/ההסבר הראשון/);
   await pg.evaluate(()=>document.querySelector('#anaBox .chat-x').click());

@@ -15586,7 +15586,7 @@ function mineDeck(){
   const tx=id=>{const e=$(id); return e?e.textContent.replace(/‎/g,'').trim():''};
   const tot=tx('kTotal'), dv=tx('kDay'), amt=dv.replace(/[▲▼]/g,'').trim(), pc=(tx('kDayD').match(/[+−-][\d.,]+%/)||[''])[0], dn=/▼/.test(dv), up=/▲/.test(dv);
   const flt=typeof KV!=='undefined'&&KV!=='all'&&PFALL>0, val=flt?(HC==='usd'&&Q&&Q.usdIls>0?dlr(PFALL/Q.usdIls):ils(PFALL)):tot&&tot!=='—'?tot:(d?ils(d.all):''), accs=d&&/\d/.test(val)?Object.keys(d.totals).filter(a=>d.totals[a]>0.5):[];
-  ans.hidden=!(n&&val);
+  ans.hidden=!(n&&val)||noPf();   // 31.12 (the owner: "כן, לתקן"): the value is of the saved portfolio; before the first save it was ₪0 over a table with a holding
   if(!ans.hidden)ans.innerHTML=`<div class="ma-k">שווי התיק</div><div class="ma-v n">${esc(val)}</div>${amt&&pc&&!flt?`<div class="ma-l">${(typeof dayShortW==='function'?dayShortW():'היום')} <span class="${dn?'down':up?'up':''}">${dn?'▼':up?'▲':''} <span class="n" dir="ltr">${dn?'−':up?'+':''}${esc(amt)} (${esc(pc)})</span></span></div>`:''}${accs.length>1?`<div class="ma-l">${accs.map(a=>esc(acctName(a))+' <span class="n">'+ils(d.totals[a])+'</span>').join(' · ')}</div>`:''}<div class="ma-l">${esc(srcStamp())}</div>`;
   const f=$('mineAcctF'), held=[...new Set(P.map(p=>p.acct))]; if(!held.includes(MINE_AF))MINE_AF='all';
   if(f){f.hidden=held.length<2; f.innerHTML=held.length<2?'':[['all','הכל'],...held.map(a=>[a,acctName(a)])].map(([k,l])=>`<button type="button" data-mineaf="${esc(k)}" aria-pressed="${MINE_AF===k}">${esc(l)}</button>`).join('')}
@@ -24598,6 +24598,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-31.7',at:'2026-12-31',k:'fix',t:'אין יותר ₪0 כשמוסיפים נייר ראשון',d:'כשהוספת נייר ראשון ועוד לא שמרת, מעל הטבלה היה כתוב "שווי התיק ₪0". עכשיו השווי מופיע שם רק אחרי ששומרים את התיק.',go:'mine'},
   {v:'2026-12-31.6',at:'2026-12-31',k:'fix',t:'מפת ההשפעה: ההודעה לא נכנסת מתחת לכפתורים',d:'בטלפון, כשאין אירוע להציג, המשפט שכתוב על המפה עומד עכשיו לצד כפתורי הקירוב וההרחקה וקוראים את כולו.',go:'news'},
   {v:'2026-12-31.5',at:'2026-12-31',k:'fix',t:'מחיקת הנתונים מוחקת גם את העותקים',d:'הכפתור "מחק את כל הנתונים שלי" השאיר עותקים קודמים של התיק, התראות אישיות, סימוני חדשות ורשימת ניירות. עכשיו גם הם נמחקים, ולפני המחיקה כתוב בדיוק מה נמחק ומה נשאר.',go:'data'},
   {v:'2026-12-31.4',at:'2026-12-31',k:'fix',t:'שווי התיק ממתין לכל המחירים',d:'אחרי שמוסיפים נייר, הבית הציג לזמן מה סכום בלי הנייר החדש, כאילו זה כל התיק. עכשיו כתוב שם שהמחירים בדרך, והסכום מופיע כשהם מגיעים. אם לנייר אין מחיר בכלל, הסכום מוצג בלעדיו וזה כתוב לידו.',go:'ov'},
