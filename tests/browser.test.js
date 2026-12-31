@@ -6610,3 +6610,12 @@ test('no price yet: no fall is drawn or said of the cash alone, and it is not sa
     assert.match(r.svg,/המחירים בדרך/); assert.ok(r.drop&&!r.ans&&!r.nan,JSON.stringify(r)); await pg.waitForTimeout(600); assert.equal((store.getDoc('history/daily').data.points||{})[day],undefined,'the partial sum is not saved');
     assert.deepEqual(pg.errs,[]); await ctx.close();
   }finally{store.setDoc('quotes/latest',q,{silent:true}); store.setDoc('history/daily',d,{silent:true})}});
+// 31.12 (the owner: "כן, לתקן"): after 25 seconds the home showed the sum of the holdings that had a price as the whole portfolio
+test('a holding whose first price is on its way: the home waits, with no sum and no loss; asked for and with no price, the sum says what it leaves out',async()=>{const {ctx,pg}=await open(390);
+  const q=store.getDoc('quotes/latest').data, p=store.getDoc('portfolio/main').data, sym=p.positions[0].sym, ago=m=>new Date(Date.now()-m*60e3).toISOString(), prices={...q.prices}; delete prices[sym];
+  const see=async att=>{store.setDoc('quotes/latest',{...q,prices,attemptAt:ago(att),updatedAt:ago(1)},{silent:true}); store.setDoc('portfolio/main',{...p,updatedAt:ago(5)},{silent:true}); await pg.reload(); await pg.waitForFunction(()=>window.__ux&&document.body.dataset.page&&!/^(—|מחשב.*)?$/.test(document.getElementById('kTotal').textContent));
+    return pg.evaluate(()=>{const t=id=>document.getElementById(id).textContent; return {tot:t('kTotal'),at:t('kTotT'),dep:t('kDep'),ytd:t('kYtd'),line:t('kLine')}})};
+  try{await pg.addInitScript(()=>{const n=performance.now.bind(performance); performance.now=()=>n()+26e3});
+    const w=await see(10); assert.deepEqual([w.tot,w.at,w.dep,w.ytd],['המחירים בדרך','','—','—'],JSON.stringify(w)); assert.ok(!/₪/.test(w.line),w.line);
+    const n=await see(2); assert.match(n.tot,/₪/); assert.match(n.at,/בלי נייר אחד שאין לו מחיר/); assert.deepEqual(pg.errs,[]); await ctx.close();
+  }finally{store.setDoc('quotes/latest',q,{silent:true}); store.setDoc('portfolio/main',p,{silent:true})}});

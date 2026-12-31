@@ -9309,13 +9309,13 @@ function render0(){
   // 21.12 (the owner's fix list): one loading state, then one final value: while a held security's price is still on its way
   // in the first moments, the figure waits ("מחשב…") rather than showing a partial sum that jumps; then the value, and beside it
   // the time it is true for. A later change of the figure says so beside it ("עודכן עכשיו")
-  const pw=pxWait(m).length, early=pw&&performance.now()<25000; if(early&&!render0.wt){render0.wt=setTimeout(()=>{try{render()}catch(e){}},25500-performance.now())}
-  const totTxt=early||!(mH.total>0)&&pw?'מחשב את השווי…':HC==='usd'?dlr(mH.total/fxV):ils(mH.total), kT=$('kTotal'), was=kT.dataset.v;
+  const pw=pxWait(m).length, first=pw&&performance.now()<25000, early=first||pxDue(m); if(first&&!render0.wt){render0.wt=setTimeout(()=>{try{render()}catch(e){}},25500-performance.now())}
+  const totTxt=first?'מחשב את השווי…':early?'המחירים בדרך':!(mH.total>0)&&pw?'אין עדיין מחיר':HC==='usd'?dlr(mH.total/fxV):ils(mH.total), kT=$('kTotal'), was=kT.dataset.v;
   HOMEV={v:mH.total,lab:mH.fund?'הקרנות':mH.stock?'המניות':acctName(acct)};
   PFALL=m.total; try{PFTOT=m.acct==='all'?m.total:model(P,Q,'all',planAdj()).total}catch(e){PFTOT=0} kT.textContent=totTxt; kT.dataset.v=early?'':totTxt;
   {const k=[acct,HC,mH.fund?'f':mH.stock?'s':''].join(), same=kT.dataset.of===k; kT.dataset.of=k; if(same&&!early&&was!==totTxt&&/\d/.test(was||'')&&/\d/.test(totTxt))tcMove([kT],[{backgroundColor:'rgb(124 58 237 / .28)',borderRadius:'8px'},{backgroundColor:'rgb(124 58 237 / 0)',borderRadius:'8px'}],600)}   // 30.12 (task 6): the figure changes at once, only the ground behind it fades; not for another account or currency
  
-  {const tt=$('kTotT'); if(tt){tt.dataset.x=early?'':' '+(pw?` · בלי ${pw===1?'נייר אחד':pw+' ניירות'} שהמחיר שלו${pw===1?'':'הם'} בדרך`:''); kStamp(!!was&&was!==totTxt)}}   /* 22.12: the stamp (kStamp) */ $('kTotK').textContent=mH.fund?'שווי הקרנות':mH.stock?'שווי המניות':'שווי התיק';
+  {const tt=$('kTotT'); if(tt){tt.dataset.x=early?'':' '+(pw?` · בלי ${pw===1?'נייר אחד':pw+' ניירות'} שאין ל${pw===1?'ו':'הם'} מחיר`:''); kStamp(!!was&&was!==totTxt)}}   /* 22.12: the stamp (kStamp) */ $('kTotK').textContent=mH.fund?'שווי הקרנות':mH.stock?'שווי המניות':'שווי התיק';
   $('kTotalD').textContent=(HC==='usd'?ils(mH.total)+' · ':HC==='both'?dlr(mH.total/fxV)+' · ':'')+(mH.fund?`${mH.pos.length===1?'קרן אחת':mH.pos.length+' קרנות'} · ${pct(m.total?mH.total/m.total*100:0)} מהתיק · כל התיק ${ils(m.total)}`:mH.stock?`${mH.pos.length===1?'מניה אחת':mH.pos.length+' מניות'} · ${pct(m.total?mH.total/m.total*100:0)} מהתיק · כל התיק ${ils(m.total)}`:`מזומן ${ils(m.cash)} · ${m.pos.length} ניירות`);
   try{renderMixHome(m)}catch(e){jsErr(e)}
   try{renderAnaNow(m)}catch(e){jsErr(e)}
@@ -9341,16 +9341,16 @@ function render0(){
   // uploaded tables, the deposits); otherwise "—" and the reason
   {const ye=$('kYtd'), yd=$('kYtdD'), yk=$('kYtdK'), de=$('kDep'), dd=$('kDepD'); let y=null, dp=null, yj=false;
     const one=acct!=='all', kvf=!!(mH.fund||mH.stock);   // the funds only: the year and the deposits are the whole portfolio's
-    if(kvf){}else if(one){try{if(HS){const yr=ilDay().slice(0,4), ys=monthSeriesOf(acct).filter(r=>r.ym.startsWith(yr)), rs=ys.filter(r=>r.ret!=null&&r.gain!=null); yj=ys.some(r=>r.jump);
+    if(kvf||early){}else if(one){try{if(HS){const yr=ilDay().slice(0,4), ys=monthSeriesOf(acct).filter(r=>r.ym.startsWith(yr)), rs=ys.filter(r=>r.ret!=null&&r.gain!=null); yj=ys.some(r=>r.jump);
         if(rs.length&&!yj){const f=rs.reduce((t,r)=>t*(1+r.ret/100),1); y={pct:(f-1)*100,gain:rs.reduce((t,r)=>t+r.gain,0),first:rs[0].ym,cut:rs[0].ym!==yr+'-01'}}}}catch(e){jsErr(e)}}
     else try{if(HS){const r=resultOf(seriesMap(),monthsOf('year',ilDay().slice(0,4))); if(r.ok&&r.pct!=null&&r.have.length)y=r; else yj=!!(r.ok&&r.jump.length)}}catch(e){jsErr(e)}
-    let dpPart=false; if(!one&&!kvf)try{const dt=HS?depTotal():0; if(dt>0&&depBaseOk(m,dt))dp={dep:dt,diff:m.total-dt,pct:(m.total-dt)/dt*100}; else if(dt>0)dpPart=true}catch(e){jsErr(e)}
+    let dpPart=false; if(!one&&!kvf&&!early)try{const dt=HS?depTotal():0; if(dt>0&&depBaseOk(m,dt))dp={dep:dt,diff:m.total-dt,pct:(m.total-dt)/dt*100}; else if(dt>0)dpPart=true}catch(e){jsErr(e)}
     if(y){yk.textContent=y.cut||y.fromZero?'מתחילת '+ymFull(y.first):'מתחילת השנה'; ye.textContent=spct(y.pct,1); ye.className='v '+(y.pct>=0?'up':'down'); yd.textContent=sgn(y.gain)+' · בלי השפעת ההפקדות';
       // 22.12 (round 2, U-19, PM2-04): the same sum as "מעבר להפקדות" gets one percent on the screen: there it is; here the sum alone
       if(dp&&Math.abs(y.gain-dp.diff)<1){ye.textContent=sgn(y.gain); yd.textContent='אותו רווח כמו "מעבר להפקדות". למה האחוז שונה: "מה ההבדל?"'}}
-    else{yk.textContent='מתחילת השנה'; ye.textContent='—'; ye.className='v'; yd.textContent=kvf?'של כל התיק, בתצוגת "הכל"':yj?'אין נתון: השווי קפץ בלי הפקדה רשומה':HS?'אין מספיק חודשים שמורים':'אין היסטוריה שמורה'}
+    else{yk.textContent='מתחילת השנה'; ye.textContent='—'; ye.className='v'; yd.textContent=early?'המחירים בדרך':kvf?'של כל התיק, בתצוגת "הכל"':yj?'אין נתון: השווי קפץ בלי הפקדה רשומה':HS?'אין מספיק חודשים שמורים':'אין היסטוריה שמורה'}
     if(dp){de.textContent=sgn(dp.diff); de.className='v '+(dp.diff>=0?'up':'down'); dd.textContent=spct(dp.pct,1)+' · מול '+ils(dp.dep)+' שהופקדו מאז ההתחלה'}
-    else{de.textContent='—'; de.className='v'; if(kvf||one)dd.textContent=kvf?'ההפקדות נספרות לכל התיק; בתצוגת "הכל"':'ההפקדות נשמרות לכל החשבונות יחד; בתצוגת "הכל"'; else dd.innerHTML=(dpPart?depWhy(m,depTotal()):'אין רישום הפקדות')+fillB}
+    else{de.textContent='—'; de.className='v'; if(kvf||one||early)dd.textContent=early?'המחירים בדרך':kvf?'ההפקדות נספרות לכל התיק; בתצוגת "הכל"':'ההפקדות נשמרות לכל החשבונות יחד; בתצוגת "הכל"'; else dd.innerHTML=(dpPart?depWhy(m,depTotal()):'אין רישום הפקדות')+fillB}
     try{histAnsFill(m,mH,dp)}catch(e){console.error(e)}}
   $('kFx').textContent=Q.usdIls.toFixed(3); $('kFxD').textContent=Q.fxLabel||'';
   // 4.11: צ׳יקו says in one sentence what the numbers above add up to (from the same numbers; nothing new, no advice).
@@ -11274,7 +11274,7 @@ function renderTrend(){
   for(const k of Object.keys((DY&&DY.points)||{}).sort()){ if(k===today)continue; const x=DY.points[k], t=+new Date(k+'T12:00:00'); if(t>lastT&&x.dep!=null)pts.push({t,label:dmyy(k),exc:x.exc,blink:x.blink,by:x.by||{exc:x.exc,blink:x.blink},val:x.v,dep:x.dep}) }
   // 30.12 (command 14, the walk): a holding whose first price is still on its way leaves today's sum partial (the cash alone). Drawn beside
   // the saved months it was "ירידה חדה של ₪18,973", with nobody having lost anything, and it was saved as the day's value too
-  TWAIT=!!pxWait(mAll).length&&!(pts.length&&mAll.total>=pts[pts.length-1].val*0.9);
+  TWAIT=!!pxWait(mAll).length&&(pts.length?mAll.total<pts[pts.length-1].val*0.9:pxDue(mAll));
   {const p=document.querySelector('[data-pane="history"]'); if(p)p.toggleAttribute('data-wait',TWAIT)}
   if(TWAIT){TP=TPD=TPW=[]; const W=cw('chart3'), n=$('trendNote'), e=$('trendDrop'); $('svg3').setAttribute('viewBox','0 0 '+W+' 120'); $('svg3').setAttribute('aria-label',TWAITT); delete $('svg3').dataset.geo; $('svg3').innerHTML=`<text x="${W/2}" y="64" font-size="13" style="fill:var(--muted)" text-anchor="middle" font-family="var(--sans)">${TWAITT}</text>`; if(e)e.hidden=true; if(n)n.textContent=''; $('trendSel').textContent=''; setTimeout(()=>{try{renderWChart()}catch(x){}},0); return}
   const byNow=Object.fromEntries(acctIds().map(a=>[a,model(P,Q,a).total])), ex=byNow.exc||0, bl=byNow.blink||0;
@@ -11893,7 +11893,7 @@ function renderDesk(m,A){
   if(m.hasDay&&m.dayPct!=null){
     const up=m.dayIls>=0, top=m.pos.filter(p=>p.dayPct!=null&&(up?p.dayIls>0:p.dayIls<0)).sort((a,b)=>up?b.dayIls-a.dayIls:a.dayIls-b.dayIls).slice(0,2);
     s=`ביום המסחר האחרון התיק ${up?'עלה':'ירד'}${top.length?`, בעיקר בגלל ${top.map(p=>symH(p.sym)).join(' ו-')}`:''}.`}
-  else s=`התיק שווה ${nn(ils(m.total))}.`;
+  else s=pxDue(m)?'המחירים בדרך.':`התיק שווה ${nn(ils(m.total))}.`;
   if(!nC&&!nW)s+=rulesOkT(' הוא עומד בכל הכללים שקבעת.');
   try{const ib=$('insightBar'), sb=$('insightSub'); if(ib&&sb){const t=document.createElement('div'); t.innerHTML=s; let plain=t.textContent.replace(/\s+/g,' ').trim();
     const n=nC+nW; if(n)plain+=` ${ruleTxt(AH)}.`;
@@ -11949,6 +11949,9 @@ document.addEventListener('click',ev=>{const t=ev.target; if(!t||!t.closest)retu
   if(t.closest('#alSetB')){const d=$('alSetD'); if(d){d.open=true; try{d.scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}} return}});
 // 15.12 (the audit, P1-6): while a holding has no price the rules cannot all be checked, so nothing says they are all met
 // 20.12 (round 2, U-07): the holdings of this view that wait for their first price: named on the home, not left out of it
+// 31.12 (the owner: "כן, לתקן"): of those, the ones still on their way: no price run began since the portfolio was last saved. A security that
+// was asked for and got no price is not "on its way": the sum without it is shown, and said so
+const pxDue=m=>!!Q&&!(String(Q.attemptAt||Q.updatedAt||'')>String((P&&P.updatedAt)||''))&&pxWait(m).some(([s])=>(Q.prices||{})[s]==null);
 const pxWait=m=>{const o=new Map(); for(const p of ((P&&P.positions)||[]))if(p&&p.sym&&+p.qty>0&&(!m.acct||m.acct==='all'||p.acct===m.acct)&&!m.pos.some(x=>x.sym===p.sym)&&(KV==='all'||(KV==='fund')===isF(p.sym)))o.set(p.sym,(o.get(p.sym)||0)+ +p.qty); return [...o]};
 function pxBlind(){try{return !!(P&&(P.positions||[]).some(p=>+p.qty>0&&(!Q||(Q.prices||{})[p.sym]==null)))}catch(e){return false}}
 function rulesOkT(t){if(pxBlind())return t.replace(/עומד ב(כל ה)?כללים (שקבעת|שלך)/,'לא נבדק מול כל הכללים, כי חסרים מחירים').replace(' אין פעולה נדרשת.',''); return rulesOwn()?t:t.replace(/הכללים (שקבעת|שלך)/,'כללי ברירת המחדל').replace('בכל הכללי','בכל כללי')}
@@ -13691,7 +13694,7 @@ function renderSince(){
   const sec=$('sinceSec'); if(!sec)return; const today=ilDay();
   const key=Object.keys((DY&&DY.points)||{}).filter(k=>k<today&&DY.points[k]&&DY.points[k].v>0).sort().pop();
   const days=key?Math.round((new Date(today)-new Date(key))/864e5):0;
-  if(!key||days<2||!P||!Q){sec.hidden=true;return}   // a daily visitor already sees the day's change above
+  if(!key||days<2||!P||!Q||pxDue(mAllNow())){sec.hidden=true;return}   // a daily visitor already sees the day's change above
   const pt=DY.points[key], m=mAllNow(), fx=Q.usdIls, L=[], row=(k,v)=>L.push(`<li><span>${k}</span><span>${v}</span></li>`);
   const dv=m.total-pt.v, depNow=HS?depTotal():null, dDep=depNow!=null&&pt.dep!=null?depNow-pt.dep:0;
   row('שווי התיק',`${nn(ils(m.total))}, ${nn(sgn(dv),dv>=0?'up':'down')} (${nn(spct(pt.v?dv/pt.v*100:0),dv>=0?'up':'down')})`+(Math.abs(dDep)>1?` · מתוכם ${nn(sgn(dDep))} הפקדות ו-${nn(sgn(dv-dDep),dv-dDep>=0?'up':'down')} שינוי בשוק`:''));
@@ -15575,7 +15578,7 @@ function mineDeck(){
   let d=null; try{d=dupCheck()}catch(e){}
   const tx=id=>{const e=$(id); return e?e.textContent.replace(/‎/g,'').trim():''};
   const tot=tx('kTotal'), dv=tx('kDay'), amt=dv.replace(/[▲▼]/g,'').trim(), pc=(tx('kDayD').match(/[+−-][\d.,]+%/)||[''])[0], dn=/▼/.test(dv), up=/▲/.test(dv);
-  const flt=typeof KV!=='undefined'&&KV!=='all'&&PFALL>0, val=flt?(HC==='usd'&&Q&&Q.usdIls>0?dlr(PFALL/Q.usdIls):ils(PFALL)):tot&&tot!=='—'?tot:(d?ils(d.all):''), accs=d?Object.keys(d.totals).filter(a=>d.totals[a]>0.5):[];
+  const flt=typeof KV!=='undefined'&&KV!=='all'&&PFALL>0, val=flt?(HC==='usd'&&Q&&Q.usdIls>0?dlr(PFALL/Q.usdIls):ils(PFALL)):tot&&tot!=='—'?tot:(d?ils(d.all):''), accs=d&&/\d/.test(val)?Object.keys(d.totals).filter(a=>d.totals[a]>0.5):[];
   ans.hidden=!(n&&val);
   if(!ans.hidden)ans.innerHTML=`<div class="ma-k">שווי התיק</div><div class="ma-v n">${esc(val)}</div>${amt&&pc&&!flt?`<div class="ma-l">${(typeof dayShortW==='function'?dayShortW():'היום')} <span class="${dn?'down':up?'up':''}">${dn?'▼':up?'▲':''} <span class="n" dir="ltr">${dn?'−':up?'+':''}${esc(amt)} (${esc(pc)})</span></span></div>`:''}${accs.length>1?`<div class="ma-l">${accs.map(a=>esc(acctName(a))+' <span class="n">'+ils(d.totals[a])+'</span>').join(' · ')}</div>`:''}<div class="ma-l">${esc(srcStamp())}</div>`;
   const f=$('mineAcctF'), held=[...new Set(P.map(p=>p.acct))]; if(!held.includes(MINE_AF))MINE_AF='all';
@@ -24585,6 +24588,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-31.4',at:'2026-12-31',k:'fix',t:'שווי התיק ממתין לכל המחירים',d:'אחרי שמוסיפים נייר, הבית הציג לזמן מה סכום בלי הנייר החדש, כאילו זה כל התיק. עכשיו כתוב שם שהמחירים בדרך, והסכום מופיע כשהם מגיעים. אם לנייר אין מחיר בכלל, הסכום מוצג בלעדיו וזה כתוב לידו.',go:'ov'},
   {v:'2026-12-31.3',at:'2026-12-31',k:'change',t:'התראות ומבט לאחור: כל דבר פעם אחת',d:'בהתראות, מספר הנושאים לבדיקה והרשימה שלהם הם כרטיס אחד, והשבועיים הקרובים הם שורה שפותחת את לוח המסחר. במבט לאחור, כשחסר מחיר קנייה זה כתוב פעם אחת, ליד הרווח, עם כפתור להשלמה.',go:'alrules'},
   {v:'2026-12-31.2',at:'2026-12-31',k:'change',t:'אותו נוסח גם בהרשמה ובמסך הפתיחה',d:'גם במסכי ההרשמה והסיסמה, במסך הפתיחה של מי שעוד אין לו תיק ובשם האפליקציה המותקנת כתוב עכשיו: כל התיק במסך אחד.'},
   {v:'2026-12-31.1',at:'2026-12-31',k:'change',t:'מסך הכניסה והלשונית אומרים מה האתר עושה',d:'במסך הכניסה ובלשונית הדפדפן כתוב עכשיו אותו דבר כמו בכרטיס של הקישור: כל התיק במסך אחד, כמה הוא שווה, ממה הוא מורכב וכמה ממנו בדולר. תיעוד ומעקב, לא ייעוץ ולא ביצוע עסקאות.'},
