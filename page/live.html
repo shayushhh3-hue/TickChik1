@@ -4577,16 +4577,7 @@ body.hidenum .ovsl .os-ils,body.hidenum .ovsl .hp-m{filter:blur(7px);user-select
   html body [data-pane]>section.fold1.fold1.fold1{border:1px solid var(--line)!important;border-radius:8px!important;padding:0 16px!important;margin:0 0 8px!important;background:var(--surface)!important;box-shadow:none!important;min-height:0!important}
   html body [data-pane]>section.fold1.fold1>.row{margin:0!important;padding-block:4px!important;border:0!important}
   html body [data-pane]>section.fold1.fold1>.row h2{font-size:15px!important;font-weight:500!important;margin:0!important}
-  html body #expBox>.chips .chip{flex:none!important;white-space:nowrap!important;min-height:44px!important;font-size:16px!important}
-  /* 31.12: the exposures and the concentration in type that is read at a glance; the bar is the share of the whole portfolio */
-  html body #expBox .xp{list-style:none;margin:0;padding:0} html body #expBox .xp>li{padding:14px 0;border-bottom:1px solid var(--line)} html body #expBox .xp>li:last-child{border-bottom:0}
-  html body #expBox .xp summary{display:block;list-style:none;cursor:pointer} html body #expBox .xp summary::-webkit-details-marker{display:none} html body #expBox .xp summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:8px}
-  html body #expBox :is(.xp-h,.xp-f){display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-  html body #expBox .xp-n{font-size:18px;font-weight:600;line-height:1.35;color:var(--ink);min-width:0} html body #expBox .xp-w{flex:none;font-size:24px;font-weight:700;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}
-  html body #expBox .xp-t{display:block;height:12px;margin:8px 0;border-radius:999px;background:var(--sunk);overflow:hidden} html body #expBox .xp-t i{display:block;height:100%;min-width:3px;border-radius:999px;background:var(--s1)}
-  html body #expBox .xp-f{font-size:16px;line-height:1.5;color:var(--ink2)} html body #expBox .xp summary .xp-f>:last-child::after{content:" ‹";color:var(--accent-ink)} html body #expBox .xp details[open] .xp-f>:last-child::after{content:" ⌃"}
-  html body #expBox .xp-s{margin:8px 0 0;font-size:16px;line-height:1.7;color:var(--ink)}
-  html body #expBox details.tk-more>summary{font-size:16px} html body #expBox .xr-fac li>*{font-size:16px} html body #expBox .xr-look :is(p,td,th){font-size:15px}
+  html body #expBox>.chips .chip{flex:none!important;white-space:nowrap!important}
   html body #concBox .mtile :is(.k,.s){font-size:15px;line-height:1.4} html body #concBox .mtile .v{font-size:24px}
   /* 17.11 proposal 3, "התראות": what needs you first, filters, the settings behind one button */
   html body .pill-nav button[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:600}
@@ -10417,10 +10408,7 @@ try{const s=JSON.parse(localStorage.getItem('tr_stress')||'null'); if(s&&typeof 
 const EXPL={sector:'ענף',ccy:'מטבע',market:'בורסה',kind:'סוג',group:'הקבוצות שלי'};
 const EXPN={sector:'ענף = תחום הפעילות של החברה. זה לא הקבוצות שקבעת, ולכן האחוזים שונים מ"פיזור לפי הקבוצות שלך"; השווי הכולל זהה. קרן מוצגת כקרן, כי לא ידוע אילו חברות יש בה.',ccy:'ניירות שנסחרים בדולר ומזומן בדולרים. קרן שנסחרת בשקל יכולה להחזיק נכסים בחו״ל, וזה לא נספר כאן.',
   market:'לפי הבורסה שבה הנייר נסחר, לא לפי המדינה שבה החברה פועלת.',kind:'מניות בודדות, קרנות ומזומן.',group:'הקבוצות שקבעת לכל נייר: אותה חלוקה כמו "פיזור לפי הקבוצות שלך" בסקירה.'};
-// 31.12 (the owner: "הכתב ממש בקטן ומלא מלל"): a row is a name, its share and its sum; which securities are in it opens on a press
-const expBars=(rows,open)=>`<ul class="xp">${rows.map(r=>{const q=/^(.*) \((ההרכב לא ידוע)\)$/.exec(r.label), n=r.syms.length, one=n===1&&lab(r.syms[0])!==r.label?lab(r.syms[0]):'', k=EXPV+':'+r.k,
-  h=`<span class="xp-h"><span class="xp-n">${esc(q?q[1]:r.label)}</span><b class="xp-w">${pct(r.w)}</b></span><span class="xp-t" aria-hidden="true"><i style="width:${Math.min(100,r.w).toFixed(1)}%"></i></span><span class="xp-f"><span>${ils(r.val)}</span><span>${n>1?n+' ניירות':esc([one,q&&q[2]].filter(Boolean).join(' · '))}</span></span>`;
-  return `<li>${n>1?`<details data-k="${esc(k)}"${open.has(k)?' open':''}><summary>${h}</summary><p class="xp-s">${esc(r.syms.map(lab).join(' · '))}${q?'<br>'+esc(q[2]):''}</p></details>`:h}</li>`}).join('')}</ul>`;
+const expBars=rows=>{const mx=Math.max(1,...rows.map(r=>r.w)); return `<div class="ana-al">${rows.map(r=>`<div class="ana-ar"><span class="nm1">${esc(r.label)}${r.syms&&r.syms.length&&r.syms.length<=6&&!(r.syms.length===1&&lab(r.syms[0])===r.label)?`<small style="display:block;color:var(--muted);font-weight:400;font-size:12px;line-height:1.35">${esc(r.syms.map(lab).join(' · '))}</small>`:''}</span><div class="tr" role="img" aria-label="${esc(r.label)}: ${pct(r.w)}"><i style="width:${(r.w/mx*100).toFixed(1)}%"></i></div><span class="vals"><b>${pct(r.w)}</b> <small>${ils(r.val)}</small></span></div>`).join('')}</div>`};
 function renderConc(m){
   const E=exposures(m,P,Q,null), C=E&&E.conc.n?E.conc:null, cap=+((S.rules||{}).maxPos)||0; $('concSec').hidden=!C; if(!C)return;
   setH($('concBox'),`${anaTile('הנייר הגדול',C.top1?pct(C.top1.w):'—',C.top1?esc(lab(C.top1.sym))+(cap?` · ${ruleW()} עד ${pct(cap,0)}`:''):'',C.top1&&cap&&rulesOwn()&&C.top1.w>cap&&!(typeof isIdx==='function'&&isIdx(C.top1.sym))?'down':'')}${anaTile('3 הגדולים',pct(C.top3),'מהתיק')}${anaTile('5 הגדולים',pct(C.top5),'מהתיק')}${anaTile('כמו ניירות שווים '+termBtn('neff'),C.nEff?C.nEff.toFixed(1):'—',`מתוך ${C.n} ניירות`)}`);
@@ -10433,7 +10421,7 @@ function renderExposure(m){
   $('expSub').textContent=`${E.conc.n} ניירות · ${ils(E.total)} · מחירים: ${pxLbl()}`;
   const rows=E[EXPV]||E.sector;
   const unk=EXPV==='sector'&&E.unknownSector.length?`<p class="note">אין ענף ברשימה עבור: ${esc(E.unknownSector.map(lab).join(', '))}.</p>`:'';
-  const ov=E.overlap.status==='known'?`<details class="tk-more" data-k="look"><summary>מה יש בתוך הקרנות</summary>${etfLookH(E)}</details>`:E.overlap.status==='unknown-possible'?`<p class="note"><b>חפיפה בין קרנות למניות: לא ידועה.</b> ${esc(E.overlap.text)} כדי לחשב אותה צריך את ההרכב של הקרנות, ואין לדף מקור כזה.</p>`
+  const ov=E.overlap.status==='known'?etfLookH(E):E.overlap.status==='unknown-possible'?`<p class="note"><b>חפיפה בין קרנות למניות: לא ידועה.</b> ${esc(E.overlap.text)} כדי לחשב אותה צריך את ההרכב של הקרנות, ואין לדף מקור כזה.</p>`
     :E.overlap.status==='unknown'?`<p class="note"><b>חפיפה בין קרנות למניות: לא ידועה,</b> כי אין לדף את ההרכב של ${esc(E.funds.map(lab).join(', '))}. זה לא אומר שאין חפיפה.</p>`:'';
   // 1.11 (3): the common factors, direct against indirect, and what the page cannot say (the country of business, the funds' holdings)
   const fac=E.factors&&E.factors.length?`<details class="tk-more" data-k="fac"><summary>גורמי סיכון משותפים</summary><div class="xr-fac"><p class="nm">כמה מהתיק זז יחד כשגורם אחד משתנה. נייר יכול להיות תחת כמה גורמים. ${termBtn('factors')}</p><ul>${E.factors.slice(0,7).map(f=>`<li tabindex="0" role="button" aria-expanded="false"><b>${esc(f.label)}</b> <span class="n">${pct(f.w,0)}</span> <span class="nm">(${f.syms.length===1?'נייר אחד':f.syms.length+' ניירות'}: ${esc(f.syms.slice(0,6).map(lab).join(', '))}${f.syms.length>6?'…':''})</span><br><span class="nm">${esc(f.why)}</span></li>`).join('')}</ul></div></details>`:'';
@@ -10441,7 +10429,7 @@ function renderExposure(m){
   const co=CM&&CM.to?`<p class="note">גורמים משותפים: ניירות שזזים יחד מופיעים בחלק "נעים יחד", לפי ${CM.days||'?'} ימי מסחר עד ${dmy(CM.to)}${(Date.now()-new Date(CM.to))/864e5>14?' (הנתון הזה לא מתעדכן כרגע)':''}.</p>`:'';
   const open=new Set([...box.querySelectorAll('details[open]')].map(d=>d.dataset.k));   // a redraw (another split) keeps what was opened
   box.innerHTML=`<div class="chips" role="group" aria-label="חלוקה לפי" style="margin:0 0 10px">${Object.keys(EXPL).map(k=>`<button type="button" class="chip" data-expv="${k}" aria-pressed="${k===EXPV}">${EXPL[k]}</button>`).join('')}</div>`
-    +expBars(rows,open)+`<p class="note">${EXPN[EXPV]} ${EXPV==='sector'||EXPV==='group'?whyBtn('grpsec','מה ההבדל?'):termBtn('expo')}</p>`+unk+ov+co+fac+dir;
+    +expBars(rows)+`<p class="note">${EXPN[EXPV]} ${EXPV==='sector'||EXPV==='group'?whyBtn('grpsec','מה ההבדל?'):termBtn('expo')}</p>`+unk+ov+co+fac+dir;
   box.querySelectorAll('details.tk-more').forEach(d=>{if(open.has(d.dataset.k))d.open=true});
 }
 function stScen(m){
@@ -24588,6 +24576,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-31.29',at:'2026-12-31',k:'change',t:'החשיפה חזרה לכתב הקודם',d:'במסך "פיזור וסיכון", החלוקה לפי ענף, מטבע ובורסה חזרה לגודל ולצורה שהיו לה, עם שמות הניירות מתחת לכל שורה. מדדי הריכוז נשארו ב"מצב".',go:'exp'},
   {v:'2026-12-31.28',at:'2026-12-31',k:'change',t:'חשיפה בכתב גדול, ומדדי הריכוז עברו ל"מצב"',d:'במסך "פיזור וסיכון": החשיפה לפי ענף, מטבע ובורסה כתובה עכשיו גדול ובמעט מילים, ולחיצה על שורה פותחת את הניירות שבה. הנייר הגדול, 3 הגדולים ו-5 הגדולים עברו ללשונית "מצב". החלק "ליבה ולוויינים" ירד מהאתר.',go:'exp'},
   {v:'2026-12-31.27',at:'2026-12-31',k:'change',t:'"מי מרוויח ומי מפסיד" עבר מקום',d:'החלק ירד מהמסך "פיזור" ונמצא עכשיו בתפריט, ב"תוכן שמתלבטים לגביו". שם כתוב גם מאיפה הוא הגיע.',go:'pnl'},
   {v:'2026-12-31.26',at:'2026-12-31',k:'change',t:'מדד בריאות התיק עלה אל מתחת לציון',d:'במסך "פיזור וסיכון" הבדיקות שמהן הציון מורכב מופיעות עכשיו מיד מתחתיו, פתוחות: מה נבדק, כמה נקודות קיבל, ומה נותן ציון מלא. מתחתיהן "מה אפשר לעשות", בלי מידע מוסתר ועם כפתור לכל דבר.',go:'health'},
