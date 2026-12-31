@@ -6176,7 +6176,7 @@ html body .pane button.lnk.lnk:is(.pc-set,.scr-all,#candPrefsB:not([hidden])){di
   #alPnl .kpi{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;width:100%} #alPnl .kpi-k{margin-inline-end:auto;font-size:14px;font-weight:400;color:var(--ink2)} #alPnl .kpi-s{order:1} #alPnl .kpi-v{order:2} #alPnl :is(.kpi-v,.kpi-s){font-size:14px;font-weight:600}
   #alPnl .kpi-v.up::before{content:"▲\00a0"} #alPnl .kpi-v.down::before{content:"▼\00a0"} #alPnl .kpi-s::before{content:"·\00a0"} 
   #alPnl .kpi-more{order:4;flex:0 0 100%;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:4px} #alPnl .kpi-more>summary{display:inline-flex;align-items:center;align-self:flex-start;gap:4px;min-height:44px;list-style:none;cursor:pointer;font-size:13px;font-weight:500;color:var(--ink2)} #alPnl .kpi-more>summary::-webkit-details-marker{display:none}
-  #alPnl .kpi-more>summary::after{content:"▾"} #alPnl .kpi-more[open]>summary::after{transform:rotate(180deg)} #alPnl .kpi-x{display:block;font-size:12.5px;color:var(--ink2);line-height:1.6} #alPnl .kpi-x b{font-weight:600}
+  #alPnl .kpi-more>summary::after{content:"▾"} #alPnl .kpi-more[open]>summary::after{transform:rotate(180deg)} #alPnl .kpi-x{display:block;font-size:12.5px;color:var(--ink2);line-height:1.6} #alPnl .kpi-x b{font-weight:600} #alPnl :is(.kpi-part,.kpi-add){display:block;text-align:start;font-size:12.5px} #alPnl .kpi-add{min-height:44px} #alPnl .kpi-x{text-align:start}
 }
 </style>
 
@@ -11103,7 +11103,8 @@ function hpTiles(E,cm){const box=$('hpNews'); box.hidden=!hPhone(); if(box.hidde
     +tile('all','חדשות',n?esc(he(n)||n.title):'כל הידיעות, החדשות למעלה',n?[n.pub?`<bdi>${esc(n.pub)}</bdi>`:'',n.at?atH(n.at):''].filter(Boolean).join(' · '):'')
     +(cm?tile('cmu','בקהילה',cm):''))}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-hpn]'); if(!b)return; const k=b.dataset.hpn; if(k==='cmu'){showTab('community',true); return}
-  if(k==='day')IXR='1'; showTab('news',true); rtGo(k==='day'?'al':'news')});   // the period is for this visit: the one chosen there before stays saved
+  if(k==='day')IXR='1'; showTab('news',true); rtGo(k==='day'?'al':'news');
+  setTimeout(()=>{const e=$(k==='day'?'rtAl':'rtNews'); if(e)scrollTo(0,Math.max(0,e.getBoundingClientRect().top+scrollY-16))},80)});   // to the news themselves: the model's scores are above them   // the period is for this visit: the one chosen there before stays saved
 function bToday(){const el=$('bToday'); if(!el)return; if(!PHONE.matches){el.hidden=true; return}
   let E=[]; try{const day=ilDay(); E=ixItems().filter(a=>a.kind!=='mkt'&&ilDay(a.up||a.at)===day).sort(plSort)}catch(e){}
   if(!LOCAL&&window.__tc&&Date.now()-CMU_AM_AT>6e5){CMU_AM_AT=Date.now(); cmuApi('GET','morning').then(j=>{CMU_AM=j; try{bToday()}catch(e){}}).catch(()=>{})}
@@ -11220,7 +11221,7 @@ function renderWChart(){
   if(document.body.dataset.page&&document.body.dataset.page!=='overview')return;   // drawn when the home screen shows
   // 28.10: the mock-up's chart: a mint-to-violet area under a violet line, the labels in the page's muted ink; narrow
   // (beside the figure on a phone) it is a clean sparkline without the price scale
-  let [W,slim,cp,H]=wchSize(svg,box); const mo=hPhone(), yr=mo&&new Date(P0[0].t).getFullYear()!==new Date(P0[P0.length-1].t).getFullYear(), L=slim?6:cp?50:8, R=mo?20:slim||cp?10:48,   /* 12.11 (the owner): in the clean card the scale on the left */ T=mo?40:10, B=slim?18:yr?40:24;   // 9.11: lower, the scale on the right   // 9.11: taller: the chart is the main thing on the home
+  let [W,slim,cp,H]=wchSize(svg,box); const mo=hPhone(), yr=mo&&new Date(P0[0].t).getFullYear()!==new Date(P0[P0.length-1].t).getFullYear(), L=mo?60:slim?6:cp?50:8, R=mo?20:slim||cp?10:48,   /* 12.11 (the owner): in the clean card the scale on the left */ T=mo?40:10, B=slim?18:yr?40:24;   // 9.11: lower, the scale on the right   // 9.11: taller: the chart is the main thing on the home
   {const e=$('wChDrop'), sole=acctIds().length<2, h=dropH(sole?P0.map(p=>({...p,dep:p.depAll})):P0,acct!=='all'&&!sole);   /* a portfolio of one account: its deposits are all the deposits */ if(e){e.hidden=!h; setH(e,h)}}
   // 28.10: beside the portfolio, the same deposits put into the S&P 500 on the same days (the whole portfolio only, when
   // the deposits have days and the index has a price for every point): the gap between the lines is how the choices did
@@ -11238,7 +11239,7 @@ function renderWChart(){
   // 22.12 (round 2, U-24, VIZ2-06): a flat month gave "₪16.6K" three times, 8px apart: a label equal to the last one drawn, or
   // closer than a line's height, is left out with its line
   let yPrev=null, tPrev=null;
-  if(!slim)for(let i=0;i<3;i++){const v=lo0+(hi0-lo0)*i/2, yy=y(v); if(tPrev!=null&&(kf(v)===tPrev||Math.abs(yy-yPrev)<16))continue; yPrev=yy; tPrev=kf(v); g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" style="stroke:var(--line)" stroke-width="1"${i?'':' stroke-dasharray="3 4"'}/><text x="${cp?L-6:W-R+6}" y="${yy+4}" font-size="12" ${lab} text-anchor="${cp?'end':'start'}">${kf(v)}</text>`}
+  if(!slim)for(let i=0;i<3;i++){const v=lo0+(hi0-lo0)*i/2, yy=y(v); if(tPrev!=null&&(kf(v)===tPrev||Math.abs(yy-yPrev)<16))continue; yPrev=yy; tPrev=kf(v); g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" style="stroke:var(--line)" stroke-width="1"${i?'':' stroke-dasharray="3 4"'}/><text x="${mo?L-16:cp?L-6:W-R+6}" y="${yy+4}" font-size="12" ${lab} text-anchor="${cp?'end':'start'}">${kf(v)}</text>`}
   const d=P0.map((p,i)=>(i?'L':'M')+x(p.t).toFixed(1)+' '+y(p.v).toFixed(1)).join(' ');
   // the money put in, dotted, when the whole portfolio is shown and the deposits are known: the gap to the line is the result
   const dps=P0.filter(p=>p.dep!=null&&p.dep>0&&p.dep>=lo&&p.dep<=hi); {const lg=$('wLegD'); if(lg)lg.hidden=!(dps.length>=2&&dps.length===P0.length)||!!IX} const band=dps.length>=2&&dps.length===P0.length;   // 18.12 (the court, T-21): the deposits are in the scale, so the band is there in a short range too; with no deposits, no area (a fill down to a cut scale made a rise look many times bigger)   // 1.12 the new design: a faint band between the value and the money put in, in place of the area under the line
