@@ -1057,8 +1057,8 @@ html body[data-page="search"].sec-open.sec-open{background:linear-gradient(180de
 /* 30.12 (the command): no chart drawn behind the list of holdings */ body[data-page="mine"] #tcBack{display:none!important}
 /* 31.12 (the owner, of the shots: "כן, להעלות לאתר"): the lines that sit straight on the drawing have the page's colour behind them, 80% opaque; the drawing
    itself stays. A new title or note outside a card joins this list */
-:is(#holdSec>.row:has(#hHold),#hFwd,#hPlan,#hGoal,#hPots,#hPotTpl,#hRep,#repMoreH,#histMoreH,#hCtl,#hRulesOv,#riskMoreH,#hRate,#hCmp,#hMe,#hNs,#nwOff,#ixLoad,.me-avt,.pt-other,.pc-set,#cmpBox>.note,#newsFeed>.empty,.set-gh,.ns-all>summary,.wrap>.foot){--pl:color-mix(in srgb,var(--bg) 80%,transparent);background:var(--pl);box-shadow:0 0 0 5px var(--pl);border-radius:8px}
-:is(#hFwd,#hPlan,#hGoal,#hPots,#hPotTpl,#hRep,#repMoreH,#histMoreH,#hCtl,#hRulesOv,#riskMoreH,#hRate,#hCmp,#hMe,.set-gh){width:fit-content}
+:is(#holdSec>.row:has(#hHold),#hFwd,#hPlan,#hGoal,#hPots,#hPotTpl,#hRep,#repMoreH,#histMoreH,#hCtl,#hHealth,#hTodo,#hRulesOv,#riskMoreH,#hRate,#hCmp,#hMe,#hNs,#nwOff,#ixLoad,.me-avt,.pt-other,.pc-set,#cmpBox>.note,#newsFeed>.empty,.set-gh,.ns-all>summary,.wrap>.foot){--pl:color-mix(in srgb,var(--bg) 80%,transparent);background:var(--pl);box-shadow:0 0 0 5px var(--pl);border-radius:8px}
+:is(#hFwd,#hPlan,#hGoal,#hPots,#hPotTpl,#hRep,#repMoreH,#histMoreH,#hCtl,#hHealth,#hTodo,#hRulesOv,#riskMoreH,#hRate,#hCmp,#hMe,.set-gh){width:fit-content}
 body[data-page="search"].sec-open #tcBack{opacity:.4!important;filter:blur(2.5px)} html[data-theme="dark"] body[data-page="search"].sec-open #tcBack{opacity:.3!important}
 html body #secPage .big:not(.bigf):not(#_#_){background:var(--surface)!important}
 /* 22.12 (round 2, U-24, UX2-06): the share's own chart on an opaque ground: the drawing behind the screens showed through it as a second violet line */
@@ -2007,11 +2007,14 @@ section:has(>#repAns){position:relative} section>#repAns~.ck-hd{position:absolut
 .hring::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--surface)}
 .hnum{position:relative;z-index:1;font-family:var(--mono);font-size:26px;font-weight:600}
 .hlab{display:flex;flex-direction:column;gap:3px} .hlab b{font-size:16px} .hlab span{color:var(--muted);font-size:13px}
-.hparts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px 24px}
-.hparts li{display:grid;grid-template-columns:minmax(0,1fr) 90px 44px;gap:10px;align-items:center;font-size:13px}
-.hparts li .nm{color:var(--muted);font-size:12px;display:block}
-.hparts .tr{height:8px;border-radius:999px;background:var(--sunk);overflow:hidden} .hparts .tr i{display:block;height:100%;background:var(--gain)} .hparts li.warn .tr i{background:var(--warn-c)} .hparts li.crit .tr i{background:var(--loss)}
-.hparts .pt{font-family:var(--mono);font-weight:600;text-align:end}
+.hparts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 28px}
+.hparts li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;padding:14px 0;font-size:14px;line-height:1.5}
+@media (max-width:700px){.hparts li+li{border-top:1px solid var(--line)}}
+.hk-b{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0} .hk-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;width:100%} .hk-h b{font-size:15px;font-weight:600;color:var(--ink)}
+.hk-st{padding:1px 9px;border-radius:999px;font-size:12px;font-weight:600;background:var(--ok-bg);color:var(--ok-ink)} .hparts li.warn .hk-st{background:var(--warn-bg);color:var(--warn)} .hparts li.crit .hk-st{background:var(--crit-bg);color:var(--crit-ink)}
+.hparts li .nm{color:var(--ink2);font-size:13.5px;display:block} .hk-up{padding:8px 12px;border-radius:8px;background:var(--sunk);color:var(--ink);font-size:13.5px;align-self:stretch} .hk-up b{font-weight:600}
+.hparts .tr{width:100%;height:8px;border-radius:999px;background:var(--sunk);overflow:hidden} .hparts .tr i{display:block;height:100%;border-radius:999px;background:var(--gain)} .hparts li.warn .tr i{background:var(--warn-c)} .hparts li.crit .tr i{background:var(--loss)}
+.hparts .pt{font-family:var(--mono);font-size:16px;font-weight:600;margin-inline-start:auto}
 .pickp summary{cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap} .pickp summary h3{margin:0}
 .pickh{margin:14px 0 6px;font-size:13px;color:var(--ink2);font-weight:600}
 .pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
@@ -4476,7 +4479,7 @@ body.hidenum .ovsl .os-ils,body.hidenum .ovsl .hp-m{filter:blur(7px);user-select
   html body :is(#dkTodo,#alTodoL,#alRules,.dk-top) .dk-btns{display:inline!important;margin:0!important}
   html body :is(#dkTodo,#alTodoL,#alRules,.dk-top) .dk-ack{border:0!important;background:none!important;padding:0 4px!important;min-height:0!important;font-size:12.5px!important;color:var(--muted)!important;text-decoration:underline;box-shadow:none!important}
   html body #hParts:not(.all) li:nth-child(n+4):not(.hp-all){display:none!important}
-  html body #hParts .hp-all{display:block;border:0;padding-top:4px}
+  html body #hParts .hp-all{display:block;grid-column:1/-1;padding:0}
   html body #hParts .hp-all .lnk{background:none!important;border:0!important;padding:0!important;min-height:44px!important;color:var(--accent-ink)!important;font-weight:500!important;box-shadow:none!important}
   /* 17.11: the history's צ׳יקו line: one line, "יותר" opens it */
   /* 17.11: the profile shows what is filled */
@@ -4721,7 +4724,7 @@ body.hidenum .ovsl .os-ils,body.hidenum .ovsl .hp-m{filter:blur(7px);user-select
   /* 17.11 proposal 14, "בקרה וסיכון": the score first; the prices a thin bar; the to-do's own; the breaches before the index's bars */
 
   html body [data-pane="risk"][data-rgv="now"]>:is(#riskMoreH,#anaSec,#briefSec){order:2}
-  html body [data-pane="risk"][data-rgv="now"]>:is(#healthHome,#anaSec,#briefSec){order:3}   /* 22.12: the index's bars under "עוד בדף הזה"; the score is said once, in the card */
+  html body [data-pane="risk"][data-rgv="now"]>:is(#anaSec,#briefSec){order:3}
   html body [data-pane="risk"][data-rgv="now"]>aside.callout{display:none!important}
   html body #riskMoreH:has(+ #anaSec[hidden]){display:none!important}
   html body #riskAns{margin-bottom:0}
@@ -4749,9 +4752,13 @@ body.hidenum .ovsl .os-ils,body.hidenum .ovsl .hp-m{filter:blur(7px);user-select
   html body #desk .dk-trust.warn .dt-b>:is(.dt-s,.dt-d,.dt-a){flex-basis:100%}
   html body #desk .dk-trust.warn:not(.open):not(:has(details[open])) .dt-b>:is(.dt-s,.dt-d,.dt-a){display:none!important}
   html body #desk .dt-why{background:none;border:0;padding:0;min-height:24px;font:inherit;font-size:13px;color:inherit;text-decoration:underline;cursor:pointer}
-  html body #desk #dkTodo:not(.dk-all) :is(ol>li.info,ol>li.sev-tip,details.dk-rest){display:none!important}
-  html body #desk .dk-more2{background:none;border:0;padding:4px 0;min-height:32px;font:inherit;font-size:14px;font-weight:500;color:var(--accent-ink);cursor:pointer}
   html body #healthHome .hscore{display:none!important}
+  html body #healthHome>.health{padding:2px 16px 14px}
+  /* 31.12: the way to each thing is a button to press, not only a row that answers to the mouse */
+  html body :is(#hParts .hk-go,#desk #dkTodo .dk-btns .dk-go){display:inline-flex!important;align-items:center;min-height:44px;margin:0;padding:0 16px;border:0;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);font:600 14px var(--sans);text-decoration:none;cursor:pointer}
+  html body #desk #dkTodo li:has(.dk-go){padding-inline-end:0!important} html body #desk #dkTodo li:has(.dk-go)::after{content:none}
+  html body #desk #dkTodo .dk-btns{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 0!important}
+  html body #desk #dkTodo .dk-ack.dk-ack{min-height:44px!important;padding:0 8px!important;font-size:14px!important;color:var(--ink2)!important}
   html body #alerts details.ag{scroll-margin-top:72px}
 
   html body #anaSec>.ana-fold h3{font-size:15px;font-weight:500;margin:0}
@@ -7087,19 +7094,20 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
   <div class="pane" data-pane="risk" hidden>
     <div class="subnav" id="riskNav" role="navigation" aria-label="קפיצה לחלק בבקרה"></div>
     <div class="m-ans" id="riskAns" data-rg="now" hidden></div>
-    <!-- 7.12 (the owner: "מלא תוכן, מלל וזה מבולגן"): the rules' list right under the score, what to do after it -->
+    <!-- 31.12 (the owner: "להעלות את מדד בריאות התיק מתחת לציון", "מה אפשר לעשות תשים מתחת"): the score, its checks, what can be done, the rules -->
+    <section id="healthHome" aria-labelledby="hHealth" hidden>
+      <div class="row"><h2 id="hHealth">מדד בריאות התיק</h2></div>
+      <div class="panel health"><div class="hscore"><div class="hring" id="hRing" role="img"><span class="hnum" id="hNum">—</span></div><div class="hlab"><b id="hLab"></b><span id="hWhy"></span></div></div><ul class="hparts" id="hParts"></ul><div id="hHist"></div>
+        <p class="note keep">עמידה בכללים שלך; 100 = הכול בסדר. לא תשואה ולא המלצה.</p></div>
+    </section>
+    <section aria-labelledby="hDesk" id="deskSec" hidden>
+      <div class="row"><h2 id="hTodo">מה אפשר לעשות</h2></div>
+      <div class="panel desk" id="desk" tabindex="-1"></div>
+    </section>
     <section aria-labelledby="hCtl">
         <div class="row"><h2 id="hCtl">מול הכללים שלך</h2></div>
         <ul class="alerts" id="alerts"><li class="alert info"><span class="tag">ממתין</span><span>ההתראות יופיעו כאן אחרי שנתוני התיק ייטענו.</span></li></ul>
       </section>
-    <section aria-labelledby="hDesk" id="deskSec" hidden>
-      <div class="panel desk" id="desk" tabindex="-1"></div>
-    </section>
-    <section id="healthHome" aria-labelledby="hHealth" hidden>
-      <div class="row"><h2 id="hHealth">מדד בריאות התיק</h2><span class="sub" id="healthSub"></span></div>
-      <div class="panel health"><div class="hscore"><div class="hring" id="hRing" role="img"><span class="hnum" id="hNum">—</span></div><div class="hlab"><b id="hLab"></b><span id="hWhy"></span></div></div><ul class="hparts" id="hParts"></ul><div id="hHist"></div>
-        <p class="note">עמידה בכללים שלך; 100 = הכול בסדר. לא תשואה ולא המלצה. <button type="button" class="term lw" data-term="health" aria-label="איך מחושב מדד הבריאות?" aria-expanded="false">איך זה מחושב?</button></p></div>
-    </section>
     <section aria-labelledby="hMixH" id="mixHome" hidden>
       <div class="row"><h2 id="hMixH">פיזור לפי הקבוצות שלך</h2><div class="hsub"><span class="sub" id="mixHomeSub"></span><div class="chips mixsw" role="group" aria-label="צורת התצוגה"><button type="button" class="chip" data-mixv="bar" aria-pressed="true">פס</button><button type="button" class="chip" data-mixv="pie" aria-pressed="false">עוגה</button></div></div></div>
       <div class="panel mixh" id="mixPanel"><div class="mixbar" id="mixBar" role="img" aria-label="פיזור לפי הקבוצות שלך"></div><svg class="mixpie" id="mixPie" viewBox="0 0 200 200" role="img" aria-label="פיזור התיק לפי קבוצות, כעוגה" hidden></svg><ul class="mixlist" id="mixList"></ul></div>
@@ -9085,31 +9093,36 @@ function healthOf(m){
   if(!m||!(m.total>0)||!m.pos.length)return null;
   const R=(S&&S.rules)||{}, parts=[], lin=(x,ok,bad)=>x<=ok?1:x>=bad?0:1-(x-ok)/(bad-ok);
   const top=m.pos.reduce((a,p)=>!(typeof isIdx==='function'&&isIdx(p.sym))&&p.w>a?p.w:a,0), capP=+R.maxPos||0;   // 30.11: a fund is not one security
-  if(capP)parts.push({k:'pos',t:'ריכוז בנייר בודד',w:22,s:lin(top,capP*0.8,capP*1.5),d:`המניה הגדולה ביותר ${pct(top)} · הכלל עד ${pct(capP,0)} (קרן לא נספרת)`});
+  if(capP)parts.push({k:'pos',t:'ריכוז בנייר בודד',w:22,s:lin(top,capP*0.8,capP*1.5),d:`המניה הגדולה ביותר ${pct(top)} · הכלל עד ${pct(capP,0)} (קרן לא נספרת)`,up:`המניה הגדולה ביותר עד ${pct(capP*0.8)} מהתיק`});
   const gTop=Math.max(0,...Object.keys(GROUPS).filter(k=>k!=='cash'&&!(k==='etf'||k==='il'||k==='unk')).map(k=>(m.groups[k]||{w:0}).w)), capG=+R.maxGroup||0;
-  if(capG)parts.push({k:'grp',t:'ריכוז בקבוצה',w:18,s:lin(gTop,capG*0.85,capG*1.4),d:`הגדולה ביותר ${pct(gTop)} · הכלל עד ${pct(capG,0)}`});
+  if(capG)parts.push({k:'grp',t:'ריכוז בקבוצה',w:18,s:lin(gTop,capG*0.85,capG*1.4),d:`הגדולה ביותר ${pct(gTop)} · הכלל עד ${pct(capG,0)}`,up:`הקבוצה הגדולה ביותר עד ${pct(capG*0.85)} מהתיק`});
   {const inv=m.pos.reduce((t,p)=>t+p.val,0), nEff=inv>0?1/m.pos.reduce((t,p)=>t+(p.val/inv)**2,0):0; parts.push({k:'div',t:'פיזור',w:18,s:Math.max(0,Math.min(1,(nEff-1)/9)),d:`כמו ${nEff.toFixed(1)} ניירות שווים · 10 ומעלה = מלא`})}
   const tsum=Object.values((S&&S.targets)||{}).reduce((t,v)=>t+(+v||0),0), dr=+R.drift||0;
-  if(tsum>0&&dr){const worst=Math.max(0,...Object.keys(GROUPS).map(k=>Math.abs((m.groups[k]||{w:0}).w-(+S.targets[k]||0)))); parts.push({k:'drift',t:'סטייה מהיעדים',w:14,s:lin(worst,dr*0.6,dr*2.5),d:`הסטייה הגדולה ${worst.toFixed(1)} נק׳ · הכלל ${dr} נק׳`})}
+  if(tsum>0&&dr){const worst=Math.max(0,...Object.keys(GROUPS).map(k=>Math.abs((m.groups[k]||{w:0}).w-(+S.targets[k]||0)))); parts.push({k:'drift',t:'סטייה מהיעדים',w:14,s:lin(worst,dr*0.6,dr*2.5),d:`הסטייה הגדולה ${worst.toFixed(1)} נק׳ · הכלל ${dr} נק׳`,up:`כל קבוצה עד ${(dr*0.6).toFixed(1)} נק׳ מהיעד שלה`})}
   const sl=+R.stopLoss||0; if(sl){const costed=m.pos.filter(p=>p.cost>0), DCh=dcOf(m), dnV=costed.filter(p=>plPct(p,DCh)<=-sl).reduce((t,p)=>t+p.val,0), base=costed.reduce((t,p)=>t+p.val,0);
-    parts.push({k:'dd',t:'ניירות מתחת לסף הירידה',w:14,s:base>0?1-Math.min(1,dnV/base*2.5):1,d:base>0?`${pct(dnV/base*100)} מהשווי ירדו יותר מ-${sl}% מהעלות`:'אין נתוני עלות'})}
-  const uc=+R.usdCap||0; if(uc)parts.push({k:'usd',t:'חשיפה לדולר',w:10,s:lin(m.usdPct,uc*0.9,uc*1.3),d:`${pct(m.usdPct)} בדולרים · הכלל עד ${pct(uc,0)}`});
+    parts.push({k:'dd',t:'ניירות מתחת לסף הירידה',w:14,s:base>0?1-Math.min(1,dnV/base*2.5):1,d:base>0?`${pct(dnV/base*100)} מהשווי ירדו יותר מ-${sl}% מהעלות`:'אין נתוני עלות',up:`אין נייר שירד ${sl}% או יותר מהעלות`})}
+  const uc=+R.usdCap||0; if(uc)parts.push({k:'usd',t:'חשיפה לדולר',w:10,s:lin(m.usdPct,uc*0.9,uc*1.3),d:`${pct(m.usdPct)} בדולרים · הכלל עד ${pct(uc,0)}`,up:`עד ${pct(uc*0.9)} מהתיק בדולרים`});
   // 1.11 (18): the sector (not the group), the currencies, the costs, the swings, and the fit to the horizon
   try{const E=exposures(m,P,Q,k=>{try{const it=itemOf(k); return (it&&it.sec)||''}catch(e){return ''}}); if(E){const sTop=E.sector.filter(r=>r.k!=='cash'&&r.k!=='?')[0]; if(sTop)parts.push({k:'sec',t:'ריכוז בענף',w:8,s:lin(sTop.w,35,70),d:`${sTop.label} ${pct(sTop.w)} · מעל 35% מוריד נקודות`});
-    const cTop=E.ccy[0]; if(cTop)parts.push({k:'ccy',t:'ריכוז במטבע',w:5,s:lin(cTop.w,80,100),d:`${cTop.label} ${pct(cTop.w)}${E.ccy.length>1?' · '+E.ccy.length+' מטבעות':' · מטבע אחד'}`})}}catch(e){}
+    const cTop=E.ccy[0]; if(cTop)parts.push({k:'ccy',t:'ריכוז במטבע',w:5,s:lin(cTop.w,80,100),d:`${cTop.label} ${pct(cTop.w)}${E.ccy.length>1?' · '+E.ccy.length+' מטבעות':' · מטבע אחד'}`,up:'עד 80% מהתיק במטבע אחד'})}}catch(e){}
   try{const yc=yearCost([],null,(HS&&HS.accounts)||[],Q.usdIls||0,ymNow()), known=yc.commKnown, yr=yc.comm, months=yc.months, r=m.total>0?yr/m.total*100:0;
-    if(known)parts.push({k:'cost',t:'עלויות',w:5,s:lin(r,0.3,1.5),d:`עמלות כ-${ils(yr)} בשנה (לפי ${months} חודשים), ${pct(r,2)} מהשווי`})}catch(e){}
-  try{const rows=dnaMonths().filter(r=>r.chg!=null); if(rows.length>=3){const worst=Math.min(...rows.map(r=>r.chg)); parts.push({k:'vol',t:'תנודתיות',w:6,s:lin(-worst,4,15),d:`החודש הגרוע ${spct(worst)} מתוך ${rows.length} חודשים (אחרי ניכוי הפקדות)`})}}catch(e){}
+    if(known)parts.push({k:'cost',t:'עלויות',w:5,s:lin(r,0.3,1.5),d:`עמלות כ-${ils(yr)} בשנה (לפי ${months} חודשים), ${pct(r,2)} מהשווי`,up:'עמלות של עד 0.3% מהשווי בשנה'})}catch(e){}
+  try{const rows=dnaMonths().filter(r=>r.chg!=null); if(rows.length>=3){const worst=Math.min(...rows.map(r=>r.chg)); parts.push({k:'vol',t:'תנודתיות',w:6,s:lin(-worst,4,15),d:`החודש הגרוע ${spct(worst)} מתוך ${rows.length} חודשים (אחרי ניכוי הפקדות)`,up:'אין חודש עם ירידה של יותר מ-4%'})}}catch(e){}
   try{const yrs=+S.years||0, figs=fitFigs(), bw=m.pos.filter(p=>figs[p.sym]&&figs[p.sym].beta!=null), beta=bw.length?bw.reduce((t,p)=>t+figs[p.sym].beta*p.w,0)/bw.reduce((t,p)=>t+p.w,0):null;
     if(yrs&&beta!=null){const want=yrs<3?0.9:yrs<7?1.2:1.6; parts.push({k:'fit',t:'התאמה לאופק',w:6,s:lin(beta,want,want+0.6),d:levelOf()==='new'?`כשהשוק זז ב-1%, התיק זז בממוצע ב-${beta.toFixed(1)}%; לאופק של ${yrs} שנים זה ${beta<=want?'בטווח':'מעל מה'} שמתאים${beta<=want?'':' (עד '+want+')'}`:`בטא ${beta.toFixed(2)} מול אופק של ${yrs} שנים${yrs<3?' (קצר: מתאים נמוך מ-0.9)':yrs<7?' (בינוני: עד 1.2)':' (ארוך: עד 1.6)'}`})}}catch(e){}
   {const noPx=(P.positions||[]).filter(p=>(Q.prices||{})[p.sym]==null).length, old=Object.keys(Q.stale||{}).filter(k=>m.pos.some(p=>p.sym===k)).length, late=(()=>{try{return !!pxLate()}catch(e){return false}})();
     // 10.11: a missing buying price is a step not done yet, not a risk in the portfolio: it is said here, and it does not
     // lower the score (8 holdings without a cost made this part 0 and the score red)
-    const bad=noPx*2+old+(late?1:0); parts.push({k:'data',t:'איכות הנתונים',w:4,s:Math.max(0,1-bad*0.2),d:[noPx?noPx+' בלי מחיר':'',old?old+' עם מחיר ישן':'',late?'המחירים לא עודכנו':'',m.missingCost?m.missingCost+' בלי עלות (לא מוריד את המדד; להשלמה ב"התיק שלי")':''].filter(Boolean).join(' · ')||'מחירים ועלויות מלאים'})}
+    const bad=noPx*2+old+(late?1:0); parts.push({k:'data',t:'איכות הנתונים',w:4,s:Math.max(0,1-bad*0.2),d:[noPx?noPx+' בלי מחיר':'',old?old+' עם מחיר ישן':'',late?'המחירים לא עודכנו':'',m.missingCost?m.missingCost+' בלי עלות (לא מוריד את המדד; להשלמה ב"התיק שלי")':''].filter(Boolean).join(' · ')||'מחירים ועלויות מלאים',up:'לכל נייר יש מחיר עדכני'})}
   const W=parts.reduce((t,x)=>t+x.w,0), score=Math.round(parts.reduce((t,x)=>t+x.w*x.s,0)/W*100);
   for(const x of parts){x.pts=Math.round(x.s*100); x.lvl=x.s>=0.75?'ok':x.s>=0.4?'warn':'crit'}
   return {score,parts,label:score>=80?'בריא לפי הכללים שלך':score>=60?'יש מה לבדוק':'חורג מהכללים שלך',lvl:score>=80?'ok':score>=60?'warn':'crit'};
 }
+// 31.12: a check's icon (CATI) and the place its figures or its rule are in: [icon, screen, part, the button's words]
+const HGO={pos:['ריכוז','mix','mixHome','לפיזור התיק'],grp:['ריכוז','mix','mixHome','לפיזור התיק'],div:['חפיפה','mix','mixHome','לפיזור התיק'],sec:['ריכוז','mix','hExp','לחלוקה לפי ענף'],ccy:['מטבע','mix','hExp','לחלוקה לפי מטבע'],
+  drift:['סטייה','settings','hAlloc','ליעדים שלי'],dd:['ירידה','settings','hRules','לכללים שלי'],usd:['מטבע','settings','hRules','לכללים שלי'],cost:['יתרה','history','hFees','לעמלות'],vol:['ירידה','history','hMon','לתשואה החודשית'],fit:['יעד','goal','','ליעד ולאופק'],data:['נתונים','mine','','לאחזקות']};
+function hPartH(x){const g=HGO[x.k]||['מידע'], low=x.lvl!=='ok';
+  return `<li class="${x.lvl}">${catIconH(g[0],x.lvl)}<div class="hk-b"><div class="hk-h"><b>${esc(x.t)}</b><span class="hk-st">${hLvW(x.lvl)}</span><span class="pt">${x.pts}<span class="vh"> מתוך 100</span></span></div><div class="tr" aria-hidden="true"><i style="width:${x.pts}%"></i></div><span class="nm">${esc(x.d)}</span>${low&&x.up?`<span class="hk-up"><b>לציון מלא:</b> ${esc(x.up)}</span>`:''}${low&&g[1]?`<button type="button" class="hk-go" data-tab="${g[1]}"${g[2]?` data-goid="${g[2]}"`:''}>${g[3]} ‹</button>`:''}</div></li>`}
 function renderHealth(m){
   const sec=$('healthHome'); if(!sec)return;
   // 1.11: the sector part needs the list of securities (loaded lazily): drawn again once it is there, so the score never
@@ -9119,12 +9132,11 @@ function renderHealth(m){
   sec.hidden=false; const ring=$('hRing'); ring.style.setProperty('--p',H.score); ring.style.setProperty('--c',H.lvl==='ok'?'var(--gain)':H.lvl==='warn'?'var(--warn-c)':'var(--loss)'); ring.setAttribute('aria-label',`${H.score} מתוך 100`);
   $('hNum').textContent=H.score; $('hLab').textContent=H.label; const low=H.parts.filter(x=>x.lvl!=='ok').sort((a,b)=>(1-b.s)*b.w-(1-a.s)*a.w);   // the parts that cost the most points first
   $('hWhy').textContent=low.length?`מוריד את המדד: ${low.slice(0,2).map(x=>x.t).join(', ')}`:'כל הבדיקות בטווח שקבעת';
-  $('healthSub').textContent=`${H.parts.length} בדיקות · משקלים לפי הכללים שלך`;
   // 1.11 (18): the score over time: one mark a month, kept in the account; and said what it is not
   try{const ym=new Date().toISOString().slice(0,7); S.hsc=S.hsc||{}; if(canWrite&&SETK&&!LOCAL&&SYMDB&&S.hsc[ym]==null){S.hsc[ym]=H.score; dirty=true; S_SEQ++; clearTimeout(timer); timer=setTimeout(save,700)} const hist=Object.entries(S.hsc).sort().slice(-7), el=$('hHist');
     if(el)el.innerHTML=(hist.length>1?`<p class="nm">לאורך זמן: ${hist.map(([k,v])=>`${k.slice(5)}/${k.slice(2,4)} <b>${v}</b>`).join(' · ')}</p>`:'')}catch(e){}
   // 17.11 (the owner): the three weakest first; the rest behind "כל המדדים"
-  $('hParts').innerHTML=H.parts.slice().sort((a,b)=>a.pts-b.pts).map(x=>`<li class="${x.lvl}"><span>${esc(x.t)}<span class="nm">${esc(x.d)}</span></span><div class="tr" aria-hidden="true"><i style="width:${x.pts}%"></i></div><span class="pt">${x.pts}<span class="vh"> מתוך 100${hLvW(x.lvl)?', '+hLvW(x.lvl):''}</span></span></li>`).join('')+(H.parts.length>3?'<li class="hp-all"><button type="button" class="lnk" data-hpall aria-expanded="false">כל המדדים ('+H.parts.length+')</button></li>':'');
+  const hp=$('hParts'), all=hp.classList.contains('all'); setH(hp,H.parts.slice().sort((a,b)=>a.pts-b.pts).map(hPartH).join('')+(H.parts.length>3?'<li class="hp-all"><button type="button" class="lnk" data-hpall="" aria-expanded="'+all+'">'+(all?'להציג רק את החלשים':'כל המדדים ('+H.parts.length+')')+'</button></li>':''));
   try{riskAnsFill()}catch(e){}
 }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mixv]'); if(!b)return; try{localStorage.setItem('tr_mixview',b.dataset.mixv)}catch(x){} try{render()}catch(x){}});
@@ -11679,7 +11691,6 @@ function foldBoot(){
   {const mp=document.querySelector('[data-pane="mix"]'); if(mp&&!mp.querySelector('.ptnav')){const n=document.createElement('div'); n.className='ptnav'; n.setAttribute('role','group'); n.setAttribute('aria-label','החלקים של פיזור וסיכון');
     const b=k=>`<button type="button" class="chip" data-tab="risk" data-rgo="${k}" aria-pressed="false">${RGL[k]}</button>`; n.innerHTML=b('now')+'<button type="button" class="chip" data-tab="mix" aria-pressed="true">פיזור</button>'+Object.keys(RG).filter(k=>k!=='now').map(b).join(''); mp.prepend(n)}}
   try{foldSec($('anaSec'))}catch(e){}   // 17.11 (proposal 14): on the phone צ׳יקו is one row under "עוד בדף הזה"
-  try{foldSec($('healthHome'))}catch(e){}   // 7.12: the index's bars repeat the rules' list above them: one row, opened on a tap
   rgSet(RGV);
 }
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-rgo]'); if(b)rgSet(b.dataset.rgo)},true);   // 22.12: a part pressed on the spread's pane opens the risk pane on that part
@@ -11956,8 +11967,8 @@ function todayH(m,A,o={}){if(!m||!m.pos||!m.pos.length)return '';
   return L.map(r=>`<button type="button" class="tdl tdl-${r.k} kt-go"${r.go}>${icon(r.ic)}<span class="tdl-k">${r.t}</span><span class="tdl-b">${r.b}</span><span class="tdl-a" aria-hidden="true">‹</span></button>`).join('')}
 // 17.11 (the owner's proposal 14, "בקרה וסיכון"): the phone's answer card: the health index as a number ("74 מתוך 100"),
 // what lowers it most, and one button to the rules' breaches (their group opened). Its figures are the index's own and the
-// list's own, read after both were drawn. DTOPEN: the prices' thin bar opened by its "למה?"; DKALL: the to-do's tips shown
-var DTOPEN=false, DKALL=false;
+// list's own, read after both were drawn. DTOPEN: the prices' thin bar opened by its "למה?"
+var DTOPEN=false;
 function hLvW(l){return {ok:'תקין',warn:'לבדיקה',crit:'חריגה'}[l]||''}   // 7.12 (accessibility): a level said in words, not by its colour alone
 function riskAnsFill(){const box=$('riskAns'); if(!box)return; const H=renderHealth.H;
   if(!H||noPf()){box.hidden=true; return}
@@ -11967,8 +11978,7 @@ function riskAnsFill(){const box=$('riskAns'); if(!box)return; const H=renderHea
   box.hidden=false;
   box.innerHTML=`<div class="ma-k"><h2 class="ma-h">בריאות התיק</h2><span class="ma-tag2">${H.parts.length} בדיקות</span></div><div class="ma-v"><b class="ra-sc ${H.lvl}" aria-hidden="true">${H.score}</b><span class="ra-of" aria-hidden="true">מתוך 100</span><span class="vh">ציון ${H.score} מתוך 100${hLvW(H.lvl)?', '+hLvW(H.lvl):''}</span></div><div class="ma-l">${low.length?'מוריד את הציון: '+esc(J(low)):'כל הבדיקות בטווח שקבעת.'}</div>`}
 document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest)return;
-  const w=t.closest('[data-dtwhy]'); if(w){DTOPEN=!DTOPEN; const b=w.closest('.dk-trust'); if(b)b.classList.toggle('open',DTOPEN); w.setAttribute('aria-expanded',String(DTOPEN)); return}
-  const k=t.closest('[data-dkall]'); if(k){DKALL=!DKALL; const d=k.closest('.dk-top'); if(d)d.classList.toggle('dk-all',DKALL); k.setAttribute('aria-expanded',String(DKALL)); k.textContent=DKALL?'פחות':(k.dataset.lab||'עוד'); return}});
+  const w=t.closest('[data-dtwhy]'); if(w){DTOPEN=!DTOPEN; const b=w.closest('.dk-trust'); if(b)b.classList.toggle('open',DTOPEN); w.setAttribute('aria-expanded',String(DTOPEN)); return}});
 function renderDesk(m,A){
   // 10.11 (the owner): the day's updates moved from the home to התראות (#alToday); the home's #kToday stays empty
   try{const el=$('kToday'), al=$('alToday'), ae=$('alTodayE'); const h=noPf()?'':todayH(m,A,{noNews:true}); if(el){el.hidden=true; setH(el,'')} if(al){al.hidden=!h; setH(al,h)} if(ae)ae.hidden=!!h}catch(e){console.error(e)}
@@ -11993,7 +12003,7 @@ function renderDesk(m,A){
   const need=LD.filter(x=>x.sev==='crit'||x.sev==='warn'||x.sev==='rep'), st=LD.some(x=>x.sev==='crit')?'crit':need.length?'warn':'ok';
   {const nr=L.filter(x=>x.key&&!DESK_REP.has(x.key)); nr.forEach(x=>DESK_REP.add(x.key)); if(nr.length)try{chime('sys')}catch(e){}}   // a new company report: the sound the banner had
   const hr=new Date().getHours(), gw=hr<5?'לילה טוב':hr<12?'בוקר טוב':hr<17?'צהריים טובים':hr<21?'ערב טוב':'לילה טוב', nm=(S.name||'').trim();
-  const h=`<div class="dk-h">${todIconH(hr)}<h2 id="hDesk">${gw}${nm?', '+esc(nm):''}${(()=>{try{return bdayToday(S.profile&&S.profile.birth)?(nm?', ויום הולדת שמח!':' ויום הולדת שמח!'):''}catch(e){return ''}})()}</h2><span class="sub">${esc(Q.priceLabel||'')}${Q.updatedAt?(Q.priceLabel?' · ':'')+'עודכן '+ago(Q.updatedAt):''}</span></div>${depLineH()}${benchLineH()}${todoH(LD.filter(x=>x.sev!=='tip'&&x.cat!=='חדשות'),nAck,{fold:true})}${deskStatusH(T)}<p class="dk-more"><button class="btn sm" type="button" data-tab="risk">לבקרה המלאה, לכללים ולגרפים ‹</button></p>`;
+  const h=`<div class="dk-h">${todIconH(hr)}<h2 id="hDesk">${gw}${nm?', '+esc(nm):''}${(()=>{try{return bdayToday(S.profile&&S.profile.birth)?(nm?', ויום הולדת שמח!':' ויום הולדת שמח!'):''}catch(e){return ''}})()}</h2><span class="sub">${esc(Q.priceLabel||'')}${Q.updatedAt?(Q.priceLabel?' · ':'')+'עודכן '+ago(Q.updatedAt):''}</span></div>${depLineH()}${benchLineH()}${todoH(LD.filter(x=>x.sev!=='tip'&&x.cat!=='חדשות'),nAck,{titled:true})}${deskStatusH(T)}<p class="dk-more"><button class="btn sm" type="button" data-tab="risk">לבקרה המלאה, לכללים ולגרפים ‹</button></p>`;
   // 7.12 (accessibility): a redraw keeps what was opened (the details) and the focus (the prices' "למה?", a summary, a control
   // with an id) instead of shutting them and dropping the focus to the page
   const el=$('desk'), fa=document.activeElement, fin=el.contains(fa), fk=fin?(fa.matches('[data-dtwhy]')?'[data-dtwhy]':fa.id?'#'+CSS.escape(fa.id):''):'', fs=fin&&fa.matches('summary')?[...el.querySelectorAll('summary')].indexOf(fa):-1, op=[...el.querySelectorAll('details')].map(d=>d.open);
@@ -12625,7 +12635,7 @@ function anaFactsAI(F,issues,checks){
         how_computed:'ממוצע משוקלל של הבדיקות שלמטה; כל בדיקה מקבלת 0 עד 100 נקודות לפי הכללים שהמשתמש קבע בהגדרות (הכללים, rules), ומשקלה במדד כתוב לידה. בדיקה בלי כלל מוגדר לא נכנסת למדד',
         parts:H.parts.map(x=>({name:x.t,points:x.pts+' מתוך 100',weight:Math.round(x.w/W*100)+'%',lost_from_index:Math.round(x.w*(1-x.s)/W*100)+' נקודות',status:x.lvl==='ok'?'תקין':x.lvl==='warn'?'לבדיקה':'חורג',detail:x.d})).sort((a,b)=>parseInt(b.lost_from_index)-parseInt(a.lost_from_index)),
         what_moves_each:{'ריכוז בנייר בודד':'הנייר הגדול ביחס לכלל "עד X% לנייר"; יורד כשמשקלו קטן (הפקדות לניירות אחרים) או כשהכלל משתנה','ריכוז בקבוצה':'הקבוצה הגדולה ביחס לכלל "עד X% לקבוצה"','פיזור':'כמה ניירות שווים התיק דומה להם; 10 ומעלה = מלא','סטייה מהיעדים':'הסטייה הגדולה בין קבוצה ליעד שלה','ניירות מתחת לסף הירידה':'חלק השווי בניירות שירדו מהעלות יותר מסף הבדיקה','חשיפה לדולר':'אחוז התיק בדולרים מול התקרה שנקבעה','איכות הנתונים':'מחירים ישנים או חסרים, ניירות בלי עלות'},
-        screen:'סקירה → "מדד בריאות התיק"; הכללים עצמם ב"כללים ויעדים"'}}catch(e){return null}})(),
+        screen:'פיזור וסיכון → "מדד בריאות התיק", מתחת לציון; הכללים עצמם ב"כללים ויעדים"'}}catch(e){return null}})(),
     benchmark:benchFacts(), tax_if_sold_today:taxFacts(),
     news:nxFacts(m),
     news_load:(()=>{try{const NL=newsLoad(); return {level:NL.he,events_today:NL.n,important_today:NL.imp,daily_average_week_before:NL.avg}}catch(e){return null}})(),
@@ -23627,8 +23637,7 @@ function todoH(L,nAck,o){
   const need=L.filter(x=>x.sev==='crit'||x.sev==='warn'||x.sev==='rep'), first=L.slice(0,4), rest=L.slice(4);   // 23.12 (phase 4): the same count as the alerts' card and the home's line
 
   if(!L.length)return `<div class="dk-top ok"><b>${niH('ok')}${nAck?'אין דבר חדש שצריך לעשות.':'אין משהו שצריך לעשות עכשיו.'}</b>${ackLine}</div>`;
-  const k=o&&o.fold?first.filter(x=>x.sev==='tip'||x.sev==='info').length+rest.length:0, kl='עוד '+k;   // 23.12: also when nothing needs the person: the style hides the tips either way, so they need their button   // 17.11 (proposal 14): the phone's control shows what is to do; the tips behind "עוד"
-  return `<div class="dk-top${k&&DKALL?' dk-all':''}" id="dkTodo"><b>${need.length?(need.length===1?'דבר אחד לעשות':need.length+' דברים לעשות'):'מה אפשר לעשות'}</b><ol>${first.map(li).join('')}</ol>${k?`<button type="button" class="dk-more2" data-dkall data-lab="${kl}" aria-expanded="${DKALL}">${DKALL?'פחות':kl}</button>`:''}${rest.length?`<details class="dk-rest"><summary>עוד ${rest.length}</summary><ol>${rest.map(li).join('')}</ol></details>`:''}${ackLine}</div>`;
+  return `<div class="dk-top" id="dkTodo">${need.length?`<b>${need.length===1?'דבר אחד לעשות':need.length+' דברים לעשות'}</b>`:o&&o.titled?'':'<b>מה אפשר לעשות</b>'}<ol>${first.map(li).join('')}</ol>${rest.length?`<details class="dk-rest"><summary>עוד ${rest.length}</summary><ol>${rest.map(li).join('')}</ol></details>`:''}${ackLine}</div>`;
 }
 // 31.10: the news, said as plainly as the prices: when they were gathered, how many צ׳יקו read today, how many wait, and
 // whether the reader runs at all. Gathered every half hour and read every ten minutes from 07:00 to 23:00 (Israel)
@@ -24611,6 +24620,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-31.26',at:'2026-12-31',k:'change',t:'מדד בריאות התיק עלה אל מתחת לציון',d:'במסך "פיזור וסיכון" הבדיקות שמהן הציון מורכב מופיעות עכשיו מיד מתחתיו, פתוחות: מה נבדק, כמה נקודות קיבל, ומה נותן ציון מלא. מתחתיהן "מה אפשר לעשות", בלי מידע מוסתר ועם כפתור לכל דבר.',go:'health'},
   {v:'2026-12-31.25',at:'2026-12-31',k:'change',t:'"התיק שלי": רק מפת החום',d:'רשימת האחזקות, השווי והמזומן ירדו מהמסך, כי הם כבר בדף הבית. לחיצה על ריבוע במפה פותחת את דף הנייר, ושם רושמים קנייה או מכירה. לתיקון כמות, עלות או מזומן ולייצוא לאקסל: "עריכת האחזקות והמזומן", מתחת למפה.',go:'heat'},
   {v:'2026-12-31.24',at:'2026-12-31',k:'change',t:'"התיק שלי" מציג רק את האחזקות',d:'הלשוניות שמעל האחזקות ירדו, וגם הטופס "ביצוע פעולות". קנייה ומכירה רושמים בשורה של הנייר או בדף שלו, ודוח מעלים מהכפתור "הוספה" או מהתפריט. "התאמה מול בית ההשקעות" עברה לדף חדש בתפריט: "תוכן שמתלבטים לגביו", ושם כתוב מאיפה היא הגיעה.',go:'maybe'},
   {v:'2026-12-31.23',at:'2026-12-31',k:'change',t:'ראשי המסכים רגועים יותר',d:'מתחת לכותרת אין יותר ציורים, והציורים שבצד נשארו. זה בחדשות, בהתראות, בתוכנית ויעד, בהגדרות, בתיק שלי, בפיזור וסיכון, במבט לאחור, במה קורה בתיק ובמחשבונים.',go:'news'},
