@@ -736,6 +736,7 @@ test('5.12 speed: "/" without a session is the light sign-in page; signed in, or
     assert.equal(await get('/index.html'),site,'by name: the site');
     assert.equal(await get('/',{cookie:'tc_sid='+sid}),site); assert.equal(await get('/',{cookie:'tc_sid='+sid,'accept-encoding':'br'}),site);
     assert.equal(await get('/',{cookie:'tc_sid=nope'}),gate,'an ended session: the sign-in');
+    assert.equal(await get('/',{cookie:'tc_sid=%zz'}),gate,'31.12: a broken session cookie: the sign-in, not a 500'); assert.equal(await get('/',{cookie:'other=%zz; tc_sid='+sid}),site,'another cookie broken: still signed in');
   }finally{srv.close(); fs.rmSync(dir,{recursive:true,force:true})}
 });
 

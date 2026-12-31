@@ -119,7 +119,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
 
   // ---- sessions ----
   const COOKIE='tc_sid';
-  const parseCookies=req=>Object.fromEntries((req.headers.cookie||'').split(';').map(s=>s.trim()).filter(Boolean).map(s=>{const i=s.indexOf('=');return [s.slice(0,i),decodeURIComponent(s.slice(i+1))]}));
+  const parseCookies=req=>Object.fromEntries((req.headers.cookie||'').split(';').map(s=>s.trim()).filter(Boolean).map(s=>{const i=s.indexOf('='); let v=s.slice(i+1); try{v=decodeURIComponent(v)}catch(e){} return [s.slice(0,i),v]}));   // 31.12: a broken cookie ("%zz") is read as it is; it used to answer 500 to every request
   const setCookie=(res,sid,maxAge)=>res.setHeader('Set-Cookie',`${COOKIE}=${sid}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${env.NODE_ENV==='production'||env.RAILWAY_ENVIRONMENT?'; Secure':''}`);
   // 1.11: a suspended account is signed out everywhere (its sessions end when it is suspended, and an old one is refused
   // here too); each signed-in request marks the person's day of activity (once a minute at most)
