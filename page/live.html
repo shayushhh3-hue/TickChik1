@@ -15070,6 +15070,7 @@ const SEEN={}, copyOf=x=>x==null?null:JSON.parse(JSON.stringify(x)), seenDoc=(n,
 const depRecs=H=>((H&&H.accounts)||[]).reduce((t,A)=>t+((A&&A.deposits)||[]).reduce((s,d)=>s+(+d.amount||0)*((d.ccy||A.ccy)==='USD'?fxDay(d.date,usdRate()||0):1),0),0);
 function depMerged(from,mine,cur,r){const n=H=>+(H&&H.depIlsNow)||0; return Math.round((n(cur)+n(mine)-n(from)-(depRecs(mine)-depRecs(from)-depRecs(r)+depRecs(cur)))*100)/100}
 let WIPED=false;   // 31.12 (task 18): the wipe is running: what this page still holds (the news marks, the usage, a copy for the undo) is not written back before the reload
+addEventListener('tc-wiped',()=>{if(WIPED)return; WIPED=true; SAVE_FAIL=JRN_D=false; try{sessionStorage.setItem('wiped','else')}catch(e){} location.reload()});   // wiped on another device: nothing of the old copy is kept or saved
 async function psetAll(L,done){
   if(WIPED)return L.map(x=>x.data);
   if(LOCAL){for(const x of L)lsSet(x.name,x.data); return L.map(x=>x.data)}
@@ -15097,6 +15098,7 @@ const putBack=(name,back,after,add)=>psetGuard(async()=>(await psetAll([{name,da
 async function psetGuard(f){
   try{return await f()}
   catch(e){
+    if(e&&e.code==='wiped')throw e;   // the page is reloading
     // 18.12 (the court, T-05): a refused save (400) was turned into this browser's storage for the rest of the visit, silently; now it is said
     if(e&&e.code==='invalid_argument'){try{rtSay('לא נשמר: השרת דחה את השמירה ('+(e.message||e.status||'')+'). נסה שוב',true)}catch(x){}}
     if(e&&e.code!=='changed'&&e.code!=='invalid_argument')SAVE_FAIL=true;
@@ -16691,7 +16693,9 @@ async function wipeAll(){
   clearTimeout(pTimer); clearTimeout(timer); stopJobs(); JOBS.length=0; for(const k in HOLD)delete HOLD[k];
   if(db||LOCAL){
     if(!withSet){const S2=mergeSettings(S);delete S2.coreOv;delete S2.flows;delete S2.flowsAI;S2.targets={};await run(()=>pset('settings',JSON.parse(JSON.stringify(S2))));S=S2}
+    const srv=()=>run(async()=>{if(!window.__tc||LOCAL)return; const r=await fetch('/api/me/wipe',{method:'POST',headers:{'x-tc':'1'}}); if(!r.ok)throw new Error('wipe '+r.status)});
     WIPED=true; SAVE_FAIL=false;   // and no "leave the page?" question holds the reload
+    await srv();   // first, so another device that is open cannot put a document back between two of these
     // the alerts last: a round of the server between two of these makes them again from what is still there
     for(const n of ['portfolio','plan','history','daily','usage','journal','undo','newsst','pulse'])await run(()=>pdel(n));
     await run(async()=>{if(LOCAL){try{localStorage.removeItem('tr_ack')}catch(e){}return} const r=db.doc(PATHS.ack), sn=await r.get(); if(sn&&sn.exists)await r.delete()});
@@ -16700,7 +16704,7 @@ async function wipeAll(){
     if(db&&!LOCAL){if(OWNER)await run(()=>db.doc('alerts/state').delete());if(MYID)await run(()=>db.doc('watch/'+MYID).delete());WATCH=null;
       await run(async()=>{const sn=await db.collection(PATHS.arc).get();for(const d of sn.docs)await db.doc(PATHS.arc+'/'+d.id).delete()});
       if(OWNER)await run(async()=>{const sn=await db.collection('reports').get();for(const d of sn.docs)await db.doc('reports/'+d.id).delete()});
-      if(window.__tc)await run(async()=>{const r=await fetch('/api/me/wipe',{method:'POST',headers:{'x-tc':'1'}}); if(!r.ok)throw new Error('wipe '+r.status)})}   // what only the server may delete, after the documents it is made from
+      await srv()}   // what only the server may delete, after the documents it is made from
   }
   // whatever this browser still holds from an earlier local-mode session
   try{for(const k of Object.keys(localStorage))if(/^tr_/.test(k)&&(k!=='tr_settings'||withSet||!LOCAL))localStorage.removeItem(k); if(withSet)localStorage.removeItem('wholeMode')}catch(e){}
@@ -24605,6 +24609,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-31.11',at:'2026-12-31',k:'fix',t:'מחיקת הנתונים תופסת גם במכשיר אחר',d:'אם האתר פתוח במכשיר נוסף בזמן "מחק את כל הנתונים שלי", המכשיר הזה כבר לא שומר בחזרה עותק ישן של התיק. הדף שם נטען מחדש ומראה שהנתונים נמחקו.',go:'data'},
   {v:'2026-12-31.10',at:'2026-12-31',k:'fix',t:'תוכנית ההפקדה: רואים אילו הפקדות נספרו',d:'הפקדה מהקובץ בסכום שונה מההפקדה החודשית נרשמת כחד-פעמית, אבל המסך אמר רק "הופקדו 0". עכשיו כתוב כמה הפקדות חודשיות סומנו וכמה חד-פעמיות נוספו, וההודעה על הסימון האוטומטי אומרת מה בדיוק סומן.',go:'plan'},
   {v:'2026-12-31.9',at:'2026-12-31',k:'change',t:'החשבון מוגן יותר',d:'סיסמה חדשה שקל לנחש, כמו 12345678, לא מתקבלת. מחיקת חשבון מוחקת גם את הפניות לתמיכה. לכל חשבון יש מקום ל-10 MB של נתונים.',go:'2fa'},
   {v:'2026-12-31.8',at:'2026-12-31',k:'add',t:'התנתקות מכל המכשירים',d:'איבדת טלפון, או נשארת מחובר במחשב אחר? כפתור אחד בהגדרות מנתק את החשבון בכל המכשירים ומפסיק את ההתראות לטלפון.',go:'outall'},
@@ -25268,7 +25273,7 @@ try{newsDot();sideMore()}catch(e){}
 // every screen opened is an entry (navWant)
 try{const p=document.body.dataset.page||'overview', k=p==='search'?navHashSec():'', st=k?{tab:p,sec:k}:p==='community'&&CMU.v?{tab:p,cm:CMU.v}:{tab:p}; history.replaceState(st,'',navUrl(st)); if(k)openSec(k,{fromHistory:true})}catch(e){}
 NAV_ON=true; navTitle();
-try{const w=sessionStorage.getItem('wiped');if(w){sessionStorage.removeItem('wiped');showTab('settings');$('wipeState').textContent=wipeMsg(w==='ok');try{$('wipePanel').scrollIntoView({block:'center'})}catch(e){}}}catch(e){}
+try{const w=sessionStorage.getItem('wiped');if(w){sessionStorage.removeItem('wiped'); if(w==='else')setTimeout(()=>rtSay('הנתונים שלך נמחקו במכשיר אחר, ולכן הדף נטען מחדש'),1500); else{showTab('settings');$('wipeState').textContent=wipeMsg(w==='ok');try{$('wipePanel').scrollIntoView({block:'center'})}catch(e){}}}}catch(e){}
 try{i18nBoot()}catch(e){}
 try{termsBoot()}catch(e){}
 render();

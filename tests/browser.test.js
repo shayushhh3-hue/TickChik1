@@ -6634,13 +6634,18 @@ test('the wipe takes every copy of the person\'s portfolio, nothing in the page 
     store.setDoc('seen/'+u.id,{at:{KO:'2026-01-01T00:00:00.000Z'}}); store.setDoc('watch/'+u.id,{syms:['KO'],held:['KO']}); store.setMeta('live:'+u.id,'{"sent":["move:KO"]}')}
   spineSchema(store); await spineTask(store); store.db.prepare("insert into sp_ev(key,at,sec,kind,src,uid) values('v|t18',?,'KO','vote','cm_votes',?)").run(at,a.id);
   const B=all(b.id), Br=rows(b.id); assert.ok(rows(a.id).length>=3&&Br.length>=2);
-  try{const {ctx,pg}=await open(390,{who:'p2'}); await tab(pg,'settings'); await pg.evaluate(()=>document.getElementById('btnWipe').click());
+  try{const D='data/users/'+a.id+'/', {ctx,pg}=await open(390,{who:'p2'}), two=await open(390,{who:'p2'}); await tab(pg,'settings'); await pg.evaluate(()=>document.getElementById('btnWipe').click());
+    // a second device, open since before the wipe, goes on saving the portfolio it holds
+    await two.pg.evaluate(P=>{window.__old=setInterval(()=>window.__ux.pset('portfolio',P).catch(()=>{}),50)},store.getDoc(D+'portfolio').data);
     assert.match(await pg.textContent('#wipeAsk'),/העותקים הקודמים של התיק.*נשארים:.*ההגדרות והפרופיל.*בקהילה.*יומן הכניסות.*גיבוי/s);
     // what the page still holds tries to be saved while it wipes, as the news marks, the usage and an undo do on their timers
     await pg.evaluate(()=>{document.getElementById('btnWipeYes').click(); window.__late=setInterval(()=>{window.__ux.useSave(); for(const n of ['newsst','undo'])window.__ux.pset(n,{old:1}).catch(()=>{})},20)});
     await pg.waitForFunction(()=>!window.__late&&/הושלם/.test(document.getElementById('wipeState')?.textContent||''),null,{timeout:30000}); await pg.waitForTimeout(500);
     for(const n of own)assert.equal(store.getDoc('data/users/'+a.id+'/'+n).exists,false,n+' is gone');
     assert.deepEqual(store.getDoc('seen/'+a.id).data,{at:{}},'emptied as at a sign-up'); assert.equal(store.getDoc('watch/'+a.id).exists,false); assert.equal(store.getMeta('live:'+a.id),null); assert.ok(store.getDoc('data/users/'+a.id+'/settings').exists,'the settings stay: not ticked');
+    await two.pg.waitForFunction(()=>!window.__old&&!!window.__ux&&/נמחקו במכשיר אחר/.test(document.getElementById('toastMsg')?.textContent||''),null,{timeout:30000}); assert.equal(store.getDoc(D+'portfolio').exists,false,'the second device did not bring it back');
+    assert.equal(await two.pg.evaluate(async p=>(await fetch('/api/db/doc?path='+p,{method:'PUT',headers:{'x-tc':'1','x-tc-w':'2026-01-01','content-type':'application/json'},body:'{"positions":[]}'})).status,D+'portfolio'),409,'a page from before the wipe');
     pulseUpdate(store,a); await spineTask(store); assert.deepEqual(store.getDoc('data/users/'+a.id+'/pulse').data.items,[]); assert.deepEqual(rows(a.id),[{kind:'vote',src:'cm_votes'}],'the night brings nothing back; what was done in the community stays');
-    assert.deepEqual(all(b.id),B,'another person\'s documents'); assert.deepEqual(rows(b.id),Br); assert.ok(store.getMeta('live:'+b.id)); assert.deepEqual(pg.errs,[]); await ctx.close()
+    assert.deepEqual(all(b.id),B,'another person\'s documents'); assert.deepEqual(rows(b.id),Br); assert.ok(store.getMeta('live:'+b.id)); assert.deepEqual(pg.errs,[]);
+    await two.pg.evaluate(()=>window.__ux.pset('portfolio',{positions:[],accounts:[]})); assert.ok(store.getDoc(D+'portfolio').exists,'after it started over it saves as usual'); await two.ctx.close(); await ctx.close()
   }finally{for(const u of [a,b]){for(const [p] of all(u.id))store.deleteDoc(p); store.db.prepare('delete from sp_ev where uid=?').run(u.id); store.db.prepare('delete from meta where k=?').run('live:'+u.id)} for(const [p,d] of keep)store.setDoc(p,d,{silent:true})}});

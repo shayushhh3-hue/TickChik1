@@ -312,12 +312,16 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     catch(e){log('self delete failed:',e&&e.message||e); res.status(500).json({error:{code:'failed',message:'המחיקה לא הושלמה'}})}});
   // 31.12 (task 18): the end of "מחק את כל הנתונים שלי": what the page may not delete itself, asked for after its own documents
   // are gone. seen/<id> is emptied as at a sign-up, not deleted: with no list at all, the next security added opens what was written before it
-  app.post('/api/me/wipe',needUser,(req,res)=>{const id=req.user.id;
+  // The page calls it first too: data/users/<id>/wiped marks the moment, and a page that was opened before it (another device, still
+  // holding the old portfolio) may not save any more: the save was accepted, since a deleted document has no version to compare
+  const wipedOf=id=>store.getDoc('data/users/'+id+'/wiped').updatedAt||'';
+  const notWiped=(req,res,next)=>wipedOf(req.user.id)===String(req.get('x-tc-w')||'')?next():res.status(409).json({error:{code:'wiped',message:'הנתונים נמחקו במכשיר אחר'}});
+  app.post('/api/me/wipe',needUser,(req,res)=>{const id=req.user.id; store.setDoc('data/users/'+id+'/wiped',{});
     store.setDoc('seen/'+id,{at:{}},{silent:true}); spineForget(store,id); if(isOwner(req.user))store.deleteDoc('alerts/live'); else store.db.prepare('delete from meta where k=?').run('live:'+id);
     res.json({ok:true})});
   // 31.10: owner is the one person whose documents are portfolio/main and the rest; an admin manages the site (manage)
   // but invests apart, in their own area, like a partner
-  const me=u=>({id:u.id,email:u.email,name:u.name||'',owner:isOwner(u),admin:u.role==='admin',manage:ownerLike(u),mc:canMc(u,'view'),mustChange:!!u.must_change,
+  const me=u=>({id:u.id,email:u.email,name:u.name||'',owner:isOwner(u),admin:u.role==='admin',manage:ownerLike(u),mc:canMc(u,'view'),mustChange:!!u.must_change,...(wipedOf(u.id)?{wiped:wipedOf(u.id)}:{}),
     ...(u.test?{test:true}:{}),...(()=>{const d=u.role==='friend'&&!u.test?Math.ceil((Date.parse(u.created_at)+7*864e5-Date.now())/864e5):0; return d>0?{trial:d}:{}})()});   // 29.12 (the owner): a week's trial, counted from the sign-up. Nothing closes after it until there are plans
   // 30.10: the page's version (the built page's hash), so a page left open (a phone's tab, the icon on the home screen)
   // learns that a new one is out and reloads instead of running the old one for days
@@ -429,7 +433,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   // the 14 nightly copies fit in the 5 GB. A save that makes an account smaller always passes; the owner has no ceiling
   const FULL={error:{code:'too_large',message:'אין יותר מקום בחשבון, ולכן השינוי לא נשמר. אפשר למחוק דוחות ישנים מהארכיון, או לפנות לתמיכה.'}};
   const noRoom=(user,ws)=>{if(isOwner(user))return false; let add=0; for(const {path:p,data} of ws)if(!isShared(p))add+=Buffer.byteLength(JSON.stringify(data)||'')-store.docBytes(p); return add>0&&store.userBytes(user.id)+add>USER_ROOM};
-  app.put('/api/db/doc',needUser,(req,res)=>{const p=String(req.query.path||''); if(badPath(p)||p.split('/').length%2)return res.status(400).json({error:{code:'invalid_argument',message:'bad path'}});
+  app.put('/api/db/doc',needUser,notWiped,(req,res)=>{const p=String(req.query.path||''); if(badPath(p)||p.split('/').length%2)return res.status(400).json({error:{code:'invalid_argument',message:'bad path'}});
     if(!canWrite(req.user,p))return res.status(403).json({error:{code:'permission_denied',message:'no access'}}); const s=JSON.stringify(req.body); if(s.length>2e6)return res.status(413).json({error:{code:'too_large',message:'document too large'}});
     // 15.12 (the audit): a save that names the version it was made from is refused when the document has changed since (another device), not written over it
     const base=String(req.query.base||''); if(base){const cur=store.getDoc(p); if(cur.exists&&cur.updatedAt!==base)return res.status(409).json({error:{code:'conflict',message:'הנתונים השתנו במכשיר אחר'}})}
@@ -437,7 +441,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     const updatedAt=store.setDoc(p,req.body); noteShared(req,'save',[p]); noteSeen(req.user); res.json({ok:true,updatedAt}); if(/(^|\/)portfolio(\/main)?$/.test(p))researchSoon(p)});
   // 20.12 (round 2, U-03): several documents in one save, all of them or none (a sale is the portfolio and the history
   // together): {docs:[{path,data,base}]}, each checked as a save of it alone
-  app.put('/api/db/docs',needUser,(req,res)=>{const L=Array.isArray(req.body&&req.body.docs)?req.body.docs:[], bad=(s,code,message)=>res.status(s).json({error:{code,message}});
+  app.put('/api/db/docs',needUser,notWiped,(req,res)=>{const L=Array.isArray(req.body&&req.body.docs)?req.body.docs:[], bad=(s,code,message)=>res.status(s).json({error:{code,message}});
     if(!L.length||L.length>6||L.some(x=>!x||typeof x.path!=='string'||badPath(x.path)||x.path.split('/').length%2||!x.data||typeof x.data!=='object'))return bad(400,'invalid_argument','1 to 6 documents');
     for(const x of L){if(!canWrite(req.user,x.path))return bad(403,'permission_denied','no access'); if(JSON.stringify(x.data).length>2e6)return bad(413,'too_large','document too large');
       if(x.base){const cur=store.getDoc(x.path); if(cur.exists&&cur.updatedAt!==x.base)return bad(409,'conflict','הנתונים השתנו במכשיר אחר')}}
@@ -455,7 +459,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     if(rows<50){log(`portfolio saved; the ranking has ${rows} rows: a full research run is queued`); J.run('research')}
     else if(missing.length){queueResearch(missing); log(`portfolio saved; research queued for ${missing.length} new securit${missing.length===1?'y':'ies'}`); J.run('research-new')}
   }catch(e){log('research after save failed:',e&&e.message||e)}},20000)}
-  app.patch('/api/db/doc',needUser,(req,res)=>{const p=String(req.query.path||''); if(badPath(p)||p.split('/').length%2)return res.status(400).json({error:{code:'invalid_argument',message:'bad path'}});
+  app.patch('/api/db/doc',needUser,notWiped,(req,res)=>{const p=String(req.query.path||''); if(badPath(p)||p.split('/').length%2)return res.status(400).json({error:{code:'invalid_argument',message:'bad path'}});
     if(!canWrite(req.user,p))return res.status(403).json({error:{code:'permission_denied',message:'no access'}});
     if(!isOwner(req.user)&&!isShared(p)&&store.userBytes(req.user.id)+Buffer.byteLength(JSON.stringify(req.body)||'')>USER_ROOM)return res.status(413).json(FULL);
     const updatedAt=store.updateDoc(p,req.body); noteShared(req,'save',[p]); res.json({ok:true,updatedAt})});
@@ -478,6 +482,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   app.locals.streams=new Set();   // 20.12 (round 2, U-14): closed first at a deploy, or they hold the closing for five seconds
   app.get('/api/db/stream',needUser,(req,res)=>{
     res.writeHead(200,{'content-type':'text/event-stream','cache-control':'no-store',connection:'keep-alive','x-accel-buffering':'no'}); res.write(':ok\n\n');
+    {const at=wipedOf(req.user.id); if(at)res.write(`data: ${JSON.stringify({path:'data/users/'+req.user.id+'/wiped',at})}\n\n`)}   // a phone that slept through the wipe hears of it when it is back
     // 11.11: a partner hears of a security's own documents (its research, its closes) only for their own securities: the
     // path alone says that someone holds or follows it (before, research/s_<SYM> reached everybody)
     const user=req.user, mgr=isOwner(user), symOf=p=>{const m=/^(?:research\/s_|quotes\/[ch]_)(.+)$/.exec(p); return m?m[1]:null}, keyOf=s=>String(s).replace(':','_').replace(/[^A-Za-z0-9_.\-]/g,'_');

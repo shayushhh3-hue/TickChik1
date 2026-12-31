@@ -11,9 +11,11 @@ const MODELS={quick:'claude-haiku-5-5',default:'claude-sonnet-5-5',complex:'clau
 // reading uploaded files goes to the strongest model; the server falls back to the next one when it cannot read (FILE_MODELS)
 const MODEL_NAMES={'claude-fable-5-1':'המנוע המעמיק','claude-opus-5-5':'המנוע החזק','claude-sonnet-5-5':'המנוע הרגיל','claude-haiku-5-5':'המנוע המהיר'};
 
+// 31.12: the last "מחק את כל הנתונים שלי" this page knows of. After a later one, on another device, what the page holds is refused, and the page starts over (tc-wiped)
+let WIPE=''; const wipedElse=()=>dispatchEvent(new Event('tc-wiped'));
 async function call(method,url,body,signal){
   let r;
-  try{r=await fetch(API+url,{method,credentials:'same-origin',headers:{'x-tc':'1',...(body!==undefined?{'content-type':'application/json'}:{})},body:body===undefined?undefined:JSON.stringify(body),signal})}
+  try{r=await fetch(API+url,{method,credentials:'same-origin',headers:{'x-tc':'1',...(WIPE?{'x-tc-w':WIPE}:{}),...(body!==undefined?{'content-type':'application/json'}:{})},body:body===undefined?undefined:JSON.stringify(body),signal})}
   catch(e){if(e&&e.name==='AbortError')throw {code:'cancelled',message:'cancelled'};throw {code:'server_unavailable',message:String(e&&e.message||e)}}
   // a stop while the answer is still arriving (a long reading starts its answer early) is a stop, not a broken answer
   let j=null, bad=false; try{j=await r.json()}catch(e){if((e&&e.name==='AbortError')||(signal&&signal.aborted))throw {code:'cancelled',message:'cancelled'}; bad=true}
@@ -24,6 +26,7 @@ async function call(method,url,body,signal){
   if(r.ok)return j;
   const code=(j&&j.error&&j.error.code)||(r.status===401||r.status===403?'not_granted':r.status===429?'rate_limited':r.status===413?'too_large':r.status>=500?'upstream_error':'invalid_argument');
   const err={code,message:(j&&j.error&&j.error.message)||('HTTP '+r.status),status:r.status,...(j&&j.error&&j.error.ticket?{ticket:j.error.ticket}:{})};
+  if(code==='wiped')wipedElse();
   // 16.12 (the court, T-05): the sign-in ran out in the middle of a visit. The sign-in is drawn once (a retry no longer draws it
   // again over what is being typed), and signing in again as the same person returns to the page as it was (see held)
   if(r.status===401&&url!=='/login'&&url!=='/me'){const back=document.activeElement; setTimeout(()=>{if(!document.getElementById('tcLogin'))showGate('login',{err:'החיבור פג. היכנס שוב.',again:back||true})},0)}
@@ -293,6 +296,7 @@ let ES=null;
 function stream(){
   if(ES)return; try{ES=new EventSource(API+'/db/stream')}catch(e){return}
   ES.onmessage=ev=>{let m=null; try{m=JSON.parse(ev.data)}catch(e){return} const p=m.path; if(!p)return;
+    if(p==='data/users/'+window.__tc.id+'/wiped'){if(m.at!==WIPE)wipedElse(); return}
     for(const f of (DOC_L.get(p)||[]))f();
     const c=p.slice(0,p.lastIndexOf('/')); for(const f of (COL_L.get(c)||[]))f()};
   ES.onerror=()=>{}; // the browser reconnects by itself
@@ -329,7 +333,7 @@ export async function boot(){
   let who=null; for(let n=1;;n++)try{who=await call('GET','/me');break}catch(e){if(n<6&&['server_unavailable','upstream_error','invalid_response'].includes(e.code)){await new Promise(r=>setTimeout(r,1000*n));continue} showGate('error',{err:'השרת לא זמין כרגע. נסה שוב בעוד רגע.'});return {use:async()=>null}}
   if((!who||!who.me)&&RESET){SIGNUP=!!who&&!!who.signup; showGate('reset',{token:RESET}); return {use:()=>new Promise(()=>{})}}
   if(!who||!who.me){SIGNUP=!!who&&!!who.signup; if(!land)showGate(SIGNUP&&INVITE?'register':'login',INVITE&&!SIGNUP?{err:'ההרשמה סגורה כרגע. בקש מבעל הדף קוד הזמנה חדש.'}:{}); return {use:()=>new Promise(()=>{})}}
-  const me=who.me;
+  const me=who.me; WIPE=me.wiped||'';
   // 5.12: the light sign-in page (site/gate.html) of a visitor who signed in meanwhile (another tab): the site itself
   if(document.documentElement.hasAttribute('data-gate')){location.replace('/'+location.search+location.hash); return {use:()=>new Promise(()=>{})}}
   if(NEXT_ADMIN&&me.mc&&!me.mustChange){location.replace('/admin'); return {use:()=>new Promise(()=>{})}}
