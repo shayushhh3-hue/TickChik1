@@ -4174,6 +4174,9 @@ body.hidenum .pcash .n{filter:blur(7px);user-select:none}
 /* 17.11 proposal 16: the deposits' line dashed in the legend too; the comparison while the indices load */
 section[aria-labelledby="hTrend"] .legend i.lg-l2{background:repeating-linear-gradient(90deg,var(--s2) 0 5px,transparent 5px 8px)}
 section[aria-labelledby="hTrend"] .legend i.lg-l2::after{background:var(--s2)}
+/* 31.12 (the owner: "כפתור של הנתונים בטבלה מעל הגרף ... הגרף יורד ורואה רק את נתונים בטבלה"): the chart and its table take turns in one place */
+section[aria-labelledby="hTrend"] .legend{flex-basis:100%} #trendTbl{margin-inline-start:auto}
+section:not(.tr-tbl)>#trendT,[data-pane="history"]:not([data-wait]) .tr-tbl>#trendG,.tr-tbl>.row>.legend{display:none!important}
 .bn-load{list-style:none;margin:0;padding:0 14px;display:flex;flex-direction:column}
 .bn-load li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .bn-load li:last-child{border-bottom:0}
@@ -4418,10 +4421,10 @@ body.hidenum .ovsl .os-ils,body.hidenum .ovsl .hp-m{filter:blur(7px);user-select
   html body .pane :is(.al-sec,.liveal,.ix-mapd,.ix-empty,.ix-col,.ix-s,.ix-bub,.wprefs,.fw-list,.mk,.addman-t,.strip,.briefd,.panel,.wc,.nqc,.abx,.mypos,.sec-jrn,.scr-cat,.scr-mc,.scr-f,.stsum,.sthold,.potcard,.desk,.obnext,details.ag,.rule){background-color:var(--surface)!important;border:1px solid var(--line)!important}
   html body .pane :is(.al-sec,.ix-col,.wc,.nqc,.abx,.mypos,.sec-jrn,.potcard,.desk,.obnext,.wprefs){padding:16px!important}
   /* 30.12: these boxes stand on the page with a frame of their own now, so their words may not touch it */
-  html body .pane :is(#pickBox,#typeBox,#fwdBase,#fillWiz,#ledgerD,#ledgerD+details,.panel:has(>:is(#fwdAsm,#chart3))){padding:14px!important}
+  html body .pane :is(#pickBox,#typeBox,#fwdBase,#fillWiz,#ledgerD,#trendT,.panel:has(>:is(#fwdAsm,#chart3))){padding:14px!important}
   /* מבט לאחור while the first prices are on their way: no profit, return or comparison made of the cash alone */
   html body [data-pane="mine"][data-wait] #quickSec{display:none!important}
-  html body [data-pane="history"][data-wait] :is(#histAns,#benchSec,#ddSec,#monSec,#ledgerD,#ledgerD+details,section:has(>.row>#hDec),.trend-nav,.legend){display:none!important}
+  html body [data-pane="history"][data-wait] :is(#histAns,#benchSec,#ddSec,#monSec,#ledgerD,#trendT,#trendTbl,section:has(>.row>#hDec),.trend-nav,.legend){display:none!important}
   @media (max-width:640px){html body .tc-band>#newsFresh{order:9;flex:1 0 100%;margin:0}}   /* the news' head: the update line under the title, not a tall band of three rows */
   html body .pane .addman-t{border-style:dashed!important;background:var(--surface)!important}
   /* the soft boxes (notes, tips, the hero lines of a screen): lavender stat cards */
@@ -6681,8 +6684,8 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
     <!-- 11.11 (the owner): the value against the deposits first on מבט לאחור -->
     <div class="m-ans" id="histAns" data-ptid="hQuick" role="group" aria-label="האם הכסף שלי עובד?" hidden></div>
     <section aria-labelledby="hTrend">
-      <div class="row"><h2 id="hTrend">האם הכסף שלי עובד? שווי מול הפקדות</h2><div class="legend"><span><i class="lg-l1"></i>שווי התיק</span><span id="lgDep"><i class="lg-l2"></i><bdi>סך ההפקדות</bdi></span><span id="lgGap">ההפרש ביניהם: רווח או הפסד</span><span id="lgOut" style="display:none"><i class="lg-out"></i>משיכה</span><span><i class="lg-ev"></i>יום עם פעולה</span></div></div>
-      <div class="panel">
+      <div class="row"><h2 id="hTrend">האם הכסף שלי עובד? שווי מול הפקדות</h2><button type="button" class="btn sm" id="trendTbl">הנתונים בטבלה</button><div class="legend"><span><i class="lg-l1"></i>שווי התיק</span><span id="lgDep"><i class="lg-l2"></i><bdi>סך ההפקדות</bdi></span><span id="lgGap">ההפרש ביניהם: רווח או הפסד</span><span id="lgOut" style="display:none"><i class="lg-out"></i>משיכה</span><span><i class="lg-ev"></i>יום עם פעולה</span></div></div>
+      <div class="panel" id="trendG">
         <div class="chart" id="chart3" tabindex="0" role="group" aria-label="גרף שווי התיק מול סך ההפקדות. החצים שמאלה וימינה עוברים יום יום, Home ו-End לקצוות" aria-describedby="trendSel"><svg id="svg3" viewBox="0 0 640 260" role="img" aria-label="שווי התיק מול סך ההפקדות, חודש אחר חודש"></svg><div class="tip" id="tip3" hidden></div></div>
         <div class="trend-nav" dir="ltr"><button type="button" class="btn sm" id="trendBack" aria-label="אחורה בגרף, ליום הקודם" dir="rtl">אחורה <span aria-hidden="true">←</span></button><p class="trend-sel" id="trendSel" dir="rtl"></p><button type="button" class="btn sm" id="trendFwd" aria-label="קדימה בגרף, ליום הבא" dir="rtl" disabled><span aria-hidden="true">→</span> קדימה</button></div><span class="vh" id="trendSay" role="status" aria-live="polite"></span>
         <p class="note keep" id="trendSrc" hidden></p>
@@ -6690,13 +6693,13 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
         <div class="note" id="trendNote"></div>
         <div class="dup tx" id="calcFix" hidden></div>
       </div>
-      <details class="panel" id="ledgerD"><summary>פתיחה, הפקדות, משיכות ורווח</summary><div id="ledgerB"></div></details>
-      <details class="panel"><summary>הנתונים בטבלה</summary>
+      <div class="panel" id="trendT">
         <div class="scroll"><table>
           <thead><tr id="trendHead"><th>מועד</th><th class="num">אקסלנס ₪</th><th class="num">בלינק ₪</th><th class="num">סך הכול ₪</th><th class="num">הפקדות ₪</th><th class="num">הפרש</th></tr></thead>
           <tbody id="trendRows"></tbody>
         </table></div>
-      </details>
+      </div>
+      <details class="panel" id="ledgerD"><summary>פתיחה, הפקדות, משיכות ורווח</summary><div id="ledgerB"></div></details>
     </section>
     <section aria-labelledby="hSince" id="sinceSec" hidden>
       <div class="row"><h2 id="hSince">מאז הביקור הקודם שלך</h2><span class="sub" id="sinceSub"></span></div>
@@ -11454,6 +11457,8 @@ function trendSel(t,say){const svg=$('svg3'), geo=JSON.parse((svg&&svg.dataset.g
   return p}
 function trendStep(k){const L=TPD.length?TPD:TP; if(!L.length)return; const i=TSEL==null?L.length-1:L.findIndex(p=>p.t===TSEL), j=Math.max(0,Math.min(L.length-1,(i<0?L.length-1:i)+k)); trendSel(L[j].t,true)}
 const trendAt=ev=>{const svg=$('svg3'), geo=JSON.parse(svg.dataset.geo||'null'); if(!geo)return null; const r=svg.getBoundingClientRect(), sx=(ev.clientX-r.left)/r.width*geo.W; return geo.t0+(sx-geo.L)/(geo.W-geo.L-geo.Rm)*(geo.t1-geo.t0)};
+$('trendTbl').addEventListener('click',ev=>{const b=ev.currentTarget, on=b.closest('section').classList.toggle('tr-tbl'); b.textContent=on?'חזרה לגרף':'הנתונים בטבלה';
+  if(!on&&$('svg3').viewBox.baseVal.width!==cw('chart3'))render()});   // redrawn while it was hidden: it had no width to measure
 $('chart3').addEventListener('pointerdown',ev=>{const tt=trendAt(ev); if(tt!=null)trendSel(tt,true)});
 $('chart3').addEventListener('pointermove',ev=>{if(ev.pointerType!=='mouse'&&!ev.buttons&&!ev.pressure)return; const tt=trendAt(ev); if(tt==null)return; const p=trendSel(tt,ev.pointerType!=='mouse'); if(!p||ev.pointerType!=='mouse')return;
   const svg=$('svg3'), geo=JSON.parse(svg.dataset.geo||'null'), r=svg.getBoundingClientRect(), px=geo.L+(geo.W-geo.L-geo.Rm)*(geo.t1>geo.t0?(p.t-geo.t0)/(geo.t1-geo.t0):0.5), d=p.val-p.dep;
@@ -24600,6 +24605,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-31.38',at:'2026-12-31',k:'change',t:'מבט לאחור: כפתור "הנתונים בטבלה" מעל הגרף',d:'במסך "מבט לאחור", לשונית "ביצועים", הטבלה שהייתה מתחת לגרף נפתחת עכשיו בכפתור שמעליו. לחיצה מציגה את הטבלה במקום הגרף, ו"חזרה לגרף" מחזירה אותו.',go:'trend'},
   {v:'2026-12-31.37',at:'2026-12-31',k:'change',t:'"טביעת האצבע שלי כמשקיע" עברה לדף "תוכן שמתלבטים לגביו"',d:'החלק ירד מסוף "מבט לאחור", ומופיע עכשיו בדף "תוכן שמתלבטים לגביו" שבתפריט. התוכן שלו לא השתנה, ושם כתוב גם מאיפה הוא הגיע.',go:'dna'},
   {v:'2026-12-31.36',at:'2026-12-31',k:'change',t:'"המספרים של היום" עברו ל"התיק שלי"',d:'רווח מול עלות, מתחילת השנה, ומה עלה וירד הכי הרבה היום ירדו מ"מבט לאחור", לשונית "ביצועים", ומופיעים עכשיו ב"התיק שלי", מתחת למפת החום. המספרים עצמם לא השתנו.',go:'today'},
   {v:'2026-12-31.35',at:'2026-12-31',k:'fix',t:'מדדי סיכון בפלאפון: כל המספרים בלי להזיז הצידה',d:'במסך "פיזור וסיכון", לשונית "מדדי סיכון", הטבלה "כל המדדים בטבלה אחת" נחתכה בפלאפון. עכשיו כל נייר מופיע עם המספרים שלו מתחתיו, כל מספר עם השם שלו, עד "מרחק מהשיא היום". במחשב הטבלה נשארה כמו שהייתה.',go:'rk'},
