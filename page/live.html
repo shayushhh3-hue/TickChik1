@@ -5582,8 +5582,8 @@ html body .scr-sub{margin:14px 0 8px;font-size:14px;font-weight:600;color:var(--
    would take the grey text under 4.5:1 */
 :root{--lift:0 1px 2px rgb(20 18 46 / .06),0 14px 28px -18px rgb(76 29 149 / .55)}
 html[data-theme="dark"]{--lift:0 0 0 1px rgb(196 181 253 / .22)}
-html.a11y-hc body.home-clean .ovsw-w.ovsw-w::before{box-shadow:none;outline:1px solid var(--line)}
-@media (prefers-contrast:more),(forced-colors:active){body.home-clean .ovsw-w.ovsw-w::before{box-shadow:none;outline:1px solid var(--line)}}
+html.a11y-hc body.home-clean .ovsw-w.ovsw-w::before,html.a11y-hc body.home-clean #compSec{box-shadow:none;outline:1px solid var(--line)}
+@media (prefers-contrast:more),(forced-colors:active){body.home-clean .ovsw-w.ovsw-w::before,body.home-clean #compSec{box-shadow:none;outline:1px solid var(--line)}}
 /* a button is pressed in while the finger is on it (a moment only; what is chosen is still said by its fill and aria-pressed) */
 @media (prefers-reduced-motion:no-preference){
   html:not(.a11y-rm) :is(.btn,.chip,.wch-rg button,#ovTabs button,.botbar button,.bt){transition:transform .08s ease-out}
@@ -6160,16 +6160,19 @@ html body .pane button.lnk.lnk:is(.pc-set,.scr-all,#candPrefsB:not([hidden])){di
   html body.home-clean[data-page="overview"] .worth .wgrid>#wChart#wChart:not([hidden]):not(.wch-empty){display:flex!important;flex-direction:column;align-self:stretch!important;padding-bottom:16px!important}
   html body.home-clean[data-page="overview"] .worth #wChart #wChS#wChS{height:auto!important} html body.home-clean[data-page="overview"] .worth #wChart.wch-wait #wChS#wChS{height:248px!important}   /* its own viewBox gives the height, not the 182px of the computer */
   body.home-clean #ovSlMix .os-pie{min-height:260px}   /* the four cards share one height: the value's got shorter, the pie stays the size he asked for (7.12) */
+  /* 31.12 (the owner: "את הגרף תקצר מלמטה קצת"): the chart fills the tallest card's height, and that was this one: its last row goes up beside its name */
+  body.home-clean #ovSlMix{position:relative} #ovSlMix .os-h>span{display:none} #ovSlMix .os-f{position:absolute;inset-block-start:6px;inset-inline-end:14px}
   html body.home-clean[data-page="overview"] .worth #wChart::before{order:-2}
   html body.home-clean[data-page="overview"] .worth #wChart>#wLeg#wLeg:not([hidden]),html body.home-clean[data-page="overview"] .worth #wChart>#wLegD#wLegD:not([hidden]){display:flex!important;order:-1;margin:0!important;justify-content:flex-start!important}
-  html body.home-clean[data-page="overview"] #compSec:not([hidden]){display:block;margin:0 0 16px;padding:6px 16px 16px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
-  html body.home-clean[data-page="overview"] #compSec:has(>#kComp[aria-expanded="false"]){padding-bottom:6px}
-  html body.home-clean[data-page="overview"] #compSec #kComp#kComp{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:0;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;text-align:start}
-  html body.home-clean[data-page="overview"] #compSec #kComp svg{width:18px;height:18px;flex:none;color:var(--accent-ink)}
-  html body.home-clean[data-page="overview"] #compSec #kComp[aria-expanded="true"] svg{transform:rotate(180deg)}
-  html body.home-clean[data-page="overview"] #compSec #kComp:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:8px}
-  html body.home-clean[data-page="overview"] #compSec #kComp+#kindRow#kindRow{margin:4px 0 0!important;padding:0!important;border:0!important}
-  html body.home-clean[data-page="overview"] #compSec #kComp[aria-expanded="false"]+#kindRow#kindRow{display:none!important}
+  /* 31.12 (the owner: "להוריד מלשונית, להשאיר פתוח סטייל עיצובי כמו הגרף"): always open, on the chart's ground: one bar of the whole, its parts named under it */
+  html body.home-clean[data-page="overview"] #compSec:not([hidden]){display:flex;flex-direction:column;gap:12px;margin:0 0 16px;padding:16px 16px 10px;border-radius:20px;background:var(--blue-soft);box-shadow:var(--lift)}
+  html body.home-clean[data-page="overview"] #compSec #hComp{margin:0!important;font-size:14px!important;font-weight:600!important;color:var(--ink)}
+  #cpBar{display:flex;gap:2px;height:12px;border-radius:999px;overflow:hidden} #cpBar i{flex:1 1 0;min-width:4px;background:var(--c)}
+  #compSec [data-k="stock"]{--c:var(--mint)} #compSec [data-k="fund"]{--c:var(--v1)} #compSec [data-k="cash"]{--c:var(--muted)}
+  html body.home-clean[data-page="overview"] #compSec #kindRow#kindRow{gap:0!important;margin:0!important;padding:0!important;border:0!important}
+  html body.home-clean[data-page="overview"] #compSec #kindRow#kindRow .kt{grid-template-columns:auto minmax(0,1fr)!important;gap:2px 6px!important;min-height:48px!important;padding:4px 2px!important;border:0!important;background:none!important}
+  html body.home-clean[data-page="overview"] #compSec #kindRow .kt-k::before{content:"";display:inline-block;width:8px;height:8px;margin-inline-end:5px;border-radius:50%;background:var(--c)}
+  html body.home-clean[data-page="overview"] #compSec #kindRow .kt[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)!important}
   html body.home-clean[data-page="overview"] #hpNews:not([hidden]){display:grid;gap:16px;margin:0 0 16px}
   .hpn-b{display:flex;align-items:center;gap:12px;width:100%;padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
   .hpn-b .bc-ic{background:var(--accent-soft)!important;color:var(--accent-ink)} .hpn-b .hpn-go{flex:none;width:18px;height:18px;color:var(--accent-ink)}
@@ -6339,9 +6342,9 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
       </ol>
       <p class="note keep">התיק שלך גלוי רק לך. מה נשמר ומה נשלח מפורט בהגדרות, בחלק "פרטיות ונתונים".</p>
     </section>
-      <!-- 31.12 (the command "דף הבית בפלאפון בלבד"): on a phone alone: "ממה מורכב השווי" is a card of its own (#kComp and its tiles move here
-           from the value's card), and what is new is a tile for each place it leads to -->
-      <section class="hpc" id="compSec" aria-labelledby="kComp" hidden></section>
+      <!-- 31.12 (the command "דף הבית בפלאפון בלבד"): on a phone alone: "ממה מורכב השווי" is a card of its own (its tiles move here from the
+           value's card), and what is new is a tile for each place it leads to -->
+      <section class="hpc" id="compSec" aria-labelledby="hComp" hidden><h2 id="hComp">ממה מורכב השווי</h2><div id="cpBar" aria-hidden="true"></div></section>
       <div class="hpn" id="hpNews" hidden></div>
       <button type="button" class="insight" id="insightBar" hidden><span class="av chiko in-av" aria-hidden="true"></span><span class="in-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6" fill="currentColor" fill-opacity=".22" stroke="none"/><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.1.9 1.8V16h5.2v-.3c0-.7.3-1.3.9-1.8A6 6 0 0 0 12 3z"/></svg></span><span class="in-t"><b>מה קרה היום</b><span id="insightSub"></span><span class="in-why" aria-hidden="true">למה?</span></span><span class="in-go" aria-hidden="true">‹</span></button>
       <!-- 11.11 (the owner's choice, "לוח פסיפס"): on a phone the tiles under the violet value card: what is coming and the
@@ -10936,6 +10939,7 @@ function renderKinds(m,both){
   // 5.11: a tile of nothing (no cash, or a portfolio of shares only) is left out instead of "₪0 · 0.0%"
   const L=[sv>0?tile('stock','מניות',sv,'#2DD4BF',both?'stock':null):'',fv>0?tile('fund','קרנות',fv,'#7C3AED',both?'fund':null):'',(m.cash||0)>=1?tile('cash','מזומן',m.cash,'#A1A1AA',null):''].filter(Boolean);
   if(uv>0&&T&&uv/T>0.02&&uv/T<0.98)L.push(tile('usd','בדולרים',uv,'#6366F1',null));
+  {const b=$('cpBar'); if(b)b.innerHTML=[['stock',sv],['fund',fv],['cash',m.cash||0]].filter(x=>x[1]>=1).map(([k,v])=>`<i data-k="${k}" style="flex-grow:${Math.round(v)}"></i>`).join('')}
   box.classList.toggle('n4',L.length===4); box.classList.toggle('n2',L.length===2); box.classList.toggle('n1',L.length===1); box.innerHTML=L.join(''); box.hidden=!T;
 }
 // the chip at the top of the card: the last month's change of the view, as the mock-up's "+12.8% בחודש האחרון"
@@ -11081,10 +11085,10 @@ function homeArrange(){const ph=PHONE.matches, cl=ph&&homeStyle()==='clean', as=
   /* 12.11 (the owner): the clean card's order: the value, the row of views, "מה קרה היום בתיק?", the coming two weeks, then the holdings with the stocks/funds split at their head */
   const so=$('bSoon');
   try{kOkSync()}catch(e){}
-  {const kc=$('kComp'), cs=$('compSec'), hp=hPhone(); if(kc&&cs){if(hp!==cs.contains(kc)){if(hp)cs.append(kc); else $('wChN').after(kc); kc.setAttribute('aria-expanded',String(hp)); if(kr)kc.after(kr)} cs.hidden=!hp}}   // open in its own card, shut in the value's
+  {const kc=$('kComp'), cs=$('compSec'), hp=hPhone(); if(kc&&cs&&kr){if(hp!==cs.contains(kr)){if(hp)cs.append(kr); else kc.after(kr)} cs.hidden=!hp}}
   if(cl){{const wc=$('wChart'), wh=$('wchH'); if(wc&&wh&&wc.nextElementSibling!==wh)wc.after(wh)} if(as&&wt&&as.parentElement!==wt)wt.append(as); {const sw=$('ovSwW')||w; if(ot&&sw&&ot.nextElementSibling!==sw)sw.before(ot)}   // 17.11 (the owner's Figma): the views right under the header, over the value
     if(so&&ib&&so.previousElementSibling!==ib)ib.after(so); {const bd=$('bToday'); if(bd&&so&&bd.nextElementSibling!==so)so.before(bd)}   // 22.11 fix: the 17.11 comment above was written in the middle of the line and swallowed this statement, so the coming two weeks stayed under the holdings
-    {const kc=$('kComp'); if(kc){kc.hidden=false; if(kr&&kc.nextElementSibling!==kr)kc.after(kr)}}   // 7.12: in the value's card, behind "ממה מורכב השווי"
+    {const kc=$('kComp'), hp=hPhone(); if(kc){kc.hidden=hp; if(!hp&&kr&&kc.nextElementSibling!==kr)kc.after(kr)}}   // 7.12: in the value's card, behind "ממה מורכב השווי"
     if(bx&&hs&&bx.previousElementSibling!==hs)hs.after(bx); return}
   {const kc=$('kComp'); if(kc)kc.hidden=true}
   if(so&&bx&&so.parentElement!==bx)bx.prepend(so); {const bd=$('bToday'); if(bd&&bx&&bx.firstElementChild!==bd)bx.prepend(bd)}
@@ -11097,20 +11101,17 @@ function homeArrange(){const ph=PHONE.matches, cl=ph&&homeStyle()==='clean', as=
 // community's morning card's figures, asked at most once in ten minutes). Nothing to say, no tile
 var CMU_AM=null, CMU_AM_AT=0;
 // 31.12 (the command "דף הבית בפלאפון בלבד": "כל מלבן מוביל בדיוק למקום שכתוב עליו"): on a phone each part of that line is a tile of its own.
-// "היום בחדשות" is today's events on the portfolio and opens "נוגע לתיק" on the last 24 hours; "חדשות" is the newest article that is
-// not one of those and opens "כל החדשות"; the community's line opens the community
+// "היום בחדשות" is today's events on the portfolio and opens "נוגע לתיק" on the last 24 hours (one tile of news: the owner, 31.12:
+// "היום בחדשות וחדשות זה אותו דבר, תשאיר את היום בחדשות"); the community's line opens the community
 const HPN_IC={day:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor"/>',
-  all:'<path d="M4 5h12v12.5A1.5 1.5 0 0 0 17.5 19 1.5 1.5 0 0 0 19 17.5V9h-3"/><path d="M17.5 19H6a2 2 0 0 1-2-2V5M7 9h6M7 12.5h6M7 16h4"/>',
   cmu:'<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M15.5 6.2a3 3 0 0 1 0 5.7M17.5 14.5c1.7.7 2.8 2.2 3.2 4.5"/>'};
 function hpTiles(E,cm){const box=$('hpNews'); box.hidden=!hPhone(); if(box.hidden)return;
-  const own=new Set(E.flatMap(a=>(a.arts||[]).map(x=>x.id))), he=i=>i.x&&!i.x.rules&&i.x.he; let N=[]; try{N=newsAll().filter(i=>!own.has(i.id))}catch(e){} const n=N.slice(0,40).find(he)||N[0];
   const tile=(k,t,s,m)=>`<button type="button" class="hpn-b" data-hpn="${k}"><span class="bc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${HPN_IC[k]}</svg></span><span class="hpn-t"><b>${t}</b><span dir="auto">${s}</span>${m?`<small>${m}</small>`:''}</span><svg class="hpn-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>`;
   setH(box,tile('day','היום בחדשות',E.length?esc(E[0].title):PULSE&&plPrefs().on?'אין היום ידיעה שנוגעת לתיק שלך':'מה שקרה היום לניירות שלך',E.length>1?'ועוד '+(E.length-1):'')
-    +tile('all','חדשות',n?esc(he(n)||n.title):'כל הידיעות, החדשות למעלה',n?[n.pub?`<bdi>${esc(n.pub)}</bdi>`:'',n.at?atH(n.at):''].filter(Boolean).join(' · '):'')
     +(cm?tile('cmu','בקהילה',cm):''))}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-hpn]'); if(!b)return; const k=b.dataset.hpn; if(k==='cmu'){showTab('community',true); return}
-  if(k==='day')IXR='1'; showTab('news',true); rtGo(k==='day'?'al':'news');
-  setTimeout(()=>{const e=$(k==='day'?'rtAl':'rtNews'); if(e)scrollTo(0,Math.max(0,e.getBoundingClientRect().top+scrollY-16))},80)});   // to the news themselves: the model's scores are above them   // the period is for this visit: the one chosen there before stays saved
+  IXR='1'; showTab('news',true); rtGo('al');   // the period is for this visit: the one chosen there before stays saved
+  setTimeout(()=>{const e=$('rtAl'); if(e)scrollTo(0,Math.max(0,e.getBoundingClientRect().top+scrollY-16))},80)});   // to the news themselves: the model's scores are above them
 function bToday(){const el=$('bToday'); if(!el)return; if(!PHONE.matches){el.hidden=true; return}
   let E=[]; try{const day=ilDay(); E=ixItems().filter(a=>a.kind!=='mkt'&&ilDay(a.up||a.at)===day).sort(plSort)}catch(e){}
   if(!LOCAL&&window.__tc&&Date.now()-CMU_AM_AT>6e5){CMU_AM_AT=Date.now(); cmuApi('GET','morning').then(j=>{CMU_AM=j; try{bToday()}catch(e){}}).catch(()=>{})}
@@ -24690,6 +24691,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-31.18',at:'2026-12-31',k:'change',t:'דף הבית בפלאפון: מסודר יותר',d:'"ממה מורכב השווי" תמיד פתוח, עם פס שמראה כמה מהתיק במניות, בקרנות ובמזומן. הגרף נמוך יותר. החדשות הן מלבן אחד, "היום בחדשות". הכפתור לפיזור המלא עבר לראש הכרטיס "פיזור".',go:'ov'},
   {v:'2026-12-31.17',at:'2026-12-31',k:'add',t:'אפשר להחזיר את הצעדים לדף הבית',d:'מי שלחץ "לא עכשיו" על כרטיס הצעדים עם הדגל יכול להחזיר אותו: הגדרות, "להציג שוב את הצעדים". ליד הכפתור כתוב כמה צעדים כבר בוצעו.',go:'me'},
   {v:'2026-12-31.16',at:'2026-12-31',k:'change',t:'קל יותר לקרוא כותרות והערות על הציור',d:'לכותרות ולהערות שיושבות ישירות על ציור הרקע יש עכשיו רקע חצי אטום. הציור עצמו לא השתנה.',go:'ov'},
   {v:'2026-12-31.15',at:'2026-12-31',k:'change',t:'קהילה בלי סכומים גדולים',d:'פוסט, תגובה או לקח מתזה עם סכום של 10,000 ומעלה בשקלים או בדולרים לא מתפרסמים, כדי שלא ייחשף גודל התיק. מחיר של נייר ואחוזים אפשר לכתוב כרגיל.',go:'cmu'},
