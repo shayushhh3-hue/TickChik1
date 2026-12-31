@@ -1056,6 +1056,10 @@ html body #secPage.st-on .big:not(.bigf){padding-inline:26px!important}   /* roo
    not read as the share's own chart */
 html body[data-page="search"].sec-open.sec-open{background:linear-gradient(180deg,color-mix(in oklab,var(--accent) 17%,var(--bg)) 0,color-mix(in oklab,var(--accent) 12%,var(--bg)) 300px,var(--bg) 470px) no-repeat,var(--bg)!important}
 /* 30.12 (the command): no chart drawn behind the list of holdings */ body[data-page="mine"] #tcBack{display:none!important}
+/* 31.12 (the owner, of the shots: "כן, להעלות לאתר"): the lines that sit straight on the drawing have the page's colour behind them, 80% opaque; the drawing
+   itself stays. A new title or note outside a card joins this list */
+:is(#holdSec>.row:has(#hHold),#hFwd,#hPlan,#hGoal,#hPots,#hPotTpl,#hRep,#repMoreH,#histMoreH,#hCtl,#hRulesOv,#riskMoreH,#hRate,#hCmp,#hMe,#hNs,#nwOff,#ixLoad,.me-avt,.pt-other,.pc-set,#cmpBox>.note,#newsFeed>.empty,.set-gh,.ns-all>summary,.wrap>.foot){--pl:color-mix(in srgb,var(--bg) 80%,transparent);background:var(--pl);box-shadow:0 0 0 5px var(--pl);border-radius:8px}
+:is(#hFwd,#hPlan,#hGoal,#hPots,#hPotTpl,#hRep,#repMoreH,#histMoreH,#hCtl,#hRulesOv,#riskMoreH,#hRate,#hCmp,#hMe,.set-gh){width:fit-content}
 body[data-page="search"].sec-open #tcBack{opacity:.4!important;filter:blur(2.5px)} html[data-theme="dark"] body[data-page="search"].sec-open #tcBack{opacity:.3!important}
 html body #secPage .big:not(.bigf):not(#_#_){background:var(--surface)!important}
 /* 22.12 (round 2, U-24, UX2-06): the share's own chart on an opaque ground: the drawing behind the screens showed through it as a second violet line */
@@ -24678,6 +24682,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-31.16',at:'2026-12-31',k:'change',t:'קל יותר לקרוא כותרות והערות על הציור',d:'לכותרות ולהערות שיושבות ישירות על ציור הרקע יש עכשיו רקע חצי אטום. הציור עצמו לא השתנה.',go:'ov'},
   {v:'2026-12-31.15',at:'2026-12-31',k:'change',t:'קהילה בלי סכומים גדולים',d:'פוסט, תגובה או לקח מתזה עם סכום של 10,000 ומעלה בשקלים או בדולרים לא מתפרסמים, כדי שלא ייחשף גודל התיק. מחיר של נייר ואחוזים אפשר לכתוב כרגיל.',go:'cmu'},
   {v:'2026-12-31.14',at:'2026-12-31',k:'fix',t:'הפרטיות והתנאים מפורטים יותר',d:'ב"פרטיות ונתונים" ובתנאים כתוב עכשיו מי רואה את רשימת הניירות הכללית, מה קורה לפוסט שנמחק, מה לא נכלל בקובץ הגיבוי, ומה קורה בחדרים הקוליים. הגופנים נטענים מהאתר עצמו ולא מ-Google.',go:'data'},
   {v:'2026-12-31.13',at:'2026-12-31',k:'change',t:'דף הבית בפלאפון: גרף חודשים ומלבן לכל דבר',d:'בפלאפון בלבד. הגרף מראה את כל החודשים, ונגיעה בוחרת חודש. "ממה מורכב השווי", "היום בחדשות" ו"חדשות" הם מלבנים נפרדים, וכל אחד מוביל למקום שכתוב עליו. פירוט הרווח עבר להתראות.',go:'ov'},
