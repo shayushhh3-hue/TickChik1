@@ -2641,8 +2641,8 @@ test('8.11 control that speaks first: a scheduled job that did not run is a bad 
   assert.deepEqual(silentJobs(s,{now,start:new Date(now.getTime()-60e3)}),[]);
   // 23.12: the news model's jobs and the community's nightly are watched too
   {const s2=new Store(':memory:'); assert.deepEqual(['world','intra','earnread','evhist','ilhist','newscl','community'].filter(n=>!silentJobs(s2,{now,start}).some(x=>x.name===n)),[])}
-  // 23.12 (the three systems' plan, phase 1): the record-only sentence is in the trade form, the sell box, the plan's card and the note after a save
-  {const {PAGE}=await import('./page-src.js'); assert.ok(PAGE.split('${REC_ONLY}').length-1>=3&&PAGE.includes("msg+' '+REC_ONLY"),'the record-only sentence'); assert.ok(!/צודק ברוב הפעמים|תזת העונה|דוח רשמי או הודעת חברה|id="cmuKm" checked/.test(PAGE),'no promise the server does not keep')}
+  // 23.12 (the three systems' plan, phase 1): the record-only sentence is in the trade form, the plan's card and the note after a save
+  {const {PAGE}=await import('./page-src.js'); assert.ok(PAGE.split('${REC_ONLY}').length-1>=2&&PAGE.includes("msg+' '+REC_ONLY"),'the record-only sentence'); assert.ok(!/צודק ברוב הפעמים|תזת העונה|דוח רשמי או הודעת חברה|id="cmuKm" checked/.test(PAGE),'no promise the server does not keep')}
   // the smoke test, with the web answered here: all five pass; then the version differs and the admin API opens: two fail
   const site='<html><title>תיק צ׳יק</title>'+'x'.repeat(60000);
   const web=(status,body)=>async(url)=>({status,text:async()=>body,json:async()=>JSON.parse(body)});

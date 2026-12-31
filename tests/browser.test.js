@@ -1276,10 +1276,11 @@ test('the check against the house: the last screenshot of an account against the
   const rows=P0.positions.filter(p=>p.acct==='exc').map((p,i)=>{const qty=p.qty+(i===0?1:0), px=Q.prices[p.sym]*0.99; return {sym:p.sym,name:p.name,qty,ccy:p.ccy,px,value:p.ccy==='USD'?qty*px*3.74:qty*px,valueCcy:'ILS'}});
   store.setDoc('portfolio/main',{...P0,recon:{exc:{at:new Date(Date.now()-3600e3).toISOString(),shot:true,total:rows.reduce((t,r)=>t+r.value,0)+400,ccy:'ILS',cashIls:400,cashUsd:0,rows}}});
   try{
-    const {ctx,pg}=await open(390); await pg.click('#botbar [data-bb="mine"]'); await pg.waitForTimeout(500);
+    const {ctx,pg}=await open(390); await tab(pg,'mine'); await pg.waitForTimeout(300); assert.ok(await pg.evaluate(()=>!document.getElementById('reconBox').offsetParent),'31.12: not on the holdings');
+    await tab(pg,'maybe'); await pg.waitForTimeout(500); assert.equal(await pg.evaluate(()=>document.querySelector('[data-pane="maybe"] h1').textContent),'תוכן שמתלבטים לגביו'); await pg.click('[data-pane="maybe"] summary'); assert.match(await pg.innerText('[data-pane="maybe"] details p'),/מהמסך "התיק שלי"/,'where it came from');
     const r=await pg.evaluate(()=>{const b=document.getElementById('reconBox'); return {hidden:b.hidden,vis:!!b.offsetParent,h:b.querySelector(':scope > div h3').textContent,chips:[...b.querySelectorAll('.rc-p span')].map(x=>x.textContent),
       rows:[...b.querySelectorAll('tbody tr')].map(tr=>({s:tr.querySelector('.sym').textContent,why:tr.querySelector('.rc-why').textContent})),wide:b.querySelector('table').scrollWidth>b.querySelector('table').parentElement.clientWidth+1}});
-    assert.equal(r.hidden,false); assert.ok(r.vis,'on the holdings tab'); assert.match(r.h,/^אקסלנס: הצילום מ-/);
+    assert.equal(r.hidden,false); assert.ok(r.vis,'on its own screen'); assert.match(r.h,/^אקסלנס: הצילום מ-/);
     assert.ok(r.chips.some(c=>/^שער הדולר: .*\(אצלם 3\.740, כאן 3\.700\)/.test(c)),JSON.stringify(r.chips)); assert.ok(r.chips.some(c=>/^מחירים: /.test(c))); assert.ok(r.chips.some(c=>/^כמויות: /.test(c)));
     assert.match(r.rows[0].why,/^כמות \d+ אצלם, \d+ כאן$/,'the biggest gap first: a quantity'); assert.equal(r.wide,false,'no sideways scroll on a phone');
     assert.deepEqual(pg.errs,[]); await ctx.close();
@@ -1981,13 +1982,16 @@ test('a stock typed by hand beside the statement: its own row, and removing it l
   await pg.evaluate(()=>{const b=document.getElementById('pickBox'); b.open=true; const a=document.getElementById('pickAcct'); a.value='exc'; a.dispatchEvent(new Event('change',{bubbles:true}))});
   // "התיק שלי" opens on the holdings when there are any; adding by hand is its own tab, and an add shows the table
   assert.equal(await pg.evaluate(()=>document.querySelector('[data-pane="mine"] section').dataset.mvv),'hold');
-  // 11.11: adding by hand is inside the holdings: three tabs. 17.11 (proposal 1): on the phone "+ הוספה" opens it in place
-  assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#mvTabs [data-mv]')].map(b=>b.textContent.replace(/\d+/g,'').trim())),['הניירות','העלאת דוחות','ביצוע פעולות']);
+  // 31.12 (the owner): no tabs over the holdings, no sale form; "+ הוספה" has the add page and the upload, and the upload has a way back
+  assert.equal(await pg.evaluate(()=>document.querySelectorAll('[data-mv],#sellBox').length),0);
+  assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('[data-mineadd]')].map(b=>b.dataset.mineadd)),['pick','up']);
+  await pg.click('#mineAdd'); await pg.click('[data-mineadd="up"]'); await pg.waitForTimeout(150); assert.ok(await pg.evaluate(()=>!!document.getElementById('upPanel').offsetParent));
+  await pg.click('#upBack'); await pg.waitForTimeout(150); assert.equal(await pg.evaluate(()=>document.querySelector('[data-pane="mine"] section').dataset.mvv),'hold');
   assert.equal(await pg.evaluate(()=>document.getElementById('addManT').getAttribute('aria-expanded')),'false');
   await pg.click('#mineAdd'); await pg.click('[data-mineadd="pick"]'); await pg.waitForTimeout(150);
   // 29.11 (the owner): a page of its own, with its steps; nothing of the holdings on it
   assert.ok(await pg.evaluate(()=>{const b=document.getElementById('pickBox'), w=document.getElementById('typeBox'); return b.open&&b.offsetHeight>0&&w.offsetHeight>0}),'the three ways on the add page');
-  assert.deepEqual(await pg.evaluate(()=>{const sec=document.querySelector('[data-pane="mine"] section'), vis=id=>{const e=document.getElementById(id); return !!(e&&e.offsetParent)}; return [sec.dataset.mvv,sec.dataset.addst,vis('addPg'),vis('heatSec'),vis('mvTabs'),vis('mineAns'),[...document.querySelectorAll('#addPgSt li')].map(l=>l.textContent.trim()),document.querySelector('#addPgSt [aria-current="step"]').dataset.st]}),['add','1',true,false,false,false,['1בחירת ניירות','2כמות ועלות','3שמירה'],'1']);
+  assert.deepEqual(await pg.evaluate(()=>{const sec=document.querySelector('[data-pane="mine"] section'), vis=id=>{const e=document.getElementById(id); return !!(e&&e.offsetParent)}; return [sec.dataset.mvv,sec.dataset.addst,vis('addPg'),vis('heatSec'),vis('mineAns'),[...document.querySelectorAll('#addPgSt li')].map(l=>l.textContent.trim()),document.querySelector('#addPgSt [aria-current="step"]').dataset.st]}),['add','1',true,false,false,['1בחירת ניירות','2כמות ועלות','3שמירה'],'1']);
   await pg.click('#pickBox .pick[data-pick="MSFT"]'); await pg.fill('#pickBox .pick[data-pick="MSFT"] input','3'); await pg.click('#btnPickAdd'); await pg.waitForTimeout(300);
   const rows=()=>pg.evaluate(()=>[...document.querySelectorAll('#pfRows tr')].filter(tr=>tr.querySelector('[data-pf="sym"]')?.value==='MSFT').map(tr=>({acct:tr.querySelector('[data-pf="acct"]').value,qty:+tr.querySelector('[data-pf="qty"]').value,flag:(tr.querySelector('.flag.pick')||{}).textContent||'',del:+tr.querySelector('[data-pfdel]').dataset.pfdel})));
   let r=await rows();
@@ -2983,7 +2987,7 @@ test('reading a file: what the viewer changed or saved meanwhile stays; "quick o
   assert.equal(await pg.evaluate(()=>document.getElementById('toast').hidden),true);
   // the viewer is in a field of the table when the check ends: the corrections wait until the field is left
   // (2.12: other bytes than d.csv: the same file picked again while it waits for the save is not read twice)
-  await R.pick('e.csv',BAD+'\n'); await R.quick(); await pg.click('#mvTabs [data-mv="hold"]');
+  await R.pick('e.csv',BAD+'\n'); await R.quick(); await pg.click('#upBack');
   await pg.evaluate(()=>[...document.querySelectorAll('#pfRows tr')].find(tr=>tr.querySelector('input[data-pf="sym"]')?.value==='MSFT').querySelector('input[data-pf="name"]')).then(()=>pg.evaluate(()=>{const tr=[...document.querySelectorAll('#pfRows tr')].find(tr=>tr.querySelector('input[data-pf="sym"]')?.value==='MSFT'), i=tr.querySelector('input[data-pf="name"]'); if(!i.offsetParent){const b=tr.querySelector('[data-pfmore]'); if(b)b.click()} i.focus()}));   // 29.11: a holding is a card on a computer too, its fields open with "עוד"
   await pg.waitForFunction(()=>/כשתסיים להקליד/.test(document.getElementById('upProg').textContent),null,{timeout:15000});
   assert.equal((await R.rows()).find(r=>r.sym==='MSFT').qty,2,'nothing moves under the cursor');
@@ -3531,41 +3535,6 @@ test('6.11 a share split applied by the server: said on the security page (the u
     const P2=store.getDoc('portfolio/main').data; assert.ok(P2.splits[`RKLB:${d}`].undone,'kept, marked'); assert.equal(P2.positions[i].qty,10,'the units back');
     assert.deepEqual(pg.errs,[]); await ctx.close();
   }finally{store.setDoc('portfolio/main',P0); store.setDoc('quotes/latest',Q0)}
-});
-
-test('6.11 "מכירה" in התיק שלי: a sale written by hand says the gain before and after tax, then takes the units out, puts the money in the account\'s cash and keeps the sale with its result; undone in one tap; a purchase adds units and cost',T,async t=>{
-  if(skip())return t.skip('no browser');
-  const P0=store.getDoc('portfolio/main').data, H0=store.getDoc('history/main');
-  try{
-    // a holding of five units bought at $100 each
-    const Pt=JSON.parse(JSON.stringify(P0)), i=Pt.positions.findIndex(x=>x.ccy==='USD'); Pt.positions[i].qty=5; Pt.positions[i].costUsd=500; store.setDoc('portfolio/main',Pt);
-    const {ctx,pg}=await open(390); await tab(pg,'mine'); await pg.waitForTimeout(300);
-    await pg.click('#mvTabs [data-mv="sell"]'); await pg.waitForTimeout(300);
-    assert.ok(await pg.evaluate(()=>{const r=document.getElementById('mvTabs'); return r.scrollWidth<=r.clientWidth+1}),'the three tabs fit on a phone');
-    const p=Pt.positions[i], key=`${p.sym}|${p.acct}`, avg=100;
-    await pg.selectOption('#slSym',key); await pg.waitForTimeout(150);
-    assert.equal(Math.round(+(await pg.inputValue('#slBuy'))*100)/100,Math.round(avg*100)/100,'the purchase price from the holding');
-    await pg.fill('#slQty','1'); await pg.fill('#slAmt',String(Math.round(avg*1.2*100)/100)); await pg.waitForTimeout(150);
-    const res=await pg.evaluate(()=>document.getElementById('slRes').textContent.replace(/\s+/g,' ').trim());
-    assert.match(res,/^רווח של \$[\d,.]+ \(‎?\+20\.0%\) · כ-₪[\d,]+ לפי השער של היום · מס רווחי הון משוער \(25%\): ₪[\d,]+, נטו כ-₪[\d,]+/,res);
-    assert.match(res,/המזומן ב.+ יעלה ב-\$/);
-    if(process.env.SHOT)await (await pg.$('#sellBox')).screenshot({path:process.env.SHOT});
-    const cash0=(Pt.cash||[]).filter(c=>c.acct===p.acct&&c.ccy==='USD').reduce((t,c)=>t+(+c.amount||0),0);
-    await pg.click('#slSave'); for(let k=0;k<30&&+(store.getDoc('portfolio/main').data.positions.find(x=>x.sym===p.sym&&x.acct===p.acct)||{qty:0}).qty===+p.qty;k++)await pg.waitForTimeout(200);
-    const P1=store.getDoc('portfolio/main').data, x=P1.positions.find(z=>z.sym===p.sym&&z.acct===p.acct);
-    assert.equal(+x.qty,+p.qty-1); assert.ok(Math.abs(+x.costUsd-(+p.costUsd-avg))<0.02,'the sold unit\'s cost out');
-    const cash1=(P1.cash||[]).filter(c=>c.acct===p.acct&&c.ccy==='USD').reduce((t,c)=>t+(+c.amount||0),0); assert.ok(Math.abs(cash1-cash0-Math.round(avg*1.2*100)/100)<0.02,'the money in the cash');
-    const recOf=()=>{const h=store.getDoc('history/main'); const A=h.exists?((h.data.accounts||[]).find(a=>a.acct===p.acct)||{}):{}; return (A.manual||[]).at(-1)};
-    for(let k=0;k<30&&!recOf();k++)await pg.waitForTimeout(200); const rec=recOf();
-    assert.equal(rec.side,'sell'); assert.equal(rec.sym,p.sym); assert.ok(Math.abs(rec.real-(Math.round(avg*1.2*100)/100-avg))<0.02);
-    assert.match(await pg.textContent('#slState'),/^נרשמה מכירה של 1 /);
-    await pg.click('#toastUndo'); for(let k=0;k<30&&+(store.getDoc('portfolio/main').data.positions.find(z=>z.sym===p.sym&&z.acct===p.acct)||{}).qty!==+p.qty;k++)await pg.waitForTimeout(200);
-    assert.equal(+store.getDoc('portfolio/main').data.positions.find(z=>z.sym===p.sym&&z.acct===p.acct).qty,+p.qty,'undone');
-    // a purchase of more
-    await pg.click('#sellBox [data-sellm="buy"]'); await pg.waitForTimeout(150); await pg.selectOption('#slSym',key); await pg.fill('#slQty','2'); await pg.fill('#slAmt',String(Math.round(avg*2*100)/100)); await pg.waitForTimeout(150);
-    assert.match(await pg.evaluate(()=>document.getElementById('slRes').textContent),/אחרי הקנייה: [\d.]+ יחידות, מחיר ממוצע \$/);
-    assert.deepEqual(pg.errs,[]); await ctx.close();
-  }finally{store.setDoc('portfolio/main',P0); if(H0.exists)store.setDoc('history/main',H0.data)}
 });
 
 test('8.11 the Management Center lists the splits applied: the security, the day, the ratio, how found, the FMP check, counts only',T,async t=>{
@@ -6078,19 +6047,9 @@ test('20.12 (round 2, the re-check): the table saved after a failure keeps the s
   }finally{await ctx.close()}
 });
 
-test('18.12 (the court, T-20): a value that cannot be saved is said beside its field and tied to it: the sale form, the price alert, the wizard, the sign-up',T,async t=>{
+test('18.12 (the court, T-20): a value that cannot be saved is said beside its field and tied to it: the price alert, the wizard, the sign-up',T,async t=>{
   if(skip())return t.skip('no browser'); const back=asNew(); t.after(back);
   const said=(pg,id)=>pg.evaluate(id=>{const i=document.getElementById(id), d=i&&i.getAttribute('aria-describedby'), m=d&&document.getElementById(d); return i&&i.getAttribute('aria-invalid')==='true'&&m?m.textContent:null},id);
-  {const {ctx,pg}=await open(390);
-    try{await tab(pg,'mine'); await pg.waitForTimeout(600); await pg.getByText('ביצוע פעולות',{exact:true}).first().click(); await pg.waitForTimeout(600);
-      await pg.waitForSelector('#slQty',{state:'attached',timeout:8000});
-      const fill=async(id,v)=>{await pg.evaluate(([id,v])=>{const i=document.getElementById(id); i.value=v; i.dispatchEvent(new Event('input',{bubbles:true}))},[id,v]); await pg.waitForTimeout(150)};
-      await fill('slQty','-3'); await fill('slAmt','100'); if(await pg.$('#slBuy'))await fill('slBuy','10');
-      assert.match(await said(pg,'slQty')||'',/גדולה מאפס/); assert.equal(await pg.evaluate(()=>document.getElementById('slSave').disabled),true);
-      await fill('slQty','1'); assert.equal(await said(pg,'slQty'),null,'fixed: the message goes');
-      await fill('slAmt','0'); assert.match(await said(pg,'slAmt')||'',/גדול מאפס/); await fill('slAmt','100');
-      await fill('slDate','2030-01-01'); assert.match(await said(pg,'slDate')||'',/אחרי היום/); assert.equal(await pg.evaluate(()=>document.getElementById('slSave').disabled),true,'a date after today is not saved');
-      assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}
   {const {ctx,pg}=await open(390,{who:'new'});
     try{await tab(pg,'mine'); await pg.waitForTimeout(800);
       await pg.getByRole('button',{name:/AAPL/}).first().click(); await pg.getByRole('button',{name:/NVDA/}).first().click();
