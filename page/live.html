@@ -6164,14 +6164,13 @@ html body .pane button.lnk.lnk:is(.pc-set,.scr-all,#candPrefsB:not([hidden])){di
   body.home-clean #ovSlMix{position:relative} #ovSlMix .os-h>span{display:none} #ovSlMix .os-f{position:absolute;inset-block-start:6px;inset-inline-end:14px}
   html body.home-clean[data-page="overview"] .worth #wChart::before{order:-2}
   html body.home-clean[data-page="overview"] .worth #wChart>#wLeg#wLeg:not([hidden]),html body.home-clean[data-page="overview"] .worth #wChart>#wLegD#wLegD:not([hidden]){display:flex!important;order:-1;margin:0!important;justify-content:flex-start!important}
-  /* 31.12 (the owner: "להוריד מלשונית, להשאיר פתוח סטייל עיצובי כמו הגרף"): always open, on the chart's ground: one bar of the whole, its parts named under it */
-  html body.home-clean[data-page="overview"] #compSec:not([hidden]){display:flex;flex-direction:column;gap:12px;margin:0 0 16px;padding:16px 16px 10px;border-radius:20px;background:var(--blue-soft);box-shadow:var(--lift)}
+  /* 31.12 (the owner: "להוריד מלשונית, להשאיר פתוח סטייל עיצובי כמו הגרף"): always open, on the chart's ground.
+     Later that day ("תעשה מלבן וריבועים בפנים של מניות קרנות ומזומן בלי הציר הזה של הסגול טורקיז"): no bar, a square for each part */
+  html body.home-clean[data-page="overview"] #compSec:not([hidden]){display:flex;flex-direction:column;gap:12px;margin:0 0 16px;padding:16px;border-radius:20px;background:var(--blue-soft);box-shadow:var(--lift)}
   html body.home-clean[data-page="overview"] #compSec #hComp{margin:0!important;font-size:14px!important;font-weight:600!important;color:var(--ink)}
-  #cpBar{display:flex;gap:2px;height:12px;border-radius:999px;overflow:hidden} #cpBar i{flex:1 1 0;min-width:4px;background:var(--c)}
-  #compSec [data-k="stock"]{--c:var(--mint)} #compSec [data-k="fund"]{--c:var(--v1)} #compSec [data-k="cash"]{--c:var(--muted)}
-  html body.home-clean[data-page="overview"] #compSec #kindRow#kindRow{gap:0!important;margin:0!important;padding:0!important;border:0!important}
-  html body.home-clean[data-page="overview"] #compSec #kindRow#kindRow .kt{grid-template-columns:auto minmax(0,1fr)!important;gap:2px 6px!important;min-height:48px!important;padding:4px 2px!important;border:0!important;background:none!important}
-  html body.home-clean[data-page="overview"] #compSec #kindRow .kt-k::before{content:"";display:inline-block;width:8px;height:8px;margin-inline-end:5px;border-radius:50%;background:var(--c)}
+  html body.home-clean[data-page="overview"] #compSec #kindRow#kindRow{margin:0!important;padding:0!important;border:0!important}
+  html body.home-clean[data-page="overview"] #compSec #kindRow#kindRow .kt:not([data-k="usd"]){display:flex!important;flex-direction:column;align-items:center!important;justify-content:center;gap:4px!important;min-height:min(27vw,120px)!important;padding:6px!important;border-radius:16px!important;background:var(--surface)!important}   /* 27vw: a third of the card, so three parts are three squares */
+  html body.home-clean[data-page="overview"] #compSec #kindRow .kt-v{max-width:100%;font-size:clamp(13px,4.1vw,16px)!important}
   html body.home-clean[data-page="overview"] #compSec #kindRow .kt[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)!important}
   html body.home-clean[data-page="overview"] #bento#bento{display:none!important}   /* 31.12 (the owner: "את לבדוק בדף הבית גם תוריד"): the check under the holdings; it is in התראות, by the bell */
   html body.home-clean[data-page="overview"] #hpNews:not([hidden]){display:grid;gap:16px;margin:0 0 16px}
@@ -6345,7 +6344,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
     </section>
       <!-- 31.12 (the command "דף הבית בפלאפון בלבד"): on a phone alone: "ממה מורכב השווי" is a card of its own (its tiles move here from the
            value's card), and what is new is a tile for each place it leads to -->
-      <section class="hpc" id="compSec" aria-labelledby="hComp" hidden><h2 id="hComp">ממה מורכב השווי</h2><div id="cpBar" aria-hidden="true"></div></section>
+      <section class="hpc" id="compSec" aria-labelledby="hComp" hidden><h2 id="hComp">ממה מורכב השווי</h2></section>
       <div class="hpn" id="hpNews" hidden></div>
       <button type="button" class="insight" id="insightBar" hidden><span class="av chiko in-av" aria-hidden="true"></span><span class="in-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6" fill="currentColor" fill-opacity=".22" stroke="none"/><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.1.9 1.8V16h5.2v-.3c0-.7.3-1.3.9-1.8A6 6 0 0 0 12 3z"/></svg></span><span class="in-t"><b>מה קרה היום</b><span id="insightSub"></span><span class="in-why" aria-hidden="true">למה?</span></span><span class="in-go" aria-hidden="true">‹</span></button>
       <!-- 11.11 (the owner's choice, "לוח פסיפס"): on a phone the tiles under the violet value card: what is coming and the
@@ -10940,7 +10939,6 @@ function renderKinds(m,both){
   // 5.11: a tile of nothing (no cash, or a portfolio of shares only) is left out instead of "₪0 · 0.0%"
   const L=[sv>0?tile('stock','מניות',sv,'#2DD4BF',both?'stock':null):'',fv>0?tile('fund','קרנות',fv,'#7C3AED',both?'fund':null):'',(m.cash||0)>=1?tile('cash','מזומן',m.cash,'#A1A1AA',null):''].filter(Boolean);
   if(uv>0&&T&&uv/T>0.02&&uv/T<0.98)L.push(tile('usd','בדולרים',uv,'#6366F1',null));
-  {const b=$('cpBar'); if(b)b.innerHTML=[['stock',sv],['fund',fv],['cash',m.cash||0]].filter(x=>x[1]>=1).map(([k,v])=>`<i data-k="${k}" style="flex-grow:${Math.round(v)}"></i>`).join('')}
   box.classList.toggle('n4',L.length===4); box.classList.toggle('n2',L.length===2); box.classList.toggle('n1',L.length===1); box.innerHTML=L.join(''); box.hidden=!T;
 }
 // the chip at the top of the card: the last month's change of the view, as the mock-up's "+12.8% בחודש האחרון"
@@ -24692,6 +24690,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-31.20',at:'2026-12-31',k:'change',t:'ממה מורכב השווי: ריבועים במקום פס',d:'בדף הבית בפלאפון, המלבן "ממה מורכב השווי" מחולק לריבועים: מניות, קרנות ומזומן. בכל ריבוע הסכום והחלק שלו בתיק. הפס הצבעוני ירד.',go:'ov'},
   {v:'2026-12-31.19',at:'2026-12-31',k:'change',t:'דף הבית בפלאפון: בלי "לבדוק"',d:'המלבן "לבדוק" שמתחת להחזקות ירד מדף הבית. כל מה שצריך לבדוק נמצא בהתראות, בפעמון למעלה.',go:'alrules'},
   {v:'2026-12-31.18',at:'2026-12-31',k:'change',t:'דף הבית בפלאפון: מסודר יותר',d:'"ממה מורכב השווי" תמיד פתוח, עם פס שמראה כמה מהתיק במניות, בקרנות ובמזומן. הגרף נמוך יותר. החדשות הן מלבן אחד, "היום בחדשות". הכפתור לפיזור המלא עבר לראש הכרטיס "פיזור".',go:'ov'},
   {v:'2026-12-31.17',at:'2026-12-31',k:'add',t:'אפשר להחזיר את הצעדים לדף הבית',d:'מי שלחץ "לא עכשיו" על כרטיס הצעדים עם הדגל יכול להחזיר אותו: הגדרות, "להציג שוב את הצעדים". ליד הכפתור כתוב כמה צעדים כבר בוצעו.',go:'me'},
