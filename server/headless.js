@@ -1,6 +1,6 @@
 // Runs the page itself, without a screen, on the stored documents: the alert engine, the daily point and the reports
 // are then computed by the same code the page runs in the browser. The page gets a small stand-in for the runtime
-// (documents from memory, writes recorded) and never reaches the network except for its fonts.
+// (documents from memory, writes recorded) and never reaches the network (its fonts are the site's own files).
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -67,7 +67,7 @@ export async function withPage(docs,user,fn,{fonts=false,timeout=45000}={}){
     ctx=await (await browser()).newContext({viewport:{width:1100,height:900},timezoneId:'Asia/Jerusalem',locale:'he-IL'});
     const pg=await ctx.newPage(); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
     await pg.addInitScript(stub(docs,user));
-    await pg.route('**/*',r=>{const u=r.request().url();if(u.startsWith('file:')||u.startsWith('data:')||u.startsWith('blob:')||(fonts&&/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(u))   /* 28.12 (the security pass): the host itself, not the words anywhere in the address ("https://x.example/?fonts.gstatic.com" passed) */)r.continue();else r.abort()});
+    await pg.route('**/*',r=>{const u=r.request().url();if(u.startsWith('file:')||u.startsWith('data:')||u.startsWith('blob:'))r.continue();else r.abort()});
     await pg.goto('file://'+PAGE);
     await pg.waitForFunction(()=>window.__rep&&window.__rep.readyA&&window.__rep.readyA(),null,{timeout});
     if(fonts){try{await pg.evaluate(()=>Promise.all([400,500,600,700].map(w=>document.fonts.load(w+' 20px Heebo','שלום ₪ 123')).concat([400,500,600].map(w=>document.fonts.load(w+' 20px "IBM Plex Mono"','123')))))}catch(e){}}

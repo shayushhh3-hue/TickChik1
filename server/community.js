@@ -345,8 +345,12 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
   app.get(R+'/quote',needUser,async(req,res)=>{const sym=String(req.query.sym||''); if(!symOk(sym))return bad(res,'הנייר הזה עוד לא נתמך בקהילה: אפשר לכתוב על מניות וקרנות סל מארה״ב ומתל אביב ועל המדדים הראשיים.'); if(pullOff())return bad(res,'עדכון המחירים כבוי כרגע.',503,'upstream_error');
     try{const p=await priceNow(store,sym,src()); res.json({sym,px:p.px,ccy:p.ccy,day:p.day,at:p.at,bench:benchOf(sym)===sym?null:BENCH[benchOf(sym).slice(4)].name})}catch(e){bad(res,'אין כרגע מחיר לנייר הזה במקור המחירים.',502,'upstream_error')}});
 
+  // 31.12 (the privacy review): a sum of 10,000 or more in shekels or dollars says how big someone's portfolio is. A security's price is under it
+  // shortcut: bitcoin's price and a company's full figure are refused too (the answer says how to write them), upgrade when somebody complains
+  const BIG='(?:\\d{2,3}(?:,\\d{3})+|\\d(?:,\\d{3}){2,}|\\d{5,})(?:\\.\\d+)?', SUM=new RegExp(`(?<![\\d.,])(?:${BIG}|\\d[\\d,.]*\\s*אלף)\\s*(?:₪|ש"ח|ש״ח|שקל|\\$|דולר)|[₪$]\\s*${BIG}`);
+  const bigSum=(res,...t)=>SUM.test(t.join('\n'))&&(bad(res,'לא פורסם: יש בטקסט סכום של 10,000 ומעלה. בקהילה כותבים באחוזים, כדי שלא ייחשף גודל התיק. נתון של חברה אפשר לכתוב במיליונים.',400,'amount'),true);
   app.post(R+'/post',needUser,needProfile,async(req,res)=>{const b=req.body||{}, me=req.user.id, title=clean(b.title,140).replace(/\n/g,' '), body=clean(b.body,2000), sym=b.sym?String(b.sym):null, th=b.kind==='thesis';
-    if(!KINDS.includes(b.kind))return bad(res,'סוג הפוסט חסר.'); if(title.length<5)return bad(res,'המשפט הראשי קצר מדי.'); if(sym&&!symOk(sym))return bad(res,'הנייר הזה עוד לא נתמך בקהילה.');
+    if(!KINDS.includes(b.kind))return bad(res,'סוג הפוסט חסר.'); if(title.length<5)return bad(res,'המשפט הראשי קצר מדי.'); if(bigSum(res,title,body))return; if(sym&&!symOk(sym))return bad(res,'הנייר הזה עוד לא נתמך בקהילה.');
     const sent=sym&&['bull','bear'].includes(b.sent)?b.sent:null, hz=+b.hz;
     const conf=Number(b.conf), room=b.room?String(b.room):null;
     if(th){if(!sym)return bad(res,'תזה צריכה נייר.'); if(!sent)return bad(res,'תזה צריכה כיוון: יעלה או יירד.'); if(!HORIZONS.includes(hz))return bad(res,'תזה צריכה אופק זמן.'); if(typeof b.holds!=='boolean')return bad(res,'צריך לסמן אם יש לך את הנייר היום.');
@@ -367,7 +371,7 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
   // a thesis is not taken back by its writer: a record that can drop its misses is not a record
   app.delete(R+'/post',needUser,(req,res)=>{const p=one('select * from cm_posts where id=?',String(req.query.id||'')); if(!p||p.uid!==req.user.id||p.status==='gone')return bad(res,'הפוסט לא נמצא.',404,'not_found');
     if(p.kind==='thesis')return bad(res,'תזה שפורסמה לא נמחקת, כדי שהתוצאות יישארו אמינות. אפשר להוסיף לה עדכון בתגובה.',403,'locked'); run("update cm_posts set status='gone' where id=?",p.id); res.json({ok:true})});
-  app.post(R+'/comment',needUser,needProfile,(req,res)=>{const b=req.body||{}, me=req.user.id, p=getPost(b.post,me), text=clean(b.text,800); if(!p)return bad(res,'הפוסט לא נמצא.',404,'not_found'); if(text.length<2)return bad(res,'התגובה ריקה.');
+  app.post(R+'/comment',needUser,needProfile,(req,res)=>{const b=req.body||{}, me=req.user.id, p=getPost(b.post,me), text=clean(b.text,800); if(!p)return bad(res,'הפוסט לא נמצא.',404,'not_found'); if(text.length<2)return bad(res,'התגובה ריקה.'); if(bigSum(res,text))return;
     if(overLimit(req,'cm_comments',15,60))return bad(res,'הגעת למספר התגובות המותר ביממה.',429,'rate_limited');
     const to=b.parent?one("select * from cm_comments where id=? and post=? and status='live'",String(b.parent),p.id):null; if(b.parent&&!to)return bad(res,'התגובה שאליה ענית הוסרה.',404,'not_found');
     const id='c'+randomBytes(9).toString('hex'), status=req.cm.held?'wait':'live'; run('insert into cm_comments(id,post,parent,uid,text,at,status) values(?,?,?,?,?,?,?)',id,p.id,to?to.parent||to.id:null,me,text,new Date().toISOString(),status);
@@ -423,6 +427,7 @@ export function communityRoutes(app,{store,needUser,log=()=>{}}){
   app.post(R+'/close',needUser,needProfile,(req,res)=>{const b=req.body||{}, me=req.user.id, p=one("select * from cm_posts where id=? and uid=? and kind='thesis' and status<>'gone'",String(b.id||''),me), t=clean(b.learned,600);
     if(!p)return bad(res,'התזה לא נמצאה.',404,'not_found'); if(!['hit','miss','void'].includes(p.t_state))return bad(res,'תזה נסגרת כשמגיע תאריך היעד שלה והתוצאה נמדדת.',409,'not_due');
     if(p.learned)return bad(res,'התזה כבר נסגרה. מה שנכתב בסגירה לא נערך.',409,'locked'); if(t.length<10)return bad(res,'כדי לסגור צריך לכתוב מה למדת (10 תווים לפחות).');
+    if(bigSum(res,t))return;
     run('update cm_posts set learned=?, learned_at=? where id=?',t,new Date().toISOString(),p.id); res.json({ok:true,post:view(getPost(p.id,me),me)})});
   // the season: a quarter's theses that ended in it, by hits and then by calibration; never by followers
   app.get(R+'/season',needUser,(req,res)=>{const me=req.user.id, cur=quarterOf(ilDay(new Date())), qq=/^\d{4}-Q[1-4]$/.test(String(req.query.q||''))?String(req.query.q):cur, y=+qq.slice(0,4), k=+qq.slice(-1);

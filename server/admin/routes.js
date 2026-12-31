@@ -302,7 +302,7 @@ export function adminRoutes(app,{store,pageFile,adminFile,setRole,mayTouch=(a)=>
     let st; try{st=fs.statSync(adminFile)}catch(e){return res.status(500).send('הדף לא נבנה')}
     if(zc.m!==st.mtimeMs){const raw=fs.readFileSync(adminFile); zc.m=st.mtimeMs; zc.raw=raw; zc.gz=zlib.gzipSync(raw,{level:9})}
     res.setHeader('content-type','text/html; charset=utf-8'); res.setHeader('cache-control','no-store'); res.setHeader('x-frame-options','DENY'); res.setHeader('x-content-type-options','nosniff'); res.setHeader('referrer-policy','no-referrer');
-    res.setHeader('content-security-policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'");
+    res.setHeader('content-security-policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'");
     if(/\bgzip\b/.test(String(req.headers['accept-encoding']||''))){res.setHeader('content-encoding','gzip'); res.setHeader('vary','accept-encoding'); return res.end(zc.gz)} res.end(zc.raw)});
   app.locals.bump=bump;
 }

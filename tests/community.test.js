@@ -280,6 +280,13 @@ test('the owner of 21.12: in quiet mode the feed shows only proven investors (an
   const ss=(await call('c','GET','user?h=Anna')).j.user.rec.season; assert.deepEqual([ss.closed,ss.hits,ss.hit],[2,1,50],'this quarter only'); assert.equal((await call('c','GET','user?h=Beni')).j.user.rec.season.closed,0);
 }));
 
+test('31.12: a sum that says how big a portfolio is, is not published in a post or a comment; a price, percents and millions are', ()=>site(async({call,join})=>{
+  await join('a','Anna'); const post=(title,body='')=>call('a','POST','post',{kind:'update',title,body});
+  for(const t of ['יש לי 250,000 ₪ בתיק','התיק שלי ₪1,250,000 היום','קניתי ב-$ 45000 היום','הפקדתי 120 אלף שקל החודש','נשארו 10,000 ש"ח במזומן'])assert.equal((await post(t)).j.error?.code,'amount',t);
+  assert.equal((await post('שאלה על התיק שלי','הסכום הוא 80,000 דולר')).j.error?.code,'amount','in the text too'); const id=(await post('NVDA נראית יקרה ב-$182.40')).j.post.id;
+  assert.equal((await call('a','POST','comment',{post:id,text:'שמתי 30,000 ₪'})).j.error?.code,'amount');
+  for(const t of ['היעד שלי הוא $1,050','המדד עבר את 21,500 נקודות','הכנסות של 2.3 מיליון דולר','נמכרו 100,000 יחידות','עלתה 12.5% ל-₪ 3,542'])assert.equal((await call('a','POST','comment',{post:id,text:t})).s,200,t);
+}));
 test('the owner of 21.12: the anonymous portfolio clinic, a question with no name and no amounts, answered by the proven only', ()=>site(async({store,U,call,join})=>{
   for(const [w,h] of [['a','Anna'],['b','Beni'],['c','Carl']])await join(w,h);
   for(let i=0;i<10;i++)store.db.prepare("insert into cm_posts(id,uid,kind,title,sym,skey,sent,hz,holds,at,px,bsym,due,status,t_state,t_ex,t_day,conf) values(?,?,'thesis','t','MSFT','MSFT','bull',30,0,?,1,'IDX:SPX',?,'live',?,0.02,?,75)").run('kc'+i,U.a.id,'2026-01-01T00:00:00Z',`2026-0${1+Math.floor(i/2)}-1${i%2}`,i<8?'hit':'miss',`2026-0${1+Math.floor(i/2)}-1${i%2}`);

@@ -103,7 +103,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   // inline scripts and bundled libraries, so the policy runs in report-only mode first: the browsers send what an
   // enforced policy would have blocked to /api/csp-report, the security screen shows it, and CSP_ENFORCE=1 enforces it.
   const PROD=env.NODE_ENV==='production'||!!env.RAILWAY_ENVIRONMENT;
-  const CSP="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; report-uri /api/csp-report";
+  const CSP="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; report-uri /api/csp-report";
   // 9.11: enforced or report-only by itself (server/csp.js), looked at once a minute
   let CSPM={mode:'report',at:0}; const cspMode=()=>{const t=Date.now(); if(t-CSPM.at>60e3){try{CSPM={mode:cspState(store,{env}).mode,at:t}}catch(e){CSPM.at=t}} return CSPM.mode};
   app.use((req,res,next)=>{res.setHeader('x-content-type-options','nosniff'); res.setHeader('x-frame-options','DENY'); res.setHeader('referrer-policy','strict-origin-when-cross-origin'); res.setHeader('permissions-policy','camera=(), microphone=(self), geolocation=(), payment=(), usb=()');
@@ -222,7 +222,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   const invite=()=>{try{const v=JSON.parse(store.getMeta('invite')||'null');return v&&v.code?v:null}catch(e){return null}};
   const norm=c=>String(c||'').trim().toUpperCase().replace(/[\s-]/g,'');
   const sameCode=(a,b)=>{const x=createHash('sha256').update(norm(a)).digest(), y=createHash('sha256').update(norm(b)).digest(); return timingSafeEqual(x,y)};
-  const TERMS_V='pilot-2026-12-31';   // the text of site/terms.html and the pilot's limits in the sign-up form (site/runtime.js, 20.12) that a sign-up agrees to; change it when that text changes
+  const TERMS_V='pilot-2026-12-31b';   // the text of site/terms.html and the pilot's limits in the sign-up form (site/runtime.js, 20.12) that a sign-up agrees to; change it when that text changes
   app.post('/api/register',(req,res)=>{
     {const j=res.json.bind(res); res.json=o=>{bump('signup',(o&&o.error&&o.error.code)||'ok'); return j(o)}}   // 18.12 (the court, T-29): each try and its outcome, no person
     const b=brake(req); if(b.over)return res.status(429).json(TOO_MANY);
@@ -839,7 +839,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
     let st; try{st=fs.statSync(file)}catch(e){return next()} if(!st.isFile()||st.size<4096)return next();
     let z; try{z=await squeeze(file,st,enc)}catch(e){return next()}
     res.setHeader('vary','accept-encoding'); res.setHeader('etag',z.etag); res.setHeader('content-type',TYPES[ext]);
-    res.setHeader('cache-control',ext==='html'||/config\.js$/.test(rel)?'no-cache':/^\/lib\//.test(rel)&&req.query.v?'public, max-age=31536000, immutable':'public, max-age=0');   // a library's address carries its version
+    res.setHeader('cache-control',ext==='html'||/config\.js$/.test(rel)?'no-cache':/^\/(lib|fonts)\//.test(rel)&&req.query.v?'public, max-age=31536000, immutable':'public, max-age=0');   // a library's address carries its version
     res.setHeader('x-content-type-options','nosniff'); res.setHeader('x-frame-options','DENY'); res.setHeader('referrer-policy','strict-origin-when-cross-origin');
     if(req.headers['if-none-match']===z.etag)return res.status(304).end();
     res.setHeader('content-encoding',enc); res.setHeader('content-length',z.body.length);
@@ -847,7 +847,7 @@ export function createApp({store,siteDir,jobs=true,dataDir=DATA_DIR,mail=sendMai
   });
   app.locals.squeezeSite=()=>{const f=path.join(siteDir,'index.html'); try{const st=fs.statSync(f); for(const e of ['br','gzip'])squeeze(f,st,e).catch(()=>{})}catch(e){}};
   // 10.11: a logos' sheet asked for with its version (logos/A.webp?v=…, from the build) is kept by the browser for good
-  app.use(express.static(siteDir,{index:'index.html',etag:true,setHeaders:(res,p)=>{if(/\.html$/.test(p)||/config\.js$/.test(p))res.setHeader('cache-control','no-cache'); else if(/[\\/]logos[\\/][^\\/]+\.webp$/.test(p)&&res.req&&res.req.query&&res.req.query.v)res.setHeader('cache-control','public, max-age=31536000, immutable'); res.setHeader('x-content-type-options','nosniff'); res.setHeader('x-frame-options','DENY'); res.setHeader('referrer-policy','strict-origin-when-cross-origin')}}));
+  app.use(express.static(siteDir,{index:'index.html',etag:true,setHeaders:(res,p)=>{if(/\.html$/.test(p)||/config\.js$/.test(p))res.setHeader('cache-control','no-cache'); else if(/[\\/](logos[\\/][^\\/]+\.webp|fonts[\\/][^\\/]+\.woff2)$/.test(p)&&res.req&&res.req.query&&res.req.query.v)res.setHeader('cache-control','public, max-age=31536000, immutable'); res.setHeader('x-content-type-options','nosniff'); res.setHeader('x-frame-options','DENY'); res.setHeader('referrer-policy','strict-origin-when-cross-origin')}}));
   // 5.12 (the links review): a page that is not there says so in the site's words, with the way home (an address under
   // /api answers in JSON, as the page expects)
   const NF=`<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>תיק צ׳יק – הדף לא נמצא</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><style>:root{--bg:#f3f5f8;--card:#fff;--line:#e2e8f0;--ink:#1e293b;--muted:#5b6b80;--acc:#6D28D9}@media (prefers-color-scheme:dark){:root{--bg:#0E0A14;--card:#1A1320;--line:#33263A;--ink:#F4ECF2;--muted:#B3A2B2;--acc:#A78BFA}}html,body{overflow-x:clip}body{margin:0;background:var(--bg);color:var(--ink);font-family:Heebo,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.6}main{max-width:520px;margin:12vh auto 0;padding:24px 16px;text-align:center}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px 18px}h1{font-size:24px;margin:0 0 8px}p{margin:0 0 18px;color:var(--muted)}a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--acc);color:#fff;text-decoration:none;font-weight:600}a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}</style></head><body><main><div class="card"><h1>הדף לא נמצא</h1><p>הכתובת לא קיימת באתר, או שהדף הועבר.</p><a href="/">חזרה לתיק</a></div></main></body></html>`;
