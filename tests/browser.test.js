@@ -2351,9 +2351,9 @@ test('1.11 the comparison: two to four securities side by side, the same figures
   assert.deepEqual(pg.errs,[]); await ctx.close();
 });
 
-test('1.11 the investor DNA: eight areas of facts from the holdings, the statements and the theses (28.12: at the end of מבט לאחור); the stated profile against the numbers; צ׳יקו carries a brief with every question',T,async t=>{
+test('1.11 the investor DNA: eight areas of facts from the holdings, the statements and the theses (31.12: in תוכן שמתלבטים לגביו); the stated profile against the numbers; צ׳יקו carries a brief with every question',T,async t=>{
   if(skip())return t.skip('no browser');
-  const {ctx,pg}=await open(390); await tab(pg,'history'); await pg.waitForTimeout(800);
+  const {ctx,pg}=await open(390); await tab(pg,'maybe'); await pg.waitForTimeout(800);
   if(process.env.SHOT)await pg.locator('#dnaSec').screenshot({path:process.env.SHOT});
   const r=await pg.evaluate(()=>({cards:[...document.querySelectorAll('#dnaBox .dna-c')].map(c=>({h:c.querySelector('h3').textContent,txt:c.innerText.replace(/\s+/g,' ')})),ox:document.documentElement.scrollWidth>innerWidth+1,person:window.__person(),focus:window.__focus('dna')}));
   assert.equal(r.ox,false,'no sideways scroll'); assert.deepEqual(r.cards.map(c=>c.h),['סוגי חברות','ענפים','רמת הסיכון בפועל','אופק ההשקעה','דפוסי קנייה ומכירה','תגובה לירידות','התאמה בין ההחלטות למטרות','שינויים לאורך זמן']);
@@ -3410,7 +3410,7 @@ test('5.11 did it help: a row under each answer and each finding, counted for th
 });
 const U0=()=>U;
 
-test('5.11 the crowded screens in parts like the control screen: the deposit plan on one page (24.11: no tabs, nothing folded); the DNA folded at the end of מבט לאחור; the choice kept, a link opens its part',T,async t=>{
+test('5.11 the crowded screens in parts like the control screen: the deposit plan on one page (24.11: no tabs, nothing folded); the DNA in תוכן שמתלבטים לגביו; the choice kept, a link opens its part',T,async t=>{
   if(skip())return t.skip('no browser');
   const {ctx,pg}=await open(390,{parts:true});
   await pg.evaluate(()=>{try{localStorage.removeItem('tr_dvv')}catch(e){}});
@@ -3423,10 +3423,9 @@ test('5.11 the crowded screens in parts like the control screen: the deposit pla
   await pg.evaluate(()=>{const d=document.getElementById('planSetD'); if(d)d.open=true}); await pg.waitForTimeout(250);   // 26.11: the plan's securities are inside its settings
   await pg.click('#planEditBtn'); assert.ok(await pg.evaluate(()=>document.querySelector('#planRows tr.pactr').getClientRects().length>0)); assert.equal(await pg.getAttribute('#planEditBtn','aria-pressed'),'true');
   assert.match(await pg.textContent('#planSum'),/נשארו \d+ לקנות בסבב/); assert.equal(await pg.evaluate(()=>document.querySelectorAll('#ladRows tr.far').length>0&&!!document.querySelector('#ladRows [data-ladall]')),true,'the months ahead on request');
-  // 28.12 (the owner: the journal leaves the site): the DNA is folded under its title at the end of מבט לאחור
-  await tab(pg,'history'); await pg.waitForTimeout(500);
-  const j=()=>pg.evaluate(()=>!!document.getElementById('dnaBox').offsetParent);
-  assert.equal(await j(),false,'folded under its title'); await pg.click('#dnaSec .fold-b'); assert.equal(await j(),true);
+  // 31.12 (the owner): the DNA moved from the end of מבט לאחור to תוכן שמתלבטים לגביו, open like the other parts there
+  await tab(pg,'maybe'); await pg.waitForTimeout(500);
+  assert.equal(await pg.evaluate(()=>!!document.getElementById('dnaBox').offsetParent&&!document.querySelector('[data-pane="history"] #dnaSec')),true);
   assert.deepEqual(await pg.evaluate(()=>[document.getElementById('tab_journal'),document.querySelector('[data-pane="journal"]')]),[null,null],'no journal in the menu and no screen of it');
   assert.equal(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'no sideways scroll');
   assert.deepEqual(pg.errs,[]); await ctx.close();

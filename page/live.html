@@ -2989,7 +2989,7 @@ html[data-theme="dark"] .nw-k.k-opinion{color:#FDBA74} html[data-theme="dark"] .
 /* 1.11 (12): the insiders' filings */
 .ins-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px} .ins-r{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:13.5px;line-height:1.5} .ins-r.mat{border-color:rgb(245 158 11 / .6)} .ins-h{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline} .ins-h .sym{font-family:var(--mono);font-weight:600} .ins-b{margin-top:2px} .ins-r .n{font-family:var(--mono)} .ins-r.k-buy .ins-k{background:rgb(16 185 129 / .15)} .ins-r.k-sell .ins-k{background:rgb(239 68 68 / .15)} .ins-why{font-size:13px;margin-top:2px} .ins-sum{margin:0 0 6px;font-size:13.5px} .nw-ds h5{margin:10px 0 4px;font-size:13.5px}
 /* 1.11 (8): the DNA: eight cards of facts */
-.dna{display:flex;flex-direction:column;gap:8px} .dna-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px} .dna-c{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:13.5px;line-height:1.5} .dna-c h3{margin:0 0 4px;font-size:14px} .dna-c ul{margin:0;padding-inline-start:18px} .dna-c li{margin:2px 0} .dna-s{margin:6px 0 0;padding:6px 10px;border-radius:8px;background:rgb(127 127 127 / .1)}
+.dna{display:flex;flex-direction:column;gap:8px} .dna-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px} .dna-c{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:13.5px;line-height:1.5} .dna .dna-c h3{margin:0 0 4px;font-size:14px} .dna-c ul{margin:0;padding-inline-start:18px} .dna-c li{margin:2px 0} .dna-s{margin:6px 0 0;padding:6px 10px;border-radius:8px;background:rgb(127 127 127 / .1)}
 /* 1.11 (14): the comparison: the picks, the table, strong and weak */
 .cmp-t{width:100%;max-width:100%;table-layout:fixed;border-collapse:collapse;font-size:13.5px} .cmp-t th,.cmp-t td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top;overflow-wrap:anywhere;white-space:normal;font-size:inherit} .cmp-t thead th{font-weight:600} .cmp-t thead th b{font-family:var(--mono)} .cmp-t thead th small{display:block;font-weight:400;color:var(--ink2);font-size:12px;line-height:1.3} .cmp-t tbody th{font-weight:500;color:var(--ink2)} .cmp-t th:first-child{width:31%} .cmp-t tbody th small{display:block;font-size:12px} .cmp-t tr.g th{background:rgb(127 127 127 / .08);font-weight:600;color:var(--ink);padding:5px 6px;font-size:12.5px;width:auto}
 .cmp-t td.n{font-family:var(--mono)} .cmp-t td.n small{display:block;font-family:var(--sans);font-size:12px;color:var(--ink2)} .cmp-t td.best{font-weight:600} .cmp-t td.worst{color:var(--ink2)}   /* 18.12 (the court, T-38): first and last in a row are not good and bad: no green and red */
@@ -6757,10 +6757,6 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
       <div class="panel taxnow" id="taxBox"><div class="empty">החישוב יופיע כאן אחרי שהתיק והמחירים ייטענו.</div></div>
     </section>
     <div id="backWrap" data-ptid="backWrap" style="display:flex;flex-direction:column;gap:22px"></div>
-    <section aria-labelledby="hDna" id="dnaSec">
-      <div class="row"><h2 id="hDna">טביעת האצבע שלי כמשקיע (DNA)</h2><span class="sub">מה התיק והדוחות מראים בפועל. מספרים, לא תוויות</span></div>
-      <div class="panel dna" id="dnaBox"></div>
-    </section>
   </div>
 
   <div class="pane" data-pane="reports" hidden>
@@ -7237,6 +7233,13 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
         <span class="sub" id="pressSub"></span>
         <p class="note" style="margin:0 0 8px">סימנים מדודים שבעבר הופיעו לפני ירידות — לא תחזית ולא המלצה. כל סימן עם המספר, המקור והשעה. המד נמדד בעצמו: כל עלייה ל"גבוה" או "חריג" נרשמת, ואחרי 5 ו-20 ימי מסחר נרשם מה קרה בפועל. בינתיים לבעל האתר בלבד, עד שהרישום יראה כמה אפשר לסמוך עליו.</p>
         <div id="pressBody"><div class="empty">המד ייבנה בריצה הבאה של השרת (00:50 ו-18:05).</div></div>
+      </section>
+      <section class="panel recon" aria-labelledby="hDna" id="dnaSec">
+        <h3 id="hDna" style="font-size:16px">טביעת האצבע שלי כמשקיע (DNA)</h3>
+        <details class="hbset"><summary style="cursor:pointer">מאיפה זה הגיע?</summary>
+          <p class="note keep" style="margin:0">מהמסך "מבט לאחור", לשונית "ביצועים", בסוף הדף. הועבר לכאן ב-31.12.2026. <button type="button" class="lnk" data-tab="history">למבט לאחור ‹</button></p></details>
+        <span class="sub">מה התיק והדוחות מראים בפועל. מספרים, לא תוויות</span>
+        <div class="dna" id="dnaBox"></div>
       </section>
     </section>
   </div>
@@ -9531,7 +9534,7 @@ function render0(){
   scrPart(['plan','forecast','goal'],'plan',()=>renderPlan(mAllNow()));
   scrPart(['ratings'],'ratings',()=>renderRatings(m));
   scrPart(['watch'],'cands',()=>renderCands(m));
-  scrPart(['mix','maybe'],'charts',()=>renderCharts(m));
+  scrPart(['mix','maybe'],'charts',()=>renderCharts(m)); try{renderDna()}catch(e){}
   scrPart(['history'],'history',()=>renderHistory()); scrPart(['history'],'timeline',()=>renderTimeline());
   try{renderTrend()}catch(e){console.error(e)}
   scrPart(['history'],'decomp',()=>renderDecomp());
@@ -11679,7 +11682,7 @@ function foldBoot(){
       let head=s.querySelector(':scope > .row'); if(!head){const h2=s.querySelector(':scope > h2'); if(h2){head=document.createElement('div'); head.className='row'; s.insertBefore(head,h2); head.appendChild(h2)}}
       if(head&&!head.querySelector('.sec-ic')){const ic=secIconH(id); if(ic)head.insertAdjacentHTML('afterbegin',ic); head.classList.add('sec-h')}
       s.classList.add('seccard')}}
-  for(const q of ['[data-pane="history"]>section[aria-labelledby="hDD"]','[data-pane="history"]>section[aria-labelledby="hMon"]','[data-pane="history"]>section[aria-labelledby="hTl"]','[data-pane="history"]>section[aria-labelledby="hDec"]','[data-pane="history"]>section[aria-labelledby="hDna"]'])try{foldSec(document.querySelector(q))}catch(e){}   // 22.12
+  for(const q of ['[data-pane="history"]>section[aria-labelledby="hDD"]','[data-pane="history"]>section[aria-labelledby="hMon"]','[data-pane="history"]>section[aria-labelledby="hTl"]','[data-pane="history"]>section[aria-labelledby="hDec"]'])try{foldSec(document.querySelector(q))}catch(e){}   // 22.12
   const pane=document.querySelector('[data-pane="risk"]'); if(!pane)return;
   for(const s of pane.querySelectorAll(':scope > section,:scope > details')){const h=s.querySelector('h2'); s.dataset.rg=rgOf(s.getAttribute('aria-labelledby')||(h&&h.id)||'')}
   const sub=$('riskSub'); if(sub&&!sub.children.length)sub.innerHTML=Object.keys(RG).map(k=>`<button type="button" data-rsub="${k}">${RGL[k]}</button>`).join('');
@@ -18819,7 +18822,7 @@ function dnaH(){
   const c8=card('שינויים לאורך זמן',Z?[`המחצית הראשונה (${dmy(Z.from)}–${dmy(Z.mid)}) מול השנייה (עד ${dmy(Z.to)})`,`עסקה ממוצעת: <b>${ils(Z.sizeA)}</b> ← <b>${ils(Z.sizeB)}</b>`,`מכירות: <b>${Z.sellsA}</b> ← <b>${Z.sellsB}</b>`,`לאן הלכו הקניות: ${Z.mixA.map(([k,v])=>`${esc(k)} ${p0(v)}`).join(', ')||'—'} ← ${Z.mixB.map(([k,v])=>`${esc(k)} ${p0(v)}`).join(', ')||'—'}`]:[],
     Z?`${Z.sizeB>Z.sizeA*1.3?'העסקאות גדלו':Z.sizeB<Z.sizeA*0.7?'העסקאות קטנו':'גודל העסקאות דומה'}${Z.mixA[0]&&Z.mixB[0]&&Z.mixA[0][0]!==Z.mixB[0][0]?'; הקניות עברו מ'+esc(Z.mixA[0][0])+' ל'+esc(Z.mixB[0][0]):''}.`:null,Z?null:'צריך לפחות שש עסקאות בדוחות כדי להשוות תקופות.');
   return `<div class="dna-g">${c1}${c2}${c3}${c4}${c5}${c6}${c7}${c8}</div><div class="acts" style="justify-content:flex-start"><button type="button" class="btn sm" data-chiko="dna">שאל את צ׳יקו על הטביעה שלי</button></div><p class="note" style="margin:6px 0 0">מהתיק, הדוחות והתזות. מתעדכן לבד.</p>`}
-function renderDna(){const b=$('dnaBox'); if(!b||document.body.dataset.page!=='history')return; try{setH(b,dnaH())}catch(e){console.error(e)}}
+function renderDna(){const b=$('dnaBox'); if(!b||document.body.dataset.page!=='maybe')return; try{setH(b,dnaH())}catch(e){console.error(e)}}
 function secMine(it,on){
   let m=null; try{m=P&&Q?mAllNow():null}catch(e){}
   const p=m&&m.pos.find(x=>x.sym===it.sym), R=S.rules||{}, head='<div class="row" style="margin-top:4px"><h3>מה זה אומר על התיק שלי</h3></div>';
@@ -19732,7 +19735,7 @@ const PARTS={
   // controls) each in two
   settings:{me:['פרופיל',['hMe']],priv:['פרטיות',['hUse','hData']],news:['חדשות',['hNwSet']],notif:['התראות',['hNotifGo']],ref:['הזמנת חברים',['hRef']],pay:['חבילות ותשלום',['hPay']],money:['חשבונות וכללים',['hAccts','hAlloc','hRules','hTaxSet']],sys:['המערכת',['hSys']]},
   forecast:{fwd:['לאן התיק מגיע',['hFwd']],scen:['תרחישים',['hScen','hWhatIf']],sim:['סימולציות',['hStress','hSim','hTm']],calc:['דיבידנדים ומט״ח',['hDivCalc','hFxCalc']]},goal:{goal:['היעד שלי',['hGoal','hFlows']],div:['דיבידנדים',['hDivGot','hDiv','hDivAhead']]},   // 28.12 (the owner: "תוציא מתוכנית ויעד את המחשבונים"): forecast is the calculators' screen, a line of the menu; the goal and the dividends are the pane goal, in תוכנית ויעד
-  history:{perf:['ביצועים',['hQuick','hSince','hTrend','hBench','histMore','hDD','hMon','hTl','hDec','hDna']],cost:['עמלות ומס',['hYc','hFees','hTax']],acct:['לפי חשבון',['backWrap']]}};
+  history:{perf:['ביצועים',['hQuick','hSince','hTrend','hBench','histMore','hDD','hMon','hTl','hDec']],cost:['עמלות ומס',['hYc','hFees','hTax']],acct:['לפי חשבון',['backWrap']]}};
 const PTV={}; try{Object.assign(PTV,JSON.parse(localStorage.getItem('tr_ptv')||'{}'))}catch(e){}
 // 5.11: a block that is not a section (the accounts' look back, drawn by the page) joins a part by data-ptid; before, it
 // stood outside every part and showed under each of them
@@ -19847,7 +19850,7 @@ function showTab(t,user){const y0=window.scrollY, from=document.body.dataset.pag
   if(t==='settings'){try{renderUse()}catch(e){} try{sysFill()}catch(e){} try{nwSetFill()}catch(e){}}
   if(t==='pots'){try{renderPots()}catch(e){}}
   if(t==='community'){try{cmuShow()}catch(e){console.error(e)}}
-  if(t==='history'){try{renderDna()}catch(e){console.error(e)}}
+  if(t==='maybe'){try{renderDna()}catch(e){console.error(e)}}   // 31.12 (the owner): the DNA moved from מבט לאחור to "תוכן שמתלבטים לגביו"
   if(t==='compare'){try{loadSymDb().then(()=>renderCmp()); renderCmp()}catch(e){console.error(e)}}
   if(t==='mine'&&window.__tcLib)setTimeout(()=>{libNeed('pdf');libNeed('xlsx')},1500);   // ready before a statement is picked
   if(t==='watch'){try{Promise.all([loadSymDb(),loadFit().then(()=>{FITTRIED=true}),loadAllQ()]).then(()=>{try{renderCands(mWatch())}catch(e){}})}catch(e){}}
@@ -24524,6 +24527,7 @@ const GO=[
   {id:'conc',l:'מדדי ריכוז: הנייר הגדול, 3 ו-5 הגדולים',k:'ריכוז ריכוזיות הנייר הגדול שלושת חמשת הגדולים',tab:'risk',el:'hConc'},
   {id:'stress',l:'מבחן לחץ: מה אם המחירים יורדים',k:'לחץ ירידה תרחיש',tab:'forecast',el:'hStress'},
   {id:'pnl',l:'מי מרוויח ומי מפסיד',k:'רווח הפסד מתלבטים',tab:'maybe',el:'hPnl'},
+  {id:'dna',l:'טביעת האצבע שלי כמשקיע (DNA)',k:'סגנון השקעה סוג משקיע מתלבטים',tab:'maybe',el:'hDna'},
   {id:'co',l:'מה זז יחד: ניירות שזזים יחד',k:'מתאם יחד פיזור אמיתי צמדים חדשות',fn:()=>{showTab('news',true); rtGo('co')}},
   {id:'state',l:'מה קורה בתיק',k:'מצב תמונה',tab:'state'},
   {id:'cal',l:'לוח מסחר',k:'לוח שנה חג חגים פתוח סגור שעות מסחר בורסה דיבידנד דיבידנדים אקס מועד דוח דוחות',tab:'calendar'},
@@ -24596,6 +24600,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-31.37',at:'2026-12-31',k:'change',t:'"טביעת האצבע שלי כמשקיע" עברה לדף "תוכן שמתלבטים לגביו"',d:'החלק ירד מסוף "מבט לאחור", ומופיע עכשיו בדף "תוכן שמתלבטים לגביו" שבתפריט. התוכן שלו לא השתנה, ושם כתוב גם מאיפה הוא הגיע.',go:'dna'},
   {v:'2026-12-31.36',at:'2026-12-31',k:'change',t:'"המספרים של היום" עברו ל"התיק שלי"',d:'רווח מול עלות, מתחילת השנה, ומה עלה וירד הכי הרבה היום ירדו מ"מבט לאחור", לשונית "ביצועים", ומופיעים עכשיו ב"התיק שלי", מתחת למפת החום. המספרים עצמם לא השתנו.',go:'today'},
   {v:'2026-12-31.35',at:'2026-12-31',k:'fix',t:'מדדי סיכון בפלאפון: כל המספרים בלי להזיז הצידה',d:'במסך "פיזור וסיכון", לשונית "מדדי סיכון", הטבלה "כל המדדים בטבלה אחת" נחתכה בפלאפון. עכשיו כל נייר מופיע עם המספרים שלו מתחתיו, כל מספר עם השם שלו, עד "מרחק מהשיא היום". במחשב הטבלה נשארה כמו שהייתה.',go:'rk'},
   {v:'2026-12-31.34',at:'2026-12-31',k:'change',t:'"מד לחץ" עבר לדף "תוכן שמתלבטים לגביו"',d:'המד ירד מ"מדדי סיכון" שבמסך "פיזור וסיכון", ומופיע עכשיו בדף "תוכן שמתלבטים לגביו" שבתפריט. הוא עצמו לא השתנה, ועדיין מוצג לבעל האתר בלבד. גם ההתראה על עלייה במד פותחת את הדף החדש.',go:'maybe'},
