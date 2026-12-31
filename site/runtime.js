@@ -152,7 +152,7 @@ function showGate(kind,x={}){
   const el=gateEl(), hd=s=>`${GATE_MARK}<h1 id="tcGateH">תיק צ׳יק</h1><p class="sub">${s}</p>`, head=hd('חדר המסחר שלי'), art=gateArt();
   if(kind==='loading'){el.innerHTML=`<div class="card">${head}<p class="sub">טוען…</p></div>`;return}
   if(kind==='login'){
-    el.innerHTML=`${art}<div class="card">${hd('מה כל אירוע אומר לתיק שלך, כמה הוא יכול לזוז, ומה חושבים משקיעים כמוך. עם רישום גלוי של מי צדק.')}<form id="tcLogin" novalidate><label for="tcEmail">מייל</label><input id="tcEmail" type="email" autocomplete="username" required value="${esc(x.email||'')}">
+    el.innerHTML=`${art}<div class="card">${hd('כמה התיק שווה, ממה הוא מורכב וכמה ממנו בדולר. תיעוד ומעקב, לא ייעוץ ולא ביצוע עסקאות.')}<form id="tcLogin" novalidate><label for="tcEmail">מייל</label><input id="tcEmail" type="email" autocomplete="username" required value="${esc(x.email||'')}">
       <label for="tcPass">סיסמה</label><input id="tcPass" type="password" autocomplete="current-password" required>
       <div id="tcCodeBox" hidden><label for="tcOtp">הקוד מאפליקציית האימות</label><input id="tcOtp" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="11" placeholder="6 ספרות"><p class="hint">אין את הטלפון? אפשר להקליד אחד מקודי הגיבוי.</p></div>
       <button class="btn" type="submit">כניסה</button><button class="btn alt2" type="button" id="tcPk" hidden>כניסה בטביעת אצבע או בזיהוי פנים</button><p class="err" id="tcErr" role="alert">${esc(x.err||'')}</p>${x.ok?`<p class="okm" role="status">${esc(x.ok)}</p>`:''}</form>

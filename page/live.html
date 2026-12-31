@@ -78,7 +78,7 @@ html body [data-pane="plan"] .pl-sec{display:flex;align-items:center;gap:10px;mi
 html body [data-pane="plan"] .lg.pl-lg{flex:none;width:36px;height:36px;border-radius:50%;font-size:11px}
 html body [data-pane="plan"] #planRowsP td.num{text-align:end;white-space:nowrap;padding-inline:8px!important}
 </style></head><body>
-<title>תיק צ׳יק – חדר המסחר שלי</title>
+<title>תיק צ׳יק – כל התיק במסך אחד</title>
 <!-- 5.12: the fonts' list no longer holds the page back (it took about half a second on the day's first opening, before anything was drawn): asked for beside the page, and used when it arrives -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Assistant:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
@@ -24578,6 +24578,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-31.1',at:'2026-12-31',k:'change',t:'מסך הכניסה והלשונית אומרים מה האתר עושה',d:'במסך הכניסה ובלשונית הדפדפן כתוב עכשיו אותו דבר כמו בכרטיס של הקישור: כל התיק במסך אחד, כמה הוא שווה, ממה הוא מורכב וכמה ממנו בדולר. תיעוד ומעקב, לא ייעוץ ולא ביצוע עסקאות.'},
   {v:'2026-12-30.38',at:'2026-12-30',k:'fix',t:'הבית, התפריט והמפה מסודרים יותר',d:'השטח הריק מתחת לגרף בבית נסגר. מספר ההתראות עומד ליד סמל התפריט ולא עליו. במפת ההשפעה שמות הניירות כבר לא מתחת לכפתורי הזום, ובמחשבונים נעלם פס ריק שהופיע למי שעוד אין לו תיק.',go:'ov'},
   {v:'2026-12-30.37',at:'2026-12-30',k:'change',t:'מבט לאחור: הרווח פעם אחת',d:'כשאין הפקדות להשוות אליהן, הרווח מול העלות הופיע באותו מסך פעמיים. עכשיו הוא רק בכרטיס העליון, יחד עם הנטו אחרי מס.',go:'hist'},
   {v:'2026-12-30.36',at:'2026-12-30',k:'change',t:'הקישור לאתר נראה אחרת כששולחים אותו',d:'בכרטיס שמופיע בוואטסאפ ובהודעות כתוב עכשיו מה האתר עושה: כמה התיק שווה, ממה הוא מורכב וכמה ממנו בדולר. כתוב בו גם שזה תיעוד ומעקב, לא ייעוץ ולא ביצוע עסקאות.'},
