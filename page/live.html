@@ -6146,6 +6146,38 @@ html body .pane button.lnk.lnk:is(.pc-set,.scr-all,#candPrefsB:not([hidden])){di
   html body[data-page="mine"] [data-pane="mine"] table.pf>tbody#pfRows:not(#_){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;align-items:start}
   html body[data-page="mine"] [data-pane="mine"] table.pf>tbody#pfRows>tr:is(.open,.blank,.acts-open,:has(>td.empty)){grid-column:1/-1}
 }
+/* ===== 31.12 the phone's home alone (the command "דף הבית בפלאפון בלבד"): under the chart nothing till "ממה מורכב השווי", which is a card of
+   its own; a tile for each place the news lead to; the profit's fold is in התראות. A wider screen keeps all of it as it was ===== */
+#compSec,#hpNews,#alPnlSec{display:none}
+@media (max-width:759px){
+  html body.home-clean[data-page="overview"] .worth #wchH#wchH#wchH{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:0!important;overflow:hidden!important;clip-path:inset(50%)}   /* the chosen month, for a screen reader */
+  html body.home-clean[data-page="overview"] .worth #wchH#wchH#wchH>:not(#wChR){display:none!important}
+  html body.home-clean[data-page="overview"] .worth #kPnlK .kpi-more.kpi-more{display:none!important}
+  /* the lines' names over the chart, not under it */
+  html body.home-clean[data-page="overview"] .worth .wgrid>#wChart#wChart:not([hidden]):not(.wch-empty){display:flex!important;flex-direction:column;align-self:stretch!important;padding-bottom:16px!important}
+  html body.home-clean[data-page="overview"] .worth #wChart #wChS#wChS{height:auto!important} html body.home-clean[data-page="overview"] .worth #wChart.wch-wait #wChS#wChS{height:248px!important}   /* its own viewBox gives the height, not the 182px of the computer */
+  body.home-clean #ovSlMix .os-pie{min-height:260px}   /* the four cards share one height: the value's got shorter, the pie stays the size he asked for (7.12) */
+  html body.home-clean[data-page="overview"] .worth #wChart::before{order:-2}
+  html body.home-clean[data-page="overview"] .worth #wChart>#wLeg#wLeg:not([hidden]),html body.home-clean[data-page="overview"] .worth #wChart>#wLegD#wLegD:not([hidden]){display:flex!important;order:-1;margin:0!important;justify-content:flex-start!important}
+  html body.home-clean[data-page="overview"] #compSec:not([hidden]){display:block;margin:0 0 16px;padding:6px 16px 16px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+  html body.home-clean[data-page="overview"] #compSec:has(>#kComp[aria-expanded="false"]){padding-bottom:6px}
+  html body.home-clean[data-page="overview"] #compSec #kComp#kComp{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:0;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;text-align:start}
+  html body.home-clean[data-page="overview"] #compSec #kComp svg{width:18px;height:18px;flex:none;color:var(--accent-ink)}
+  html body.home-clean[data-page="overview"] #compSec #kComp[aria-expanded="true"] svg{transform:rotate(180deg)}
+  html body.home-clean[data-page="overview"] #compSec #kComp:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:8px}
+  html body.home-clean[data-page="overview"] #compSec #kComp+#kindRow#kindRow{margin:4px 0 0!important;padding:0!important;border:0!important}
+  html body.home-clean[data-page="overview"] #compSec #kComp[aria-expanded="false"]+#kindRow#kindRow{display:none!important}
+  html body.home-clean[data-page="overview"] #hpNews:not([hidden]){display:grid;gap:16px;margin:0 0 16px}
+  .hpn-b{display:flex;align-items:center;gap:12px;width:100%;padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+  .hpn-b .bc-ic{background:var(--accent-soft)!important;color:var(--accent-ink)} .hpn-b .hpn-go{flex:none;width:18px;height:18px;color:var(--accent-ink)}
+  .hpn-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.45} .hpn-t b{font-weight:600} .hpn-t>span{color:var(--ink2);text-align:start;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden} .hpn-t small{font-size:12px;color:var(--muted)}
+  .hpn-b:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  body.home-clean #alPnlSec:not([hidden]){display:block}
+  #alPnl .kpi{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;width:100%} #alPnl .kpi-k{margin-inline-end:auto;font-size:14px;font-weight:400;color:var(--ink2)} #alPnl .kpi-s{order:1} #alPnl .kpi-v{order:2} #alPnl :is(.kpi-v,.kpi-s){font-size:14px;font-weight:600}
+  #alPnl .kpi-v.up::before{content:"▲\00a0"} #alPnl .kpi-v.down::before{content:"▼\00a0"} #alPnl .kpi-s::before{content:"·\00a0"} 
+  #alPnl .kpi-more{order:4;flex:0 0 100%;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:4px} #alPnl .kpi-more>summary{display:inline-flex;align-items:center;align-self:flex-start;gap:4px;min-height:44px;list-style:none;cursor:pointer;font-size:13px;font-weight:500;color:var(--ink2)} #alPnl .kpi-more>summary::-webkit-details-marker{display:none}
+  #alPnl .kpi-more>summary::after{content:"▾"} #alPnl .kpi-more[open]>summary::after{transform:rotate(180deg)} #alPnl .kpi-x{display:block;font-size:12.5px;color:var(--ink2);line-height:1.6} #alPnl .kpi-x b{font-weight:600}
+}
 </style>
 
 <div class="stbub" id="stBub" role="group" aria-label="התראות מעל צ׳יקו" hidden></div>
@@ -6304,6 +6336,10 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
       </ol>
       <p class="note keep">התיק שלך גלוי רק לך. מה נשמר ומה נשלח מפורט בהגדרות, בחלק "פרטיות ונתונים".</p>
     </section>
+      <!-- 31.12 (the command "דף הבית בפלאפון בלבד"): on a phone alone: "ממה מורכב השווי" is a card of its own (#kComp and its tiles move here
+           from the value's card), and what is new is a tile for each place it leads to -->
+      <section class="hpc" id="compSec" aria-labelledby="kComp" hidden></section>
+      <div class="hpn" id="hpNews" hidden></div>
       <button type="button" class="insight" id="insightBar" hidden><span class="av chiko in-av" aria-hidden="true"></span><span class="in-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6" fill="currentColor" fill-opacity=".22" stroke="none"/><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.1.9 1.8V16h5.2v-.3c0-.7.3-1.3.9-1.8A6 6 0 0 0 12 3z"/></svg></span><span class="in-t"><b>מה קרה היום</b><span id="insightSub"></span><span class="in-why" aria-hidden="true">למה?</span></span><span class="in-go" aria-hidden="true">‹</span></button>
       <!-- 11.11 (the owner's choice, "לוח פסיפס"): on a phone the tiles under the violet value card: what is coming and the
            one thing to check (the day, the week and the profit are in the card; the split is "פיזור", in the card too) -->
@@ -6798,6 +6834,8 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
       <nav class="pill-nav al-pills" aria-label="סינון הדף"><button type="button" data-alv="all" aria-pressed="true">הכל</button><button type="button" data-alv="need" aria-pressed="false" id="alPillNeed">דורש טיפול</button><button type="button" data-alv="px" aria-pressed="false">מחירים</button><button type="button" data-alv="soon" aria-pressed="false">בקרוב</button></nav>
       <div class="m-ans" id="alAns" role="group" aria-label="דורש טיפול" hidden></div>
       <section class="al-sec" aria-labelledby="hAlRules" id="alRulesSec"><div class="al-in-h"><h2 id="hAlRules">מול הכללים שלך</h2><button type="button" class="lnk" data-tab="risk">לבקרה המלאה ‹</button></div><div id="alRules"></div></section>
+      <!-- 31.12 (the command "דף הבית בפלאפון בלבד"): on a phone the profit's "פירוט" lives here, as it was under the home's value -->
+      <section class="al-sec" id="alPnlSec" aria-labelledby="hAlPnl" hidden><h2 id="hAlPnl">פירוט הרווח</h2><div class="kpis kpi-pnl" id="alPnl" role="group" aria-labelledby="hAlPnl"></div></section>
       <section class="al-sec" id="alDaySec" aria-labelledby="hAlDay"><h3 id="hAlDay">היום</h3><div class="ktoday al-today" id="alToday"></div><p class="al-empty" id="alTodayE" hidden>אין עדכון מיוחד היום.</p></section>
       <!-- 11.11 (the owner): everything about alerts in one place: the rules' findings (from בקרה), the price alerts (from the
            settings), the coming two weeks (from the home and the calendar), and the alerts' settings at the foot -->
@@ -10817,7 +10855,7 @@ let WR=(()=>{try{const v=localStorage.getItem('tr_wr');return v!=null&&/^(0|0\.2
 // month by month: the month-ends the page holds (not the single days saved inside a month) and today
 // 5.11: a range the data does not reach is not offered (two years of a portfolio with six weeks of history drew the six
 // weeks under "שנתיים"): the chips longer than the history hide, and the chart says since when it has data
-let WSPAN=0; const WRE=()=>WR&&WSPAN>WR?WR:0;
+let WSPAN=0; const WRE=()=>WR&&WSPAN>WR&&!hPhone()?WR:0;   // 31.12: on the phone's home always the whole period
 // 18.12 (the court, T-21): "חודש" is from the same date last month (it was 30.44 days and a point before that, up to 46 days)
 const wFrom=()=>{const n=new Date(), m=n.getMonth()-WR; if(WR<1)return new Date(n.getFullYear(),n.getMonth(),n.getDate()-7).getTime(); return new Date(n.getFullYear(),m,Math.min(n.getDate(),new Date(n.getFullYear(),m+1,0).getDate())).getTime()};
 function wPts(){
@@ -10827,7 +10865,7 @@ function wPts(){
   const mk=L=>L.map(p=>({t:p.t,label:p.label,ym:p.ym||'',v:one?(p.by&&p.by[acct]!=null?ofBy(p):null):+p.val,dep:one?null:(p.dep!=null?+p.dep:null),depAll:p.dep!=null?+p.dep:null,now:!!p.now})).filter(p=>p.v!=null&&isFinite(p.v)&&p.v>0);
   // month by month; when the page knows fewer than two month-ends (a new portfolio), the days it saved stand in
   let all=mk(TPW&&TPW.length?TPW:(TP||[]).filter(p=>p.now||/^סוף /.test(p.label||'')));
-  if(all.length<2)all=mk(TP||[]);
+  if(all.length<2&&!hPhone())all=mk(TP||[]);   // 31.12: on the phone's home months alone
   WSPAN=all.length>1?(all[all.length-1].t-all[0].t)/(30.44*864e5):0;
   if(!WRE())return all; if(WR<=3){const dd=mk(TP||[]); if(dd.length>=2)all=dd}   // a month or three: the days the page saved, not two month-ends
   const from=wFrom(); let i=all.findIndex(p=>p.t>=from); if(i<0)return all.slice(-2);
@@ -10975,7 +11013,7 @@ function monChipCalc(m){
 // 10.11 (the owner): the value card as the brokers' apps have it: under the value one row of three figures of one make,
 // היום (with its "למה?"), the week (11.11; it was the last 30 days), and the profit against the cost
 var PNLOPEN=false; document.addEventListener('toggle',e=>{const t=e.target; if(t&&t.classList&&t.classList.contains('kpi-more'))PNLOPEN=t.open},true);   // the fold stays as the user left it across renders
-function renderKpis(m){const el=$('kKpis'), pk=$('kPnlK'); if(!el)return; if(!m||!m.pos||!m.pos.length){el.hidden=true; if(pk)pk.hidden=true; return}
+function renderKpis(m){const el=$('kKpis'), pk=$('kPnlK'); if(!el)return; if(!m||!m.pos||!m.pos.length){el.hidden=true; if(pk)pk.hidden=true; $('alPnlSec').hidden=true; return}
   const cell=(k,v,s,c)=>`<div class="kpi"><span class="kpi-k">${k}</span><span class="kpi-v n ${c||''}">${v}</span>${s?`<span class="kpi-s n ${c||''}">${s}</span>`:''}</div>`, C=[];
   {const dk=(typeof dayShortW==='function'?dayShortW():'היום'); C.push(m.dayPct!=null?cell(dk,sgn(m.dayIls),spct(m.dayPct,2),m.dayIls>=0?'up':'down'):cell(dk,'—'))}
   // 16.12 (the court, T-11): no week (or 30 days) figure under the value; the card's one coloured profit figure is "רווח מול עלות" (on a phone it was hidden since 1.12)
@@ -10989,6 +11027,7 @@ function renderKpis(m){const el=$('kKpis'), pk=$('kPnlK'); if(!el)return; if(!m|
     const pX=sp&&Math.abs(sp.fx)>=1?`<span class="kpi-x">מתוך זה: מהניירות עצמם <b class="n ${sp.px>=0?'up':'down'}">${sgn(sp.px)}</b> · משער הדולר <b class="n ${sp.fx>=0?'up':'down'}">${sgn(sp.fx)}</b>${Math.abs(RZ)>=1?` · ממכירות <b class="n ${RZ>=0?'up':'down'}">${sgn(RZ)}</b>`:''} ${whyBtn('fxsplit','מה זה אומר?')}</span>`:'';
     // 1.12 (the owner: "לכווץ"): one line, the value; what it covers, the costs to add and the split fold under it
     const more=part+pX, pF=more?pH.replace(/<\/div>$/,`<details class="kpi-more"${PNLOPEN?' open':''}><summary>פירוט</summary>${more}</details></div>`):pH;
+    $('alPnlSec').hidden=!more; setH($('alPnl'),more?pF:'');   // 31.12: the same line and fold in התראות; the styles show each on its own width
     if(pk){pk.hidden=false; setH(pk,pF)} else C.push(pF)}
   // "למה?" lives in the day's cell; it is taken out before the row is drawn again (else the drawing would drop it)
   const w=$('kWhy'), dl=document.querySelector('.worth .dayline'); if(w&&dl&&el.contains(w))dl.appendChild(w);
@@ -11005,6 +11044,9 @@ let BENTO=null;
 // The default since the evening of 11.11 (the owner); the bento ("פסיפס") is a choice in the settings.
 // Kept in this browser and with the account (tr_home, one of UI_KEYS)
 function homeStyle(){try{return localStorage.getItem('tr_home')==='bento'?'bento':'clean'}catch(e){return 'clean'}}
+// 31.12 (the command "דף הבית בפלאפון בלבד": "באתר ובמחשב לא לשנות כלום"): what only the phone's home has. 760px is where the menu moves to the side
+var HPH=(()=>{try{return window.matchMedia('(max-width:759px)')}catch(e){return null}})(); function hPhone(){return !!(HPH&&HPH.matches)&&homeStyle()==='clean'}
+try{HPH.addEventListener('change',()=>{WCI=-1; WSIG=''; {const s=$('wChS'); if(s)s.setAttribute('viewBox','0 0 320 60')}   /* the computer's chart takes its width from the drawing's shape: not the phone's */ try{homeLayout()}catch(e){}})}catch(e){}
 function homeSetSync(){const v=homeStyle(); for(const b of document.querySelectorAll('[data-homeset]'))b.setAttribute('aria-pressed',String(b.dataset.homeset===v))}
 // 11.11 (the owner): the clean card's profile button opens the side menu at "החשבון שלי וניהול" (the account stays there,
 // within reach from every screen)
@@ -11033,6 +11075,7 @@ function homeArrange(){const ph=PHONE.matches, cl=ph&&homeStyle()==='clean', as=
   /* 12.11 (the owner): the clean card's order: the value, the row of views, "מה קרה היום בתיק?", the coming two weeks, then the holdings with the stocks/funds split at their head */
   const so=$('bSoon');
   try{kOkSync()}catch(e){}
+  {const kc=$('kComp'), cs=$('compSec'), hp=hPhone(); if(kc&&cs){if(hp!==cs.contains(kc)){if(hp)cs.append(kc); else $('wChN').after(kc); kc.setAttribute('aria-expanded',String(hp)); if(kr)kc.after(kr)} cs.hidden=!hp}}   // open in its own card, shut in the value's
   if(cl){{const wc=$('wChart'), wh=$('wchH'); if(wc&&wh&&wc.nextElementSibling!==wh)wc.after(wh)} if(as&&wt&&as.parentElement!==wt)wt.append(as); {const sw=$('ovSwW')||w; if(ot&&sw&&ot.nextElementSibling!==sw)sw.before(ot)}   // 17.11 (the owner's Figma): the views right under the header, over the value
     if(so&&ib&&so.previousElementSibling!==ib)ib.after(so); {const bd=$('bToday'); if(bd&&so&&bd.nextElementSibling!==so)so.before(bd)}   // 22.11 fix: the 17.11 comment above was written in the middle of the line and swallowed this statement, so the coming two weeks stayed under the holdings
     {const kc=$('kComp'); if(kc){kc.hidden=false; if(kr&&kc.nextElementSibling!==kr)kc.after(kr)}}   // 7.12: in the value's card, behind "ממה מורכב השווי"
@@ -11047,16 +11090,31 @@ function homeArrange(){const ph=PHONE.matches, cl=ph&&homeStyle()==='clean', as=
 // portfolio (the alerts' own order) and what the community holds on the same securities (GET community/morning, the
 // community's morning card's figures, asked at most once in ten minutes). Nothing to say, no tile
 var CMU_AM=null, CMU_AM_AT=0;
+// 31.12 (the command "דף הבית בפלאפון בלבד": "כל מלבן מוביל בדיוק למקום שכתוב עליו"): on a phone each part of that line is a tile of its own.
+// "היום בחדשות" is today's events on the portfolio and opens "נוגע לתיק" on the last 24 hours; "חדשות" is the newest article that is
+// not one of those and opens "כל החדשות"; the community's line opens the community
+const HPN_IC={day:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor"/>',
+  all:'<path d="M4 5h12v12.5A1.5 1.5 0 0 0 17.5 19 1.5 1.5 0 0 0 19 17.5V9h-3"/><path d="M17.5 19H6a2 2 0 0 1-2-2V5M7 9h6M7 12.5h6M7 16h4"/>',
+  cmu:'<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M15.5 6.2a3 3 0 0 1 0 5.7M17.5 14.5c1.7.7 2.8 2.2 3.2 4.5"/>'};
+function hpTiles(E,cm){const box=$('hpNews'); box.hidden=!hPhone(); if(box.hidden)return;
+  const own=new Set(E.flatMap(a=>(a.arts||[]).map(x=>x.id))), he=i=>i.x&&!i.x.rules&&i.x.he; let N=[]; try{N=newsAll().filter(i=>!own.has(i.id))}catch(e){} const n=N.slice(0,40).find(he)||N[0];
+  const tile=(k,t,s,m)=>`<button type="button" class="hpn-b" data-hpn="${k}"><span class="bc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${HPN_IC[k]}</svg></span><span class="hpn-t"><b>${t}</b><span dir="auto">${s}</span>${m?`<small>${m}</small>`:''}</span><svg class="hpn-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>`;
+  setH(box,tile('day','היום בחדשות',E.length?esc(E[0].title):PULSE&&plPrefs().on?'אין היום ידיעה שנוגעת לתיק שלך':'מה שקרה היום לניירות שלך',E.length>1?'ועוד '+(E.length-1):'')
+    +tile('all','חדשות',n?esc(he(n)||n.title):'כל הידיעות, החדשות למעלה',n?[n.pub?`<bdi>${esc(n.pub)}</bdi>`:'',n.at?atH(n.at):''].filter(Boolean).join(' · '):'')
+    +(cm?tile('cmu','בקהילה',cm):''))}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-hpn]'); if(!b)return; const k=b.dataset.hpn; if(k==='cmu'){showTab('community',true); return}
+  if(k==='day')IXR='1'; showTab('news',true); rtGo(k==='day'?'al':'news')});   // the period is for this visit: the one chosen there before stays saved
 function bToday(){const el=$('bToday'); if(!el)return; if(!PHONE.matches){el.hidden=true; return}
   let E=[]; try{const day=ilDay(); E=ixItems().filter(a=>a.kind!=='mkt'&&ilDay(a.up||a.at)===day).sort(plSort)}catch(e){}
   if(!LOCAL&&window.__tc&&Date.now()-CMU_AM_AT>6e5){CMU_AM_AT=Date.now(); cmuApi('GET','morning').then(j=>{CMU_AM=j; try{bToday()}catch(e){}}).catch(()=>{})}
   const c=CMU_AM||{}, cm=[c.open?(c.open===1?'תזה פתוחה אחת':c.open+' תזות פתוחות')+' על ניירות שלך':'',c.closed?(c.closed===1?'אחת נסגרה':c.closed+' נסגרו')+' עם תוצאה מאתמול':''].filter(Boolean).join(' · ');
   const L=[E.length?`<b>היום בחדשות:</b> ${esc(E[0].title)}${E.length>1?` <span class="bc-m">ועוד ${E.length-1}</span>`:''}`:'',cm?`<b>בקהילה:</b> ${cm}`:''].filter(Boolean);
-  el.hidden=!L.length; if(!L.length)return; const tab=E.length?'news':'community';
+  try{hpTiles(E,cm)}catch(e){console.error(e)}
+  el.hidden=!L.length||hPhone(); if(el.hidden)return; const tab=E.length?'news':'community';
   setH(el,`<span class="bc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><p class="bc-t">${L.join('<br>')}</p><button type="button" class="bc-go" data-tab="${tab}" aria-label="${tab==='news'?'לחדשות שנוגעות לתיק':'לקהילה'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>`)}
 function renderBento(m,A){
   const box=$('bento'); if(!box)return; BENTO={m,A}; homeSetSync(); try{homeArrange()}catch(e){}
-  const on=PHONE.matches&&!noPf()&&!!(m&&m.pos&&m.pos.length), clean=homeStyle()==='clean'; box.hidden=!on; {const so=$('bSoon'); if(so)so.hidden=!on} {const bd=$('bToday'); if(bd&&!on)bd.hidden=true}
+  const on=PHONE.matches&&!noPf()&&!!(m&&m.pos&&m.pos.length), clean=homeStyle()==='clean'; box.hidden=!on; {const so=$('bSoon'); if(so)so.hidden=!on} {const bd=$('bToday'); if(bd&&!on)bd.hidden=true} if(!on)for(const id of ['compSec','hpNews'])$(id).hidden=true;
   document.body.classList.toggle('bento-on',on&&!clean); document.body.classList.toggle('home-clean',on&&clean);
   {const ib=$('insightBar'); if(ib)ib.hidden=true}   // 1.12 (the owner: "מה קרה היום צ'יקו בדף הבית תסיר לגמרי"): never on the home
   if(!on)return;
@@ -11146,7 +11204,7 @@ document.addEventListener('click',e=>{const t=e.target; if(!t||!t.closest)return
   if(t.closest('#sbOutYes')){const y=$('sbOutYes'); if(!window.__tc||!window.__tc.signOut){$('sbOutWho').textContent='אין חשבון מחובר בתצוגה הזו.'; return} y.disabled=true; y.textContent='מתנתק…'; window.__tc.signOut()}});
 (function acctBoot(){const mv=()=>{const a=$('tcAcct'), h=$('sbAcct'); if(a&&h&&a.parentElement!==h){h.appendChild(a); const b=$('tcAcctBtn'); if(b)b.setAttribute('aria-label','החשבון שלי וניהול')}}; if(document.readyState==='loading')addEventListener('DOMContentLoaded',mv); else mv(); setTimeout(mv,600); setTimeout(mv,2500)})();
 // the home chart's width and height (the clean card on a phone: the scale on the left, taller)
-const wchSize=(svg,box)=>{const W=Math.max(140,svg.clientWidth||box.clientWidth||320), slim=W<300, cp=!slim&&PHONE.matches&&document.body.classList.contains('home-clean'); return [W,slim,cp,slim?110:cp?182:W<560?150:180]};
+const wchSize=(svg,box)=>{const W=Math.max(140,svg.clientWidth||box.clientWidth||320), slim=W<300&&!hPhone(), cp=!slim&&PHONE.matches&&document.body.classList.contains('home-clean'); return [W,slim,cp,slim?110:cp?(hPhone()?248:182):W<560?150:180]};
 function renderWChart(){
   const box=$('wChart'), svg=$('wChS'); if(!box||!svg)return;
   {const e=$('wChDrop'); if(e)e.hidden=true}
@@ -11162,16 +11220,18 @@ function renderWChart(){
   if(document.body.dataset.page&&document.body.dataset.page!=='overview')return;   // drawn when the home screen shows
   // 28.10: the mock-up's chart: a mint-to-violet area under a violet line, the labels in the page's muted ink; narrow
   // (beside the figure on a phone) it is a clean sparkline without the price scale
-  const [W,slim,cp,H]=wchSize(svg,box), L=slim?6:cp?50:8, R=slim||cp?10:48,   /* 12.11 (the owner): in the clean card the scale on the left */ T=10, B=slim?18:24;   // 9.11: lower, the scale on the right   // 9.11: taller: the chart is the main thing on the home
+  let [W,slim,cp,H]=wchSize(svg,box); const mo=hPhone(), yr=mo&&new Date(P0[0].t).getFullYear()!==new Date(P0[P0.length-1].t).getFullYear(), L=slim?6:cp?50:8, R=mo?20:slim||cp?10:48,   /* 12.11 (the owner): in the clean card the scale on the left */ T=mo?40:10, B=slim?18:yr?40:24;   // 9.11: lower, the scale on the right   // 9.11: taller: the chart is the main thing on the home
   {const e=$('wChDrop'), sole=acctIds().length<2, h=dropH(sole?P0.map(p=>({...p,dep:p.depAll})):P0,acct!=='all'&&!sole);   /* a portfolio of one account: its deposits are all the deposits */ if(e){e.hidden=!h; setH(e,h)}}
   // 28.10: beside the portfolio, the same deposits put into the S&P 500 on the same days (the whole portfolio only, when
   // the deposits have days and the index has a price for every point): the gap between the lines is how the choices did
   try{benchLoad()}catch(e){}
   let IX=null; if(acct==='all'&&KV==='all'&&!slim){try{const FL=benchFlows(); if(FL&&FL.F){const v=P0.map(p=>benchValAt(FL.F,'spx',p.now?ilDay():isoDay(p.t))); if(v.every(x=>x!=null&&x>0))IX=v}}catch(e){}}
-  const sig=W+'|'+WRE()+'|'+acct+'|'+(IX?'ix':'')+'|'+P0.map(p=>p.t+':'+p.v).join(','); if(sig===WSIG&&svg.firstChild)return; WSIG=sig;   // the same picture is not drawn twice
+  const sig=W+'|'+(mo?'mo':WRE())+'|'+acct+'|'+(IX?'ix':'')+'|'+P0.map(p=>p.t+':'+p.v).join(','); if(sig===WSIG&&svg.firstChild)return; WSIG=sig;   // the same picture is not drawn twice
+  if(mo){svg.setAttribute('viewBox',`0 0 ${W} ${H}`); H=Math.max(H,Math.min(380,H+Math.floor(box.closest('.worth').getBoundingClientRect().bottom-box.getBoundingClientRect().bottom)-1))}   // the swiped cards share the tallest one's height: the chart takes what is left of it
   {const lg=$('wLeg'); if(lg){lg.hidden=!IX; if(IX)lg.innerHTML=`<span><i class="me"></i>התיק</span><span><i class="ix"></i>אותן הפקדות ב-S&P 500, בלי דיבידנדים</span><span><i class="dp"></i>${DFL.some(f=>f.ils<0)?'הפקדות פחות משיכות':'ההפקדות'}</span>`}}
   const vs=P0.map(p=>p.v).concat(IX||[],P0.map(p=>p.dep).filter(v=>v!=null&&v>0)), lo0=Math.min(...vs), hi0=Math.max(...vs), pad=Math.max((hi0-lo0)*0.12,hi0*0.01,1), lo=lo0-pad, hi=hi0+pad;
-  const t0=P0[0].t, t1=P0[P0.length-1].t, x=t=>L+(W-L-R)*(t1>t0?(t-t0)/(t1-t0):0.5), y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  const t0=P0[0].t, t1=P0[P0.length-1].t, mi=t=>{const d=new Date(t); return d.getFullYear()*12+d.getMonth()}, m0=mi(t0), m1=mi(t1), xm=k=>L+(W-L-R)*(k-m0)/Math.max(1,m1-m0),   /* 31.12: the phone's months at equal steps, a month with no value keeps its place */
+    x=t=>mo?xm(mi(t)):L+(W-L-R)*(t1>t0?(t-t0)/(t1-t0):0.5), y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
   const kf=kAmt;
   const lab='font-family="var(--sans)" style="fill:var(--muted)"';
   let g=`<defs><linearGradient id="wgA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient><linearGradient id="wgF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7C3AED" stop-opacity=".16"/><stop offset="1" stop-color="#2DD4BF" stop-opacity="0"/></linearGradient></defs>`;
@@ -11188,37 +11248,43 @@ function renderWChart(){
   g+=`<path d="${d}" fill="none" stroke="url(#wgA)" stroke-width="${slim?2.4:2.8}" stroke-linejoin="round" stroke-linecap="round"/>`;
   // up to four month names under the line, spread over the range
   // 9.11: a range shorter than two months is named by days (6.11), not by one month's name under the whole line
-  const short=t1-t0<62*864e5;
+  const short=!mo&&t1-t0<62*864e5;
+  // 31.12: a mark for every month, its name where there is room (counted back from this month), the year under the first of its names
+  if(mo){let Y0=null; const step=Math.ceil((m1-m0+1)*34/(W-L-R)), base=H-B; for(let k=m0;k<=m1;k++){const X=xm(k), y4=Math.floor(k/12); g+=`<line x1="${X}" x2="${X}" y1="${base}" y2="${base+4}" style="stroke:var(--muted)" stroke-width="1"/>`; if((m1-k)%step)continue;
+    g+=`<text x="${X}" y="${base+18}" font-size="12" ${lab} text-anchor="middle">${esc(MSHORT[k%12])}</text>`; if(yr&&y4!==Y0)g+=`<text x="${X}" y="${base+34}" font-size="12" ${lab} text-anchor="middle">${y4}</text>`; Y0=y4}
+    if(P0.length<=36)g+=P0.map(p=>`<circle cx="${x(p.t)}" cy="${y(p.v)}" r="3" fill="#8B5CF6"/>`).join('')}
   if(short){const n=Math.min(P0.length,slim?3:4), seen=new Set(), DL=[]; for(let i=0;i<n;i++){const p=P0[Math.round(i*(P0.length-1)/Math.max(1,n-1))]; if(seen.has(p))continue; seen.add(p); const dd=new Date(p.t), xx=Math.min(W-R-14,Math.max(L+14,x(p.t)));
     if(DL.length&&xx-DL[DL.length-1].x<34)DL.pop();   // 2.12: two days side by side read as one number ("301112"): the newer one stays
     DL.push({x:xx,s:`<text x="${xx}" y="${H-5}" font-size="12" ${lab} text-anchor="middle">${dd.getDate()}.${dd.getMonth()+1}</text>`})} g+=DL.map(o=>o.s).join('')}
-  const MS=new Set(); const ticks=[]; if(!short)for(const p of P0){const dd=new Date(p.t), k=dd.getFullYear()*12+dd.getMonth(); if(!MS.has(k)){MS.add(k);ticks.push(p)}}
+  const MS=new Set(); const ticks=[]; if(!short&&!mo)for(const p of P0){const dd=new Date(p.t), k=dd.getFullYear()*12+dd.getMonth(); if(!MS.has(k)){MS.add(k);ticks.push(p)}}
   const years=new Set(ticks.map(p=>new Date(p.t).getFullYear())), maxT=slim?3:W<420?5:8, step=Math.max(1,Math.ceil(ticks.length/maxT));
   ticks.filter((_,i)=>i%step===0||i===ticks.length-1).forEach((p,i,arr)=>{const dd=new Date(p.t), xx=Math.min(W-R-14,Math.max(L+14,x(p.t))); if(i&&xx-x(arr[i-1].t)<34)return;
     g+=`<text x="${xx}" y="${H-5}" font-size="12" ${lab} text-anchor="middle">${esc(MSHORT[dd.getMonth()])}${years.size>1?' '+String(dd.getFullYear()).slice(2):''}</text>`});
-  const Lp=P0[P0.length-1]; g+=`<circle cx="${x(Lp.t)}" cy="${y(Lp.v)}" r="9" fill="#8B5CF6" opacity=".22"/><circle cx="${x(Lp.t)}" cy="${y(Lp.v)}" r="4.5" fill="#8B5CF6" style="stroke:var(--surface)" stroke-width="2"/>`;
+  const Lp=P0[P0.length-1]; if(!mo)g+=`<circle cx="${x(Lp.t)}" cy="${y(Lp.v)}" r="9" fill="#8B5CF6" opacity=".22"/><circle cx="${x(Lp.t)}" cy="${y(Lp.v)}" r="4.5" fill="#8B5CF6" style="stroke:var(--surface)" stroke-width="2"/>`;
   // 1.12: on the phone's home the two lines are named at their ends, not in a legend (the name inside the band when it is wide)
-  if(cp&&band&&!IX){const yv=y(Lp.v), yd=y(dps[dps.length-1].dep), wide=Math.abs(yv-yd)>=34, cl=v=>Math.max(T+10,Math.min(H-B-4,v)), ex=x(Lp.t)-10, top=yv<=yd;
+  if(cp&&band&&!IX&&!mo){const yv=y(Lp.v), yd=y(dps[dps.length-1].dep), wide=Math.abs(yv-yd)>=34, cl=v=>Math.max(T+10,Math.min(H-B-4,v)), ex=x(Lp.t)-10, top=yv<=yd;
     g+=`<text x="${ex}" y="${cl(top?(wide?yv+18:yv-10):yv+18)}" font-size="12" font-weight="600" font-family="var(--sans)" style="fill:var(--accent-ink)" text-anchor="end">התיק</text><text x="${ex}" y="${cl(top?yd+18:(wide?yd+18:yd-10))}" font-size="12" font-family="var(--sans)" style="fill:var(--ink2)" text-anchor="end">הפקדות</text>`}
-  g+=`<g id="wChC" style="display:none"><line id="wChCl" y1="${T}" y2="${H-B}" style="stroke:var(--muted)" stroke-opacity=".6" stroke-width="1"/><circle id="wChCd" r="5.5" fill="#8B5CF6" style="stroke:var(--surface)" stroke-width="2"/><rect id="wChTb" rx="11" height="22" style="fill:var(--ink)"/><text id="wChTt" font-size="12" font-weight="700" style="fill:var(--surface)" text-anchor="middle" dominant-baseline="central" font-family="var(--sans)"></text></g>`;
+  g+=`<g id="wChC" style="display:none"><line id="wChCl" y1="${T}" y2="${H-B}" style="stroke:var(--muted)" stroke-opacity=".6" stroke-width="1"/>${mo?'<circle id="wChCh" r="12" fill="#8B5CF6" opacity=".28"/>':''}<circle id="wChCd" r="${mo?6.5:5.5}" fill="#8B5CF6" style="stroke:var(--surface)" stroke-width="2"/><rect id="wChTb" rx="${mo?13:11}" height="${mo?26:22}" style="fill:var(--ink)"/><text id="wChTt" font-size="${mo?13:12}" font-weight="700" style="fill:var(--surface)" text-anchor="middle" dominant-baseline="central" font-family="var(--sans)"></text></g>`;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.setAttribute('direction','ltr'); svg.style.direction='ltr'; svg.style.height=H+'px'; svg.innerHTML=g;
-  const keep=WCI>=0&&WCI<P0.length; WCP={P:P0,x,y,W,L,R,T,lo,hi}; if(!keep)WCI=-1; wRead(WCI);
+  const keep=WCI>=0&&WCI<P0.length&&(!mo||(WCP&&WCP.acct===acct)); WCP={P:P0,x,y,W,L,R,T,lo,hi,acct,mo}; if(!keep)WCI=-1; wRead(WCI);
   // 10.11: a week or a month is drawn day by day; the label said "חודש אחר חודש" for every range
-  const a=P0[0], ch=Lp.v-a.v; svg.setAttribute('aria-label',`גרף שווי ${acct==='all'?'התיק':acctName(acct)}, ${short?'יום אחר יום':'חודש אחר חודש'}: מ-${ils(a.v)} ב-${wLab(a)} ל-${ils(Lp.v)} ${Lp.now?'היום':'ב-'+wLab(Lp)}. חצים ימינה ושמאלה לקריאת כל ${short?'יום':'נקודה'}.`);
+  const a=P0[0], ch=Lp.v-a.v; svg.setAttribute('aria-label',`גרף שווי ${acct==='all'?'התיק':acctName(acct)}, ${short?'יום אחר יום':'חודש אחר חודש'}: מ-${ils(a.v)} ב-${wLab(a)} ל-${ils(Lp.v)} ${Lp.now?'היום':'ב-'+wLab(Lp)}. חצים ימינה ושמאלה לקריאת כל ${short?'יום':mo?'חודש':'נקודה'}.`);
 }
 const wLab=p=>p.now?'היום':p.label||dmy(isoDay(p.t));
 // the line above the chart: the range's change (and, for all the accounts, how much of it is deposits), or the point under the cursor
 function wRead(i){
-  const el=$('wChR'); if(!el||!WCP)return; const P0=WCP.P, a=P0[0], z=P0[P0.length-1];
+  const el=$('wChR'); if(!el||!WCP)return; const P0=WCP.P, a=P0[0], z=P0[P0.length-1]; if(WCP.mo&&i<0)i=WCI=P0.length-1;   // 31.12: on the phone a month is always chosen, this one to begin with
   const c=$('wChC'); if(c)c.style.display=i<0?'none':'';
   if(i<0){const ch=z.v-a.v, rg=WRE()&&Math.abs(a.t-wFrom())<=4*864e5?({0.25:'שבוע',1:'חודש',3:'3 חודשים',6:'6 חודשים',12:'שנה',24:'שנתיים'})[WRE()]:'מאז '+wLab(a);
     const dep=a.dep!=null&&z.dep!=null?z.dep-a.dep:null;
     // 30.11: with deposits known, the change shown is without them, and said so (a deposit is money put in, not growth)
     const g=dep!=null?ch-dep:ch;   // 16.12 (the audit; the owner: one main profit figure): a line about the chart, in the text's colour and without a percent, so the card's one coloured profit is "רווח מול עלות"
     el.innerHTML=`${rg}: <b>${arw(g>=0)}<span class="n">${ils(Math.abs(g))}</span></b>`+(dep==null?' כולל הפקדות ומשיכות':'')+(dep!=null&&Math.abs(dep)>=1?` מעבר להפקדות<span class="wr-dp"><span class="wr-sep"> · </span>${dep>0?'הפקדת':'משכת'} <span class="n">${ils(Math.abs(dep))}</span> בתקופה</span>`:'');return}
-  const p=P0[i], px=WCP.x(p.t), py=WCP.y(p.v); $('wChCl').setAttribute('x1',px); $('wChCl').setAttribute('x2',px); $('wChCd').setAttribute('cx',px); $('wChCd').setAttribute('cy',py);
-  {const t=$('wChTt'), b=$('wChTb'); if(t&&b){t.textContent=`${wLab(p)}  ·  ${ils(p.v)}`; const w=(t.getComputedTextLength?t.getComputedTextLength():t.textContent.length*6.5)+18, bx=Math.max(WCP.L,Math.min(WCP.W-WCP.R-w,px-w/2)), by=py-34>WCP.T?py-34:py+14;
-    b.setAttribute('x',bx); b.setAttribute('y',by); b.setAttribute('width',w); t.setAttribute('x',bx+w/2); t.setAttribute('y',by+11)}}
+  const p=P0[i], px=WCP.x(p.t), py=WCP.y(p.v); $('wChCl').setAttribute('x1',px); $('wChCl').setAttribute('x2',px); for(const d of [$('wChCd'),$('wChCh')])if(d){d.setAttribute('cx',px); d.setAttribute('cy',py)}
+  const mn=WCP.mo?`${MSHORT[new Date(p.t).getMonth()]} ${new Date(p.t).getFullYear()}${p.now?', היום':''}`:wLab(p);
+  {const t=$('wChTt'), b=$('wChTb'); if(t&&b){t.textContent=`${mn}  ·  ${ils(p.v)}`; const w=(t.getComputedTextLength?t.getComputedTextLength():t.textContent.length*6.5)+18, bx=Math.max(WCP.L,Math.min(WCP.W-WCP.R-w,px-w/2)), by=WCP.mo?py-38:py-34>WCP.T?py-34:py+14;
+    b.setAttribute('x',bx); b.setAttribute('y',by); b.setAttribute('width',w); t.setAttribute('x',bx+w/2); t.setAttribute('y',by+(WCP.mo?13:11))}}
+  if(WCP.mo){el.textContent=`${mn}: ${ils(p.v)}`; return}
   const dp=p.dep!=null&&z.dep!=null?z.dep-p.dep:null, ch=z.v-p.v-(dp||0);   // 16.12 (the court, T-11): a deposit is not growth; in the text's colour, as the line about the whole range
   el.innerHTML=`${esc(wLab(p))}: <b class="n">${ils(p.v)}</b>`+(i<P0.length-1?` · מאז <b>${arw(ch>=0)}<span class="n">${ils(Math.abs(ch))}</span></b>${dp==null?' כולל הפקדות ומשיכות':Math.abs(dp)>=1?' מעבר להפקדות':''}`:'');
 }
@@ -11228,7 +11294,7 @@ function wAt(ev){if(!WCP)return; const svg=$('wChS'), r=svg.getBoundingClientRec
   const on=(t,f,o)=>document.addEventListener(t,f,o);
   on('pointermove',ev=>{if(ev.target.closest&&ev.target.closest('#wChS'))wAt(ev)});
   on('pointerdown',ev=>{if(ev.target.closest&&ev.target.closest('#wChS'))wAt(ev)});
-  on('pointerleave',ev=>{if(!(ev.target&&ev.target.id==='wChS'))return; const r=ev.target.getBoundingClientRect();   // leaving the whole chart: a leave the browser sends while the pointer is still over it (after a redraw) is not one
+  on('pointerleave',ev=>{if(!(ev.target&&ev.target.id==='wChS')||(WCP&&WCP.mo))return; const r=ev.target.getBoundingClientRect();   // leaving the whole chart: a leave the browser sends while the pointer is still over it (after a redraw) is not one
     if(ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom)return; WCI=-1;wRead(-1)},true);
   on('keydown',ev=>{if(ev.target.id!=='wChS'||!WCP)return; const n=WCP.P.length; if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault(); const back=ev.key==='ArrowLeft'; WCI=WCI<0?n-1:Math.max(0,Math.min(n-1,WCI+(back?-1:1))); wRead(WCI)} else if(ev.key==='Escape'){WCI=-1;wRead(-1)}});
   on('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-wr]'); if(!b)return; WR=+b.dataset.wr; WCI=-1; try{localStorage.setItem('tr_wr',String(WR))}catch(e){} renderWChart()});
@@ -24608,6 +24674,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-31.13',at:'2026-12-31',k:'change',t:'דף הבית בפלאפון: גרף חודשים ומלבן לכל דבר',d:'בפלאפון בלבד. הגרף מראה את כל החודשים, ונגיעה בוחרת חודש. "ממה מורכב השווי", "היום בחדשות" ו"חדשות" הם מלבנים נפרדים, וכל אחד מוביל למקום שכתוב עליו. פירוט הרווח עבר להתראות.',go:'ov'},
   {v:'2026-12-31.12',at:'2026-12-31',k:'change',t:'צ׳יקו מסביר את התיק רק כשמבקשים',d:'אחרי השמירה הראשונה של תיק נפתח הצ׳אט של צ׳יקו על כל המסך. עכשיו נשארים בתיק, ויש שם כפתור "צ׳יקו מסביר את התיק".',go:'mine'},
   {v:'2026-12-31.11',at:'2026-12-31',k:'fix',t:'מחיקת הנתונים תופסת גם במכשיר אחר',d:'אם האתר פתוח במכשיר נוסף בזמן "מחק את כל הנתונים שלי", המכשיר הזה כבר לא שומר בחזרה עותק ישן של התיק. הדף שם נטען מחדש ומראה שהנתונים נמחקו.',go:'data'},
   {v:'2026-12-31.10',at:'2026-12-31',k:'fix',t:'תוכנית ההפקדה: רואים אילו הפקדות נספרו',d:'הפקדה מהקובץ בסכום שונה מההפקדה החודשית נרשמת כחד-פעמית, אבל המסך אמר רק "הופקדו 0". עכשיו כתוב כמה הפקדות חודשיות סומנו וכמה חד-פעמיות נוספו, וההודעה על הסימון האוטומטי אומרת מה בדיוק סומן.',go:'plan'},

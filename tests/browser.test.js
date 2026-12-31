@@ -1599,7 +1599,7 @@ test('the top of the page: three buttons; "קרנות" next to the accounts show
     // "קרנות": the value, the day, the profit and the rows of the funds only. 19.11: on a phone the tiles are in the clean card (the
     // default since 11.11); the mosaic home has hidden them since 10.11 (the owner)
     await pg.evaluate(()=>document.querySelector('[data-homeset="clean"]').click()); await pg.waitForTimeout(600);
-    await pg.click('#kComp');   // 7.12: the split is behind "ממה מורכב השווי"
+    // 31.12: on the phone "ממה מורכב השווי" is a card of its own, open
     await pg.click('#kindRow [data-kv="fund"]'); await pg.waitForTimeout(400);
     const f=await pg.evaluate(()=>({k:document.getElementById('kTotK').textContent,tot:document.getElementById('kTotal').textContent,d:document.getElementById('kTotalD').textContent,
       pressed:[...document.querySelectorAll('#acctChips .chip,#kindRow [data-kv]')].filter(x=>x.getAttribute('aria-pressed')==='true').map(x=>x.querySelector('.kt-k')?x.querySelector('.kt-k').textContent:x.textContent),
@@ -4042,14 +4042,14 @@ test('11.11 the phone\'s home as the owner\'s mock-up ("כרטיס נקי", chos
     const r=await pg.evaluate(()=>{const R=e=>e.getBoundingClientRect(), w=document.querySelector('.worth'), v=R(document.getElementById('kTotal')), c=R(document.getElementById('wChart')), kr=document.getElementById('kindRow'), ot=document.getElementById('ovTabs'), ib=document.getElementById('insightBar'), bx=document.getElementById('bento');
       return {clean:document.body.classList.contains('home-clean'),bento:document.body.classList.contains('bento-on'),pressed:document.querySelector('[data-homeset="clean"]').getAttribute('aria-pressed'),saved:localStorage.getItem('tr_home'),
         violet:getComputedStyle(w).backgroundColor==='rgb(91, 33, 182)',beside:c.width>R(w).width*0.8&&c.top>=v.bottom-2,right:Math.round(R(w).right-v.right),
-        kind:kr.previousElementSibling===document.getElementById('kComp')&&kr.closest('.worth')===w&&!kr.offsetHeight&&kr.querySelectorAll('.kt').length>=2,/* 7.12: in the value's card, shut */soon:document.getElementById('bSoon').previousElementSibling===document.getElementById('bToday')&&document.getElementById('bToday').previousElementSibling===ib&&(document.getElementById('bSoon').offsetHeight>0||document.getElementById('bSoon').hidden),insight:!ib.offsetHeight,
+        kind:kr.previousElementSibling===document.getElementById('kComp')&&kr.parentElement.id==='compSec'&&kr.offsetHeight>0&&kr.querySelectorAll('.kt').length>=2,/* 31.12: a card of its own, open */soon:document.getElementById('bSoon').previousElementSibling===document.getElementById('bToday')&&document.getElementById('bToday').previousElementSibling===ib&&(document.getElementById('bSoon').offsetHeight>0||document.getElementById('bSoon').hidden),insight:!ib.offsetHeight,
         tabs:ot.offsetHeight,row:getComputedStyle(document.querySelector('#ovBan .ovb-row')).display==='flex'&&getComputedStyle(document.querySelector('#ovBan .og')).display==='none',
         head:!!document.querySelector('.worth .wtop #acctSel'),after:bx.previousElementSibling===document.getElementById('holdSec')&&!bx.hidden,pills:[...document.querySelectorAll('#rows tr.hrow td:nth-child(6) .n')].filter(x=>x.offsetHeight>0).length,
         ox:document.documentElement.scrollWidth>innerWidth+1}});
     assert.ok(r.clean&&!r.bento&&r.pressed==='true'&&r.saved==='clean','the choice: '+JSON.stringify(r));
     assert.ok(!r.violet&&r.beside&&r.right<40,'12.11: a plain card, the value at its right and the chart under it, the card\'s width: '+JSON.stringify(r));
     {await pg.click('#kComp'); const o=await pg.evaluate(()=>({exp:document.getElementById('kComp').getAttribute('aria-expanded'),h:document.getElementById('kindRow').offsetHeight,focus:document.activeElement.id}));
-      assert.ok(o.exp==='true'&&o.h>0&&o.focus==='kComp','7.12 "ממה מורכב השווי" opens the split in the card, the focus stays: '+JSON.stringify(o))}
+      assert.ok(o.exp==='false'&&!o.h&&o.focus==='kComp','"ממה מורכב השווי" folds its split, the focus stays: '+JSON.stringify(o))}
     assert.ok(r.kind&&r.soon&&r.insight&&r.head,'12.11 (7.12: in the value\'s card, behind a button): the split, the coming two weeks where "מה קרה היום בתיק?" was (1.12: removed from the home), the accounts in the card\'s head: '+JSON.stringify(r));
     // 17.11 (the owner's Figma): the views were pills over the value; 18.12 (the owner: "תוריד את המלל... בלי מלל מתחת"): no row of names; "שכל האיורים יופיעו": a drawing for each card in the greeting's band
     assert.deepEqual([r.tabs,r.row],[0,true],'no pills; the drawings in the band: '+JSON.stringify(r));
@@ -4076,12 +4076,28 @@ test('11.11 "כרטיס נקי" chosen on another device: the style that arrives
     const {ctx,pg}=await open(390,{keepUi:true}); await pg.waitForFunction(()=>document.body.classList.contains('home-clean'),null,{timeout:15000}); await pg.waitForTimeout(400);
     const r=await pg.evaluate(()=>{const w=document.querySelector('.worth'), ot=document.getElementById('ovTabs'), kr=document.getElementById('kindRow');
       return {saved:localStorage.getItem('tr_home'),tabsOverValue:!ot.closest('.worth')&&(ot.nextElementSibling===w||ot.nextElementSibling.contains(w)),soonUnderInsight:document.getElementById('bSoon').previousElementSibling===document.getElementById('bToday')&&document.getElementById('bToday').previousElementSibling===document.getElementById('insightBar')&&(document.getElementById('bSoon').offsetHeight>0||document.getElementById('bSoon').hidden),
-        kindInCard:kr.parentElement===w&&kr.previousElementSibling===document.getElementById('kComp')&&!document.getElementById('kComp').hidden,acctInHead:!!document.querySelector('.worth .wtop #acctSel'),after:document.getElementById('bento').previousElementSibling===document.getElementById('holdSec'),
+        kindInCard:kr.parentElement.id==='compSec'&&kr.previousElementSibling===document.getElementById('kComp')&&!document.getElementById('kComp').hidden,acctInHead:!!document.querySelector('.worth .wtop #acctSel'),after:document.getElementById('bento').previousElementSibling===document.getElementById('holdSec'),
         pressed:document.querySelector('[data-homeset="clean"]').getAttribute('aria-pressed')}});
     // 17.11 (the owner's Figma): the views are out of the card, right over the value (12.11: under it, in the pane); the coming two weeks under "מה קרה היום בתיק?"
     assert.deepEqual(r,{saved:'clean',tabsOverValue:true,soonUnderInsight:true,kindInCard:true,acctInHead:true,after:true,pressed:'true'},'the whole clean card, not half of it');
     assert.deepEqual(pg.errs,[]); await ctx.close();
   }finally{store.setDoc('settings/main',S0,{silent:true})}
+});
+
+test('31.12 the phone\'s home alone (the owner\'s command): months only in the chart and nothing under it, "ממה מורכב השווי" a card of its own, a tile to each place of the news, the profit\'s fold in התראות; a computer as it was',T,async t=>{
+  if(skip())return t.skip('no browser');
+  const look=pg=>pg.evaluate(()=>{const v=s=>{const e=document.querySelector(s); return !!e&&e.checkVisibility()&&e.getBoundingClientRect().height>1}, c=document.getElementById('kComp');
+    return {ranges:v('#wchH .wch-rg'),fold:v('#kPnlK .kpi-more'),comp:c.closest('.worth')?'worth':c.parentElement.id,tiles:[...document.querySelectorAll('[data-hpn]')].filter(e=>e.offsetHeight>43).map(e=>e.dataset.hpn).filter(k=>k!=='cmu'),bar:v('#bToday'),bub:v('#wChC'),ox:document.documentElement.scrollWidth>innerWidth+1}});
+  const P0=store.getDoc('portfolio/main').data; store.setDoc('portfolio/main',{...P0,positions:P0.positions.map((p,i)=>{if(i)return p; const q={...p}; delete q.costIls; delete q.costUsd; return q})},{silent:true});   // a cost that is missing: something for the fold to say
+  {const {ctx,pg}=await open(390,{home:null}); try{await pg.waitForFunction(()=>document.querySelector('#wChS path')&&document.querySelector('[data-hpn]'),null,{timeout:20000}); await pg.waitForTimeout(500);
+    assert.deepEqual(await look(pg),{ranges:false,fold:false,comp:'compSec',tiles:['day','all'],bar:false,bub:true,ox:false});
+    const rd=()=>pg.evaluate(()=>document.getElementById('wChR').textContent); assert.equal((await rd()).match(/₪[\d,]+/)[0],await pg.evaluate(()=>document.getElementById('kTotal').textContent.match(/₪[\d,]+/)[0]),'this month is the value on the screen');
+    const b=await (await pg.$('#wChS')).boundingBox(); assert.ok(b.height>=248,'the drawing at its own height: '+b.height); await pg.mouse.click(b.x+60,b.y+120); assert.match(await rd(),/^\S+ \d{4}: ₪[\d,]+$/,'a month, not a day');
+    for(const [k,w] of [['day','נוגע לתיק'],['all','כל החדשות']]){await pg.click(`[data-hpn="${k}"]`); await pg.waitForTimeout(500); assert.ok((await pg.evaluate(()=>document.body.dataset.page+' '+document.querySelector('.rt-tabs [aria-selected="true"]').textContent)).startsWith('news '+w),k); await tab(pg,'overview'); await pg.waitForTimeout(300)}
+    await tab(pg,'alerts'); await pg.waitForTimeout(400); assert.ok(await pg.evaluate(()=>document.getElementById('alPnlSec').offsetHeight>0&&/רווח/.test(document.getElementById('alPnl').textContent)),'the profit and its fold in התראות'); assert.deepEqual(pg.errs,[])}finally{await ctx.close(); store.setDoc('portfolio/main',P0,{silent:true})}}
+  {const {ctx,pg}=await open(1280,{home:'clean'}); try{await pg.waitForFunction(()=>document.querySelector('#wChS path'),null,{timeout:20000}); await pg.waitForTimeout(500); const w=()=>pg.evaluate(()=>document.getElementById('wChart').offsetWidth), w0=await w();
+    const r=await look(pg); assert.deepEqual([r.comp,r.tiles,r.bub],['worth',[],false],JSON.stringify(r));
+    await pg.setViewportSize({width:700,height:900}); await pg.waitForTimeout(500); await pg.setViewportSize({width:1280,height:900}); await pg.waitForTimeout(700); assert.equal(await w(),w0,'a window made narrow and wide again has its chart back'); assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}
 });
 
 test('11.11 the clean card is the phone\'s default (the owner): the wordmark and its line at the top with a round profile button that opens "החשבון שלי וניהול"; every text readable at night',T,async t=>{
