@@ -149,7 +149,7 @@ const INVITE=(()=>{try{return new URLSearchParams(location.search).get('invite')
 const RESET=(()=>{try{const u=new URL(location.href), t=u.searchParams.get('reset')||''; if(!t)return ''; u.searchParams.delete('reset'); history.replaceState(null,'',u.pathname+(u.searchParams.toString()?'?'+u.searchParams:'')+u.hash); return t}catch(e){return ''}})();
 const NEXT_ADMIN=(()=>{try{return new URLSearchParams(location.search).get('next')==='admin'}catch(e){return false}})();
 function showGate(kind,x={}){
-  const el=gateEl(), hd=s=>`${GATE_MARK}<h1 id="tcGateH">תיק צ׳יק</h1><p class="sub">${s}</p>`, head=hd('חדר המסחר שלי'), art=gateArt();
+  const el=gateEl(), hd=s=>`${GATE_MARK}<h1 id="tcGateH">תיק צ׳יק</h1><p class="sub">${s}</p>`, head=hd('כל התיק במסך אחד'), art=gateArt();
   if(kind==='loading'){el.innerHTML=`<div class="card">${head}<p class="sub">טוען…</p></div>`;return}
   if(kind==='login'){
     el.innerHTML=`${art}<div class="card">${hd('כמה התיק שווה, ממה הוא מורכב וכמה ממנו בדולר. תיעוד ומעקב, לא ייעוץ ולא ביצוע עסקאות.')}<form id="tcLogin" novalidate><label for="tcEmail">מייל</label><input id="tcEmail" type="email" autocomplete="username" required value="${esc(x.email||'')}">
