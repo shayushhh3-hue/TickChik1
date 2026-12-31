@@ -1669,6 +1669,10 @@ test('a new user: the portfolio first; the profile comes after it, and the first
   await pg.fill('#listText','MSFT 1 1500'); await pg.click('#btnList');
   const top=()=>pg.evaluate(()=>{const a=document.getElementById('mineAns'); return {rows:document.querySelectorAll('#pfRows>tr[data-acct]').length,v:a.hidden?'':a.querySelector('.ma-v').textContent}});
   assert.deepEqual(await top(),{rows:1,v:''},'31.12: no "₪0" over the first holding before it is saved'); await pg.click('#btnPfSave');
+  // 31.12 (the owner: "כן, לשנות"): the chat does not open by itself after the first save, nor the questions; a button offers the explanation
+  await pg.waitForFunction(()=>document.querySelectorAll('.acts.firstx:not([hidden])').length===1,null,{timeout:15000}); await pg.waitForTimeout(4500);
+  assert.deepEqual(await pg.evaluate(()=>({page:document.body.dataset.page,chat:!document.getElementById('anaBox').hidden,dlg:!document.getElementById('profDlg').hidden})),{page:'mine',chat:false,dlg:false});
+  await pg.click('.acts.firstx [data-firstx]'); assert.equal(await pg.evaluate(()=>document.querySelectorAll('.firstx:not([hidden])').length),0,'the offer leaves once it was taken');
   // the first result is real: the price of the new holding is read again after the save, so the explanation has a value
   await pg.waitForFunction(()=>/מה יש בתיק/.test([...document.querySelectorAll('#anaOut .ana-card')].pop()?.textContent||''),null,{timeout:15000}); await pg.waitForTimeout(300);
   assert.match(await pg.evaluate(()=>[...document.querySelectorAll('#anaOut .ana-card')].pop().textContent),/הכללים עדיין ברירת המחדל של הדף/,'rules nobody chose are named as the default');
@@ -2759,9 +2763,9 @@ test('a security nobody held yet: the first explanation says what it waits for, 
   if(skip())return t.skip('no browser');
   const q0=store.getDoc('quotes/latest').data, {ctx,pg}=await open(390,{who:'n2'});
   try{
-    await pg.click('#botbar [data-bb="mine"]'); await pg.fill('#listText','ZZZQ 3 900'); await pg.click('#btnList'); await pg.click('#btnPfSave');
+    await pg.click('#botbar [data-bb="mine"]'); await pg.fill('#listText','ZZZQ 3 900'); await pg.click('#btnList'); await pg.click('#btnPfSave'); await pg.click('.acts.firstx [data-firstx]');
     await pg.waitForFunction(()=>/הסבר התיק שלך/.test(document.getElementById('anaOut')?.textContent||''),null,{timeout:20000}); await pg.waitForTimeout(300);
-    const card=()=>pg.evaluate(()=>[...document.querySelectorAll('#anaOut .msg.bot:not(.hello) .ana-card')].map(c=>c.textContent));
+    const card=()=>pg.evaluate(()=>[...document.querySelectorAll('#anaOut .msg.bot:not(.hello):not(.ck-wk) .ana-card')].map(c=>c.textContent));
     let c=await card(); assert.equal(c.length,1); assert.match(c[0],/המחירים של ZZZQ עוד לא הגיעו/); assert.match(c[0],/כל 5 דקות/);
     await pg.evaluate(()=>document.querySelector('#anaBox .chat-x').click()); await pg.waitForTimeout(200);
     store.setDoc('quotes/latest',{...q0,prices:{...q0.prices,ZZZQ:120},prev:{...q0.prev,ZZZQ:118},updatedAt:new Date().toISOString()});
@@ -2965,10 +2969,9 @@ test('reading a file: what the viewer changed or saved meanwhile stays; "quick o
   assert.equal(rows.find(r=>r.sym==='MSFT').qty,3); assert.equal(rows.find(r=>r.sym==='ZZZQ').flag,'לבדיקה');
   assert.match(await R.state(),/שמרת לפני שהבדיקה הסתיימה, אז לחץ שוב על "שמור את התיק"/);
   assert.match(await pg.evaluate(()=>document.getElementById('pfSaved').textContent),/יש שינויים שלא נשמרו/);
-  // the corrections saved: now the first portfolio's explanation comes, as it does after a first save
-  await pg.evaluate(()=>document.getElementById('btnPfSave').click());
-  await pg.waitForFunction(()=>document.body.dataset.page==='overview'&&/הסבר התיק שלך/.test(document.getElementById('anaOut')?.textContent||''),null,{timeout:20000});
-  await pg.evaluate(()=>document.querySelector('#anaBox .chat-x').click());   // 22.12: the office of צ׳יקו fills the screen, so it is closed before going on
+  // the corrections saved: 31.12 the viewer stays here, the chat is closed, and the first explanation is offered by a button
+  await pg.evaluate(()=>document.getElementById('btnPfSave').click()); await pg.waitForFunction(()=>/^נשמר/.test(document.getElementById('pfSaved').textContent),null,{timeout:15000});
+  assert.deepEqual(await pg.evaluate(()=>({page:document.body.dataset.page,chat:!document.getElementById('anaBox').hidden,offer:document.querySelectorAll('.acts.firstx:not([hidden])').length})),{page:'mine',chat:false,offer:1});
   // the viewer moves to another screen while the check runs: when it ends, a note leads back to the table
   await tab(pg,'mine'); await pg.waitForTimeout(300); await R.pick('d.csv',BAD); await R.quick(); await tab(pg,'overview'); await R.done();
   // (the save's "undo" note is shown first, for 15 seconds; this one waits for it)
@@ -5720,7 +5723,7 @@ test('29.11 the heat map in "התיק שלי": a square for every security held,
 test('29.11 "חיפוש או בחירת נייר" is a page of its own with three steps: the securities, the quantity and the cost, the save, through the same draft as the table',T,async t=>{
   if(skip())return t.skip('no browser');
   // the two securities it saves stayed in the owner's portfolio with no price, and the tests after it counted them
-  const P0=store.getDoc('portfolio/main').data, H0=store.getDoc('history/main').data; t.after(()=>{store.setDoc('portfolio/main',P0,{silent:true}); store.setDoc('history/main',H0)});
+  const P0=store.getDoc('portfolio/main').data, H0=store.getDoc('history/main').data; const back=()=>{store.setDoc('portfolio/main',P0,{silent:true}); store.setDoc('history/main',H0)}; t.after(back);
   for(const W of [390,1280]){const {ctx,pg}=await open(W);
     try{await tab(pg,'mine'); await pg.waitForSelector('#heatSec:not([hidden]) .ht',{timeout:12000});
       const st=()=>pg.evaluate(()=>{const sec=document.querySelector('[data-pane="mine"] section'); return [sec.dataset.mvv,sec.dataset.addst||'']});
@@ -5739,7 +5742,7 @@ test('29.11 "חיפוש או בחירת נייר" is a page of its own with thre
       await pg.click('#addDoneGo'); await pg.waitForTimeout(400); assert.deepEqual((await st())[0],'hold');
       assert.deepEqual(await pg.evaluate(k=>{const tr=[...document.querySelectorAll('#pfRows tr')].find(tr=>tr.querySelector('[data-pf="sym"]')?.value===k); return tr?[+tr.querySelector('[data-pf="qty"]').value,+tr.querySelector('[data-pf="costIls"]').value]:null},sym),[2,1000],'saved in the table with its quantity and its cost');
       assert.match(await pg.evaluate(()=>document.getElementById('pfSaved').textContent),/נשמר/);
-      assert.deepEqual(pg.errs,[])}finally{await ctx.close()}}
+      assert.deepEqual(pg.errs,[])}finally{await ctx.close(); back()}}   // 31.12: with an unpriced security left in it, the home of the next round says "on the way" and not a sum
 });
 
 test('29.11 the rule "ירידה מהעלות" and its alert read a holding against its purchase price, not its shekel cost; under the home\'s profit, how much is the securities\' own and how much the dollar\'s',T,async t=>{

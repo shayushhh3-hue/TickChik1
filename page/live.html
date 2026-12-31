@@ -3443,7 +3443,7 @@ section[data-mvv="add"] #pickBox>summary{display:none}
 .addpg-st li[aria-current="step"] b{background:var(--accent);color:#fff}
 .addpg-st li.done b{background:var(--gain);color:#fff}
 .addnext{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.addrev,.adddone{margin-bottom:12px}
+.addrev,.adddone{margin-bottom:12px} .firstx[hidden]{display:none!important} .acts.firstx{align-items:center;justify-content:flex-start;margin:0 0 12px} .btn[data-firstx]{min-height:44px}
 html body [data-pane="mine"] :is(.addrev,.adddone,.addnext){padding:14px!important}
 .ar-note{margin:6px 0 0;font-size:13.5px;color:var(--ink2);line-height:1.6}
 .ar-note:empty{display:none}
@@ -7384,6 +7384,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
       <div class="dvtabs mvtabs" id="mvTabs" role="tablist" aria-label="מה עושים בתיק"><button type="button" class="chip" role="tab" data-mv="hold" aria-pressed="true" aria-selected="true">הניירות <span class="dv-n" id="mvN"></span></button><button type="button" class="chip" role="tab" data-mv="up" aria-pressed="false" aria-selected="false">העלאת דוחות</button><button type="button" class="chip" role="tab" data-mv="sell" aria-pressed="false" aria-selected="false">ביצוע פעולות</button></div>
       <p class="mvmsg" id="mvMsg" role="status" hidden></p>
       <div class="m-ans" id="mineAns" data-mvp="hold" role="group" aria-label="שווי התיק" hidden></div>
+      <div class="acts firstx" data-mvp="hold" hidden><span>רוצה להבין מה יש בתיק?</span><button type="button" class="btn pri" data-firstx>צ׳יקו מסביר את התיק</button></div>
       <!-- 22.12 (the owner: "מפת החום ירדה למטה תחזיר אותה למקום שהיא הייתה בו"): the map above the list again -->
       <!-- 29.11 (the owner: "תוסיף בתוך התיק שלי את מפת החום, תצוגה במרובעים של חברות שאני מחזיק בהם"): every security held, a
            square as big as its share of the portfolio, coloured by its move of the day; a press opens its page -->
@@ -7443,7 +7444,7 @@ html[data-theme="dark"] #introSplash .is-n{color:var(--ink,#F4F3FF)}
       <div class="panel adddone" id="addDone" data-mvp="add">
         <h4 class="pickh" style="margin:0">התיק נשמר</h4>
         <p class="ar-note" id="addDoneT"></p>
-        <div class="acts" style="justify-content:flex-start;margin-top:12px"><button type="button" class="btn pri" id="addDoneGo">לתיק שלי</button><button type="button" class="btn" id="addDoneMore">הוספת ניירות נוספים</button></div>
+        <div class="acts" style="justify-content:flex-start;margin-top:12px"><button type="button" class="btn pri" id="addDoneGo">לתיק שלי</button><button type="button" class="btn firstx" data-firstx hidden>צ׳יקו מסביר את התיק</button><button type="button" class="btn" id="addDoneMore">הוספת ניירות נוספים</button></div>
       </div>
       <details class="panel pickp" id="pickBox" data-mvp="type">
         <summary><h3 style="display:inline">בוא נבנה את התיק שלך</h3><span class="sub" id="pickSub">שלב 1 מתוך 3</span></summary>
@@ -13304,7 +13305,7 @@ async function anaRun(kind,q,o){
     if(Q_WHY.test(qq))return anaRun('why',null,{...o,said:qq});
     if(qq.length<50&&Q_EXPLAIN.test(qq))return anaRun('explain',null,{...o,said:qq})}
   if(kind==='advice'||kind==='future'){anaOpen(o.src); anaUser(o.said||'',!o.said); const sid='c'+(++ANA_SEQ); anaCard(sid,anaLimitHtml(kind)); if(o.fromInput)anaScroll(sid); else anaFocus(sid); anaLive('התשובה מוכנה'); return}
-  if(!o.redraw)anaOpen(o.src);
+  if(!o.redraw)anaOpen(o.src); if(kind==='explain')firstX(false);
   if(o.redraw){}else if(o.first)anaSys(kind==='explain'?'התיק נשמר. זה ההסבר הראשון שלו, מהנתונים שבדף.':'התיק נשמר. זה הניתוח הראשון שלו, מהנתונים שבדף.'); else anaUser(o.said||(kind==='analyze'?'נתח לי את התיק':kind==='explain'?'הסבר את התיק שלי':kind==='day'?'סכם לי את היום':kind==='crisis'?'מה באמת קורה בתיק?':kind==='why'?'למה התיק זז היום?':qq),!o.said&&!o.fromInput);
   const F=anaFacts(), id=o.redraw||'c'+(++ANA_SEQ), shown=()=>{if(o.fromInput||o.redraw)anaScroll(id); else anaFocus(id)};
   anaLive('צ׳יקו עונה…');
@@ -14997,7 +14998,7 @@ document.addEventListener('click',ev=>{
       const out=XLSX.write(wb,{type:'array',bookType:'xlsx'}), a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); a.download=`tikchik-${new Date().toISOString().slice(0,10)}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
       try{useAdd('export:portfolio-xlsx')}catch(e){} b.textContent=t0}catch(e){console.error(e); b.textContent='האקסל לא נוצר'; setTimeout(()=>{b.textContent='ייצוא לאקסל'},2500)} finally{b.disabled=false}})(); return}
   if(ev.target.id==='grpApply'){if(!DRAFT)DRAFT=draftFromP(); for(const h of groupHints(DRAFT))for(const p of DRAFT.positions)if(p.sym===h.sym){p.group=h.g; p._g='auto'} pfDirty(); renderMine(true); return}
-  if(ev.target.id==='btnPfReset'){dDirty=false;PFS.resets++;PEND_FILES=[];FIXED.clear();FIRSTX=false;$('pfSaved').textContent='';renderMine(true);renderTx();upStep(0);return}
+  if(ev.target.id==='btnPfReset'){dDirty=false;PFS.resets++;PEND_FILES=[];FIXED.clear();$('pfSaved').textContent='';renderMine(true);renderTx();upStep(0);return}
   if(ev.target.id==='btnAddRow'){if(!DRAFT)DRAFT=draftFromP();DRAFT.positions.push({sym:'',name:'',acct:acctPick(),qty:0,ccy:'USD',costIls:null,costUsd:null,px:null,group:'unk'});pfDirty();renderMine(true);return}
   if(ev.target.dataset&&ev.target.dataset.pfdel!=null&&DRAFT){const ix=+ev.target.dataset.pfdel, gone=DRAFT.positions.splice(ix,1)[0];pfDirty();renderMine(true);
     if(gone)offerUndo(`${gone.sym||'השורה'} הוסר מהטבלה`,()=>{if(!DRAFT)return;DRAFT.positions.splice(Math.min(ix,DRAFT.positions.length),0,gone);pfDirty();renderMine(true)});return}
@@ -15135,7 +15136,10 @@ let DRAFT=null, dDirty=false, upCtl=null, STAGED=[], OVER=0;
 // saves and discards happened, so a check that finishes later knows what the viewer did meanwhile
 const FIXED=new Map(), PFS={saves:0,resets:0,gen:0};
 // the first portfolio's explanation, put off because the check corrected the table after the first save: it comes with the next save
-let FIRSTX=false;
+// 31.12 (the owner: "כן, לשנות"): after the first save צ׳יקו's chat opened by itself over the whole screen, also with no price to explain. The
+// viewer stays where they are, and a button offers the explanation
+const firstX=on=>{for(const b of document.querySelectorAll('.firstx'))b.hidden=!on};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-firstx]'); if(b)anaRun('explain',null,{first:true,src:b})});
 // the tabs of "התיק שלי": chosen by the viewer, or opened by what was just done (an add shows the table, a file the upload)
 let MVV=null, MV_SET=false;
 // 6.11: "מכירה וקנייה" in התיק שלי: a sale (or more of a held security) written by hand: what, how many, for how much, and
@@ -16482,14 +16486,13 @@ async function readStatement0(J){
 }
 // ---- stage 8 (onboarding): a new holding's price as soon as it can be had. The server's view of the shared prices
 // includes a holding once it is saved, so the prices are read again; a security nobody held before gets an update request
-// on the site (the server's /api/prices, cached there for 3 minutes). Waits at most 12 seconds; never blocks the save.
+// on the site (the server's /api/prices, cached there for 3 minutes). Never blocks the save.
 async function pxAfterSave(syms){
   if(LOCAL||!db||!syms.length)return; const reread=async()=>{try{const s=await db.doc('quotes/latest').get(); if(s&&s.exists){RAWQ=s.data(); mergeQ(); render(); try{anaPendX()}catch(e){}}}catch(e){}};
   const missing=()=>syms.filter(k=>!RAWQ||(RAWQ.prices||{})[k]==null);
   await reread(); if(!missing().length||!window.__tc)return;
   try{const m=MCP||await window.claude.use('mcp'); if(m)await m.callTool(PXSRV,'fire_trigger',{trigger_id:PXTRIG,text:'תיק נשמר עם ניירות חדשים'},{cache:false})}catch(e){}
   await reread()}
-const pxAfterSaveMax=syms=>Promise.race([pxAfterSave(syms),new Promise(r=>setTimeout(r,12000))]);
 // what a save added to the history, in words
 const histNote=hx=>(hx.added?` נוספו ${hx.added===1?'פעולה אחת':hx.added+' פעולות'} להיסטוריה.`:(hx.months?'':' הפעולות כבר היו בהיסטוריה.'))+(hx.months?` נשמרו ${hx.months===1?'חודש אחד':hx.months+' חודשים'} מטבלת התשואות.`:'');
 // the daily points that were saved without a deposit dated before them: moved by it (depBumps); true when any moved
@@ -16640,13 +16643,8 @@ async function savePf(){
         PL:gone.length?U0.PL:null,S:gone.length?U0.S:null,DY:(gone.length||dyMoved)?U0.DY:null};
       undoKeep(snap); const W={portfolio:doc,history:H,plan:cl(PLD),settings:cl(S)}; offerUndo('התיק נשמר',()=>pfRestore({...snap,P:PB||U0.P,HS:H?HB:null},W,soldK),15000)}
     upStep(0); {const m=$('mvMsg'); if(m){m.hidden=true; m.textContent=''}} st.textContent=(LOCAL?'נשמר בדפדפן הזה':'נשמר')+(moved?'. שינויים שנכנסו בזמן השמירה עוד לא נשמרו':'')+txNote+(gone.length?(purged?`${/\.$/.test(txNote)?' ':'. '}${gone.join(', ')} נמחקו גם מהתוכנית, מההיסטוריה ומההתראות.`:`${/\.$/.test(txNote)?' ':', '}אבל לא הצלחתי למחוק את ${gone.join(', ')} מהתוכנית או מההיסטוריה. לחץ שוב על "שמור את התיק".`):'')+(arcHit?` ${arcHit} דוחות שמורים עדיין מזכירים אותם. אפשר להסיר אותם מהארכיון בלשונית "דוחות".`:''); render();
-    {const added=[...now].filter(x=>!before.has(x)), firstPf=!(U0.P&&(U0.P.positions||[]).length)||FIRSTX;
-      // the first explanation waits (at most 12 seconds) for the prices of what was just saved, and for the check of a
-      // statement that is still being read (at most 15 minutes). If the check corrected the table, the viewer stays here to
-      // save the corrections, and the explanation comes after that save. It moves to the overview only from this screen.
-      const go=added.length?pxAfterSaveMax(added):Promise.resolve();
-      if(firstPf)go.then(async()=>{for(let i=0;i<1800&&upBusy;i++)await new Promise(r=>setTimeout(r,500));
-        if(dDirty){FIRSTX=true;return} FIRSTX=false; try{if(document.body.dataset.page==='mine')showTab('overview',true); anaRun('explain',null,{first:true})}catch(e){}})}
+    {const added=[...now].filter(x=>!before.has(x)); if(added.length)pxAfterSave(added).catch(()=>{});
+      if(!(U0.P&&(U0.P.positions||[]).length))firstX(true)}
     const miss=pos.filter(p=>!RAWQ||(RAWQ.prices||{})[p.sym]==null).map(p=>p.sym);
     if(miss.length)$('upState').textContent=`עדיין אין מחיר חי ל-${[...new Set(miss)].join(', ')}. עד שיתווסף, מוצג המחיר מהדוח.`;
     try{addPgSaved()}catch(e){console.error(e)}   // 29.11: the add page's third step
@@ -16709,7 +16707,7 @@ async function wipeAll(){
   // whatever this browser still holds from an earlier local-mode session
   try{for(const k of Object.keys(localStorage))if(/^tr_/.test(k)&&(k!=='tr_settings'||withSet||!LOCAL))localStorage.removeItem(k); if(withSet)localStorage.removeItem('wholeMode')}catch(e){}
   if(withSet)S=JSON.parse(JSON.stringify(DEF));
-  ACK=[]; P=null; PLD=normPlan(null); setTrack(); pDirty=false; dirty=false; HS=null; DY={exists:false,points:{}}; DRAFT=null; dDirty=false; PFS.resets++; FIXED.clear(); FIRSTX=false; STAGED=[]; OB_SEL=null; OVER=0;
+  ACK=[]; P=null; PLD=normPlan(null); setTrack(); pDirty=false; dirty=false; HS=null; DY={exists:false,points:{}}; DRAFT=null; dDirty=false; PFS.resets++; FIXED.clear(); firstX(false); STAGED=[]; OB_SEL=null; OVER=0;
   for(const id of ['listText','upText','upPass'])$(id).value=''; $('upFile').value=''; $('upImg').value=''; showStaged(); $('passWrap').hidden=true; pwShow('upPass',false);
   for(const id of ['upState','listState','pfSaved'])$(id).textContent='';
   $('wipeSet').checked=false; $('wipeAsk').hidden=true; $('btnWipeYes').disabled=!canWrite; $('btnWipeNo').disabled=false;
@@ -16954,6 +16952,7 @@ function profMaybe(){
   if(!Q||!Q.prices||!Object.keys(Q.prices).length)return;   // 22.12 (round 2, U-22, PSY2-04): and after a first price, so the value is seen before any question
   {const t=$('botTip'); if(t&&!t.hidden){setTimeout(()=>{try{profMaybe()}catch(e){}},9000);return}}   // one thing at a time
   {const a=$('anaBox'); if(a&&!a.hidden)return}
+  if(document.querySelector('.firstx:not([hidden])'))return;   // 31.12: nor over the offer of the first explanation; after it, or at the next visit
   try{const t=localStorage.getItem('tr_prof_later'); if(t&&Date.now()-new Date(t).getTime()<14*864e5)return}catch(e){}
   profOpen(null)}
 // 17.11 (the owner's proposal 19, "הגדרות"): on the phone the settings are one grouped list, like a phone's own: the
@@ -24609,6 +24608,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 // 29.11 (the owner: "תוסיף באתר ב- מה חדש באתר על כל עדכון מה העדכון ומה הוספת/תיקנת"): EVERY update the owner can see adds an
 // entry at the top, with k: add (נוסף) | fix (תוקן) | change (שונה), in plain Hebrew: what it is and what was added or fixed
 const NEWS=[
+  {v:'2026-12-31.12',at:'2026-12-31',k:'change',t:'צ׳יקו מסביר את התיק רק כשמבקשים',d:'אחרי השמירה הראשונה של תיק נפתח הצ׳אט של צ׳יקו על כל המסך. עכשיו נשארים בתיק, ויש שם כפתור "צ׳יקו מסביר את התיק".',go:'mine'},
   {v:'2026-12-31.11',at:'2026-12-31',k:'fix',t:'מחיקת הנתונים תופסת גם במכשיר אחר',d:'אם האתר פתוח במכשיר נוסף בזמן "מחק את כל הנתונים שלי", המכשיר הזה כבר לא שומר בחזרה עותק ישן של התיק. הדף שם נטען מחדש ומראה שהנתונים נמחקו.',go:'data'},
   {v:'2026-12-31.10',at:'2026-12-31',k:'fix',t:'תוכנית ההפקדה: רואים אילו הפקדות נספרו',d:'הפקדה מהקובץ בסכום שונה מההפקדה החודשית נרשמת כחד-פעמית, אבל המסך אמר רק "הופקדו 0". עכשיו כתוב כמה הפקדות חודשיות סומנו וכמה חד-פעמיות נוספו, וההודעה על הסימון האוטומטי אומרת מה בדיוק סומן.',go:'plan'},
   {v:'2026-12-31.9',at:'2026-12-31',k:'change',t:'החשבון מוגן יותר',d:'סיסמה חדשה שקל לנחש, כמו 12345678, לא מתקבלת. מחיקת חשבון מוחקת גם את הפניות לתמיכה. לכל חשבון יש מקום ל-10 MB של נתונים.',go:'2fa'},
