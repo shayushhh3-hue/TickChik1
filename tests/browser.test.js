@@ -1942,7 +1942,7 @@ test('the spread of the portfolio: one card answers what is most concentrated (1
   ({ctx,pg}=await open(390)); await tab(pg,'mix'); await pg.waitForTimeout(600);
   const a=await pg.evaluate(()=>{const b=document.getElementById('mixAns');
     return {shown:!!(b&&b.offsetParent),v:b?b.querySelector('.ma-v').textContent:'',bar:b?b.querySelectorAll('.ma-bar i').length:0,pie:document.querySelectorAll('#hpieSvg .hp-s').length,home:!!document.getElementById('mixHome').offsetParent,
-      on:(document.querySelector('#expBox [data-expv][aria-pressed="true"]')||{dataset:{}}).dataset.expv,tiles:(()=>{const d=document.querySelector('#expBox details.tk-more'), closed=!!d&&!d.open; if(d)d.open=true; return closed?getComputedStyle(document.querySelector('[data-pane="mix"] .mine3')).gridTemplateColumns.split(' ').length:-1})(),   /* 22.12: the concentration tiles wait behind one line */
+      on:(document.querySelector('#expBox [data-expv][aria-pressed="true"]')||{dataset:{}}).dataset.expv,tiles:document.querySelectorAll('[data-pane="mix"] .mine3').length,moved:document.querySelectorAll('[data-pane="risk"] #concBox .mtile').length,   /* 31.12: the concentration tiles are on "מצב" */
       ox:document.documentElement.scrollWidth>innerWidth+1}});
   assert.equal(a.shown,true,'the answer card'); assert.match(a.v,/^טכנולוגיה \d/); assert.equal(a.bar,0,'29.11: the bar gave way to the pie'); assert.ok(a.pie>=5,'the pie of the securities held: '+a.pie);
   // 29.11 (the owner): a press on a name, or on a slice, brings the slice forward and writes the security and its share of the portfolio
@@ -1952,7 +1952,7 @@ test('the spread of the portfolio: one card answers what is most concentrated (1
     const other=await pg.evaluate(()=>{const x=[...document.querySelectorAll('#hpieSvg .hp-s:not(.on)')][0]; x.dispatchEvent(new MouseEvent('click',{bubbles:true})); return x.dataset.hpie}); await pg.waitForTimeout(100);
     assert.deepEqual(await pg.evaluate(()=>[...document.querySelectorAll('#hpieSvg .hp-s.on')].map(x=>x.dataset.hpie)),[other],'a press on a slice chooses it');
     await pg.evaluate(()=>document.querySelector('#hpieSvg .hp-s.on').dispatchEvent(new MouseEvent('click',{bubbles:true}))); await pg.waitForTimeout(100); assert.equal(await pg.evaluate(()=>document.querySelectorAll('#hpieSvg .hp-s.on').length),0,'a second press lets it go')} assert.equal(a.home,false,'the groups\' card is the computer\'s');
-  assert.equal(a.on,'group','the one list opens on your groups'); assert.equal(a.tiles,2,'the tiles 2 by 2'); assert.equal(a.ox,false);
+  assert.equal(a.on,'group','the one list opens on your groups'); assert.deepEqual([a.tiles,a.moved],[0,4],'31.12: the concentration tiles are on "מצב"'); assert.equal(a.ox,false);
   // 31.12 (the owner): who earns and who loses is in "תוכן שמתלבטים לגביו"
   assert.equal(await pg.evaluate(()=>!!document.getElementById('pnl').offsetParent),false); await tab(pg,'maybe'); await pg.waitForTimeout(300);
   assert.ok(await pg.evaluate(()=>!!document.getElementById('pnl').offsetParent&&document.querySelectorAll('#pnl .mrow').length>0),'drawn on its new screen');
@@ -2254,7 +2254,7 @@ test('exposures and a stress test: the shares, the unknown overlap, a scenario w
   assert.deepEqual(await pg.evaluate(()=>[[...document.querySelectorAll('[data-pane="mix"] .subtabs .chip')].map(c=>(c.getAttribute('aria-pressed')==='true'?'*':'')+c.textContent).join('|'),[...document.querySelectorAll('[data-pane="mix"] .ptnav .chip')].map(c=>(c.getAttribute('aria-pressed')==='true'?'*':'')+c.textContent).join('|'),document.getElementById('hStress').closest('[data-pane]').dataset.pane]),['אחזקות|*פיזור וסיכון|מבט לאחור','מצב|*פיזור|מה זז יחד|מדדי סיכון','forecast']);
   await pg.click('[data-pane="mix"] .ptnav [data-rgo="vol"]'); await pg.waitForTimeout(300);
   assert.deepEqual(await pg.evaluate(()=>[document.body.dataset.page,document.querySelector('#riskNav [aria-pressed="true"]').textContent,!!document.getElementById('hRk').offsetParent]),['risk','מדדי סיכון',true]); await tab(pg,'mix'); await pg.waitForTimeout(300);
-  assert.match(e.txt,/הנייר הגדול/); assert.match(e.txt,/חפיפה בין קרנות למניות: לא ידועה/,'fund holdings are unknown, said so'); assert.equal(e.ox,false,'no sideways scroll');
+  assert.match(await pg.evaluate(()=>document.getElementById('concBox').textContent),/הנייר הגדול.*3 הגדולים.*5 הגדולים/); assert.doesNotMatch(e.txt,/הנייר הגדול/,'31.12: the concentration is on "מצב"'); assert.match(e.txt,/חפיפה בין קרנות למניות: לא ידועה/,'fund holdings are unknown, said so'); assert.equal(e.ox,false,'no sideways scroll');
   await tab(pg,'forecast'); await pg.waitForTimeout(300); await pg.click('[data-pane="forecast"] .ptnav [data-pt="forecast:sim"]');
   for(const [k,re] of [['all',/ירידה אחידה של 20%/],['usd',/הדולר יורד ב-10%/],['group',/בקבוצת/]]){
     await pg.click(`#stKind [data-stk="${k}"]`); await pg.waitForTimeout(300);
